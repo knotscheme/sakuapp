@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
 local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
+local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
 
@@ -1367,7 +1368,9 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	if not char then
 		return
 	end
-	local mv = M[fx] or M.punch
+	-- 進化した シャドウは 大鎌の 動き（速さは おなじ）
+	local rf = string.sub(fx, 1, 6) == "shadow" and Theme.of(char) == "shadow" and M["reaper" .. string.sub(fx, 7)]
+	local mv = rf or M[fx] or M.punch
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
 end
 

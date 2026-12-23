@@ -5,6 +5,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
+local EvoFX = require(script.Parent:WaitForChild("EvoFX"))
 local Debris = game:GetService("Debris")
 local player = game:GetService("Players").LocalPlayer
 
@@ -291,7 +292,14 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		local r0 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 		rich.pre(model, r0 and r0.Position or rootPos, facing, mv)
 	end
+	local evo = Theme.now() ~= nil
+	if evo then
+		EvoFX.swing(model, job, key, mv, facing, rootPos)
+	end
 	if isUlt then
+		if evo then
+			EvoFX.pre(model, job, rootPos, facing, delayT)
+		end
 		if mv.Fx == "beastUlt" then
 			MoveFX.roar(model, facing, delayT)
 		elseif MoveFX.ULTS[mv.Fx] then
@@ -395,6 +403,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					MoveFX.elem(elem, c2, b2, facing, hit.R, 3)
 				else
 					MoveFX.ult(fxName, c2, b2, facing, hit.R)
+				end
+				if evo then
+					EvoFX.fin(model, job, b2, facing)
 				end
 				UltShow.fin(mv.Fx, model, b2, facing, function()
 					self:play("bigBoom", 0.7, 1.2)

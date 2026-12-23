@@ -53,8 +53,8 @@ end
 local memo: { [string]: { [string]: Color3 } } = {}
 function Theme.map(name: string, c: Color3): Color3
 	local h, s, v = c:ToHSV()
-	if s < 0.18 or v < 0.02 then
-		return c -- 白・灰色は そのまま
+	if s < 0.18 or v < 0.02 or (s < 0.32 and v < 0.4) then
+		return c -- 白・灰色・けむりは そのまま
 	end
 	local box = memo[name]
 	if not box then

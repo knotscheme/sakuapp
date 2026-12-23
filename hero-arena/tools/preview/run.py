@@ -25,6 +25,9 @@ while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'):
     time.sleep(2); t = req('GET', path + '?view=BASIC')
 if t['state'] != 'COMPLETE': sys.exit(name + ' ' + json.dumps(t.get('error')))
 for (n, *_), j in zip(items, json.loads(''.join(t['output']['results']))):
+    for fr in j['frames']:
+        for q in fr['p']:
+            a, b = q[8:11], q[11:14]; q += [round(a[1] * b[2] - a[2] * b[1], 2), round(a[2] * b[0] - a[0] * b[2], 2), round(a[0] * b[1] - a[1] * b[0], 2)]
     d = json.dumps(j, separators=(',', ':'))
     open(os.path.join(out, n + '.json'), 'w').write(d)
     print(n, len(j['frames']), 'frames dt %.4f' % j['dt'], len(d) // 1000, 'KB errs', j['errs'][:3])

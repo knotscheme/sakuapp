@@ -206,6 +206,14 @@ T.flameUlt = {
 	sig = function(g, p, f, c)
 		local from = g + V(-f * 15, 32, -1)
 		local m = K.boulder(from, 8.5, 0.18)
+		if Theme.now() then -- 進化：岩の かわりに 青い 太陽（EvoFX）
+			m.Transparency = 1
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Transparency = 1
+				end
+			end
+		end
 		tw(m, 0.17, { CFrame = CN(g + V(f, 3, -1)) * A(2, 1, 3) }, ES.Quad, ED.In)
 		for k = 1, 5 do
 			task.delay(k * 0.028, function()

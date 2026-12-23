@@ -159,12 +159,12 @@ def reaper(K):
     old = [o for o in K.objs[CHEST] if o['kind'] == 'cloth' and max(v.co.z for v in o.data.vertices) > 1]   # もとの 長い えりまきは はずす
     K.objs[CHEST] = [o for o in K.objs[CHEST] if o not in old]
     for o in old: bpy.data.objects.remove(o)
-    # がいこつの 面
-    K.slab(HEAD, [(-.3, .34), (0, .42), (.3, .34), (.38, .08), (.3, -.12), (.2, -.16), (.17, -.4), (0, -.46), (-.17, -.4), (-.2, -.16), (-.3, -.12), (-.38, .08)], .16, BONE, 'metal', Matrix.Translation((0, 1.68, -.44)) @ Euler((.06, 0, 0)).to_matrix().to_4x4(), bevel=.05)
-    for x in (1, -1): K.slab(HEAD, [(-.13, .02), (.0, .1), (.13, .07), (.1, -.08), (-.06, -.1)][::x], .19, rgb('0a0508'), 'skin', Matrix.Translation((x * .17, 1.7, -.45)) @ Matrix.Diagonal((x, 1, 1, 1)), bevel=.01)
-    K.slab(HEAD, [(-.05, -.05), (.05, -.05), (0, .08)], .2, rgb('0a0508'), 'skin', Matrix.Translation((0, 1.52, -.45)), bevel=.01)
-    for i in range(5): K.box(HEAD, ((i - 2) * .062, 1.36, -.55), (.045, .13, .04), rgb('f4ecd8'), 'metal', bevel=.01)
-    eyes(K, .17, 1.7, -.56, .075, .3, .06)
+    # 顔は ない：フードの おくは まっくらな やみ。紅く 光る 目だけが うかぶ
+    for o in K.objs[HEAD]: bpy.data.objects.remove(o)
+    for o in K.neon.get(HEAD, []): bpy.data.objects.remove(o)
+    K.objs[HEAD], K.neon[HEAD] = [], []
+    VOID = rgb('010001'); K.ball(HEAD, (0, 1.68, .26), (.47, .58, .28), VOID, 'skin', u=22, v=16); K.loft(HEAD, [(.92, .3, .24, 0, .16), (1.3, .42, .2, 0, .22)], VOID, 'skin')   # おくに ひっこめて 顔の 形を 見せない
+    eyes(K, .17, 1.7, -.44, .075, .3, .06)   # ドクロの ときと おなじ 大きさ
     # フード と ぼろぼろの マント
     f = lambda c, n: lerp(BK, rgb('2b1c23'), n.y * .4 + .3)
     K.loft(HEAD, [(1.02, .5, .5, 0, .06), (1.35, .56, .58, 0, .04), (1.75, .56, .6, 0, .02), (2.1, .42, .48, 0, .04), (2.3, .16, .24, 0, .12)], f, 'cloth', seg=22, arc=(125, 415), th=.06)

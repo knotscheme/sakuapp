@@ -510,6 +510,7 @@ local CENTER: { [string]: Vector3 } = {
 	UpperLeg = Vector3.new(0.5, -1.421, 0), LowerLeg = Vector3.new(0.5, -2.201, 0), Foot = Vector3.new(0.5, -2.85, 0),
 }
 -- { 関節, おや, こ, いち, 見本の ときの かくど }
+Mutation.CENTER = CENTER
 local JOINTS: { { any } } = {
 	{ "Root", "HumanoidRootPart", "LowerTorso", Vector3.new(0, -1, 0), Vector3.zero },
 	{ "Waist", "LowerTorso", "UpperTorso", Vector3.new(0, -0.6, 0), Vector3.zero },
@@ -931,6 +932,31 @@ local function scythe(m: Model, tor: BasePart, k: number, z: number)
 	end
 end
 
+-- 紅い 目の 光：うごくと 線に なって 尾を ひく
+local function eyeTrail(m: Model, head: BasePart, at: (Vector3) -> Vector3)
+	for _, sx in { -1, 1 } do
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Name, a1.Name = "HA_EyeA", "HA_EyeB"
+		a0.Position = at(Vector3.new(sx * 0.17, 0.18, -0.5))
+		a1.Position = at(Vector3.new(sx * 0.17, 0.05, -0.5))
+		a0.Parent, a1.Parent = head, head
+		local t = Instance.new("Trail")
+		t.Name = "HA_EyeTrail"
+		t.Attachment0, t.Attachment1 = a0, a1
+		t.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 150, 150)), ColorSequenceKeypoint.new(0.25, rgb(255, 36, 54)), ColorSequenceKeypoint.new(1, rgb(150, 0, 16)) })
+		t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.5, 0.4), NumberSequenceKeypoint.new(1, 1) })
+		t.WidthScale = seq(1, 0.15)
+		t.LightEmission = 1
+		t.LightInfluence = 0
+		t.Lifetime = 0.45
+		t.MinLength = 0.04
+		t.Parent = head
+		extra(m, a0)
+		extra(m, a1)
+		extra(m, t)
+	end
+end
+
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
 local function costume(m: Model, char: Model, job: string, boss: string?, evo: boolean?): boolean
 	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
@@ -984,6 +1010,13 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: b
 	hideBody(char)
 	if evo and job == "shadow" then
 		scythe(m, tor, all1 * 1.2, 0.85)
+		local head = find(char, { "Head" })
+		local tune = SCALE.Head
+		if head then
+			eyeTrail(m, head, function(off: Vector3): Vector3
+				return (if tune then tune[2] + (off - tune[2]) * tune[1] * tune[3] else off) * all1
+			end)
+		end
 	end
 	aura(m, char, job, evo)
 	local lit = ({ flame = if evo then rgb(70, 170, 255) else rgb(255, 150, 60), volt = rgb(120, 220, 255) } :: { [string]: Color3 })[job]
@@ -1135,6 +1168,13 @@ local function gear(m: Model, char: Model, job: string, evo: boolean?): boolean
 	end
 	if evo and job == "shadow" then
 		scythe(m, tor, k0 * 1.15, 1)
+		local head = find(char, { "Head" })
+		if head then
+			local s = head.Size
+			eyeTrail(m, head, function(off: Vector3): Vector3
+				return Vector3.new(off.X * s.X, (off.Y - 0.04) * s.Y, -s.Z * 0.5)
+			end)
+		end
 	end
 	aura(m, char, job, evo)
 	return true

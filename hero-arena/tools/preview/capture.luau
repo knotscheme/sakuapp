@@ -15,6 +15,9 @@ local fx = FX.new()
 local RaidFX, RaidConfig = __req("RaidFX"), require(Shared.Config.RaidConfig) -- ジョブに ボスの Id を 書くと レイドの わざ
 local LIST = __LIST -- { { ジョブ, { キー }, 高さ } }
 local function capture(JOB, SEQ, AIR)
+local FULL = string.sub(JOB, -1) == "3" -- 3 … 進化アバターの 全身の すがた
+local EVO = FULL or string.sub(JOB, -1) == "2" -- beast2 の ように 2 を つけると 進化アバター
+if EVO then JOB = string.sub(JOB, 1, -2) end
 errs = {}
 local BOSS = RaidConfig.get(JOB)
 local O = Vector3.new(0, 500, 0)
@@ -34,7 +37,7 @@ local function mk(job, x, f, y)
 		r:ScaleTo(BOSS.Scale)
 		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
 		r:PivotTo(CFrame.lookAt(O + Vector3.new(-5, h2, 0), O + Vector3.new(0, h2, 0)))
-	elseif job then Mutation.apply(r, job, SEQ[1] == "ult" or SEQ[1] == "shed") end
+	elseif job then Mutation.apply(r, job, FULL or SEQ[1] == "ult" or SEQ[1] == "shed", nil, EVO) end
 	return r
 end
 local A = mk(JOB, -3, 1, AIR)
@@ -108,7 +111,7 @@ local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
 local function rec(t)
 	local fr = { t = r3(t), p = {}, tr = {}, bm = {} }
 	local function add(p, who)
-		if p.Transparency >= 0.99 or p.LocalTransparencyModifier >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
+		if p.Transparency >= (SEQ[1] == "ult" and 0.94 or 0.99) or p.LocalTransparencyModifier >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
 		local id = ids[p]
 		if not id then
 			n += 1; id = n; ids[p] = id
@@ -118,7 +121,7 @@ local function rec(t)
 		local c = { p.CFrame:GetComponents() }
 		for i = 1, 3 do c[i] = r3(c[i] - (i == 2 and 500 or 0)) end
 		for i = 4, 12 do c[i] = r3(c[i]) end
-		table.insert(fr.p, { id, r3(p.Size.X), r3(p.Size.Y), r3(p.Size.Z), r3(p.Transparency), table.unpack(c) })
+		table.insert(fr.p, { id, r3(p.Size.X), r3(p.Size.Y), r3(p.Size.Z), r3(p.Transparency), table.unpack(c, 1, 9) }) -- まわりの 3つめの 行は run.py が 計算する（記録を かるく）
 	end
 	for _, d in A:GetDescendants() do
 		if d:IsA("BasePart") then add(d, 1) end
@@ -216,7 +219,7 @@ while true do
 		cur.pp = A.HumanoidRootPart.Position + Vector3.new(2.5, 0.8, 0)
 		cur.pv = Vector3.new(pj.Speed, 0, 0)
 		cur.pe = now + pj.Life
-		fx:proj({ kind = "spawn", id = idx, pos = cur.pp, vel = cur.pv, life = pj.Life, r = pj.Radius, job = JOB, fx = cur.mv.Fx })
+		fx:proj({ kind = "spawn", id = idx, pos = cur.pp, vel = cur.pv, life = pj.Life, r = pj.Radius, job = JOB, fx = cur.mv.Fx, evo = EVO })
 		cur.pid = idx
 	end
 	for _, q in plan do
@@ -228,7 +231,7 @@ while true do
 				fx:proj({ kind = "end", id = q.pid, pos = q.pp })
 				if hitV then
 					local dir = Combat.dir(q.mv.Angle, 1)
-					fx:hit({ pos = V.HumanoidRootPart.Position, job = JOB, heavy = q.mv.Heavy == true, fx = q.mv.Fx, power = 60, dir = dir }, false)
+					fx:hit({ pos = V.HumanoidRootPart.Position, job = JOB, heavy = q.mv.Heavy == true, fx = q.mv.Fx, power = 60, dir = dir, evo = EVO }, false)
 					Pose.hurt(V, 0.5, dir, 60, 0.06)
 					vvel = #SEQ > 1 and Vector3.new(4, 8, 0) or dir * 40
 				end
@@ -254,7 +257,7 @@ while true do
 				holdUntil = now + st
 				if not multi then shift += st end
 				Pose.hold(A, st)
-				fx:hit({ pos = c, job = JOB, heavy = mv.Heavy and not rush, fx = mv.Fx, power = pw, dir = dir }, false)
+				fx:hit({ pos = c, job = JOB, heavy = mv.Heavy and not rush, fx = mv.Fx, power = pw, dir = dir, evo = EVO }, false)
 				Pose.hurt(V, c.Y - V.HumanoidRootPart.Position.Y, dir, pw, st)
 				vvel = link and Vector3.new(3, 5, 0) or dir * 48
 				if vvel.Y < 0 then vvel = Vector3.new(vvel.X, -vvel.Y * 0.6, 0) end
