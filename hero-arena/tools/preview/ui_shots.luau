@@ -431,3 +431,6 @@ ui:closeAll()
 ui.event.test = false
 ui.event.now = function() return DateTime.fromUniversalTime(2026, 12, 26, 1).UnixTimestamp end
 ui.event:tick()
+--@resraid4
+ui:showResults({ rows = { { rank = 1, id = -1, name = "カイ", job = "chrono", kos = 0, falls = 0, dmg = 159, bot = true }, { rank = 2, id = 1, name = "misochan99", job = "chrono", kos = 0, falls = 0, coins = 0, dmg = 156 }, { rank = 3, id = -2, name = "ゼータ", job = "shadow", kos = 0, falls = 1, bot = true, dmg = 153 }, { rank = 4, id = -3, name = "ノヴァ", job = "oni", kos = 0, falls = 1, bot = true, dmg = 132 } }, why = "boss", myId = 1, raid = { boss = "nullmecha", won = true, hp = 0, maxHp = 750, me = { rank = "A", medals = 0, none = true } } })
+task.wait(4)

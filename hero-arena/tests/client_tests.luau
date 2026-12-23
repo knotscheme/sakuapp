@@ -1205,15 +1205,15 @@ try("3D camera", function()
 	assert(bp.Size.X > 400 and bp.CFrame.LookVector:Dot(Vector3.new(c.cur.LookVector.X, 0, c.cur.LookVector.Z).Unit) > 0.999, "backdrop faces the camera")
 	-- 画面の 右＝右（操作は かわらない）
 	assert(c.cur.RightVector.X > 0.8, "right stays right")
-	-- 自分で まわす：指に ついて くる・65度で とまる・はなしても のこる・もとに もどせる
-	c:drag(60, 0)
+	-- 自分で まわす：ふつうの Roblox と おなじ 向き・65度で とまる・はなしても のこる・もとに もどせる
+	c:drag(-60, 0)
 	for _ = 1, 100 do c:_step(0.016) end
 	local y2 = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
-	assert(math.abs(y2 - (yaw + 15)) < 3, "drag right " .. y2)
-	c:drag(-9000, 9000)
+	assert(math.abs(y2 - (yaw + 15)) < 3, "drag left " .. y2)
+	c:drag(9000, 9000)
 	for _ = 1, 200 do c:_step(0.016) end
 	y2 = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
-	assert(math.abs(y2 + 65) < 2 and c.cur.LookVector.Y < 0 and c.cur.RightVector.X > 0.35, "limit " .. y2)
+	assert(math.abs(y2 + 65) < 2 and c.cur.LookVector.Y < -0.6 and c.cur.RightVector.X > 0.35, "limit " .. y2)
 	assert(bp.CFrame.LookVector:Dot(Vector3.new(c.cur.LookVector.X, 0, c.cur.LookVector.Z).Unit) > 0.999, "backdrop follows")
 	c:dragReset()
 	c.dragT = nil
@@ -1223,6 +1223,13 @@ try("3D camera", function()
 	c:set3D(false)
 	c:drag(100, 0)
 	assert(not c.userYaw, "no turn in side view")
+	-- ズーム：よる・ひく・はんいの 中・もとに もどる（横カメラでも）
+	local function far() for _ = 1, 200 do c:_step(0.016) end return c.cur.Position.Z end
+	local z0 = far()
+	c:zoomBy(1.3); assert(far() < z0 * 0.85, "zoom in")
+	c:zoomBy(0.001); local z1 = far(); assert(z1 > z0 * 1.4 and z1 < 73, "zoom out " .. z1)
+	c:zoomBy(0); c:zoomBy(0 / 0); assert(c.userZoom == 1.7, "bad value")
+	c:dragReset(); assert(math.abs(far() - z0) < 0.5, "zoom reset")
 	assert(bp.Size.X == 330 and (bp.Position - Vector3.new(7000, 82, -75)).Magnitude < 0.01, "backdrop restored")
 	room:Destroy()
 	__LP.Character = old
@@ -1816,6 +1823,24 @@ if cctx then
 		}, why = "boss", stageName = "x", myId = 1, raid = { boss = "gigarock", won = true, hp = 0, maxHp = 750, me = { won = true, rank = "S", medals = 16, coins = 360, first = true, week = false } } })
 		assert(cctx.ui.results.Visible and cctx.ui.resTitle.Text == "RAID CLEAR!", cctx.ui.resTitle.Text)
 		assert(cctx.ui.res.gradeShown and cctx.ui.res.gradeText.Text == "S")
+		do -- ボタンは 下の まん中（攻撃ボタンの 上に おかない）・まわりの 人は しまって とじたら もどす
+			local u, R = cctx.ui, cctx.ui.res
+			assert(R.okBtn.AnchorPoint.X == 0.5 and R.okBtn.Position.X.Scale == 0.5 and R.okBtn.Position.X.Offset == 0, "OK in the middle")
+			local bots = workspace:FindFirstChild("Bots") or Instance.new("Folder")
+			bots.Name = "Bots"; bots.Parent = workspace
+			local hero, other = Instance.new("Model"), Instance.new("Model")
+			local p1, p2, e2 = Instance.new("Part"), Instance.new("Part"), Instance.new("ParticleEmitter")
+			p1.Parent, p2.Parent, e2.Parent, hero.Parent, other.Parent = hero, other, p2, bots, bots
+			p2.LocalTransparencyModifier = 0.25
+			R:_solo(hero)
+			assert(p1.LocalTransparencyModifier == 0 and p2.LocalTransparencyModifier == 1 and not e2.Enabled, "only the hero")
+			R:_clean()
+			assert(math.abs(p2.LocalTransparencyModifier - 0.25) < 0.01 and e2.Enabled and not R.hidden, "others are back")
+			hero:Destroy(); other:Destroy()
+			u.powerEnds = os.clock() + 9; u:_tickPower()
+			assert(not u.powerUi.fr.Visible, "power bar hides behind the results")
+			u.powerEnds = nil; u:_tickPower()
+		end
 		H.Results({ rows = {}, why = "wipe", stageName = "x", myId = 1, raid = { boss = "gigaice", won = false, hp = 300, maxHp = 750, me = { won = false, rank = "B", medals = 1, coins = 40 } } })
 		assert(cctx.ui.resTitle.Text == "RAID FAILED")
 		-- ふつうの しあいでは はんこを けす

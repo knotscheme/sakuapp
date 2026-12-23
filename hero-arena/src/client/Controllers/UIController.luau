@@ -2310,7 +2310,7 @@ function UI:_buildSettings()
 		self.ctx.fx:play("click")
 		self:_call("setCam3D", self.ctx.cam.is3D ~= true)
 		if self.ctx.cam.is3D then
-			self:notice(UserInputService.TouchEnabled and "画面をドラッグするとカメラが回せるよ。2回タップで元に戻る" or "マウスのホイールを押しながら動かすと、カメラが回せるよ")
+			self:notice(UserInputService.TouchEnabled and "ドラッグでカメラ回転、2本指でズーム、2回タップで元に戻る" or "ホイールでズーム、ホイールを押しながら動かすとカメラ回転")
 		end
 	end)
 	self.camBtn = c3
@@ -3949,7 +3949,7 @@ function UI:_tickPower()
 		y = 66 + 64 * raid.barScale.Scale + 10
 	end
 	p.fr.Position = UDim2.new(0.5, 0, 0, y)
-	p.fr.Visible = true
+	p.fr.Visible = not self.results.Visible
 	p.n.Text = tostring(math.min(JobConfig.Ult.PowerTime, math.ceil(left)))
 	p.bar.Size = UDim2.fromScale(math.clamp(left / JobConfig.Ult.PowerTime, 0, 1), 1)
 end
@@ -4222,18 +4222,19 @@ function UI:_syncHud()
 		open = true
 	end
 	local lobby = self.mode == "lobby"
-	self.menu.Visible = lobby and not open
+	local res = self.results.Visible -- けっか画面の うしろには なにも 出さない
+	self.menu.Visible = lobby and not open and not res
 	-- まどの うしろは 暗くして、せつめい・スタンプは しまう
 	if self.scrim then
 		self.scrim.Visible = open
 	end
 	if self.help then
-		self.help.Visible = lobby and not open
+		self.help.Visible = lobby and not open and not res
 	end
 	if self.emoteBtn then
 		self.emoteBtn.Visible = not open and not self.results.Visible
 	end
-	self.coinFrame.Visible = lobby or open
+	self.coinFrame.Visible = (lobby or open) and not res
 	self:_placeMoney(open)
 	if not lobby and self.phone and self.phone.Visible then
 		self.setMenuOpen(false)
@@ -4243,13 +4244,13 @@ function UI:_syncHud()
 	end
 	if self.quickBtn then
 		-- 大きい ボタンは はじめての 人と さがし中だけ（ふだんは スマホの 中）
-		self.quickBtn.Visible = lobby and not open and (self.newbie == true or self.quickIn == true)
+		self.quickBtn.Visible = lobby and not res and not open and (self.newbie == true or self.quickIn == true)
 	end
 	if self.questRoot then
-		self.questRoot.Visible = lobby and not open
+		self.questRoot.Visible = lobby and not open and not res
 	end
 	if self.guide then
-		self.guide:sync(lobby and not open)
+		self.guide:sync(lobby and not open and not res)
 	end
 end
 
@@ -4372,7 +4373,7 @@ end
 function UI:setQuit(on: boolean)
 	self.quitOn = on
 	if self.quitBtn then
-		self.quitBtn.Visible = on and self.mode == "match"
+		self.quitBtn.Visible = on and self.mode == "match" and not (self.results and self.results.Visible)
 	end
 	if not on then
 		self:_askQuit(false)

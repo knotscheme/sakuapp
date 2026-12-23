@@ -24,6 +24,11 @@ local TIER = { { R.wing, R.wingl, rgb(255, 214, 120) }, { R.wings, R.wingsl, rgb
 local GRADE = { S = rgb(255, 205, 60), A = rgb(120, 220, 255), B = rgb(200, 200, 215) }
 local TEAM = { red = rgb(150, 40, 50), blue = rgb(40, 80, 170) }
 
+-- かさならない ならび（ボードは よこ 900 いじょう・たて 490 いじょう）：
+--  左 HEAD … リボン・星、その 下に 本人／右 … せいせき／下の まん中 … ボタン（攻撃ボタンの 上に おかない）
+local HEAD = 0.31
+local GUARD = 0.8 -- 出た すぐの 連打では ボタンが きかない（秒）
+
 local function tw(o: Instance, t: number, to: any, style: Enum.EasingStyle?, dir: Enum.EasingDirection?, delay: number?)
 	TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out, 0, false, delay or 0), to):Play()
 end
@@ -38,7 +43,7 @@ function ResultUI.new(ui: any)
 	local top = new("Frame", { Size = UDim2.new(1, 0, 0.62, 0), BackgroundColor3 = rgb(6, 8, 22), BorderSizePixel = 0, ZIndex = 30 }, root)
 	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.35, 1) }, top)
 	-- 本人が いない とき（落ちた あと など）の 絵
-	self.pic = image(root, "", { Size = UDim2.fromScale(0.62, 0.62), SizeConstraint = Enum.SizeConstraint.RelativeYY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.21, 0.98), ScaleType = Enum.ScaleType.Fit, ZIndex = 31 })
+	self.pic = image(root, "", { Size = UDim2.fromScale(0.46, 0.46), SizeConstraint = Enum.SizeConstraint.RelativeYY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(HEAD, 0.97), ScaleType = Enum.ScaleType.Fit, ZIndex = 31 })
 
 	-- ぜんぶ 同じ 大きさの めやすで（たて 490 ／ よこ 900）
 	local board = new("Frame", { Name = "Board", AnchorPoint = Vector2.new(0, 0), BackgroundTransparency = 1, ZIndex = 31 }, root)
@@ -53,7 +58,7 @@ function ResultUI.new(ui: any)
 	fit()
 
 	-------------------------------------------------- 上：つばさ・リボン・王冠・星
-	local head = new("Frame", { Name = "Head", Size = UDim2.fromOffset(10, 10), Position = UDim2.new(0.42, -5, 0, 0), BackgroundTransparency = 1, ZIndex = 32 }, board)
+	local head = new("Frame", { Name = "Head", Size = UDim2.fromOffset(10, 10), Position = UDim2.new(HEAD, -5, 0, 0), BackgroundTransparency = 1, ZIndex = 32 }, board)
 	self.head = head
 	self.rays = image(head, R.rays, { Size = UDim2.fromOffset(720, 720), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(5, 128), ZIndex = 31 })
 	self.wings = {}
@@ -105,9 +110,12 @@ function ResultUI.new(ui: any)
 	self.name = label(plate, { Size = UDim2.new(1, -72, 0, 26), Position = UDim2.fromOffset(36, 7), Text = "", AutoLocalize = false, TextColor3 = GOLD, ZIndex = 35 })
 	self.job = label(plate, { Size = UDim2.new(1, -72, 0, 15), Position = UDim2.fromOffset(36, 33), Text = "", Font = JP2, ZIndex = 35 })
 	local function btn(text: string, w: number, fn: () -> ()): any
-		local b = new("ImageButton", { Size = UDim2.fromOffset(w, 52), AnchorPoint = Vector2.new(1, 1), BackgroundTransparency = 1, Image = R.btn, AutoButtonColor = true, ZIndex = 34 }, board)
+		local b = new("ImageButton", { Size = UDim2.fromOffset(w, 52), AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Image = R.btn, AutoButtonColor = true, ZIndex = 34 }, board)
 		local t = label(b, { Size = UDim2.new(1, -64, 0, 28), Position = UDim2.fromOffset(32, 12), Text = text, TextColor3 = rgb(255, 232, 180), ZIndex = 35 })
 		b.Activated:Connect(function()
+			if os.clock() - (self.at or 0) < GUARD then
+				return
+			end
 			ui.ctx.fx:play("click")
 			fn()
 		end)
@@ -129,6 +137,12 @@ function ResultUI.new(ui: any)
 	root:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not root.Visible then
 			self:_clean()
+		end
+		if ui.quitBtn then
+			ui.quitBtn.Visible = not root.Visible and ui.quitOn == true and ui.mode == "match"
+		end
+		if ui.powerUi then
+			ui:_tickPower()
 		end
 		if ui.hud then
 			ui.hud.Visible = not root.Visible
@@ -170,6 +184,39 @@ function ResultUI:_clean()
 		cam.hero = nil
 	end
 	self.hero = nil
+	for o, v in self.hidden or {} do
+		if o:IsA("BasePart") or o:IsA("Decal") then
+			(o :: any).LocalTransparencyModifier = v
+		else
+			(o :: any).Enabled = v
+		end
+	end
+	self.hidden = nil
+end
+
+-- 本人 いがいの キャラを しまう（せいせきの うしろに かさならない）。じぶんの 画面だけ。とじたら もどす
+function ResultUI:_solo(hero: Model)
+	local list = {}
+	for _, p in game:GetService("Players"):GetPlayers() do
+		table.insert(list, p.Character)
+	end
+	local bots = workspace:FindFirstChild("Bots")
+	for _, m in bots and bots:GetChildren() or {} do
+		table.insert(list, m)
+	end
+	local keep: { [Instance]: any } = {}
+	for _, m in list do
+		for _, d in m:GetDescendants() do
+			if m ~= hero and (d:IsA("BasePart") or d:IsA("Decal")) then
+				keep[d] = (d :: any).LocalTransparencyModifier;
+				(d :: any).LocalTransparencyModifier = 1
+			elseif d:IsA("BillboardGui") or m ~= hero and (d:IsA("ParticleEmitter") or d:IsA("Highlight") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("Fire") or d:IsA("Light")) then
+				keep[d] = (d :: any).Enabled;
+				(d :: any).Enabled = false
+			end
+		end
+	end
+	self.hidden = keep
 end
 
 -- 1行：左に 名前、右に すうじ
@@ -281,13 +328,14 @@ function ResultUI:show(o: any)
 	if hr and not o.out then
 		self.hero = { model = char, till = os.clock() + 60 }
 		cam.hero = self.hero
+		self:_solo(char)
 		if win then
 			Pose.emote(char, POSE[o.job] or "flex", 30, true)
 		end
 	end
 	self.againBtn.Visible = o.again ~= nil
-	self.okBtn.Position = UDim2.new(1, -34, 1, -10)
-	self.againBtn.Position = UDim2.new(1, -250, 1, -10)
+	self.okBtn.Position = UDim2.new(0.5, o.again and 105 or 0, 1, -10)
+	self.againBtn.Position = UDim2.new(0.5, -105, 1, -10)
 	self:_play(o, win)
 end
 
@@ -299,7 +347,7 @@ function ResultUI:_final()
 	end
 	self.tok = nil
 	local win = o.win == true
-	self.head.Position = UDim2.new(0.42, -5, 0, 0)
+	self.head.Position = UDim2.new(HEAD, -5, 0, 0)
 	self.ribbonScale.Scale = 1
 	self.rays.ImageTransparency = win and 0.25 or 0.8
 	for _, w in self.wings do
@@ -312,7 +360,7 @@ function ResultUI:_final()
 		s.scale.Scale, s.on.ImageTransparency, s.ring.ImageTransparency = 1, 0, 1
 	end
 	self.panel.Position = UDim2.new(1, -30, 1, -68)
-	self.plate.Position = UDim2.new(0, 34, 1, -12)
+	self.plate.Position = UDim2.new(0, 16, 1, -12)
 	self.gradeScale.Scale = self.gradeBase
 	self.grade.Visible = self.gradeShown
 	for _, c in self.chipList do
@@ -414,7 +462,7 @@ function ResultUI:_play(o: any, win: boolean)
 			end
 			fx:play("cheer", 1, 0.8)
 		end
-		tw(self.plate, 0.35, { Position = UDim2.new(0, 34, 1, -12) }, Enum.EasingStyle.Back)
+		tw(self.plate, 0.35, { Position = UDim2.new(0, 16, 1, -12) }, Enum.EasingStyle.Back)
 		if not wait(0.3) then
 			return
 		end
@@ -434,8 +482,8 @@ function ResultUI:_play(o: any, win: boolean)
 			fx:play(i == 3 and "heavy" or "coin", 0.9 + i * 0.15, 0.9)
 			-- ドン：上の かたまりが ゆれる（3つめは 大きく）
 			local p = i == 3 and 13 or 6
-			self.head.Position = UDim2.new(0.42, -5, 0, p)
-			tw(self.head, 0.25, { Position = UDim2.new(0.42, -5, 0, 0) }, Enum.EasingStyle.Elastic)
+			self.head.Position = UDim2.new(HEAD, -5, 0, p)
+			tw(self.head, 0.25, { Position = UDim2.new(HEAD, -5, 0, 0) }, Enum.EasingStyle.Elastic)
 			if i == 3 then
 				self.rays.ImageTransparency = 0
 				tw(self.rays, 0.8, { ImageTransparency = 0.25 })

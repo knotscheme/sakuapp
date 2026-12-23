@@ -102,58 +102,121 @@ function Cam:set3D(on: boolean)
 end
 
 -- 自分で まわす（3D の とき だけ）：画面の あいて いる ところを ドラッグ。PC は ホイールの ボタンを おしながら 動かす
---  絵が 指に ついて くる 向き。まわりこめるのは 正面から 左右 65度まで（うらから 見ると 左右の 操作が ぎゃくに なる）
+--  向きは ふつうの Roblox の カメラと おなじ（右へ なぞると 右を むく・下へ なぞると 上から 見おろす）。まわりこめるのは 正面から 左右 65度まで（うらから 見ると 左右の 操作が ぎゃくに なる）
 --  2回 つづけて ポンと さわると もとの 角度に もどる
 local TURN, TILT = 65, { 3, 40 }
 function Cam:drag(dx: number, dy: number)
 	if not self.is3D or self.show then
 		return
 	end
-	self.userYaw = math.clamp((self.userYaw or self.yaw or YAW) + dx * 0.25, -TURN, TURN)
-	self.userPitch = math.clamp((self.userPitch or PITCH) - dy * 0.15, TILT[1], TILT[2])
+	self.userYaw = math.clamp((self.userYaw or self.yaw or YAW) - dx * 0.25, -TURN, TURN)
+	self.userPitch = math.clamp((self.userPitch or PITCH) + dy * 0.15, TILT[1], TILT[2])
+	self.dragT = os.clock()
+end
+
+-- ズーム（横・3D どちらでも）：2本指で ひろげる＝大きく、つまむ＝ひく。PC は ホイール。k … 1 より 大きいと よる
+local ZOOM = { 0.6, 1.7 }
+function Cam:zoomBy(k: number)
+	if self.show or k ~= k or k <= 0 then
+		return
+	end
+	self.userZoom = math.clamp((self.userZoom or 1) / k, ZOOM[1], ZOOM[2])
 	self.dragT = os.clock()
 end
 
 function Cam:dragReset()
-	self.userYaw, self.userPitch = nil, nil
+	self.userYaw, self.userPitch, self.userZoom = nil, nil, nil
 end
 
 function Cam:_input()
-	local held: InputObject? = nil
-	local last, from, tapAt, tapPos = Vector3.zero, Vector3.zero, -9, Vector3.zero
-	UserInputService.InputBegan:Connect(function(io, gp)
-		if gp or held or not self.is3D then
-			return
-		end
-		if io.UserInputType == Enum.UserInputType.Touch then
-			-- 左下は 移動の スティック
-			local vp = workspace.CurrentCamera.ViewportSize
-			if io.Position.X < vp.X * 0.42 and io.Position.Y > vp.Y * 0.3 then
-				return
+	type Finger = { io: InputObject, last: Vector3, from: Vector3, t: number, stick: boolean }
+	local fingers: { Finger } = {} -- カメラに つかう 指（さいだい 2本）。stick … 左下（移動の スティック）で はじまった
+	local pan: Finger? = nil -- まわして いる 指（PC は ホイールの ボタン）
+	local gap: number? = nil -- 2本指の あいだ
+	local tapAt, tapPos, pinched = -9, Vector3.zero, false
+	local function flat(v: Vector3): Vector2
+		return Vector2.new(v.X, v.Y)
+	end
+	local function find(io: InputObject): (Finger?, number)
+		for i, f in fingers do
+			if f.io == io then
+				return f, i
 			end
-		elseif io.UserInputType ~= Enum.UserInputType.MouseButton3 then
+		end
+		return nil, 0
+	end
+	UserInputService.InputBegan:Connect(function(io, gp)
+		if gp then
 			return
 		end
-		held, last, from = io, io.Position, io.Position
+		local touch = io.UserInputType == Enum.UserInputType.Touch
+		if not touch and io.UserInputType ~= Enum.UserInputType.MouseButton3 then
+			return
+		end
+		local vp = workspace.CurrentCamera.ViewportSize
+		local f: Finger = { io = io, last = io.Position, from = io.Position, t = os.clock(), stick = touch and io.Position.X < vp.X * 0.42 and io.Position.Y > vp.Y * 0.3 }
+		if touch and #fingers < 2 then
+			-- 歩きながら もう 1本で さわった ときは ズームに しない（ほぼ 同時に おいた ときだけ 2本指）
+			local a = fingers[1]
+			table.insert(fingers, f)
+			if a and (not (a.stick or f.stick) or f.t - a.t < 0.3) then
+				gap = (flat(a.last) - flat(f.last)).Magnitude
+				pinched = true
+			end
+		end
+		if not pan and not f.stick then
+			pan = f
+		end
 	end)
-	UserInputService.InputChanged:Connect(function(io)
-		local h = held
-		if h and (io == h or h.UserInputType == Enum.UserInputType.MouseButton3 and io.UserInputType == Enum.UserInputType.MouseMovement) then
-			local d = io.Position - last
-			last = io.Position
-			self:drag(d.X, d.Y)
+	UserInputService.InputChanged:Connect(function(io, gp)
+		if io.UserInputType == Enum.UserInputType.MouseWheel then
+			if not gp then
+				self:zoomBy(1.12 ^ io.Position.Z)
+			end
+			return
+		end
+		local f = find(io)
+		if f then
+			f.last = io.Position
+		end
+		if gap and #fingers == 2 then
+			if f then
+				local d = (flat(fingers[1].last) - flat(fingers[2].last)).Magnitude
+				self:zoomBy(math.max(d, 20) / math.max(gap :: number, 20))
+				gap = d
+			end
+			return
+		end
+		local p = pan
+		if p and (io == p.io or p.io.UserInputType == Enum.UserInputType.MouseButton3 and io.UserInputType == Enum.UserInputType.MouseMovement) then
+			local at = (p :: any).pos or p.from
+			;(p :: any).pos = io.Position
+			self:drag(io.Position.X - at.X, io.Position.Y - at.Y)
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(io)
-		if io ~= held then
+		local f, i = find(io)
+		if f then
+			table.remove(fingers, i)
+			gap = nil
+			-- のこった 指で まわす ときに とばない
+			for _, o in fingers do
+				(o :: any).pos = o.last
+			end
+		end
+		local p = pan
+		if not p or p.io ~= io then
 			return
 		end
-		held = nil
-		if (io.Position - from).Magnitude < 12 then
+		pan = nil
+		if #fingers == 0 and not pinched and (io.Position - p.from).Magnitude < 12 then
 			if os.clock() - tapAt < 0.35 and (io.Position - tapPos).Magnitude < 60 then
 				self:dragReset()
 			end
 			tapAt, tapPos = os.clock(), io.Position
+		end
+		if #fingers == 0 then
+			pinched = false
 		end
 	end)
 end
@@ -231,8 +294,9 @@ function Cam:_step(dt: number)
 	local hero = self.hero
 	local hr = hero and os.clock() < hero.till and hero.model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if hr then
-		local at = hr.Position + Vector3.new(2.57 * cam.ViewportSize.X / math.max(1, cam.ViewportSize.Y), 1.9, 0)
-		local want = CFrame.lookAt(at + Vector3.new(0, 0.6, 12.5), at)
+		-- 星と リボンの 下に ちょうど おさまる 大きさ（ResultUI の HEAD と おなじ よこ いち）
+		local at = hr.Position + Vector3.new(2.75 * cam.ViewportSize.X / math.max(1, cam.ViewportSize.Y), 3.3, 0)
+		local want = CFrame.lookAt(at + Vector3.new(0, 0.6, 15.5), at)
 		self.cur = self.cur and (self.cur :: CFrame):Lerp(want, 1 - math.exp(-7 * dt)) or want
 		cam.FieldOfView = 50
 		cam.CFrame = self.cur :: CFrame
@@ -308,6 +372,14 @@ function Cam:_step(dt: number)
 			dist = math.min(dist, 24)
 		end
 	end
+	-- 自分の ズーム（奥義の 大演出の あいだは よせない）
+	local uz = self.userZoom
+	if uz then
+		if now > (self.wideFrom or math.huge) and now < (self.wideTo or 0) then
+			uz = math.max(uz, 1)
+		end
+		dist = math.clamp(dist * uz, 13, 72)
+	end
 	local want = CFrame.lookAt(target + Vector3.new(0, dist * 0.12, dist), target)
 	if self.is3D then
 		-- 右に いる ときは 右から、左に いる ときは 左から 少し 多めに。よわない ように とても ゆっくり
@@ -330,7 +402,7 @@ function Cam:_step(dt: number)
 	if not self.cur then
 		self.cur = want
 	else
-		local k = 1 - math.exp((self.is3D and now - (self.dragT or -9) < 0.4 and -18 or -6) * dt)
+		local k = 1 - math.exp((now - (self.dragT or -9) < 0.4 and -18 or -6) * dt)
 		self.cur = (self.cur :: CFrame):Lerp(want, k)
 	end
 	-- ホームでは ゆれを ごく 小さく（ほかの 人の わざで よわない ように）

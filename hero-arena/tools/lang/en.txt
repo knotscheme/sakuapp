@@ -1593,5 +1593,5 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 お正月まで%d日 || New Year in %d days
 イベントの見た目を試しています || Previewing the event look
 イベントの見た目を元に戻しました || Event preview is off
-画面をドラッグするとカメラが回せるよ。2回タップで元に戻る || Drag the screen to turn the camera. Double-tap to reset
-マウスのホイールを押しながら動かすと、カメラが回せるよ || Hold the mouse wheel and move to turn the camera
+ドラッグでカメラ回転、2本指でズーム、2回タップで元に戻る || Drag to turn the camera, pinch to zoom, double-tap to reset
+ホイールでズーム、ホイールを押しながら動かすとカメラ回転 || Mouse wheel to zoom, hold the wheel and move to turn the camera
