@@ -81,6 +81,7 @@ function PracticeService:drop(plr: any): boolean
 		return false
 	end
 	self.who[plr] = nil
+	st.f.solo = nil
 	self.fighters:remove(st.bot)
 	self.bots:destroy(st.bot)
 	return true
@@ -153,6 +154,24 @@ function PracticeService:set(plr: any, act: string, n: number?): (boolean, strin
 		st.max = n == 1
 		if not st.max then
 			st.f.meter = 0
+		end
+	elseif act == "tutor" then
+		-- チュートリアル … 1:はじめる（ほかの 人の 攻撃が 当たらない・ゲージ 0）  2:おわり  3:ふっとばす れんしゅう（%が 高い）
+		if n == 1 then
+			st.f.solo = true
+			st.max = false
+			st.f.meter = 0
+			st.mode, st.bot.ai = "stand", "dummy"
+			st.base, st.dummy.pct = 0, 0
+			self:_front(st)
+		elseif n == 2 then
+			st.f.solo = nil
+			st.base, st.dummy.pct = 0, 0
+		elseif n == 3 then
+			st.base, st.dummy.pct = 220, 220
+			self:_front(st)
+		else
+			return false, "BAD_ARGS"
 		end
 	elseif act == "reset" then
 		st.f.pct = 0

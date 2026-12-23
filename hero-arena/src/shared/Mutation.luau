@@ -578,6 +578,15 @@ Mutation.IDLE = {
 		add = true,
 		stand = { RT = { -14, 0, 0 }, W = { -16, 0, 0 }, N = { 28, 0, 0 }, RS = { -26, 0, 18 }, LS = { 58, 0, -10 }, RE = { 48, 0, 0 }, LE = { 76, 0, 0 }, RH = { 44, 0, 9 }, LH = { -14, 0, -9 }, RK = { -52, 0, 0 }, LK = { -28, 0, 0 }, RA = { 22, 0, -9 }, LA = { 56, 0, 9 } },
 	},
+	-- 進化した シャドウ：右手を せなかの 大鎌に かけて、いつでも ぬける かまえ
+	reaper = {
+		add = true,
+		stand = { RT = { -8, 0, 0 }, W = { -12, 0, 0 }, N = { 20, 0, 0 }, RS = { 210, 48, -60 }, LS = { 20, 0, -20 }, RE = { 100, 0, 0 }, LE = { 38, 0, 0 }, RH = { 36, 0, 9 }, LH = { -14, 0, -9 }, RK = { -42, 0, 0 }, LK = { -24, 0, 0 }, RA = { 18, 0, -9 }, LA = { 46, 0, 9 } },
+	},
+	reaperFull = {
+		add = true,
+		stand = { RT = { -8, 0, 0 }, W = { -12, 0, 0 }, N = { 20, 0, 0 }, RS = { 230, 48, -24 }, LS = { 20, 0, -20 }, RE = { 85, 0, 0 }, LE = { 38, 0, 0 }, RH = { 36, 0, 9 }, LH = { -14, 0, -9 }, RK = { -42, 0, 0 }, LK = { -24, 0, 0 }, RA = { 18, 0, -9 }, LA = { 46, 0, 9 } },
+	},
 	-- ギャラクシー：うでを くんで うく。うごく ときは 前に たおれて すべる
 	galaxy = {
 		float = 0.7,
@@ -926,7 +935,7 @@ local function scythe(m: Model, tor: BasePart, k: number, z: number)
 			p.Name = "HA_Scythe"
 			p.Size = t.Size * k
 			p.Parent = m
-			weld(p, tor, CFrame.new(0.1 * k, 0.32 * k, z * k) * CFrame.Angles(0, math.rad(78), 0) * CFrame.Angles(0, 0, math.rad(16)) * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
+			weld(p, tor, CFrame.new(0.05 * k, 0.2 * k, z * k) * CFrame.Angles(0, 0, math.rad(-34)) * CFrame.Angles(0, math.rad(92), 0) * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
 			p:SetAttribute("K", k)
 		end
 	end

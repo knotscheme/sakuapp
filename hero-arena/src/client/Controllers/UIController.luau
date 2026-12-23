@@ -21,6 +21,7 @@ local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
+local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
@@ -148,6 +149,7 @@ function UI.new(ctx: any)
 	self.farm = FarmUI.new(self)
 	self.farmWin = self.farm.win
 	self.practice = PracticeUI.new(self)
+	self.tutorial = TutorialUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
 	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
@@ -2095,7 +2097,14 @@ function UI:_buildSettings()
 		self:_call("setShake", self.ctx.fx.shakeOff == true)
 	end)
 	self.shakeBtn = sb
-	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 140) })
+	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.5, -15, 0, 54), Position = UDim2.new(0.5, 5, 0, 140) })
+	Style.icon(tb, Art.UI.ic.dummy)
+	tb.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:closeAll()
+		self:_call("startTutorial")
+	end)
+	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(0.5, -15, 0, 54), Position = UDim2.fromOffset(10, 140) })
 	Style.icon(hb, Art.UI.ic.help)
 	hb.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -3723,7 +3732,7 @@ function UI:setMeter(m: number)
 		self.ultBtn.ImageTransparency = full and 0 or 0.65
 		self.ultBtn.Rotation = full and math.sin(os.clock() * 6) * 8 or 0
 	end
-	if full and not self.meterWasFull and self.mode == "match" then
+	if full and not self.meterWasFull and self.mode == "match" and not (self.tutorial and self.tutorial.on) then
 		self:notice(TOUCH and "奥義ボタンが使える！" or "奥義OK！ Lキーで放て！", Art.UI.ic.star)
 		self.ctx.fx:play("charge", 1.4, 0.5)
 	end
@@ -3957,6 +3966,11 @@ function UI:setPractice(on: boolean)
 		self.matchKind = "practice"
 		self.timer.Visible = false
 		self:setQuit(true)
+		if self.tutorial and self.tutorial.pending then
+			self.tutorial:start()
+		end
+	elseif self.tutorial then
+		self.tutorial:stop()
 	end
 end
 
@@ -4073,7 +4087,7 @@ function UI:_askQuit(on: boolean)
 	end
 	if on then
 		local story = self.matchKind == "story"
-		self.quitAskText.Text = Lang.t(story and "このステージはクリアになりません。\nロビーにもどります" or "この試合の報酬はもらえません。\nあいた席にはNPCが入ります")
+		self.quitAskText.Text = Lang.t(story and "このステージはクリアになりません。\nロビーにもどります" or "報酬なし・ランクBP -5 になります。\nあいた席にはNPCが入ります")
 	end
 	self.quitAsk.Visible = on
 end

@@ -1141,7 +1141,7 @@ local function stepRun(char: Model, r: Run, now: number)
 end
 
 -- タイプごとの 待機・いどうの しせい（ビースト：猫背、ギャラクシー：うでくみで うく）
-type Idle = { js: { [string]: Joint }, def: any, w: number, mv: number, yaw: number, wrote: { [string]: CFrame }, base: { [string]: CFrame }, last: number, ph: number }
+type Idle = { js: { [string]: Joint }, def: any, w: number, mv: number, yaw: number, wrote: { [string]: CFrame }, base: { [string]: CFrame }, last: number, ph: number, on: boolean?, offAt: number? }
 local idlers: { [Model]: Idle } = {}
 
 local function stepIdle(char: Model, it: Idle, now: number)
@@ -1160,7 +1160,18 @@ local function stepIdle(char: Model, it: Idle, now: number)
 	local sp = v.Magnitude
 	local want = 1
 	if it.def.add then
-		want = (sp < 2.5 and hum.FloorMaterial ~= Enum.Material.Air) and 1 or 0
+		-- とまった・うごいたの さかいめで ガクガク しない ように、かまえた あとは すこし ゆるく みる
+		local on = it.on == true
+		local still = math.abs(v.X) < (on and 4 or 2.5) and math.abs(v.Y) < (on and 9 or 4)
+		if still and hum.FloorMaterial ~= Enum.Material.Air then
+			it.on, it.offAt = true, nil
+		elseif on then
+			it.offAt = it.offAt or now
+			if not still or now - it.offAt > 0.1 then
+				it.on, it.offAt = false, nil
+			end
+		end
+		want = it.on and 1 or 0
 	elseif sp > 75 or hum.Health <= 0 then
 		want = 0 -- ふきとばされて いる
 	end
@@ -1287,6 +1298,10 @@ end
 
 -- 待機の しせいを つける（もう ついて いたら タイプだけ 見なおす）
 function Pose.idle(char: Model, job: string?)
+	if job == "shadow" and Theme.of(char) == "shadow" then
+		local mu = char:FindFirstChild("Mutation")
+		job = mu and mu:GetAttribute("Full") and "reaperFull" or "reaper"
+	end
 	local def = job and Mutation.IDLE[job]
 	local it = idlers[char]
 	if not def then

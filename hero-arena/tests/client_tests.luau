@@ -632,6 +632,22 @@ if ui then
 		ui:setMode("lobby")
 		assert(not ui.practice.root.Visible and not ui.practice.on, "practice stays")
 		ui:setGatePrompt(-4); assert(ui.gatePrompt.Visible and ui.gateKind == "practice"); ui:setGatePrompt(nil)
+		-- チュートリアル
+		local t = ui.tutorial
+		t.pending = true
+		ui:setMode("match"); ui:setPractice(true)
+		assert(t.on and t.step == 1 and t.root.Visible and not ui.practice.root.Visible, "tutorial start")
+		for i, st in t.Steps do
+			t.step = i; t:_show()
+			assert(t.text.Text == st.text and not t.last.Visible, "tutorial step " .. i)
+			if st.count then
+				for _ = 1, st.count do t:event(st.id == "ko" and "ko" or "hit") end
+				t:tick(0.1); assert(t.okAt and t.okMark.Visible, "tutorial count " .. st.id)
+			end
+		end
+		t.step = #t.Steps + 1; t:_show()
+		assert(t.last.Visible and not t.skip.Visible, "tutorial end")
+		ui:setMode("lobby"); assert(not t.on and not t.root.Visible, "tutorial stop")
 	end)
 	try("big/notice/feed", function()
 		ui:bigText("FIGHT!"); ui:notice("hello"); ui:error("NO_COINS")

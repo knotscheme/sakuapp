@@ -258,6 +258,15 @@ do
 	end
 end
 
+-- 進化アバター（見た目と エフェクトだけ。強さは おなじ）を 使うか。evoForce … ストーリーの ステージ7
+local function evoOn(plr: Player, f: any, job: string?): boolean
+	local id = job or f.job
+	local p: any = data:get(plr)
+	local on = Mutation.hasEvo(id) and (f.evoForce == true or (p ~= nil and p.OwnedEvo[id] == true and p.EvoOn[id] == true))
+	f.evo = on or nil
+	return on
+end
+
 -- ガチャの 見た目そうびを つける（キャラ ＋ わざの 見た目）
 local passes: any = nil -- ゲームパス（下で 作る）
 local function applyLook(plr: Player)
@@ -289,8 +298,20 @@ end
 	if m and m:GetAttribute("Full") and m:GetAttribute("Job") == f.job then
 		return -- もう へんしん中
 	end
-	Mutation.apply(char, f.job, true)
+	Mutation.apply(char, f.job, true, nil, evoOn(plr, f))
 	applyLook(plr)
+end
+-- 最終ステージだけの 進化：ロビーに もどったら もとの 見た目
+;(fighters :: any).onArena = function(f: any)
+	if f.evoForce and f.arena == LOBBY then
+		f.evoForce = nil
+		local plr = f.player
+		local char = plr and plr.Character
+		if char then
+			Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
+			applyLook(plr)
+		end
+	end
 end
 ;(fighters :: any).onPowerEnd = function(f: any, shed: boolean?)
 	local plr = f.player
@@ -300,7 +321,7 @@ end
 	end
 	local function back()
 		if plr.Character == char and char.Parent and not f.powerUntil then
-			Mutation.apply(char, f.job)
+			Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
 			applyLook(plr)
 		end
 	end
@@ -360,7 +381,7 @@ local function setupCharacter(plr: Player, char: Model)
 		CosmeticConfig.applyAura(char, prof.Aura)
 	end
 	if f then
-		Mutation.apply(char, f.job)
+		Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
 		applyLook(plr)
 		task.defer(function()
 			if fighters:get(plr) == f and not f.out then
@@ -371,7 +392,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -472,7 +493,7 @@ local function onPlayerAdded(plr: Player)
 		fighters:setJob(f, prof.Job)
 		local char = plr.Character
 		if char then
-			Mutation.apply(char, f.job)
+			Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
 			local hum = char:FindFirstChildOfClass("Humanoid")
 			local job = JobConfig.get(f.job)
 			if hum and job then
@@ -540,7 +561,7 @@ applyJob = function(plr: Player, p: any, f: any, id: string)
 	fighters:setJob(f, id)
 	local char = plr.Character
 	if char then
-		Mutation.apply(char, id)
+		Mutation.apply(char, id, nil, nil, evoOn(plr, f, id))
 		local hum = char:FindFirstChildOfClass("Humanoid")
 		local job = JobConfig.get(id)
 		if hum and job then
@@ -662,6 +683,14 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 	})
 	if not m then
 		return { ok = false, err = "FULL" }
+	end
+	-- 最終ステージ：もって いなくても 進化した すがたで たたかう（強さは おなじ）
+	if n == #c.Stages and Mutation.hasEvo(f.job) then
+		f.evoForce = true
+		if plr.Character then
+			Mutation.apply(plr.Character, f.job, nil, nil, evoOn(plr, f))
+			applyLook(plr)
+		end
 	end
 	return { ok = true, profile = profileView(p) }
 end)

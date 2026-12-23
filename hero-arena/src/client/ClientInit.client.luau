@@ -121,7 +121,7 @@ local function applyProfile(p: any)
 	if p.Tutorial == false and not tutorialShown then
 		tutorialShown = true
 		task.delay(1.5, function()
-			ui:showTutorial()
+			ctx:startTutorial(true)
 		end)
 	end
 	ui:refreshShop()
@@ -279,6 +279,40 @@ end
 -- しあいの とちゅうで 退会（じぶんだけ リザルト → OK で ロビー）
 function ctx:practice(on: boolean)
 	return call("Practice", on)
+end
+
+-- 動かして おぼえる チュートリアル：練習部屋へ 入って はじめる（入れない ときは 絵の 説明）
+-- first … はじめての 人（キャラが 出るまで すこし まつ。もう 遊びはじめて いたら 出さない）
+function ctx:startTutorial(first: boolean?)
+	local t = ui.tutorial
+	if t.on or t.pending then
+		return
+	end
+	if ui.practice.on then
+		t:start()
+		return
+	end
+	t.pending = true
+	local res: any
+	for _ = 1, first and 8 or 1 do
+		if first and (ui.mode ~= "lobby" or ui.myRoom) then
+			t.pending = false
+			return
+		end
+		res = net:invoke("Practice", true)
+		if res.ok or res.err ~= "LOADING" then
+			break
+		end
+		task.wait(1)
+	end
+	if not res.ok then
+		t.pending = false
+		if first then
+			ui:showTutorial()
+		else
+			ui:error(res.err)
+		end
+	end
 end
 
 function ctx:practiceSet(act: string, n: number?)
@@ -788,6 +822,7 @@ net:on("HitFx", function(info: any)
 	end
 	if info.attacker == myId and tonumber(info.dmg) then
 		ui.practice:hit(tonumber(info.dmg) :: number)
+		ui.tutorial:event("hit")
 	end
 	if info.attacker == myId and tonumber(info.combo) then
 		ui:combo(tonumber(info.combo) :: number)
@@ -843,6 +878,7 @@ net:on("KO", function(info: any)
 		ui:bigText("KO!", Color3.fromRGB(255, 80, 80), 1)
 	elseif info.by == myId then
 		ui:bigText("NICE KO!", Color3.fromRGB(120, 255, 120), 1)
+		ui.tutorial:event("ko")
 	end
 end)
 
@@ -868,7 +904,9 @@ net:on("Respawn", function(info: any)
 			ui:setPractice(true)
 			ctx.fighter:setFrozen(false)
 			ctx.fx:playBgm("battle")
-			ui:notice("人形を攻撃してコンボを練習しよう", Art.UI.ic.dummy)
+			if not ui.tutorial.on then
+				ui:notice("人形を攻撃してコンボを練習しよう", Art.UI.ic.dummy)
+			end
 		end
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)
 	end

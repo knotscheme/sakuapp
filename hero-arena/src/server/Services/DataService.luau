@@ -34,6 +34,8 @@ export type Profile = {
 	Gacha: any, -- ガチャ（天井・もちもの・そうび）
 	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
 	Farm: any, -- スライム・ラッシュ（ベスト・回数・かせいだ合計）
+	OwnedEvo: { [string]: boolean }, -- 進化アバター（もっている）
+	EvoOn: { [string]: boolean }, -- 進化アバターを 使っている タイプ
 	Rank: any, -- ランク戦（シーズン・BP・最高ランク）
 }
 
@@ -79,6 +81,8 @@ function DataService.defaultProfile(): Profile
 		Raid = RaidConfig.defaultState(),
 		Farm = FarmConfig.defaultState(),
 		Rank = RankConfig.defaultState(),
+		OwnedEvo = {},
+		EvoOn = {},
 	}
 end
 
@@ -172,6 +176,16 @@ function DataService.migrate(raw: any): Profile
 	p.Raid = RaidConfig.migrate(raw.Raid)
 	p.Farm = FarmConfig.migrate(raw.Farm)
 	p.Rank = RankConfig.migrate(raw.Rank)
+	-- 進化アバター（もっている・使っている）
+	for _, key in { "OwnedEvo", "EvoOn" } do
+		if typeof(raw[key]) == "table" then
+			for id, v in raw[key] do
+				if v == true and JobConfig.get(id) and (key == "OwnedEvo" or p.OwnedEvo[id]) then
+					(p :: any)[key][id] = true
+				end
+			end
+		end
+	end
 	-- ガチャの ★5 を もっているなら つかえる
 	for id, n in p.Gacha.Owned do
 		if n > 0 and string.sub(id, 1, 2) == "j_" and JobConfig.get(string.sub(id, 3)) then
@@ -327,6 +341,8 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Gacha = GachaService.clone(s.profile.Gacha)
 	snapshot.Raid = table.clone(s.profile.Raid)
 	snapshot.Farm = table.clone(s.profile.Farm)
+	snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
+	snapshot.EvoOn = table.clone(s.profile.EvoOn)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

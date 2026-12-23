@@ -284,20 +284,6 @@ Lobiye dönersin"
 ,この空をとかす気？ まず わたしをこえてみなさい。,,,Planning to melt this sky? You'll have to get past me first.,,,,,,,,,,,
 ,この羽は だれかを守るために使うわ。,,,I'll use these wings to protect others.,,,,,,,,,,,
 ,この花に近づくなら ツタでしばるわ！,,,Come near this flower and I'll tie you up in vines!,,,,,,,,,,,
-,"この試合の報酬はもらえません。
-あいた席にはNPCが入ります",,,"You won't get this match's rewards.
-An NPC will take your seat","No recibirás recompensas.
-Un NPC ocupará tu lugar","Você não ganha recompensas.
-Um NPC fica no seu lugar","Kamu tidak dapat hadiah.
-NPC akan menggantikanmu","이 경기 보상은 받을 수 없어요.
-빈자리는 NPC가 채워요","拿不到這場比賽的獎勵。
-空位會由NPC補上","拿不到这场比赛的奖励。
-空位会由NPC补上","จะไม่ได้รางวัลแมตช์นี้
-NPC จะมาแทนที่","Pas de récompense pour ce match.
-Un PNJ prendra ta place","Keine Belohnung für dieses Match.
-Ein NPC übernimmt deinen Platz","Награды за матч не будет.
-Твоё место займёт NPC","Bu maçın ödülünü alamazsın.
-Yerine NPC girer"
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
 ,この風、炎が大きくなりすぎる！ 止めてくれ！,,,This wind is making my flames too big! Make it stop!,,,,,,,,,,,
 ,こわせ！ 門番のかわりなど いくらでも作れる！,,,Smash it! I can make as many gatekeepers as I like!,,,,,,,,,,,
@@ -559,7 +545,10 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ジェットフレイム,,,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame
 ,ジグザグに走るのは いなずまの得意わざさ！,,,Zigzagging is what lightning does best!,,,,,,,,,,,
 ,ジャンプ,,,Jump,Salto,Pulo,Lompat,점프,跳躍,跳跃,กระโดด,Saut,Sprung,Прыжок,Zıplama
+,ジャンプして、下を押しながら必殺！ 急降下わざ,,,"Jump, then hold down + special: a dive attack!",Salta y pulsa abajo + especial: ¡ataque en picado!,Pule e segure baixo + especial: mergulho!,"Lompat, tahan bawah + spesial: serangan menukik!",점프 후 아래를 누르며 필살! 급강하 공격,跳起後按住下＋必殺！急降攻擊,跳起后按住下＋必杀！急降攻击,กระโดดแล้วกดลง + ท่าพิเศษ: พุ่งลงโจมตี!,"Saute, puis bas + spécial : attaque plongeante !","Spring, dann unten + Spezial: Sturzangriff!",Прыгни и нажми вниз + спецприём: удар с воздуха!,"Zıpla, aşağı + özel: dalış saldırısı!"
+,ジャンプ中に、もう1回ジャンプ！,,,Jump again in mid-air!,¡Salta otra vez en el aire!,Pule de novo no ar!,Lompat lagi di udara!,점프 중에 한 번 더 점프!,跳起後再跳一次！,跳起后再跳一次！,กระโดดอีกครั้งกลางอากาศ!,Saute encore en l'air !,Spring in der Luft nochmal!,Прыгни ещё раз в воздухе!,Havadayken bir daha zıpla!
 ,ジャンプ（空中でもう1回とべる）,,,Jump (once more in the air),,,,,,,,,,,
+,スキップ,,,Skip,Saltar,Pular,Lewati,건너뛰기,跳過,跳过,ข้าม,Passer,Überspringen,Пропустить,Geç
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
 ,スタミナは少し待つと回復する,,,Stamina refills after a short rest,,,,,,,,,,,
 ,スター アッパー,,,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper
@@ -620,6 +609,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ダッシュ,,,Dash,,,,,,,,,,,
 ,ダブり → +%d コイン,,,Duplicate → +%d coins,Repetido → +%d monedas,Repetido → +%d moedas,Duplikat → +%d koin,중복 → +%d 코인,重複 → +%d 金幣,重复 → +%d 金币,ซ้ำ → +%d เหรียญ,Doublon → +%d pièces,Doppelt → +%d Münzen,Повтор → +%d монет,Tekrar → +%d jeton
 ,ダメージ %d,,,Damage %d,Daño %d,Dano %d,Damage %d,대미지 %d,傷害 %d,伤害 %d,ดาเมจ %d,Dégâts %d,Schaden %d,Урон %d,Hasar %d
+,チュートリアル,,,Tutorial,Tutorial,Tutorial,Tutorial,튜토리얼,教學,教程,สอนเล่น,Tutoriel,Tutorial,Обучение,Eğitim
+,チュートリアルクリア！ 次は本番だ！,,,Tutorial clear! Now for the real fight!,¡Tutorial completado! ¡Ahora va en serio!,Tutorial concluído! Agora é pra valer!,Tutorial selesai! Sekarang bertarung sungguhan!,튜토리얼 클리어! 이제 실전이다!,教學完成！接下來是實戰！,教程完成！接下来是实战！,ผ่านการสอนแล้ว! ต่อไปของจริง!,Tutoriel terminé ! Place au vrai combat !,Tutorial geschafft! Jetzt wird's ernst!,Обучение пройдено! Теперь настоящий бой!,Eğitim tamam! Sırada gerçek dövüş!
 ,ツタ アッパー,,,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper
 ,ツタ キャッチ,,,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch
 ,ツタ ムチ,,,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip
@@ -808,15 +799,19 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,一度飛んでみたら？ 景色が変わるわよ。,,,Why not try flying? You'll see things differently.,,,,,,,,,,,
 ,上の階で星の光がもれてる…,,,Starlight is leaking from the floor above…,,,,,,,,,,,
 ,上へ…あらしの中心へ向かおう。,,,Up… let's head to the eye of the storm.,,,,,,,,,,,
+,上を押しながら必殺！ 落ちそうな時に使う復帰わざ,,,Hold up + special! Use it to get back when falling,¡Arriba + especial! Úsalo para volver al caer,Cima + especial! Use para voltar ao cair,Tahan atas + spesial! Untuk kembali saat jatuh,위를 누르며 필살! 떨어질 때 쓰는 복귀기,按住上＋必殺！快掉下去時的復歸技,按住上＋必杀！快掉下去时的复归技,กดขึ้น + ท่าพิเศษ! ใช้กลับขึ้นมาตอนจะตก,Haut + spécial ! Pour revenir quand tu tombes,Hoch + Spezial! Damit rettest du dich beim Fallen,Вверх + спецприём! Поможет вернуться при падении,Yukarı + özel! Düşerken geri dönmek için
 ,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
+,下を長おしして、ガード！,,,Hold down to guard!,¡Mantén abajo para cubrirte!,Segure para baixo para defender!,Tahan bawah untuk bertahan!,아래를 길게 눌러 가드!,長按下進行防禦！,长按下进行防御！,กดลงค้างเพื่อป้องกัน!,Maintiens bas pour te protéger !,Halte unten zum Blocken!,Удерживай вниз для защиты!,Korunmak için aşağıyı basılı tut!
 ,二人がかりでおさえこめ！,,,Hold it down together!,,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
 ,二人とも引きよせて まとめてはじく！,,,I'll pull you both in and blast you together!,,,,,,,,,,,
 ,人が足りなくても NPCで すぐ対戦,,,"NPCs fill in, so you battle right away","Los NPC completan, ¡a luchar ya!","NPCs completam, lute já!","NPC mengisi, langsung bertarung!",NPC가 채워줘서 바로 대전!,人數不足由NPC補上，馬上對戰！,人数不足由NPC补上，马上对战！,NPC เติมให้ สู้ได้ทันที!,"Des PNJ complètent, combat immédiat !",NPCs füllen auf – sofort kämpfen!,NPC заполнят места — в бой сразу!,"NPC'ler tamamlar, hemen savaş!"
 ,人だけ,,,Players only,,,,,,,,,,,
+,人形に攻撃を3回当てよう,,,Hit the dummy 3 times,Golpea al muñeco 3 veces,Acerte o boneco 3 vezes,Pukul boneka 3 kali,인형을 3번 공격하자,攻擊木偶3次,攻击木偶3次,โจมตีหุ่น 3 ครั้ง,Frappe le mannequin 3 fois,Triff die Puppe 3-mal,Ударь манекен 3 раза,Kuklaya 3 kez vur
 ,人形のダメージ,,,Dummy damage,Daño del muñeco,Dano do boneco,Damage boneka,인형 대미지,人偶傷害,人偶伤害,ดาเมจหุ่น,Dégâts du mannequin,Puppen-Schaden,Урон манекена,Kukla hasarı
 ,人形の動き,,,Dummy action,Acción del muñeco,Ação do boneco,Aksi boneka,인형 동작,人偶動作,人偶动作,ท่าหุ่น,Action du mannequin,Puppen-Aktion,Действие манекена,Kukla hareketi
+,人形はもうフラフラ！ スマッシュで場外へふっとばせ！,,,The dummy is worn out! Smash it out of the arena!,¡El muñeco está agotado! ¡Sácalo con un smash!,O boneco está fraco! Jogue-o para fora com um smash!,Boneka sudah lemah! Lempar keluar dengan smash!,인형은 이미 비틀비틀! 스매시로 장외로 날려!,木偶快不行了！用重擊打飛出場！,木偶快不行了！用重击打飞出场！,หุ่นอ่อนแรงแล้ว! สแมชให้กระเด็นออกนอกสนาม!,Le mannequin vacille ! Éjecte-le avec un smash !,Die Puppe wankt! Schmettere sie aus der Arena!,Манекен еле стоит! Выбей его с арены!,Kukla sersemledi! Smaçla arenadan at!
 ,人形を攻撃してコンボを練習しよう,,,Hit the dummy to practice combos!,¡Golpea al muñeco para practicar combos!,Bata no boneco para treinar combos!,Pukul boneka untuk latihan kombo!,인형을 때려 콤보를 연습하자!,攻擊人偶練習連擊吧！,攻击人偶练习连击吧！,โจมตีหุ่นเพื่อฝึกคอมโบ!,Frappe le mannequin pour t'entraîner aux combos !,Schlag die Puppe und übe Combos!,Бей манекен и тренируй комбо!,Kombo çalışmak için kuklaya vur!
 ,人数,,,Players,,,,,,,,,,,
 ,今のタイプ,,,Current type,,,,,,,,,,,
@@ -877,6 +872,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,友だちは 作ってもらうものじゃないよ！,,,Friends aren't something you get made for you!,,,,,,,,,,,
 ,友だちを招待（いっしょに遊ぶとコイン+25%）,,,Invite friends (play together for +25% coins),Invitar amigos (juntos: +25% monedas),Convidar amigos (juntos: +25% moedas),Undang teman (bersama: +25% koin),친구 초대 (함께 하면 코인 +25%),邀請好友（一起玩金幣+25%）,邀请好友（一起玩金币+25%）,ชวนเพื่อน (เล่นด้วยกันเหรียญ +25%),Inviter des amis (ensemble : pièces +25%),Freunde einladen (zusammen: +25% Münzen),Пригласить друзей (вместе: +25% монет),Arkadaş davet et (birlikte: +25% jeton)
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
+,同じ向きにすばやく2回で、ダッシュ！,,,Tap the same way twice to dash!,¡Toca 2 veces la misma dirección para correr!,Toque 2 vezes na mesma direção para correr!,Tekan arah sama 2 kali untuk lari cepat!,"같은 방향을 빠르게 2번, 대시!",同方向快按2次衝刺！,同方向快按2次冲刺！,กดทิศเดิมเร็ว ๆ 2 ครั้งเพื่อพุ่ง!,Deux fois la même direction pour foncer !,Zweimal in dieselbe Richtung: Sprint!,Дважды в одну сторону — рывок!,Aynı yöne hızlıca 2 kez: koş!
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
 ,回しげり,,,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick
@@ -886,6 +882,20 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,地われ,,,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack
 ,地下の通路,,,Underground Passage,,,,,,,,,,,
 ,基本の操作,,,Basic controls,,,,,,,,,,,
+,"報酬なし・ランクBP -5 になります。
+あいた席にはNPCが入ります",,,"No rewards and rank BP -5.
+An NPC will take your place","Sin premios y BP de rango -5.
+Un NPC ocupará tu lugar","Sem prêmios e BP de rank -5.
+Um NPC entra no seu lugar","Tanpa hadiah dan BP rank -5.
+NPC akan menggantikanmu","보상 없음, 랭크 BP -5.
+NPC가 대신 들어갑니다","沒有獎勵，排位BP -5。
+NPC會補上你的位置","没有奖励，排位BP -5。
+NPC会补上你的位置","ไม่ได้รางวัล และ BP แรงก์ -5
+NPC จะเล่นแทนคุณ","Pas de récompense, BP de rang -5.
+Un PNJ prendra ta place","Keine Belohnung, Rang-BP -5.
+Ein NPC übernimmt","Без наград, ранг BP -5.
+Ваше место займёт NPC","Ödül yok, rütbe BP -5.
+Yerini bir NPC alır"
 ,報酬コイン +%d,,,Reward coins +%d,Monedas de premio +%d,Moedas de prêmio +%d,Koin hadiah +%d,보상 코인 +%d,獎勵金幣 +%d,奖励金币 +%d,เหรียญรางวัล +%d,Pièces gagnées +%d,Belohnung +%d Münzen,Награда +%d монет,Ödül jetonu +%d
 ,場外へふっとばせ！,,,Launch them off the stage!,,,,,,,,,,,
 ,変異タイプを選ぶ,,,Choose your mutation,,,,,,,,,,,
@@ -908,6 +918,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
 ,奥義はガードできない,,,Ultimates can't be guarded,,,,,,,,,,,
 ,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
+,奥義ゲージがMAX！ 奥義を放て！,,,Ultimate gauge is MAX! Unleash it!,¡Barra definitiva al MAX! ¡Lánzala!,Barra suprema no MAX! Solte!,Gauge ultimate MAX! Lepaskan!,궁극기 게이지 MAX! 발동하라!,奧義量表MAX！釋放奧義！,奥义量表MAX！释放奥义！,เกจอัลติ MAX! ปล่อยเลย!,Jauge ultime au MAX ! Lâche-la !,Ultimate-Leiste MAX! Setz sie ein!,Шкала ульты MAX! Применяй!,Ulti barı MAX! Kullan!
 ,奥義ボタンが使える！,,,Ultimate ready!,,,,,,,,,,,
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
 ,宇宙の力をやどした実験体か。すばらしい！ はなすな、マグネ兵！,,,"A subject holding cosmic power. Wonderful! Don't let go, Magne Troopers!",,,,,,,,,,,
@@ -947,6 +958,7 @@ Flick twice the same way to dash (uses stamina)
 Hold the stick up and press for up moves / recovery
 Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,左スティック … 移動,,,Left stick … Move,,,,,,,,,,,
+,左右に歩いてみよう,,,Walk left and right,Camina a izquierda y derecha,Ande para a esquerda e a direita,Jalan ke kiri dan kanan,좌우로 걸어 보자,試著左右走動,试着左右走动,ลองเดินซ้ายขวา,Marche à gauche et à droite,Lauf nach links und rechts,Походи влево и вправо,Sola ve sağa yürü
 ,巨大な植物園,,,Giant Greenhouse,Invernadero gigante,Estufa gigante,Rumah Kaca Raksasa,거대한 식물원,巨大植物園,巨大植物园,เรือนกระจกยักษ์,Serre géante,Riesiges Gewächshaus,Гигантская оранжерея,Dev Sera
 ,平気だよ！ ぼく、のびて つかまるから！,,,I'm fine! I'll stretch and hold on!,,,,,,,,,,,
 ,引きよせて、はじき飛ばす…これがぼくの力！,,,"Pull in, then blast away… that's my power!",,,,,,,,,,,
@@ -977,6 +989,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,心ある岩,,,A Stone with a Heart,,,,,,,,,,,
 ,必殺 … キャラごとの技（連打で3段）,,,Special … each mutant's own move (3 steps),,,,,,,,,,,
 ,必殺ボタン長押しでタメ攻撃（一部のキャラ）,,,Hold Special for a charge attack (some mutants),,,,,,,,,,,
+,必殺技を使ってみよう,,,Try your special move,Usa tu ataque especial,Use seu golpe especial,Coba jurus spesialmu,필살기를 써 보자,使用必殺技看看,使用必杀技看看,ลองใช้ท่าพิเศษ,Essaie ton coup spécial,Probier deinen Spezialangriff,Попробуй спецприём,Özel hareketini dene
 ,忍び,,,Ninja,Ninja,Ninja,Ninja,닌자,忍者,忍者,นินจา,Ninja,Ninja,Ниндзя,Ninja
 ,怪力,,,Brute,Fuerza bruta,Força bruta,Tenaga raksasa,괴력,怪力,怪力,พลังมหาศาล,Force brute,Urgewalt,Мощь,Kaba kuvvet
 ,戦う,,,Fight,Pelear,Lutar,Bertarung,싸우기,戰鬥,战斗,ต่อสู้,Combat,Kämpfen,Бой,Dövüş
@@ -1029,6 +1042,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,森の主,,,Lord of the Forest,,,,,,,,,,,
 ,森をぬけろ,,,Through the Forest,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
+,横をはじいて、すぐ攻撃！ 強いスマッシュが出る,,,"Flick sideways, then attack for a strong smash!",Toque lateral y ataca: ¡un smash fuerte!,Toque para o lado e ataque: smash forte!,Sentil ke samping lalu serang: smash kuat!,옆으로 튕기고 바로 공격! 강한 스매시!,快推左右後立刻攻擊！打出強力重擊,快推左右后立刻攻击！打出强力重击,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง,Coup sec sur le côté puis attaque : gros smash !,"Kurz zur Seite, dann Angriff: starker Smash!",Резко вбок и сразу атака — мощный удар!,"Yana hızlı it, hemen saldır: güçlü smaç!"
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri

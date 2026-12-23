@@ -1853,6 +1853,18 @@ do
 	check("practice dummy inside", r and math.abs(r.Position.X - pr.center.X) < 65, r and r.Position)
 	check("practice leave", pr:leave(a) and fa.arena == "lobby" and not pr:has(a) and pr:count() == 1 and #pf:GetChildren() == 1)
 	pr:drop(b)
+	pr:drop(b)
+	fi:setArena(fb, LA, LC2, LS2)
+	pr:enter(a); pr:enter(b)
+	da = pr.who[a].dummy
+	T += 5
+	check("tutor start", pr:set(a, "tutor", 1) and fa.solo and fa.meter == 0 and not pr.who[a].max)
+	check("tutor solo", fi:_canHit(fa, da, T) and not fi:_canHit(fa, fb, T) and not fi:_canHit(fb, fa, T))
+	check("tutor ko stage", pr:set(a, "tutor", 3) and da.pct == 220 and pr.who[a].base == 220 and not pr:set(a, "tutor", 9))
+	check("tutor end", pr:set(a, "tutor", 2) and not fa.solo and fi:_canHit(fb, fa, T))
+	pr:set(a, "tutor", 1); pr:leave(a)
+	check("tutor solo cleared", fa.solo == nil)
+	pr:drop(a); pr:drop(b)
 	check("practice drop", pr:count() == 0 and #pf:GetChildren() == 0)
 	pf:Destroy()
 end

@@ -56,7 +56,7 @@ TutorialUI.Steps = {
 	end) },
 	{ id = "dive", text = "ジャンプして、下を押しながら必殺！ 急降下わざ", keys = { "Space", "S", "K" }, touch = { "jump", "stick:90", "special" }, test = used("downSp") },
 	{ id = "ult", text = "奥義ゲージがMAX！ 奥義を放て！", keys = { "L" }, touch = { "burst" }, test = used("ult") },
-	{ id = "ko", text = "人形の%が高い！ スマッシュで場外へふっとばせ！", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, count = 1 },
+	{ id = "ko", text = "人形はもうフラフラ！ スマッシュで場外へふっとばせ！", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, count = 1 },
 }
 
 function TutorialUI.new(ui: any)

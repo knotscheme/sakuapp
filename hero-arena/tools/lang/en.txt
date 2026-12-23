@@ -743,7 +743,6 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 退会する？ || Quit the match?
 つづける || Keep playing
 このステージはクリアになりません。\nロビーにもどります || This stage won't be cleared.\nYou'll go back to the lobby
-この試合の報酬はもらえません。\nあいた席にはNPCが入ります || You won't get this match's rewards.\nAn NPC will take your seat
 途中で退会しました（報酬なし） || You quit the match (no rewards)
 OKを押すとロビーにもどります || Press OK to go back to the lobby
 %sが退会。NPCが入ったよ || %s quit. An NPC took their seat
@@ -1090,3 +1089,18 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 シャドウ兵 || Shadow Trooper
 フレイム兵 || Flame Trooper
 さっきの試合は %d位！ +%d コイン || Your last match: #%d! +%d coins
+チュートリアル || Tutorial
+スキップ || Skip
+左右に歩いてみよう || Walk left and right
+ジャンプ中に、もう1回ジャンプ！ || Jump again in mid-air!
+人形に攻撃を3回当てよう || Hit the dummy 3 times
+横をはじいて、すぐ攻撃！ 強いスマッシュが出る || Flick sideways, then attack for a strong smash!
+必殺技を使ってみよう || Try your special move
+上を押しながら必殺！ 落ちそうな時に使う復帰わざ || Hold up + special! Use it to get back when falling
+下を長おしして、ガード！ || Hold down to guard!
+同じ向きにすばやく2回で、ダッシュ！ || Tap the same way twice to dash!
+ジャンプして、下を押しながら必殺！ 急降下わざ || Jump, then hold down + special: a dive attack!
+奥義ゲージがMAX！ 奥義を放て！ || Ultimate gauge is MAX! Unleash it!
+人形はもうフラフラ！ スマッシュで場外へふっとばせ！ || The dummy is worn out! Smash it out of the arena!
+チュートリアルクリア！ 次は本番だ！ || Tutorial clear! Now for the real fight!
+報酬なし・ランクBP -5 になります。\nあいた席にはNPCが入ります || No rewards and rank BP -5.\nAn NPC will take your place

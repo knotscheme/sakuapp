@@ -177,6 +177,9 @@ function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage:
 	f.lastHitBy = nil
 	f.out = false
 	self.dirty[arena] = true
+	if (self :: any).onArena then
+		(self :: any).onArena(f)
+	end
 end
 
 function FighterService:setJob(f: Fighter, job: string)
@@ -958,6 +961,10 @@ function FighterService:_canHit(att: Fighter, vic: Fighter, now: number): boolea
 	-- 練習人形は 持ち主とだけ たたかう
 	local va, aa = vic :: any, att :: any
 	if (va.owner and va.owner ~= att) or (aa.owner and aa.owner ~= vic) then
+		return false
+	end
+	-- チュートリアル中の 人は じぶんの 人形とだけ
+	if (va.solo and aa.owner ~= vic) or (aa.solo and va.owner ~= att) then
 		return false
 	end
 	local rb = va.raidBoss

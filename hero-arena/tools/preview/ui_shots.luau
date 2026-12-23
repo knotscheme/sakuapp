@@ -84,5 +84,14 @@ ui:setMode("match")
 ui:setPractice(true)
 ui.practice:hit(8) ui.practice:hit(9) ui.practice:hit(12)
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 0, stocks = 3, meter = 100 }, { id = -5, name = "練習人形", job = "rock", pct = 50, stocks = 3, meter = 0, bot = true, dummy = true, owner = 1 }, { id = 2, name = "さくら", job = "flame", pct = 31, stocks = 3, meter = 100 } })
+--@tutorial
+ui:setMode("lobby")
+ui.tutorial.pending = true
+ui:setMode("match")
+ui:setPractice(true)
+ui.tutorial.step = 4
+ui.tutorial:_show()
 --@emote
+ui:setMode("lobby")
+ui:setMode("match")
 ui:closeAll()
