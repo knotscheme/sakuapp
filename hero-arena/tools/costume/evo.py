@@ -136,22 +136,29 @@ def cape(K, w, L, z0, back, th=.055):
     c = lambda q, nn: lerp(BK, CR, (.3 - q.y) * .5); o = K.add(CHEST, bm, c, 'cloth'); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = th; K.apply(o); K.paint(o, c)
 
 
-def scythe(K, x, y, z, sc=1, yaw=62):
+def scythe(K, x, y, z, sc=1, yaw=62, part=CHEST):
     """せなかの 大鎌（よこから 見ても 形が わかる むき）"""
     M = yz(x, y, z, 0, yaw, 0) @ Matrix.Rotation(math.radians(16), 4, 'Z') @ Matrix.Diagonal((sc, sc, sc, 1)); p = lambda a, b: M @ V((a, b, 0))
-    K.tube(CHEST, [p(.1, -2.0), p(-.06, -1.0), p(.05, 0), p(-.03, 1.0), p(.04, 1.75)], .075 * sc, rgb('2a1a1c'), 'wood', seg=7)
-    for b in (-1.95, -.5, .5, 1.55): K.ring(CHEST, p(0, b), .1 * sc, .035 * sc, BONE, seg=10, rs=5)
-    K.rock(CHEST, p(.04, 1.7), .2 * sc, BONE, 'metal', npts=14)
+    K.tube(part, [p(.1, -2.0), p(-.06, -1.0), p(.05, 0), p(-.03, 1.0), p(.04, 1.75)], .075 * sc, rgb('2a1a1c'), 'wood', seg=7)
+    for b in (-1.95, -.5, .5, 1.55): K.ring(part, p(0, b), .1 * sc, .035 * sc, BONE, seg=10, rs=5)
+    K.rock(part, p(.04, 1.7), .2 * sc, BONE, 'metal', npts=14)
     out = [(.05, 1.88), (-.5, 1.98), (-1.1, 1.82), (-1.62, 1.4), (-1.98, .72)]; inn = [(-1.52, 1.1), (-1.02, 1.42), (-.48, 1.54), (.05, 1.5)]
-    K.slab(CHEST, out + inn, .09, rgb('33242a'), 'metal', M, bevel=.02)
+    K.slab(part, out + inn, .09, rgb('33242a'), 'metal', M, bevel=.02)
     e = [(-1.98, .72), (-1.52, 1.1), (-1.02, 1.42), (-.48, 1.54), (.0, 1.5)]
-    K.slab(CHEST, e + [(-.48, 1.65), (-1.05, 1.54), (-1.56, 1.22)], .125, 1, 'metal', M, bevel=0, neon=True)
-    K.horn(CHEST, p(.1, 1.72), p(.62, 1.95), .11 * sc, BONE, 'metal', bend=(0, .04, 0), n=4, seg=6)
+    K.slab(part, e + [(-.48, 1.65), (-1.05, 1.54), (-1.56, 1.22)], .125, 1, 'metal', M, bevel=0, neon=True)
+    K.horn(part, p(.1, 1.72), p(.62, 1.95), .11 * sc, BONE, 'metal', bend=(0, .04, 0), n=4, seg=6)
+
+
+def evofx(K):
+    """わざで ふりまわす 大鎌（ひとつだけ）"""
+    scythe(K, 0, 0, 0, 1, 0, 'Scythe')
 
 
 def reaper(K):
     with swap(AKA): shadow(K)
-    K.objs[CHEST] = [o for o in K.objs[CHEST] if not (o['kind'] == 'cloth' and max(v.co.z for v in o.data.vertices) > 1)]   # もとの 長い えりまきは はずす
+    old = [o for o in K.objs[CHEST] if o['kind'] == 'cloth' and max(v.co.z for v in o.data.vertices) > 1]   # もとの 長い えりまきは はずす
+    K.objs[CHEST] = [o for o in K.objs[CHEST] if o not in old]
+    for o in old: bpy.data.objects.remove(o)
     # がいこつの 面
     K.slab(HEAD, [(-.3, .34), (0, .42), (.3, .34), (.38, .08), (.3, -.12), (.2, -.16), (.17, -.4), (0, -.46), (-.17, -.4), (-.2, -.16), (-.3, -.12), (-.38, .08)], .16, BONE, 'metal', Matrix.Translation((0, 1.68, -.44)) @ Euler((.06, 0, 0)).to_matrix().to_4x4(), bevel=.05)
     for x in (1, -1): K.slab(HEAD, [(-.13, .02), (.0, .1), (.13, .07), (.1, -.08), (-.06, -.1)][::x], .19, rgb('0a0508'), 'skin', Matrix.Translation((x * .17, 1.7, -.45)) @ Matrix.Diagonal((x, 1, 1, 1)), bevel=.01)
@@ -194,4 +201,4 @@ def g_reaper(K):
     scythe(K, .1, .6, 1.2, 1.3, 78)
 
 
-EVO = {'beast2': (kingwolf, 'a9dcff'), 'flame2': (bluedemon, '7fe4ff'), 'shadow2': (reaper, 'ff2a3c'), 'g_beast2': (g_kingwolf, 'a9dcff'), 'g_flame2': (g_bluedemon, '7fe4ff'), 'g_shadow2': (g_reaper, 'ff2a3c')}
+EVO = {'evofx': (evofx, 'ff2a3c'), 'beast2': (kingwolf, 'a9dcff'), 'flame2': (bluedemon, '7fe4ff'), 'shadow2': (reaper, 'ff2a3c'), 'g_beast2': (g_kingwolf, 'a9dcff'), 'g_flame2': (g_bluedemon, '7fe4ff'), 'g_shadow2': (g_reaper, 'ff2a3c')}
