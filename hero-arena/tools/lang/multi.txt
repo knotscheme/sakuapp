@@ -451,6 +451,7 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 味方 || Aliado || Aliado || Teman || 아군 || 隊友 || 队友 || เพื่อน || Allié || Verbündet || Союзник || Müttefik
 押すとこのチームへ || Toca para unirte || Toque para entrar || Ketuk untuk gabung || 눌러서 이 팀으로 || 點擊加入此隊 || 点击加入此队 || แตะเพื่อเข้าทีมนี้ || Touche pour rejoindre || Tippen zum Beitreten || Нажми, чтобы перейти || Katılmak için dokun
 そのチームはいっぱいです || Ese equipo está lleno || Esse time está cheio || Tim itu penuh || 그 팀은 가득 찼어요 || 該隊已滿 || 该队已满 || ทีมนั้นเต็มแล้ว || Cette équipe est complète || Das Team ist voll || Команда заполнена || O takım dolu
+受け取り済み || Recibido || Recebido || Sudah diambil || 받음 || 已領取 || 已领取 || รับแล้ว || Reçu || Erhalten || Получено || Alındı
 熟練度 || Maestría || Maestria || Penguasaan || 숙련도 || 熟練度 || 熟练度 || ความชำนาญ || Maîtrise || Meisterschaft || Мастерство || Ustalık
 シルバーカラー || Color plata || Cor prata || Warna perak || 실버 컬러 || 銀色外觀 || 银色外观 || สีเงิน || Couleur argent || Silberfarbe || Серебряный цвет || Gümüş renk
 ゴールドカラー || Color oro || Cor ouro || Warna emas || 골드 컬러 || 金色外觀 || 金色外观 || สีทอง || Couleur or || Goldfarbe || Золотой цвет || Altın renk
