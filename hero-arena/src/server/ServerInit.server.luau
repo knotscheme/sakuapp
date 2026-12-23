@@ -217,8 +217,8 @@ match = MatchService.new({
 					data:save(plr)
 				end)
 				net:fire(plr, "ProfileChanged", { Diamonds = p.Diamonds, OwnedJobs = p.OwnedJobs, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH })
-				guide(plr, "story")
 			end
+			guide(plr, "story")
 		end
 		return res
 	end,
@@ -542,7 +542,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -1389,6 +1389,16 @@ net:on("GuideStart", function(plr, job: string)
 	return { ok = true, profile = profileView(p) }
 end)
 
+-- オープニングを さいごまで 見た（スキップも ふくむ）
+net:on("IntroDone", function(plr)
+	local p = data:get(plr)
+	if p and not p.Intro then
+		p.Intro = true
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
+end)
+
 -- さいごの 案内（友だちを さそう 画面を ひらいた）
 net:on("GuideFriend", function(plr)
 	local ok = guide(plr, "friend")
@@ -1419,6 +1429,7 @@ end)
 -- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータント ぜんぶ かいほう
 local CODES: { [string]: string } = {
 	["MUTANT-ALL-OPEN"] = "ALL_JOBS",
+	["HAJIMETE"] = "GUIDE", -- 持ち主だけ：はじめての 人の ながれを もう一度 ためす
 }
 net:on("RedeemCode", function(plr, code: string)
 	local p = data:get(plr)
@@ -1427,6 +1438,11 @@ net:on("RedeemCode", function(plr, code: string)
 	end
 	local key = string.upper((code:gsub("%s", "")))
 	local kind = CODES[key]
+	if kind == "GUIDE" and (plr.UserId == game.CreatorId or plr.UserId == 11694137373) then
+		p.Guide, p.GuideJob, p.Intro = 0, "", false
+		data:markDirty(plr)
+		return { ok = true, kind = kind }
+	end
 	if kind == "ALL_JOBS" then
 		local n = 0
 		for _, j in JobConfig.List do

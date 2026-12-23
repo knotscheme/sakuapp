@@ -38,6 +38,7 @@ export type Profile = {
 	OwnedNumbers: { [string]: boolean },
 	Tutorial: boolean,
 	Guide: number,
+	Intro: boolean,
 	GuideJob: string,
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	StoryHard: { [string]: number }, -- おなじく ハード
@@ -95,6 +96,7 @@ function DataService.defaultProfile(): Profile
 		OwnedNumbers = { classic = true },
 		Tutorial = false,
 		Guide = 0,
+		Intro = false,
 		GuideJob = "",
 		Story = {},
 		StoryHard = {},
@@ -183,6 +185,7 @@ function DataService.migrate(raw: any): Profile
 	p.Guide = math.floor(num(raw.Guide, old and GuideConfig.Done or 0, 0, GuideConfig.Done))
 	p.GuideJob = if typeof(raw.GuideJob) == "string" and JobConfig.get(raw.GuideJob) then raw.GuideJob else ""
 	p.Tutorial = raw.Tutorial == true or p.Guide > 0
+	p.Intro = raw.Intro == true -- オープニングを 見た（まえから いる 人にも 1回は 流す）
 	if typeof(raw.Quests) == "table" then
 		for id, v in raw.Quests do
 			if v == true and QuestConfig.get(id) then

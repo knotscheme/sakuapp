@@ -6,7 +6,8 @@ mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pos
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
-       'local __LP = setmetatable({ UserId = 1, Name = "Tester", DisplayName = "Tester", Character = nil, CharacterAdded = Instance.new("BindableEvent").Event, SetAttribute = function() end, GetAttribute = function() return nil end, GetAttributeChangedSignal = function() return Instance.new("BindableEvent").Event end }, { __index = function(t, k) if k == "WaitForChild" or k == "FindFirstChild" then return function(_, n) if n == "PlayerGui" then return __PG end return nil end end return nil end })']
+       'local __AT = Instance.new("Folder")',
+       'local __LP = setmetatable({ UserId = 1, Name = "Tester", DisplayName = "Tester", Character = nil, CharacterAdded = Instance.new("BindableEvent").Event, SetAttribute = function(_, k, v) __AT:SetAttribute(k, v) end, GetAttribute = function(_, k) return __AT:GetAttribute(k) end, GetAttributeChangedSignal = function(_, k) return __AT:GetAttributeChangedSignal(k) end }, { __index = function(t, k) if k == "WaitForChild" or k == "FindFirstChild" then return function(_, n) if n == "PlayerGui" then return __PG end return nil end end return nil end })']
 # 画面に さわらない 大きな データは 保存した 版の 中の ものを そのまま つかう（1つの スクリプトは 1MB まで）
 PLACE = ['PoseKeys', 'PoseTypes']
 for n in mods:

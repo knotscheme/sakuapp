@@ -1579,3 +1579,4 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 もどる || Back
 音楽 || Music
 あとで || Later
+入りなおすと、はじめての人の流れを試せるよ || Rejoin to try the beginner flow

@@ -1120,6 +1120,43 @@ end)
 -- ClientInit を まるごと（起動の じゅんばん バグを みつける）
 local cctx
 try("ClientInit runs", function() cctx = __req("ClientInit") end)
+-- トップメニュー →（HA_Go）→ オープニング：まえから いる 人も 1回だけ
+try("opening from the top menu", function()
+	local old, asked = __fakeNet.invoke, {}
+	__fakeNet.invoke = function(_, n)
+		table.insert(asked, n)
+		if n == "GetProfile" then
+			return { ok = true, profile = { Coins = 5, Guide = 8, Intro = false, Tutorial = true, Settings = { Music = true, Shake = true }, Stats = { Matches = 3, Wins = 0, KOs = 0 } } }
+		end
+		return { ok = n == "IntroDone", err = "FAKE" }
+	end
+	local t0 = os.clock()
+	while not __LP:GetAttribute("HA_Ready") and os.clock() - t0 < 12 do task.wait(0.1) end
+	assert(cctx.state.profile and cctx.state.profile.Guide == 8, "profile")
+	local I = cctx.ui.intro
+	assert(not I.on, "waits for the button")
+	__LP:SetAttribute("HA_Go", true)
+	task.wait(0.3)
+	assert(I.on and I.gui.Enabled, "opening starts")
+	I.skipping = true
+	t0 = os.clock()
+	while not I.card.Visible and os.clock() - t0 < 8 do task.wait(0.1) end
+	I.chosen = "magnet"
+	t0 = os.clock()
+	task.wait(0.3); I.skipping = true
+	while I.on and os.clock() - t0 < 6 do task.wait(0.1) end
+	assert(not I.on and cctx.state.profile.Intro == true and table.find(asked, "IntroDone"), "ends and remembers")
+	assert(not table.find(asked, "GuideStart"), "old players keep their progress")
+	-- 2回目は ながさない。メニューの「見る」なら ながす
+	__LP:SetAttribute("HA_Go", nil); __LP:SetAttribute("HA_Go", true); task.wait(0.3)
+	assert(not I.on, "only once")
+	__LP:SetAttribute("HA_Replay", true); __LP:SetAttribute("HA_Go", nil); __LP:SetAttribute("HA_Go", true); task.wait(0.3)
+	assert(I.on, "replay")
+	I.skipping = true; task.wait(1.5); I.chosen = "beast"; task.wait(0.3); I.skipping = true
+	t0 = os.clock(); while I.on and os.clock() - t0 < 6 do task.wait(0.1) end
+	__LP:SetAttribute("HA_Replay", nil)
+	__fakeNet.invoke = old
+end)
 if cctx then
 	local H = __fakeNet.handlers
 	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "PowerEnd", "Emote" } do

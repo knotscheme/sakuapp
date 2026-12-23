@@ -1292,7 +1292,7 @@ local function topGo()
 	end
 	local prof = ctx.state.profile
 	local first = prof ~= nil and prof.Guide == 0
-	if not first and not player:GetAttribute("HA_Replay") then
+	if prof == nil or (not first and prof.Intro ~= false and not player:GetAttribute("HA_Replay")) then
 		ui:introTitle()
 		ui.guide.live = true
 		ui.guide:refresh()
@@ -1303,6 +1303,10 @@ local function topGo()
 	end
 	ui.intro:play(function(job: string)
 		ui.guide.live = true
+		if prof then
+			prof.Intro = true
+		end
+		net:invoke("IntroDone")
 		if not first then
 			ui.guide:refresh()
 			return

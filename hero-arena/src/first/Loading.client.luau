@@ -73,11 +73,11 @@ local keySc = new("UIScale", { Scale = 1.02 }, key)
 -- 左を 暗く（文字を 見やすく）
 local side = new("Frame", { Size = UDim2.fromScale(0.62, 1), BackgroundColor3 = Color3.fromRGB(8, 4, 18), BorderSizePixel = 0, ZIndex = 11 }, menu)
 new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(0.5, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, side)
-local col = new("Frame", { Size = UDim2.fromOffset(420, 560), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.035, 0, 0.5, 0), BackgroundTransparency = 1, ZIndex = 12 }, menu)
+local col = new("Frame", { Size = UDim2.fromOffset(420, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.21, 0.55), BackgroundTransparency = 1, ZIndex = 12 }, menu)
 local colSc = new("UIScale", {}, col)
-local logo = new("Frame", { Size = UDim2.fromOffset(620, 276), Position = UDim2.fromOffset(-62, -30), BackgroundTransparency = 1, ZIndex = 12 }, col)
+local logo = new("Frame", { Size = UDim2.fromOffset(500, 222), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), BackgroundTransparency = 1, ZIndex = 12 }, col)
 new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = BANNER, ScaleType = Enum.ScaleType.Fit, Rotation = -2, ZIndex = 12 }, logo)
-new("TextLabel", { Size = UDim2.fromScale(0.6, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), BackgroundTransparency = 1, Text = "MUTANT BRAWL", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(120, 40, 200), Rotation = -2, ZIndex = 13 }, logo)
+new("TextLabel", { Size = UDim2.fromScale(0.52, 0.26), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.415), BackgroundTransparency = 1, Text = "MUTANT BRAWL", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(120, 40, 200), Rotation = -2, ZIndex = 13 }, logo)
 new("TextLabel", { Size = UDim2.fromScale(0.42, 0.1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), BackgroundTransparency = 1, Text = "ミュータント・ブロウル", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(40, 20, 60), Rotation = -2, ZIndex = 13 }, logo)
 
 local function plate(parent: Instance, text: string, img: string, props: { [string]: any }): (any, any, any)
@@ -99,11 +99,11 @@ local function plate(parent: Instance, text: string, img: string, props: { [stri
 	return b, l, sc
 end
 local home = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 12 }, col)
-local play, _, playSc = plate(home, "プレイ", B_PLAY, { Size = UDim2.fromOffset(360, 112), Position = UDim2.fromOffset(20, 252) })
-local setB = plate(home, "設定", B_SET, { Size = UDim2.fromOffset(270, 82), Position = UDim2.fromOffset(20, 384) })
+local play, _, playSc = plate(home, "プレイ", B_PLAY, { Size = UDim2.fromOffset(360, 108), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 252) })
+local setB = plate(home, "設定", B_SET, { Size = UDim2.fromOffset(290, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 378) })
 
 -- 設定（音楽・ゆれ・オープニング）。かえた 分は ClientInit が 保存する
-local set = new("Frame", { Size = UDim2.fromOffset(410, 316), Position = UDim2.fromOffset(4, 232), BackgroundColor3 = Color3.fromRGB(35, 18, 60), BackgroundTransparency = 0.06, Visible = false, ZIndex = 12 }, col)
+local set = new("Frame", { Size = UDim2.fromOffset(410, 316), Position = UDim2.fromOffset(5, 220), BackgroundColor3 = Color3.fromRGB(35, 18, 60), BackgroundTransparency = 0.06, Visible = false, ZIndex = 12 }, col)
 new("UICorner", { CornerRadius = UDim.new(0, 16) }, set)
 new("UIStroke", { Thickness = 4, Color = INK }, set)
 local function row(y: number, text: string, attr: string)
@@ -149,12 +149,17 @@ for i = 1, 16 do
 end
 
 local function fit()
-	local cam = workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1000, 600)
-	colSc.Scale = math.clamp(math.min(vp.Y / 600, vp.X / 980), 0.45, 1.5)
+	local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1000, 600)
+	colSc.Scale = math.clamp(math.min(vp.Y / 600, vp.X / 1250), 0.4, 1.5)
+	-- 左の 空いて いる ところの まん中（せまい 画面では 端から はみ出さない）
+	col.Position = UDim2.new(0, math.max(vp.X * 0.21, 255 * colSc.Scale + 10), 0.55, 0)
 	tsc.Scale = math.clamp(math.min(vp.Y / 620, vp.X / 900), 0.45, 1.2)
 end
 fit()
+-- 画面の 大きさが きまる・かわる たびに あわせる
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+end
 gui.Parent = player:WaitForChild("PlayerGui")
 
 -- 絵が とどいたら ふわっと 出す

@@ -2325,7 +2325,7 @@ function UI:_buildSettings()
 		if res and res.ok then
 			box.Text = ""
 			self.ctx.fx:play("cheer", 1, 0.8)
-			self:notice("ミュータントが全部使えるようになった！", Art.UI.ic.dna)
+			self:notice(res.kind == "GUIDE" and "入りなおすと、はじめての人の流れを試せるよ" or "ミュータントが全部使えるようになった！", Art.UI.ic.dna)
 		else
 			self:notice(res and res.err == "BAD_CODE" and "そのコードは使えないよ" or "読みこみ中… 少し待ってね")
 		end

@@ -95,6 +95,7 @@ local Defs: { [string]: Def } = {
 	SetShake = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
 	TutorialDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 	GuideStart = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } },
+	IntroDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 	GuideFriend = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 	DoEmote = { kind = "function", dir = "c2s", args = { A.str(12) }, rate = { 3, 1 } },
 	ClaimQuest = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 1 } },
