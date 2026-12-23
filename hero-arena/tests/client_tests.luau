@@ -925,6 +925,9 @@ if ui then
 		pr.OwnedEvo, pr.EvoOn, pr.Skins, pr.SkinOn = { shadow = true }, {}, { moon = true }, { shadow = "moon" }
 		ui:refreshEvo()
 		assert(ui.jobCards.shadow.evoBtn.Text == "月影", "card")
+		local ArtT = require(game:GetService("ReplicatedStorage").Shared.Art)
+		assert(ui.jobArt.shadow.Image == ArtT.Skin.moon and ui.jobArt.beast.Image == (ArtT.Char.beast), "card picture follows the look")
+		assert(ArtT.look("beast", false) == ArtT.Char.beast and ArtT.look("beast", true) == (ArtT.Evo.beast or ArtT.Char.beast) and ArtT.look("shadow", "moong") == ArtT.Skin.moong, "look")
 		ui.avatar:open("moon")
 		assert(ui.avatar.job == "shadow" and ui.avatar.buy.Text == "ノーマルに戻す" and ui.avatar:_look() == "moon", "avatar skin")
 		ui.avatar:select("moong")

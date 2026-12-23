@@ -879,6 +879,8 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		local tag = label(c, { Size = UDim2.fromOffset(96, 18), Position = UDim2.new(1, -104, 0, 166), Text = "あなた", Font = JP2, TextColor3 = YELLOW, ZIndex = Z + 1 })
 		tag.TextStrokeTransparency = 0.2
 	end
+	self.jobArt = self.jobArt or {}
+	self.jobArt[j.Id] = artImg
 	-- タイプの アイコン（左上）
 	image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(-8, -10), ZIndex = Z + 2, Rotation = -8 })
 	-- 名前の 帯
@@ -1043,6 +1045,11 @@ function UI:refreshEvo()
 			local sk: any = EvoConfig.skin(on)
 			b.Text = sk and sk.Short or on and "進化中" or #EvoConfig.looks(p, id) > 1 and "ノーマル" or "進化を見る"
 			b.BackgroundColor3 = sk and rgb(60, 120, 220) or on and rgb(255, 170, 30) or PURPLE
+			-- 進化・スキンを つけて いる あいだは イラストも その 姿
+			local pic = (self.jobArt or {})[id]
+			if pic then
+				pic.Image = Art.look(id, on)
+			end
 		end
 	end
 	if self.typeWin.Visible then
