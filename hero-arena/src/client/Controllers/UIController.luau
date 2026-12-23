@@ -481,11 +481,20 @@ function UI:_buildMenu()
 	end)
 
 	-------------------------------------------------- スマホの 下：アバターショップへ すぐ 行く ボタン
-	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(68, 72), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 2, 0, 80), BackgroundColor3 = Style.PANEL, AutoButtonColor = true }, m)
-	corner(ab, 14)
-	stroke(ab, 3, rgb(230, 50, 90))
-	image(ab, Art.UI.ic.dna, { Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3) })
-	label(ab, { Size = UDim2.new(1, -4, 0, 20), Position = UDim2.new(0, 2, 1, -23), Text = "アバター" })
+	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(92, 104), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -4, 0, 72), BackgroundTransparency = 1, AutoButtonColor = false }, m)
+	image(ab, Art.UI.ic.avatar, { Size = UDim2.fromOffset(92, 92) })
+	local at = label(ab, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), Text = "アバター", TextStrokeTransparency = 1, ZIndex = 2 })
+	new("UIStroke", { Thickness = 3, Color = INK }, at)
+	local asc = new("UIScale", {}, ab)
+	ab.MouseButton1Down:Connect(function()
+		asc.Scale = 0.9
+	end)
+	ab.MouseButton1Up:Connect(function()
+		asc.Scale = 1
+	end)
+	ab.MouseLeave:Connect(function()
+		asc.Scale = 1
+	end)
 	ab.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:openAvatar()
@@ -4159,7 +4168,7 @@ function UI:setMode(mode: string)
 	end
 	-- KO の おしらせ：ロビーでは スマホアイコン（右上）の 下に
 	if self.feed then
-		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 156 or self.top)
+		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 172 or self.top)
 	end
 	self:setMyRoom(self.myRoom)
 end

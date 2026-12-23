@@ -161,6 +161,7 @@ local Art = {
 		aura = "rbxassetid://133241528187514",
 		warn = "rbxassetid://114168165958829",
 		dummy = "rbxassetid://114049347977318",
+		avatar = "rbxassetid://138402266610702", -- アバターショップの ボタン
 		power = "rbxassetid://74366520304610", -- 変身中
 		wait = "rbxassetid://76535797182060",
 		ko = "rbxassetid://110657091223222",

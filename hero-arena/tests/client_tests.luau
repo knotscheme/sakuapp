@@ -1570,6 +1570,7 @@ try("coin and diamond bars top right", function()
 	assert(u.diamond.topFrame.Position.Y.Offset == 0)
 	-- スマホの 下の アバターショップ ボタン（へやに いる ときは パネルに ゆずる）
 	assert(u.avatarBtn.Visible and u.avatarBtn:IsDescendantOf(u.menu) and u.avatarBtn.Position.Y.Offset > 62)
+	assert(string.match(u.avatarBtn:FindFirstChildOfClass("ImageLabel").Image, "^rbxassetid://%d+$"), "avatar picture")
 	-- 変身の 表示が ほかの 表示に かさならない
 	u:setMode("match")
 	u.farm:startMatch()
