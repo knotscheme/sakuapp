@@ -17,6 +17,7 @@ local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("Cosme
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
+local Gear = require(Shared:WaitForChild("Gear"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
@@ -30,6 +31,7 @@ local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
 local EventUI = require(script.Parent:WaitForChild("EventUI"))
 local ResultUI = require(script.Parent:WaitForChild("ResultUI"))
 local WeekUI = require(script.Parent:WaitForChild("WeekUI"))
+local AdminUI = require(script.Parent:WaitForChild("AdminUI"))
 local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
@@ -186,7 +188,7 @@ function UI.new(ctx: any)
 	self.guide = GuideUI.new(self)
 	self.intro = IntroUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -213,6 +215,7 @@ function UI.new(ctx: any)
 		[self.event.win] = rgb(255, 70, 70),
 		[self.rankWin] = rgb(255, 220, 80),
 		[self.week.win] = rgb(255, 220, 80),
+		[self.admin.win] = rgb(255, 90, 110),
 	} do
 		Style.accent(w, col)
 	end
@@ -809,7 +812,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.mastery and self.mastery.win, self.pass and self.pass.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win } do
 		if w then
 			w.Visible = false
 		end
@@ -2300,6 +2303,15 @@ end
 function UI:_buildSettings()
 	local win, body = Style.window(self.gui, "設定", 460, 452, Art.Icon.gear)
 	self.setWin = win
+	-- 管理者だけ：設定の 見出しの 右に「管理者メニュー」
+	self.admin = AdminUI.new(self)
+	local ab = button(win, "管理者メニュー", rgb(200, 44, 66), { Size = UDim2.fromOffset(212, 40), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -52, 0, -16), ZIndex = 44, Visible = false })
+	ab.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:closeAll()
+		self.admin:open()
+	end)
+	self.adminBtn = ab
 	Style.icon(label(body, { Size = UDim2.fromOffset(180, 36), Position = UDim2.fromOffset(10, 14), Text = "BGM", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.music)
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
 	mb.Activated:Connect(function()
@@ -3833,7 +3845,7 @@ function UI:_teamMark(f: any)
 	if not head or head:FindFirstChild("HA_Team") then
 		return
 	end
-	local bb = new("BillboardGui", { Name = "HA_Team", Size = UDim2.fromOffset(90, 44), StudsOffset = Vector3.new(0, 3.2, 0), AlwaysOnTop = true }, head)
+	local bb = new("BillboardGui", { Name = "HA_Team", Size = UDim2.fromOffset(90, 44), StudsOffsetWorldSpace = Vector3.new(0, Gear.headY(head.Parent) + 3.2, 0), AlwaysOnTop = true, Adornee = head.Parent:FindFirstChild("HumanoidRootPart") or head }, head)
 	local ally = f.team == self.fightTeam
 	local t = label(bb, { Size = UDim2.fromScale(1, 1), Text = ally and Lang.t("味方") .. "\n▼" or "▼", TextColor3 = col:Lerp(Color3.new(1, 1, 1), 0.25), TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 3, Color = INK }, t)
@@ -4225,7 +4237,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end

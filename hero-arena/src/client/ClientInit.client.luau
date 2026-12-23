@@ -13,6 +13,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
+local Gear = require(Shared:WaitForChild("Gear"))
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local FX = require(Controllers:WaitForChild("FXController"))
@@ -602,6 +603,10 @@ function ctx:setMusic(on: boolean)
 	net:invoke("SetMusic", on)
 end
 
+function ctx:adminDo(act: string, a: string?, all: boolean?)
+	return net:invoke("AdminDo", act, a, all)
+end
+
 function ctx:redeemCode(code: string)
 	return net:invoke("RedeemCode", code)
 end
@@ -1168,6 +1173,91 @@ net:on("MyRoom", function(info: any)
 	ui:setMyRoom(info)
 end)
 
+-- 管理者：メニューの ボタン・拡声器（画面の おび ＋ チャット）・イベントの 見た目
+do
+	local AdminFX = require(Controllers:WaitForChild("AdminFX"))
+	local TextChatService = game:GetService("TextChatService")
+	local function mine()
+		ui.adminBtn.Visible = player:GetAttribute("HA_Admin") == true
+	end
+	player:GetAttributeChangedSignal("HA_Admin"):Connect(mine)
+	mine()
+	net:on("AdminSay", function(info: any)
+		if typeof(info) ~= "table" then
+			return
+		end
+		ui.admin:say(info)
+		pcall(function()
+			local function esc(s: any): string
+				return (string.gsub(tostring(s), "[&<>\"']", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }))
+			end
+			local ch = TextChatService:WaitForChild("TextChannels", 5):WaitForChild("RBXGeneral", 5)
+			ch:DisplaySystemMessage(('<font color="#FFD66E"><b>[ADMIN] %s</b></font>  %s'):format(esc(info.n), esc(info.m)))
+		end)
+	end)
+	net:on("Drops", function(list: any)
+		AdminFX.drops(list, function(n: string)
+			ctx.fx:play(n, 1, 0.8)
+		end)
+	end)
+	net:on("DropGot", function(list: any)
+		if AdminFX.got(list, player.UserId) > 0 then
+			ctx.fx:play("coin", 1.25, 0.7)
+		end
+	end)
+	net:on("AdminFire", function()
+		AdminFX.fireworks(function(n: string, p: number, v: number)
+			ctx.fx:play(n, p, v)
+		end)
+	end)
+	-- クラブタイム：光・曲・みんなの ダンス（ロビーに いる あいだだけ）
+	local ClubFX = require(Controllers:WaitForChild("ClubFX"))
+	local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+	local function inLobby(char: any): boolean
+		local r = char and char:FindFirstChild("HumanoidRootPart")
+		local d = r and r.Position - StageConfig.LobbyCenter
+		return d and math.abs(d.X) < 170 and d.Y > -50 and d.Y < 110 and math.abs(d.Z) < 60
+	end
+	local scan = 0
+	game:GetService("RunService").Heartbeat:Connect(function()
+		if ClubFX.left() <= 0 and not ClubFX.on() then
+			return
+		end
+		local snd = ctx.fx.bgm
+		local on = ClubFX.step(inLobby(player.Character), snd and snd.IsPlaying and snd.PlaybackLoudness / 350 or nil)
+		ctx.fx:party(on)
+		if on and os.clock() - scan < 0.4 then
+			return
+		end
+		scan = os.clock()
+		local list: { [Model]: number } = {}
+		if on then
+			for _, plr in Players:GetPlayers() do
+				if inLobby(plr.Character) then
+					list[plr.Character :: Model] = plr.UserId % 5
+				end
+			end
+			for i, c in game:GetService("CollectionService"):GetTagged(Mutation.WORN) do
+				if c:IsA("Model") and not list[c] and c:IsDescendantOf(workspace) and inLobby(c) then
+					list[c] = i % 5
+				end
+			end
+		end
+		Pose.dance(list, ClubFX.beat)
+	end)
+	-- 管理者の 発言には チャットでも しるし
+	pcall(function()
+		TextChatService.OnIncomingMessage = function(m: any)
+			local who = m.TextSource and Players:GetPlayerByUserId(m.TextSource.UserId)
+			if who and who:GetAttribute("HA_Admin") == true then
+				local pr = Instance.new("TextChatMessageProperties")
+				pr.PrefixText = '<font color="#FFD66E"><b>[ADMIN]</b></font> ' .. m.PrefixText
+				return pr
+			end
+			return nil
+		end
+	end)
+end
 net:on("WeekResult", function(r: any)
 	ui.week:push(r)
 end)
@@ -1223,7 +1313,7 @@ net:on("Notice", function(text: any)
 		-- 名前などが 入る 文（プレイヤーの 言語で）
 		local args = typeof(text.args) == "table" and text.args or {}
 		local ok, s = pcall(Lang.f, text.fmt, table.unpack(args))
-		ui:notice(ok and s or text.fmt, text.icon == "dia" and Art.Dia.one or Art.UI.ic.gift)
+		ui:notice(ok and s or text.fmt, text.icon == "dia" and Art.Dia.one or text.icon == "coin" and Art.Icon.coin or Art.UI.ic.gift)
 	elseif typeof(text) == "table" and typeof(text.text) == "string" then
 		ui:notice(text.text)
 	end
@@ -1251,10 +1341,10 @@ local function markSelf(char: Model)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "HA_SelfTag"
 	bb.Size = UDim2.fromOffset(90, 62)
-	bb.StudsOffset = Vector3.new(0, 3.6, 0)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, Gear.headY(char) + 3.6, 0)
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
-	bb.Adornee = head
+	bb.Adornee = char:FindFirstChild("HumanoidRootPart") or head -- 宙がえりで まわらない
 	bb.Parent = hl
 	local function txt(text: string, font: Enum.Font, size: UDim2, pos: UDim2)
 		local t = Instance.new("TextLabel")
@@ -1281,17 +1371,29 @@ local function markSelf(char: Model)
 			local y = 3.6
 			for _, n in { "HA_Admin", "HA_Crown" } do
 				local g = head:FindFirstChild(n) :: any
-				if g then
-					y = math.max(y, g.StudsOffsetWorldSpace.Y + 1.5)
+				local up = g and g:GetAttribute("Up")
+				if up then
+					y = math.max(y, up + 1.5)
 				end
 			end
-			bb.StudsOffset = Vector3.new(0, y + k * 0.25, 0)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, Gear.headY(char) + y + k * 0.25, 0)
 			task.wait()
 		end
 	end)
 end
 player.CharacterAdded:Connect(function(c)
 	task.spawn(markSelf, c)
+end)
+-- 名前の 上の しるし：変身で 背が かわったら 高さを なおす
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				Gear.place(p.Character)
+			end
+		end
+	end
 end)
 if player.Character then
 	task.spawn(markSelf, player.Character)

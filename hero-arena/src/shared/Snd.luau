@@ -5,6 +5,7 @@ return {
 		lobby = { id = "rbxassetid://121330102065632", vol = 0.25 }, -- Legendary Hero Rise / GØDA
 		battle = { id = "rbxassetid://1837301451", vol = 0.25 }, -- Epic Battle Simulator (APM)
 		battle2 = { id = "rbxassetid://122427267270008", vol = 0.25 }, -- Last Stand (Epic Rock Battle Music)
+		club = { id = "rbxassetid://1837110694", vol = 0.4 }, -- Skyhook / Bibliotheque (APM)：クラブタイム
 		results = { id = "rbxassetid://1836473398", vol = 0.4 }, -- Victory Fanfare Sting (APM)
 	},
 	-- オープニング（{ id, 音量, 速さ }）。voice … 英語の 声を 1本に まとめた もの（下の Voice が 何秒から 何秒か）

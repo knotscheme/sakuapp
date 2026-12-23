@@ -98,6 +98,26 @@
         "FallenPartsDestroyHeight": -5000
       }
     },
+    "TextChatService": {
+      "$className": "TextChatService",
+      "$properties": {
+        "ChatVersion": "TextChatService",
+        "CreateDefaultTextChannels": true,
+        "CreateDefaultCommands": true
+      },
+      "BubbleChatConfiguration": {
+        "$className": "BubbleChatConfiguration",
+        "$properties": {
+          "Enabled": true,
+          "MinimizeDistance": 400,
+          "MaxDistance": 500,
+          "BubbleDuration": 8,
+          "MaxBubbles": 3,
+          "TextSize": 20,
+          "VerticalStudsOffset": 1.2
+        }
+      }
+    },
     "LocalizationService": {
       "$className": "LocalizationService",
       "Game": {

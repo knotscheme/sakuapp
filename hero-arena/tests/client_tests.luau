@@ -1998,6 +1998,57 @@ if cctx then
 		assert(w.win.Visible and w.big.Text == "先週は 1位！" and w.prize[1].t.Text == "+150" and w.prize[2].f.Visible, w.big.Text)
 		w.win.Visible = false
 	end)
+	try("admin menu", function()
+		local u, A = cctx.ui, cctx.ui.admin
+		assert(not u.adminBtn.Visible, "hidden for players")
+		A:fill({ owner = true, hit = true, list = { { id = "5", name = "Joe" } }, people = { { id = "6", name = "Ann", show = "An" } } })
+		assert(A.rows == 2 and A.own.Visible and string.find(A.btns.hit.Text, "ON", 1, true), "owner view")
+		A:_found({ id = "6", name = "Ann" }); assert(string.find(A.addBtn.Text, "Ann", 1, true) and A.found)
+		A.nameBox.Text = "x"; task.wait(0.1); assert(not A.found, "typing again clears")
+		A:fill({ owner = false, hit = false, list = { { id = "5", name = "Joe" } }, people = { { id = "6", name = "Ann", show = "An" } } })
+		assert(A.rows == 1 and not A.own.Visible, "admin view")
+		H.AdminSay({ n = "P", m = "hello <b>" }); task.wait(0.1)
+		assert(A.band.Visible and A.bandText.Text == "hello <b>", "band")
+		local FX = __req("AdminFX")
+		H.Drops({ { 901, "coin", 0, 40, 0, 0, 0, 0.1, 5, 0 }, { 902, "dia", 0, 3, 4, 0, 0, 0.1, 0.1, 1 } })
+		assert(FX.live[901] and FX.live[902], "drops")
+		task.wait(0.6)
+		assert(FX.live[901] and not FX.live[902], "drop ends")
+		H.DropGot({ { 901, 1, 10 } }); assert(not FX.live[901], "picked")
+		H.AdminFire({})
+	end)
+	try("club time", function()
+		local CX, PS, SC = __req("ClubFX"), __req("Pose"), require(game:GetService("ReplicatedStorage").Shared.Config.StageConfig)
+		local fx = cctx.fx
+		fx:playBgm("lobby")
+		local id0 = fx.bgm.SoundId
+		workspace:SetAttribute("HA_ClubEnd", workspace:GetServerTimeNow() + 60)
+		assert(not CX.step(false, 0.5) and not CX.on(), "not outside the lobby")
+		assert(CX.step(true, 0.5) and CX.on(), "on in the lobby")
+		task.wait(0.5); CX.step(true, nil)
+		assert(workspace:FindFirstChild("HA_Club") and game:GetService("Lighting"):FindFirstChild("HA_ClubLight"), "lights")
+		fx:party(true); assert(fx.bgm.SoundId ~= id0, "music changes")
+		fx:playBgm("battle"); local bt = fx.bgm.SoundId; fx:party(false); assert(fx.bgm.SoundId == bt, "battle music stays")
+		fx:party(true); fx:playBgm("lobby"); assert(fx.bgm.SoundId ~= id0); fx:party(false); assert(fx.bgm.SoundId == id0, "music back")
+		workspace:SetAttribute("HA_ClubEnd", nil)
+		CX.step(true, 0.5)
+		assert(not CX.on() and not workspace:FindFirstChild("HA_Club") and not game:GetService("Lighting"):FindFirstChild("HA_ClubLight"), "cleaned")
+		local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r.HumanoidRootPart.Anchored = true
+		r:PivotTo(CFrame.new(SC.LobbyCenter + Vector3.new(0, 3, 0))); r.Parent = workspace
+		local beat = 0
+		for n = 0, 4 do
+			PS.dance({ [r] = n }, function() return beat end)
+			assert(PS._dancers[r], "dancer")
+			for _ = 1, 20 do beat += 0.13; task.wait(0.02); PS._step() end
+			assert(PS._dancers[r].w > 0.3, "moves " .. n)
+			PS.dance({}, function() return 0 end)
+			for _ = 1, 60 do task.wait(0.02); PS._step(); if not PS._dancers[r] then break end end
+			assert(not PS._dancers[r], "stops " .. n)
+		end
+		assert(r.RightUpperArm:FindFirstChild("RightShoulder").Transform == CFrame.identity, "straight again")
+		r:Destroy()
+	end)
 	try("quick play button", function()
 		local u = cctx.ui
 		assert(u.quickBtn, "no quick button")

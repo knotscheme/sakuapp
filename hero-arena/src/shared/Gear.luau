@@ -179,6 +179,46 @@ function Gear.clear(char: Instance)
 	end
 end
 
+-- 体の しんから 頭までの 高さ（じっと 立った とき）。宙がえりでも かわらない
+function Gear.headY(char: Instance): number
+	local y, from = 0, char:FindFirstChild("HumanoidRootPart")
+	for _, s in { { "LowerTorso", "Root" }, { "UpperTorso", "Waist" }, { "Head", "Neck" } } do
+		local to = char:FindFirstChild(s[1])
+		local a = from and from:FindFirstChild(s[2] .. "RigAttachment")
+		local b = to and to:FindFirstChild(s[2] .. "RigAttachment")
+		if not (a and b and a:IsA("Attachment") and b:IsA("Attachment")) then
+			return 1.5
+		end
+		y += a.Position.Y - b.Position.Y
+		from = to
+	end
+	return y
+end
+
+-- 頭の 上の しるしの 高さを あわせる（変身で 背が のびたとき）。いちは 体の しんから：頭と いっしょに まわらない
+function Gear.place(char: Instance)
+	local head = char:FindFirstChild("Head")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not head then
+		return
+	end
+	local hy = if root then nil else 0
+	for _, n in { "HA_Title", "HA_Vip", "HA_Crown", "HA_Admin" } do
+		local bb = head:FindFirstChild(n) :: any
+		local up = bb and bb:GetAttribute("Up")
+		if up then
+			hy = hy or Gear.headY(char)
+			local want = Vector3.new(0, hy + up, 0)
+			if root and bb.Adornee ~= root then
+				bb.Adornee = root
+			end
+			if (bb.StudsOffsetWorldSpace - want).Magnitude > 0.02 then
+				bb.StudsOffsetWorldSpace = want
+			end
+		end
+	end
+end
+
 -- look: GachaService.look の 結果（back / hat / trail / title / badge / metal）
 function Gear.apply(char: Model, look: { [string]: string })
 	Gear.clear(char)
@@ -235,7 +275,7 @@ function Gear.apply(char: Model, look: { [string]: string })
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "HA_Title"
 		bb.Size = UDim2.fromOffset(180, 26)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, 3.1, 0)
+		bb:SetAttribute("Up", 3.1)
 		bb.AlwaysOnTop = false
 		bb.MaxDistance = 90
 		bb.LightInfluence = 0
@@ -257,7 +297,7 @@ function Gear.apply(char: Model, look: { [string]: string })
 		local bb = Instance.new("BillboardGui")
 		bb.Name = name
 		bb.Size = UDim2.new(w, 0, h, 0)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, up + h / 2, 0)
+		bb:SetAttribute("Up", up + h / 2)
 		bb.AlwaysOnTop = false
 		bb.MaxDistance = 90
 		bb.LightInfluence = 0
@@ -317,7 +357,8 @@ function Gear.apply(char: Model, look: { [string]: string })
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "HA_Vip"
 		bb.Size = UDim2.new(2.4, 0, 1.42, 0) -- studs（はなれると 小さく）。画像は 512×302
-		bb.StudsOffset = Vector3.new(2.1, 0.9, 0) -- 画面で 見て 頭の 右上
+		bb.StudsOffset = Vector3.new(2.1, 0, 0) -- 画面で 見て 頭の 右上
+		bb:SetAttribute("Up", 0.9)
 		bb.AlwaysOnTop = false
 		bb.MaxDistance = 90
 		bb.LightInfluence = 0
@@ -330,6 +371,7 @@ function Gear.apply(char: Model, look: { [string]: string })
 		ic.Parent = bb
 		bb.Parent = head
 	end
+	Gear.place(char)
 	-- 熟練度の 色ちがい：足もとから キラキラ
 	local tone = look.tone and (look.tone == "gold" and rgb(255, 205, 70) or rgb(205, 225, 255)) or nil
 	if tone and root then

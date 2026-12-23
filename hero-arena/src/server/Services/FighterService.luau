@@ -827,6 +827,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
+	if (self :: any).onHit then
+		(self :: any).onHit(att, vic)
+	end
 	if att ~= vic then
 		(att :: any).dealt = ((att :: any).dealt or 0) + dmg -- 与えた ダメージ（MVP画面）
 	end

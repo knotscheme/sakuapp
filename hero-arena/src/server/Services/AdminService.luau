@@ -1,0 +1,251 @@
+--!strict
+-- 管理者：だれが 管理者か（ほぞん・ぜんサーバーに つたえる）と、管理者メニューの はたらき
+--  * 足す・外すは 持ち主だけ。持ち主は 外せない
+--  * 拡声器の 文字は かならず Roblox の フィルターを とおす
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
+
+local AdminService = {}
+AdminService.__index = AdminService
+
+local OWNER = 11694137373
+local TOPIC, KEY = "HA_Admin", "list"
+AdminService.Max = 20
+AdminService.SayMax = 80 -- 文字
+AdminService.Wait = { say = 5, coin = DropConfig.RainWait, dia = DropConfig.RainWait, fire = 12, giant = 40 }
+AdminService.GiantTime = 30
+
+-- deps: { net, store, msg, filter, idOf, nameOf, players, clock, jobId }（テストでは にせもの）
+function AdminService.new(deps: any)
+	local self: any = setmetatable({}, AdminService)
+	self.net = deps.net
+	self.store = deps.store
+	self.msg = deps.msg
+	self.clock = deps.clock or os.clock
+	self.jobId = deps.jobId or game.JobId
+	self.players = deps.players or function()
+		return game:GetService("Players"):GetPlayers()
+	end
+	self.filter = deps.filter or function(plr: Player, text: string): string
+		return game:GetService("TextService"):FilterStringAsync(text, plr.UserId, Enum.TextFilterContext.PublicChat):GetNonChatStringForBroadcastAsync()
+	end
+	self.idOf = deps.idOf or function(name: string): number
+		return game:GetService("Players"):GetUserIdFromNameAsync(name)
+	end
+	self.nameOf = deps.nameOf or function(id: number): string
+		return game:GetService("Players"):GetNameFromUserIdAsync(id)
+	end
+	self.list = {} :: { [string]: string } -- UserId → なまえ
+	self.last = {} :: { [string]: number }
+	self.hit = false -- 攻撃すると コインが おちる
+	self.act = {} :: any -- coin・dia・giant（サーバーの ほうで 入れる）
+	self.onChange = nil :: any -- 顔ぶれが かわった
+	return self
+end
+
+function AdminService:isOwner(id: number): boolean
+	return id == OWNER or game.CreatorId ~= 0 and game.CreatorType == Enum.CreatorType.User and id == game.CreatorId
+end
+
+function AdminService:is(id: number): boolean
+	return self:isOwner(id) or self.list[tostring(id)] ~= nil
+end
+
+function AdminService:_set(raw: any)
+	local out = {}
+	if typeof(raw) == "table" then
+		for k, v in raw do
+			if typeof(k) == "string" and tonumber(k) and typeof(v) == "string" then
+				out[k] = v
+			end
+		end
+	end
+	self.list = out
+	if self.onChange then
+		self.onChange()
+	end
+end
+
+function AdminService:load(): boolean
+	local ok, raw = pcall(function()
+		return self.store:GetAsync(KEY)
+	end)
+	if ok then
+		self:_set(raw)
+	end
+	return ok
+end
+
+-- はじめ：読みこみ（だめなら くりかえす）と、ほかの サーバーからの おしらせ
+function AdminService:start()
+	task.spawn(function()
+		for i = 1, 6 do
+			if self:load() then
+				break
+			end
+			task.wait(5 * i)
+		end
+	end)
+	task.spawn(function()
+		pcall(function()
+			self.msg:SubscribeAsync(TOPIC, function(m: any)
+				self:_heard(m.Data)
+			end)
+		end)
+	end)
+end
+
+function AdminService:_heard(d: any)
+	if typeof(d) ~= "table" or d.job == self.jobId then
+		return
+	end
+	if d.t == "say" and typeof(d.m) == "string" then
+		self.net:fireAll("AdminSay", { n = tostring(d.n), m = d.m, all = true })
+	elseif d.t == "list" then
+		self:load()
+	end
+end
+
+function AdminService:_send(d: any): boolean
+	d.job = self.jobId
+	return (pcall(function()
+		self.msg:PublishAsync(TOPIC, d)
+	end))
+end
+
+function AdminService:info(plr: any): any
+	local list, people = {}, {}
+	for id, name in self.list do
+		table.insert(list, { id = id, name = name })
+	end
+	table.sort(list, function(a, b)
+		return a.name < b.name
+	end)
+	for _, p in self.players() do
+		if not self:is(p.UserId) then
+			table.insert(people, { id = tostring(p.UserId), name = p.Name, show = p.DisplayName })
+		end
+	end
+	return { owner = self:isOwner(plr.UserId), list = list, people = people, hit = self.hit }
+end
+
+-- 書きかえて ほぞん。足す＝name、外す＝nil
+function AdminService:_edit(id: string, name: string?): (boolean, string?)
+	local why, new = nil, nil
+	local ok = pcall(function()
+		self.store:UpdateAsync(KEY, function(old: any)
+			local t: any = typeof(old) == "table" and table.clone(old) or {}
+			local n = 0
+			for _ in t do
+				n += 1
+			end
+			why = nil
+			if name and not t[id] and n >= AdminService.Max then
+				why = "FULL_ADMIN"
+				return nil
+			end
+			t[id] = name
+			new = t
+			return t
+		end)
+	end)
+	if not ok or why then
+		return false, why or "SAVE_FAIL"
+	end
+	self:_set(new)
+	self:_send({ t = "list" })
+	return true, nil
+end
+
+-- 管理者メニューから。a＝文字・id、all＝ぜんサーバー
+function AdminService:run(plr: any, act: string, a: string?, all: boolean?): any
+	if not self:is(plr.UserId) then
+		return { ok = false, err = "NOT_ADMIN" }
+	end
+	local function info(): any
+		return { ok = true, info = self:info(plr) }
+	end
+	if act == "info" then
+		return info()
+	elseif act == "find" or act == "add" or act == "del" then
+		if not self:isOwner(plr.UserId) then
+			return { ok = false, err = "NOT_OWNER" }
+		end
+		if act == "find" then
+			local name = string.gsub(a or "", "[%s@]", "")
+			if #name < 3 or #name > 20 then
+				return { ok = false, err = "NO_USER" }
+			end
+			local ok, id = pcall(self.idOf, name)
+			if not ok or typeof(id) ~= "number" then
+				return { ok = false, err = "NO_USER" }
+			elseif self:is(id) then
+				return { ok = false, err = "ALREADY" }
+			end
+			local ok2, real = pcall(self.nameOf, id)
+			return { ok = true, found = { id = tostring(id), name = ok2 and real or name } }
+		end
+		local id = tonumber(a)
+		if not id or id < 1 or id % 1 ~= 0 or self:isOwner(id) then
+			return { ok = false, err = "NO_USER" }
+		end
+		local name = nil
+		if act == "add" then
+			local ok, real = pcall(self.nameOf, id)
+			if not ok then
+				return { ok = false, err = "NO_USER" }
+			end
+			name = real
+		end
+		local ok, err = self:_edit(string.format("%d", id), name)
+		if not ok then
+			return { ok = false, err = err }
+		end
+		return info()
+	elseif act == "hit" then
+		self.hit = not self.hit
+		if self.hit then
+			self.net:fireAll("Notice", { fmt = "管理者に攻撃を当てると、コインが落ちるよ！", args = {}, icon = "coin" })
+		end
+		return info()
+	end
+	local wait = AdminService.Wait[act]
+	if not wait then
+		return { ok = false, err = "BAD_ARGS" }
+	end
+	local text = nil
+	if act == "say" then
+		text = string.gsub(string.gsub(a or "", "%c", " "), "^%s*(.-)%s*$", "%1")
+		local n = utf8.len(text :: string)
+		if not n or n < 1 or n > AdminService.SayMax then
+			return { ok = false, err = "BAD_TEXT" }
+		end
+	end
+	-- おなじ ことを つづけて できない（サーバーごと）
+	local t = self.clock()
+	local left = (self.last[act] or -1e9) + wait - t
+	if left > 0 then
+		return { ok = false, err = "WAIT", left = math.ceil(left) }
+	end
+	self.last[act] = t
+	if act == "say" then
+		local ok, safe = pcall(self.filter, plr, text)
+		if not ok or typeof(safe) ~= "string" then
+			self.last[act] = nil
+			return { ok = false, err = "NO_FILTER" }
+		end
+		self.net:fireAll("AdminSay", { n = plr.DisplayName, m = safe, all = all == true })
+		if all and not self:_send({ t = "say", n = plr.DisplayName, m = safe }) then
+			return { ok = false, err = "NO_SEND" }
+		end
+		return { ok = true }
+	end
+	if act == "fire" then
+		self.net:fireAll("AdminFire", {})
+	elseif self.act[act] then
+		self.act[act]()
+	end
+	return { ok = true }
+end
+
+return AdminService

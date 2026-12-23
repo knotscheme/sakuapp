@@ -119,6 +119,7 @@ local Defs: { [string]: Def } = {
 	-- すぐ遊ぶ（true = 列に 入る / false = やめる）
 	QuickPlay = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 	-- ランク戦の ようす（自分の BP・上位）
+	AdminDo = { kind = "function", dir = "c2s", args = { A.str(8), A.opt(A.str(420)), A.opt(A.bool()) }, rate = { 6, 1.5 } }, -- 管理者メニュー
 	GetRanking = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
 
 	-- クライアント → サーバー（一方通行）
@@ -141,6 +142,10 @@ local Defs: { [string]: Def } = {
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
 	AirJumpFx = { kind = "event", dir = "s2c" }, -- だれかの 空中ジャンプ（見た目用）
 	PowerEnd = { kind = "event", dir = "s2c" }, -- へんしんの おわり（鎧が われる）
+	AdminSay = { kind = "event", dir = "s2c" }, -- 拡声器
+	AdminFire = { kind = "event", dir = "s2c" }, -- 花火
+	Drops = { kind = "event", dir = "s2c" }, -- ロビーに コイン・ダイヤが おちた
+	DropGot = { kind = "event", dir = "s2c" }, -- だれかが ひろった
 	WeekResult = { kind = "event", dir = "s2c" }, -- 週間ランキング：前の 週の けっか
 	PassUp = { kind = "event", dir = "s2c" }, -- パスの ポイントが ふえた
 	MasteryUp = { kind = "event", dir = "s2c" }, -- 熟練度が ふえた

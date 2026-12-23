@@ -166,11 +166,26 @@ function FX:setMusic(on: boolean)
 	self.bgm.Volume = on and (self.bgmVol or 0.25) or 0
 end
 
+-- クラブタイム：ロビーの 曲だけ 入れかえる
+function FX:party(on: boolean)
+	if self.partyOn == on then
+		return
+	end
+	self.partyOn = on
+	if self.bgmName == "lobby" then
+		self.bgmName = nil
+		self:playBgm("lobby")
+	end
+end
+
 function FX:playBgm(name: string)
 	if self.bgmName == name then
 		return
 	end
 	self.bgmName = name
+	if name == "lobby" and self.partyOn then
+		name = "club"
+	end
 	local b = Snd.Bgm[name]
 	if name == "battle" and math.random() < 0.5 then
 		b = Snd.Bgm.battle2

@@ -128,6 +128,37 @@ do
 	log(n == 13 and "owner avatars good" or "FAIL owner avatars", n)
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end
+-- 管理者の イベント：雨＋クラブ・巨大化・攻撃で コイン
+do
+	local own = { UserId = 11694137373, Name = "O", DisplayName = "O" }
+	f.arena = LOBBY
+	pr.Anchored = true
+	pr.CFrame = CFrame.new(LC + Vector3.new(60, 4, 0))
+	local sent = {}
+	local fa0 = net.fireAll
+	function net:fireAll(n, d) sent[n] = d; return fa0(self, n, d) end
+	local no = admins:run({ UserId = 5, Name = "x", DisplayName = "x" }, "coin")
+	local r1 = admins:run(own, "coin")
+	local left = (workspace:GetAttribute("HA_ClubEnd") or 0) - workspace:GetServerTimeNow()
+	log(not no.ok and r1.ok and sent.Drops and #sent.Drops > 30 and left > 30 and "admin rain good" or "FAIL admin rain", no.err, r1.ok, sent.Drops and #sent.Drops, left)
+	local r2 = admins:run(own, "giant")
+	local big = rig:GetScale()
+	fighters.leaveLobby(P)
+	log(r2.ok and big > 1.6 and math.abs(rig:GetScale() - 1) < 0.01 and "admin giant good" or "FAIL admin giant", r2.ok, big, rig:GetScale())
+	sent.Drops = nil
+	admins.list["4242"] = "P"
+	fighters.onHit({ isBot = false }, f)
+	local off = sent.Drops
+	admins:run(own, "hit")
+	fighters.onHit({ isBot = true }, f)
+	local bot = sent.Drops
+	fighters.onHit({ isBot = false }, f)
+	log(not off and not bot and sent.Drops and #sent.Drops >= 2 and "admin hit good" or "FAIL admin hit", off, bot, sent.Drops and #sent.Drops)
+	admins:run(own, "hit")
+	admins.list["4242"] = nil
+	net.fireAll = nil
+	pr.Anchored = false
+end
 -- ストーリーの ボス：奥義の あと 覚醒 → 時間で もどる
 do
 	local m3 = match:start({ P }, { slot = 11, stageId = "rock", size = 2, foes = { { Job = "rock", Skill = 0.1, Stocks = 1, Boss = true, Model = "bastion", Name = "B" } }, playerStocks = 5, time = 240, story = { chapter = "beast", stage = 7, player = P, diff = 1 } })

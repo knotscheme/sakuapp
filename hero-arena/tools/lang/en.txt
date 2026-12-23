@@ -1617,3 +1617,38 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 1週間、名前の上に王冠が付くよ！ || You wear a crown above your name for a week!
 参加が%d人より少なかったので、ダイヤは半分 || Fewer than %d players joined, so diamonds were halved
 今週も上位を目指そう！ || Aim for the top again this week!
+管理者メニュー || Admin menu
+みんなに伝えたいこと || Message to everyone
+全サーバー || All servers
+このサーバー || This server
+送る || Send
+みんなに送ったよ || Sent to everyone
+コインの雨 || Coin rain
+ダイヤの雨 || Diamond rain
+花火 || Fireworks
+みんな巨大化 || Everyone giant
+攻撃でコイン ON || Hit for coins: ON
+攻撃でコイン OFF || Hit for coins: OFF
+管理者 || Admins
+追加する人のユーザー名 || Username to add
+さがす || Search
+@%sを追加 || Add @%s
+@%sを管理者にしたよ || @%s is now an admin
+外す || Remove
+追加 || Add
+本当に？ || Sure?
+あと%d秒待ってね || Wait %d more seconds
+管理者だけが使えるよ || Admins only
+管理者を変えられるのは、ゲームの持ち主だけだよ || Only the game owner can change admins
+その名前の人が見つからないよ || No user with that name
+その人は、もう管理者だよ || Already an admin
+管理者は20人までだよ || Up to 20 admins
+保存できなかった。もう一度試してね || Could not save. Try again
+文字は1〜80文字で入れてね || Use 1 to 80 characters
+今は送れなかった。もう一度試してね || Could not send now. Try again
+このサーバーだけに届いたよ。他のサーバーには送れなかった || Sent only to this server. Other servers failed
+管理者に攻撃を当てると、コインが落ちるよ！ || Hit an admin and coins will drop!
+ロビーにコインの雨！ 拾いに行こう || Coin rain in the lobby! Go grab some
+ロビーにダイヤの雨！ 拾いに行こう || Diamond rain in the lobby! Go grab some
+ロビーのみんなが巨大化！ || Everyone in the lobby is giant!
+今日拾える分は、もう上限だよ。また明日！ || You reached today's limit. See you tomorrow!

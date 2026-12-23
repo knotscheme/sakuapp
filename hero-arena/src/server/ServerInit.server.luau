@@ -90,10 +90,10 @@ local rooms: any
 local raids: any
 local farms: any
 local applyJob: (Player, any, any, string) -> ()
--- 管理者（ぜんぶ 解放・ADMIN の しるし・じぶん専用コード）。ふやすときは ここに UserId を 足す
-local ADMINS: { [number]: boolean } = { [11694137373] = true }
+-- 管理者（ぜんぶ 解放・ADMIN の しるし・管理者メニュー）。持ち主が ゲームの 中から ふやせる
+local admins = require(Services:WaitForChild("AdminService")).new({ net = net, store = DataStoreService:GetDataStore("HA_Admins"), msg = game:GetService("MessagingService") })
 local function isAdmin(plr: any): boolean
-	return ADMINS[plr.UserId] == true or plr.UserId == game.CreatorId
+	return admins:is(plr.UserId)
 end
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
@@ -485,8 +485,91 @@ local function unlend(plr: Player, f: any)
 		swapJob(plr, f, p.Job)
 	end
 end
+-- 管理者の イベント（ロビーだけ）：コイン・ダイヤの 雨、攻撃で おちる コイン、みんな 巨大化
+do
+	local drops = require(Services:WaitForChild("DropService")).new({ net = net, data = data, fighters = fighters, center = LC, stage = LS })
+	local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
+	local giants: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	local function shrink(plr: any)
+		local char = giants[plr] and plr.Character
+		giants[plr] = nil
+		if char then
+			pcall(char.ScaleTo, char, 1)
+		end
+	end
+	local function lobbyPeople(): { any }
+		local out = {}
+		for plr, f in fighters.byPlayer do
+			if f.arena == LOBBY and not f.isBot and plr.Character then
+				table.insert(out, plr)
+			end
+		end
+		return out
+	end
+	local function news(fmt: string, icon: string?)
+		net:fireAll("Notice", { fmt = fmt, args = {}, icon = icon })
+	end
+	-- 雨の あいだ、ロビーが クラブに なる（画面が 見て いる しるし）
+	local function club()
+		workspace:SetAttribute("HA_ClubEnd", workspace:GetServerTimeNow() + DropConfig.ClubTime)
+	end
+	admins.act.coin = function()
+		club()
+		drops:rain("coin", #lobbyPeople())
+		news("ロビーにコインの雨！ 拾いに行こう", "coin")
+	end
+	admins.act.dia = function()
+		club()
+		drops:rain("dia", #lobbyPeople())
+		news("ロビーにダイヤの雨！ 拾いに行こう", "dia")
+	end
+	admins.act.giant = function()
+		news("ロビーのみんなが巨大化！")
+		local list = lobbyPeople()
+		for _, plr in list do
+			if pcall(plr.Character.ScaleTo, plr.Character, 1.7) then
+				giants[plr] = true
+			end
+		end
+		task.delay(admins.GiantTime, function()
+			for _, plr in list do
+				shrink(plr)
+			end
+		end)
+	end
+	local lastHit = 0
+	;(fighters :: any).onHit = function(att: any, vic: any)
+		local plr = vic.player
+		if not admins.hit or vic.arena ~= LOBBY or att == vic or att.isBot or vic.isBot or not plr or not isAdmin(plr) then
+			return
+		end
+		local root = fighters:rootOf(vic)
+		if root and os.clock() - lastHit > 0.35 then
+			lastHit = os.clock()
+			drops:burst(root.Position)
+		end
+	end
+	;(fighters :: any).leaveLobby = shrink
+	task.spawn(function()
+		local n = 0
+		while true do
+			task.wait(0.1)
+			local ok, err = pcall(drops.tick, drops)
+			n += 1
+			if n % 600 == 0 then
+				drops:fresh()
+			end
+			if not ok and n % 100 == 0 then
+				warn("[Drop] " .. tostring(err))
+			end
+		end
+	end)
+end
 -- 最終ステージだけの 進化：ロビーに もどったら もとの 見た目
 ;(fighters :: any).onArena = function(f: any)
+	if f.arena ~= LOBBY and not f.isBot and (fighters :: any).leaveLobby then
+		(fighters :: any).leaveLobby(f.player) -- 巨大化は ロビーだけ
+	end
 	if f.evoForce and f.arena == LOBBY then
 		f.evoForce = nil
 		local plr = f.player
@@ -802,6 +885,34 @@ local function unlockAll(prof: any)
 	end
 end
 
+-- 管理者の しるし・メニュー・ぜんぶ 解放を つける／はずす（解放した ものは 外しても のこる）
+local function syncAdmin(plr: Player)
+	local on = isAdmin(plr) or nil
+	if plr:GetAttribute("HA_Admin") == on then
+		return
+	end
+	local p = data:get(plr)
+	if not p then
+		return -- よみこみの あとで
+	end
+	plr:SetAttribute("HA_Admin", on)
+	if on then
+		unlockAll(p)
+		data:markDirty(plr)
+		net:fire(plr, "ProfileChanged", { OwnedJobs = p.OwnedJobs, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Skins = p.Skins, SkinOn = p.SkinOn })
+	end
+	applyLook(plr)
+end
+admins.onChange = function()
+	for _, plr in Players:GetPlayers() do
+		task.spawn(syncAdmin, plr)
+	end
+end
+admins:start()
+net:on("AdminDo", function(plr, act: string, a: string?, all: boolean?)
+	return admins:run(plr, act, a, all)
+end)
+
 local function onPlayerAdded(plr: Player)
 	if fighters:get(plr) then
 		return
@@ -825,6 +936,7 @@ local function onPlayerAdded(plr: Player)
 	local prof = sess.profile
 	if isAdmin(plr) then
 		unlockAll(prof)
+		plr:SetAttribute("HA_Admin", true)
 	end
 	-- 新しい シーズン：前の ランクの ほうび
 	local seasonReward = rank:touch(prof)

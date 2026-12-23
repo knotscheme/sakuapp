@@ -2,14 +2,14 @@
 LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bundle.py tests/client_tests.luau > build/client_bundle.luau"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
-mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'OniFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'NewYearDeco', 'EventUI', 'ResultUI', 'WeekUI', 'MasteryUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'GuideUI', 'IntroUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'PassUI', 'UIController', 'FighterController']
+mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'OniFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'NewYearDeco', 'EventUI', 'ResultUI', 'WeekUI', 'AdminUI', 'AdminFX', 'ClubFX', 'MasteryUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'GuideUI', 'IntroUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'PassUI', 'UIController', 'FighterController']
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
        'local __AT = Instance.new("Folder")',
        'local __LP = setmetatable({ UserId = 1, Name = "Tester", DisplayName = "Tester", Character = nil, CharacterAdded = Instance.new("BindableEvent").Event, SetAttribute = function(_, k, v) __AT:SetAttribute(k, v) end, GetAttribute = function(_, k) return __AT:GetAttribute(k) end, GetAttributeChangedSignal = function(_, k) return __AT:GetAttributeChangedSignal(k) end }, { __index = function(t, k) if k == "WaitForChild" or k == "FindFirstChild" then return function(_, n) if n == "PlayerGui" then return __PG end return nil end end return nil end })']
 # 画面に さわらない 大きな データは 保存した 版の 中の ものを そのまま つかう（1つの スクリプトは 1MB まで）
-PLACE = ['PoseKeys', 'PoseTypes', 'NewYearDeco'] + ([] if 'ui_' in sys.argv[1] or os.environ.get('PREVIEW') else ['Style'])  # 画面の 絵を とる ときは Style も 画面の 大きさを さしかえる
+PLACE = ['PoseKeys', 'PoseTypes', 'NewYearDeco'] + ([] if 'ui_' in sys.argv[1] or os.environ.get('PREVIEW') else ['Style', 'FxTheme', 'WeekUI', 'AdminUI', 'AdminFX', 'ClubFX'])  # 画面の 絵を とる ときは Style も 画面の 大きさを さしかえる
 for n in mods:
     if n in PLACE:
         out.append(f'__M["{n}"] = function() return require(game:GetService("StarterPlayer").StarterPlayerScripts.Controllers.{n}) end')

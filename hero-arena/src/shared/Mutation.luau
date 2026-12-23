@@ -1254,6 +1254,30 @@ local function poseFree(char: Model)
 	end
 end
 
+-- 足の 短い アバター：腰まきや マントが ゆかに ささって 足が かくれない ように、たれる ぶんを ちぢめる。
+-- 体の まん中が ふつうの 人の 何倍の 高さに あるか（1より 大きくは しない）
+local function hang(char: Model, k0: number): { [string]: number }
+	local out = { LowerTorso = 1, UpperTorso = 1 }
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local from = char:FindFirstChild("HumanoidRootPart")
+	if not hum or not from or not from:IsA("BasePart") then
+		return out
+	end
+	local y = hum.HipHeight + from.Size.Y / 2
+	for _, s in { { "LowerTorso", "Root" }, { "UpperTorso", "Waist" } } do
+		local to = char:FindFirstChild(s[1])
+		local a = from and from:FindFirstChild(s[2] .. "RigAttachment")
+		local b = to and to:FindFirstChild(s[2] .. "RigAttachment")
+		if not (a and b and a:IsA("Attachment") and b:IsA("Attachment")) then
+			break
+		end
+		y += a.Position.Y - b.Position.Y
+		out[s[1]] = math.clamp(y / k0 / (CENTER[s[1]].Y + FEET), 0.4, 1)
+		from = to :: any
+	end
+	return out
+end
+
 local function gear(m: Model, char: Model, job: string, evo: any): boolean
 	local all = script.Parent:FindFirstChild("GearSets")
 	local set = if evo then evoSet(job, evo, "g_") else all and all:FindFirstChild("g_" .. job)
@@ -1262,6 +1286,7 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 		return false
 	end
 	local k0 = modelScale(char)
+	local short = hang(char, k0)
 	local idle = Mutation.IDLE[job]
 	if idle and idle.float then
 		-- うく：根もとの つなぎめを もちあげる（体型は そのまま）
@@ -1301,7 +1326,16 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 					local k, edge = fit(key, s)
 					local ry = REF[bare(key)].Y
 					local y = edge * s.Y / 2 + (off.Y - edge * ry / 2) * k.Y
-					p.Size = t.Size * k * k0
+					local sy = t.Size.Y * k.Y
+					local low, cut = sy / 2 - y, short[key]
+					if cut and cut < 0.97 and low > s.Y / 2 + 0.25 then
+						-- 体の 下の はしから 先だけ ちぢめた 長さに
+						local less = (low - s.Y / 2) * (1 - cut) + s.Y / 2 * (1 - cut) * 0.5
+						less = math.min(less, sy * 0.6)
+						sy -= less
+						y += less / 2
+					end
+					p.Size = Vector3.new(t.Size.X * k.X, sy, t.Size.Z * k.Z) * k0
 					p.Parent = m
 					local at = CFrame.new(Vector3.new(off.X * k.X, y, off.Z * k.Z) * k0)
 					local hinge = t:GetAttribute("Hinge")

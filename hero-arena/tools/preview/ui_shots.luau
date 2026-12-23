@@ -457,3 +457,16 @@ for i, n in { "HA_Admin", "HA_Crown" } do
 	f.Parent = ui.gui:FindFirstChild("Canvas") or ui.gui
 	for _, c in bb:GetChildren() do c.ZIndex = 91; for _, d in c:GetDescendants() do if d:IsA("GuiObject") then d.ZIndex = 92 end end; c.Parent = f end
 end
+--@admin
+ui:closeAll()
+ui:setMode("lobby")
+ui:open(ui.admin.win)
+ui.admin:fill({ owner = true, hit = true, list = { { id = "5", name = "sakura_dev" } }, people = { { id = "6", name = "Mio2020", show = "Mio" } } })
+--@adminsay
+ui:closeAll()
+ui:setMode("lobby")
+ui.admin:say({ n = "Parefy2", m = "今からロビーでダイヤの雨を降らせます！みんな集まれ！" })
+--@adminset
+ui:closeAll()
+ui.adminBtn.Visible = true
+ui:open(ui.setWin)

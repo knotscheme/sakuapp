@@ -1151,7 +1151,125 @@ end
 type Idle = { js: { [string]: Joint }, def: any, w: number, mv: number, yaw: number, wrote: { [string]: CFrame }, base: { [string]: CFrame }, last: number, ph: number, on: boolean?, offAt: number? }
 local idlers: { [Model]: Idle } = {}
 
+-- クラブタイムの ダンス：b＝はく。体の うえ（うで・むね・くび）と 足は べつべつに まぜる
+local dancers: { [Model]: any } = {}
+local LEGS = { RH = true, LH = true, RK = true, LK = true, RA = true, LA = true }
+local sin, pi = math.sin, math.pi
+local function dip(p: any, d: number) -- ひざを まげて しずむ（0〜1）
+	p.RH, p.LH = { 26 * d, 0, 6 }, { 26 * d, 0, -6 }
+	p.RK, p.LK = { -52 * d, 0, 0 }, { -52 * d, 0, 0 }
+	p.RA, p.LA = { 26 * d, 0, -6 }, { 26 * d, 0, 6 }
+	p.y = -0.16 * d
+end
+local function lift(p: any, side: string, d: number) -- かた足を 上げる
+	local s = side == "R" and 1 or -1
+	p[side .. "H"], p[side .. "K"], p[side .. "A"] = { 62 * d, 0, 6 * s }, { -78 * d, 0, 0 }, { 10 * d, 0, 0 }
+end
+local DANCE: { (b: number) -> any } = {
+	-- 両手を 上げて ジャンプのり
+	function(b)
+		local u = math.abs(sin(b * pi))
+		local w = sin(b * pi / 2)
+		local p: any = { RS = { 38 + 136 * u, 0, 12 }, LS = { 38 + 136 * u, 0, -12 }, RE = { 72 - 68 * u, 0, 0 }, LE = { 72 - 68 * u, 0, 0 }, W = { -14 + 20 * u, w * 14, w * 9 }, N = { 14 - 22 * u, 0, 0 } }
+		dip(p, 1.25 - 1.25 * u)
+		p.y += 0.6 * u -- ぴょんと はねる
+		return p
+	end,
+	-- こぶしを つき上げる
+	function(b)
+		local u = 1 - math.abs(sin(b * pi))
+		local w = sin(b * pi / 2)
+		local p: any = { RS = { 172 - 130 * u, 0, 8 }, RE = { 4 + 70 * u, 0, 0 }, LS = { 20 + 40 * u, 0, -24 }, LE = { 96, 0, 0 }, W = { 6 - 18 * u, 24 * w, 9 * w }, N = { 16 * u - 4, 0, 0 } }
+		dip(p, 0.15 + 1.05 * u)
+		return p
+	end,
+	-- 左右に うでを ふる ウェーブ
+	function(b)
+		local w = sin(b * pi / 2)
+		local u = math.abs(sin(b * pi))
+		local p: any = { RS = { 95 + 55 * w, 0, 26 }, LS = { 95 - 55 * w, 0, -26 }, RE = { 45, 0, 0 }, LE = { 45, 0, 0 }, W = { 0, 30 * w, 9 * w }, N = { 8 * (1 - u), -18 * w, 0 }, RT = { 0, 0, 5 * w } }
+		dip(p, 1 - 0.8 * u)
+		return p
+	end,
+	-- 足を 上げる シャッフル
+	function(b)
+		local w = sin(b * pi)
+		local p: any = { RS = { -46 * w + 24, 0, 10 }, LS = { 46 * w + 24, 0, -10 }, RE = { 88, 0, 0 }, LE = { 88, 0, 0 }, W = { -8, 24 * w, 5 * w }, N = { 6, -12 * w, 0 } }
+		dip(p, 0.3)
+		lift(p, w > 0 and "R" or "L", math.abs(w))
+		p.y = 0.25 * math.abs(w)
+		return p
+	end,
+	-- 手びょうし
+	function(b)
+		local c = math.abs(sin(b * pi / 2 + pi / 4)) ^ 2
+		local w = sin(b * pi / 2)
+		local p: any = { RS = { 150 - 45 * c, 0, 60 - 78 * c }, LS = { 150 - 45 * c, 0, -60 + 78 * c }, RE = { 20 + 40 * c, 0, 0 }, LE = { 20 + 40 * c, 0, 0 }, W = { 6 - 12 * c, 16 * w, 13 * w }, N = { 12 * c - 2, 0, 6 * w }, RT = { 0, 0, -4 * w } }
+		dip(p, 0.1 + 1 * c)
+		return p
+	end,
+}
+
+local function stepDance(char: Model, it: any, now: number)
+	local dt = math.clamp(now - it.last, 0, 0.1)
+	it.last = now
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local out = not it.on or not root or not hum or hum.Health <= 0 or running[char] ~= nil or flips[char] ~= nil
+	local v = root and root.AssemblyLinearVelocity or Vector3.zero
+	local air = hum and hum.FloorMaterial == Enum.Material.Air
+	if running[char] then
+		it.w, it.lw = 0, 0 -- わざは すぐ 出る
+		return
+	end
+	local run = math.abs(v.X) > 3 or math.abs(v.Y) > 6 or air
+	it.w += ((out and 0 or v.Magnitude > 75 and 0 or run and 0.6 or 1) - it.w) * math.min(1, dt * 9)
+	it.lw += (((out or run) and 0 or 1) - it.lw) * math.min(1, dt * 9)
+	if not it.on and it.w < 0.03 then
+		for key, j in it.js do
+			pcall(function()
+				local inst = j.inst :: any
+				if inst.Transform == it.wrote[key] then
+					inst.Transform = CFrame.identity
+				end
+			end)
+		end
+		dancers[char] = nil
+		return
+	end
+	-- 16はくごとに つぎの ふりつけへ（人ごとに ずれる）
+	local b = it.beat()
+	local bar = math.floor(b / 16)
+	local p = DANCE[(bar + it.no) % #DANCE + 1](b)
+	-- カメラの ほうを むいて おどる
+	local yaw = -(root :: BasePart).CFrame.RightVector.Z * 62 * it.lw
+	for key, j in it.js do
+		local a = p[key]
+		if not a and key ~= "RT" then
+			continue
+		end
+		local w = LEGS[key] and it.lw or it.w
+		local cf = rotOf(j, a or { 0, 0, 0 })
+		pcall(function()
+			local inst = j.inst :: any
+			local cur: CFrame = inst.Transform
+			local base = (it.wrote[key] and cur == it.wrote[key]) and it.base[key] or cur
+			local res = base:Lerp(cf, w)
+			if key == "RT" then
+				res = CFrame.new(0, (p.y or 0) * it.lw * it.k, 0) * CFrame.Angles(0, math.rad(yaw), 0) * base:Lerp(cf, it.lw)
+			end
+			inst.Transform = res
+			it.base[key] = base
+			it.wrote[key] = inst.Transform
+		end)
+	end
+end
+
 local function stepIdle(char: Model, it: Idle, now: number)
+	if dancers[char] then
+		it.last, it.w, it.yaw = now, 0, 0
+		return
+	end
 	local dt = math.clamp(now - it.last, 0, 0.1)
 	it.last = now
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1242,6 +1360,13 @@ local function stepAll()
 			idlers[char] = nil
 		end
 	end
+	for char, it in dancers do
+		if char.Parent then
+			stepDance(char, it, now)
+		else
+			dancers[char] = nil
+		end
+	end
 	for char, r in running do
 		if not char.Parent then
 			running[char] = nil
@@ -1292,7 +1417,7 @@ local function stepAll()
 			end
 		end
 	end
-	if next(running) == nil and next(flips) == nil and next(idlers) == nil and conn then
+	if next(running) == nil and next(flips) == nil and next(idlers) == nil and next(dancers) == nil and conn then
 		conn:Disconnect()
 		conn = nil
 	end
@@ -1467,6 +1592,24 @@ end
 function Pose.finisher(fx: string): string
 	return M[fx .. "Fin"] and fx .. "Fin" or fx
 end
+
+-- おどる キャラを きめる（list に いない キャラは やめる）。beat＝いまの はくを かえす
+function Pose.dance(list: { [Model]: number }, beat: () -> number)
+	for char, it in dancers do
+		it.on = list[char] ~= nil
+	end
+	for char, no in list do
+		if not dancers[char] then
+			local js = joints(char)
+			local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if js.RT and root then
+				dancers[char] = { on = true, js = js, no = no, beat = beat, w = 0, lw = 0, k = root.Size.Y / 2, last = os.clock(), base = {}, wrote = {} }
+				ensureConn()
+			end
+		end
+	end
+end
+Pose._dance, Pose._dancers = DANCE, dancers
 
 -- ヒットストップ：うごきを dur 秒 止めて、そのあと つづきから
 function Pose.hold(char: Model?, dur: number)

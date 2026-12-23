@@ -1828,6 +1828,127 @@ do
 	check("season no reward at 0", rs:touch(p2) == nil and p2.Coins == 0)
 end
 
+-- 足の 短い アバター：腰の 装備が ゆかに ささらない。しるしは 体の しんに つく
+do
+	local Mu, Gr = require(Shared.Mutation), require(Shared.Gear)
+	local P = game:GetService("Players")
+	local d = Instance.new("HumanoidDescription")
+	local m = P:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+	m.Parent = workspace
+	m.HumanoidRootPart.Anchored = true
+	local function skirt(): (number, number)
+		Mu.apply(m, "oni", nil, nil, true)
+		local low, n = 99, 0
+		local lt = m.LowerTorso
+		for _, g in m.Mutation:GetChildren() do
+			local w = g:IsA("MeshPart") and g:FindFirstChildOfClass("Weld")
+			if w and w.Part0 == lt then
+				low = math.min(low, w.C0.Y - g.Size.Y / 2)
+				n += 1
+			end
+		end
+		return low, n
+	end
+	local a0, n0 = skirt()
+	Mu.clear(m)
+	m.Humanoid.AutomaticScalingEnabled = false
+	m.Humanoid.HipHeight = 0.4
+	local a1, n1 = skirt()
+	check("short legs short skirt", n0 > 0 and n0 == n1 and a1 > a0 * 0.75 and a1 < -0.2, { a0, a1 })
+	Gr.apply(m, { admin = "1", vip = "1" })
+	local ad, vp = m.Head:FindFirstChild("HA_Admin"), m.Head:FindFirstChild("HA_Vip")
+	check("tags do not roll with the head", ad and vp and ad.Adornee == m.HumanoidRootPart and vp.Adornee == m.HumanoidRootPart)
+	local h0 = Gr.headY(m)
+	check("head height", math.abs(h0 - (m.Head.Position.Y - m.HumanoidRootPart.Position.Y)) < 0.6 and math.abs(vp.StudsOffsetWorldSpace.Y - h0 - 0.9) < 0.05, h0)
+	Mu.apply(m, "oni", true, nil, true)
+	Gr.place(m)
+	check("tags follow the bigger body", ad.StudsOffsetWorldSpace.Y > h0 + 3.6 and math.abs(vp.StudsOffsetWorldSpace.Y - Gr.headY(m) - 0.9) < 0.05)
+	m:Destroy()
+end
+
+-- 管理者・拡声器・ロビーに おちる コイン
+do
+	local AS = require(Services.AdminService)
+	local DS = require(Services.DropService)
+	local DC = require(Shared.Config.DropConfig)
+	local saved, sent, fired, fail = { ["55"] = "Old" }, {}, {}, false
+	local t = 0
+	local O, A, X = { UserId = 11694137373, Name = "Parefy2", DisplayName = "P" }, { UserId = 55, Name = "Old", DisplayName = "O" }, { UserId = 77, Name = "Joe", DisplayName = "J" }
+	local fnet = { fireAll = function(_, n, d) table.insert(fired, { n, d }) end, fire = function(_, _, n) table.insert(fired, { n }) end }
+	local function make(job)
+		return AS.new({ net = fnet, jobId = job, clock = function() return t end, players = function() return { O, A, X } end,
+			store = { GetAsync = function() return saved end, UpdateAsync = function(_, _, fn) if fail then error("x") end local r = fn(saved) if r then saved = r end return r end },
+			msg = { PublishAsync = function(_, _, d) table.insert(sent, d) end },
+			filter = function(_, s) return (string.gsub(s, "bad", "###")) end,
+			idOf = function(n) if n == "Joe" then return 77 end error("none") end, nameOf = function(id) return id == 77 and "Joe" or "Old" end })
+	end
+	local a, b = make("j1"), make("j2")
+	a:load(); b:load()
+	check("admin roles", a:is(O.UserId) and a:isOwner(O.UserId) and a:is(55) and not a:isOwner(55) and not a:is(77))
+	check("admin outsider", a:run(X, "coin").err == "NOT_ADMIN" and a:run(X, "info").err == "NOT_ADMIN" and a:run(X, "add", "77").err == "NOT_ADMIN")
+	check("admin only owner adds", a:run(A, "add", "77").err == "NOT_OWNER" and a:run(A, "del", "55").err == "NOT_OWNER" and not a:is(77))
+	check("admin find", a:run(O, "find", "@Joe ").found.id == "77" and a:run(O, "find", "Nobody").err == "NO_USER" and a:run(O, "find", "").err == "NO_USER")
+	fail = true
+	check("admin save fail", a:run(O, "add", "77").err == "SAVE_FAIL" and not a:is(77))
+	fail = false
+	local r = a:run(O, "add", "77")
+	check("admin add", r.ok and a:is(77) and saved["77"] == "Joe" and #r.info.list == 2 and #r.info.people == 0 and r.info.owner)
+	b:_heard(sent[#sent])
+	check("admin other server", b:is(77))
+	check("admin del", a:run(O, "del", "77").ok and not a:is(77) and saved["77"] == nil and a:run(O, "del", tostring(O.UserId)).err == "NO_USER" and a:run(O, "add", "x").err == "NO_USER")
+	table.clear(fired); table.clear(sent)
+	check("say filtered", a:run(A, "say", "  hi bad\n ").ok and fired[1][1] == "AdminSay" and fired[1][2].m == "hi ###" and #sent == 0, fired[1] and fired[1][2].m)
+	check("say wait", a:run(A, "say", "x").err == "WAIT")
+	t += 6
+	check("say everywhere", a:run(A, "say", "all", true).ok and sent[1].m == "all")
+	local n0 = #fired
+	a:_heard(sent[1]); check("say not twice", #fired == n0)
+	b:_heard(sent[1]); check("say other server", #fired == n0 + 1)
+	t += 6
+	check("say bad text", a:run(A, "say", "   ").err == "BAD_TEXT" and a:run(A, "say", string.rep("あ", 81)).err == "BAD_TEXT" and a:run(A, "say", string.rep("あ", 80)).ok)
+	t += 6
+	a.filter = function() error("down") end
+	check("say no filter no send", a:run(A, "say", "x").err == "NO_FILTER")
+	local rained = 0
+	a.act.coin = function() rained += 1 end
+	check("rain wait", a:run(A, "coin").ok and a:run(A, "coin").err == "WAIT" and rained == 1 and a:run(A, "zzz").err == "BAD_ARGS")
+	check("hit switch", not a.hit and a:run(A, "hit").info.hit and not a:run(A, "hit").info.hit)
+	-- おちる コイン
+	local C, clk = Vector3.new(0, 60, 0), 0
+	local prof, pr2 = { Coins = 0, Diamonds = 0 }, { Coins = 0, Diamonds = 0 }
+	local root, root2 = { Position = C + Vector3.new(0, 3.2, 0) }, { Position = C + Vector3.new(500, 3, 0) }
+	local f1, f2 = { arena = "lobby", root = root }, { arena = "lobby", root = root2 }
+	local fighters = { byPlayer = { [A] = f1, [X] = f2 }, rootOf = function(_, f) return f.root end }
+	local profs = { [A] = prof, [X] = pr2 }
+	local day = 1798383600
+	local ds = DS.new({ net = fnet, fighters = fighters, center = C, stage = Shared and require(Shared.Config.StageConfig).Lobby, clock = function() return clk end, now = function() return day end, rng = Random.new(1), data = { get = function(_, p) return profs[p] end, markDirty = function() end } })
+	table.clear(fired)
+	check("rain amount", ds:rain("coin", 2) == 64 and ds:rain("dia", 100) == 60 and fired[1][1] == "Drops" and #fired[1][2] == 64)
+	local inside = true
+	for _, d in ds.list do inside = inside and math.abs(d.x) <= DC.Wide and d.y >= 0 and d.y <= 29 end
+	check("rain inside", inside)
+	check("drop floor", ds:_floor(0, 46) == 29 and ds:_floor(0, 10) == 0 and ds:_floor(19, 20) == 13)
+	ds.list = {}
+	ds:burst(C + Vector3.new(0, 3, 0))
+	local k = 0
+	for _, d in ds.list do k += 1; d.x = 0 end
+	ds:tick()
+	check("drop not before landing", prof.Coins == 0 and k >= 2 and k <= 3)
+	clk = 1; ds:tick()
+	check("drop pick", prof.Coins == k * 5 and pr2.Coins == 0 and next(ds.list) == nil, prof.Coins)
+	prof.Drop.hit = 200
+	ds:burst(C); for _, d in ds.list do d.x = 0 end
+	clk = 2; ds:tick()
+	check("drop cap leaves it", prof.Coins == k * 5 and next(ds.list) ~= nil)
+	root2.Position = root.Position
+	ds:tick()
+	check("drop for others", pr2.Coins >= 10 and next(ds.list) == nil)
+	ds:burst(C + Vector3.new(50, 0, 0)); clk = 30; ds:tick()
+	check("drop gone", next(ds.list) == nil)
+	check("drop caps", (function() local p = { Coins = 0, Diamonds = 0 } for _ = 1, 100 do DC.take(p, "dia", day) end local a1 = p.Diamonds DC.take(p, "dia", day + 86400) return a1 == 30 and p.Diamonds == 31 end)())
+	check("drop save", DC.migrate({ Day = 5, dia = 0 / 0, hit = 7 }).hit == 7 and DC.migrate({ dia = 0 / 0 }).dia == 0)
+end
+
 -- 週間ランキング
 do
 	local RankService = require(Services.RankService)

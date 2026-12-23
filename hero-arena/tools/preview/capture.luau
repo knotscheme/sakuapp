@@ -60,6 +60,7 @@ local A = mk(JOB, -3, 1, AIR)
 if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身（全身）で 立つだけ、gearup … 装備だけ
 local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
 if KO then require(Shared.Gear).apply(A, if KO == "moon" then { back = "moon", hat = "fox" } else { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
+local DN = tonumber(string.match(SEQ[1], "^dance(%d)$")) -- dance0〜4 … クラブタイムの ダンス
 local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
 if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
 if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end
@@ -222,10 +223,12 @@ end
 if KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 1.7
+elseif DN then
+	T = 4.2
 elseif SEQ[1] == "stand" or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (BOSS or KO or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (BOSS or KO or DN or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)
@@ -326,6 +329,9 @@ while true do
 		Pose.idle(A, BOSS and BOSS.Job or SB and SB.Float and "wind" or JOB)
 		local it = Pose._idlers[A]
 		if it and not cur and t > 0.6 then it.mv = 1 end
+	end
+	if DN then
+		Pose.dance({ [A] = DN, [V] = DN + 2 }, function() return (os.clock() - t00) * 128 / 60 end)
 	end
 	Pose._step()
 	fk(A); fk(V)
