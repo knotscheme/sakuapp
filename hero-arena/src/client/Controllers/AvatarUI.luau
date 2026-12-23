@@ -35,7 +35,7 @@ function AvatarUI.new(ui: any)
 	self.token = nil :: any
 	self.list = {} :: { any }
 	for _, e in EvoConfig.List do
-		if Mutation.hasEvo(e.Id) then
+		if Mutation.hasEvo(e.Id) and not e.Soon then
 			table.insert(self.list, e)
 		end
 	end

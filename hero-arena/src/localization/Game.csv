@@ -429,6 +429,7 @@ Lobiye dönersin"
 ,アストラル,,,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral
 ,アバター,,,Avatars,Avatares,Avatares,Avatar,아바타,外觀,外观,อวตาร,Avatars,Avatare,Аватары,Avatarlar
 ,アブソリュート・ゼロ,,,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero
+,アワー アッパー,,,Hour Upper,Hour Upper,Hour Upper,Hour Upper,아워 어퍼,時針上擊,时针上击,อาวร์อัปเปอร์,Hour Upper,Hour Upper,Часовой апперкот,Hour Upper
 ,アースクエイク,,,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake
 ,インフェルノ,,,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno
 ,ウィンド兵,,,Wind Trooper,Soldado Wind,Soldado Wind,Prajurit Wind,Wind 병사,Wind兵,Wind兵,ทหาร Wind,Soldat Wind,Wind-Soldat,Солдат Wind,Wind Askeri
@@ -489,6 +490,9 @@ Lobiye dönersin"
 ,クリア済み（もう一度遊べるよ）,,,Cleared (you can play again),,,,,,,,,,,
 ,クリスタル,,,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal
 ,クリスタル鉱山,,,Crystal Mine,,,,,,,,,,,
+,クロック ダーツ,,,Clock Dart,Clock Dart,Clock Dart,Clock Dart,클록 다트,時鐘飛針,时钟飞针,คล็อกดาร์ต,Clock Dart,Clock Dart,Дротик-стрелка,Clock Dart
+,クロノ,,,Chrono,Chrono,Chrono,Chrono,크로노,克羅諾,克罗诺,โครโน,Chrono,Chrono,Хроно,Chrono
+,クロノ・ストップ,,,Chrono Stop,Chrono Stop,Chrono Stop,Chrono Stop,크로노 스톱,時間停止,时间停止,โครโนสต็อป,Chrono Stop,Chrono Stop,Хроно-стоп,Chrono Stop
 ,クローアッパー,,,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper
 ,グラビティ ジャンプ,,,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump
 ,グラビティ・クラッシュ,,,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush
@@ -603,12 +607,17 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スライム編,,,Slime Chapter,,,,,,,,,,,
+,スロウ ゾーン,,,Slow Zone,Slow Zone,Slow Zone,Slow Zone,슬로 존,遲緩領域,迟缓领域,สโลว์โซน,Slow Zone,Slow Zone,Зона замедления,Slow Zone
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
+,セコンド スラッシュ,,,Second Slash,Second Slash,Second Slash,Second Slash,세컨드 슬래시,秒針斬,秒针斩,เซคันด์สแลช,Second Slash,Second Slash,Секундный удар,Second Slash
+,セコンド スラッシュ・返し,,,Second Slash Return,Second Slash Return,Second Slash Return,Second Slash Return,세컨드 슬래시 되베기,秒針斬・返,秒针斩・返,เซคันด์สแลชย้อน,Second Slash Return,Second Slash Return,Секундный удар: возврат,Second Slash Return
 ,ゼータ,,,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta
 ,ソーンスピア,,,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear
 ,タイプ,,,Type,Tipo,Tipo,Tipe,타입,類型,类型,ประเภท,Type,Typ,Тип,Tür
 ,タイプのカードからも切り替えできます,,,You can also switch on the type card,También puedes cambiarlo en la tarjeta de tipo,Também dá para trocar no cartão do tipo,Bisa juga diganti di kartu tipe,타입 카드에서도 바꿀 수 있어요,也能在類型卡片上切換,也能在类型卡片上切换,สลับได้ที่การ์ดประเภทด้วย,Change aussi sur la carte du type,Auch auf der Typkarte umschaltbar,Можно переключить и на карточке типа,Tür kartından da değiştirebilirsin
 ,タイプを見る,,,View type,,,,,,,,,,,
+,タイム スキップ,,,Time Skip,Time Skip,Time Skip,Time Skip,타임 스킵,時間跳躍,时间跳跃,ไทม์สคิป,Time Skip,Time Skip,Скачок времени,Time Skip
+,タイム ドロップ,,,Time Drop,Time Drop,Time Drop,Time Drop,타임 드롭,時針墜擊,时针坠击,ไทม์ดรอป,Time Drop,Time Drop,Падение времени,Time Drop
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
 ,タップで変身,,,Tap to transform,,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
@@ -759,6 +768,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグマ・タイタン,,,Magma Titan,Titán de Magma,Titã de Magma,Titan Magma,마그마 타이탄,熔岩泰坦,熔岩泰坦,ไททันแมกมา,Titan de Magma,Magma-Titan,Магмовый Титан,Magma Titanı
 ,マスター,,,Master,Maestro,Mestre,Master,마스터,大師,大师,มาสเตอร์,Maître,Meister,Мастер,Usta
 ,ミストラル,,,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral
+,ミッドナイト,,,Midnight,Midnight,Midnight,Midnight,미드나이트,午夜十二時,午夜十二时,มิดไนต์,Midnight,Midnight,Полночь,Midnight
 ,ミュウ,,,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu
 ,ミュータジェン研究所,,,Mutagen Lab,,,,,,,,,,,
 ,ミュータント,,,Mutant,,,,,,,,,,,
@@ -792,6 +802,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ランク BP +%d,,,Rank BP +%d,BP de rango +%d,BP de rank +%d,BP peringkat +%d,랭크 BP +%d,段位 BP +%d,段位 BP +%d,BP แรงก์ +%d,BP de rang +%d,Rang-BP +%d,BP ранга +%d,Sıralama BP +%d
 ,ランダム,,,Random,,,,,,,,,,,
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
+,リワインド,,,Rewind,Rewind,Rewind,Rewind,리와인드,時間回溯,时间回溯,รีไวนด์,Rewind,Rewind,Перемотка,Rewind
 ,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
 ,レイド,,,Raid,Raid,Raid,Raid,레이드,團隊戰,团队战,เรด,Raid,Raid,Рейд,Baskın
 ,レイド %d,,,RAID %d,INCURSIÓN %d,RAIDE %d,RAID %d,레이드 %d,團隊戰 %d,团队战 %d,เรด %d,RAID %d,RAID %d,РЕЙД %d,BASKIN %d
@@ -819,6 +830,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロビー,,,Lobby,Vestíbulo,Saguão,Lobi,로비,大廳,大厅,ล็อบบี้,Hall,Lobby,Лобби,Lobi
 ,ロビーへ,,,To lobby,Al lobby,Ao lobby,Ke lobi,로비로,回大廳,回大厅,ไปล็อบบี้,Au lobby,Zur Lobby,В лобби,Lobiye
 ,ロビーへ戻る,,,Back to lobby,Volver al lobby,Voltar ao lobby,Kembali ke lobi,로비로 돌아가기,返回大廳,返回大厅,กลับล็อบบี้,Retour au lobby,Zurück zur Lobby,В лобби,Lobiye dön
+,ロング ハンド,,,Long Hand,Long Hand,Long Hand,Long Hand,롱 핸드,長針迴斬,长针回斩,ลองแฮนด์,Long Hand,Long Hand,Длинная стрелка,Long Hand
 ,ローズ ウィップ,,,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip
 ,ワイルドジャンプ,,,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump
 ,ワープ ストライク,,,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike
@@ -1055,6 +1067,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
 ,放電開始,,,Discharge!,,,,,,,,,,,
 ,敵,,,Enemy,,,,,,,,,,,
+,新ガチャで近日登場,,,Coming soon in a new gacha,Pronto en un nuevo gacha,Em breve em um novo gacha,Segera hadir di gacha baru,새 뽑기로 곧 등장,即將在新轉蛋登場,即将在新扭蛋登场,เร็ว ๆ นี้ในกาชาใหม่,Bientôt dans un nouveau gacha,Bald in einem neuen Gacha,Скоро в новой гаче,Yakında yeni gachada
 ,日替わり,,,Daily,,,,,,,,,,,
 ,日替わりレイド,,,Daily Raid,,,,,,,,,,,
 ,明日：%s,,,Tomorrow: %s,Mañana: %s,Amanhã: %s,Besok: %s,내일: %s,明天：%s,明天：%s,พรุ่งนี้: %s,Demain : %s,Morgen: %s,Завтра: %s,Yarın: %s
@@ -1068,6 +1081,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星は だれのものでもないわ。,,,The stars belong to no one.,,,,,,,,,,,
 ,星を呼ぶ実験,,,The Star-Calling Experiment,,,,,,,,,,,
 ,星竜アストラル,,,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral
+,時あやつり,,,Time Bender,Domatiempo,Domador do tempo,Pengendali Waktu,시간 조종,操控時間,操控时间,ผู้คุมเวลา,Maître du temps,Zeitlenker,Повелитель времени,Zaman Bükücü
+,時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る,,,Time mutation. Slashes with a clock-hand sword and slows whoever it hits. Up + Special rewinds to where you just were,Mutación del tiempo. Corta con una espada-aguja y ralentiza al rival. Arriba + fuerte te devuelve a donde estabas,Mutação do tempo. Corta com uma espada-ponteiro e deixa o rival lento. Cima + forte volta para onde você estava,Mutasi waktu. Menebas dengan pedang jarum jam dan memperlambat lawan. Atas + kuat kembali ke posisi tadi,"시간의 변이. 시곗바늘 검으로 베고, 맞은 상대의 시간을 느리게 한다. 위＋강으로 조금 전 위치로 돌아간다",時間的變異。以指針之劍斬擊，讓命中的對手變慢。上＋強可回到片刻前的位置,时间的变异。以指针之剑斩击，让命中的对手变慢。上＋强可回到片刻前的位置,กลายพันธุ์แห่งเวลา ฟันด้วยดาบเข็มนาฬิกาและทำให้ศัตรูช้าลง ขึ้น＋หนักเพื่อย้อนไปที่เดิม,Mutation du temps. Tranche avec une épée-aiguille et ralentit la cible. Haut + fort te ramène où tu étais,Zeitmutation. Schlägt mit einem Uhrzeigerschwert und verlangsamt Gegner. Oben + Stark bringt dich zurück,Мутация времени. Рубит мечом-стрелкой и замедляет цель. Вверх + сильный возвращает на прежнее место,Zaman mutasyonu. Akrep kılıcıyla keser ve rakibi yavaşlatır. Yukarı + güçlü seni az önceki yerine döndürür
+,時の皇帝,,,Emperor of Time,Emperador del tiempo,Imperador do tempo,Kaisar Waktu,시간의 황제,時之皇帝,时之皇帝,จักรพรรดิแห่งเวลา,Empereur du temps,Kaiser der Zeit,Император времени,Zamanın İmparatoru
 ,時間が止まって大技！一発逆転を狙おう,,,Time freezes for a huge move. Turn the match around!,,,,,,,,,,,
 ,暗い森,,,The Dark Forest,,,,,,,,,,,
 ,暗やみでは 速さも役に立たない。,,,Speed is useless in the dark.,,,,,,,,,,,
@@ -1100,6 +1116,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
+,止まった時計塔,,,Frozen Clock Tower,Torre del reloj detenida,Torre do relógio parada,Menara Jam yang Berhenti,멈춘 시계탑,停止的鐘樓,停止的钟楼,หอนาฬิกาที่หยุดเดิน,Tour de l'horloge figée,Stehengebliebener Uhrturm,Застывшая башня часов,Durmuş Saat Kulesi
 ,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
 ,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
 ,毎日もらえるよ。休んでも続きからもらえます,,,A gift every day. Miss a day? You continue where you left off,"Un regalo cada día. Si faltas, sigues donde lo dejaste","Um presente por dia. Se faltar, continua de onde parou","Hadiah setiap hari. Jika absen, lanjut dari terakhir",매일 받을 수 있어요. 쉬어도 이어서 받을 수 있어요,每天都能領取。中斷也會從上次繼續,每天都能领取。中断也会从上次继续,รับได้ทุกวัน ขาดไปก็รับต่อจากเดิมได้,"Un cadeau par jour. En cas d'absence, tu reprends où tu en étais",Jeden Tag ein Geschenk. Nach einer Pause geht es einfach weiter,Подарок каждый день. Пропустил — продолжишь с того же места,Her gün hediye. Ara versen de kaldığın yerden devam eder
@@ -1189,6 +1206,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,立つ,,,Stand,Quieto,Parado,Diam,서기,站立,站立,ยืน,Immobile,Stehen,Стоит,Dur
 ,竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す,,,Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado,Alas de dragón y armadura azul marino y plata. En la definitiva un dragón sale de un tornado gigante,Asas de dragão e armadura azul-marinho e prata. Na suprema um dragão sai de um tornado gigante,"Sayap naga dan zirah biru-perak. Saat ultimate, naga muncul dari tornado raksasa",용의 날개와 남색·은색 갑옷. 궁극기로 거대한 회오리에서 용이 튀어나온다,龍之翼與藏青銀鎧。奧義時巨龍從大龍捲中飛出,龙之翼与藏青银铠。奥义时巨龙从大龙卷中飞出,ปีกมังกรและเกราะกรมท่าเงิน อัลติมีมังกรพุ่งออกจากทอร์นาโดยักษ์,"Ailes de dragon, armure bleu nuit et argent. L'ultime fait surgir un dragon d'une tornade géante",Drachenflügel und Rüstung in Marineblau und Silber. In der Ultimate bricht ein Drache aus einem Riesentornado,Крылья дракона и сине-серебряная броня. В ульте дракон вырывается из гигантского торнадо,Ejderha kanatları ve lacivert-gümüş zırh. Ultide dev hortumdan bir ejderha fırlar
 ,紫電の雷神,,,Violet Thunder God,Dios del Trueno Violeta,Deus do Trovão Violeta,Dewa Petir Ungu,자전의 뇌신,紫電雷神,紫电雷神,เทพสายฟ้าสีม่วง,Dieu du Tonnerre Violet,Violetter Donnergott,Бог Фиолетовых Молний,Mor Şimşek Tanrısı
+,紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす,,,"Navy and copper armor with an hourglass on the chest and a shattered stone ring. In the ultimate, a giant emperor swings down a clock hand","Armadura azul y cobre con un reloj de arena en el pecho y un anillo de piedra roto. En la definitiva, un emperador gigante descarga una aguja","Armadura azul e cobre com uma ampulheta no peito e um anel de pedra quebrado. Na suprema, um imperador gigante desce um ponteiro","Zirah biru tua dan tembaga dengan jam pasir di dada dan cincin batu yang hancur. Pada jurus pamungkas, kaisar raksasa mengayunkan jarum jam",남색과 구리색 갑옷에 가슴의 모래시계와 부서진 돌 고리. 오의에서 거대한 황제가 시곗바늘을 내려친다,深藍與銅色鎧甲，胸前沙漏與碎裂的石環。奧義時巨大皇帝揮下指針,深蓝与铜色铠甲，胸前沙漏与碎裂的石环。奥义时巨大皇帝挥下指针,เกราะน้ำเงินทองแดงพร้อมนาฬิกาทรายที่อกและวงหินแตก ท่าไม้ตายมีจักรพรรดิยักษ์ฟาดเข็มนาฬิกาลงมา,"Armure bleu nuit et cuivre, sablier sur la poitrine et anneau de pierre brisé. En ultime, un empereur géant abat une aiguille",Dunkelblau-kupferne Rüstung mit Sanduhr auf der Brust und zerbrochenem Steinring. In der Ulti schlägt ein riesiger Kaiser mit einem Uhrzeiger zu,Сине-медный доспех с песочными часами на груди и расколотым каменным кольцом. В ульте гигантский император обрушивает стрелку,Göğsünde kum saati ve kırık taş halkası olan lacivert-bakır zırh. Ultide dev bir imparator akrebi indirir
 ,終わりだ、ヌル。影の力、見せてやる。,,,"It's over, Null. I'll show you the power of shadow.",,,,,,,,,,,
 ,緑の約束,,,A Green Promise,,,,,,,,,,,
 ,練習メニュー,,,Practice Menu,Menú de práctica,Menu de treino,Menu Latihan,연습 메뉴,練習選單,练习菜单,เมนูฝึก,Menu d'entraînement,Übungsmenü,Меню тренировки,Antrenman Menüsü

@@ -659,7 +659,7 @@ do
 		local seen, miss = {}, ""
 		for _, c in StoryConfig.List do seen[c.Id] = c end
 		for _, j in JobConfig.List do
-			if not seen[j.Id] or not Art.Story[j.Id] then miss ..= j.Id .. " " end
+			if (not seen[j.Id] and not j.Soon) or not Art.Story[j.Id] then miss ..= j.Id .. " " end -- 新ガチャまちの キャラは 絵だけ さき
 		end
 		check("every mutant has a story and art", miss == "", miss)
 		local pl = StoryConfig.get("plant")
@@ -1187,6 +1187,32 @@ do
 		check("wind " .. k .. " pushes far", dx > reach * 1.5 and mv.Angle <= 25, ("%.1f vs %.1f"):format(dx, reach))
 	end
 	check("wind chain reaches pushed foe", JobConfig.move("wind", "special2").Proj ~= nil and JobConfig.move("wind", "special3").Proj ~= nil)
+end
+
+-- クロノ：当てると 相手が しばらく おそくなり、もとに もどる。まだ お店では 買えない
+do
+	local netK = RR.fake()
+	local fk = FighterService.new({ net = netK, clock = clock, ping = function() return 0 end })
+	local bk = BotService.new({ fighters = fk, folder = folder, clock = clock })
+	local k1 = bk:create("chrono"); local k2 = bk:create("beast")
+	local a1 = fk:add(k1, "chrono", 1, c1, st1); local a2 = fk:add(k2, "beast", 1, c1, st1)
+	fk:respawn(a1, 1); fk:respawn(a2, 2); a1.invulnUntil = 0; a2.invulnUntil = 0
+	local hum = k2.Character:FindFirstChildOfClass("Humanoid")
+	local w0 = hum.WalkSpeed
+	fk:_hit(a1, a2, JobConfig.move("chrono", "special2"), k2.Character.HumanoidRootPart.Position, 1, T)
+	fk:step(0.016)
+	local w1 = hum.WalkSpeed
+	fk:_hit(a1, a2, JobConfig.move("chrono", "special2"), k2.Character.HumanoidRootPart.Position, 1, T)
+	fk:step(0.016)
+	local w2 = hum.WalkSpeed
+	T += 4
+	fk:step(0.016)
+	check("chrono slows and wears off", math.abs(w1 - w0 * GameConfig.Move.SlowMul) < 0.01 and w2 == w1 and hum.WalkSpeed == w0, ("%g %g %g %g"):format(w0, w1, w2, hum.WalkSpeed))
+	bk:destroy(k1); bk:destroy(k2)
+	local EC = require(Shared.Config.EvoConfig)
+	local ok, err = EC.buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "chrono")
+	check("chrono evo not on sale yet", not ok and err == "BAD_ITEM", err)
+	check("chrono rewinds", (JobConfig.move("chrono", "recover") :: any).Rewind == 45)
 end
 
 -- 必殺の 連打：0% で 1発目の あと 2発目が とどく（全キャラ）

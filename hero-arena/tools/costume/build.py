@@ -3,9 +3,9 @@
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import chars, gear, boss, evo, evo2, sboss
+import chars, gear, boss, evo, evo2, sboss, chrono
 evo.EVO.update(evo2.EVO2)
-chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS)
+chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
@@ -64,7 +64,7 @@ def group(D):
     for p, L in D.items():
         for o in L:
             k = o['kind']; MATS.setdefault(k, None); MATS[k] = MATS[k] or material(k); o.data.materials.clear(); o.data.materials.append(MATS[k])
-        R[p] = K.join(L); R[p].name = p
+        R[p] = K.join(L); R[p].name = '_' + p
     return R
 
 
@@ -80,9 +80,9 @@ img = bpy.data.images.new('T_' + name, TEX, TEX);
 for m in MATS.values(): t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 12)); sc.cycles.use_denoising = False; sc.render.bake.margin = 5; sc.view_settings.view_transform = 'Standard'; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2))
 bpy.ops.object.bake(type='EMIT', margin=5); print(name, 'baked', round(time.time() - T0, 1))
-if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
+if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS or name in chrono.CHRONO:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
     import numpy as np
-    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05}.get(name, .7); img.pixels.foreach_set(a); img.update()
+    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95}.get(name, .7); img.pixels.foreach_set(a); img.update()
 img.filepath_raw = f'{out}/{name}.png'; img.file_format = 'PNG'; img.save()
 for o in body.values(): o.location.x = 0
 # ---------------------------------------------------------------- 書き出し
@@ -98,7 +98,7 @@ def put(o, part, isneon, nm):
     o.name = nm; me.name = nm; final.append(o); pieces.append(dict(part=part, name=nm, neon=isneon, tris=tri(o), off=[round(x, 4) for x in mid - c], size=[round(x, 4) for x in hi - lo]))
 for isn, D in ((False, body), (True, neon)):
     for p, o in list(D.items()):
-        put(o, p, isn, p + ('_N' if isn else ''))
+        put(o, p, isn, p + ('_X' if p.startswith('Left') else '') + ('_N' if isn else ''))   # Left… だけの 部品（左右 ちがう かたち）は _X
         if p.startswith('Right'):
             m = o.copy(); m.data = o.data.copy(); bpy.context.collection.objects.link(m); m.data.transform(Matrix.Diagonal((-1, 1, 1, 1))); m.data.flip_normals(); put(m, p.replace('Right', 'Left'), isn, p.replace('Right', 'Left') + ('_N' if isn else ''))
 # Roblox（Y が 上）→ Blender（Z が 上）

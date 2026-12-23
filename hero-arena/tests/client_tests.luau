@@ -293,7 +293,8 @@ if ui then
 			peaks ..= fx .. "=" .. peak .. " "
 			if peak <= 15 or peak >= 1300 then heavy ..= fx .. " parts " .. peak .. " " end
 		end
-		assert(n == 11, n)
+		assert(n == #JC.List and n >= 12, n)
+		assert(not game:GetService("Lighting"):FindFirstChild("HA_TimeStop"), "gray left")
 		table.insert(L, "ult parts: " .. peaks)
 		assert(heavy == "", heavy)
 		task.wait(3)

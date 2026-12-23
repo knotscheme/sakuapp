@@ -2,7 +2,7 @@
 -- 進化アバター（ダイヤで 買う 見た目）。強さは おなじ。モデル（EvoSets）が できた タイプだけ お店に ならぶ
 local EvoConfig = {}
 
-export type Evo = { Id: string, Name: string, Price: number, Desc: string, Color: Color3 }
+export type Evo = { Id: string, Name: string, Price: number, Desc: string, Color: Color3, Soon: boolean? }
 
 EvoConfig.List = {
 	{ Id = "beast", Name = "白銀の獣王", Price = 300, Desc = "白銀の装甲と金のたてがみ。奥義で巨大な銀の狼が現れる", Color = Color3.fromRGB(196, 218, 255) },
@@ -16,6 +16,7 @@ EvoConfig.List = {
 	{ Id = "wind", Name = "嵐の天空竜", Price = 300, Desc = "竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す", Color = Color3.fromRGB(110, 160, 255) },
 	{ Id = "galaxy", Name = "超新星", Price = 400, Desc = "黒い鎧に星空と金の惑星の輪。奥義で星が生まれて大爆発する", Color = Color3.fromRGB(255, 214, 110) },
 	{ Id = "shadow", Name = "深紅の死神", Price = 400, Desc = "赤い目だけが光る黒衣の死神。大鎌で切りさく", Color = Color3.fromRGB(255, 60, 74) },
+	{ Id = "chrono", Name = "時の皇帝", Price = 400, Desc = "紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす", Color = Color3.fromRGB(255, 224, 140), Soon = true },
 } :: { Evo }
 
 function EvoConfig.get(id: any): Evo?
@@ -30,7 +31,7 @@ end
 -- 買う（p＝プロフィール）。まだ 仲間に していない タイプも 買える
 function EvoConfig.buy(p: any, id: any): (boolean, string?)
 	local e = EvoConfig.get(id)
-	if not e then
+	if not e or e.Soon then
 		return false, "BAD_ITEM"
 	elseif p.OwnedEvo[e.Id] then
 		return false, "OWNED"

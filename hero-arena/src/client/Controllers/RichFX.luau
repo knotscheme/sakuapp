@@ -65,6 +65,7 @@ local PAL: { [string]: { Color3 } } = {
 	wind = { rgb(130, 255, 210), WHITE, rgb(40, 200, 160) },
 	galaxy = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(50, 20, 120) },
 	shadow = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(24, 6, 40) },
+	chrono = { rgb(90, 225, 255), rgb(255, 205, 100), rgb(30, 110, 200) },
 }
 
 ------------------------------------------------------------ 共通の 部品
@@ -2373,6 +2374,9 @@ local TAIL: { [string]: (Vector3, number, number, number) -> () } = {
 		star(p - V(f * 0.6, r1() * r * 0.5, 0), 0.4 + rnd() * 0.4, i % 2 == 0 and GOLD or GAL, 0.3)
 	end,
 }
+RichFX.IMPACT, RichFX.TAIL = IMPACT, TAIL
+-- ほかの ファイル（ClockFX など）で つくる 玉の 見た目
+RichFX.BODY = {} :: { [string]: (BasePart, any, number) -> () }
 -- 玉の 見た目を 作りなおす（p … 当たりの 玉。見えない 芯に する）
 function RichFX.proj(job: string, p: BasePart, info: any)
 	local tail = TAIL[job]
@@ -2397,7 +2401,9 @@ function RichFX.proj(job: string, p: BasePart, info: any)
 			d:Destroy()
 		end
 	end
-	if job == "flame" then
+	if RichFX.BODY[job] then
+		RichFX.BODY[job](p, info, f)
+	elseif job == "flame" then
 		p.Color, p.Material = Theme.col(FIRE[3]), MAT.Neon
 		add(V(r, r, r) * 0.95, CN(f * r * 0.12, 0, 0.35), WHITE, BALL)
 	elseif job == "rock" then
@@ -2460,7 +2466,7 @@ function RichFX.projEnd(job: string, c: Vector3, r: number): boolean
 end
 
 -- 音は これまでの わざの 名前で えらぶ
-for _, job in { "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow" } do
+for _, job in { "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono" } do
 	for name, b in ({
 		["1"] = "punch", ["2"] = "punch2", ["3"] = "kick", Side = "smash", Up = "punchUp", Sp1 = "smash", Sp2 = "smash", Sp3 = "smash", Rise = "punchUp",
 	}) do

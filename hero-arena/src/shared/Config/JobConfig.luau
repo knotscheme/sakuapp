@@ -22,6 +22,8 @@ export type Move = {
 	Proj: { Speed: number, Life: number, Radius: number }?,
 	PullTo: number?, -- 引きよせ：じぶんの 前 これだけの ところで とめる
 	Heavy: boolean?,
+	Slow: number?, -- 当てた 相手の あるきを おそく する 秒（クロノ）
+	Rewind: number?, -- 出した とき すこし まえに いた ところへ もどる（これより 遠ければ もどらない）
 	Hits: number?, -- れんぞくヒット（奥義）：Active の あいだに この回数 あてる。さいごの 1発で 吹っとばす
 	HitDmg: number?, -- れんぞくヒットの 1発ぶんの ダメージ
 	Fx: string,
@@ -40,6 +42,7 @@ export type Job = {
 	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
 	Locked: boolean?, -- ストーリーで かいほう
 	Gacha: boolean?, -- ガチャで 手に入る
+	Soon: boolean?, -- まだ くばって いない（新ガチャまち）。お店にも ださない
 	AirJumps: number?, -- 空中ジャンプの 回数（なければ GameConfig の MaxAirJumps）
 	AirJumpVel: number?, -- 空中ジャンプの 上むき速度（なければ DoubleJump）
 	Float: number?, -- ふわふわ：これより 速く おちない（早おちは べつ）
@@ -59,6 +62,7 @@ JobConfig.Styles = {
 	stretch = { Name = "のびる", Color = Color3.fromRGB(240, 110, 190) },
 	kick = { Name = "けり", Color = Color3.fromRGB(60, 200, 170) },
 	star = { Name = "遠距離", Color = Color3.fromRGB(150, 110, 255) },
+	clock = { Name = "時あやつり", Color = Color3.fromRGB(60, 200, 225) },
 	ninja = { Name = "忍び", Color = Color3.fromRGB(130, 60, 200) },
 }
 
@@ -377,6 +381,34 @@ JobConfig.List = {
 			ult = { Name = "ナイトメア・パレード", Startup = 0.34, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.45, Damage = 25, Base = 62, Growth = 118, Angle = 45, Hit = { X = 4, Y = 0.5, R = 6 }, Lunge = 70, Heavy = true, Fx = "shadowUlt" },
 		},
 	},
+	{
+		Id = "chrono",
+		Style = "clock",
+		Name = "クロノ",
+		Icon = "",
+		Desc = "時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る",
+		Color = Color3.fromRGB(60, 205, 230),
+		Weight = 94,
+		Speed = 1,
+		Stats = { Power = 3, Speed = 4, Weight = 3 },
+		Elem = "clock",
+		Locked = true,
+		Gacha = true,
+		Soon = true,
+		Unlock = "新ガチャで近日登場",
+		Moves = {
+			attack = { Name = "セコンド スラッシュ", Startup = 0.07, Active = 0.08, Recovery = 0.17, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3.3, Y = 0.5, R = 2.5 }, Fx = "chrono1" },
+			attack2 = { Name = "セコンド スラッシュ・返し", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.4, Y = 0.6, R = 2.6 }, Fx = "chrono2" },
+			attack3 = { Name = "ロング ハンド", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 54, Angle = 40, Hit = { X = 3, Y = 0.5, R = 3.2 }, Lunge = 12, Slow = 0.6, Fx = "chrono3" },
+			side = { Name = "タイム スキップ", Startup = 0.17, Active = 0.15, Recovery = 0.36, Damage = 12, Base = 34, Growth = 90, Angle = 34, Hit = { X = 2.7, Y = 0.5, R = 3 }, Lunge = 82, Heavy = true, Slow = 0.8, Fx = "chronoSide" },
+			up = { Name = "アワー アッパー", Startup = 0.11, Active = 0.12, Recovery = 0.26, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 1, Y = 3.2, R = 3 }, Fx = "chronoUp" },
+			special = { Name = "クロック ダーツ", Startup = 0.14, Active = 0, Recovery = 0.26, Damage = 6, Base = 22, Growth = 26, Angle = 30, Proj = { Speed = 82, Life = 0.9, Radius = 1.6 }, Slow = 0.9, Fx = "chronoSp1" },
+			special2 = { Name = "スロウ ゾーン", Startup = 0.12, Active = 0.16, Recovery = 0.26, Damage = 8, Base = 28, Growth = 46, Angle = 45, Hit = { X = 2.2, Y = 0.5, R = 3.9 }, Lunge = 18, Link = true, Slow = 1.6, Fx = "chronoSp2" },
+			special3 = { Name = "ミッドナイト", Startup = 0.22, Active = 0.14, Recovery = 0.44, Damage = 15, Base = 42, Growth = 102, Angle = 58, Hit = { X = 4, Y = 0.2, R = 4 }, Heavy = true, Slow = 1, Fx = "chronoSp3" },
+			recover = { Name = "リワインド", Startup = 0.14, Active = 0.22, Recovery = 0.36, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 8, Y = 86 }, Rewind = 45, Fx = "chronoRise" },
+			ult = { Name = "クロノ・ストップ", Startup = 0.4, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 25, Base = 62, Growth = 118, Angle = 48, Hit = { X = 3.6, Y = 1, R = 8 }, Lunge = 40, Heavy = true, Fx = "chronoUlt" },
+		},
+	},
 }
 
 -- ダメージを まとめて 調整（%が すぐ たまりすぎないように）
@@ -439,6 +471,8 @@ JobConfig.Dives = {
 	galaxy = dive({ Name = "プラネットフォール", Startup = 0.26, Active = 0.42, Recovery = 0.48, Damage = 15, Base = 36, Growth = 100, Angle = -85, Hit = { X = 0, Y = -3.2, R = 4 }, Dive = 92, Fx = "divePlanet" }),
 	-- 影に とけて まっさかさまに つらぬく
 	shadow = dive({ Name = "影おとし", Startup = 0.1, Active = 0.34, Recovery = 0.38, Damage = 12, Base = 32, Growth = 90, Angle = -80, Hit = { X = 0.6, Y = -2, R = 3 }, Dive = 140, DiveX = 16, Fx = "diveShadow" }),
+	-- 大きな 時計の 針に なって まっすぐ つきささる
+	chrono = dive({ Name = "タイム ドロップ", Startup = 0.18, Active = 0.36, Recovery = 0.4, Damage = 13, Base = 33, Growth = 92, Angle = -84, Hit = { X = 0, Y = -2.8, R = 3.2 }, Dive = 120, Slow = 0.9, Fx = "diveClock" }),
 } :: { [string]: any }
 
 function JobConfig.move(jobId: any, key: any): Move?

@@ -565,7 +565,9 @@ function FC:_launchSelf(mv: any, root: BasePart)
 	if mv.Lunge then
 		root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * self.facing, math.max(v.Y, 0), 0)
 	end
-	if mv.SelfVel then
+	if mv.Rewind then
+		self:_rewind(mv, root)
+	elseif mv.SelfVel then
 		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
 		self.airJumps = 0
 		self.selfRise = true
@@ -580,6 +582,50 @@ function FC:_launchSelf(mv: any, root: BasePart)
 				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + self.facing * (mv.DiveX or 4), -mv.Dive, 0)
 			end
 		end)
+	end
+end
+
+-- クロノの 上＋強：Startup の あと、すこし まえに いた ところへ もどってから とびあがる
+local REWIND = 1.1 -- なん秒 まえに もどるか
+function FC:_rewind(mv: any, root: BasePart)
+	local old = self.path and self.path[1]
+	self.path = {}
+	self.hoverUntil = os.clock() + mv.Startup
+	self.hoverDamp = 1
+	root.AssemblyLinearVelocity = Vector3.zero
+	local seq = self.seq
+	task.delay(mv.Startup, function()
+		if self.seq ~= seq or self.launched or not root.Parent or root.Anchored then
+			return
+		end
+		local cur = root.Position
+		if old then
+			local d = Vector3.new(old.p.X - cur.X, old.p.Y - cur.Y, 0)
+			-- 下に もどって おちる ことは ない。ばしょが とおすぎる（出なおし など）ときも もどらない
+			if d.Magnitude > 2 and d.Magnitude <= mv.Rewind and d.Y > -2 then
+				pcall(function()
+					self.ctx.fx:rewind(player.Character, d)
+				end)
+				root.CFrame += d
+			end
+		end
+		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
+		self.airJumps = 0
+		self.selfRise = true
+		self.hoverUntil = 0
+	end)
+end
+function FC:_pathTick(now: number, root: BasePart)
+	local job = JobConfig.get(self.ctx.state.job) :: any
+	if not job or not job.Moves.recover.Rewind then
+		self.path = nil
+		return
+	end
+	local path = self.path or {}
+	self.path = path
+	table.insert(path, { t = now, p = root.Position })
+	while #path > 1 and now - path[1].t > REWIND do
+		table.remove(path, 1)
 	end
 end
 
@@ -717,6 +763,7 @@ function FC:_move(_dt: number)
 		hum.Jump = false
 		return
 	end
+	self:_pathTick(now, root)
 	local busy = now < self.busyUntil
 	local onGround = hum.FloorMaterial ~= Enum.Material.Air
 	-- 地上で 下を 長おし ＝ ガード
@@ -736,7 +783,7 @@ function FC:_move(_dt: number)
 		return
 	end
 	local dashing = self:_dashStep(_dt, now, busy, onGround)
-	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1))
+	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
 	if not busy and self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
@@ -1006,6 +1053,10 @@ function FC:onLaunch(info: any)
 		self:guardOff(true)
 	end
 	self.stunUntil = now + (info.stun or 0.2)
+	if typeof(info.slow) == "number" then
+		self.slowUntil = self.stunUntil + info.slow
+	end
+	self.path = nil -- 吹っとばされる まえには もどれない
 	self.busyUntil = 0
 	self:_chargeCancel()
 	self.buffer = nil
@@ -1117,6 +1168,8 @@ end
 function FC:onRespawn(info: any)
 	self:guardOff(true)
 	self.gp = GUARD.Max
+	self.slowUntil = 0
+	self.path = nil
 	self.center = info.center or self.center
 	self.recoverUsed = false
 	self.diving = nil

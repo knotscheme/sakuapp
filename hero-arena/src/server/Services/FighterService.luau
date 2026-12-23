@@ -895,6 +895,10 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 	end
 	vic.hitstunUntil = now + stun
+	local slow = mv.Slow
+	if slow then
+		va.slowUntil = now + stun + slow
+	end
 	va.recoverUsed = false -- 吹っとばされたら 上＋必殺が もどる
 	if va.guard then
 		self:_setGuard(vic, false)
@@ -923,7 +927,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 		(vic :: any).stopXAt = stopX and (now + stun) or nil
 	elseif self.net then
-		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX })
+		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX, slow = slow })
 		;(vic :: any).mvTok = ((vic :: any).mvTok or 0) + vel.Magnitude * 2 + 30
 		-- 真下へ 叩きおとした ときは 地面で 止まるので、うごいた 長さは しらべない
 		if root and not spike then
@@ -946,6 +950,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			skin = (att :: any).look and (att :: any).look.hit or nil,
 			evo = (att :: any).evo or nil,
 			combo = combo >= 2 and combo or nil,
+			slow = slow and stun + slow or nil,
 			dmg = dmg,
 		})
 	end
@@ -1023,7 +1028,7 @@ function FighterService:_checkMove(f: Fighter, root: BasePart, now: number)
 	local a = f.attack
 	if a and a ~= fg.mvA then
 		local mv = a.move
-		fg.mvTok += ((mv.Lunge or 0) + (mv.SelfVel and mv.SelfVel.Magnitude or 0)) * (JobConfig.total(mv) + 0.3)
+		fg.mvTok += ((mv.Lunge or 0) + (mv.SelfVel and mv.SelfVel.Magnitude or 0)) * (JobConfig.total(mv) + 0.3) + (mv.Rewind or 0)
 	end
 	fg.mvA = a
 	local d = Vector3.new(p.X - fg.mvP.X, math.max(0, p.Y - fg.mvP.Y), 0).Magnitude
@@ -1096,6 +1101,20 @@ function FighterService:step(dt: number)
 		-- NPC の ひるみ（よこ方向に へらしていく）
 		if f.isBot and root then
 			local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+			-- 時間を おそく された NPC（もとの 速さを おぼえて おく）
+			if hum and fg.slowUntil then
+				if now < fg.slowUntil then
+					if not fg.slowBase then
+						fg.slowBase = hum.WalkSpeed
+						hum.WalkSpeed *= MV.SlowMul
+					end
+				else
+					if fg.slowBase then
+						hum.WalkSpeed = fg.slowBase
+					end
+					fg.slowBase, fg.slowUntil = nil, nil
+				end
+			end
 			if now < f.hitstunUntil then
 				local v = root.AssemblyLinearVelocity
 				root.AssemblyLinearVelocity = Vector3.new(v.X * math.max(0, 1 - MV.HitstunDrag * dt), v.Y, 0)

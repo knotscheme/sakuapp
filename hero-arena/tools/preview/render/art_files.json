@@ -159,5 +159,11 @@
 "94924020256187": "ui_plate_rock",
 "114044249289801": "ui_plate_galaxy",
 "89685089069277": "ui_select",
-"81974622826100": "ui_plate_slime"
+"81974622826100": "ui_plate_slime",
+"127592748183884": "ch_chrono",
+"92857858217196": "t_chrono",
+"103940056009071": "story_chrono",
+"126943233693126": "stage_chrono",
+"138421970444656": "aura_chrono",
+"123337156901463": "ui_plate_chrono"
 }

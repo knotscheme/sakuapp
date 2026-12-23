@@ -66,7 +66,7 @@ do
 	unlockAll(prof)
 	local n = 0
 	for _ in prof.OwnedEvo do n += 1 end
-	log(n == 11 and "owner avatars good" or "FAIL owner avatars", n)
+	log(n == 12 and "owner avatars good" or "FAIL owner avatars", n)
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end
 -- ストーリーの ボス：奥義の あと 覚醒 → 時間で もどる

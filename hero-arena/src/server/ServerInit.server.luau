@@ -1218,7 +1218,7 @@ net:on("RedeemCode", function(plr, code: string)
 	if kind == "ALL_JOBS" then
 		local n = 0
 		for _, j in JobConfig.List do
-			if not p.OwnedJobs[j.Id] then
+			if not p.OwnedJobs[j.Id] and not j.Soon then
 				p.OwnedJobs[j.Id] = true
 				n += 1
 			end

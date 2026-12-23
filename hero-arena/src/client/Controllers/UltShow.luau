@@ -12,6 +12,7 @@ function Debris:AddItem(x: Instance, t: number)
 end
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
+local _ = require(script.Parent:WaitForChild("ClockFX"))
 local H, K = MoveFX._h, MoveFX._r
 local part, fade, disc, halo, impactStar, dust, sparks, chunks = H.part, H.fade, H.disc, H.halo, H.impactStar, H.dust, H.sparks, H.chunks
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -47,6 +48,7 @@ local C: { [string]: { Color3 } } = {
 	windUlt = { rgb(120, 255, 205), WHITE, rgb(6, 46, 48) },
 	galaxyUlt = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(10, 4, 40) },
 	shadowUlt = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(14, 2, 24) },
+	chronoUlt = { rgb(90, 225, 255), rgb(255, 205, 100), rgb(8, 24, 52) },
 }
 
 ------------------------------------------------------------ 共通
@@ -508,6 +510,53 @@ T.shadowUlt = {
 			for i = -5, 5 do
 				K.spike(g + V(i * 3, -0.6, -1.4), 90 - i * 6, 14 - math.abs(i) * 1.5, 2.6, i % 2 == 0 and rgb(24, 6, 40) or rgb(96, 30, 160), MAT.SmoothPlastic, 0, 0.45, math.abs(i) * 0.02)
 			end
+		end)
+	end,
+}
+
+-- 巨大な 時計が 止まる → 大きな 針が ひとまわり して 時が うごきだす
+T.chronoUlt = {
+	at = 0.32,
+	emblem = function(p, g, f, t, c)
+		local o = p + V(0, 6, -9)
+		K.dial(o, 17, t + 0.3, { from = 0.6, turn = 1440, face = 0.7, alpha = 0 })
+		for i, L in { { -19, -2, 6.5, 1 }, { 19, 1, 8, -1 }, { 13, 13, 4, 1 }, { -14, 13, 4.6, -1 } } do
+			local q = K.clockPiece("Cog", L[3])
+			if q then
+				local s0 = q.Size
+				K.clockAnim(t + 0.4, function(u)
+					-- 針と いっしょに だんだん おそく なって 止まる
+					local e = 1 - (1 - math.min(1, u * 1.4)) ^ 3
+					q.Size = s0 * math.min(1, u * 6 + 0.1)
+					q.CFrame = CN(o + V(L[1], L[2], -0.8)) * A(0, 0, L[4] * e * 7)
+					q.Transparency = math.clamp((u - 0.8) / 0.2, 0, 1)
+				end, function()
+					q:Destroy()
+				end)
+			end
+		end
+	end,
+	beat = function(p, g, f, i, c)
+		K.dial(p + V(r1() * 11, 2 + rnd() * 8, -4), 2.4 + rnd() * 2, 0.5, { turn = 300, alpha = 0.2 })
+		K.oval(p + V(f * 3, 1, -1), 4, 4, 15, 15, i % 2 == 0 and c[1] or WHITE, 0.3, 0.3)
+	end,
+	sig = function(g, p, f, c)
+		local o = p + V(0, 3.4, -1.6)
+		K.dial(o, 17, 1.05, { from = 0.5, turn = 360, face = 0.8 })
+		local put, ps = K.clockBlade(17)
+		K.clockAnim(0.3, function(u)
+			put(K.clockAim(o + V(0, 0, 1), 90 - f * 360 * u * u))
+		end, function()
+			for _, q in ps do
+				fade(q, 0.5, {})
+			end
+		end)
+		task.delay(0.3, function()
+			K.gears(o, 30, 2.4, 34, 30, 1.4)
+			for i = 0, 2 do
+				task.delay(i * 0.07, K.oval, o, 4, 4, 28 - i * 6, 28 - i * 6, i == 1 and WHITE or c[i == 0 and 1 or 2], 0.6, 0.6, 0)
+			end
+			K.toss(o, 20, 0.5, c[2], MAT.Neon, 22, 14, 1)
 		end)
 	end,
 }

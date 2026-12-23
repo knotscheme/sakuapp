@@ -160,6 +160,16 @@ StageConfig.List = {
 		Theme = "shadow",
 		Job = "shadow", -- この タイプの ホーム
 	},
+	{
+		Id = "chrono",
+		Name = "止まった時計塔",
+		Main = { W = 66, H = 6 },
+		Soft = { { X = -23, Y = 12, W = 14 }, { X = 23, Y = 12, W = 14 }, { X = 0, Y = 22, W = 15 } },
+		Blast = { X = 89, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-23, 18), Vector2.new(23, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "chrono",
+		Job = "chrono", -- この タイプの ホーム
+	},
 }
 
 -- ロビー（れんしゅう場）

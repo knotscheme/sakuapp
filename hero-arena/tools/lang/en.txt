@@ -1193,3 +1193,21 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 初めてのクリアで ダイヤ +%d || First clear: +%d diamonds
 クリアでボーナス ダイヤ +%d！ || Clear bonus: +%d diamonds!
 ダイヤ +%d || Diamonds +%d
+クロノ || Chrono
+時あやつり || Time Bender
+時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る || Time mutation. Slashes with a clock-hand sword and slows whoever it hits. Up + Special rewinds to where you just were
+新ガチャで近日登場 || Coming soon in a new gacha
+セコンド スラッシュ || Second Slash
+セコンド スラッシュ・返し || Second Slash Return
+ロング ハンド || Long Hand
+タイム スキップ || Time Skip
+アワー アッパー || Hour Upper
+クロック ダーツ || Clock Dart
+スロウ ゾーン || Slow Zone
+ミッドナイト || Midnight
+リワインド || Rewind
+クロノ・ストップ || Chrono Stop
+タイム ドロップ || Time Drop
+止まった時計塔 || Frozen Clock Tower
+時の皇帝 || Emperor of Time
+紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす || Navy and copper armor with an hourglass on the chest and a shattered stone ring. In the ultimate, a giant emperor swings down a clock hand

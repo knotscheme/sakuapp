@@ -28,6 +28,7 @@ ThemeStages.LOOK = {
 	wind = { top = rgb(120, 210, 140), topMat = M.Grass, trim = rgb(90, 230, 210), under = rgb(150, 140, 130), underMat = M.Limestone, soft = rgb(255, 255, 255), softMat = M.SmoothPlastic, sky = { rgb(60, 160, 235), rgb(150, 220, 250), rgb(240, 252, 255) }, fx = { rgb(255, 255, 255) }, rise = 1, skin = "cloud" },
 	galaxy = { top = rgb(62, 56, 120), topMat = M.Marble, trim = rgb(255, 205, 90), under = rgb(36, 34, 78), underMat = M.Metal, soft = rgb(120, 104, 220), softMat = M.Glass, sky = { rgb(10, 8, 36), rgb(60, 28, 110), rgb(24, 16, 60) }, fx = { rgb(255, 240, 200), rgb(190, 160, 255) }, rise = 0.5, skin = "steel" },
 	shadow = { top = rgb(96, 66, 56), topMat = M.WoodPlanks, trim = rgb(170, 80, 255), under = rgb(48, 40, 56), underMat = M.Slate, soft = rgb(60, 48, 78), softMat = M.WoodPlanks, sky = { rgb(12, 8, 28), rgb(46, 24, 78), rgb(22, 14, 38) }, fx = { rgb(190, 110, 255) }, rise = 1.5, skin = "roof" },
+	chrono = { top = rgb(206, 196, 176), topMat = M.Marble, trim = rgb(90, 225, 255), under = rgb(120, 92, 54), underMat = M.Metal, soft = rgb(214, 168, 84), softMat = M.Metal, sky = { rgb(16, 26, 58), rgb(50, 92, 150), rgb(190, 160, 110) }, fx = { rgb(150, 240, 255), rgb(255, 215, 130) }, rise = 1, skin = "steel" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -485,6 +486,17 @@ THEME.shadow = function(f, c, L, W)
 	local moon = part(f, "Moon", V(1, 32, 32), CN(c + V(0, 52, -72)) * R(0, 90, 0), rgb(236, 220, 255), M.Neon, Enum.PartType.Cylinder)
 	moon.Transparency = 0.1
 	part(f, "MoonShade", V(1, 29, 29), CN(c + V(6, 55, -71.2)) * R(0, 90, 0), rgb(26, 16, 48), M.SmoothPlastic, Enum.PartType.Cylinder)
+end
+
+THEME.chrono = function(f, c, L, W)
+	-- 絵が ない ときの かざり：左右の 大きな 歯車と 奥の 時計
+	for _, s in { -1, 1 } do
+		ring(f, "Gear", CN(c + V(s * (W / 2 + 16), 6, -26)), 16, 3, rgb(214, 168, 84), M.Metal, 16)
+		pole(f, "GearPost", c + V(s * (W / 2 + 16), -26, -27), 34, 3, L.under, M.Metal)
+	end
+	ring(f, "ClockRing", CN(c + V(0, 34, -60)), 26, 2, L.trim, M.Neon, 24)
+	part(f, "ClockHand", V(1.6, 20, 0.6), CN(c + V(0, 44, -59)), rgb(255, 255, 255), M.Neon)
+	part(f, "ClockHand", V(14, 1.6, 0.6), CN(c + V(7, 34, -59)), rgb(255, 205, 100), M.Neon)
 end
 
 -- 足場を その場所らしく（ふちの 岩・氷・はっぱ など）

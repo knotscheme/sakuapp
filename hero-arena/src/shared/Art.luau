@@ -21,6 +21,7 @@ local Art = {
 		wind = id(70441508319826),
 		galaxy = id(134000594809185),
 		shadow = id(96295978542119),
+		chrono = id(126943233693126),
 	},
 	PracticeKey = id(117650893379489), -- 練習部屋の 看板
 	Banner = id(116538816389871),
@@ -36,6 +37,7 @@ local Art = {
 		wind = "rbxassetid://104023147688386",
 		galaxy = "rbxassetid://93437744201010",
 		shadow = "rbxassetid://139988822445770",
+		chrono = "rbxassetid://92857858217196",
 	},
 	-- ストーリー編ごとの ロード画面（16:9、なければ Char を 大きく 出す）
 	Story = {
@@ -44,6 +46,7 @@ local Art = {
 		magnet = "rbxassetid://116918638639725",
 		galaxy = "rbxassetid://103401426537531",
 		shadow = "rbxassetid://120674741919662",
+		chrono = "rbxassetid://103940056009071",
 		plant = "rbxassetid://101183821091843",
 		rock = "rbxassetid://98775446320246",
 		ice = "rbxassetid://120764300653751",
@@ -55,6 +58,7 @@ local Art = {
 	Char = {
 		magnet = "rbxassetid://91118166764358",
 		shadow = "rbxassetid://137214415158877",
+		chrono = "rbxassetid://127592748183884",
 		slime = "rbxassetid://122755327994471",
 		galaxy = "rbxassetid://102694280431286",
 		volt = "rbxassetid://125497971842121",
@@ -126,6 +130,7 @@ local Art = {
 			wind = "rbxassetid://109674957138538",
 			galaxy = "rbxassetid://114044249289801",
 			shadow = "rbxassetid://124467328752803",
+			chrono = "rbxassetid://123337156901463",
 		},
 		tutorial = {
 			"rbxassetid://110705704423220",

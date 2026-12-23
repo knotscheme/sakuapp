@@ -887,6 +887,9 @@ net:on("HitFx", function(info: any)
 		end
 		if vm then
 			ctx.fx:hitFlash(vm, info.heavy == true)
+			if typeof(info.slow) == "number" then
+				ctx.fx:slowMark(vm, info.slow)
+			end
 			-- なぐられた 場所と むきで のけぞりかたが かわる
 			local vr = vm:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if vr and not info.boss and typeof(info.pos) == "Vector3" then

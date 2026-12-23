@@ -24,6 +24,9 @@ local EMERALD: Ramp = { { 0, rgb(2, 26, 14) }, { 0.3, rgb(7, 84, 44) }, { 0.5, r
 local STORM: Ramp = { { 0, rgb(6, 10, 32) }, { 0.35, rgb(30, 54, 140) }, { 0.6, rgb(70, 126, 236) }, { 0.8, rgb(168, 206, 255) }, { 1, rgb(246, 250, 255) } }
 local NOVA: Ramp = { { 0, rgb(4, 4, 12) }, { 0.16, rgb(26, 20, 52) }, { 0.3, rgb(140, 78, 18) }, { 0.5, rgb(255, 182, 52) }, { 0.75, rgb(255, 226, 144) }, { 1, rgb(255, 255, 246) } }
 
+local CROWN: Ramp = { { 0, rgb(34, 18, 6) }, { 0.3, rgb(150, 86, 20) }, { 0.55, rgb(250, 178, 56) }, { 0.8, rgb(255, 226, 140) }, { 1, rgb(255, 252, 236) } }
+local SKYBLUE: Ramp = { { 0, rgb(6, 18, 50) }, { 0.4, rgb(30, 110, 220) }, { 0.7, rgb(90, 220, 255) }, { 1, rgb(240, 253, 255) } }
+
 local function ramp(list: Ramp, k: number): Color3
 	for i = 2, #list do
 		if k <= list[i][1] then
@@ -72,9 +75,13 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	galaxy = function(_h, k)
 		return ramp(NOVA, k)
 	end,
+	-- 時の皇帝：水色と 金が いれかわる
+	chrono = function(h, k)
+		return ramp(if h > 0.4 and h < 0.72 then CROWN else SKYBLUE, k)
+	end,
 }
 -- UI や からだの 光に つかう 代表の 色
-Theme.MAIN = { flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110) } :: { [string]: Color3 }
+Theme.MAIN = { flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140) } :: { [string]: Color3 }
 
 local cur: { [thread]: string } = setmetatable({}, { __mode = "k" }) :: any
 

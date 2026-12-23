@@ -270,6 +270,270 @@
      }
     }
    ]
+  },
+  {
+   "Name": "clockfx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Hand",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://113287847979678",
+      "InitialSize": [
+       0.27901166677474976,
+       1.1818101406097412,
+       0.12600000202655792
+      ],
+      "Size": [
+       0.27901166677474976,
+       1.1818101406097412,
+       0.12600000202655792
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://78459763299030",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Hand"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.3909,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Cog",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://81942262815492",
+      "InitialSize": [
+       1.992985725402832,
+       1.992985725402832,
+       0.36800000071525574
+      ],
+      "Size": [
+       1.992985725402832,
+       1.992985725402832,
+       0.36800000071525574
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://78459763299030",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Cog"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Shard",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://112206574812314",
+      "InitialSize": [
+       0.49595358967781067,
+       0.976044774055481,
+       0.1599999964237213
+      ],
+      "Size": [
+       0.49595358967781067,
+       0.976044774055481,
+       0.1599999964237213
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://78459763299030",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Shard"
+      },
+      "Off": {
+       "Vector3": [
+        0.1964,
+        -0.0064,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Hand_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://99067498518585",
+      "InitialSize": [
+       0.14399999380111694,
+       0.23000001907348633,
+       0.15000000596046448
+      ],
+      "Size": [
+       0.14399999380111694,
+       0.23000001907348633,
+       0.15000000596046448
+      ],
+      "Color": [
+       0.43529411764705883,
+       0.9137254901960784,
+       1.0
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Hand"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.805,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Blade_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://104744246228661",
+      "InitialSize": [
+       0.25999999046325684,
+       0.8999999761581421,
+       0.05000000074505806
+      ],
+      "Size": [
+       0.25999999046325684,
+       0.8999999761581421,
+       0.05000000074505806
+      ],
+      "Color": [
+       0.43529411764705883,
+       0.9137254901960784,
+       1.0
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Blade"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.55,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Dial_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://125632711706898",
+      "InitialSize": [
+       2.069999933242798,
+       2.069999933242798,
+       0.06657404452562332
+      ],
+      "Size": [
+       2.069999933242798,
+       2.069999933242798,
+       0.06657404452562332
+      ],
+      "Color": [
+       0.43529411764705883,
+       0.9137254901960784,
+       1.0
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Dial"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
   }
  ]
 }

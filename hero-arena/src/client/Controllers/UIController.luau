@@ -920,6 +920,11 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	end
 	local card = { evoBtn = evoBtn, btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
+		if card.locked and j.Soon then
+			self.ctx.fx:play("click", 0.7)
+			self:notice(Lang.t(j.Unlock or ""), Art.UI.ic.lock)
+			return
+		end
 		if card.locked and j.Gacha then
 			self.ctx.fx:play("click")
 			self.typeWin.Visible = false

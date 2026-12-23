@@ -353,6 +353,25 @@ function Build.wind(m: Model, char: Model)
 	end
 end
 
+-- クロノ：白い かぶと・水色の 目・背中の 歯車（3Dの 衣装が つかない R6 などの とき）
+function Build.chrono(m: Model, char: Model)
+	local PALE, GOLD, CY = rgb(232, 236, 244), rgb(222, 176, 84), rgb(110, 233, 255)
+	local head = find(char, { "Head" })
+	if head then
+		local sz = head.Size.Y
+		mk(m, head, Vector3.new(1.16 * sz, 1.1 * sz, 1.14 * sz), CFrame.new(0, 0.05 * sz, 0), PALE, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		mk(m, head, Vector3.new(0.7 * sz, 0.12 * sz, 0.2 * sz), CFrame.new(0, 0.08 * sz, -0.52 * sz), CY, Enum.Material.Neon)
+	end
+	local tor = find(char, { "UpperTorso", "Torso" })
+	if tor then
+		mk(m, tor, Vector3.new(0.3, 2.6, 2.6), CFrame.new(0, 0.3, tor.Size.Z / 2 + 0.3) * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		mk(m, tor, Vector3.new(0.2, 0.8, 0.8), CFrame.new(0, 0.1, -tor.Size.Z / 2 - 0.08) * CFrame.Angles(0, math.rad(90), 0), CY, Enum.Material.Neon, Enum.PartType.Cylinder)
+	end
+	for _, h in hands(char) do
+		mk(m, h, Vector3.new(0.5, 0.3, 0.5), bottomOf(h), GOLD, Enum.Material.Metal)
+	end
+end
+
 -- ギャラクシー：ほしぞらの よろい・白い バイザー・まわる 3つの わく星
 function Build.galaxy(m: Model, char: Model)
 	local NAVY = rgb(40, 25, 90)
@@ -594,9 +613,14 @@ Mutation.IDLE = {
 		stand = { RT = { 0, 0, 0 }, W = { 4, 0, 0 }, N = { -4, 0, 0 }, RS = { 20, 68, 0 }, LS = { 31, -68, 0 }, RE = { 82, 0, 0 }, LE = { 80, 0, 0 }, RW = { 0, 0, 0 }, LW = { 0, 0, 0 }, RH = { 16, 0, 0 }, LH = { -4, 0, 0 }, RK = { -34, 0, 0 }, LK = { -14, 0, 0 }, RA = { -24, 0, 0 }, LA = { -30, 0, 0 } },
 		move = { RT = { -22, 0, 0 }, W = { -6, 0, 0 }, N = { 22, 0, 0 }, RS = { 20, 68, 0 }, LS = { 31, -68, 0 }, RE = { 82, 0, 0 }, LE = { 80, 0, 0 }, RW = { 0, 0, 0 }, LW = { 0, 0, 0 }, RH = { -2, 0, 0 }, LH = { -14, 0, 0 }, RK = { -30, 0, 0 }, LK = { -16, 0, 0 }, RA = { -35, 0, 0 }, LA = { -38, 0, 0 } },
 	},
+	-- せすじを のばして、右手を いつでも ふれる ように ひらく
+	chrono = {
+		add = true,
+		stand = { RT = { 0, 0, 0 }, W = { 4, 0, 0 }, N = { -2, 0, 0 }, RS = { 22, 0, 22 }, LS = { -14, 0, -16 }, RE = { 44, 0, 0 }, LE = { 30, 0, 0 }, RH = { 10, 0, 8 }, LH = { -12, 0, -8 }, RK = { -14, 0, 0 }, LK = { -8, 0, 0 }, RA = { 4, 0, -8 }, LA = { 20, 0, 8 } },
+	},
 } :: { [string]: any }
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
-local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18 }
+local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19 }
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
 local ROOT_SIZE = Vector3.new(2, 2, 1)
 local HIP_HEIGHT = 2.006
@@ -906,6 +930,8 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 	end
 	if job == "galaxy" then
 		emitter(m, root, Vector3.zero, "HA_Stars", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 200, 80) else rgb(180, 140, 255)), LightEmission = 1, Size = seq(0.25, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
+	elseif job == "chrono" then
+		emitter(m, root, Vector3.zero, "HA_Time", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 205, 100) else rgb(90, 225, 255)), LightEmission = 1, Size = seq(0.22, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), Acceleration = Vector3.new(0, 1.2, 0), SpreadAngle = Vector2.new(180, 180), Rate = 9 })
 	elseif job == "wind" then
 		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), if evo then rgb(90, 140, 255) else rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
