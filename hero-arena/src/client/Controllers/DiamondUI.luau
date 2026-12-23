@@ -58,12 +58,7 @@ function DiamondUI:_buildTop()
 	image(f, Art.Dia.one, { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(-16, -4) })
 	self.top = label(f, { Size = UDim2.new(1, -80, 1, -8), Position = UDim2.fromOffset(36, 4), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
 	DiamondUI.rainbow(self.top)
-	local plus = new("Frame", { Size = UDim2.fromOffset(32, 32), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0), BackgroundColor3 = GREEN }, f)
-	corner(plus, 9)
-	stroke(plus, 3)
-	for _, s in { UDim2.fromOffset(16, 5), UDim2.fromOffset(5, 16) } do
-		new("Frame", { Size = s, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 2 }, plus)
-	end
+	image(f, Art.UI.part.plus, { Name = "Plus", Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0.5, 0), ScaleType = Enum.ScaleType.Fit, ZIndex = 2 })
 	f.Activated:Connect(function()
 		self.ui.ctx.fx:play("click")
 		self:open()
@@ -98,7 +93,8 @@ function DiamondUI:_buildWindow()
 	for i, p in DiamondConfig.Packs do
 		local c = new("Frame", { Size = UDim2.new(0.25, -8, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = i, ZIndex = 42 }, row)
 		corner(c, 14)
-		stroke(c, p.Best and 4 or 3, p.Best and YELLOW or INK)
+		stroke(c, 3)
+		Style.mark(c, p.Best == true, 40, 8)
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(84, 56, 130), rgb(26, 14, 44)) }, c)
 		image(c, (Art.Dia :: any)[p.Icon], { Size = UDim2.fromOffset(88, 88), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), ZIndex = 43 })
 		local n = label(c, { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 90), Text = tostring(p.Amount), Font = EN, ZIndex = 44 })
@@ -112,10 +108,10 @@ function DiamondUI:_buildWindow()
 			end)
 		end)
 		if p.Best then
-			local rt = new("Frame", { Size = UDim2.fromOffset(116, 26), Position = UDim2.fromOffset(-6, -10), BackgroundColor3 = rgb(230, 50, 90), Rotation = -5, ZIndex = 45 }, c)
+			local rt = new("Frame", { Size = UDim2.fromOffset(116, 26), Position = UDim2.fromOffset(-6, -10), BackgroundColor3 = rgb(230, 50, 90), Rotation = -5, ZIndex = 50 }, c)
 			corner(rt, 7)
 			stroke(rt, 2)
-			label(rt, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = "いちばんお得", ZIndex = 46 })
+			label(rt, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = "いちばんお得", ZIndex = 51 })
 		end
 		self.packs[i] = b
 	end

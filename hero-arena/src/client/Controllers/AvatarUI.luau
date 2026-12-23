@@ -142,7 +142,7 @@ function AvatarUI:_build()
 	image(d, Art.Dia.one, { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(-16, -4), ZIndex = 6 })
 	self.dia = label(d, { Size = UDim2.new(1, -50, 1, -8), Position = UDim2.fromOffset(38, 4), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 6 })
 	DiamondUI.rainbow(self.dia)
-	local x = Style.roundButton(top, "X", Style.RED, { Size = UDim2.fromOffset(54, 48), Position = UDim2.new(1, -56, 0, 0), ZIndex = 6 })
+	local x = Style.closeButton(top, { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(1, -60, 0, -8), ZIndex = 6 })
 	x.Activated:Connect(function()
 		self.ui.ctx.fx:play("click")
 		self:close()
@@ -290,8 +290,7 @@ function AvatarUI:refresh()
 	self.dia.Text = tostring(have)
 	for id, r in self.rows do
 		local it: any = EvoConfig.get(id)
-		r.stroke.Color = id == self.job and YELLOW or INK
-		r.stroke.Thickness = id == self.job and 4 or 3
+		Style.mark(r.btn, id == self.job, 34, 4)
 		r.price.Text = own[id] and (on[id] and "使用中" or "持っている") or Lang.f("ダイヤ %d", it.Price)
 		r.price.TextColor3 = own[id] and rgb(140, 255, 150) or YELLOW
 	end

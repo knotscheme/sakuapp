@@ -451,35 +451,12 @@ function UI:_buildMenu()
 	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, top - 10), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 720, 0.6, 1)
 	self.menu = m
-	local pb = new("TextButton", { Name = "PhoneBtn", Size = UDim2.fromOffset(44, 62), Position = UDim2.fromOffset(6, 0), BackgroundColor3 = INK, Text = "", AutoButtonColor = false, Rotation = 8 }, m)
-	corner(pb, 10)
-	stroke(pb, 3, Color3.new(1, 1, 1))
-	local pscr = new("Frame", { Size = UDim2.new(1, -8, 1, -14), Position = UDim2.fromOffset(4, 7), BackgroundColor3 = Color3.new(1, 1, 1) }, pb)
-	corner(pscr, 6)
-	new("UIGradient", { Rotation = 120, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(150, 70, 255)), ColorSequenceKeypoint.new(0.6, rgb(60, 120, 255)), ColorSequenceKeypoint.new(1, rgb(60, 220, 160)) }) }, pscr)
-	-- 画面の 小さな アプリ（4つ）
-	for i = 0, 3 do
-		local d = new("Frame", { Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(5 + (i % 2) * 15, 8 + math.floor(i / 2) * 16), BackgroundColor3 = ({ YELLOW, RED, GREEN, rgb(255, 150, 40) })[i + 1] }, pscr)
-		corner(d, 3)
-	end
-	local notch = new("Frame", { Size = UDim2.fromOffset(14, 3), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), BackgroundColor3 = rgb(80, 70, 100), BorderSizePixel = 0 }, pb)
-	corner(notch, 2)
+	local pb = Style.artButton(m, Art.UI.part.phone, { Name = "PhoneBtn", Size = UDim2.fromOffset(76, 76), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -2, 0, -3) })
 	-- おしらせの 赤い まる
-	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0, 2), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, pb)
+	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0, 14), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, pb)
 	corner(dot, 10)
 	stroke(dot, 2, Color3.new(1, 1, 1))
 	self.phoneDot = dot
-	local psc = new("UIScale", {}, pb)
-	pb.MouseButton1Down:Connect(function()
-		psc.Scale = 0.9
-	end)
-	pb.MouseButton1Up:Connect(function()
-		psc.Scale = 1
-	end)
-	pb.MouseLeave:Connect(function()
-		psc.Scale = 1
-	end)
-
 	-------------------------------------------------- スマホの 下：アバターショップへ すぐ 行く ボタン
 	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(92, 104), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -4, 0, 72), BackgroundTransparency = 1, AutoButtonColor = false }, m)
 	image(ab, Art.UI.ic.avatar, { Size = UDim2.fromOffset(92, 92) })
@@ -889,11 +866,11 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(-8, -10), ZIndex = Z + 2, Rotation = -8 })
 	-- 名前の 帯
 	local plateImg = Art.UI.plate[j.Id]
-	local plate = image(c, plateImg or Art.UI.btn.grey, { Size = UDim2.new(1, 14, 0, 52), Position = UDim2.fromOffset(-7, 182), ScaleType = Enum.ScaleType.Stretch, ZIndex = Z + 1 })
+	local plate = image(c, plateImg or Art.UI.btn.grey, { Size = plateImg and UDim2.new(1, 36, 0, 64) or UDim2.new(1, 14, 0, 52), Position = plateImg and UDim2.fromOffset(-18, 175) or UDim2.fromOffset(-7, 182), ScaleType = Enum.ScaleType.Stretch, ZIndex = Z + 1 })
 	if not plateImg then
 		plate.ImageColor3 = j.Color:Lerp(Color3.new(1, 1, 1), 0.35)
 	end
-	local nm = label(plate, { Size = UDim2.new(1, -40, 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
+	local nm = label(plate, { Size = UDim2.new(plateImg and 0.56 or 0.8, 0, plateImg and 0.62 or 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, plateImg and 0.51 or 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
 	new("UIStroke", { Thickness = 3, Color = INK }, nm)
 	Style.cap(label(c, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.fromOffset(8, 235), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z }), 14)
 	-- 弱こうげきの スタイル（名前の 帯の 上に ななめの タグ）
@@ -1063,8 +1040,7 @@ end
 function UI:setJob(id: string)
 	for jid, c in self.jobCards do
 		local on = jid == id
-		c.stroke.Color = on and YELLOW or INK
-		c.stroke.Thickness = on and 6 or 4
+		Style.mark(c.btn, on, 60, 8)
 		c.stamp.Visible = on
 		c.sel.Text = on and "今のタイプ" or "タップで変身"
 		c.sel.TextColor3 = on and YELLOW or Color3.new(1, 1, 1)
@@ -1159,8 +1135,7 @@ function UI:_buildRoomWindows()
 	local function stageRefresh()
 		for id, c in self.stageCards do
 			local on = self.createOpt.stage == id
-			c.stroke.Color = on and YELLOW or INK
-			c.stroke.Thickness = on and 4 or 2
+			Style.mark(c.btn, on, 32, 5)
 			c.check.Visible = on
 			if on then
 				pick.Text = Lang.t(c.name)
@@ -1377,18 +1352,14 @@ function UI:_diffBar(parent: Instance, props: any, z: number, onPick: (number) -
 		local b = new("TextButton", { Size = UDim2.new(i == 3 and 0.42 or 0.29, -6, 1, 0), BackgroundColor3 = rgb(40, 32, 56), Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = z }, bar)
 		corner(b, 10)
 		local st = stroke(b, 2)
-		-- ほのお の かわりに 小さな ひし形で つよさを 見せる（1〜3こ）
-		local pips = {}
-		for k = 1, i do
-			local p = new("Frame", { Size = UDim2.fromOffset(8, 8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 8 + k * 11, 0.5, 0), Rotation = 45, BackgroundColor3 = d.Color, BorderSizePixel = 0, ZIndex = z + 1 }, b)
-			table.insert(pips, p)
-		end
-		local t = label(b, { Size = UDim2.new(1, -(22 + i * 11), 1, -10), Position = UDim2.fromOffset(16 + i * 11, 5), Text = d.Name, Font = JP2, ZIndex = z + 1 })
+		-- 盾の 絵で つよさを 見せる（爪あと 1〜3本）
+		local pic = image(b, Art.UI.part.diff[i], { Size = UDim2.new(0, 42, 1, 8), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), ScaleType = Enum.ScaleType.Fit, ZIndex = z + 1 })
+		local t = label(b, { Size = UDim2.new(1, -50, 1, -10), Position = UDim2.fromOffset(43, 5), Text = d.Name, Font = JP2, ZIndex = z + 1 })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			onPick(i)
 		end)
-		btns[i] = { btn = b, stroke = st, text = t, pips = pips, color = d.Color }
+		btns[i] = { btn = b, stroke = st, text = t, pic = pic, color = d.Color }
 	end
 	local out = { root = bar, btns = btns }
 	function out.set(d: number)
@@ -1398,9 +1369,7 @@ function UI:_diffBar(parent: Instance, props: any, z: number, onPick: (number) -
 			b.stroke.Color = on and YELLOW or INK
 			b.stroke.Thickness = on and 3 or 2
 			b.text.TextColor3 = on and Color3.new(1, 1, 1) or rgb(185, 178, 205)
-			for _, p in b.pips do
-				p.BackgroundColor3 = on and Color3.new(1, 1, 1) or b.color
-			end
+			b.pic.ImageColor3 = on and Color3.new(1, 1, 1) or rgb(150, 145, 165)
 		end
 	end
 	return out
@@ -2156,9 +2125,10 @@ function UI:refreshShop()
 			if equipped == id then
 				c.btn.Text = "装備中"
 				c.btn.BackgroundColor3 = GREY
-				c.stroke.Color = YELLOW
-				c.stroke.Thickness = 4
+				c.stroke.Color = INK
+				Style.mark(c.card, true, 44, 7)
 			else
+				Style.mark(c.card, false)
 				c.stroke.Thickness = 3
 				c.stroke.Color = it.Pass and rgb(255, 210, 60) or INK
 				if has then
@@ -2536,10 +2506,9 @@ function UI:_questRow(q: any, prof: any, order: number, daily: boolean?)
 	stroke(fr, 2, done and not got and YELLOW or INK)
 	image(fr, Art.UI.ic[KIND_ICON[q.Kind]] or Art.UI.ic.star, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(4, 8) })
 	label(fr, { Size = UDim2.new(1, -142, 0, 24), Position = UDim2.fromOffset(54, 6), Text = daily and Lang.t(q.Name) or Lang.t(q.Label) .. " ×" .. q.Goal, AutoLocalize = false, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
-	local bar = new("Frame", { Size = UDim2.new(1, -142, 0, 12), Position = UDim2.fromOffset(54, 36), BackgroundColor3 = rgb(15, 8, 25) }, fr)
-	corner(bar, 6)
+	local bar = new("Frame", { Size = UDim2.new(1, -138, 0, 20), Position = UDim2.fromOffset(52, 31) }, fr)
 	local fill = new("Frame", { Size = UDim2.fromScale(math.clamp(have / q.Goal, 0, 1), 1), BackgroundColor3 = done and YELLOW or GREEN, BorderSizePixel = 0 }, bar)
-	corner(fill, 6)
+	Style.gauge(bar, 20, { fill })
 	label(fr, { Size = UDim2.fromOffset(80, 14), Position = UDim2.new(1, -168, 0, 48), Text = ("%d / %d"):format(math.min(have, q.Goal), q.Goal), Font = EN, TextXAlignment = Enum.TextXAlignment.Right })
 	if got then
 		image(fr, Art.UI.ic.check, { Size = UDim2.fromOffset(40, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.5, 0) })
@@ -2628,17 +2597,14 @@ function UI:_buildEmotes()
 	local holder = self.touchHolder
 	local btn
 	if holder then
-		btn = new("ImageButton", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(30, 200), BackgroundColor3 = rgb(255, 170, 40), AutoButtonColor = true, ZIndex = 5 }, holder)
+		btn = new("ImageButton", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(30, 200), BackgroundTransparency = 1, Image = Art.UI.part.stampbtn, AutoButtonColor = true, ZIndex = 5 }, holder)
 	else
-		btn = new("ImageButton", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -150, 1, -20), BackgroundColor3 = rgb(255, 170, 40), AutoButtonColor = true, ZIndex = 5 }, self.gui)
+		btn = new("ImageButton", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -150, 1, -20), BackgroundTransparency = 1, Image = Art.UI.part.stampbtn, AutoButtonColor = true, ZIndex = 5 }, self.gui)
 		autoScale(btn, 700, 0.6, 1)
 		local key = new("Frame", { Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 1, -4), BackgroundColor3 = INK, ZIndex = 7 }, btn)
 		corner(key, 6)
 		label(key, { Size = UDim2.fromScale(1, 1), Text = "T", Font = EN, ZIndex = 8 })
 	end
-	corner(btn, 31)
-	stroke(btn, 3)
-	image(btn, Art.Stamp.lol, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 })
 	self.emoteBtn = btn
 	-- えらぶ パネル
 	local pan = new("Frame", { Size = UDim2.fromOffset(430, 300), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundColor3 = rgb(22, 28, 46), Visible = false, ZIndex = 60 }, self.gui)
@@ -2646,7 +2612,7 @@ function UI:_buildEmotes()
 	stroke(pan, 4)
 	autoScale(pan, 700, 0.6, 1)
 	label(pan, { Size = UDim2.new(1, -70, 0, 32), Position = UDim2.fromOffset(12, 6), Text = "エモート", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 61 })
-	local x = button(pan, "X", RED, { Size = UDim2.fromOffset(46, 40), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), ZIndex = 62 })
+	local x = Style.closeButton(pan, { Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, -4), ZIndex = 62 })
 	x.Activated:Connect(function()
 		pan.Visible = false
 	end)
@@ -2764,10 +2730,9 @@ function UI:_buildStory()
 		label(t, { Size = UDim2.new(1, -76, 0, 30), Position = UDim2.fromOffset(70, 8), Text = c.Title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		local prog = label(t, { Size = UDim2.new(1, -76, 0, 22), Position = UDim2.fromOffset(70, 38), Text = "クリア 0 / 7", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		-- 進みぐあいの バー
-		local bar = new("Frame", { Size = UDim2.new(1, -80, 0, 10), Position = UDim2.fromOffset(70, 66), BackgroundColor3 = rgb(15, 8, 25), ZIndex = 44 }, t)
-		corner(bar, 5)
+		local bar = new("Frame", { Size = UDim2.new(1, -76, 0, 18), Position = UDim2.fromOffset(68, 59), ZIndex = 44 }, t)
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 45 }, bar)
-		corner(fill, 5)
+		Style.gauge(bar, 18, { fill })
 		t.Activated:Connect(function()
 			if not self:_chapterOpen(c.Id) then
 				self.ctx.fx:play("click", 0.7)
@@ -2810,10 +2775,11 @@ function UI:_buildStory()
 	self.storyNodes = {}
 	for i = 1, 7 do
 		local x = 0.07 + (i - 1) * (0.86 / 6)
-		local n = new("TextButton", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, 0, 40), BackgroundColor3 = GREY, Text = "", AutoButtonColor = true, ZIndex = 44 }, row)
+		local n = new("TextButton", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(x, 0, 0, 40), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 44 }, row)
 		corner(n, 40)
-		local st = stroke(n, 4)
-		local num = label(n, { Size = UDim2.fromScale(0.62, 0.62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = tostring(i), Font = EN, ZIndex = 45 })
+		local st = stroke(n, 4, YELLOW)
+		local pic = image(n, Art.UI.part.node[3], { Size = UDim2.fromScale(1.17, 1.17), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 44 })
+		local num = label(n, { Size = UDim2.fromScale(0.54, 0.54), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = tostring(i), Font = EN, ZIndex = 45 })
 		local mark = image(n, Art.UI.ic.check, { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.86, 0.14), ZIndex = 46, Visible = false })
 		-- なかまが ふえる ステージは 下に しるし
 		local rw = new("Frame", { Size = UDim2.fromOffset(78, 42), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 76), BackgroundColor3 = rgb(70, 30, 110), Visible = false, ZIndex = 43 }, row)
@@ -2824,12 +2790,11 @@ function UI:_buildStory()
 		n.Activated:Connect(function()
 			self:_selectStage(i)
 		end)
-		self.storyNodes[i] = { btn = n, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
+		self.storyNodes[i] = { btn = n, pic = pic, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
 	end
 	-- えらんだ ステージの くわしい 情報
 	local info = new("Frame", { Size = UDim2.new(1, -8, 0, 176), Position = UDim2.new(0, 4, 1, -180), BackgroundColor3 = rgb(14, 8, 26), BackgroundTransparency = 0.1, ZIndex = 42 }, right)
-	corner(info, 12)
-	stroke(info, 3)
+	Style.box(info)
 	self.storyStageName = label(info, { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.fromOffset(12, 10), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	label(info, { Size = UDim2.fromOffset(70, 24), Position = UDim2.fromOffset(12, 54), Text = "敵", Font = JP2, TextColor3 = rgb(255, 150, 150), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	local foes = new("Frame", { Size = UDim2.new(1, -260, 0, 50), Position = UDim2.fromOffset(12, 80), BackgroundTransparency = 1, ZIndex = 43 }, info)
@@ -2990,8 +2955,7 @@ function UI:_showChapter(id: string)
 	self:_preloadStory(c.Id)
 	local done = self.storyProg[c.Id] or 0
 	for cid, t in self.storyTabs do
-		t.stroke.Color = cid == c.Id and YELLOW or INK
-		t.stroke.Thickness = cid == c.Id and 5 or 3
+		Style.mark(t.btn, cid == c.Id, 36, 4)
 	end
 	self.storyHead.Text = c.Title .. "「" .. c.Sub .. "」"
 	local names = {}
@@ -3013,7 +2977,7 @@ function UI:_showChapter(id: string)
 		local n = self.storyNodes[i]
 		local cleared = i <= done
 		local open = self:_stageOpen(c.Id, i)
-		n.btn.BackgroundColor3 = cleared and GREEN or (open and rgb(255, 160, 30) or rgb(55, 50, 70))
+		n.pic.Image = Art.UI.part.node[cleared and 1 or (open and 2 or 3)]
 		n.mark.Visible = cleared
 		n.num.TextTransparency = open and 0 or 0.55
 		local u = c.Unlock[i]
@@ -3045,8 +3009,7 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	local done = self.storyProg[c.Id] or 0
 	local open = self:_stageOpen(c.Id, i)
 	for k, n in self.storyNodes do
-		n.stroke.Color = k == i and YELLOW or INK
-		n.stroke.Thickness = k == i and 6 or 4
+		n.stroke.Enabled = k == i
 		n.btn.Size = k == i and UDim2.fromOffset(72, 72) or UDim2.fromOffset(62, 62)
 	end
 	local st = c.Stages[i]
@@ -3591,11 +3554,9 @@ function UI:_card(f: any)
 	end
 	local snum = label(sbar, { Size = UDim2.fromOffset(84, 32), Position = UDim2.fromOffset(72, 3), Text = "", Font = EN, TextXAlignment = Enum.TextXAlignment.Left, Visible = false, ZIndex = 6 })
 	-- 奥義ゲージ（カードの 下）
-	local mback = new("Frame", { Size = UDim2.new(1, -30, 0, 8), Position = UDim2.new(0, 14, 1, -10), BackgroundColor3 = rgb(15, 8, 25), BorderSizePixel = 0 }, fr)
-	corner(mback, 4)
-	stroke(mback, 2)
+	local mback = new("Frame", { Size = UDim2.new(1, -14, 0, 18), Position = UDim2.new(0, 7, 1, -15), BorderSizePixel = 0 }, fr)
 	local mfill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0 }, mback)
-	corner(mfill, 4)
+	Style.gauge(mback, 18, { mfill })
 	local you = label(fr, { Size = UDim2.fromOffset(52, 22), Position = UDim2.fromOffset(2, 34), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8, ZIndex = 8 })
 	new("UIStroke", { Thickness = 3, Color = INK }, you)
 	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, slot = slot, last = -1 }

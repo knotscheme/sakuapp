@@ -1615,7 +1615,15 @@ try("art preload order", function()
 		assert(not at[id], "twice")
 		at[id] = i
 	end
-	assert(at[Art.Type.slime] <= 11 and at[Art.Dia.one] <= 17 and at[Art.UI.ic.power], "first")
+	assert(at[Art.UI.part.close] <= 14 and at[Art.Type.slime] <= 25 and at[Art.Dia.one] <= 33 and at[Art.UI.ic.power], "first")
+	local _, rest = __req("ArtLoad").list()
+	for _, id in rest do
+		assert(not at[id], "in both")
+	end
+	assert(table.find(rest, Art.Story.beast) and #rest < #list, "big art is not held")
+	local held = __req("ArtLoad").hold({ Art.UI.part.close })
+	assert(held[1].Parent.GroupTransparency < 1 and held[1].Parent.GroupTransparency > 0.99, "held art is drawn but unseen")
+	held[1].Parent.Parent:Destroy()
 	__req("ArtLoad").kick()
 end)
 task.wait(1)

@@ -218,6 +218,121 @@ function Style.icon(obj: GuiObject, img: string?): ImageLabel?
 	return i
 end
 
+-- おすと へこむ
+local function press(b: GuiButton)
+	local sc = new("UIScale", {}, b)
+	b.MouseButton1Down:Connect(function()
+		sc.Scale = 0.9
+	end)
+	b.MouseButton1Up:Connect(function()
+		sc.Scale = 1
+	end)
+	b.MouseLeave:Connect(function()
+		sc.Scale = 1
+	end)
+end
+
+-- 絵だけの ボタン（バツ・スマホなど）
+function Style.artButton(parent: Instance, img: string, props: { [string]: any }): TextButton
+	local b = new("TextButton", { Text = "", BackgroundTransparency = 1, AutoButtonColor = false }, parent)
+	for k, v in props do
+		(b :: any)[k] = v
+	end
+	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = img, ScaleType = Enum.ScaleType.Fit, ZIndex = b.ZIndex }, b)
+	press(b)
+	return b
+end
+function Style.closeButton(parent: Instance, props: { [string]: any }): TextButton
+	return Style.artButton(parent, Art.UI.part.close, props)
+end
+
+-- 1まいの 絵を 角・辺・まん中に 切って はる（角は つぶれず、辺だけ のびる）
+--  cut … 絵の 角の 大きさ（px） ／ edge … 画面での 角の 大きさ ／ out … 外へ はみだす ぶん
+local function nine(f: GuiObject, name: string, img: string, w: number, h: number, cut: number, edge: number, out: number, z: number, center: boolean): Frame
+	local r = new("Frame", { Name = name, BackgroundTransparency = 1, Size = UDim2.new(1, out * 2, 1, out * 2), Position = UDim2.fromOffset(-out, -out), ZIndex = z }, f)
+	local px = { { 0, cut }, { cut, w - cut * 2 }, { w - cut, cut } }
+	local py = { { 0, cut }, { cut, h - cut * 2 }, { h - cut, cut } }
+	-- { いち Scale, いち Offset, 大きさ Scale, 大きさ Offset }
+	local at = { { 0, 0, 0, edge }, { 0, edge, 1, -edge * 2 }, { 1, -edge, 0, edge } }
+	for i = 1, 3 do
+		for k = 1, 3 do
+			if center or i ~= 2 or k ~= 2 then
+				local x, y = at[i], at[k]
+				new("ImageLabel", {
+					BackgroundTransparency = 1,
+					Image = img,
+					ImageRectOffset = Vector2.new(px[i][1], py[k][1]),
+					ImageRectSize = Vector2.new(px[i][2], py[k][2]),
+					Position = UDim2.new(x[1], x[2], y[1], y[2]),
+					Size = UDim2.new(x[3], x[4], y[3], y[4]),
+					ScaleType = Enum.ScaleType.Stretch,
+					ZIndex = z,
+				}, r)
+			end
+		end
+	end
+	return r
+end
+
+-- 中の 箱（鉄の わく）。corner・stroke の かわりに つかう
+function Style.box(f: GuiObject)
+	f.BackgroundTransparency = 1
+	nine(f, "BoxArt", Art.UI.part.box, 389, 390, 60, 26, 3, f.ZIndex - 1, true)
+end
+
+-- えらんでいる しるし（金の わく）。はじめて えらんだ ときに つくる
+function Style.mark(f: GuiObject, on: boolean, edge: number?, out: number?)
+	local m = f:FindFirstChild("SelFrame") :: Frame?
+	if on and not m then
+		m = nine(f, "SelFrame", Art.UI.part.select, 448, 450, 125, edge or 44, out or 9, f.ZIndex + 6, false)
+	end
+	if m then
+		m.Visible = on
+	end
+end
+
+-- 横長の 絵を 左の はし・まん中・右の はしに 切って はる。h … 画面での 高さ
+local function three(parent: Instance, img: string, w: number, ih: number, cut: number, h: number, z: number): Frame
+	local r = new("Frame", { Name = "Pic", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z }, parent)
+	local c = cut / ih * h
+	for _, v in {
+		{ 0, cut, UDim2.new(), UDim2.new(0, c, 1, 0) },
+		{ cut, w - cut * 2, UDim2.fromOffset(c, 0), UDim2.new(1, -c * 2, 1, 0) },
+		{ w - cut, cut, UDim2.new(1, -c, 0, 0), UDim2.new(0, c, 1, 0) },
+	} do
+		new("ImageLabel", { BackgroundTransparency = 1, Image = img, ImageRectOffset = Vector2.new(v[1], 0), ImageRectSize = Vector2.new(v[2], ih), Position = v[3], Size = v[4], ScaleType = Enum.ScaleType.Stretch, ZIndex = z }, r)
+	end
+	return r
+end
+
+-- ゲージ：back を 鉄の わくに して、fills（うしろから じゅんに）を 中に 入れる
+-- fills は いままで どおり Size.X.Scale と BackgroundColor3 を かえれば うごく
+function Style.gauge(back: GuiObject, h: number, fills: { Frame })
+	back.BackgroundTransparency = 1
+	three(back, Art.UI.part.bar, 576, 95, 66, h, back.ZIndex)
+	local inner = new("Frame", { Name = "Inner", BackgroundTransparency = 1, Position = UDim2.fromOffset(h * 0.353, h * 0.247), Size = UDim2.new(1, -h * 0.69, 0, h * 0.484), ZIndex = back.ZIndex + 1 }, back)
+	for i, f in fills do
+		f.BackgroundTransparency = 1
+		f.ClipsDescendants = true
+		f.ZIndex = back.ZIndex + i
+		f.Parent = inner
+		local pic = three(f, Art.UI.part.barfill, 561, 66, 38, h * 0.484, f.ZIndex)
+		local function size()
+			pic.Size = UDim2.fromScale(1 / math.max(f.Size.X.Scale, 0.001), 1)
+			pic.Visible = f.Size.X.Scale > 0.001
+		end
+		local function tint()
+			for _, im in pic:GetChildren() do
+				(im :: ImageLabel).ImageColor3 = f.BackgroundColor3
+			end
+		end
+		f:GetPropertyChangedSignal("Size"):Connect(size)
+		f:GetPropertyChangedSignal("BackgroundColor3"):Connect(tint)
+		size()
+		tint()
+	end
+end
+
 -- 小さい 丸ボタン（✕ など）
 function Style.roundButton(parent: Instance, text: string, color: Color3, props: { [string]: any }): TextButton
 	local b = new("TextButton", {
@@ -364,7 +479,7 @@ function Style.window(parent: Instance, title: string, w: number, h: number, ico
 		new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = icon, Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(18, 4), ZIndex = 43 }, head)
 	end
 	new("UIStroke", { Thickness = 3, Color = Style.INK }, tl)
-	local close = Style.roundButton(win, "X", Style.RED, { Size = UDim2.fromOffset(46, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 14, 0, -18), ZIndex = 44 })
+	local close = Style.closeButton(win, { Name = "Close", Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -8, 0, 2), ZIndex = 44 })
 	close.Activated:Connect(function()
 		win.Visible = false
 	end)

@@ -88,11 +88,11 @@ function FarmUI:_buildWindow()
 
 	-- 右：ルール・きろく・さんか
 	local right = new("Frame", { Size = UDim2.new(1, -316, 1, 0), Position = UDim2.fromOffset(316, 0), BackgroundTransparency = 1, ZIndex = 41 }, body)
-	local rules = new("Frame", { Size = UDim2.new(1, 0, 0, 152), BackgroundColor3 = Style.ROW, ZIndex = 42 }, right)
-	corner(rules, 10)
-	stroke(rules, 3)
+	local rulesBox = new("Frame", { Size = UDim2.new(1, 0, 0, 152), ZIndex = 42 }, right)
+	Style.box(rulesBox)
+	local rules = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 42 }, rulesBox)
 	new("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }, rules)
-	new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 6) }, rules)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14), PaddingTop = UDim.new(0, 6) }, rules)
 	local lines = {
 		{ Art.Icon.timer, Lang.f("%d分間 スライムをたおしまくる！", FarmConfig.Time // 60) },
 		{ Art.Icon.coin, Lang.f("1体で %d〜%dコイン（王冠つきは +%d）", FarmConfig.Coins[1], FarmConfig.Coins[2], FarmConfig.Big.Bonus) },
@@ -100,14 +100,13 @@ function FarmUI:_buildWindow()
 		{ Art.UI.ic.vs, Lang.f("%d人まで いっしょに（1人でもOK）", FarmConfig.Size) },
 	}
 	for i, ln in lines do
-		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 42 }, rules)
+		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 42 }, rules)
 		image(row, ln[1] or "", { Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(0, 2), ZIndex = 43 })
 		label(row, { Size = UDim2.new(1, -38, 0, 26), Position = UDim2.fromOffset(38, 4), Text = ln[2], Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	end
 	-- きろく
 	local rec = new("Frame", { Size = UDim2.new(1, 0, 0, 74), Position = UDim2.fromOffset(0, 162), BackgroundColor3 = rgb(30, 18, 50), ZIndex = 42 }, right)
-	corner(rec, 10)
-	stroke(rec, 3)
+	Style.box(rec)
 	local function stat(i: number, title: string): TextLabel
 		local c = new("Frame", { Size = UDim2.new(1 / 3, -4, 1, -10), Position = UDim2.new((i - 1) / 3, 2, 0, 5), BackgroundTransparency = 1, ZIndex = 43 }, rec)
 		label(c, { Size = UDim2.new(1, 0, 0, 20), Text = title, Font = JP2, TextColor3 = rgb(210, 200, 240), ZIndex = 43 })

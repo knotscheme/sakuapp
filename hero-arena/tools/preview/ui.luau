@@ -31,6 +31,7 @@ local function shot(name)
 				local e = { t = d.ClassName, n = d.Name, x = math.round(p.X * 10) / 10, y = math.round(p.Y * 10) / 10, w = math.round(s.X * 10) / 10, h = math.round(s.Y * 10) / 10, r = d.AbsoluteRotation, c = d.BackgroundColor3:ToHex(), a = d.BackgroundTransparency, clip = clip, z = z .. string.format("%04d", d.ZIndex) .. string.format("%04d", #list) }
 				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
 					e.fit = d.ScaleType.Name
+					if d.ImageRectSize.X > 0 then e.rc = { d.ImageRectOffset.X, d.ImageRectOffset.Y, d.ImageRectSize.X, d.ImageRectSize.Y } end
 					e.img, e.ia, e.ic = d.Image, d.ImageTransparency, d.ImageColor3:ToHex()
 				end
 				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
@@ -45,7 +46,13 @@ local function shot(name)
 				end
 				table.insert(list, e)
 				local cl = clip
-				if d.ClipsDescendants or d:IsA("ScrollingFrame") then cl = { p.X, p.Y, s.X, s.Y } end
+				if d.ClipsDescendants or d:IsA("ScrollingFrame") then
+					cl = { p.X, p.Y, s.X, s.Y }
+					if clip then
+						local x0, y0 = math.max(p.X, clip[1]), math.max(p.Y, clip[2])
+						cl = { x0, y0, math.max(0, math.min(p.X + s.X, clip[1] + clip[3]) - x0), math.max(0, math.min(p.Y + s.Y, clip[2] + clip[4]) - y0) }
+					end
+				end
 				walk(d, cl, e.z, 1)
 			end
 		end

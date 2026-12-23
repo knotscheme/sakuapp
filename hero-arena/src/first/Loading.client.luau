@@ -77,16 +77,18 @@ task.spawn(function()
 end)
 
 local t0 = os.clock()
-local dots = 0
-local MIN, MAX = 2.2, 20
+local MIN, MAX = 2.2, 40
+local shown = 0
 while true do
-	local ready = game:IsLoaded() and player:GetAttribute("HA_Ready") == true
+	-- 絵も ぜんぶ 読みおわるまで まつ（とちゅうで あらい 絵が 出ない ように）
+	local artK = tonumber(player:GetAttribute("HA_Art")) or 0
+	local ready = game:IsLoaded() and player:GetAttribute("HA_Ready") == true and artK >= 1
 	local t = os.clock() - t0
-	-- ゲージは じゅんびが できるまで 9割で まつ
-	local goal = ready and 1 or math.min(0.9, t / 6)
+	-- ゲージ：はじめの 1割は じゅんび、のこりは 絵の 読みこみ
+	local goal = ready and 1 or math.min(0.1, t / 20) + artK * 0.88
 	fill.Size = UDim2.fromScale(fill.Size.X.Scale + (goal - fill.Size.X.Scale) * 0.15, 1)
-	dots = (dots + 1) % 40
-	txt.Text = "LOADING" .. string.rep(".", dots // 10)
+	shown = math.max(shown, math.floor(fill.Size.X.Scale * 100))
+	txt.Text = "LOADING " .. shown .. "%"
 	if (ready and t >= MIN and fill.Size.X.Scale > 0.97) or t > MAX then
 		break
 	end

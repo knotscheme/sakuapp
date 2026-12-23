@@ -99,12 +99,33 @@ local Art = {
 			blue = "rbxassetid://134711798836734",
 			grey = "rbxassetid://119734515798155",
 		},
+		-- 手描きの 部品（バツ・プラス・スマホ・スタンプ・枠・ゲージ・メダル・盾）
+		part = {
+			close = "rbxassetid://116199531638139",
+			plus = "rbxassetid://107050695405819",
+			phone = "rbxassetid://125756661120463",
+			stampbtn = "rbxassetid://79507540722561",
+			box = "rbxassetid://120931501094878",
+			select = "rbxassetid://89685089069277",
+			bar = "rbxassetid://91398691441018",
+			barfill = "rbxassetid://84803460317535",
+			node = { "rbxassetid://129020585819711", "rbxassetid://77781452749768", "rbxassetid://133979248715001" }, -- クリア・いどめる・まだ
+			diff = { "rbxassetid://128688064761757", "rbxassetid://97500853069391", "rbxassetid://106511737941166" },
+		},
 		header = "rbxassetid://82056881249344",
 		-- タイプ名の 帯（ない タイプは グレーの ボタン台を タイプ色で ぬる）
 		plate = {
-			flame = "rbxassetid://106961319749858",
-			beast = "rbxassetid://70688276396647",
-			magnet = "rbxassetid://92601931787168",
+			beast = "rbxassetid://116101653563413",
+			flame = "rbxassetid://87447636924782",
+			magnet = "rbxassetid://125050477894521",
+			plant = "rbxassetid://140736210557518",
+			rock = "rbxassetid://94924020256187",
+			ice = "rbxassetid://74359178915694",
+			volt = "rbxassetid://84126020599026",
+			slime = "rbxassetid://81974622826100",
+			wind = "rbxassetid://109674957138538",
+			galaxy = "rbxassetid://114044249289801",
+			shadow = "rbxassetid://124467328752803",
 		},
 		tutorial = {
 			"rbxassetid://110705704423220",
