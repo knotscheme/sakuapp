@@ -141,5 +141,10 @@
  "op_brk_magnet": "rbxassetid://80151373419617",
  "op_run_beast": "rbxassetid://113329985554543",
  "op_run_flame": "rbxassetid://81098737791503",
- "op_run_magnet": "rbxassetid://85009063745126"
+ "op_run_magnet": "rbxassetid://85009063745126",
+ "ev_beast": "129110677415935",
+ "ev_flame": "95189293845869",
+ "ev_magnet": "118886816277669",
+ "ev_plant": "82234805335408",
+ "ev_rock": "105068692818592"
 }

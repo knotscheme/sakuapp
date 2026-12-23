@@ -334,7 +334,13 @@ Art.PassBg = "rbxassetid://104395183685194"
 Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま
-Art.Evo = {} :: { [string]: string }
+Art.Evo = {
+	beast = "rbxassetid://129110677415935",
+	flame = "rbxassetid://95189293845869",
+	magnet = "rbxassetid://118886816277669",
+	plant = "rbxassetid://82234805335408",
+	rock = "rbxassetid://105068692818592",
+} :: { [string]: string }
 -- いまの 見た目に あわせた キャラの 絵。using … EvoConfig.using の こたえ（false／true／スキンの 名前）
 function Art.look(job: string, using: any): string
 	return typeof(using) == "string" and Art.Skin[using] or using == true and Art.Evo[job] or Art.Char[job] or ""
