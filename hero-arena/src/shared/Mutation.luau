@@ -722,7 +722,6 @@ local FORM: { [string]: Vector3 } = {
 	LowerTorso = Vector3.new(0.96, 0.86, 0.96),
 	UpperArm = Vector3.new(0.92, 0.9, 0.92),
 	LowerArm = Vector3.new(0.92, 0.9, 0.92),
-	Hand = Vector3.new(0.92, 0.92, 0.92),
 	UpperLeg = Vector3.new(0.98, 1.14, 0.98),
 	LowerLeg = Vector3.new(0.98, 1.14, 0.98),
 }
