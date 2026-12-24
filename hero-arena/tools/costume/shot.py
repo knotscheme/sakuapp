@@ -27,12 +27,12 @@ if name.startswith('g_'):
     for p, z in SIZE.items():
         for sd in ((1, -1) if p.startswith('Right') else (1,)):
             q = p if sd > 0 else p.replace('Right', 'Left')
-            if 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
+            if (name == 'g_duck' and p != 'Head') or 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
             c = V(CENTER[p]); c.x *= sd; bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.materials.append(sh if 'Torso' in p or 'UpperArm' in p else pn if 'Leg' in p else sk)
             b = o.modifiers.new('b', 'BEVEL'); b.width = .28 if p == 'Head' else .05; b.segments = 5; bpy.ops.object.shade_smooth()
             for v in o.data.vertices: v.co = V((v.co.x * z[0], v.co.y * z[1], v.co.z * z[2]))
             o.matrix_world = Q @ mat(q) @ Matrix.Translation(c)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1); o = bpy.context.object; o.data.materials.append(hr); bpy.ops.object.shade_smooth(); o.matrix_world = Q @ mat('Head') @ Matrix.Translation((0, 1.95, .12)) @ Matrix.Diagonal((.64, .36, .6, 1))
+    if name != 'g_duck': bpy.ops.mesh.primitive_uv_sphere_add(radius=1); o = bpy.context.object; o.data.materials.append(hr); bpy.ops.object.shade_smooth(); o.matrix_world = Q @ mat('Head') @ Matrix.Translation((0, 1.95, .12)) @ Matrix.Diagonal((.64, .36, .6, 1))
     for x in (.2, -.2):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1); o = bpy.context.object; o.data.materials.append(mt('101010')); o.matrix_world = Q @ mat('Head') @ Matrix.Translation((x, 1.62, -.57)) @ Matrix.Diagonal((.06, .11, .03, 1))
 sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', 20)); sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2)); sc.cycles.max_bounces = 3
@@ -41,7 +41,7 @@ def sun(rot, e, c):
     l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = c; l.angle = .2; o = bpy.data.objects.new('s', l); o.rotation_euler = [math.radians(a) for a in rot]; bpy.context.collection.objects.link(o)
 sun((48, 0, 28), 3.2, (1, .97, .9)); sun((60, 0, 200), 2.2, (.6, .8, 1))
 sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True
-views = [(28, 8), (90, 4), (205, 10)] if not pose else [(38, 7)]; R = int(os.environ.get('RES', 520))
+views = [(28, 8), (90, 4), (205, 10)] if not pose else [(38, 7)]; views = eval(os.environ['VIEWS']) if 'VIEWS' in os.environ else views; R = int(os.environ.get('RES', 520))
 cam = bpy.data.cameras.new('c'); cam.lens = 70; co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co; sc.render.resolution_x = R; sc.render.resolution_y = int(R * 1.12); fs = []
 for i, (a, e) in enumerate(views):
-    a, e = math.radians(a), math.radians(e); t = V((0, 0, -.25 if not pose else -.1)); dv = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); co.location = t + dv * 14.6; co.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler(); f = f'{png[:-4]}_{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)
+    a, e = math.radians(a), math.radians(e); t = V((0, 0, -.25 if not pose else -.1)); dv = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); co.location = t + dv * float(os.environ.get('DIST', 14.6)); co.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler(); f = f'{png[:-4]}_{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)
