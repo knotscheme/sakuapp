@@ -298,7 +298,7 @@ local function pose(q: any, now: number, dt: number, asleep: boolean): { [string
 		local fold = (1 - air) * (1 - howl) * 0.55
 		R.WingL, R.WingR = A(0, fold, f), A(0, -fold, -f)
 		R.Body = A(air * mv * 0.45 - howl * 0.18, 0, 0)
-		R.Head = A(-air * mv * 0.35 - howl * 0.45 + nod + (asleep and 0.35 or 0) + s(t * 1.8) * 0.03, s(t * 0.7) * 0.2 * look, tilt)
+		R.Head = A(-air * mv * 0.35 - howl * 0.2 + nod + (asleep and 0.35 or 0) + s(t * 1.8) * 0.03, s(t * 0.7) * 0.2 * look, tilt)
 		R.LegL, R.LegR = A(air * 0.7 + s(t * 3) * 0.1 * air, 0, 0), A(air * 0.55 + s(t * 3 + 1.4) * 0.1 * air, 0, 0)
 		R.ArmL, R.ArmR = A(-air * 0.3 - howl * 0.8, 0, howl * 0.7 + (joy and 0.5 + s(at * 14) * 0.4 or 0)), A(-air * 0.3 - howl * 0.8, 0, -howl * 0.7 - (joy and 0.5 + s(at * 14) * 0.4 or 0))
 		R.Tail = A(-air * 0.2, s(t * (joy and 12 or 2.1)) * (joy and 0.4 or 0.22), 0)
