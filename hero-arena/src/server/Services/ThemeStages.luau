@@ -32,7 +32,7 @@ ThemeStages.LOOK = {
 	oni = { top = rgb(92, 78, 74), topMat = M.Slate, trim = rgb(255, 96, 40), under = rgb(62, 50, 54), underMat = M.Rock, soft = rgb(186, 48, 40), softMat = M.WoodPlanks, sky = { rgb(14, 12, 26), rgb(70, 24, 38), rgb(40, 20, 30) }, fx = { rgb(255, 170, 70), rgb(255, 80, 30) }, rise = 3, skin = "rock" },
 	moon = { top = rgb(66, 72, 98), topMat = M.Slate, trim = rgb(150, 205, 255), under = rgb(44, 40, 52), underMat = M.Slate, soft = rgb(62, 68, 94), softMat = M.Slate, sky = { rgb(6, 12, 30), rgb(22, 44, 88), rgb(46, 78, 124) }, fx = { rgb(120, 200, 255), rgb(210, 235, 255) }, rise = 1.5, skin = "roof" },
 	-- 着ぐるみの ステージ
-	duck = { top = rgb(116, 176, 78), topMat = M.Grass, trim = rgb(255, 206, 84), under = rgb(134, 96, 62), underMat = M.Ground, soft = rgb(214, 172, 88), softMat = M.WoodPlanks, sky = { rgb(74, 150, 214), rgb(140, 200, 232), rgb(226, 232, 206) }, fx = { rgb(255, 244, 190), rgb(255, 255, 255) }, rise = -1.5, skin = "nest" },
+	duck = { top = rgb(134, 154, 82), topMat = M.Grass, trim = rgb(255, 206, 84), under = rgb(134, 96, 62), underMat = M.Ground, soft = rgb(214, 172, 88), softMat = M.WoodPlanks, sky = { rgb(74, 150, 214), rgb(140, 200, 232), rgb(226, 232, 206) }, fx = { rgb(255, 244, 190), rgb(255, 255, 255) }, rise = -1.5, skin = "nest" },
 	onigiri = { top = rgb(214, 166, 108), topMat = M.WoodPlanks, trim = rgb(196, 58, 50), under = rgb(196, 146, 92), underMat = M.WoodPlanks, soft = rgb(196, 176, 102), softMat = M.WoodPlanks, sky = { rgb(74, 48, 36), rgb(150, 102, 64), rgb(110, 70, 46) }, fx = { rgb(255, 236, 200) }, rise = 1.5, skin = "mat" },
 } :: { [string]: Look }
 
@@ -734,7 +734,7 @@ local function farm(f: Instance, c: Vector3, st: any)
 	end
 	for i = 0, 15 do -- 前の ふちに たれる 草
 		local x = (i / 15 - 0.5) * (W - 1.6)
-		part(f, "Tuft", V(W / 15, 1.2 + rnd:NextNumber(0, 1.6), 0.8), CN(c + V(x, -1, 9)) * R(0, 0, rnd:NextNumber(-7, 7)), i % 2 == 0 and rgb(112, 172, 74) or rgb(92, 152, 66), M.Grass)
+		part(f, "Tuft", V(W / 15, 1.2 + rnd:NextNumber(0, 1.6), 0.8), CN(c + V(x, -1, 9)) * R(0, 0, rnd:NextNumber(-7, 7)), i % 2 == 0 and rgb(136, 156, 84) or rgb(116, 138, 72), M.Grass)
 	end
 	for _, s in st.Soft do -- 鳥の 巣
 		local p = c + V(s.X, s.Y - 1.6, 0)
