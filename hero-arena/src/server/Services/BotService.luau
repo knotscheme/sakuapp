@@ -368,6 +368,25 @@ function BotService:_stepOne(bot: Bot, now: number)
 	if not busy then
 		f.facing = sign(dx) ~= 0 and sign(dx) or f.facing
 	end
+	-- アイテムが 近くに おちて いて、相手が すぐ そばに いなければ 取りに いく（虹色カプセルは なぐって わる）
+	local goal = bd > 6 and (self :: any).itemGoal and (self :: any).itemGoal(f, p)
+	if goal then
+		local gx, gy = goal.pos.X - p.X, goal.pos.Y - p.Y
+		if not busy then
+			f.facing = sign(gx) ~= 0 and sign(gx) or f.facing
+		end
+		local near = goal.hit and math.abs(gx) < 3.4
+		hum:Move(near and Vector3.zero or Vector3.new(sign(gx), 0, 0))
+		if gy > 5 and grounded and now >= bot.jumpCd then
+			bot.jumpCd = now + 0.9
+			hum.Jump = true
+		end
+		if near and not busy and math.abs(gy) < 4 and now >= bot.nextAttack then
+			bot.nextAttack = now + B.ReactTime * 1.6
+			self:_attack(bot, "attack", f.facing)
+		end
+		return
+	end
 	-- 足場の はしで とまる
 	local wantDir = sign(dx)
 	local nextX = rel.X + wantDir * 3

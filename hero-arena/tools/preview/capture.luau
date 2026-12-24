@@ -143,6 +143,31 @@ if SEQ[1] == "rain" then
 	end
 	AF.drops(l)
 end
+-- item … 対戦の アイテム：おちる → 取る → ききめ（文字と 印も 記録）
+local ITEM = SEQ[1] == "item" and __req("ItemFX") or nil
+if ITEM then
+	local function of(id) return id == 1 and A or V end
+	local function on(i) ITEM.on(i, function() end, of) end
+	V.HumanoidRootPart.CFrame += Vector3.new(4, 0, 0)
+	local X, t0 = A.HumanoidRootPart.Position.X, 0
+	for i, k in table.clone(SEQ) do
+		if i == 1 then continue end
+		local it, dur = ({ power = { p = 8 }, speed = { s = 8 }, shield = { g = true }, bomb = { b = true } })[k], k == "slow" and 3 or nil
+		task.delay(t0, on, { e = "drop", id = i, k = k, pos = Vector3.new(X + (k == "rainbow" and 3 or 0), O.Y, 0), warn = 0.5, fall = 0.7, life = 10 })
+		if k == "rainbow" then
+			task.delay(t0 + 1.9, on, { e = "hp", id = i, hp = 0.5 })
+		end
+		task.delay(t0 + 2.3, function()
+			on({ e = "got", id = i, k = k, by = 1, hit = dur and { 2 } or nil })
+			ITEM.status({ { id = 1, it = it } })
+			if k == "rainbow" then Mutation.apply(A, JOB, true); rig(A) end
+		end)
+		if k == "shield" then task.delay(t0 + 3.7, function() on({ e = "block", by = 1, pos = A.HumanoidRootPart.Position }); ITEM.status({}) end) end
+		if k == "bomb" then task.delay(t0 + 3.7, function() on({ e = "boom", by = 1, pos = V.HumanoidRootPart.Position }); ITEM.status({}) end) end
+		t0 += (k == "shield" or k == "bomb") and 4.6 or 4
+	end
+	T = t0 - 0.35
+end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -198,6 +223,26 @@ local function rec(t)
 	if BOSS or SB then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	local dr = SEQ[1] == "rain" and workspace:FindFirstChild("HA_Drops")
 	if dr then for _, d in dr:GetChildren() do if d:IsA("BasePart") then add(d, 0) end end end
+	local ho = ITEM and workspace:FindFirstChild("HA_Items")
+	if ho then
+		fr.lb = {}
+		for _, d in ho:GetDescendants() do
+			if d:IsA("BasePart") then
+				add(d, 0)
+			elseif d:IsA("BillboardGui") then
+				local p = ((d.Adornee or d.Parent) :: BasePart).Position + d.StudsOffsetWorldSpace
+				local e = { r3(p.X), r3(p.Y - 500), r3(p.Z), d.Size.X.Scale, d.Size.Y.Scale }
+				for _, t in d:GetChildren() do
+					if t:IsA("TextLabel") then
+						table.insert(e, { t.Text, t.TextColor3:ToHex(), r3(1 - t.TextTransparency) })
+					elseif t:IsA("Frame") and t.Visible then
+						table.insert(e, { t.ImageLabel.Image, t.Bar.BackgroundColor3:ToHex(), r3(t.Bar.Size.X.Scale) })
+					end
+				end
+				table.insert(fr.lb, e)
+			end
+		end
+	end
 	table.insert(frames, fr)
 end
 local hz = RunService.Heartbeat
@@ -248,7 +293,7 @@ elseif DN or SEQ[1] == "rain" then
 elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (ITEM or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)

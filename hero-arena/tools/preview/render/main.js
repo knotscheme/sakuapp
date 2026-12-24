@@ -8,7 +8,7 @@ window.setup=(W,H,D,bloom)=>{
  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);document.body.appendChild(R.domElement);
  R.shadowMap.enabled=bloom;
  const sc=new THREE.Scene();sc.background=new THREE.Color(0x26344f);sc.fog=new THREE.Fog(0x26344f,40,90);
- const cam=new THREE.PerspectiveCamera(50,W/H,.1,300);
+ const cam=new THREE.PerspectiveCamera(50,W/H,.1,300);window.cam=cam;
  sc.add(new THREE.HemisphereLight(0xcfe0ff,0x40506a,1.7));
  const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-8,18,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-25,right:25,top:20,bottom:-10});sc.add(sun);

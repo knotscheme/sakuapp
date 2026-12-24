@@ -358,6 +358,16 @@ Art.Face3D = {
 }
 Art.SkinFace = { moon = "rbxassetid://111072281617147", duck = "rbxassetid://116036607152351", onigiri = "rbxassetid://114778615946929" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125", duck = "rbxassetid://107260689411696", onigiri = "rbxassetid://95249279991747" }
+Art.Item = {
+	heal = "rbxassetid://83422231805174",
+	power = "rbxassetid://131889954907844",
+	speed = "rbxassetid://80915873269828",
+	shield = "rbxassetid://119827707374272",
+	bomb = "rbxassetid://104542044852918",
+	slow = "rbxassetid://135857037283484",
+	charge = "rbxassetid://77038367784273",
+	rainbow = "rbxassetid://77325010715340",
+}
 Art.Offer = { bg = "rbxassetid://91778354363621", ult = "rbxassetid://70844133547614" } -- はじめての 人だけの お知らせ
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま
 -- 期間イベント（お正月・週末）

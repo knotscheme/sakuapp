@@ -3033,5 +3033,149 @@ do
 	end
 end
 
+-- 対戦中の アイテム
+do
+	local IC = require(Shared.Config.ItemConfig)
+	local IS = require(Services.ItemService)
+	local JC = require(Shared.Config.JobConfig)
+	local n3 = RR.fake()
+	local ff = FighterService.new({ net = n3, clock = clock, ping = function() return 0 end })
+	local bb = BotService.new({ fighters = ff, folder = folder, clock = clock })
+	local mm = MatchService.new({ net = n3, fighters = ff, bots = bb, stages = stages, clock = clock, newId = function() return "I" end })
+	ff.onKO = function(f, by) mm:onKO(f, by) end
+	local it = IS.new({ net = n3, fighters = ff, match = mm, clock = clock, rng = Random.new(4) })
+	ff.extraHit = function(a, c, r, mv, _, now, h) return it:strike(a, c, r, mv, now, h) end
+	local x1, x2 = P(971), P(972)
+	local LB, C0, S0 = FighterService.lobby()
+	local a, b = ff:add(x1, "beast", LB, C0, S0), ff:add(x2, "flame", LB, C0, S0)
+	local m = mm:start({ x1, x2 }, { slot = 5, stageId = "lab", size = 4, bots = true, items = true })
+	check("items on in match", m ~= nil and m.items == true)
+	it:tick()
+	check("no items in countdown", it.state[m] == nil)
+	T += GameConfig.Match.Countdown + 0.1
+	mm:tick(); it:tick()
+	local st = it.state[m]
+	check("items state", st ~= nil and next(st.list) == nil and st.rainbowAt > T and st.rainbowAt < m.endsAt)
+	-- 出やすさ・種類
+	local seen = {}
+	for i = 0, 200 do seen[IC.pick(i / 200)] = true end
+	local kinds = 0
+	for _ in seen do kinds += 1 end
+	check("7 kinds, rainbow not random", kinds == 7 and not seen.rainbow, kinds)
+	-- 同時に 2こ まで・場所は 足場の 上
+	st.rainbowAt = nil
+	for _, f in m.fighters do local r = ff:rootOf(f); if r then r.Anchored = true; r.CFrame = CFrame.new(m.center + Vector3.new(0, 60, 0)) end end
+	local most, okPos = 0, true
+	for _ = 1, 100 do
+		T += 0.5
+		it:tick()
+		local n = 0
+		for _, d in st.list do
+			n += 1
+			local on = d.y == 0
+			for _, s in m.stage.Soft do on = on or (d.y == s.Y and math.abs(d.x - s.X) <= s.W / 2) end
+			if not on or math.abs(d.x) > m.stage.Main.W / 2 - 4 then okPos = false end
+		end
+		most = math.max(most, n)
+	end
+	check("items drop on floors, max 2", most >= 1 and most <= IC.Max and okPos, most)
+	table.clear(st.list); st.nextAt = T + 9999
+	-- おちる 前は ひろえない → おちたら ひろえる
+	local ra, rb = ff:rootOf(a), ff:rootOf(b)
+	ra.CFrame = CFrame.new(m.center + Vector3.new(0, 3, 0))
+	rb.CFrame = CFrame.new(m.center + Vector3.new(20, 3, 0))
+	a.pct = 50
+	local d = it:drop(m, "heal", 0, 0)
+	T += 1; it:tick()
+	check("not before landing", st.list[d.id] ~= nil and a.pct == 50)
+	T = d.land + 0.01; it:tick()
+	check("heal 30", st.list[d.id] == nil and a.pct == 50 - IC.get("heal").Heal, a.pct)
+	check("item events", n3:last("Item", x1) ~= nil and n3:last("Item", x1).e == "got" and n3:last("Item", x1).by == a.id)
+	it:apply(m, a, "heal")
+	check("heal not below 0", a.pct == 0)
+	-- 強化は 重ならない・時間で きえる
+	it:apply(m, a, "power")
+	check("power 1.3", ff:powerOf(a, T) == IC.get("power").Mul, ff:powerOf(a, T))
+	it:apply(m, a, "speed")
+	check("new buff replaces", ff:powerOf(a, T) == 1 and (a :: any).itSpeed ~= nil)
+	local snap = nil
+	for _, r in ff:snapshot(m.slot) do if r.id == a.id then snap = r end end
+	check("snapshot shows item", snap and snap.it and snap.it.s > 0 and snap.it.p == nil)
+	-- バリア：1回だけ
+	local hv = { Damage = 10, Base = 40, Growth = 80, Angle = 40, Heavy = true, Fx = "punch" }
+	it:apply(m, b, "shield")
+	b.pct, b.invulnUntil = 0, 0
+	ff:_hit(a, b, hv, rb.Position, 1, T)
+	check("shield blocks", b.pct == 0 and (b :: any).itShield == nil and b.invulnUntil > T)
+	b.invulnUntil = 0
+	ff:_hit(a, b, hv, rb.Position, 1, T)
+	local base = b.pct
+	check("shield once", base > 0, base)
+	-- 爆弾：弱では 爆発しない・強で 1回・まわりも まきこむ
+	local other = nil
+	for _, f in m.fighters do if f ~= a and f ~= b then other = f; break end end
+	local ro = ff:rootOf(other)
+	ro.CFrame = rb.CFrame + Vector3.new(4, 0, 0)
+	other.invulnUntil, other.pct = 0, 0
+	it:apply(m, a, "bomb")
+	b.pct = 0
+	ff:_hit(a, b, { Damage = 4, Base = 10, Growth = 20, Angle = 40, Fx = "punch" }, rb.Position, 1, T)
+	check("bomb waits for heavy", (a :: any).itBomb == true)
+	b.pct = 0
+	ff:_hit(a, b, hv, rb.Position, 1, T)
+	check("bomb adds damage", b.pct == base + IC.get("bomb").Damage and (a :: any).itBomb == nil, b.pct)
+	check("bomb splash", other.pct > 0, other.pct)
+	-- チームの 仲間は まきこまない・スローに ならない
+	a.team, b.team, other.team = "red", "blue", "red"
+	other.pct = 0
+	it:apply(m, a, "bomb")
+	ff:_hit(a, b, hv, rb.Position, 1, T)
+	check("bomb spares ally", other.pct == 0)
+	;(other :: any).slowUntil, (b :: any).slowUntil, (a :: any).slowUntil = nil, nil, nil
+	local hit = it:apply(m, a, "slow")
+	check("slow foes only", (b :: any).slowUntil > T and (other :: any).slowUntil == nil and (a :: any).slowUntil == nil and table.find(hit, b.id) ~= nil)
+	a.team, b.team, other.team = nil, nil, nil
+	a.meter = 80
+	it:apply(m, a, "charge")
+	check("charge caps", a.meter == JC.Ult.Max)
+	-- 虹色カプセル：さわっても 取れない・こわした 人が 10秒 変身・おなじ 攻撃は 1回だけ
+	local rd = it:drop(m, "rainbow", 0, 0)
+	T = rd.land + 0.1; it:tick()
+	check("rainbow not touched", st.list[rd.id] ~= nil)
+	local h, at = {}, m.center + Vector3.new(1, 3, 0)
+	check("rainbow hit", it:strike(a, at, 2, { Damage = 20 }, T, h) and not it:strike(a, at, 2, { Damage = 20 }, T, h) and st.list[rd.id] ~= nil)
+	check("rainbow far miss", not it:strike(a, at + Vector3.new(12, 0, 0), 2, { Damage = 20 }, T, {}))
+	it:strike(b, at, 2, { Damage = 20 }, T, {})
+	check("breaker transforms", st.list[rd.id] == nil and ff:powerOf(b, T) == JC.Ult.PowerMul and ff:powerOf(a, T) == 1 and math.abs((b :: any).powerUntil - T - 10) < 0.01)
+	-- NPC の めあて
+	local g = it:drop(m, "speed", 6, 0)
+	T = g.land + 0.2
+	check("bot waits", it:goal(a, m.center + Vector3.new(0, 3, 0)) == nil)
+	T += 1.2
+	check("bot goal", it:goal(a, m.center + Vector3.new(0, 3, 0)) ~= nil and it:goal(a, m.center + Vector3.new(60, 3, 0)) == nil)
+	T = g.die + 0.1; it:tick()
+	check("item expires", st.list[g.id] == nil)
+	-- さいごの 1対1（のこり 1つずつ）には 虹色は 出ない
+	for _, f in m.fighters do f.out = f ~= a and f ~= b; f.stocks = 1 end
+	st.rainbowAt = T; it:tick()
+	check("no rainbow in last duel", next(st.list) == nil and st.rainbowAt == nil)
+	-- やられたら きえる
+	it:apply(m, a, "shield"); it:apply(m, a, "power")
+	ff:_ko(a, T)
+	check("ko clears items", (a :: any).itShield == nil and (a :: any).itPower == nil)
+	-- 試合が おわったら かたづく
+	it:drop(m, "heal", 0, 0)
+	m.state = "done"; it:tick()
+	check("cleared after match", it.state[m] == nil and n3:last("Item", x1).e == "clear")
+	-- 部屋の 設定
+	local rs = RoomService.new({ net = n3, startMatch = function() return true end })
+	rs:create(x1, 1, "lab", 2, true, nil, false)
+	local def = rs:info(rs.rooms[1]).items
+	rs:leave(x1)
+	rs:create(x1, 1, "lab", 2, true, nil, false, false)
+	check("room items default on", def == true and rs:info(rs.rooms[1]).items == false)
+	for bot in table.clone(bb.bots) do bb:destroy(bot) end
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 
@@ -805,7 +806,7 @@ function FC:_move(_dt: number)
 		return
 	end
 	local dashing = self:_dashStep(_dt, now, busy, onGround)
-	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1))
+	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1) * (now < (self.boostUntil or 0) and ItemConfig.get("speed").Mul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
 	if not busy and self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
@@ -826,6 +827,9 @@ function FC:_dashStep(dt: number, now: number, busy: boolean, onGround: boolean)
 	local D = MV.Dash
 	local req = self.dashReq
 	self.dashReq = nil
+	if now < (self.boostUntil or 0) then -- スピードシューズ：つかれない
+		self.stamina, self.exhausted = D.Max, false
+	end
 	if req and not self.dashing and onGround and not busy and not self.exhausted and self.stamina >= D.MinStart then
 		self.dashing = req
 		self.stamina -= D.Start

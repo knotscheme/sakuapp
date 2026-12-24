@@ -110,6 +110,9 @@ local fighters = FighterService.new({
 		end
 	end,
 	extraHit = function(att, c, r, mv, facing, now, hit)
+		if (fighters :: any).items and (fighters :: any).items:strike(att, c, r, mv, now, hit) then
+			return true
+		end
 		if farms then
 			return farms:strike(att, c, r, mv, facing, now, hit)
 		end
@@ -305,13 +308,30 @@ rooms = RoomService.new({
 			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
-		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil })
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items })
 		return m ~= nil
 	end,
 })
 
 raids = RaidService.new({ net = net, fighters = fighters, match = match, data = data })
 farms = FarmService.new({ net = net, fighters = fighters, match = match, data = data })
+do -- 対戦中の アイテム
+	local items = require(Services:WaitForChild("ItemService")).new({ net = net, fighters = fighters, match = match })
+	;(fighters :: any).items = items
+	bots.itemGoal = function(f: any, from: Vector3): any
+		return items:goal(f, from)
+	end
+	task.spawn(function()
+		while true do
+			task.wait(0.1)
+			local ok, err = pcall(items.tick, items)
+			if not ok then
+				warn("[Item] " .. tostring(err))
+				task.wait(5)
+			end
+		end
+	end)
+end
 local practice = PracticeService.new({ fighters = fighters, bots = bots, stages = stages })
 
 -- ロビーの レイドゲートの 看板に きょうの ボスの 顔
@@ -1377,14 +1397,14 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items)
 	if busyInMatch(plr) then
 		return false, "IN_MATCH"
 	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items)
 	if ok then
 		practice:leave(plr)
 	end

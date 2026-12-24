@@ -1867,6 +1867,48 @@ if cctx then
 		cctx.fx:hit({ pos = Vector3.new(0, 62, 0), job = "beast", heavy = true, boss = true, dmg = 12, power = 40 }, true)
 		task.delay(2.5, function() boss:Destroy() end)
 	end)
+	-- 対戦中の アイテム：おちる → 取る → 印、ぜんぶ かたづく
+	try("match items", function()
+		local I, IC = __req("ItemFX"), require(Shared.Config.ItemConfig)
+		local m = Instance.new("Model")
+		local root = Instance.new("Part"); root.Name = "HumanoidRootPart"; root.Size = Vector3.new(2, 2, 1); root.Anchored = true; root.Parent = m
+		Instance.new("Humanoid").Parent = m
+		m.Parent = workspace
+		local names = {}
+		local function play(n) names[n] = true; assert(require(Shared.Snd).Sfx[n], "no sound " .. n) end
+		local function of() return m end
+		for i, K in IC.List do
+			assert((Art.Item :: any)[K.Id], "icon " .. K.Id)
+			assert(Shared.ItemMeshes.items:FindFirstChild(K.Id), "mesh " .. K.Id)
+			I.on({ e = "drop", id = i, k = K.Id, pos = Vector3.new(i * 5, 0, 0), warn = 2, fall = 0.8, life = 10 }, play, of)
+			I.step(0.1)
+		end
+		for _ = 1, 40 do I.step(0.1) end
+		local n = 0
+		for _, d in I.live do n += 1; assert(d.inner and d.landed and not d.beam, "landed " .. d.kind) end
+		assert(n == 8, "live " .. n)
+		I.on({ e = "hp", id = 8, hp = 0.5 }, play, of)
+		for i, K in IC.List do
+			I.on({ e = i == 1 and "end" or "got", id = i, k = K.Id, by = 1, hit = K.Id == "slow" and { 1 } or nil }, play, of)
+		end
+		assert(next(I.live) == nil, "live left")
+		I.on({ e = "block", by = 1, pos = Vector3.zero }, play, of)
+		I.on({ e = "boom", by = 1, pos = Vector3.zero }, play, of)
+		I.status({ { id = 1, it = { p = 5, g = true, b = true } } })
+		I.step(0.1)
+		local mk = I.marks[1]
+		assert(mk and mk.ring and mk.bubble and mk.gui and mk.icons.power.Visible and mk.icons.bomb.Visible and not mk.icons.speed.Visible, "marks")
+		I.status({ { id = 1 } })
+		assert(next(I.marks) == nil, "marks left")
+		I.on({ e = "clear" }, play, of)
+		task.wait(1.5)
+		local f = workspace:FindFirstChild("HA_Items")
+		assert(f and #f:GetChildren() == 0, "left " .. #f:GetChildren())
+		m:Destroy()
+	end)
+	try("room item choice", function()
+		assert(ui.createOpt.items == true, "default on")
+	end)
 	-- 着ぐるみ：もとの タイプの 技が ぜんぶ 着ぐるみの 動き・見た目・音に かわる
 	try("kigurumi moves", function()
 		local P, M = __req("Pose"), __req("MoveFX")

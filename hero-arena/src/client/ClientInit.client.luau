@@ -186,8 +186,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?)
-	if call("RoomCreate", id, stageId, max, bots, diff, team).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?)
+	if call("RoomCreate", id, stageId, max, bots, diff, team, items).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -899,13 +899,34 @@ net:on("UltFreeze", function(info: any)
 	ctx:ultFreeze(info.id, info.job, ctx.cam:modelOf(info.id), dur)
 end)
 
+local ItemFX = require(Controllers:WaitForChild("ItemFX"))
+net:on("Item", function(info: any)
+	ItemFX.on(info, function(n: string, p: number?, v: number?)
+		ctx.fx:play(n, p, v)
+	end, function(id: any)
+		return ctx.cam:modelOf(id)
+	end)
+	if info.e == "drop" and info.k == "rainbow" then
+		ui:notice("虹色カプセルが落ちてくる！ 攻撃して割ろう", Art.Item.rainbow)
+	end
+	for _, id in info.hit or {} do
+		local dur = tonumber(info.dur) or 3
+		ctx.fx:slowMark(ctx.cam:modelOf(id), dur)
+		if id == myId then
+			ctx.fighter.slowUntil = math.max(ctx.fighter.slowUntil or 0, os.clock() + dur)
+		end
+	end
+end)
+
 net:on("Fighters", function(info: any)
 	ctx.state.fighters = info.list or {}
 	for _, f in ctx.state.fighters do
 		if f.id == myId then
 			ctx.state.meter = f.meter or 0
+			ctx.fighter.boostUntil = f.it and f.it.s and os.clock() + f.it.s or 0
 		end
 	end
+	ItemFX.status(ctx.state.fighters)
 	ui:setFighters(ctx.state.fighters)
 end)
 
@@ -1075,6 +1096,7 @@ net:on("KO", function(info: any)
 end)
 
 local function toLobby()
+	ItemFX.clear()
 	if ui.mode ~= "lobby" then
 		ui:transition("ロビー", 0.45)
 		ui:setMode("lobby")

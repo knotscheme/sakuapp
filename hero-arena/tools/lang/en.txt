@@ -1771,3 +1771,22 @@ KO 桜吹雪 || KO Sakura Storm
 むすっとしたおにぎりの着ぐるみ。鮭や昆布、巨大な梅干しで戦い、奥義で焼きおにぎりに変身する || A grumpy rice ball suit. Fights with salmon, kelp and a giant pickled plum, and the ultimate turns you into a grilled onigiri
 ひよこさん牧場 || Hiyoko-san's Farm
 おにぎりの台所 || Onigiri Kitchen
+アイテム || Items
+回復ドリンク || Healing Drink
+％回復 || Lowers your %
+パワーダンベル || Power Dumbbell
+攻撃アップ || Attack Up
+スピードシューズ || Speed Shoes
+スピードアップ || Speed Up
+バリア || Barrier
+1回だけ防ぐ || Blocks one hit
+ミュータント爆弾 || Mutant Bomb
+次の強攻撃が爆発 || Next strong attack explodes
+スロー時計 || Slow Clock
+相手がスロー || Slows rivals
+奥義チャージ || Ultimate Charge
+奥義ゲージ+50% || Ultimate gauge +50%
+虹色カプセル || Rainbow Capsule
+変身！ || Transform!
+虹色カプセルが落ちてくる！ 攻撃して割ろう || A Rainbow Capsule is falling! Attack it to break it
+あり || On

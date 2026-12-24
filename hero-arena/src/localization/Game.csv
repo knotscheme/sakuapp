@@ -82,6 +82,7 @@ Pulls are counted separately for each gacha."
 ,12時の鐘,,,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve
 ,1位になる,,,Win 1st place,,,,,,,,,,,
 ,1体で %d〜%dコイン（王冠つきは +%d）,,,%d–%d coins each (crowned: +%d),%d–%d monedas cada uno (con corona: +%d),%d–%d moedas cada (com coroa: +%d),%d–%d koin per slime (bermahkota: +%d),한 마리당 %d~%d코인 (왕관: +%d),每隻%d～%d金幣（戴王冠 +%d）,每只%d～%d金币（戴王冠 +%d）,ตัวละ %d–%d เหรียญ (มีมงกุฎ +%d),%d–%d pièces chacun (couronné : +%d),je %d–%d Münzen (mit Krone: +%d),%d–%d монет за каждого (с короной: +%d),Her biri %d–%d altın (taçlı: +%d)
+,1回だけ防ぐ,,,Blocks one hit,Blocks one hit,Blocks one hit,Blocks one hit,한 번 막는다,擋下一次攻擊,挡下一次攻击,ป้องกัน 1 ครั้ง,Blocks one hit,Blocks one hit,Блокирует 1 удар,Blocks one hit
 ,1回引く,,,Pull x1,Tirar x1,Girar x1,Tarik x1,1회 뽑기,抽1次,抽1次,สุ่ม x1,Tirer x1,x1 ziehen,Крутить x1,x1 çek
 ,1日1回 無料で引く！,,,Free pull once a day!,¡Tirada gratis diaria!,Giro grátis diário!,Tarikan gratis harian!,하루 1회 무료 뽑기!,每天免費抽1次！,每天免费抽1次！,สุ่มฟรีวันละครั้ง!,Tirage gratuit quotidien !,Täglicher Gratis-Zug!,Бесплатная крутка раз в день!,Günlük ücretsiz çekiliş!
 ,1月%d日,,,Jan %d,%d ene,%d jan,%d Jan,1월 %d일,1月%d日,1月%d日,%d ม.ค.,%d janv.,%d. Jan.,%d января,%d Ocak
@@ -433,6 +434,7 @@ Boş"
 ,あらしの屋上,,,Stormy Rooftop,,,,,,,,,,,
 ,あらしを起こすのは もう終わり。自由に飛びたい。,,,No more making storms. I want to fly free.,,,,,,,,,,,
 ,あらし計画,,,Project Storm,,,,,,,,,,,
+,あり,,,On,On,On,On,있음,有,有,มี,On,On,Вкл,On
 ,ありがとう,,,Thanks,,,,,,,,,,,
 ,いいわ、遠くまで運んでもらうから！,,,Fine by me. Carry us far!,,,,,,,,,,,
 ,いい岩だ！ つかまえたマグネットの磁力で くっつけてやる！,,,"Nice rock! I'll stick you on with the magnetism of Magnet, my prisoner!",,,,,,,,,,,
@@ -745,6 +747,7 @@ Lobiye dönersin"
 ,アイス使い,,,Ice User,,,,,,,,,,,
 ,アイス兵,,,Ice Trooper,,,,,,,,,,,
 ,アイス編,,,Ice Chapter,,,,,,,,,,,
+,アイテム,,,Items,Items,Items,Items,아이템,道具,道具,ไอเทม,Items,Items,Предметы,Items
 ,アストラル,,,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral
 ,アバター,,,Avatars,Avatares,Avatares,Avatar,아바타,外觀,外观,อวตาร,Avatars,Avatare,Аватары,Avatarlar
 ,アブソリュート・ゼロ,,,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero
@@ -975,6 +978,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スパーク ダッシュ,,,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash
 ,スパークキック,,,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick
 ,スピード,,,Speed,Velocidad,Velocidade,Kecepatan,스피드,速度,速度,ความเร็ว,Vitesse,Tempo,Скорость,Hız
+,スピードアップ,,,Speed Up,Speed Up,Speed Up,Speed Up,스피드 업,速度提升,速度提升,เพิ่มความเร็ว,Speed Up,Speed Up,Скорость выше,Speed Up
+,スピードシューズ,,,Speed Shoes,Speed Shoes,Speed Shoes,Speed Shoes,스피드 슈즈,速度鞋,速度鞋,รองเท้าความเร็ว,Speed Shoes,Speed Shoes,Кроссовки скорости,Speed Shoes
 ,スマッシュ,,,Smash,Smash,Smash,Smash,스매시,重擊,重击,สแมช,Smash,Smash,Мощный удар,Smaç
 ,スマッシュ攻撃,,,Smash attack,,,,,,,,,,,
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
@@ -997,6 +1002,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スライム編,,,Slime Chapter,,,,,,,,,,,
 ,スロウ ゾーン,,,Slow Zone,Slow Zone,Slow Zone,Slow Zone,슬로 존,遲緩領域,迟缓领域,สโลว์โซน,Slow Zone,Slow Zone,Зона замедления,Slow Zone
+,スロー時計,,,Slow Clock,Slow Clock,Slow Clock,Slow Clock,슬로 시계,緩慢時鐘,缓慢时钟,นาฬิกาชะลอ,Slow Clock,Slow Clock,Часы замедления,Slow Clock
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
 ,セコンド スラッシュ,,,Second Slash,Second Slash,Second Slash,Second Slash,세컨드 슬래시,秒針斬,秒针斩,เซคันด์สแลช,Second Slash,Second Slash,Секундный удар,Second Slash
 ,セコンド スラッシュ・返し,,,Second Slash Return,Second Slash Return,Second Slash Return,Second Slash Return,세컨드 슬래시 되베기,秒針斬・返,秒针斩・返,เซคันด์สแลชย้อน,Second Slash Return,Second Slash Return,Секундный удар: возврат,Second Slash Return
@@ -1080,9 +1086,11 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ハード,,,Hard,Difícil,Difícil,Sulit,하드,困難,困难,ยาก,Difficile,Schwer,Сложно,Zor
 ,バスティオン,,,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion,Bastion
 ,バッジ,,,Badge,,,,,,,,,,,
+,バリア,,,Barrier,Barrier,Barrier,Barrier,배리어,護盾,护盾,บาเรีย,Barrier,Barrier,Барьер,Barrier
 ,バーニング,,,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning
 ,パス,,,PASS,PASE,PASSE,PASS,패스,通行證,通行证,พาส,PASS,PASS,ПРОПУСК,PASO
 ,パワー,,,Power,Fuerza,Força,Kekuatan,파워,力量,力量,พลัง,Puissance,Kraft,Сила,Güç
+,パワーダンベル,,,Power Dumbbell,Power Dumbbell,Power Dumbbell,Power Dumbbell,파워 덤벨,力量啞鈴,力量哑铃,ดัมเบลพลัง,Power Dumbbell,Power Dumbbell,Гантель силы,Power Dumbbell
 ,ヒット,,,Hit,,,,,,,,,,,
 ,ヒーロー マスク,,,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask
 ,ヒーロー マント,,,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape
@@ -1211,6 +1219,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ミュータントを集める,,,Collect mutants,,,,,,,,,,,
 ,ミュータント・ブロウル,,,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL
 ,ミュータント・ラボ,,,Mutant Lab,Laboratorio mutante,Laboratório mutante,Lab Mutan,뮤턴트 랩,變異實驗室,变异实验室,มิวแทนต์แล็บ,Labo mutant,Mutantenlabor,Лаборатория мутантов,Mutant Laboratuvarı
+,ミュータント爆弾,,,Mutant Bomb,Mutant Bomb,Mutant Bomb,Mutant Bomb,뮤턴트 폭탄,變種炸彈,变种炸弹,ระเบิดมิวแทนต์,Mutant Bomb,Mutant Bomb,Бомба мутанта,Mutant Bomb
 ,ムチ,,,Whip,Látigo,Chicote,Cambuk,채찍,鞭擊,鞭击,แส้,Fouet,Peitsche,Кнут,Kırbaç
 ,メカ ウイング,,,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings
 ,メタリックカラーが開いた！,,,Metallic color unlocked!,,,,,,,,,,,
@@ -1412,6 +1421,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,味方,,,Ally,Aliado,Aliado,Teman,아군,隊友,队友,เพื่อน,Allié,Verbündet,Союзник,Müttefik
 ,四股ふみ,,,Sumo Stomp,Sumo Stomp,Sumo Stomp,Sumo Stomp,시코 밟기,四股踏,四股踏,กระทืบซูโม่,Sumo Stomp,Sumo Stomp,Топот сумо,Sumo Stomp
 ,回しげり,,,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick
+,回復ドリンク,,,Healing Drink,Healing Drink,Healing Drink,Healing Drink,회복 드링크,回復飲料,回复饮料,น้ำฟื้นพลัง,Healing Drink,Healing Drink,Целебный напиток,Healing Drink
 ,回転クロー,,,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw
 ,図鑑,,,Collection,Colección,Coleção,Koleksi,도감,圖鑑,图鉴,สมุดภาพ,Collection,Sammlung,Коллекция,Koleksiyon
 ,図鑑  %d / %d,,,Collection  %d / %d,Colección  %d / %d,Coleção  %d / %d,Koleksi  %d / %d,도감  %d / %d,圖鑑  %d / %d,图鉴  %d / %d,สมุดภาพ  %d / %d,Collection  %d / %d,Sammlung  %d / %d,Коллекция  %d / %d,Koleksiyon  %d / %d
@@ -1443,6 +1453,7 @@ Yerini bir NPC alır"
 ,変異タイプを選ぶ,,,Choose your mutation,,,,,,,,,,,
 ,変身する,,,Transform,Transformarse,Transformar,Berubah,변신하기,變身,变身,แปลงร่าง,Se transformer,Verwandeln,Превратиться,Dönüş
 ,変身中！ 攻撃力2倍,,,Transformed! 2x attack,¡Transformado! Ataque x2,Transformado! Ataque x2,Berubah! Serangan x2,변신 중! 공격력 2배,變身中！攻擊力2倍,变身中！攻击力2倍,แปลงร่าง! โจมตี x2,Transformé ! Attaque x2,Verwandelt! Angriff x2,Превращение! Атака x2,Dönüştün! Saldırı x2
+,変身！,,,Transform!,Transform!,Transform!,Transform!,변신!,變身！,变身！,แปลงร่าง!,Transform!,Transform!,Превращение!,Transform!
 ,外す,,,Remove,Remove,Remove,Remove,해제,移除,移除,ถอด,Remove,Remove,Убрать,Remove
 ,夜のビルの上,,,Night Rooftops,,,,,,,,,,,
 ,夜の忍者屋敷,,,Midnight Ninja Manor,Mansión ninja nocturna,Mansão ninja noturna,Rumah Ninja Malam,밤의 닌자 저택,夜之忍者宅邸,夜之忍者宅邸,คฤหาสน์นินจายามค่ำ,Manoir ninja nocturne,Ninja-Villa bei Nacht,Ночная усадьба ниндзя,Gece Ninja Konağı
@@ -1473,7 +1484,9 @@ Yerini bir NPC alır"
 ,奥義で変身,,,Ultimate form,Ultimate form,Ultimate form,Ultimate form,오의로 변신,奧義變身,奥义变身,ร่างไม้ตาย,Ultimate form,Ultimate form,Форма ульты,Ultimate form
 ,奥義はガードできない,,,Ultimates can't be guarded,,,,,,,,,,,
 ,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
+,奥義ゲージ+50%,,,Ultimate gauge +50%,Ultimate gauge +50%,Ultimate gauge +50%,Ultimate gauge +50%,오의 게이지 +50%,奧義量表+50%,奥义量表+50%,เกจท่าไม้ตาย +50%,Ultimate gauge +50%,Ultimate gauge +50%,Шкала ульты +50%,Ultimate gauge +50%
 ,奥義ゲージがMAX！ 奥義を放て！,,,Ultimate gauge is MAX! Unleash it!,¡Barra definitiva al MAX! ¡Lánzala!,Barra suprema no MAX! Solte!,Gauge ultimate MAX! Lepaskan!,궁극기 게이지 MAX! 발동하라!,奧義量表MAX！釋放奧義！,奥义量表MAX！释放奥义！,เกจอัลติ MAX! ปล่อยเลย!,Jauge ultime au MAX ! Lâche-la !,Ultimate-Leiste MAX! Setz sie ein!,Шкала ульты MAX! Применяй!,Ulti barı MAX! Kullan!
+,奥義チャージ,,,Ultimate Charge,Ultimate Charge,Ultimate Charge,Ultimate Charge,오의 차지,奧義充能,奥义充能,ชาร์จท่าไม้ตาย,Ultimate Charge,Ultimate Charge,Заряд ульты,Ultimate Charge
 ,奥義ボタンが使える！,,,Ultimate ready!,,,,,,,,,,,
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
 ,宇宙の力をやどした実験体か。すばらしい！ はなすな、マグネ兵！,,,"A subject holding cosmic power. Wonderful! Don't let go, Magne Troopers!",,,,,,,,,,,
@@ -1591,6 +1604,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 %が高いほど、遠くへふっとぶよ！",,,"Hitting a rival raises their %.
 The higher the %, the farther they fly!",,,,,,,,,,,
 ,攻撃を当てる・当てられるとゲージがたまる,,,Hitting and getting hit fills the gauge,,,,,,,,,,,
+,攻撃アップ,,,Attack Up,Attack Up,Attack Up,Attack Up,공격력 업,攻擊提升,攻击提升,เพิ่มพลังโจมตี,Attack Up,Attack Up,Атака выше,Attack Up
 ,攻撃ボタンで当てて、相手の%をためよう！,,,Hit with the Attack button to raise their %!,,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
 ,放電開始,,,Discharge!,,,,,,,,,,,
@@ -1683,6 +1697,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,横をはじいて、すぐ攻撃！ 強いスマッシュが出る（上と下もできる）,,,"Flick sideways, then attack for a strong smash! (Up and down work too)",Toque lateral y ataca: ¡un smash fuerte! (También arriba y abajo),Toque para o lado e ataque: smash forte! (Cima e baixo também),Sentil ke samping lalu serang: smash kuat! (Atas dan bawah juga),옆으로 튕기고 바로 공격! 강한 스매시! (위・아래도 가능),快推左右後立刻攻擊！打出強力重擊（上下也可以）,快推左右后立刻攻击！打出强力重击（上下也可以）,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง (ขึ้นและลงก็ได้),Coup sec sur le côté puis attaque : gros smash ! (Haut et bas aussi),"Kurz zur Seite, dann Angriff: starker Smash! (Auch oben und unten)",Резко вбок и сразу атака — мощный удар! (Вверх и вниз тоже),"Yana hızlı it, hemen saldır: güçlü smaç! (Yukarı ve aşağı da olur)"
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
 ,次のレベルまで あと%d,,,%d to next level,Faltan %d para el siguiente nivel,Faltam %d para o próximo nível,%d lagi ke level berikutnya,다음 레벨까지 %d,距離下一級還差 %d,距离下一级还差 %d,อีก %d ถึงเลเวลถัดไป,Encore %d avant le niveau suivant,Noch %d bis zur nächsten Stufe,До следующего уровня: %d,Sonraki seviyeye %d
+,次の強攻撃が爆発,,,Next strong attack explodes,Next strong attack explodes,Next strong attack explodes,Next strong attack explodes,다음 강공격이 폭발,下一次強攻擊會爆炸,下一次强攻击会爆炸,โจมตีหนักครั้งต่อไประเบิด,Next strong attack explodes,Next strong attack explodes,Сильный удар взорвётся,Next strong attack explodes
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次はコインの雨,,,Next: coin rain,Next: coin rain,Next: coin rain,Next: coin rain,다음은 코인 비,下一場：金幣雨,下一场：金币雨,ถัดไป: ฝนเหรียญ,Next: coin rain,Next: coin rain,Далее: монеты,Next: coin rain
 ,次はダイヤの雨,,,Next: diamond rain,Next: diamond rain,Next: diamond rain,Next: diamond rain,다음은 다이아 비,下一場：鑽石雨,下一场：钻石雨,ถัดไป: ฝนเพชร,Next: diamond rain,Next: diamond rain,Далее: алмазы,Next: diamond rain
@@ -1761,6 +1776,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,目ざめ,,,Awakening,,,,,,,,,,,
 ,目の中に青い火…あやつられていたのか。火のあとを追うぞ。,,,Blue fire in their eyes… They were being controlled. I'll follow the flames.,,,,,,,,,,,
 ,目もとをかくすマスク,,,A mask that hides your eyes,,,,,,,,,,,
+,相手がスロー,,,Slows rivals,Slows rivals,Slows rivals,Slows rivals,상대가 느려진다,對手變慢,对手变慢,คู่ต่อสู้ช้าลง,Slows rivals,Slows rivals,Соперники медленнее,Slows rivals
 ,真夜中のろうか,,,Midnight Hallway,,,,,,,,,,,
 ,真夜中の影,,,The Midnight Shadow,,,,,,,,,,,
 ,石の城門,,,The Stone Gate,,,,,,,,,,,
@@ -1854,6 +1870,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,落ち着いて！ ぼくもここからにげたいだけなんだ！,,,Calm down! I just want to get out of here too!,,,,,,,,,,,
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
 ,蒼炎の魔人,,,Azure Flame Demon,Demonio de Llama Azul,Demônio da Chama Azul,Iblis Api Biru,창염의 마인,蒼炎魔人,苍炎魔人,ปีศาจเพลิงคราม,Démon aux Flammes Bleues,Dämon der Blauen Flamme,Демон Синего Пламени,Mavi Alev İblisi
+,虹色カプセル,,,Rainbow Capsule,Rainbow Capsule,Rainbow Capsule,Rainbow Capsule,무지개 캡슐,彩虹膠囊,彩虹胶囊,แคปซูลสายรุ้ง,Rainbow Capsule,Rainbow Capsule,Радужная капсула,Rainbow Capsule
+,虹色カプセルが落ちてくる！ 攻撃して割ろう,,,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,무지개 캡슐이 떨어진다! 공격해서 깨뜨리자,彩虹膠囊掉下來了！攻擊打破它吧,彩虹胶囊掉下来了！攻击打破它吧,แคปซูลสายรุ้งกำลังตกลงมา! โจมตีให้แตก,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,Падает радужная капсула! Разбей её ударом,A Rainbow Capsule is falling! Attack it to break it
 ,行っちゃった…。次は だれに会えるかな？,,,They left… I wonder who I'll meet next?,,,,,,,,,,,
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
@@ -2023,3 +2041,4 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,％の数字が時計ばん風になる,,,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,% 숫자가 시계 글자처럼 바뀐다,％數字變成時鐘風格,％数字变成时钟风格,ตัวเลข % เป็นแบบหน้าปัดนาฬิกา,Your % numbers look like a clock face,Your % numbers look like a clock face,Цифры % в стиле циферблата,Your % numbers look like a clock face
 ,％の数字が白と紺になる,,,Your damage number turns white and navy,Tu número de daño se vuelve blanco y azul marino,Seu número de dano fica branco e azul-marinho,Angka damage jadi putih dan biru tua,% 숫자가 하양과 남색이 된다,傷害數字變成白與藏青色,伤害数字变成白与藏青色,ตัวเลขความเสียหายเป็นสีขาวกับกรมท่า,Tes dégâts s'affichent en blanc et bleu nuit,Deine Schadenszahl wird weiß und marineblau,Цифры урона становятся бело-синими,Hasar sayın beyaz ve lacivert olur
 ,％の数字が筆文字になる,,,Your % numbers look brush-painted,Your % numbers look brush-painted,Your % numbers look brush-painted,Your % numbers look brush-painted,% 숫자가 붓글씨로 바뀐다,％數字變成毛筆字,％数字变成毛笔字,ตัวเลข % เป็นลายพู่กัน,Your % numbers look brush-painted,Your % numbers look brush-painted,Цифры % как мазки кисти,Your % numbers look brush-painted
+,％回復,,,Lowers your %,Lowers your %,Lowers your %,Lowers your %,% 회복,降低％,降低％,ลด %,Lowers your %,Lowers your %,Снижает %,Lowers your %

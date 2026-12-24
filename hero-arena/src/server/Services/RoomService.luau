@@ -28,6 +28,7 @@ export type Room = {
 	Kind: string, -- "vs" | "raid" | "farm"
 	Team: boolean, -- 2対2（赤・青）
 	Teams: { [any]: number }, -- 1 赤 ／ 2 青
+	Items: boolean?, -- 対戦中に アイテムが おちる
 	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
 }
@@ -128,6 +129,7 @@ function RoomService:info(room: Room)
 		index = room.Index,
 		diff = room.Diff,
 		bots = room.Bots,
+		items = room.Items == true,
 		team = room.Team or nil,
 		hostId = room.Host and room.Host.UserId or nil,
 		hostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
@@ -164,7 +166,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -192,6 +194,7 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.Bots = bots
 	room.Team = room.Kind == "vs" and team == true
 	room.Teams = { [plr] = 1 }
+	room.Items = room.Kind == "vs" and items ~= false -- 対戦中に アイテムが おちる
 	if room.Team then
 		room.Max = 4
 	end

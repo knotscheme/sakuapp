@@ -160,6 +160,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		diff = opts.diff,
 		story = opts.story,
 		tutor = opts.tutor,
+		items = opts.items == true,
 		teams = opts.teams ~= nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 		farm = opts.farm and { total = 0, pops = setmetatable({}, { __mode = "k" }), coinsBy = setmetatable({}, { __mode = "k" }) } or nil,

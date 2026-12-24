@@ -9,6 +9,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
+local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 
 local L = GameConfig.Lag
@@ -150,6 +151,9 @@ end
 function FighterService:powerOf(f: Fighter, now: number): number
 	local fa = f :: any
 	local k = (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and JobConfig.Ult.PowerMul or 1
+	if k == 1 and fa.itPower and now < fa.itPower then
+		k = ItemConfig.get("power").Mul -- 変身中は 変身の 2ばい だけ（重ねない）
+	end
 	local j = JobConfig.get(f.job)
 	if j and j.Rage then
 		k *= 1 + j.Rage * JobConfig.rage(f.job, f.pct) -- 鬼の 怒り
@@ -171,8 +175,26 @@ function FighterService:_endPower(f: Fighter, shed: boolean?)
 	end
 end
 
+-- アイテムの ききめを けす（やられた・会場が かわった）
+function FighterService:_endItems(f: Fighter)
+	local fa = f :: any
+	fa.itPower, fa.itSpeed, fa.itShield, fa.itBomb = nil, nil, nil, nil
+end
+
+-- 虹色カプセル：奥義の あとと おなじ 変身を dur びょう
+function FighterService:itemPower(f: Fighter, dur: number)
+	local fa, now = f :: any, self.clock()
+	fa.powerFrom = math.min(fa.powerFrom or now, now)
+	fa.powerUntil = math.max(fa.powerUntil or 0, now + dur)
+	self.dirty[f.arena] = true
+	if (self :: any).onUlt then
+		(self :: any).onUlt(f, 0)
+	end
+end
+
 function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage: any)
 	self:_endPower(f)
+	self:_endItems(f)
 	self.dirty[f.arena] = true
 	f.arena = arena
 	f.center = center
@@ -266,6 +288,7 @@ end
 
 function FighterService:_ko(f: Fighter, now: number)
 	self:_endPower(f)
+	self:_endItems(f)
 	if (f :: any).guard then
 		self:_setGuard(f, false)
 	end
@@ -843,6 +866,21 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		self:_block(att, vic, mv, at, facing, now)
 		return
 	end
+	-- アイテムの バリア：1回だけ うけとめて われる
+	if (vic :: any).itShield and att ~= vic then
+		(vic :: any).itShield = nil
+		vic.invulnUntil = math.max(vic.invulnUntil, now + (mv.Hits and ItemConfig.Invuln.Ult or ItemConfig.Invuln.Hit))
+		self.dirty[vic.arena] = true
+		if self.net then
+			self.net:fireList(self:viewers(vic.arena), "Item", { e = "block", by = vic.id, pos = at })
+		end
+		return
+	end
+	-- アイテムの 爆弾：つぎの 強い 攻撃が 爆発する
+	local boom = (att :: any).itBomb and mv.Heavy and not mv.Hits and not mv.Rush and att ~= vic
+	if boom then
+		(att :: any).itBomb = nil
+	end
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
 	-- ストーリーの NPC は ダメージ ひかえめ（dmgMul）
@@ -850,6 +888,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	local dm = ((att :: any).dmgMul or 1) * self:powerOf(att, now)
 	if dm ~= 1 then
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
+	end
+	if boom then
+		dmg += ItemConfig.get("bomb").Damage
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
 	if (self :: any).onHit then
@@ -871,6 +912,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	local km = (vic :: any).kbMul
 	if km then
 		speed *= km
+	end
+	if boom then
+		speed *= ItemConfig.get("bomb").Launch
 	end
 	local dir = Combat.dir(mv.Angle, facing)
 	local vel = dir * speed
@@ -1003,6 +1047,18 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		})
 	end
 	self.dirty[vic.arena] = true
+	if boom then
+		if self.net then
+			self.net:fireList(self:viewers(vic.arena), "Item", { e = "boom", by = att.id, pos = at })
+		end
+		-- 近くに いた ほかの 相手も まきこむ
+		for _, o in self:inArena(att.arena) do
+			local r = o ~= vic and self:_canHit(att, o, now) and self:rootOf(o)
+			if r and (r.Position - at).Magnitude <= ItemConfig.get("bomb").Radius then
+				self:_hit(att, o, ItemConfig.Blast, at, r.Position.X >= at.X and 1 or -1, now)
+			end
+		end
+	end
 end
 
 function FighterService:_canHit(att: Fighter, vic: Fighter, now: number): boolean
@@ -1125,6 +1181,10 @@ function FighterService:step(dt: number)
 		if fg.powerUntil and now >= fg.powerUntil then
 			self:_endPower(f, true)
 		end
+		if fg.itPower and now >= fg.itPower or fg.itSpeed and now >= fg.itSpeed then
+			fg.itPower, fg.itSpeed = nil, nil
+			self.dirty[f.arena] = true
+		end
 		if fg.guard then
 			fg.gp = (fg.gp or G.Max) - G.Drain * dt
 			if fg.gp <= 0 then
@@ -1161,12 +1221,12 @@ function FighterService:step(dt: number)
 		if f.isBot and root then
 			local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
 			-- 時間を おそく された NPC（もとの 速さを おぼえて おく）
-			if hum and fg.slowUntil then
-				if now < fg.slowUntil then
-					if not fg.slowBase then
-						fg.slowBase = hum.WalkSpeed
-						hum.WalkSpeed *= MV.SlowMul
-					end
+			-- （アイテムの スピードアップも ここで）
+			if hum and (fg.slowUntil or fg.itSpeed or fg.slowBase) then
+				local mul = (fg.slowUntil and now < fg.slowUntil and MV.SlowMul or 1) * (fg.itSpeed and ItemConfig.get("speed").Mul or 1)
+				if mul ~= 1 then
+					fg.slowBase = fg.slowBase or hum.WalkSpeed
+					hum.WalkSpeed = fg.slowBase * mul
 				else
 					if fg.slowBase then
 						hum.WalkSpeed = fg.slowBase
@@ -1303,7 +1363,9 @@ function FighterService:snapshot(arena: any)
 	for _, f in self.byPlayer do
 		if f.arena == arena then
 			local rb = (f :: any).raidBoss
-			table.insert(list, { id = f.id, name = f.name, job = f.job, face = (f :: any).face, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, power = (f :: any).powerUntil and math.max(0, (f :: any).powerUntil - self.clock()) or nil, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
+			local fa, now = f :: any, self.clock()
+			local it = (fa.itPower or fa.itSpeed or fa.itShield or fa.itBomb) and { p = fa.itPower and math.max(0, fa.itPower - now), s = fa.itSpeed and math.max(0, fa.itSpeed - now), g = fa.itShield, b = fa.itBomb } or nil
+			table.insert(list, { it = it, id = f.id, name = f.name, job = f.job, face = (f :: any).face, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, power = (f :: any).powerUntil and math.max(0, (f :: any).powerUntil - self.clock()) or nil, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
 		end
 	end
 	table.sort(list, function(a, b)
