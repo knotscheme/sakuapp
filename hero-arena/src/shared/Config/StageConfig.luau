@@ -81,16 +81,6 @@ StageConfig.List = {
 		Job = "magnet", -- この タイプの ホーム
 	},
 	{
-		Id = "melody",
-		Name = "ミュータント・ライブ会場",
-		Main = { W = 70, H = 6 },
-		Soft = { { X = -24, Y = 11, W = 16 }, { X = 24, Y = 11, W = 16 }, { X = 0, Y = 21, W = 18 } },
-		Blast = { X = 91, Top = 95, Bottom = -45 },
-		Spawns = { Vector2.new(-24, 17), Vector2.new(24, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
-		Theme = "melody",
-		Job = "melody", -- この タイプの ホーム
-	},
-	{
 		Id = "plant",
 		Name = "巨大な植物園",
 		Main = { W = 64, H = 6 },
@@ -99,16 +89,6 @@ StageConfig.List = {
 		Spawns = { Vector2.new(-21, 17), Vector2.new(21, 23), Vector2.new(-8, 8), Vector2.new(8, 8) },
 		Theme = "plant",
 		Job = "plant", -- この タイプの ホーム
-	},
-	{
-		Id = "rock",
-		Name = "岩山の遺跡",
-		Main = { W = 60, H = 8 },
-		Soft = { { X = -22, Y = 14, W = 14 }, { X = 22, Y = 14, W = 14 } },
-		Blast = { X = 86, Top = 95, Bottom = -45 },
-		Spawns = { Vector2.new(-22, 20), Vector2.new(22, 20), Vector2.new(-8, 8), Vector2.new(8, 8) },
-		Theme = "rock",
-		Job = "rock", -- この タイプの ホーム
 	},
 	{
 		Id = "papillon",
@@ -121,6 +101,16 @@ StageConfig.List = {
 		Job = "papillon", -- この タイプの ホーム
 	},
 	{
+		Id = "rock",
+		Name = "岩山の遺跡",
+		Main = { W = 60, H = 8 },
+		Soft = { { X = -22, Y = 14, W = 14 }, { X = 22, Y = 14, W = 14 } },
+		Blast = { X = 86, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-22, 20), Vector2.new(22, 20), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "rock",
+		Job = "rock", -- この タイプの ホーム
+	},
+	{
 		Id = "ice",
 		Name = "氷の城",
 		Main = { W = 72, H = 6 },
@@ -129,6 +119,16 @@ StageConfig.List = {
 		Spawns = { Vector2.new(-27, 18), Vector2.new(27, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
 		Theme = "ice",
 		Job = "ice", -- この タイプの ホーム
+	},
+	{
+		Id = "mirror",
+		Name = "鏡の迷宮",
+		Main = { W = 68, H = 6 },
+		Soft = { { X = -22, Y = 11, W = 15 }, { X = 22, Y = 11, W = 15 }, { X = 0, Y = 20, W = 14 } },
+		Blast = { X = 90, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-22, 17), Vector2.new(22, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "mirror",
+		Job = "mirror", -- この タイプの ホーム
 	},
 	{
 		Id = "volt",
@@ -141,14 +141,14 @@ StageConfig.List = {
 		Job = "volt", -- この タイプの ホーム
 	},
 	{
-		Id = "mirror",
-		Name = "鏡の迷宮",
-		Main = { W = 68, H = 6 },
-		Soft = { { X = -22, Y = 11, W = 15 }, { X = 22, Y = 11, W = 15 }, { X = 0, Y = 20, W = 14 } },
-		Blast = { X = 90, Top = 95, Bottom = -45 },
-		Spawns = { Vector2.new(-22, 17), Vector2.new(22, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
-		Theme = "mirror",
-		Job = "mirror", -- この タイプの ホーム
+		Id = "melody",
+		Name = "ミュータント・ライブ会場",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -24, Y = 11, W = 16 }, { X = 24, Y = 11, W = 16 }, { X = 0, Y = 21, W = 18 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 17), Vector2.new(24, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "melody",
+		Job = "melody", -- この タイプの ホーム
 	},
 	{
 		Id = "slime",
