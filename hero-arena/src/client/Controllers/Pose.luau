@@ -1453,7 +1453,84 @@ local function stepShow(char: Model, it: any, now: number)
 	end
 end
 
+-- ペットに 乗って すわる：高さは PetFX が 毎フレーム きめる
+local SEATS: { [string]: JointPose } = {
+	straddle = { RT = { -10, 0, 0 }, W = { -8, 0, 0 }, N = { 14, 0, 0 }, RH = { 66, 0, 34 }, LH = { 66, 0, -34 }, RK = { -84, 0, 0 }, LK = { -84, 0, 0 }, RA = { 12, 0, -10 }, LA = { 12, 0, 10 }, RS = { 52, 0, 8 }, LS = { 52, 0, -8 }, RE = { 26, 0, 0 }, LE = { 26, 0, 0 } },
+	sit = { RT = { 4, 0, 0 }, W = { -4, 0, 0 }, N = { 4, 0, 0 }, RH = { 78, 0, 16 }, LH = { 78, 0, -16 }, RK = { -74, 0, 0 }, LK = { -66, 0, 0 }, RA = { 6, 0, -6 }, LA = { 6, 0, 6 }, RS = { -8, 0, 30 }, LS = { -8, 0, -30 }, RE = { 16, 0, 0 }, LE = { 16, 0, 0 } },
+}
+local rides: { [Model]: any } = {}
+local function stepRide(char: Model, it: any, now: number)
+	local dt = math.clamp(now - it.last, 0, 0.1)
+	it.last = now
+	it.w = math.min(1, it.w + dt * 7)
+	local e = 1 - (1 - it.w) ^ 3
+	for key, v in it.def do
+		local j = it.js[key]
+		if j and not (running[char] and (key == "RS" or key == "LS" or key == "RE" or key == "LE" or key == "N")) then
+			local cf = rotOf(j, v)
+			if key == "RT" then
+				cf = CFrame.new(it.x, it.y, 0) * cf
+			elseif key == "W" then
+				cf *= CFrame.Angles(math.sin(now * 2.2) * 0.02, 0, 0)
+			end
+			pcall(function()
+				local inst = j.inst :: any
+				inst.Transform = (key == "RT" and CFrame.identity or inst.Transform):Lerp(cf, e)
+				it.wrote[key] = inst.Transform
+			end)
+		end
+	end
+end
+-- name … すわりかた（nil で おりる）、y … どれだけ もちあげるか、x … 前後の ずれ
+function Pose.ride(char: Model, name: string?, y: number?)
+	local it = rides[char]
+	if not name then
+		if it then
+			rides[char] = nil
+			for key, j in it.js do
+				pcall(function()
+					local inst = j.inst :: any
+					if inst.Transform == it.wrote[key] then
+						inst.Transform = CFrame.identity
+					end
+				end)
+			end
+		end
+		return
+	end
+	if not it or not it.js.RT or not it.js.RT.inst.Parent then
+		local js = joints(char)
+		if not js.RT then
+			return
+		end
+		it = { js = js, w = 0, last = os.clock(), wrote = {}, x = 0 }
+		rides[char] = it
+	end
+	it.def, it.y = SEATS[name], y or 0
+	Pose._ensure()
+end
+-- すわった ときの おしりの 下は、体の まん中（HumanoidRootPart）から どれだけ 下か
+function Pose.seatDrop(char: Model): number
+	local lt = char:FindFirstChild("LowerTorso") :: BasePart?
+	local j = lt and lt:FindFirstChild("Root") :: any
+	if not lt or not j then
+		return 1
+	end
+	local y = -1
+	if j:IsA("Motor6D") then
+		y = j.C0.Y - j.C1.Y
+	elseif j:IsA("AnimationConstraint") and j.Attachment0 and j.Attachment1 then
+		y = j.Attachment0.Position.Y - j.Attachment1.Position.Y
+	end
+	return -y + lt.Size.Y * 0.5
+end
+Pose._rides = rides
+
 local function stepIdle(char: Model, it: Idle, now: number)
+	if rides[char] then
+		it.last, it.w, it.yaw = now, 0, 0
+		return
+	end
 	if shows[char] then
 		it.last, it.w, it.yaw = now, 0, 0
 		return
@@ -1620,7 +1697,14 @@ local function stepAll()
 			end
 		end
 	end
-	if next(running) == nil and next(flips) == nil and next(idlers) == nil and next(dancers) == nil and next(shows) == nil and conn then
+	for char, it in rides do
+		if char.Parent then
+			stepRide(char, it, now)
+		else
+			rides[char] = nil
+		end
+	end
+	if next(rides) == nil and next(running) == nil and next(flips) == nil and next(idlers) == nil and next(dancers) == nil and next(shows) == nil and conn then
 		conn:Disconnect()
 		conn = nil
 	end
@@ -1966,6 +2050,7 @@ end
 Pose._moves = M
 Pose._emotes = E
 Pose._step = stepAll
+Pose._ensure = ensureConn
 Pose._idlers = idlers
 Pose._running = running
 

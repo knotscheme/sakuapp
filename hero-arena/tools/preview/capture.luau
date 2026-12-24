@@ -195,17 +195,25 @@ if HZ then
 end
 -- pet,slime … ペット：ついて くる・まつ・なでる・びっくり・奥義・勝ち（高さ 1 … ロビーの ならび）
 local PET = SEQ[1] == "pet" and __req("PetFX") or nil
+local PETJ = false
 local PETV = function(_t) return 0 end
 if PET then
 	V.HumanoidRootPart.CFrame = CFrame.new(0, V.HumanoidRootPart.Position.Y, -400)
-	A:SetAttribute("HA_Pet", SEQ[2])
+	local grown = string.sub(SEQ[2], -1) == "2" -- wolf2 … 進化した すがた。3つめ ride … 乗る
+	A:SetAttribute("HA_PetLv", grown and 10 or 1)
+	A:SetAttribute("HA_Pet", grown and string.sub(SEQ[2], 1, -2) or SEQ[2])
 	game:GetService("CollectionService"):AddTag(A, "HA_Pet")
 	PET.lane = AIR == 0
 	PET.mine, PET.any = A, true
 	PET.start()
 	workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-	for t, k in { [6] = SEQ[3] or "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end
-	PETV = function(t) return t > 1 and t < 2.4 and 13 or t > 3.4 and t < 4.4 and (AIR == 0 and -11 or 11) or 0 end
+	if SEQ[3] == "ride" then
+		task.delay(3.4, function() A:SetAttribute("HA_Ride", true) end)
+		task.delay(10.6, function() A:SetAttribute("HA_Ride", nil) end)
+		PETV = function(t) return t > 0.8 and t < 1.8 and 13 or t > 4.6 and t < 6.4 and 15 or t > 7.4 and t < 9.4 and -15 or 0 end
+	end
+	for t, k in SEQ[3] == "ride" and { [11.2] = "win" } or { [6] = SEQ[3] or "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end
+	PETV = SEQ[3] == "ride" and PETV or function(t) return t > 1 and t < 2.4 and 13 or t > 3.4 and t < 4.4 and (AIR == 0 and -11 or 11) or 0 end
 end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
@@ -331,7 +339,7 @@ if SEQ[1] == "shed" then
 	T = 1.2
 end
 if PET then
-	T = 15
+	T = SEQ[3] == "ride" and 14 or 15
 elseif ITEM then
 	T = ITEMT
 elseif HZ then
@@ -412,6 +420,7 @@ while true do
 			local v = PETV(t)
 			local rt = A.HumanoidRootPart
 			vel = Vector3.new(v, vel.Y, 0)
+			if SEQ[3] == "ride" and t > 8.2 and not PETJ then PETJ = true; vel = Vector3.new(v, 46, 0) end
 			if v ~= 0 then rt.CFrame = CFrame.lookAt(rt.Position, rt.Position + Vector3.new(v, 0, 0)) end
 		end
 	end

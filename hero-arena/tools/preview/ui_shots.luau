@@ -620,6 +620,14 @@ ctx.state.profile.Pets = { Own = { slime = true, wolf = true }, On = "slime" }
 ctx.state.coins = 5200
 ctx.state.profile.Pets.Xp = { slime = 75 }
 ui.pet:open()
+--@pet2
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true, wolf = true, dragon = true }, On = "dragon", Xp = { slime = 75, dragon = 550, wolf = 550 } }
+ui.pet:open()
+--@petride
+ui:closeAll()
+ui.setQuestOpen(false)
+ui.pet:refresh()
 --@petegg
 ui:closeAll()
 ctx.state.profile.Pets = { Own = { slime = true, wolf = true }, On = "slime" }

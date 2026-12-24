@@ -498,6 +498,7 @@ end
 function UI:_menuText(b: Instance, text: string)
 	local t = label(b, { Name = "Text", Size = UDim2.fromOffset(86, 20), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Text = text, TextStrokeTransparency = 1, ZIndex = 2 })
 	new("UIStroke", { Thickness = 2.5, Color = INK }, t)
+	return t
 end
 
 function UI:_buildMenu()

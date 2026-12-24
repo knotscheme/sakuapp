@@ -8,7 +8,7 @@ OfferConfig.Price = 10 -- 見せる ため だけ（ほんとうの 値段は Ro
 OfferConfig.Time = 3 * 86400
 OfferConfig.Back = 10 -- もう もっている ときに 買った 人へ、かわりの ダイヤ
 
-OfferConfig.News = 2 -- 大きな お知らせの 番号（あたらしく したら 1つ ふやす）
+OfferConfig.News = 3 -- 大きな お知らせの 番号（あたらしく したら 1つ ふやす）
 OfferConfig.NewSkins = { "bee", "diva", "glass" } -- 絵の 並び（EvoConfig.Skins）
 
 -- まえから いる 人は -1（たいしょうがい）、0＝これから はじまる

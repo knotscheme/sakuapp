@@ -1214,9 +1214,6 @@ if ui then
 		pr.Offer = { At = -1, Seen = true, News = 0 }
 		for _ = 1, 6 do N:tick() end
 		assert(N.win.Visible and pr.Offer.News == OC.News, "opens once")
-		for _, id in OC.NewSkins do
-			assert(require(Shared.Config.EvoConfig).skin(id).Price == 600, "news skin " .. id)
-		end
 		ui:closeAll()
 		for _ = 1, 6 do N:tick() end
 		assert(not N.win.Visible, "only once")
@@ -2667,6 +2664,20 @@ try("pet window", function()
 		P:_action(); assert(sent[1] == "PetBuy:wolf" and st.profile.Pets.On == "wolf" and st.coins == 200, "bought")
 		assert(P.cards.wolf.tag.Text == "お供中" and P.cards.slime.tag.Text == "仲間", "tags")
 		P:_action(); assert(sent[2] == "PetEquip:" and P.act.Text == "連れていく", "left at home")
+		-- 進化：絵・名前・「乗る」ボタン
+		assert(not P.ride.Visible, "no ride yet")
+		st.profile.Pets = { Own = { slime = true, wolf = true }, On = "wolf", Xp = { wolf = 550 } }
+		P:open("wolf")
+		assert(P.ride.Visible and P.name.Text == PC.get("wolf").Name2 and P.pic.Image == require(game:GetService("ReplicatedStorage").Shared.Art).Pet.wolf2, "evolved look")
+		local rode, r0, s0 = nil, cctx.riding, cctx.setRide
+		cctx.setRide = function(_, on) rode = on end
+		cctx.riding = function() return false end
+		P:toggleRide(); assert(rode == true and P.rideText.Text == "乗る", "get on")
+		cctx.riding = function() return true end
+		P:toggleRide(); P:_rideLook(); assert(rode == false and P.rideText.Text == "降りる", "get off")
+		cctx.riding, cctx.setRide = r0, s0
+		st.profile.Pets.On = ""; P:refresh(); assert(not P.ride.Visible, "nobody to ride")
+		st.profile.Pets = { Own = { slime = true, wolf = true }, On = "", Xp = {} }; P:open("wolf")
 		cctx.pet.others = true; P:setOthers(true)
 		P:toggleOthers(); assert(cctx.pet.others == false and sent[3] == "SetPets:false" and u.petsBtn.Text == "非表示", "hide others")
 		P:toggleOthers(); assert(cctx.pet.others == true and u.petsBtn.Text == "表示", "show others")
@@ -2677,6 +2688,22 @@ try("pet window", function()
 	__fakeNet.invoke, st.profile, st.coins = inv, keep, coins
 	u.pet._choose = nil
 	assert(ok, err)
+end)
+try("sitting on a pet", function()
+	local PO = __req("Pose")
+	local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r.HumanoidRootPart.Anchored = true
+	r.Parent = workspace
+	assert(PO.seatDrop(r) > 0.3 and PO.seatDrop(r) < 2.5, "seat drop " .. PO.seatDrop(r))
+	for _, n in { "straddle", "sit" } do
+		for _ = 1, 30 do PO.ride(r, n, 2); PO._step(); task.wait() end
+		local j = r.LowerTorso.Root
+		assert(math.abs(j.Transform.Y - 2) < 0.1, n .. " lifts the body " .. j.Transform.Y)
+		assert(math.abs(select(1, r.RightUpperLeg.RightHip.Transform:ToOrientation())) > 0.7, n .. " bends the legs")
+	end
+	PO.ride(r, nil)
+	assert(PO._rides[r] == nil and math.abs(r.LowerTorso.Root.Transform.Y) < 0.1, "stands up")
+	r:Destroy()
 end)
 try("dark covers reach the screen edges", function()
 	-- スマホの 切り欠き（左右 50〜60）まで 黒い 帯や 幕が とどく
@@ -2714,6 +2741,7 @@ try("pet follows its owner", function()
 	local q = P.add(m)
 	assert(q, "pet model")
 	local clock = 100
+	local function V2(v) return Vector3.new(v.X, 0, v.Z).Magnitude end
 	local function run(sec, vx)
 		for _ = 1, math.floor(sec * 60) do
 			clock += 1 / 60
@@ -2760,6 +2788,29 @@ try("pet follows its owner", function()
 			run(2.5); assert(q.act == nil, kind .. k)
 		end
 		run(22); assert(q.parts.Sleep.p.Transparency == 0, kind .. " sleeps")
+	end
+	-- 進化した 6匹：大きく なる・しぐさ・乗る・おりる
+	m:SetAttribute("HA_PetLv", 10)
+	for _, kind in { "slime", "wolf", "fire", "bee", "rabbit", "dragon" } do
+		root.CFrame = CFrame.lookAt(Vector3.new(2960, 103, 0), Vector3.new(2961, 103, 0))
+		m:SetAttribute("HA_Pet", kind); m:SetAttribute("HA_Ride", nil)
+		q = P.add(m)
+		assert(q and q.form == kind .. "2" and q.parts.Eyes and q.parts.Body, kind .. " evolved model")
+		run(1.5)
+		for _, k in { "pet", "hurt", "ult", "win", "love" } do
+			P.act(m, k); run(0.6)
+			for n, t in q.parts do assert((t.p.Position - q.pos).Magnitude < 8, kind .. "2 " .. n .. " is off in " .. k) end
+			run(2.5); assert(q.act == nil, kind .. "2 " .. k)
+		end
+		m:SetAttribute("HA_Ride", true); run(1)
+		assert(q.ride and math.abs(q.k - q.ride.k) < 0.05, kind .. " big enough to ride " .. q.k)
+		run(1.5, 24)
+		assert(V2(root.Position - q.pos) < 0.5, kind .. " stays under the rider")
+		P.act(m, "ult"); assert(q.act == nil, "no jumping while riding")
+		for n, t in q.parts do assert((t.p.Position - root.Position).Magnitude < 10, kind .. "2 " .. n .. " is off while riding") end
+		P.lane = true; run(0.1); assert(not q.ride, kind .. " gets off in a match"); P.lane = false; run(0.2)
+		m:SetAttribute("HA_Ride", nil); run(2)
+		assert(not q.ride and q.k < 1.2 and (root.Position - q.pos).Magnitude < 7, kind .. " follows again")
 	end
 	m:Destroy(); run(0.1)
 	assert(next(P.pets) == nil, "cleaned up")

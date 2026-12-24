@@ -1048,6 +1048,27 @@ do -- ペット：もちもの・コイン・つれて いく
 	PC.equip(p, "wolf")
 	PC.wear(m, p)
 	check("pets worn", m:GetAttribute("HA_Pet") == "wolf" and game:GetService("CollectionService"):HasTag(m, "HA_Pet"))
+	-- 進化（Lv10）と 乗る
+	check("ride needs evolution", PC.evolved(p, "wolf") == false and PC.ride(m, p, true, true) == false and m:GetAttribute("HA_Ride") == nil)
+	p.Pets.Xp.wolf = PC.Need[PC.Max] - 10
+	local up = PC.played(p)
+	PC.wear(m, p)
+	check("evolves at the top level", up.id == "wolf" and up.lv == PC.Evolve and PC.evolved(p, "wolf") and m:GetAttribute("HA_PetLv") == 10)
+	check("evolved form", PC.form("wolf", 10) == "wolf2" and PC.form("wolf", 9) == "wolf" and PC.name(PC.get("wolf"), 10) ~= PC.name(PC.get("wolf"), 1))
+	check("not owned never evolves", PC.evolved({ Pets = { Own = {}, Xp = { dragon = 550 } } }, "dragon") == false and PC.evolved(p, "") == false)
+	check("no ride in a match", select(2, PC.ride(m, p, false, true)) == "IN_MATCH" and m:GetAttribute("HA_Ride") == nil)
+	check("ride", PC.ride(m, p, true, true) == true and m:GetAttribute("HA_Ride") == true)
+	PC.wear(m, p)
+	check("still riding", m:GetAttribute("HA_Ride") == true)
+	check("get off", PC.ride(m, p, false, false) == true and m:GetAttribute("HA_Ride") == nil)
+	PC.ride(m, p, true, true)
+	PC.equip(p, "slime")
+	PC.wear(m, p)
+	check("other pet gets you off", m:GetAttribute("HA_Ride") == nil and m:GetAttribute("HA_Pet") == "slime")
+	for _, d in PC.List do
+		local set = game:GetService("ReplicatedStorage").Shared.PetMeshes:FindFirstChild(d.Id .. "2")
+		check("evolved model " .. d.Id, set ~= nil and set:FindFirstChild("Body") ~= nil and set:FindFirstChild("Eyes") ~= nil and #d.Name2 > 0 and #d.Desc2 > 0)
+	end
 end
 check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 

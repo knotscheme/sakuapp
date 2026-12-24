@@ -1156,6 +1156,10 @@ local function unlockAll(prof: any, wear: boolean?): boolean
 		if prof.Pets then
 			for _, d in PetConfig.List do
 				open(prof.Pets.Own, d.Id)
+				if (prof.Pets.Xp[d.Id] or 0) < PetConfig.Need[PetConfig.Max] then -- 進化した すがたも 見られる
+					prof.Pets.Xp[d.Id] = PetConfig.Need[PetConfig.Max]
+					new = true
+				end
 			end
 		end
 		for _, a in CosmeticConfig.Auras do
@@ -2037,6 +2041,26 @@ net:on("PetStroke", function(plr)
 		net:fire(plr, "PetUp", { id = p.Pets.On, lv = b })
 	end
 	return { ok = true, profile = { Pets = p.Pets } }
+end)
+-- 進化した ペットに 乗る。ロビーを 出たら おりる
+net:on("PetRide", function(plr, on: boolean)
+	local p, f, char = data:get(plr), fighters:get(plr), plr.Character
+	if not p or not f or not char then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = PetConfig.ride(char, p, f.arena == LOBBY and match:matchOf(plr) == nil, on)
+	return { ok = ok, err = err }
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.4)
+		for _, plr in game:GetService("Players"):GetPlayers() do
+			local c, f = plr.Character, fighters:get(plr)
+			if c and c:GetAttribute("HA_Ride") and (not f or f.arena ~= LOBBY) then
+				c:SetAttribute("HA_Ride", nil)
+			end
+		end
+	end
 end)
 net:on("SetPets", function(plr, on: boolean)
 	local p = data:get(plr)

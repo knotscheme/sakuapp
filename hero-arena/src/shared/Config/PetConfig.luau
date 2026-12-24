@@ -6,17 +6,17 @@ local CollectionService = game:GetService("CollectionService")
 
 local PetConfig = {}
 
-export type Pet = { Id: string, Name: string, Desc: string, How: string, Price: number?, Color: Color3 }
+export type Pet = { Id: string, Name: string, Desc: string, Name2: string, Desc2: string, How: string, Price: number?, Color: Color3 }
 
 PetConfig.TAG = "HA_Pet"
 PetConfig.First = "slime"
 PetConfig.List = {
-	{ Id = "slime", Name = "ミニスライム", Desc = "研究所で生まれた最初の仲間。ぷるぷるはねてついてくる", How = "start", Color = Color3.fromRGB(120, 235, 80) },
-	{ Id = "wolf", Name = "子オオカミ", Desc = "走るのが大好き。奥義を使うと遠ぼえで応援する", How = "coins", Price = 3000, Color = Color3.fromRGB(130, 200, 255) },
-	{ Id = "fire", Name = "ひのたま", Desc = "ふわふわ浮かぶ小さな炎。うれしいと大きく燃える", How = "coins", Price = 5000, Color = Color3.fromRGB(255, 150, 60) },
-	{ Id = "bee", Name = "こばち", Desc = "はちみつが大好物。勝つとくるくる飛び回る", How = "egg", Color = Color3.fromRGB(255, 205, 60) },
-	{ Id = "rabbit", Name = "月うさぎ", Desc = "月の光を集めるうさぎ。ぴょんと高くはねる", How = "egg", Color = Color3.fromRGB(150, 160, 255) },
-	{ Id = "dragon", Name = "ミニドラゴン", Desc = "いちばん珍しい仲間。小さなつばさで空を飛ぶ", How = "egg", Color = Color3.fromRGB(80, 215, 220) },
+	{ Id = "slime", Name = "ミニスライム", Desc = "研究所で生まれた最初の仲間。ぷるぷるはねてついてくる", Name2 = "キングスライム", Desc2 = "王かんをかぶった大きなスライム。背中はぷるぷるの特等席", How = "start", Color = Color3.fromRGB(120, 235, 80) },
+	{ Id = "wolf", Name = "子オオカミ", Desc = "走るのが大好き。奥義を使うと遠ぼえで応援する", Name2 = "双尾の銀狼", Desc2 = "二本のしっぽを持つ銀色の狼。背中に乗せて風のように走る", How = "coins", Price = 3000, Color = Color3.fromRGB(130, 200, 255) },
+	{ Id = "fire", Name = "ひのたま", Desc = "ふわふわ浮かぶ小さな炎。うれしいと大きく燃える", Name2 = "蒼炎の精霊", Desc2 = "腹に青い炎を宿した精霊。背中に乗せて低く飛ぶ", How = "coins", Price = 5000, Color = Color3.fromRGB(255, 150, 60) },
+	{ Id = "bee", Name = "こばち", Desc = "はちみつが大好物。勝つとくるくる飛び回る", Name2 = "黄金の蜂騎士", Desc2 = "金の剣とよろいの騎士。羽音をひびかせて空を飛ぶ", How = "egg", Color = Color3.fromRGB(255, 205, 60) },
+	{ Id = "rabbit", Name = "月うさぎ", Desc = "月の光を集めるうさぎ。ぴょんと高くはねる", Name2 = "月の輪うさぎ", Desc2 = "光る月の輪に乗るうさぎ。輪の中にいっしょに座れる", How = "egg", Color = Color3.fromRGB(150, 160, 255) },
+	{ Id = "dragon", Name = "ミニドラゴン", Desc = "いちばん珍しい仲間。小さなつばさで空を飛ぶ", Name2 = "天空竜", Desc2 = "青く光るつばさを広げた竜。背中に乗せて空をかける", How = "egg", Color = Color3.fromRGB(80, 215, 220) },
 } :: { Pet }
 
 -- なつき度：つれて 試合を すると ふえる。強さは かわらない
@@ -26,7 +26,8 @@ PetConfig.Play = 10 -- 1試合
 PetConfig.Stroke, PetConfig.StrokeMax = 2, 5 -- なでた とき・1日の 回数
 PetConfig.Same = 60 -- たまごから おなじ ペットが 出た とき
 PetConfig.Gesture = 5 -- この レベルから 新しい しぐさ
-PetConfig.Evolve = 10
+PetConfig.Evolve = 10 -- 進化して 大きく なり、ロビーで 乗れる
+PetConfig.RideSpeed = 1.3 -- 乗って いる ときの はやさ（ロビーだけ）
 
 -- たまご：1つずつ あたためる。Weight の 合計は 100（そのまま 画面に 出す）
 --  * star は ダイヤで 買うので、もって いない ペットだけが 出る（ダブらない・ぜんぶ そろったら 売らない）
@@ -131,6 +132,16 @@ function PetConfig.ratio(xp: any): number
 	local lv = PetConfig.level(xp)
 	local a, b = PetConfig.Need[lv], PetConfig.Need[lv + 1]
 	return b and math.clamp(((tonumber(xp) or 0) - a) / (b - a), 0, 1) or 1
+end
+-- 進化して いるか・いまの すがた（モデルと 絵の 名前）・名前・説明
+function PetConfig.evolved(p: any, id: any): boolean
+	return typeof(id) == "string" and byId[id] ~= nil and p.Pets.Own[id] == true and PetConfig.level(p.Pets.Xp[id]) >= PetConfig.Evolve
+end
+function PetConfig.form(id: string, lv: any): string
+	return (tonumber(lv) or 1) >= PetConfig.Evolve and byId[id] and id .. "2" or id
+end
+function PetConfig.name(d: Pet, lv: any): string
+	return (tonumber(lv) or 1) >= PetConfig.Evolve and d.Name2 or d.Name
 end
 -- まえの レベル・あとの レベル
 function PetConfig.addXp(p: any, id: string, n: number): (number, number)
@@ -267,12 +278,26 @@ function PetConfig.hatch(p: any, roll: number): (boolean, any)
 	return true, { id = id, new = new, xp = new and 0 or PetConfig.Same }
 end
 
+-- 乗る・おりる（サーバー）。lobby … ロビーに いるか
+function PetConfig.ride(char: Instance, p: any, lobby: boolean, on: boolean): (boolean, string?)
+	if on and not lobby then
+		return false, "IN_MATCH"
+	elseif on and not PetConfig.evolved(p, p.Pets.On) then
+		return false, "NOT_OWNED"
+	end
+	char:SetAttribute("HA_Ride", on or nil)
+	return true
+end
+
 -- キャラに しるしを つける（見た目は みんなの 画面の PetFX が 出す）
 function PetConfig.wear(char: Instance?, p: any)
 	if not char or not p or not p.Pets then
 		return
 	end
 	local on = p.Pets.On
+	if char:GetAttribute("HA_Pet") ~= on or not PetConfig.evolved(p, on) then
+		char:SetAttribute("HA_Ride", nil) -- ペットが かわったら おりる
+	end
 	char:SetAttribute("HA_PetLv", PetConfig.level(p.Pets.Xp[on]))
 	char:SetAttribute("HA_Pet", on ~= "" and on or nil)
 	CollectionService:AddTag(char, PetConfig.TAG)

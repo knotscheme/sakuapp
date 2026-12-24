@@ -2114,3 +2114,28 @@ KO 桜吹雪 || KO Sakura Storm
 %sのなつき度が Lv.%d！ 新しいしぐさを覚えた || %s's bond is Lv.%d! It learned a new trick
 Lv.5で新しいしぐさ・強さは同じ || New trick at Lv.5. Same strength
 選ぶ || Choose
+キングスライム || King Slime
+双尾の銀狼 || Twin-Tail Silver Wolf
+蒼炎の精霊 || Blue Flame Spirit
+黄金の蜂騎士 || Golden Bee Knight
+月の輪うさぎ || Moon Ring Rabbit
+天空竜 || Sky Dragon
+王かんをかぶった大きなスライム。背中はぷるぷるの特等席 || A big slime with a crown. Its bouncy back is the best seat
+二本のしっぽを持つ銀色の狼。背中に乗せて風のように走る || A silver wolf with two tails. Carries you and runs like the wind
+腹に青い炎を宿した精霊。背中に乗せて低く飛ぶ || A spirit with a blue flame inside. Carries you and flies low
+金の剣とよろいの騎士。羽音をひびかせて空を飛ぶ || A knight with a golden sword and armor. Flies with a mighty buzz
+光る月の輪に乗るうさぎ。輪の中にいっしょに座れる || A rabbit riding a glowing moon ring. Sit inside it together
+青く光るつばさを広げた竜。背中に乗せて空をかける || A dragon with glowing blue wings. Carries you through the sky
+乗る || Ride
+降りる || Get off
+Lv.10で進化して乗れる・強さは同じ || Evolves at Lv.10 and can be ridden. Same strength
+ロビーで乗れる・強さは同じ || Ride it in the lobby. Same strength
+%sが %sに進化した！ ロビーで乗れるよ || %s evolved into %s! Ride it in the lobby
+ペット登場！ || Pets are here!
+ペットを見る || See pets
+6匹の仲間 || 6 friends
+コインやたまごで仲間になる || Get them with coins or eggs
+いっしょに育てる || Raise them
+試合となでなででなつき度アップ || Play and pet them to raise Bond
+進化して乗れる || Evolve and ride
+Lv.10で大きくなり、背中に乗れる || Grows big at Lv.10 so you can ride

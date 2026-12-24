@@ -97,6 +97,7 @@ local Defs: { [string]: Def } = {
 	PetEgg = { kind = "function", dir = "c2s", args = { A.str(16), A.str(16) }, rate = { 3, 1 } }, -- たまごを 買う（2つめ＝えらんだ 中身、なければ ""）
 	PetHatch = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 	PetStroke = { kind = "function", dir = "c2s", args = {}, rate = { 6, 1 } }, -- なでた
+	PetRide = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 2 } }, -- 進化した ペットに 乗る・おりる（ロビーだけ）
 	PetUp = { kind = "event", dir = "s2c" }, -- なつき度の レベル・たまごが かえる
 	SetPets = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } }, -- ほかの 人の ペットを 見る
 	SetCam3D = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },

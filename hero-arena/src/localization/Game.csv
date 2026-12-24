@@ -25,6 +25,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%s をもらう,,,Get %s,Obtener %s,Pegar %s,Ambil %s,%s 받기,領取%s,领取%s,รับ %s,Obtenir %s,%s holen,Получить %s,%s al
 ,%s ・ %d/%d,,,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d
 ,%s ・ HP半分で暴走,,,%s ・ Rampages at half HP,%s ・ Se descontrola a mitad de PV,%s ・ Fica furioso com metade do HP,%s ・ Mengamuk di setengah HP,%s ・ HP 절반에서 폭주,%s ・ HP剩一半時暴走,%s ・ HP剩一半时暴走,%s ・ คลั่งเมื่อ HP เหลือครึ่ง,%s ・ Enragé à mi-PV,%s ・ Rastet bei halber HP aus,%s ・ Ярость при половине HP,%s ・ Yarı HP'de çılgına döner
+,%sが %sに進化した！ ロビーで乗れるよ,,,%s evolved into %s! Ride it in the lobby,¡%s evolucionó a %s! Móntalo en el lobby,%s evoluiu para %s! Monte no lobby,%s berevolusi jadi %s! Naiki di lobi,%s → %s 진화! 로비에서 탈 수 있어요,%s進化成%s了！可在大廳騎乘,%s进化成%s了！可在大厅骑乘,%s วิวัฒนาการเป็น %s! ขี่ได้ในล็อบบี้,%s a évolué en %s ! Monte-le dans le lobby,%s wurde zu %s! In der Lobby reitbar,%s → %s: эволюция! Катайся в лобби,"%s, %s oldu! Lobide binebilirsin"
 ,%sが%sに変異した！ ★5,,,%s mutated into %s! ★5,¡%s mutó a %s! ★5,%s virou %s! ★5,%s bermutasi menjadi %s! ★5,%s님이 %s(으)로 변이! ★5,%s變異成%s了！★5,%s变异成%s了！★5,%s กลายพันธุ์เป็น %s! ★5,%s est devenu %s ! ★5,%s ist zu %s mutiert! ★5,%s мутировал в %s! ★5,"%s, %s oldu! ★5"
 ,%sが%sをKO！,,,%s KO'd %s!,¡%s noqueó a %s!,%s nocauteou %s!,%s meng-KO %s!,"%s, %s KO!",%s KO了%s！,%s KO了%s！,%s KO %s!,%s a mis KO %s !,%s hat %s besiegt!,%s нокаутировал %s!,"%s, %s'i nakavt etti!"
 ,%sが仲間になった！,,,%s joined you!,¡%s se une a ti!,%s se juntou a você!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นเพื่อนแล้ว!,%s te rejoint !,%s ist jetzt dabei!,%s теперь с тобой!,%s sana katıldı!
@@ -107,6 +108,7 @@ Pulls are counted separately for each gacha."
 ,4人まで（1人でもOK）,,,Up to 4 (solo is OK),Hasta 4 (solo vale),Até 4 (sozinho pode),Hingga 4 (sendiri boleh),최대 4명 (혼자도 OK),最多4人（1人也OK）,最多4人（1人也OK）,สูงสุด 4 คน (เล่นคนเดียวได้),Jusqu'à 4 (solo possible),Bis zu 4 (auch allein),До 4 (можно одному),En fazla 4 (tek başına da olur)
 ,4人まで（足りない分はNPC）,,,Up to 4 (NPCs fill empty seats),Hasta 4 (los NPC llenan),Até 4 (NPCs completam),Hingga 4 (NPC mengisi),최대 4명 (빈자리는 NPC),最多4人（空位由NPC補上）,最多4人（空位由NPC补上）,สูงสุด 4 คน (NPC เติมที่ว่าง),Jusqu'à 4 (des PNJ complètent),Bis zu 4 (NPCs füllen auf),До 4 (пустые места займут NPC),En fazla 4 (boş yerlere NPC)
 ,5日クリアで +%dコイン ＋ %dメダル,,,Clear 5 days: +%d coins + %d medals,5 días: +%d monedas + %d medallas,5 dias: +%d moedas + %d medalhas,5 hari: +%d koin + %d medali,5일 클리어: +%d 코인 + %d 메달,通關5天：+%d金幣＋%d獎章,通关5天：+%d金币＋%d奖章,ผ่าน 5 วัน: +%d เหรียญ + %d เหรียญตรา,5 jours : +%d pièces + %d médailles,5 Tage: +%d Münzen + %d Medaillen,5 дней: +%d монет + %d медалей,5 gün: +%d jeton + %d madalya
+,6匹の仲間,,,6 friends,6 amigos,6 amigos,6 teman,6마리 친구,6隻夥伴,6只伙伴,เพื่อน 6 ตัว,6 amis,6 Freunde,6 друзей,6 arkadaş
 ,8時59分,,,8:59,,,,,,,,,,,
 ,9時15分,,,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine
 ,9時の鐘が鳴った。町の朝が、やっと始まる。,,,The bell strikes nine. The town's morning can finally begin.,,,,,,,,,,,
@@ -290,6 +292,8 @@ S … Drop through platforms",,,,,,,,,,,
 ,KO花火,,,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks
 ,K・右クリック … 必殺（連打で3段）,,,K / Right click … Special (3 steps),,,,,,,,,,,
 ,Lv.%dでもらえるよ,,,You get this at Lv.%d,Lo consigues en Lv.%d,Você ganha no Lv.%d,Didapat di Lv.%d,Lv.%d에 받을 수 있어요,Lv.%d時可以領取,Lv.%d时可以领取,ได้รับที่ Lv.%d,À obtenir au Lv.%d,Gibt es ab Lv.%d,Доступно на Lv.%d,Lv.%d'de alırsın
+,Lv.10で大きくなり、背中に乗れる,,,Grows big at Lv.10 so you can ride,Crece en Lv.10 y puedes montarlo,Cresce no Lv.10 e dá para montar,"Membesar di Lv.10, bisa dinaiki",Lv.10에 커져서 탈 수 있어요,Lv.10變大，可以騎乘,Lv.10变大，可以骑乘,Lv.10 ตัวใหญ่ขึ้นและขี่ได้,Grandit au Nv.10 : monte dessus,Wird auf Lv.10 groß und reitbar,На Lv.10 вырастает — катайся,"Lv.10'da büyür, binebilirsin"
+,Lv.10で進化して乗れる・強さは同じ,,,Evolves at Lv.10 and can be ridden. Same strength,Evoluciona en Lv.10 y se puede montar. Misma fuerza,Evolui no Lv.10 e dá para montar. Mesma força,Berevolusi di Lv.10 dan bisa dinaiki. Kekuatan sama,Lv.10에 진화해 탈 수 있어요 · 강함은 같아요,Lv.10進化後可騎乘・強度相同,Lv.10进化后可骑乘・强度相同,Lv.10 วิวัฒนาการและขี่ได้ พลังเท่าเดิม,Évolue au Nv.10 et se monte. Même force,Entwickelt sich auf Lv.10 und ist reitbar. Gleiche Stärke,На Lv.10 эволюция и езда верхом. Сила та же,Lv.10'da evrimleşir ve binilir. Güç aynı
 ,Lv.5で新しいしぐさ・強さは同じ,,,New trick at Lv.5. Same strength,Gesto nuevo en Lv.5. Misma fuerza,Gesto novo no Lv.5. Mesma força,Gerakan baru di Lv.5. Kekuatan sama,Lv.5에 새 몸짓 · 강함은 같아요,Lv.5學會新動作・強度相同,Lv.5学会新动作・强度相同,Lv.5 ได้ท่าทางใหม่ พลังเท่าเดิม,Nouveau geste au Nv.5. Même force,Neue Geste ab Lv.5. Gleiche Stärke,Новый трюк на Lv.5. Сила та же,Lv.5'te yeni hareket. Güç aynı
 ,MAXになったら L / Q で奥義！,,,"At MAX, press L / Q for your Ultimate!",,,,,,,,,,,
 ,MAXになると奥義ボタンが光る,,,At MAX the Ultimate button glows,,,,,,,,,,,
@@ -457,6 +461,7 @@ Boş"
 ,いい照明ね。ちょうど赤がほしかったの！,,,Nice lighting. I was just looking for some red!,,,,,,,,,,,
 ,いちばんお得,,,Best value,Mejor oferta,Melhor oferta,Paling hemat,최고 혜택,最划算,最划算,คุ้มที่สุด,Meilleure offre,Bester Wert,Выгоднее всего,En avantajlı
 ,いちばん珍しい仲間。小さなつばさで空を飛ぶ,,,The rarest friend. Flies on tiny wings,El amigo más raro. Vuela con sus alitas,O amigo mais raro. Voa com asinhas,Teman paling langka. Terbang dengan sayap kecil,가장 희귀한 친구. 작은 날개로 하늘을 날아요,最稀有的夥伴，用小翅膀在天上飛,最稀有的伙伴，用小翅膀在天上飞,เพื่อนที่หายากที่สุด บินด้วยปีกเล็กๆ,L'ami le plus rare. Vole avec ses petites ailes,Der seltenste Freund. Fliegt mit kleinen Flügeln,Самый редкий друг. Летает на крошечных крыльях,En nadir dost. Minik kanatlarıyla uçar
+,いっしょに育てる,,,Raise them,Críalos,Crie junto,Besarkan bersama,함께 키우기,一起培養,一起培养,เลี้ยงไปด้วยกัน,Élève-les,Gemeinsam wachsen,Расти вместе,Birlikte büyüt
 ,いっせいに羽がひらいた。…なんて きれいな夜。,,,Their wings opened all at once. …What a beautiful night.,,,,,,,,,,,
 ,いつもMAX,,,Always MAX,Siempre MAX,Sempre MAX,Selalu MAX,항상 MAX,永遠MAX,始终MAX,MAX ตลอด,Toujours MAX,Immer MAX,Всегда MAX,Hep MAX
 ,いなずま げり,,,Lightning Kick,,,,,,,,,,,
@@ -913,6 +918,7 @@ Lobiye dönersin"
 ,キャラごとの物語とボス戦,,,Each hero's story and boss,Historia y jefe de cada héroe,História e chefe de cada herói,Kisah dan bos tiap karakter,캐릭터별 이야기와 보스전,各角色的故事與頭目戰,各角色的故事与头目战,เรื่องราวและบอสของแต่ละตัว,Histoire et boss de chaque héros,Story und Boss jedes Helden,История и босс каждого героя,Her kahramanın hikâyesi ve bossu
 ,キャラとアバターが全部使えるようになった！,,,All mutants and avatars unlocked!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
+,キングスライム,,,King Slime,Rey Slime,Rei Slime,Raja Slime,킹 슬라임,史萊姆王,史莱姆王,ราชาสไลม์,Roi Slime,Schleimkönig,Король слаймов,Kral Balçık
 ,ギア ヒット,,,Gear Hit,Gear Hit,Gear Hit,Gear Hit,기어 히트,齒輪打擊,齿轮打击,เกียร์ฮิต,Gear Hit,Gear Hit,Удар шестерён,Gear Hit
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
 ,ギガ・サンダーボルト,,,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt
@@ -994,6 +1000,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインでガチャを引こう,,,Use coins on the gacha,Usa monedas en el gacha,Use moedas no gacha,Pakai koin untuk gacha,코인으로 가챠를 뽑자,用金幣扭蛋,用金币扭蛋,ใช้เหรียญหมุนกาชา,Utilise tes pièces au gacha,Nutze Münzen im Gacha,Потрать монеты на гачу,Paralarla gacha çek
 ,コインでガチャを引こう！,,,Use coins on the gacha!,¡Usa monedas en el gacha!,Use moedas no gacha!,Pakai koin untuk gacha!,코인으로 가챠를 뽑자!,用金幣扭蛋吧！,用金币扭蛋吧！,ใช้เหรียญหมุนกาชา!,Utilise tes pièces au gacha !,Nutze Münzen im Gacha!,Потрать монеты на гачу!,Paralarla gacha çek!
 ,コインの雨,,,Coin rain,Coin rain,Coin rain,Coin rain,코인 비,金幣雨,金币雨,ฝนเหรียญ,Coin rain,Coin rain,Дождь из монет,Coin rain
+,コインやたまごで仲間になる,,,Get them with coins or eggs,Con monedas o huevos,Com moedas ou ovos,Dengan koin atau telur,코인이나 알로 만나요,用金幣或蛋獲得,用金币或蛋获得,รับด้วยเหรียญหรือไข่,Avec des pièces ou des œufs,Mit Münzen oder Eiern,За монеты или из яиц,Jeton veya yumurtayla
 ,コインをためてガチャを引けば、新しいキャラが仲間になるかも！,,,Save coins and pull. A new character may join you!,Ahorra monedas y tira: ¡puede unirse un nuevo personaje!,Junte moedas e tente: um novo personagem pode entrar!,"Kumpulkan koin lalu gacha, mungkin dapat karakter baru!",코인을 모아 뽑으면 새 캐릭터가 동료가 될지도!,存金幣扭蛋，說不定會有新角色加入！,存金币扭蛋，说不定会有新角色加入！,เก็บเหรียญหมุนกาชา อาจได้ตัวละครใหม่!,Économise et tire : un nouveau perso te rejoindra peut-être !,Spare Münzen und zieh – vielleicht kommt ein neuer Charakter!,Копи монеты и крути — может выпасть новый герой!,"Para biriktir, çek: yeni bir karakter katılabilir!"
 ,コメット キック,,,Comet Kick,,,,,,,,,,,
 ,コモン,,,Common,Común,Comum,Umum,커먼,普通,普通,ธรรมดา,Commun,Gewöhnlich,Обычный,Yaygın
@@ -1312,6 +1319,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ベリーハード,,,Very Hard,Muy difícil,Muito difícil,Sangat Sulit,베리 하드,超困難,超困难,ยากมาก,Très difficile,Sehr schwer,Очень сложно,Çok Zor
 ,ベルトコンベア,,,Conveyor Belt,,,,,,,,,,,
 ,ペット,,,Pets,Mascotas,Pets,Peliharaan,펫,寵物,宠物,สัตว์เลี้ยง,Familiers,Haustiere,Питомцы,Evcil
+,ペットを見る,,,See pets,Ver mascotas,Ver pets,Lihat peliharaan,펫 보기,查看寵物,查看宠物,ดูสัตว์เลี้ยง,Voir les animaux,Haustiere ansehen,К питомцам,Hayvanlara bak
+,ペット登場！,,,Pets are here!,¡Llegaron las mascotas!,Os pets chegaram!,Peliharaan hadir!,펫 등장!,寵物登場！,宠物登场！,สัตว์เลี้ยงมาแล้ว!,Les animaux arrivent !,Haustiere sind da!,Встречайте питомцев!,Evcil hayvanlar geldi!
 ,ホイールでズーム、ホイールを押しながら動かすとカメラ回転,,,"Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","휠로 줌, 휠을 누른 채 움직이면 카메라 회전",滾輪縮放，按住滾輪移動可轉動鏡頭,滚轮缩放，按住滚轮移动可转动镜头,ล้อเมาส์เพื่อซูม กดล้อค้างแล้วขยับเพื่อหมุนกล้อง,"Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Колесо — масштаб, зажми колесо и двигай — поворот","Mouse wheel to zoom, hold the wheel and move to turn the camera"
 ,ホイールクロー,,,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw
 ,ボスのHPを%d%%けずった,,,Dealt %d%% of the boss's HP,Quitaste el %d%% de la vida del jefe,Tirou %d%% do HP do chefe,Mengurangi %d%% HP bos,보스 HP %d%% 깎음,削減首領%d%%的HP,削减首领%d%%的HP,ลด HP บอสไป %d%%,%d%% des PV du boss retirés,%d%% der Boss-HP abgezogen,Снято %d%% HP босса,Patronun %d%% HP'sini düşürdün
@@ -1450,6 +1459,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロック編,,,Rock Chapter,,,,,,,,,,,
 ,ロットウッド,,,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood
 ,ロビー,,,Lobby,Vestíbulo,Saguão,Lobi,로비,大廳,大厅,ล็อบบี้,Hall,Lobby,Лобби,Lobi
+,ロビーで乗れる・強さは同じ,,,Ride it in the lobby. Same strength,Móntalo en el lobby. Misma fuerza,Monte no lobby. Mesma força,Bisa dinaiki di lobi. Kekuatan sama,로비에서 탈 수 있어요 · 강함은 같아요,可在大廳騎乘・強度相同,可在大厅骑乘・强度相同,ขี่ได้ในล็อบบี้ พลังเท่าเดิม,À monter dans le lobby. Même force,In der Lobby reitbar. Gleiche Stärke,Можно ездить в лобби. Сила та же,Lobide binilir. Güç aynı
 ,ロビーにコインの雨！ 拾いに行こう,,,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,로비에 코인 비! 주우러 가자,大廳下金幣雨！快去撿,大厅下金币雨！快去捡,ฝนเหรียญที่ล็อบบี้! ไปเก็บกัน,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,В лобби дождь из монет! Собирай,Coin rain in the lobby! Go grab some
 ,ロビーにダイヤの雨！ 拾いに行こう,,,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,로비에 다이아 비! 주우러 가자,大廳下鑽石雨！快去撿,大厅下钻石雨！快去捡,ฝนเพชรที่ล็อบบี้! ไปเก็บกัน,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,В лобби дождь из алмазов! Собирай,Diamond rain in the lobby! Go grab some
 ,ロビーのみんなが巨大化！,,,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,로비의 모두가 거대화!,大廳的大家巨大化！,大厅的大家巨大化！,ทุกคนในล็อบบี้ตัวยักษ์!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Все в лобби стали гигантами!,Everyone in the lobby is giant!
@@ -1477,6 +1487,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,与えたダメージ,,,Damage dealt,Daño infligido,Dano causado,Kerusakan diberikan,입힌 피해,造成傷害,造成伤害,ดาเมจที่ทำได้,Dégâts infligés,Verursachter Schaden,Нанесённый урон,Verilen hasar
 ,中身を選べる,,,Choose who's inside,Elige quién sale,Escolha quem sai,Pilih isinya,내용을 고를 수 있어요,可選擇內容,可选择内容,เลือกตัวข้างในได้,Choisis qui en sort,Wähle den Inhalt,"Выбери, кто внутри",İçindekini seç
 ,中身を選んでね,,,Choose who's inside first,Elige quién saldrá,Escolha quem vai sair,Pilih isinya dulu,내용을 골라 주세요,請先選擇內容,请先选择内容,เลือกตัวข้างในก่อนนะ,Choisis d'abord qui en sort,Wähle erst den Inhalt,"Сначала выбери, кто внутри",Önce içindekini seç
+,乗る,,,Ride,Montar,Montar,Naik,타기,騎乘,骑乘,ขี่,Monter,Reiten,Верхом,Bin
 ,九尾さまは月の力で千年の眠りからさめた。もうおそい！,,,The moon's power woke the Nine-Tails from a thousand-year sleep. You're too late!,,,,,,,,,,,
 ,九尾の黒狐,,,Nine-Tailed Black Fox,Zorro negro de nueve colas,Raposa negra de nove caudas,Rubah Hitam Ekor Sembilan,구미호 흑여우,九尾黑狐,九尾黑狐,จิ้งจอกดำเก้าหาง,Renard noir à neuf queues,Neunschwänziger Schwarzfuchs,Девятихвостая чёрная лиса,Dokuz Kuyruklu Kara Tilki
 ,二人がかりか。では、こちらも本気の刀をぬこう。,,,Two against one? Then I'll draw my blade in earnest.,,,,,,,,,,,
@@ -1484,6 +1495,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
 ,二人とも引きよせて まとめてはじく！,,,I'll pull you both in and blast you together!,,,,,,,,,,,
+,二本のしっぽを持つ銀色の狼。背中に乗せて風のように走る,,,A silver wolf with two tails. Carries you and runs like the wind,Lobo plateado de dos colas. Te lleva corriendo como el viento,Lobo prateado de duas caudas. Leva você correndo como o vento,Serigala perak berekor dua. Membawamu lari secepat angin,꼬리가 두 개인 은빛 늑대. 등에 태우고 바람처럼 달려요,擁有兩條尾巴的銀狼，載著你如風奔馳,拥有两条尾巴的银狼，载着你如风奔驰,หมาป่าสีเงินสองหาง พาคุณวิ่งเร็วดั่งลม,Un loup d'argent à deux queues. Il te porte et file comme le vent,Silberwolf mit zwei Schwänzen. Trägt dich schnell wie der Wind,Серебряный волк с двумя хвостами. Мчит тебя как ветер,İki kuyruklu gümüş kurt. Seni sırtında rüzgâr gibi taşır
 ,人が足りなくても NPCで すぐ対戦,,,"NPCs fill in, so you battle right away","Los NPC completan, ¡a luchar ya!","NPCs completam, lute já!","NPC mengisi, langsung bertarung!",NPC가 채워줘서 바로 대전!,人數不足由NPC補上，馬上對戰！,人数不足由NPC补上，马上对战！,NPC เติมให้ สู้ได้ทันที!,"Des PNJ complètent, combat immédiat !",NPCs füllen auf – sofort kämpfen!,NPC заполнят места — в бой сразу!,"NPC'ler tamamlar, hemen savaş!"
 ,人が足りなくてもNPCとすぐ対戦できる。初めての対戦で100コイン！,,,"NPCs fill in, so you can battle right away. 100 coins for your first battle!","Si falta gente, entran NPC. ¡100 monedas por tu primer combate!","Se faltar gente, entram NPCs. 100 moedas na primeira luta!",Kurang orang? NPC ikut. 100 koin untuk duel pertama!,사람이 부족해도 NPC와 바로 대전. 첫 대전에 100코인!,人不夠也能馬上和NPC對戰。首次對戰送100金幣！,人不够也能马上和NPC对战。首次对战送100金币！,คนไม่พอก็สู้กับ NPC ได้ทันที สู้ครั้งแรกรับ 100 เหรียญ!,Des PNJ complètent la partie. 100 pièces pour ton premier combat !,NPCs füllen auf. 100 Münzen für deinen ersten Kampf!,Не хватает людей — сразятся NPC. 100 монет за первый бой!,Eksik varsa NPC girer. İlk savaşına 100 para!
 ,人だけ,,,Players only,,,,,,,,,,,
@@ -1547,6 +1559,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,先週は %d位！,,,#%d last week!,#%d last week!,#%d last week!,#%d last week!,지난주 %d위!,上週第%d名！,上周第%d名！,สัปดาห์ที่แล้วอันดับ %d!,#%d last week!,#%d last week!,%d место за неделю!,#%d last week!
 ,光が強いほど影もこくなる。,,,"The stronger the light, the darker the shadow.",,,,,,,,,,,
 ,光より速いなら ほめてあげる。,,,I'll praise you if you're faster than light.,,,,,,,,,,,
+,光る月の輪に乗るうさぎ。輪の中にいっしょに座れる,,,A rabbit riding a glowing moon ring. Sit inside it together,Conejo en un aro lunar brillante. Siéntate con él,Coelho num anel lunar brilhante. Sente-se com ele,Kelinci di cincin bulan bercahaya. Duduklah bersamanya,빛나는 달고리를 탄 토끼. 고리 안에 함께 앉을 수 있어요,乘著發光月輪的兔子，可以一起坐在輪中,乘着发光月轮的兔子，可以一起坐在轮中,กระต่ายบนวงแหวนจันทร์เรืองแสง นั่งด้วยกันได้,Un lapin sur un anneau lunaire. Assieds-toi avec lui,Hase auf einem leuchtenden Mondring. Setz dich dazu,Кролик на сияющем лунном кольце. Можно сесть рядом,Parlayan ay halkasındaki tavşan. Yanına oturabilirsin
 ,光る粉は高く売れる。ぜんぶ集めてしまえ！,,,That glowing dust sells high. Gather it all!,,,,,,,,,,,
 ,光を吸いこんで大きくはじける,,,"Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts",빛을 빨아들인 뒤 크게 터져요,吸入光芒後猛烈爆開,吸入光芒后猛烈爆开,ดูดแสงแล้วระเบิด,"Swallows light, then bursts","Swallows light, then bursts",Поглощает свет и взрывается,"Swallows light, then bursts"
 ,入っている,,,Joined,,,,,,,,,,,
@@ -1605,6 +1618,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,友達と遊ぶとコインが25%ふえるよ,,,Play with friends for 25% more coins,Con amigos ganas un 25% más de monedas,Com amigos você ganha 25% mais moedas,"Main dengan teman, koin +25%",친구와 놀면 코인 25% 증가,和朋友一起玩金幣+25%,和朋友一起玩金币+25%,เล่นกับเพื่อนได้เหรียญเพิ่ม 25%,Avec des amis : pièces +25%,Mit Freunden gibt es 25% mehr Münzen,С друзьями монет на 25% больше,Arkadaşlarla %25 daha çok para
 ,友達をさそって対戦しよう,,,Invite a friend to battle,Invita a un amigo a luchar,Convide um amigo para lutar,Ajak teman bertarung,친구를 초대해 대전하자,邀請朋友對戰,邀请朋友对战,ชวนเพื่อนมาสู้,Invite un ami à combattre,Lade einen Freund ein,Позови друга в бой,Bir arkadaşını davet et
 ,友達をさそって対戦しよう！,,,Invite a friend to battle!,¡Invita a un amigo a luchar!,Convide um amigo para lutar!,Ajak teman bertarung!,친구를 초대해 대전하자!,邀請朋友對戰吧！,邀请朋友对战吧！,ชวนเพื่อนมาสู้กัน!,Invite un ami à combattre !,Lade einen Freund ein!,Позови друга в бой!,Bir arkadaşını davet et!
+,双尾の銀狼,,,Twin-Tail Silver Wolf,Lobo plateado de dos colas,Lobo prateado de duas caudas,Serigala Perak Ekor Ganda,쌍꼬리 은랑,雙尾銀狼,双尾银狼,หมาป่าเงินสองหาง,Loup d'argent à deux queues,Zweischwänziger Silberwolf,Двухвостый серебряный волк,Çift Kuyruklu Gümüş Kurt
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
 ,受け取り済み,,,Claimed,Recibido,Recebido,Sudah diambil,받음,已領取,已领取,รับแล้ว,Reçu,Erhalten,Получено,Alındı
 ,同じサーバーにいるフレンドに贈れます。今は誰もいません,,,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,같은 서버의 친구에게 선물할 수 있어요. 지금은 없어요,可送給同一伺服器的好友，目前沒有人,可送给同一服务器的好友，目前没有人,ส่งให้เพื่อนในเซิร์ฟเวอร์เดียวกันได้ ตอนนี้ไม่มีใคร,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,Можно дарить друзьям на этом сервере. Сейчас никого нет,You can gift friends in the same server. None here now
@@ -1672,6 +1686,7 @@ Yerini bir NPC alır"
 ,天井！ ★5を選んでもらう,,,Pity! Pick a ★5,,,,,,,,,,,
 ,天井！ 好きな★5を選ぼう,,,Pity! Pick any ★5,,,,,,,,,,,
 ,天体ドーム,,,Star Dome,,,,,,,,,,,
+,天空竜,,,Sky Dragon,Dragón celeste,Dragão celeste,Naga Langit,하늘의 용,天空龍,天空龙,มังกรนภา,Dragon céleste,Himmelsdrache,Небесный дракон,Gök Ejderhası
 ,太鼓はな、みんなで笑うために たたくんだよ！,,,"Drums are for making everyone smile, you hear!?",,,,,,,,,,,
 ,太鼓は森の巣の中か。待ってろよ！,,,So the drum's in the nest in the forest. Hang on!,,,,,,,,,,,
 ,太鼓ヒット,,,Drum Hit,Drum Hit,Drum Hit,Drum Hit,북 히트,太鼓打擊,太鼓打击,กลองฮิต,Drum Hit,Drum Hit,Удар барабана,Drum Hit
@@ -1897,6 +1912,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,月のバッジ,,,Moon Badge,Insignia lunar,Emblema lunar,Lencana Bulan,달 배지,月亮徽章,月亮徽章,เหรียญพระจันทร์,Badge lunaire,Mond-Abzeichen,Лунный значок,Ay Rozeti
 ,月の光,,,Moonlight,Luz de luna,Luar,Cahaya bulan,달빛,月光,月光,แสงจันทร์,Clair de lune,Mondlicht,Лунный свет,Ay ışığı
 ,月の光を集めるうさぎ。ぴょんと高くはねる,,,A rabbit that gathers moonlight. Hops up high,Un conejo que reúne luz de luna. Salta muy alto,Um coelho que junta luar. Pula bem alto,Kelinci pengumpul cahaya bulan. Lompatannya tinggi,달빛을 모으는 토끼. 깡충 높이 뛰어요,收集月光的兔子，能高高跳起,收集月光的兔子，能高高跳起,กระต่ายที่เก็บแสงจันทร์ กระโดดได้สูง,Un lapin qui recueille le clair de lune. Il saute haut,"Ein Hase, der Mondlicht sammelt. Hüpft hoch",Собирает лунный свет. Высоко прыгает,Ay ışığı toplayan tavşan. Yükseğe zıplar
+,月の輪うさぎ,,,Moon Ring Rabbit,Conejo del aro lunar,Coelho do anel lunar,Kelinci Cincin Bulan,달고리 토끼,月輪兔,月轮兔,กระต่ายวงแหวนจันทร์,Lapin de l'anneau lunaire,Mondring-Hase,Кролик лунного кольца,Ay Halkası Tavşanı
 ,月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！,,,"The moon lights the way home for everyone. I'm taking it back, Nine-Tails!",,,,,,,,,,,
 ,月を断つ者,,,Moon Cleaver,Cortalunas,Corta-luas,Pembelah Bulan,달을 베는 자,斬月者,斩月者,ผู้ผ่าจันทร์,Tranche-lune,Mondspalter,Рассекающий луну,Ayı Kesen
 ,月下の森王,,,Moonlit Forest King,Rey del Bosque Lunar,Rei da Floresta ao Luar,Raja Hutan Rembulan,달빛 숲의 왕,月下森王,月下森王,ราชาแห่งป่าจันทรา,Roi de la Forêt Lunaire,König des Mondwaldes,Король Лунного Леса,Ay Işığı Orman Kralı
@@ -2016,6 +2032,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,狐の目,,,Fox Eye,Ojo de zorro,Olho de raposa,Mata Rubah,여우의 눈,狐之眼,狐之眼,ตาจิ้งจอก,Œil de renard,Fuchsauge,Лисий глаз,Tilki Gözü
 ,狐火の山道,,,Foxfire Mountain Path,Senda del fuego de zorro,Trilha do fogo de raposa,Jalan Gunung Api Rubah,여우불 산길,狐火山道,狐火山道,ทางเขาไฟจิ้งจอก,Sentier des feux follets,Fuchsfeuer-Bergpfad,Тропа лисьих огней,Tilki Ateşi Dağ Yolu
 ,狼の群れ,,,Wolf pack,Manada de lobos,Matilha de lobos,Kawanan serigala,늑대 무리,狼群,狼群,ฝูงหมาป่า,Meute de loups,Wolfsrudel,Стая волков,Kurt sürüsü
+,王かんをかぶった大きなスライム。背中はぷるぷるの特等席,,,A big slime with a crown. Its bouncy back is the best seat,Un gran slime con corona. Su lomo saltarín es el mejor asiento,Um grande slime de coroa. As costas macias são o melhor assento,Slime besar bermahkota. Punggung kenyalnya kursi terbaik,왕관을 쓴 커다란 슬라임. 등은 말랑말랑한 특등석,戴著王冠的大史萊姆，背上是軟彈的特等席,戴着王冠的大史莱姆，背上是软弹的特等席,สไลม์ยักษ์สวมมงกุฎ หลังเด้งดึ๋งคือที่นั่งพิเศษ,Un grand slime couronné. Son dos rebondi est la meilleure place,Ein großer Schleim mit Krone. Sein Rücken ist der beste Platz,Большой слайм с короной. Его упругая спина — лучшее место,Taçlı büyük bir balçık. Yumuşak sırtı en iyi koltuk
 ,町じゅうの時計が止まっている。…動けるのは わたしだけか。,,,Every clock in town has stopped. …Am I the only one who can move?,,,,,,,,,,,
 ,町に明かりが戻った！ …ん？ なにか走ってくる！,,,The town lights are back! …Huh? Something's racing this way!,,,,,,,,,,,
 ,町の明かりがきれい…もっと高い所へ。,,,The city lights are lovely… let's go higher.,,,,,,,,,,,
@@ -2123,6 +2140,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,背中に光る針の大歯車,,,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,등에 빛나는 바늘의 큰 톱니바퀴,背上有發光指針的大齒輪,背上有发光指针的大齿轮,เฟืองใหญ่เข็มเรืองแสงบนหลัง,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,Большая шестерня со светящимися стрелками за спиной,A big gear with glowing clock hands on your back
 ,背中に赤いマント,,,A red cape on your back,,,,,,,,,,,
 ,脱走者,,,Escapee,Fugitivo,Fugitivo,Pelarian,탈주자,逃脫者,逃脱者,ผู้หลบหนี,Évadé,Ausbrecher,Беглец,Firari
+,腹に青い炎を宿した精霊。背中に乗せて低く飛ぶ,,,A spirit with a blue flame inside. Carries you and flies low,Espíritu con una llama azul dentro. Te lleva volando bajo,Espírito com uma chama azul dentro. Leva você voando baixo,Roh dengan api biru di perutnya. Membawamu terbang rendah,배에 푸른 불꽃을 품은 정령. 등에 태우고 낮게 날아요,腹中藏著藍焰的精靈，載著你低空飛行,腹中藏着蓝焰的精灵，载着你低空飞行,ภูตที่มีเพลิงสีฟ้าในท้อง พาคุณบินต่ำ,Un esprit à la flamme bleue. Il te porte en volant bas,Geist mit blauer Flamme im Bauch. Trägt dich im Tiefflug,Дух с синим пламенем внутри. Несёт тебя низко над землёй,Karnında mavi alev taşıyan ruh. Seni alçaktan uçurur
 ,自分の%も見ておこう（画面下のカード）,,,Keep an eye on your own % (cards at the bottom),,,,,,,,,,,
 ,自由の空,,,The Free Sky,,,,,,,,,,,
 ,舞い上げ,,,Rising Dance,Rising Dance,Rising Dance,Rising Dance,날아오르는 춤,舞空斬,舞空斩,ร่ายรำเหินฟ้า,Rising Dance,Rising Dance,Взмывающий танец,Rising Dance
@@ -2143,6 +2161,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,落ち着いて！ ぼくもここからにげたいだけなんだ！,,,Calm down! I just want to get out of here too!,,,,,,,,,,,
 ,落雷,,,Lightning,Rayos,Raios,Petir,낙뢰,落雷,落雷,ฟ้าผ่า,Foudre,Blitzschlag,Молния,Yıldırım
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
+,蒼炎の精霊,,,Blue Flame Spirit,Espíritu de llama azul,Espírito da chama azul,Roh Api Biru,푸른 불꽃의 정령,蒼炎精靈,苍炎精灵,ภูตเพลิงสีคราม,Esprit de flamme bleue,Blauer Flammengeist,Дух синего пламени,Mavi Alev Ruhu
 ,蒼炎の魔人,,,Azure Flame Demon,Demonio de Llama Azul,Demônio da Chama Azul,Iblis Api Biru,창염의 마인,蒼炎魔人,苍炎魔人,ปีศาจเพลิงคราม,Démon aux Flammes Bleues,Dämon der Blauen Flamme,Демон Синего Пламени,Mavi Alev İblisi
 ,虹色カプセル,,,Rainbow Capsule,Rainbow Capsule,Rainbow Capsule,Rainbow Capsule,무지개 캡슐,彩虹膠囊,彩虹胶囊,แคปซูลสายรุ้ง,Rainbow Capsule,Rainbow Capsule,Радужная капсула,Rainbow Capsule
 ,虹色カプセルが落ちてくる！ 攻撃して割ろう,,,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,무지개 캡슐이 떨어진다! 공격해서 깨뜨리자,彩虹膠囊掉下來了！攻擊打破它吧,彩虹胶囊掉下来了！攻击打破它吧,แคปซูลสายรุ้งกำลังตกลงมา! โจมตีให้แตก,A Rainbow Capsule is falling! Attack it to break it,A Rainbow Capsule is falling! Attack it to break it,Падает радужная капсула! Разбей её ударом,A Rainbow Capsule is falling! Attack it to break it
@@ -2169,6 +2188,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,評価は S・A・B（ダメージ・やられた回数）,,,Grades S/A/B (damage and times KO'd),,,,,,,,,,,
 ,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
 ,試合で使うほど上がります。強さは変わりません,,,Goes up as you play this type. It never changes your strength,Sube al usar este tipo. No cambia tu fuerza,Sobe ao usar este tipo. Não muda sua força,Naik saat tipe ini dipakai. Kekuatan tidak berubah,경기에서 쓸수록 올라가요. 강함은 변하지 않아요,在對戰中使用就會提升，不影響強度,在对战中使用就会提升，不影响强度,ยิ่งใช้ในแมตช์ยิ่งเพิ่ม ไม่มีผลต่อความแข็งแกร่ง,Augmente en jouant ce type. Ta force ne change pas,"Steigt, wenn du diesen Typ spielst. Deine Stärke bleibt gleich","Растёт, когда ты играешь этим типом. Сила не меняется",Bu tipi oynadıkça artar. Gücün değişmez
+,試合となでなででなつき度アップ,,,Play and pet them to raise Bond,Juega y acarícialos: sube el vínculo,Jogue e faça carinho: vínculo sobe,Main dan elus untuk naikkan keakraban,경기와 쓰다듬기로 친밀도 상승,對戰和撫摸可提升親密度,对战和抚摸可提升亲密度,แข่งและลูบเพื่อเพิ่มความสนิท,Joue et caresse-les : lien en hausse,Spielen und Streicheln stärkt die Bindung,Играй и гладь — дружба растёт,"Oyna ve okşa, bağ artsın"
 ,試合とミッションで上がる,,,Level up with matches and missions,Sube con partidas y misiones,Sobe com partidas e missões,Naik lewat laga dan misi,경기와 미션으로 오른다,透過對戰和任務升級,通过对战和任务升级,เพิ่มจากแมตช์และภารกิจ,Monte avec matchs et missions,Steigt durch Kämpfe und Missionen,Растёт за бои и задания,Maç ve görevlerle artar
 ,試合に出る,,,Play matches,,,,,,,,,,,
 ,試合はもう終わっているよ,,,The match is already over,La partida ya terminó,A partida já acabou,Pertandingan sudah selesai,이미 끝난 경기예요,比賽已經結束了,比赛已经结束了,การแข่งขันจบไปแล้ว,Le match est déjà fini,Das Match ist schon vorbei,Матч уже закончился,Maç zaten bitti
@@ -2220,6 +2240,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
 ,進化,,,Evolved,Evolucionado,Evoluído,Evolusi,진화,進化,进化,วิวัฒน์,Évolué,Entwickelt,Эволюция,Evrim
+,進化して乗れる,,,Evolve and ride,Evoluciona y monta,Evolua e monte,Berevolusi & dinaiki,진화해서 타기,進化後可騎乘,进化后可骑乘,วิวัฒนาการแล้วขี่ได้,Évolue et se monte,Entwickeln und reiten,Эволюция и езда,Evrimleş ve bin
 ,進化を見る,,,See evolution,Ver evolución,Ver evolução,Lihat evolusi,진화 보기,查看進化,查看进化,ดูวิวัฒนาการ,Voir l'évolution,Entwicklung ansehen,Смотреть эволюцию,Evrimi gör
 ,進化アバター,,,Evolved avatars,Avatares evolucionados,Avatares evoluídos,Avatar evolusi,진화 아바타,進化外觀,进化外观,อวตารวิวัฒน์,Avatars évolués,Entwickelte Avatare,Эволюция аватаров,Evrim avatarları
 ,進化アバターはショップで手に入る！,,,Get the evolved avatar in the shop!,¡Consigue el avatar evolucionado en la tienda!,Pegue o avatar evoluído na loja!,Dapatkan avatar evolusi di toko!,진화 아바타는 상점에서 얻을 수 있어!,可在商店取得進化外觀！,可在商店取得进化外观！,รับอวตารวิวัฒน์ได้ที่ร้านค้า!,L'avatar évolué est en boutique !,Den entwickelten Avatar gibt's im Shop!,Эволюцию аватара можно купить в магазине!,Evrim avatarı mağazada!
@@ -2251,6 +2272,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,重力のわな,,,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap
 ,野生の目ざめ,,,Wild Awakening,,,,,,,,,,,
 ,金のひたいあてに黒い角,,,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,금빛 이마 장식과 검은 뿔,金色額飾與黑角,金色额饰与黑角,คาดหน้าผากทองกับเขาดำ,A golden brow guard with black horns,A golden brow guard with black horns,Золотой налобник с чёрными рогами,A golden brow guard with black horns
+,金の剣とよろいの騎士。羽音をひびかせて空を飛ぶ,,,A knight with a golden sword and armor. Flies with a mighty buzz,Caballero con espada dorada y armadura. Vuela con gran zumbido,Cavaleiro de espada dourada e armadura. Voa com forte zumbido,Kesatria berpedang emas dan berzirah. Terbang mendengung,황금 검과 갑옷의 기사. 날갯소리를 울리며 하늘을 날아요,手持金劍、身穿鎧甲的騎士，振翅高飛,手持金剑、身穿铠甲的骑士，振翅高飞,อัศวินดาบทองกับเกราะ บินพร้อมเสียงปีกกึกก้อง,Chevalier à l'épée d'or et en armure. Il vole en bourdonnant,Ritter mit goldenem Schwert und Rüstung. Fliegt mit lautem Summen,Рыцарь с золотым мечом и в доспехах. Летает с мощным гулом,"Altın kılıçlı, zırhlı şövalye. Vızıldayarak uçar"
 ,金の粒が光る深い緑の体と金の王冠。奥義で王様スライムが落ちてくる,,,A deep green body with golden specks and a golden crown. The ultimate drops a king slime,Cuerpo verde profundo con motas de oro y corona dorada. La definitiva deja caer un rey slime,Corpo verde-escuro com pontos de ouro e coroa dourada. A suprema derruba um rei slime,Tubuh hijau tua berbintik emas dan mahkota emas. Ultimate menjatuhkan raja slime,금빛 알갱이가 빛나는 짙은 녹색 몸과 황금 왕관. 궁극기로 킹 슬라임이 떨어진다,閃著金粒的深綠身體與黃金王冠。奧義會落下史萊姆王,闪着金粒的深绿身体与黄金王冠。奥义会落下史莱姆王,ร่างเขียวเข้มประกายทองและมงกุฎทอง อัลติทิ้งราชาสไลม์ลงมา,Corps vert profond pailleté d'or et couronne dorée. L'ultime fait tomber un roi slime,Tiefgrüner Körper mit Goldsprenkeln und Goldkrone. Die Ultimate lässt einen König-Schleim fallen,Тёмно-зелёное тело с золотыми искрами и корона. Ульта обрушивает короля слаймов,Altın benekli koyu yeşil gövde ve altın taç. Ulti bir kral slime düşürür
 ,金棒,,,Iron Club,Garrote de hierro,Clava de ferro,Gada Besi,쇠몽둥이,鐵棒,铁棒,กระบองเหล็ก,Massue de fer,Eisenkeule,Железная палица,Demir Topuz
 ,金棒 すねうち,,,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike
@@ -2285,6 +2307,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,長押しでスキップ,,,Hold to skip,Mantén para saltar,Segure para pular,Tahan untuk lewati,길게 눌러 건너뛰기,長按跳過,长按跳过,กดค้างเพื่อข้าม,Maintiens pour passer,Halten zum Überspringen,"Удерживай, чтобы пропустить",Geçmek için basılı tut
 ,門の バッジ,,,Gate Badge,Gate Badge,Gate Badge,Gate Badge,문의 배지,門之徽章,门之徽章,เข็มประตู,Gate Badge,Gate Badge,Значок врат,Gate Badge
 ,門番機バスティオン,,,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion
+,降りる,,,Get off,Bajar,Descer,Turun,내리기,下來,下来,ลง,Descendre,Absteigen,Слезть,İn
 ,限定,,,Limited,Limitado,Limitado,Terbatas,한정,限定,限定,ลิมิเต็ด,Limité,Limitiert,Особый,Sınırlı
 ,限定アバター「%s」をゲット！,,,Got the limited avatar %s!,¡Conseguiste el avatar limitado %s!,Você ganhou o avatar limitado %s!,Dapat avatar terbatas %s!,한정 아바타 「%s」 획득!,獲得限定造型「%s」！,获得限定造型「%s」！,ได้อวาตาร์ลิมิเต็ด %s แล้ว!,Avatar limité %s obtenu !,Limitierter Avatar %s erhalten!,Получен особый аватар: %s!,Sınırlı avatar %s senin!
 ,雑音の王,,,King of Static,,,,,,,,,,,
@@ -2311,6 +2334,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,電線を守ってるんだ。近づかないで！,,,I'm guarding the power lines. Stay back!,,,,,,,,,,,
 ,霧がはれた。風の丘に羽音がする…。,,,The mist has cleared. I hear wings on the windy hill…,,,,,,,,,,,
 ,青い火が見えるか？ 見た者は、もう山から帰れない！,,,See the blue fire? Those who see it never leave the mountain!,,,,,,,,,,,
+,青く光るつばさを広げた竜。背中に乗せて空をかける,,,A dragon with glowing blue wings. Carries you through the sky,Dragón de alas azules brillantes. Te lleva por el cielo,Dragão de asas azuis brilhantes. Leva você pelo céu,Naga bersayap biru bercahaya. Membawamu melintasi langit,푸르게 빛나는 날개를 펼친 용. 등에 태우고 하늘을 달려요,展開發光藍翼的龍，載著你翱翔天空,展开发光蓝翼的龙，载着你翱翔天空,มังกรปีกสีฟ้าเรืองแสง พาคุณทะยานฟ้า,Un dragon aux ailes bleues lumineuses. Il te porte dans le ciel,Drache mit leuchtend blauen Flügeln. Trägt dich durch den Himmel,Дракон с сияющими синими крыльями. Несёт тебя по небу,Mavi parlayan kanatlı ejderha. Seni gökte taşır
 ,青白い月の光が立ちのぼる,,,Pale moonlight rises around you,Luz de luna pálida se eleva a tu alrededor,Luar pálido sobe ao seu redor,Cahaya bulan pucat naik di sekitarmu,푸른 달빛이 피어오른다,青白月光緩緩升起,青白月光缓缓升起,แสงจันทร์สีฟ้าลอยขึ้นรอบตัว,Une pâle lueur de lune s'élève autour de toi,Blasses Mondlicht steigt um dich auf,Вокруг поднимается бледный лунный свет,Çevrende soluk ay ışığı yükselir
 ,静かな朝,,,A Quiet Morning,,,,,,,,,,,
 ,非表示,,,Hidden,Ocultas,Ocultos,Sembunyi,숨김,隱藏,隐藏,ซ่อน,Masqués,Aus,Скрыто,Gizli
@@ -2347,6 +2371,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,鬼神 大金棒,,,Demon God Club,Demon God Club,Demon God Club,Demon God Club,귀신 대몽둥이,鬼神大鐵棒,鬼神大铁棒,กระบองเทพโอนิ,Demon God Club,Demon God Club,Палица бога-демона,Demon God Club
 ,鬼神 百貫落とし,,,Demon God Slam,Demon God Slam,Demon God Slam,Demon God Slam,귀신 백관 낙하,鬼神百貫墜,鬼神百贯坠,เทพโอนิทุบสะท้าน,Demon God Slam,Demon God Slam,Обвал бога-демона,Demon God Slam
 ,黄金の女王蜂,,,Golden Queen Bee,Abeja reina dorada,Abelha-rainha dourada,Ratu Lebah Emas,황금의 여왕벌,黃金女王蜂,黄金女王蜂,ราชินีผึ้งทองคำ,Reine des abeilles dorée,Goldene Bienenkönigin,Золотая пчелиная королева,Altın Kraliçe Arı
+,黄金の蜂騎士,,,Golden Bee Knight,Caballero abeja dorado,Cavaleiro abelha dourado,Kesatria Lebah Emas,황금 벌 기사,黃金蜂騎士,黄金蜂骑士,อัศวินผึ้งทองคำ,Chevalier abeille d'or,Goldener Bienenritter,Золотой рыцарь-пчела,Altın Arı Şövalyesi
 ,黄金の鬼神,,,Golden Demon God,Dios demonio dorado,Deus demônio dourado,Dewa Oni Emas,황금의 귀신,黃金鬼神,黄金鬼神,เทพโอนิทองคำ,Dieu démon doré,Goldener Dämonengott,Золотой бог-демон,Altın İblis Tanrı
 ,黒い溶岩の体と、肩の火山。奥義でマグマの柱が次々に立つ,,,A black lava body with volcano shoulders. The ultimate raises pillar after pillar of magma,Cuerpo de lava negra y hombros de volcán. La definitiva levanta columnas de magma una tras otra,Corpo de lava negra e ombros de vulcão. A suprema ergue pilares de magma um após o outro,Tubuh lava hitam dan bahu gunung api. Ultimate memunculkan pilar magma beruntun,검은 용암의 몸과 어깨의 화산. 궁극기로 마그마 기둥이 차례로 솟는다,黑色熔岩身軀與肩上火山。奧義會接連升起岩漿柱,黑色熔岩身躯与肩上火山。奥义会接连升起岩浆柱,ร่างลาวาดำและภูเขาไฟบนไหล่ อัลติทำให้เสาแมกมาพุ่งขึ้นต่อเนื่อง,Corps de lave noire et épaules-volcans. L'ultime dresse des piliers de magma en série,Schwarzer Lavakörper mit Vulkanschultern. Die Ultimate lässt Magmasäulen aufsteigen,Тело из чёрной лавы и вулканы на плечах. Ульта поднимает столбы магмы один за другим,Siyah lav gövde ve omuzlarda volkanlar. Ulti art arda magma sütunları yükseltir
 ,黒い炎がゆらめくガチャ限定オーラ,,,Gacha-only aura of flickering black flames,,,,,,,,,,,

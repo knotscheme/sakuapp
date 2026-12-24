@@ -688,6 +688,30 @@ end
 function ctx:petHatch()
 	return net:invoke("PetHatch") -- 絵が かえってから 画面が profile を 入れる
 end
+-- 進化した ペットに 乗って いるか（ロビーだけ）
+ctx.riding = function(): boolean
+	local c = player.Character
+	return c ~= nil and c:GetAttribute("HA_Ride") == true and player:GetAttribute("HA_PetLane") ~= true
+end
+function ctx:setRide(on: boolean)
+	local c = player.Character
+	if not c or ctx.rideBusy then
+		return
+	end
+	if not on then
+		c:SetAttribute("HA_Ride", nil) -- 先に おりて 見せる
+	end
+	ctx.rideBusy = true
+	task.spawn(function()
+		local res = net:invoke("PetRide", on)
+		ctx.rideBusy = false
+		if on and res and res.ok then
+			ctx.fx:play("jump", 0.8, 0.6)
+		elseif on then
+			ui:error(res and res.err or "LOADING")
+		end
+	end)
+end
 function ctx:applyPets(p: any)
 	applyProfile(p)
 end
@@ -1018,6 +1042,10 @@ net:on("PetUp", function(info: any)
 	if d and info.lv then
 		task.delay(1.2, function() -- ロビーに もどった ところ
 			ctx.fx:play("cheer", 1.3, 0.6)
+			if info.lv >= ctx.PetConfig.Evolve then
+				ui:notice(Lang.f("%sが %sに進化した！ ロビーで乗れるよ", Lang.t(d.Name), Lang.t(d.Name2)), Art.Pet[d.Id .. "2"])
+				return
+			end
 			ui:notice(Lang.f(info.lv == ctx.PetConfig.Gesture and "%sのなつき度が Lv.%d！ 新しいしぐさを覚えた" or "%sのなつき度が Lv.%d に上がった！", Lang.t(d.Name), info.lv), Art.Pet[d.Id])
 		end)
 	end

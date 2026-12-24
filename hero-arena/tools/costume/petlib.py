@@ -99,6 +99,52 @@ def eye(iris, dark, rim='14110f'):
         for cx, cy, a, b in ((-.26, .4, .3, .25), (.3, -.2, .13, .1)): g = mix(g, C('ffffff'), disc(x, y, cx, cy, a, b))
         return g
     return f
+# ---- はね（進化の すがたで つかう）
+def wing(s, h, bk=.42, K=1.22, CW=C('f2dfb4'), CD=C('d9b27c'), B=C('2f9fa8'), GO=C('d9a23a'), vein=None):   # コウモリの つばさ：うで → 手首（ツメ）→ 3本の 指。あいだに まく
+    d, nn = A(s * math.cos(bk), 0, -math.sin(bk)), A(s * math.sin(bk), 0, math.cos(bk)); W = A(.46, .33); q2 = lambda a, c, b, t: a * (1 - t) ** 2 + 2 * c * t * (1 - t) + b * t * t
+    tips = [A(1.06, .02), A(.80, -.16), A(.46, -.29)]; bow = [A(.86, .30), A(.72, .10), A(.50, .02)]; T = np.linspace(0, 1, 10); root = A(.06, -.24)
+    fing = [np.array([q2(W, b, t, k) for k in T]) for t, b in zip(tips, bow)]; arm = np.array([q2(A(0, 0), A(.2, .30), W, k) for k in T]); side = np.array([q2(W, A(.22, .1), root, k) for k in T])
+    pl = lambda x, y, th: tuple(A(*h) + K * (d * x + A(0, 1, 0) * y + nn * (th - .10 * (x / .9) ** 2 + .05 * math.sin(min(1, max(0, x)) * 3)))); v, f = [], []; M = 8; cv = [*fing, side]
+    for u in (1, -1):
+        for n in range(4):
+            g0, g1 = (cv[n], cv[n + 1]) if n < 3 else (side, arm[::-1]); k = len(v)
+            for i in range(10):
+                for m in range(M + 1):
+                    r, w = i / 9, m / M; p = g0[i] * (1 - w) + g1[i] * w; p = p + (W - p) * (.20 if n < 3 else 0) * math.sin(math.pi * w) * r ** 2; v.append(pl(p[0], p[1], u * .008))
+            for i in range(9):
+                for m in range(M): q = (k + i * (M + 1) + m, k + (i + 1) * (M + 1) + m, k + (i + 1) * (M + 1) + m + 1, k + i * (M + 1) + m + 1); f.append(q if u * s > 0 else q[::-1])
+    def tube(L, r0, r1, bend=0):
+        k = len(v); n = len(L); z = [math.cos(j * math.pi / 3) for j in range(6)]; y = [math.sin(j * math.pi / 3) for j in range(6)]
+        for i, p in enumerate(L):
+            t = L[min(n - 1, i + 1)] - L[max(0, i - 1)]; t = t / np.linalg.norm(t); r = r0 + (r1 - r0) * i / (n - 1)
+            for j in range(6): v.append(pl(p[0] - t[1] * y[j] * r, p[1] + t[0] * y[j] * r, z[j] * r))
+        for i in range(n - 1):
+            for j in range(6): q = (k + i * 6 + j, k + i * 6 + (j + 1) % 6, k + i * 6 + 6 + (j + 1) % 6, k + i * 6 + 6 + j); f.append(q if s < 0 else q[::-1])
+    tube(arm, .062, .046); claw = np.array([q2(W + A(-.02, -.02), W + A(.0, .1), W + A(.07, .19), k) for k in np.linspace(0, 1, 7)]); tube(claw, .05, .004)
+    for g in fing: tube(g[::2], .036, .008)
+    def cl(P, N):
+        q = (P - A(*h)) / K; x, y = q @ d, q[:, 1]; X = np.stack([x, y], 1); far = lambda L: np.min([np.linalg.norm(X - p, axis=1) for p in L], axis=0); fine = lambda L: np.array([L[int(i)] * (1 - i % 1) + L[min(len(L) - 1, int(i) + 1)] * (i % 1) for i in np.linspace(0, len(L) - 1, 60)])
+        rr = np.linalg.norm(X - W, axis=1); b = np.maximum(1 - sm(.056, .066, far(fine(arm))), np.max([1 - sm(.040 - .026 * np.clip(rr / .65, 0, 1), .050 - .028 * np.clip(rr / .65, 0, 1), far(fine(g))) for g in fing], axis=0)); g = mix(CW, CD, sm(.15, .6, rr) * .45); g = mix(g, C('c79c64'), (1 - sm(.006, .014, far(fine(side)))) * .5); g = mix(g, C(vein), np.maximum((1 - sm(.0, .035, np.abs(noise(P, (5.5, 5.5, 5.5)) - .5))) * .9, 0) * sm(.05, .3, rr)) if vein else g; g = mix(g, B, b)
+        return mix(g, GO, (y > W[1] + .045) * (1 - sm(.05, .06, far(fine(claw)))))
+    return v, f, cl
+def wingp(s, h, L, w, up, bk):
+    R = lambda t: L * (1 / math.sqrt((math.cos(t) ** 2) + (math.sin(t) * L / w * .5) ** 2) if True else 0) * .5
+    v, f = [], []; n, m = 28, 6
+    for sd_ in (1, -1):
+        k = len(v)
+        for i in range(n):
+            t = 2 * math.pi * i / n
+            for j in range(m + 1): q = j / m; x = L * .5 + q * L * .5 * math.cos(t); y = q * w * math.sin(t) * (.55 + .45 * min(1, x / L * 1.5)); d = A(s * math.cos(up) * math.cos(bk), math.sin(up), -math.cos(up) * math.sin(bk)); e = A(-s * math.sin(up) * math.cos(bk), math.cos(up), math.sin(up) * math.sin(bk)); nn = np.cross(d, e); v.append(tuple(A(*h) + d * x + e * y + nn * (sd_ * .012 * (1 - q) + .06 * (x / L) ** 2 * s)))
+        for i in range(n):
+            for j in range(m): q = (k + i * (m + 1) + j, k + i * (m + 1) + j + 1, k + (i + 1) % n * (m + 1) + j + 1, k + (i + 1) % n * (m + 1) + j); f.append(q if sd_ * s > 0 else q[::-1])
+    return v, f, A(*h), L, w, d, e
+def wc(h, L, w, d, e):
+    def g_(P, N):
+        q = P - h; x, y = q @ d / L, q @ e / w; g = mix(C('ffe3a8'), C('ffb968'), sm(.9, .1, x)); r = np.hypot((x - .5) * 2, y / (.55 + .45 * np.minimum(1, x * 1.5))); m = sm(.88, .95, r)
+        for a0 in (-.55, -.2, .15, .5): m = np.maximum(m, 1 - sm(.018, .035, np.abs(y - a0 * np.sin(np.clip(x, 0, 1) * 2.4) * 1.1)))
+        for x0 in (.45, .68, .86): m = np.maximum(m, (1 - sm(.012, .022, np.abs(x - x0 - .05 * np.sin(y * 9)))) * .8)
+        return mix(g, C('a8642a'), m * .8)
+    return g_
 # ---- しあげ
 def build(out, who, neon='ffffff', bodyao=.18):
     bpy.ops.wm.read_factory_settings(use_empty=True); obs = []

@@ -13,6 +13,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
+local PetConfig = require(Shared:WaitForChild("Config"):WaitForChild("PetConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 
@@ -392,6 +393,9 @@ function FC:_chargeCancel()
 end
 
 function FC:_tryAttack(key: string)
+	if self.ctx.riding and self.ctx.riding() then
+		self.ctx:setRide(false) -- こうげきする ときは おりる
+	end
 	local now = os.clock()
 	local _, hum, root = self:parts()
 	if not hum or not root or self.frozen or root.Anchored then
@@ -807,7 +811,7 @@ function FC:_move(_dt: number)
 		return
 	end
 	local dashing = self:_dashStep(_dt, now, busy, onGround)
-	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * (hum.Parent and hum.Parent:GetAttribute("HA_Giant") and GiantConfig.Speed or 1) * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1) * (now < (self.boostUntil or 0) and ItemConfig.get("speed").Mul or 1))
+	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * (hum.Parent and hum.Parent:GetAttribute("HA_Giant") and GiantConfig.Speed or 1) * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (self.ctx.riding and self.ctx.riding() and PetConfig.RideSpeed or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1) * (now < (self.boostUntil or 0) and ItemConfig.get("speed").Mul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
 	if not busy and self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
@@ -1080,6 +1084,9 @@ end
 
 ----------------------------------------------------------------- サーバーから
 function FC:onLaunch(info: any)
+	if self.ctx.riding and self.ctx.riding() then
+		self.ctx:setRide(false)
+	end
 	local _, hum, root = self:parts()
 	if not hum or not root then
 		return
