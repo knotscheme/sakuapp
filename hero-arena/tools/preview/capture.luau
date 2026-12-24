@@ -144,6 +144,7 @@ if SEQ[1] == "rain" then
 	AF.drops(l)
 end
 -- item … 対戦の アイテム：おちる → 取る → ききめ（文字と 印も 記録）
+local ITEMT
 local ITEM = SEQ[1] == "item" and __req("ItemFX") or nil
 if ITEM then
 	local function of(id) return id == 1 and A or V end
@@ -153,7 +154,7 @@ if ITEM then
 	for i, k in table.clone(SEQ) do
 		if i == 1 then continue end
 		local it, dur = ({ power = { p = 8 }, speed = { s = 8 }, shield = { g = true }, bomb = { b = true } })[k], k == "slow" and 3 or nil
-		task.delay(t0, on, { e = "drop", id = i, k = k, pos = Vector3.new(X + (k == "rainbow" and 3 or 0), O.Y, 0), warn = 0.5, fall = 0.7, life = 10 })
+		task.delay(t0, on, { e = "drop", id = i, k = k, pos = Vector3.new(X + 3, O.Y, 0), warn = 0.5, fall = 0.7, life = 10 })
 		if k == "rainbow" then
 			task.delay(t0 + 1.9, on, { e = "hp", id = i, hp = 0.5 })
 		end
@@ -166,7 +167,7 @@ if ITEM then
 		if k == "bomb" then task.delay(t0 + 3.7, function() on({ e = "boom", by = 1, pos = V.HumanoidRootPart.Position }); ITEM.status({}) end) end
 		t0 += (k == "shield" or k == "bomb") and 4.6 or 4
 	end
-	T = t0 - 0.35
+	ITEMT = t0 - 0.35
 end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
@@ -229,7 +230,9 @@ local function rec(t)
 		for _, d in ho:GetDescendants() do
 			if d:IsA("BasePart") then
 				add(d, 0)
-			elseif d:IsA("BillboardGui") then
+			elseif d:IsA("Highlight") then
+				fr.hl = { d.FillColor:ToHex(), r3(1 - d.FillTransparency) }
+			elseif d:IsA("BillboardGui") and d.Enabled then
 				local p = ((d.Adornee or d.Parent) :: BasePart).Position + d.StudsOffsetWorldSpace
 				local e = { r3(p.X), r3(p.Y - 500), r3(p.Z), d.Size.X.Scale, d.Size.Y.Scale }
 				for _, t in d:GetChildren() do
@@ -285,7 +288,9 @@ if SEQ[1] == "shed" then
 	end)
 	T = 1.2
 end
-if KO then
+if ITEM then
+	T = ITEMT
+elseif KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 2.3
 elseif DN or SEQ[1] == "rain" then

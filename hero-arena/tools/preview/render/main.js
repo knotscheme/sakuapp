@@ -31,7 +31,7 @@ window.setup=(W,H,D,bloom)=>{
  window.D=D;let cx=null,cy=3;
  window.frame=(i,fixed)=>{const F=D.frames[i];for(const k in M)M[k].visible=false;
   let ax=0,ay=0,vx=0,vy=0;
-  for(const q of F.p){const m=get(q[0]);m.visible=true;m.material.opacity=(1-q[4])*(m.ff?.22:1);m.material.depthWrite=q[4]<.05;m.castShadow=m.who>0&&q[4]<.3;
+  for(const q of F.p){const m=get(q[0]);m.visible=true;m.material.opacity=(1-q[4])*(m.ff?.22:1);m.material.depthWrite=q[4]<.05;m.castShadow=m.who>0&&q[4]<.3;if(m.who==1&&m.material.emissive){m.material.emissive.set('#'+(F.hl?F.hl[0]:'000000')).multiplyScalar(F.hl?F.hl[1]:0)}
    const c=q.slice(5),s=q;m.matrix.set(c[3]*s[1],c[4]*s[2],c[5]*s[3],c[0],c[6]*s[1],c[7]*s[2],c[8]*s[3],c[1],c[9]*s[1],c[10]*s[2],c[11]*s[3],c[2],0,0,0,1);
    if(m.nm=='UpperTorso'&&m.who){if(m.who==1){ax=c[0];ay=c[1]}else if(m.who==2){vx=c[0];vy=c[1]}}}
   while(trailG.children.length){const o=trailG.children.pop();o.geometry.dispose();o.material.dispose()}

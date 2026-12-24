@@ -93,9 +93,9 @@ local function text(at: Vector3, big: string, small: string?, col: Color3)
 	end)
 end
 
-local function shards(at: Vector3, col: Color3, n: number)
+local function shards(at: Vector3, col: Color3?, n: number) -- 色なし … 虹色
 	for i = 1, n do
-		local x = mesh("Shard_N", i % 3 == 0 and WHITE or col)
+		local x = mesh("Shard_N", not col and Color3.fromHSV(i / n, 0.75, 1) or i % 3 == 0 and WHITE or col)
 		local a = i / n * math.pi * 2 + rnd()
 		x.at, x.v, x.t, x.life = at, V(math.cos(a) * (13 + rnd() * 9), math.sin(a) * 13 + 9, -2 - rnd() * 6), 0, 0.5 + rnd() * 0.25
 		x.k, x.rot, x.spin = 0.7 + rnd() * 0.6, A(rnd() * 6, rnd() * 6, rnd() * 6), (rnd() - 0.5) * 22
@@ -106,6 +106,33 @@ local function ringOut(at: Vector3, col: Color3, r: number, life: number, tilt: 
 	local x = mesh("Ring_N", col)
 	x.at, x.t, x.life, x.r, x.rot = at, 0, life, r, tilt or CFrame.identity
 	table.insert(bits, x)
+end
+
+local function mark(id: any): any
+	local m = ItemFX.marks[id]
+	if not m then
+		m = { icons = {} }
+		ItemFX.marks[id] = m
+	end
+	return m
+end
+
+-- 取った 人：体が アイテムの 色に 光って、足もとから かけらが 立ちのぼる
+local function glow(char: Model, root: BasePart, col: Color3?)
+	local h = Instance.new("Highlight")
+	h.FillColor, h.OutlineColor, h.FillTransparency, h.OutlineTransparency = col or WHITE, WHITE, 0.25, 0
+	h.DepthMode, h.Adornee, h.Parent = Enum.HighlightDepthMode.Occluded, char, home()
+	TweenService:Create(h, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+	task.delay(0.6, function()
+		h:Destroy()
+	end)
+	for i = 1, 12 do
+		local x = mesh("Shard_N", not col and Color3.fromHSV(i / 12, 0.75, 1) or i % 4 == 0 and WHITE or col)
+		local a = i / 12 * math.pi * 2
+		x.at, x.v, x.t, x.life = root.Position + V(math.cos(a) * 2.4, -2.4 - rnd() * 0.8, math.sin(a) * 1.8), V(0, 10 + rnd() * 8, 0), 0, 0.6 + rnd() * 0.3
+		x.k, x.rot, x.spin, x.up = 0.55 + rnd() * 0.4, CFrame.identity, (rnd() - 0.5) * 8, true
+		table.insert(bits, x)
+	end
 end
 
 ----------------------------------------------------------------- おちて くる
@@ -216,14 +243,6 @@ local function drawDrop(d: any, dt: number)
 end
 
 ----------------------------------------------------------------- ききめ中の 印（足もとの わ・頭の 上）
-local function mark(id: any): any
-	local m = ItemFX.marks[id]
-	if not m then
-		m = { icons = {} }
-		ItemFX.marks[id] = m
-	end
-	return m
-end
 local function dropMark(id: any)
 	local m = ItemFX.marks[id]
 	if m then
@@ -243,6 +262,9 @@ local function drawMark(id: any, m: any, now: number)
 	local left = m.ends and m.ends - now or 0
 	if m.ends and left <= 0 then
 		m.ends, m.buff = nil, nil
+	end
+	if root and now < (m.hush or 0) and not (m.buff or m.shield or m.bomb) then
+		return
 	end
 	if not root or not (m.buff or m.shield or m.bomb) then
 		dropMark(id)
@@ -302,6 +324,7 @@ local function drawMark(id: any, m: any, now: number)
 		g.Parent = home()
 		m.gui = g
 	end
+	m.gui.Enabled = now >= (m.hush or 0)
 	for _, k in ORDER do
 		local f = m.icons[k]
 		local on = k == m.buff or (k == "shield" and m.shield) or (k == "bomb" and m.bomb)
@@ -324,9 +347,13 @@ function ItemFX.status(list: { any })
 			home()
 		end
 	end
-	for id in ItemFX.marks do
+	for id, m in ItemFX.marks do
 		if not seen[id] then
-			dropMark(id)
+			if now < (m.hush or 0) then
+				m.buff, m.ends, m.shield, m.bomb = nil, nil, nil, nil
+			else
+				dropMark(id)
+			end
 		end
 	end
 end
@@ -359,7 +386,7 @@ function step(dt: number)
 			local k = (u < 0.25 and 1.3 * math.sin(u / 0.25 * math.pi / 2) or 1.3 - math.min(1, (u - 0.25) / 0.15) * 0.3) * (u > 0.8 and (1 - u) / 0.2 or 1)
 			put(x, CN(x.at + V(0, math.min(1, u * 4) * 1.6, 0)) * A(0, math.sin(u * 6) * 0.5, 0), k * 1.05)
 		else
-			x.v += V(0, -46 * dt, 0)
+			x.v += V(0, x.up and -4 * dt or -46 * dt, 0)
 			x.at += x.v * dt
 			put(x, CN(x.at) * x.rot * A(x.spin * x.t, x.spin * x.t, 0), x.k * (1 - u * u))
 		end
@@ -417,14 +444,21 @@ function ItemFX.on(info: any, play: (string, number?, number?) -> (), modelOf: (
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		at = at or root and root.Position
 		if at then
-			shards(at, K.Color, info.k == "rainbow" and 18 or 9)
+			shards(at, info.k ~= "rainbow" and K.Color or nil, info.k == "rainbow" and 28 or 9)
 			ringOut(at, K.Color, info.k == "rainbow" and 7 or 3.6, 0.3, A(math.pi / 2, 0, 0))
 		end
 		play("pop", 1.3, 0.7)
 		local s = SOUND[info.k]
 		play(s[1], s[2], s[3])
 		if root and char then
-			local top = Gear.headY(char) + 1.4
+			glow(char, root, info.k ~= "rainbow" and K.Color or nil)
+			if info.k == "rainbow" then
+				for i = 1, 3 do
+					ringOut(root.Position - V(0, 2.6 - i * 1.4, 0), Color3.fromHSV(i / 3.5, 0.7, 1), 3 + i, 0.35 + i * 0.1)
+				end
+			end
+			local top = Gear.headY(char) + 1.2
+			mark(info.by).hush = os.clock() + 0.95 -- ポンと 出て いる 間は 小さな 印を 出さない
 			if info.k ~= "rainbow" then
 				local x = mesh(info.k)
 				x.at, x.t, x.life, x.top = root.Position + V(0, top, 0), 0, 0.95, top
@@ -433,7 +467,7 @@ function ItemFX.on(info: any, play: (string, number?, number?) -> (), modelOf: (
 				end
 				table.insert(bits, x)
 			end
-			text(root.Position + V(0, top + 3.4, 0), K.Name, K.Short, K.Color)
+			text(root.Position + V(0, top + 2.6, 0), K.Name, K.Short, K.Color)
 		end
 		for _, id in info.hit or {} do
 			local m = modelOf(id)
@@ -453,22 +487,24 @@ function ItemFX.on(info: any, play: (string, number?, number?) -> (), modelOf: (
 	elseif info.e == "boom" and typeof(info.pos) == "Vector3" then
 		-- 爆発は キャラの 奥。わと かけらだけ 手前
 		local c = ItemConfig.get("bomb").Color
-		for i = 1, 7 do
+		for i = 1, 16 do
 			local b = Instance.new("Part")
 			b.Shape, b.Material, b.Color = Enum.PartType.Ball, Enum.Material.Neon, i % 3 == 0 and Color3.fromRGB(255, 226, 130) or i % 2 == 0 and c or Color3.fromRGB(232, 74, 36)
 			b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
-			local a = i / 7 * math.pi * 2
-			b.Size, b.CFrame = V(1, 1, 1), CN(info.pos + V(math.cos(a), math.sin(a), 0) * 1.5 + V(0, 0, -4))
+			local a, far = i * 2.4, i <= 6 and 0.8 or 2.6 + rnd() * 1.6
+			b.Size, b.CFrame = V(1, 1, 1), CN(info.pos + V(math.cos(a), math.sin(a), 0) * far + V(0, 0, -5))
 			b.Parent = home()
-			local s = 4 + rnd() * 3
-			TweenService:Create(b, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = V(s, s, s), CFrame = b.CFrame + V(math.cos(a), math.sin(a), 0) * 3 }):Play()
-			TweenService:Create(b, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.16), { Size = V(0.1, 0.1, 0.1), Color = Color3.fromRGB(70, 50, 56) }):Play()
-			task.delay(0.5, function()
+			local s = i <= 6 and 7 + rnd() * 2 or 3 + rnd() * 2.5
+			TweenService:Create(b, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = V(s, s, s), CFrame = b.CFrame + V(math.cos(a), math.sin(a), 0) * far }):Play()
+			task.delay(0.2, function() -- おなじ ものを 2つ 同時に うごかすと 先の ほうが 止まる
+				TweenService:Create(b, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = V(0.1, 0.1, 0.1), Color = Color3.fromRGB(120, 50, 40) }):Play()
+			end)
+			task.delay(0.52, function()
 				b:Destroy()
 			end)
 		end
-		ringOut(info.pos, c, 9, 0.4, A(math.pi / 2, 0, 0))
-		shards(info.pos, c, 10)
+		ringOut(info.pos, c, 7, 0.4, A(math.pi / 2, 0, 0))
+		shards(info.pos, c, 16)
 		play("bigBoom", 1.25, 0.8)
 	elseif info.e == "clear" then
 		ItemFX.clear()

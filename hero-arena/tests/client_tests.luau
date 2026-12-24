@@ -1898,6 +1898,8 @@ if cctx then
 		I.step(0.1)
 		local mk = I.marks[1]
 		assert(mk and mk.ring and mk.bubble and mk.gui and mk.icons.power.Visible and mk.icons.bomb.Visible and not mk.icons.speed.Visible, "marks")
+		assert(not mk.gui.Enabled, "small icons wait for the pop")
+		mk.hush = 0
 		I.status({ { id = 1 } })
 		assert(next(I.marks) == nil, "marks left")
 		I.on({ e = "clear" }, play, of)
