@@ -2451,6 +2451,24 @@ if cctx then
 		u:setNewbie(false)
 		assert(not u.quickHint.Visible)
 	end)
+	try("no gate prompt behind windows", function()
+		-- ガチャの ポッドの 前で 連打：うしろに「ROOM 0」が のこらない
+		local u = cctx.ui
+		u:setMode("lobby")
+		u:closeAll()
+		for id, open in { [0] = function() u:openGacha() end, [-1] = function() u:open(u.raidWin) end, [-2] = function() u:open(u.storyWin) end, [-3] = function() u:open(u.farmWin) end, [2] = function() u:open(u.roomsWin) end } do
+			u:setGatePrompt(id)
+			assert(u.gatePrompt.Visible, "prompt " .. id)
+			open()
+			assert(u:anyOpen(), "open " .. id)
+			u:setGatePrompt(id)
+			assert(not u.gatePrompt.Visible and u.gateKind == nil, "behind " .. id)
+			u:closeAll()
+			u.gacha.root.Visible = false
+		end
+		assert(u.gacha.root.Active and u.gacha.show.Active, "gacha lets taps through")
+		u:setGatePrompt(nil)
+	end)
 	try("gacha pod prompt", function() cctx.ui:setGatePrompt(0); assert(cctx.ui.gatePrompt.Visible); cctx.ui:setGatePrompt(nil) end)
 	try("fx hit skins", function()
 		for _, k in { "star", "heart", "sakura", "gear", "taiko", "zzz" } do

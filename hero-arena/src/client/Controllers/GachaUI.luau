@@ -181,7 +181,7 @@ end
 
 ----------------------------------------------------------------- メイン画面
 function GachaUI:_buildMain()
-	local root = new("Frame", { Name = "Main", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(8, 6, 16), Visible = false, ZIndex = 1 }, self.gui)
+	local root = new("Frame", { Name = "Main", Active = true, Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(8, 6, 16), Visible = false, ZIndex = 1 }, self.gui)
 	self.root = root
 	-- うしろの ぼかし（16:9 より 広い 画面の すきまを うめる）
 	self.bgWide = image(root, Art.Gacha.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.6, ImageColor3 = rgb(120, 110, 150) })
@@ -550,7 +550,7 @@ end
 
 ----------------------------------------------------------------- 演出
 function GachaUI:_buildShow()
-	local show = new("Frame", { Name = "Show", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), Visible = false, ZIndex = 50 }, self.gui)
+	local show = new("Frame", { Name = "Show", Active = true, Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), Visible = false, ZIndex = 50 }, self.gui)
 	self.show = show
 	local st = new("Frame", { Size = UDim2.fromScale(1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 50 }, show)
 	new("UIAspectRatioConstraint", { AspectRatio = 16 / 9 }, st)

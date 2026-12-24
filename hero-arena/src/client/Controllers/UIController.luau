@@ -740,6 +740,9 @@ function UI:_buildMenu()
 	local gp = button(self.gui, "", RED, { Size = UDim2.fromOffset(260, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Visible = false, ZIndex = 10 })
 	autoScale(gp, 620, 0.6, 1)
 	gp.Activated:Connect(function()
+		if self:anyOpen() then
+			return
+		end
 		self.ctx.fx:play("click")
 		if self.gateKind == "lab" then
 			self:openGacha()
@@ -751,7 +754,7 @@ function UI:_buildMenu()
 			self:openFarm()
 		elseif self.gateKind == "practice" then
 			self:_call("practice", true)
-		else
+		elseif self.gateKind == "room" then
 			self:openRooms()
 		end
 	end)
@@ -2001,6 +2004,12 @@ function UI:_pulseMyMain(on: boolean)
 end
 
 function UI:setGatePrompt(id: number?)
+	if self.mode ~= "lobby" or self:anyOpen() then
+		-- まどの うしろに のこさない（連打で うしろの ボタンが おされる）
+		self.gateKind = nil
+		self.gatePrompt.Visible = false
+		return
+	end
 	-- id = -1 は 日替わりレイドの ゲート
 	if id == -1 and self.mode == "lobby" and not self.raidWin.Visible then
 		self.gateKind = "raid"
@@ -2048,7 +2057,7 @@ function UI:setGatePrompt(id: number?)
 	end
 	self.gateKind = "room"
 	self.gatePrompt.BackgroundColor3 = RED
-	if id and self.mode == "lobby" and not self.roomsWin.Visible and not self.createWin.Visible then
+	if id and id > 0 then
 		self.gatePrompt.Text = Lang.f("ROOM %d を開く", id)
 		Style.icon(self.gatePrompt, Art.UI.ic.door)
 		self.gatePrompt.Visible = true
@@ -2302,7 +2311,7 @@ end
 
 -- なにか まどが ひらいて いるか
 function UI:anyOpen(): boolean
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.avatar.root, self.gacha.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.inviteWin, self.kindWin, self.event.win, self.mastery.win, self.pass.win, self.week.win, self.admin.win, self.offer.win, self.news.win, self.guide.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.avatar.root, self.gacha.root, self.gacha.show } do
 		if w and w.Visible then
 			return true
 		end
