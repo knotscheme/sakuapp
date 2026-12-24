@@ -17,7 +17,7 @@ def mat(n, tex):
 skin, glow = mat('Skin', True), mat('Glow', False); final = []; pieces = []
 class B:   # 1つの 形を つみあげる
     def __init__(s): s.v, s.f, s.c = [], [], []
-    def add(s, vs, fs, col, m=None):
+    def add(s, vs, fs, col=(1, 1, 1), m=None):
         bm = bmesh.new(); q = [bm.verts.new(m @ V(v) if m else V(v)) for v in vs]
         for f in fs:
             try: bm.faces.new([q[k] for k in f])

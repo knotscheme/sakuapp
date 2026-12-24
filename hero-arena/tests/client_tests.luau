@@ -1892,6 +1892,10 @@ if cctx then
 			I.on({ e = i == 1 and "end" or "got", id = i, k = K.Id, by = 1, hit = K.Id == "slow" and { 1 } or nil }, play, of)
 		end
 		assert(next(I.live) == nil, "live left")
+		for _, n in { "CapT", "CapB", "Swirl_N", "Wisp_N", "Stroke_N", "Aura_N", "Crack_N", "Bolt_N", "Arc_N", "Blast", "Puff", "Hex_N", "Pane_N", "Plus_N", "Glint_N", "Feather", "Chip_N" } do
+			assert(Shared.ItemFxMeshes.itemfx:FindFirstChild(n), "fx mesh " .. n)
+		end
+		for _ = 1, 16 do I.step(0.1) end -- ぜんぶの 部品が エラーなしで おわる
 		I.on({ e = "block", by = 1, pos = Vector3.zero }, play, of)
 		I.on({ e = "boom", by = 1, pos = Vector3.zero }, play, of)
 		I.status({ { id = 1, it = { p = 5, g = true, b = true } } })
