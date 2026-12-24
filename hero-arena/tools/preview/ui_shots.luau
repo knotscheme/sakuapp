@@ -472,6 +472,7 @@ ui:setMode("lobby")
 ui.admin:say({ n = "Parefy2", m = "今からロビーでダイヤの雨を降らせます！みんな集まれ！" })
 --@adminset
 ui:closeAll()
+ui.admin.band.Visible = false
 ui.adminBtn.Visible = true
 ui:open(ui.setWin)
 --@avatarlow
