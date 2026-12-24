@@ -32,6 +32,28 @@ function Style.new(class: string, props: { [string]: any }, parent: Instance?): 
 end
 local new = Style.new
 
+-- 画面の はし（カメラの 切り欠きの ところ）まで とどかせる。ScreenGui は ClipToDeviceSafeArea = false に する
+local EDGE = 140
+-- 左右へ ひろげる（中に ならべた ものが ない 絵・黒い 帯に）
+function Style.wide(f: GuiObject): any
+	local a = f.AnchorPoint.X
+	f.Size += UDim2.fromOffset(EDGE * 2, 0)
+	f.Position += UDim2.fromOffset((a * 2 - 1) * EDGE, 0)
+	return f
+end
+-- 左右に 同じ 色の 板を たす（中に ならべた ものが ある とき）
+function Style.bleed(f: GuiObject)
+	for i = 0, 1 do
+		local s = new("Frame", { Name = "Edge", Size = UDim2.new(0, EDGE, 1, 0), AnchorPoint = Vector2.new(1 - i, 0), Position = UDim2.fromScale(i, 0), BorderSizePixel = 0, ZIndex = f.ZIndex }, f)
+		local function sync()
+			s.BackgroundColor3, s.BackgroundTransparency = f.BackgroundColor3, f.BackgroundTransparency
+		end
+		f:GetPropertyChangedSignal("BackgroundColor3"):Connect(sync)
+		f:GetPropertyChangedSignal("BackgroundTransparency"):Connect(sync)
+		sync()
+	end
+end
+
 function Style.corner(p: Instance, r: number)
 	new("UICorner", { CornerRadius = UDim.new(0, r) }, p)
 end

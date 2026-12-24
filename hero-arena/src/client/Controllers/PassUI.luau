@@ -67,12 +67,15 @@ end
 -- 全画面：うしろに 忍の 絵、左上に 名前・レベル・買う、下に ごほうびの 道
 function PassUI:_build()
 	local ui = self.ui
-	local win = new("Frame", { Name = "PassWin", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(6, 12, 24), BorderSizePixel = 0, Active = true, ClipsDescendants = true, Visible = false, ZIndex = 45 }, ui.gui)
+	local win = new("Frame", { Name = "PassWin", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(6, 12, 24), BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 45 }, ui.gui)
+	Style.bleed(win)
 	self.win = win
 	self.bg = image(win, Art.PassBg, { Name = "PassBg", Size = UDim2.fromScale(1.06, 1.06), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ScaleType = Enum.ScaleType.Crop, ZIndex = 45 })
+	Style.wide(self.bg)
 	-- 文字の うしろだけ 暗く
 	local function dark(size: UDim2, pos: UDim2, rot: number, a: number)
 		local d = new("Frame", { Size = size, Position = pos, BackgroundColor3 = rgb(5, 10, 26), BorderSizePixel = 0, ZIndex = 45 }, win)
+		Style.wide(d)
 		new("UIGradient", { Rotation = rot, Transparency = NumberSequence.new(a, 1) }, d)
 	end
 	dark(UDim2.fromScale(0.62, 1), UDim2.new(), 0, 0.12)
@@ -189,6 +192,7 @@ function PassUI:_build()
 	self:_live()
 	-- 本当に 買う？
 	local ask = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(6, 10, 26), BackgroundTransparency = 0.3, Visible = false, Active = true, ZIndex = 60 }, body)
+	Style.bleed(ask)
 	local box = new("Frame", { Size = UDim2.fromOffset(460, 300), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = NAVY, ZIndex = 61 }, ask)
 	corner(box, 14)
 	stroke(box, 4, MOON)

@@ -200,7 +200,7 @@ function Replay:_screen(): any
 	local root = new("TextButton", { Name = "Replay", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 28 }, self.ui.gui)
 	local S: any = { root = root, bars = {} }
 	for i = 0, 1 do
-		S.bars[i + 1] = new("Frame", { Size = UDim2.fromScale(1, 0.1), AnchorPoint = Vector2.new(0, i), Position = UDim2.fromScale(0, i), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 28 }, root)
+		S.bars[i + 1] = Style.wide(new("Frame", { Size = UDim2.fromScale(1, 0.1), AnchorPoint = Vector2.new(0, i), Position = UDim2.fromScale(0, i), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 28 }, root))
 	end
 	-- 左上：REPLAY（赤い 点が 点めつ）
 	local tag = new("Frame", { Size = UDim2.fromScale(0.3, 0.075), Position = UDim2.fromScale(0.05, 0.115), BackgroundTransparency = 1, ZIndex = 29 }, root)

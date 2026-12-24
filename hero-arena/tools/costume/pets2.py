@@ -117,10 +117,10 @@ elif who == 'dragon':
     B, B2, CR, GO, CW = C('2f9fa8'), C('1c6f80'), C('f7e6bd'), C('d9a23a'), C('f2dfb4'); NK = (0, 1.18, .02)
     def scale(P, f=8.0):   # うろこ（まるい 線）
         u, v = np.arctan2(P[:, 0], P[:, 2] + .001) * 5.5, P[:, 1] * f; r = np.floor(v); u = u + (r % 2) * .5; a = (u % 1) - .5; b = v - r; return (1 - sm(.03, .09, np.abs(np.hypot(a, b * .7) - .45))) * sm(.45, .65, noise(P, (3.2, 3.2, 3.2)))
-    def head(P): q = mir(P); return uni(.13, ell(q, (0, 1.68, .16), (.54, .48, .47)), ell(q, (0, 1.48, .5), (.4, .25, .34)), ell(q, (.3, 1.5, .32), (.26, .22, .28)), ell(q, (.12, 1.6, .75), (.1, .07, .08)))
+    def head(P): q = mir(P); return uni(.09, ell(q, (0, 1.69, .16), (.54, .48, .47)), ell(q, (0, 1.4, .46), (.41, .2, .32)), ell(q, (.3, 1.45, .3), (.26, .2, .27)), ell(q, (.11, 1.51, .7), (.09, .06, .07)))
     def headc(P, N):
-        x, y, z = P.T; g = mix(B, B2, scale(P) * .45); g = mix(g, C('62c7c4'), sm(.6, .85, noise(P, (4, 4, 4))) * .35); mo = 1.47 + .5 * np.abs(x) ** 1.6; jaw = sm(mo + .008, mo - .008, y) * sm(.1, .2, z); g = mix(g, CR, jaw); fr = sm(-.1, .1, N[:, 2])
-        g = mix(g, C('123c47'), (1 - sm(.012, .024, np.abs(y - mo))) * (z > .3) * sm(.46, .4, np.abs(x))); g = mix(g, C('124652'), disc(np.abs(x), y, .1, 1.615, .03, .02, .3) * (z > .75)); g = mix(g, C('fffdf0'), disc(x * 1.0, y, .24, 1.475, .03, .05, .2) * (z > .3) * (y < mo - .01)); g = mix(g, C('ff9a70'), disc(np.abs(x), y, .42, 1.6, .09, .045, .6) * fr * .45); return mix(g, C('124652'), line(np.abs(x), y, ((.16, 1.95), (.27, 1.99), (.38, 1.93)), .018) * F(N) * .7)
+        x, y, z = P.T; g = mix(B, B2, scale(P) * .45); g = mix(g, C('62c7c4'), sm(.6, .85, noise(P, (4, 4, 4))) * .35); mo = 1.385 + .5 * np.abs(x) ** 1.6; jaw = sm(mo + .008, mo - .008, y) * sm(.1, .2, z); g = mix(g, CR, jaw); fr = sm(-.1, .1, N[:, 2])
+        g = mix(g, C('123c47'), (1 - sm(.012, .024, np.abs(y - mo))) * (z > .3) * sm(.46, .4, np.abs(x))); g = mix(g, C('124652'), disc(np.abs(x), y, .1, 1.525, .03, .02, .3) * (z > .7)); g = mix(g, C('ff9a70'), disc(np.abs(x), y, .43, 1.55, .08, .042, .6) * fr * .45); return mix(g, C('124652'), line(np.abs(x), y, ((.2, 1.955), (.27, 1.975), (.34, 1.95)), .013) * F(N) * .45)
     H = solid('Head', head, headc, 2300, .035, NK, 'Body', 1.35)
     def horn(P):
         q = mir(P); d = curve(q, ((.27, 2.02, .08), (.37, 2.22, -.02), (.42, 2.42, -.02), (.4, 2.58, .1)), (.12, .095, .06, .008))
@@ -130,15 +130,40 @@ elif who == 'dragon':
     solid('Horns', horn, gold, 900, .025, NK, 'Head')
     def bat(s, h, up, bk, L, a0, a1, tips):   # とがった 先を つなぐ まく
         d = A(s * math.cos(bk) * math.cos(up), math.sin(up), -math.sin(bk) * math.cos(up)); e = A(-s * math.cos(bk) * math.sin(up), math.cos(up), math.sin(bk) * math.sin(up)); nn = np.cross(d, e)
-        def R(a): t = (a - a0) / (a1 - a0) * tips; k = t - math.floor(t); i = min(tips, math.floor(t)); ln = 1 - .13 * (t); return L * ln * (1 - .30 * math.sin(math.pi * k) ** .8)
+        def R(a): t = (a - a0) / (a1 - a0) * tips; k = t - math.floor(t); i = min(tips, math.floor(t)); ln = 1 - .13 * (t); return L * ln * (1 - .17 * math.sin(math.pi * k))
         def pl(x, y, th): r = math.hypot(x, y); return tuple(A(*h) + d * x + e * y + nn * (th + s * .16 * L * (r / L) ** 2))
         def cl(P, N):
             q = P - A(*h); x, y = q @ d, q @ e; r = np.hypot(x, y); a = np.arctan2(y, x); t = (a - a0) / (a1 - a0) * tips; k = np.abs(t - np.round(t)); b = 1 - sm(.024, .036, k / tips * abs(a1 - a0) * r); g = mix(CW, C('cfa874'), sm(.2, 1, r / L) * .35 + (1 - sm(.01, .02, np.abs(k - .25) / tips * abs(a1 - a0) * r)) * .25); return mix(g, B, np.maximum(b, sm(.1, .04, r)))
         return fan(h, R, a0, a1, pl, tips * 9, 6), cl
+    def wing(s, h, bk=.42, K=1.22):   # コウモリの つばさ：うで → 手首（ツメ）→ 3本の 指。あいだに まく（イラストの 形）
+        d, nn = A(s * math.cos(bk), 0, -math.sin(bk)), A(s * math.sin(bk), 0, math.cos(bk)); W = A(.46, .33); q2 = lambda a, c, b, t: a * (1 - t) ** 2 + 2 * c * t * (1 - t) + b * t * t
+        tips = [A(1.06, .02), A(.80, -.16), A(.46, -.29)]; bow = [A(.86, .30), A(.72, .10), A(.50, .02)]; T = np.linspace(0, 1, 10); root = A(.06, -.24)
+        fing = [np.array([q2(W, b, t, k) for k in T]) for t, b in zip(tips, bow)]; arm = np.array([q2(A(0, 0), A(.2, .30), W, k) for k in T]); side = np.array([q2(W, A(.22, .1), root, k) for k in T])
+        pl = lambda x, y, th: tuple(A(*h) + K * (d * x + A(0, 1, 0) * y + nn * (th - .10 * (x / .9) ** 2 + .05 * math.sin(min(1, max(0, x)) * 3)))); v, f = [], []; M = 8; cv = [*fing, side]
+        for u in (1, -1):
+            for n in range(4):
+                g0, g1 = (cv[n], cv[n + 1]) if n < 3 else (side, arm[::-1]); k = len(v)
+                for i in range(10):
+                    for m in range(M + 1):
+                        r, w = i / 9, m / M; p = g0[i] * (1 - w) + g1[i] * w; p = p + (W - p) * (.20 if n < 3 else 0) * math.sin(math.pi * w) * r ** 2; v.append(pl(p[0], p[1], u * .008))
+                for i in range(9):
+                    for m in range(M): q = (k + i * (M + 1) + m, k + (i + 1) * (M + 1) + m, k + (i + 1) * (M + 1) + m + 1, k + i * (M + 1) + m + 1); f.append(q if u * s > 0 else q[::-1])
+        def tube(L, r0, r1, bend=0):
+            k = len(v); n = len(L); z = [math.cos(j * math.pi / 3) for j in range(6)]; y = [math.sin(j * math.pi / 3) for j in range(6)]
+            for i, p in enumerate(L):
+                t = L[min(n - 1, i + 1)] - L[max(0, i - 1)]; t = t / np.linalg.norm(t); r = r0 + (r1 - r0) * i / (n - 1)
+                for j in range(6): v.append(pl(p[0] - t[1] * y[j] * r, p[1] + t[0] * y[j] * r, z[j] * r))
+            for i in range(n - 1):
+                for j in range(6): q = (k + i * 6 + j, k + i * 6 + (j + 1) % 6, k + i * 6 + 6 + (j + 1) % 6, k + i * 6 + 6 + j); f.append(q if s < 0 else q[::-1])
+        tube(arm, .062, .046); claw = np.array([q2(W + A(-.02, -.02), W + A(.0, .1), W + A(.07, .19), k) for k in np.linspace(0, 1, 7)]); tube(claw, .05, .004)
+        for g in fing: tube(g[::2], .036, .008)
+        def cl(P, N):
+            q = (P - A(*h)) / K; x, y = q @ d, q[:, 1]; X = np.stack([x, y], 1); far = lambda L: np.min([np.linalg.norm(X - p, axis=1) for p in L], axis=0); fine = lambda L: np.array([L[int(i)] * (1 - i % 1) + L[min(len(L) - 1, int(i) + 1)] * (i % 1) for i in np.linspace(0, len(L) - 1, 60)])
+            rr = np.linalg.norm(X - W, axis=1); b = np.maximum(1 - sm(.056, .066, far(fine(arm))), np.max([1 - sm(.040 - .026 * np.clip(rr / .65, 0, 1), .050 - .028 * np.clip(rr / .65, 0, 1), far(fine(g))) for g in fing], axis=0)); g = mix(CW, C('d9b27c'), sm(.15, .6, rr) * .45); g = mix(g, C('c79c64'), (1 - sm(.006, .014, far(fine(side)))) * .5); g = mix(g, B, b)
+            return mix(g, GO, (y > W[1] + .045) * (1 - sm(.05, .06, far(fine(claw)))))
+        return v, f, cl
     for s, a in ((1, 'L'), (-1, 'R')):
-        h = (s * .22, 1.02, -.26); (v, f), cl = bat(s, h, 0, .45, 1.15, .95, -.75, 4)
-        if s < 0: f = [q[::-1] for q in f]
-        mesh('Wing' + a, v, f, cl, h, 'Body', 1.1); h = (s * .47, 1.7, .08); (v, f), cl = bat(s, h, 0, .5, .46, .85, -.6, 3)
+        h = (s * .2, 1.0, -.26); v, f, cl = wing(s, h); mesh('Wing' + a, v, f, cl, h, 'Body', 1.1); h = (s * .47, 1.7, .08); (v, f), cl = bat(s, h, 0, .5, .46, .85, -.6, 3)
         if s < 0: f = [q[::-1] for q in f]
         mesh('EarFin' + a, v, f, cl, h, 'Head', 1.1)
         am = lambda P, s=s: (lambda q: uni(.05, curve(q, ((.32, 1.0, .02), (.5, .8, .06), (.44, .62, .26)), (.13, .11, .085)), ell(q, (.42, .6, .3), (.1, .085, .1))))(P * A(s, 1, 1)); solid('Arm' + a, am, lambda P, N, s=s: mix(B, B2, scale(P, 10) * .4), 420, .03, (s * .32, 1.0, .02), 'Body')
@@ -157,9 +182,14 @@ elif who == 'dragon':
     TL = np.array(spline(((0, .45, -.28), (0, .28, -.65), (0, .3, -1.05), (0, .6, -1.35), (0, .98, -1.4)), 6)); TR = np.array([q[0] for q in spline([(k, 0, 0) for k in (.23, .18, .14, .09, .03)], 6)])
     def tailc(P, N): d = np.array([np.linalg.norm(P - k, axis=1) - r for k, r in zip(TL, TR)]); o = d.min(0); g = mix(mix(B, B2, sm(.6, .8, np.sin(P[:, 2] * 34) * .5 + .5) * .3), CR, sm(-.35, -.7, N[:, 1]) * sm(.1, .2, -P[:, 2])); return np.where((o > .035)[:, None], GO, g)
     solid('Tail', tail, tailc, 1000, .03, (0, .45, -.25), 'Body')
-    def cry(P, k=1): q = np.abs(P - A(0, .98, .335)); return np.maximum(q[:, 0] * .8 + q[:, 1] * .42 + q[:, 2] * .6 - 0.105 * k, np.maximum(q[:, 0] - 0.105 * k, q[:, 2] - .07 * k))
-    solid('Crystal_N', cry, None, 160, .014, NK, 'Body', neon=True, ao=False)
-    face(H, [(.255, 1.76, .12, .15), (-.255, 1.76, .12, .15)], NK, 'Head', EB, eye('f4b52c', '8a4c08'), wide=.125); build(out, who, '9fe8ff')
+    # むねの 宝石：金の わくに はめた 六角の 青い 石（あごから はなす。しずくに 見えない ように）
+    GY, GZ = .80, .385; hexd = lambda P, w, h: (lambda x, y: np.maximum(x - w, (x * h * .42 + y * w - w * h) / math.hypot(h * .42, w)))(np.abs(P[:, 0]), np.abs(P[:, 1] - GY))
+    solid('Bezel', lambda P: np.maximum(hexd(P, .125, .175), np.abs(P[:, 2] - GZ) - .035), lambda P, N: mix(GO, C('ffe9a0'), sm(.2, .9, N[:, 1])), 260, .012, NK, 'Body', 1.3, ao=False)
+    def gem(P): e = hexd(P, .092, .138); return np.maximum(e, (P[:, 2] - GZ - .07) * .8 + np.maximum(e + .045, 0) * .75)
+    def gemc(P, N):
+        x, y = P[:, 0], P[:, 1] - GY; e = hexd(P, .092, .138); t = sm(-.043, -.047, e); a = np.arctan2(y, x); g = mix(C('1f6fd0'), C('5cc4ff'), (np.floor((a + 7) / (np.pi / 3)) % 2)); g = mix(g, C('0f4fa8'), sm(.0, -.1, y) * .45); g = mix(g, mix(C('49b4ff'), C('c9f3ff'), sm(-.06, .08, y + x * .6)), t); return mix(g, C('ffffff'), disc(x, y, -.03, .055, .016, .022, .3))
+    solid('Crystal', lambda P: np.maximum(gem(P), GZ - .06 - P[:, 2]), gemc, 260, .010, NK, 'Body', 2.2, ao=False)
+    face(H, [(.255, 1.73, .12, .145), (-.255, 1.73, .12, .145)], NK, 'Head', EB, eye('f4b52c', '8a4c08'), wide=.125, tilt=.25); build(out, who, '9fe8ff')
 elif who == 'fire':
     O, R, Y, W = C('ff8a1e'), C('e2351a'), C('ffd23c'), C('fff3a0'); NK = (0, .9, 0)
     BD = lambda P: su(ell(P, (0, .98, 0), (.66, .7, .58)), ell(P, (0, 1.4, 0), (.46, .46, .42)), .2)

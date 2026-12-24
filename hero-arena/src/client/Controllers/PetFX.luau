@@ -28,7 +28,7 @@ local KIND: { [string]: any } = {
 	rabbit = { T = 0.36, hop = 1.25, lie = 0.26, size = 0.95 },
 	fire = { fly = 0.55, rest = 0.4, bit = "HandFireL", size = 0.85 },
 	bee = { fly = 1.05, rest = 0.75, bit = "Honey", size = 0.85 },
-	dragon = { fly = 1.25, rest = 0, bit = "Crystal_N", size = 0.92 },
+	dragon = { fly = 1.25, rest = 0, bit = "Crystal", size = 0.92 },
 }
 PetFX.KIND = KIND
 

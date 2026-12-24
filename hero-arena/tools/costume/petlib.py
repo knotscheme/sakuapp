@@ -67,7 +67,7 @@ def fan(hinge, R, a0, a1, place, n=26, m=7, th=.014):
         for i in range(n):
             for j in range(m): q = (k + i * (m + 1) + j, k + i * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j + 1, k + (i + 1) * (m + 1) + j); f.append(q if s > 0 else q[::-1])
     return v, f
-def face(sdf, L, hinge, up, box, cols, wide=.13, arc=.07, ey=0, low=.0):
+def face(sdf, L, hinge, up, box, cols, wide=.13, arc=.07, ey=0, low=.0, tilt=None):
     """目：L = [(cx, cy, rx, ry)]。Eyes / Happy / Sleep。cols(x, y, しるし) → 色（x, y は 目の 中の -1..1）"""
     def front(x, y):
         z = np.full(len(x), 1.9)
@@ -77,7 +77,10 @@ def face(sdf, L, hinge, up, box, cols, wide=.13, arc=.07, ey=0, low=.0):
     for n, (cx, cy, rx, ry) in enumerate(L):
         k = len(v); N, M = 28, 7; a = np.linspace(0, 2 * np.pi, N, False); X, Y, B = [cx], [cy], [0]
         for j in range(1, M + 1): s = math.sin(math.pi / 2 * j / M); X += list(cx + rx * s * np.cos(a)); Y += list(cy + ry * s * np.sin(a)); B += [s] * N
-        X, Y, B = map(np.array, (X, Y, B)); z = front(X, Y) + .004 + .032 * np.sqrt(1 - B ** 2); v += list(np.stack([X, Y, z], 1))
+        X, Y, B = map(np.array, (X, Y, B)); z = front(X, Y)
+        if tilt is not None:   # 坂に そって のびない ように、平らな 丸い 目に する（かたむきは tilt まで）
+            M3 = np.stack([X - cx, Y - cy, np.ones(len(X))], 1); q = np.linalg.lstsq(M3, z, rcond=None)[0]; q[1] = np.clip(q[1], -tilt, tilt); pl = M3 @ q; z = pl + np.quantile(z - pl, .8)
+        z = z + .004 + .032 * np.sqrt(1 - B ** 2); v += list(np.stack([X, Y, z], 1))
         w = (box[2] - box[0]) / len(L); uv += [(box[0] + w * (n + .5 + .47 * (x - cx) / rx), box[1] + (box[3] - box[1]) * (.5 + .47 * (y - cy) / ry)) for x, y in zip(X, Y)]
         for i in range(N): f.append((k, k + 1 + i, k + 1 + (i + 1) % N)); f += [(k + 1 + (j - 1) * N + i, k + 1 + j * N + i, k + 1 + j * N + (i + 1) % N, k + 1 + (j - 1) * N + (i + 1) % N) for j in range(1, M)]
     def eyec(P, N):

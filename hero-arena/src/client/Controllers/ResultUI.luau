@@ -35,12 +35,14 @@ end
 
 function ResultUI.new(ui: any)
 	local self: any = setmetatable({ ui = ui }, ResultUI)
-	local root = new("TextButton", { Name = "Results", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ClipsDescendants = true, ZIndex = 30 }, ui.gui)
+	local root = new("TextButton", { Name = "Results", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 }, ui.gui)
 	self.root = root
 	-- 暗く：まん中は うすく（ステージと 本人が 見える）
 	self.shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(6, 8, 22), BorderSizePixel = 0, ZIndex = 30 }, root)
+	Style.wide(self.shade)
 	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.35, 0.72), NumberSequenceKeypoint.new(0.7, 0.4), NumberSequenceKeypoint.new(1, 0.2) }) }, self.shade)
 	local top = new("Frame", { Size = UDim2.new(1, 0, 0.62, 0), BackgroundColor3 = rgb(6, 8, 22), BorderSizePixel = 0, ZIndex = 30 }, root)
+	Style.wide(top)
 	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0.35, 1) }, top)
 	-- 本人が いない とき（落ちた あと など）の 絵
 	self.pic = image(root, "", { Size = UDim2.fromScale(0.46, 0.46), SizeConstraint = Enum.SizeConstraint.RelativeYY, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(HEAD, 0.97), ScaleType = Enum.ScaleType.Fit, ZIndex = 31 })

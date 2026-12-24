@@ -132,6 +132,7 @@ function UI.new(ctx: any)
 	self.rooms = {} :: { any }
 	self.myRoom = nil :: any
 	self.gui = new("ScreenGui", { Name = "HeroUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+	self.gui.ClipToDeviceSafeArea = false -- 暗い 幕や 帯は 切り欠きの ところまで（Style.wide / bleed）
 	self.top = math.max(GuiService.TopbarInset.Max.Y, 58) + 6
 	self:_buildTop()
 	self:_buildMenu()
@@ -530,6 +531,7 @@ function UI:_buildMenu()
 
 	-------------------------------------------------- スマホの 画面（ひらくと 下から すっと 出る）
 	local shade = new("TextButton", { Name = "PhoneShade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
+	Style.wide(shade)
 	local phone = new("Frame", { Name = "Phone", Size = UDim2.fromOffset(340, 618), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = rgb(18, 12, 28), Visible = false, ZIndex = 61 }, self.gui)
 	corner(phone, 44)
 	stroke(phone, 5)
@@ -3075,8 +3077,10 @@ function UI:_buildStory()
 
 	-- かいわの パネル（画面の 下）
 	local talk = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 70 }, self.gui)
+	Style.bleed(talk)
 	-- 画面 ぜんたいに その 編の イラスト（ロビーを かくして 物語の 場面に）
 	local scene = image(talk, "", { Name = "SceneBg", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageColor3 = rgb(200, 190, 215), Visible = false, ZIndex = 70 })
+	Style.wide(scene)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.55, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, rgb(90, 80, 110)) }) }, scene)
 	local panel = new("Frame", { Size = UDim2.fromOffset(820, 200), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), BackgroundColor3 = Style.PANEL, ZIndex = 71 }, talk)
 	corner(panel, 16)
@@ -3125,6 +3129,7 @@ function UI:_buildStory()
 
 	-- なかまが ふえた！
 	local un = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.25, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 80 }, self.gui)
+	Style.bleed(un)
 	local card = new("Frame", { Size = UDim2.fromOffset(420, 360), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 81 }, un)
 	local usc = autoScale(card, 480, 0.5, 1.2)
 	local rays = image(card, Art.UI.ic.star, { Size = UDim2.fromOffset(520, 520), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), ImageTransparency = 0.3, ZIndex = 81 })
@@ -4052,7 +4057,8 @@ function UI:_tickPower()
 		y = 66 + 64 * raid.barScale.Scale + 10
 	end
 	p.fr.Position = UDim2.new(0.5, 0, 0, y)
-	p.fr.Visible = not self.results.Visible
+	local rep = self.ctx.replay
+	p.fr.Visible = not self.results.Visible and not (type(rep) == "table" and rep.playing)
 	p.n.Text = tostring(math.min(JobConfig.Ult.PowerTime, math.ceil(left)))
 	p.bar.Size = UDim2.fromScale(math.clamp(left / JobConfig.Ult.PowerTime, 0, 1), 1)
 end
@@ -4452,6 +4458,7 @@ function UI:_buildQuit()
 
 	-- たしかめる まど（まん中）
 	local dim = new("TextButton", { Name = "QuitAsk", Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
+	Style.bleed(dim)
 	local box = new("Frame", { Size = UDim2.fromOffset(440, 230), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, ZIndex = 61 }, dim)
 	corner(box, 18)
 	stroke(box, 5)

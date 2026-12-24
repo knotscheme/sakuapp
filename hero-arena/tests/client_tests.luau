@@ -2583,6 +2583,29 @@ try("art preload order", function()
 	im:Destroy()
 end)
 -- ペット（ミニスライム）：ついて くる・足場の ないところ・しぐさ・あとかたづけ
+try("dark covers reach the screen edges", function()
+	-- スマホの 切り欠き（左右 50〜60）まで 黒い 帯や 幕が とどく
+	assert(ui.gui.ClipToDeviceSafeArea == false, "clips to the safe area")
+	local W = ui.gui.AbsoluteSize.X
+	local rep = __req("Replay").new({}, ui)
+	local S = rep:_screen()
+	local list = { results = ui.res.shade, bar1 = S.bars[1], bar2 = S.bars[2], pass = ui.pass.bg, phone = ui.gui:FindFirstChild("PhoneShade") }
+	for k, f in list do
+		local x, w = f.AbsolutePosition.X - ui.gui.AbsolutePosition.X, f.AbsoluteSize.X
+		assert(x <= -100 and x + w >= W + 100, k .. " " .. x .. " " .. w)
+		local p = f.Parent
+		while p:IsA("GuiObject") do
+			assert(not p.ClipsDescendants, k .. " clipped")
+			p = p.Parent
+		end
+	end
+	local n = 0
+	for _, d in ui.gui:GetDescendants() do
+		n += d.Name == "Edge" and 1 or 0
+	end
+	assert(n >= 8, "edges " .. n)
+	S.root:Destroy()
+end)
 try("pet follows its owner", function()
 	local P, CS = __req("PetFX"), game:GetService("CollectionService")
 	P.clear()
