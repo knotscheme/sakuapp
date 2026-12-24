@@ -79,13 +79,14 @@ def g_duck(K):
     z = front(0, 1.6); K.ball(HEAD, (0, 1.6, z - .05), (.36, .1, .27), ora, 'plush', rot=(-8, 0, 0), u=26, v=14); K.ball(HEAD, (0, 1.66, z + .0), (.18, .12, .19), ora, 'plush', u=20, v=12)
     K.ball(HEAD, (0, 1.52, z - .01), (.26, .07, .21), OR2, 'plush', u=20, v=10)
     eye(K, .6, 1.7, .1); cheek(K, .82, 1.47, front(.82, 1.47) + .02, .16, 46)
-    for x, h, b in ((0, .34, -.14), (.1, .22, -.08), (-.1, .24, -.1)): K.tube(HEAD, [(x * .5, 2.86, .06), (x * 1.3, 2.93 + h * .5, .1), (x * 1.9, 2.93 + h * .86, .05), (x * 2, 2.93 + h, .05 + b)], [.13, .12, .09, .03], yel, 'plush', seg=10)
+    for x, h, b in ((0, .4, -.1), (.13, .27, .0), (-.13, .29, -.03)):
+        P = [V((x * .4, 2.84, .06)).lerp(V((x * 2, 2.92 + h, .08 + b)), t) + V((0, 0, .12 * math.sin(t * 3.14))) for t in [i / 9 for i in range(10)]]; K.tube(HEAD, P, [.12 * max(0, 1 - (i / 9) ** 3) ** .5 + .012 for i in range(10)], yel, 'plush', seg=12)
     plump(K, yel)
     for s in (1, -1): K.ball(CHEST, (s * .25, .66, -1.02), (.25, .18, .12), SK, 'plush', rot=(0, s * -14, s * 16), u=16, v=10)
     K.ball(CHEST, (0, .66, -1.07), (.1, .11, .1), rgb('3b96d0'), 'plush')
-    # しっぽ：ぷりっと 上むき
-    K.ball(HIP, (0, -.82, .98), (.5, .4, .42), yel, 'plush', rot=(-20, 0, 0))
-    for x, h in ((0, .46), (.2, .3), (-.2, .3)): K.tube(HIP, [(x, -.8, 1.05), (x * 1.3, -.66 + h * .4, 1.34), (x * 1.5, -.7 + h, 1.46), (x * 1.5, -.62 + h * 1.25, 1.42)], [.26, .22, .14, .05], yel, 'plush', seg=10)
+    # しっぽ：ぷりっと 上むきの しずく 1つ（からだから なめらかに 生える）
+    B = [V((0, -1.08, .8)), V((0, -1.12, 1.55)), V((0, -.5, 1.62))]; P = [B[0] * (1 - t) ** 2 + B[1] * 2 * t * (1 - t) + B[2] * t * t for t in [i / 14 for i in range(15)]]
+    K.tube(HIP, P, [.44 * max(.0, 1 - (i / 14) ** 2.2) ** .62 + .02 for i in range(15)], yel, 'plush', seg=22)
     paddle(K, ora)
 
 
@@ -100,12 +101,10 @@ def duck(K):
     # くびの 赤い リボンと 金の すず
     P = [(math.cos(t) * 1.09, .7 + .07 * math.sin(t), math.sin(t) * 1.02) for t in [i / 40 * math.tau for i in range(41)]]; K.tube(CHEST, P, .075, soft(RD2, RD), 'plush', seg=8)
     K.ball(CHEST, (0, .52, -1.09), .15, BE, 'metal'); K.box(CHEST, (0, .48, -1.235), (.18, .03, .04), BK, 'skin', bevel=.01)
-    # せなかの ファスナー
-    b = K.surf(CHEST, 0); K.vein(CHEST, [(0, .6, 1.1), (0, .3, 1.2), (0, -.2, 1.3), (0, -.9, 1.3)], .045, rgb('b4b8c0'), neon=False, bvh=b, lift=.0, kind='metal', taper=False)
-    # しっぽ：まるい 羽が ふんわり
-    for x, h, l, c in ((0, 1.25, .62, RD), (.3, .98, .7, rgb('2f9be0')), (-.3, .98, .7, rgb('2f9be0')), (.5, .58, .72, BE), (-.5, .58, .72, BE)):
-        P = [V((x * .3, -.85, .9)).lerp(V((x * 1.5, -.85 + h, .95 + l)), t / 7) + V((0, .16 * math.sin(t / 7 * 3.14), .1 * math.sin(t / 7 * 3.14))) for t in range(8)]
-        K.tube(HIP, P, [.16, .2, .24, .27, .28, .25, .18, .05], soft(tuple(v * .62 for v in c), c), 'plush', seg=12, flatz=.62)
+    # しっぽ：ふっくらした おしりから 丸い 羽が おうぎに ひらく
+    K.ball(HIP, (0, -1.0, 1.02), (.56, .46, .42), whi, 'plush', rot=(-24, 0, 0), u=24, v=16)
+    for a, l, z, c in ((0, 1.0, .0, RD), (34, .92, .05, rgb('2f9be0')), (-34, .92, .05, rgb('2f9be0')), (66, .8, .1, BE), (-66, .8, .1, BE)):
+        q = math.radians(a); K.ball(HIP, (math.sin(q) * l * .55, -.92 + math.cos(q) * l * .62, 1.32 + z + math.cos(q) * .16), (.25, l * .6, .15), soft(tuple(v * .72 for v in c), c), 'plush', rot=(16, 0, -a), u=20, v=16)
     paddle(K, soft(OR, BE), .92)
 
 
