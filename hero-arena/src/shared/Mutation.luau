@@ -675,7 +675,7 @@ Mutation.IDLE = {
 	melody = {
 		add = true,
 		carry = { RS = true, RE = true },
-		stand = { RT = { 0, -12, 0 }, W = { 2, -6, 0 }, N = { 0, 16, 0 }, RS = { 16, 0, 10 }, LS = { 10, 0, -22 }, RE = { 84, 0, 0 }, LE = { 62, 0, 0 }, RH = { 6, 0, 6 }, LH = { -8, 0, -8 }, RK = { -10, 0, 0 }, LK = { -10, 0, 0 }, RA = { 4, 0, -6 }, LA = { 18, 0, 8 } },
+		stand = { RT = { 0, -12, 0 }, W = { 2, -6, 0 }, N = { 0, 16, 0 }, RS = { 16, 0, 10 }, LS = { 10, 0, -22 }, RE = { 112, 0, 0 }, LE = { 62, 0, 0 }, RH = { 6, 0, 6 }, LH = { -8, 0, -8 }, RK = { -10, 0, 0 }, LK = { -10, 0, 0 }, RA = { 4, 0, -6 }, LA = { 18, 0, 8 } },
 	},
 	-- パピヨン：すこし うかび、レイピアを 前に、左手は うしろへ ひらく
 	papillon = {
@@ -1163,7 +1163,7 @@ local function arms(m: Model, char: Model, job: string, k: number, evo: any)
 			end
 		end
 	end
-	hold(A.Name, "RightHand", CFrame.new(0, -0.1 * k, 0) * CFrame.Angles(math.rad(-150), 0, 0), k * A.K)
+	hold(A.Name, "RightHand", CFrame.new(0, -0.1 * k, 0) * CFrame.Angles(math.rad(-168), 0, 0), k * A.K)
 	if A.Off then
 		hold(A.Off, "LeftLowerArm", CFrame.new(-0.42 * k, -0.24 * k, 0) * CFrame.Angles(0, math.rad(90), 0), k)
 	end
