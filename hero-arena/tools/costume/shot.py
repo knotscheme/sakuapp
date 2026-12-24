@@ -10,7 +10,7 @@ for s in ('Right', 'Left'): PAR[s + 'Wing'] = 'UpperTorso'
 # かまえの かくど（X, Y, Z 度）
 P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {'RightUpperArm': (4, 0, 14), 'LeftUpperArm': (4, 0, -14)} if name.rstrip('2') in ('melody', 'papillon', 'mirror') else {}
 # ほそい 体の 女の子：おやがわの 関節・この がわの 関節（Mutation.SLIM と おなじ）
-SLIM = {'RightUpperArm': ((.5, .86, 0), (1.46, .82, 0)), 'RightUpperLeg': ((.235, -.95, 0), (.5, -.95, 0))} if name.rstrip('2') in ('melody', 'papillon', 'mirror') else {}
+SLIM = {'RightUpperArm': ((.62, .86, 0), (1.46, .82, 0)), 'RightUpperLeg': ((.31, -.95, 0), (.5, -.95, 0))} if name.rstrip('2') in ('melody', 'papillon', 'mirror') else {}
 def mat(p):
     if not p: return Matrix()
     j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1
@@ -21,6 +21,12 @@ for q in json.load(open(f'{d}/{name}.json'))['pieces']:
     o = bpy.data.objects[q['name']]
     if q['part'].startswith('Planet'): i = int(q['part'][6]); a = i * 2.1; o.matrix_world = Q @ Matrix.Translation((math.cos(a) * 2.2, .3 + (i - 2) * .6, math.sin(a) * 2.2)) @ Q.inverted()
     else: o.matrix_world = Q @ mat(q['part']) @ Q.inverted()
+# 武器を もたせる: ARMS='melodyfx:Spear'（みぎ手）,'mirrorfx:Shield'（ひだり うで）
+for w_ in filter(None, os.environ.get('ARMS', '').split(',')):
+    fx, pn = w_.split(':'); L_ = [q for q in json.load(open(f'{d}/{fx}.json'))['pieces'] if q['part'] == pn]
+    with bpy.data.libraries.load(f'{d}/{fx}.blend') as (A_, B_): B_.objects = [q['name'] for q in L_]
+    h = float(os.environ.get('WK', 1.0)); M_ = mat('LeftLowerArm') @ Matrix.Translation((-1.78, -.5, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') if 'Shield' in pn else mat('RightHand') @ Matrix.Translation((1.5, -.95, 0)) @ Matrix.Rotation(math.radians(-90 + float(os.environ.get('WA', 14))), 4, 'X')
+    for o in B_.objects: bpy.context.collection.objects.link(o); o.matrix_world = Q @ M_ @ Matrix.Scale(h, 4) @ Q.inverted()
 # 見本の アバター（手と 足は 装備に おきかわる）
 if name.startswith('g_'):
     goo = name == 'g_slime'; m = {}

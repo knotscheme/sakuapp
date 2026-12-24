@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri, girls
 evo.EVO.update(evo2.EVO2)
-chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS)
+chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); chars.ALL.update(girls2.GIRLS2)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
@@ -14,8 +14,11 @@ sc = bpy.context.scene
 # ---------------------------------------------------------------- しつかん
 def facemat(kind):
     '''正面から 顔の 絵を うつす（よこ・うしろは はだの 色）。girlface.py の 絵'''
-    import girlface
-    k = kind[5:]; f = f'{out}/face_{k}.png'; girlface.draw(f, girlface.FACES[k]); m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    import girlface, wingart
+    k = kind[5:]; f = f'{out}/face_{k}.png'
+    if kind.startswith('wing:'): wingart.draw(f, k[0], k[2:])
+    else: girlface.draw(f, girlface.FACES[k])
+    m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     # 頂点の 色に 絵の いち（x, y）と 正面の つよさ を 入れて ある
     a = N.new('ShaderNodeAttribute'); a.attribute_name = 'Col'; sp = N.new('ShaderNodeSeparateColor'); L.new(a.outputs[0], sp.inputs[0]); cb = N.new('ShaderNodeCombineXYZ'); L.new(sp.outputs[0], cb.inputs[0]); L.new(sp.outputs[1], cb.inputs[1])
     t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f); t.extension = 'EXTEND'; t.interpolation = 'Cubic'; L.new(cb.outputs[0], t.inputs[0]); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs[0]); mx.inputs[6].default_value = (*rgb('fad0b8'), 1); L.new(t.outputs[0], mx.inputs[7])
@@ -23,7 +26,7 @@ def facemat(kind):
 
 
 def material(kind):
-    if kind.startswith('face:'): return facemat(kind)
+    if kind[:5] in ('face:', 'wing:'): return facemat(kind)
     m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     def n(t, **k):
         x = N.new(t)
@@ -63,14 +66,22 @@ def material(kind):
     elif kind == 'star':
         nb = noise(1.7, 5, rough=.62); col = mul(col, tex(nb, .35, 1.7)); v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 7; L.new(tc, v.inputs['Vector']); s = math_('SUBTRACT', 1, math_('MULTIPLY', v.outputs['Distance'], 13), True); col = addc(col, (.75, .9, 1), s)
         v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 15; L.new(tc, v.inputs['Vector']); col = addc(col, (.8, .6, 1), math_('SUBTRACT', .8, math_('MULTIPLY', v.outputs['Distance'], 12), True)); col = addc(col, (.5, .12, .75), math_('MULTIPLY', math_('SUBTRACT', nb, .52, True), 2.4, True))
+    if kind in ('chrome', 'chromef'):   # 鏡の 体：地平線の うつりこみ
+        rf = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], rf.inputs[0]); rf.inputs[1].default_value = (.12, .9, -.42); rp = n('ShaderNodeValToRGB'); cr = rp.color_ramp; L.new(math_('ADD', math_('MULTIPLY', rf.outputs['Value'], .5), math_('ADD', .5, math_('MULTIPLY', math_('SUBTRACT', noise(1.6, 1), .5), .07 if kind == 'chrome' else 0))), rp.inputs[0])
+        E_ = [(0, '5a6474'), (.3, 'a4b0c0'), (.42, 'd4dde6'), (.48, '4a5464'), (.55, '7f8c9e'), (.62, 'eef4fa'), (.8, 'c2ceda'), (.93, 'ffffff')]
+        if kind == 'chromef': E_ = [(0, '9aa6b8'), (.2, 'c4cedb'), (.4, 'dfe6ee'), (.55, 'cfd8e4'), (.72, 'e6edf5'), (.8, 'f6faff'), (.86, 'd6dfea'), (.95, 'ffffff')]
+        for i, (q, h) in enumerate(E_):
+            e_ = cr.elements[i] if i < 2 else cr.elements.new(q); e_.position = q; e_.color = (*rgb(h), 1)
+        x = n('ShaderNodeVectorMath', operation='MULTIPLY'); L.new(col, x.inputs[0]); L.new(rp.outputs[0], x.inputs[1]); col = x.outputs[0]
+        ir = n('ShaderNodeValToRGB'); L.new(noise(1.4, 1), ir.inputs[0]); ir.color_ramp.elements[0].color = (*rgb('b8c8ff'), 1); ir.color_ramp.elements[1].color = (*rgb('ffd8ec'), 1); ir.color_ramp.elements[0].position = .4; ir.color_ramp.elements[1].position = .62; e_ = ir.color_ramp.elements.new(.5); e_.color = (*rgb('d4fff0'), 1); x = n('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); x.inputs[0].default_value = .28; L.new(col, x.inputs[6]); L.new(ir.outputs[0], x.inputs[7]); col = x.outputs[2]
     if kind in ('gloss', 'gold', 'hair'):
         rf = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], rf.inputs[0]); rf.inputs[1].default_value = (.28, .62, -.73); g_ = rf.outputs['Value']
         hard = math_('MULTIPLY', math_('SUBTRACT', g_, {'gloss': .9, 'gold': .86, 'hair': .93}[kind], True), {'gloss': 12, 'gold': 8, 'hair': 3}[kind], True); r2 = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], r2.inputs[0]); r2.inputs[1].default_value = (-.75, -.35, .55); rim_ = math_('MULTIPLY', math_('SUBTRACT', r2.outputs['Value'], .72, True), 2.6, True)
         dark = math_('ADD', math_('MULTIPLY', math_('ADD', g_, .5, True), .5), .58); col = mul(col, dark); col = addc(col, {'gloss': (.62, .66, .78), 'gold': (1, .86, .5), 'hair': (.5, .42, .34)}[kind], math_('MULTIPLY', hard, {'gloss': .8, 'gold': .85, 'hair': .22}[kind])); col = addc(col, (.25, .3, .45), math_('MULTIPLY', rim_, .5 if kind == 'gloss' else .2))
     if kind != 'flame':
         # すきまの かげ（インクっぽく こく）＋ ふちの ひかり
-        ao = n('ShaderNodeAmbientOcclusion', samples=8, only_local=False); ao.inputs['Distance'].default_value = .34; a = math_('POWER', ao.outputs['AO'], {'goo': .9, 'crystal': .9, 'hair': .28, 'clean': .55, 'gloss': 1.0, 'gold': .9}.get(kind, 1.5)); col = mul(col, math_('ADD', math_('MULTIPLY', a, .5 if kind == 'hair' else .86), .5 if kind == 'hair' else .14))
-        bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .035; d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1]); e = math_('MULTIPLY', math_('SUBTRACT', .985, d.outputs['Value'], True), {'metal': 3.2, 'rock': 2.6, 'crystal': 3.4, 'gem': 3, 'gloss': 2.2, 'gold': 2.6, 'hair': 0, 'clean': 0}.get(kind, 1.2), True); e = math_('MULTIPLY', e, ao.outputs['AO']); col = addc(col, {'crystal': (1, 1, 1), 'gem': (1, .95, .7), 'rock': (.62, .52, .4)}.get(kind, (.75, .8, .9)), math_('MULTIPLY', e, .5))
+        ao = n('ShaderNodeAmbientOcclusion', samples=8, only_local=False); ao.inputs['Distance'].default_value = .34; a = math_('POWER', ao.outputs['AO'], {'goo': .9, 'crystal': .9, 'hair': .28, 'clean': .55, 'gloss': 1.0, 'gold': .9, 'chrome': .8}.get(kind, 1.5)); col = mul(col, math_('ADD', math_('MULTIPLY', a, .5 if kind == 'hair' else .86), .5 if kind == 'hair' else .14))
+        bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .035; d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1]); e = math_('MULTIPLY', math_('SUBTRACT', .985, d.outputs['Value'], True), {'metal': 3.2, 'rock': 2.6, 'crystal': 3.4, 'gem': 3, 'gloss': 2.2, 'chrome': 2.6, 'gold': 2.6, 'hair': 0, 'clean': 0}.get(kind, 1.2), True); e = math_('MULTIPLY', e, ao.outputs['AO']); col = addc(col, {'crystal': (1, 1, 1), 'gem': (1, .95, .7), 'rock': (.62, .52, .4)}.get(kind, (.75, .8, .9)), math_('MULTIPLY', e, .5))
     if kind == 'gloss':   # まるみに そう 白い おび（エナメルの つや）
         r3 = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], r3.inputs[0]); r3.inputs[1].default_value = (.72, .2, -.66); bd = math_('MULTIPLY', math_('SUBTRACT', 1, math_('MULTIPLY', math_('ABSOLUTE', math_('SUBTRACT', r3.outputs['Value'], .8)), 14), True), .34); col = addc(col, (.5, .56, .72), bd)
     em = n('ShaderNodeEmission'); L.new(col, em.inputs[0]); o = n('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); return m
