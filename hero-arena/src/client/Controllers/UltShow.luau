@@ -68,14 +68,14 @@ local function linger(p: BasePart, tr: number, hold: number, size: Vector3?)
 	Debris:AddItem(p, hold + 0.6)
 	return p
 end
-local function backdrop(c: Vector3, col: { Color3 }, t: number)
+local function backdrop(c: Vector3, col: { Color3 }, t: number, light: boolean?)
 	local p = part(V(150, 90, 0.2), CN(c + V(0, 4, -13)), col[3], nil, MAT.SmoothPlastic)
 	p.Transparency = 1
 	tw(p, 0.2, { Transparency = 0.12 }, ES.Quad)
 	task.delay(t, fade, p, 0.45, {})
 	Debris:AddItem(p, t + 0.6)
 	-- うしろで ゆっくり まわる 光の すじ（集中線）
-	for i = 1, 18 do
+	for i = 1, light and 0 or 18 do
 		local a = i * 20 + r1() * 6
 		local w = i % 3 == 0 and 3.4 or 1.5
 		local len = 46
@@ -170,7 +170,7 @@ local function moon(c: Vector3, d: number, col: Color3, hold: number)
 end
 
 ------------------------------------------------------------ タイプごと：emblem（うしろの 決め絵）・beat（だんごと）・sig（とどめ）
-type Sig = { emblem: (Vector3, Vector3, number, number, { Color3 }) -> (), beat: (Vector3, Vector3, number, number, { Color3 }) -> (), sig: (Vector3, Vector3, number, { Color3 }) -> (), at: number? }
+type Sig = { emblem: (Vector3, Vector3, number, number, { Color3 }) -> (), beat: (Vector3, Vector3, number, number, { Color3 }) -> (), sig: (Vector3, Vector3, number, { Color3 }) -> (), at: number?, light: boolean? }
 local T: { [string]: Sig } = {}
 
 -- 満月を 三本の ツメが きりさく
@@ -624,8 +624,11 @@ function Show.pre(fx: string, m: Model?, b: Vector3, f: number, t: number)
 		return
 	end
 	local g = K.ground(m, b)
-	backdrop(b, c, t + BACK - 0.4)
+	backdrop(b, c, t + BACK - 0.4, s.light)
 	s.emblem(b, g, f, t + BACK - 0.5, c)
+	if s.light then
+		return
+	end
 	crown(b, 12, 10, 1.1, c[1], c[2], 0.35, -0.8)
 	task.delay(t * 0.8, function()
 		halo(b, 3, 30, c[1], 0.45)
@@ -638,6 +641,9 @@ function Show.wave(fx: string, m: Model?, b: Vector3, f: number, i: number)
 		return
 	end
 	s.beat(b, K.ground(m, b), f, i, c)
+	if s.light then
+		return
+	end
 	halo(b + V(f * 2, 0, -1), 5, 20 + i * 3, i % 2 == 0 and c[1] or c[2], 0.3)
 	crown(b + V(f * 2, 0, 0), 7, 8 + i, 0.9, c[1], c[2], 0.22, -1)
 end
@@ -651,7 +657,13 @@ function Show.fin(fx: string, m: Model?, b: Vector3, f: number, onBlast: (() -> 
 	local p = V(g.X, math.max(b.Y, g.Y + 2.5), b.Z)
 	s.sig(g, p, f, c)
 	task.delay(s.at or 0.15, function()
-		finale(g, p, f, c)
+		if s.light then
+			halo(p + V(0, 0, -1.5), 4, 30, WHITE, 0.5)
+			dust(g, 1, 5, 1.4)
+			dust(g, -1, 5, 1.4)
+		else
+			finale(g, p, f, c)
+		end
 		if onBlast then
 			onBlast()
 		end

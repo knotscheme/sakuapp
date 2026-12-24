@@ -12,7 +12,7 @@ local H, K = MoveFX._h, MoveFX._r
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local rgb, rnd, rad = Color3.fromRGB, math.random, math.rad
 local WHITE = Color3.new(1, 1, 1)
-local YEL, AQUA, SKY = rgb(255, 222, 92), rgb(90, 200, 255), rgb(170, 230, 255)
+local YEL, SKY = rgb(255, 222, 92), rgb(170, 230, 255)
 local anim: (number, (number) -> (), (() -> ())?) -> () = K.clockAnim
 local SETS = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):FindFirstChild("PassSets")
 local Duck: any = {}
@@ -59,12 +59,15 @@ local function put(q: Piece, cf: CFrame, s: Vector3?, tr: number?)
 end
 -- 1つの 部品を dur 秒 うごかす。fn(u) → いち, 大きさ, すけぐあい
 local function run(set: string, name: string, k: number, dur: number, fn: (number) -> (CFrame, Vector3?, number?))
-	local q = piece(set, name, k)
+	-- 水は うすく・小さく・すぐ きえる（うしろの キャラと 技が 見える ように）
+	local water = set == "duckwave" and name ~= "Web"
+	local q = piece(set, name, if water then k * 0.6 else k)
 	if not q then
 		return
 	end
-	anim(dur, function(u)
-		put(q, fn(u))
+	anim(if water then dur * 0.8 else dur, function(u)
+		local cf, sz, tr = fn(u)
+		put(q, cf, sz, if water then 0.5 + 0.5 * (tr or 0) else tr)
 	end, function()
 		q.p:Destroy()
 	end)
@@ -101,7 +104,6 @@ local function crown(g: Vector3, r: number, dur: number?)
 		local w = 0.35 + 0.75 * out(u * 1.2)
 		return CN(g) * A(rad(10), u * 0.4, 0), V(w, math.max(0.02, 1.25 * math.sin(math.min(1, u * 1.1) * math.pi) ^ 0.7), w), tail(u, 0.72)
 	end)
-	K.oval(g + V(0, 0.15, 0.3), r * 0.4, 0.12, r * 1.7, 0.5, SKY, 0.4, 0.16)
 end
 -- 水柱
 local function pillar(g: Vector3, h: number, w: number, dur: number?)
@@ -109,7 +111,6 @@ local function pillar(g: Vector3, h: number, w: number, dur: number?)
 		local up = u < 0.35 and pop(u / 0.35) or 1 - 0.85 * ((u - 0.35) / 0.65) ^ 2
 		return CN(g) * A(0, u * 3, 0), V(w * (1 + 0.25 * u), h / 2 * math.max(0.03, up), w * (1 + 0.25 * u)), tail(u, 0.6)
 	end)
-	crown(g, w * 1.5, dur)
 end
 -- 水の 弧：a0 から a1（度）へ ふりぬく
 local function swish(c: Vector3, r: number, a0: number, a1: number, f: number, dur: number?, tilt: CFrame?)
@@ -187,30 +188,20 @@ def("Side", nil, function(m, _c, b, f, r, _mv)
 	voice(p, f, 4, r * 0.95)
 	feathers(p - V(f * 1.2, 0, 0), 7, 14, 6, 0.75, f)
 end)
--- 水しぶきと いっしょに とび上がる
+-- はねを ばんざいして とび上がる
 def("Up", nil, function(m, _c, b, f, r)
-	local g = K.ground(m, b) + V(f * 0.5, 0, 0)
-	pillar(g, r * 2.1, 1.3, 0.46)
-	swish(b + V(f * 0.3, 1.4, 0.4), r * 1.15, -70, 120, f, 0.3)
-	drops(g + V(0, 1, 0), 9, 0.45, 7, 24, 0.7)
+	K.arc(b + V(f * 0.3, 1.2, 0.4), r * 0.95, r * 1.15, 0, -60, 100, 0.5, YEL, 0.05, 0.26, f, WHITE)
+	drops(K.ground(m, b) + V(f * 0.5, 0.4, 0), 5, 0.6, 5, 20, 0.55)
+	feathers(b + V(f * 0.4, 1.6, 0.3), 3, 5, 9, 0.6, nil, 0.42)
 end)
--- おなかで 水の 上を すべる
+-- おなかで すべる。しずくが うしろへ はねる
 def("Pounce", nil, function(m, _c, b, f, _r, mv)
-	local n = 7
-	for i = 0, n do
-		task.delay(i * (mv.Active + 0.1) / n, function()
-			local g = K.ground(m, rootPos(m, b))
-			crown(g + V(-f * 0.4, 0, 0.2), 0.8 + (i % 2) * 0.3, 0.34)
-			drops(g + V(f * 1.2, 0.3, 0.4), 3, 0.36, 9, 11, 0.45, -f)
+	for i = 0, 4 do
+		task.delay(i * (mv.Active + 0.08) / 4, function()
+			drops(K.ground(m, rootPos(m, b)) + V(f * 0.6, 0.3, 0.4), 2, 0.55, 8, 10, 0.4, -f)
 		end)
 	end
-	for s = 0, 1 do
-		task.delay(s * 0.09, function()
-			local p = rootPos(m, b)
-			swish(p + V(-f * 0.6, -1, 0.5), 2.1, -30, 80, f, 0.3)
-		end)
-	end
-	H.speedLines(b, f, SKY, 4, 7)
+	swish(rootPos(m, b) + V(-f * 0.6, -1, 0.5), 2.4, -30, 80, f, 0.28)
 end)
 -- うきわ（この わざの 間だけ）で くるくる。水の うず
 def("Spin", function(m, b, _f, mv)
@@ -220,12 +211,11 @@ def("Spin", function(m, b, _f, mv)
 		return CN(rootPos(m, b) - Theme.back() + V(0, -0.35, 0)) * A(rad(9), u * T * 24, 0), Vector3.one * math.max(0.05, s)
 	end)
 end, function(m, _c, b, f, r, mv)
-	for i = 0, 3 do
-		task.delay(i * mv.Active / 3.4, function()
+	for i = 0, 1 do
+		task.delay(i * mv.Active / 2, function()
 			local p = rootPos(m, b)
-			swish(p + V(0, -0.9 + i * 0.5, 0.4), r * 1.12, i * 130, i * 130 + 210, f, 0.3, A(rad(68), 0, 0))
-			K.oval(p + V(0, -1.1 + i * 0.5, 0.3), r * 0.5, 0.25, r * 1.15, 0.75, i % 2 == 0 and AQUA or WHITE, 0.3, 0.16)
-			drops(p, 4, 0.42, 14, 10, 0.5)
+			swish(p + V(0, -0.6 + i * 0.5, 0.4), r * 1.35, i * 160, i * 160 + 210, f, 0.3, A(rad(68), 0, 0))
+			drops(p, 3, 0.55, 12, 9, 0.45)
 		end)
 	end
 end)
@@ -244,57 +234,47 @@ def("Slam", function(m, b, f, mv)
 end, function(m, _c, b, f, r)
 	task.delay(0.09, function()
 		local g = K.ground(m, b) + V(f * 3.4, 0, 0)
-		crown(g, r * 0.62, 0.5)
+		crown(g, r * 0.6, 0.4)
 		hatch(g, 1.35, 0.72, f)
-		drops(g + V(0, 0.5, 0.2), 8, 0.5, 14, 15, 0.65)
-		feathers(g + V(0, 1.4, 0.3), 6, 10, 10, 0.8)
+		drops(g + V(0, 0.5, 0.2), 3, 0.6, 11, 12, 0.5)
+		feathers(g + V(0, 1.4, 0.3), 3, 8, 8, 0.7)
 	end)
 end)
-def("Rise", function(m, b, _f)
-	crown(K.ground(m, b), 1.7)
-end, function(m, _c, b, _f, _r)
-	pillar(K.ground(m, b), 5.5, 1.1, 0.5)
-	for i = 0, 4 do
-		task.delay(i * 0.06, function()
-			local p = rootPos(m, b)
-			feathers(p + V(0, -0.6, 0.2), 3, 8, -3, 0.8)
-			K.oval(p + V(0, -1.6, 0), 0.5, 0.15, 1.9, 0.45, WHITE, 0.26, 0.14)
+def("Rise", nil, function(m, _c, b, _f, _r)
+	drops(K.ground(m, b) + V(0, 0.3, 0), 5, 0.55, 6, 13, 0.5)
+	for i = 0, 3 do
+		task.delay(i * 0.07, function()
+			feathers(rootPos(m, b) + V(0, -0.6, 0.2), 2, 7, -3, 0.65, nil, 0.45)
 		end)
 	end
 end)
 def("Low", nil, function(m, _c, b, f, r)
-	local g = K.ground(m, b)
-	swish(g + V(f * 0.8, 0.5, 0.5), r * 1.2, -20, 70, f, 0.28, A(rad(50), 0, 0))
-	crown(g + V(f * r, 0, 0), 1, 0.34)
-	drops(g + V(f * r, 0.3, 0.3), 6, 0.36, 11, 10, 0.45, f)
+	drops(K.ground(m, b) + V(f * r * 0.9, 0.3, 0.3), 5, 0.55, 10, 9, 0.42, f)
 end)
 def("Low2", nil, function(m, _c, b, f, r, mv)
-	for i = 0, 2 do
-		task.delay(i * mv.Active * 0.4, function()
+	for i = 0, 1 do
+		task.delay(i * mv.Active * 0.5, function()
 			local g = K.ground(m, rootPos(m, b))
-			swish(g + V(0, 0.6, 0.5), r * 1.25, i * 120, i * 120 + 220, f, 0.32, A(rad(66), 0, 0))
-			crown(g + V(f * (0.8 + i), 0, 0), 1.2, 0.36)
-			drops(g + V(f * 1.5, 0.3, 0.3), 5, 0.4, 13, 12, 0.5)
+			swish(g + V(0, 0.5, 0.5), r * 1.4, i * 160, i * 160 + 210, f, 0.28, A(rad(66), 0, 0))
+			drops(g + V(f * 1.2, 0.3, 0.3), 3, 0.55, 11, 10, 0.45)
 		end)
 	end
 end)
 def("DownSm", nil, function(m, _c, b, _f, r)
 	local g = K.ground(m, b)
 	for s = -1, 1, 2 do
-		stamp(g + V(s * r * 0.75, 0.12, 0.6), 1.25, 0.5, -s * 0.4, A(rad(-62), 0, 0))
-		crown(g + V(s * r * 0.8, 0, 0), 1.7, 0.46)
-		drops(g + V(s * r * 0.8, 0.4, 0.2), 6, 0.45, 12, 16, 0.6, s)
+		stamp(g + V(s * r * 0.75, 0.12, 0.6), 1.25, 0.42, -s * 0.4, A(rad(-62), 0, 0))
+		drops(g + V(s * r * 0.8, 0.4, 0.2), 4, 0.6, 10, 14, 0.5, s)
 	end
-	K.oval(g + V(0, 0.2, 0.6), 1, 0.2, r * 2, 0.8, SKY, 0.4, 0.24)
 end)
+-- 頭の 上へ ひよこが ぴょん
 def("UpSm", nil, function(m, _c, b, f, r)
 	local g = K.ground(m, b)
-	pillar(g, r * 2.9, 1.9, 0.6)
-	-- ふき上がった 水の 上で ひよこが ぴょん
-	run("duckfx", "Chick", 0.72, 0.7, function(u)
-		return CN(g + V(0, r * 2.9 * math.min(1, out(u * 2)) + 1.6 * math.sin(math.clamp(u, 0, 1) * math.pi) + 0.4, 0.3)) * A(0, -f * 2.2 + u * 5, 0), nil, tail(u, 0.8)
+	run("duckfx", "Chick", 0.72, 0.6, function(u)
+		return CN(g + V(0, 1.5 + r * 2.4 * math.sin(math.clamp(u * 0.8, 0, 1) * math.pi), 0.3)) * A(0, -f * 2.2 + u * 5, 0), nil, tail(u, 0.75)
 	end)
-	drops(g + V(0, 2, 0.2), 10, 0.5, 9, 26, 0.75)
+	drops(g + V(0, 2, 0.2), 6, 0.6, 7, 23, 0.6)
+	feathers(b + V(0, 2.4, 0.3), 3, 6, 8, 0.6, nil, 0.45)
 end)
 
 ------------------------------------------------------------ 空中 下＋強：おしりから ドスン！ 大きな 水柱
@@ -308,13 +288,8 @@ H.DIVE.diveDuck = {
 		K.oval(pos + V(0, 1.6, 0), 1.3, 0.35, 0.4, 0.12, WHITE, 0.2, 0.12)
 	end,
 	land = function(at, _f)
-		pillar(at, 8.5, 2.6, 0.62)
-		for s = -1, 1, 2 do
-			task.delay(0.06, pillar, at + V(s * 3.4, 0, -0.4), 4.6, 1.5, 0.5)
-			task.delay(0.12, crown, at + V(s * 5.8, 0, 0), 1.4)
-		end
-		drops(at + V(0, 1, 0.3), 14, 0.6, 16, 24, 0.8)
-		K.oval(at + V(0, 0.2, 0.7), 2, 0.25, 9, 0.9, SKY, 0.5, 0.3)
+		pillar(at, 9, 1.7, 0.55)
+		drops(at + V(0, 1, 0.3), 6, 0.7, 12, 18, 0.6)
 	end,
 	snd = { "swing", 1.5, "bigSplash", 1.1 },
 }
@@ -324,39 +299,31 @@ MoveFX.ULTS.duckUlt = {
 	melee = true,
 	pre = function(m, b, f, t)
 		local g = K.ground(m, b)
-		feathers(b, 14, 14, 13, 1.1)
+		feathers(b, 6, 12, 11, 0.9)
 		for i = 0, 3 do
 			task.delay(t * i * 0.22, runner, g + V(-f * (9 - i), 0, -1.5 - i * 0.5), f, 13, 0.75, 1)
 		end
 	end,
-	wave = function(m, b, f, r, i)
+	wave = function(m, b, f, _r, i)
 		local g = K.ground(m, b)
-		for j = 0, 2 do
+		for j = 0, 1 do
 			runner(g + V(-f * (5 + j * 2.2 + rnd()), 0, -0.8 - j * 0.9), f, 17, 0.62 + 0.18 * ((i + j) % 3), 0.75)
 		end
-		feathers(b + V(f * 2.4, 0.6, 0.3), 6, 14, 12, 0.8, f)
-		if i % 2 == 1 then
-			crown(g + V(f * r * 0.8, 0, 0), 2.2, 0.42)
-			drops(g + V(f * r * 0.8, 0.5, 0.2), 6, 0.55, 12, 18, 0.6)
-		end
+		feathers(b + V(f * 2.4, 0.6, 0.3), 3, 12, 10, 0.6, f)
 	end,
 	fin = function(m, _c, b, f, _r)
 		local p = rootPos(m, b) + V(f * 1.2, 1.4, 0.6)
-		voice(p, f, 5, 4.2)
+		voice(p, f, 3, 3.6)
 		task.delay(0.2, function()
 			local g = K.ground(m, b)
-			for s = -1, 1, 2 do
-				for i = 1, 3 do
-					task.delay(i * 0.05, pillar, g + V(f * 3 + s * i * 3.6, 0, -1), 8 - i * 1.6, 1.8, 0.6)
-				end
-			end
-			feathers(g + V(f * 3, 3, 0.4), 22, 24, 20, 1.5, nil, 0.62)
+			feathers(g + V(f * 3, 3, 0.4), 9, 20, 16, 1.2, nil, 0.6)
 		end)
 	end,
 }
 Show.COLORS.duckUlt = { rgb(255, 214, 84), rgb(255, 244, 196), rgb(44, 118, 200) }
 Show.TYPES.duckUlt = {
 	at = 0.2,
+	light = true, -- 光の 柱・トゲ・しょうげきはは 出さない（朝日と 卵が 主役）
 	-- 朝日が のぼる（まわりに 光の 花びら）
 	emblem = function(p: Vector3, g: Vector3, _f: number, t: number, _c: any)
 		local o = V(p.X, g.Y, p.Z - 9)
@@ -387,11 +354,9 @@ Show.TYPES.duckUlt = {
 			end
 		end)
 	end,
-	beat = function(p: Vector3, g: Vector3, f: number, i: number, _c: any)
+	beat = function(_p: Vector3, g: Vector3, _f: number, i: number, _c: any)
 		local s = i % 2 == 0 and 1 or -1
-		pillar(g + V(s * (4.5 + i * 1.3), 0, -2), 5 + i * 0.7, 1.7, 0.5)
 		runner(g + V(-s * 13, 0, -3), s, 26, 1.25, 0.9)
-		feathers(p + V(0, 5, -1), 4, 22, 4, 1.1, nil, 0.7)
 	end,
 	-- 巨大な 卵が おちて われる
 	sig = function(g: Vector3, p: Vector3, f: number, _c: any)
@@ -400,9 +365,8 @@ Show.TYPES.duckUlt = {
 		end)
 		task.delay(0.2, function()
 			hatch(g - V(0, 0, 2.2), 5.4, 1.35, f)
-			crown(g - V(0, 0, 9.5), 7.5, 0.8)
-			drops(p + V(0, 1, 0.4), 22, 1.05, 26, 34, 1.1)
-			feathers(p + V(0, 5, 0), 16, 26, 16, 1.7, nil, 0.85)
+			crown(g - V(0, 0, 5), 6.5, 0.6)
+			drops(p + V(0, 1, 0.4), 6, 1.1, 20, 26, 0.8)
 		end)
 	end,
 }
@@ -418,7 +382,7 @@ local function puff(c: Vector3, r: number, col: Color3)
 		H.fade(p, 0.24, { CFrame = CN(c + d * r * 1.25), Size = V(0.06, 0.06, 0.06) }, Enum.EasingStyle.Quart)
 	end
 	local m = H.part(V(r * 0.7, r * 0.7, r * 0.3), CN(c), WHITE, Enum.PartType.Ball)
-	H.fade(m, 0.12, { Size = V(r * 1.5, r * 1.5, 0.1) }, Enum.EasingStyle.Quart)
+	H.fade(m, 0.12, { Size = V(r, r, 0.1) }, Enum.EasingStyle.Quart)
 end
 function Duck.impact(c: Vector3, heavy: boolean, dir: Vector3?)
 	local f = dir and dir.X < 0 and -1 or 1
