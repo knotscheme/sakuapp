@@ -720,7 +720,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Drop = p.Drop, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Offer = p.Offer, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Drop = p.Drop, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -758,8 +758,21 @@ products = ProductService.new({
 	end,
 })
 products:bind()
+local reEvo: (Player, string) -> ()
+products.onSkin = function(plr: Player, sk: any, new: boolean)
+	local p = data:get(plr)
+	if p then
+		net:fire(plr, "ProfileChanged", { Diamonds = p.Diamonds, Skins = p.Skins, SkinOn = p.SkinOn, EvoOn = p.EvoOn })
+		if new then
+			reEvo(plr, sk.Job)
+			net:fire(plr, "Notice", { fmt = "「%s」を手に入れた！", args = { sk.Name }, icon = "gift", tr = 1 })
+		else
+			net:fire(plr, "Notice", { fmt = "ダイヤを%d個 手に入れた！", args = { require(Shared.Config.OfferConfig).Back }, icon = "dia" })
+		end
+	end
+end
 -- 進化アバター：見た目だけ。ロビーと 練習部屋では すぐ きがえる（しあい中は つぎの 復活から）
-local function reEvo(plr: Player, id: string)
+function reEvo(plr: Player, id: string)
 	local f = fighters:get(plr)
 	if f and f.job == id and (f.arena == LOBBY or practice:has(plr)) and plr.Character then
 		-- 奥義の あとの へんしん中は、へんしんした まま 見た目だけ かえる
@@ -772,7 +785,8 @@ net:on("BuyEvo", function(plr, id: string)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	if not Mutation.hasEvo(id) then
+	local sk = EvoConfig.skin(id)
+	if not Mutation.hasEvo(sk and sk.Job or id, sk and sk.Id or nil) then
 		return { ok = false, err = "BAD_ITEM" }
 	end
 	local ok, err = EvoConfig.buy(p, id)
@@ -783,8 +797,8 @@ net:on("BuyEvo", function(plr, id: string)
 	task.spawn(function()
 		data:save(plr)
 	end)
-	reEvo(plr, id)
-	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, SkinOn = p.SkinOn } }
+	reEvo(plr, sk and sk.Job or id)
+	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Skins = p.Skins, SkinOn = p.SkinOn } }
 end)
 -- フレンドに 進化アバターを おくる（おなじ サーバーに いる フレンドだけ）
 do
@@ -800,15 +814,16 @@ do
 		for _, o in game:GetService("Players"):GetPlayers() do
 			local q = o ~= plr and data:get(o)
 			if q and #out < 30 and admins.isFriend(plr, o) then
-				table.insert(out, { uid = tostring(o.UserId), name = o.DisplayName, has = q.OwnedEvo[id] == true })
+				table.insert(out, { uid = tostring(o.UserId), name = o.DisplayName, has = q.OwnedEvo[id] == true or q.Skins[id] == true })
 			end
 		end
 		return { ok = true, list = out }
 	end
 	admins.gift = function(plr: Player, id: string, o: any): any
+		local sk: any = EvoConfig.skin(id)
 		if not data:get(plr) then
 			return { ok = false, err = "LOADING" }
-		elseif not Mutation.hasEvo(id) then
+		elseif not Mutation.hasEvo(sk and sk.Job or id, sk and sk.Id or nil) then
 			return { ok = false, err = "BAD_ITEM" }
 		elseif not o or o == plr or not admins.isFriend(plr, o) then
 			return { ok = false, err = "FRIEND_GONE" }
@@ -833,9 +848,9 @@ do
 				data:save(x)
 			end)
 		end
-		reEvo(o, id)
-		net:fire(o, "ProfileChanged", { OwnedEvo = q.OwnedEvo, EvoOn = q.EvoOn, SkinOn = q.SkinOn })
-		net:fire(o, "Notice", { fmt = "%sさんから進化アバター「%s」が届いた！", args = { plr.DisplayName, (EvoConfig.get(id) :: any).Name }, tr = 2 })
+		reEvo(o, sk and sk.Job or id)
+		net:fire(o, "ProfileChanged", { OwnedEvo = q.OwnedEvo, EvoOn = q.EvoOn, Skins = q.Skins, SkinOn = q.SkinOn })
+		net:fire(o, "Notice", { fmt = "%sさんから進化アバター「%s」が届いた！", args = { plr.DisplayName, (sk or EvoConfig.get(id) :: any).Name }, tr = 2 })
 		return { ok = true, profile = { Diamonds = p.Diamonds } }
 	end
 	net:on("GiftList", admins.giftList)
@@ -980,8 +995,8 @@ refreshStats = function(plr: Player)
 end
 
 -- 管理者（ゲームの 持ち主）は ミュータントと 進化アバターを ぜんぶ つかえる
--- あたらしく 開いた ものが あれば true
-local function unlockAll(prof: any): boolean
+-- あたらしく 開いた ものが あれば true。wear … 頭・背中・KO演出などの 見た目そうびも（管理者だけ）
+local function unlockAll(prof: any, wear: boolean?): boolean
 	local new = false
 	local function open(t: any, id: string)
 		if not t[id] then
@@ -999,6 +1014,22 @@ local function unlockAll(prof: any): boolean
 	end
 	for _, sk in EvoConfig.Skins do
 		open(prof.Skins, sk.Id)
+	end
+	if wear then
+		for _, a in CosmeticConfig.Auras do
+			open(prof.OwnedAuras, a.Id)
+		end
+		for _, n in CosmeticConfig.Numbers do
+			open(prof.OwnedNumbers, n.Id)
+		end
+		for _, list in { GachaConfig.Items, GachaConfig.Pass, GachaConfig.Extra, GachaConfig.Shop } do
+			for _, it in list :: { any } do
+				if table.find(GachaConfig.Slots, it.Kind) and not prof.Gacha.Owned[it.Id] then
+					prof.Gacha.Owned[it.Id] = 1
+					new = true
+				end
+			end
+		end
 	end
 	return new
 end
@@ -1022,9 +1053,18 @@ local function syncAdmin(plr: Player)
 	end
 	plr:SetAttribute("HA_Admin", on)
 	if on then
-		unlockAll(p)
+		unlockAll(p, true)
 		data:markDirty(plr)
-		net:fire(plr, "ProfileChanged", { OwnedJobs = p.OwnedJobs, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Skins = p.Skins, SkinOn = p.SkinOn })
+		net:fire(plr, "ProfileChanged", {
+			OwnedJobs = p.OwnedJobs,
+			OwnedEvo = p.OwnedEvo,
+			EvoOn = p.EvoOn,
+			Skins = p.Skins,
+			SkinOn = p.SkinOn,
+			OwnedAuras = p.OwnedAuras,
+			OwnedNumbers = p.OwnedNumbers,
+			Gacha = p.Gacha,
+		})
 	end
 	applyLook(plr)
 end
@@ -1062,8 +1102,12 @@ local function onPlayerAdded(plr: Player)
 		return
 	end
 	local prof = sess.profile
+	if prof.Offer.At == 0 then
+		prof.Offer.At = os.time() -- はじめて 遊んだ とき（ここから 3日。オフラインでも すすむ）
+		data:markDirty(plr)
+	end
 	if isAdmin(plr) then
-		unlockAll(prof)
+		unlockAll(prof, true)
 		plr:SetAttribute("HA_Admin", true)
 	end
 	-- 新しい シーズン：前の ランクの ほうび
@@ -1702,6 +1746,15 @@ net:on("GuideStart", function(plr, job: string)
 	end
 	data:markDirty(plr)
 	return { ok = true, profile = profileView(p) }
+end)
+
+net:on("OfferSeen", function(plr)
+	local p = data:get(plr)
+	if p and not p.Offer.Seen then
+		p.Offer.Seen = true
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
 end)
 
 -- オープニングを さいごまで 見た（スキップも ふくむ）

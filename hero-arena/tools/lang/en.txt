@@ -1757,3 +1757,7 @@ KO 紙ふぶき || KO Confetti
 今は降らせられないよ。少し待ってね || Can't start rain now. Wait a moment
 KO 桜吹雪 || KO Sakura Storm
 大きな桜が咲いて花びらが舞い散る || A giant sakura blooms and scatters petals
+ひよこさん || Hiyoko-san
+ひよこ || Chick
+ぽてっとしたひよこの着ぐるみ。技は水しぶきと卵、奥義でニワトリに変身する || A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken
+%sのアバター || Avatar for %s

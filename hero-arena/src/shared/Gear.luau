@@ -44,8 +44,9 @@ local function mk(m: Model, att: BasePart, size: Vector3, cf: CFrame, color: Col
 	return p
 end
 
--- 3D の そうび（FxMeshes.riftgear）。at … 原点の いち、k … 大きさ
-local function mesh(m: Model, att: BasePart, name: string, at: CFrame, k: number, pass: string?)
+-- 3D の そうび（FxMeshes.riftgear）。at … 原点の いち、size … 大きさ、up … 高さの いちだけ べつの 倍率
+local function mesh(m: Model, att: BasePart, name: string, at: CFrame, size: number | Vector3, pass: string?, up: number?)
+	local k: Vector3 = if typeof(size) == "number" then Vector3.one * size else size :: Vector3
 	local all = script.Parent:FindFirstChild(pass and "PassSets" or "FxMeshes")
 	local set = all and all:FindFirstChild(pass or "riftgear")
 	for _, n in { name, name .. "_N" } do
@@ -53,7 +54,7 @@ local function mesh(m: Model, att: BasePart, name: string, at: CFrame, k: number
 		if t and t:IsA("MeshPart") then
 			local p = t:Clone()
 			p.Size = t.Size * k
-			p.CFrame = att.CFrame * at * CFrame.new((t:GetAttribute("Off") :: Vector3) * k)
+			p.CFrame = att.CFrame * at * CFrame.new((t:GetAttribute("Off") :: Vector3) * Vector3.new(k.X, up or k.Y, k.Z))
 			p.Parent = m
 			local w = Instance.new("WeldConstraint")
 			w.Part0 = att
@@ -112,32 +113,74 @@ BACK.moon = function(m, tor)
 	mesh(m, tor, "Swords", CFrame.new(0, 0.3, tor.Size.Z / 2 + 0.3), 0.95, "moongear")
 end
 
-local HAT: { [string]: (Model, BasePart) -> () } = {
-	helmet = function(m, head)
-		local s = head.Size.Y
-		mk(m, head, Vector3.new(1.2 * s, 0.75 * s, 1.2 * s), CFrame.new(0, 0.3 * s, 0.03 * s), rgb(60, 70, 85), Enum.Material.Metal, Enum.PartType.Ball)
-		mk(m, head, Vector3.new(0.95 * s, 0.22 * s, 0.25 * s), CFrame.new(0, 0.12 * s, -0.5 * s), rgb(110, 255, 140), Enum.Material.Neon)
-		for i = -2, 2 do
-			mk(m, head, Vector3.new(0.14 * s, 0.45 * s, 0.25 * s), CFrame.new(i * 0.13 * s, 0.75 * s - math.abs(i) * 0.06 * s, 0.05 * s) * CFrame.Angles(0, 0, math.rad(i * 10)), rgb(230, 235, 245), Enum.Material.Metal, nil, true)
+-- 頭の 箱：かぶりものは この 大きさに あわせる（よこ・たて・おくゆき と まんなか）
+type HeadBox = { W: number, H: number, D: number, At: CFrame }
+local function headBox(char: Instance, head: BasePart): HeadBox
+	local mut = char:FindFirstChild("Mutation")
+	if mut and mut:GetAttribute("Skin") == "duck" then
+		-- 着ぐるみ：ドームの 頭の 上に のせる
+		for _, d in mut:GetDescendants() do
+			if d:IsA("MeshPart") and d.Name == "Head" then
+				local k = d.Size.X / 2.4
+				return { W = 2 * k, H = 1.5 * k, D = 2 * k, At = CFrame.new(0, 0.85 * k, 0) }
+			end
 		end
-	end,
-	mask = function(m, head)
-		local s = head.Size.Y
-		mk(m, head, Vector3.new(0.32 * s, 1.1 * s, 1.1 * s), CFrame.new(0, 0.12 * s, 0) * CFrame.Angles(0, 0, math.rad(90)), rgb(20, 20, 30), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	end
+	local z = head.Size
+	return { W = z.X, H = z.Y, D = z.Z, At = CFrame.new() }
+end
+
+-- 頭を ぐるっと まく 帯（だ円）
+local function band(m: Model, head: BasePart, b: HeadBox, y: number, h: number, thick: number, col: Color3, mat: Enum.Material)
+	local n, rx, rz = 16, b.W / 2 + thick / 2, b.D / 2 + thick / 2
+	for i = 0, n - 1 do
+		local a0, a1 = i / n * math.pi * 2, (i + 1) / n * math.pi * 2
+		local p = Vector3.new(math.cos(a0) * rx, y, math.sin(a0) * rz)
+		local q = Vector3.new(math.cos(a1) * rx, y, math.sin(a1) * rz)
+		mk(m, head, Vector3.new(thick, h, (q - p).Magnitude * 1.12), b.At * CFrame.lookAt((p + q) / 2, q), col, mat)
+	end
+end
+
+local HAT: { [string]: (Model, BasePart, HeadBox) -> () } = {
+	-- ゴーグル：茶色の ベルトと、銀の ふち・むらさきの レンズ（お店の 絵と おなじ）
+	helmet = function(m, head, b)
+		local w = b.W
+		local y = b.H * 0.24
+		local brown, brass, steel = rgb(112, 72, 50), rgb(196, 142, 62), rgb(176, 186, 200)
+		band(m, head, b, y, w * 0.17, w * 0.05, brown, Enum.Material.Fabric)
+		local turn = CFrame.Angles(0, math.rad(90), 0)
 		for _, sx in { -1, 1 } do
-			mk(m, head, Vector3.new(0.26 * s, 0.1 * s, 0.06 * s), CFrame.new(sx * 0.2 * s, 0.13 * s, -0.55 * s), rgb(255, 255, 255), Enum.Material.Neon)
-			mk(m, head, Vector3.new(0.1 * s, 0.25 * s, 0.6 * s), CFrame.new(sx * 0.12 * s, 0.1 * s, 0.75 * s) * CFrame.Angles(math.rad(-20), 0, math.rad(sx * 15)), rgb(20, 20, 30), Enum.Material.Fabric)
+			-- 顔の まるみに そわせて 少し 外を むく
+			local at = b.At * CFrame.new(sx * w * 0.235, y, -b.D * 0.47) * CFrame.Angles(0, math.rad(-sx * 16), 0)
+			mk(m, head, Vector3.new(w * 0.24, w * 0.4, w * 0.4), at * turn, brass, Enum.Material.Metal, Enum.PartType.Cylinder)
+			mk(m, head, Vector3.new(w * 0.1, w * 0.43, w * 0.43), at * CFrame.new(0, 0, -w * 0.12) * turn, steel, Enum.Material.Metal, Enum.PartType.Cylinder)
+			mk(m, head, Vector3.new(w * 0.02, w * 0.33, w * 0.33), at * CFrame.new(0, 0, -w * 0.175) * turn, rgb(150, 62, 226), Enum.Material.Neon, Enum.PartType.Cylinder)
+			mk(m, head, Vector3.new(w * 0.02, w * 0.13, w * 0.13), at * CFrame.new(0, 0, -w * 0.182) * turn, rgb(74, 22, 130), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+			mk(m, head, Vector3.new(w * 0.02, w * 0.07, w * 0.07), at * CFrame.new(-w * 0.08, w * 0.08, -w * 0.182) * turn, rgb(245, 230, 255), Enum.Material.Neon, Enum.PartType.Cylinder)
+			-- ベルトの 金具
+			mk(m, head, Vector3.new(w * 0.09, w * 0.23, w * 0.1), b.At * CFrame.new(sx * (w / 2 + w * 0.02), y, -b.D * 0.05), steel, Enum.Material.Metal)
+		end
+		mk(m, head, Vector3.new(w * 0.14, w * 0.08, w * 0.08), b.At * CFrame.new(0, y, -b.D * 0.56), brown, Enum.Material.Fabric)
+	end,
+	mask = function(m, head, b)
+		local w, y = b.W, b.H * 0.12
+		local black = rgb(20, 20, 30)
+		band(m, head, b, y, b.H * 0.32, w * 0.05, black, Enum.Material.SmoothPlastic)
+		for _, sx in { -1, 1 } do
+			mk(m, head, Vector3.new(w * 0.24, b.H * 0.1, w * 0.05), b.At * CFrame.new(sx * w * 0.19, y + b.H * 0.01, -b.D * 0.5) * CFrame.Angles(0, math.rad(-sx * 20), 0), rgb(255, 255, 255), Enum.Material.Neon)
+			mk(m, head, Vector3.new(w * 0.1, b.H * 0.25, w * 0.55), b.At * CFrame.new(sx * w * 0.12, b.H * 0.06, b.D * 0.5 + w * 0.24) * CFrame.Angles(math.rad(-20), 0, math.rad(sx * 15)), black, Enum.Material.Fabric)
 		end
 	end,
 }
 
-HAT.horns = function(m, head)
-	mesh(m, head, "Horns", CFrame.new(0, 0.02 * head.Size.Y, 0), head.Size.Y / 1.2)
+-- 1.2 の 頭に あわせて 作った 3D の かぶりもの
+local function worn(name: string, pass: string?): (Model, BasePart, HeadBox) -> ()
+	return function(m, head, b)
+		mesh(m, head, name, b.At * CFrame.new(0, 0.02 * b.H, 0), Vector3.new(b.W, (b.W + b.D) / 2, b.D) / 1.2, pass, b.H / 1.2)
+	end
 end
-
-HAT.fox = function(m, head)
-	mesh(m, head, "Fox", CFrame.new(0, 0.02 * head.Size.Y, 0), head.Size.Y / 1.2, "moongear")
-end
+HAT.horns = worn("Horns")
+HAT.fox = worn("Fox", "moongear")
 
 local function fade(...: Color3): ColorSequence
 	local cs = { ... }
@@ -229,10 +272,18 @@ function Gear.apply(char: Model, look: { [string]: string })
 	local head = find(char, { "Head" })
 	local root = find(char, { "HumanoidRootPart" })
 	if look.back and tor and BACK[look.back] then
+		-- ひよこの 着ぐるみは おなかも 背中も まるい：ふくらみの 外に つける
+		local mut = char:FindFirstChild("Mutation")
+		local suit = mut and mut:GetAttribute("Skin") == "duck" and mut:FindFirstChild("UpperTorso", true)
+		if suit and suit:IsA("BasePart") then
+			tor = mk(m, tor, Vector3.new(tor.Size.X, tor.Size.Y, suit.Size.Z * 0.94), CFrame.new(), rgb(255, 255, 255))
+			tor.Transparency = 1
+			tor.Name = "BackAt"
+		end
 		BACK[look.back](m, tor)
 	end
 	if look.hat and head and HAT[look.hat] then
-		HAT[look.hat](m, head)
+		HAT[look.hat](m, head, headBox(char, head))
 	end
 	if look.trail and root then
 		local a0 = Instance.new("Attachment")

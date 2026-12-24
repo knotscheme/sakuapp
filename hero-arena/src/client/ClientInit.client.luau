@@ -382,6 +382,9 @@ function ctx:giftEvo(id: string, uid: string)
 	end
 	return res
 end
+function ctx:offerSeen()
+	return net:invoke("OfferSeen")
+end
 function ctx:ownRain()
 	local res = call("OwnRain")
 	if res.ok then

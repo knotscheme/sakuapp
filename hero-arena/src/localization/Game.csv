@@ -32,6 +32,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sさんに「%s」をダイヤ%dで贈りますか？,,,"Send %s ""%s"" for %d diamonds?","¿Regalar a %s ""%s"" por %d diamantes?","Dar a %s ""%s"" por %d diamantes?","Kirim ke %s ""%s"" seharga %d berlian?",%s님에게 「%s」을(를) 다이아 %d개로 선물할까요?,要送%s「%s」嗎？（%d鑽石）,要送%s「%s」吗？（%d钻石）,"ส่งให้ %s: ""%s"" ด้วยเพชร %d?",Offrir à %s « %s » pour %d diamants ?,"%s ""%s"" für %d Diamanten schenken?",Подарить %s «%s» за %d алмазов?,"%s için ""%s"" %d elmasa gönderilsin mi?"
 ,%sさんに贈ったよ！,,,Sent to %s!,¡Enviado a %s!,Enviado para %s!,Terkirim ke %s!,%s님에게 선물했어요!,已送給%s！,已送给%s！,ส่งให้ %s แล้ว!,Envoyé à %s !,An %s geschickt!,Подарено: %s!,%s kişisine gönderildi!
 ,%sさんの雨,,,%s's rain,Lluvia de %s,Chuva de %s,Hujan dari %s,%s님의 비,%s的雨,%s的雨,ฝนของ %s,Pluie de %s,Regen von %s,Дождь от %s,%s yağmuru
+,%sのアバター,,,Avatar for %s,Avatar de %s,Avatar de %s,Avatar untuk %s,%s 아바타,%s的造型,%s的造型,อวาตาร์ของ %s,Avatar pour %s,Avatar für %s,Аватар для %s,%s avatarı
 ,%sの熟練度 +%d,,,%s mastery +%d,Maestría de %s +%d,Maestria de %s +%d,Penguasaan %s +%d,%s 숙련도 +%d,%s熟練度 +%d,%s熟练度 +%d,ความชำนาญ %s +%d,Maîtrise %s +%d,%s-Meisterschaft +%d,Мастерство «%s» +%d,%s ustalığı +%d
 ,%sの熟練度が Lv.%d に上がった！,,,%s mastery is now Lv.%d!,¡Maestría de %s: Lv.%d!,Maestria de %s: Lv.%d!,Penguasaan %s naik ke Lv.%d!,%s 숙련도가 Lv.%d로 올랐다!,%s熟練度升到 Lv.%d！,%s熟练度升到 Lv.%d！,ความชำนาญ %s ขึ้นเป็น Lv.%d!,Maîtrise %s : Lv.%d !,%s-Meisterschaft: Lv.%d!,Мастерство «%s»: Lv.%d!,%s ustalığı Lv.%d oldu!
 ,%sの進化アバター,,,Evolved avatar for %s,Avatar evolucionado de %s,Avatar evoluído de %s,Avatar evolusi %s,%s의 진화 아바타,%s的進化外觀,%s的进化外观,อวตารวิวัฒน์ของ %s,Avatar évolué de %s,Entwickelter Avatar für %s,Эволюция: %s,%s evrim avatarı
@@ -638,6 +639,8 @@ Lobiye dönersin"
 ,ひとりの影,,,The Lonely Shadow,,,,,,,,,,,
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
 ,ひのこ・れんだ,,,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry
+,ひよこ,,,Chick,Chick,Chick,Chick,병아리,小雞,小鸡,ลูกเจี๊ยบ,Chick,Chick,Цыпа,Chick
+,ひよこさん,,,Hiyoko-san,Hiyoko-san,Hiyoko-san,Hiyoko-san,삐약이,小雞先生,小鸡先生,คุณลูกเจี๊ยบ,Hiyoko-san,Hiyoko-san,Цыплёнок,Hiyoko-san
 ,ひろった %d,,,Found %d,Recogidas %d,Coletadas %d,Didapat %d,주운 %d,撿到 %d,捡到 %d,เก็บได้ %d,Ramassées %d,Gesammelt %d,Собрано %d,Toplanan %d
 ,びよーん パンチ,,,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch
 ,ふう、落ち着いた。いい風だな、ありがとう！,,,"Phew, I've calmed down. Nice wind, thanks!",,,,,,,,,,,
@@ -659,6 +662,7 @@ Lobiye dönersin"
 ,ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！,,,I was tricked… I'll help you reconnect the lines!,,,,,,,,,,,
 ,ぼく、自分で見つけるんだ！,,,I'll find them myself!,,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
+,ぽてっとしたひよこの着ぐるみ。技は水しぶきと卵、奥義でニワトリに変身する,,,"A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","통통한 병아리 인형옷. 기술은 물보라와 달걀, 오의로 닭으로 변신한다",圓滾滾的小雞布偶裝。招式是水花和雞蛋，奧義會變成公雞,圆滚滚的小鸡玩偶装。招式是水花和鸡蛋，奥义会变成公鸡,ชุดมาสคอตลูกเจี๊ยบตัวอ้วนกลม ท่าใช้น้ำกระเซ็นกับไข่ และท่าไม้ตายแปลงร่างเป็นไก่,"A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken","Пухлый костюм цыплёнка. Приёмы — брызги и яйца, а ульта превращает в курицу","A plump chick suit. Attacks use splashes and eggs, and the ultimate turns you into a chicken"
 ,まいった、びくともしないな！ 今度かけっこしようぜ,,,"You win, you don't even budge! Let's race sometime.",,,,,,,,,,,
 ,まき戻し計画,,,The Rewind Plan,,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!

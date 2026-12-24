@@ -8,6 +8,9 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 
+local EvoConfig = require(Shared.Config:WaitForChild("EvoConfig"))
+local OfferConfig = require(Shared.Config:WaitForChild("OfferConfig"))
+
 local ProductService = {}
 ProductService.__index = ProductService
 
@@ -30,24 +33,35 @@ end
 
 function ProductService:process(info: any): Enum.ProductPurchaseDecision
 	local pack = DiamondConfig.pack(info.ProductId)
+	local offer = OfferConfig.Id ~= 0 and info.ProductId == OfferConfig.Id
 	local plr = self.playerOf(info.PlayerId)
 	local sess = plr and self.data:session(plr)
-	if not pack or not sess or sess.saveBlocked or sess.released then
+	if not (pack or offer) or not sess or sess.saveBlocked or sess.released then
 		return LATER
 	end
 	local p = sess.profile
 	local id = tostring(info.PurchaseId)
 	local new = not table.find(p.Receipts, id)
 	if new then
-		p.Diamonds += pack.Amount
+		local fresh = false
+		if pack then
+			p.Diamonds += pack.Amount
+		elseif p.Skins[OfferConfig.Skin] then
+			p.Diamonds += OfferConfig.Back -- もう もっている：かわりに ダイヤ
+		else
+			fresh = true
+			p.Skins[OfferConfig.Skin] = true
+			EvoConfig.wear(p, OfferConfig.Skin, true)
+		end
 		table.insert(p.Receipts, id)
 		while #p.Receipts > DiamondConfig.ReceiptMax do
 			table.remove(p.Receipts, 1)
 		end
 		self.data:markDirty(plr)
-		if self.onGrant then
+		local tell = if pack then self.onGrant else self.onSkin
+		if tell then
 			-- 見た目の しらせで こけても 購入は とめない
-			local ok, err = pcall(self.onGrant, plr, pack)
+			local ok, err = pcall(tell, plr, pack or EvoConfig.skin(OfferConfig.Skin), fresh)
 			if not ok then
 				warn("[Product] notify: " .. tostring(err))
 			end

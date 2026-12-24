@@ -1118,6 +1118,63 @@ do
 		Gear.clear(rig)
 	end)
 	check("gear apply/clear", okG, eG)
+	-- かぶりものは 頭の 大きさに あわせて 外がわに つく（よこ長の 頭でも うまらない）
+	do
+		local Mutation = require(Shared.Mutation)
+		local head = rig.Head
+		head.Size = Vector3.new(1.6, 0.9, 1.5)
+		local bad = {}
+		local function reach(): (number, number)
+			local x, z = 0, 0
+			for _, p in rig.HA_Gear:GetDescendants() do
+				if p:IsA("BasePart") then
+					local o = head.CFrame:PointToObjectSpace(p.Position)
+					x, z = math.max(x, math.abs(o.X)), math.max(z, -o.Z)
+				end
+			end
+			return x, z
+		end
+		for _, hat in { "helmet", "mask" } do
+			Gear.apply(rig, { hat = hat })
+			local x, z = reach()
+			if x < 0.8 or z < 0.75 then
+				table.insert(bad, hat)
+			end
+		end
+		-- ひよこの 着ぐるみは ドームの 頭の 高さに のる
+		Mutation.apply(rig, "beast", nil, nil, "duck")
+		for _, hat in { "helmet", "mask", "horns", "fox" } do
+			Gear.apply(rig, { hat = hat, back = "cape" })
+			local y = -9
+			for _, p in rig.HA_Gear:GetDescendants() do
+				if p:IsA("BasePart") then
+					y = math.max(y, head.CFrame:PointToObjectSpace(p.Position).Y)
+				end
+			end
+			if y < 0.5 or not rig.HA_Gear:FindFirstChild("BackAt") then
+				table.insert(bad, "duck " .. hat .. " " .. y)
+			end
+		end
+		Mutation.clear(rig)
+		check("hats fit any head", #bad == 0, table.concat(bad, ", "))
+	end
+	-- ひよこさん：ダイヤ 600 で 買える・おくれる
+	do
+		local EC = require(Shared.Config.EvoConfig)
+		local function prof(d)
+			return { Diamonds = d, Skins = {}, SkinOn = {}, OwnedEvo = {}, EvoOn = {} }
+		end
+		local p, q, poor = prof(1300), prof(0), prof(599)
+		local a1 = EC.buy(p, "duck")
+		local a2, e2 = EC.buy(p, "duck")
+		local a3, e3 = EC.buy(poor, "duck")
+		local a4 = EC.gift(p, q, "duck")
+		local a5, e5 = EC.gift(p, q, "duck")
+		local a6 = EC.buy(p, "moon")
+		check("duck costs 600", a1 and p.Diamonds == 100 and EC.using(p, "beast") == "duck" and not a2 and e2 == "OWNED" and not a3 and e3 == "NO_DIAMONDS" and poor.Diamonds == 599)
+		check("duck gift", a4 and q.Skins.duck and EC.using(q, "beast") == "duck" and not a5 and e5 == "FRIEND_OWNED")
+		check("season skins not for sale", not a6 and not p.Skins.moon)
+	end
 	rig:Destroy()
 	-- 全身コスチューム：11体 ぜんぶ きせられる・元の 体が かくれる・はずすと もどる
 	do
@@ -2255,6 +2312,34 @@ do
 	store.failNext = 0
 	check("dia retry once only", ps:process(info) == OK and ds:get(pl).Diamonds == 120 and said == 1)
 	check("dia stored", store.data["u_55"].Data.Diamonds == 120 and store.data["u_55"].Data.Receipts[1] == "r1")
+	-- はじめての 人だけの ひよこさん：3日・1回・まえから いる 人は 出ない
+	do
+		local OC = require(Shared.Config.OfferConfig)
+		local id0 = OC.Id
+		OC.Id = 777
+		local newP, oldP = DS.migrate(nil), DS.migrate({ Coins = 5 })
+		check("offer starts for new only", newP.Offer.At == 0 and oldP.Offer.At == -1 and OC.left(oldP, 100) == 0)
+		newP.Offer.At = 1000
+		check("offer 3 days", OC.left(newP, 1000) == 259200 and OC.left(newP, 1000 + 259199) == 1 and OC.left(newP, 1000 + 259200) == 0 and OC.clock(259199) == "71:59:59")
+		check("offer kept in save", DS.migrate({ Offer = { At = 1000, Seen = true } }).Offer.Seen == true and DS.migrate({ Offer = { At = 1000 } }).Offer.At == 1000)
+		local got = {}
+		ps.onSkin = function(_, sk, new) table.insert(got, sk.Id .. tostring(new)) end
+		local prf = ds:session(pl).profile
+		local d0 = prf.Diamonds
+		local r1 = ps:process({ PlayerId = 55, ProductId = 777, PurchaseId = "of1" })
+		local again = ps:process({ PlayerId = 55, ProductId = 777, PurchaseId = "of1" })
+		local one = prf.Skins.duck == true and prf.Diamonds == d0 and prf.SkinOn.beast == "duck" and #got == 1
+		local r2 = ps:process({ PlayerId = 55, ProductId = 777, PurchaseId = "of2" })
+		check("offer grants duck once", r1 == Enum.ProductPurchaseDecision.PurchaseGranted and again == r1 and one, got[1])
+		check("offer again gives diamonds", r2 == r1 and prf.Diamonds == d0 + 10 and got[2] == "duckfalse")
+		check("offer saved", store.data["u_55"].Data.Skins.duck == true)
+		prf.Offer = { At = 1000, Seen = false }
+		check("offer gone when owned", OC.left(prf, 1001) == 0)
+		OC.Id = 0
+		check("offer off without product", ps:process({ PlayerId = 55, ProductId = 777, PurchaseId = "of3" }) == Enum.ProductPurchaseDecision.NotProcessedYet)
+		OC.Id = id0
+		prf.Diamonds, prf.Skins, prf.SkinOn = d0, {}, {}
+	end
 	ds:unload(pl)
 	pl = { UserId = 55, Parent = game }
 	ds:load(pl)

@@ -340,27 +340,33 @@ function AvatarUI:refresh()
 		local has = it.Job and skins[id] or own[id]
 		local using = EvoConfig.using(p, it.Job or id)
 		Style.mark(r.btn, id == self.sel, 34, 4)
-		r.price.Text = has and ((it.Job and using == id or not it.Job and using == true) and "使用中" or "持っている") or it.Job and "シーズンパス限定" or Lang.f("ダイヤ %d", it.Price)
-		r.price.TextColor3 = has and rgb(140, 255, 150) or it.Job and rgb(170, 224, 255) or YELLOW
+		r.price.Text = has and ((it.Job and using == id or not it.Job and using == true) and "使用中" or "持っている") or it.Job and not it.Price and "シーズンパス限定" or Lang.f("ダイヤ %d", it.Price)
+		r.price.TextColor3 = has and rgb(140, 255, 150) or it.Job and not it.Price and rgb(170, 224, 255) or YELLOW
 	end
 	self.name.Text = e.Name
 	self.name.TextColor3 = e.Color
-	self.sub.Text = Lang.f(e.Job and "%sの限定アバター" or "%sの進化アバター", jc.Name)
+	local season = e.Job and not e.Price -- シーズンパスの もの（ダイヤでは 買えない）
+	self.sub.Text = Lang.f(season and "%sの限定アバター" or e.Job and "%sのアバター" or "%sの進化アバター", jc.Name)
 	self.desc.Text = e.Desc
 	for k, b in self.tog do
 		b.BackgroundColor3 = k == self.evo and rgb(255, 200, 40) or rgb(70, 55, 100)
 	end
 	local b = self.buy
 	Style.icon(b, nil)
-	self.gift.Visible = not e.Job
-	b.Size = UDim2.new(1, e.Job and -28 or -128, 0, 70)
-	self.tog[true].Text = e.Job and "限定" or "進化"
+	self.gift.Visible = not season
+	b.Size = UDim2.new(1, season and -28 or -128, 0, 70)
+	self.tog[true].Text = season and "限定" or e.Job and e.Short or "進化"
 	if e.Job then
 		if skins[e.Id] then
 			local using = EvoConfig.using(p, e.Job) == e.Id
 			b.Text = using and "ノーマルに戻す" or "使う"
 			b.BackgroundColor3 = using and GREY or GREEN
 			self.note.Text = "タイプのカードからも切り替えできます"
+		elseif e.Price then
+			b.Text = tostring(e.Price)
+			Style.icon(b, Art.Dia.one)
+			b.BackgroundColor3 = have >= e.Price and GREEN or rgb(110, 90, 150)
+			self.note.Text = "買うとすぐに使えます"
 		else
 			b.Text = "シーズンパスを見る"
 			b.BackgroundColor3 = GREEN
@@ -391,11 +397,12 @@ function AvatarUI:_action()
 		if (p.Skins or {})[e.Id] then
 			ui:_call("equipEvo", e.Id, EvoConfig.using(p, e.Job) ~= e.Id)
 			self:refresh()
-		else
+			return
+		elseif not e.Price then
 			self:close()
 			ui.pass:open()
+			return
 		end
-		return
 	end
 	if (p.OwnedEvo or {})[e.Id] then
 		if (p.OwnedJobs or {})[e.Id] then

@@ -22,6 +22,7 @@ local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local PassUI = require(script.Parent:WaitForChild("PassUI"))
+local OfferUI = require(script.Parent:WaitForChild("OfferUI"))
 local Portrait = require(script.Parent:WaitForChild("Portrait"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
@@ -187,6 +188,7 @@ function UI.new(ctx: any)
 	self.daily = DailyUI.new(self)
 	self.mastery = MasteryUI.new(self)
 	self.pass = PassUI.new(self)
+	self.offer = OfferUI.new(self)
 	self.dailyWin = self.daily.win
 	self.event = EventUI.new(self)
 	self.raid = RaidUI.new(self)
@@ -822,7 +824,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.offer and self.offer.win } do
 		if w then
 			w.Visible = false
 		end

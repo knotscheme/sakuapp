@@ -355,7 +355,7 @@ Art.Face3D = {
 	oni = "rbxassetid://99998814470675",
 }
 Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（まる）
-Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
+Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125", duck = "rbxassetid://73557206371074" }
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま
 -- 期間イベント（お正月・週末）
 Art.Event = {

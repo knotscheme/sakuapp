@@ -108,6 +108,24 @@ do
 	for _ in prof.OwnedEvo do n += 1 end
 	for _ in prof.OwnedJobs do nj += 1 end
 	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "gift opens all good" or "FAIL gift opens all", n, nj)
+	-- 管理者は 見た目そうびも ぜんぶ（プレゼントの 人は キャラと アバターだけ）
+	do
+		local g0 = prof.Gacha
+		prof.Gacha, prof.OwnedAuras, prof.OwnedNumbers = { Owned = {} }, {}, {}
+		local own = prof.Gacha.Owned
+		local before = own.c_helmet == nil or own.p_hat == nil
+		unlockAll(prof, true)
+		local miss = {}
+		for _, list in { GachaConfig.Items, GachaConfig.Pass, GachaConfig.Extra, GachaConfig.Shop } do
+			for _, it in list do
+				if table.find(GachaConfig.Slots, it.Kind) and not own[it.Id] then table.insert(miss, it.Id) end
+				if it.Kind == "aura" and not prof.OwnedAuras[it.Ref] then table.insert(miss, it.Id) end
+				if it.Kind == "num" and not prof.OwnedNumbers[it.Ref] then table.insert(miss, it.Id) end
+			end
+		end
+		log((before and #miss == 0 and not unlockAll(prof, true)) and "admin wears all good" or "FAIL admin wears all", before, table.concat(miss, ","))
+		prof.Gacha, prof.OwnedAuras, prof.OwnedNumbers = g0, nil, nil
+	end
 	-- 練習部屋：タイプも 見た目も その場で かわる（へんしん中は へんしんの まま）
 	do
 		local arena, max = f.arena, f.powerUntil
