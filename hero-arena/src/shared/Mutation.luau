@@ -662,7 +662,7 @@ Mutation.IDLE = {
 -- きぐるみの 限定アバター：ふだんも 変身中も 全身を つつむ（じぶんの アバターは かくれる）。
 -- Big … 大きさ、Full … 変身中の 大きさ。
 -- あたり判定・つよさは ほかの 見た目と おなじ（HumanoidRootPart は かえない）
-local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.74, Full = 1.05 } }
+local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.96, Full = 1.24 }, onigiri = { Big = 0.98, Full = 1.26 } }
 Mutation.BODY = BODY
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
 local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3 }

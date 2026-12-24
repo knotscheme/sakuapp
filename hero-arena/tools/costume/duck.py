@@ -2,7 +2,7 @@
 from chars import *
 from evo2 import sheet
 
-Y, Y2, OR, OR2, CR, BK, WH, PK, SK, RD, RD2 = [rgb(h) for h in ('ffd23a', 'f0a81c', 'ff8a1e', 'dc6410', 'fff4d6', '17131a', 'ffffff', 'ff9a9a', '58b8ee', 'ef3434', 'b81c26')]
+Y, Y2, OR, OR2, CR, BK, WH, PK, SK, RD, RD2 = [rgb(h) for h in ('ffdf70', 'eeb440', 'ff8a1e', 'dc6410', 'fff4d6', '17131a', 'ffffff', 'ff9a9a', '58b8ee', 'ef3434', 'b81c26')]
 HW, HW2, BE = rgb('fffaf0'), rgb('dccfb8'), rgb('ffb81f')
 soft = lambda a, b: (lambda c, n: lerp(a, b, n.y * .5 + .6))
 yel, whi, ora = soft(Y2, Y), soft(HW2, HW), soft(OR2, OR)

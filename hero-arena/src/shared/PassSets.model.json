@@ -4467,7 +4467,7 @@
      "Name": "Head",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://75234030106667",
+      "MeshId": "rbxassetid://125995023642491",
       "InitialSize": [
        2.4000000953674316,
        2.6170129776000977,
@@ -4491,7 +4491,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4511,7 +4511,7 @@
      "Name": "UpperTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://121604845009565",
+      "MeshId": "rbxassetid://120065545332163",
       "InitialSize": [
        2.640000104904175,
        2.7899999618530273,
@@ -4535,7 +4535,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4579,7 +4579,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4623,7 +4623,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4667,7 +4667,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4687,7 +4687,7 @@
      "Name": "RightLowerArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://77643693742967",
+      "MeshId": "rbxassetid://135465471313332",
       "InitialSize": [
        0.7806895971298218,
        1.4393138885498047,
@@ -4711,7 +4711,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4731,7 +4731,7 @@
      "Name": "LeftLowerArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://87872885947114",
+      "MeshId": "rbxassetid://129167651639219",
       "InitialSize": [
        0.7806895971298218,
        1.4393138885498047,
@@ -4755,7 +4755,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4775,7 +4775,7 @@
      "Name": "RightHand",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://105867650107668",
+      "MeshId": "rbxassetid://104479580209480",
       "InitialSize": [
        0.7483768463134766,
        1.2330293655395508,
@@ -4799,7 +4799,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4819,7 +4819,7 @@
      "Name": "LeftHand",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://134069646853038",
+      "MeshId": "rbxassetid://115003149326273",
       "InitialSize": [
        0.7483768463134766,
        1.2330293655395508,
@@ -4843,7 +4843,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4887,7 +4887,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4931,7 +4931,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -4975,7 +4975,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -5019,7 +5019,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -5039,7 +5039,7 @@
      "Name": "RightFoot",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://87703752427085",
+      "MeshId": "rbxassetid://79887326251924",
       "InitialSize": [
        1.1669585704803467,
        0.3492147922515869,
@@ -5063,7 +5063,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -5083,7 +5083,7 @@
      "Name": "LeftFoot",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://75798536702253",
+      "MeshId": "rbxassetid://70908925058335",
       "InitialSize": [
        1.1669585704803467,
        0.3492147922515869,
@@ -5107,7 +5107,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://81579237329772",
+      "TextureID": "rbxassetid://133761088879583",
       "Reflectance": 0
      },
      "attributes": {
@@ -5133,7 +5133,7 @@
      "Name": "Head",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://93890137152070",
+      "MeshId": "rbxassetid://128327946764328",
       "InitialSize": [
        2.4000000953674316,
        2.6459999084472656,
@@ -5157,7 +5157,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5177,7 +5177,7 @@
      "Name": "UpperTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://78063488174760",
+      "MeshId": "rbxassetid://135287793144565",
       "InitialSize": [
        2.640000104904175,
        2.7899999618530273,
@@ -5201,7 +5201,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5221,7 +5221,7 @@
      "Name": "LowerTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://108947651859043",
+      "MeshId": "rbxassetid://104440456710016",
       "InitialSize": [
        2.1111111640930176,
        1.8567570447921753,
@@ -5245,7 +5245,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5265,7 +5265,7 @@
      "Name": "RightUpperArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://95222086787363",
+      "MeshId": "rbxassetid://88097919472222",
       "InitialSize": [
        0.8009201884269714,
        1.4838318824768066,
@@ -5289,7 +5289,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5309,7 +5309,7 @@
      "Name": "LeftUpperArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://132783912255549",
+      "MeshId": "rbxassetid://116775857473556",
       "InitialSize": [
        0.8009201884269714,
        1.4838318824768066,
@@ -5333,7 +5333,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5353,7 +5353,7 @@
      "Name": "RightLowerArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://123086215903829",
+      "MeshId": "rbxassetid://97958159735699",
       "InitialSize": [
        0.7806895971298218,
        1.4393138885498047,
@@ -5377,7 +5377,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5397,7 +5397,7 @@
      "Name": "LeftLowerArm",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://90450856520283",
+      "MeshId": "rbxassetid://139088328713546",
       "InitialSize": [
        0.7806895971298218,
        1.4393138885498047,
@@ -5421,7 +5421,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5441,7 +5441,7 @@
      "Name": "RightHand",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://133583100361776",
+      "MeshId": "rbxassetid://103092421897801",
       "InitialSize": [
        0.7483768463134766,
        1.2330293655395508,
@@ -5465,7 +5465,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5485,7 +5485,7 @@
      "Name": "LeftHand",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://102336919404312",
+      "MeshId": "rbxassetid://109714598733524",
       "InitialSize": [
        0.7483768463134766,
        1.2330293655395508,
@@ -5509,7 +5509,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5529,7 +5529,7 @@
      "Name": "RightUpperLeg",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://134466956196730",
+      "MeshId": "rbxassetid://95379809981325",
       "InitialSize": [
        1.0167407989501953,
        1.4199999570846558,
@@ -5553,7 +5553,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5573,7 +5573,7 @@
      "Name": "LeftUpperLeg",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://81379828835624",
+      "MeshId": "rbxassetid://122349584104382",
       "InitialSize": [
        1.0167407989501953,
        1.4199999570846558,
@@ -5597,7 +5597,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5617,7 +5617,7 @@
      "Name": "RightLowerLeg",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://101286104735899",
+      "MeshId": "rbxassetid://102668701301116",
       "InitialSize": [
        0.9828147888183594,
        1.21999990940094,
@@ -5641,7 +5641,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5661,7 +5661,7 @@
      "Name": "LeftLowerLeg",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://83993163565232",
+      "MeshId": "rbxassetid://71374544869009",
       "InitialSize": [
        0.9828147888183594,
        1.21999990940094,
@@ -5685,7 +5685,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5705,7 +5705,7 @@
      "Name": "RightFoot",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://70723332383974",
+      "MeshId": "rbxassetid://120137911715058",
       "InitialSize": [
        1.0747495889663696,
        0.3492014408111572,
@@ -5729,7 +5729,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -5749,7 +5749,7 @@
      "Name": "LeftFoot",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://83624538775414",
+      "MeshId": "rbxassetid://115135349625369",
       "InitialSize": [
        1.0747495889663696,
        0.3492014408111572,
@@ -5773,7 +5773,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://112274259818033",
+      "TextureID": "rbxassetid://97897471946240",
       "Reflectance": 0
      },
      "attributes": {
@@ -6325,6 +6325,1872 @@
         0.0,
         0.45,
         0.0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "Name": "g_onigiri",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Head",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://118765665671893",
+      "InitialSize": [
+       3.191563606262207,
+       1.9300000667572021,
+       2.0736546516418457
+      ],
+      "Size": [
+       3.191563606262207,
+       1.9300000667572021,
+       2.0736546516418457
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Head"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.119,
+        0.0007
+       ]
+      }
+     }
+    },
+    {
+     "Name": "UpperTorso",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://113605945155415",
+      "InitialSize": [
+       3.9290919303894043,
+       2.694573163986206,
+       2.2797188758850098
+      ],
+      "Size": [
+       3.9290919303894043,
+       2.694573163986206,
+       2.2797188758850098
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0093,
+        -0.5473,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LowerTorso",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://112666700607310",
+      "InitialSize": [
+       3.5554354190826416,
+       0.8999999761581421,
+       2.004408359527588
+      ],
+      "Size": [
+       3.5554354190826416,
+       0.8999999761581421,
+       2.004408359527588
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LowerTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.25,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightUpperArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://98311041519940",
+      "InitialSize": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Size": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightUpperArm"
+      },
+      "Off": {
+       "Vector3": [
+        0.2304,
+        -0.129,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftUpperArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://123967929975674",
+      "InitialSize": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Size": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftUpperArm"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2304,
+        -0.129,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightLowerArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://77818331522362",
+      "InitialSize": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Size": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightLowerArm"
+      },
+      "Off": {
+       "Vector3": [
+        0.3356,
+        -0.066,
+        -0.0142
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftLowerArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://131182910736848",
+      "InitialSize": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Size": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftLowerArm"
+      },
+      "Off": {
+       "Vector3": [
+        -0.3356,
+        -0.066,
+        -0.0142
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightHand",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://121472689132290",
+      "InitialSize": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Size": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightHand"
+      },
+      "Off": {
+       "Vector3": [
+        0.3119,
+        0.0098,
+        -0.0496
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftHand",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://89170406841410",
+      "InitialSize": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Size": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftHand"
+      },
+      "Off": {
+       "Vector3": [
+        -0.3119,
+        0.0098,
+        -0.0496
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightUpperLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://102950086747968",
+      "InitialSize": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Size": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightUpperLeg"
+      },
+      "Off": {
+       "Vector3": [
+        0.1307,
+        -0.229,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftUpperLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://105205683602715",
+      "InitialSize": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Size": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftUpperLeg"
+      },
+      "Off": {
+       "Vector3": [
+        -0.1307,
+        -0.229,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightLowerLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://104805898886313",
+      "InitialSize": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Size": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightLowerLeg"
+      },
+      "Off": {
+       "Vector3": [
+        0.13,
+        0.116,
+        -0.0115
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftLowerLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://137278854269768",
+      "InitialSize": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Size": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftLowerLeg"
+      },
+      "Off": {
+       "Vector3": [
+        -0.13,
+        0.116,
+        -0.0115
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightFoot",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://93891120490112",
+      "InitialSize": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Size": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightFoot"
+      },
+      "Off": {
+       "Vector3": [
+        0.13,
+        0.1945,
+        -0.14
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftFoot",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://126709429001572",
+      "InitialSize": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Size": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://123869629400731",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftFoot"
+      },
+      "Off": {
+       "Vector3": [
+        -0.13,
+        0.1945,
+        -0.14
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "Name": "onigiri",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Head",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://109956009569374",
+      "InitialSize": [
+       3.191563606262207,
+       1.9300000667572021,
+       2.0736546516418457
+      ],
+      "Size": [
+       3.191563606262207,
+       1.9300000667572021,
+       2.0736546516418457
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Head"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.119,
+        0.0007
+       ]
+      }
+     }
+    },
+    {
+     "Name": "UpperTorso",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://81061343268477",
+      "InitialSize": [
+       3.872974395751953,
+       2.619999885559082,
+       2.283059597015381
+      ],
+      "Size": [
+       3.872974395751953,
+       2.619999885559082,
+       2.283059597015381
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0303,
+        -0.51,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LowerTorso",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://126698655184627",
+      "InitialSize": [
+       3.5554354190826416,
+       0.8999999761581421,
+       2.004408359527588
+      ],
+      "Size": [
+       3.5554354190826416,
+       0.8999999761581421,
+       2.004408359527588
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LowerTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.25,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightUpperArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://132257862361243",
+      "InitialSize": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Size": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightUpperArm"
+      },
+      "Off": {
+       "Vector3": [
+        0.2304,
+        -0.129,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftUpperArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://119456887068524",
+      "InitialSize": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Size": [
+       0.8237036466598511,
+       0.9600000381469727,
+       0.6950746178627014
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftUpperArm"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2304,
+        -0.129,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightLowerArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://120986107785029",
+      "InitialSize": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Size": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightLowerArm"
+      },
+      "Off": {
+       "Vector3": [
+        0.3356,
+        -0.066,
+        -0.0142
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftLowerArm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://107166236410576",
+      "InitialSize": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Size": [
+       0.6888889074325562,
+       0.8199999928474426,
+       0.7043866515159607
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftLowerArm"
+      },
+      "Off": {
+       "Vector3": [
+        -0.3356,
+        -0.066,
+        -0.0142
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightHand",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://126817035984628",
+      "InitialSize": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Size": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightHand"
+      },
+      "Off": {
+       "Vector3": [
+        0.3119,
+        0.0098,
+        -0.0496
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftHand",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://100842014078568",
+      "InitialSize": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Size": [
+       0.8486078977584839,
+       0.7762309908866882,
+       0.8324434757232666
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftHand"
+      },
+      "Off": {
+       "Vector3": [
+        -0.3119,
+        0.0098,
+        -0.0496
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightUpperLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://101937584185901",
+      "InitialSize": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Size": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightUpperLeg"
+      },
+      "Off": {
+       "Vector3": [
+        0.1307,
+        -0.229,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftUpperLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://129370282099449",
+      "InitialSize": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Size": [
+       0.8955555558204651,
+       1.2999999523162842,
+       0.9540740847587585
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftUpperLeg"
+      },
+      "Off": {
+       "Vector3": [
+        -0.1307,
+        -0.229,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightLowerLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://81867785851882",
+      "InitialSize": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Size": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightLowerLeg"
+      },
+      "Off": {
+       "Vector3": [
+        0.13,
+        0.116,
+        -0.0115
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftLowerLeg",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://110294788099795",
+      "InitialSize": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Size": [
+       0.861037015914917,
+       0.8700000047683716,
+       0.9381481409072876
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftLowerLeg"
+      },
+      "Off": {
+       "Vector3": [
+        -0.13,
+        0.116,
+        -0.0115
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RightFoot",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://91909189870312",
+      "InitialSize": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Size": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RightFoot"
+      },
+      "Off": {
+       "Vector3": [
+        0.13,
+        0.1945,
+        -0.14
+       ]
+      }
+     }
+    },
+    {
+     "Name": "LeftFoot",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://139263490570247",
+      "InitialSize": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Size": [
+       0.9800000190734863,
+       0.7290966510772705,
+       1.440000057220459
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://140507888156896",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LeftFoot"
+      },
+      "Off": {
+       "Vector3": [
+        -0.13,
+        0.1945,
+        -0.14
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "Name": "onigirifx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Ume",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://110277091673741",
+      "InitialSize": [
+       1.9855402708053589,
+       1.7986209392547607,
+       1.9673404693603516
+      ],
+      "Size": [
+       1.9855402708053589,
+       1.7986209392547607,
+       1.9673404693603516
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Ume"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Salmon",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://122832833654423",
+      "InitialSize": [
+       1.067968726158142,
+       2.4618749618530273,
+       0.4000000059604645
+      ],
+      "Size": [
+       1.067968726158142,
+       2.4618749618530273,
+       0.4000000059604645
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Salmon"
+      },
+      "Off": {
+       "Vector3": [
+        0.1002,
+        1.1891,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Kombu",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://121290872953898",
+      "InitialSize": [
+       2.171546459197998,
+       1.0116965770721436,
+       0.6600000262260437
+      ],
+      "Size": [
+       2.171546459197998,
+       1.0116965770721436,
+       0.6600000262260437
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Kombu"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0249,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Whip",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://136864963260911",
+      "InitialSize": [
+       1.5352110862731934,
+       2.3370471000671387,
+       0.2056514024734497
+      ],
+      "Size": [
+       1.5352110862731934,
+       2.3370471000671387,
+       0.2056514024734497
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Whip"
+      },
+      "Off": {
+       "Vector3": [
+        0.4637,
+        -0.0053,
+        0.0002
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Can",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://94487848115036",
+      "InitialSize": [
+       2.0399999618530273,
+       2.0399999618530273,
+       0.978495717048645
+      ],
+      "Size": [
+       2.0399999618530273,
+       2.0399999618530273,
+       0.978495717048645
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Can"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Nori",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://96614239351403",
+      "InitialSize": [
+       2.0233120918273926,
+       1.6343251466751099,
+       0.4959620237350464
+      ],
+      "Size": [
+       2.0233120918273926,
+       1.6343251466751099,
+       0.4959620237350464
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Nori"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Grain",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://78268240580751",
+      "InitialSize": [
+       0.8399999141693115,
+       1.600000023841858,
+       0.8399999737739563
+      ],
+      "Size": [
+       0.8399999141693115,
+       1.600000023841858,
+       0.8399999737739563
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Grain"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "GrainT",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://111458488001607",
+      "InitialSize": [
+       0.8399999141693115,
+       1.600000023841858,
+       0.8399999737739563
+      ],
+      "Size": [
+       0.8399999141693115,
+       1.600000023841858,
+       0.8399999737739563
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "GrainT"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Geta",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://120807826343542",
+      "InitialSize": [
+       1.100000023841858,
+       2.0999999046325684,
+       0.8199999928474426
+      ],
+      "Size": [
+       1.100000023841858,
+       2.0999999046325684,
+       0.8199999928474426
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Geta"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Coal",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://87785069014165",
+      "InitialSize": [
+       1.7630301713943481,
+       1.391071081161499,
+       1.4506480693817139
+      ],
+      "Size": [
+       1.7630301713943481,
+       1.391071081161499,
+       1.4506480693817139
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Coal"
+      },
+      "Off": {
+       "Vector3": [
+        0.0277,
+        -0.074,
+        0.0042
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Net",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://139037310250229",
+      "InitialSize": [
+       2.0899999141693115,
+       2.0899999141693115,
+       0.09000009298324585
+      ],
+      "Size": [
+       2.0899999141693115,
+       2.0899999141693115,
+       0.09000009298324585
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Net"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Big",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://130256593448862",
+      "InitialSize": [
+       3.898120880126953,
+       4.289999961853027,
+       2.2599549293518066
+      ],
+      "Size": [
+       3.898120880126953,
+       4.289999961853027,
+       2.2599549293518066
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://129763322388165",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Big"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0226,
+        0.525,
+        -0.0356
        ]
       }
      }
