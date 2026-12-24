@@ -1027,7 +1027,7 @@ net:on("Swing", function(info: any)
 		end
 		return
 	end
-	local mv = JobConfig.move(info.job, info.key)
+	local mv = JobConfig.live(JobConfig.move(info.job, info.key), m)
 	if root and mv then
 		ctx.fx:swing(root.Position, info.job, info.key, info.facing, m, tonumber(info.lvl))
 		if info.key == "ult" then

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri, girls
 evo.EVO.update(evo2.EVO2)
-chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3; girls.GIRLS.update(girls3.GIRLS3); chars.ALL.update(girls.GIRLS)
+chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3, sboss2; chars.ALL.update(sboss2.SBOSS2); sboss.SBOSS.update(sboss2.SBOSS2); girls.GIRLS.update(girls3.GIRLS3); chars.ALL.update(girls.GIRLS)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
@@ -51,10 +51,12 @@ def material(kind):
     col = n('ShaderNodeAttribute', attribute_name='Col').outputs[0]; geo = n('ShaderNodeNewGeometry'); tc = n('ShaderNodeTexCoord').outputs['Object']
     def noise(sc_, det=4, stretch=(1, 1, 1), rough=.6):
         mp = n('ShaderNodeMapping'); mp.inputs[3].default_value = stretch; L.new(tc, mp.inputs[0]); x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = sc_; x.inputs['Detail'].default_value = det; x.inputs['Roughness'].default_value = rough; L.new(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
+    tex = lambda v, lo, hi: math_('ADD', math_('MULTIPLY', v, hi - lo), lo)
+    if kind == 'dia':   # ピエロの ひしがた：頂点の 色に (u, v) が 入って いる
+        q = n('ShaderNodeSeparateXYZ'); L.new(col, q.inputs[0]); fl = lambda v: math_('FLOOR', v); a_, b_ = math_('ADD', q.outputs[0], q.outputs[1]), math_('SUBTRACT', q.outputs[0], q.outputs[1]); par = math_('FLOORED_MODULO', math_('ADD', fl(a_), fl(b_)), 2.0); x = n('ShaderNodeMix', data_type='RGBA'); L.new(par, x.inputs[0]); x.inputs[6].default_value = (*rgb('c4d0de'), 1); x.inputs[7].default_value = (*rgb('202027'), 1); col = mul(x.outputs[2], tex(noise(4, 5, rough=.7), .7, 1.2))
     sep = n('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0]); up, side = sep.outputs[1], sep.outputs[2]
     if kind != 'flame':
         light = math_('ADD', math_('MULTIPLY', up, .2), math_('ADD', math_('MULTIPLY', side, -.08), .92)); col = mul(col, light)
-    tex = lambda v, lo, hi: math_('ADD', math_('MULTIPLY', v, hi - lo), lo)
     if kind == 'fur': col = mul(col, tex(noise(9, 3, (1.6, .35, 1.6), .7), .35, 1.75))
     elif kind == 'wood': col = mul(col, tex(noise(7, 5, (1.8, .28, 1.8), .7), .25, 1.85))
     elif kind == 'rock': col = mul(col, tex(noise(5, 8, rough=.72), .45, 1.6))
@@ -97,6 +99,13 @@ def group(D):
     return R
 
 
+LIGHT = dict(melody=30000, melody2=34000, papillon=30000, papillon2=30000, mirror=28000, mirror2=28000, noiseking=28000, jester=25000, g_melody=17000, g_melody2=22000, g_papillon=17000, g_papillon2=17000, melodyfx=14000, papillonfx=9000, mirrorfx=11000)
+if name in LIGHT:   # スマホでも 重く ならない よう、面を へらす（顔・羽は そのまま）
+    A_ = [(o, len(o.data.polygons)) for L in K.objs.values() for o in L]; tr_ = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons); mir = lambda p: 2 if p.startswith('Right') and name[-2:] != 'fx' else 1
+    tot = sum(tr_(o) * mir(p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L); cut = [(o, p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L if tr_(o) > 60 and o.get('kind', '')[:5] not in ('face:', 'wing:', 'dia')]; big_ = sum(tr_(o) * mir(p) for o, p in cut); r_ = max(.25, 1 - (tot - LIGHT[name]) / big_)
+    if r_ < 1:
+        for o, p in cut: q = o.modifiers.new('d', 'DECIMATE'); q.ratio = min(1, r_ * (1.25 if p == HEAD else 1)); K.apply(o)
+    print(name, 'light', tot, round(r_, 2))
 body, neon = group(K.objs), K.neon
 neon = {p: K.join(L) for p, L in neon.items()}
 order = list(body); tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons)
@@ -122,7 +131,7 @@ sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(o
 bpy.ops.object.bake(type='EMIT', margin=5); print(name, 'baked', round(time.time() - T0, 1))
 if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS or name in chrono.CHRONO or name in oni.ONI or name in moon.MOON or name in duck.DUCK or name in onigiri.ONIGIRI or name in girls.GIRLS:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
     import numpy as np
-    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, .95 if name in girls.GIRLS else .7); img.pixels.foreach_set(a); img.update()
+    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'noiseking': .88, 'mantis': .8, 'jester': .95, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, .95 if name in girls.GIRLS else .7); img.pixels.foreach_set(a); img.update()
 img.filepath_raw = f'{out}/{name}.png'; img.file_format = 'PNG'; img.save()
 for o in body.values(): o.location.x = 0
 # ---------------------------------------------------------------- 書き出し

@@ -12,6 +12,7 @@ local Combat = require(Shared:WaitForChild("Combat"))
 local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
+local Traits = require(script.Parent:WaitForChild("Traits"))
 
 local L = GameConfig.Lag
 local MV = GameConfig.Move
@@ -267,6 +268,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 	end
 	fg.gp = G.Max
 	fg.recoverUsed = false
+	Traits.clear(fg)
 	f.launchCheck = nil
 	if k then
 		f.spawnIndex = k
@@ -399,6 +401,7 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if not mv then
 		return false, "BAD_MOVE"
 	end
+	mv = JobConfig.tempoMove(mv, fa.tempo) -- メロディ：つづけて 当てるほど はやい
 	-- 上＋必殺（復帰）は 着地するまで 1回だけ
 	if key == "recover" then
 		-- 着地の しらせが おくれて いる ことが あるので、足もとは すこし 長めに 見る
@@ -629,6 +632,7 @@ function FighterService:_release(f: Fighter, now: number)
 		f.busyUntil = now
 		return
 	end
+	mv = JobConfig.tempoMove(mv, fc.tempo)
 	f.busyUntil = now + JobConfig.total(mv)
 	fc.lastKey = "charge"
 	fc.lastEnd = f.busyUntil
@@ -802,6 +806,7 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 	dmg = math.min(dmg, rb.hp)
 	rb.hp -= dmg
 	rb.dmgBy[att] = (rb.dmgBy[att] or 0) + dmg
+	Traits.landed(att, vic, mv, now)
 	local U = JobConfig.Ult
 	if rb.giant then
 		-- 巨大戦：巨大も 人なので、与えた ダメージの きろくと ゲージは ふつうの 対戦と おなじ
@@ -935,6 +940,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		dmg += ItemConfig.get("bomb").Damage
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
+	Traits.landed(att, vic, mv, now)
 	if (self :: any).onHit then
 		(self :: any).onHit(att, vic)
 	end
@@ -1078,7 +1084,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			power = speed,
 			heavy = mv.Heavy == true or speed > 110,
 			fx = mv.Fx,
-			job = att.job,
+			job = mv.FromJob or att.job,
 			dir = dir,
 			skin = (att :: any).look and (att :: any).look.hit or nil,
 			evo = (att :: any).evo or nil,
@@ -1220,6 +1226,7 @@ function FighterService:step(dt: number)
 				Mutation.rage(ch, lv)
 			end
 		end
+		Traits.step(self, f, now)
 		-- ガードゲージ（かまえて いると へる、といて いると もどる）
 		if fg.powerUntil and now >= fg.powerUntil then
 			self:_endPower(f, true)
@@ -1361,6 +1368,9 @@ function FighterService:step(dt: number)
 						end
 					end
 				end
+				if mv.Erase then
+					Traits.erase(self, f, c, mv.Hit.R * gk)
+				end
 				-- ほかの まと（スライム・ラッシュの スライム など）
 				if self.extraHit then
 					self.extraHit(f, c, mv.Hit.R * gk, useMv, a.facing, now, a.hit)
@@ -1372,6 +1382,7 @@ function FighterService:step(dt: number)
 	end
 
 	-- とびどうぐ
+	local back = {}
 	for id, pr in self.projs do
 		if pr.frozenUntil and now < pr.frozenUntil then
 			continue
@@ -1389,6 +1400,12 @@ function FighterService:step(dt: number)
 			if self:_canHit(pr.owner, v, now) then
 				local vp = self:posAt(v, now - rewind)
 				if vp and Combat.touches(pr.pos, pr.r + ((v :: any).hurtR or 0), vp) then
+					if Traits.canReflect(v, now) then
+						table.insert(back, Traits.reflect(self, pr, v, now))
+						self:_endProj(id)
+						gone = true
+						break
+					end
 					self:_hit(pr.owner, v, pr.move, pr.pos, pr.facing, now)
 					self:_endProj(id)
 					gone = true
@@ -1399,6 +1416,10 @@ function FighterService:step(dt: number)
 		if not gone and self.extraHit and self.extraHit(pr.owner, pr.pos, pr.r, pr.move, pr.facing, now, nil) then
 			self:_endProj(id)
 		end
+	end
+
+	for _, q in back do
+		Traits.launch(self, q, now)
 	end
 
 	-- %・ストックの 一覧（かわった 会場だけ、1秒に 10回まで）

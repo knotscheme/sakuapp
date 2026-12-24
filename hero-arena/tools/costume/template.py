@@ -21,7 +21,7 @@ for n in ids:
         if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('52b828'), Reflectance=.06)   # のびる うでと おなじ 色
         at = {'Part': {'String': p['part']}, 'Off': {'Vector3': p['off']}}
         if p['part'].endswith('Wing'):   # むねに つけて、つけねを 中心に はばたく
-            s_ = 1 if p['part'].startswith('Right') else -1; hx, hy, hz = {'wind': (.28, .35, .6), 'g_wind': (.36, .4, .74), 'astral': (.42, .7, .5)}[n.replace('2', '')]
+            s_ = 1 if p['part'].startswith('Right') else -1; hx, hy, hz = {'wind': (.28, .35, .6), 'g_wind': (.36, .4, .74), 'astral': (.42, .7, .5), 'papillon': (.1, .45, .36), 'g_papillon': (.3, .4, .72)}[n.replace('2', '')]
             at.update(Part={'String': 'UpperTorso'}, Hinge={'Vector3': [s_ * hx, hy, hz]})
         ch.append({'Name': p['name'], 'ClassName': 'MeshPart', 'Properties': pr, 'attributes': at})
     kids.append({'Name': n, 'ClassName': 'Folder', 'Children': ch}); print(n, len(ch))

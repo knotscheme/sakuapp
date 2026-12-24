@@ -180,6 +180,36 @@ StageConfig.List = {
 		Theme = "oni",
 		Job = "oni", -- この タイプの ホーム
 	},
+	{
+		Id = "melody",
+		Name = "ミュータント・ライブ会場",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -24, Y = 11, W = 16 }, { X = 24, Y = 11, W = 16 }, { X = 0, Y = 21, W = 18 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 17), Vector2.new(24, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "melody",
+		Job = "melody", -- この タイプの ホーム
+	},
+	{
+		Id = "papillon",
+		Name = "夜光の温室",
+		Main = { W = 66, H = 6 },
+		Soft = { { X = -25, Y = 12, W = 14 }, { X = 25, Y = 12, W = 14 }, { X = -9, Y = 21, W = 12 }, { X = 9, Y = 21, W = 12 } },
+		Blast = { X = 89, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-25, 18), Vector2.new(25, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "papillon",
+		Job = "papillon", -- この タイプの ホーム
+	},
+	{
+		Id = "mirror",
+		Name = "鏡の迷宮",
+		Main = { W = 68, H = 6 },
+		Soft = { { X = -22, Y = 11, W = 15 }, { X = 22, Y = 11, W = 15 }, { X = 0, Y = 20, W = 14 } },
+		Blast = { X = 90, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-22, 17), Vector2.new(22, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "mirror",
+		Job = "mirror", -- この タイプの ホーム
+	},
 	-- 「月影の章」の 決戦の場（対戦でも えらべる）
 	{
 		Id = "moon",

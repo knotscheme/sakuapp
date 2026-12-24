@@ -356,7 +356,7 @@ function FC:_chargeRelease()
 	local _, _, root = self:parts()
 	local now = os.clock()
 	local lvl = JobConfig.chargeLevel(now - ch.t0)
-	local mv = JobConfig.chargeMove(self.ctx.state.job, lvl)
+	local mv = JobConfig.live(JobConfig.chargeMove(self.ctx.state.job, lvl), player.Character)
 	if not mv or not root then
 		self.busyUntil = now
 		self.ctx.fx:chargeEnd(player.Character)
@@ -411,7 +411,7 @@ function FC:_tryAttack(key: string)
 	if nx and C.Base[nx] == key and now <= (self.lastEnd or 0) + C.Window then
 		key = nx
 	end
-	local mv = JobConfig.move(self.ctx.state.job, key)
+	local mv = JobConfig.live(JobConfig.move(self.ctx.state.job, key), player.Character)
 	if not mv then
 		return
 	end

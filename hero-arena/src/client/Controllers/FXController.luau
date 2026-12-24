@@ -248,7 +248,7 @@ end
 
 -- わざの 見た目（タイプごと）
 function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, model: Model?, lvl: number?)
-	local mv = JobConfig.move(job, key)
+	local mv = JobConfig.live(JobConfig.move(job, key), model)
 	local jc = JobConfig.get(job)
 	if not mv or not jc then
 		return
@@ -1683,9 +1683,9 @@ do
 	local swing0, hit0 = FX.swing, FX.hit
 	local lights: { [any]: { BasePart } } = setmetatable({}, { __mode = "k" }) :: any
 	FX.swing = function(self, pos, job, key, ...)
-		local mv = JobConfig.move(job, key)
-		-- まえの わざの 光が のこって いたら すっと けす（かさなって 何の わざか わからなく ならない ように）
 		local _, model = ...
+		local mv = JobConfig.live(JobConfig.move(job, key), model)
+		-- まえの わざの 光が のこって いたら すっと けす（かさなって 何の わざか わからなく ならない ように）
 		local list = {}
 		if model then
 			local old = lights[model]

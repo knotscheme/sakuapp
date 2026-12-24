@@ -18,6 +18,9 @@ EvoConfig.List = {
 	{ Id = "shadow", Name = "深紅の死神", Price = 400, Desc = "赤い目だけが光る黒衣の死神。大鎌で切りさく", Color = Color3.fromRGB(255, 60, 74) },
 	{ Id = "chrono", Name = "時の皇帝", Price = 400, Desc = "紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす", Color = Color3.fromRGB(255, 224, 140) },
 	{ Id = "oni", Name = "黄金の鬼神", Price = 400, Desc = "金色の体に白い長髪、背中には七つの太鼓。奥義で巨大な鬼神が金棒を振り下ろす", Color = Color3.fromRGB(255, 190, 60) },
+	{ Id = "melody", Name = "緋色のロックスター", Price = 400, Desc = "緋色のジャケットと金のスピーカー。奥義で炎のステージに巨大スピーカーを並べる", Color = Color3.fromRGB(255, 96, 50) },
+	{ Id = "papillon", Name = "白夜の女王蝶", Price = 400, Desc = "白い鎧と金の翅、羽飾りの冠。奥義で無数の光る蝶を呼ぶ", Color = Color3.fromRGB(120, 240, 230) },
+	{ Id = "mirror", Name = "黒曜の鏡姫", Price = 400, Desc = "黒曜石の鎧と金のふち、王冠の姫。奥義で金の鏡の国に閉じこめる", Color = Color3.fromRGB(255, 212, 84) },
 } :: { Evo }
 
 function EvoConfig.get(id: any): Evo?

@@ -270,7 +270,7 @@ StoryConfig.List = {
 		Title = "プラント編",
 		Sub = "緑の約束",
 		Own = true,
-		Unlock = {},
+		Unlock = { [7] = "papillon" },
 		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
@@ -431,7 +431,7 @@ StoryConfig.List = {
 		Title = "アイス編",
 		Sub = "オーロラの空へ",
 		Own = true,
-		Unlock = {},
+		Unlock = { [7] = "mirror" },
 		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
@@ -511,7 +511,7 @@ StoryConfig.List = {
 		Title = "ボルト編",
 		Sub = "最速のいなずま",
 		Own = true,
-		Unlock = {},
+		Unlock = { [7] = "melody" },
 		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{

@@ -28,7 +28,7 @@ ItemConfig.Help = 0.45 -- まけて いる 人の 近くに おちる わりあ�
 ItemConfig.Reach = { X = 2.9, Y = 4.4 } -- ひろえる きょり
 ItemConfig.Invuln = { Hit = 0.6, Ult = 1.4 } -- バリアが われた あとの むてき
 -- 爆弾の まきぞえ
-ItemConfig.Blast = { Damage = 8, Base = 42, Growth = 85, Angle = 50, Fx = "boom" }
+ItemConfig.Blast = { Damage = 8, Base = 42, Growth = 85, Angle = 50, Fx = "boom", Blast = true }
 
 local by: { [string]: any } = {}
 local total = 0

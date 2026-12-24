@@ -23,6 +23,8 @@ export type Move = {
 	PullTo: number?, -- 引きよせ：じぶんの 前 これだけの ところで とめる
 	Heavy: boolean?,
 	Slow: number?, -- 当てた 相手の あるきを おそく する 秒（クロノ）
+	Erase: boolean?, -- 当たりの 中の とびどうぐを かき消す（メロディ）
+	Mirror: boolean?, -- 出している あいだ とびどうぐを はね返す（ミラー）
 	Rewind: number?, -- 出した とき すこし まえに いた ところへ もどる（これより 遠ければ もどらない）
 	Hits: number?, -- れんぞくヒット（奥義）：Active の あいだに この回数 あてる。さいごの 1発で 吹っとばす
 	HitDmg: number?, -- れんぞくヒットの 1発ぶんの ダメージ
@@ -47,6 +49,9 @@ export type Job = {
 	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
 	Locked: boolean?, -- ストーリーで かいほう
 	Gacha: boolean?, -- ガチャで 手に入る
+	Tempo: number?, -- テンポアップ：つづけて 当てると この だんまで はやく なる（くらうと もどる）
+	Poison: number?, -- りんぷん：当てた 相手の ％が じわじわ この回数 ふえる
+	Reflect: boolean?, -- とびどうぐを はね返す（ガード中・Mirror の わざの あいだ）
 	Rage: number?, -- ダメージが たまるほど つよく なる（さいごは 1 + これ 倍。RagePct の はんいで）
 	Soon: boolean?, -- まだ くばって いない（新ガチャまち）。お店にも ださない
 	AirJumps: number?, -- 空中ジャンプの 回数（なければ GameConfig の MaxAirJumps）
@@ -70,6 +75,9 @@ JobConfig.Styles = {
 	star = { Name = "遠距離", Color = Color3.fromRGB(150, 110, 255) },
 	club = { Name = "金棒", Color = Color3.fromRGB(230, 70, 40) },
 	clock = { Name = "時あやつり", Color = Color3.fromRGB(60, 200, 225) },
+	mic = { Name = "音の槍", Color = Color3.fromRGB(50, 200, 220) },
+	rapier = { Name = "レイピア", Color = Color3.fromRGB(150, 100, 240) },
+	mirror = { Name = "鏡と短剣", Color = Color3.fromRGB(130, 170, 210) },
 	ninja = { Name = "忍び", Color = Color3.fromRGB(130, 60, 200) },
 }
 
@@ -443,6 +451,90 @@ JobConfig.List = {
 			ult = { Name = "鬼神 百貫落とし", Startup = 0.45, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.55, Damage = 26, Base = 65, Growth = 120, Angle = 56, Hit = { X = 3, Y = 1, R = 9 }, Lunge = 24, Heavy = true, Fx = "oniUlt" },
 		},
 	},
+	{
+		Id = "melody",
+		Style = "mic",
+		Name = "メロディ",
+		Icon = "",
+		Desc = "音の変異。マイクスタンドの槍で戦う。続けて当てるほど攻撃が速くなり、くらうと元に戻る",
+		Color = Color3.fromRGB(84, 216, 236),
+		Weight = 92,
+		Speed = 1.05,
+		Stats = { Power = 3, Speed = 5, Weight = 2 },
+		Elem = "melody",
+		Tempo = 5,
+		Locked = true,
+		Unlock = "ボルトのストーリー7をクリア",
+		Moves = {
+			attack = { Name = "ワン・ビート", Startup = 0.07, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3.4, Y = 0.5, R = 2.4 }, Fx = "melody1" },
+			attack2 = { Name = "ツー・ビート", Startup = 0.07, Active = 0.08, Recovery = 0.17, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3.5, Y = 0.6, R = 2.5 }, Fx = "melody2" },
+			attack3 = { Name = "スピン・コーラス", Startup = 0.1, Active = 0.13, Recovery = 0.29, Damage = 7, Base = 30, Growth = 54, Angle = 40, Hit = { X = 2.4, Y = 0.5, R = 3.3 }, Lunge = 12, Fx = "melody3" },
+			side = { Name = "サビ・スラスト", Startup = 0.17, Active = 0.15, Recovery = 0.36, Damage = 12, Base = 35, Growth = 92, Angle = 34, Hit = { X = 3.6, Y = 0.5, R = 2.9 }, Lunge = 58, Heavy = true, Fx = "melodySide" },
+			up = { Name = "ハイトーン", Startup = 0.1, Active = 0.12, Recovery = 0.25, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 0.9, Y = 3.3, R = 2.9 }, Fx = "melodyUp" },
+			special = { Name = "ビート・ショット", Startup = 0.13, Active = 0, Recovery = 0.26, Damage = 6, Base = 22, Growth = 28, Angle = 32, Proj = { Speed = 78, Life = 0.9, Radius = 1.6 }, Fx = "melodySp1" },
+			special2 = { Name = "音の壁", Startup = 0.12, Active = 0.24, Recovery = 0.28, Damage = 8, Base = 30, Growth = 52, Angle = 40, Hit = { X = 2.8, Y = 0.8, R = 3.8 }, Link = true, Erase = true, Fx = "melodySp2" },
+			special3 = { Name = "ドロップ・ザ・ベース", Startup = 0.22, Active = 0.14, Recovery = 0.44, Damage = 15, Base = 42, Growth = 102, Angle = 58, Hit = { X = 3.8, Y = 0, R = 4.1 }, Heavy = true, Fx = "melodySp3" },
+			recover = { Name = "クレッシェンド", Startup = 0.08, Active = 0.25, Recovery = 0.38, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.3, Y = 1.2, R = 3 }, SelfVel = { X = 9, Y = 86 }, Fx = "melodyRise" },
+			ult = { Name = "アンコール・ライブ", Startup = 0.38, Active = 1.2, Recovery = 0.5, Damage = 25, Base = 62, Growth = 118, Angle = 46, Hit = { X = 3.2, Y = 1, R = 8 }, Hits = 6, HitDmg = 2, Lunge = 30, Heavy = true, Fx = "melodyUlt" },
+		},
+	},
+	{
+		Id = "papillon",
+		Style = "rapier",
+		Name = "パピヨン",
+		Icon = "",
+		Desc = "蝶の変異。レイピアで舞うように刺す。当てた相手は毒のりんぷんで、しばらくダメージが増え続ける",
+		Color = Color3.fromRGB(150, 104, 240),
+		Weight = 88,
+		Speed = 1.08,
+		Stats = { Power = 2, Speed = 5, Weight = 2 },
+		Elem = "papillon",
+		Poison = 4,
+		AirJumps = 4,
+		AirJumpVel = 42,
+		Float = 40,
+		Locked = true,
+		Unlock = "プラントのストーリー7をクリア",
+		Moves = {
+			attack = { Name = "フルーレ", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 12, Angle = 30, Hit = { X = 3.5, Y = 0.5, R = 2.2 }, Fx = "papillon1" },
+			attack2 = { Name = "フルーレ・返し", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3.5, Y = 0.6, R = 2.3 }, Fx = "papillon2" },
+			attack3 = { Name = "バタフライ・キス", Startup = 0.1, Active = 0.12, Recovery = 0.28, Damage = 6, Base = 29, Growth = 52, Angle = 42, Hit = { X = 3.6, Y = 0.5, R = 2.6 }, Lunge = 18, Fx = "papillon3" },
+			side = { Name = "アゲハ・ランジュ", Startup = 0.16, Active = 0.16, Recovery = 0.36, Damage = 11, Base = 34, Growth = 90, Angle = 32, Hit = { X = 3.4, Y = 0.5, R = 2.7 }, Lunge = 78, Heavy = true, Fx = "papillonSide" },
+			up = { Name = "花びら上げ", Startup = 0.1, Active = 0.12, Recovery = 0.24, Damage = 8, Base = 31, Growth = 70, Angle = 88, Hit = { X = 0.9, Y = 3.3, R = 2.9 }, Fx = "papillonUp" },
+			special = { Name = "りんぷんの蝶", Startup = 0.14, Active = 0, Recovery = 0.26, Damage = 5, Base = 20, Growth = 24, Angle = 34, Proj = { Speed = 56, Life = 1.25, Radius = 1.7 }, Fx = "papillonSp1" },
+			special2 = { Name = "蝶のワルツ", Startup = 0.11, Active = 0.2, Recovery = 0.27, Damage = 8, Base = 28, Growth = 48, Angle = 48, Hit = { X = 1.8, Y = 0.8, R = 3.8 }, Lunge = 24, Link = true, Fx = "papillonSp2" },
+			special3 = { Name = "毒の花吹雪", Startup = 0.2, Active = 0.16, Recovery = 0.42, Damage = 14, Base = 41, Growth = 100, Angle = 60, Hit = { X = 3.4, Y = 0.6, R = 4.2 }, Heavy = true, Fx = "papillonSp3" },
+			recover = { Name = "羽化", Startup = 0.08, Active = 0.26, Recovery = 0.36, Damage = 5, Base = 27, Growth = 38, Angle = 84, Hit = { X = 0.2, Y = 1.2, R = 3.1 }, SelfVel = { X = 8, Y = 84 }, Fx = "papillonRise" },
+			ult = { Name = "千の蝶の舞踏会", Startup = 0.38, Active = 1.2, Recovery = 0.5, Damage = 24, Base = 62, Growth = 116, Angle = 46, Hit = { X = 3.2, Y = 1, R = 8 }, Hits = 6, HitDmg = 2, Lunge = 36, Heavy = true, Fx = "papillonUlt" },
+		},
+	},
+	{
+		Id = "mirror",
+		Style = "mirror",
+		Name = "ミラー",
+		Icon = "",
+		Desc = "鏡の変異。短剣と鏡の盾で戦う。ガード中や鏡の技の間は、飛んできた技をはね返す",
+		Color = Color3.fromRGB(176, 206, 232),
+		Weight = 101,
+		Speed = 0.98,
+		Stats = { Power = 3, Speed = 3, Weight = 4 },
+		Elem = "mirror",
+		Reflect = true,
+		Locked = true,
+		Unlock = "アイスのストーリー7をクリア",
+		Moves = {
+			attack = { Name = "ミラー・カット", Startup = 0.07, Active = 0.08, Recovery = 0.17, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "mirror1" },
+			attack2 = { Name = "返し刃", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.1, Y = 0.6, R = 2.5 }, Fx = "mirror2" },
+			attack3 = { Name = "シールド・バッシュ", Startup = 0.11, Active = 0.12, Recovery = 0.31, Damage = 8, Base = 31, Growth = 56, Angle = 38, Hit = { X = 3, Y = 0.5, R = 2.8 }, Lunge = 20, Fx = "mirror3" },
+			side = { Name = "鏡わたり", Startup = 0.18, Active = 0.15, Recovery = 0.37, Damage = 13, Base = 36, Growth = 92, Angle = 34, Hit = { X = 2.8, Y = 0.5, R = 3 }, Lunge = 74, Heavy = true, Fx = "mirrorSide" },
+			up = { Name = "プリズム・アッパー", Startup = 0.11, Active = 0.12, Recovery = 0.26, Damage = 9, Base = 32, Growth = 73, Angle = 88, Hit = { X = 1, Y = 3.2, R = 2.9 }, Fx = "mirrorUp" },
+			special = { Name = "かけらの矢", Startup = 0.14, Active = 0, Recovery = 0.27, Damage = 7, Base = 23, Growth = 28, Angle = 30, Proj = { Speed = 80, Life = 0.9, Radius = 1.5 }, Fx = "mirrorSp1" },
+			special2 = { Name = "はね返しの鏡", Startup = 0.09, Active = 0.34, Recovery = 0.26, Damage = 8, Base = 29, Growth = 50, Angle = 38, Hit = { X = 2.4, Y = 0.6, R = 3.5 }, Link = true, Mirror = true, Fx = "mirrorSp2" },
+			special3 = { Name = "万華鏡ブレイク", Startup = 0.22, Active = 0.14, Recovery = 0.45, Damage = 16, Base = 43, Growth = 103, Angle = 58, Hit = { X = 3.9, Y = 0.2, R = 4 }, Heavy = true, Fx = "mirrorSp3" },
+			recover = { Name = "鏡ぬけ", Startup = 0.09, Active = 0.25, Recovery = 0.38, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.4, Y = 1.2, R = 3 }, SelfVel = { X = 9, Y = 87 }, Fx = "mirrorRise" },
+			ult = { Name = "鏡の国", Startup = 0.4, Active = 1.2, Recovery = 0.5, Damage = 25, Base = 63, Growth = 119, Angle = 46, Hit = { X = 3.4, Y = 1, R = 8 }, Hits = 6, HitDmg = 2, Lunge = 30, Heavy = true, Fx = "mirrorUlt" },
+		},
+	},
 }
 
 -- ダメージを まとめて 調整（%が すぐ たまりすぎないように）
@@ -512,6 +604,12 @@ JobConfig.Dives = {
 	oni = dive({ Name = "鬼おとし", Startup = 0.24, Active = 0.42, Recovery = 0.52, Damage = 16, Base = 37, Growth = 102, Angle = -86, Hit = { X = 0.4, Y = -2, R = 4 }, Dive = 118, Fx = "diveClub" }),
 	-- 大きな 時計の 針に なって まっすぐ つきささる
 	chrono = dive({ Name = "タイム ドロップ", Startup = 0.18, Active = 0.36, Recovery = 0.4, Damage = 13, Base = 33, Growth = 92, Angle = -84, Hit = { X = 0, Y = -2.8, R = 3.2 }, Dive = 120, Slow = 0.9, Fx = "diveClock" }),
+	-- マイクスタンドごと 客席へ ダイブ
+	melody = dive({ Name = "ステージ・ダイブ", Startup = 0.16, Active = 0.38, Recovery = 0.4, Damage = 13, Base = 33, Growth = 92, Angle = -82, Hit = { X = 0.3, Y = -2.4, R = 3.4 }, Dive = 112, Fx = "diveMic" }),
+	-- 羽を とじて きりもみで つきさす
+	papillon = dive({ Name = "モルフォ・ダイブ", Startup = 0.13, Active = 0.4, Recovery = 0.36, Damage = 11, Base = 32, Growth = 88, Angle = -76, Hit = { X = 0.8, Y = -2.6, R = 2.9 }, Dive = 104, DiveX = 24, Fx = "diveFly" }),
+	-- 大きな 鏡の かけらに のって おちる
+	mirror = dive({ Name = "ミラー・フォール", Startup = 0.19, Active = 0.4, Recovery = 0.43, Damage = 14, Base = 34, Growth = 95, Angle = -86, Hit = { X = 0, Y = -2.8, R = 3.4 }, Dive = 116, Fx = "diveMirror" }),
 } :: { [string]: any }
 
 -- 鬼の 怒り：いまの ダメージ％から 0〜1
@@ -592,6 +690,38 @@ end
 -- スロー：強（強ボタン・タメ・スマッシュ）は 少し、奥義は はっきり ゆっくり。何が おきたか 見える ように
 --  ふりかぶり・当たり・すき・とびどうぐ・急降下を まるごと のばす。通常攻撃と 上＋強（復帰）は そのまま
 --  T … 何倍 ゆっくりか、Raw … もとの 時間（エフェクトは これを T 倍で ながす）
+-- テンポアップ（メロディ）：n だんめの わざ。ぜんぶの 時間を みじかく する（奥義は かわらない）
+JobConfig.TempoStep = 0.055 -- 1だんごとに この ぶん はやい
+JobConfig.TempoKeep = 4 -- この秒 当てないと もどる
+local fast: { [any]: { any } } = setmetatable({}, { __mode = "k" }) :: any
+function JobConfig.tempoMove(mv: any, n: number?): any
+	if not mv or not n or n < 1 or mv.Hits then
+		return mv
+	end
+	local memo = fast[mv]
+	if not memo then
+		memo = {}
+		fast[mv] = memo
+	end
+	if not memo[n] then
+		local k = 1 - JobConfig.TempoStep * n
+		local m = table.clone(mv)
+		m.Raw = mv.Raw or mv
+		m.T = (mv.T or 1) * k
+		m.Startup *= k
+		m.Active *= k
+		m.Recovery *= k
+		memo[n] = m
+	end
+	return memo[n]
+end
+-- その 人の いまの テンポで（サーバーが Mutation に 書く）
+function JobConfig.live(mv: any, char: any): any
+	local mu = typeof(char) == "Instance" and char:FindFirstChild("Mutation")
+	local n = mu and mu:GetAttribute("Tempo")
+	return if typeof(n) == "number" then JobConfig.tempoMove(mv, n) else mv
+end
+
 JobConfig.Slow = { Strong = 1.3, Ult = 1.6, Hit = 1.3 }
 -- chain … つぎの だんが ある わざ：すきは のばさない（連打の 2発目が とどく ように）
 local function slowDown(mv: any, k: number, chain: boolean?)
