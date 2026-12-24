@@ -41,6 +41,9 @@ end
 local function behind(list: { any }): any
 	local best = nil
 	for _, f in list do
+		if f.giant then
+			continue -- 巨大の 役には 助けは いらない
+		end
 		if not best or (f.stocks or 0) < (best.stocks or 0) or ((f.stocks or 0) == (best.stocks or 0) and f.pct > best.pct) then
 			best = f
 		end
@@ -102,6 +105,9 @@ function ItemService:apply(m: any, f: any, kind: string)
 	local fa, hit = f :: any, nil
 	if kind == "heal" then
 		f.pct = math.max(0, f.pct - K.Heal)
+		if fa.giant and fa.raidBoss and fa.raidBoss.hp > 0 then
+			fa.raidBoss.hp = math.min(fa.raidBoss.maxHp, fa.raidBoss.hp + K.Heal) -- 巨大戦：巨大は HP が もどる
+		end
 	elseif kind == "power" or kind == "speed" then
 		-- 強化は 重ねない：あたらしい ほうに かわる
 		fa.itPower, fa.itSpeed = nil, nil
@@ -213,7 +219,7 @@ function ItemService:_step(m: any, now: number)
 			if root then
 				local p = root.Position - m.center
 				local dx = math.abs(p.X - d.x)
-				if dx <= ItemConfig.Reach.X and math.abs(p.Y - d.y - 2.8) <= ItemConfig.Reach.Y and dx < near then
+				if dx <= ItemConfig.Reach.X and math.abs(p.Y - d.y - 2.8 - (f.giant and 3 or 0)) <= ItemConfig.Reach.Y and dx < near then
 					best, near = f, dx
 				end
 			end

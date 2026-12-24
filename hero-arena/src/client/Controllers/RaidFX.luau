@@ -434,6 +434,40 @@ function RaidFX.awake(model: Model?, col: Color3, on: boolean)
 	end
 end
 
+-- 巨大戦：巨大化（足もとの 地ひびき・土けむり・からだが 光る）／down … たおれた（すがたは のこす）
+function RaidFX.giant(model: Model?, col: Color3, down: boolean?)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local h = Instance.new("Highlight")
+	h.Name = "GiantGlow"
+	h.FillColor = down and Color3.new(1, 1, 1) or col
+	h.OutlineColor = Color3.new(1, 1, 1)
+	h.FillTransparency = 0.15
+	h.OutlineTransparency = 0.1
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = model
+	tween(h, 1.1, { FillTransparency = 1, OutlineTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	Debris:AddItem(h, 1.2)
+	local function foot(): Vector3
+		return root.Position - Vector3.new(0, root.Size.Y * 1.5, 0)
+	end
+	for i = 0, 2 do
+		task.delay((down and 0.5 or 0.1) + i * 0.22, function()
+			if root.Parent then
+				if i == 0 then
+					K.quake(foot(), 5)
+				end
+				K.toss(foot(), 7 + i * 3, 1.1 + i * 0.3, rgb(120, 105, 95), Enum.Material.Slate, 9, 7, 0.8)
+			end
+		end)
+	end
+	if down then
+		sparks(root.Position, col, 40, 55, 1.6, 0.8)
+	end
+end
+
 -- たおれた：光って ばくはつ、すこしずつ きえる
 function RaidFX.down(model: Model?, boss: string?)
 	if not model then

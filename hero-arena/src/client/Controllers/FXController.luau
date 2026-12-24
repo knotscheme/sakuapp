@@ -256,6 +256,12 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	-- 強・奥義は スロー：もとの 時間の 演出を まるごと mv.T 倍 ゆっくり ながす（当たりは サーバーも おなじ 倍率）
 	local T = mv.T or 1
 	mv = mv.Raw or mv
+	-- 巨大ミュータント：わざの エフェクトも 大きく
+	local gk = model and tonumber(model:GetAttribute("HA_Giant"))
+	if gk and mv.Hit then
+		mv = table.clone(mv)
+		mv.Hit = { X = mv.Hit.X * gk, Y = mv.Hit.Y * gk, R = mv.Hit.R * gk }
+	end
 	-- 着ぐるみ（ひよこさん・おにぎり）：つよさ・時間は もとの まま、見た目と 音だけ べつの わざに
 	local duck = SUIT[Theme.now() or ""]
 	if duck then

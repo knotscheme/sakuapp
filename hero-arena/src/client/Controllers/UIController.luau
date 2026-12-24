@@ -1260,7 +1260,9 @@ function UI:_buildRoomWindows()
 	section(244, "人数")
 	local numMulti, rowMulti = choices(244, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, "max")
 	local numTeam, rowTeam = choices(244, { { 4, "2対2" } }, "tmax")
-	self.createSizes = { multi = rowMulti, team = rowTeam }
+	local numGiant, rowGiant = choices(244, { { 4, "1対3" } }, "tmax")
+	label(rowGiant, { Size = UDim2.fromOffset(220, 48), Text = "巨大の役は1試合ごとに交代", Font = JP2, TextColor3 = rgb(200, 190, 225), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, LayoutOrder = 9 })
+	self.createSizes = { multi = rowMulti, team = rowTeam, giant = rowGiant }
 	local function showSizes(pop: boolean?)
 		for mode, row in self.createSizes do
 			local on = self.createOpt.mode == mode
@@ -1272,10 +1274,10 @@ function UI:_buildRoomWindows()
 			row.Visible = on
 		end
 	end
-	local modes = choices(192, { { "multi", "マルチ戦" }, { "team", "チーム戦" } }, "mode", function()
+	local modes = choices(192, { { "multi", "マルチ戦" }, { "team", "チーム戦" }, { "giant", "巨大戦" } }, "mode", function()
 		showSizes(true)
 	end)
-	for _, fn in { modes, numMulti, numTeam, showSizes } do
+	for _, fn in { modes, numMulti, numTeam, numGiant, showSizes } do
 		table.insert(self.createRefresh, fn)
 	end
 	showSizes()
@@ -1302,7 +1304,7 @@ function UI:_buildRoomWindows()
 				table.insert(inv, id)
 			end
 		end
-		self:_call("roomCreate", self.createRoomId or 1, o.stage, if o.mode == "team" then o.tmax else o.max, o.bots, inv, nil, o.mode == "team", o.items)
+		self:_call("roomCreate", self.createRoomId or 1, o.stage, if o.mode == "multi" then o.max else o.tmax, o.bots, inv, nil, o.mode == "team", o.items, o.mode == "giant")
 	end)
 	self:_buildInvite()
 	self:_buildKindRooms()
@@ -1643,7 +1645,7 @@ function UI:setRooms(list: { any })
 				row.btn.BackgroundColor3 = PURPLE
 				row.btn.Visible = mine == nil
 			else
-				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.team and "2対2" or r.bots and "NPCあり" or "人だけ")
+				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.giant and "巨大戦" or r.team and "2対2" or r.bots and "NPCあり" or "人だけ")
 				row.count.Text = ("%d/%d"):format(r.count, r.max)
 				row.host.Visible = true
 				row.host.Text = r.hostName or ""
@@ -1834,7 +1836,16 @@ function UI:setMyRoom(info: any)
 	else
 		self.myIcon.Image = Art.UI.ic.vs
 		self.myTitle.Text = Lang.f("対戦 ・ ROOM %d", info.id)
-		self.myInfo.Text = Lang.f("%s ・ %s", Lang.name(info.stageName or ""), info.bots and Lang.t("NPCあり") or Lang.t("人だけ"))
+		self.myInfo.Text = Lang.f("%s ・ %s", Lang.name(info.stageName or ""), info.giant and Lang.t("巨大戦") or info.bots and Lang.t("NPCあり") or Lang.t("人だけ"))
+		if info.giant then
+			local nm = "NPC"
+			for _, m in info.members do
+				if m.id == info.giantNext then
+					nm = m.name
+				end
+			end
+			self.myInfo.Text = Lang.f("巨大戦 ・ 次の巨大：%s", nm)
+		end
 	end
 	-- メンバー
 	local amHost = info.hostId == player.UserId
@@ -4219,7 +4230,7 @@ function UI:showResults(info: any)
 		tier = math.clamp(rank, 1, 3),
 		crown = rank == 1,
 		stars = win and 4 - rank or 0,
-		sub = Lang.f("%s ・ %s", info.stageName or "", info.why == "time" and "タイムアップ" or "決着"),
+		sub = Lang.f("%s ・ %s", info.stageName or "", info.why == "time" and "タイムアップ" or info.why == "giant" and "巨大ミュータント撃破" or "決着"),
 		players = list,
 		chips = chips,
 		note = me and me.friend and "友だち +25%" or nil,

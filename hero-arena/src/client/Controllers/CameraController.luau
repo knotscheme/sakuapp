@@ -304,6 +304,7 @@ function Cam:_step(dt: number)
 	end
 	local c = self.center
 	local pts = {}
+	local giant = false -- 巨大戦：からだが 入りきる ように すこし 引く
 	local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if self.mode == "match" then
 		for _, f in self.ctx.state.fighters or {} do
@@ -311,6 +312,9 @@ function Cam:_step(dt: number)
 				local m = self:modelOf(f.id)
 				local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if r and self:_live(r) then
+					if f.maxHp and not f.boss then
+						giant = true
+					end
 					local d = r.Position - c
 					-- 場外の 近くまで 追いかける
 					if math.abs(d.X) < self.blast.X - 6 and d.Y > self.blast.Bottom + 6 and d.Y < self.blast.Top - 6 then
@@ -350,6 +354,9 @@ function Cam:_step(dt: number)
 			dist = math.clamp(math.max(w * 0.75, h * 1.35) + 14, 21, 52)
 		else
 			dist = math.clamp(math.max(w * 0.8, h * 1.45) + 20, 30, 72)
+		end
+		if giant then
+			dist = math.min(dist + 5, 58)
 		end
 		-- ステージの まんなかに すこしだけ よせる
 		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.08)

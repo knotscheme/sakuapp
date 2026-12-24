@@ -61,6 +61,8 @@ if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身�
 local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
 if KO then require(Shared.Gear).apply(A, if KO == "moon" then { back = "moon", hat = "fox" } else { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
 local WEAR = string.match(SEQ[1], "^wear(%a+)$") -- wearhorns … 頭の そうびを つけて ななめ 前を むいて 立つ
+local GIANT = SEQ[1] == "giant" -- giant,attack,side … 巨大戦：巨大化して から わざ
+if GIANT then Mutation.apply(A, JOB, true) end
 if WEAR then
 	if AIR == 1 or AIR == 2 then A.Mutation:Destroy() end -- 高さ 1 … タイプの 装備なし、2 … ふつうの 頭の アバター
 	require(Shared.Gear).apply(A, { hat = WEAR })
@@ -72,6 +74,7 @@ local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
 if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
 if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end
 if JOB == "magnet" or JOB == "plant" or JOB == "slime" then if SEQ[1] == "special" or SEQ[1] == "special2" then GAP = 7 end end
+if GIANT then GAP = 5 end
 local V = mk(nil, WEAR and 40 or GAP, -1, 0)
 -- クラウドでは 関節の Transform が 部品の いちに 出ない。骨の つながりを じぶんで 計算して おく
 local rigs = {}
@@ -299,6 +302,25 @@ elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
 for _, key in (ITEM or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+	if key == "giant" then
+		T += 0.3
+		task.delay(T, function()
+			local GC = require(Shared.Config.GiantConfig)
+			A:SetAttribute("HA_Giant", GC.Reach)
+			RaidFX.giant(A, JobConfig.get(JOB).Color)
+			for i = 1, 5 do
+				local k = 1 + (GC.Scale - 1) * i / 5
+				A:ScaleTo(k)
+				local rt = A.HumanoidRootPart
+				rt.CFrame = CFrame.new(rt.Position.X, O.Y + A.Humanoid.HipHeight + rt.Size.Y / 2, 0) * rt.CFrame.Rotation
+				for _, d in A:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; ids[d] = nil end end
+				rig(A)
+				task.wait(GC.GrowTime / 5)
+			end
+		end)
+		T += 1.6
+		continue
+	end
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)
@@ -372,8 +394,8 @@ while true do
 		local at = now - cur.t0 - (cur.held or 0)
 		local wave = (mv.Hits or 1) > 1 and math.floor((at - mv.Startup) / (mv.Active / mv.Hits)) or 0
 		if at >= mv.Startup and at <= mv.Startup + mv.Active and not cur.hits[wave] then
-			local c = Combat.hitCenter(A.HumanoidRootPart.Position, 1, mv.Hit.X, mv.Hit.Y)
-			if Combat.touches(c, mv.Hit.R, V.HumanoidRootPart.Position) then
+			local c = Combat.hitCenter(A.HumanoidRootPart.Position, 1, mv.Hit.X * (GIANT and 1.7 or 1), mv.Hit.Y)
+			if Combat.touches(c, mv.Hit.R * (GIANT and 1.7 or 1), V.HumanoidRootPart.Position) then
 				cur.hits[wave] = true
 				local rush = (mv.Hits or 1) > 1 and wave < mv.Hits - 1
 				local dir = Combat.dir(mv.Angle, 1)

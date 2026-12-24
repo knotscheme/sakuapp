@@ -278,6 +278,13 @@ ui:open(ui.createWin)
 ui:open(ui.createWin)
 ui.createOpt.mode = "team"
 for _, fn in ui.createRefresh do fn() end
+--@creategiant
+ui:open(ui.createWin)
+ui.createOpt.mode = "giant"
+for _, fn in ui.createRefresh do fn() end
+--@giantbar
+ui:setMode("match")
+ui:setFighters({ { id = 5, name = "さくら", job = "flame", pct = 0, meter = 40, kos = 1, team = "red", hp = 430, maxHp = 720 }, { id = 1, name = "Tester", job = "beast", pct = 42, meter = 60, stocks = 2, kos = 0, team = "blue" }, { id = 6, name = "Ken", job = "volt", pct = 88, meter = 20, stocks = 1, kos = 0, team = "blue" }, { id = -2, name = "ノヴァ", job = "ice", pct = 13, meter = 10, stocks = 2, kos = 0, team = "blue", bot = true } })
 --@reswin
 ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 2, kos = 4, falls = 1, combo = 9, time = 102, job = "shadow" })
 task.wait(4)

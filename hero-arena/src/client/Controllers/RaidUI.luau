@@ -257,9 +257,9 @@ function RaidUI:setBoss(row: any?)
 	end
 	local cfg = RaidConfig.get(row.boss)
 	self.bar.Visible = true
-	self.barFace.Image = cfg and Art.Raid.Face[cfg.Id] or ""
-	self.barName.Text = cfg and cfg.Name or row.name
-	self.barName.TextColor3 = cfg and cfg.Color or Color3.new(1, 1, 1)
+	self.barFace.Image = cfg and Art.Raid.Face[cfg.Id] or (Art.Type :: any)[row.job] or ""
+	self.barName.Text = cfg and cfg.Name or Lang.f("巨大ミュータント・%s", row.name)
+	self.barName.TextColor3 = cfg and cfg.Color or Color3.fromRGB(255, 200, 120)
 	local k = math.clamp(row.hp / math.max(1, row.maxHp), 0, 1)
 	self.barFill.Size = UDim2.fromScale(k, 1)
 	self.barHp.Text = ("%d / %d"):format(math.ceil(row.hp), row.maxHp)

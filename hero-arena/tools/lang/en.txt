@@ -1631,6 +1631,7 @@ N・Sブラスト || N-S Blast
 鬼の地ひびき || Oni Rumble
 天つき金棒 || Sky Piercer Club
 見る || View
+1対3（巨大の役は交代） || 1 vs 3 (giant rotates)
 コイン2倍 || 2x Coins
 土日は、試合・レイド・スライムのコインが2倍！ || On weekends, matches, raids and slime rush give 2x coins!
 お正月イベント || New Year event
@@ -1790,3 +1791,13 @@ KO 桜吹雪 || KO Sakura Storm
 変身！ || Transform!
 虹色カプセルが落ちてくる！ 攻撃して割ろう || A Rainbow Capsule is falling! Attack it to break it
 あり || On
+巨大戦 || Giant Battle
+1対3 || 1 vs 3
+巨大の役は1試合ごとに交代 || The giant changes every match
+巨大戦 ・ 次の巨大：%s || Giant Battle ・ Next giant: %s
+巨大ミュータント・%s || Giant Mutant %s
+あなたが巨大ミュータント！ 時間切れまで生きのこれば勝ち || You are the giant mutant! Survive until time runs out to win
+%sが巨大ミュータント！ 3人で力を合わせてHPを0にしよう || %s is the giant mutant! Work together to bring its HP to 0
+たおされた… || Defeated…
+巨大ミュータント撃破！ || Giant Mutant down!
+巨大ミュータント撃破 || Giant Mutant defeated

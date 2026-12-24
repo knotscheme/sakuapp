@@ -8,6 +8,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Validate = require(Shared:WaitForChild("Validate"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 
@@ -28,6 +29,8 @@ export type Room = {
 	Kind: string, -- "vs" | "raid" | "farm"
 	Team: boolean, -- 2対2（赤・青）
 	Teams: { [any]: number }, -- 1 赤 ／ 2 青
+	Giant: boolean?, -- 巨大戦（1対3）
+	GiantN: { [any]: number }?, -- 巨大に なった 回数（"npc" も）
 	Items: boolean?, -- 対戦中に アイテムが おちる
 	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
@@ -106,6 +109,20 @@ function RoomService:setTeam(plr: any, t: any): (boolean, string?)
 	return true
 end
 
+-- つぎに 巨大に なる 人（名まえは「へや」の 画面に 出す。0 = NPC）
+function RoomService:_nextGiant(room: any): number
+	local p = GiantConfig.pick(room.Members, room.GiantN, room.Bots)
+	return p and p.UserId or 0
+end
+
+-- 試合が はじまる：巨大の 役を きめて 回数を かぞえる
+function RoomService:takeGiant(room: any): any
+	local p = GiantConfig.pick(room.Members, room.GiantN, room.Bots)
+	local key = p or "npc"
+	room.GiantN[key] = (room.GiantN[key] or 0) + 1
+	return { plr = p }
+end
+
 function RoomService:info(room: Room)
 	local st = StageConfig.get(room.StageId)
 	local stageName = st and st.Name or "ランダム"
@@ -131,6 +148,8 @@ function RoomService:info(room: Room)
 		bots = room.Bots,
 		items = room.Items == true,
 		team = room.Team or nil,
+		giant = room.Giant or nil,
+		giantNext = room.Giant and self:_nextGiant(room) or nil,
 		hostId = room.Host and room.Host.UserId or nil,
 		hostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
 		allReady = self:allReady(room),
@@ -166,7 +185,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any, giant: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -194,8 +213,10 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.Bots = bots
 	room.Team = room.Kind == "vs" and team == true
 	room.Teams = { [plr] = 1 }
+	room.Giant = room.Kind == "vs" and giant == true and not room.Team -- 巨大戦（1対3）
+	room.GiantN = setmetatable({}, { __mode = "k" }) -- 巨大に なった 回数
 	room.Items = room.Kind == "vs" and items ~= false -- 対戦中に アイテムが おちる
-	if room.Team then
+	if room.Team or room.Giant then
 		room.Max = 4
 	end
 	room.Diff = room.Kind == "vs" and 1 or DiffConfig.id(diff)

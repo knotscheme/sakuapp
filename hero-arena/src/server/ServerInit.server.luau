@@ -308,7 +308,7 @@ rooms = RoomService.new({
 			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
-		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items })
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items, giant = (room :: any).Giant and rooms:takeGiant(room) or nil })
 		return m ~= nil
 	end,
 })
@@ -662,6 +662,9 @@ end
 	if f.face then
 		bossAwake(f, false)
 	end
+	if f.giant then
+		return -- 巨大の 役は 試合の あいだ ずっと 変身した まま
+	end
 	if f.isBot or not char or not char.Parent then
 		return
 	end
@@ -677,6 +680,66 @@ end
 		task.delay(JobConfig.Ult.Shed, back)
 	else
 		back()
+	end
+end
+
+-- 巨大戦の 巨大ミュータント：全身 へんしん ＋ からだが 大きく なる
+do
+	local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
+	local function look(f: any, grow: boolean)
+		local plr = f.player
+		local char = plr and plr.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hum then
+			return
+		end
+		if not f.isBot then
+			Mutation.apply(char, f.job, true, nil, evoOn(plr, f))
+			applyLook(plr)
+		elseif not char:GetAttribute("HA_Giant") then
+			hum.WalkSpeed *= GiantConfig.Speed
+		end
+		char:SetAttribute("HA_Giant", GiantConfig.Reach)
+		if grow then
+			net:fireList(fighters:viewers(f.arena), "GiantFx", { kind = "grow", id = f.id, job = f.job })
+		end
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local n = grow and 5 or 1
+		local old = 1
+		for i = 1, n do
+			if not f.giant or plr.Character ~= char or not char.Parent then
+				return
+			end
+			local k = 1 + (GiantConfig.Scale - 1) * i / n
+			pcall(char.ScaleTo, char, k)
+			if root then
+				root.CFrame += Vector3.new(0, 3 * (k - old), 0)
+			end
+			old = k
+			if i < n then
+				task.wait(GiantConfig.GrowTime / n)
+			end
+		end
+	end
+	match.giantLook = look
+	match.onGiant = function(f: any, on: boolean, wait: number)
+		if on then
+			task.delay(wait, function()
+				if f.giant then
+					look(f, true)
+				end
+			end)
+			return
+		end
+		local plr = f.player
+		local char = plr and plr.Character
+		if f.isBot or not char then
+			return
+		end
+		char:SetAttribute("HA_Giant", nil)
+		pcall(char.ScaleTo, char, 1)
+		Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
+		applyLook(plr)
 	end
 end
 
@@ -729,6 +792,9 @@ local function setupCharacter(plr: Player, char: Model)
 	if f then
 		Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
 		applyLook(plr)
+		if (f :: any).giant then
+			match.giantLook(f, false)
+		end
 		task.defer(function()
 			if fighters:get(plr) == f and not f.out then
 				fighters:respawn(f)
@@ -1397,14 +1463,14 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items, giant)
 	if busyInMatch(plr) then
 		return false, "IN_MATCH"
 	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items, giant)
 	if ok then
 		practice:leave(plr)
 	end

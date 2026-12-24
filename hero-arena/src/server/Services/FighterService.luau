@@ -9,6 +9,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
+local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 
@@ -150,7 +151,7 @@ end
 -- いまの 攻撃力（奥義の あとの へんしん中は 2ばい）
 function FighterService:powerOf(f: Fighter, now: number): number
 	local fa = f :: any
-	local k = (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and JobConfig.Ult.PowerMul or 1
+	local k = (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and (fa.giant and GiantConfig.PowerMul or JobConfig.Ult.PowerMul) or 1
 	if k == 1 and fa.itPower and now < fa.itPower then
 		k = ItemConfig.get("power").Mul -- 変身中は 変身の 2ばい だけ（重ねない）
 	end
@@ -268,7 +269,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 	local sp = f.stage and f.stage.Spawns
 	if sp and #sp > 0 then
 		local s = sp[(f.spawnIndex - 1) % #sp + 1]
-		pos = f.center + Vector3.new(s.X, s.Y, 0)
+		pos = f.center + Vector3.new(s.X, s.Y + (fg.giant and 3 * (GiantConfig.Scale - 1) or 0), 0)
 	end
 	f.facing = (pos.X - f.center.X) > 0 and -1 or 1
 	if root then
@@ -504,7 +505,7 @@ function FighterService:_nearGround(f: Fighter, dist: number): boolean
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = skip
 	params.RespectCanCollide = true
-	return workspace:Raycast(root.Position, Vector3.new(0, -dist, 0), params) ~= nil
+	return workspace:Raycast(root.Position, Vector3.new(0, -dist * ((f :: any).giant and GiantConfig.Scale or 1), 0), params) ~= nil
 end
 
 ----------------------------------------------------------------- ガード
@@ -776,7 +777,7 @@ function FighterService.rushMove(mv: any, rush: boolean): any
 end
 
 -- レイドの ボス：HP が へる。おもいので ほとんど とばない（HP が へるほど すこし とびやすい）
-function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
+function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number, boom: boolean?)
 	local rb = (vic :: any).raidBoss
 	if rb.hp <= 0 then
 		return
@@ -786,10 +787,23 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 	if dm ~= 1 then
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
 	end
+	if boom then
+		dmg += ItemConfig.get("bomb").Damage
+	end
 	dmg = math.min(dmg, rb.hp)
 	rb.hp -= dmg
 	rb.dmgBy[att] = (rb.dmgBy[att] or 0) + dmg
 	local U = JobConfig.Ult
+	if rb.giant then
+		-- 巨大戦：巨大も 人なので、与えた ダメージの きろくと ゲージは ふつうの 対戦と おなじ
+		(att :: any).dealt = ((att :: any).dealt or 0) + dmg
+		if (self :: any).onHit then
+			(self :: any).onHit(att, vic)
+		end
+		if not mv.Hits then
+			vic.meter = math.min(U.Max, vic.meter + mv.Damage * U.PerDamageTaken * GiantConfig.MeterTaken)
+		end
+	end
 	if not att.dummy and not mv.Hits then
 		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
 	end
@@ -800,7 +814,18 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 	stun = math.min(stun, rb.maxStun or 0.18)
 	local dir = Combat.dir(mv.Angle, facing)
 	local root = self:rootOf(vic)
-	if root and not mv.Rush and not root.Anchored then
+	if rb.giant and not mv.Heavy then
+		root = nil -- 弱い 攻撃では びくとも しない
+	end
+	if root and not vic.isBot and not mv.Rush and not root.Anchored then
+		-- 人の 巨大：じぶんの 画面で おされる
+		local vel = Vector3.new(dir.X * speed, math.max(6, dir.Y * speed * 0.5), 0)
+		vic.hitstunUntil = math.max(vic.hitstunUntil, now + stun)
+		;(vic :: any).mvTok = ((vic :: any).mvTok or 0) + vel.Magnitude * 2 + 30
+		if self.net then
+			self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = 0 })
+		end
+	elseif root and not mv.Rush and not root.Anchored then
 		local v = root.AssemblyLinearVelocity
 		root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, math.max(v.Y, dir.Y * speed * 0.5), 0)
 		vic.hitstunUntil = math.max(vic.hitstunUntil, now + stun)
@@ -822,6 +847,9 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 			boss = true,
 			dmg = dmg,
 		})
+		if boom then
+			self.net:fireList(self:viewers(vic.arena), "Item", { e = "boom", by = att.id, pos = at })
+		end
 	end
 	if rb.hp <= 0 then
 		vic.attack = nil
@@ -857,7 +885,8 @@ function FighterService:_trip(vic: Fighter, mv: any, now: number): number?
 end
 
 function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
-	if (vic :: any).raidBoss then
+	local rb = (vic :: any).raidBoss
+	if rb and not rb.giant then
 		self:_hitBoss(att, vic, mv, at, facing, now)
 		return
 	end
@@ -880,6 +909,10 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	local boom = (att :: any).itBomb and mv.Heavy and not mv.Hits and not mv.Rush and att ~= vic
 	if boom then
 		(att :: any).itBomb = nil
+	end
+	if rb then
+		self:_hitBoss(att, vic, mv, at, facing, now, boom)
+		return
 	end
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
@@ -1094,12 +1127,13 @@ function FighterService:_spawnProj(f: Fighter, mv: any, now: number)
 	end
 	self.projSeq += 1
 	local id = self.projSeq
-	local pos = root.Position + Vector3.new(2.2 * f.facing, 0.6, 0)
+	local gk = (f :: any).giant and GiantConfig.Reach or 1
+	local pos = root.Position + Vector3.new(2.2 * gk * f.facing, 0.6, 0)
 	pos = Vector3.new(pos.X, pos.Y, f.center.Z)
 	local vel = Vector3.new(mv.Proj.Speed * f.facing, 0, 0)
-	self.projs[id] = { id = id, owner = f, move = mv, pos = pos, vel = vel, ends = now + mv.Proj.Life, r = mv.Proj.Radius, facing = f.facing, arena = f.arena }
+	self.projs[id] = { id = id, owner = f, move = mv, pos = pos, vel = vel, ends = now + mv.Proj.Life, r = mv.Proj.Radius * gk, facing = f.facing, arena = f.arena }
 	if self.net then
-		self.net:fireList(self:viewers(f.arena), "Proj", { kind = "spawn", id = id, pos = pos, vel = vel, life = mv.Proj.Life, r = mv.Proj.Radius, job = f.job, fx = mv.Fx, evo = (f :: any).evo or nil })
+		self.net:fireList(self:viewers(f.arena), "Proj", { kind = "spawn", id = id, pos = pos, vel = vel, life = mv.Proj.Life, r = mv.Proj.Radius * gk, job = f.job, fx = mv.Fx, evo = (f :: any).evo or nil })
 	end
 end
 
@@ -1204,7 +1238,16 @@ function FighterService:step(dt: number)
 		local root = self:rootOf(f)
 		-- 場外
 		if root and f.stage and Combat.outOfBlast(root.Position, f.center, f.stage.Blast) then
-			if (f :: any).raidBoss then
+			local gb = (f :: any).raidBoss
+			if gb and gb.giant then
+				-- 巨大戦：おちても KO に ならず、HP が へって もどる
+				if gb.hp > 0 then
+					gb.hp = math.max(1, gb.hp - math.floor(gb.maxHp * GiantConfig.FallHp))
+					f.falls += 1
+					self:respawn(f)
+				end
+				continue
+			elseif gb then
 				-- ボスは 場外で おちない：まんなかに もどる
 				root.AssemblyLinearVelocity = Vector3.zero
 				root.CFrame = CFrame.lookAt(f.center + Vector3.new(0, 16, 0), f.center + Vector3.new(f.facing, 16, 0))
@@ -1280,7 +1323,8 @@ function FighterService:step(dt: number)
 					f.attack = nil
 				end
 			elseif now >= t1 and now <= t2 + 0.03 and root and mv.Hit then
-				local c = Combat.hitCenter(root.Position, a.facing, mv.Hit.X, mv.Hit.Y)
+				local gk = (f :: any).giant and GiantConfig.Reach or 1
+				local c = Combat.hitCenter(root.Position, a.facing, mv.Hit.X * gk, mv.Hit.Y * gk)
 				local rewind = f.isBot and 0 or math.clamp(self.ping(f.player), 0, L.MaxRewind)
 				-- れんぞくヒット（奥義）：だんごとに あてなおせる。さいごの だんで 吹っとばす
 				local useMv = mv
@@ -1296,7 +1340,7 @@ function FighterService:step(dt: number)
 				for _, v in self.byPlayer do
 					if not a.hit[v] and self:_canHit(f, v, now) then
 						local vp = self:posAt(v, now - rewind)
-						if vp and Combat.touches(c, mv.Hit.R + ((v :: any).hurtR or 0), vp) then
+						if vp and Combat.touches(c, mv.Hit.R * gk + ((v :: any).hurtR or 0), vp) then
 							a.hit[v] = true
 							local face = a.facing
 							local at = c
@@ -1310,7 +1354,7 @@ function FighterService:step(dt: number)
 				end
 				-- ほかの まと（スライム・ラッシュの スライム など）
 				if self.extraHit then
-					self.extraHit(f, c, mv.Hit.R, useMv, a.facing, now, a.hit)
+					self.extraHit(f, c, mv.Hit.R * gk, useMv, a.facing, now, a.hit)
 				end
 			elseif now > t2 + 0.03 then
 				f.attack = nil

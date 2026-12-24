@@ -219,6 +219,31 @@ do
 	net.fireAll = nil
 	pr.Anchored = false
 end
+-- 巨大戦：人が 巨大に なり、おわると もとの 大きさ・見た目に もどる
+do
+	if match:matchOf(P) then match:leaveSpectate(P); match:quit(P); match:ackResults(P) end
+	local f = fighters:get(P)
+	local mg = match:start({ P }, { slot = 2, stageId = "lab", size = 4, bots = true, giant = { plr = P } })
+	task.wait(4)
+	local ch = P.Character
+	local mu = ch and ch:FindFirstChild("Mutation")
+	local big, full, reach = ch and ch:GetScale(), mu and mu:GetAttribute("Full"), ch and ch:GetAttribute("HA_Giant")
+	f.powerFrom, f.powerUntil = 0, 1
+	task.wait(0.4)
+	local still = ch:FindFirstChild("Mutation") and ch.Mutation:GetAttribute("Full")
+	local q = match:quit(P)
+	match:ackResults(P)
+	task.wait(0.3)
+	-- NPC が 巨大の とき（P は 3人の がわ）
+	local m2 = match:start({ P }, { slot = 3, stageId = "lab", size = 4, bots = true, giant = {} })
+	task.wait(4)
+	local bot = m2 and m2.giant.boss
+	local bs = bot and bot.player.Character and bot.player.Character:GetScale()
+	match:quit(P)
+	match:ackResults(P)
+	task.wait(0.3)
+	log(mg and big == 2 and full == true and reach and still == true and q and math.abs(ch:GetScale() - 1) < 0.01 and ch:GetAttribute("HA_Giant") == nil and not (ch.Mutation:GetAttribute("Full")) and bot ~= f and bs == 2 and "giant good" or "FAIL giant", mg ~= nil, big, full, reach, still, q, ch and ch:GetScale(), bot ~= f, bs, stepErr)
+end
 -- ストーリーの ボス：奥義の あと 覚醒 → 時間で もどる
 do
 	local m3 = match:start({ P }, { slot = 11, stageId = "rock", size = 2, foes = { { Job = "rock", Skill = 0.1, Stocks = 1, Boss = true, Model = "bastion", Name = "B" } }, playerStocks = 5, time = 240, story = { chapter = "beast", stage = 7, player = P, diff = 1 } })

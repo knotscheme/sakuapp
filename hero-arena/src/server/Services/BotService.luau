@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 
@@ -365,6 +366,12 @@ function BotService:_stepOne(bot: Bot, now: number)
 	local tp = (best :: BasePart).Position
 	local dx = tp.X - p.X
 	local dy = tp.Y - p.Y
+	-- 巨大戦：とどく 長さと あいての 大きさ（高さは 足もとで くらべる）
+	local myK = (f :: any).giant and GiantConfig.Reach or 1
+	local bodyR = (bestF :: any).hurtR or 0
+	if (f :: any).giant or (bestF :: any).giant then
+		dy += 3 * (GiantConfig.Scale - 1) * (((f :: any).giant and 1 or 0) - ((bestF :: any).giant and 1 or 0))
+	end
 	if not busy then
 		f.facing = sign(dx) ~= 0 and sign(dx) or f.facing
 	end
@@ -393,7 +400,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 	if math.abs(nextX) > half - 2 and math.abs(tp.X - c.X) > half then
 		wantDir = 0
 	end
-	if math.abs(dx) > 4.5 then
+	if math.abs(dx) > 4.5 * myK + bodyR then
 		hum:Move(Vector3.new(wantDir, 0, 0))
 	else
 		hum:Move(Vector3.new(wantDir * 0.2, 0, 0))
@@ -403,7 +410,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 		bot.jumpCd = now + 0.6
 		hum.Jump = true
 	end
-	local adx = math.abs(dx)
+	local adx = math.max(0, math.abs(dx) - bodyR) / myK
 	local skill = bot.skill or 1
 	-- あいての わざを 見て ガード（1回の わざに つき 1回だけ 考える）
 	local oa = bestF and bestF.attack

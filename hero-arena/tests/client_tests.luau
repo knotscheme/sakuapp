@@ -784,6 +784,9 @@ if ui then
 		ui.createOpt.mode = "team"
 		for _, fn in ui.createRefresh do fn() end
 		assert(Z.team.Visible and not Z.multi.Visible and ui.createOpt.tmax == 4, "team size")
+		ui.createOpt.mode = "giant"
+		for _, fn in ui.createRefresh do fn() end
+		assert(Z.giant.Visible and not Z.team.Visible and not Z.multi.Visible, "giant size")
 		ui.createOpt.mode = "multi"
 		for _, fn in ui.createRefresh do fn() end
 	end)

@@ -2632,6 +2632,97 @@ do
 		and MT:_winTeam({ fighters = { { team = "red", stocks = 2, pct = 80 }, { team = "blue", stocks = 2, pct = 30 } } }) == "blue")
 end
 
+-- 巨大戦（1対3）
+do
+	local GC = require(Shared.Config.GiantConfig)
+	local gn, MG, RG, mt = RR.fake(), nil, nil, nil
+	local F
+	F = FighterService.new({ net = gn, clock = clock, ping = function() return 0 end, onKO = function(f, by) if MG then MG:onKO(f, by) end end, onBossDown = function(f, by) MG:onBossDown(f, by) end })
+	local bf = Instance.new("Folder"); bf.Name = "GiantBots"; bf.Parent = workspace
+	MG = MatchService.new({ net = gn, clock = clock, fighters = F, bots = BotService.new({ fighters = F, folder = bf, clock = clock }), stages = stages })
+	MG.resultsDelay, MG.bossDownDelay = 0.05, 0.05
+	local looks = {}
+	MG.onGiant = function(f, on, wait) table.insert(looks, { f, on, wait }) end
+	RG = RoomService.new({ net = gn, startMatch = function(room)
+		mt = MG:start(room.Members, { slot = 2, stageId = "lab", size = room.Max, bots = room.Bots, giant = room.Giant and RG:takeGiant(room) or nil })
+		return mt ~= nil
+	end })
+	local LA, LCc, LSt = FighterService.lobby()
+	local a, b = P(9601), P(9602)
+	local fa, fb = F:add(a, "beast", LA, LCc, LSt), F:add(b, "flame", LA, LCc, LSt)
+	check("giant pick", GC.pick({ a, b }, {}, true) == a and GC.pick({ a, b }, { [a] = 1 }, true) == b and GC.pick({ a, b }, { [a] = 1, [b] = 1 }, true) == a)
+	check("giant pick solo swaps with npc", GC.pick({ a }, {}, true) == a and GC.pick({ a }, { [a] = 1 }, true) == nil and GC.pick({ a }, { [a] = 1, npc = 1 }, true) == a and GC.pick({ a }, { [a] = 1 }, false) == a)
+	check("giant room", (RG:create(a, 2, "lab", 2, true, nil, false, true, true)) and RG.rooms[2].Max == 4 and RG:info(RG.rooms[2]).giant == true and RG:info(RG.rooms[2]).giantNext == a.UserId)
+	check("raid room no giant", (RG:create(P(9603), 5, "lab", 4, true, nil, nil, nil, true)) and RG.rooms[5].Giant == false)
+	RG:join(b, 2); RG:setReady(b, true)
+	check("giant start", (RG:start(a)) and mt.giant.boss == fa and #mt.fighters == 4)
+	local blue = 0
+	for _, f in mt.fighters do if f.team == "blue" and f.stocks == GC.HeroStocks and not f.giant then blue += 1 end end
+	check("giant 1v3", blue == 3 and fa.team == "red" and fa.giant and fa.stocks == nil and fa.raidBoss.hp == GC.maxHp(3) and looks[1][1] == fa and looks[1][2] == true and looks[1][3] > 1)
+	local ms = gn:last("MatchState", b)
+	check("giant told", ms.giant and ms.giant.id == fa.id and ms.teams == true)
+	T += GameConfig.Match.Countdown + 0.1
+	MG:tick()
+	for _, f in mt.fighters do f.invulnUntil = 0 end
+	local hp0, jab, sm = fa.raidBoss.hp, JobConfig.move("flame", "attack"), JobConfig.move("flame", "side")
+	local n0 = gn:count("Launch", a)
+	F:_hit(fb, fa, jab, Vector3.zero, 1, T)
+	check("giant jab: hp only", fa.raidBoss.hp == hp0 - jab.Damage and fa.pct == 0 and fb.dealt == jab.Damage and fa.meter > 0 and gn:count("Launch", a) == n0)
+	fa.guard, fa.gp = true, 100
+	local h1 = fa.raidBoss.hp
+	F:_hit(fb, fa, jab, Vector3.zero, 1, T)
+	check("giant can guard", fa.raidBoss.hp == h1 and fa.gp < 100)
+	fa.guard, fa.itShield = false, true
+	F:_hit(fb, fa, jab, Vector3.zero, 1, T)
+	check("giant shield item", fa.raidBoss.hp == h1 and fa.itShield == nil)
+	fb.itBomb = true
+	F:_hit(fb, fa, sm, Vector3.zero, 1, T)
+	check("giant bomb item", fa.raidBoss.hp < h1 - sm.Damage and fb.itBomb == nil)
+	local p0 = fb.pct
+	F:_hit(fa, fb, jab, Vector3.zero, 1, T)
+	check("giant hits harder", fb.pct - p0 == math.floor(jab.Damage * GC.DmgMul + 0.5))
+	fa.powerFrom, fa.powerUntil = T, T + 5
+	check("giant power is mild", F:powerOf(fa, T) == GC.PowerMul)
+	fa.powerFrom, fa.powerUntil = nil, nil
+	local snap = nil
+	F:markDirty(2)
+	for _, r in F.snapshot and F:snapshot(2) or {} do if r.id == fa.id then snap = r end end
+	check("giant snapshot", not F.snapshot or snap == nil or (snap.maxHp == GC.maxHp(3) and snap.boss == nil))
+	local IS = require(Services.ItemService).new({ net = gn, clock = clock, fighters = F, match = MG })
+	local hh = fa.raidBoss.hp
+	IS:apply(mt, fa, "heal")
+	check("giant heal item", fa.raidBoss.hp == math.min(fa.raidBoss.maxHp, hh + 30) and fa.raidBoss.hp > hh)
+	-- 巨大が 退会 → NPC が HP ごと ひきつぐ
+	local left = fa.raidBoss.hp
+	check("giant quits", MG:quit(a) and fa.giant == nil and fa.raidBoss == nil and fa.hurtR == nil and fa.dmgMul == nil)
+	local ng = mt.giant.boss
+	check("npc takes over giant", ng ~= fa and ng.isBot and ng.giant and ng.team == "red" and ng.raidBoss.hp == left and ng.raidBoss.maxHp == GC.maxHp(3) and mt.state == "fight")
+	check("time up: giant wins", MG:_winTeam(mt) == "red")
+	ng.raidBoss.hp = 1
+	ng.invulnUntil = 0
+	F:_hit(fb, ng, jab, Vector3.zero, 1, T)
+	task.wait(0.15)
+	local r = gn:last("Results", b)
+	check("heroes win", mt.state == "done" and r.winTeam == "blue" and r.why == "giant" and r.rows[1].team == "blue" and r.rows[1].bp == nil and gn:last("GiantFx", b).kind == "down", r)
+	task.wait(0.1)
+	check("giant room next", RG:info(RG.rooms[2]).giantNext == b.UserId)
+	-- 巨大の 勝ち：3人とも おちる
+	F:setArena(fa, LA, LCc, LSt); fa.out, fa.frozen, fa.dead = false, false, false
+	MG.quitting[a] = nil
+	local m2 = MG:start({ a, b }, { slot = 4, stageId = "lab", size = 4, bots = true, giant = { plr = b } })
+	T += GameConfig.Match.Countdown + 0.1
+	MG:tick()
+	check("second giant", m2.giant.boss == fb and fa.team == "blue")
+	for _, f in m2.fighters do
+		if f.team == "blue" then f.stocks = 1; MG:onKO(f, fb) end
+	end
+	task.wait(1.4)
+	local r2 = gn:last("Results", b)
+	check("giant wins", m2.state == "done" and r2.winTeam == "red" and r2.rows[1].id == fb.id and r2.rows[1].rank == 1, r2)
+	task.wait(0.1)
+	check("giant cleared in lobby", fb.arena == LA and fb.giant == nil and fb.raidBoss == nil and fb.dmgMul == nil and fb.team == nil)
+end
+
 -- 退会：その人だけ リザルト → OK で ロビー。あいた 席は NPC
 do
 	local RaidConfig = require(Shared.Config.RaidConfig)

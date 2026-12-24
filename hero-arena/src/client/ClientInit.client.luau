@@ -186,8 +186,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?)
-	if call("RoomCreate", id, stageId, max, bots, diff, team, items).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?, giant: boolean?)
+	if call("RoomCreate", id, stageId, max, bots, diff, team, items, giant).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -541,6 +541,26 @@ net:on("FarmFx", function(info: any)
 	end
 end)
 
+net:on("GiantFx", function(info: any)
+	local m = typeof(info) == "table" and ctx.cam:modelOf(info.id)
+	if not m then
+		return
+	end
+	if info.kind == "grow" then
+		local jc = JobConfig.get(info.job)
+		RaidFX.giant(m, jc and jc.Color or Color3.fromRGB(255, 120, 80))
+		ctx.fx.shake = math.max(ctx.fx.shake, 1.2)
+		ctx.fx:play("charge", 0.6, 1)
+		task.delay(0.6, function()
+			ctx.fx:play("bigBoom", 0.8, 0.9)
+		end)
+	elseif info.kind == "down" then
+		RaidFX.giant(m, Color3.fromRGB(255, 200, 90), true)
+		ctx.fx.shake = math.max(ctx.fx.shake, 1.6)
+		ui:bigText(info.id == myId and "たおされた…" or "巨大ミュータント撃破！", Color3.fromRGB(255, 220, 60), 2)
+		ctx.fx:play("cheer", 1, 0.9)
+	end
+end)
 net:on("RaidFx", function(info: any)
 	if typeof(info) ~= "table" then
 		return
@@ -1155,7 +1175,10 @@ net:on("MatchState", function(info: any)
 		else
 			ui:notice(Lang.name(tostring(info.stageName or "")), Art.UI.ic.stage)
 		end
-		if info.teams then
+		if typeof(info.giant) == "table" then
+			local mine = info.giant.id == myId
+			ui:notice(mine and "あなたが巨大ミュータント！ 時間切れまで生きのこれば勝ち" or Lang.f("%sが巨大ミュータント！ 3人で力を合わせてHPを0にしよう", tostring(info.giant.name)), Art.UI.ic.vs)
+		elseif info.teams then
 			ui:notice("2対2！ 味方には攻撃が当たらないよ", Art.UI.ic.vs)
 		end
 		if (tonumber(info.diff) or 1) > 1 then

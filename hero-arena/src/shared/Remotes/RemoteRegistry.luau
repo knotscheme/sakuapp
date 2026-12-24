@@ -73,7 +73,7 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
 	RoomTeam = { kind = "function", dir = "c2s", args = { A.int(1, 2) }, rate = { 6, 2 } }, -- 2対2：赤・青の チームを うつる
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
@@ -174,6 +174,7 @@ local Defs: { [string]: Def } = {
 	Results = { kind = "event", dir = "s2c" },
 	ProfileChanged = { kind = "event", dir = "s2c" },
 	Notice = { kind = "event", dir = "s2c" },
+	GiantFx = { kind = "event", dir = "s2c" }, -- 巨大戦：巨大化・たおれた
 	RaidFx = { kind = "event", dir = "s2c" }, -- レイドボスの よこく・こうげき・ぼうそう
 	RaidQueue = { kind = "event", dir = "s2c" }, -- レイドの まち人数
 	FarmFx = { kind = "event", dir = "s2c" }, -- スライムに 当たった・たおした

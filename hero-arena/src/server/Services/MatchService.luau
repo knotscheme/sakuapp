@@ -6,6 +6,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 
 local M = GameConfig.Match
@@ -35,6 +36,7 @@ export type Match = {
 	tutor: boolean?,
 	story: any?, -- { chapter, stage, player }
 	raid: any?, -- { cfg, boss, won }
+	giant: any?, -- 巨大戦 { boss, down }
 	farm: any?, -- { total, pops, coinsBy }
 }
 
@@ -161,7 +163,8 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		story = opts.story,
 		tutor = opts.tutor,
 		items = opts.items == true,
-		teams = opts.teams ~= nil,
+		teams = opts.teams ~= nil or opts.giant ~= nil,
+		giant = opts.giant and { boss = nil, down = false } or nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 		farm = opts.farm and { total = 0, pops = setmetatable({}, { __mode = "k" }), coinsBy = setmetatable({}, { __mode = "k" }) } or nil,
 	}
@@ -190,6 +193,13 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			f.team = (opts.raid or opts.farm) and "hero" or nil
 			if opts.teams then
 				f.team = opts.teams[plr] == 2 and "blue" or "red"
+			elseif opts.giant then
+				-- 巨大戦：赤 = 巨大、青 = 3人
+				f.team = plr == opts.giant.plr and "red" or "blue"
+				f.stocks = GiantConfig.HeroStocks
+				if f.team == "red" then
+					m.giant.boss = f
+				end
 			end
 			f.kbMul = opts.playerLaunch -- ストーリーだけ（ほかの 試合では nil に もどる）
 			if opts.farm or opts.tutor then
@@ -296,14 +306,47 @@ function MatchService:start(players: { any }, opts: any?): Match?
 					blue += o.team == "blue" and 1 or 0
 				end
 				f.team = red <= blue and "red" or "blue"
+			elseif opts.giant then
+				f.team = m.giant.boss and "blue" or "red"
+				f.stocks = GiantConfig.HeroStocks
+				m.giant.boss = m.giant.boss or f
 			end
 		end
 	end
+	local gf = m.giant and m.giant.boss
+	if gf then
+		self:_setGiant(m, gf, GiantConfig.maxHp(#m.fighters - 1))
+		self.fighters:respawn(gf, gf.spawnIndex)
+	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, tutor = opts.tutor, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", giant = gf and { id = gf.id, name = gf.name } or nil, t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, tutor = opts.tutor, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
 	end
 	self.fighters:markDirty(slot)
 	return m
+end
+
+-- 巨大の 役に する（見た目は onGiant … ServerInit）
+function MatchService:_setGiant(m: any, f: any, maxHp: number, hp: number?)
+	m.giant.boss = f
+	f.team = "red"
+	f.giant = true
+	f.stocks = nil
+	f.hurtR = GiantConfig.HurtR
+	f.dmgMul = GiantConfig.DmgMul
+	f.raidBoss = { giant = true, hp = hp or maxHp, maxHp = maxHp, dmgBy = setmetatable({}, { __mode = "k" }), weight = GiantConfig.Weight, maxStun = GiantConfig.MaxStun }
+	if self.onGiant then
+		self.onGiant(f, true, m.state == "countdown" and math.max(0, m.startAt - self.clock() - GiantConfig.GrowAt) or 0)
+	end
+end
+
+function MatchService:_endGiant(f: any)
+	if not f.giant then
+		return
+	end
+	f.giant, f.hurtR, f.dmgMul, f.raidBoss = nil, nil, nil, nil
+	if self.onGiant then
+		self.onGiant(f, false, 0)
+	end
 end
 
 ----------------------------------------------------------------- KO
@@ -414,6 +457,8 @@ function MatchService:quit(plr: any): boolean
 	end
 	local wasOut = f.out == true
 	local stocks = f.stocks
+	local grb = f.giant and f.raidBoss
+	self:_endGiant(f)
 	local bp = self:_quitRank(m, f)
 	-- しあいから はずす
 	local i = table.find(m.fighters, f)
@@ -460,6 +505,9 @@ function MatchService:quit(plr: any): boolean
 		elseif m.teams then
 			nf.team = f.team
 		end
+		if grb and m.giant then
+			self:_setGiant(m, nf, grb.maxHp, grb.hp) -- 巨大の 役も HP も ひきつぐ
+		end
 		nf.frozen = m.state == "countdown"
 		self.byFighter[nf] = m
 		table.insert(m.fighters, nf)
@@ -492,7 +540,7 @@ end
 
 -- とちゅうで ぬけた 人の BP：まだ たたかえるのに ぬけたら さいかい あつかい（負けそうな ときの にげどく ぼうし）
 function MatchService:_quitRank(m: Match, f: any): number?
-	if not self.rank or f.isBot or m.story or m.raid or m.farm or m.state == "done" then
+	if not self.rank or f.isBot or m.story or m.raid or m.farm or (m :: any).giant or m.state == "done" then
 		return nil
 	end
 	local at = f.out and table.find(m.outOrder, f)
@@ -539,6 +587,23 @@ end
 -- レイドの ボスが たおれた
 function MatchService:onBossDown(boss: any, by: any?)
 	local m = self.byFighter[boss]
+	local g = m and (m :: any).giant
+	if g and m.state == "fight" and not g.down then
+		g.down = true
+		if by then
+			by.kos += 1
+		end
+		if self.net then
+			self.net:fireList(m.humans, "GiantFx", { kind = "down", id = boss.id, by = by and by.id or nil })
+		end
+		for _, f in m.fighters do
+			f.invulnUntil = math.max(f.invulnUntil, self.clock() + 4)
+		end
+		task.delay(self.bossDownDelay or 2.2, function()
+			self:finish(m, "giant")
+		end)
+		return
+	end
 	if not m or not m.raid or m.state ~= "fight" or m.raid.won then
 		return
 	end
@@ -581,6 +646,13 @@ end
 
 -- 勝った チーム：のこり ストックの 合計が 多い → ％の 合計が 少ない
 function MatchService:_winTeam(m: Match): string
+	local g = (m :: any).giant
+	if g then
+		-- 巨大戦：時間内に 巨大の HP を 0に できたら 3人の 勝ち
+		local b = g.boss
+		local here = b and self.byFighter[b] == m and b.raidBoss
+		return here and here.hp > 0 and "red" or "blue"
+	end
 	local st, pct = { red = 0, blue = 0 }, { red = 0, blue = 0 }
 	for _, f in m.fighters do
 		local t = f.team
@@ -602,6 +674,7 @@ function MatchService:_toLobby(f: any)
 	f.frozen = false
 	f.team = nil -- レイド・スライムの「なかま」を ロビーでは といて おく
 	f.kbMul = nil
+	self:_endGiant(f)
 	self.fighters:respawn(f, math.random(1, 4))
 	if self.onReturn then
 		self.onReturn(f.player)
@@ -652,7 +725,7 @@ function MatchService:tick()
 			if m.tutor then
 				self:_tutor(m)
 			end
-			if now >= m.endsAt and not (m.raid and m.raid.won) then
+			if now >= m.endsAt and not (m.raid and m.raid.won) and not ((m :: any).giant and (m :: any).giant.down) then
 				self:finish(m, "time")
 			elseif #self:_humansIn(m) == 0 then
 				self:finish(m, "empty")
@@ -771,7 +844,7 @@ function MatchService:finish(m: Match, why: string)
 			coins *= wk
 			;(f :: any).coinMul = coins > 0 and wk > 1 and wk or nil
 			-- ランク戦の BP（ストーリーは のぞく）
-			if self.rank and not m.story then
+			if self.rank and not m.story and not (m :: any).giant then
 				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1, self:_foes(m, f))
 			end
 			local prof = self.data and self.data:get(f.player)

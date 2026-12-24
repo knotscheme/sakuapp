@@ -982,7 +982,7 @@ local function onGround(char: Model): boolean
 		return false
 	end
 	groundParams.FilterDescendantsInstances = { char }
-	return workspace:Raycast(root.Position, Vector3.new(0, -(root.Size.Y / 2 + 3), 0), groundParams) ~= nil
+	return workspace:Raycast(root.Position, Vector3.new(0, -math.max(root.Size.Y / 2 + 3, root.Size.Y * 2), 0), groundParams) ~= nil
 end
 
 local D2R = math.pi / 180

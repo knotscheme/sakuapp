@@ -10,6 +10,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
@@ -806,7 +807,7 @@ function FC:_move(_dt: number)
 		return
 	end
 	local dashing = self:_dashStep(_dt, now, busy, onGround)
-	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1) * (now < (self.boostUntil or 0) and ItemConfig.get("speed").Mul or 1))
+	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * (hum.Parent and hum.Parent:GetAttribute("HA_Giant") and GiantConfig.Speed or 1) * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1) * (now < (self.slowUntil or 0) and MV.SlowMul or 1) * (now < (self.boostUntil or 0) and ItemConfig.get("speed").Mul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
 	if not busy and self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
