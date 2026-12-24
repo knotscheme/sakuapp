@@ -706,7 +706,7 @@ Mutation.IDLE = {
 local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.96, Full = 1.24 }, onigiri = { Big = 0.98, Full = 1.26 } }
 Mutation.BODY = BODY
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
-local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3, melody = 1.19, papillon = 1.17, mirror = 1.2 }
+local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3, melody = 1.13, papillon = 1.12, mirror = 1.13 }
 -- ほそい 体の ヒロイン：かたと 足の つけねが 内がわ（おやがわの いち・この がわの いち）。のびちぢみは しない
 -- tools/costume/shot.py の SLIM と おなじ
 local SLIMS: { [string]: boolean } = { melody = true, papillon = true, mirror = true }
@@ -714,6 +714,21 @@ local SLIM: { [string]: { Vector3 } } = {
 	Shoulder = { Vector3.new(0.62, 0.86, 0), Vector3.new(1.46, 0.82, 0) },
 	Hip = { Vector3.new(0.31, -0.95, 0), Vector3.new(0.5, -0.95, 0) },
 }
+-- 細い 体の バランス（部品ごとに よこ・たて・おくゆき。関節の いちも いっしょに うごく）。
+-- 四角い 骨ぐみの ままだと 胴が 長く 頭が 大きいので、頭は 小さく・胴は みじかく・足は 長く
+local FORM: { [string]: Vector3 } = {
+	Head = Vector3.new(0.8, 0.8, 0.8),
+	UpperTorso = Vector3.new(0.96, 0.8, 0.96),
+	LowerTorso = Vector3.new(0.96, 0.86, 0.96),
+	UpperArm = Vector3.new(0.92, 0.9, 0.92),
+	LowerArm = Vector3.new(0.92, 0.9, 0.92),
+	Hand = Vector3.new(0.92, 0.92, 0.92),
+	UpperLeg = Vector3.new(0.98, 1.14, 0.98),
+	LowerLeg = Vector3.new(0.98, 1.14, 0.98),
+}
+local function form(slim: any, part: string): Vector3
+	return slim and FORM[part] or Vector3.one
+end
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
 local ROOT_SIZE = Vector3.new(2, 2, 1)
 local HIP_HEIGHT = 2.006
@@ -783,7 +798,13 @@ local function shape(char: Model, job: string, big0: number?, slim: boolean?)
 		hum.HipHeight = HIP_HEIGHT * k
 	end
 	size(char:FindFirstChild("HumanoidRootPart"), ROOT_SIZE)
-	for name, v in REF do
+	-- 根もとの 関節から 足のうらまで（足を 長く すると ふえる）
+	local depth = FEET - 1
+	if slim then
+		depth = -0.05 * form(slim, "LowerTorso").Y + 0.88 * form(slim, "UpperLeg").Y + 0.94 * form(slim, "LowerLeg").Y + 0.236 * form(slim, "Foot").Y
+	end
+	for name, v0 in REF do
+		local v = v0 * form(slim, name)
 		size(char:FindFirstChild(name), v)
 		size(char:FindFirstChild("Right" .. name), v)
 		size(char:FindFirstChild("Left" .. name), v)
@@ -796,6 +817,9 @@ local function shape(char: Model, job: string, big0: number?, slim: boolean?)
 			if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
 				local sl = slim and SLIM[j[1]]
 				local p0, p1 = (if sl then sl[1] else j[4]) - CENTER[j[2]], (if sl then sl[2] else j[4]) - CENTER[j[3]]
+				if slim then
+					p0, p1 = p0 * form(slim, j[2]), p1 * form(slim, j[3])
+				end
 				local rot: Vector3 = j[5]
 				if side == "Left" then
 					p0, p1, rot = flip(p0), flip(p1), Vector3.new(rot.X, -rot.Y, -rot.Z)
@@ -810,7 +834,7 @@ local function shape(char: Model, job: string, big0: number?, slim: boolean?)
 				p1 *= big
 				if j[1] == "Root" then
 					-- 足のうらの 高さは そのままで 上に 大きくする
-					p0 += Vector3.new(0, (big - 1) * (FEET - 1), 0)
+					p0 += Vector3.new(0, big * depth - (FEET - 1), 0)
 				else
 					p0 *= big
 				end
@@ -1270,6 +1294,12 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 				local k = all1 * (if tune then tune[1] else 1)
 				local wide = if tune then tune[3] else Vector3.one
 				local at = off * all1
+				if slim and not orbit then -- つばさは 形を つぶさず、つけねの いちだけ あわせる
+					local fm = form(slim, bare(key))
+					local h = t:GetAttribute("Hinge") :: Vector3?
+					at = (if h then h * fm + (off - h) * 0.9 else off * fm) * all1
+					wide = if h then Vector3.one * 0.9 else fm
+				end
 				if tune then
 					at = (tune[2] + (off - tune[2]) * tune[1] * wide) * all1
 				end
@@ -1286,7 +1316,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 					p:SetAttribute("H", h)
 					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2 * k, h * k, math.sin(i * 2.1) * 2.2 * k), "OrbitWeld")
 				elseif hinge then
-					wing(p, att, CFrame.new(at), (if tune then tune[2] + (hinge - tune[2]) * tune[1] * wide else hinge) * all1)
+					wing(p, att, CFrame.new(at), (if tune then tune[2] + (hinge - tune[2]) * tune[1] * wide elseif slim then hinge * form(slim, bare(key)) else hinge) * all1)
 				else
 					weld(p, att, CFrame.new(at))
 				end
