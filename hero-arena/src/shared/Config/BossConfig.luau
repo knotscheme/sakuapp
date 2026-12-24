@@ -33,6 +33,10 @@ BossConfig.List = {
 }
 -- Fx … わざの 色（進化アバターの テーマの 名前）。九尾は 青い 狐火
 BossConfig.List[#BossConfig.List].Fx = "flame"
+-- 仲間と 同じ わざを つかう ボスは、進化の 色で 見わけやすく
+for _, b in BossConfig.List do
+	b.Fx = b.Fx or (b.Id == "noiseking" and "melody" or b.Id == "jester" and "mirror" or nil)
+end
 
 local byId: { [string]: Boss } = {}
 for _, x in BossConfig.List do

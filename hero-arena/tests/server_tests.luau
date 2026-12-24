@@ -688,7 +688,9 @@ do
 		for _, c in StoryConfig.List do for _, jid in c.Unlock do by[jid] = c end end
 		local bad = ""
 		for _, c in StoryConfig.List do
-			if c.Own and (not by[c.Id] or by[c.Id].Own or by[c.Id].Gacha) then bad ..= c.Id .. " " end
+			local k, n = c, 0 -- 仲間の 章の 先に また 仲間の 章が あっても、はじめの 章まで たどれれば よい
+			while k and k.Own and n < 9 do k, n = by[k.Id], n + 1 end
+			if not k or k.Own or (k ~= c and k.Gacha) then bad ..= c.Id .. " " end
 		end
 		check("friend chapters can be opened", bad == "", bad)
 	end

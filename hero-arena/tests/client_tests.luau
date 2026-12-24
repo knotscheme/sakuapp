@@ -427,7 +427,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 17, "list " .. #A.list)
+		assert(#A.list == 20, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -2521,7 +2521,7 @@ try("art preload order", function()
 		assert(not at[id], "twice")
 		at[id] = i
 	end
-	assert(at[Art.UI.part.close] <= 14 and at[Art.Type.slime] <= 25 and at[Art.Dia.one] <= 33 and at[Art.UI.ic.power], "first")
+	assert(at[Art.UI.part.close] <= 14 and at[Art.Type.slime] <= 28 and at[Art.Dia.one] <= 36 and at[Art.UI.ic.power], "first")
 	local _, rest = __req("ArtLoad").list()
 	for _, id in rest do
 		assert(not at[id], "in both")

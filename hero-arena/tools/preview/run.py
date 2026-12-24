@@ -11,7 +11,7 @@ src = src.replace('__LIST', '{' + ', '.join('{ %s, {%s}, %s }' % (json.dumps(j),
 if os.environ.get('HALF'):  # 記録が 大きすぎる 奥義は 2コマに 1つ
     src = src.replace('\trec(now - t00)\n', '\ttickN = (tickN or 0) + 1; if tickN % 2 == 0 then rec(now - t00) end\n').replace('local frames = {}\n', 'local frames, tickN = {}, 0\n')
 tmp = os.path.join(out, name + '.cap.luau'); open(tmp, 'w', encoding='utf-8').write(src)
-os.environ['FXLOCAL'] = '1'  # エフェクトは 保存まえの 手もとの もので
+
 s = subprocess.check_output([sys.executable, os.path.join(root, 'tests', 'client_bundle.py'), tmp], text=True, encoding='utf-8')
 def req(m, url, body=None):
     r = urllib.request.Request('https://apis.roblox.com/cloud/v2/' + url, data=body, method=m, headers={'x-api-key': 'set-by-proxy', 'Content-Type': 'application/json'})
