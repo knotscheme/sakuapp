@@ -25,7 +25,7 @@ FarmConfig.Flee = 11 -- この きょり より 近いと にげる
 FarmConfig.Bump = { Every = 5, Chance = 0.2, Damage = 2, Base = 26, Growth = 10, Angle = 45 } -- たまの 体当たり（よわい）
 
 FarmConfig.Colors = {
-	{ Id = "purple", Body = Color3.fromRGB(170, 70, 255), Core = Color3.fromRGB(230, 170, 255) },
+	{ Id = "purple", Body = Color3.fromRGB(170, 70, 255), Core = Color3.fromRGB(230, 170, 255), Tex = { slime = "rbxassetid://73734447123850", slime2 = "rbxassetid://89467376438046" } },
 	{ Id = "green", Body = Color3.fromRGB(70, 220, 90), Core = Color3.fromRGB(190, 255, 170) },
 }
 

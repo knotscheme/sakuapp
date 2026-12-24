@@ -472,8 +472,8 @@ function PetUI:refresh()
 		c.pic.ImageTransparency = has and 0 or 0.25
 		c.pic.ImageColor3 = has and WHITE or rgb(190, 185, 210)
 		c.ic.Visible = not has
-		c.ic.Image = d.How == "coins" and Art.Icon.coin or Art.Pet.egg
-		c.tag.Text = on and "お供中" or has and "仲間" or d.How == "coins" and tostring(d.Price) or "たまご"
+		c.ic.Image = d.How == "coins" and Art.Icon.coin or d.How == "rush" and Art.Farm.Icon or Art.Pet.egg
+		c.tag.Text = on and "お供中" or has and "仲間" or d.How == "coins" and tostring(d.Price) or d.How == "rush" and "ラッシュ" or "たまご"
 		c.tag.TextColor3 = on and GREEN or has and rgb(215, 205, 240) or YELLOW
 		c.tag.Position = UDim2.fromOffset(has and 6 or 22, 121)
 	end
@@ -498,7 +498,7 @@ function PetUI:refresh()
 	self.desc.Position = UDim2.fromOffset(16, (mine and 299 or 262) - up)
 	self.bondText.Text = lv >= PetConfig.Max and Lang.f("なつき度 Lv.%d（最大）", lv) or Lang.f("なつき度 Lv.%d", lv) .. ("　%d / %d"):format(xp, PetConfig.Need[lv + 1])
 	self.bondFill.Size = UDim2.fromScale(PetConfig.ratio(xp), 1)
-	self.foot.Text = mine and lv < PetConfig.Gesture and "Lv.5で新しいしぐさ・強さは同じ" or mine and not evo and "Lv.10で進化して乗れる・強さは同じ" or "見た目だけの仲間・強さは同じ"
+	self.foot.Text = not mine and d.How == "rush" and "スライム・ラッシュを1回クリアで仲間に" or mine and lv < PetConfig.Gesture and "Lv.5で新しいしぐさ・強さは同じ" or mine and not evo and "Lv.10で進化して乗れる・強さは同じ" or "見た目だけの仲間・強さは同じ"
 	self:_refreshEggs()
 	self.edge.Color = d.Color
 	self.rays.ImageColor3 = d.Color
@@ -513,6 +513,8 @@ function PetUI:refresh()
 	elseif d.How == "coins" then
 		b.Text = self.sure and "もう一度押して決定" or Lang.f("%dコインで仲間に", d.Price)
 		b.BackgroundColor3 = coins >= d.Price and (self.sure and rgb(230, 160, 20) or GREEN) or LOCK
+	elseif d.How == "rush" then
+		b.Text, b.BackgroundColor3 = "スライム・ラッシュへ！", GREEN
 	else
 		b.Text, b.BackgroundColor3 = "たまごを見る", GREEN
 	end
@@ -559,6 +561,9 @@ function PetUI:_action()
 		else
 			ui:error(res and res.err or "LOADING")
 		end
+	elseif d.How == "rush" then
+		ui:openFarm()
+		return
 	else
 		self:openEggs()
 	end

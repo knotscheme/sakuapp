@@ -9,7 +9,7 @@ t = req('POST', f'universes/{U}/places/{P}/luau-execution-session-tasks', json.d
 while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'): time.sleep(2); t = req('GET', path + '?view=BASIC')
 if t['state'] != 'COMPLETE': sys.exit(str(t.get('error')))
 got = {(n, p): r for n, p, *r in json.loads(t['output']['results'][0])}; kids = []
-TJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex_ids.json'); dark = json.load(open(TJ)) if os.path.exists(TJ) else {}  # darken.py の こい 絵
+TJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex_ids.json'); dark = json.load(open(TJ)) if os.path.exists(TJ) and (len(sys.argv) < 4 or sys.argv[3] in ('Costumes', 'GearSets')) else {}  # darken.py の こい 絵
 hexc = lambda h: [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 for n in ids:
     info = json.load(open(f'{d}/{n}.json')); ch = []

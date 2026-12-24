@@ -677,3 +677,9 @@ ui.pet:openEggs()
 ui:closeAll()
 ctx.state.profile.Pets = { Own = { slime = true }, On = "slime", Xp = {}, Egg = { Id = "star", Left = 0 } }
 ui.pet:openEggs()
+--@farmgift
+ctx.state.profile.Pets = { Own = {}, On = "", Xp = {} }
+ui:openFarm()
+--@petrush
+ctx.state.profile.Pets = { Own = {}, On = "", Xp = {} }
+ui.pet:open("slime")

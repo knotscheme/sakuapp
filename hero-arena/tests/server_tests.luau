@@ -974,7 +974,12 @@ end
 do -- ペット：もちもの・コイン・つれて いく
 	local PC = require(game:GetService("ReplicatedStorage").Shared.Config.PetConfig)
 	local p: any = DataService.migrate({ Coins = 3500 })
-	check("pets old save", p.Pets.Own.slime == true and p.Pets.On == "slime" and p.Settings.Pets == true)
+	check("pets new player", next(p.Pets.Own) == nil and p.Pets.On == "" and p.Settings.Pets == true)
+	check("pets from rush", PC.rushed(p) == "slime" and p.Pets.Own.slime == true and p.Pets.On == "slime" and PC.rushed(p) == nil)
+	local k: any = DataService.migrate({ Pets = { Own = { slime = true }, On = "slime", Xp = { slime = 30 } } })
+	check("pets old save", k.Pets.Own.slime == true and k.Pets.On == "slime" and k.Pets.Xp.slime == 30)
+	local w: any = DataService.migrate({ Pets = { Own = { wolf = true }, On = "wolf" } })
+	check("rush keeps the pet out", PC.rushed(w) == "slime" and w.Pets.On == "wolf" and w.Pets.Own.slime == true)
 	check("pets no steal", PC.equip(p, "dragon") == false and PC.equip(p, nil) == false and p.Pets.On == "slime")
 	check("pets egg only", PC.buy(p, "dragon") == false and PC.buy(p, "slime") == false and PC.buy(p, "zzz") == false and p.Coins == 3500)
 	check("pets buy", PC.buy(p, "wolf") == true and p.Coins == 500 and p.Pets.On == "wolf" and PC.buy(p, "wolf") == false and PC.buy(p, "fire") == false and p.Coins == 500)
@@ -982,9 +987,10 @@ do -- ペット：もちもの・コイン・つれて いく
 	local q: any = DataService.migrate({ Pets = p.Pets, Settings = { Pets = false } })
 	check("pets saved", q.Pets.On == "" and q.Pets.Own.wolf == true and q.Settings.Pets == false)
 	local bad: any = DataService.migrate({ Pets = { Own = { dragon = 1, zzz = true }, On = "dragon" } })
-	check("pets broken save", bad.Pets.On == "slime" and bad.Pets.Own.dragon == nil and bad.Pets.Own.zzz == nil and bad.Pets.Own.slime == true)
+	check("pets broken save", bad.Pets.On == "" and next(bad.Pets.Own) == nil)
 	-- なつき度
 	local z: any = DataService.migrate({ Coins = 9000 })
+	PC.rushed(z)
 	z.Diamonds = 250
 	check("bond need", PC.level(0) == 1 and PC.level(19) == 1 and PC.level(20) == 2 and PC.level(550) == 10 and PC.level(9999) == 10 and PC.ratio(10) == 0.5 and PC.ratio(550) == 1)
 	local r = PC.played(z)
@@ -3159,6 +3165,7 @@ do
 	check("farm results", ra and ra.farm and ra.farm.total == total and rb and rb.farm and rb.farm.total == total, ra and ra.farm)
 	check("farm shared reward", profs[pa].Coins == coins0 + total and profs[pb].Coins - DataService3.defaultProfile().Coins == total)
 	check("farm best", profs[pa].Farm.Best == total and profs[pa].Farm.Plays == 1)
+	check("farm first clear gives the slime", ra.farm.me.pet == "slime" and profs[pa].Pets.Own.slime == true and profs[pb].Pets.On == "slime")
 	task.wait(0.2)
 	check("farm cleanup", farms.active[m] == nil and #sf:GetChildren() == 0 and fa.arena == "lobby")
 	sf:Destroy()

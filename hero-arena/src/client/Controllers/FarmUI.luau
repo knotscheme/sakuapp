@@ -81,6 +81,14 @@ function FarmUI:_buildWindow()
 	local nm = label(left, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), Text = "SLIME RUSH", Font = EN, TextColor3 = rgb(140, 255, 120), ZIndex = 44 })
 	new("UIStroke", { Thickness = 3, Color = INK }, nm)
 	self.demo = {}
+	-- はじめての クリアで もらえる ペット（もって いない 人だけ 見える）
+	local gift = new("Frame", { Size = UDim2.fromOffset(268, 78), Position = UDim2.new(0, 16, 1, -136), BackgroundColor3 = rgb(24, 14, 42), BackgroundTransparency = 0.1, ZIndex = 45 }, left)
+	corner(gift, 14)
+	stroke(gift, 3, rgb(140, 255, 120))
+	image(gift, Art.Pet.slime, { Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(2, -8), ZIndex = 47 })
+	label(gift, { Size = UDim2.new(1, -96, 0, 24), Position = UDim2.fromOffset(88, 10), Text = "1回クリアで", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 46 })
+	label(gift, { Size = UDim2.new(1, -96, 0, 30), Position = UDim2.fromOffset(88, 36), Text = "ミニスライムが仲間に", TextColor3 = rgb(140, 255, 120), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 46 })
+	self.gift = gift
 	local tag = new("Frame", { Size = UDim2.fromOffset(150, 34), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = YELLOW, Rotation = -5, ZIndex = 45 }, left)
 	corner(tag, 8)
 	stroke(tag, 3)
@@ -147,7 +155,9 @@ function FarmUI:refresh(info: any?)
 		self.info = info
 	end
 	local i = self.info
-	local fs = (self.ui.ctx.state.profile or {}).Farm
+	local prof = self.ui.ctx.state.profile or {}
+	local fs = prof.Farm
+	self.gift.Visible = prof.Pets ~= nil and not (prof.Pets.Own or {}).slime
 	self.best.Text = tostring(i and i.best or (fs and fs.Best) or 0)
 	self.plays.Text = tostring(i and i.plays or (fs and fs.Plays) or 0)
 	self.earned.Text = tostring(i and i.earned or (fs and fs.Earned) or 0)
@@ -332,7 +342,7 @@ function FarmUI:showResults(info: any)
 		sub = Lang.f("みんなの合計 %dコイン", fd.total or 0),
 		players = list,
 		chips = row and { { img = Art.Icon.coin, n = row.coins or 0, post = me.mul and " (×2)" or nil, w = me.mul and 144 or nil } } or nil,
-		note = me.none and "今日の報酬は受け取り済み" or me.best and "ベスト更新！" or nil,
+		note = me.pet and "ミニスライムが仲間になった！" or me.none and "今日の報酬は受け取り済み" or me.best and "ベスト更新！" or nil,
 		hero = info.myId,
 		job = row and row.job,
 		name = row and row.name,

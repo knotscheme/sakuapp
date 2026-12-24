@@ -138,7 +138,24 @@ local function viewport(parent: Instance, props: { [string]: any }): (ViewportFr
 	return vp, cam
 end
 
-local function placeAvatar(vp: ViewportFrame, cam: Camera, jobId: string): Model?
+-- 体の 高さ（頭の てっぺん〜足の うら）。角・トゲ・羽は 入れない＝どの キャラも おなじ 大きさに うつる
+local FEET = { "LeftFoot", "RightFoot", "Left Leg", "Right Leg" }
+function GachaUI.bodySpan(m: Model): (number, number)
+	local root = m.PrimaryPart :: BasePart
+	local head = m:FindFirstChild("Head") :: BasePart?
+	local top = head and head.Position.Y + head.Size.Y / 2 - root.Position.Y or 2.2
+	local low = 0
+	for _, n in FEET do
+		local p = m:FindFirstChild(n) :: BasePart?
+		if p then
+			low = math.min(low, p.Position.Y - p.Size.Y / 2 - root.Position.Y)
+		end
+	end
+	return math.clamp(top, 1.6, 3.6), low < -0.5 and math.clamp(low, -4.2, -2.2) or -3
+end
+
+-- part … 体の 高さが 枠の 高さの どれだけか
+local function placeAvatar(vp: ViewportFrame, cam: Camera, jobId: string, part: number): Model?
 	for _, c in vp:GetChildren() do
 		if c:IsA("Model") then
 			c:Destroy()
@@ -149,9 +166,10 @@ local function placeAvatar(vp: ViewportFrame, cam: Camera, jobId: string): Model
 		return nil
 	end
 	m:PivotTo(CFrame.Angles(0, math.rad(180), 0))
-	local _, size = m:GetBoundingBox()
-	local h = math.clamp(size.Y, 4, 6.4)
-	cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.05, h * 1.9 + 2), Vector3.new(0, 0, 0))
+	local top, low = GachaUI.bodySpan(m)
+	local mid = (top + low) / 2
+	local dist = (top - low) / part / (2 * math.tan(math.rad(cam.FieldOfView / 2)))
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, mid, dist), Vector3.new(0, mid, 0))
 	-- WorldModel の 中に 入れると、重ね着の 服も 体の いちに あわせて 描かれる
 	m.Parent = new("WorldModel", {}, vp)
 	return m
@@ -189,12 +207,14 @@ function GachaUI:_buildMain()
 	new("UIAspectRatioConstraint", { AspectRatio = 16 / 9, AspectType = Enum.AspectType.FitWithinMaxSize }, stage)
 	self.stage = stage
 	self.bg = image(stage, Art.Gacha.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Stretch })
+	-- 16:9 より 広い 画面：はしを とかして、うしろの 絵との つぎ目を 見せない
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1, 0), NumberSequenceKeypoint.new(0.9, 0), NumberSequenceKeypoint.new(1, 1) }) }, self.bg)
 	-- 左右を すこし くらく（文字が 読みやすく）
 	local shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0 }, stage)
-	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.32, 0.85), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(0.62, 0.85), NumberSequenceKeypoint.new(1, 0.2) }) }, shade)
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1, 0.4), NumberSequenceKeypoint.new(0.32, 0.85), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(0.62, 0.85), NumberSequenceKeypoint.new(0.9, 0.35), NumberSequenceKeypoint.new(1, 1) }) }, shade)
 
 	-- ポッドの 中の「あなたの すがた」
-	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.2), Size = UDim2.fromScale(0.26, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170), ZIndex = 2 }) -- イラストより 手前（かくれない）
+	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.23), Size = UDim2.fromScale(0.26, 0.5), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170), ZIndex = 2 }) -- イラストより 手前（かくれない）
 	self.podVp, self.podCam = podVp, podCam
 	local podCap = box(stage, 0.42, 0.88, 0.2, 0.05)
 	self.podCap = txt(podCap, "", { Font = JP, TextColor3 = LIME })
@@ -214,8 +234,8 @@ function GachaUI:_buildMain()
 	end)
 
 	-- 左：ピックアップ（大きな イラスト）
-	local rays = box(stage, -0.06, 0.0, 0.52, 1, { ClipsDescendants = true })
-	self.rays = new("Frame", { Size = UDim2.fromScale(1.6, 1.6 * 16 / 9 * 0.52 / 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1 }, rays)
+	local rays = box(stage, -0.3, 0.0, 0.76, 1, { ClipsDescendants = true })
+	self.rays = new("Frame", { Size = UDim2.fromScale(1.095, 1.6 * 16 / 9 * 0.52 / 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.658, 0.5), BackgroundTransparency = 1 }, rays)
 	for i = 0, 11 do
 		local r = new("Frame", { Size = UDim2.new(0.06, 0, 1, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * 15, BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, self.rays)
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, r)
@@ -362,8 +382,6 @@ function GachaUI:setBanner(id: string, pick: number?)
 		f.Position = UDim2.fromScale(p[1], p[2])
 		f.Size = UDim2.fromScale(p[3], p[4])
 	end
-	self.podVp.Position = UDim2.fromScale(0.5 - p[4] * 0.232, p[2])
-	self.podVp.Size = UDim2.fromScale(p[4] * 0.464, p[4])
 	self.capsule.Image = L.cap
 	self.warnLine.Text = L.line
 	self.subStroke.Color = L.col
@@ -412,7 +430,7 @@ function GachaUI:setPick(i: number)
 		end
 	end
 	-- ポッドの 中の じぶん
-	self.podModel = placeAvatar(self.podVp, self.podCam, it.Ref)
+	self.podModel = placeAvatar(self.podVp, self.podCam, it.Ref, 0.68)
 	self.podCap.Text = Lang.f("あなたが%sになると…", it.Name)
 end
 
@@ -497,7 +515,7 @@ function GachaUI:_step()
 			self:setPick(self.pick % #self.banner.Pickup + 1)
 		end
 		if self.podModel and self.podModel.Parent then
-			self.podModel:PivotTo(CFrame.new(0, math.sin(t * 1.3) * 0.25, 0) * CFrame.Angles(0, math.rad(180 + t * 40), 0))
+			self.podModel:PivotTo(CFrame.new(0, math.sin(t * 1.3) * 0.15, 0) * CFrame.Angles(0, math.rad(180 + t * 40), 0))
 		end
 		if self.freeOk then
 			-- ひける 日だけ 文字が ひかる
@@ -819,7 +837,7 @@ function GachaUI:_hero(r: any)
 	self.heroLine.Text = r.metal and "メタリックカラーが開いた！" or (r.new and Lang.f("あなたは%sに変異した！", it.Name) or Lang.f("+%d コイン", r.refund or 0))
 	self.heroNewBox.Visible = r.new == true or r.metal == true
 	self.heroNewTxt.Text = r.metal and "METAL!" or "NEW!"
-	self.showModel = placeAvatar(self.heroVp, self.heroCam, it.Ref)
+	self.showModel = placeAvatar(self.heroVp, self.heroCam, it.Ref, 0.74)
 	self.ctx.fx:play("cheer", 1, 0.8)
 	self.ctx.fx:play("ko", 1.1, 0.6)
 end

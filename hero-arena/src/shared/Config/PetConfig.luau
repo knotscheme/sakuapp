@@ -1,6 +1,6 @@
 --!strict
 -- ペット：見た目だけの なかま（強さは かわらない）。1匹だけ ついて くる
---  * 手に入れかた：start … さいしょから／coins … コインで むかえる／egg … たまごから
+--  * 手に入れかた：rush … スライム・ラッシュを 1回 クリア／coins … コインで むかえる／egg … たまごから
 --  * なつき度は 見た目（しぐさ・進化）だけ
 local CollectionService = game:GetService("CollectionService")
 
@@ -11,7 +11,7 @@ export type Pet = { Id: string, Name: string, Desc: string, Name2: string, Desc2
 PetConfig.TAG = "HA_Pet"
 PetConfig.First = "slime"
 PetConfig.List = {
-	{ Id = "slime", Name = "ミニスライム", Desc = "研究所で生まれた最初の仲間。ぷるぷるはねてついてくる", Name2 = "キングスライム", Desc2 = "王かんをかぶった大きなスライム。背中はぷるぷるの特等席", How = "start", Color = Color3.fromRGB(120, 235, 80) },
+	{ Id = "slime", Name = "ミニスライム", Desc = "研究所で生まれた最初の仲間。ぷるぷるはねてついてくる", Name2 = "キングスライム", Desc2 = "王かんをかぶった大きなスライム。背中はぷるぷるの特等席", How = "rush", Color = Color3.fromRGB(120, 235, 80) },
 	{ Id = "wolf", Name = "子オオカミ", Desc = "走るのが大好き。奥義を使うと遠ぼえで応援する", Name2 = "双尾の銀狼", Desc2 = "二本のしっぽを持つ銀色の狼。背中に乗せて風のように走る", How = "coins", Price = 3000, Color = Color3.fromRGB(130, 200, 255) },
 	{ Id = "fire", Name = "ひのたま", Desc = "ふわふわ浮かぶ小さな炎。うれしいと大きく燃える", Name2 = "蒼炎の精霊", Desc2 = "腹に青い炎を宿した精霊。背中に乗せて低く飛ぶ", How = "coins", Price = 5000, Color = Color3.fromRGB(255, 150, 60) },
 	{ Id = "bee", Name = "こばち", Desc = "はちみつが大好物。勝つとくるくる飛び回る", Name2 = "黄金の蜂騎士", Desc2 = "金の剣とよろいの騎士。羽音をひびかせて空を飛ぶ", How = "egg", Color = Color3.fromRGB(255, 205, 60) },
@@ -48,7 +48,7 @@ end
 -- Own[Id] = true（もっている）、On = つれて いる ペット（"" は お留守番）、Xp[Id] = なつき度の 合計
 -- Egg = { Id, Left＝あと なん試合, Pick＝えらんだ 中身（えらべる 地域だけ） }、Day・Rub＝きょう なでた 回数
 function PetConfig.defaultState(): any
-	return { Own = { [PetConfig.First] = true }, On = PetConfig.First, Xp = {}, Day = 0, Rub = 0 }
+	return { Own = {}, On = "", Xp = {}, Day = 0, Rub = 0 }
 end
 
 function PetConfig.egg(id: any): any
@@ -99,6 +99,20 @@ function PetConfig.equip(p: any, id: any): (boolean, string?)
 	end
 	p.Pets.On = id
 	return true
+end
+
+-- スライム・ラッシュを クリアした：はじめてなら ミニスライムが ついて くる（ほかの ペットを つれて いたら かえない）
+function PetConfig.rushed(p: any): string?
+	for _, d in PetConfig.List do
+		if d.How == "rush" and not p.Pets.Own[d.Id] then
+			p.Pets.Own[d.Id] = true
+			if p.Pets.On == "" then
+				p.Pets.On = d.Id
+			end
+			return d.Id
+		end
+	end
+	return nil
 end
 
 -- コインで むかえる。すぐ つれて いく

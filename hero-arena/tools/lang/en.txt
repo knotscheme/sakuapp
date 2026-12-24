@@ -2138,3 +2138,8 @@ Lv.10で進化して乗れる・強さは同じ || Evolves at Lv.10 and can be r
 試合となでなででなつき度アップ || Play and pet them to raise Bond
 進化して乗れる || Evolve and ride
 Lv.10で大きくなり、背中に乗れる || Grows big at Lv.10 so you can ride
+ミニスライムが仲間になった！ || Mini Slime joined you!
+1回クリアで || Clear once
+ミニスライムが仲間に || Get Mini Slime
+ラッシュ || Rush
+スライム・ラッシュを1回クリアで仲間に || Clear Slime Rush once to get it

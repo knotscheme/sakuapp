@@ -7,6 +7,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local PetConfig = require(Shared:WaitForChild("Config"):WaitForChild("PetConfig"))
 local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
@@ -549,6 +550,7 @@ function FarmService:reward(m: any): { [any]: any }
 				end
 				res.coins = got
 				fs.Plays += 1
+				res.pet = p.Pets and PetConfig.rushed(p) or nil -- はじめての クリア：ミニスライム
 				fs.Earned += got
 				if total > fs.Best then
 					fs.Best = total
@@ -559,7 +561,7 @@ function FarmService:reward(m: any): { [any]: any }
 				p.Stats.Matches += 1
 				self.data:markDirty(f.player)
 				if self.net then
-					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Farm = fs, Daily = p.Daily })
+					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Farm = fs, Daily = p.Daily, Pets = p.Pets })
 				end
 			end
 			out[f] = res

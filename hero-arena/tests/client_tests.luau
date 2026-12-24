@@ -1912,6 +1912,17 @@ if cctx then
 	end
 	try("gacha second banner", function()
 		local g = cctx.ui.gacha
+		-- カプセルの 中の 体は、ガチャも キャラも かえても おなじ 大きさ（トゲや 角に ひっぱられない）
+		local seen
+		for _, id in { "galaxy", "shadow", "chrono", "oni" } do
+			local m = g.avatar(id)
+			if m then
+				local top, low = g.bodySpan(m)
+				seen = seen or top - low
+				assert(math.abs(top - low - seen) < 0.35, id .. " body " .. (top - low) .. " / " .. seen)
+				m:Destroy()
+			end
+		end
 		g:setBanner("rift")
 		assert(g.banner.Id == "rift" and not g.pityBtn.Visible and g.pickName.Text == "クロノ", g.pickName.Text)
 		assert(string.find(g.pickRate.Text, "1.5%", 1, true), g.pickRate.Text)
@@ -2122,6 +2133,10 @@ if cctx then
 		u:setMode("lobby")
 		u:openFarm()
 		assert(u.farmWin.Visible, "farm window")
+		local pf0 = cctx.state.profile
+		cctx.state.profile = { Pets = { Own = {}, On = "" } }; u.farm:refresh(); assert(u.farm.gift.Visible, "slime gift shown")
+		cctx.state.profile = { Pets = { Own = { slime = true }, On = "slime" } }; u.farm:refresh(); assert(not u.farm.gift.Visible, "gift hidden once owned")
+		cctx.state.profile = pf0
 		H.FarmQueue({ inQueue = true, count = 2, size = 4, left = 6 })
 		u.farm:tick()
 		assert(u.farm.go.Text == "やめる", u.farm.go.Text)
@@ -2146,6 +2161,10 @@ if cctx then
 		task.wait(0.1)
 		local v = cctx.slimes.views[p]
 		assert(v and v.model.Parent and v.crown, "slime view")
+		task.wait(0.5) -- ふくらみ おわるまで
+		local by = v.parts.Body.p
+		assert(by.Size.X > 3 and by.Size.X < 4.4 and by.Transparency < .5 and not by.CanCollide, "slime size " .. tostring(by.Size))
+		assert(v.crown.p.Position.Y > by.Position.Y and v.parts.Eyes.p.Position.Z > by.Position.Z, "faces the camera")
 		H.FarmFx({ kind = "hit", id = 777, pos = p.Position, by = 1, heavy = false, fx = "slash", job = "beast", hp = 5, maxHp = 14 })
 		assert(v.flashUntil > os.clock(), "hit flash")
 		H.FarmFx({ kind = "pop", id = 777, pos = p.Position, coins = 4, color = "green", big = true, by = 1, total = 4 })
@@ -2159,8 +2178,9 @@ if cctx then
 		H.Results({ rows = {
 			{ rank = 1, id = 1, name = "Tester", job = "beast", pops = 40, found = 120, coins = 200, kos = 0, falls = 0 },
 			{ rank = 2, id = 2, name = "Pal", job = "flame", pops = 25, found = 80, coins = 200, kos = 0, falls = 1 },
-		}, why = "time", stageName = "x", myId = 1, farm = { total = 200, players = 2, me = { coins = 200, pops = 40, best = true } } })
+		}, why = "time", stageName = "x", myId = 1, farm = { total = 200, players = 2, me = { coins = 200, pops = 40, best = true, pet = "slime" } } })
 		assert(u.results.Visible and u.resTitle.Text == "SLIME RUSH!", u.resTitle.Text)
+		assert((function() for _, d in u.results:GetDescendants() do if d:IsA("TextLabel") and d.Text == "ミニスライムが仲間になった！" then return true end end return false end)(), "slime pet note")
 		H.MatchState({ state = "lobby" })
 		assert(not u.farm.counter.Visible, "counter hidden in lobby")
 	end)

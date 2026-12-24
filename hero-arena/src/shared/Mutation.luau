@@ -706,17 +706,16 @@ Mutation.IDLE = {
 local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.96, Full = 1.24 }, onigiri = { Big = 0.98, Full = 1.26 } }
 Mutation.BODY = BODY
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
-local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3, melody = 1.13, papillon = 1.12, mirror = 1.13 }
+local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.18, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3, melody = 1.13, papillon = 1.12, mirror = 1.13 }
 -- ほそい 体の ヒロイン：かたと 足の つけねが 内がわ（おやがわの いち・この がわの いち）。のびちぢみは しない
 -- tools/costume/shot.py の SLIM と おなじ
-local SLIMS: { [string]: boolean } = { melody = true, papillon = true, mirror = true }
 local SLIM: { [string]: { Vector3 } } = {
 	Shoulder = { Vector3.new(0.62, 0.86, 0), Vector3.new(1.46, 0.82, 0) },
 	Hip = { Vector3.new(0.31, -0.95, 0), Vector3.new(0.5, -0.95, 0) },
 }
 -- 細い 体の バランス（部品ごとに よこ・たて・おくゆき。関節の いちも いっしょに うごく）。
 -- 四角い 骨ぐみの ままだと 胴が 長く 頭が 大きいので、頭は 小さく・胴は みじかく・足は 長く
-local FORM: { [string]: Vector3 } = {
+local THIN: { [string]: Vector3 } = {
 	Head = Vector3.new(0.8, 0.8, 0.8),
 	UpperTorso = Vector3.new(0.96, 0.8, 0.96),
 	LowerTorso = Vector3.new(0.96, 0.86, 0.96),
@@ -725,8 +724,20 @@ local FORM: { [string]: Vector3 } = {
 	UpperLeg = Vector3.new(0.98, 1.14, 0.98),
 	LowerLeg = Vector3.new(0.98, 1.14, 0.98),
 }
+-- 作り直した ミュータント：胴を みじかく、足を 長く（うでと 足は モデルの ほうで 細い）
+local TALL: { [string]: Vector3 } = {
+	Head = Vector3.new(0.92, 0.92, 0.92),
+	UpperTorso = Vector3.new(0.9, 0.87, 1.02),
+	LowerTorso = Vector3.new(0.96, 0.9, 1),
+	UpperArm = Vector3.new(1, 0.96, 1),
+	UpperLeg = Vector3.new(1, 1.22, 1),
+	LowerLeg = Vector3.new(1, 1.22, 1),
+}
+-- かたを 内がわへ よせて、かたはばを せまく
+local TALLJ: { [string]: { Vector3 } } = { Shoulder = { Vector3.new(0.76, 0.79, 0), Vector3.new(1, 0.79, 0) }, Hip = { Vector3.new(0.46, -0.95, 0), Vector3.new(0.5, -0.95, 0) } }
+local SLIMS: { [string]: { [string]: Vector3 } } = { melody = THIN, papillon = THIN, mirror = THIN, plant = TALL }
 local function form(slim: any, part: string): Vector3
-	return slim and FORM[part] or Vector3.one
+	return slim and slim[part] or Vector3.one
 end
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
 local ROOT_SIZE = Vector3.new(2, 2, 1)
@@ -747,13 +758,20 @@ local SCALE: { [string]: { any } } = {
 -- 手と 足は タイプごとに 大きさが ちがうので、ここまで 大きくする（よこと おくゆきの 平均）。
 -- もとの アバターの 手足より 小さく 見えない ように。もう 大きい タイプは そのまま
 local WANT = { Hand = 0.9, Foot = 1 }
-local function grown(set: Instance, part: string): { any }
+-- worn … ふだんの そうび。試合で 変身しても、ロビーの ときより 手足が 小さく ならない（体の のびに あわせて 1わり まし）
+local function wide(set: Instance?, part: string): number?
+	local t = set and set:FindFirstChild("Right" .. part)
+	return if t and t:IsA("MeshPart") then (t.Size.X + t.Size.Z) / 2 else nil
+end
+local function grown(set: Instance, part: string, worn: Instance?, big: number, slim: any): { any }
 	local base = SCALE[part]
-	local t = set:FindFirstChild("Right" .. part)
-	if t and t:IsA("MeshPart") then
-		return { math.clamp(WANT[part] / ((t.Size.X + t.Size.Z) / 2), 1, 1.4), base[2], base[3] }
+	local mine = wide(set, part)
+	if not mine then
+		return base
 	end
-	return base
+	local want = math.max(WANT[part], (wide(worn, part) or 0) * 1.1 / big)
+	-- ほそい ヒロインは 手足だけ ミトンの ように ならない ところまで
+	return { math.clamp(want / mine, 1, if slim == THIN then 1.3 else 1.75), base[2], base[3] }
 end
 local FEET = 3.006 -- 根もとから 足のうらまで
 
@@ -778,7 +796,7 @@ end
 
 -- アバターの 体型は 人によって ぜんぜん ちがう（手が 2ばい・すねが 3分の1 など）。
 -- 変身中は みんな おなじ ほねぐみに そろえて、コスチュームを 設計した とおりの 形で きせる
-local function shape(char: Model, job: string, big0: number?, slim: boolean?)
+local function shape(char: Model, job: string, big0: number?, slim: any)
 	local idle = Mutation.IDLE[job]
 	local k = modelScale(char)
 	local big = big0 or BUILD[job] or 1
@@ -814,7 +832,7 @@ local function shape(char: Model, job: string, big0: number?, slim: boolean?)
 			local a = char:FindFirstChild(j[2]) or char:FindFirstChild(side .. j[2])
 			local b = char:FindFirstChild(side .. j[3])
 			if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
-				local sl = slim and SLIM[j[1]]
+				local sl = slim and (if slim == THIN then SLIM else TALLJ)[j[1]]
 				local p0, p1 = (if sl then sl[1] else j[4]) - CENTER[j[2]], (if sl then sl[2] else j[4]) - CENTER[j[3]]
 				if slim then
 					p0, p1 = p0 * form(slim, j[2]), p1 * form(slim, j[3])
@@ -1281,7 +1299,14 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 	shape(char, if body then evo else job, big, slim)
 	local all1 = modelScale(char) * big
 	local worn = 0
-	local limb: { [string]: { any } } = if boss or body or slim then {} else { Hand = grown(set, "Hand"), Foot = grown(set, "Foot") }
+	local limb: { [string]: { any } } = {}
+	if not boss and not body then
+		local gears = script.Parent:FindFirstChild("GearSets")
+		local worn0 = if evo then evoSet(job, evo, "g_") else gears and gears:FindFirstChild("g_" .. job)
+		for _, n in { "Hand", "Foot" } do
+			limb[n] = grown(set, n, worn0, big, slim)
+		end
+	end
 	for _, t in set:GetChildren() do
 		local key = t:GetAttribute("Part")
 		local off = t:GetAttribute("Off") :: Vector3
@@ -1289,7 +1314,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 			local orbit = string.match(key, "^Planet(%d)$")
 			local att = if orbit then tor else find(char, { key })
 			if att then
-				local tune = if body or slim then nil else limb[bare(key)] or SCALE[bare(key)]
+				local tune = if body then nil else limb[bare(key)] or (if slim then nil else SCALE[bare(key)])
 				local k = all1 * (if tune then tune[1] else 1)
 				local wide = if tune then tune[3] else Vector3.one
 				local at = off * all1
@@ -1362,7 +1387,7 @@ end
 local SWAP: { [string]: { string } } = { -- 装備と いれかわる 体
 	beast = { "LowerArm" },
 	rock = { "LowerArm" },
-	plant = { "LowerArm" },
+	plant = { "LowerArm", "LowerLeg" },
 	slime = { "UpperArm", "LowerArm" },
 }
 local function fit(key: string, size: Vector3): (Vector3, number)

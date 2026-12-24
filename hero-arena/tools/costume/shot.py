@@ -17,10 +17,19 @@ def mat(p):
     q = SLIM.get(p.replace('Left', 'Right')); sg = -1 if p.startswith('Left') else 1; j0 = V((q[0][0] * sg, q[0][1], q[0][2])) if q else j; j = V((q[1][0] * sg, q[1][1], q[1][2])) if q else j
     return mat(PAR[p]) @ Matrix.Translation(j0) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-j)
 import json
+# Mutation.TALL と おなじ 体の わりあい
+TALL = {'Head': (.92, .92, .92), 'UpperTorso': (.9, .87, 1.02), 'LowerTorso': (.96, .9, 1), 'UpperArm': (1, .96, 1), 'UpperLeg': (1, 1.22, 1), 'LowerLeg': (1, 1.22, 1)} if name in ('plant',) else {}
+if TALL:
+    bare = lambda p: p.replace('Right', '').replace('Left', ''); fm = lambda p: V(TALL.get(bare(p), (1, 1, 1))) if p else V((1, 1, 1)); cen = lambda p: V([(-c if p.startswith('Left') and i == 0 else c) for i, c in enumerate(CENTER[p.replace('Left', 'Right')])]); vm = lambda a, b: V([x * y for x, y in zip(a, b)])
+    def mat(p):
+        if not p: return Matrix()
+        j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1; q = PAR[p]; ja = j.copy(); ja.x *= .76 if 'UpperArm' in p else .92 if 'UpperLeg' in p else 1; a = vm(ja - cen(q), fm(q)) + cen(q) if q else j + V((0, .42, 0)); b = vm(j - cen(p), fm(p)) + cen(p)
+        return mat(q) @ Matrix.Translation(a) @ Euler([math.radians(x) for x in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-b)
+    mat0 = mat; mat = lambda p: mat0(p)
 for q in json.load(open(f'{d}/{name}.json'))['pieces']:
     o = bpy.data.objects[q['name']]
     if q['part'].startswith('Planet'): i = int(q['part'][6]); a = i * 2.1; o.matrix_world = Q @ Matrix.Translation((math.cos(a) * 2.2, .3 + (i - 2) * .6, math.sin(a) * 2.2)) @ Q.inverted()
-    else: o.matrix_world = Q @ mat(q['part']) @ Q.inverted()
+    else: o.matrix_world = Q @ mat(q['part']) @ (Matrix.Translation(cen(q['part'])) @ Matrix.Diagonal((*fm(q['part']), 1)) @ Matrix.Translation(-cen(q['part'])) if TALL else Matrix()) @ Q.inverted()
 # 武器を もたせる: ARMS='melodyfx:Spear'（みぎ手）,'mirrorfx:Shield'（ひだり うで）
 for w_ in filter(None, os.environ.get('ARMS', '').split(',')):
     fx, pn = w_.split(':'); L_ = [q for q in json.load(open(f'{d}/{fx}.json'))['pieces'] if q['part'] == pn]
@@ -37,7 +46,7 @@ if name.startswith('g_'):
     for p, z in SIZE.items():
         for sd in ((1, -1) if p.startswith('Right') else (1,)):
             q = p if sd > 0 else p.replace('Right', 'Left')
-            if (name in ('g_duck', 'g_onigiri') and p != 'Head') or 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
+            if (name in ('g_duck', 'g_onigiri') and p != 'Head') or 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name == 'g_plant' and 'LowerLeg' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
             c = V(CENTER[p]); c.x *= sd; bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.materials.append(sh if 'Torso' in p or 'UpperArm' in p else pn if 'Leg' in p else sk)
             b = o.modifiers.new('b', 'BEVEL'); b.width = .28 if p == 'Head' else .05; b.segments = 5; bpy.ops.object.shade_smooth()
             for v in o.data.vertices: v.co = V((v.co.x * z[0], v.co.y * z[1], v.co.z * z[2]))
