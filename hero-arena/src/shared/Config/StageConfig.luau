@@ -190,6 +190,25 @@ StageConfig.List = {
 		Spawns = { Vector2.new(-27, 17), Vector2.new(27, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
 		Theme = "moon",
 	},
+	-- 着ぐるみの ステージ（だれでも えらべる）
+	{
+		Id = "duck",
+		Name = "ひよこさん牧場",
+		Main = { W = 66, H = 6 },
+		Soft = { { X = -23, Y = 12, W = 14 }, { X = 23, Y = 12, W = 14 }, { X = 0, Y = 22, W = 16 } },
+		Blast = { X = 89, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-23, 18), Vector2.new(23, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "duck",
+	},
+	{
+		Id = "onigiri",
+		Name = "おにぎりの台所",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -25, Y = 11, W = 15 }, { X = 25, Y = 11, W = 15 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
+		Theme = "onigiri",
+	},
 }
 
 -- ロビー（れんしゅう場）

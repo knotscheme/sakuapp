@@ -31,6 +31,9 @@ ThemeStages.LOOK = {
 	chrono = { top = rgb(206, 196, 176), topMat = M.Marble, trim = rgb(90, 225, 255), under = rgb(120, 92, 54), underMat = M.Metal, soft = rgb(214, 168, 84), softMat = M.Metal, sky = { rgb(16, 26, 58), rgb(50, 92, 150), rgb(190, 160, 110) }, fx = { rgb(150, 240, 255), rgb(255, 215, 130) }, rise = 1, skin = "steel" },
 	oni = { top = rgb(92, 78, 74), topMat = M.Slate, trim = rgb(255, 96, 40), under = rgb(62, 50, 54), underMat = M.Rock, soft = rgb(186, 48, 40), softMat = M.WoodPlanks, sky = { rgb(14, 12, 26), rgb(70, 24, 38), rgb(40, 20, 30) }, fx = { rgb(255, 170, 70), rgb(255, 80, 30) }, rise = 3, skin = "rock" },
 	moon = { top = rgb(66, 72, 98), topMat = M.Slate, trim = rgb(150, 205, 255), under = rgb(44, 40, 52), underMat = M.Slate, soft = rgb(62, 68, 94), softMat = M.Slate, sky = { rgb(6, 12, 30), rgb(22, 44, 88), rgb(46, 78, 124) }, fx = { rgb(120, 200, 255), rgb(210, 235, 255) }, rise = 1.5, skin = "roof" },
+	-- 着ぐるみの ステージ
+	duck = { top = rgb(116, 176, 78), topMat = M.Grass, trim = rgb(255, 206, 84), under = rgb(134, 96, 62), underMat = M.Ground, soft = rgb(214, 172, 88), softMat = M.WoodPlanks, sky = { rgb(74, 150, 214), rgb(140, 200, 232), rgb(226, 232, 206) }, fx = { rgb(255, 244, 190), rgb(255, 255, 255) }, rise = -1.5, skin = "nest" },
+	onigiri = { top = rgb(214, 166, 108), topMat = M.WoodPlanks, trim = rgb(196, 58, 50), under = rgb(196, 146, 92), underMat = M.WoodPlanks, soft = rgb(196, 176, 102), softMat = M.WoodPlanks, sky = { rgb(74, 48, 36), rgb(150, 102, 64), rgb(110, 70, 46) }, fx = { rgb(255, 236, 200) }, rise = 1.5, skin = "mat" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -598,12 +601,198 @@ local function castle(f: Instance, c: Vector3, st: any)
 	end
 end
 
+-- ひよこさん牧場：絵が ない ときの かざり（赤い 納屋・とり小屋・丘・ひまわり）
+THEME.duck = function(f, c, L, W)
+	local RED, WHITE, WOOD = rgb(176, 58, 48), rgb(236, 226, 208), rgb(150, 106, 66)
+	for i, h in { { -96, 74 }, { -34, 58 }, { 40, 66 }, { 104, 78 } } do -- なだらかな 丘
+		part(f, "Hill", V(h[2] * 1.7, h[2], 12), CN(c + V(h[1], -26, -62 + i)), i % 2 == 0 and rgb(98, 158, 82) or rgb(82, 140, 76), M.Grass, Enum.PartType.Ball)
+		ball(f, "Hill", c + V(h[1], -28 - i, -58), h[2], i % 2 == 0 and rgb(98, 158, 82) or rgb(82, 140, 76), M.Grass)
+	end
+	-- 左：赤い 納屋
+	local b = c + V(-(W / 2 + 20), -14, -34)
+	part(f, "Barn", V(30, 24, 18), CN(b + V(0, 12, 0)), RED, M.WoodPlanks)
+	for k = 0, 5 do -- 三角の かべ
+		part(f, "Barn", V(30 - k * 5, 2.4, 17.6), CN(b + V(0, 25 + k * 2.3, 0)), RED, M.WoodPlanks)
+	end
+	for _, s in { -1, 1 } do
+		part(f, "BarnRoof", V(22, 1.6, 21), CN(b + V(s * 8.6, 32.4, 0)) * R(0, 0, s * -43), rgb(92, 74, 78), M.WoodPlanks)
+		rod(f, "BarnTrim", b + V(s * 14.6, 0, 9.2), b + V(s * 14.6, 24, 9.2), 1, WHITE)
+		rod(f, "BarnTrim", b + V(s * 6, 0.6, 9.5), b + V(s * -6, 13.4, 9.5), 0.9, WHITE)
+		rod(f, "BarnTrim", b + V(s * 6.4, 0, 9.4), b + V(s * 6.4, 14, 9.4), 1, WHITE)
+	end
+	rod(f, "BarnTrim", b + V(-7, 14, 9.4), b + V(7, 14, 9.4), 1, WHITE)
+	part(f, "BarnWin", V(5, 5, 0.6), CN(b + V(0, 23, 9.2)), rgb(255, 222, 150), M.Neon)
+	rod(f, "BarnTrim", b + V(-3, 23, 9.6), b + V(3, 23, 9.6), 0.6, WHITE)
+	rod(f, "BarnTrim", b + V(0, 20.4, 9.6), b + V(0, 25.6, 9.6), 0.6, WHITE)
+	-- 右：高い 足の とり小屋と たまご
+	local h = c + V(W / 2 + 18, -14, -32)
+	for _, x in { -8, 8 } do
+		pole(f, "Leg", h + V(x, 0, 4), 12, 1.6, WOOD, M.Wood)
+	end
+	part(f, "Coop", V(22, 13, 14), CN(h + V(0, 17, 0)), rgb(214, 176, 112), M.WoodPlanks)
+	for _, s in { -1, 1 } do
+		part(f, "CoopRoof", V(16, 1.6, 18), CN(h + V(s * 6.4, 27.4, 0)) * R(0, 0, s * -30), rgb(74, 128, 138), M.WoodPlanks)
+	end
+	part(f, "CoopDoor", V(1, 7.6, 7.6), CN(h + V(-3.6, 16.6, 7)) * R(0, 90, 0), rgb(70, 46, 34), nil, Enum.PartType.Cylinder)
+	rod(f, "Ramp", h + V(-3.6, 12.6, 8), h + V(-13, 0, 12), 1.4, WOOD, M.Wood)
+	for i, x in { 3.6, 6.2, 8.8 } do
+		ball(f, "Egg", h + V(x, 12.8 + i % 2 * 0.4, 7.4), 2.6, rgb(246, 236, 214))
+	end
+	-- ひまわり
+	for i, x in { -W / 2 - 3, -W / 2 - 9, W / 2 + 4, W / 2 + 9 } do
+		local at, y = c + V(x, -12, -18), 14 + i % 2 * 5
+		pole(f, "Stem", at, y, 0.8, rgb(84, 140, 66))
+		part(f, "Petal", V(0.6, 6.4, 6.4), CN(at + V(0, y, 0.4)) * R(0, 90, 0), rgb(246, 190, 52), nil, Enum.PartType.Cylinder)
+		part(f, "Seed", V(0.8, 3.2, 3.2), CN(at + V(0, y, 0.7)) * R(0, 90, 0), rgb(104, 66, 40), nil, Enum.PartType.Cylinder)
+	end
+	for _, k in { { -46, 50, 9 }, { 34, 54, 8 }, { 74, 44, 10 } } do -- 雲
+		for i = -1, 1 do
+			ball(f, "Cloud", c + V(k[1] + i * k[3] * 0.72, k[2] + (i == 0 and 2 or 0), -66), k[3] - math.abs(i) * 3, rgb(244, 246, 250))
+		end
+	end
+end
+
+-- おにぎりの 台所：絵が ない ときの かざり（大きな おかま・七輪・たな・のれん）。じぶんが 小さく なった 気分
+THEME.onigiri = function(f, c, L, W)
+	local WOOD, DARK, IRON = rgb(150, 104, 66), rgb(92, 62, 44), rgb(58, 58, 66)
+	part(f, "WallLow", V(330, 44, 2), CN(c + V(0, -18, -70)), rgb(120, 82, 56), M.WoodPlanks)
+	for i = -4, 4 do
+		part(f, "Post", V(3, 120, 2), CN(c + V(i * 34, 26, -69)), DARK, M.Wood)
+	end
+	part(f, "Shelf", V(150, 2.4, 8), CN(c + V(0, 34, -65)), WOOD, M.Wood)
+	for i, x in { -50, -38, 38, 50 } do -- 梅干しの つぼ
+		local d = i % 2 == 0 and 9 or 7.4
+		pole(f, "Jar", c + V(x, 35, -64), d, d, i % 2 == 0 and rgb(122, 70, 48) or rgb(70, 96, 110), M.Glass)
+		pole(f, "JarLid", c + V(x, 35 + d, -64), 1.4, d * 0.86, rgb(226, 214, 190), M.Fabric)
+	end
+	-- 左：おかま（木の ふた・ゆげ）
+	local k = c + V(-(W / 2 + 20), -14, -34)
+	part(f, "Stove", V(32, 16, 20), CN(k + V(0, 0, 0)), rgb(176, 160, 140), M.Limestone)
+	part(f, "FireDoor", V(12, 8, 0.6), CN(k + V(0, -2, 10)), rgb(255, 122, 40), M.Neon)
+	ball(f, "Pot", k + V(0, 16, 0), 25, IRON, M.Metal)
+	pole(f, "PotRim", k + V(0, 17, 0), 2, 30, IRON, M.Metal)
+	pole(f, "PotNeck", k + V(0, 19, 0), 8, 22, IRON, M.Metal)
+	pole(f, "PotLid", k + V(0, 27, 0), 2.6, 25, rgb(204, 160, 104), M.Wood)
+	for _, x in { -5, 5 } do
+		part(f, "LidBar", V(2, 2.6, 21), CN(k + V(x, 30.6, 0)), rgb(182, 138, 86), M.Wood)
+	end
+	local st = part(f, "PotSteam", V(18, 1, 8), CN(k + V(0, 32, 0)), rgb(255, 255, 255))
+	st.Transparency = 1
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Rate, e.Lifetime, e.Speed, e.LightEmission = 5, NumberRange.new(3, 5), NumberRange.new(4, 7), 0.3
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4), NumberSequenceKeypoint.new(1, 13) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.7), NumberSequenceKeypoint.new(1, 1) })
+	e.Parent = st
+	-- 右：七輪と 焼きおにぎり
+	local g = c + V(W / 2 + 19, -14, -32)
+	pole(f, "Grill", g + V(0, -4, 0), 22, 27, rgb(196, 152, 106), M.Sandstone)
+	pole(f, "GrillRim", g + V(0, 17, 0), 2.6, 29, rgb(120, 84, 58), M.Sandstone)
+	light(pole(f, "Embers", g + V(0, 18.4, 0), 1.4, 23, rgb(255, 104, 34), M.Neon), rgb(255, 130, 60), 30, 1.2)
+	part(f, "Vent", V(9, 4, 0.8), CN(g + V(0, 1, 13.4)), rgb(255, 122, 40), M.Neon)
+	for i = -3, 3 do
+		part(f, "Net", V(0.6, 0.6, 26), CN(g + V(i * 4, 20.6, 0)), rgb(150, 152, 160), M.Metal)
+		part(f, "Net", V(26, 0.6, 0.6), CN(g + V(0, 20.4, i * 4)), rgb(150, 152, 160), M.Metal)
+	end
+	for _, x in { -6.6, 6.6 } do
+		for _, s in { -1, 1 } do -- 三角の 焼きおにぎり
+			local w = Instance.new("WedgePart")
+			w.Name, w.Anchored, w.CanCollide, w.CanQuery, w.CanTouch = "Yaki", true, false, false, false
+			w.Size, w.Color, w.Material = V(5, 10, 5.8), rgb(206, 140, 66), M.Sandstone
+			w.CFrame = CN(g + V(x + s * 2.9, 25.8, 1)) * R(0, s * -90, 0)
+			w.Parent = f
+		end
+		part(f, "YakiMark", V(6.4, 0.7, 0.4), CN(g + V(x, 24.4, 3.6)) * R(0, 0, 10), rgb(92, 50, 28))
+		part(f, "YakiMark", V(4.6, 0.7, 0.4), CN(g + V(x, 26.6, 3.6)) * R(0, 0, 10), rgb(92, 50, 28))
+	end
+	-- 上：のれん
+	rod(f, "NorenBar", c + V(-46, 62, -60), c + V(46, 62, -60), 1.4, DARK, M.Wood)
+	for i = -2, 2 do
+		part(f, "Noren", V(16.4, 15, 0.6), CN(c + V(i * 17.4, 54, -60)), rgb(44, 66, 108), M.Fabric)
+	end
+	for i, w in { 9, 6, 3 } do
+		part(f, "NorenMark", V(w, 2.6, 0.3), CN(c + V(0, 48.6 + i * 2.6, -59.5)), rgb(240, 236, 224), M.Fabric)
+	end
+end
+
+-- 牧場の 足場：木の さく・わら・大きな たまご
+local function farm(f: Instance, c: Vector3, st: any)
+	local W, rnd = st.Main.W, Random.new(3)
+	local WHITE, STRAW = rgb(232, 222, 204), { rgb(222, 180, 92), rgb(204, 158, 72), rgb(236, 200, 118) }
+	for i = 0, 12 do -- うしろの 白い さく
+		local x = (i / 12 - 0.5) * (W - 3)
+		part(f, "Picket", V(1.3, 3.6, 0.5), CN(c + V(x, 1.8, -8.2)), WHITE, M.WoodPlanks)
+		part(f, "Picket", V(0.92, 0.92, 0.5), CN(c + V(x, 3.6, -8.2)) * R(0, 0, 45), WHITE, M.WoodPlanks)
+	end
+	for _, y in { 1.2, 2.6 } do
+		part(f, "Rail", V(W - 2, 0.6, 0.4), CN(c + V(0, y, -8.6)), WHITE, M.WoodPlanks)
+	end
+	for _, s in { -1, 1 } do -- はしの わら束と たまご
+		local o = c + V(s * (W / 2 - 4), 0, -6.4)
+		part(f, "Hay", V(3.4, 4, 4), CN(o + V(0, 2, 0)) * R(0, 90 + s * 12, 0), STRAW[1], M.Grass, Enum.PartType.Cylinder)
+		part(f, "HayRing", V(1, 2.6, 2.6), CN(o + V(0, 2, 0)) * R(0, 90 + s * 12, 0) * CN(-1.3, 0, 0), STRAW[2], M.Grass, Enum.PartType.Cylinder)
+	end
+	for i = 0, 15 do -- 前の ふちに たれる 草
+		local x = (i / 15 - 0.5) * (W - 1.6)
+		part(f, "Tuft", V(W / 15, 1.2 + rnd:NextNumber(0, 1.6), 0.8), CN(c + V(x, -1, 9)) * R(0, 0, rnd:NextNumber(-7, 7)), i % 2 == 0 and rgb(112, 172, 74) or rgb(92, 152, 66), M.Grass)
+	end
+	for _, s in st.Soft do -- 鳥の 巣
+		local p = c + V(s.X, s.Y - 1.6, 0)
+		for i = 0, 17 do
+			local x = (i / 17 - 0.5) * s.W
+			part(f, "SoftStraw", V(s.W * rnd:NextNumber(0.24, 0.36), 0.5, 0.5), CN(p + V(x * 0.84, rnd:NextNumber(-1.1, 0.9) + math.abs(x / s.W) * 1.4, rnd:NextNumber(4.6, 6.6))) * R(0, rnd:NextNumber(-14, 14), rnd:NextNumber(-22, 22)), STRAW[i % 3 + 1], M.Wood)
+		end
+		for i, x in { -0.9, 0.9 } do
+			ball(f, "SoftEgg", c + V(s.X + s.W * 0.3 + x * 1.2, s.Y + 0.9, -4.6 - i * 0.5), 2, rgb(246, 236, 214))
+		end
+	end
+end
+
+-- 台所の 足場：大きな まな板と まきす
+local function kitchen(f: Instance, c: Vector3, st: any)
+	local W, H = st.Main.W, st.Main.H
+	local rnd = Random.new(5)
+	for i = 0, 2 do -- まな板の 木目
+		part(f, "Plank", V(W - 1 - i * 6, 0.3, 0.3), CN(c + V(i * 2 - 2, -1.7 - i * 1.1, 9.05)), rgb(184, 134, 82), M.Wood)
+	end
+	for _, s in { -1, 1 } do -- まな板の 足と ふきん
+		part(f, "Foot", V(W * 0.12, 9, 14), CN(c + V(s * W * 0.31, -H - 4.4, 0)), rgb(170, 122, 76), M.WoodPlanks)
+		part(f, "BoardEnd", V(1.6, H + 0.2, 17), CN(c + V(s * (W / 2 - 0.4), -H / 2 - 0.1, 0)), rgb(172, 122, 74), M.Wood)
+	end
+	part(f, "Cloth", V(15, 0.24, 1), CN(c + V(-W * 0.12, -0.4, 9.2)), rgb(236, 236, 240), M.Fabric)
+	part(f, "Cloth", V(15, 7.4, 0.4), CN(c + V(-W * 0.12, -4, 9.4)), rgb(236, 236, 240), M.Fabric)
+	for _, y in { -5.6, -6.6 } do
+		part(f, "ClothLine", V(15.1, 0.5, 0.5), CN(c + V(-W * 0.12, y, 9.42)), rgb(64, 96, 160), M.Fabric)
+	end
+	-- うしろに ならぶ 具（梅干し・のり・ごはんつぶ）
+	for i, x in { -W / 2 + 4, -W / 2 + 7.4 } do
+		part(f, "Ume", V(3.4, 2.8, 3), CN(c + V(x, 1.3, -6.6 - i * 0.6)), rgb(188, 42, 48), M.SmoothPlastic, Enum.PartType.Ball)
+	end
+	for i = 0, 3 do
+		part(f, "NoriSheet", V(7, 0.24, 5), CN(c + V(W / 2 - 6, 0.16 + i * 0.26, -5.8)) * R(0, i * 7 - 8, 0), rgb(34, 60, 44), M.Slate)
+	end
+	for _ = 1, 14 do
+		part(f, "RiceGrain", V(1.1, 0.5, 0.5), CN(c + V(rnd:NextNumber(-0.42, 0.42) * W, 0.22, rnd:NextNumber(-8, -4.4))) * R(0, rnd:NextNumber(0, 180), 0), rgb(248, 246, 238), nil, Enum.PartType.Ball)
+	end
+	for _, s in st.Soft do -- まきす（たけの ぼうと 糸）
+		local p, n = c + V(s.X, s.Y, 0), math.floor(s.W / 1.1)
+		for i = 0, n do
+			part(f, "SoftBamboo", V(12.6, 1, 1), CN(p + V((i / n - 0.5) * (s.W - 1), -1.5, 0.4)) * R(0, 90, 0), i % 2 == 0 and rgb(206, 186, 112) or rgb(184, 164, 92), M.Wood, Enum.PartType.Cylinder)
+		end
+		for _, y in { -0.5, 0.5 } do
+			part(f, "SoftString", V(s.W, 0.22, 0.3), CN(p + V(0, -1.5 + y * 0.6, 6.8)), rgb(244, 240, 226), M.Fabric)
+		end
+	end
+end
+
 -- 足場を その場所らしく（ふちの 岩・氷・はっぱ など）
 local function dress(f: Instance, c: Vector3, st: any, L: Look)
 	local rnd = Random.new(7)
 	local W, H = st.Main.W, st.Main.H
 	if st.Theme == "moon" then
 		castle(f, c, st)
+	elseif st.Theme == "onigiri" then
+		kitchen(f, c, st)
 	elseif L.skin == "steel" or L.skin == "stripe" then
 		for i = -3, 3 do
 			part(f, "Girder", V(1.2, H + 1, 0.6), CN(c + V(i * W / 6.6, -H / 2 - 0.4, 9.1)), L.under:Lerp(Color3.new(1, 1, 1), 0.18), M.Metal)
@@ -614,6 +803,9 @@ local function dress(f: Instance, c: Vector3, st: any, L: Look)
 			local h = H + (1 - math.abs(u)) * 12
 			part(f, "Chunk", V(W / 13, h, 9), CN(c + V(u * W * 0.48, -1.2 - h / 2, 4.2)) * R(rnd:NextNumber(-4, 4), rnd:NextNumber(-14, 14), u * -7), L.under:Lerp(Color3.new(0, 0, 0), rnd:NextNumber(0, 0.22)), L.underMat)
 		end
+	end
+	if st.Theme == "duck" then
+		farm(f, c, st)
 	end
 	for _, s in st.Soft do
 		local p = c + V(s.X, s.Y - 1.6, 0)

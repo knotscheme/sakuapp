@@ -1769,3 +1769,5 @@ KO 桜吹雪 || KO Sakura Storm
 なかみナイショおにぎり || Secret-Filling Onigiri
 おにぎり || Onigiri
 むすっとしたおにぎりの着ぐるみ。鮭や昆布、巨大な梅干しで戦い、奥義で焼きおにぎりに変身する || A grumpy rice ball suit. Fights with salmon, kelp and a giant pickled plum, and the ultimate turns you into a grilled onigiri
+ひよこさん牧場 || Hiyoko-san's Farm
+おにぎりの台所 || Onigiri Kitchen

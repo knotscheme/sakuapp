@@ -1250,7 +1250,8 @@ function UI:_buildRoomWindows()
 	for i, st in StageConfig.List do
 		local jc = st.Job and JobConfig.get(st.Job)
 		local bg = (Art.Bg :: any)[st.Theme]
-		card(st.Id == "moon" and 1 or i + 1, st.Id, st.Name, bg, jc and jc.Color or GREY, (not bg and st.Job) and Art.Type[st.Job] or nil)
+		local face = not bg and (st.Job and Art.Type[st.Job] or (Art.SkinFace :: any)[st.Id]) or nil
+		card(i > 3 and not st.Job and 1 or i + 1, st.Id, st.Name, bg, jc and jc.Color or GREY, face)
 	end
 	stageRefresh()
 	table.insert(self.createRefresh, stageRefresh)

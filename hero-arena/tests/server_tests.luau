@@ -50,9 +50,12 @@ for _, id in { "roof", "mine" } do
 	check("stage " .. id .. " builds", ok, e)
 end
 -- タイプごとの 専用ステージ：11タイプ ぜんぶ ある・足場の 当たりは 決めた 数だけ・キャラの まえを ふさがない・おもすぎない
-for _, j in JobConfig.List do
+local themed: { any } = table.clone(JobConfig.List)
+table.insert(themed, { Id = "duck", Free = true })
+table.insert(themed, { Id = "onigiri", Free = true })
+for _, j in themed do
 	local st = StageConfig.get(j.Id)
-	check("home stage " .. j.Id, st ~= nil and (st :: any).Job == j.Id)
+	check("home stage " .. j.Id, st ~= nil and (j.Free or (st :: any).Job == j.Id))
 	if st then
 		local ok, e = pcall(function() stages:prepare(2, j.Id) end)
 		local m = stages.arenas[2].model :: Folder
