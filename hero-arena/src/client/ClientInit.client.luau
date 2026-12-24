@@ -1213,6 +1213,15 @@ do
 			ctx.fx:play(n, p, v)
 		end)
 	end)
+	-- 雨や 巨大化の のこり時間・つぎの 雨まで
+	local rain = require(Controllers:WaitForChild("RainUI")).new(ui)
+	ui.rain = rain
+	task.spawn(function()
+		while true do
+			rain:step()
+			task.wait(0.2)
+		end
+	end)
 	-- クラブタイム：光・曲・みんなの ダンス（ロビーに いる あいだだけ）
 	local ClubFX = require(Controllers:WaitForChild("ClubFX"))
 	local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))

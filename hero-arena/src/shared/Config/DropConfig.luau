@@ -8,15 +8,60 @@ DropConfig.Kinds = {
 	coin = { Item = "coin", Value = 10, Life = 12, Cap = 500, Base = 40, Per = 12, Max = 110 }, -- コインの 雨
 	dia = { Item = "dia", Value = 1, Life = 12, Cap = 30, Base = 20, Per = 5, Max = 60 }, -- ダイヤの 雨
 } :: { [string]: any }
-DropConfig.RainTime = 22 -- 雨が ふる 長さ（秒）
-DropConfig.ClubTime = 34 -- クラブタイム（雨の あいだと そのあと すこし。秒）
-DropConfig.RainWait = 60 -- つぎの 雨まで（秒）
+DropConfig.RainTime = 30 -- 雨が ふる 長さ（秒）。まい数は この 長さの ぶん
+DropConfig.Times = { 15, 30, 60, 120 } -- 管理者が えらべる 長さ（秒）
+DropConfig.ClubTail = 10 -- 雨の あとも クラブタイムが つづく 時間（秒）
+DropConfig.RainWait = 25 -- 雨が おわって から つぎの 雨まで（秒）
+-- 毎週の 雨（日本時間）。Day … 0＝日 〜 5＝金 6＝土。Every 秒ごとに コインと ダイヤが 交互
+DropConfig.Weekly = { { Day = 5, From = 23, To = 24 }, { Day = 6, From = 9, To = 11 }, { Day = 6, From = 23, To = 24 } }
+DropConfig.Every = 300
+DropConfig.Soon = 600 -- はじまる 何秒 前から カウントを 出すか
 DropConfig.Wide = 75 -- ふる はば（まん中から）
 DropConfig.HitEvery = 0.35 -- 攻撃で おちる 間かく（秒）
 DropConfig.Reach = { X = 3.4, Y = 5 } -- ひろえる きょり
 
 local function day(t: number): number
 	return math.floor((t + 9 * 3600) / 86400) -- 日本時間で 日が かわる
+end
+
+-- きょう もう ひろった 数
+function DropConfig.today(drop: any, kind: string, t: number): number
+	return typeof(drop) == "table" and drop.Day == day(t) and drop[kind] or 0
+end
+
+function DropConfig.day(t: number): number
+	return day(t)
+end
+
+-- えらべる 長さ だけ
+function DropConfig.secs(v: any): number
+	local n = tonumber(v)
+	return n and table.find(DropConfig.Times, n) and n or DropConfig.RainTime
+end
+
+-- 毎週の 雨。いまの 回（kind, はじまった 時こく）と つぎの 回（kind, 時こく）。なければ nil
+function DropConfig.weekly(t: number): (string?, number?, string?, number?)
+	local d = day(t)
+	local zero = d * 86400 - 9 * 3600
+	local wd = (d + 4) % 7
+	for _, w in DropConfig.Weekly do
+		if w.Day == wd then
+			local a, z = zero + w.From * 3600, zero + w.To * 3600
+			if t >= a - DropConfig.Soon and t < a then
+				return nil, nil, "coin", a
+			elseif t >= a and t < z then
+				local i = math.floor((t - a) / DropConfig.Every)
+				local at = a + i * DropConfig.Every
+				local nx = at + DropConfig.Every
+				local k, k2 = i % 2 == 0 and "coin" or "dia", i % 2 == 0 and "dia" or "coin"
+				if nx < z then
+					return k, at, k2, nx
+				end
+				return k, at, nil, nil
+			end
+		end
+	end
+	return nil, nil, nil, nil
 end
 
 function DropConfig.migrate(raw: any): any

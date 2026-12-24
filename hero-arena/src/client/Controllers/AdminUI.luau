@@ -3,6 +3,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
+local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
 local rgb, new, corner, stroke, label, image, button = Style.rgb, Style.new, Style.corner, Style.stroke, Style.label, Style.image, Style.button
@@ -39,7 +40,7 @@ local function input(parent: Instance, hint: string, props: any): TextBox
 end
 
 function AdminUI.new(ui: any)
-	local self: any = setmetatable({ ui = ui, says = {}, all = false }, AdminUI)
+	local self: any = setmetatable({ ui = ui, says = {}, all = false, secs = DropConfig.RainTime }, AdminUI)
 	local win, body = Style.window(ui.gui, "管理者メニュー", 700, 450, Art.UI.res.star)
 	self.win = win
 	-- 拡声器
@@ -71,17 +72,25 @@ function AdminUI.new(ui: any)
 		{ "fire", "花火", rgb(220, 70, 110), Art.UI.ic.star2 },
 		{ "giant", "みんな巨大化", rgb(60, 160, 80), Art.UI.ic.dna },
 		{ "hit", "", GREY, Art.UI.ic.ko },
+		{ "time", "", PURPLE, Art.UI.ic.stopwatch },
 	} do
 		local b = button(grid, e[2], e[3], { LayoutOrder = i, ZIndex = 43 })
 		Style.icon(b, e[4])
 		b.Activated:Connect(function()
 			ui.ctx.fx:play("click")
-			if self:_do(e[1]) and e[1] ~= "hit" then
+			if e[1] == "time" then -- 雨の 長さを えらぶ
+				local i = table.find(DropConfig.Times, self.secs) or 0
+				self.secs = DropConfig.Times[i % #DropConfig.Times + 1]
+				self:_time()
+				return
+			end
+			if self:_do(e[1], (e[1] == "coin" or e[1] == "dia") and tostring(self.secs) or nil) and e[1] ~= "hit" then
 				win.Visible = false -- ロビーが 見える ように
 			end
 		end)
 		self.btns[e[1]] = b
 	end
+	self:_time()
 	-- 管理者の 追加・外す
 	local head = label(body, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 196), Text = "管理者", TextColor3 = YELLOW, TextXAlignment = LEFT, ZIndex = 43 })
 	new("UIStroke", { Thickness = 2, Color = INK }, head)
@@ -128,6 +137,10 @@ function AdminUI.new(ui: any)
 	self:_buildBand()
 	self:fill({ owner = false, list = {}, people = {}, hit = false })
 	return self
+end
+
+function AdminUI:_time()
+	self.btns.time.Text = Lang.f("雨の時間 %d秒", self.secs)
 end
 
 function AdminUI:_scope()

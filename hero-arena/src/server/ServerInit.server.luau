@@ -510,21 +510,48 @@ do
 		net:fireAll("Notice", { fmt = fmt, args = {}, icon = icon })
 	end
 	-- 雨の あいだ、ロビーが クラブに なる（画面が 見て いる しるし）
-	local function club()
-		workspace:SetAttribute("HA_ClubEnd", workspace:GetServerTimeNow() + DropConfig.ClubTime)
+	-- HA_Ev_… は 画面の カウント（おわる 時こく）
+	local function rain(kind: string, secs: number?)
+		local s, now, list = secs or DropConfig.RainTime, workspace:GetServerTimeNow(), lobbyPeople()
+		workspace:SetAttribute("HA_ClubEnd", math.max(workspace:GetAttribute("HA_ClubEnd") or 0, now + s + DropConfig.ClubTail))
+		workspace:SetAttribute("HA_Ev_" .. kind, now + s)
+		drops:rain(kind, #list, s)
+		news(kind == "dia" and "ロビーにダイヤの雨！ 拾いに行こう" or "ロビーにコインの雨！ 拾いに行こう", kind)
+		for _, plr in list do
+			local p = data:get(plr)
+			if p then
+				drops:tell(plr, p, kind, true)
+			end
+		end
 	end
-	admins.act.coin = function()
-		club()
-		drops:rain("coin", #lobbyPeople())
-		news("ロビーにコインの雨！ 拾いに行こう", "coin")
+	admins.act.coin = function(secs: number?)
+		rain("coin", secs)
 	end
-	admins.act.dia = function()
-		club()
-		drops:rain("dia", #lobbyPeople())
-		news("ロビーにダイヤの雨！ 拾いに行こう", "dia")
+	admins.act.dia = function(secs: number?)
+		rain("dia", secs)
 	end
+	admins.sendDrops = function(plr: Player)
+		drops:sendTo(plr)
+	end
+	-- 毎週の 雨（金・土の 夜と 土曜の 朝）。どの サーバーも おなじ 時こくに ふる
+	admins.weekly = function(t: number): boolean
+		local kind, at = DropConfig.weekly(t)
+		if not kind or not at or admins.weekAt == at or t - at > 20 then
+			return false
+		end
+		admins.weekAt = at
+		rain(kind)
+		return true
+	end
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			pcall(admins.weekly, os.time())
+		end
+	end)
 	admins.act.giant = function()
 		news("ロビーのみんなが巨大化！")
+		workspace:SetAttribute("HA_Ev_giant", workspace:GetServerTimeNow() + admins.GiantTime)
 		local list = lobbyPeople()
 		for _, plr in list do
 			if pcall(plr.Character.ScaleTo, plr.Character, 1.7) then
@@ -556,9 +583,6 @@ do
 			task.wait(0.1)
 			local ok, err = pcall(drops.tick, drops)
 			n += 1
-			if n % 600 == 0 then
-				drops:fresh()
-			end
 			if not ok and n % 100 == 0 then
 				warn("[Drop] " .. tostring(err))
 			end
@@ -668,7 +692,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Drop = p.Drop, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -981,6 +1005,7 @@ local function onPlayerAdded(plr: Player)
 	plr:SetAttribute("HA_Num", prof.Number)
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
+	admins.sendDrops(plr)
 	task.spawn(syncAdmin, plr) -- 全開放の プレゼントが とどいて いれば わたす
 	task.spawn(settleWeek, plr)
 	if seasonReward then

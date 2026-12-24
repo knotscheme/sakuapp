@@ -125,6 +125,17 @@ local function fk(m)
 	for _, w in m:GetDescendants() do if w:IsA("Weld") and w.Name == "WingWeld" and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
 end
+-- rain … ロビーに ふる 3Dの コインと ダイヤ
+if SEQ[1] == "rain" then
+	local SC, AF = require(Shared.Config.StageConfig), __req("AdminFX")
+	SC.LobbyCenter = O
+	local l, rr = {}, Random.new(4)
+	for i = 1, 26 do
+		local x = -13 + i % 13 * 2.2 + rr:NextNumber(-0.6, 0.6)
+		table.insert(l, { 5000 + i, i % 2 == 0 and "coin" or "dia", x, 16, x, 0, rr:NextNumber(0, 1.6), rr:NextNumber(0.7, 1), 9, 0 })
+	end
+	AF.drops(l)
+end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -178,6 +189,8 @@ local function rec(t)
 	for _, d in V:GetDescendants() do if d:IsA("BasePart") then add(d, 2) end end
 	for _, d in fx.folder:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end
 	if BOSS or SB then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
+	local dr = SEQ[1] == "rain" and workspace:FindFirstChild("HA_Drops")
+	if dr then for _, d in dr:GetChildren() do if d:IsA("BasePart") then add(d, 0) end end end
 	table.insert(frames, fr)
 end
 local hz = RunService.Heartbeat
@@ -223,12 +236,12 @@ end
 if KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 1.7
-elseif DN then
-	T = 4.2
+elseif DN or SEQ[1] == "rain" then
+	T = SEQ[1] == "rain" and 3.2 or 4.2
 elseif SEQ[1] == "stand" or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (BOSS or KO or DN or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)

@@ -19,7 +19,7 @@ function DropService.new(deps: any)
 		rng = deps.rng or Random.new(),
 		list = {} :: { [number]: any },
 		seq = 0,
-		full = setmetatable({}, { __mode = "k" }) :: any,
+		told = setmetatable({}, { __mode = "k" }) :: any, -- 上限の おしらせは 1日 1回
 	}, DropService)
 end
 
@@ -41,20 +41,56 @@ function DropService:_put(items: { any })
 		self.seq += 1
 		local K = DropConfig.Kinds[it.kind]
 		local y = self:_floor(it.x, it.y0 + 0.5)
-		local d = { id = self.seq, kind = it.kind, x = it.x, y = y, land = t + it.wait + it.fall, die = t + it.wait + it.fall + K.Life }
+		local d = { id = self.seq, kind = it.kind, x = it.x, y = y, x0 = it.x0, y0 = it.y0, fall = it.fall, pop = it.pop, land = t + it.wait + it.fall, die = t + it.wait + it.fall + K.Life }
 		self.list[d.id] = d
 		table.insert(out, { d.id, K.Item, it.x0, it.y0, it.x, y, it.wait, it.fall, K.Life, it.pop and 1 or 0 })
+		if #out >= 150 then
+			self.net:fireAll("Drops", out)
+			out = {}
+		end
 	end
-	self.net:fireAll("Drops", out)
+	if #out > 0 then
+		self.net:fireAll("Drops", out)
+	end
 end
 
-function DropService:rain(kind: string, people: number): number
+-- とちゅうで 入った 人にも、いまの 雨を 見せる
+function DropService:sendTo(plr: any)
+	local out, t = {}, self.clock()
+	for id, d in self.list do
+		if d.die - t > 0.5 and #out < 150 then
+			local K = DropConfig.Kinds[d.kind]
+			table.insert(out, { id, K.Item, d.x0, d.y0, d.x, d.y, d.land - d.fall - t, d.fall, K.Life, d.pop and 1 or 0 })
+		end
+	end
+	if #out > 0 then
+		self.net:fire(plr, "Drops", out)
+	end
+end
+
+-- 上限の おしらせ「コイン500個獲得済み、本日の上限に達しました」
+function DropService:tell(plr: any, p: any, kind: string, force: boolean?): boolean
+	local K, now = DropConfig.Kinds[kind], self.now()
+	if DropConfig.today(p.Drop, kind, now) < K.Cap then
+		return false
+	end
+	local mine = self.told[p] or {}
+	self.told[p] = mine
+	if force or mine[kind] ~= DropConfig.day(now) then
+		mine[kind] = DropConfig.day(now)
+		self.net:fire(plr, "Notice", { fmt = K.Item == "dia" and "ダイヤ%d個獲得済み、本日の上限に達しました" or "コイン%d個獲得済み、本日の上限に達しました", args = { K.Cap }, icon = K.Item })
+	end
+	return true
+end
+
+function DropService:rain(kind: string, people: number, secs: number?): number
 	local K, r = DropConfig.Kinds[kind], self.rng
-	local n = math.min(K.Max, K.Base + K.Per * people)
+	local time = secs or DropConfig.RainTime
+	local n = math.floor(math.min(K.Max, K.Base + K.Per * people) * time / DropConfig.RainTime + 0.5)
 	local items = {}
 	for _ = 1, n do
 		local x = r:NextNumber(-DropConfig.Wide, DropConfig.Wide)
-		table.insert(items, { kind = kind, x0 = x, y0 = 46, x = x, wait = r:NextNumber(0, DropConfig.RainTime), fall = r:NextNumber(1.3, 2) })
+		table.insert(items, { kind = kind, x0 = x, y0 = 46, x = x, wait = r:NextNumber(0, time), fall = r:NextNumber(1.3, 2) })
 	end
 	self:_put(items)
 	return n
@@ -99,8 +135,7 @@ function DropService:tick()
 		local best, near = nil, math.huge
 		for _, w in who do
 			local dx = math.abs(w.at.X - d.x)
-			local full = self.full[w.p]
-			if dx <= R.X and math.abs(w.at.Y - d.y - 3) <= R.Y and dx < near and not (full and full[d.kind]) then
+			if dx <= R.X and math.abs(w.at.Y - d.y - 3) <= R.Y and dx < near and not self:tell(w.plr, w.p, d.kind) then
 				best, near = w, dx
 			end
 		end
@@ -110,27 +145,19 @@ function DropService:tick()
 				self.list[id] = nil
 				best.n = (best.n or 0) + 1
 				table.insert(got, { id, best.plr.UserId, n })
-			else
-				self.full[best.p] = self.full[best.p] or {}
-				self.full[best.p][d.kind] = true
-				self.net:fire(best.plr, "Notice", "今日拾える分は、もう上限だよ。また明日！")
+				self:tell(best.plr, best.p, d.kind) -- ちょうど 上限に なった
 			end
 		end
 	end
 	for _, w in who do
 		if w.n then
 			self.data:markDirty(w.plr)
-			self.net:fire(w.plr, "ProfileChanged", { Coins = w.p.Coins, Diamonds = w.p.Diamonds })
+			self.net:fire(w.plr, "ProfileChanged", { Coins = w.p.Coins, Diamonds = w.p.Diamonds, Drop = w.p.Drop })
 		end
 	end
 	if #got > 0 then
 		self.net:fireAll("DropGot", got)
 	end
-end
-
--- 日が かわったら また ひろえる
-function DropService:fresh()
-	table.clear(self.full)
 end
 
 return DropService

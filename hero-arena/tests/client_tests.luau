@@ -2054,6 +2054,30 @@ if cctx then
 		assert(FX.live[901] and not FX.live[902], "drop ends")
 		H.DropGot({ { 901, 1, 10 } }); assert(not FX.live[901], "picked")
 		H.AdminFire({})
+		H.Drops({ { 903, "dia", 0, 9, 0, 0, 0, 0.1, 5, 0 }, { 904, "coin", 0, 9, 0, 0, 0, 0.1, 5, 0 }, { 905, "coin", 0, 9, 0, 0, 30, 0.1, 5, 0 } })
+		task.wait(0.4)
+		local d3 = FX.live[903]
+		assert(d3 and #d3.parts == 2 and d3.parts[1]:IsA("MeshPart") and d3.parts[2].Material == Enum.Material.Neon and d3.light and FX.live[904].parts[1]:IsA("MeshPart"), "3d drops")
+		assert(not FX.live[905].parts, "not made before it falls")
+		H.DropGot({ { 903, 1, 1 }, { 904, 1, 10 }, { 905, 1, 10 } }); assert(next(FX.live) == nil and not d3.parts[1].Parent, "3d picked")
+		-- 雨の 長さと カウント
+		A:fill({ owner = true, hit = false, list = {}, gifts = {}, people = {} })
+		assert(A.secs == 30 and string.find(A.btns.time.Text, "30", 1, true), "rain time")
+		local RU = __req("RainUI")
+		local t0, now0 = 1798207200, RU.now
+		RU.now = function() return t0 end
+		u:setMode("lobby")
+		for _, k in { "coin", "dia", "giant" } do workspace:SetAttribute("HA_Ev_" .. k, nil) end
+		workspace:SetAttribute("HA_Ev_coin", t0 + 23)
+		cctx.state.profile.Drop = { Day = math.floor((t0 + 32400) / 86400), coin = 120, dia = 30, hit = 0 }
+		u.rain:step()
+		assert(u.rain.frame.Visible and u.rain.rows[1].time.Text == "0:23" and string.find(u.rain.rows[1].got.Text, "120", 1, true) and not u.rain.rows[2].frame.Visible, "count " .. u.rain.rows[1].time.Text)
+		workspace:SetAttribute("HA_Ev_coin", nil)
+		u.rain:step()
+		assert(u.rain.rows[1].time.Text == "5:00" and string.find(u.rain.rows[1].got.Text, "30", 1, true), "next rain " .. u.rain.rows[1].time.Text)
+		RU.now = function() return t0 - 5000 end
+		u.rain:step(); assert(not u.rain.frame.Visible, "nothing on")
+		RU.now = now0
 	end)
 	try("club time", function()
 		local CX, PS, SC = __req("ClubFX"), __req("Pose"), require(game:GetService("ReplicatedStorage").Shared.Config.StageConfig)

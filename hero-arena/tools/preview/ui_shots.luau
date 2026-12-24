@@ -470,7 +470,30 @@ ui.admin.mode = "admin"
 ui:closeAll()
 ui:setMode("lobby")
 ui.admin:say({ n = "Parefy2", m = "今からロビーでダイヤの雨を降らせます！みんな集まれ！" })
+--@rain
+ui:closeAll()
+ui:setMode("lobby")
+do
+	local RU = __req("RainUI")
+	ui.rain = RU.new(ui)
+	ui.rain.frame.Parent = ui.title.Parent
+	local n = workspace:GetServerTimeNow()
+	workspace:SetAttribute("HA_Ev_coin", n + 23)
+	ctx.state.profile.Drop = { Day = math.floor((n + 32400) / 86400), coin = 120, dia = 30, hit = 0 }
+	ui.rain:step()
+end
+--@rainnext
+do
+	local RU = __req("RainUI")
+	workspace:SetAttribute("HA_Ev_coin", nil)
+	local o = RU.now
+	RU.now = function() return 1798207200 + 48 end
+	ctx.state.profile.Drop = { Day = math.floor((1798207200 + 32400) / 86400), coin = 120, dia = 30, hit = 0 }
+	ui.rain:step()
+	RU.now = o
+end
 --@adminset
+if ui.rain then ui.rain.frame.Visible = false end
 ui:closeAll()
 ui.admin.band.Visible = false
 ui.adminBtn.Visible = true

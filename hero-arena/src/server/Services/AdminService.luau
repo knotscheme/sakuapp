@@ -275,7 +275,12 @@ function AdminService:run(plr: any, act: string, a: string?, all: boolean?): any
 	if act == "fire" then
 		self.net:fireAll("AdminFire", {})
 	elseif self.act[act] then
-		self.act[act]()
+		local rain = act == "coin" or act == "dia"
+		local secs = rain and DropConfig.secs(a) or nil
+		self.act[act](secs)
+		if secs then
+			self.last[act] = t + secs -- 雨が おわって から まつ
+		end
 	end
 	return { ok = true }
 end

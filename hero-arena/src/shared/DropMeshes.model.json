@@ -1,0 +1,181 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "drops",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "coin",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://123753022306124",
+      "InitialSize": [
+       2.119999885559082,
+       2.119999885559082,
+       0.5400000214576721
+      ],
+      "Size": [
+       2.119999885559082,
+       2.119999885559082,
+       0.5400000214576721
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": true,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": false,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://95791283560832",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "coin"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "coin_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://120302362828659",
+      "InitialSize": [
+       0.3999600112438202,
+       0.826583981513977,
+       0.6000000238418579
+      ],
+      "Size": [
+       0.3999600112438202,
+       0.826583981513977,
+       0.6000000238418579
+      ],
+      "Color": [
+       0.35,
+       1,
+       0.45
+      ],
+      "Material": "Neon",
+      "Anchored": true,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": false,
+      "CollisionFidelity": "Box",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "coin"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "dia",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://100572531165317",
+      "InitialSize": [
+       2.0694901943206787,
+       1.809999942779541,
+       2.0694901943206787
+      ],
+      "Size": [
+       2.0694901943206787,
+       1.809999942779541,
+       2.0694901943206787
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": true,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": false,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://95791283560832",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "dia"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.245,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "dia_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://136297362209152",
+      "InitialSize": [
+       2.1243131160736084,
+       1.8348510265350342,
+       2.124826669692993
+      ],
+      "Size": [
+       2.1243131160736084,
+       1.8348510265350342,
+       2.124826669692993
+      ],
+      "Color": [
+       0.85,
+       0.95,
+       1
+      ],
+      "Material": "Neon",
+      "Anchored": true,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "CastShadow": false,
+      "CollisionFidelity": "Box",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "dia"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.2639,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

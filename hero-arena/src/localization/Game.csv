@@ -848,6 +848,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コイン 100,,,100 coins,,,,,,,,,,,
 ,コイン 20,,,20 coins,,,,,,,,,,,
 ,コイン 40,,,40 coins,,,,,,,,,,,
+,コイン%d個獲得済み、本日の上限に達しました,,,%d coins collected. Daily limit reached,%d coins collected. Daily limit reached,%d coins collected. Daily limit reached,%d coins collected. Daily limit reached,"코인 %d개 획득 완료, 오늘의 한도에 도달했어요",已獲得%d枚金幣，已達今日上限,已获得%d枚金币，已达今日上限,เก็บเหรียญแล้ว %d เหรียญ ถึงขีดจำกัดวันนี้,%d coins collected. Daily limit reached,%d coins collected. Daily limit reached,Собрано монет: %d. Лимит на сегодня,%d coins collected. Daily limit reached
 ,コイン2倍,,,2x Coins,Monedas x2,Moedas x2,Koin 2x,코인 2배,金幣2倍,金币2倍,เหรียญ x2,Pièces x2,Münzen x2,Монеты x2,2x para
 ,コインかせぎ,,,Coin Rush,A por monedas,Hora das moedas,Kumpulkan koin,코인 벌기,賺金幣,赚金币,ล่าเหรียญ,Chasse aux pièces,Münzjagd,Фарм монет,Altın avı
 ,コインかせぎ・4人まで,,,Coin farming · up to 4,Monedas · hasta 4,Moedas · até 4,Koin · hingga 4,코인 벌기 · 최대 4명,賺金幣・最多4人,赚金币・最多4人,ล่าเหรียญ · สูงสุด 4 คน,Pièces · jusqu'à 4,Münzen · bis zu 4,Монеты · до 4,Altın · en fazla 4
@@ -985,6 +986,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ダイヤ,,,Diamonds,Diamantes,Diamantes,Berlian,다이아,鑽石,钻石,เพชร,Diamants,Diamanten,Алмазы,Elmas
 ,ダイヤ %d,,,%d diamonds,%d diamantes,%d diamantes,%d berlian,다이아 %d,%d 鑽石,%d 钻石,เพชร %d,%d diamants,%d Diamanten,%d алмазов,%d elmas
 ,ダイヤ +%d,,,Diamonds +%d,Diamantes +%d,Diamantes +%d,Berlian +%d,다이아 +%d,鑽石 +%d,钻石 +%d,เพชร +%d,Diamants +%d,Diamanten +%d,Алмазы +%d,Elmas +%d
+,ダイヤ%d個獲得済み、本日の上限に達しました,,,%d diamonds collected. Daily limit reached,%d diamonds collected. Daily limit reached,%d diamonds collected. Daily limit reached,%d diamonds collected. Daily limit reached,"다이아 %d개 획득 완료, 오늘의 한도에 도달했어요",已獲得%d顆鑽石，已達今日上限,已获得%d颗钻石，已达今日上限,เก็บเพชรแล้ว %d เม็ด ถึงขีดจำกัดวันนี้,%d diamonds collected. Daily limit reached,%d diamonds collected. Daily limit reached,Собрано алмазов: %d. Лимит на сегодня,%d diamonds collected. Daily limit reached
 ,ダイヤが足りないよ,,,Not enough diamonds,No tienes suficientes diamantes,Diamantes insuficientes,Berlian tidak cukup,다이아가 부족해요,鑽石不足,钻石不足,เพชรไม่พอ,Pas assez de diamants,Nicht genug Diamanten,Не хватает алмазов,Yeterli elmas yok
 ,ダイヤの雨,,,Diamond rain,Diamond rain,Diamond rain,Diamond rain,다이아 비,鑽石雨,钻石雨,ฝนเพชร,Diamond rain,Diamond rain,Дождь из алмазов,Diamond rain
 ,ダイヤを%d個 手に入れた！,,,You got %d diamonds!,¡Has conseguido %d diamantes!,Você ganhou %d diamantes!,Kamu mendapat %d berlian!,다이아 %d개를 얻었다!,獲得了%d顆鑽石！,获得了%d颗钻石！,ได้รับเพชร %d เม็ด!,Tu as obtenu %d diamants !,Du hast %d Diamanten erhalten!,Получено алмазов: %d!,%d elmas kazandın!
@@ -1285,6 +1287,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今は送れなかった。もう一度試してね,,,Could not send now. Try again,Could not send now. Try again,Could not send now. Try again,Could not send now. Try again,지금은 보내지 못했어요. 다시 해 보세요,目前無法傳送，請再試一次,现在无法发送，请再试一次,ส่งไม่ได้ตอนนี้ ลองอีกครั้ง,Could not send now. Try again,Could not send now. Try again,Не отправилось. Попробуй ещё раз,Could not send now. Try again
 ,今シーズン,,,This season,This season,This season,This season,이번 시즌,本賽季,本赛季,ซีซันนี้,This season,This season,Этот сезон,This season
 ,今シーズンの トップ10,,,This Season's Top 10,Top 10 de la temporada,Top 10 da temporada,10 Teratas Musim Ini,이번 시즌 TOP 10,本季前10名,本赛季前10名,10 อันดับแรกของซีซัน,Top 10 de la saison,Top 10 der Saison,Топ-10 сезона,Sezonun İlk 10'u
+,今日 %d / %d個,,,Today %d / %d,Today %d / %d,Today %d / %d,Today %d / %d,오늘 %d / %d개,今日 %d / %d個,今日 %d / %d个,วันนี้ %d / %d,Today %d / %d,Today %d / %d,Сегодня %d / %d,Today %d / %d
 ,今日のボス,,,Today's boss,,,,,,,,,,,
 ,今日のミッションを全部達成,,,Clear all of today's missions,Completa todas las misiones de hoy,Complete todas as missões de hoje,Selesaikan semua misi hari ini,오늘의 미션 모두 달성,完成今日全部任務,完成今日全部任务,ทำภารกิจวันนี้ให้ครบ,Terminer toutes les missions du jour,Alle heutigen Missionen schaffen,Выполнить все задания дня,Bugünün tüm görevlerini bitir
 ,今日の初クリア！,,,First clear today!,,,,,,,,,,,
@@ -1294,7 +1297,6 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日の報酬は受け取り済み。報酬なしで遊べます,,,Today's rewards are claimed. You can still play without rewards,Ya recibiste los premios de hoy. Puedes jugar sin premios,Prêmios de hoje já recebidos. Dá para jogar sem prêmios,Hadiah hari ini sudah diambil. Tetap bisa main tanpa hadiah,오늘 보상을 모두 받았어요. 보상 없이 플레이할 수 있어요,今日獎勵已領完，仍可無獎勵遊玩,今日奖励已领完，仍可无奖励游玩,รับรางวัลวันนี้ครบแล้ว ยังเล่นต่อได้แบบไม่มีรางวัล,Récompenses du jour reçues. Tu peux jouer sans récompense,Heutige Belohnungen erhalten. Spielen geht weiter ohne Belohnung,Награды на сегодня получены. Можно играть без наград,Bugünün ödülleri alındı. Ödülsüz oynayabilirsin
 ,今日の追加はここまで。明日また遊べるよ,,,No more extra runs today. Come back tomorrow,No hay más extras hoy. Vuelve mañana,Sem mais extras hoje. Volte amanhã,Tambahan hari ini habis. Kembali besok,오늘 추가는 여기까지. 내일 또 만나요,今天的追加已達上限，明天再來吧,今天的追加已达上限，明天再来吧,วันนี้เพิ่มครบแล้ว พรุ่งนี้มาใหม่นะ,Plus d'extras aujourd'hui. Reviens demain,Heute keine Extras mehr. Komm morgen wieder,На сегодня дополнительных больше нет. Приходи завтра,Bugünlük ek hak bitti. Yarın yine gel
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
-,今日拾える分は、もう上限だよ。また明日！,,,You reached today's limit. See you tomorrow!,You reached today's limit. See you tomorrow!,You reached today's limit. See you tomorrow!,You reached today's limit. See you tomorrow!,오늘 주울 수 있는 양을 다 주웠어요. 내일 또!,今天可撿的已達上限，明天見！,今天可捡的已达上限，明天见！,เก็บครบของวันนี้แล้ว เจอกันพรุ่งนี้!,You reached today's limit. See you tomorrow!,You reached today's limit. See you tomorrow!,Лимит на сегодня. До завтра!,You reached today's limit. See you tomorrow!
 ,今週,,,This week,This week,This week,This week,이번 주,本週,本周,สัปดาห์นี้,This week,This week,Эта неделя,This week
 ,今週の順位,,,Your rank this week,Your rank this week,Your rank this week,Your rank this week,이번 주 순위,本週名次,本周名次,อันดับสัปดาห์นี้,Your rank this week,Your rank this week,Место за неделю,Your rank this week
 ,今週も上位を目指そう！,,,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,이번 주도 상위를 노리자!,本週也朝前幾名邁進！,本周也朝前几名迈进！,สัปดาห์นี้ลุยขึ้นอันดับต้น ๆ อีก!,Aim for the top again this week!,Aim for the top again this week!,Вперёд к вершине и на этой неделе!,Aim for the top again this week!
@@ -1626,6 +1628,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,期間限定！ 誰でも月影の忍で遊べる。クリアでダイヤとパスのポイント,,,Limited time! Everyone plays as the Moonshade Ninja. Clear for diamonds and pass points,¡Tiempo limitado! Todos juegan como el ninja de sombra lunar. Gana diamantes y puntos del pase,Tempo limitado! Todos jogam como o ninja da sombra lunar. Ganhe diamantes e pontos do passe,Waktu terbatas! Semua bisa main sebagai Ninja Bayang Bulan. Dapat berlian dan poin pass,기간 한정! 누구나 월영의 닌자로 플레이. 클리어하면 다이아와 패스 포인트,期間限定！人人都能用月影之忍遊玩。通關可得鑽石和通行證點數,限时开放！人人都能用月影之忍游玩。通关可得钻石和通行证点数,เวลาจำกัด! ทุกคนเล่นเป็นนินจาเงาจันทร์ได้ ผ่านแล้วได้เพชรและแต้มพาส,Durée limitée ! Tout le monde joue le ninja d'ombre lunaire. Diamants et points du passe à gagner,Zeitlich begrenzt! Alle spielen als Mondschatten-Ninja. Diamanten und Pass-Punkte winken,Ограниченное время! Каждый играет за ниндзя лунной тени. Награда: алмазы и очки пропуска,Sınırlı süre! Herkes Ay Gölgesi Ninjası ile oynar. Elmas ve bilet puanı kazan
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
 ,本当に？,,,Sure?,Sure?,Sure?,Sure?,정말요?,確定嗎？,确定吗？,แน่ใจ?,Sure?,Sure?,Точно?,Sure?
+,本日の上限に達しました（%d個）,,,Daily limit reached (%d),Daily limit reached (%d),Daily limit reached (%d),Daily limit reached (%d),오늘의 한도 도달 (%d개),已達今日上限（%d個）,已达今日上限（%d个）,ถึงขีดจำกัดวันนี้ (%d),Daily limit reached (%d),Daily limit reached (%d),Лимит на сегодня (%d),Daily limit reached (%d)
 ,本部の前に大きな石の門番がいる…,,,A huge stone gatekeeper stands before HQ…,,,,,,,,,,,
 ,朽ち木の主ロットウッド,,,"Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay"
 ,枯れた温室,,,The Withered Greenhouse,,,,,,,,,,,
@@ -1642,6 +1645,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
 ,次のレベルまで あと%d,,,%d to next level,Faltan %d para el siguiente nivel,Faltam %d para o próximo nível,%d lagi ke level berikutnya,다음 레벨까지 %d,距離下一級還差 %d,距离下一级还差 %d,อีก %d ถึงเลเวลถัดไป,Encore %d avant le niveau suivant,Noch %d bis zur nächsten Stufe,До следующего уровня: %d,Sonraki seviyeye %d
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
+,次はコインの雨,,,Next: coin rain,Next: coin rain,Next: coin rain,Next: coin rain,다음은 코인 비,下一場：金幣雨,下一场：金币雨,ถัดไป: ฝนเหรียญ,Next: coin rain,Next: coin rain,Далее: монеты,Next: coin rain
+,次はダイヤの雨,,,Next: diamond rain,Next: diamond rain,Next: diamond rain,Next: diamond rain,다음은 다이아 비,下一場：鑽石雨,下一场：钻石雨,ถัดไป: ฝนเพชร,Next: diamond rain,Next: diamond rain,Далее: алмазы,Next: diamond rain
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
 ,止まった時計,,,The Stopped Clock,,,,,,,,,,,
@@ -1910,6 +1915,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,門番機バスティオン,,,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion
 ,限定,,,Limited,Limitado,Limitado,Terbatas,한정,限定,限定,ลิมิเต็ด,Limité,Limitiert,Особый,Sınırlı
 ,限定アバター「%s」をゲット！,,,Got the limited avatar %s!,¡Conseguiste el avatar limitado %s!,Você ganhou o avatar limitado %s!,Dapat avatar terbatas %s!,한정 아바타 「%s」 획득!,獲得限定造型「%s」！,获得限定造型「%s」！,ได้อวาตาร์ลิมิเต็ด %s แล้ว!,Avatar limité %s obtenu !,Limitierter Avatar %s erhalten!,Получен особый аватар: %s!,Sınırlı avatar %s senin!
+,雨の時間 %d秒,,,Rain: %ds,Rain: %ds,Rain: %ds,Rain: %ds,비 시간 %d초,下雨時間 %d秒,下雨时间 %d秒,ฝน %d วิ,Rain: %ds,Rain: %ds,Дождь: %d с,Rain: %ds
 ,雪のない町,,,A Town Without Snow,,,,,,,,,,,
 ,雲の上の岩,,,The Rock Above the Clouds,,,,,,,,,,,
 ,雲の下から 熱い風がのぼってくる。,,,A hot wind is rising from below the clouds.,,,,,,,,,,,

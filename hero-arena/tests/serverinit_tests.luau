@@ -148,6 +148,15 @@ do
 	local r1 = admins:run(own, "coin")
 	local left = (workspace:GetAttribute("HA_ClubEnd") or 0) - workspace:GetServerTimeNow()
 	log(not no.ok and r1.ok and sent.Drops and #sent.Drops > 30 and left > 30 and "admin rain good" or "FAIL admin rain", no.err, r1.ok, sent.Drops and #sent.Drops, left)
+	do
+		local at = 1798207200 + 300
+		workspace:SetAttribute("HA_Ev_dia", nil)
+		sent.Drops = nil
+		local a1, a2, a3 = admins.weekly(at + 2), admins.weekly(at + 3), admins.weekly(at + 100000)
+		local ev = workspace:GetAttribute("HA_Ev_dia")
+		log(a1 and not a2 and not a3 and sent.Drops and sent.Drops[1][2] == "dia" and ev and ev - workspace:GetServerTimeNow() > 25 and "weekly rain good" or "FAIL weekly rain", a1, a2, a3, ev)
+		admins.sendDrops(P)
+	end
 	local r2 = admins:run(own, "giant")
 	local big = rig:GetScale()
 	fighters.leaveLobby(P)

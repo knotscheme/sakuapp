@@ -1699,7 +1699,6 @@ N・Sブラスト || N-S Blast
 ロビーにコインの雨！ 拾いに行こう || Coin rain in the lobby! Go grab some
 ロビーにダイヤの雨！ 拾いに行こう || Diamond rain in the lobby! Go grab some
 ロビーのみんなが巨大化！ || Everyone in the lobby is giant!
-今日拾える分は、もう上限だよ。また明日！ || You reached today's limit. See you tomorrow!
 A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\n横・上・下をはじいてすぐ J … スマッシュ\nS を押しながら J / K … 下段攻撃（転ばせる）\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap a direction, then J … Smash\nHold S + J / K … Low attack (trips)\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nTap S … Drop through\nHold S … Guard\nL / Q … Ultimate (when the gauge is MAX)
 スティックを横・上・下にピッとはじいて… || Flick the stick sideways, up or down…
 横をはじいて、すぐ攻撃！ 強いスマッシュが出る（上と下もできる） || Flick sideways, then attack for a strong smash! (Up and down work too)
@@ -1719,3 +1718,10 @@ S を押しながら J / K … しゃがんで足元をねらう || Hold S + J /
 プレゼントは200人までだよ || Up to 200 gifts
 リストから外したよ。もう開いた分は残るよ || Removed. Unlocked items stay
 プレゼント！ 全キャラと全アバターが使えるようになったよ || A gift! All characters and avatars are unlocked
+ダイヤ%d個獲得済み、本日の上限に達しました || %d diamonds collected. Daily limit reached
+コイン%d個獲得済み、本日の上限に達しました || %d coins collected. Daily limit reached
+本日の上限に達しました（%d個） || Daily limit reached (%d)
+今日 %d / %d個 || Today %d / %d
+次はダイヤの雨 || Next: diamond rain
+次はコインの雨 || Next: coin rain
+雨の時間 %d秒 || Rain: %ds

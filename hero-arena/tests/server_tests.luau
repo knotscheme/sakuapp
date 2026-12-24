@@ -1980,8 +1980,13 @@ do
 	a.filter = function() error("down") end
 	check("say no filter no send", a:run(A, "say", "x").err == "NO_FILTER")
 	local rained = 0
-	a.act.coin = function() rained += 1 end
+	local rainSecs
+	a.act.coin = function(s) rained += 1; rainSecs = s end
 	check("rain wait", a:run(A, "coin").ok and a:run(A, "coin").err == "WAIT" and rained == 1 and a:run(A, "zzz").err == "BAD_ARGS")
+	t += 30 + DC.RainWait - 1
+	check("rain wait counts after the end", a:run(A, "coin", "120").err == "WAIT")
+	t += 2
+	check("rain secs", rainSecs == 30 and a:run(A, "coin", "120").ok and rainSecs == 120)
 	check("hit switch", not a.hit and a:run(A, "hit").info.hit and not a:run(A, "hit").info.hit)
 	-- おちる コイン
 	local C, clk = Vector3.new(0, 60, 0), 0
@@ -1997,6 +2002,19 @@ do
 	local inside = true
 	for _, d in ds.list do inside = inside and math.abs(d.x) <= DC.Wide and d.y >= 0 and d.y <= 29 end
 	check("rain inside", inside)
+	fired[1] = nil; table.clear(fired)
+	check("rain longer", ds:rain("coin", 2, 120) == 256 and #fired == 2 and #fired[1][2] == 150 and #fired[2][2] == 106)
+	table.clear(fired); ds:sendTo(pr2)
+	check("late joiner sees the rain", fired[1] and fired[1][1] == "Drops")
+	-- 毎週の 雨：2026/12/25（金）23:00 JST ＝ 14:00 UTC
+	local fri = 1798207200
+	local k1, a1, n1, z1 = DC.weekly(fri + 10)
+	check("weekly first", k1 == "coin" and a1 == fri and n1 == "dia" and z1 == fri + 300, k1, a1, n1, z1)
+	check("weekly turns", DC.weekly(fri + 300) == "dia" and DC.weekly(fri + 600) == "coin")
+	check("weekly last", DC.weekly(fri + 3599) == "dia" and select(3, DC.weekly(fri + 3599)) == nil and DC.weekly(fri + 3600) == nil)
+	check("weekly soon", DC.weekly(fri - 1) == nil and select(4, DC.weekly(fri - 1)) == fri and select(4, DC.weekly(fri - 700)) == nil)
+	check("weekly saturday", DC.weekly(fri + 36000) == "coin" and DC.weekly(fri + 36000 + 7199) == "dia" and DC.weekly(fri + 36000 + 7200) == nil and DC.weekly(fri + 86400) == "coin" and DC.weekly(fri + 172800) == nil and DC.weekly(fri - 86400) == nil)
+	check("rain times", DC.secs("60") == 60 and DC.secs("61") == 30 and DC.secs(nil) == 30 and DC.secs("nan") == 30)
 	check("drop floor", ds:_floor(0, 46) == 29 and ds:_floor(0, 10) == 0 and ds:_floor(19, 20) == 13)
 	ds.list = {}
 	ds:burst(C + Vector3.new(0, 3, 0))

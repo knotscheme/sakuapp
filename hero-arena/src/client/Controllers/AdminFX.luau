@@ -3,12 +3,10 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local RunService = game:GetService("RunService")
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
-local Art = require(Shared:WaitForChild("Art"))
 
 local AdminFX = {}
 AdminFX.live = {} :: { [number]: any }
 
-local PIC = { coin = Art.Icon.coin, dia = Art.Dia.one }
 local folder: Folder? = nil
 local loop: RBXScriptConnection? = nil
 
@@ -31,11 +29,65 @@ local function home(): Folder
 	return f :: Folder
 end
 
+-- 3Dの コインと ダイヤ（DropMeshes）：本体 ＋ 光る 部品 ＋ まわりの 光
+local SET = Shared:FindFirstChild("DropMeshes")
+local BIG = { coin = 1.12, dia = 1.12 }
+local GOLD = Color3.fromRGB(255, 205, 70)
+
+local function halo(p: Instance, size: number, rate: number, alpha: number, color: ColorSequence): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = color
+	e.LightEmission, e.LightInfluence = 1, 0
+	e.Rate, e.Lifetime, e.Speed = rate, NumberRange.new(0.6, 0.9), NumberRange.new(0)
+	e.LockedToPart = true
+	e.Rotation = NumberRange.new(0, 360)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.7), NumberSequenceKeypoint.new(0.5, size), NumberSequenceKeypoint.new(1, size * 0.7) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, alpha), NumberSequenceKeypoint.new(1, 1) })
+	e.Parent = p
+	return e
+end
+
+local RAINBOW = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 200)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 230, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 255, 130)) })
+
+local lights = 0
+local function make(d: any)
+	local ps: { any } = {}
+	local set = SET and SET:FindFirstChild("drops")
+	for _, n in { d.kind, d.kind .. "_N" } do
+		local src = set and set:FindFirstChild(n)
+		local p: BasePart = if src then src:Clone() :: BasePart else part()
+		if src then
+			p.Size *= BIG[d.kind] or 1
+		end
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Parent = home()
+		table.insert(ps, p)
+	end
+	local dia = d.kind == "dia"
+	halo(ps[1], 5.6, 4, 0.45, dia and RAINBOW or ColorSequence.new(GOLD))
+	local tw = halo(ps[1], 1.1, 5, 0, ColorSequence.new(Color3.new(1, 1, 1)))
+	tw.LockedToPart, tw.Speed, tw.SpreadAngle = false, NumberRange.new(1.5, 3), Vector2.new(180, 180)
+	if lights < 16 then -- あかりは 16こ まで（重く しない）
+		lights += 1
+		local l = Instance.new("PointLight")
+		l.Range, l.Brightness, l.Color = 11, 2.2, dia and Color3.fromRGB(190, 230, 255) or GOLD
+		l.Parent = ps[1]
+		d.light = l
+	end
+	d.parts = ps
+end
+
 local function kill(id: number)
 	local d = AdminFX.live[id]
 	if d then
 		AdminFX.live[id] = nil
-		d.part:Destroy()
+		if d.light then
+			lights -= 1
+		end
+		for _, p in d.parts or {} do
+			p:Destroy()
+		end
 	end
 end
 
@@ -48,12 +100,13 @@ function AdminFX.step(sound: ((string) -> ())?)
 		if k >= 1 + d.life / d.fall then
 			kill(id)
 			continue
+		elseif k < 0 then
+			continue -- ふって くる ときに 作る
 		end
-		d.gui.Enabled = k >= 0 and (t < d.t0 + d.fall + d.life - 2.5 or math.floor(t * 8) % 2 == 0)
-		if k < 0 then
-			continue
+		if not d.parts then
+			make(d)
 		end
-		local x, y = d.x, d.y + 1.3
+		local x, y = d.x, d.y + 1.5
 		if k < 1 then
 			x = d.x0 + (d.x - d.x0) * k
 			y = d.y0 + (y - d.y0) * (d.pop and k or k * k) + (d.pop and math.sin(k * math.pi) * 6 or 0)
@@ -64,9 +117,19 @@ function AdminFX.step(sound: ((string) -> ())?)
 				rang = rang or d.pop
 			end
 		end
-		d.part.CFrame = CFrame.new(C + Vector3.new(x, y, -1.5 + (id % 7) * 0.4))
-		-- くるくる：よこ はばを ちぢめて まわって いる ように
-		d.img.Size = UDim2.fromScale(d.kind == "coin" and math.max(0.12, math.abs(math.cos(t * 5 + id))) or 1, 1)
+		local cf = CFrame.new(C + Vector3.new(x, y, -1.5 + (id % 7) * 0.4)) * CFrame.Angles(d.kind == "dia" and 0.22 or 0, t * (k < 1 and 6 or 2.6) + id, 0)
+		local hide = t > d.t0 + d.fall + d.life - 2.5 and math.floor(t * 8) % 2 == 1
+		for _, p in d.parts do
+			p.CFrame = cf
+			p.Transparency = hide and 0.75 or 0
+		end
+		if d.kind == "dia" then -- ふちが 虹色に うつる
+			local c = Color3.fromHSV((t * 0.35 + id * 0.13) % 1, 0.45, 1)
+			d.parts[2].Color = c
+			if d.light then
+				d.light.Color = c
+			end
+		end
 	end
 	if rang and sound then
 		sound("coin")
@@ -79,25 +142,11 @@ end
 
 -- list：DropService の _put と おなじ ならび
 function AdminFX.drops(list: { any }, sound: ((string) -> ())?)
-	local t, f = os.clock(), home()
+	local t = os.clock()
 	for _, it in list do
-		local p = part()
-		local g = Instance.new("BillboardGui")
-		g.Size = UDim2.fromScale(2.3, 2.3)
-		g.LightInfluence = 0
-		g.MaxDistance = 400
-		g.Enabled = false
-		g.Adornee = p
-		g.Parent = p
-		local im = Instance.new("ImageLabel")
-		im.BackgroundTransparency = 1
-		im.AnchorPoint = Vector2.new(0.5, 0.5)
-		im.Position = UDim2.fromScale(0.5, 0.5)
-		im.Size = UDim2.fromScale(1, 1)
-		im.Image = PIC[it[2]] or PIC.coin
-		im.Parent = g
-		p.Parent = f
-		AdminFX.live[it[1]] = { part = p, gui = g, img = im, kind = it[2], x0 = it[3], y0 = it[4], x = it[5], y = it[6], t0 = t + it[7], fall = it[8], life = it[9], pop = it[10] == 1 }
+		if not AdminFX.live[it[1]] then
+			AdminFX.live[it[1]] = { kind = it[2] == "dia" and "dia" or "coin", x0 = it[3], y0 = it[4], x = it[5], y = it[6], t0 = t + it[7], fall = it[8], life = it[9], pop = it[10] == 1 }
+		end
 	end
 	if not loop then
 		loop = RunService.Heartbeat:Connect(function()
