@@ -236,11 +236,11 @@ def g_melody(K, C=STM):
 FAT = {CHEST: (0, 0, 1.17, 1, 1.17), HIP: (0, 0, 1.17, 1, 1.17), UA: (AX, 0, 1.36, 1, 1.36), LA: (AX, 0, 1.36, 1, 1.36), HAND: (AX, -.8, 1.34, 1.22, 1.34), UL: (LX, 0, 1.3, 1, 1.26), LL: (LX, 0, 1.36, 1, 1.32), FOOT: (LX, -3.02, 1.36, 1.25, 1.16)}
 
 
-def big(f, k=1.13):
+def big(f, k=1.13, thin=1.0):
     """頭は すこし 大きく（くびを 中心に）。体は FAT ぶん ふっくら（うで・あしは じくを 中心に）"""
     def g(K):
         f(K); T = {HEAD: Matrix.Translation((0, 1.05, 0)) @ Matrix.Diagonal((k, k, k, 1)) @ Matrix.Translation((0, -1.05, 0))}
-        for p, (x, y, a, b, c) in FAT.items(): T[p] = Matrix.Translation((x, y, 0)) @ Matrix.Diagonal((a, b, c, 1)) @ Matrix.Translation((-x, -y, 0))
+        for p, (x, y, a, b, c) in FAT.items(): a, b, c = [1 + (v - 1) * thin for v in (a, b, c)]; T[p] = Matrix.Translation((x, y, 0)) @ Matrix.Diagonal((a, b, c, 1)) @ Matrix.Translation((-x, -y, 0))
         for L in (K.objs, K.neon):
             for p, M in T.items():
                 for o in L.get(p, []): o.data.transform(M)

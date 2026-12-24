@@ -21,7 +21,7 @@ def facemat(kind):
     m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     # 頂点の 色に 絵の いち（x, y）と 正面の つよさ を 入れて ある
     a = N.new('ShaderNodeAttribute'); a.attribute_name = 'Col'; sp = N.new('ShaderNodeSeparateColor'); L.new(a.outputs[0], sp.inputs[0]); cb = N.new('ShaderNodeCombineXYZ'); L.new(sp.outputs[0], cb.inputs[0]); L.new(sp.outputs[1], cb.inputs[1])
-    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f); t.extension = 'EXTEND'; t.interpolation = 'Cubic'; L.new(cb.outputs[0], t.inputs[0]); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs[0]); mx.inputs[6].default_value = (*rgb('fad0b8'), 1); L.new(t.outputs[0], mx.inputs[7])
+    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f); t.extension = 'EXTEND'; t.interpolation = 'Cubic'; L.new(cb.outputs[0], t.inputs[0]); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs[0]); mx.inputs[6].default_value = (*rgb(girlface.FACES.get(k, {}).get('side') or {'mirror': 'cfdbec', 'mirror2': '2c2c3a'}.get(k, 'fad0b8')), 1); L.new(t.outputs[0], mx.inputs[7])
     em = N.new('ShaderNodeEmission'); L.new(mx.outputs[2], em.inputs[0]); o = N.new('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); return m
 
 
@@ -68,8 +68,8 @@ def material(kind):
         v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 15; L.new(tc, v.inputs['Vector']); col = addc(col, (.8, .6, 1), math_('SUBTRACT', .8, math_('MULTIPLY', v.outputs['Distance'], 12), True)); col = addc(col, (.5, .12, .75), math_('MULTIPLY', math_('SUBTRACT', nb, .52, True), 2.4, True))
     if kind in ('chrome', 'chromef'):   # 鏡の 体：地平線の うつりこみ
         rf = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], rf.inputs[0]); rf.inputs[1].default_value = (.12, .9, -.42); rp = n('ShaderNodeValToRGB'); cr = rp.color_ramp; L.new(math_('ADD', math_('MULTIPLY', rf.outputs['Value'], .5), math_('ADD', .5, math_('MULTIPLY', math_('SUBTRACT', noise(1.6, 1), .5), .07 if kind == 'chrome' else 0))), rp.inputs[0])
-        E_ = [(0, '5a6474'), (.3, 'a4b0c0'), (.42, 'd4dde6'), (.48, '4a5464'), (.55, '7f8c9e'), (.62, 'eef4fa'), (.8, 'c2ceda'), (.93, 'ffffff')]
-        if kind == 'chromef': E_ = [(0, '9aa6b8'), (.2, 'c4cedb'), (.4, 'dfe6ee'), (.55, 'cfd8e4'), (.72, 'e6edf5'), (.8, 'f6faff'), (.86, 'd6dfea'), (.95, 'ffffff')]
+        E_ = [(0, '4a5464'), (.24, '8f9bac'), (.38, 'dde6ee'), (.46, '39424f'), (.53, '6f7c8d'), (.6, 'f6faff'), (.78, 'b4c0ce'), (.86, 'ffffff')]
+        if kind == 'chromef': E_ = [(0, '66727f'), (.22, '98a4b2'), (.42, 'c9d3de'), (.55, 'b4bfcc'), (.7, 'dde5ed'), (.8, 'ffffff'), (.87, 'c3ceda'), (.96, 'ffffff')]
         for i, (q, h) in enumerate(E_):
             e_ = cr.elements[i] if i < 2 else cr.elements.new(q); e_.position = q; e_.color = (*rgb(h), 1)
         x = n('ShaderNodeVectorMath', operation='MULTIPLY'); L.new(col, x.inputs[0]); L.new(rp.outputs[0], x.inputs[1]); col = x.outputs[0]

@@ -95,7 +95,7 @@ def papillon(K, C=PS):
 
 # ============================================================ ミラー
 MS = dict(key='mirror', suit=rgb('17181d'), ch=rgb('f4f8ff'), rim=rgb('8d99aa'), sh=rgb('dfe9f6'), evo=False)
-ME = dict(key='mirror2', suit=rgb('101015'), ch=rgb('4a4a5e'), rim=rgb('e8b445'), sh=rgb('7a7a98'), evo=True)
+ME = dict(key='mirror2', suit=rgb('101015'), ch=rgb('4e4e5a'), rim=rgb('e8b445'), sh=rgb('7a7a98'), evo=True)
 
 
 def shard(K, part, M, l, w, col, rim=None, th=.035):
@@ -131,56 +131,69 @@ def rayz(b, x, y):
     h = b.ray_cast(V((x, y, -4)), V((0, 0, 1))); return h if h[0] is not None else b.find_nearest(V((x, y, -.5)))
 
 
+def panel(K, part, b, P, col, kind, lift=.02, th=.035, trim=None, tk='gold', w=.012, sub=6):
+    """正面から 見た 多角形 P を 体の まるみに はりつけた 板"""
+    c = V((sum(q[0] for q in P) / len(P), sum(q[1] for q in P) / len(P))); Q = [V(P[i]).lerp(V(P[(i + 1) % len(P)]), t / sub) for i in range(len(P)) for t in range(sub)]; at = lambda q, l: rayz(b, q.x, q.y)[0] - V((0, 0, l)); n = len(Q); bm = bmesh.new()
+    F = [bm.verts.new(at(c, lift + th))]; R = [[bm.verts.new(at(c.lerp(q, t), lift + th)) for q in Q] for t in (.25, .5, .75, .94)] + [[bm.verts.new(at(q, lift + th * .55)) for q in Q], [bm.verts.new(at(q, -.02)) for q in Q]]
+    for i in range(n):
+        k = (i + 1) % n; bm.faces.new((F[0], R[0][i], R[0][k])); [bm.faces.new((A[i], B[i], B[k], A[k])) for A, B in zip(R, R[1:])]
+    K.add(part, bm, col, kind)
+    if trim: K.tube(part, [at(q, lift + th * .6) for q in Q + Q[:1]], w, trim, tk, seg=5)
+
+
 def mi_head(K, C):
-    ch, G = C['ch'], C['rim']
-    K.loft(HEAD, [(1.02, .07, .08, 0, -.14), (1.045, .2, .2, 0, -.11), (1.11, .34, .35, 0, -.07), (1.23, .46, .47, 0, -.03), (1.42, .545, .53, 0, 0, 2.15), (1.68, .575, .555, 0, 0, 2.15), (1.95, .55, .54), (2.2, .41, .42), (2.34, .1, .11)], ch, 'chromef', seg=48, sub=6); b = K.surf(HEAD); K.loft(HEAD, [(.84, .14, .15), (1.0, .13, .14), (1.2, .14, .15, 0, .04)], C['suit'], 'gloss', seg=16)
-    for s in (1, -1):   # 大きな 光る 目（たれ目・まるい）
-        def ey(k): return [(s * (.262 + .148 * k * math.cos(t)), 1.5 + .125 * k * math.sin(t) * (1 if math.sin(t) > 0 else .86) + .022 * math.cos(t)) for t in [math.tau * i / 18 for i in range(18)]]
-        P3 = lambda e, z: [rayz(b, *q)[0] - V((0, 0, z)) for q in e]; bm = bmesh.new(); A, B = [bm.verts.new(q) for q in P3(ey(1.3), .004)], [bm.verts.new(q) for q in P3(ey(.5), .004)]
-        for i in range(18): j = (i + 1) % 18; bm.faces.new((A[i], A[j], B[j], B[i]))
-        bm.faces.new(B); o = K.add(HEAD, bm, rgb('20283a') if not C['evo'] else rgb('050508'), 'flame'); front(K, o, rgb('20283a') if not C['evo'] else rgb('050508')); decal(K, b, ey(1), .012, 2)
-        for dx, dy, r in ((.05, .05, .036), (-.05, -.05, .018)):   # ひとみの かがやき
-            bm = bmesh.new(); bm.faces.new([bm.verts.new(rayz(b, s * .262 + dx + r * math.cos(t), 1.5 + dy + r * 1.15 * math.sin(t))[0] - V((0, 0, .02))) for t in [math.tau * i / 12 for i in range(12)]]); o = K.add(HEAD, bm, (1, 1, 1), 'flame'); front(K, o, (1, 1, 1))
-        K.tube(HEAD, [(s * .5, 1.55, .04), (s * .63, 1.55, .04)], [.14, .125], ch, 'chrome', seg=22); K.ring(HEAD, (s * .63, 1.55, .04), .1, .022, G, 'gold' if C['evo'] else 'chrome', rot=(0, 0, 90), seg=22, rs=6)
-    if C['evo']:   # 黒ガラスの ボブ と 王冠
-        h = lambda c, n: lerp(rgb('15151f'), rgb('4c4c70'), n.y * .4 + .45 + .22 * math.sin(c.x * 20 + c.z * 12)); cap(K, h); backhair(K, h, 1.12, 9, .28, a0=70); bangs(K, h, [(-60, 1.12, 1.2, 0), (-40, 1.74, 1.3, 0), (-20, 1.75, 1.3, 0), (0, 1.75, 1.3, 0), (20, 1.75, 1.3, 0), (40, 1.74, 1.3, 0), (60, 1.12, 1.2, 0)], .19); hairdone(K, 5500, .017, smooth=3)
-        N = 16; K.ring(HEAD, (0, 2.42, .02), .3, .03, G, 'gold', seg=30, rs=7)
-        for i in range(N // 2): q = math.tau * i / (N // 2) - math.pi / 2; l = .3 if i == 0 else .2; b_ = V((math.cos(q) * .3, 2.42, .02 + math.sin(q) * .3)); K.horn(HEAD, b_, b_ + V((math.cos(q) * .06, l, math.sin(q) * .06)), .055, G, 'gold', n=3, seg=6); K.ball(HEAD, b_ + V((math.cos(q) * .07, l, math.sin(q) * .07)), .026, (1, 1, 1), 'chrome', u=8, v=6)
-    else:          # かけらの 髪：ひたいから うしろへ ながれる
-        for row, (el, l, w, n, sp) in enumerate(((78, .5, .13, 7, 150), (58, .6, .14, 10, 132), (38, .62, .14, 11, 124), (18, .6, .14, 11, 116), (0, .54, .125, 11, 112), (-16, .42, .11, 9, 104))):
-            for i in range(n):
-                az = 180 + (i / (n - 1) * 2 - 1) * sp; p = E(az, el, 1.1); o = (p - V((0, 1.72, .03))).normalized(); d = V((o.x * (.75 - row * .05), .2 - row * .3, o.z * .5 + .55 - row * .06)); shard(K, HEAD, along(p + o * .02, d, o, (i % 3 - 1) * 8), l * (.88 + .14 * math.sin(i * 2.3 + row)), w, lambda c, nn, i=i: lerp(rgb('9dbce0'), (1, 1, 1), (i % 3) / 2 * .7 + .2))
-        h = lambda c, n: lerp(rgb('8ea4c6'), rgb('f4f9ff'), n.y * .4 + .55 + .22 * math.sin(c.x * 20 + c.z * 12)); cap(K, h); backhair(K, h, 1.14, 9, .26, a0=74); bangs(K, h, [(-62, 1.2, 1.2, 0), (-42, 1.7, 1.25, 6), (-23, 1.78, 1.3, 10), (-3, 1.76, 1.25, 12), (18, 1.86, 1.2, -10), (38, 1.7, 1.3, -8), (62, 1.2, 1.2, 0)], .19); hairdone(K, 5000, .016, smooth=3)
-        for s_ in (1, -1):   # 前がわ：ほおの よこに たれる
-            for y, l, w in ((2.02, .42, .11), (1.8, .5, .12), (1.55, .46, .11)): shard(K, HEAD, along((s_ * .7, y, -.2), (s_ * .16, -1, .1), (s_ * 1, 0, -.35)), l, w, C['sh'])
+    """絵の とおり：顔の ない 鏡の 仮面・水色に 光る 切れ長の 目・かけらの 髪（進化は 黒ガラスの ボブと 王冠）"""
+    evo, ch, G = C['evo'], C['ch'], C['rim']; dk = rgb('1a2130') if not evo else rgb('08080c')
+    K.loft(HEAD, [(.98, .04, .05, 0, -.24), (1.005, .115, .125, 0, -.21), (1.07, .215, .235, 0, -.155), (1.2, .335, .36, 0, -.09), (1.38, .435, .46, 0, -.04), (1.6, .495, .52), (1.84, .515, .54), (2.06, .475, .5), (2.2, .375, .4), (2.3, .25, .27), (2.35, .1, .11), (2.36, .02, .02)], ch, 'chromef', seg=52, sub=6); b = K.surf(HEAD)
+    K.loft(HEAD, [(.8, .115, .12), (1.0, .105, .11), (1.2, .12, .12, 0, .04)], C['suit'], 'gloss', seg=16)
+    for y in (.92, .985, 1.05): K.ring(HEAD, (0, y, 0), .112, .013, rgb('3a4050') if not evo else G, 'gloss' if not evo else 'gold', seg=20, rs=5)
+    # 切れ長の 目：目じりが 上がって とがる
+    U_ = [(-.155, -.03), (-.1, .045), (-.01, .085), (.09, .085), (.195, .045)]; D_ = [(.15, -.02), (.08, -.06), (-.01, -.075), (-.1, -.062)]
+    def ey(s, k=1.0): return [(s * (.225 + x * k * .93), 1.555 + (y + (.006 if x > .1 else 0)) * k * 1.2) for x, y in [q.to_2d() for q in smooth([(*q, 0) for q in U_], 4)] + [q.to_2d() for q in smooth([(*q, 0) for q in D_], 4)]]
+    for s in (1, -1):
+        O, I = [rayz(b, *q)[0] - V((0, 0, .003)) for q in ey(s, 1.2)], [rayz(b, *q)[0] - V((0, 0, .003)) for q in ey(s, .6)]; bm = bmesh.new(); A, B = [bm.verts.new(q) for q in O], [bm.verts.new(q) for q in I]; n = len(A)
+        for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
+        o = K.add(HEAD, bm, dk, 'flame'); front(K, o, dk); decal(K, b, ey(s), .012, 1)
+        K.tube(HEAD, [rayz(b, s * (.225 + x), 1.555 + y * 1.12)[0] - V((0, 0, .012)) for x, y in ((-.17, -.02), (-.1, .062), (-.01, .105), (.09, .106), (.19, .058), (.235, .066))], [.004, .014, .018, .018, .015, .003], G if evo else dk, 'gold' if evo else 'gloss', seg=6)   # 目の 上の せん（まつげ）
+        K.tube(HEAD, [(s * .44, 1.55, .04), (s * .545, 1.55, .04)], [.12, .1], ch, 'chrome', seg=24); K.ring(HEAD, (s * .545, 1.55, .04), .078, .016, G, 'gold' if evo else 'chrome', rot=(0, 0, 90), seg=22, rs=6)
+    if evo:
+        h = lambda c, n: lerp(rgb('14141e'), rgb('50507c'), n.y * .4 + .45 + .22 * math.sin(c.x * 20 + c.z * 12)); K.ball(HR, (0, 1.8, .06), (.575, .6, .585), h, 'hair', u=36, v=26); backhair(K, h, 1.08, 10, .27, a0=66, k=1.0); bangs(K, h, [(-60, 1.06, 1.2, 0), (-42, 1.72, 1.3, 0), (-24, 1.75, 1.3, 0), (-6, 1.76, 1.25, 0), (12, 1.76, 1.25, 0), (28, 1.75, 1.3, 0), (44, 1.72, 1.3, 0), (60, 1.06, 1.2, 0)], .185); hairdone(K, 7000, .016, smooth=4)
+        K.ring(HEAD, (0, 2.38, -.02), .25, .026, G, 'gold', seg=30, rs=7)
+        for i in range(8): q = math.tau * i / 8 - math.pi / 2; l = .3 if i == 0 else .18; b_ = V((math.cos(q) * .25, 2.38, -.02 + math.sin(q) * .25)); K.horn(HEAD, b_, b_ + V((math.cos(q) * .05, l, math.sin(q) * .05)), .045, G, 'gold', n=3, seg=6); K.ball(HEAD, b_ + V((math.cos(q) * .06, l, math.sin(q) * .06)), .024, (1, 1, 1), 'chrome', u=8, v=6)
+        return
+    # かけらの 髪：顔の まわりから うしろ・よこへ ながれて、えりあしで 下に おちる
+    r_ = (.5, .56, .52); cc = (0, 1.76, .02)
+    for row, (el, n, sp, l, w, back, dn) in enumerate(((80, 7, 150, .58, .125, 1.0, .5), (62, 11, 146, .64, .13, .9, .34), (44, 13, 138, .66, .13, .72, .08), (26, 13, 130, .64, .13, .55, -.2), (8, 13, 124, .6, .12, .36, -.5), (-10, 12, 120, .54, .11, .2, -.85), (-26, 10, 112, .46, .1, .1, -1.1))):
+        for i in range(n):
+            az = 180 + (i / (n - 1) * 2 - 1) * sp; p = E(az, el, 1.0, cc, r_); o = (p - V(cc)).normalized(); d = V((o.x * .95, dn, o.z * .35 + back)); t = (i * 7 + row * 3) % 4 / 3
+            shard(K, HEAD, along(p + o * .03, d, o, (i % 3 - 1) * 9), l * (.86 + .2 * math.sin(i * 2.3 + row * 1.3) ** 2), w, lambda c, nn, t=t: lerp(rgb('8fa3bd'), (1, 1, 1), t * .75 + .2), rgb('55647c') if row % 2 else None, .03)
 
 
 def mirror(K, C=MS):
-    evo = C['evo']; G = C['rim']; f, ch = C['suit'], C['ch']; ek = 'gold' if evo else 'chrome'; slim(K, f); mi_head(K, C)
-    # むね と おなかの 鏡の 板
-    plate(K, CHEST, [(.04, .425, .32, 0, -.03), (.16, .445, .36, 0, -.045), (.34, .48, .395, 0, -.055), (.56, .5, .335, 0, -.03), (.76, .47, .24), (.87, .34, .2)], ch, G if evo else None, .018, kind='chrome'); b = K.surf(CHEST)
-    P = [(-.2, .08), (.2, .08), (.25, -.1), (.17, -.45), (0, -.62), (-.17, -.45), (-.25, -.1)]; bm = bmesh.new(); c = V((0, -.22, 0)); C0 = bm.verts.new(rayz(b, 0, -.22)[0] - V((0, 0, .03))); R = []
-    for t in (.5, 1): R.append([bm.verts.new(rayz(b, *(c.to_2d().lerp(V(q), t)))[0] - V((0, 0, .03))) for q in P])
-    for i in range(7): j = (i + 1) % 7; bm.faces.new((C0, R[0][i], R[0][j])); bm.faces.new((R[0][i], R[1][i], R[1][j], R[0][j]))
-    o = K.add(CHEST, bm, ch, 'chrome'); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .05; m.offset = 0; K.apply(o); K.paint(o, ch)
-    if evo: K.tube(CHEST, [rayz(b, *q)[0] - V((0, 0, .05)) for q in P + P[:1]], .015, G, 'gold', seg=6)
+    """絵の とおり：黒い 体に 銀の 鎧（むね・おなか・肩・うで・もも・すね）と かけらの マント"""
+    evo = C['evo']; G = C['rim']; f, ch = C['suit'], C['ch']; ek = 'gold' if evo else 'gloss'; tr = G if evo else rgb('3d4656'); slim(K, f); b0 = K.surf(CHEST); mi_head(K, C)
+    # 胸当て：なめらかに 1つに つながる
+    K.loft('Bust', [(.08, .43, .33, 0, -.03), (.2, .465, .35, 0, -.035), (.4, .505, .35, 0, -.03), (.6, .52, .31), (.76, .5, .255), (.87, .42, .22)], ch, 'chrome', seg=32)
+    for x in (1, -1): K.ball('Bust', (x * .195, .36, -.235), (.215, .205, .17), ch, 'chrome', u=24, v=16)
+    K.fuse('Bust', 2200, .022, 9); K.objs[CHEST].append(K.objs.pop('Bust')[0]); b = K.surf(CHEST)
+    K.tube(CHEST, [(math.cos(D(a)) * .425, .1 - .05 * max(0, math.sin(D(a))) ** 4, -.03 - math.sin(D(a)) * .325) for a in range(0, 361, 10)], .013, tr, ek, seg=6); K.tube(CHEST, [(math.cos(D(a)) * .41, .865, -math.sin(D(a)) * .217) for a in range(0, 361, 10)], .011, tr, ek, seg=6)
+    panel(K, CHEST, b0, [(-.235, .06), (0, .0), (.235, .06), (.25, -.16), (.2, -.4), (.24, -.64), (0, -.9), (-.24, -.64), (-.2, -.4), (-.25, -.16)], ch, 'chrome', trim=tr, tk=ek, w=.01)
     for x in (1, -1):
-        K.vein(CHEST, [(x * .06, .58, -.5), (x * .2, .5, -.5), (x * .34, .58, -.4)], .012, rgb('4a5262') if not evo else G, neon=False, kind=ek, bvh=b, lift=.004); K.box(CHEST, (x * .3, .82, -.13), (.13, .1, .2), ch, 'chrome', rot=(18, 0, x * -12), bevel=.03)
-        K.vein(CHEST, [(x * .06, -.0, -.5), (x * .15, -.2, -.5), (x * .04, -.42, -.5)], .009, rgb('4a5262') if not evo else G, neon=False, kind=ek, bvh=b, lift=.035)
-    K.slab(CHEST, [(0, .1), (.06, 0), (0, -.1), (-.06, 0)], .06, 1, 'metal', T4(0, .52, -.4, 12), bevel=0, neon=True)
-    # かけらの マント（せなか）
-    for r, (y, n, l, w) in enumerate(((.8, 7, .56, .12), (.55, 8, .62, .13), (.28, 8, .66, .13), (-.02, 7, .66, .12))):
-        for i in range(n): t = i / (n - 1) * 2 - 1; p = V((t * (.42 + r * .05), y - abs(t) * .06, .26 + r * .05 + .05 * (i % 2))); shard(K, CHEST, along(p, (t * (.95 + r * .05), -.72 - (.0 if r else -.25), .6), (0, 0, 1), t * -18), l * (.9 + .16 * math.sin(i * 1.9 + r)), w, lambda c, nn, i=i + r: lerp(tuple(v * .6 for v in C['sh']) if C['evo'] else rgb('86a8d4'), (1, 1, 1) if not C['evo'] else C['sh'], (i % 3) / 2 * .75 + .15), G if evo else None)
-    # 肩・うで
-    M = (0, 0, -20); K.ball(UA, (AX, .82, 0), (.225, .18, .24), ch, 'chrome', rot=M, u=28, v=18); K.ball(UA, (AX + .04, .66, 0), (.2, .15, .215), ch, 'chrome', rot=M, u=28, v=16); K.ring(UA, (AX + .04, .63, 0), .2, .014, G, ek, rot=M, seg=28, rs=6)
-    plate(K, LA, [(-.74, .1, .11, AX, 0), (-.5, .125, .135, AX, 0), (-.25, .155, .165, AX, 0), (-.08, .145, .155, AX, 0)], ch, G, .013, kind='chrome')
-    for y in (.3, .22, .14): K.ring(UA, (AX, y, 0), .13, .018, rgb('3a3d48'), 'gloss', seg=18, rs=5)
-    # 腰・あし
-    plate(K, HIP, [(-.8, .445, .32, 0, 0), (-.66, .4, .285, 0, 0)], ch, G if evo else None, .014, kind='chrome', seg=30)
-    for x in (1, -1): K.slab(HIP, [(-.12, .12), (.12, .12), (.13, -.12), (0, -.26), (-.13, -.12)], .05, ch, 'chrome', T4(x * .46, -.92, -.03, 0, -84 * x) @ T4(0, 0, 0, 14), bevel=.02)
-    plate(K, UL, [(-1.7, .16, .176, LX, 0), (-1.45, .205, .226, LX, 0), (-1.25, .228, .25, LX, 0)], ch, G if evo else None, .013, kind='chrome', arc=(-70, 200), th=.02)
-    K.slab(LL, [(-.1, .12), (0, .19), (.1, .12), (.12, -.03), (0, -.18), (-.12, -.03)], .11, ch, 'chrome', T4(.5, -1.85, -.14, -4), bevel=.04)
-    plate(K, LL, [(-2.74, .11, .125, .5, .02), (-2.45, .145, .165, .5, .035), (-2.14, .182, .205, .5, .035)], ch, G if evo else None, .013, kind='chrome'); heel(K, ch, C['rim'] if evo else rgb('5a6474'), 'chrome', tk='gold' if evo else 'chrome')
+        K.vein(CHEST, [(x * .04, .62, -.5), (x * .2, .54, -.5), (x * .36, .6, -.4)], .008, tr, neon=False, kind=ek, bvh=b, lift=.003); K.vein(CHEST, [(x * .02, -.08, -.5), (x * .13, -.26, -.5), (x * .02, -.46, -.5), (x * .12, -.66, -.5)], .007, tr, neon=False, kind=ek, bvh=b0, lift=.06); K.box(CHEST, (x * .27, .85, -.1), (.12, .07, .2), ch, 'chrome', rot=(20, 0, x * -14), bevel=.03)
+    K.slab(CHEST, [(0, .09), (.05, 0), (0, -.09), (-.05, 0)], .05, 1, 'metal', T4(0, .5, -.335, 6), bevel=0, neon=True)
+    # かけらの マント：肩の うしろから 羽の ように ひろがる
+    for r, (y, n, l, w) in enumerate(((.82, 7, .62, .115), (.6, 8, .7, .125), (.36, 8, .72, .125), (.1, 7, .66, .115))):
+        for i in range(n): t = i / (n - 1) * 2 - 1; p = V((t * (.4 - r * .03), y - abs(t) * .05, .22 + r * .05 + .04 * (i % 2))); k = (i * 5 + r) % 4 / 3; shard(K, CHEST, along(p, (t * (1.5 - r * .15), -.12 - r * .3 - (1 - abs(t)) * .35, .55), (0, 0, 1), t * -16), l * (.88 + .22 * abs(t)), w, lambda c, nn, k=k: lerp(rgb('8fa3bd') if not evo else rgb('30304a'), (1, 1, 1) if not evo else rgb('9a9ac8'), k * .75 + .18), G if evo else rgb('55647c') if i % 2 else None, .03)
+    # 肩：小さく まるい 2まい
+    M = (0, 0, -24); K.ball(UA, (AX - .005, .82, 0), (.2, .145, .215), ch, 'chrome', rot=M, u=30, v=20); K.ring(UA, (AX, .775, 0), .197, .012, tr, ek, rot=M, seg=30, rs=6); K.ball(UA, (AX + .025, .69, 0), (.178, .12, .19), ch, 'chrome', rot=M, u=30, v=18)
+    for y in (.1, .04, -.02): K.ring(UA, (AX, y, 0), .112, .012, rgb('3a4050') if not evo else G, 'gloss' if not evo else 'gold', seg=20, rs=5)
+    plate(K, LA, [(-.76, .088, .098, AX, 0), (-.5, .115, .125, AX, 0), (-.26, .145, .155, AX, 0), (-.1, .148, .158, AX, 0)], ch, tr, .01, kind='chrome')
+    # 腰：黒。よこに 銀の おび
+    for x in (1, -1): panel_ = [(-.05, .1), (.1, .13), (.12, -.0), (.02, -.12), (-.06, -.05)]; K.slab(HIP, panel_, .05, ch, 'chrome', T4(x * .4, -.74, -.12, 0, -66 * x) @ Matrix.Diagonal((x, 1, 1, 1)) @ T4(0, 0, 0, 14), bevel=.02)
+    # もも・ひざ・すね
+    plate(K, UL, [(-1.7, .162, .178, LX, 0), (-1.48, .205, .225, LX, -.005), (-1.25, .252, .276, LX, -.005), (-1.08, .266, .291, LX, 0), (-.94, .258, .28, LX, 0)], ch, None, kind='chrome', arc=(-62, 168), th=.018)
+    K.ring(LL, (.5, -1.86, 0), .155, .014, rgb('3a4050') if not evo else G, 'gloss' if not evo else 'gold', seg=22, rs=5); K.slab(LL, [(-.075, .1), (0, .19), (.075, .1), (.095, -.03), (0, -.17), (-.095, -.03)], .09, ch, 'chrome', T4(.5, -1.85, -.135, -5), bevel=.035)
+    plate(K, LL, [(-2.74, .098, .112, .5, .02), (-2.5, .13, .148, .5, .032), (-2.22, .172, .196, .5, .035), (-2.02, .17, .19, .5, .03)], ch, tr, .01, kind='chrome'); K.ring(LL, (.5, -2.78, .02), .1, .016, rgb('3a4050') if not evo else G, 'gloss' if not evo else 'gold', seg=20, rs=5); heel(K, ch, G if evo else rgb('6d7a8e'), 'chrome', s=.86, tk='gold' if evo else 'chrome')
 
 
 # ============================================================ 手に もつ 武器・わざの 部品（まんなかが 原点。武器は にぎる ところが 原点で 先は +Y）
@@ -279,4 +292,4 @@ def mirrorfx(K):
     for P, c, g in (('Shard', rgb('dfeefc'), None), ('ShardG', rgb('6a6a90'), rgb('e8b445'))): shard(K, P, T4(0, -.45, 0), 1.0, .3, c, g, .07)
 
 
-GIRLS2 = {'melodyfx': (melodyfx, '74f0ff'), 'papillonfx': (papillonfx, 'd8ff5a'), 'mirrorfx': (mirrorfx, '8fe6ff'), 'papillon': (big(papillon), 'b88cff'), 'papillon2': (big(lambda K: papillon(K, PE)), '6ff0e6'), 'mirror': (big(mirror), '8fe6ff'), 'mirror2': (big(lambda K: mirror(K, ME)), 'ffd84a')}
+GIRLS2 = {'melodyfx': (melodyfx, '74f0ff'), 'papillonfx': (papillonfx, 'd8ff5a'), 'mirrorfx': (mirrorfx, '8fe6ff'), 'papillon': (big(papillon), 'b88cff'), 'papillon2': (big(lambda K: papillon(K, PE)), '6ff0e6'), 'mirror': (big(mirror, 1.1, .5), '8fe6ff'), 'mirror2': (big(lambda K: mirror(K, ME), 1.1, .5), 'ffd84a')}
