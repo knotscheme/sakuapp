@@ -5799,7 +5799,7 @@
      "Name": "Egg",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://75464463927743",
+      "MeshId": "rbxassetid://131849471466010",
       "InitialSize": [
        1.5599994659423828,
        2.0399999618530273,
@@ -5823,7 +5823,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {
@@ -5843,7 +5843,7 @@
      "Name": "EggA",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://72108759904518",
+      "MeshId": "rbxassetid://79388143210955",
       "InitialSize": [
        1.5550949573516846,
        1.2342000007629395,
@@ -5867,7 +5867,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {
@@ -5887,7 +5887,7 @@
      "Name": "EggB",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://126763695145914",
+      "MeshId": "rbxassetid://105344681505623",
       "InitialSize": [
        1.5292553901672363,
        1.125340223312378,
@@ -5911,7 +5911,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {
@@ -5931,7 +5931,7 @@
      "Name": "Chick",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://108747503267733",
+      "MeshId": "rbxassetid://140019920766217",
       "InitialSize": [
        1.9598824977874756,
        2.1100001335144043,
@@ -5955,7 +5955,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {
@@ -5975,16 +5975,16 @@
      "Name": "Feather",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://82500947127377",
+      "MeshId": "rbxassetid://110335750189691",
       "InitialSize": [
-       0.6342970132827759,
-       2.021775960922241,
-       0.10000000894069672
+       0.8380643725395203,
+       1.9277247190475464,
+       0.20163029432296753
       ],
       "Size": [
-       0.6342970132827759,
-       2.021775960922241,
-       0.10000000894069672
+       0.8380643725395203,
+       1.9277247190475464,
+       0.20163029432296753
       ],
       "Color": [
        1.0,
@@ -5999,7 +5999,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {
@@ -6008,9 +6008,53 @@
       },
       "Off": {
        "Vector3": [
-        0.001,
-        0.0073,
-        -0.0
+        0.0,
+        -0.0239,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "FeatherW",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://109874877861140",
+      "InitialSize": [
+       0.8380643725395203,
+       1.9277247190475464,
+       0.20163029432296753
+      ],
+      "Size": [
+       0.8380643725395203,
+       1.9277247190475464,
+       0.20163029432296753
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://102829722295294",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "FeatherW"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.0239,
+        0.0
        ]
       }
      }
@@ -6019,7 +6063,7 @@
      "Name": "Ring",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://96467151300280",
+      "MeshId": "rbxassetid://76889221632194",
       "InitialSize": [
        2.679081678390503,
        0.6150000095367432,
@@ -6043,7 +6087,7 @@
       "Massless": true,
       "CastShadow": true,
       "CollisionFidelity": "Box",
-      "TextureID": "rbxassetid://117504119121527",
+      "TextureID": "rbxassetid://102829722295294",
       "Reflectance": 0
      },
      "attributes": {

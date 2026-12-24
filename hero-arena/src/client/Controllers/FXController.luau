@@ -24,6 +24,7 @@ local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX = require(script.Parent:WaitForChild("RichFX"))
 local LowFX: any = require(script.Parent:WaitForChild("LowFX"))
 local UltShow = require(script.Parent:WaitForChild("UltShow"))
+local DuckFX: any = require(script.Parent:WaitForChild("DuckFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
 local Style = require(script.Parent:WaitForChild("Style"))
@@ -252,12 +253,25 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	-- 強・奥義は スロー：もとの 時間の 演出を まるごと mv.T 倍 ゆっくり ながす（当たりは サーバーも おなじ 倍率）
 	local T = mv.T or 1
 	mv = mv.Raw or mv
+	-- ひよこさん：つよさ・時間は ビーストの まま、見た目と 音だけ べつの わざに
+	local duck = Theme.now() == "duck"
+	if duck then
+		local mu = model and model:FindFirstChild("Mutation")
+		DuckFX.full = mu ~= nil and mu:GetAttribute("Full") == true -- 羽の 色（ひよこ＝黄色、ニワトリ＝白）
+		mv = table.clone(mv)
+		mv.Fx = DuckFX.name(mv.Fx)
+	end
 	local delayT = mv.Startup
 	local fxName = MoveFX.base(mv.Fx)
 	local isUlt = key == "ult"
 	local elem = jc.Elem
 	-- 音
-	if elem and not isUlt then
+	if duck then
+		self:duckSounds(DuckFX.SND[mv.Fx], delayT, model)
+		if isUlt then
+			self:play("charge", 1.35, 0.7)
+		end
+	elseif elem and not isUlt then
 		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw", clock = "claw", oni = "swing" })[elem] or "swing"
 		task.delay(delayT * 0.6, function()
 			self:play(snd, 0.9 + math.random() * 0.2, 0.8)
@@ -321,7 +335,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		rich.pre(model, (r0 and r0.Position or rootPos) + Theme.back(), facing, mv)
 	end
 	-- はやく 動いた 手足だけに 細い 光の すじ（前に 見える ただ ひとつの もの。どこで 打ったか わかる）
-	if model and not mv.Dive and not isUlt then
+	if model and not mv.Dive and not isUlt and not duck then
 		for limb, tip in { RightHand = MoveFX._h.HAND, LeftHand = MoveFX._h.HAND, RightFoot = MoveFX._h.FOOT, LeftFoot = MoveFX._h.FOOT } do
 			local p = model:FindFirstChild(limb)
 			if p and not p:FindFirstChild("HA_TrailA") then
@@ -329,7 +343,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end
 		end
 	end
-	local evo = Theme.now() ~= nil
+	local evo = Theme.now() ~= nil and not duck
 	if evo then
 		EvoFX.swing(model, job, key, mv, facing, rootPos)
 	end
@@ -348,7 +362,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		self.shake = math.max(self.shake, 0.4)
 	end
 	-- 残像：つよい わざの 通り道に うすい すがたが のこる（速くても 動きが わかる）
-	if not isUlt and elem ~= "shadow" and model and (mv.Heavy or mv.Lunge or mv.SelfVel or key == "side" or key == "up" or key == "recover") then
+	if not isUlt and not duck and elem ~= "shadow" and model and (mv.Heavy or mv.Lunge or mv.SelfVel or key == "side" or key == "up" or key == "recover") then
 		local col = jc.Color
 		for i = 0, 1 do
 			task.delay(delayT * 0.7 + i * math.max(0.06, mv.Active / 2), function()
@@ -406,6 +420,12 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 							end
 							rr.hit(model, b2 + Vector3.new(3.2 * facing, 0.4, 1), b2, facing, 3, rm)
 						end
+						if duck then
+							self:play(i % 2 == 0 and "slap" or "splash", 0.95 + i * 0.05, 0.75)
+							self:play(i % 2 == 0 and "piyo" or "quack", 1 + i * 0.05, 0.55)
+							self.shake = math.max(self.shake, 0.24 + i * 0.05)
+							return
+						end
 						self:play((mv.Fx == "beastUlt" or elem == "shadow") and "claw" or (i % 2 == 0 and "punchSwing" or "swing"), 0.9 + i * 0.06, 0.7)
 						if ud then
 							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom", chrono = "click", oni = "boom" })[job] or "swing", 0.9 + i * 0.05, 0.5)
@@ -445,10 +465,19 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				end
 				if evo then
 					EvoFX.fin(model, job, b2, facing)
+				elseif duck then
+					self:play("crow", 1, 1.25)
 				end
 				UltShow.fin(mv.Fx, model, b2 - Theme.back(Theme.DEPTH - 2), facing, function()
-					self:play("bigBoom", 0.7, 1.2)
-					self:play("boom", 0.6, 1)
+					if duck then
+						self:play("egg", 0.6, 1.3)
+						self:play("bigSplash", 0.75, 1.2)
+						task.delay(0.3, function()
+							self:play("piyo", 0.8, 1)
+						end)
+					end
+					self:play("bigBoom", 0.7, duck and 0.6 or 1.2)
+					self:play("boom", 0.6, duck and 0.5 or 1)
 					self.shake = math.max(self.shake, 2.2)
 				end)
 				if hits > 1 then
@@ -484,6 +513,21 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end
 		end
 	end)
+end
+
+-- ひよこさんの わざの 音（変身中は ニワトリの「コッコッ」も）
+function FX:duckSounds(list: { any }?, at: number, model: Model?)
+	for _, n in list or {} do
+		task.delay(math.max(0, at + n[1]), function()
+			self:play(n[2], n[3] * (0.96 + math.random() * 0.08), n[4])
+		end)
+	end
+	local mu = model and model:FindFirstChild("Mutation")
+	if mu and mu:GetAttribute("Full") then
+		task.delay(math.max(0, at - 0.02), function()
+			self:play("cluck", 0.92 + math.random() * 0.16, 0.65)
+		end)
+	end
 end
 
 -- まきもどし：いまの いちから もどる 先まで 残像を ならべる
@@ -718,6 +762,9 @@ function FX:ultFreeze(model: Model?, job: string, dur: number)
 	pcall(Pose.powerUp, model, dur)
 	self:play("charge", 1.1, 1)
 	self:play("bigBoom", 1.6, 0.35)
+	if Theme.now() == "duck" then
+		self:play("quack2", 0.9, 1)
+	end
 	self.shake = math.max(self.shake, 0.25)
 end
 
@@ -731,6 +778,16 @@ function FX:shed(model: Model?, job: string)
 	local jc = JobConfig.get(job)
 	local col = Theme.col(jc and jc.Color or Color3.new(1, 1, 1))
 	local wait_ = JobConfig.Ult.Shed
+	if Theme.now() == "duck" then
+		-- 着ぐるみは われない：羽が ふわっと 舞って、もとの ひよこに もどる
+		self:play("cluck", 1.1, 0.8)
+		task.delay(wait_ * 0.6, function()
+			DuckFX.shed(root.Position)
+			self:play("piyo", 1, 0.9)
+			self:play("jump", 1.3, 0.4)
+		end)
+		return
+	end
 	-- 鎧の かけらを さきに うつしておく（サーバーが さきに はずしても だいじょうぶ なように）
 	local bits: { any } = {}
 	local srcs: { BasePart } = {}
@@ -855,17 +912,24 @@ function FX:hit(info: any, isMe: boolean)
 	local far = pos + Theme.back()
 	burst(far, heavy and rgb(255, 230, 90) or color, heavy and 22 or 10, heavy and 60 or 35, heavy and 1.4 or 0.9)
 	-- ほしがたの 光（作りこんだ わざは MoveFX.hit が 出す）
-	local rich = MoveFX.IMPACT(info.job, far, heavy, info.dir)
+	local duck = Theme.now() == "duck"
+	if duck then
+		DuckFX.impact(far, heavy, info.dir)
+		self:play(heavy and "slap" or "squeak", heavy and 0.8 or 1.1 + math.random() * 0.2, heavy and 1 or 0.45)
+	end
+	local rich = duck or MoveFX.IMPACT(info.job, far, heavy, info.dir)
 	local hj = JobConfig.get(info.job)
 	if not rich then
 		MoveFX.hit(hj and hj.Elem or info.job, far, heavy, info.dir)
 	end
-	MoveFX._h.impactStar(pos, heavy and 1.5 or 0.95, color, info.dir, true) -- 当たった ところ（前に 小さく）
+	if not duck then
+		MoveFX._h.impactStar(pos, heavy and 1.5 or 0.95, color, info.dir, true) -- 当たった ところ（前に 小さく）
+	end
 	if info.skin then
 		self:hitSkin(info.skin, far, heavy)
 	end
 	if heavy then
-		self:comic(pos, info.job)
+		self:comic(pos, if duck then "duck" else info.job)
 	end
 	if info.boss then
 		RaidFX.dmg(pos, tonumber(info.dmg) or 0, heavy)
@@ -890,6 +954,7 @@ local WORDS = {
 	beast = { "SLASH!", "RIP!", "GRAAH!" },
 	flame = { "BOOM!", "FWOOSH!", "KABOOM!" },
 	magnet = { "ZAP!", "KZZT!", "BZZT!" },
+	duck = DuckFX.WORDS,
 }
 function FX:comic(pos: Vector3, job: string?)
 	local list = WORDS[job or ""] or { "BAM!", "POW!", "WHAM!" }

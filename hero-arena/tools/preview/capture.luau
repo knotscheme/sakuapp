@@ -18,8 +18,8 @@ local function capture(JOB, SEQ, AIR)
 local FULL = string.sub(JOB, -1) == "3" -- 3 … 進化アバターの 全身の すがた
 local EVO = FULL or string.sub(JOB, -1) == "2" -- beast2 の ように 2 を つけると 進化アバター
 if EVO then JOB = string.sub(JOB, 1, -2) end
-local SK = ({ ["4"] = "moon", ["5"] = "moon", ["6"] = "moong" })[string.sub(JOB, -1)] -- 4＝月影の 装備、5＝月影の 全身、6＝黒金の 全身
-if SK then FULL = string.sub(JOB, -1) ~= "4"; EVO = SK; JOB = string.sub(JOB, 1, -2) end
+local SK = ({ ["4"] = "moon", ["5"] = "moon", ["6"] = "moong", ["7"] = "duck", ["8"] = "duck" })[string.sub(JOB, -1)] -- 4＝月影の 装備、5＝月影の 全身、6＝黒金の 全身、7・8＝ひよこさんの ふだん・変身中
+if SK then FULL = not string.find("47", string.sub(JOB, -1)); EVO = SK; JOB = string.sub(JOB, 1, -2) end
 errs = {}
 local BOSS = RaidConfig.get(JOB)
 -- ストーリーの ボス（bastion など）。キー awake … 覚醒
@@ -235,7 +235,7 @@ if SEQ[1] == "shed" then
 	task.delay(0.3, function()
 		fx:shed(A, JOB)
 		task.wait(JobConfig.Ult.Shed)
-		Mutation.apply(A, JOB)
+		Mutation.apply(A, JOB, nil, nil, EVO)
 		rig(A)
 	end)
 	T = 1.2

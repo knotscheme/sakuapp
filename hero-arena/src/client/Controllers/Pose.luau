@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
 local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
 local PoseLow = require(script.Parent:WaitForChild("PoseLow")) -- 下段・上下スマッシュ（PoseTypes に たす）
+local PoseDuck: any = require(script.Parent:WaitForChild("PoseDuck")) -- 着ぐるみの 限定アバター「ひよこさん」
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
@@ -574,18 +575,25 @@ for name, km in PoseTypes.moves do
 	M[name] = km :: any;
 	(km :: any).contact = PoseTypes.contact[name]
 end
+for name, km in PoseDuck.moves do
+	M[name] = km;
+	(km :: any).contact = PoseDuck.contact[name]
+end
+-- 着ぐるみは こし・首・ひじが あまり まがらない（つぎ目が ひらかない ように、どの 動きも 小さく する）
+local SOFT: { [string]: number } = { W = 0.35, N = 0.4, RE = 0.3, LE = 0.3, RW = 0.3, LW = 0.3 }
 
-type Joint = { inst: Instance, r6: boolean, left: boolean }
+type Joint = { inst: Instance, r6: boolean, left: boolean, soft: number? }
 type Spr = { p: { number }, v: { number } }
 
 local function joints(char: Model): { [string]: Joint }
 	local out: { [string]: Joint } = {}
 	local r15 = char:FindFirstChild("UpperTorso") ~= nil
+	local suit = Theme.of(char) == "duck"
 	for key, path in (r15 and R15 or R6) :: { [string]: { string } } do
 		local part = char:FindFirstChild(path[1])
 		local j = part and part:FindFirstChild(path[2])
 		if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then
-			out[key] = { inst = j, r6 = not r15, left = string.sub(key, 1, 1) == "L" }
+			out[key] = { inst = j, r6 = not r15, left = string.sub(key, 1, 1) == "L", soft = if suit then SOFT[key] else nil }
 		end
 	end
 	return out
@@ -596,6 +604,9 @@ local function rotOf(j: Joint, v: { number }): CFrame
 	if j.r6 then
 		-- R6 の かた・こしは Z が 前後
 		return CFrame.Angles(0, 0, j.left and -x or x)
+	end
+	if j.soft then
+		x, y, z = x * j.soft, y * j.soft, z * j.soft
 	end
 	return CFrame.Angles(x, y, z)
 end
@@ -1006,6 +1017,9 @@ local function stepKeyed(char: Model, r: Run, now: number)
 		local shin = h[1] + kn[1]
 		local a = g(T, s .. "A")
 		a[1] = plant > 0.5 and math.clamp(-shin, -30, 50) or -28
+		if T.SOLE and T.SOLE[1] > 0.5 and h[1] > 60 then
+			a[1] = 12 -- 足の うらを あいてに 見せる
+		end
 		T[s .. "H"] = { h[1] - rt[1], h[2] - rt[2] * 0.7, h[3] }
 	end
 	if r.tremble and u < 1 then
@@ -1266,7 +1280,74 @@ local function stepDance(char: Model, it: any, now: number)
 	end
 end
 
+-- ひよこさん：はねを ぱたぱた、足だけで ぺたぺた、体は 左右に ゆらゆら。関節を ぜんぶ じぶんで きめる
+local function stepDuck(char: Model, it: any, now: number)
+	local dt = math.clamp(now - it.last, 0, 0.1)
+	it.last = now
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then
+		return
+	end
+	if running[char] or flips[char] then
+		it.w, it.yaw = 0.5, 0 -- わざの あとは すぐ もどる
+		return
+	end
+	local v = root.AssemblyLinearVelocity
+	local sx = math.abs(v.X)
+	local off = v.Magnitude > 75 or hum.Health <= 0
+	local e = math.min(1, dt * 10)
+	it.w += ((off and 0 or 1) - it.w) * e
+	it.air = (it.air or 0) + ((hum.FloorMaterial == Enum.Material.Air and 1 or 0) - (it.air or 0)) * math.min(1, dt * 14)
+	it.mv += ((sx > 3 and 1 or 0) - it.mv) * e
+	it.wp = (it.wp or 0) + dt * math.clamp(sx * 0.62, 7, 17)
+	it.yaw += (-root.CFrame.RightVector.Z * (sx > 3 and 16 or 34) - it.yaw) * e
+	local t = now + it.ph
+	local air = it.air
+	local go = it.mv * (1 - air)
+	local s, c = math.sin(it.wp), math.cos(it.wp)
+	-- ときどき おしりを ふりふり・はねを ぱたぱた
+	local pulse = math.max(0, math.sin(t * 0.9)) ^ 3 * (1 - it.mv) * (1 - air)
+	local flap = math.sin(t * 27) * air
+	local wing = 15 + math.sin(t * 2.4) * 4 + pulse * (18 + 16 * math.sin(t * 15)) + go * (26 + 12 * math.abs(c)) + air * 62 + flap * 40
+	local p: any = {
+		RT = { -5 * go + 5 * air, 4 * math.sin(t * 13) * pulse, 8.5 * s * go + 1.6 * math.sin(t * 1.7) * (1 - it.mv) },
+		W = { 0, 0, 0 },
+		N = { 0, 0, -6 * s * go + 5 * math.sin(t * 1.1) * (1 - it.mv) },
+		RS = { 4 - 8 * s * go, 0, wing },
+		LS = { 4 + 8 * s * go, 0, -wing },
+		RH = { 36 * s * go + air * (14 + 13 * math.sin(t * 11)), 0, 0 },
+		LH = { -36 * s * go + air * (14 - 13 * math.sin(t * 11)), 0, 0 },
+		RK = { -46 * math.max(0, c) * go - 24 * air, 0, 0 },
+		LK = { -46 * math.max(0, -c) * go - 24 * air, 0, 0 },
+	}
+	-- 足の うらは 地面へ ぺたん（上げた 足だけ つま先が 上がる）
+	p.RA = { math.clamp(-(p.RH[1] + p.RK[1]) * 0.8, -26, 40) * (1 - air) - 16 * air, 0, -p.RT[3] * go }
+	p.LA = { math.clamp(-(p.LH[1] + p.LK[1]) * 0.8, -26, 40) * (1 - air) - 16 * air, 0, -p.RT[3] * go }
+	local y = 0.1 * math.abs(c) * go - 0.07 * go + 0.025 * math.sin(t * 2.4)
+	for key, j in it.js do
+		local cf = rotOf(j, p[key] or { 0, 0, 0 })
+		if key == "RT" then
+			cf = CFrame.new(0, y, 0) * CFrame.Angles(0, math.rad(it.yaw), 0) * cf
+		elseif key == "N" then
+			cf = CFrame.Angles(0, math.rad(-it.yaw * 0.3), 0) * cf
+		end
+		pcall(function()
+			local inst = j.inst :: any
+			local cur: CFrame = inst.Transform
+			local base = (it.wrote[key] and cur == it.wrote[key]) and it.base[key] or cur
+			inst.Transform = if it.w > 0.99 then cf else base:Lerp(cf, it.w)
+			it.base[key] = base
+			it.wrote[key] = inst.Transform
+		end)
+	end
+end
+
 local function stepIdle(char: Model, it: Idle, now: number)
+	if it.def.duck then
+		stepDuck(char, it, now)
+		return
+	end
 	if dancers[char] then
 		it.last, it.w, it.yaw = now, 0, 0
 		return
@@ -1443,6 +1524,9 @@ function Pose.idle(char: Model, job: string?)
 		local mu = char:FindFirstChild("Mutation")
 		job = mu and mu:GetAttribute("Full") and "reaperFull" or "reaper"
 	end
+	if job == "beast" and Theme.of(char) == "duck" then
+		job = "duck"
+	end
 	local def = job and Mutation.IDLE[job]
 	local it = idlers[char]
 	if not def then
@@ -1520,6 +1604,15 @@ local function start(char: Model, mv: Move, s: number, a: number, h: number, seq
 	ensureConn()
 end
 
+-- ビーストの わざの 名前 → ひよこさんの 名前
+function Pose.duckName(fx: string): string
+	if fx == "diveClaw" then
+		return "diveDuck"
+	end
+	local d = "duck" .. string.sub(fx, 6)
+	return if string.sub(fx, 1, 5) == "beast" and M[d] then d else fx
+end
+
 -- startup … ふりかぶる時間、active … ふりきる時間、hold … のこす時間
 function Pose.play(char: Model?, fx: string, startup: number, active: number, hold: number)
 	if not char then
@@ -1527,6 +1620,9 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	end
 	-- 進化した シャドウは 大鎌・刀の 動き（速さは おなじ）
 	local rf = string.sub(fx, 1, 6) == "shadow" and Theme.of(char) ~= nil and M["reaper" .. string.sub(fx, 7)]
+	if Theme.of(char) == "duck" then
+		fx = Pose.duckName(fx)
+	end
 	local mv = rf or M[fx] or M.punch
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
 end
@@ -1547,7 +1643,7 @@ local RUSH: { [string]: { string } } = {
 	beastUlt = { "beast1", "beast2", "beastSpin", "beast1", "beastUp" },
 }
 function Pose.rush(fx: string): { string }?
-	return RUSH[fx] or PoseTypes.rush[fx]
+	return RUSH[fx] or PoseTypes.rush[fx] or PoseDuck.rush[fx]
 end
 
 -- やられ：当たった 場所（relY … こしからの 高さ）・飛ぶ むきで えらぶ
@@ -1604,7 +1700,7 @@ end
 
 -- 当たった ときに 止まる 長さ
 function Pose.stopOf(fx: string?, heavy: boolean): number
-	return (fx and (PoseKeys.stop[fx] or PoseTypes.stop[fx])) or (heavy and 0.09 or 0.05)
+	return (fx and (PoseKeys.stop[fx] or PoseTypes.stop[fx] or PoseDuck.stop[fx])) or (heavy and 0.09 or 0.05)
 end
 
 -- 奥義の しめ（なければ その 奥義の うごき）
