@@ -104,6 +104,7 @@ local Defs: { [string]: Def } = {
 	StoryStart = { kind = "function", dir = "c2s", args = { A.str(16), A.int(1, 7), A.opt(A.int(1, 3)) }, rate = { 3, 1 } },
 	GachaPull = { kind = "function", dir = "c2s", args = { A.str(8), A.opt(A.str(8)) }, rate = { 4, 1 } },
 	GachaPity = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } },
+	ShopBuy = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
 	GachaEquip = { kind = "function", dir = "c2s", args = { A.str(8), A.str(16) }, rate = { 6, 2 } },
 	-- ひみつの コード（入力）
 	RedeemCode = { kind = "function", dir = "c2s", args = { A.str(32) }, rate = { 3, 0.2 } },

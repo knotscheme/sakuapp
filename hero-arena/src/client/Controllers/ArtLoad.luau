@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Art = require(Shared:WaitForChild("Art"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 
 local player = Players.LocalPlayer
 local ArtLoad = {}
@@ -37,6 +38,9 @@ function ArtLoad.list(): ({ string }, { string })
 	local A = Art :: any
 	for _, g in { A.UI.part, A.Type, A.Dia, A.Icon, A.UI.ic, A.UI.btn, A.UI.card, A.UI, A } do
 		add(g, keep)
+	end
+	for _, b in BossConfig.List do -- ストーリーの ボスの 顔
+		add(b.Face, keep)
 	end
 	add(A, rest, true)
 	return keep, rest

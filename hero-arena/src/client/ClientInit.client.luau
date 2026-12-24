@@ -309,6 +309,17 @@ function ctx:buyAura(id: string)
 	end
 end
 
+-- コインショップ：KO演出と 日替わり
+function ctx:buyShop(id: string)
+	local res = call("ShopBuy", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.5)
+		ui:notice("手に入れて装備したよ！", Art.UI.ic.shop)
+	end
+	return res
+end
+
 function ctx:leaveSpectate()
 	net:send("LeaveSpectate")
 end
@@ -1029,6 +1040,7 @@ net:on("Proj", function(info: any)
 end)
 
 net:on("KO", function(info: any)
+	info.mine = info.id == myId or info.by == myId -- かんけいない 人には ひかえめに
 	ctx.fx:ko(info, ctx.cam.blast)
 	ui:feedKO(info)
 	if info.id == myId then

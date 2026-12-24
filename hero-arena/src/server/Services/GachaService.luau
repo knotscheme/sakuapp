@@ -3,6 +3,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
+local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 
 local GachaService = {}
@@ -216,6 +217,31 @@ function GachaService:claimPity(p: any, id: string): (boolean, any)
 		table.remove(g.Hist)
 	end
 	return true, { r }
+end
+
+-- コインショップで 買う（KO演出・日替わり）。ok, 品物 or err
+function GachaService:buy(p: any, id: string): (boolean, any)
+	local it = GachaConfig.get(id)
+	local price = it and ShopConfig.price(id, GachaConfig.day(self.now()))
+	if not it or not price then
+		return false, "SOLD_OUT"
+	end
+	if ShopConfig.has(p, it) then
+		return false, "OWNED"
+	end
+	if p.Coins < price then
+		return false, "NO_COINS"
+	end
+	p.Coins -= price
+	self:_grant(p, it)
+	if it.Kind == "aura" then
+		p.Aura = it.Ref
+	elseif it.Kind == "num" then
+		p.Number = it.Ref
+	elseif GachaConfig.isGear(it.Kind) then
+		p.Gacha.Equip[it.Kind] = it.Id
+	end
+	return true, it
 end
 
 -- そうび（id = nil / "" で はずす）

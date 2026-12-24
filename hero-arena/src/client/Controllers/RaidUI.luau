@@ -74,7 +74,7 @@ function RaidUI:_buildWindow()
 	local ex = button(md, "メダル交換", Style.PURPLE, { Size = UDim2.new(0.5, 0, 0, 44), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 43 })
 	ex.Activated:Connect(function()
 		ui.ctx.fx:play("click")
-		ui:openShop()
+		ui:openShop("aura")
 	end)
 	self.today = label(right, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 70), Text = "", Font = JP2, TextWrapped = true, ZIndex = 42 })
 	-- 週の チャレンジ

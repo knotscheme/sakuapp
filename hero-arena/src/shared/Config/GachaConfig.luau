@@ -22,7 +22,7 @@ GachaConfig.Rarity = {
 }
 
 -- Kind: job / aura / num（％の数字）/ ko / back / hit / trail / hat / title / coins / badge
-export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Weight: number, Ref: string?, Amount: number?, Desc: string, Icon: string?, Banner: string? }
+export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Weight: number, Ref: string?, Amount: number?, Desc: string, Icon: string?, Banner: string?, Price: number? }
 export type Banner = { Id: string, Name: string, Tab: string, Title: string, Color: Color3, Items: { Item }, Pickup: { string } }
 
 local LAB = {
@@ -113,6 +113,16 @@ GachaConfig.Extra = {
 	{ Id = "n_escape", Name = "称号「脱走者」", Kind = "title", Ref = "脱走者", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
 } :: { Item }
 
+-- コインショップの KO演出（ガチャからは 出ない）。ShopConfig が つかう
+GachaConfig.Shop = {
+	{ Id = "s_confetti", Name = "KO 紙ふぶき", Kind = "ko", Ref = "confetti", Rarity = 3, Weight = 0, Price = 1000, Desc = "クラッカーが鳴って紙ふぶきが舞う", Icon = "ko_confetti" },
+	{ Id = "s_coins", Name = "KO コイン噴水", Kind = "ko", Ref = "coins", Rarity = 3, Weight = 0, Price = 1500, Desc = "大きなコインがはじけて金貨がふき上がる", Icon = "ko_coins" },
+	{ Id = "s_goo", Name = "KO スライム", Kind = "ko", Ref = "goo", Rarity = 3, Weight = 0, Price = 1500, Desc = "スライムがべちゃっとはじける", Icon = "ko_goo" },
+	{ Id = "s_ice", Name = "KO アイス", Kind = "ko", Ref = "ice", Rarity = 4, Weight = 0, Price = 2000, Desc = "氷の結晶が咲いてくだけ散る", Icon = "ko_ice" },
+	{ Id = "s_hole", Name = "KO ブラックホール", Kind = "ko", Ref = "hole", Rarity = 4, Weight = 0, Price = 2500, Desc = "光を吸いこんで大きくはじける", Icon = "ko_hole" },
+	{ Id = "s_gem", Name = "KO 虹ダイヤ", Kind = "ko", Ref = "gem", Rarity = 4, Weight = 0, Price = 3000, Desc = "巨大な虹色ダイヤがくだけ散る", Icon = "ko_gem" },
+} :: { Item }
+
 -- そうびの わく
 GachaConfig.Slots = { "back", "hat", "hit", "ko", "trail", "title", "badge" }
 GachaConfig.SlotName = { back = "背中", hat = "頭", hit = "ヒット", ko = "KO演出", trail = "軌跡", title = "称号", badge = "バッジ" }
@@ -135,7 +145,7 @@ for _, b in GachaConfig.Banners do
 	end
 end
 GachaConfig.Totals = totals
-for _, list in { GachaConfig.Pass, GachaConfig.Extra } do
+for _, list in { GachaConfig.Pass, GachaConfig.Extra, GachaConfig.Shop } do
 	for _, it in list do
 		it.Banner = "pass"
 		byId[it.Id] = it

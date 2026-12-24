@@ -1024,6 +1024,38 @@ do
 	check("gacha ★5 rates", GachaConfig.pct(GachaConfig.get("j_galaxy")) == 1 and GachaConfig.pct(GachaConfig.get("j_shadow")) == 2)
 	local now = 1700000000
 	local gs = GachaService.new({ rng = Random.new(7), now = function() return now end })
+	do
+		local SC = require(Shared.Config.ShopConfig)
+		local day = GachaConfig.day(now)
+		local p = { Coins = 1000, OwnedJobs = {}, OwnedAuras = {}, OwnedNumbers = {}, Aura = "none", Number = "classic", Gacha = GachaService.defaultState() }
+		check("shop ko buy", gs:buy(p, "s_confetti") and p.Coins == 0 and p.Gacha.Equip.ko == "s_confetti" and GachaService.look(p).ko == "confetti")
+		check("shop ko owned", select(2, gs:buy(p, "s_confetti")) == "OWNED" and select(2, gs:buy(p, "s_gem")) == "NO_COINS")
+		check("shop not for sale", select(2, gs:buy(p, "j_oni")) == "SOLD_OUT" and select(2, gs:buy(p, "zzz")) == "SOLD_OUT" and p.Coins == 0)
+		check("shop kept by migrate", GachaService.migrate(p.Gacha).Equip.ko == "s_confetti")
+		local seen, good = {}, true
+		for d = day, day + 60 do
+			local L = SC.daily(d)
+			good = good and #L == 3 and L[1].Rarity == 4 and L[2].Rarity == 3 and L[3].Rarity == 3 and L[2] ~= L[3] and SC.daily(d)[1] == L[1]
+			for _, it in L do good = good and it.Kind ~= "job" and it.Kind ~= "coins"; seen[it.Id] = true end
+		end
+		local n = 0
+		for _ in seen do n += 1 end
+		check("shop daily list", good and n == #SC.Pool[3] + #SC.Pool[4], n)
+		local bought = true
+		for d = day, day + 40 do -- どの 品も 買えて つけられる
+			now = now + 86400
+			for _, it in SC.daily(GachaConfig.day(now)) do
+				if not SC.has(p, it) then
+					p.Coins = 5000
+					local ok = gs:buy(p, it.Id)
+					bought = bought and ok and SC.has(p, it) and p.Coins == 5000 - SC.DailyPrice[it.Rarity]
+				end
+			end
+		end
+		now -= 41 * 86400
+		check("shop daily buy", bought and p.Aura ~= "none" and p.Number ~= "classic")
+		check("shop left", SC.left(1798207200) == 3600)
+	end
 	local p = DataService.migrate({ Coins = 1000 })
 	check("gacha default state", p.Gacha and p.Gacha.Pity == 0 and p.Gacha.FirstTen == false)
 	local ok, r = gs:pull(p, "free")

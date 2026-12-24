@@ -467,6 +467,32 @@ if ui then
 		for k, v in keep do pr[k] = v end
 		ui:refreshEvo()
 	end)
+	try("coin shop", function()
+		local SC, GC = require(Shared.Config.ShopConfig), require(Shared.Config.GachaConfig)
+		local pr, keep = ui.ctx.state.profile, table.clone(ui.ctx.state.profile)
+		pr.Coins, pr.Gacha, pr.OwnedAuras, pr.OwnedNumbers = 1600, { Owned = {}, Equip = {} }, { none = true }, {}
+		ui:openShop()
+		local K = ui.koshop
+		K:tick()
+		assert(ui.shopPages.daily.Visible and #K.today == 3 and string.find(K.clock.Text, ":", 1, true), "daily page")
+		assert(K.today[1].btn.Text == "3500" and K.today[2].btn.Text == "1200", "daily price")
+		ui:_shopTab("ko")
+		local a, b = K.cards.s_confetti, K.cards.s_gem
+		assert(ui.shopPages.ko.Visible and a.btn.Text == "1000" and b.btn.Text == "3000" and a.btn.BackgroundColor3 ~= b.btn.BackgroundColor3, "ko price")
+		for _, c in K.cards do assert(c.art.Image == GC and "" or string.find(c.art.Image, "rbxassetid", 1, true), "ko art") end
+		pr.Gacha.Owned.s_gem = 1
+		K:refresh(); assert(b.btn.Text == "つける", "owned")
+		pr.Gacha.Equip.ko = "s_gem"
+		K:refresh(); assert(b.btn.Text == "装備中", "on")
+		table.clear(pr); for k, v in keep do pr[k] = v end
+		ui:closeAll()
+		assert(not ui:anyOpen(), "closed")
+	end)
+	try("story foes 3d faces", function()
+		for _, j in JobConfig.List do assert(Art.Face3D[j.Id], "face " .. j.Id) end
+		local keep, rest = __req("ArtLoad").list()
+		assert(table.find(keep, require(Shared.Config.BossConfig).List[1].Face), "boss face preload")
+	end)
 	try("shop number tab", function()
 		ui:openShop()
 		ui:_shopTab("number")
@@ -2131,7 +2157,7 @@ if cctx then
 		cctx.fx:hit({ pos = Vector3.new(0, 60, 0), job = "galaxy", heavy = false, skin = "heart" }, false)
 	end)
 	try("fx ko skins", function()
-		for _, k in { "fireworks", "meteor", "thunder", "clock", "club" } do
+		for _, k in { "fireworks", "meteor", "thunder", "clock", "club", "confetti", "coins", "goo", "ice", "hole", "gem" } do
 			cctx.fx:koSkin(k, Vector3.new(0, 60, 0), Vector3.new(1, 0, 0))
 		end
 	end)

@@ -1074,7 +1074,7 @@ function GachaUI:openSub(kind: string)
 		local order = 0
 		-- シーズンパスの ものは もっている ときだけ ならべる
 		local all = table.clone(GachaConfig.Items)
-		for _, l in { GachaConfig.Pass, GachaConfig.Extra } do
+		for _, l in { GachaConfig.Pass, GachaConfig.Extra, GachaConfig.Shop } do
 			for _, it in l do
 				if (owned[it.Id] or 0) > 0 then
 					table.insert(all, it)

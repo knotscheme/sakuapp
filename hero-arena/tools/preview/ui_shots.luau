@@ -109,8 +109,19 @@ local sf = ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true)
 for _, c in sf:GetChildren() do
 	if c:IsA("GuiObject") and c.LayoutOrder < 11 then c.Visible = false end
 end
---@shop2
+--@shopday
+ctx.state.profile.Coins = 2144
 ui:openShop()
+--@shopko
+ui:openShop("ko")
+--@storyfoe
+ui:closeAll()
+ui:openStory()
+ui:_selectStage(7, true)
+--@storyfoe2
+ui:_selectStage(4, true)
+--@shop2
+ui:openShop("aura")
 --@farm0
 local DC = require(Shared.Config.DiamondConfig)
 ctx.state.profile.Daily = DC.defaultDaily()

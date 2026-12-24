@@ -248,6 +248,12 @@ local Art = {
 		ps_hat = "rbxassetid://127511179554459",
 		ps_trail = "rbxassetid://85614668473570",
 		ps_num = "rbxassetid://89533621145446",
+		ko_coins = "rbxassetid://115087666993168",
+		ko_confetti = "rbxassetid://75678919238843",
+		ko_gem = "rbxassetid://132954532667409",
+		ko_goo = "rbxassetid://135284473972929",
+		ko_hole = "rbxassetid://105985414069036",
+		ko_ice = "rbxassetid://135926887027078",
 		r_koclock = "rbxassetid://72301209638860",
 		r_koclub = "rbxassetid://82918807800298",
 		r_gear = "rbxassetid://81479761735402",
@@ -332,6 +338,22 @@ Art.Raid = {
 }
 -- シーズンパス：背景と 限定アバターの 絵
 Art.PassBg = "rbxassetid://104395183685194"
+-- 3Dモデルの 顔（ストーリーの 敵。ボスは BossConfig.Face）
+Art.Face3D = {
+	beast = "rbxassetid://88327362255208",
+	flame = "rbxassetid://129792125190194",
+	magnet = "rbxassetid://100068761031896",
+	slime = "rbxassetid://130740081512724",
+	volt = "rbxassetid://90075924600276",
+	plant = "rbxassetid://136306686279649",
+	ice = "rbxassetid://81886758241089",
+	rock = "rbxassetid://86224229421130",
+	wind = "rbxassetid://76097705826364",
+	galaxy = "rbxassetid://97838807685451",
+	shadow = "rbxassetid://91522778919455",
+	chrono = "rbxassetid://136941613097862",
+	oni = "rbxassetid://99998814470675",
+}
 Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま

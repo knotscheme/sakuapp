@@ -235,7 +235,7 @@ if SEQ[1] == "shed" then
 end
 if KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
-	T = 1.7
+	T = 2.3
 elseif DN or SEQ[1] == "rain" then
 	T = SEQ[1] == "rain" and 3.2 or 4.2
 elseif SEQ[1] == "stand" or SEQ[1] == "gearup" then

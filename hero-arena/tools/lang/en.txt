@@ -1725,3 +1725,19 @@ S を押しながら J / K … しゃがんで足元をねらう || Hold S + J /
 次はダイヤの雨 || Next: diamond rain
 次はコインの雨 || Next: coin rain
 雨の時間 %d秒 || Rain: %ds
+KO 虹ダイヤ || KO Rainbow Gem
+巨大な虹色ダイヤがくだけ散る || A giant rainbow gem shatters
+KO ブラックホール || KO Black Hole
+光を吸いこんで大きくはじける || Swallows light, then bursts
+KO アイス || KO Ice
+氷の結晶が咲いてくだけ散る || Ice crystals bloom and shatter
+KO スライム || KO Slime
+スライムがべちゃっとはじける || A big slime goes splat
+KO コイン噴水 || KO Coin Fountain
+大きなコインがはじけて金貨がふき上がる || A big coin bursts into a fountain of gold
+KO 紙ふぶき || KO Confetti
+クラッカーが鳴って紙ふぶきが舞う || Party poppers fire off confetti
+毎日0時に3品が入れかわる || 3 new items every day at 0:00 (JST)
+この品はもう入れかわったよ || This item is no longer on sale
+手に入れて装備したよ！ || Got it and equipped it!
+見る || View

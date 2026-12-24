@@ -26,6 +26,7 @@ local Portrait = require(script.Parent:WaitForChild("Portrait"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
+local ShopUI = require(script.Parent:WaitForChild("ShopUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
 local EventUI = require(script.Parent:WaitForChild("EventUI"))
@@ -72,6 +73,7 @@ local ERR = {
 	NEED_PLAYERS = "あと1人必要だよ（NPCでうめるなら1人でもOK）",
 	NO_ARENA = "会場がいっぱい。少し待ってね",
 	NO_COINS = "コインが足りないよ",
+	SOLD_OUT = "この品はもう入れかわったよ",
 	NO_DIAMONDS = "ダイヤが足りないよ",
 	RUNS_LEFT = "まだ今日の報酬が残っているよ",
 	BUY_MAX = "今日の追加はここまで。明日また遊べるよ",
@@ -85,6 +87,11 @@ local ERR = {
 local function faceOf(face: any, job: any): string
 	local b = BossConfig.get(face)
 	return b and b.Face or Art.Type[job] or ""
+end
+-- ストーリーの 敵：3Dモデルの 顔（ボスと おなじ 絵づくり）
+local function foeFace(fo: any): string
+	local b = BossConfig.get(fo.Model)
+	return b and b.Face or Art.Face3D[fo.Job] or Art.Type[fo.Job] or ""
 end
 local function errText(e: any): string
 	return ERR[e] or "できなかった"
@@ -2044,9 +2051,9 @@ function UI:_buildShop()
 	self.shopWin = win
 	-- タブ：オーラ ／ ナンバー（％の 数字）
 	local tabs = new("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, body)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
 	-- 進化アバターは 本物の 動きで 見る 画面へ
-	local av = button(tabs, "アバター", rgb(230, 50, 90), { Size = UDim2.fromOffset(180, 42), LayoutOrder = 0 })
+	local av = button(tabs, "アバター", rgb(230, 50, 90), { Size = UDim2.fromOffset(128, 42), LayoutOrder = 9 })
 	Style.icon(av, Art.UI.ic.dna)
 	av.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -2054,15 +2061,20 @@ function UI:_buildShop()
 	end)
 	self.shopTabs = {}
 	local pages = {}
-	for i, tb in { { "aura", "オーラ", Art.UI.ic.aura }, { "number", "ナンバー", Art.UI.ic.star2 } } do
-		local bt = button(tabs, tb[2], PURPLE, { Size = UDim2.fromOffset(180, 42), LayoutOrder = i })
+	self.koshop = ShopUI.new(self, body)
+	pages.daily, pages.ko = self.koshop.daily, self.koshop.ko
+	for i, tb in { { "daily", "日替わり", Art.UI.ic.stopwatch }, { "ko", "KO演出", Art.UI.ic.ko }, { "aura", "オーラ", Art.UI.ic.aura }, { "number", "ナンバー", Art.UI.ic.star2 } } do
+		local bt = button(tabs, tb[2], PURPLE, { Size = UDim2.fromOffset(128, 42), LayoutOrder = i })
 		Style.icon(bt, tb[3])
 		bt.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:_shopTab(tb[1])
 		end)
 		self.shopTabs[tb[1]] = bt
-		local grid = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -52), Position = UDim2.fromOffset(0, 52), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, Visible = i == 1 }, body)
+		if pages[tb[1]] then
+			continue
+		end
+		local grid = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -52), Position = UDim2.fromOffset(0, 52), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, Visible = false }, body)
 		new("UIGridLayout", { CellSize = UDim2.fromOffset(150, 200), CellPadding = UDim2.fromOffset(10, 12), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 		new("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 8) }, grid)
 		pages[tb[1]] = grid
@@ -2076,7 +2088,7 @@ function UI:_buildShop()
 	for _, n in CosmeticConfig.Numbers do
 		self.numCards[n.Id] = self:_shopCard(pages.number, n, "number")
 	end
-	self:_shopTab("aura")
+	self:_shopTab("daily")
 	-- オーラの 絵を さきに 読みこんで おく（ひらいた とき からっぽに ならない ように）
 	task.spawn(function()
 		local list = {}
@@ -2103,7 +2115,9 @@ function UI:_buildShop()
 							c.art.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 2.4 + c.phase) * 3)
 						end
 					end
-				else
+				elseif pages.daily.Visible then
+					self.koshop:tick()
+				elseif pages.number.Visible then
 					for id, c in self.numCards do
 						Style.number(c.art, id, c.demo)
 					end
@@ -2246,7 +2260,19 @@ function UI:openAvatar(job: string?)
 	self.avatar:open(job)
 end
 
-function UI:openShop()
+-- なにか まどが ひらいて いるか
+function UI:anyOpen(): boolean
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.avatar.root, self.gacha.root } do
+		if w and w.Visible then
+			return true
+		end
+	end
+	return false
+end
+
+-- tab … daily（はじめ）/ ko / aura / number
+function UI:openShop(tab: string?)
+	self:_shopTab(tab or "daily")
 	self:refreshShop()
 	self:open(self.shopWin)
 end
@@ -2297,6 +2323,7 @@ function UI:refreshShop()
 	local on = table.clone(prof.OwnedNumbers or {})
 	on.classic = true
 	fill(self.numCards, on, prof.Number or "classic")
+	self.koshop:refresh()
 end
 
 ----------------------------------------------------------------- せってい
@@ -3233,12 +3260,12 @@ function UI:_selectStage(i: number, quiet: boolean?)
 		end
 	end
 	for k, fo in st.Foes do
-		local box = new("Frame", { Size = UDim2.fromOffset(fo.Boss and 56 or 46, fo.Boss and 56 or 46), BackgroundColor3 = fo.Boss and rgb(150, 30, 50) or rgb(50, 40, 70), LayoutOrder = k, ZIndex = 44 }, self.storyFoes)
+		local box = new("Frame", { Size = UDim2.fromOffset(fo.Boss and 60 or 52, fo.Boss and 60 or 52), BackgroundColor3 = fo.Boss and rgb(150, 30, 50) or rgb(50, 40, 70), LayoutOrder = k, ZIndex = 44 }, self.storyFoes)
 		corner(box, 28)
 		stroke(box, fo.Boss and 3 or 2, fo.Boss and YELLOW or INK)
-		image(box, faceOf(fo.Model, fo.Job), { Size = UDim2.fromScale(0.86, 0.86), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 45 })
+		corner(image(box, foeFace(fo), { Size = UDim2.fromScale(0.96, 0.96), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 45 }), 28)
 		if fo.Boss then
-			label(box, { Size = UDim2.fromOffset(56, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -8), Text = "BOSS", Font = EN, TextColor3 = YELLOW, ZIndex = 46 })
+			label(box, { Size = UDim2.fromOffset(56, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -19), Text = "BOSS", Font = EN, TextColor3 = YELLOW, ZIndex = 46 })
 		end
 	end
 	local u = c.Unlock[i]

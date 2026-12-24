@@ -2,7 +2,7 @@
 import sys, json, base64, glob, os, bpy
 from mathutils import Matrix, Vector as V
 ids = {}
-for f in ('Costumes', 'FxMeshes', 'GearSets', 'GooFx', 'BossSets', 'StoryBossSets', 'EvoSets', 'PassSets', 'DropMeshes'):
+for f in ('Costumes', 'FxMeshes', 'GearSets', 'GooFx', 'BossSets', 'StoryBossSets', 'EvoSets', 'PassSets', 'DropMeshes', 'KoMeshes'):
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'../../../src/shared/{f}.model.json')
     if os.path.exists(p):
         for s in json.load(open(p))['Children']:

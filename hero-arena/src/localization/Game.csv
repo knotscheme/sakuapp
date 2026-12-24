@@ -250,11 +250,17 @@ S … Drop through platforms",,,,,,,,,,,
 ,J（左クリック）で当てて、相手の%をためよう！,,,Hit with J (left click) to raise their %!,,,,,,,,,,,
 ,K を長押しでタメ攻撃（一部のキャラ）,,,Hold K for a charge attack (some mutants),,,,,,,,,,,
 ,KO %d ／ 落ち %d,,,KO %d ／ Falls %d,KO %d ／ Caídas %d,KO %d ／ Quedas %d,KO %d ／ Jatuh %d,KO %d ／ 낙하 %d,KO %d ／ 墜落 %d,KO %d ／ 坠落 %d,KO %d ／ ตก %d,KO %d ／ Chutes %d,KO %d ／ Stürze %d,KO %d ／ Падения %d,KO %d ／ Düşme %d
+,KO アイス,,,KO Ice,KO Ice,KO Ice,KO Ice,KO 아이스,KO 冰晶,KO 冰晶,KO น้ำแข็ง,KO Ice,KO Ice,KO Лёд,KO Ice
 ,KO クロック,,,KO Clock,KO Clock,KO Clock,KO Clock,KO 시계,KO時鐘,KO时钟,KO นาฬิกา,KO Clock,KO Clock,KO-часы,KO Clock
+,KO コイン噴水,,,KO Coin Fountain,KO Coin Fountain,KO Coin Fountain,KO Coin Fountain,KO 코인 분수,KO 金幣噴泉,KO 金币喷泉,KO น้ำพุเหรียญ,KO Coin Fountain,KO Coin Fountain,KO Фонтан монет,KO Coin Fountain
 ,KO サンダー,,,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder
+,KO スライム,,,KO Slime,KO Slime,KO Slime,KO Slime,KO 슬라임,KO 史萊姆,KO 史莱姆,KO สไลม์,KO Slime,KO Slime,KO Слизь,KO Slime
+,KO ブラックホール,,,KO Black Hole,KO Black Hole,KO Black Hole,KO Black Hole,KO 블랙홀,KO 黑洞,KO 黑洞,KO หลุมดำ,KO Black Hole,KO Black Hole,KO Чёрная дыра,KO Black Hole
 ,KO メテオ,,,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor
 ,KO 大金棒,,,KO Giant Club,KO Giant Club,KO Giant Club,KO Giant Club,KO 대몽둥이,KO大鐵棒,KO大铁棒,KO กระบองยักษ์,KO Giant Club,KO Giant Club,KO-палица,KO Giant Club
 ,KO 月断ち,,,KO Moon Slash,KO Corte lunar,KO Corte lunar,KO Tebasan Bulan,KO 달 가르기,KO 斬月,KO 斩月,KO ผ่าจันทร์,KO Tranche-lune,KO Mondschnitt,KO «Рассечение луны»,KO Ay Kesiği
+,KO 紙ふぶき,,,KO Confetti,KO Confetti,KO Confetti,KO Confetti,KO 꽃가루,KO 彩紙,KO 彩纸,KO กระดาษสี,KO Confetti,KO Confetti,KO Конфетти,KO Confetti
+,KO 虹ダイヤ,,,KO Rainbow Gem,KO Rainbow Gem,KO Rainbow Gem,KO Rainbow Gem,KO 무지개 다이아,KO 彩虹鑽石,KO 彩虹钻石,KO เพชรรุ้ง,KO Rainbow Gem,KO Rainbow Gem,KO Радужный алмаз,KO Rainbow Gem
 ,KOする,,,Get KOs,,,,,,,,,,,
 ,KOするといん石が落ちてくる,,,A meteor falls when you KO,,,,,,,,,,,
 ,KOすると大きな花火が上がる,,,Big fireworks burst when you KO,,,,,,,,,,,
@@ -504,6 +510,7 @@ Lobiye dönersin"
 ,この先はヌル研究所の本部だ。ふき飛ばしてやる！,,,Null Lab HQ is ahead. I'll blow you away!,,,,,,,,,,,
 ,この力…にげるなら今だ！,,,This power… now's my chance to escape!,,,,,,,,,,,
 ,この力なら どこへでも飛んでいける！,,,"With this power, I can fly anywhere!",,,,,,,,,,,
+,この品はもう入れかわったよ,,,This item is no longer on sale,This item is no longer on sale,This item is no longer on sale,This item is no longer on sale,이 상품은 이미 교체됐어요,此商品已更換,此商品已更换,สินค้านี้เปลี่ยนไปแล้ว,This item is no longer on sale,This item is no longer on sale,Этот товар уже сменился,This item is no longer on sale
 ,この子を兵器になんか させない！,,,I won't let you turn it into a weapon!,,,,,,,,,,,
 ,この星のかけらは わたさない！,,,I won't hand over this star fragment!,,,,,,,,,,,
 ,この森は 朽ちるだけだ。ビーストも 根の下でねむっている。,,,This forest will only rot. Beast sleeps beneath the roots too.,,,,,,,,,,,
@@ -798,6 +805,7 @@ Lobiye dönersin"
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
 ,ククク…太鼓の音にさそわれて、うまそうな鬼がかかったねぇ。,,,"Heh heh heh… Lured by the drum, a tasty oni has stepped into my web.",,,,,,,,,,,
 ,クラシック,,,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
+,クラッカーが鳴って紙ふぶきが舞う,,,Party poppers fire off confetti,Party poppers fire off confetti,Party poppers fire off confetti,Party poppers fire off confetti,폭죽이 터지고 꽃가루가 날려요,拉炮響起，彩紙飛舞,拉炮响起，彩纸飞舞,พลุกระดาษระเบิดกระดาษสีปลิว,Party poppers fire off confetti,Party poppers fire off confetti,Хлопушки выстреливают конфетти,Party poppers fire off confetti
 ,クリア %d / %d,,,Clear %d / %d,Superado %d / %d,Concluído %d / %d,Selesai %d / %d,클리어 %d / %d,通關 %d / %d,通关 %d / %d,ผ่าน %d / %d,Terminé %d / %d,Geschafft %d / %d,Пройдено %d / %d,Tamam %d / %d
 ,クリア %d / 7,,,Cleared %d / 7,Completado %d / 7,Concluído %d / 7,Selesai %d / 7,클리어 %d / 7,通關 %d / 7,通关 %d / 7,ผ่าน %d / 7,Terminé %d / 7,Geschafft %d / 7,Пройдено %d / 7,Bitti %d / 7
 ,クリア 0 / 7,,,Cleared 0 / 7,,,,,,,,,,,
@@ -955,6 +963,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム ・ 部屋%d,,,Slime · Room %d,Slime · Sala %d,Slime · Sala %d,Slime · Ruang %d,슬라임 · 방%d,史萊姆・房間%d,史莱姆・房间%d,สไลม์ · ห้อง %d,Slime · Salon %d,Slime · Raum %d,Слаймы · Комната %d,Slime · Oda %d
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
 ,スライムがにげたぞ！ つかまえろ！,,,The slime escaped! Catch it!,,,,,,,,,,,
+,スライムがべちゃっとはじける,,,A big slime goes splat,A big slime goes splat,A big slime goes splat,A big slime goes splat,슬라임이 철퍽 터져요,史萊姆啪嘰爆開,史莱姆啪叽爆开,สไลม์แตกกระจาย,A big slime goes splat,A big slime goes splat,Слизь лопается со шлепком,A big slime goes splat
 ,スライムの達人,,,Slime Expert,,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライムマスター,,,Slime Master,,,,,,,,,,,
@@ -1319,6 +1328,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,先週のランキング結果,,,Last week's results,Last week's results,Last week's results,Last week's results,지난주 랭킹 결과,上週排行結果,上周排行结果,ผลอันดับสัปดาห์ที่แล้ว,Last week's results,Last week's results,Итоги прошлой недели,Last week's results
 ,先週は %d位！,,,#%d last week!,#%d last week!,#%d last week!,#%d last week!,지난주 %d위!,上週第%d名！,上周第%d名！,สัปดาห์ที่แล้วอันดับ %d!,#%d last week!,#%d last week!,%d место за неделю!,#%d last week!
 ,光が強いほど影もこくなる。,,,"The stronger the light, the darker the shadow.",,,,,,,,,,,
+,光を吸いこんで大きくはじける,,,"Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts",빛을 빨아들인 뒤 크게 터져요,吸入光芒後猛烈爆開,吸入光芒后猛烈爆开,ดูดแสงแล้วระเบิด,"Swallows light, then bursts","Swallows light, then bursts",Поглощает свет и взрывается,"Swallows light, then bursts"
 ,入っている,,,Joined,,,,,,,,,,,
 ,入りなおすと、はじめての人の流れを試せるよ,,,Rejoin to try the beginner flow,Vuelve a entrar para probar el inicio,Entre de novo para testar o início,Masuk lagi untuk mencoba alur pemula,다시 들어오면 초보자 흐름을 시험할 수 있어,重新進入即可體驗新手流程,重新进入即可体验新手流程,เข้าใหม่เพื่อลองโหมดมือใหม่,Reviens pour essayer le parcours débutant,"Tritt neu bei, um den Einstieg zu testen","Перезайди, чтобы пройти путь новичка",Başlangıcı denemek için yeniden gir
 ,入る,,,Join,Entrar,Entrar,Masuk,입장,進入,进入,เข้า,Rejoindre,Beitreten,Войти,Katıl
@@ -1415,6 +1425,7 @@ Yerini bir NPC alır"
 ,夜の森に 青く光るツメあとがある…,,,Glowing blue claw marks in the night forest…,,,,,,,,,,,
 ,夜の研究所。つかまった3人が、カプセルの中で眠っていた。,,,The lab at night. Three captives lay asleep inside capsules.,El laboratorio de noche. Tres cautivos dormían en cápsulas.,O laboratório à noite. Três cativos dormiam em cápsulas.,Lab di malam hari. Tiga tawanan tertidur di dalam kapsul.,밤의 연구소. 붙잡힌 세 사람이 캡슐 안에 잠들어 있었다.,夜晚的研究所。被抓的三人沉睡在膠囊中。,夜晚的研究所。被抓的三人沉睡在胶囊中。,ห้องแล็บยามค่ำคืน สามคนที่ถูกจับหลับใหลอยู่ในแคปซูล,"Le labo, la nuit. Trois captifs dormaient dans des capsules.",Das Labor bei Nacht. Drei Gefangene schliefen in Kapseln.,Ночь в лаборатории. Трое пленников спали в капсулах.,Gece laboratuvar. Üç tutsak kapsüllerde uyuyordu.
 ,夜空に星が一つ、こちらへ落ちてくる…,,,A single star is falling toward us from the night sky…,,,,,,,,,,,
+,大きなコインがはじけて金貨がふき上がる,,,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,큰 코인이 터지며 금화가 솟아올라요,大金幣爆開，金幣噴湧而出,大金币爆开，金币喷涌而出,เหรียญใหญ่แตกเป็นน้ำพุทอง,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,Большая монета взрывается фонтаном золота,A big coin bursts into a fountain of gold
 ,大地さき,,,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter
 ,大爆発,,,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast
 ,大蜘蛛のうたげ,,,The Great Spider's Feast,,,,,,,,,,,
@@ -1490,6 +1501,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,左右さき,,,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend
 ,左右に歩いてみよう,,,Walk left and right,Camina a izquierda y derecha,Ande para a esquerda e a direita,Jalan ke kiri dan kanan,좌우로 걸어 보자,試著左右走動,试着左右走动,ลองเดินซ้ายขวา,Marche à gauche et à droite,Lauf nach links und rechts,Походи влево и вправо,Sola ve sağa yürü
 ,巨大な植物園,,,Giant Greenhouse,Invernadero gigante,Estufa gigante,Rumah Kaca Raksasa,거대한 식물원,巨大植物園,巨大植物园,เรือนกระจกยักษ์,Serre géante,Riesiges Gewächshaus,Гигантская оранжерея,Dev Sera
+,巨大な虹色ダイヤがくだけ散る,,,A giant rainbow gem shatters,A giant rainbow gem shatters,A giant rainbow gem shatters,A giant rainbow gem shatters,거대한 무지개 다이아가 산산조각 나요,巨大彩虹鑽石碎裂四散,巨大彩虹钻石碎裂四散,เพชรรุ้งยักษ์แตกกระจาย,A giant rainbow gem shatters,A giant rainbow gem shatters,Огромный радужный алмаз разлетается,A giant rainbow gem shatters
 ,平気だよ！ ぼく、のびて助けに行くから！,,,No problem! I'll stretch up and save her!,,,,,,,,,,,
 ,引きよせて、はじき飛ばす…これがぼくの力！,,,"Pull in, then blast away… that's my power!",,,,,,,,,,,
 ,引きよせて戦う,,,Pulls enemies in,Atrae a los enemigos,Puxa os inimigos,Menarik musuh,끌어당겨 싸운다,吸引敵人作戰,吸引敌人作战,ดึงศัตรูเข้ามาสู้,Attire les ennemis,Zieht Gegner heran,Притягивает врагов,Düşmanı çeker
@@ -1532,6 +1544,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,戦う,,,Fight,Pelear,Lutar,Bertarung,싸우기,戰鬥,战斗,ต่อสู้,Combat,Kämpfen,Бой,Dövüş
 ,戦う！,,,Fight!,¡A pelear!,Lutar!,Bertarung!,싸우자!,戰鬥！,战斗！,สู้!,Combattre !,Kämpfen!,В бой!,Savaş!
 ,戻らないわ。見たいものがあるの。,,,I'm not going back. There's something I want to see.,,,,,,,,,,,
+,手に入れて装備したよ！,,,Got it and equipped it!,Got it and equipped it!,Got it and equipped it!,Got it and equipped it!,획득하고 장착했어요!,已獲得並裝備！,已获得并装备！,ได้รับและสวมใส่แล้ว!,Got it and equipped it!,Got it and equipped it!,Получено и надето!,Got it and equipped it!
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
 ,技の色とエフェクトも変わる・強さは同じ,,,New move colors and effects. Same strength,Nuevos colores y efectos. Misma fuerza,Novas cores e efeitos. Mesma força,Warna dan efek jurus berubah. Kekuatan sama,기술 색과 이펙트도 변경・강함은 동일,招式顏色與特效也會改變，強度相同,招式颜色与特效也会改变，强度相同,สีและเอฟเฟกต์ท่าเปลี่ยน ความแรงเท่าเดิม,Couleurs et effets changés. Même force,Neue Farben und Effekte. Gleiche Stärke,Новые цвета и эффекты. Сила та же,Yeni renk ve efektler. Güç aynı
 ,押すとこのチームへ,,,Tap to join this team,Toca para unirte,Toque para entrar,Ketuk untuk gabung,눌러서 이 팀으로,點擊加入此隊,点击加入此队,แตะเพื่อเข้าทีมนี้,Touche pour rejoindre,Tippen zum Beitreten,"Нажми, чтобы перейти",Katılmak için dokun
@@ -1654,6 +1667,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
 ,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
 ,歯車は取りもどした。あと一つ、足りない。,,,I got the gear back. Just one more to go.,,,,,,,,,,,
+,毎日0時に3品が入れかわる,,,3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),매일 0시(일본 시간)에 상품 3개 교체,每日0點（日本時間）更換3件商品,每日0点（日本时间）更换3件商品,สินค้า 3 ชิ้นเปลี่ยนทุกวัน 0:00 (เวลาญี่ปุ่น),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 новых товара каждый день в 0:00 (Япония),3 new items every day at 0:00 (JST)
 ,毎日もらえるよ。休んでも続きからもらえます,,,A gift every day. Miss a day? You continue where you left off,"Un regalo cada día. Si faltas, sigues donde lo dejaste","Um presente por dia. Se faltar, continua de onde parou","Hadiah setiap hari. Jika absen, lanjut dari terakhir",매일 받을 수 있어요. 쉬어도 이어서 받을 수 있어요,每天都能領取。中斷也會從上次繼續,每天都能领取。中断也会从上次继续,รับได้ทุกวัน ขาดไปก็รับต่อจากเดิมได้,"Un cadeau par jour. En cas d'absence, tu reprends où tu en étais",Jeden Tag ein Geschenk. Nach einer Pause geht es einfach weiter,Подарок каждый день. Пропустил — продолжишь с того же места,Her gün hediye. Ara versen de kaldığın yerden devam eder
 ,氷と炎、勝負だ！,,,"Ice versus fire, let's go!",,,,,,,,,,,
 ,氷なんか 一しゅんで水だ！,,,Ice turns to water in an instant!,,,,,,,,,,,
@@ -1662,6 +1676,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,氷の変異。とがった氷を飛ばす。遠くからじわじわ攻める,,,An ice mutation. Shoots sharp ice and wears rivals down from afar,,,,,,,,,,,
 ,氷の女王,,,Ice Queen,,,,,,,,,,,
 ,氷の柱,,,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar
+,氷の結晶が咲いてくだけ散る,,,Ice crystals bloom and shatter,Ice crystals bloom and shatter,Ice crystals bloom and shatter,Ice crystals bloom and shatter,얼음 결정이 피어나 부서져요,冰晶綻放後碎裂,冰晶绽放后碎裂,ผลึกน้ำแข็งบานแล้วแตก,Ice crystals bloom and shatter,Ice crystals bloom and shatter,Ледяные кристаллы расцветают и бьются,Ice crystals bloom and shatter
 ,氷の花びら,,,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals
 ,氷河の皇帝,,,Glacier Emperor,Emperador Glaciar,Imperador Glacial,Kaisar Gletser,빙하의 황제,冰川皇帝,冰川皇帝,จักรพรรดิธารน้ำแข็ง,Empereur des Glaces,Gletscherkaiser,Император Ледника,Buzul İmparatoru
 ,氷河ブラスト,,,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast
@@ -1816,6 +1831,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
 ,見つけてくれたのね…。ありがとう。友だちになりましょう,,,You found me… Thank you. Let's be friends.,,,,,,,,,,,
+,見る,,,View,View,View,View,보기,查看,查看,ดู,View,View,Смотр.,View
 ,覚醒！,,,AWAKENED!,¡DESPERTAR!,DESPERTOU!,BANGKIT!,각성!,覺醒！,觉醒！,ตื่นพลัง!,ÉVEIL !,ERWACHT!,ПРОБУЖДЕНИЕ!,UYANIŞ!
 ,親,,,Host,Anfitrión,Anfitrião,Tuan rumah,방장,房主,房主,หัวห้อง,Hôte,Host,Хозяин,Kurucu
 ,親がスタートするのを待っています…,,,Waiting for the host to start…,Esperando a que el anfitrión empiece…,Esperando o anfitrião começar…,Menunggu tuan rumah mulai…,방장이 시작하기를 기다리는 중…,等房主開始…,等房主开始…,รอหัวห้องกดเริ่ม…,On attend que l'hôte lance…,Warte auf den Host…,"Ждём, когда хозяин начнёт…",Kurucunun başlatması bekleniyor…

@@ -1582,6 +1582,26 @@ net:on("GachaEquip", function(plr, slot: string, id: string)
 	return { ok = true, profile = profileView(p) }
 end)
 
+-- コインショップ：KO演出 と 日替わり 3品。買ったら すぐ つける
+net:on("ShopBuy", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, res = gacha:buy(p, id)
+	if not ok then
+		return { ok = false, err = res }
+	end
+	if res.Kind == "aura" and plr.Character then
+		CosmeticConfig.applyAura(plr.Character, p.Aura)
+	elseif res.Kind == "num" then
+		plr:SetAttribute("HA_Num", p.Number)
+	end
+	data:markDirty(plr)
+	applyLook(plr)
+	return { ok = true, profile = profileView(p) }
+end)
+
 -- はじめての道：オープニングで えらんだ キャラで はじめる
 net:on("GuideStart", function(plr, job: string)
 	local p = data:get(plr)

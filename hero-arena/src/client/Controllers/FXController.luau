@@ -7,6 +7,7 @@ local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
 local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local EvoFX = require(script.Parent:WaitForChild("EvoFX"))
+local KoFX = require(script.Parent:WaitForChild("KoFX"))
 local DebrisService = game:GetService("Debris")
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
@@ -1173,14 +1174,14 @@ function FX:ko(info: any, blast: any)
 	TweenService:Create(t, TweenInfo.new(1.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	Debris:AddItem(anchor, 1.6)
 	if info.koFx then
-		self:koSkin(info.koFx, edge, dir.Unit)
+		self:koSkin(info.koFx, edge, dir.Unit, info.mine ~= false)
 	end
 	self:play("ko")
 	self:play("boom", 1, 0.7)
 	task.delay(0.15, function()
 		self:play("cheer", 1, 0.8)
 	end)
-	self.shake = math.max(self.shake, 1.4)
+	self.shake = math.max(self.shake, info.mine == false and 0.3 or 1.4)
 end
 
 -- ガチャの ヒット演出（星・ハート・さくらが とびちる）
@@ -1372,8 +1373,21 @@ function FX:_koClub(spot: Vector3)
 end
 
 -- ガチャの KO演出（はなび・メテオ・サンダー・時計・金棒）
-function FX:koSkin(kind: string, edge: Vector3, dir: Vector3)
+-- たたかって いる 人の じゃまを しない：ぜんぶ キャラより 奥に 出し、画面の ゆれは KOした人と された人だけ（mine）
+function FX:koSkin(kind: string, edge: Vector3, dir: Vector3, mine: boolean?)
 	local spot = edge - dir * 10
+	if mine == false then
+		local real = self
+		self = setmetatable({}, { __index = real, __newindex = function(_, k, v)
+			if k ~= "shake" then
+				real[k] = v
+			end
+		end }) :: any
+	end
+	if KoFX.play(self, kind, spot, mine ~= false) then
+		return
+	end
+	spot += Vector3.new(0, 0, KoFX.BACK + 3)
 	if kind == "clock" then
 		self:_koClock(spot)
 	elseif kind == "club" then
