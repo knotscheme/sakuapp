@@ -239,6 +239,34 @@ StageConfig.List = {
 		Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
 		Theme = "onigiri",
 	},
+	-- 新アバターの ステージ（だれでも えらべる）
+	{
+		Id = "hive",
+		Name = "蜂の巣の王宮",
+		Main = { W = 68, H = 6 },
+		Soft = { { X = -24, Y = 11, W = 15 }, { X = 24, Y = 11, W = 15 }, { X = 0, Y = 21, W = 18 } },
+		Blast = { X = 90, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 17), Vector2.new(24, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
+		Theme = "hive",
+	},
+	{
+		Id = "cathedral",
+		Name = "彩光の大聖堂",
+		Main = { W = 72, H = 6 },
+		Soft = { { X = -26, Y = 12, W = 16 }, { X = 26, Y = 12, W = 16 } },
+		Blast = { X = 92, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-26, 18), Vector2.new(26, 18), Vector2.new(-9, 8), Vector2.new(9, 8) },
+		Theme = "cathedral",
+	},
+	{
+		Id = "moonlive",
+		Name = "月夜のライブ会場",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -26, Y = 12, W = 13 }, { X = 26, Y = 12, W = 13 }, { X = -9, Y = 22, W = 12 }, { X = 9, Y = 22, W = 12 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-26, 18), Vector2.new(26, 18), Vector2.new(-9, 8), Vector2.new(9, 8) },
+		Theme = "moonlive",
+	},
 }
 
 -- ロビー（れんしゅう場）

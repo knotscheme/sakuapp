@@ -37,6 +37,10 @@ ThemeStages.LOOK = {
 	-- 着ぐるみの ステージ
 	duck = { top = rgb(134, 154, 82), topMat = M.Grass, trim = rgb(255, 206, 84), under = rgb(134, 96, 62), underMat = M.Ground, soft = rgb(214, 172, 88), softMat = M.WoodPlanks, sky = { rgb(74, 150, 214), rgb(140, 200, 232), rgb(226, 232, 206) }, fx = { rgb(255, 244, 190), rgb(255, 255, 255) }, rise = -1.5, skin = "nest" },
 	onigiri = { top = rgb(214, 166, 108), topMat = M.WoodPlanks, trim = rgb(196, 58, 50), under = rgb(196, 146, 92), underMat = M.WoodPlanks, soft = rgb(196, 176, 102), softMat = M.WoodPlanks, sky = { rgb(74, 48, 36), rgb(150, 102, 64), rgb(110, 70, 46) }, fx = { rgb(255, 236, 200) }, rise = 1.5, skin = "mat" },
+	-- 新アバターの ステージ（女王蜂・聖女・歌姫）
+	hive = { top = rgb(196, 128, 40), topMat = M.Marble, trim = rgb(255, 196, 70), under = rgb(120, 70, 22), underMat = M.Marble, soft = rgb(214, 146, 46), softMat = M.Marble, sky = { rgb(46, 26, 10), rgb(140, 84, 24), rgb(70, 40, 14) }, fx = { rgb(255, 206, 96), rgb(255, 236, 170) }, rise = 1.5, skin = "hive" },
+	cathedral = { top = rgb(150, 156, 172), topMat = M.Marble, trim = rgb(226, 184, 92), under = rgb(92, 96, 114), underMat = M.Slate, soft = rgb(168, 176, 196), softMat = M.Marble, sky = { rgb(16, 20, 36), rgb(48, 56, 84), rgb(34, 38, 56) }, fx = { rgb(140, 210, 255), rgb(255, 214, 130), rgb(255, 150, 150) }, rise = -1.2, skin = "glass" },
+	moonlive = { top = rgb(44, 52, 92), topMat = M.SmoothPlastic, trim = rgb(150, 200, 255), under = rgb(26, 30, 54), underMat = M.Metal, soft = rgb(52, 62, 108), softMat = M.SmoothPlastic, sky = { rgb(8, 12, 34), rgb(26, 40, 88), rgb(40, 60, 116) }, fx = { rgb(200, 224, 255), rgb(255, 230, 150) }, rise = -1.5, skin = "live" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -784,6 +788,197 @@ THEME.onigiri = function(f, c, L, W)
 	end
 end
 
+-- 蜂の巣の 王宮・大聖堂・月夜の ライブ：絵が ない ときの かざり
+local function hex(f: Instance, name: string, cf: CFrame, d: number, depth: number, col: Color3, mat: Enum.Material?): BasePart
+	local a -- 六角形 ＝ 3まいの 板
+	for i = 0, 2 do
+		a = part(f, name, V(d * 0.577, d, depth - i * 0.02), cf * R(0, 0, i * 60), col, mat)
+	end
+	return a
+end
+THEME.hive = function(f, c, L, W)
+	for x = -5, 5 do
+		for y = -1, 4 do
+			local lit = (x * 3 + y * 5) % 7 == 0
+			local at = CN(c + V(x * 15.4, y * 17.8 + (x % 2) * 8.9 - 4, -66))
+			hex(f, "Cell", at, 17, 3, rgb(150, 92, 26), M.Marble)
+			hex(f, "Honey", at * CN(0, 0, 1.4), 13.4, 1, lit and rgb(255, 206, 96) or rgb(206, 128, 34), lit and M.Neon or M.Glass)
+		end
+	end
+	for _, s in { -1, 1 } do
+		pole(f, "Pillar", c + V(s * (W / 2 + 16), -30, -34), 110, 15, rgb(186, 116, 34), M.Marble)
+		for y = 0, 5 do
+			hex(f, "PillarCell", CN(c + V(s * (W / 2 + 16), y * 13 - 12, -26.4)), 10, 1, y % 2 == 0 and rgb(255, 190, 70) or rgb(224, 144, 40), M.Glass)
+		end
+	end
+end
+THEME.cathedral = function(f, c, L, W)
+	part(f, "Wall", V(330, 150, 2), CN(c + V(0, 26, -72)), rgb(62, 66, 84), M.Slate)
+	local COL = { rgb(70, 150, 240), rgb(240, 90, 90), rgb(250, 200, 80), rgb(80, 200, 130) }
+	part(f, "Rose", V(1.4, 48, 48), CN(c + V(0, 46, -70.6)) * R(0, 90, 0), rgb(40, 44, 58), M.Slate, Enum.PartType.Cylinder)
+	for i = 0, 23 do
+		local r = i % 2 == 0 and 17 or 9
+		part(f, "Pane", V(r == 17 and 5 or 3, 7, 0.6), CN(c + V(0, 46, -69.6)) * R(0, 0, i * 15) * CN(0, r, 0), COL[i % 4 + 1], M.Neon).Transparency = 0.15
+	end
+	for _, s in { -1, 1 } do
+		for i = 0, 2 do
+			pole(f, "Column", c + V(s * (W / 2 + 10 + i * 18), -30, -36 - i * 9), 120, 7, rgb(126, 132, 152), M.Marble)
+			part(f, "Window", V(6, 28, 0.6), CN(c + V(s * (W / 2 + 19 + i * 18), 14, -60)), COL[i + 1], M.Neon).Transparency = 0.3
+		end
+	end
+end
+THEME.moonlive = function(f, c, L, W)
+	part(f, "Moon", V(1, 46, 46), CN(c + V(34, 48, -72)) * R(0, 90, 0), rgb(255, 244, 208), M.Neon, Enum.PartType.Cylinder).Transparency = 0.06
+	for _, s in { -1, 1 } do
+		local x = s * (W / 2 + 18)
+		for _, o in { -4, 4 } do
+			pole(f, "Truss", c + V(x + o, -26, -34), 100, 1.2, rgb(90, 98, 128), M.Metal)
+		end
+		for i = 0, 7 do
+			rod(f, "Truss", c + V(x - 4, i * 11 - 24, -34), c + V(x + 4, i * 11 - 13, -34), 0.7, rgb(90, 98, 128), M.Metal)
+		end
+		for i = 0, 1 do
+			part(f, "Speaker", V(16, 18, 10), CN(c + V(x, -14 + i * 18.6, -27)), rgb(26, 28, 40))
+			part(f, "Cone", V(1, 12, 12), CN(c + V(x, -14 + i * 18.6, -21.8)) * R(0, 90, 0), rgb(58, 66, 96), M.Metal, Enum.PartType.Cylinder)
+		end
+		local b = part(f, "Beam", V(6, 70, 1), CN(c + V(x - s * 14, 30, -50)) * R(0, 0, s * -24), s > 0 and rgb(255, 224, 150) or rgb(130, 190, 255), M.Neon)
+		b.Transparency = 0.8
+	end
+	for i = -22, 22 do -- 客席の 光
+		part(f, "Light", V(0.6, 3 + i % 3, 0.6), CN(c + V(i * 6, -17 + i % 4, -54 - i % 3 * 3)) * R(0, 0, i * 37 % 30 - 15), i % 4 == 0 and rgb(220, 236, 255) or rgb(80, 140, 255), M.Neon)
+	end
+end
+
+-- 蜂の巣の 足場：前に 六角の ならび、ふちから 蜜が とろり
+local function hiveFloor(f: Instance, c: Vector3, st: any)
+	local W, H, rnd = st.Main.W, st.Main.H, Random.new(9)
+	local WAX, HONEY = { rgb(206, 138, 42), rgb(186, 118, 32), rgb(222, 158, 60) }, rgb(255, 178, 40)
+	local n = math.floor(W / 4.6)
+	for r = 0, 1 do -- 前の めん
+		for i = 0, n - r do
+			local at = CN(c + V((i - (n - r) / 2) * 4.55, -1.4 - r * 3.7, 8.9))
+			hex(f, "Cell", at, 4.4, 0.9, WAX[(i + r) % 3 + 1], M.Marble)
+			local lit = (i * 3 + r * 4) % 7 == 0
+			hex(f, "Honey", at * CN(0, 0, 0.25), 3, 0.7, lit and rgb(255, 214, 110) or rgb(236, 150, 34), lit and M.Neon or M.Glass)
+		end
+	end
+	for r = 0, 2 do -- 下へ すぼまる 巣
+		part(f, "Hive", V(W * (0.8 - r * 0.2), 4.4, 14 - r * 2), CN(c + V(0, -H - 1.4 - r * 3.8, 0)), WAX[r % 3 + 1]:Lerp(Color3.new(0, 0, 0), 0.25 + r * 0.1), M.Marble)
+	end
+	for i = 1, 11 do -- たれる 蜜
+		local x, h = (i / 12 - 0.5) * (W - 4) + rnd:NextNumber(-1.4, 1.4), rnd:NextNumber(1.6, 5)
+		part(f, "Drip", V(1.1, h, 0.9), CN(c + V(x, -h / 2 + 0.1, 9.4)), HONEY, M.Glass)
+		ball(f, "Drip", c + V(x, -h, 9.4), 1.6, HONEY, M.Glass)
+	end
+	for _, s in { -1, 1 } do -- はしの 蜜の つぼ
+		local o = c + V(s * (W / 2 - 3.4), 0, -6.4)
+		ball(f, "Pot", o + V(0, 1.7, 0), 4, rgb(150, 84, 34), M.Marble)
+		pole(f, "PotRim", o + V(0, 3, 0), 0.9, 3.2, rgb(188, 112, 46), M.Marble)
+		pole(f, "PotHoney", o + V(0, 3.6, 0), 0.5, 2.5, rgb(255, 196, 70), M.Neon)
+	end
+	for _, s in st.Soft do
+		local m = math.floor(s.W / 3)
+		for i = 0, m do
+			hex(f, "SoftCell", CN(c + V(s.X + (i / m - 0.5) * (s.W - 2.4), s.Y - 1.5, 6.3)), 3, 0.7, i % 3 == 1 and rgb(255, 196, 80) or WAX[i % 3 + 1], i % 3 == 1 and M.Glass or M.Marble)
+		end
+		for _, x in { -0.3, 0.24 } do
+			part(f, "SoftDrip", V(0.8, 2.4, 0.7), CN(c + V(s.X + x * s.W, s.Y - 2.6, 6.6)), HONEY, M.Glass)
+			ball(f, "SoftDrip", c + V(s.X + x * s.W, s.Y - 3.8, 6.6), 1.2, HONEY, M.Glass)
+		end
+	end
+end
+-- 大聖堂の 足場：石の アーチと 色ガラス
+local PANES = { rgb(70, 150, 240), rgb(80, 196, 130), rgb(248, 196, 74), rgb(226, 84, 84) }
+local function nave(f: Instance, c: Vector3, st: any)
+	local W, H = st.Main.W, st.Main.H
+	local STONE, DARK, GOLD = rgb(158, 164, 182), rgb(58, 62, 80), rgb(222, 178, 86)
+	for _, y in { -0.5, -H + 0.4 } do
+		part(f, "Molding", V(W + 0.6, 0.9, 1), CN(c + V(0, y, 9)), STONE, M.Marble)
+	end
+	part(f, "GoldLine", V(W + 0.4, 0.28, 0.4), CN(c + V(0, -1.2, 9.3)), GOLD, M.Metal)
+	local n = math.floor(W / 6)
+	for i = 0, n do -- 前に ならぶ 色ガラスの 窓
+		local at = c + V((i / n - 0.5) * (W - 5), -3.4, 9.05)
+		part(f, "Niche", V(3.4, 3.4, 0.5), CN(at), DARK, M.Slate)
+		local g = part(f, "Pane", V(1.9, 1.9, 0.6), CN(at) * R(0, 0, 45), PANES[i % 4 + 1], M.Neon)
+		g.Transparency = 0.12
+		part(f, "PaneFrame", V(2.4, 2.4, 0.5), CN(at) * R(0, 0, 45), GOLD, M.Metal)
+	end
+	for i = 0, 3 do -- 下の アーチ
+		local x = (i / 3 - 0.5) * W * 0.78
+		part(f, "Pier", V(4, 14, 8), CN(c + V(x, -H - 6.6, 0)), rgb(104, 110, 130), M.Slate)
+		part(f, "PierCap", V(6, 1.6, 9.4), CN(c + V(x, -H - 0.6, 0)), STONE, M.Marble)
+		if i < 3 then
+			local span = W * 0.26
+			for k = 0, 6 do
+				local a = k / 6 * 180
+				part(f, "Arch", V(span * 0.27, 1.8, 7), CN(c + V(x + span / 2, -H - 7.6, 0)) * R(0, 0, a) * CN(span * 0.42, 0, 0) * R(0, 0, 90), rgb(118, 124, 146), M.Slate)
+			end
+		end
+	end
+	for _, s in { -1, 1 } do -- はしの ろうそく台
+		local o = c + V(s * (W / 2 - 3), 0, -6.6)
+		pole(f, "Stand", o, 4.6, 0.6, GOLD, M.Metal)
+		for i = -1, 1 do
+			local h = 4.6 + (i == 0 and 0.8 or 0)
+			rod(f, "Arm", o + V(0, 3.4, 0), o + V(i * 1.5, h, 0), 0.35, GOLD, M.Metal)
+			pole(f, "Candle", o + V(i * 1.5, h, 0), 1.4, 0.7, rgb(244, 238, 222))
+			local fl = ball(f, "Flame", o + V(i * 1.5, h + 1.9, 0), 0.8, rgb(255, 206, 120), M.Neon)
+			if i == 0 then
+				light(fl, rgb(255, 200, 130), 16, 0.9)
+			end
+		end
+	end
+	for _, s in st.Soft do -- 色ガラスの 床
+		local m = math.floor(s.W / 2.6)
+		part(f, "SoftFrame", V(s.W + 0.4, 0.5, 0.8), CN(c + V(s.X, s.Y - 0.4, 6.4)), GOLD, M.Metal)
+		part(f, "SoftFrame", V(s.W + 0.4, 0.5, 0.8), CN(c + V(s.X, s.Y - 2.7, 6.4)), GOLD, M.Metal)
+		for i = 0, m - 1 do
+			part(f, "SoftPane", V(s.W / m - 0.3, 1.9, 0.5), CN(c + V(s.X + ((i + 0.5) / m - 0.5) * s.W, s.Y - 1.55, 6.3)), PANES[i % 4 + 1], M.Neon).Transparency = 0.18
+		end
+	end
+end
+-- ライブ ステージの 足場：LED の ふち・星・足もとの ライト
+local function liveFloor(f: Instance, c: Vector3, st: any)
+	local W, H = st.Main.W, st.Main.H
+	local NAVY, STEEL, ICE, GOLD = rgb(30, 36, 66), rgb(116, 126, 160), rgb(150, 204, 255), rgb(255, 222, 130)
+	part(f, "LedTop", V(W + 0.4, 0.4, 0.5), CN(c + V(0, -0.3, 9.1)), ICE, M.Neon)
+	part(f, "LedLow", V(W + 0.4, 0.3, 0.5), CN(c + V(0, -H + 0.4, 9.1)), rgb(80, 130, 240), M.Neon)
+	local n = math.floor(W / 8)
+	for i = 0, n do -- 前の めん：星と 光の すじ
+		local at = c + V((i / n - 0.5) * (W - 6), -H / 2, 9)
+		part(f, "Panel", V(6.2, H - 2, 0.4), CN(at), NAVY, M.Metal)
+		if i % 2 == 0 then
+			for k = 0, 4 do
+				part(f, "Star", V(0.62, 1.7, 0.4), CN(at + V(0, 0, 0.3)) * R(0, 0, k * 72) * CN(0, 0.62, 0), GOLD, M.Neon)
+			end
+		else
+			for k = -2, 2 do
+				part(f, "Eq", V(0.6, 2.6 - math.abs(k) * 0.7, 0.4), CN(at + V(k * 0.95, 0, 0.3)), ICE, M.Neon).Transparency = 0.2
+			end
+		end
+	end
+	for i = 0, 10 do -- 下の 鉄骨
+		local x = (i / 10 - 0.5) * W * 0.86
+		rod(f, "Truss", c + V(x, -H, 5), c + V(x + (i % 2 == 0 and 1 or -1) * W * 0.043, -H - 6, 3), 0.6, STEEL, M.Metal)
+	end
+	part(f, "TrussBar", V(W * 0.9, 0.8, 0.8), CN(c + V(0, -H - 6, 3)), STEEL, M.Metal)
+	for _, s in { -1, 1 } do -- はしの モニターと スポット
+		local o = c + V(s * (W / 2 - 4), 0, -6.6)
+		part(f, "Monitor", V(5, 3, 3), CN(o + V(0, 1.5, 0)) * R(-14, 0, 0), rgb(24, 26, 38))
+		part(f, "Cone", V(0.4, 2.2, 2.2), CN(o + V(0, 1.6, 1.6)) * R(0, 90, 0) * R(0, 0, 14), rgb(70, 80, 116), M.Metal, Enum.PartType.Cylinder)
+		local l = ball(f, "Lamp", o + V(s * -4, 1, 0), 1.7, s > 0 and GOLD or ICE, M.Neon)
+		light(l, l.Color, 18, 1.2)
+	end
+	for _, s in st.Soft do
+		part(f, "SoftLed", V(s.W + 0.3, 0.34, 0.5), CN(c + V(s.X, s.Y - 0.3, 6.5)), ICE, M.Neon)
+		part(f, "SoftLed", V(s.W * 0.7, 0.3, 0.5), CN(c + V(s.X, s.Y - 2.8, 6.5)), GOLD, M.Neon)
+		for _, x in { -1, 1 } do
+			rod(f, "SoftWire", c + V(s.X + x * s.W * 0.44, s.Y - 1, -5), c + V(s.X + x * s.W * 0.44, s.Y + 46, -9), 0.24, STEEL, M.Metal)
+		end
+	end
+end
+
 -- 牧場の 足場：木の さく・わら・大きな たまご
 local function farm(f: Instance, c: Vector3, st: any)
 	local W, rnd = st.Main.W, Random.new(3)
@@ -862,6 +1057,12 @@ local function dress(f: Instance, c: Vector3, st: any, L: Look)
 		castle(f, c, st)
 	elseif st.Theme == "onigiri" then
 		kitchen(f, c, st)
+	elseif st.Theme == "hive" then
+		hiveFloor(f, c, st)
+	elseif st.Theme == "cathedral" then
+		nave(f, c, st)
+	elseif st.Theme == "moonlive" then
+		liveFloor(f, c, st)
 	elseif L.skin == "steel" or L.skin == "stripe" then
 		for i = -3, 3 do
 			part(f, "Girder", V(1.2, H + 1, 0.6), CN(c + V(i * W / 6.6, -H / 2 - 0.4, 9.1)), L.under:Lerp(Color3.new(1, 1, 1), 0.18), M.Metal)

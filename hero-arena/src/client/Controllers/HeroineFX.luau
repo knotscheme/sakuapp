@@ -24,6 +24,21 @@ local GLOW: { [string]: { Color3 } } = {
 	melodyfx = { CYAN, rgb(255, 96, 42) }, papillonfx = { rgb(200, 150, 255), rgb(110, 240, 226) }, mirrorfx = { rgb(143, 230, 255), rgb(255, 214, 74) },
 }
 
+-- ダイヤの スキン（黄金の女王蜂・彩光の聖女・月夜の歌姫）：おなじ 作りの まま、部品と かたちを さしかえる
+local SETS = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):FindFirstChild("PassSets")
+local SKIN: { [string]: any } = {
+	bee = { set = "beefx", glow = rgb(255, 214, 110), as = { Fly = "Bee" } },
+	glass = { set = "glassfx", glow = rgb(190, 238, 255), as = { Shard = { "ShardB", "ShardG", "ShardY", "ShardR", "ShardB" } } },
+	diva = { set = "divafx", glow = rgb(214, 230, 255), as = { Note = { "Star", "Moon", "Star" }, Crescent = "Moon" } },
+}
+-- ステンドグラスの 色
+local PANE = { rgb(64, 150, 255), rgb(70, 214, 130), rgb(255, 200, 60), rgb(255, 92, 92), rgb(110, 220, 255) }
+local GOLD = rgb(255, 214, 110)
+local function look(): string?
+	local n = Theme.now()
+	return n and SKIN[n] and n or nil
+end
+
 local function r1(): number
 	return rnd() * 2 - 1
 end
@@ -54,13 +69,23 @@ local function bits(set: string, name: string, k: number): { Bit }
 	end
 	local evo = Theme.now() ~= nil
 	local want = evo and f:FindFirstChild(name .. "G") and name .. "G" or name
+	local glow = GLOW[set][evo and 2 or 1]
+	local q = SKIN[Theme.now() or ""]
+	local g = q and SETS and SETS:FindFirstChild(q.set)
+	if g then
+		local as = q.as[name] or name
+		f, want, glow = g, if typeof(as) == "table" then as[rnd(#as)] else as, q.glow
+		if want == "Star" and rnd() < 0.4 then
+			glow = GOLD
+		end
+	end
 	for _, n in { want, want .. "_N" } do
 		local t = f:FindFirstChild(n)
 		if t and t:IsA("MeshPart") then
 			local p = t:Clone()
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			if p.Material == NEON then
-				p.Color = GLOW[set][evo and 2 or 1]
+				p.Color = glow
 			end
 			p.Size = t.Size * k
 			p.Parent = H.folder()
@@ -117,8 +142,18 @@ end
 local function waves(c: Vector3, f: number, n: number, r: number, step: number, deg: number?, tilt: number?)
 	local d = deg or 0
 	local v = dir(d, f)
+	local moon = look() == "diva"
 	every(n, 0.05, function(i)
 		local k = r * (0.75 + i * 0.22)
+		if moon then -- 三日月が とんで いく
+			local a = f > 0 and d or 180 - d
+			play("melodyfx", "Crescent", k * 1.15, 0.36, function(u)
+				return CN(c + v * (step * i + 1.5 * out(u)) + V(0, 0, 0.1)) * A(0, 0, rad(a)), Vector3.one * (0.7 + 0.3 * out(u / 0.3)), math.clamp((u - 0.3) / 0.7, 0, 1)
+			end)
+			if i % 2 == 1 then
+				return
+			end
+		end
 		K.arc(c + v * (step * i), k, k, 0, d - 46, d + 46, 0.2 + r * 0.05, i % 2 == 0 and CYAN or BLUE, 0.02, 0.3, f, WHITE)
 	end)
 end
@@ -135,6 +170,22 @@ local function notes(c: Vector3, n: number, k: number, vx: number, vy: number, t
 end
 -- 音量バー：ゆかから のびちぢみ（うしろ）
 local function bars(g: Vector3, f: number, n: number, gap: number, h: number, t: number)
+	if look() == "diva" then -- 客席の ペンライト：いっせいに ゆれる
+		for i = 0, n - 1 do
+			local y, x, z = math.min(3.4, 1.3 + h * 0.18), f * gap * (i + r1() * 0.2), -1.6 - (i % 3) * 0.5
+			local p = H.part(V(0.24, y, 0.24), CN(g), i % 4 == 3 and GOLD or i % 2 == 0 and CYAN or WHITE)
+			Theme.keep(p)
+			anim(t, function(u)
+				local s = pop(u, 0.16, 0.3)
+				p.Size = V(0.24, math.max(0.05, y * s), 0.24)
+				p.CFrame = CN(g + V(x, 0.2, z)) * A(0, 0, math.sin(u * t * 9 + i * 0.35) * 0.5) * CN(0, y * s / 2 + 0.6, 0)
+				p.Transparency = 0.15
+			end, function()
+				p:Destroy()
+			end)
+		end
+		return
+	end
 	for i = 0, n - 1 do
 		local w = gap * 0.56
 		local p = H.part(V(w, 0.1, w * 0.5), CN(g), i % 3 == 1 and rgb(24, 70, 190) or i % 2 == 0 and CYAN or BLUE)
@@ -173,14 +224,28 @@ end
 local function fly(from: Vector3, to: Vector3, k: number, t: number, bend: number?)
 	local ph, z = rnd() * 6, from.Z
 	local side = to.X >= from.X and -1 or 1
-	play("papillonfx", "Fly", k, t, function(u)
+	local bee = look() == "bee"
+	play("papillonfx", "Fly", bee and k * 1.05 or k, t, function(u)
 		local x = u * t
+		if bee then -- ブーンと まっすぐ。はねの ぶんだけ こまかく ふるえる
+			local p = from:Lerp(to, u) + V(0, math.sin(u * PI) * (bend or 0) + math.sin(x * 70 + ph) * 0.07, 0)
+			return CN(p.X, p.Y, z) * A(0, side * PI * 0.5 + side * 0.45, 0) * A(rad(10) + math.sin(x * 9 + ph) * 0.2, 0, 0), Vector3.one * pop(u, 0.12, 0.2)
+		end
 		local p = from:Lerp(to, u) + V(0, math.sin(u * PI) * (bend or 0) + math.sin(x * 10 + ph) * 0.3, 0)
 		local wing = 0.35 + 0.65 * math.abs(math.cos(x * 17 + ph))
 		return CN(p.X, p.Y, z) * A(rad(-12), rad(16 * side), rad(18 * side + math.sin(x * 7 + ph) * 12)), V(wing, 1, 1) * pop(u, 0.12, 0.25)
 	end)
 end
+-- ハチの巣：六角の かべが ポンと あらわれる（うしろ）
+local function comb(c: Vector3, k: number, t: number)
+	play("papillonfx", "Comb", k, t, function(u)
+		return CN(c + V(0, 0, -0.9)) * A(0, PI, rad(30 * (1 - out(u / 0.3)))), Vector3.one * pop(u, 0.2, 0.3), 0.12
+	end)
+end
 local function flies(c: Vector3, n: number, r: number, k: number, t: number, go: Vector3?)
+	if look() == "bee" and n >= 3 then
+		comb(c, math.clamp(r * 0.75, 1, 3.4), t * 0.8)
+	end
 	for i = 1, n do
 		local a = i / n * PI * 2 + rnd()
 		local d = V(math.cos(a), math.sin(a), 0)
@@ -189,6 +254,19 @@ local function flies(c: Vector3, n: number, r: number, k: number, t: number, go:
 end
 -- りんぷん：こまかい 光が ふわふわ おちる
 local function scales(c: Vector3, n: number, r: number, t: number)
+	if look() == "bee" then -- 黄金の 蜜が とろりと はねる
+		for i = 1, math.ceil(n * 0.4) do
+			local v, s, life = V(r1() * r * 2.4, (1 + rnd()) * (2.2 + r), 0), 0.34 + rnd() * 0.34 + r * 0.03, t * (0.8 + rnd() * 0.5)
+			local z = 0.4 + rnd() * 0.5
+			task.delay(i * 0.008, play, "papillonfx", "Drop", s, life, function(u: number)
+				local x = u * life
+				local w = v + V(0, -26 * x, 0)
+				local fast = math.clamp(w.Magnitude / 14, 0, 0.7)
+				return CN(c + v * x + V(0, -13 * x * x, z)) * A(0, 0, math.atan2(w.X, -w.Y)), V(1 - fast * 0.3, 1 + fast, 1) * pop(u, 0.1, 0.3)
+			end)
+		end
+		n = math.ceil(n * 0.35)
+	end
 	for i = 1, n do
 		local s = 0.1 + rnd() * 0.16
 		local p = H.part(V(s, s, s), CN(c + V(r1() * r * 0.4, r1() * r * 0.4, 0.4 + rnd() * 0.5)), i % 3 == 0 and WHITE or i % 2 == 0 and LILAC or VIO, BALL)
@@ -239,12 +317,18 @@ end
 -- きらっ
 local function glint(c: Vector3, size: number, col: Color3?)
 	local s = size > 1.3 and 1.3 + (size - 1.3) * 0.4 or size -- 大きすぎると 絵を かくす
+	if size >= 2 and look() == "glass" then -- 窓から さす 光の 柱
+		local h = 5 + size * 1.6
+		for i = -1, 1 do
+			K.spike(c + V(i * size * 0.5 + h * 0.18, h, -1.6), -100, h * 1.15, 0.7 + size * 0.12, PANE[(i + size * 10 // 1) % 4 + 1], NEON, 0.84, 0.16)
+		end
+	end
 	K.star(c + V(0, 0, 0.8), s, col or SILVER, 0.26, 0.3)
 end
 -- まるい 鏡。o { yaw, tilt, burst, from }
 local function glass(c: Vector3, k: number, t: number, o: any?)
 	local q = o or {}
-	play("mirrorfx", "Shield", k, t, function(u)
+	play("mirrorfx", k >= 2.4 and look() == "glass" and "Rose" or "Shield", k, t, function(u)
 		local s = pop(u, 0.16, q.burst and 0.02 or 0.3)
 		return CN(c) * (q.tilt or CFrame.identity) * A(0, PI + rad((q.yaw or 0) + (q.spin or 0) * out(u)), 0), Vector3.one * s, q.alpha
 	end, q.burst and function()
@@ -255,6 +339,14 @@ local function glass(c: Vector3, k: number, t: number, o: any?)
 	end or nil)
 end
 local function cut(c: Vector3, r: number, a0: number, a1: number, f: number, w: number)
+	if look() == "glass" then -- 色ガラスを つないだ 弧
+		for i = 0, 2 do
+			local s = (a1 - a0) / 3
+			K.arc(c, r, r, 0, a0 + s * (i - 0.12), a0 + s * (i + 1.12), w * (i % 3 == 0 and 0.8 or 1.05), PANE[i + 1], 0.02 + i * 0.006, 0.28, f)
+		end
+		K.arc(c + V(0, 0, 0.1), r * 0.98, r * 0.98, 0, a0, a1, w * 0.26, WHITE, 0.035, 0.22, f)
+		return
+	end
 	K.arc(c, r, r, 0, a0, a1, w, ICE, 0.035, 0.24, f, WHITE)
 	K.arc(c + V(0, 0, -0.2), r * 1.1, r * 1.1, 0, a0 + 6, a1 - 6, w * 0.3, SILVER, 0.045, 0.3, f)
 end
@@ -841,7 +933,13 @@ for job, q in { melody = { "melodyfx", "Note", 1.5, 0 }, papillon = { "papillonf
 			while p.Parent and #list > 0 do
 				local x = os.clock() - t0
 				local cf, s = CN(p.Position), Vector3.one
-				if job == "papillon" then
+				if job == "papillon" and look() == "bee" then
+					if x > trail then
+						trail = x + 0.05
+						scales(p.Position - V(f * 0.5, 0.2, 0), 1, 0.3, 0.4)
+					end
+					cf *= CN(0, math.sin(x * 60) * 0.06, 0) * A(0, f * -PI * 0.5 - f * 0.45, 0) * A(rad(8), 0, 0)
+				elseif job == "papillon" then
 					-- 光る りんぷんの 尾（暗い ステージでも 見える ように）
 					if x > trail then
 						trail = x + 0.03
@@ -867,7 +965,16 @@ for job, q in { melody = { "melodyfx", "Note", 1.5, 0 }, papillon = { "papillonf
 end
 
 ------------------------------------------------------------ 奥義の 大演出（UltShow が つかう）
-local Heroine = {}
+local Heroine: any = {}
+-- 流れ星：尾を ひいて おちる
+function Heroine.star(from: Vector3, v: Vector3, k: number, t: number, wait_: number)
+	task.delay(wait_, function()
+		K.tongue(from + v * t, v * -t * 0.75, k * 0.42, rnd() < 0.5 and WHITE or GOLD, t, -0.2, v * t * 0.2)
+		play("melodyfx", "Star", k, t, function(u)
+			return CN(from + v * (u * t)) * A(0, 0, u * 5), Vector3.one * pop(u, 0.1, 0.12)
+		end)
+	end)
+end
 Heroine.SHOW = {
 	-- ライブ会場：バーが 光り、巨大スピーカーの 重低音
 	melodyUlt = {
@@ -967,11 +1074,162 @@ Heroine.SHOW = {
 			end)
 		end,
 	},
+	-- 女王蜂：巨大な ハチの巣の かべ。むれが うずを まき、いっせいに つっこむ
+	beeUlt = {
+		at = 0.3,
+		emblem = function(p, _g, _f, t, _c)
+			for x = -2, 2 do
+				for y = 0, 1 do
+					local k = 4.6
+					task.delay((math.abs(x) + y) * 0.05, play, "papillonfx", "Comb", k, t + 0.4 - math.abs(x) * 0.05, function(u: number)
+						local s = pop(u, 0.12, 0.14)
+						return CN(p + V(x * 9.4, 1.6 + y * 10.2 + (x % 2) * 5.1, -11)) * A(0, PI, 0), Vector3.one * s, 0.1
+					end)
+				end
+			end
+			-- うずを まく むれ
+			for i = 1, 14 do
+				local a0, r = i / 14 * PI * 2, 8 + (i % 3) * 3.4
+				play("papillonfx", "Fly", 1.5 + rnd() * 0.7, t + 0.3, function(u)
+					local a = a0 + u * (t + 0.3) * (3.4 - (i % 3) * 0.6)
+					return CN(p + V(math.cos(a) * r, 5 + math.sin(a) * r * 0.62 + math.sin(u * 160 + i) * 0.1, -6.4)) * A(0, math.sin(a) > 0 and 2 or -2, 0) * A(math.cos(a) * 0.5, 0, 0), Vector3.one * pop(u, 0.14, 0.14)
+				end)
+			end
+		end,
+		beat = function(p, _g, f, i, _c)
+			local o = p + V(f * 3, 1.5, -2)
+			for k = 0, 4 do
+				local a = i * 1.1 + k * PI * 0.4
+				fly(o + V(math.cos(a) * 17, math.sin(a) * 10 + 3, -3), o + V(math.cos(a + PI) * 3, math.sin(a + PI) * 2, -3), 1.6, 0.34, 0)
+			end
+			scales(o, 8, 3, 0.6)
+		end,
+		sig = function(_g, p, f, c)
+			local o = p + V(f * 4, 3, -5)
+			for i = 1, 26 do
+				local a = i / 26 * PI * 2
+				local d = V(math.cos(a), math.sin(a), 0)
+				task.delay((i % 6) * 0.02, fly, o + d * (24 + rnd() * 8), o + d * 1.5 + V(0, 0, 0.5), 2 + rnd() * 0.9, 0.34, 0)
+			end
+			task.delay(0.3, function()
+				comb(o, 8, 1.1)
+				scales(o + V(0, 0, 4), 46, 9, 1.3)
+				every(3, 0.08, function(i)
+					K.oval(o, 3, 3, 26 - i * 5, 21 - i * 4, i == 1 and WHITE or c[i == 0 and 1 or 2], 0.6, 0.6, 0)
+				end)
+			end)
+		end,
+	},
+	-- 聖女：大聖堂の バラ窓が かがやき、色の 光が ふりそそぐ
+	glassUlt = {
+		at = 0.28,
+		emblem = function(p, g, _f, t, _c)
+			glass(p + V(0, 9, -11), 9, t + 0.4, {})
+			K.oval(p + V(0, 9, -11.2), 6, 6, 20, 20, GOLD, 0.7, 0.9, 0)
+			for i = -3, 3 do -- 光の 柱
+				task.delay(math.abs(i) * 0.06, function()
+					local at = p + V(i * 2.2, 14, -10.4)
+					K.spike(at, -90 + i * 11, 30, 4.4, PANE[(i + 3) % 4 + 1], NEON, 0.76, t * 0.9)
+				end)
+			end
+			for s = -1, 1, 2 do
+				glass(p + V(s * 20, 7, -11), 4, t + 0.3, {})
+			end
+			every(8, t / 9, function(i)
+				shards(p + V(r1() * 16, 14, -6), 2, 1.2, 3, 2, 1)
+				glint(V(p.X + (i % 2 == 0 and 1 or -1) * (4 + i), g.Y + 3, p.Z - 4), 1.6, PANE[i % 4 + 1])
+			end)
+		end,
+		beat = function(p, _g, f, i, _c)
+			local x = f * 3 + ((i * 5) % 13 - 6)
+			K.spike(p + V(x + 4, 17, -6), -102, 24, 2.6, PANE[i % 4 + 1], NEON, 0.6, 0.3)
+			shards(p + V(x, 2, -4), 5, 1.5, 13, 12, 0.7)
+			glint(p + V(x, 2, -3), 1.9, PANE[(i + 1) % 4 + 1])
+		end,
+		sig = function(g, p, f, c)
+			local o = p + V(f * 4, 5, -5)
+			glass(o, 9.5, 0.3, {})
+			for i = 0, 8 do
+				K.spike(o + V(0, 0, 0.8), i * 40 + r1() * 12, 9 + rnd() * 4, 0.45, WHITE, NEON, 0.05, 0.16, 0.08 + i * 0.008)
+			end
+			task.delay(0.3, function()
+				shards(o + V(0, 0, 3), 44, 3.2, 38, 32, 1.5)
+				blades(o, f, 0, 345, 18, 17, 4.2, 0.8)
+				for i = -3, 3 do
+					K.spike(V(o.X + i * 4.4, g.Y - 1, p.Z - 5 - math.abs(i) * 0.2), 90, 27 - math.abs(i) * 3, 2.4, PANE[(i + 3) % 4 + 1], NEON, 0.42, 0.5, math.abs(i) * 0.04)
+				end
+				K.oval(o, 4, 4, 28, 24, c[1], 0.6, 0.6, 0)
+				K.oval(o, 3, 3, 20, 17, WHITE, 0.5, 0.5, 0)
+			end)
+		end,
+	},
+	-- 歌姫：満月の ライブステージ。スポットライトと 流れ星
+	divaUlt = {
+		at = 0.24,
+		emblem = function(p, g, _f, t, _c)
+			local m = H.part(V(17, 17, 0.6), CN(p + V(0, 10, -11.4)), rgb(255, 246, 214), BALL)
+			m.Material = NEON
+			Theme.keep(m)
+			anim(t + 0.4, function(u)
+				local s = pop(u, 0.14, 0.14)
+				m.Size = V(17 * s, 17 * s, 0.6)
+				m.CFrame = CN(p + V(0, 10 - 5 * (1 - out(u / 0.2)), -11.4))
+			end, function()
+				m:Destroy()
+			end)
+			for _, q in { { -3, 3, 4.4 }, { 3.4, 1, 3 }, { 0.4, -4, 3.6 }, { -4.8, -2, 2 } } do -- 月の もよう
+				local w = H.part(V(q[3], q[3], 0.2), CN(p + V(q[1], 10 + q[2], -11)), rgb(232, 218, 182), BALL)
+				Theme.keep(w)
+				anim(t + 0.4, function(u)
+					w.Size = V(q[3], q[3] * 0.8, 0.2) * pop(u, 0.2, 0.18)
+				end, function()
+					w:Destroy()
+				end)
+			end
+			for s = -1, 1, 2 do
+				speaker(p + V(s * 17, 6, -10), 4, t + 0.5, -20 * s, V(0, 20, 0))
+				bars(g + V(s * 1.5, 0, -7), s, 14, 1.5, 9, t + 0.4)
+			end
+			for i = -2, 2 do -- 交わる スポットライト
+				if i ~= 0 then
+					K.spike(p + V(i * 9, 22, -10.6), -90 - i * 13, 30, 5, i % 2 == 0 and rgb(255, 220, 130) or CYAN, NEON, 0.8, t * 0.85, math.abs(i) * 0.06)
+				end
+			end
+		end,
+		beat = function(p, g, f, i, c)
+			H.halo(p + V(0, 8, -8), 6, 22 + i * 2, c[i % 2 + 1], 0.34)
+			for s = -1, 1, 2 do
+				bars(g + V(s * 3, 0, -5), s, 7, 1.6, 9, 0.45)
+			end
+			for k = 0, 2 do -- 流れ星
+				Heroine.star(p + V(f * -4 + k * 8 + r1() * 4, 17, -5), V(f * 20, -30, 0), 1.6, 0.42, k * 0.06)
+			end
+		end,
+		sig = function(g, p, f, c)
+			local o = p + V(f * 4, 4, -5)
+			for i = 0, 13 do
+				Heroine.star(o + V(-f * 14 + i * 2.4 + r1() * 2, 22 + r1() * 4, 1), V(f * 22, -44, 0), 1.8 + rnd() * 1.3, 0.46, i * 0.025)
+			end
+			task.delay(0.24, function()
+				bass(g + V(f * 4, 0, 0), 13, 3)
+				play("melodyfx", "Crescent", 11, 0.9, function(u)
+					return CN(o + V(0, 2, -2)) * A(0, 0, rad(-40 + 70 * out(u))), Vector3.one * pop(u, 0.16, 0.35)
+				end)
+				every(3, 0.08, function(i)
+					K.oval(o, 4, 4, 26 - i * 4, 23 - i * 4, i % 2 == 0 and c[1] or WHITE, 0.6, 0.6, 0)
+				end)
+				notes(o + V(0, 0, 3), 18, 2.2, 28, 24, 1.3)
+			end)
+		end,
+	},
 } :: { [string]: any }
 Heroine.COLORS = {
 	melodyUlt = { CYAN, WHITE, rgb(8, 18, 58) },
 	papillonUlt = { rgb(180, 120, 255), rgb(236, 200, 255), rgb(26, 8, 56) },
 	mirrorUlt = { rgb(160, 226, 255), WHITE, rgb(14, 22, 44) },
+	beeUlt = { rgb(255, 184, 60), rgb(255, 226, 130), rgb(60, 32, 6) },
+	glassUlt = { rgb(120, 210, 255), rgb(255, 214, 110), rgb(12, 18, 46) },
+	divaUlt = { rgb(150, 200, 255), WHITE, rgb(8, 14, 46) },
 } :: { [string]: { Color3 } }
 
 -- 進化アバター：当たりに かさねる ぶん（EvoFX が つかう）
@@ -992,7 +1250,17 @@ Heroine.HITS = {
 -- 進化アバターの 奥義の とどめに たす 光
 function Heroine.evoFin(job: string, b: Vector3, f: number)
 	local o = b + V(f * 4, 4, -4)
-	if job == "melody" then
+	local skin = look()
+	if skin == "bee" then
+		comb(o, 6, 1)
+		scales(o + V(0, 0, 3), 34, 9, 1.2)
+		flies(o + V(0, 0, 3), 12, 11, 1.8, 0.9)
+	elseif skin == "diva" then
+		for i = 0, 9 do
+			Heroine.star(o + V(-f * 12 + i * 3, 19, 2), V(f * 18, -38, 0), 1.5 + rnd(), 0.46, i * 0.03)
+		end
+		notes(o + V(0, 0, 3), 12, 2, 24, 22, 1.2)
+	elseif job == "melody" then
 		every(5, 0.05, function(i)
 			K.firePillar(o + V((i - 2) * 5, -4 - 1.6, 0), 13 - math.abs(i - 2) * 2, 2)
 		end)
@@ -1020,5 +1288,5 @@ for _, job in { "melody", "papillon", "mirror" } do
 	MoveFX._base[job .. "Ult"] = "ultFlame"
 end
 
-K.heroine = { speaker = speaker, bass = bass, bars = bars, notes = notes, flies = flies, scales = scales, glass = glass, shards = shards, glint = glint, bits = bits, put = put }
+K.heroine = { speaker = speaker, bass = bass, bars = bars, notes = notes, flies = flies, scales = scales, glass = glass, shards = shards, glint = glint, bits = bits, put = put, skins = SKIN }
 return Heroine

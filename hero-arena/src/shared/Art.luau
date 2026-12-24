@@ -29,6 +29,9 @@ local Art = {
 		moon = id(120423977396947),
 		duck = id(125340528699115),
 		onigiri = id(112426984633536),
+		hive = "rbxassetid://131539767825714",
+		cathedral = "rbxassetid://117040805547782",
+		moonlive = "rbxassetid://106022176734637",
 	},
 	PracticeKey = id(117650893379489), -- 練習部屋の 看板
 	Banner = id(116538816389871),
@@ -356,7 +359,7 @@ Art.Raid = {
 -- シーズンパス：背景と 限定アバターの 絵
 Art.PassBg = "rbxassetid://104395183685194"
 -- 3Dモデルの 顔（ストーリーの 敵。ボスは BossConfig.Face）
-Art.News = "rbxassetid://86336595754438" -- 大きな お知らせの 絵
+Art.News = "rbxassetid://110389330421369" -- 大きな お知らせの 絵
 Art.Face3D = {
 	beast = "rbxassetid://88327362255208",
 	flame = "rbxassetid://129792125190194",
@@ -375,8 +378,8 @@ Art.Face3D = {
 	papillon = "rbxassetid://76006026122412",
 	mirror = "rbxassetid://115539366964546",
 }
-Art.SkinFace = { moon = "rbxassetid://111072281617147", duck = "rbxassetid://116036607152351", onigiri = "rbxassetid://114778615946929" } -- 顔アイコン（まる）
-Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125", duck = "rbxassetid://107260689411696", onigiri = "rbxassetid://95249279991747" }
+Art.SkinFace = { moon = "rbxassetid://111072281617147", duck = "rbxassetid://116036607152351", onigiri = "rbxassetid://114778615946929", bee = "rbxassetid://138488204945153", glass = "rbxassetid://135078239064228", diva = "rbxassetid://72445926160733" } -- 顔アイコン（まる）
+Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125", duck = "rbxassetid://107260689411696", onigiri = "rbxassetid://95249279991747", bee = "rbxassetid://108000300232547", glass = "rbxassetid://123767069287689", diva = "rbxassetid://134295845611223" }
 Art.Item = {
 	heal = "rbxassetid://83422231805174",
 	power = "rbxassetid://131889954907844",

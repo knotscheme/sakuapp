@@ -2040,3 +2040,21 @@ KO 桜吹雪 || KO Sakura Storm
 鏡の国へ ようこそ。道化師より || Welcome to the mirror world. From, the Jester.
 失礼、本物ですね。道化師は夜の塔に入りました || My apologies, you're real. The Jester entered the night tower.
 最高だ！ ノイズの出どころは発電所のほうだぜ || Awesome! The noise is coming from the power plant.
+黄金の女王蜂 || Golden Queen Bee
+女王蜂 || Queen Bee
+彩光の聖女 || Stained-Glass Saint
+聖女 || Saint
+月夜の歌姫 || Moonlit Diva
+歌姫 || Diva
+黒と金の鎧の女王蜂。技は黄金の蜜と小さなハチ、奥義で巨大なハチの巣から群れを放つ || A queen bee in black and gold armor. Moves scatter golden honey and little bees, and her ultimate unleashes a swarm from a giant honeycomb
+ステンドグラスの翼をもつ聖女。技は色ガラスの光、奥義で大聖堂のバラ窓がかがやく || A saint with stained-glass wings. Moves shine with colored glass, and her ultimate lights up a cathedral's rose window
+夜空のステージに立つ歌姫。技は三日月と星の光、奥義で満月のライブが始まる || A diva on a night-sky stage. Moves shine with crescents and stars, and her ultimate begins a full-moon concert
+蜂の巣の王宮 || Honeycomb Palace
+彩光の大聖堂 || Stained-Glass Cathedral
+月夜のライブ会場 || Moonlit Live Stage
+ハチの群れ || Bee Swarm
+落ちるステンドグラス || Falling Stained Glass
+流れ星 || Shooting Stars
+新しいアバター登場！ || New Avatars!
+見た目と技のエフェクト、奥義の演出が変わるよ。強さは同じ || Changes your look, move effects and ultimate. Same strength
+アバターショップへ || Go to Avatar Shop

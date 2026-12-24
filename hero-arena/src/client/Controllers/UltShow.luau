@@ -619,7 +619,13 @@ T.oniUlt = {
 }
 
 ------------------------------------------------------------ 入口（FXController から）
+-- スキンに せんようの 奥義が あれば そちら（黄金の女王蜂 など）
+local function own(fx: string): string
+	local k = (Theme.now() or "") .. "Ult"
+	return Heroine.SHOW[k] and k or fx
+end
 function Show.pre(fx: string, m: Model?, b: Vector3, f: number, t: number)
+	fx = own(fx)
 	local s, c = T[fx], C[fx]
 	if not s then
 		return
@@ -637,6 +643,7 @@ function Show.pre(fx: string, m: Model?, b: Vector3, f: number, t: number)
 	end)
 end
 function Show.wave(fx: string, m: Model?, b: Vector3, f: number, i: number)
+	fx = own(fx)
 	local s, c = T[fx], C[fx]
 	if not s then
 		return
@@ -650,6 +657,7 @@ function Show.wave(fx: string, m: Model?, b: Vector3, f: number, i: number)
 end
 -- とどめ：大わざ → すこし おくれて 光の 柱と しょうげきは
 function Show.fin(fx: string, m: Model?, b: Vector3, f: number, onBlast: (() -> ())?)
+	fx = own(fx)
 	local s, c = T[fx], C[fx]
 	if not s then
 		return

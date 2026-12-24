@@ -100,6 +100,9 @@ EvoConfig.Skins = {
 	{ Id = "moong", Job = "shadow", Name = "月影の忍・黒金", Short = "黒金", Desc = "黒い鎧に金のふち。金色の月を背負う特別な忍", Color = Color3.fromRGB(255, 206, 84) },
 	{ Id = "duck", Job = "beast", Name = "ひよこさん", Short = "ひよこ", Desc = "ぽてっとしたひよこの着ぐるみ。技は水しぶきと卵、奥義でニワトリに変身する", Color = Color3.fromRGB(255, 222, 92), Price = 600 },
 	{ Id = "onigiri", Job = "rock", Name = "なかみナイショおにぎり", Short = "おにぎり", Desc = "むすっとしたおにぎりの着ぐるみ。鮭や昆布、巨大な梅干しで戦い、奥義で焼きおにぎりに変身する", Color = Color3.fromRGB(255, 226, 170), Price = 600 },
+	{ Id = "bee", Job = "papillon", Name = "黄金の女王蜂", Short = "女王蜂", Desc = "黒と金の鎧の女王蜂。技は黄金の蜜と小さなハチ、奥義で巨大なハチの巣から群れを放つ", Color = Color3.fromRGB(255, 190, 60), Price = 600 },
+	{ Id = "glass", Job = "mirror", Name = "彩光の聖女", Short = "聖女", Desc = "ステンドグラスの翼をもつ聖女。技は色ガラスの光、奥義で大聖堂のバラ窓がかがやく", Color = Color3.fromRGB(150, 214, 255), Price = 600 },
+	{ Id = "diva", Job = "melody", Name = "月夜の歌姫", Short = "歌姫", Desc = "夜空のステージに立つ歌姫。技は三日月と星の光、奥義で満月のライブが始まる", Color = Color3.fromRGB(176, 206, 255), Price = 600 },
 } :: { Skin }
 function EvoConfig.skin(id: any): Skin?
 	for _, k in EvoConfig.Skins do

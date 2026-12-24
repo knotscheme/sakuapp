@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri, girls
 evo.EVO.update(evo2.EVO2)
-chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3, sboss2; chars.ALL.update(sboss2.SBOSS2); sboss.SBOSS.update(sboss2.SBOSS2); girls.GIRLS.update(girls3.GIRLS3); chars.ALL.update(girls.GIRLS)
+chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3, sboss2; chars.ALL.update(sboss2.SBOSS2); sboss.SBOSS.update(sboss2.SBOSS2); girls.GIRLS.update(girls3.GIRLS3); import girls4; girls.GIRLS.update(girls4.G4); chars.ALL.update(girls.GIRLS)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
@@ -27,7 +27,9 @@ def facemat(kind):
 
 def material(kind):
     if kind[:5] in ('face:', 'wing:'): return facemat(kind)
-    m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    pic = None
+    if kind[:4] == 'pic:': _, pic, kind = kind.split(':')   # 絵を はる（頂点の 色 = UV）。しつかんは うしろの なまえ
+    m = bpy.data.materials.new(f'pic:{pic}:{kind}' if pic else kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     def n(t, **k):
         x = N.new(t)
         for a, v in k.items():
@@ -48,7 +50,10 @@ def material(kind):
     def addc(c, col, f):
         x = n('ShaderNodeMix', data_type='RGBA', blend_type='MIX'); L.new(f, x.inputs[0]) if not isinstance(f, (int, float)) else setattr(x.inputs[0], 'default_value', f)
         L.new(c, x.inputs[6]); x.inputs[7].default_value = (*col, 1); return x.outputs[2]
-    col = n('ShaderNodeAttribute', attribute_name='Col').outputs[0]; geo = n('ShaderNodeNewGeometry'); tc = n('ShaderNodeTexCoord').outputs['Object']
+    col = n('ShaderNodeAttribute', attribute_name='Col').outputs[0]
+    if pic:
+        t = n('ShaderNodeTexImage', interpolation='Cubic', extension='REPEAT'); t.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex', pic + '.png')); L.new(col, t.inputs[0]); col = t.outputs[0]
+    geo = n('ShaderNodeNewGeometry'); tc = n('ShaderNodeTexCoord').outputs['Object']
     def noise(sc_, det=4, stretch=(1, 1, 1), rough=.6):
         mp = n('ShaderNodeMapping'); mp.inputs[3].default_value = stretch; L.new(tc, mp.inputs[0]); x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = sc_; x.inputs['Detail'].default_value = det; x.inputs['Roughness'].default_value = rough; L.new(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
     tex = lambda v, lo, hi: math_('ADD', math_('MULTIPLY', v, hi - lo), lo)
@@ -99,10 +104,10 @@ def group(D):
     return R
 
 
-LIGHT = dict(melody=30000, melody2=34000, papillon=30000, papillon2=30000, mirror=28000, mirror2=28000, noiseking=28000, jester=25000, g_melody=17000, g_melody2=22000, g_papillon=17000, g_papillon2=17000, melodyfx=14000, papillonfx=9000, mirrorfx=11000)
+LIGHT = dict(melody=30000, melody2=34000, papillon=30000, papillon2=30000, mirror=28000, mirror2=28000, noiseking=28000, jester=25000, g_melody=17000, g_melody2=22000, g_papillon=17000, g_papillon2=17000, melodyfx=14000, papillonfx=9000, mirrorfx=11000, bee=32000, glass=32000, diva=36000, g_bee=20000, g_glass=20000, g_diva=22000, beefx=9000, glassfx=11000, divafx=11000)
 if name in LIGHT:   # スマホでも 重く ならない よう、面を へらす（顔・羽は そのまま）
     A_ = [(o, len(o.data.polygons)) for L in K.objs.values() for o in L]; tr_ = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons); mir = lambda p: 2 if p.startswith('Right') and name[-2:] != 'fx' else 1
-    tot = sum(tr_(o) * mir(p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L); cut = [(o, p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L if tr_(o) > 60 and o.get('kind', '')[:5] not in ('face:', 'wing:', 'dia')]; big_ = sum(tr_(o) * mir(p) for o, p in cut); r_ = max(.25, 1 - (tot - LIGHT[name]) / big_)
+    tot = sum(tr_(o) * mir(p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L); cut = [(o, p) for D_ in (K.objs, K.neon) for p, L in D_.items() for o in L if tr_(o) > 60 and o.get('kind', '')[:5] not in ('face:', 'wing:', 'dia') and o.get('kind', '')[:4] != 'pic:']; big_ = sum(tr_(o) * mir(p) for o, p in cut); r_ = max(.25, 1 - (tot - LIGHT[name]) / big_)
     if r_ < 1:
         for o, p in cut: q = o.modifiers.new('d', 'DECIMATE'); q.ratio = min(1, r_ * (1.25 if p == HEAD else 1)); K.apply(o)
     print(name, 'light', tot, round(r_, 2))
@@ -112,19 +117,45 @@ order = list(body); tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.poly
 # ---------------------------------------------------------------- UV と やきこみ（部品どうしの かげが うつらない よう 間を あける）
 def bigface(k=2.4):
     '''顔の 面の UV だけ k ばい（頂点の 色の 青 = 正面）'''
-    o = body.get(HEAD)
-    if not (o and any((m or '').startswith('face:') for m in MATS)): return
-    bm = bmesh.from_edit_mesh(o.data); uv = bm.loops.layers.uv.active; fm = [i for i, m in enumerate(o.data.materials) if m and m.name.startswith('face:')]
-    for f in bm.faces:
-        if f.material_index in fm:
-            for l in f.loops: l[uv].uv *= k
-    bmesh.update_edit_mesh(o.data)
+    for p, o in body.items():   # はった もよう（pic:）も こまかく
+        KS = {i: (k if m.name.startswith('face:') else 1.25 if m.name.endswith(':flame') else 2.0) for i, m in enumerate(o.data.materials) if m and m.name[:4] in ('face', 'pic:')}
+        if not KS: continue
+        bm = bmesh.from_edit_mesh(o.data); uv = bm.loops.layers.uv.active
+        for f in bm.faces:
+            if f.material_index in KS:
+                for l in f.loops: l[uv].uv *= KS[f.material_index]
+        bmesh.update_edit_mesh(o.data)
+
+
+def tame():
+    '''ほそ長すぎる UV の 島（つぶれた 面で のびた もの）を なおす'''
+    I = []; tot = 0; keep = []
+    for o in body.values():
+        bm = bmesh.from_edit_mesh(o.data); uv = bm.loops.layers.uv.active; seen = set(); bm.faces.ensure_lookup_table(); keep.append(bm)
+        for f0 in bm.faces:
+            if f0.index in seen: continue
+            st, L_ = [f0], []; seen.add(f0.index)
+            while st:
+                f = st.pop(); L_ += f.loops
+                for l in f.loops:
+                    for m in l.edge.link_loops:
+                        if m.face.index not in seen and min((l[uv].uv - m[uv].uv).length + (l.link_loop_next[uv].uv - m.link_loop_next[uv].uv).length, (l[uv].uv - m.link_loop_next[uv].uv).length + (l.link_loop_next[uv].uv - m[uv].uv).length) < 1e-5: seen.add(m.face.index); st.append(m.face)
+            X, Y = [l[uv].uv.x for l in L_], [l[uv].uv.y for l in L_]; w, h = max(X) - min(X), max(Y) - min(Y); I.append((o, L_, uv, w, h)); tot += w * h
+    bad = lambda w, h: max(w, h) > .06 and max(w, h) > 30 * min(w, h)
+    good = sorted(sum((l[uv].uv - l.link_loop_next[uv].uv).length for l in L_) / max(1e-9, sum((l.vert.co - l.link_loop_next.vert.co).length for l in L_)) for o, L_, uv, w, h in I if len(L_) > 20 and not bad(w, h)); den = good[len(good) // 2]
+    for o, L_, uv, w, h in I:
+        if bad(w, h):   # まよこから うつして つぶれた：面の むきで うつしなおす
+            N_ = sum((l.face.normal for l in L_), V((0, 0, 0))); N_ = N_.normalized() if N_.length > 1e-6 else L_[0].face.normal; a_ = N_.orthogonal().normalized(); b_ = N_.cross(a_); print('UV', o.name, round(w, 3), round(h, 3), len(L_))
+            for l in L_: l[uv].uv = (l.vert.co.dot(a_) * den, l.vert.co.dot(b_) * den)
+    for o in body.values(): bmesh.update_edit_mesh(o.data)
 
 
 bpy.ops.object.select_all(action='DESELECT')
 for i, p in enumerate(order): body[p].location.x = i * 12; body[p].select_set(True)
 bpy.context.view_layer.objects.active = body[order[0]]
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bigface(); bpy.ops.uv.pack_islands(margin=.012 if name == 'duckwave' else .0035, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+if name in girls4.G4: bpy.ops.mesh.dissolve_degenerate(threshold=.0015); bpy.ops.mesh.select_all(action='SELECT')   # つぶれた 面が あると UV が かたよる
+bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bigface(); name in girls4.G4 and tame(); bpy.ops.uv.pack_islands(margin=.012 if name == 'duckwave' else .0035, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
 img = bpy.data.images.new('T_' + name, TEX, TEX); 
 for m in MATS.values(): t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 12)); sc.cycles.use_denoising = False; sc.render.bake.margin = 5; sc.view_settings.view_transform = 'Standard'; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2))

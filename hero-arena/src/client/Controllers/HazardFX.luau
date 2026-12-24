@@ -16,7 +16,7 @@ local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local WHITE = Color3.new(1, 1, 1)
 local PI, rnd = math.pi, math.random
 local SETS = {} :: { Instance }
-for _, k in { { "HazardMeshes", "hazards" }, { "ItemFxMeshes", "itemfx" }, { "FxMeshes", "melodyfx" }, { "FxMeshes", "papillonfx" }, { "FxMeshes", "mirrorfx" } } do
+for _, k in { { "HazardMeshes", "hazards" }, { "ItemFxMeshes", "itemfx" }, { "FxMeshes", "melodyfx" }, { "FxMeshes", "papillonfx" }, { "FxMeshes", "mirrorfx" }, { "PassSets", "beefx" }, { "PassSets", "glassfx" }, { "PassSets", "divafx" } } do
 	local f = Shared:FindFirstChild(k[1])
 	local g = f and f:FindFirstChild(k[2])
 	if g then
@@ -503,6 +503,22 @@ MAKE.mirror = fallers("Shield", 3.6, { face = true, up = 0.62, tilt = 0.12, soun
 	bitsOf("Shard", g + V(0, 1.6, 0), nil, 12, 1.1, 14, 19, 0.75)
 	bitsOf("Chip_N", g + V(0, 1.2, 0), h.col, 6, 0.5, 11, 15, 0.6)
 end })
+-- 大聖堂：バラ窓の ステンドグラスが 落ちて くだける
+MAKE.cathedral = fallers("Rose", 3.4, { face = true, up = 0.9, tilt = 0.1, sound = "glass", pitch = 0.8, vol = 1.3, stay = 0.1, rock = false, boom = function(g, h)
+	for _, n in { "ShardB", "ShardG", "ShardY", "ShardR" } do
+		bitsOf(n, g + V(0, 1.6, 0), nil, 4, 1, 14, 19, 0.75)
+	end
+	bitsOf("Chip_N", g + V(0, 1.2, 0), h.col, 5, 0.5, 11, 15, 0.6)
+end })
+-- 月夜の ライブ：流れ星
+MAKE.moonlive = fallers("Star_N", 2.6, { up = 0.4, spin = true, sound = "boom", pitch = 1.5, vol = 0.9, stay = 0.16, trail = function(p, _h)
+	add("Glint_N", rnd() < 0.5 and WHITE or Color3.fromHex("ffe08a"), 0.3, 0, function(u)
+		return CN(p + V((rnd() - 0.5) * 0.1, 1 + u * 2, -0.2)) * A(0, 0, u * 3), 1.6 * (1 - u), 0.1
+	end)
+end, boom = function(g, h)
+	bitsOf("Chip_N", g + V(0, 1, 0), h.col, 8, 0.6, 13, 18, 0.6)
+	wave(g + V(0, 0.4, 0), WHITE, 4.5, 0.4, 0)
+end })
 -- 夜光の温室：毒の りんぷんが カーテンの ように ふる
 function MAKE.papillon(h)
 	local c, hit, nextT = h.c, false, 0
@@ -638,6 +654,25 @@ local function beastRun(body: string, leg: string, k: number, hips: { number }, 
 			end
 		end)
 	end
+end
+-- 蜂の巣の 王宮：ハチの 群れが ブーンと よこぎる
+function MAKE.hive(h)
+	return runner(h, function(_, i)
+		local list, cried = {}, false
+		for j = 1, 7 do
+			list[j] = { m = own(h, mesh("Bee")), a = j * 0.9, r = j == 1 and 0 or 1.1 + (j % 3) * 0.45, k = 1.15 + (j % 3) * 0.3 }
+		end
+		return function(cf, a, _d)
+			if a > 0 and not cried then
+				cried = true
+				play("swing", 1.7 + i * 0.1, 1)
+			end
+			for _, q in list do
+				local w = a * 5 + q.a
+				put(q.m, cf * CN(math.cos(w) * q.r * 1.3, 2.2 + math.sin(w * 1.3) * q.r * 0.8 + math.sin(a * 66 + q.a) * 0.07, math.sin(w) * 0.8) * A(0, -PI / 2 + 0.3 * math.sin(w), 0) * A(-0.15, 0, 0), q.k)
+			end
+		end
+	end)
 end
 MAKE.duck = beastRun("Bull", "BullLeg", 1, { 1.15, 1.6, 1.95, 0.55 }, nil, "heavy", 17)
 MAKE.beast = beastRun("Wolf", "WolfLeg", 1, { 0.75, 1.2, 1.8, 0.4 }, "Wolf_N", "claw", 21)

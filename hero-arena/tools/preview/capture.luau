@@ -19,8 +19,8 @@ local FULL = string.sub(JOB, -1) == "3" -- 3 … 進化アバターの 全身の
 local EVO = FULL or string.sub(JOB, -1) == "2" -- beast2 の ように 2 を つけると 進化アバター
 if EVO then JOB = string.sub(JOB, 1, -2) end
 if string.sub(JOB, -1) == "F" then FULL = true; JOB = string.sub(JOB, 1, -2) end -- F … ふつうの 変身（全身）の すがた
-local SK = ({ ["4"] = "moon", ["5"] = "moon", ["6"] = "moong", ["7"] = "duck", ["8"] = "duck", ["9"] = "onigiri", ["0"] = "onigiri" })[string.sub(JOB, -1)] -- 4＝月影の 装備、5＝月影の 全身、6＝黒金の 全身、7・8＝ひよこさんの ふだん・変身中、9・0＝おにぎりの ふだん・変身中
-if SK then FULL = not string.find("479", string.sub(JOB, -1)); EVO = SK; JOB = string.sub(JOB, 1, -2) end
+local SK = ({ ["4"] = "moon", ["5"] = "moon", ["6"] = "moong", ["7"] = "duck", ["8"] = "duck", ["9"] = "onigiri", ["0"] = "onigiri", x = ({ papillonx = "bee", mirrorx = "glass", melodyx = "diva" })[JOB], X = ({ papillonX = "bee", mirrorX = "glass", melodyX = "diva" })[JOB] })[string.sub(JOB, -1)] -- 4＝月影の 装備、5＝月影の 全身、6＝黒金の 全身、7・8＝ひよこさんの ふだん・変身中、9・0＝おにぎりの ふだん・変身中
+if SK then FULL = not string.find("479x", string.sub(JOB, -1)); EVO = SK; JOB = string.sub(JOB, 1, -2) end
 errs = {}
 local BOSS = RaidConfig.get(JOB)
 -- ストーリーの ボス（bastion など）。キー awake … 覚醒

@@ -32,6 +32,9 @@ HazardConfig.List = {
 	oni = { Name = "鬼の金棒", Shape = "col", El = "oni", Color = "ff5040", N = 1, R = 4.6, H = 26, T = 0.18, Damage = 15, Base = 52, Growth = 56, Angle = 66 },
 	moon = { Name = "月の光", Shape = "rise", El = "shadow", Color = "ffe9a0", N = 3, R = 2.2, H = 18, T = 0.5, Damage = 9, Base = 46, Growth = 46, Angle = 86 },
 	duck = { Name = "あばれ牛", Shape = "run", El = "rock", Color = "ffb84a", N = 1, R = 2.9, H = 4.2, Speed = 36, Damage = 12, Base = 54, Growth = 54, Angle = 46 },
+	hive = { Name = "ハチの群れ", Shape = "run", El = "papillon", Color = "ffc040", N = 2, R = 2.4, H = 4.4, Speed = 34, Gap = 12, Damage = 9, Base = 46, Growth = 46, Angle = 52 },
+	cathedral = { Name = "落ちるステンドグラス", Shape = "col", El = "mirror", Color = "8fdcff", N = 2, R = 3.2, H = 26, T = 0.2, Damage = 11, Base = 46, Growth = 50, Angle = 68 },
+	moonlive = { Name = "流れ星", Shape = "col", El = "galaxy", Color = "ffe08a", N = 4, R = 1.9, H = 26, T = 0.12, Damage = 9, Base = 42, Growth = 46, Angle = 62 },
 	onigiri = { Name = "熱い鉄板", Shape = "floor", El = "flame", Color = "ff5a2a", N = 1, R = 13, H = 3.2, T = 1, Damage = 9, Base = 48, Growth = 38, Angle = 84 },
 } :: { [string]: any }
 

@@ -429,7 +429,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 20, "list " .. #A.list)
+		assert(#A.list == 23, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -439,6 +439,10 @@ if ui then
 		assert(A.buy.Text == "600" and A.gift.Visible, "duck is sold for diamonds " .. A.buy.Text)
 		A:select("onigiri")
 		assert(A.buy.Text == "600" and A.gift.Visible, "onigiri is sold for diamonds " .. A.buy.Text)
+		for id, job in { bee = "papillon", glass = "mirror", diva = "melody" } do
+			A:select(id)
+			assert(A.buy.Text == "600" and A.gift.Visible and A.job == job, id .. " is sold for diamonds " .. A.buy.Text)
+		end
 		A:select("moon")
 		assert(A.buy.Text ~= "600" and not A.gift.Visible, "season skin is not sold")
 		A:select("shadow")
@@ -924,6 +928,9 @@ if ui then
 		for th, j in { duck = "beast", onigiri = "rock", moon = "shadow", shadow = "shadow" } do
 			assert(PS.find(j, th, "lose") ~= PS.find(j, nil, "lose"), th)
 		end
+		for th, j in { bee = "papillon", glass = "mirror", diva = "melody" } do
+			assert(PS.find(j, th, "win") ~= PS.find(j, nil, "win") and PS.find(j, th, "lose") == PS.find(j, nil, "lose"), th)
+		end
 		for _, d in PS.DEF do
 			for _, s in d.se or {} do
 				assert(require(Shared.Snd).Sfx[s[2]], "sound " .. tostring(s[2]))
@@ -1207,11 +1214,40 @@ if ui then
 		pr.Offer = { At = -1, Seen = true, News = 0 }
 		for _ = 1, 6 do N:tick() end
 		assert(N.win.Visible and pr.Offer.News == OC.News, "opens once")
+		for _, id in OC.NewSkins do
+			assert(require(Shared.Config.EvoConfig).skin(id).Price == 600, "news skin " .. id)
+		end
 		ui:closeAll()
 		for _ = 1, 6 do N:tick() end
 		assert(not N.win.Visible, "only once")
 		table.clear(pr); for k, v in keep do pr[k] = v end
 	end)
+	-- 新しい アバター：全部の わざと 奥義が、せんようの 部品で 出る（まちがいが 出ない）
+	for id, job in { bee = "papillon", glass = "mirror", diva = "melody" } do
+		try("skin effects " .. id, function()
+			local Theme, HF, US, MF = __req("FxTheme"), __req("HeroineFX"), __req("UltShow"), __req("MoveFX")
+			local set = Shared.PassSets:FindFirstChild(id .. "fx")
+			assert(set and #set:GetChildren() >= 6, "fx set")
+			local b = Vector3.new(0, 900, 0)
+			Theme.with(id, function()
+				for key, r in MF.RICH do
+					if string.sub(key, 1, #job) == job then
+						local mv = { Startup = 0.1, Active = 0.1, Recovery = 0.1 }
+						if r.pre then r.pre(nil, b, 1, mv) end
+						if r.hit then r.hit(nil, b, b, -1, 2.4, mv) end
+					end
+				end
+				local fx = job .. "Ult"
+				US.pre(fx, nil, b, 1, 0.3)
+				for i = 0, 3 do US.wave(fx, nil, b, 1, i) end
+				US.fin(fx, nil, b, 1)
+				HF.HITS[job](b, 2, true)
+				HF.evoFin(job, b, 1)
+			end)
+			assert(HF.SHOW[id .. "Ult"] and HF.COLORS[id .. "Ult"], "ult show")
+		end)
+	end
+	task.wait(0.4)
 	try("beginner offer", function()
 		local OC = require(Shared.Config.OfferConfig)
 		local O, pr, id0 = ui.offer, ui.ctx.state.profile, OC.Id

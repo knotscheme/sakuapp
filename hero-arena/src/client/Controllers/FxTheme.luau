@@ -54,6 +54,11 @@ local WATER: Ramp = { { 0, rgb(30, 90, 200) }, { 0.4, rgb(70, 170, 245) }, { 0.7
 local TOAST: Ramp = { { 0, rgb(80, 40, 14) }, { 0.35, rgb(206, 124, 44) }, { 0.65, rgb(255, 206, 122) }, { 1, rgb(255, 250, 236) } }
 local PLUM: Ramp = { { 0, rgb(90, 8, 16) }, { 0.4, rgb(224, 48, 58) }, { 0.7, rgb(255, 128, 116) }, { 1, rgb(255, 238, 230) } }
 
+-- 女王蜂：蜜の 金 ／ 歌姫：夜空の 青と 月の 白、星だけ 金
+local HONEY: Ramp = { { 0, rgb(40, 20, 4) }, { 0.25, rgb(160, 84, 8) }, { 0.5, rgb(255, 166, 30) }, { 0.75, rgb(255, 212, 92) }, { 1, rgb(255, 250, 226) } }
+local STARRY: Ramp = { { 0, rgb(8, 12, 40) }, { 0.25, rgb(34, 58, 150) }, { 0.45, rgb(96, 146, 246) }, { 0.7, rgb(176, 212, 255) }, { 1, rgb(250, 252, 255) } }
+local STARGOLD: Ramp = { { 0, rgb(60, 44, 20) }, { 0.4, rgb(236, 178, 70) }, { 0.7, rgb(255, 224, 138) }, { 1, rgb(255, 250, 232) } }
+
 local MAP: { [string]: (number, number) -> Color3 } = {
 	flame = function(_h, k)
 		return ramp(BLUE, k)
@@ -122,9 +127,19 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	mirror = function(_h, k)
 		return ramp(BLACKGOLD, k)
 	end,
+	bee = function(_h, k)
+		return ramp(HONEY, k)
+	end,
+	-- 聖女：色ガラス。もとの 色みを のこして すんだ 色に
+	glass = function(h, k)
+		return Color3.fromHSV(h, if k > 0.8 then 0.4 else 0.68, math.clamp(k * 1.7, 0.2, 1))
+	end,
+	diva = function(h, k)
+		return ramp(if h > 0.05 and h < 0.2 then STARGOLD else STARRY, k)
+	end,
 }
 -- UI や からだの 光に つかう 代表の 色
-Theme.MAIN = { melody = rgb(255, 84, 50), papillon = rgb(140, 240, 226), mirror = rgb(255, 206, 84), onigiri = rgb(255, 214, 140), duck = rgb(255, 214, 80), moon = rgb(150, 214, 255), moong = rgb(255, 200, 70), flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
+Theme.MAIN = { bee = rgb(255, 190, 60), glass = rgb(120, 214, 255), diva = rgb(170, 206, 255), melody = rgb(255, 84, 50), papillon = rgb(140, 240, 226), mirror = rgb(255, 206, 84), onigiri = rgb(255, 214, 140), duck = rgb(255, 214, 80), moon = rgb(150, 214, 255), moong = rgb(255, 200, 70), flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
 
 local cur: { [thread]: string } = setmetatable({}, { __mode = "k" }) :: any
 

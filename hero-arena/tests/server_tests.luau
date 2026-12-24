@@ -53,6 +53,9 @@ end
 local themed: { any } = table.clone(JobConfig.List)
 table.insert(themed, { Id = "duck", Free = true })
 table.insert(themed, { Id = "onigiri", Free = true })
+for _, id in { "hive", "cathedral", "moonlive" } do
+	table.insert(themed, { Id = id, Free = true })
+end
 for _, j in themed do
 	local st = StageConfig.get(j.Id)
 	check("home stage " .. j.Id, st ~= nil and (j.Free or (st :: any).Job == j.Id))
@@ -1181,6 +1184,26 @@ do
 		check("duck costs 600", a1 and p.Diamonds == 100 and EC.using(p, "beast") == "duck" and not a2 and e2 == "OWNED" and not a3 and e3 == "NO_DIAMONDS" and poor.Diamonds == 599)
 		check("duck gift", a4 and q.Skins.duck and EC.using(q, "beast") == "duck" and not a5 and e5 == "FRIEND_OWNED")
 		check("onigiri costs 600", (EC.buy({ Diamonds = 600, Skins = {}, SkinOn = {}, OwnedEvo = {}, EvoOn = {} }, "onigiri")) == true and EC.skin("onigiri").Job == "rock")
+		-- 女王蜂・聖女・歌姫：600 ダイヤ、ふだんも 変身中も じぶんの 武器を もつ
+		for id, job in { bee = "papillon", glass = "mirror", diva = "melody" } do
+			local b = prof(600)
+			local Mu = require(Shared.Mutation)
+			local seen = {}
+			for _, full in { false, true } do
+				Mu.apply(rig, job, full, nil, id)
+				local arms, wings = 0, 0
+				for _, x in rig:GetDescendants() do
+					if x.Name == "HA_Weapon" then
+						arms += 1
+					elseif x:IsA("MeshPart") and string.find(x.Name, "Wing") then
+						wings += 1
+					end
+				end
+				table.insert(seen, arms >= (id == "bee" and 2 or id == "glass" and 3 or 2) and (id == "diva" or wings >= 2) and Mu.hasEvo(job, id))
+			end
+			Mu.clear(rig)
+			check("new skin " .. id, EC.buy(b, id) and b.Diamonds == 0 and EC.using(b, job) == id and seen[1] and seen[2], seen)
+		end
 		check("season skins not for sale", not a6 and not p.Skins.moon)
 	end
 	rig:Destroy()

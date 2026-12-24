@@ -1044,11 +1044,11 @@ local function aura(m: Model, char: Model, job: string, evo: any)
 		emitter(m, root, Vector3.new(0, -1.4, 0.3), "HA_Rage", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(255, 236, 150), rgb(255, 130, 10)) else ColorSequence.new(rgb(255, 150, 50), rgb(200, 10, 10)), LightEmission = 0.7, Size = seq(2.1, 0.3), Transparency = seq(0.35, 1), Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(24, 24), EmissionDirection = Enum.NormalId.Top, Rate = 0 })
 	elseif job == "melody" then
 		-- 音の つぶ：テンポが 上がるほど ふえる（Mutation.tempo）
-		emitter(m, root, Vector3.new(0, -0.8, 0), "HA_Beat", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 110, 50) else rgb(90, 235, 255)), LightEmission = 1, Size = seq(0.24, 0), Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(1, 2.4), Acceleration = Vector3.new(0, 3, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
+		emitter(m, root, Vector3.new(0, -0.8, 0), "HA_Beat", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo == "diva" then rgb(150, 196, 255) elseif evo then rgb(255, 110, 50) else rgb(90, 235, 255)), LightEmission = 1, Size = seq(0.24, 0), Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(1, 2.4), Acceleration = Vector3.new(0, 3, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
 	elseif job == "papillon" then
-		emitter(m, root, Vector3.new(0, 0.6, 0.8), "HA_Scale", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 240, 255), if evo then rgb(110, 240, 225) else rgb(170, 120, 255)), LightEmission = 0.9, Size = seq(0.2, 0), Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(0.4, 1.4), Acceleration = Vector3.new(0, -1.6, 0), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
+		emitter(m, root, Vector3.new(0, 0.6, 0.8), "HA_Scale", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 246, 235), if evo == "bee" then rgb(255, 180, 40) elseif evo then rgb(110, 240, 225) else rgb(170, 120, 255)), LightEmission = 0.9, Size = seq(0.2, 0), Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(0.4, 1.4), Acceleration = Vector3.new(0, -1.6, 0), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
 	elseif job == "mirror" then
-		emitter(m, root, Vector3.zero, "HA_Glint", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 214, 90) else rgb(180, 230, 255)), LightEmission = 1, Size = seq(0.26, 0), Lifetime = NumberRange.new(0.3, 0.6), Speed = NumberRange.new(0.4, 1.2), SpreadAngle = Vector2.new(180, 180), Rate = 7 })
+		emitter(m, root, Vector3.zero, "HA_Glint", { Texture = SPARK, Color = if evo == "glass" then ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(120, 200, 255)), ColorSequenceKeypoint.new(0.35, rgb(120, 240, 160)), ColorSequenceKeypoint.new(0.7, rgb(255, 214, 90)), ColorSequenceKeypoint.new(1, rgb(255, 120, 120)) }) else ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 214, 90) else rgb(180, 230, 255)), LightEmission = 1, Size = seq(0.26, 0), Lifetime = NumberRange.new(0.3, 0.6), Speed = NumberRange.new(0.4, 1.2), SpreadAngle = Vector2.new(180, 180), Rate = 7 })
 	elseif job == "wind" then
 		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), if evo then rgb(90, 140, 255) else rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
@@ -1143,19 +1143,20 @@ Mutation.ARMS = ARMS
 local function arms(m: Model, char: Model, job: string, k: number, evo: any)
 	local A = ARMS[job]
 	local all = script.Parent:FindFirstChild("FxMeshes")
-	local set = A and all and all:FindFirstChild(A.Set)
-	if not set then
+	local own = if typeof(evo) == "string" then passSet(evo .. "fx") else nil -- スキンの 武器
+	local set = own or A and all and all:FindFirstChild(A.Set)
+	if not A or not set then
 		return
 	end
 	local function hold(name: string, part: string, at: CFrame, size: number)
 		local limb = find(char, { part })
-		local want = name .. (if evo then "G" else "")
+		local want = name .. (if evo and not own then "G" else "")
 		for _, t in set:GetChildren() do
 			if limb and t:IsA("MeshPart") and t:GetAttribute("Part") == want then
 				local p = t:Clone()
 				p.Name = "HA_Weapon"
 				p.Size = t.Size * size
-				if evo and p.Material == Enum.Material.Neon then
+				if evo and not own and p.Material == Enum.Material.Neon then
 					p.Color = A.Evo
 				end
 				p.Parent = m
@@ -1166,6 +1167,9 @@ local function arms(m: Model, char: Model, job: string, k: number, evo: any)
 	hold(A.Name, "RightHand", CFrame.new(0, -0.1 * k, 0) * CFrame.Angles(math.rad(-168), 0, 0), k * A.K)
 	if A.Off then
 		hold(A.Off, "LeftLowerArm", CFrame.new(-0.42 * k, -0.24 * k, 0) * CFrame.Angles(0, math.rad(90), 0), k)
+		if own then -- 盾の うらがわにも バラ窓（よこから 見て いつも 見える）
+			hold("Rose", "LeftLowerArm", CFrame.new(-0.42 * k, -0.24 * k, 0) * CFrame.Angles(0, math.rad(90), 0) * CFrame.new(0, 0, 0.17 * k) * CFrame.Angles(0, math.pi, 0), k)
+		end
 	end
 end
 -- メロディ：テンポが 上がるほど 音の つぶが ふえる（0〜5）
