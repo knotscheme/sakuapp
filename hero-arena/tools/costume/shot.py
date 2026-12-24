@@ -26,7 +26,8 @@ for w_ in filter(None, os.environ.get('ARMS', '').split(',')):
     fx, pn = w_.split(':'); L_ = [q for q in json.load(open(f'{d}/{fx}.json'))['pieces'] if q['part'] == pn]
     with bpy.data.libraries.load(f'{d}/{fx}.blend') as (A_, B_): B_.objects = [q['name'] for q in L_]
     h = float(os.environ.get('WK', 1.0)); M_ = mat('LeftLowerArm') @ Matrix.Translation((-1.78, -.5, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') if 'Shield' in pn else mat('RightHand') @ Matrix.Translation((1.5, -.95, 0)) @ Matrix.Rotation(math.radians(-90 + float(os.environ.get('WA', 14))), 4, 'X')
-    for o in B_.objects: bpy.context.collection.objects.link(o); o.matrix_world = Q @ M_ @ Matrix.Scale(h, 4) @ Q.inverted()
+    gl_ = bpy.data.materials.get('Glow')
+    for o in B_.objects: bpy.context.collection.objects.link(o); o.data.materials[0] = gl_ if o.name.split('.')[0].endswith('_N') and name.endswith('2') else o.data.materials[0]; o.matrix_world = Q @ M_ @ Matrix.Scale(h, 4) @ Q.inverted()
 # 見本の アバター（手と 足は 装備に おきかわる）
 if name.startswith('g_'):
     goo = name == 'g_slime'; m = {}
