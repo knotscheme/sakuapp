@@ -1868,3 +1868,175 @@ KO 桜吹雪 || KO Sakura Storm
 コード %s ・ %d/%d人 || Code %s · %d/%d
 あと%d試合で報酬の対象 || %d more matches for rewards
 まだチームがないよ。最初のチームを作ろう！ || No teams yet. Create the first one!
+パピヨン編 || Papillon Story
+さなぎの森の約束 || Promise of the Chrysalis Woods
+眠らない温室 || The Sleepless Greenhouse
+この子たちが羽ばたくまで、わたしが守るわ。 || I will protect them until they can spread their wings.
+さなぎたちの光が弱いわ。だれかが夜を こわしているのね。 || The chrysalises' glow is weak. Someone is breaking the night.
+光る粉は高く売れる。ぜんぶ集めてしまえ！ || That glowing dust sells high. Gather it all!
+枯れた花の道 || The Withered Path
+鎌で切られたあと…。大きな虫のしわざね。 || Cut marks from a scythe… the work of a giant insect.
+花なんぞ ふみつぶして進めばいい。 || Just trample the flowers and move on.
+花の痛みがわからない人に、この道は通れないわ。 || No one who can't feel a flower's pain may walk this path.
+森の番人 || Guardian of the Woods
+プラント「うたがってごめんね。犯人は谷の奥よ」 || Plant: "Sorry for doubting you. The culprit is deep in the valley."
+止まって！ 毒の羽を持つあなたが、森を枯らした犯人？ || Stop! Are you the one with poison wings who withered the forest?
+ちがうわ。でも言葉より、剣で信じてもらいましょう。 || No. But rather than words, let my blade convince you.
+毒霧の谷 || Valley of Poison Mist
+霧がはれた。風の丘に羽音がする…。 || The mist has cleared. I hear wings on the windy hill…
+ぷるる、この霧はぬけられないよ！ || Wobble! You'll never get through this mist!
+毒なら わたしのほうが くわしいの。ごめんなさいね。 || I know rather more about poison than you do. My apologies.
+羽をよこせ || Hand Over Those Wings
+さなぎの光が よんでいる。温室が あぶない！ || The chrysalises are calling. The greenhouse is in danger!
+その羽の毒があれば、だれも わしに逆らえぬ！ || With the poison of those wings, no one could ever defy me!
+これは守るための毒。あなたのような人には さわらせないわ。 || This poison exists to protect. The likes of you will never touch it.
+月下の舞踏会 || The Moonlit Ball
+この羽音…カマキリの女王が 目をさましたのね。 || Those wingbeats… the mantis queen has awakened.
+女王がお待ちだ。招待状のない者は 帰れ。 || The Queen awaits. Leave if you have no invitation.
+蝶に招待状は いらないわ。踊りましょう？ || A butterfly needs no invitation. Shall we dance?
+鎌の女王 || Queen of Scythes
+いっせいに羽がひらいた。…なんて きれいな夜。 || Their wings opened all at once. …What a beautiful night.
+おいしそうな光ね。さなぎも蝶も、ぜんぶ わたしの ごちそうよ。 || What a tasty glow. Chrysalis and butterfly, all will be my feast.
+いいえ。今夜この子たちは、空へ飛び立つの。 || No. Tonight, these children take to the sky.
+ミラー編 || Mirror Story
+鏡の国の招待状 || Invitation to the Mirror World
+ひとり多い迷宮 || One Too Many
+手紙が一通。「鏡の国へ ようこそ。道化師より」 || A letter. "Welcome to the mirror world. From, the Jester."
+鏡のなかの わたしが、わたしより先に笑った。…だれ？ || My reflection smiled before I did. …Who are you?
+本物は どっちだ？ 見つける前に こおらせてやる！ || Which one is real? I'll freeze you before you find out!
+さかさまの研究所 || The Upside-Down Lab
+ぬすまれた鏡のかけらを見つけた。のこりは四つ。 || I found a stolen mirror shard. Four more to go.
+ここでは右が左、味方が敵だ！ || Here, right is left and friend is foe!
+そう。なら、あなたの攻撃も あなたに返るのね。 || I see. Then your attacks return to you as well.
+氷の合わせ鏡 || Facing Mirrors of Ice
+アイス「失礼、本物ですね。道化師は夜の塔に入りました」 || Ice: "My apologies, you're real. The Jester entered the night tower."
+鏡から出てくる にせものは、もう見あきました。あなたもですか？ || I'm tired of fakes stepping out of mirrors. Are you another one?
+たしかめてみて。にせものに この盾は使えないわ。 || See for yourself. No fake could wield this shield.
+星をうつす床 || The Star-Mirroring Floor
+かけらは あと二つ。…だれかが見ている。 || Two shards left. …Someone is watching.
+この速さが 鏡にうつるかな！？ || Think your mirror can catch this speed!?
+光より速いなら ほめてあげる。 || I'll praise you if you're faster than light.
+にせもの工場 || The Fake Factory
+最後のかけらは、道化師が持っている。 || The Jester is holding the last shard.
+鏡があれば、わしを百人に ふやせる！ すばらしい悪夢じゃろう？ || With that mirror I can make a hundred of me! A lovely nightmare, eh?
+一人でも多すぎるわ。ぜんぶ割ってあげる。 || Even one is too many. I'll shatter them all.
+分身たちの夜会 || Party of Doubles
+鏡のとびらが開いた。むこうで だれかが笑っている。 || The mirror door is open. Someone is laughing on the other side.
+おまえの影も、もう道化師さまの手下だ！ || Even your own shadow serves the Jester now!
+影も鏡も、うつすのは本当の心よ。返してもらうわ。 || Shadows and mirrors both show the true heart. I'm taking mine back.
+ひび割れた道化師 || The Cracked Jester
+鏡のなかの わたしが、今度は いっしょに笑った。 || This time, my reflection smiled together with me.
+ようこそ！ ここでは だれもが にせもの。キミの笑顔も ボクがもらうよ！ || Welcome! Everyone here is a fake. I'll be taking your smile, too!
+ひびだらけの笑顔ね。…いいわ、わたしが映してあげる。 || What a cracked smile. …Very well, let me reflect it for you.
+メロディ編 || Melody Story
+消えた歌声 || The Vanished Voice
+音のない朝 || A Morning Without Sound
+ライブは今夜。ぜったい中止になんかしない！ || The show is tonight. No way am I canceling it!
+会場のスピーカーがみんな静か。…わたしの歌まで消えかけてる！ || Every speaker in the hall is silent. …Even my song is fading away!
+音はぜんぶ吸い取った！ ライブは中止だ！ || We drained all the sound! The show is canceled!
+さびれた地下スタジオ || The Rundown Studio
+マイクは無事。ノイズは屋上から聞こえる。 || The mic is safe. That noise is coming from the rooftop.
+テープもマイクも、磁石でぜんぶ いただきだ！ || Tapes, mics, my magnets take it all!
+そのマイク、わたしの初めての相棒なの。返して！ || That mic was my very first partner. Give it back!
+屋上セッション || Rooftop Session
+ボルト「最高だ！ ノイズの出どころは発電所のほうだぜ」 || Volt: "Awesome! The noise is coming from the power plant."
+待ってたぜ！ おまえのテンポ、オレに見せてみな！ || I've been waiting! Show me that tempo of yours!
+いいわ、セッションね。最後まで ついてきて！ || Fine, a jam session. Try to keep up to the end!
+ビートをぬすむ者 || The Beat Thief
+ノイズキング…それが歌をけした犯人ね。 || Noise King… so that's who erased the songs.
+町の鼓動を集めて、ノイズキングさまに ささげるのだ！ || We gather the city's heartbeat for the Noise King!
+鼓動は だれかにあげるものじゃない。自分で鳴らすものよ。 || A heartbeat isn't something you hand over. You play it yourself.
+ヌルのリミックス || Null's Remix
+みんなの声が少しずつ もどってきてる！ || Everyone's voices are coming back, little by little!
+歌などむだな音じゃ。わしの雑音で 世界を そめてやる！ || Songs are useless sound. I'll paint the world with my static!
+むだな音なんて ひとつもない。ぜんぶ曲になるんだから！ || No sound is useless. Every one of them can become a song!
+前夜祭の乱入者 || Party Crashers
+リハーサルは終わり。さあ、本番よ。 || Rehearsal's over. Now for the real show.
+ステージごと もやして、静かな夜にしてやる！ || We'll burn down the stage and make it a quiet night!
+いい照明ね。ちょうど赤がほしかったの！ || Nice lighting. I was just looking for some red!
+雑音の王 || King of Static
+アンコールの声がやまない。…みんな、ありがとう！ || They won't stop calling for an encore. …Thank you, everyone!
+ザザ…歌ハ イラナイ。世界ハ 雑音ダケデ イイ…！ || KZZT… NO MORE SONGS. THE WORLD NEEDS ONLY STATIC…!
+じゃあ聞いて。あなたの雑音ごと、最高の一曲にしてあげる！ || Then listen. I'll turn even your static into the best song ever!
+ノイズキング || Noise King
+マンティス・クイーン || Mantis Queen
+クラックジェスター || Crack Jester
+雑音の王ノイズキング || Noise King, Lord of Static
+鎌の女王マンティス・クイーン || Mantis Queen of Scythes
+鏡の道化師クラックジェスター || Crack Jester of the Mirror
+メロディ || Melody
+パピヨン || Papillon
+ミラー || Mirror
+音の槍 || Sound Spear
+レイピア || Rapier
+鏡と短剣 || Mirror & Dagger
+音の変異。マイクスタンドの槍で戦う。続けて当てるほど攻撃が速くなり、くらうと元に戻る || Sound mutant with a mic-stand spear. Every hit in a row makes her attacks faster, but taking a hit resets it
+蝶の変異。レイピアで舞うように刺す。当てた相手は毒のりんぷんで、しばらくダメージが増え続ける || Butterfly mutant who thrusts a rapier as if dancing. Foes she hits keep taking damage for a while from poison scales
+鏡の変異。短剣と鏡の盾で戦う。ガード中や鏡の技の間は、飛んできた技をはね返す || Mirror mutant with a dagger and mirror shield. While guarding or using her mirror move, she reflects projectiles
+緋色のロックスター || Scarlet Rockstar
+白夜の女王蝶 || White Night Queen
+黒曜の鏡姫 || Obsidian Mirror Princess
+緋色のジャケットと金のスピーカー。奥義で炎のステージに巨大スピーカーを並べる || A scarlet jacket and golden speakers. Her ultimate lines up giant speakers on a blazing stage
+白い鎧と金の翅、羽飾りの冠。奥義で無数の光る蝶を呼ぶ || White armor, golden wings and a feathered crown. Her ultimate calls countless glowing butterflies
+黒曜石の鎧と金のふち、王冠の姫。奥義で金の鏡の国に閉じこめる || A crowned princess in gold-trimmed obsidian armor. Her ultimate traps foes in a golden mirror world
+プラントのストーリー7をクリア || Clear Plant Story 7
+アイスのストーリー7をクリア || Clear Ice Story 7
+ボルトのストーリー7をクリア || Clear Volt Story 7
+ミュータント・ライブ会場 || Mutant Live Hall
+夜光の温室 || Glowing Greenhouse
+鏡の迷宮 || Mirror Maze
+重低音スピーカー || Bass Speakers
+りんぷんの雨 || Scale Rain
+落ちる鏡 || Falling Mirrors
+ワン・ビート || One Beat
+ツー・ビート || Two Beat
+スピン・コーラス || Spin Chorus
+サビ・スラスト || Chorus Thrust
+ハイトーン || High Note
+ビート・ショット || Beat Shot
+音の壁 || Wall of Sound
+ドロップ・ザ・ベース || Drop the Bass
+クレッシェンド || Crescendo
+アンコール・ライブ || Encore Live
+ステージ・ダイブ || Stage Dive
+リズム・スライド || Rhythm Slide
+マイクすくい || Mic Sweep
+サラウンド || Surround
+ハイジャンプ・コール || High Jump Call
+フルーレ || Fleuret
+フルーレ・返し || Fleuret Return
+バタフライ・キス || Butterfly Kiss
+アゲハ・ランジュ || Swallowtail Lunge
+舞い上げ || Rising Dance
+りんぷんの蝶 || Scale Butterfly
+蝶のワルツ || Butterfly Waltz
+毒の花吹雪 || Poison Petal Storm
+羽化 || Emergence
+千の蝶の舞踏会 || Ball of a Thousand Butterflies
+モルフォ・ダイブ || Morpho Dive
+つま先ばらい || Toe Sweep
+ひざ折りランジュ || Kneeling Lunge
+りんぷんの輪 || Scale Ring
+花びら上げ || Petal Rise
+ミラー・カット || Mirror Cut
+返し刃 || Return Blade
+シールド・バッシュ || Shield Bash
+鏡わたり || Mirror Step
+プリズム・アッパー || Prism Upper
+かけらの矢 || Shard Arrow
+はね返しの鏡 || Reflecting Mirror
+万華鏡ブレイク || Kaleido Break
+鏡ぬけ || Mirror Escape
+鏡の国 || Mirror World
+ミラー・フォール || Mirror Fall
+かけらばらい || Shard Sweep
+すべる鏡 || Sliding Mirror
+破片の輪 || Ring of Shards
+鏡の塔 || Mirror Tower
+新しいミュータント登場！ || New Mutants Are Here!
+ストーリーをクリアすると、無料で仲間になるよ || Clear their story stages to unlock them for free
+ストーリーへ || Go to Story
+うたがってごめんね。犯人は谷の奥よ || Sorry for doubting you. The culprit is deep in the valley.
+鏡の国へ ようこそ。道化師より || Welcome to the mirror world. From, the Jester.
+失礼、本物ですね。道化師は夜の塔に入りました || My apologies, you're real. The Jester entered the night tower.
+最高だ！ ノイズの出どころは発電所のほうだぜ || Awesome! The noise is coming from the power plant.

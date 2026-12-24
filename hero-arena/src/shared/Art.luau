@@ -23,6 +23,9 @@ local Art = {
 		shadow = id(96295978542119),
 		chrono = id(126943233693126),
 		oni = id(136757582460353),
+		melody = "rbxassetid://105554159211474",
+		papillon = "rbxassetid://79830718415303",
+		mirror = "rbxassetid://133895067977363",
 		moon = id(120423977396947),
 		duck = id(125340528699115),
 		onigiri = id(112426984633536),
@@ -43,6 +46,9 @@ local Art = {
 		shadow = "rbxassetid://139988822445770",
 		chrono = "rbxassetid://92857858217196",
 		oni = "rbxassetid://132958469690898",
+		melody = "rbxassetid://111348891512540",
+		papillon = "rbxassetid://96682093079778",
+		mirror = "rbxassetid://136932867240590",
 	},
 	-- ストーリー編ごとの ロード画面（16:9、なければ Char を 大きく 出す）
 	Story = {
@@ -53,6 +59,9 @@ local Art = {
 		shadow = "rbxassetid://120674741919662",
 		chrono = "rbxassetid://103940056009071",
 		oni = "rbxassetid://95753465321599",
+		melody = "rbxassetid://119766411216331",
+		papillon = "rbxassetid://79070339492553",
+		mirror = "rbxassetid://96644119539154",
 		plant = "rbxassetid://101183821091843",
 		rock = "rbxassetid://98775446320246",
 		ice = "rbxassetid://120764300653751",
@@ -67,6 +76,9 @@ local Art = {
 		shadow = "rbxassetid://137214415158877",
 		chrono = "rbxassetid://127592748183884",
 		oni = "rbxassetid://94754859231144",
+		melody = "rbxassetid://139212115249686",
+		papillon = "rbxassetid://84556331121406",
+		mirror = "rbxassetid://111295988796052",
 		slime = "rbxassetid://122755327994471",
 		galaxy = "rbxassetid://102694280431286",
 		volt = "rbxassetid://125497971842121",
@@ -149,6 +161,9 @@ local Art = {
 			shadow = "rbxassetid://124467328752803",
 			chrono = "rbxassetid://123337156901463",
 			oni = "rbxassetid://88164337257902",
+			melody = "rbxassetid://125227644557940",
+			papillon = "rbxassetid://87900029357917",
+			mirror = "rbxassetid://99601568010636",
 		},
 		tutorial = {
 			"rbxassetid://110705704423220",
@@ -341,6 +356,7 @@ Art.Raid = {
 -- シーズンパス：背景と 限定アバターの 絵
 Art.PassBg = "rbxassetid://104395183685194"
 -- 3Dモデルの 顔（ストーリーの 敵。ボスは BossConfig.Face）
+Art.News = "rbxassetid://86336595754438" -- 大きな お知らせの 絵
 Art.Face3D = {
 	beast = "rbxassetid://88327362255208",
 	flame = "rbxassetid://129792125190194",
@@ -355,6 +371,9 @@ Art.Face3D = {
 	shadow = "rbxassetid://91522778919455",
 	chrono = "rbxassetid://136941613097862",
 	oni = "rbxassetid://99998814470675",
+	melody = "rbxassetid://86328211201636",
+	papillon = "rbxassetid://76006026122412",
+	mirror = "rbxassetid://115539366964546",
 }
 Art.SkinFace = { moon = "rbxassetid://111072281617147", duck = "rbxassetid://116036607152351", onigiri = "rbxassetid://114778615946929" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125", duck = "rbxassetid://107260689411696", onigiri = "rbxassetid://95249279991747" }
@@ -385,6 +404,9 @@ Art.Event = {
 Art.Evo = {
 	galaxy = "rbxassetid://124021506111156",
 	oni = "rbxassetid://75752421471471",
+	melody = "rbxassetid://71074057758967",
+	papillon = "rbxassetid://82028889691566",
+	mirror = "rbxassetid://134313764011997",
 	chrono = "rbxassetid://139281697626143",
 	shadow = "rbxassetid://83684335036067",
 	wind = "rbxassetid://133686028380781",

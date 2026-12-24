@@ -6,6 +6,7 @@ local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX: any = require(script.Parent:WaitForChild("RichFX"))
 require(script.Parent:WaitForChild("ClockFX"))
 require(script.Parent:WaitForChild("OniFX"))
+require(script.Parent:WaitForChild("HeroineFX")) -- メロディ・パピヨン・ミラーの ぶんは こちらに ある
 local H, K = MoveFX._h, MoveFX._r
 local V, A = Vector3.new, CFrame.Angles
 local rgb, rnd, rad = Color3.fromRGB, math.random, math.rad

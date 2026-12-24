@@ -346,6 +346,86 @@ StoryConfig.List = {
 		},
 	},
 	{
+		Id = "papillon",
+		Title = "パピヨン編",
+		Sub = "さなぎの森の約束",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 5, [7] = 10 },
+		Stages = {
+			{
+				Title = "眠らない温室",
+				Stage = "papillon",
+				Foes = { { Job = "plant", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "さなぎたちの光が弱いわ。だれかが夜を こわしているのね。" },
+					{ Who = "プラント兵", Text = "光る粉は高く売れる。ぜんぶ集めてしまえ！" },
+				},
+				Win = "この子たちが羽ばたくまで、わたしが守るわ。",
+			},
+			{
+				Title = "枯れた花の道",
+				Stage = "plant",
+				Foes = { { Job = "rock", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "花なんぞ ふみつぶして進めばいい。" },
+					{ Who = ME, Text = "花の痛みがわからない人に、この道は通れないわ。" },
+				},
+				Win = "鎌で切られたあと…。大きな虫のしわざね。",
+			},
+			{
+				Title = "森の番人",
+				Stage = "plant",
+				Foes = { { Job = "plant", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "プラント", Text = "止まって！ 毒の羽を持つあなたが、森を枯らした犯人？" },
+					{ Who = ME, Text = "ちがうわ。でも言葉より、剣で信じてもらいましょう。" },
+				},
+				Win = "プラント「うたがってごめんね。犯人は谷の奥よ」",
+			},
+			{
+				Title = "毒霧の谷",
+				Stage = "slime",
+				Foes = { { Job = "slime", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "スライム兵", Text = "ぷるる、この霧はぬけられないよ！" },
+					{ Who = ME, Text = "毒なら わたしのほうが くわしいの。ごめんなさいね。" },
+				},
+				Win = "霧がはれた。風の丘に羽音がする…。",
+			},
+			{
+				Title = "羽をよこせ",
+				Stage = "wind",
+				Foes = { { Job = "wind", Skill = 0.2, Stocks = 1 }, { Job = "plant", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "その羽の毒があれば、だれも わしに逆らえぬ！" },
+					{ Who = ME, Text = "これは守るための毒。あなたのような人には さわらせないわ。" },
+				},
+				Win = "さなぎの光が よんでいる。温室が あぶない！",
+			},
+			{
+				Title = "月下の舞踏会",
+				Stage = "shadow",
+				Foes = { { Job = "shadow", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "女王がお待ちだ。招待状のない者は 帰れ。" },
+					{ Who = ME, Text = "蝶に招待状は いらないわ。踊りましょう？" },
+				},
+				Win = "この羽音…カマキリの女王が 目をさましたのね。",
+			},
+			{
+				Title = "鎌の女王",
+				Stage = "papillon",
+				Foes = { { Job = "plant", Skill = 0.3, Stocks = 2, Boss = true, Model = "mantis" } },
+				Lines = {
+					{ Who = "マンティス・クイーン", Text = "おいしそうな光ね。さなぎも蝶も、ぜんぶ わたしの ごちそうよ。" },
+					{ Who = ME, Text = "いいえ。今夜この子たちは、空へ飛び立つの。" },
+				},
+				Win = "いっせいに羽がひらいた。…なんて きれいな夜。",
+			},
+		},
+	},
+	{
 		Id = "rock",
 		Title = "ロック編",
 		Sub = "心ある岩",
@@ -507,6 +587,86 @@ StoryConfig.List = {
 		},
 	},
 	{
+		Id = "mirror",
+		Title = "ミラー編",
+		Sub = "鏡の国の招待状",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 5, [7] = 10 },
+		Stages = {
+			{
+				Title = "ひとり多い迷宮",
+				Stage = "mirror",
+				Foes = { { Job = "ice", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "鏡のなかの わたしが、わたしより先に笑った。…だれ？" },
+					{ Who = "アイス兵", Text = "本物は どっちだ？ 見つける前に こおらせてやる！" },
+				},
+				Win = "手紙が一通。「鏡の国へ ようこそ。道化師より」",
+			},
+			{
+				Title = "さかさまの研究所",
+				Stage = "lab",
+				Foes = { { Job = "shadow", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "ここでは右が左、味方が敵だ！" },
+					{ Who = ME, Text = "そう。なら、あなたの攻撃も あなたに返るのね。" },
+				},
+				Win = "ぬすまれた鏡のかけらを見つけた。のこりは四つ。",
+			},
+			{
+				Title = "氷の合わせ鏡",
+				Stage = "ice",
+				Foes = { { Job = "ice", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "アイス", Text = "鏡から出てくる にせものは、もう見あきました。あなたもですか？" },
+					{ Who = ME, Text = "たしかめてみて。にせものに この盾は使えないわ。" },
+				},
+				Win = "アイス「失礼、本物ですね。道化師は夜の塔に入りました」",
+			},
+			{
+				Title = "星をうつす床",
+				Stage = "galaxy",
+				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "ボルト兵", Text = "この速さが 鏡にうつるかな！？" },
+					{ Who = ME, Text = "光より速いなら ほめてあげる。" },
+				},
+				Win = "かけらは あと二つ。…だれかが見ている。",
+			},
+			{
+				Title = "にせもの工場",
+				Stage = "mine",
+				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 }, { Job = "ice", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "鏡があれば、わしを百人に ふやせる！ すばらしい悪夢じゃろう？" },
+					{ Who = ME, Text = "一人でも多すぎるわ。ぜんぶ割ってあげる。" },
+				},
+				Win = "最後のかけらは、道化師が持っている。",
+			},
+			{
+				Title = "分身たちの夜会",
+				Stage = "shadow",
+				Foes = { { Job = "shadow", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "おまえの影も、もう道化師さまの手下だ！" },
+					{ Who = ME, Text = "影も鏡も、うつすのは本当の心よ。返してもらうわ。" },
+				},
+				Win = "鏡のとびらが開いた。むこうで だれかが笑っている。",
+			},
+			{
+				Title = "ひび割れた道化師",
+				Stage = "mirror",
+				Foes = { { Job = "mirror", Skill = 0.3, Stocks = 2, Boss = true, Model = "jester" } },
+				Lines = {
+					{ Who = "クラックジェスター", Text = "ようこそ！ ここでは だれもが にせもの。キミの笑顔も ボクがもらうよ！" },
+					{ Who = ME, Text = "ひびだらけの笑顔ね。…いいわ、わたしが映してあげる。" },
+				},
+				Win = "鏡のなかの わたしが、今度は いっしょに笑った。",
+			},
+		},
+	},
+	{
 		Id = "volt",
 		Title = "ボルト編",
 		Sub = "最速のいなずま",
@@ -583,6 +743,86 @@ StoryConfig.List = {
 					{ Who = ME, Text = "じゃあ おれが追いついて、ビーストを取り返す！" },
 				},
 				Win = "ビースト「はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！」",
+			},
+		},
+	},
+	{
+		Id = "melody",
+		Title = "メロディ編",
+		Sub = "消えた歌声",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 5, [7] = 10 },
+		Stages = {
+			{
+				Title = "音のない朝",
+				Stage = "melody",
+				Foes = { { Job = "volt", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "会場のスピーカーがみんな静か。…わたしの歌まで消えかけてる！" },
+					{ Who = "ボルト兵", Text = "音はぜんぶ吸い取った！ ライブは中止だ！" },
+				},
+				Win = "ライブは今夜。ぜったい中止になんかしない！",
+			},
+			{
+				Title = "さびれた地下スタジオ",
+				Stage = "lab",
+				Foes = { { Job = "magnet", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "テープもマイクも、磁石でぜんぶ いただきだ！" },
+					{ Who = ME, Text = "そのマイク、わたしの初めての相棒なの。返して！" },
+				},
+				Win = "マイクは無事。ノイズは屋上から聞こえる。",
+			},
+			{
+				Title = "屋上セッション",
+				Stage = "roof",
+				Foes = { { Job = "volt", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "ボルト", Text = "待ってたぜ！ おまえのテンポ、オレに見せてみな！" },
+					{ Who = ME, Text = "いいわ、セッションね。最後まで ついてきて！" },
+				},
+				Win = "ボルト「最高だ！ ノイズの出どころは発電所のほうだぜ」",
+			},
+			{
+				Title = "ビートをぬすむ者",
+				Stage = "volt",
+				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "町の鼓動を集めて、ノイズキングさまに ささげるのだ！" },
+					{ Who = ME, Text = "鼓動は だれかにあげるものじゃない。自分で鳴らすものよ。" },
+				},
+				Win = "ノイズキング…それが歌をけした犯人ね。",
+			},
+			{
+				Title = "ヌルのリミックス",
+				Stage = "magnet",
+				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 }, { Job = "beast", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "歌などむだな音じゃ。わしの雑音で 世界を そめてやる！" },
+					{ Who = ME, Text = "むだな音なんて ひとつもない。ぜんぶ曲になるんだから！" },
+				},
+				Win = "みんなの声が少しずつ もどってきてる！",
+			},
+			{
+				Title = "前夜祭の乱入者",
+				Stage = "flame",
+				Foes = { { Job = "flame", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "フレイム兵", Text = "ステージごと もやして、静かな夜にしてやる！" },
+					{ Who = ME, Text = "いい照明ね。ちょうど赤がほしかったの！" },
+				},
+				Win = "リハーサルは終わり。さあ、本番よ。",
+			},
+			{
+				Title = "雑音の王",
+				Stage = "melody",
+				Foes = { { Job = "melody", Skill = 0.3, Stocks = 2, Boss = true, Model = "noiseking" } },
+				Lines = {
+					{ Who = "ノイズキング", Text = "ザザ…歌ハ イラナイ。世界ハ 雑音ダケデ イイ…！" },
+					{ Who = ME, Text = "じゃあ聞いて。あなたの雑音ごと、最高の一曲にしてあげる！" },
+				},
+				Win = "アンコールの声がやまない。…みんな、ありがとう！",
 			},
 		},
 	},

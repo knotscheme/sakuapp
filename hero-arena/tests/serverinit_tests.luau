@@ -107,7 +107,7 @@ do
 	local n, nj = 0, 0
 	for _ in prof.OwnedEvo do n += 1 end
 	for _ in prof.OwnedJobs do nj += 1 end
-	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "gift opens all good" or "FAIL gift opens all", n, nj)
+	log((not bad.ok and none and res.ok and n == #JobConfig.List and nj == #JobConfig.List and prof.Skins.moon and prof.Skins.moong) and "gift opens all good" or "FAIL gift opens all", n, nj)
 	-- 管理者は 見た目そうびも ぜんぶ（プレゼントの 人は キャラと アバターだけ）
 	do
 		local g0 = prof.Gacha
@@ -150,7 +150,7 @@ do
 		f.arena = arena
 		log((j1 == "beast" and e1 and not e2 and j3 == "flame" and e4 and full and e5) and "practice look good" or "FAIL practice look", j1, e1, e2, j3, e4, full, e5)
 	end
-	log(n == 13 and "owner avatars good" or "FAIL owner avatars", n)
+	log(n == #JobConfig.List and "owner avatars good" or "FAIL owner avatars", n)
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end
 -- 管理者の イベント：雨＋クラブ・巨大化・攻撃で コイン

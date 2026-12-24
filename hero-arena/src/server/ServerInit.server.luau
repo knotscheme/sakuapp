@@ -1902,6 +1902,14 @@ net:on("OfferSeen", function(plr)
 	end
 	return { ok = p ~= nil }
 end)
+net:on("NewsSeen", function(plr)
+	local p = data:get(plr)
+	if p and p.Offer.News ~= require(Shared.Config.OfferConfig).News then
+		p.Offer.News = require(Shared.Config.OfferConfig).News
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
+end)
 
 -- オープニングを さいごまで 見た（スキップも ふくむ）
 net:on("IntroDone", function(plr)

@@ -300,7 +300,7 @@ local function raidGate(f: Folder, base: Vector3)
 end
 
 -- ストーリーの 扉（金わくの 門。看板は ストーリーの 絵が じゅんばんに かわる）
-local STORY_ART = { "beast", "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono", "oni" }
+local STORY_ART = { "beast", "flame", "magnet", "plant", "papillon", "rock", "ice", "mirror", "volt", "melody", "slime", "wind", "galaxy", "shadow", "chrono", "oni" }
 local StoryConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("StoryConfig"))
 if StoryConfig.canPlay(StoryConfig.get("moon"), {}) then
 	table.insert(STORY_ART, 1, "moon") -- シーズンの 章は さいしょに 出す

@@ -566,6 +566,8 @@ do
 	ui.pass:refresh()
 	ui.offer:refresh()
 end
+--@news
+ui:open(ui.news.win)
 --@offer
 ui.offer:open()
 --@avatarduck

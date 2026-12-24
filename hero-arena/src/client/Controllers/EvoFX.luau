@@ -12,6 +12,7 @@ local task = Theme.task
 local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
+local Heroine: any = require(script.Parent:WaitForChild("HeroineFX"))
 local H, K = MoveFX._h, MoveFX._r
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local WHITE, NEON = Color3.new(1, 1, 1), Enum.Material.Neon
@@ -725,7 +726,10 @@ function Evo.swing(m: Model?, job: string, key: string, mv: any, f: number, b: V
 end
 
 -- 巨大な 分身の 色（月や 太陽の まえで シルエットに なる こい色。テーマで かわる まえの 色）
-local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30) }
+for job, fn in Heroine.HITS do
+	HITS[job] = fn
+end
+local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30), melody = rgb(255, 90, 40), papillon = rgb(120, 220, 230), mirror = rgb(255, 200, 80) }
 -- 奥義の はじまり：うしろに 巨大な すがたが うかぶ
 function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 	local skin = Theme.now() or "moon"
@@ -884,6 +888,12 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 			K.oniTomoe(g + V(f * 5, 0.5, 1), 15, 1, { tilt = A(math.rad(-74), 0, 0), turn = 200 })
 			K.toss(g + V(f * 4, 3, 0.5), 34, 0.6, rgb(255, 122, 36), NEON, 22, 16, 1.1, BALL)
 		end)
+	elseif Heroine.HITS[job] then
+		-- 巨大な すがたが うしろに 立つ（メロディ・パピヨン・ミラー）
+		spirit(job .. "2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.1, SHADE[job], function(u)
+			return chop(u), 50
+		end)
+		task.delay(0.2, Heroine.evoFin, job, b, f)
 	elseif job == "chrono" then
 		-- 巨大な 時の皇帝が 針を ふりおろす
 		spirit("chrono2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.0, SHADE.chrono, function(u)

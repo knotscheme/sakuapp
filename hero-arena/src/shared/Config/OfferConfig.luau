@@ -8,13 +8,17 @@ OfferConfig.Price = 10 -- 見せる ため だけ（ほんとうの 値段は Ro
 OfferConfig.Time = 3 * 86400
 OfferConfig.Back = 10 -- もう もっている ときに 買った 人へ、かわりの ダイヤ
 
+OfferConfig.News = 1 -- 大きな お知らせの 番号（あたらしく したら 1つ ふやす）
+OfferConfig.NewJobs = { "papillon", "melody", "mirror" } -- 絵の 並び
+
 -- まえから いる 人は -1（たいしょうがい）、0＝これから はじまる
 function OfferConfig.migrate(raw: any, old: boolean): any
 	local at = typeof(raw) == "table" and raw.At
+	local news = typeof(raw) == "table" and typeof(raw.News) == "number" and raw.News == raw.News and math.clamp(math.floor(raw.News), 0, 999) or old and 0 or OfferConfig.News -- はじめての 人には 出さない
 	if typeof(at) ~= "number" or at ~= at then
-		return { At = old and -1 or 0, Seen = false }
+		return { At = old and -1 or 0, Seen = false, News = news }
 	end
-	return { At = math.floor(math.clamp(at, -1, 1e11)), Seen = raw.Seen == true }
+	return { At = math.floor(math.clamp(at, -1, 1e11)), Seen = raw.Seen == true, News = news }
 end
 
 -- のこりの 秒。0＝買えない（時間切れ・もっている・まえから いる 人）

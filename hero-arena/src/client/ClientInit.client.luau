@@ -393,6 +393,9 @@ function ctx:giftEvo(id: string, uid: string)
 	end
 	return res
 end
+function ctx:newsSeen()
+	return net:invoke("NewsSeen")
+end
 function ctx:offerSeen()
 	return net:invoke("OfferSeen")
 end

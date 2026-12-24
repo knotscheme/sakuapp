@@ -25,6 +25,7 @@ local RichFX = require(script.Parent:WaitForChild("RichFX"))
 local LowFX: any = require(script.Parent:WaitForChild("LowFX"))
 local UltShow = require(script.Parent:WaitForChild("UltShow"))
 local DuckFX: any = require(script.Parent:WaitForChild("DuckFX"))
+local Heroine: any = require(script.Parent:WaitForChild("HeroineFX"))
 local RiceFX: any = require(script.Parent:WaitForChild("RiceFX"))
 -- 着ぐるみの 限定アバター：わざの 見た目と 音を まるごと いれかえる
 local SUIT: { [string]: any } = { duck = DuckFX, onigiri = RiceFX }
@@ -281,9 +282,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self:play("charge", 1.35, 0.7)
 		end
 	elseif elem and not isUlt then
-		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw", clock = "claw", oni = "swing" })[elem] or "swing"
+		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw", clock = "claw", oni = "swing", melody = "punchSwing", papillon = "swing", mirror = "glass" })[elem] or "swing"
 		task.delay(delayT * 0.6, function()
-			self:play(snd, 0.9 + math.random() * 0.2, 0.8)
+			self:play(snd, 0.9 + math.random() * 0.2, snd == "glass" and 0.35 or 0.8)
 			if mv.Heavy and (elem == "rock" or elem == "oni") then
 				self:play("boom", 1.2, 0.5)
 			end
@@ -291,7 +292,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	elseif isUlt then
 		self:play("charge", 1, 1)
 		task.delay(delayT * 0.9, function()
-			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom", cosmic = "zap", shadow = "claw", clock = "claw", oni = "boom" })[elem or job] or "fire"
+			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom", cosmic = "zap", shadow = "claw", clock = "claw", oni = "boom", melody = "boom", papillon = "swing", mirror = "glass" })[elem or job] or "fire"
 			self:play(u, 0.8, 1.2)
 			self:play("bigBoom", 1, 0.9)
 		end)
@@ -438,7 +439,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						end
 						self:play((mv.Fx == "beastUlt" or elem == "shadow") and "claw" or (i % 2 == 0 and "punchSwing" or "swing"), 0.9 + i * 0.06, 0.7)
 						if ud then
-							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom", chrono = "click", oni = "boom" })[job] or "swing", 0.9 + i * 0.05, 0.5)
+							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom", chrono = "click", oni = "boom", melody = "boom", mirror = "glass" })[job] or "swing", 0.9 + i * 0.05, 0.5)
 						end
 						self.shake = math.max(self.shake, 0.3 + i * 0.06)
 						return
@@ -1581,6 +1582,10 @@ function FX:proj(info: any)
 		p.Transparency = 0.1
 		p.Parent = self.folder
 		local el = jc and jc.Elem
+		if info.turn then -- ミラーが はね返した
+			Heroine.reflect(info.pos + Theme.back(), info.vel.X >= 0 and 1 or -1)
+			self:play("glass", 1.3, 0.8)
+		end
 		if Theme.now() == "onigiri" then
 			self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3, job = info.job, r = info.r, rice = true }
 			RiceFX.proj(p, info)

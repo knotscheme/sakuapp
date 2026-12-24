@@ -1347,7 +1347,8 @@ do
 					got[d.Name] = (d.Size.X + d.Size.Z) / 2
 				end
 			end
-			check("full body limbs " .. j.Id, (got.RightHand or 0) > 1 and (got.RightFoot or 0) > 1 and got.RightHand < 1.7 and got.RightFoot < 1.7, tostring(got.RightHand) .. " " .. tostring(got.RightFoot))
+			local min = ({ melody = 0.45, papillon = 0.45, mirror = 0.45 })[j.Id] or 1 -- ほっそりした 3人は 小さめ
+			check("full body limbs " .. j.Id, (got.RightHand or 0) > min and (got.RightFoot or 0) > min and got.RightHand < 1.7 and got.RightFoot < 1.7, tostring(got.RightHand) .. " " .. tostring(got.RightFoot))
 			r:Destroy()
 		end
 	end
@@ -2325,6 +2326,7 @@ do
 		OC.Id = 777
 		local newP, oldP = DS.migrate(nil), DS.migrate({ Coins = 5 })
 		check("offer starts for new only", newP.Offer.At == 0 and oldP.Offer.At == -1 and OC.left(oldP, 100) == 0)
+		check("news for old players only", oldP.Offer.News == 0 and newP.Offer.News == OC.News and DS.migrate({ Offer = { At = -1, News = 1 } }).Offer.News == 1)
 		newP.Offer.At = 1000
 		check("offer 3 days", OC.left(newP, 1000) == 259200 and OC.left(newP, 1000 + 259199) == 1 and OC.left(newP, 1000 + 259200) == 0 and OC.clock(259199) == "71:59:59")
 		check("offer kept in save", DS.migrate({ Offer = { At = 1000, Seen = true } }).Offer.Seen == true and DS.migrate({ Offer = { At = 1000 } }).Offer.At == 1000)

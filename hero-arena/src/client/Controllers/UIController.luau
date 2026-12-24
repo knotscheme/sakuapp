@@ -191,6 +191,7 @@ function UI.new(ctx: any)
 	self.mastery = MasteryUI.new(self)
 	self.pass = PassUI.new(self)
 	self.offer = OfferUI.new(self)
+	self.news = require(script.Parent:WaitForChild("NewsUI")).new(self)
 	self.dailyWin = self.daily.win
 	self.event = EventUI.new(self)
 	self.raid = RaidUI.new(self)
@@ -826,7 +827,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.offer and self.offer.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.offer and self.offer.win, self.news and self.news.win } do
 		if w then
 			w.Visible = false
 		end

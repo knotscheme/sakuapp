@@ -1194,6 +1194,22 @@ if ui then
 		assert(p.Size.X.Offset == 66 and a.Size.X.Offset == 66 and b.Size.X.Offset == 66, "same width")
 		assert(b.Position.Y.Offset - a.Position.Y.Offset == a.Position.Y.Offset - p.Position.Y.Offset, "same gap")
 	end)
+	try("new mutant news", function()
+		local OC = require(Shared.Config.OfferConfig)
+		local N, pr = ui.news, ui.ctx.state.profile
+		local keep = table.clone(pr)
+		ui:setMode("lobby"); ui:setMyRoom(nil); ui:closeAll()
+		pr.Offer = { At = -1, Seen = true, News = OC.News }
+		for _ = 1, 6 do N:tick() end
+		assert(not N.win.Visible, "seen people get nothing")
+		pr.Offer = { At = -1, Seen = true, News = 0 }
+		for _ = 1, 6 do N:tick() end
+		assert(N.win.Visible and pr.Offer.News == OC.News, "opens once")
+		ui:closeAll()
+		for _ = 1, 6 do N:tick() end
+		assert(not N.win.Visible, "only once")
+		table.clear(pr); for k, v in keep do pr[k] = v end
+	end)
 	try("beginner offer", function()
 		local OC = require(Shared.Config.OfferConfig)
 		local O, pr, id0 = ui.offer, ui.ctx.state.profile, OC.Id

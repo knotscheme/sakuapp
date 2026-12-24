@@ -16,7 +16,7 @@ local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local WHITE = Color3.new(1, 1, 1)
 local PI, rnd = math.pi, math.random
 local SETS = {} :: { Instance }
-for _, k in { { "HazardMeshes", "hazards" }, { "ItemFxMeshes", "itemfx" } } do
+for _, k in { { "HazardMeshes", "hazards" }, { "ItemFxMeshes", "itemfx" }, { "FxMeshes", "melodyfx" }, { "FxMeshes", "papillonfx" }, { "FxMeshes", "mirrorfx" } } do
 	local f = Shared:FindFirstChild(k[1])
 	local g = f and f:FindFirstChild(k[2])
 	if g then
@@ -436,7 +436,7 @@ local function fallers(name: string, k: number, o: any)
 					sq = 1 - math.exp(-a * 12) * math.cos(a * 34) * (o.squash or 0)
 				end
 				local gone = math.clamp((a - (o.stay or 0.35)) / 0.3, 0, 1)
-				local cf = CN(q.g + V(0, y * 1 + (o.up or 0) * k, 0))
+				local cf = CN(q.g + V(0, y * 1 + (o.up or 0) * k, 0)) * A(0, o.face and PI or 0, 0)
 				if o.spin and a < 0 then
 					cf *= A(t * 7 + q.r, t * 5, 0)
 				elseif o.tilt then
@@ -492,6 +492,49 @@ end, boom = function(g, _h)
 		K.tongue(g + V(i * 0.8, 0.2, 0.2), V(i * 1.6, 3.4 - math.abs(i) * 0.8, 0), 1.5, K.FIRE[3 + math.abs(i) % 2], 0.35, 0)
 	end
 end })
+-- ライブ会場：つり下げた 巨大スピーカーが ズドン
+MAKE.melody = fallers("Speaker", 1.9, { neon = "Speaker_N", face = true, up = 1.7, sound = "bigBoom", vol = 1.1, lift = true, stay = 0.9, z = -1, squash = 0.06, boom = function(g, h)
+	for i = 0, 2 do
+		wave(g + V(0, 0.3 + i * 0.7, 0), i == 1 and WHITE or h.col, 7 - i * 1.4, 0.5, i * 0.07)
+	end
+end })
+-- 鏡の迷宮：天井の 鏡が 落ちて くだける
+MAKE.mirror = fallers("Shield", 3.6, { face = true, up = 0.62, tilt = 0.12, sound = "glass", pitch = 0.9, vol = 1.3, stay = 0.1, rock = false, boom = function(g, h)
+	bitsOf("Shard", g + V(0, 1.6, 0), nil, 12, 1.1, 14, 19, 0.75)
+	bitsOf("Chip_N", g + V(0, 1.2, 0), h.col, 6, 0.5, 11, 15, 0.6)
+end })
+-- 夜光の温室：毒の りんぷんが カーテンの ように ふる
+function MAKE.papillon(h)
+	local c, hit, nextT = h.c, false, 0
+	return function(t)
+		local on = t >= h.warn - 0.25 and t < h.warn + (c.T or 0.4)
+		if t >= nextT and (on or t < h.warn) then
+			nextT = t + (on and 0.03 or 0.14)
+			for _, x in h.xs do
+				local g = h.pos + V(x, 0, 0)
+				local dx, z, a = (rnd() * 2 - 1) * c.R, -0.5 - rnd() * 1.4, rnd() * 6
+				if on then
+					add("Chip_N", rnd() < 0.3 and WHITE or h.col, 0.5, 0, function(u)
+						return CN(g + V(dx + math.sin(a + u * 9) * 0.4, 17 * (1 - u), z)) * A(a, u * 9, 0), 0.4 * (1 - 0.5 * u), 0.1
+					end)
+				end
+				if rnd() < (on and 0.3 or 0.5) then
+					local flip = rnd() < 0.5 and 1 or -1
+					add("Fly", nil, 0.9, 0, function(u, q)
+						return CN(g + V(dx + flip * u * 2, on and 13 * (1 - u) or 0.6 + u * 3, z)) * A(-0.2, 0, flip * 0.4), V(0.7 * (0.35 + 0.65 * math.abs(math.cos(q * 17))), 0.7, 0.7) * math.min(1, (1 - u) * 4), 0
+					end)
+				end
+			end
+		end
+		if t >= h.warn and not hit then
+			hit = true
+			play("swing", 0.6, 1.2)
+			for _, x in h.xs do
+				wave(h.pos + V(x, 0.3, 0), h.col, c.R * 1.5, 0.5)
+			end
+		end
+	end
+end
 -- 発電所：空から 落雷
 function MAKE.volt(h)
 	local c, hit, nextZ = h.c, false, 0

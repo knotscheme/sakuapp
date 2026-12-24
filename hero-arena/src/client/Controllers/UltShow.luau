@@ -16,6 +16,7 @@ local _ = require(script.Parent:WaitForChild("RichFX"))
 local _ = require(script.Parent:WaitForChild("ClockFX"))
 require(script.Parent:WaitForChild("OniFX"))
 require(script.Parent:WaitForChild("LowFX"))
+local Heroine: any = require(script.Parent:WaitForChild("HeroineFX"))
 local H, K = MoveFX._h, MoveFX._r
 local part, fade, disc, halo, impactStar, dust, sparks, chunks = H.part, H.fade, H.disc, H.halo, H.impactStar, H.dust, H.sparks, H.chunks
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -668,6 +669,9 @@ function Show.fin(fx: string, m: Model?, b: Vector3, f: number, onBlast: (() -> 
 			onBlast()
 		end
 	end)
+end
+for fx, s in Heroine.SHOW do
+	T[fx], C[fx] = s, Heroine.COLORS[fx]
 end
 Show.TYPES = T
 Show.COLORS = C

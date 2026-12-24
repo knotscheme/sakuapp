@@ -30,6 +30,9 @@ ThemeStages.LOOK = {
 	shadow = { top = rgb(96, 66, 56), topMat = M.WoodPlanks, trim = rgb(170, 80, 255), under = rgb(48, 40, 56), underMat = M.Slate, soft = rgb(60, 48, 78), softMat = M.WoodPlanks, sky = { rgb(12, 8, 28), rgb(46, 24, 78), rgb(22, 14, 38) }, fx = { rgb(190, 110, 255) }, rise = 1.5, skin = "roof" },
 	chrono = { top = rgb(206, 196, 176), topMat = M.Marble, trim = rgb(90, 225, 255), under = rgb(120, 92, 54), underMat = M.Metal, soft = rgb(214, 168, 84), softMat = M.Metal, sky = { rgb(16, 26, 58), rgb(50, 92, 150), rgb(190, 160, 110) }, fx = { rgb(150, 240, 255), rgb(255, 215, 130) }, rise = 1, skin = "steel" },
 	oni = { top = rgb(92, 78, 74), topMat = M.Slate, trim = rgb(255, 96, 40), under = rgb(62, 50, 54), underMat = M.Rock, soft = rgb(186, 48, 40), softMat = M.WoodPlanks, sky = { rgb(14, 12, 26), rgb(70, 24, 38), rgb(40, 20, 30) }, fx = { rgb(255, 170, 70), rgb(255, 80, 30) }, rise = 3, skin = "rock" },
+	melody = { top = rgb(44, 48, 66), topMat = M.DiamondPlate, trim = rgb(84, 226, 255), under = rgb(30, 32, 46), underMat = M.Metal, soft = rgb(60, 66, 92), softMat = M.DiamondPlate, sky = { rgb(8, 12, 40), rgb(26, 60, 130), rgb(18, 24, 56) }, fx = { rgb(110, 230, 255), rgb(255, 190, 90) }, rise = 2, skin = "steel" },
+	papillon = { top = rgb(58, 96, 92), topMat = M.Grass, trim = rgb(170, 110, 255), under = rgb(52, 46, 74), underMat = M.Slate, soft = rgb(84, 66, 128), softMat = M.LeafyGrass, sky = { rgb(14, 12, 44), rgb(56, 40, 110), rgb(24, 70, 84) }, fx = { rgb(190, 140, 255), rgb(120, 250, 230) }, rise = 1.5, skin = "leaf" },
+	mirror = { top = rgb(176, 196, 220), topMat = M.Marble, trim = rgb(150, 225, 255), under = rgb(98, 110, 146), underMat = M.Slate, soft = rgb(206, 226, 244), softMat = M.Glass, sky = { rgb(14, 18, 44), rgb(60, 84, 140), rgb(130, 160, 206) }, fx = { rgb(230, 245, 255), rgb(150, 220, 255) }, rise = 1, skin = "ice" },
 	moon = { top = rgb(66, 72, 98), topMat = M.Slate, trim = rgb(150, 205, 255), under = rgb(44, 40, 52), underMat = M.Slate, soft = rgb(62, 68, 94), softMat = M.Slate, sky = { rgb(6, 12, 30), rgb(22, 44, 88), rgb(46, 78, 124) }, fx = { rgb(120, 200, 255), rgb(210, 235, 255) }, rise = 1.5, skin = "roof" },
 	-- 着ぐるみの ステージ
 	duck = { top = rgb(134, 154, 82), topMat = M.Grass, trim = rgb(255, 206, 84), under = rgb(134, 96, 62), underMat = M.Ground, soft = rgb(214, 172, 88), softMat = M.WoodPlanks, sky = { rgb(74, 150, 214), rgb(140, 200, 232), rgb(226, 232, 206) }, fx = { rgb(255, 244, 190), rgb(255, 255, 255) }, rise = -1.5, skin = "nest" },
@@ -516,6 +519,72 @@ THEME.oni = function(f, c, L, W)
 		part(f, "ToriiBar", V(21, 1.8, 2), CN(o + V(0, 20, 0)), VERM, M.Wood)
 	end
 	part(f, "RedMoon", V(1, 34, 34), CN(c + V(0, 46, -72)) * R(0, 90, 0), rgb(255, 92, 78), M.Neon, Enum.PartType.Cylinder).Transparency = 0.1
+end
+
+-- ライブ会場：左右に つんだ スピーカーと 照明の ならぶ 骨組み
+THEME.melody = function(f, c, L, W)
+	for _, s in { -1, 1 } do
+		local o = c + V(s * (W / 2 + 14), -14, -30)
+		for i = 0, 2 do
+			part(f, "Speaker", V(18, 15, 10), CN(o + V(0, 8 + i * 16, 0)), rgb(26, 28, 38), M.Metal)
+			part(f, "Cone", V(1, 11, 11), CN(o + V(0, 8 + i * 16, 5.2)) * R(0, 90, 0), rgb(60, 66, 84), M.Metal, Enum.PartType.Cylinder)
+			part(f, "ConeRing", V(1, 5, 5), CN(o + V(0, 8 + i * 16, 5.8)) * R(0, 90, 0), L.trim, M.Neon, Enum.PartType.Cylinder)
+		end
+	end
+	for _, y in { 58, 64 } do
+		rod(f, "Truss", c + V(-60, y, -40), c + V(60, y, -40), 1.6, rgb(120, 126, 146), M.Metal)
+	end
+	for i = -4, 4 do
+		rod(f, "TrussBar", c + V(i * 13, 58, -40), c + V(i * 13 + 6, 64, -40), 1, rgb(120, 126, 146), M.Metal)
+		local lamp = part(f, "Lamp", V(4, 4, 4), CN(c + V(i * 13, 54, -39)), i % 2 == 0 and L.trim or rgb(255, 170, 70), M.Neon, Enum.PartType.Ball)
+		if i % 4 == 0 then
+			light(lamp, L.trim, 40)
+		end
+	end
+	for i = -9, 9 do
+		local h = 8 + math.abs(math.sin(i * 1.7)) * 20
+		part(f, "Bar", V(4, h, 1), CN(c + V(i * 6, h / 2 - 4, -58)), i % 2 == 0 and L.trim or rgb(50, 110, 230), M.Neon).Transparency = 0.35
+	end
+end
+
+-- 夜光の温室：ガラスの 屋根と 光る 花
+THEME.papillon = function(f, c, L, W)
+	ring(f, "Dome", CN(c + V(0, 4, -58)), 58, 1.8, rgb(120, 130, 170), M.Metal, 18, 0, 180)
+	ring(f, "Dome", CN(c + V(0, 4, -58)), 36, 1.4, rgb(120, 130, 170), M.Metal, 14, 0, 180)
+	for i = 0, 6 do
+		local a = math.rad(i * 30)
+		rod(f, "DomeRib", c + V(0, 4, -58.5), c + V(math.cos(a) * 58, 4 + math.sin(a) * 58, -58.5), 1, rgb(120, 130, 170), M.Metal)
+	end
+	for i, x in { -46, -34, 34, 46, -58, 58 } do
+		local h = 10 + i % 3 * 6
+		pole(f, "Stem", c + V(x, -16, -32 - i % 2 * 6), h + 12, 1.6, rgb(50, 120, 96), M.Grass)
+		local top = c + V(x, h - 3, -32 - i % 2 * 6)
+		for k = 0, 4 do
+			local a = math.rad(k * 72)
+			ball(f, "Petal", top + V(math.cos(a) * 3.4, math.sin(a) * 3.4, 0), 4.6, i % 2 == 0 and rgb(150, 90, 240) or rgb(70, 200, 200), M.Neon).Transparency = 0.25
+		end
+		local core = ball(f, "Core", top + V(0, 0, 1.6), 3.6, rgb(240, 230, 255), M.Neon)
+		if i <= 4 then
+			light(core, L.trim, 28)
+		end
+	end
+end
+
+-- 鏡の迷宮：大きな 鏡が ならぶ 回廊
+THEME.mirror = function(f, c, L, W)
+	for i = -3, 3 do
+		local x, h = i * 24, 52 - math.abs(i) * 5
+		local at = CN(c + V(x, h / 2 - 12, -52 + math.abs(i) * 4)) * R(0, i * -9, 0)
+		part(f, "Frame", V(18, h, 2), at, rgb(190, 200, 222), M.Metal)
+		part(f, "Glass", V(14, h - 4, 0.6), at * CN(0, 0, 1.2), rgb(120, 160, 214), M.Glass).Reflectance = 0.35
+		part(f, "Shine", V(1.4, h - 10, 0.3), at * CN(-3, 0, 1.6) * R(0, 0, -8), rgb(230, 246, 255), M.Neon).Transparency = 0.4
+		gem(f, c + V(x, h - 12, -50 + math.abs(i) * 4), CFrame.identity, 6, 3, L.trim)
+	end
+	for _, s in { -1, 1 } do
+		for i = 0, 4 do
+			gem(f, c + V(s * (W / 2 + 10 + i * 5), -14 + i * 3, -24 - i * 4), R(0, i * 40, s * -(8 + i * 5)), 16 + i * 3, 4, L.soft)
+		end
+	end
 end
 
 -- 満月の 城：絵が ない ときの かざり（大きな 満月と 左右の 天守）
