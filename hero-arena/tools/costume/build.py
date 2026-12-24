@@ -3,16 +3,27 @@
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri
+import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri, girls
 evo.EVO.update(evo2.EVO2)
-chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI)
+chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
 
 
 # ---------------------------------------------------------------- しつかん
+def facemat(kind):
+    '''正面から 顔の 絵を うつす（よこ・うしろは はだの 色）。girlface.py の 絵'''
+    import girlface
+    k = kind[5:]; f = f'{out}/face_{k}.png'; girlface.draw(f, girlface.FACES[k]); m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    # 頂点の 色に 絵の いち（x, y）と 正面の つよさ を 入れて ある
+    a = N.new('ShaderNodeAttribute'); a.attribute_name = 'Col'; sp = N.new('ShaderNodeSeparateColor'); L.new(a.outputs[0], sp.inputs[0]); cb = N.new('ShaderNodeCombineXYZ'); L.new(sp.outputs[0], cb.inputs[0]); L.new(sp.outputs[1], cb.inputs[1])
+    t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f); t.extension = 'EXTEND'; t.interpolation = 'Cubic'; L.new(cb.outputs[0], t.inputs[0]); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs[0]); mx.inputs[6].default_value = (*rgb('fad0b8'), 1); L.new(t.outputs[0], mx.inputs[7])
+    em = N.new('ShaderNodeEmission'); L.new(mx.outputs[2], em.inputs[0]); o = N.new('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); return m
+
+
 def material(kind):
+    if kind.startswith('face:'): return facemat(kind)
     m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     def n(t, **k):
         x = N.new(t)
@@ -46,15 +57,22 @@ def material(kind):
     elif kind == 'rock': col = mul(col, tex(noise(5, 8, rough=.72), .45, 1.6))
     elif kind == 'metal': col = mul(col, tex(noise(3.5, 6, (1, 1, 1), .75), .8, 1.22))
     elif kind in ('suit', 'cloth', 'skin', 'leaf'): col = mul(col, tex(noise(6, 4), .8, 1.22))
+    elif kind == 'hair': col = mul(col, tex(noise(16, 2, (1.5, .12, 1.5), .5), .84, 1.18))
     elif kind in ('crystal', 'gem'):
         d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['True Normal'], d.inputs[0]); d.inputs[1].default_value = (.35, .62, -.7); a = math_('ADD', math_('MULTIPLY', d.outputs['Value'], .38), .72); col = mul(col, a); w = noise(2.5, 2); col = mul(col, tex(w, .72, 1.3))
     elif kind == 'star':
         nb = noise(1.7, 5, rough=.62); col = mul(col, tex(nb, .35, 1.7)); v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 7; L.new(tc, v.inputs['Vector']); s = math_('SUBTRACT', 1, math_('MULTIPLY', v.outputs['Distance'], 13), True); col = addc(col, (.75, .9, 1), s)
         v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 15; L.new(tc, v.inputs['Vector']); col = addc(col, (.8, .6, 1), math_('SUBTRACT', .8, math_('MULTIPLY', v.outputs['Distance'], 12), True)); col = addc(col, (.5, .12, .75), math_('MULTIPLY', math_('SUBTRACT', nb, .52, True), 2.4, True))
+    if kind in ('gloss', 'gold', 'hair'):
+        rf = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], rf.inputs[0]); rf.inputs[1].default_value = (.28, .62, -.73); g_ = rf.outputs['Value']
+        hard = math_('MULTIPLY', math_('SUBTRACT', g_, {'gloss': .9, 'gold': .86, 'hair': .93}[kind], True), {'gloss': 12, 'gold': 8, 'hair': 3}[kind], True); r2 = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], r2.inputs[0]); r2.inputs[1].default_value = (-.75, -.35, .55); rim_ = math_('MULTIPLY', math_('SUBTRACT', r2.outputs['Value'], .72, True), 2.6, True)
+        dark = math_('ADD', math_('MULTIPLY', math_('ADD', g_, .5, True), .5), .58); col = mul(col, dark); col = addc(col, {'gloss': (.62, .66, .78), 'gold': (1, .86, .5), 'hair': (.5, .42, .34)}[kind], math_('MULTIPLY', hard, {'gloss': .8, 'gold': .85, 'hair': .22}[kind])); col = addc(col, (.25, .3, .45), math_('MULTIPLY', rim_, .5 if kind == 'gloss' else .2))
     if kind != 'flame':
         # すきまの かげ（インクっぽく こく）＋ ふちの ひかり
-        ao = n('ShaderNodeAmbientOcclusion', samples=8, only_local=False); ao.inputs['Distance'].default_value = .34; a = math_('POWER', ao.outputs['AO'], {'goo': .9, 'crystal': .9}.get(kind, 1.5)); col = mul(col, math_('ADD', math_('MULTIPLY', a, .86), .14))
-        bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .035; d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1]); e = math_('MULTIPLY', math_('SUBTRACT', .985, d.outputs['Value'], True), {'metal': 3.2, 'rock': 2.6, 'crystal': 3.4, 'gem': 3}.get(kind, 1.2), True); e = math_('MULTIPLY', e, ao.outputs['AO']); col = addc(col, {'crystal': (1, 1, 1), 'gem': (1, .95, .7), 'rock': (.62, .52, .4)}.get(kind, (.75, .8, .9)), math_('MULTIPLY', e, .5))
+        ao = n('ShaderNodeAmbientOcclusion', samples=8, only_local=False); ao.inputs['Distance'].default_value = .34; a = math_('POWER', ao.outputs['AO'], {'goo': .9, 'crystal': .9, 'hair': .28, 'clean': .55, 'gloss': 1.0, 'gold': .9}.get(kind, 1.5)); col = mul(col, math_('ADD', math_('MULTIPLY', a, .5 if kind == 'hair' else .86), .5 if kind == 'hair' else .14))
+        bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .035; d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1]); e = math_('MULTIPLY', math_('SUBTRACT', .985, d.outputs['Value'], True), {'metal': 3.2, 'rock': 2.6, 'crystal': 3.4, 'gem': 3, 'gloss': 2.2, 'gold': 2.6, 'hair': 0, 'clean': 0}.get(kind, 1.2), True); e = math_('MULTIPLY', e, ao.outputs['AO']); col = addc(col, {'crystal': (1, 1, 1), 'gem': (1, .95, .7), 'rock': (.62, .52, .4)}.get(kind, (.75, .8, .9)), math_('MULTIPLY', e, .5))
+    if kind == 'gloss':   # まるみに そう 白い おび（エナメルの つや）
+        r3 = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Normal'], r3.inputs[0]); r3.inputs[1].default_value = (.72, .2, -.66); bd = math_('MULTIPLY', math_('SUBTRACT', 1, math_('MULTIPLY', math_('ABSOLUTE', math_('SUBTRACT', r3.outputs['Value'], .8)), 14), True), .34); col = addc(col, (.5, .56, .72), bd)
     em = n('ShaderNodeEmission'); L.new(col, em.inputs[0]); o = n('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); return m
 
 
@@ -72,17 +90,28 @@ body, neon = group(K.objs), K.neon
 neon = {p: K.join(L) for p, L in neon.items()}
 order = list(body); tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons)
 # ---------------------------------------------------------------- UV と やきこみ（部品どうしの かげが うつらない よう 間を あける）
+def bigface(k=2.4):
+    '''顔の 面の UV だけ k ばい（頂点の 色の 青 = 正面）'''
+    o = body.get(HEAD)
+    if not (o and any((m or '').startswith('face:') for m in MATS)): return
+    bm = bmesh.from_edit_mesh(o.data); uv = bm.loops.layers.uv.active; fm = [i for i, m in enumerate(o.data.materials) if m and m.name.startswith('face:')]
+    for f in bm.faces:
+        if f.material_index in fm:
+            for l in f.loops: l[uv].uv *= k
+    bmesh.update_edit_mesh(o.data)
+
+
 bpy.ops.object.select_all(action='DESELECT')
 for i, p in enumerate(order): body[p].location.x = i * 12; body[p].select_set(True)
 bpy.context.view_layer.objects.active = body[order[0]]
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.012 if name == 'duckwave' else .0035, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bigface(); bpy.ops.uv.pack_islands(margin=.012 if name == 'duckwave' else .0035, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
 img = bpy.data.images.new('T_' + name, TEX, TEX); 
 for m in MATS.values(): t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 12)); sc.cycles.use_denoising = False; sc.render.bake.margin = 5; sc.view_settings.view_transform = 'Standard'; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2))
 bpy.ops.object.bake(type='EMIT', margin=5); print(name, 'baked', round(time.time() - T0, 1))
-if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS or name in chrono.CHRONO or name in oni.ONI or name in moon.MOON or name in duck.DUCK or name in onigiri.ONIGIRI:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
+if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS or name in chrono.CHRONO or name in oni.ONI or name in moon.MOON or name in duck.DUCK or name in onigiri.ONIGIRI or name in girls.GIRLS:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
     import numpy as np
-    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, .7); img.pixels.foreach_set(a); img.update()
+    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, .95 if name in girls.GIRLS else .7); img.pixels.foreach_set(a); img.update()
 img.filepath_raw = f'{out}/{name}.png'; img.file_format = 'PNG'; img.save()
 for o in body.values(): o.location.x = 0
 # ---------------------------------------------------------------- 書き出し

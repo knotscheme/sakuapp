@@ -8,11 +8,14 @@ PAR = {'Head': 'UpperTorso', 'UpperTorso': 'LowerTorso', 'LowerTorso': None}
 for s in ('Right', 'Left'): PAR.update({s + 'UpperArm': 'UpperTorso', s + 'LowerArm': s + 'UpperArm', s + 'Hand': s + 'LowerArm', s + 'UpperLeg': 'LowerTorso', s + 'LowerLeg': s + 'UpperLeg', s + 'Foot': s + 'LowerLeg'})
 for s in ('Right', 'Left'): PAR[s + 'Wing'] = 'UpperTorso'
 # かまえの かくど（X, Y, Z 度）
-P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {}
+P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {'RightUpperArm': (4, 0, 14), 'LeftUpperArm': (4, 0, -14)} if name.rstrip('2') in ('melody', 'papillon', 'mirror') else {}
+# ほそい 体の 女の子：おやがわの 関節・この がわの 関節（Mutation.SLIM と おなじ）
+SLIM = {'RightUpperArm': ((.5, .86, 0), (1.46, .82, 0)), 'RightUpperLeg': ((.235, -.95, 0), (.5, -.95, 0))} if name.rstrip('2') in ('melody', 'papillon', 'mirror') else {}
 def mat(p):
     if not p: return Matrix()
     j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1
-    return mat(PAR[p]) @ Matrix.Translation(j) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-j)
+    q = SLIM.get(p.replace('Left', 'Right')); sg = -1 if p.startswith('Left') else 1; j0 = V((q[0][0] * sg, q[0][1], q[0][2])) if q else j; j = V((q[1][0] * sg, q[1][1], q[1][2])) if q else j
+    return mat(PAR[p]) @ Matrix.Translation(j0) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-j)
 import json
 for q in json.load(open(f'{d}/{name}.json'))['pieces']:
     o = bpy.data.objects[q['name']]
@@ -36,10 +39,10 @@ if name.startswith('g_'):
     for x in (.2, -.2):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1); o = bpy.context.object; o.data.materials.append(mt('101010')); o.matrix_world = Q @ mat('Head') @ Matrix.Translation((x, 1.62, -.57)) @ Matrix.Diagonal((.06, .11, .03, 1))
 sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('SPP', 20)); sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2)); sc.cycles.max_bounces = 3
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .38, .52, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.1
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .38, .52, 1) if name.rstrip('2') not in ('melody', 'papillon', 'mirror') else (.42, .42, .44, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.1
 def sun(rot, e, c):
     l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = c; l.angle = .2; o = bpy.data.objects.new('s', l); o.rotation_euler = [math.radians(a) for a in rot]; bpy.context.collection.objects.link(o)
-sun((48, 0, 28), 3.2, (1, .97, .9)); sun((60, 0, 200), 2.2, (.6, .8, 1))
+sun((48, 0, 28), 3.2, (1, .97, .9)); sun((60, 0, 200), 2.2, (.6, .8, 1) if name.rstrip('2') not in ('melody', 'papillon', 'mirror') else (1, .95, .92))
 sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True
 views = [(28, 8), (90, 4), (205, 10)] if not pose else [(38, 7)]; views = eval(os.environ['VIEWS']) if 'VIEWS' in os.environ else views; R = int(os.environ.get('RES', 520))
 cam = bpy.data.cameras.new('c'); cam.lens = 70; co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co; sc.render.resolution_x = R; sc.render.resolution_y = int(R * 1.12); fs = []
