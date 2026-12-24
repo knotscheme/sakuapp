@@ -664,7 +664,7 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 クリスタル || Crystal
 すぐ遊ぶ || PLAY NOW
 ランク || Rank
-人が足りなくても NPCで すぐ対戦 || NPCs fill in, so you battle right away
+NPC入りですぐ始まる || NPCs fill in, so you battle right away
 スライム・ラッシュ || Slime Rush
 コインかせぎ！ || Coin Rush!
 %d分間 スライムをたおしまくる！ || Defeat slimes for %d minutes!
@@ -2129,7 +2129,6 @@ Lv.5で新しいしぐさ・強さは同じ || New trick at Lv.5. Same strength
 乗る || Ride
 降りる || Get off
 Lv.10で進化して乗れる・強さは同じ || Evolves at Lv.10 and can be ridden. Same strength
-ロビーで乗れる・強さは同じ || Ride it in the lobby. Same strength
 %sが %sに進化した！ ロビーで乗れるよ || %s evolved into %s! Ride it in the lobby
 ペット登場！ || Pets are here!
 ペットを見る || See pets

@@ -68,6 +68,10 @@ ui:_refreshKindRows()
 --@phone
 ui:closeAll()
 ui.setMenuOpen(true)
+ui.pass.btn.Parent.Visible = true
+ui.pass.dot.Visible = true
+ui.pass.dotText.Text = "3"
+ui.gachaBadge.Visible = true
 --@tut4
 ui.setMenuOpen(false)
 ui:showTutorial()
@@ -302,7 +306,6 @@ ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds
 task.wait(0.1)
 --@homebtn
 ui:setMode("lobby")
-ui.pass.btn.Visible = true
 ui.pass.dot.Visible = true
 ui.pass.dotText.Text = "1"
 ui.phoneDot.Visible = true
@@ -626,6 +629,7 @@ ctx.state.profile.Pets = { Own = { slime = true, wolf = true, dragon = true }, O
 ui.pet:open()
 --@petride
 ui:closeAll()
+ui.setMenuOpen(false)
 ui.setQuestOpen(false)
 ui.pet:refresh()
 --@petegg
@@ -641,7 +645,9 @@ ui:closeAll()
 ui.setQuestOpen(false)
 --@battle
 ui:closeAll()
+ui.setMenuOpen(false)
 ui.setQuestOpen(false)
+ui.raidBadge.Visible = true
 ui.battle:set(true)
 --@battleopen
 ui:closeAll()

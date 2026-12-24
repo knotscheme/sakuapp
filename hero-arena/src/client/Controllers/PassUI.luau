@@ -38,29 +38,14 @@ function PassUI:_state(): any
 	return self:_prof().Pass or Pass.defaultState()
 end
 
--- ホームの ボタン（アバターの 下）
+-- スマホの 中の ボタン（うけとれる 数の しるし）
 function PassUI:_button()
 	local ui = self.ui
-	local b = new("ImageButton", { Name = "PassBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 188), BackgroundTransparency = 1, AutoButtonColor = false, Visible = false }, ui.menu)
-	image(b, Art.UI.ic.ps_icon, { Size = UDim2.fromOffset(66, 66) })
-	ui:_menuText(b, "パス")
-	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -8, 0, 9), BackgroundColor3 = Style.RED, Visible = false, ZIndex = 3 }, b)
+	local b = ui.menuPass
+	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), BackgroundColor3 = Style.RED, Visible = false, ZIndex = 66 }, b)
 	corner(dot, 14)
 	stroke(dot, 2, WHITE)
-	self.dotText = label(dot, { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Text = "", AutoLocalize = false, Font = EN, ZIndex = 4 })
-	local sc = new("UIScale", {}, b)
-	b.MouseButton1Down:Connect(function()
-		sc.Scale = 0.9
-	end)
-	for _, e in { b.MouseButton1Up, b.MouseLeave } do
-		e:Connect(function()
-			sc.Scale = 1
-		end)
-	end
-	b.Activated:Connect(function()
-		ui.ctx.fx:play("click")
-		self:open()
-	end)
+	self.dotText = label(dot, { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Text = "", AutoLocalize = false, Font = EN, ZIndex = 67 })
 	self.btn, self.dot = b, dot
 end
 
@@ -431,7 +416,7 @@ end
 function PassUI:refresh()
 	local s, sn = self:_state(), self:_season()
 	local n = sn and Pass.waiting(s) or 0
-	self.btn.Visible = sn ~= nil and not self.ui.myRoom
+	self.btn.Parent.Visible = sn ~= nil
 	self.dot.Visible = n > 0
 	self.dotText.Text = tostring(n)
 	if not sn or not self.win.Visible then

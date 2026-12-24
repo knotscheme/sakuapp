@@ -35,7 +35,7 @@ function OfferUI:left(): number
 	return OfferConfig.left(self.ui.ctx.state.profile, DiamondUI.now())
 end
 
--- ホームの 小さな アイコン（パスの 下）
+-- ホームの 小さな アイコン（ペットの 下）
 function OfferUI:_button()
 	local ui = self.ui
 	local b = new("ImageButton", { Name = "OfferBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, AutoButtonColor = false, Visible = false }, ui.menu)
@@ -106,7 +106,7 @@ function OfferUI:refresh()
 	local n = self:left()
 	local ui = self.ui
 	self.btn.Visible = n > 0 and not ui.myRoom
-	self.btn.Position = UDim2.new(0.5, 0, 0, ui.pass.btn.Visible and 282 or 188)
+	self.btn.Position = UDim2.new(0.5, 0, 0, 282)
 	if n <= 0 then
 		self.win.Visible = false -- 時間切れ・もう もっている
 		return

@@ -758,7 +758,7 @@ if ui then
 		end
 		assert(n == 8, "apps " .. n)
 		assert(ui.rankBadge:IsDescendantOf(ui.phone), "rank in phone")
-		assert(ui.phoneQuick:IsDescendantOf(ui.phone), "quick in phone")
+		assert(ui.battle.quick:IsDescendantOf(ui.battle.panel) and ui.phoneQuickSub:IsDescendantOf(ui.battle.quick), "quick in the battle panel")
 		ui:setMode("match")
 		assert(not ui.phone.Visible, "phone should close in match")
 		ui:setMode("lobby")
@@ -1105,12 +1105,12 @@ if ui then
 		ui:setMode("lobby")
 		pr.Pass, pr.Skins, pr.SkinOn, pr.Diamonds = SP.defaultState(), {}, {}, 10
 		U:refresh()
-		assert(not U.btn.Visible, "hidden without a season")
+		assert(not U.btn.Parent.Visible, "hidden without a season")
 		pr.Pass.Season, pr.Pass.Xp = SP.Seasons[1].Id, 450
 		ui.ctx.passClaim = function(_, lane, i) table.insert(calls, lane .. i) if lane ~= "all" then pr.Pass.Got[lane .. i] = true end return { ok = true } end
 		ui.ctx.passBuy = function() table.insert(calls, "buy") pr.Pass.Paid = true return { ok = true } end
 		U:open()
-		assert(U.win.Visible and U.btn.Visible and U.lv.Text == "5" and U.dot.Visible, "open")
+		assert(U.win.Visible and U.btn.Parent.Visible and U.lv.Text == "5" and U.dot.Visible, "open")
 		assert(#U.cards == SP.Max * 2, "cards " .. #U.cards)
 		assert(U.buy.Text == "500", "price")
 		U:_buy()
@@ -1199,8 +1199,10 @@ if ui then
 		ui:setStory({}, {}, {}); ui:closeAll()
 	end)
 	try("right buttons are one size", function()
-		local p, a, b = ui.menu.PhoneBtn, ui.avatarBtn, ui.pass.btn
+		local p, a, b = ui.menu.PhoneBtn, ui.avatarBtn, ui.pet.btn
 		assert(p.Size.X.Offset == 66 and a.Size.X.Offset == 66 and b.Size.X.Offset == 66, "same width")
+		assert(p.Position.X.Offset == 0 and a.Position.X.Offset == 0 and b.Position.X.Offset == 0, "one column")
+		assert(ui.pass.btn:IsDescendantOf(ui.phone) and ui.pass.dot:IsDescendantOf(ui.phone), "pass lives in the phone")
 		assert(b.Position.Y.Offset - a.Position.Y.Offset == a.Position.Y.Offset - p.Position.Y.Offset, "same gap")
 	end)
 	try("new mutant news", function()
@@ -2166,7 +2168,7 @@ if cctx then
 		local u = cctx.ui
 		u:setMode("lobby")
 		u.setMenuOpen(true)
-		assert(u.phoneFarm:IsDescendantOf(u.phone), "farm widget in phone")
+		assert(u.battle.rows.farm:IsDescendantOf(u.battle.panel) and u.raidBadge:IsDescendantOf(u.battle.mini), "play modes live in the battle panel")
 		assert(u.menu.AnchorPoint.X == 1, "phone icon top-right")
 		u.setMenuOpen(false)
 	end)
@@ -2611,6 +2613,12 @@ try("battle button under quests", function()
 	B:set(true); assert(not Q.panel.Visible and B.panel.Visible, "one at a time")
 	B:set(false); assert(Q.panel.Visible, "quests come back")
 	B:set(true); u.setQuestOpen(true); assert(not B.panel.Visible and Q.panel.Visible, "quests take over")
+	local ic, got = cctx.quickPlay, nil
+	cctx.quickPlay = function(_, on) got = on end
+	B:set(true); assert(B.quick.AbsolutePosition.Y < B.rows.room.AbsolutePosition.Y, "play now on top")
+	u:_call("quickPlay", not u.quickIn); assert(got == true, "play now")
+	cctx.quickPlay = ic; B:set(false)
+	u.raidBadge.Visible = false; u.raidBadge.Visible = true; assert(B.rows.raid.Mark.Visible, "raid mark on its row"); u.raidBadge.Visible = false
 	for _, k in { "room", "story", "raid", "farm", "practice" } do assert(B.rows[k], k) end
 	u.setQuestOpen(false)
 end)
@@ -2672,11 +2680,17 @@ try("pet window", function()
 		local rode, r0, s0 = nil, cctx.riding, cctx.setRide
 		cctx.setRide = function(_, on) rode = on end
 		cctx.riding = function() return false end
-		P:toggleRide(); assert(rode == true and P.rideText.Text == "乗る", "get on")
+		assert(P.ride:IsDescendantOf(P.win) and not P.foot.Visible and P.ride.Text == "乗る", "ride button in the pet window")
+		P:toggleRide(); assert(rode == true and not P.win.Visible and #sent == 2, "get on, window closes")
 		cctx.riding = function() return true end
-		P:toggleRide(); P:_rideLook(); assert(rode == false and P.rideText.Text == "降りる", "get off")
+		P:open("wolf"); assert(P.ride.Text == "降りる", "off label"); P:toggleRide(); assert(rode == false, "get off")
 		cctx.riding, cctx.setRide = r0, s0
-		st.profile.Pets.On = ""; P:refresh(); assert(not P.ride.Visible, "nobody to ride")
+		P:open("slime"); assert(not P.ride.Visible and P.foot.Visible, "not evolved")
+		-- るすばん中の ペットは、つれて いってから 乗る
+		cctx.riding, cctx.setRide = function() return false end, function(_, on) rode = on end
+		st.profile.Pets.On = ""; P:open("wolf"); assert(P.ride.Visible, "can ride from home")
+		P:toggleRide(); assert(table.remove(sent) == "PetEquip:wolf" and rode == true, "takes it along first")
+		cctx.riding, cctx.setRide = r0, s0
 		st.profile.Pets = { Own = { slime = true, wolf = true }, On = "", Xp = {} }; P:open("wolf")
 		cctx.pet.others = true; P:setOthers(true)
 		P:toggleOthers(); assert(cctx.pet.others == false and sent[3] == "SetPets:false" and u.petsBtn.Text == "非表示", "hide others")

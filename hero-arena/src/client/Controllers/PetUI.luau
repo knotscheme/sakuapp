@@ -29,10 +29,10 @@ function PetUI:_state(): any
 	return p and p.Pets or PetConfig.defaultState()
 end
 
--- ホームの ボタン（パスの 左）
+-- ホームの ボタン（アバターの 下）
 function PetUI:_button()
 	local ui = self.ui
-	local b = new("ImageButton", { Name = "PetBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -84, 0, 188), BackgroundTransparency = 1, AutoButtonColor = false }, ui.menu)
+	local b = new("ImageButton", { Name = "PetBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 188), BackgroundTransparency = 1, AutoButtonColor = false }, ui.menu)
 	image(b, Art.UI.ic.pet, { Size = UDim2.fromOffset(66, 66) })
 	-- たまごが かえる ときの しるし
 	self.dot = new("Frame", { Size = UDim2.fromOffset(22, 22), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(60, 8), BackgroundColor3 = Style.RED, Visible = false, ZIndex = 3 }, b)
@@ -53,23 +53,6 @@ function PetUI:_button()
 		self:open()
 	end)
 	self.btn = b
-	-- 進化した ペットに 乗る・おりる（つれて いる ときだけ 出る）
-	local r = new("ImageButton", { Name = "RideBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -168, 0, 188), BackgroundTransparency = 1, AutoButtonColor = false, Visible = false }, ui.menu)
-	self.rideIcon = image(r, Art.UI.ic.ride, { Size = UDim2.fromOffset(66, 66) })
-	self.rideText = ui:_menuText(r, "乗る")
-	local rs = new("UIScale", {}, r)
-	r.MouseButton1Down:Connect(function()
-		rs.Scale = 0.9
-	end)
-	for _, e in { r.MouseButton1Up, r.MouseLeave } do
-		e:Connect(function()
-			rs.Scale = 1
-		end)
-	end
-	r.Activated:Connect(function()
-		self:toggleRide()
-	end)
-	self.ride = r
 	local me = Players.LocalPlayer
 	local function watch(c: Model)
 		c:GetAttributeChangedSignal("HA_Ride"):Connect(function()
@@ -90,16 +73,33 @@ function PetUI:_riding(): boolean
 	return r ~= nil and r() == true
 end
 function PetUI:_rideLook()
-	local on = self:_riding()
-	self.rideText.Text = on and "降りる" or "乗る"
-	self.rideIcon.ImageColor3 = on and rgb(255, 235, 150) or WHITE
-end
-function PetUI:toggleRide()
-	if not self.ride.Visible then
+	if not self.ride then
 		return
 	end
-	self.ui.ctx.fx:play("click")
-	self.ui:_call("setRide", not self:_riding())
+	local on = self:_riding() and self:_state().On == self.sel
+	self.ride.Text = on and "降りる" or "乗る"
+	self.ride.BackgroundColor3 = on and GREY or GREEN
+end
+-- えらんで いる ペットに 乗る・おりる（るすばん中なら つれて いってから）。まどは とじる
+function PetUI:toggleRide()
+	local ui = self.ui
+	if not self.ride.Visible or self.busy then
+		return
+	end
+	ui.ctx.fx:play("click")
+	local with = self:_state().On == self.sel
+	local on = not (with and self:_riding())
+	if on and not with then
+		self.busy = true
+		local res = ui:_call("petEquip", self.sel)
+		self.busy = false
+		if not (res and res.ok) then
+			ui:error(res and res.err or "LOADING")
+			return
+		end
+	end
+	ui:closeAll()
+	ui:_call("setRide", on)
 end
 
 function PetUI:_window()
@@ -125,6 +125,12 @@ function PetUI:_window()
 	self.desc = label(left, { Size = UDim2.new(1, -32, 0, 48), Position = UDim2.fromOffset(16, 299), Text = "", Font = JP2, TextWrapped = true, ZIndex = 43 })
 	Style.cap(self.desc, 19)
 	self.foot = label(left, { Size = UDim2.new(1, -24, 0, 18), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -7), Text = "", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 43 })
+	-- 進化した ペットだけ：乗る・降りる
+	self.ride = button(left, "乗る", GREEN, { Name = "Ride", Size = UDim2.new(1, -28, 0, 58), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -9), Visible = false, ZIndex = 44 })
+	Style.icon(self.ride, Art.UI.ic.ride)
+	self.ride.Activated:Connect(function()
+		self:toggleRide()
+	end)
 	-- 右：6匹の カード
 	local grid = new("Frame", { Size = UDim2.new(1, -320, 0, 312), Position = UDim2.fromOffset(320, 0), BackgroundTransparency = 1, ZIndex = 41 }, body)
 	new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -8, 0, 150), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
@@ -476,17 +482,23 @@ function PetUI:refresh()
 	self.pic.Image = Art.Pet[evo and d.Id .. "2" or d.Id]
 	self.name.Text, self.name.TextColor3 = evo and d.Name2 or d.Name, d.Color
 	self.desc.Text = evo and d.Desc2 or d.Desc
-	self.ride.Visible = s.On ~= "" and PetConfig.evolved({ Pets = { Own = s.Own, Xp = s.Xp or {} } }, s.On)
+	self.ride.Visible = evo
+	self.foot.Visible = not evo
+	-- ボタンの ぶん 上に つめる
+	local up = evo and 34 or 0
+	self.pic.Size = UDim2.fromOffset(206 - up, 206 - up)
+	self.name.Position = UDim2.fromOffset(12, 212 - up)
+	self.bond.Position = UDim2.fromOffset(18, 249 - up)
 	self:_rideLook()
 	-- なつき度（もって いる ペットだけ）
 	local mine = s.Own[d.Id] == true
 	local xp = (s.Xp or {})[d.Id] or 0
 	local lv = PetConfig.level(xp)
 	self.bond.Visible = mine
-	self.desc.Position = UDim2.fromOffset(16, mine and 299 or 262)
+	self.desc.Position = UDim2.fromOffset(16, (mine and 299 or 262) - up)
 	self.bondText.Text = lv >= PetConfig.Max and Lang.f("なつき度 Lv.%d（最大）", lv) or Lang.f("なつき度 Lv.%d", lv) .. ("　%d / %d"):format(xp, PetConfig.Need[lv + 1])
 	self.bondFill.Size = UDim2.fromScale(PetConfig.ratio(xp), 1)
-	self.foot.Text = mine and lv < PetConfig.Gesture and "Lv.5で新しいしぐさ・強さは同じ" or mine and not evo and "Lv.10で進化して乗れる・強さは同じ" or evo and "ロビーで乗れる・強さは同じ" or "見た目だけの仲間・強さは同じ"
+	self.foot.Text = mine and lv < PetConfig.Gesture and "Lv.5で新しいしぐさ・強さは同じ" or mine and not evo and "Lv.10で進化して乗れる・強さは同じ" or "見た目だけの仲間・強さは同じ"
 	self:_refreshEggs()
 	self.edge.Color = d.Color
 	self.rays.ImageColor3 = d.Color
