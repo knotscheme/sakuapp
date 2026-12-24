@@ -35,7 +35,7 @@ local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.
 local function mk(job, x, f, y)
 	-- つかう 人は 本物の アバター（装備の あい ぐあいを 見る）
 	local okD, own = pcall(function() return game:GetService("Players"):GetHumanoidDescriptionFromUserId(11694137373) end)
-	local d = if job and okD then own else Instance.new("HumanoidDescription")
+	local d = if job and okD and AIR ~= 2 then own else Instance.new("HumanoidDescription")
 	local r = game:GetService("Players"):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 	r.Parent = workspace
 	local root = r.HumanoidRootPart
@@ -60,12 +60,19 @@ local A = mk(JOB, -3, 1, AIR)
 if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身（全身）で 立つだけ、gearup … 装備だけ
 local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
 if KO then require(Shared.Gear).apply(A, if KO == "moon" then { back = "moon", hat = "fox" } else { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
+local WEAR = string.match(SEQ[1], "^wear(%a+)$") -- wearhorns … 頭の そうびを つけて ななめ 前を むいて 立つ
+if WEAR then
+	if AIR == 1 or AIR == 2 then A.Mutation:Destroy() end -- 高さ 1 … タイプの 装備なし、2 … ふつうの 頭の アバター
+	require(Shared.Gear).apply(A, { hat = WEAR })
+	local rp = A.HumanoidRootPart.Position + Vector3.new(3, 0, 0) -- 画面の まん中
+	A:PivotTo(CFrame.lookAt(rp, rp + Vector3.new(0.45, 0, 1)))
+end
 local DN = tonumber(string.match(SEQ[1], "^dance(%d)$")) -- dance0〜4 … クラブタイムの ダンス
 local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
 if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
 if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end
 if JOB == "magnet" or JOB == "plant" or JOB == "slime" then if SEQ[1] == "special" or SEQ[1] == "special2" then GAP = 7 end end
-local V = mk(nil, GAP, -1, 0)
+local V = mk(nil, WEAR and 40 or GAP, -1, 0)
 -- クラウドでは 関節の Transform が 部品の いちに 出ない。骨の つながりを じぶんで 計算して おく
 local rigs = {}
 local function rig(m)
@@ -238,10 +245,10 @@ if KO then
 	T = 2.3
 elseif DN or SEQ[1] == "rain" then
 	T = SEQ[1] == "rain" and 3.2 or 4.2
-elseif SEQ[1] == "stand" or SEQ[1] == "gearup" then
+elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)
