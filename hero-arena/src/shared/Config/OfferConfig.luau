@@ -2,7 +2,7 @@
 -- はじめての 人だけの お店：ひよこさんを 10 Robux で（はじめて 遊んだ ときから 3日・1人 1回）。見た目だけ
 local OfferConfig = {}
 
-OfferConfig.Id = 0 -- 開発者プロダクトの 番号。0 の あいだは どこにも 出ない
+OfferConfig.Id = 3751130363 -- 開発者プロダクトの 番号。0 に すると どこにも 出ない
 OfferConfig.Skin = "duck"
 OfferConfig.Price = 10 -- 見せる ため だけ（ほんとうの 値段は Roblox の 商品 ページ）
 OfferConfig.Time = 3 * 86400
