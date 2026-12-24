@@ -201,7 +201,7 @@ if PET then
 	A:SetAttribute("HA_Pet", SEQ[2])
 	game:GetService("CollectionService"):AddTag(A, "HA_Pet")
 	PET.lane = AIR == 0
-	PET.mine = A
+	PET.mine, PET.any = A, true
 	PET.start()
 	workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
 	for t, k in { [6] = "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end

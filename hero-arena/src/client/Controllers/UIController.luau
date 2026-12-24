@@ -167,6 +167,7 @@ function UI.new(ctx: any)
 	self:_buildTransition()
 	self:_buildStory()
 	self:_buildQuests()
+	self.battle = require(script.Parent:WaitForChild("BattleUI")).new(self)
 	self:_buildEmotes()
 	self:_buildRank()
 	-- ボタンの いちが かわったら %カードを ならべなおす
@@ -188,6 +189,7 @@ function UI.new(ctx: any)
 	self.diaWin = self.diamond.win
 	self:_placeMoney(false)
 	self.avatar = AvatarUI.new(self)
+	self.pet = require(script.Parent:WaitForChild("PetUI")).new(self)
 	self.daily = DailyUI.new(self)
 	self.mastery = MasteryUI.new(self)
 	self.pass = PassUI.new(self)
@@ -204,7 +206,7 @@ function UI.new(ctx: any)
 	self.guide = GuideUI.new(self)
 	self.intro = IntroUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.pet and self.pet.win, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -222,6 +224,7 @@ function UI.new(ctx: any)
 		[self.kindWin] = rgb(255, 80, 100),
 		[self.shopWin] = rgb(255, 190, 50),
 		[self.setWin] = rgb(150, 160, 200),
+		[self.pet.win] = rgb(120, 240, 90),
 		[self.tutWin] = rgb(110, 230, 100),
 		[self.storyWin] = rgb(255, 150, 50),
 		[self.raidWin] = rgb(255, 60, 90),
@@ -815,7 +818,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.news and self.news.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.pet and self.pet.win, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.news and self.news.win } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -832,7 +835,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.offer and self.offer.win, self.news and self.news.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.pet and self.pet.win, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.admin.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.offer and self.offer.win, self.news and self.news.win } do
 		if w then
 			w.Visible = false
 		end
@@ -1832,12 +1835,14 @@ function UI:setMyRoom(info: any)
 		f.Visible = false
 		self.feed.Visible = true
 		self.avatarBtn.Visible = true
+		self.pet.btn.Visible = true
 		self.pass:refresh()
 		self:setRooms(self.rooms)
 		return
 	end
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
+	self.pet.btn.Visible = not f.Visible
 	self.avatarBtn.Visible = not f.Visible -- へやの パネルと おなじ 場所
 	self.pass:refresh()
 	self:_fitMyRoom()
@@ -2311,7 +2316,7 @@ end
 
 -- なにか まどが ひらいて いるか
 function UI:anyOpen(): boolean
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.inviteWin, self.kindWin, self.event.win, self.mastery.win, self.pass.win, self.week.win, self.admin.win, self.offer.win, self.news.win, self.guide.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.avatar.root, self.gacha.root, self.gacha.show } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.pet and self.pet.win, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.inviteWin, self.kindWin, self.event.win, self.mastery.win, self.pass.win, self.week.win, self.admin.win, self.offer.win, self.news.win, self.guide.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.avatar.root, self.gacha.root, self.gacha.show } do
 		if w and w.Visible then
 			return true
 		end
@@ -2377,7 +2382,7 @@ end
 
 ----------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local win, body = Style.window(self.gui, "設定", 460, 452, Art.Icon.gear)
+	local win, body = Style.window(self.gui, "設定", 460, 516, Art.Icon.gear)
 	self.setWin = win
 	-- 管理者だけ：設定の 見出しの 右に「管理者メニュー」
 	self.admin = AdminUI.new(self)
@@ -2414,14 +2419,22 @@ function UI:_buildSettings()
 		end
 	end)
 	self.camBtn = c3
-	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.6, -15, 0, 54), Position = UDim2.new(0.4, 5, 0, 202), TextWrapped = false })
+	-- ほかの 人の ペット
+	Style.icon(label(body, { Size = UDim2.fromOffset(250, 36), Position = UDim2.fromOffset(10, 206), Text = "ほかの人のペット", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.pet)
+	local pb = button(body, "表示", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 200) })
+	pb.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self.pet:toggleOthers()
+	end)
+	self.petsBtn = pb
+	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.6, -15, 0, 54), Position = UDim2.new(0.4, 5, 0, 266), TextWrapped = false })
 	Style.icon(tb, Art.UI.ic.dummy)
 	tb.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:closeAll()
 		self:_call("startTutorial")
 	end)
-	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(0.4, -15, 0, 54), Position = UDim2.fromOffset(10, 202) })
+	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(0.4, -15, 0, 54), Position = UDim2.fromOffset(10, 266) })
 	Style.icon(hb, Art.UI.ic.help)
 	hb.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -2429,11 +2442,11 @@ function UI:_buildSettings()
 		self:showTutorial()
 	end)
 	-- コード 入力
-	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 272), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
+	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 336), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
 	corner(box, 10)
 	stroke(box, 3)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, box)
-	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 272) })
+	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 336) })
 	local busy = false
 	cb.Activated:Connect(function()
 		if busy or box.Text == "" then
@@ -2465,6 +2478,11 @@ function UI:setCam3D(on: boolean)
 		self.camBtn.Text = on and "3D" or "横"
 		self.camBtn.BackgroundColor3 = on and GREEN or PURPLE
 	end
+end
+
+function UI:setPets(on: boolean)
+	self.petsBtn.Text = on and "表示" or "非表示"
+	self.petsBtn.BackgroundColor3 = on and GREEN or GREY
 end
 
 function UI:setShake(on: boolean)
@@ -2709,7 +2727,7 @@ function UI:_buildQuests()
 	stroke(badge, 2)
 	local badgeN = label(badge, { Size = UDim2.fromScale(1, 1), Text = "!", Font = EN, ZIndex = 4 })
 	-- ひらいた パネル
-	local panel = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Style.PANEL, BackgroundTransparency = 0.08 }, root)
+	local panel = new("Frame", { Size = UDim2.new(1, 0, 1, -60), BackgroundColor3 = Style.PANEL, BackgroundTransparency = 0.08 }, root) -- 下は「対戦」ボタン
 	corner(panel, 14)
 	stroke(panel, 4)
 	local tabs = {}
@@ -4335,7 +4353,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.pet and self.pet.win, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.admin.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end

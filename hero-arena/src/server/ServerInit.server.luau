@@ -11,6 +11,7 @@ local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryCon
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local SeasonPassConfig = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPassConfig"))
 local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
+local PetConfig = require(Shared:WaitForChild("Config"):WaitForChild("PetConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
@@ -816,6 +817,7 @@ local function setupCharacter(plr: Player, char: Model)
 	local prof = data:get(plr)
 	if prof then
 		CosmeticConfig.applyAura(char, prof.Aura)
+		PetConfig.wear(char, prof)
 	end
 	if f then
 		Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
@@ -834,7 +836,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Offer = p.Offer, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Drop = p.Drop, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Pets = p.Pets, Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Offer = p.Offer, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Drop = p.Drop, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -1132,6 +1134,11 @@ local function unlockAll(prof: any, wear: boolean?): boolean
 		open(prof.Skins, sk.Id)
 	end
 	if wear then
+		if prof.Pets then
+			for _, d in PetConfig.List do
+				open(prof.Pets.Own, d.Id)
+			end
+		end
 		for _, a in CosmeticConfig.Auras do
 			open(prof.OwnedAuras, a.Id)
 		end
@@ -1177,6 +1184,7 @@ local function syncAdmin(plr: Player)
 			EvoOn = p.EvoOn,
 			Skins = p.Skins,
 			SkinOn = p.SkinOn,
+			Pets = p.Pets,
 			OwnedAuras = p.OwnedAuras,
 			OwnedNumbers = p.OwnedNumbers,
 			Gacha = p.Gacha,
@@ -1246,6 +1254,7 @@ local function onPlayerAdded(plr: Player)
 	end
 	if plr.Character then
 		CosmeticConfig.applyAura(plr.Character, prof.Aura)
+		PetConfig.wear(plr.Character, prof)
 	end
 	plr:SetAttribute("HA_Num", prof.Number)
 	applyLook(plr)
@@ -1928,6 +1937,42 @@ net:on("GuideFriend", function(plr)
 		applyLook(plr) -- 称号
 	end
 	return { ok = ok }
+end)
+
+-- ペット：つれて いく・コインで むかえる・ほかの 人の ペットを 見るか
+net:on("PetEquip", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = PetConfig.equip(p, id)
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	PetConfig.wear(plr.Character, p)
+	return { ok = true, profile = { Pets = p.Pets } }
+end)
+net:on("PetBuy", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = PetConfig.buy(p, id)
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	PetConfig.wear(plr.Character, p)
+	return { ok = true, profile = { Pets = p.Pets, Coins = p.Coins } }
+end)
+net:on("SetPets", function(plr, on: boolean)
+	local p = data:get(plr)
+	if p then
+		p.Settings.Pets = on
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
 end)
 
 net:on("SetCam3D", function(plr, on: boolean)

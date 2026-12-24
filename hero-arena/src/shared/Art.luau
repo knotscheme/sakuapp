@@ -251,6 +251,8 @@ local Art = {
 		warn = "rbxassetid://114168165958829",
 		dummy = "rbxassetid://114049347977318",
 		avatar = "rbxassetid://138402266610702", -- アバターショップの ボタン
+		pet = "rbxassetid://128363392177068",
+		ride = "rbxassetid://97111696519133",
 		power = "rbxassetid://74366520304610", -- 変身中
 		wait = "rbxassetid://76535797182060",
 		ko = "rbxassetid://110657091223222",
@@ -360,6 +362,24 @@ Art.Raid = {
 Art.PassBg = "rbxassetid://104395183685194"
 -- 3Dモデルの 顔（ストーリーの 敵。ボスは BossConfig.Face）
 Art.News = "rbxassetid://110389330421369" -- 大きな お知らせの 絵
+-- ペット（2 が ついて いるのは 進化した すがた）
+Art.Pet = {
+	slime = "rbxassetid://88488905393293",
+	slime2 = "rbxassetid://126518607337209",
+	wolf = "rbxassetid://92339287468740",
+	wolf2 = "rbxassetid://123446434510311",
+	fire = "rbxassetid://107581677024746",
+	fire2 = "rbxassetid://71501022826582",
+	bee = "rbxassetid://134302387801086",
+	bee2 = "rbxassetid://92222225402095",
+	rabbit = "rbxassetid://96085206298399",
+	rabbit2 = "rbxassetid://89926849415367",
+	dragon = "rbxassetid://86752201454527",
+	dragon2 = "rbxassetid://108900160867898",
+	egg = "rbxassetid://83456689472925",
+	egg2 = "rbxassetid://131113055918096",
+	news = "rbxassetid://139246673729656",
+}
 Art.Face3D = {
 	beast = "rbxassetid://88327362255208",
 	flame = "rbxassetid://129792125190194",

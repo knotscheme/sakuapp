@@ -10,6 +10,8 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PetFX = {}
 PetFX.TAG = "HA_Pet"
 PetFX.lane = false -- 対戦中（よこから 見る）：すこし 小さく、キャラの おくがわに いる
+PetFX.off = false -- リプレイ中は みんな けす
+PetFX.any = false -- ためし：プレイヤーで ない キャラにも 出す
 PetFX.others = true -- ほかの 人の ペットを 見せるか
 PetFX.mine = nil :: Model?
 PetFX.onPet = nil :: ((Model) -> ())?
@@ -314,7 +316,7 @@ local function step(q: any, dt: number, now: number): boolean
 	if not root then
 		return false
 	end
-	local show = (PetFX.others or char == PetFX.mine) and char:GetAttribute("HA_Pet") == q.kind
+	local show = not PetFX.off and (PetFX.others or char == PetFX.mine) and char:GetAttribute("HA_Pet") == q.kind
 	if not show then
 		q.model.Parent = nil
 		return char:GetAttribute("HA_Pet") == q.kind
@@ -639,7 +641,8 @@ function PetFX.start()
 		return
 	end
 	started = true
-	local me = game:GetService("Players").LocalPlayer
+	local Players = game:GetService("Players")
+	local me = Players.LocalPlayer
 	RunService.RenderStepped:Connect(function(dt)
 		local lane = me and me:GetAttribute("HA_PetLane")
 		if lane ~= nil then
@@ -648,7 +651,8 @@ function PetFX.start()
 		-- 新しい もち主・ペットの とりかえ・体の 作り直し
 		for _, c in CollectionService:GetTagged(PetFX.TAG) do
 			local q = pets[c]
-			if c:IsA("Model") and c.Parent and (not q or q.kind ~= c:GetAttribute("HA_Pet")) and c:GetAttribute("HA_Pet") then
+			-- 写し（リプレイ・リザルト）にも しるしが つくので、本人の 体だけ
+			if c:IsA("Model") and c.Parent and (PetFX.any or Players:GetPlayerFromCharacter(c)) and (not q or q.kind ~= c:GetAttribute("HA_Pet")) and c:GetAttribute("HA_Pet") then
 				PetFX.add(c)
 			end
 		end

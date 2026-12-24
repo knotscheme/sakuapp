@@ -5,6 +5,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%d で +1回,,,%d for +1 run,%d por +1 vez,%d por +1 vez,%d untuk +1 kali,%d로 +1회,%d 換 +1次,%d 换 +1次,%d เพิ่ม 1 ครั้ง,%d pour +1 partie,%d für +1 Lauf,%d за +1 раз,%d ile +1 hak
 ,%d でコインの雨,,,Coin rain for %d,Lluvia de monedas: %d,Chuva de moedas: %d,Hujan koin: %d,%d 로 코인 비,%d 降金幣雨,%d 降金币雨,%d ฝนเหรียญ,Pluie de pièces : %d,Münzregen: %d,Дождь монет: %d,Jeton yağmuru: %d
 ,%d〜%d位,,,#%d-%d,#%d-%d,#%d-%d,#%d-%d,%d~%d위,第%d〜%d名,第%d〜%d名,อันดับ %d-%d,#%d-%d,#%d-%d,%d–%d места,#%d-%d
+,%dコインで仲間に,,,Adopt for %d coins,Adoptar: %d monedas,Adotar: %d moedas,Adopsi %d koin,%d코인으로 영입,%d金幣結為夥伴,%d金币结为伙伴,รับเลี้ยง %d เหรียญ,Adopter : %d pièces,Für %d Münzen holen,Взять за %d монет,%d jetona sahiplen
 ,%dヒット ・ %d%% ダメージ,,,%d hits ・ %d%% damage,%d golpes ・ %d%% de daño,%d acertos ・ %d%% de dano,%d hit ・ %d%% damage,%d히트 ・ %d%% 대미지,%d連擊 ・ %d%% 傷害,%d连击 ・ %d%% 伤害,%d ฮิต ・ ดาเมจ %d%%,%d coups ・ %d%% de dégâts,%d Treffer ・ %d%% Schaden,%d ударов ・ %d%% урона,%d vuruş ・ %d%% hasar
 ,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
 ,%d位,,,#%d,#%d,#%d,#%d,%d위,第%d名,第%d名,อันดับ %d,#%d,#%d,%d место,#%d
@@ -25,7 +26,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%s ・ HP半分で暴走,,,%s ・ Rampages at half HP,%s ・ Se descontrola a mitad de PV,%s ・ Fica furioso com metade do HP,%s ・ Mengamuk di setengah HP,%s ・ HP 절반에서 폭주,%s ・ HP剩一半時暴走,%s ・ HP剩一半时暴走,%s ・ คลั่งเมื่อ HP เหลือครึ่ง,%s ・ Enragé à mi-PV,%s ・ Rastet bei halber HP aus,%s ・ Ярость при половине HP,%s ・ Yarı HP'de çılgına döner
 ,%sが%sに変異した！ ★5,,,%s mutated into %s! ★5,¡%s mutó a %s! ★5,%s virou %s! ★5,%s bermutasi menjadi %s! ★5,%s님이 %s(으)로 변이! ★5,%s變異成%s了！★5,%s变异成%s了！★5,%s กลายพันธุ์เป็น %s! ★5,%s est devenu %s ! ★5,%s ist zu %s mutiert! ★5,%s мутировал в %s! ★5,"%s, %s oldu! ★5"
 ,%sが%sをKO！,,,%s KO'd %s!,¡%s noqueó a %s!,%s nocauteou %s!,%s meng-KO %s!,"%s, %s KO!",%s KO了%s！,%s KO了%s！,%s KO %s!,%s a mis KO %s !,%s hat %s besiegt!,%s нокаутировал %s!,"%s, %s'i nakavt etti!"
-,%sが仲間になった！,,,%s joined your team!,¡%s se unió al equipo!,%s entrou no time!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นพวกแล้ว!,%s a rejoint l'équipe !,%s ist jetzt im Team!,%s в команде!,%s takıma katıldı!
+,%sが仲間になった！,,,%s joined you!,¡%s se une a ti!,%s se juntou a você!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นเพื่อนแล้ว!,%s te rejoint !,%s ist jetzt dabei!,%s теперь с тобой!,%s sana katıldı!
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
 ,%sが巨大ミュータント！ 3人で力を合わせてHPを0にしよう,,,%s is the giant mutant! Work together to bring its HP to 0,¡%s es el mutante gigante! Bajen su HP a 0 juntos,"%s é o mutante gigante! Juntos, zerem o HP dele",%s adalah mutan raksasa! Bersama habiskan HP-nya,%s님이 거대 뮤턴트! 셋이 힘을 합쳐 HP를 0으로 만들자,%s 是巨大變種人！三人合力把HP打到0吧,%s 是巨大变种人！三人合力把HP打到0吧,%s คือมิวแทนต์ยักษ์! ร่วมมือกันทำให้ HP เป็น 0,"%s est le mutant géant ! Ensemble, réduisez ses PV à 0",%s ist der Riesenmutant! Bringt seine HP gemeinsam auf 0,%s — гигант! Вместе снизьте его HP до 0,Dev mutant %s! Birlikte canını 0'a indirin
 ,%sが抜けた。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
@@ -449,6 +450,7 @@ Boş"
 ,いい岩だ！ つかまえたマグネットの磁力で くっつけてやる！,,,"Nice rock! I'll stick you on with the magnetism of Magnet, my prisoner!",,,,,,,,,,,
 ,いい照明ね。ちょうど赤がほしかったの！,,,Nice lighting. I was just looking for some red!,,,,,,,,,,,
 ,いちばんお得,,,Best value,Mejor oferta,Melhor oferta,Paling hemat,최고 혜택,最划算,最划算,คุ้มที่สุด,Meilleure offre,Bester Wert,Выгоднее всего,En avantajlı
+,いちばん珍しい仲間。小さなつばさで空を飛ぶ,,,The rarest friend. Flies on tiny wings,El amigo más raro. Vuela con sus alitas,O amigo mais raro. Voa com asinhas,Teman paling langka. Terbang dengan sayap kecil,가장 희귀한 친구. 작은 날개로 하늘을 날아요,最稀有的夥伴，用小翅膀在天上飛,最稀有的伙伴，用小翅膀在天上飞,เพื่อนที่หายากที่สุด บินด้วยปีกเล็กๆ,L'ami le plus rare. Vole avec ses petites ailes,Der seltenste Freund. Fliegt mit kleinen Flügeln,Самый редкий друг. Летает на крошечных крыльях,En nadir dost. Minik kanatlarıyla uçar
 ,いっせいに羽がひらいた。…なんて きれいな夜。,,,Their wings opened all at once. …What a beautiful night.,,,,,,,,,,,
 ,いつもMAX,,,Always MAX,Siempre MAX,Sempre MAX,Selalu MAX,항상 MAX,永遠MAX,始终MAX,MAX ตลอด,Toujours MAX,Immer MAX,Всегда MAX,Hep MAX
 ,いなずま げり,,,Lightning Kick,,,,,,,,,,,
@@ -480,9 +482,11 @@ Boş"
 ,おれはもう門番じゃない。仲間を守る岩だ！,,,I'm no gatekeeper now. I'm the rock that protects my friends!,,,,,,,,,,,
 ,おれは門番。ずっとここを守ってきた…何のために？,,,I am the gatekeeper. I've always guarded this place… but why?,,,,,,,,,,,
 ,お住まいの地域では使えない機能です,,,Not available in your region,No disponible en tu región,Indisponível na sua região,Tidak tersedia di wilayahmu,거주 지역에서 사용할 수 없습니다,你所在的地區無法使用此功能,你所在的地区无法使用此功能,ใช้ไม่ได้ในพื้นที่ของคุณ,Indisponible dans ta région,In deiner Region nicht verfügbar,Недоступно в вашем регионе,Bölgende kullanılamaz
+,お供中,,,With you,Contigo,Com você,Ikut,동행 중,陪伴中,陪伴中,อยู่กับคุณ,Avec toi,Dabei,С тобой,Yanında
 ,お年玉,,,New Year gift,Regalo,Presente,Hadiah,세뱃돈,紅包,红包,ของขวัญปีใหม่,Cadeau,Geschenk,Подарок,Hediye
 ,お正月まで%d日,,,New Year in %d days,Año Nuevo en %d días,Ano Novo em %d dias,Tahun Baru %d hari lagi,새해까지 %d일,距離新年%d天,距离新年%d天,อีก %d วันถึงปีใหม่,Nouvel An dans %d j,Neujahr in %d Tagen,До Нового года: %d дн.,Yeni yıla %d gün
 ,お正月イベント,,,New Year event,Evento de Año Nuevo,Evento de Ano Novo,Event Tahun Baru,새해 이벤트,新年活動,新年活动,กิจกรรมปีใหม่,Événement du Nouvel An,Neujahrs-Event,Новогоднее событие,Yeni Yıl etkinliği
+,お留守番にする,,,Leave home,Dejar en casa,Deixar em casa,Tinggalkan,집 보게 하기,讓牠看家,让它看家,ให้เฝ้าบ้าน,Laisser ici,Daheim lassen,Оставить дома,Evde bırak
 ,かかってこい,,,Bring it on,,,,,,,,,,,
 ,かけらの矢,,,Shard Arrow,Shard Arrow,Shard Arrow,Shard Arrow,파편 화살,碎片箭,碎片箭,ศรเศษกระจก,Shard Arrow,Shard Arrow,Стрела-осколок,Shard Arrow
 ,かけらは あと二つ。…だれかが見ている。,,,Two shards left. …Someone is watching.,,,,,,,,,,,
@@ -560,6 +564,7 @@ Lobiye dönersin"
 ,この速さが 鏡にうつるかな！？,,,Think your mirror can catch this speed!?,,,,,,,,,,,
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
 ,この風、炎が大きくなりすぎる！ 止めてくれ！,,,This wind is making my flames too big! Make it stop!,,,,,,,,,,,
+,こばち,,,Little Bee,Abejita,Abelhinha,Lebah Kecil,꼬마 벌,小蜜蜂,小蜜蜂,ผึ้งน้อย,Petite abeille,Bienchen,Пчёлка,Minik Arı
 ,これにする！,,,Choose!,¡Elegir!,Escolher!,Pilih ini!,이걸로!,就選這個！,就选这个！,เลือกตัวนี้!,Choisir !,Wählen!,Выбрать!,Seç!
 ,これは守るための毒。あなたのような人には さわらせないわ。,,,This poison exists to protect. The likes of you will never touch it.,,,,,,,,,,,
 ,こわせ！ 門番のかわりなど いくらでも作れる！,,,Smash it! I can make as many gatekeepers as I like!,,,,,,,,,,,
@@ -623,6 +628,9 @@ Lobiye dönersin"
 ,たしかめてみて。にせものに この盾は使えないわ。,,,See for yourself. No fake could wield this shield.,,,,,,,,,,,
 ,たつまきアッパー,,,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper
 ,たつまきキック,,,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick
+,たまご,,,Egg,Huevo,Ovo,Telur,알,蛋,蛋,ไข่,Œuf,Ei,Яйцо,Yumurta
+,たまごはもうすぐ登場するよ！,,,Eggs are coming soon!,¡Los huevos llegarán pronto!,Os ovos chegam em breve!,Telur segera hadir!,알이 곧 등장해요!,蛋即將登場！,蛋即将登场！,ไข่กำลังจะมาเร็วๆ นี้!,Les œufs arrivent bientôt !,Eier kommen bald!,Яйца скоро появятся!,Yumurtalar çok yakında!
+,たまごは準備中,,,Eggs coming soon,Huevos pronto,Ovos em breve,Telur segera hadir,알 준비 중,蛋準備中,蛋准备中,ไข่เร็วๆ นี้,Œufs bientôt,Eier bald,Яйца скоро,Yumurtalar yakında
 ,ため岩パンチ,,,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch
 ,だめ！ これはみんなの未来なの！,,,No! This is everyone's future!,,,,,,,,,,,
 ,だれの兵器にもならない。逃げるんだ、この力で！,,,I'm nobody's weapon. I'll break out with this power!,No soy el arma de nadie. ¡Escaparé con este poder!,Não sou arma de ninguém. Vou fugir com este poder!,Aku bukan senjata siapa pun. Kabur dengan kekuatan ini!,누구의 병기도 되지 않아. 이 힘으로 달아나자!,我不是任何人的兵器。用這股力量逃出去！,我不是任何人的兵器。用这股力量逃出去！,ข้าไม่ใช่อาวุธของใคร หนีไปด้วยพลังนี้!,Je ne suis l'arme de personne. Je m'évade avec ce pouvoir !,Ich bin niemandes Waffe. Mit dieser Kraft breche ich aus!,Я ничьё не оружие. Вырвусь этой силой!,Kimsenin silahı değilim. Bu güçle kaçacağım!
@@ -687,6 +695,7 @@ Lobiye dönersin"
 ,はじめての道,,,First Steps,Primeros pasos,Primeiros passos,Langkah Pertama,첫걸음,新手之路,新手之路,ก้าวแรก,Premiers pas,Erste Schritte,Первые шаги,İlk Adımlar
 ,はじめての道 クリア！,,,First Steps complete!,¡Primeros pasos completados!,Primeiros passos concluídos!,Langkah Pertama selesai!,첫걸음 클리어!,新手之路完成！,新手之路完成！,ผ่านก้าวแรกแล้ว!,Premiers pas terminés !,Erste Schritte geschafft!,Первые шаги пройдены!,İlk Adımlar tamam!
 ,はずす,,,Remove,Quitar,Remover,Lepas,해제,卸下,卸下,ถอด,Retirer,Ablegen,Снять,Çıkar
+,はちみつが大好物。勝つとくるくる飛び回る,,,Loves honey. Flies in circles when you win,Adora la miel. Vuela en círculos cuando ganas,Adora mel. Voa em círculos quando você vence,Suka madu. Terbang berputar saat kamu menang,꿀을 좋아해요. 이기면 빙글빙글 날아요,最愛蜂蜜。獲勝時會轉圈飛舞,最爱蜂蜜。获胜时会转圈飞舞,ชอบน้ำผึ้งที่สุด บินวนเมื่อคุณชนะ,Adore le miel. Tournoie quand tu gagnes,"Liebt Honig. Fliegt im Kreis, wenn du gewinnst","Обожает мёд. Кружит, когда ты побеждаешь",Bala bayılır. Kazanınca daireler çizer
 ,はね返しの鏡,,,Reflecting Mirror,Reflecting Mirror,Reflecting Mirror,Reflecting Mirror,반사 거울,反射之鏡,反射之镜,กระจกสะท้อน,Reflecting Mirror,Reflecting Mirror,Отражающее зеркало,Reflecting Mirror
 ,ひざ折りランジュ,,,Kneeling Lunge,Kneeling Lunge,Kneeling Lunge,Kneeling Lunge,무릎 런지,屈膝突刺,屈膝突刺,ลันจ์คุกเข่า,Kneeling Lunge,Kneeling Lunge,Выпад с колена,Kneeling Lunge
 ,ひっかき,,,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch
@@ -694,6 +703,7 @@ Lobiye dönersin"
 ,ひとり多い迷宮,,,One Too Many,,,,,,,,,,,
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
 ,ひのこ・れんだ,,,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry
+,ひのたま,,,Fireball Pal,Llamita,Foguinho,Bola Api Kecil,불꽃이,小火球,小火球,ลูกไฟน้อย,Flammèche,Flämmchen,Огонёк,Minik Alev
 ,ひびだらけの笑顔ね。…いいわ、わたしが映してあげる。,,,"What a cracked smile. …Very well, let me reflect it for you.",,,,,,,,,,,
 ,ひび割れた道化師,,,The Cracked Jester,,,,,,,,,,,
 ,ひよこ,,,Chick,Chick,Chick,Chick,병아리,小雞,小鸡,ลูกเจี๊ยบ,Chick,Chick,Цыпа,Chick
@@ -707,6 +717,7 @@ Lobiye dönersin"
 ,ふまない。守りに来たんだ。,,,I won't step on it. I came to protect it.,,,,,,,,,,,
 ,ふもとの岩門,,,The Rock Gate,,,,,,,,,,,
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
+,ふわふわ浮かぶ小さな炎。うれしいと大きく燃える,,,A tiny floating flame. Burns brighter when happy,Una llamita flotante. Arde más cuando está feliz,Uma chaminha flutuante. Brilha mais quando está feliz,Api kecil yang melayang. Makin besar saat senang,둥실둥실 떠다니는 작은 불꽃. 기쁘면 크게 타올라요,輕輕飄浮的小火焰，開心時會燒得更旺,轻轻飘浮的小火焰，开心时会烧得更旺,เปลวไฟเล็กลอยได้ ยิ่งดีใจยิ่งลุกโชน,Une petite flamme flottante. Elle grandit de joie,Eine kleine schwebende Flamme. Lodert vor Freude,Парящий огонёк. От радости горит ярче,Süzülen minik alev. Mutlu olunca daha çok yanar
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
 ,ぷよぷよしたやつだ。おれに何の用だ？,,,A squishy one. What do you want with me?,,,,,,,,,,,
 ,ぷるぷる…し、知らないよ！ 糸なんて見てないもん！,,,Wobble wobble… I d-don't know! I didn't see any threads!,,,,,,,,,,,
@@ -717,6 +728,9 @@ Lobiye dönersin"
 ,べちゃっと,,,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
 ,ほうでん,,,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge
+,ほかの人のペット,,,Others' pets,Mascotas ajenas,Pets dos outros,Peliharaan lain,다른 사람 펫,他人的寵物,他人的宠物,สัตว์เลี้ยงคนอื่น,Familiers des autres,Andere Haustiere,Чужие питомцы,Başkalarının evcilleri
+,ほかの人：表示,,,Others' pets: ON,Mascotas ajenas: sí,Pets dos outros: sim,Peliharaan lain: tampil,다른 사람 펫: 표시,他人寵物：顯示,他人宠物：显示,สัตว์เลี้ยงคนอื่น: แสดง,Familiers des autres : oui,Andere Haustiere: an,Чужие питомцы: вкл.,Başkalarının evcilleri: açık
+,ほかの人：非表示,,,Others' pets: OFF,Mascotas ajenas: no,Pets dos outros: não,Peliharaan lain: sembunyi,다른 사람 펫: 숨김,他人寵物：隱藏,他人宠物：隐藏,สัตว์เลี้ยงคนอื่น: ซ่อน,Familiers des autres : non,Andere Haustiere: aus,Чужие питомцы: выкл.,Başkalarının evcilleri: kapalı
 ,ほのおの車輪,,,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel
 ,ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！,,,I was tricked… I'll help you reconnect the lines!,,,,,,,,,,,
 ,ぼく、自分で見つけるんだ！,,,I'll find them myself!,,,,,,,,,,,
@@ -741,6 +755,7 @@ Lobiye dönersin"
 ,まぼろしの竹林,,,Bamboo Grove of Illusions,Bambudal de ilusiones,Bambuzal das ilusões,Hutan Bambu Ilusi,환상의 대숲,幻影竹林,幻影竹林,ป่าไผ่มายา,Bambouseraie des illusions,Bambushain der Trugbilder,Бамбуковая роща иллюзий,Yanılsama Bambuluğu
 ,みんな100%から始まる,,,Everyone starts at 100%,Todos empiezan al 100%,Todos começam em 100%,Semua mulai dari 100%,모두 100%에서 시작,大家都從100%開始,大家都从100%开始,ทุกคนเริ่มที่ 100%,Tout le monde commence à 100%,Alle starten bei 100%,Все начинают со 100%,Herkes %100'den başlar
 ,みんなが「準備OK」になるまで待ってね,,,"Wait until everyone is ""Ready""",,,,,,,,,,,
+,みんなで今日のボスに挑戦,,,Take on today's boss together,Juntos contra el jefe de hoy,Juntos contra o chefe de hoje,Lawan bos hari ini bersama,다 함께 오늘의 보스에 도전,一起挑戰今天的頭目,一起挑战今天的头目,ร่วมกันสู้บอสวันนี้,Ensemble contre le boss du jour,Gemeinsam gegen den Tagesboss,Вместе на босса дня,Birlikte günün bossuna karşı
 ,みんなで巨大ボスに挑戦！ メダルを集めて限定アイテムをゲットしよう,,,Team up against a giant boss! Collect medals for limited items,¡Uníos contra un jefe gigante! Consigue medallas y objetos limitados,Juntos contra um chefe gigante! Junte medalhas por itens limitados,Lawan bos raksasa bersama! Kumpulkan medali untuk item terbatas,다 함께 거대 보스에 도전! 메달을 모아 한정 아이템을 얻자,一起挑戰巨大頭目！收集獎牌換限定道具,一起挑战巨大头目！收集奖牌换限定道具,ร่วมกันสู้บอสยักษ์! สะสมเหรียญตราแลกไอเทมลิมิเต็ด,Affrontez un boss géant ! Gagne des médailles pour des objets limités,Gemeinsam gegen einen Riesenboss! Sammle Medaillen für limitierte Items,Вместе на гигантского босса! Собирай медали на редкие предметы,"Dev boss'a karşı birlik ol! Madalya topla, sınırlı eşya al"
 ,みんなに伝えたいこと,,,Message to everyone,Message to everyone,Message to everyone,Message to everyone,모두에게 전할 말,想告訴大家的話,想告诉大家的话,ข้อความถึงทุกคน,Message to everyone,Message to everyone,Сообщение для всех,Message to everyone
 ,みんなに送ったよ,,,Sent to everyone,Sent to everyone,Sent to everyone,Sent to everyone,모두에게 보냈어요,已傳給大家,已发给大家,ส่งถึงทุกคนแล้ว,Sent to everyone,Sent to everyone,Отправлено всем,Sent to everyone
@@ -764,6 +779,7 @@ Lobiye dönersin"
 ,もうチームに入っているよ,,,You're already on a team,Ya estás en un equipo,Você já está em uma equipe,Kamu sudah di dalam tim,이미 팀에 들어가 있어,你已經加入隊伍了,你已经加入队伍了,คุณอยู่ในทีมแล้ว,Tu es déjà dans une équipe,Du bist schon in einem Team,Ты уже в команде,Zaten bir takımdasın
 ,もう一度,,,Retry,Reintentar,De novo,Ulangi,다시 도전,再來一次,再来一次,อีกครั้ง,Rejouer,Nochmal,Ещё раз,Tekrar
 ,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
+,もう一度押して決定,,,Tap again to confirm,Toca otra vez,Toque de novo,Ketuk lagi,한 번 더 눌러 결정,再按一次確認,再按一次确认,แตะอีกครั้งเพื่อยืนยัน,Appuie encore,Nochmal tippen,Нажми ещё раз,Onay için tekrar bas
 ,もう一度押すと降る,,,Tap again to start,Tap again to start,Tap again to start,Tap again to start,한 번 더 누르면 내려요,再按一次就降下,再按一次就降下,แตะอีกครั้งเพื่อเริ่ม,Tap again to start,Tap again to start,Нажмите ещё раз,Tap again to start
 ,もう命令は聞かん。自分の足で歩く。,,,No more orders. I'll walk my own path.,,,,,,,,,,,
 ,もとは みんなの町の時計だ。返してもらう。,,,It belongs to the town's clock. I'm taking it back.,,,,,,,,,,,
@@ -878,6 +894,7 @@ Lobiye dönersin"
 ,ガード,,,Guard,Guardia,Guarda,Tahan,가드,防禦,防御,ป้องกัน,Garde,Block,Блок,Savunma
 ,ガードと下げり,,,Guard & Down Kick,,,,,,,,,,,
 ,ガードゲージが0になるとブレイク！ふらふらになる,,,If the guard gauge hits 0 it breaks and you get dizzy!,,,,,,,,,,,
+,キャラごとの物語とボス戦,,,Each hero's story and boss,Historia y jefe de cada héroe,História e chefe de cada herói,Kisah dan bos tiap karakter,캐릭터별 이야기와 보스전,各角色的故事與頭目戰,各角色的故事与头目战,เรื่องราวและบอสของแต่ละตัว,Histoire et boss de chaque héros,Story und Boss jedes Helden,История и босс каждого героя,Her kahramanın hikâyesi ve bossu
 ,キャラとアバターが全部使えるようになった！,,,All mutants and avatars unlocked!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
 ,ギア ヒット,,,Gear Hit,Gear Hit,Gear Hit,Gear Hit,기어 히트,齒輪打擊,齿轮打击,เกียร์ฮิต,Gear Hit,Gear Hit,Удар шестерён,Gear Hit
@@ -1278,6 +1295,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ベノム,,,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom
 ,ベリーハード,,,Very Hard,Muy difícil,Muito difícil,Sangat Sulit,베리 하드,超困難,超困难,ยากมาก,Très difficile,Sehr schwer,Очень сложно,Çok Zor
 ,ベルトコンベア,,,Conveyor Belt,,,,,,,,,,,
+,ペット,,,Pets,Mascotas,Pets,Peliharaan,펫,寵物,宠物,สัตว์เลี้ยง,Familiers,Haustiere,Питомцы,Evcil
 ,ホイールでズーム、ホイールを押しながら動かすとカメラ回転,,,"Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","휠로 줌, 휠을 누른 채 움직이면 카메라 회전",滾輪縮放，按住滾輪移動可轉動鏡頭,滚轮缩放，按住滚轮移动可转动镜头,ล้อเมาส์เพื่อซูม กดล้อค้างแล้วขยับเพื่อหมุนกล้อง,"Mouse wheel to zoom, hold the wheel and move to turn the camera","Mouse wheel to zoom, hold the wheel and move to turn the camera","Колесо — масштаб, зажми колесо и двигай — поворот","Mouse wheel to zoom, hold the wheel and move to turn the camera"
 ,ホイールクロー,,,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw
 ,ボスのHPを%d%%けずった,,,Dealt %d%% of the boss's HP,Quitaste el %d%% de la vida del jefe,Tirou %d%% do HP do chefe,Mengurangi %d%% HP bos,보스 HP %d%% 깎음,削減首領%d%%的HP,削减首领%d%%的HP,ลด HP บอสไป %d%%,%d%% des PV du boss retirés,%d%% der Boss-HP abgezogen,Снято %d%% HP босса,Patronun %d%% HP'sini düşürdün
@@ -1330,6 +1348,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マーク,,,Emblem,Emblema,Emblema,Lambang,마크,標誌,标志,ตราทีม,Emblème,Emblem,Эмблема,Amblem
 ,ミストラル,,,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral
 ,ミッドナイト,,,Midnight,Midnight,Midnight,Midnight,미드나이트,午夜十二時,午夜十二时,มิดไนต์,Midnight,Midnight,Полночь,Midnight
+,ミニスライム,,,Mini Slime,Mini Slime,Mini Slime,Slime Mini,미니 슬라임,迷你史萊姆,迷你史莱姆,มินิสไลม์,Mini slime,Mini-Schleim,Мини-слайм,Mini Slime
+,ミニドラゴン,,,Mini Dragon,Mini dragón,Mini dragão,Naga Mini,미니 드래곤,迷你龍,迷你龙,มินิดราก้อน,Mini dragon,Mini-Drache,Мини-дракон,Mini Ejderha
 ,ミュウ,,,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu
 ,ミュータジェン研究所,,,Mutagen Lab,,,,,,,,,,,
 ,ミュータント,,,Mutant,,,,,,,,,,,
@@ -1362,6 +1382,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,メロディ,,,Melody,Melody,Melody,Melody,멜로디,旋律,旋律,เมโลดี้,Melody,Melody,Мелоди,Melody
 ,メロディ編,,,Melody Story,,,,,,,,,,,
 ,モルフォ・ダイブ,,,Morpho Dive,Morpho Dive,Morpho Dive,Morpho Dive,모르포 다이브,閃蝶俯衝,闪蝶俯冲,มอร์โฟไดฟ์,Morpho Dive,Morpho Dive,Пике Морфо,Morpho Dive
+,モードを選ぶ,,,Choose a mode,Elige un modo,Escolha o modo,Pilih mode,모드 선택,選擇模式,选择模式,เลือกโหมด,Choisis un mode,Modus wählen,Выбери режим,Mod seç
 ,ライジングサンダー,,,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder
 ,ライトなどいらない。影が道を教えてくれる。,,,I don't need lights. The shadows show me the way.,,,,,,,,,,,
 ,ライトニング ジャンプ,,,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump
@@ -1484,7 +1505,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,仕掛けラッシュ,,,Hazard rush,Avalancha de trampas,Enxurrada de armadilhas,Serbuan jebakan,함정 러시,機關連發,机关连发,กับดักรัว,Ruée de pièges,Fallen-Rausch,Шквал ловушек,Tuzak akını
 ,仕掛け：%s！ 光った床からはなれよう,,,Hazard: %s! Get off the glowing floor,Trampa: %s. ¡Sal del suelo que brilla!,Armadilha: %s! Saia do chão que brilha,Jebakan: %s! Jauhi lantai yang menyala,함정: %s! 빛나는 바닥에서 벗어나세요,機關：%s！快離開發光的地板,机关：%s！快离开发光的地板,กับดัก: %s! รีบออกจากพื้นที่เรืองแสง,Piège : %s ! Quitte le sol qui brille,Falle: %s! Weg vom leuchtenden Boden,Ловушка: %s! Уйди со светящегося пола,Tuzak: %s! Parlayan zeminden uzaklaş
 ,他の人との対戦で増えたBPの合計（NPC戦は0）,,,BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),다른 사람과의 대전에서 얻은 BP 합계(NPC전은 0),與其他玩家對戰獲得的BP總和（NPC戰為0）,与其他玩家对战获得的BP总和（NPC战为0）,BP ที่ได้จากการสู้กับผู้เล่นอื่น (NPC ได้ 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP из боёв с игроками (с NPC — 0),BP gained against other players (NPC matches: 0)
-,仲間,,,Members,Miembros,Membros,Anggota,동료,隊友,队友,สมาชิก,Membres,Mitglieder,Участники,Üyeler
+,仲間,,,Friend,Amigo,Amigo,Teman,친구,夥伴,伙伴,เพื่อน,Ami,Freund,Друг,Dost
 ,仲間にすると遊べる,,,Recruit to unlock,Recluta para jugar,Recrute para jogar,Rekrut untuk main,동료가 되면 플레이 가능,招募後可遊玩,招募后可游玩,รับเป็นพวกเพื่อเล่น,Recrutez pour jouer,Zum Spielen anwerben,"Наймите, чтобы играть",Oynamak için ekibe kat
 ,仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,A friend's story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia de un aliado! Diamantes en las fases 3 y 7: +%d / +%d,História de um aliado! Diamantes nas fases 3 e 7: +%d / +%d,Kisah teman! Berlian di tahap 3 & 7: +%d / +%d,동료의 스토리! 스테이지 3·7 다이아 +%d / +%d,夥伴的故事！第3、7關鑽石 +%d / +%d,伙伴的故事！第3、7关钻石 +%d / +%d,เรื่องราวของเพื่อน! เพชรด่าน 3 และ 7: +%d / +%d,Histoire d'un allié ! Diamants aux niveaux 3 et 7 : +%d / +%d,Geschichte eines Freundes! Diamanten in Stufe 3 & 7: +%d / +%d,История друга! Алмазы на этапах 3 и 7: +%d / +%d,Bir dostun hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
 ,仲間を募集中の部屋：%d,,,Rooms looking for players: %d,Salas buscando jugadores: %d,Salas procurando jogadores: %d,Ruang mencari pemain: %d,모집 중인 방: %d,招募中的房間：%d,招募中的房间：%d,ห้องที่หาคน: %d,Salons qui cherchent des joueurs : %d,Räume suchen Spieler: %d,Комнат ищут игроков: %d,Oyuncu arayan odalar: %d
@@ -1651,6 +1672,7 @@ Yerini bir NPC alır"
 ,女王がお待ちだ。招待状のない者は 帰れ。,,,The Queen awaits. Leave if you have no invitation.,,,,,,,,,,,
 ,女王蜂,,,Queen Bee,Abeja reina,Abelha-rainha,Ratu Lebah,여왕벌,女王蜂,女王蜂,ราชินีผึ้ง,Reine abeille,Bienenkönigin,Королева пчёл,Kraliçe Arı
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
+,子オオカミ,,,Wolf Pup,Lobezno,Lobinho,Anak Serigala,아기 늑대,小狼,小狼,ลูกหมาป่า,Louveteau,Wolfswelpe,Волчонок,Kurt Yavrusu
 ,宇宙の力をやどした実験体か。すばらしい！ はなすな、マグネ兵！,,,"A subject holding cosmic power. Wonderful! Don't let go, Magne Troopers!",,,,,,,,,,,
 ,宇宙の変異。わく星といん石をあやつり、遠くから攻める。空中で5回ふわふわジャンプ,,,A cosmic mutation. Controls planets and meteors to attack from afar. Floats with 5 air jumps,,,,,,,,,,,
 ,宇宙の変異。わく星をあやつる目玉キャラ,,,A cosmic mutation. The star character who controls planets,,,,,,,,,,,
@@ -1659,6 +1681,7 @@ Yerini bir NPC alır"
 ,実績,,,Achievements,Logros,Conquistas,Pencapaian,업적,成就,成就,ความสำเร็จ,Succès,Erfolge,Достижения,Başarımlar
 ,実験…？ やはりヌルのしわざか。,,,An experiment…? So this is Null's doing.,,,,,,,,,,,
 ,実験は成功だ。もう人間には戻れんぞ！,,,The experiment is a success. You'll never be human again!,El experimento es un éxito. ¡Ya no volveréis a ser humanos!,O experimento deu certo. Vocês nunca mais serão humanos!,Eksperimen berhasil. Kalian takkan jadi manusia lagi!,실험은 성공이다. 이제 인간으로는 돌아갈 수 없다!,實驗成功了。你們再也變不回人類了！,实验成功了。你们再也变不回人类了！,การทดลองสำเร็จ พวกแกกลับเป็นมนุษย์ไม่ได้อีกแล้ว!,L'expérience est un succès. Vous ne serez plus jamais humains !,Das Experiment ist geglückt. Ihr werdet nie wieder Menschen!,Опыт удался. Людьми вам больше не быть!,Deney başarılı. Bir daha insan olamayacaksınız!
+,対戦,,,Battle,Batalla,Batalha,Tarung,대전,對戰,对战,ต่อสู้,Combat,Kampf,Бой,Savaş
 ,対戦 ・ ROOM %d,,,Battle · ROOM %d,Combate · SALA %d,Batalha · SALA %d,Tarung · RUANG %d,대전 · 방 %d,對戰・ROOM %d,对战・ROOM %d,ต่อสู้ · ห้อง %d,Combat · SALON %d,Kampf · RAUM %d,Бой · КОМНАТА %d,Dövüş · ODA %d
 ,対戦でコインをかせごう,,,Earn coins in battle,Gana monedas luchando,Ganhe moedas lutando,Kumpulkan koin di duel,대전으로 코인을 벌자,對戰賺金幣,对战赚金币,สู้เพื่อรับเหรียญ,Gagne des pièces en combat,Verdiene Münzen im Kampf,Заработай монеты в бою,Savaşta para kazan
 ,対戦でコインをかせごう！,,,Earn coins in battle!,¡Gana monedas luchando!,Ganhe moedas lutando!,Kumpulkan koin di duel!,대전으로 코인을 벌자!,對戰賺金幣吧！,对战赚金币吧！,สู้เพื่อรับเหรียญ!,Gagne des pièces en combat !,Verdiene Münzen im Kampf!,Заработай монеты в бою!,Savaşta para kazan!
@@ -1762,6 +1785,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,手に入れて装備したよ！,,,Got it and equipped it!,Got it and equipped it!,Got it and equipped it!,Got it and equipped it!,획득하고 장착했어요!,已獲得並裝備！,已获得并装备！,ได้รับและสวมใส่แล้ว!,Got it and equipped it!,Got it and equipped it!,Получено и надето!,Got it and equipped it!
 ,手紙が一通。「鏡の国へ ようこそ。道化師より」,,,"A letter. ""Welcome to the mirror world. From, the Jester.""",,,,,,,,,,,
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
+,技とコンボを試す,,,Try moves and combos,Prueba golpes y combos,Teste golpes e combos,Coba jurus dan kombo,기술과 콤보 연습,練習招式與連擊,练习招式与连击,ลองท่าและคอมโบ,Teste coups et combos,Moves und Combos testen,Пробуй приёмы и комбо,Hareket ve kombo dene
 ,技の色とエフェクトも変わる・強さは同じ,,,New move colors and effects. Same strength,Nuevos colores y efectos. Misma fuerza,Novas cores e efeitos. Mesma força,Warna dan efek jurus berubah. Kekuatan sama,기술 색과 이펙트도 변경・강함은 동일,招式顏色與特效也會改變，強度相同,招式颜色与特效也会改变，强度相同,สีและเอฟเฟกต์ท่าเปลี่ยน ความแรงเท่าเดิม,Couleurs et effets changés. Même force,Neue Farben und Effekte. Gleiche Stärke,Новые цвета и эффекты. Сила та же,Yeni renk ve efektler. Güç aynı
 ,押すとこのチームへ,,,Tap to join this team,Toca para unirte,Toque para entrar,Ketuk untuk gabung,눌러서 이 팀으로,點擊加入此隊,点击加入此队,แตะเพื่อเข้าทีมนี้,Touche pour rejoindre,Tippen zum Beitreten,"Нажми, чтобы перейти",Katılmak için dokun
 ,押すと時間が止まって大技！一発逆転を狙おう,,,Press it to freeze time and unleash a huge move. Turn the match around!,,,,,,,,,,,
@@ -1845,10 +1869,12 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,最高だ！ ノイズの出どころは発電所のほうだぜ,,,Awesome! The noise is coming from the power plant.,,,,,,,,,,,
 ,最高ランク！,,,Top rank!,,,,,,,,,,,
 ,最高レベル！,,,Max level!,¡Nivel máximo!,Nível máximo!,Level maksimal!,최고 레벨!,最高等級！,最高等级！,เลเวลสูงสุด!,Niveau max !,Höchststufe!,Макс. уровень!,En yüksek seviye!
+,月うさぎ,,,Moon Rabbit,Conejo lunar,Coelho lunar,Kelinci Bulan,달토끼,月兔,月兔,กระต่ายจันทร์,Lapin de lune,Mondhase,Лунный кролик,Ay Tavşanı
 ,月が光をのみこむ。シャドウも もう わたしの影の中だ。,,,The moon swallows the light. Shadow is already inside my darkness.,,,,,,,,,,,
 ,月のない夜,,,A Moonless Night,Noche sin luna,Noite sem lua,Malam Tanpa Bulan,달 없는 밤,無月之夜,无月之夜,คืนไร้จันทร์,Nuit sans lune,Mondlose Nacht,Безлунная ночь,Aysız Gece
 ,月のバッジ,,,Moon Badge,Insignia lunar,Emblema lunar,Lencana Bulan,달 배지,月亮徽章,月亮徽章,เหรียญพระจันทร์,Badge lunaire,Mond-Abzeichen,Лунный значок,Ay Rozeti
 ,月の光,,,Moonlight,Luz de luna,Luar,Cahaya bulan,달빛,月光,月光,แสงจันทร์,Clair de lune,Mondlicht,Лунный свет,Ay ışığı
+,月の光を集めるうさぎ。ぴょんと高くはねる,,,A rabbit that gathers moonlight. Hops up high,Un conejo que reúne luz de luna. Salta muy alto,Um coelho que junta luar. Pula bem alto,Kelinci pengumpul cahaya bulan. Lompatannya tinggi,달빛을 모으는 토끼. 깡충 높이 뛰어요,收集月光的兔子，能高高跳起,收集月光的兔子，能高高跳起,กระต่ายที่เก็บแสงจันทร์ กระโดดได้สูง,Un lapin qui recueille le clair de lune. Il saute haut,"Ein Hase, der Mondlicht sammelt. Hüpft hoch",Собирает лунный свет. Высоко прыгает,Ay ışığı toplayan tavşan. Yükseğe zıplar
 ,月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！,,,"The moon lights the way home for everyone. I'm taking it back, Nine-Tails!",,,,,,,,,,,
 ,月を断つ者,,,Moon Cleaver,Cortalunas,Corta-luas,Pembelah Bulan,달을 베는 자,斬月者,斩月者,ผู้ผ่าจันทร์,Tranche-lune,Mondspalter,Рассекающий луну,Ayı Kesen
 ,月下の森王,,,Moonlit Forest King,Rey del Bosque Lunar,Rei da Floresta ao Luar,Raja Hutan Rembulan,달빛 숲의 왕,月下森王,月下森王,ราชาแห่งป่าจันทรา,Roi de la Forêt Lunaire,König des Mondwaldes,Король Лунного Леса,Ay Işığı Orman Kralı
@@ -1990,6 +2016,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,眠らない温室,,,The Sleepless Greenhouse,,,,,,,,,,,
 ,石の城門,,,The Stone Gate,,,,,,,,,,,
 ,研究所から抜け出そう。最初の敵は弱いから大丈夫！,,,"Escape the lab. The first enemy is weak, so don't worry!",Escapa del laboratorio. ¡El primer enemigo es débil!,Fuja do laboratório. O primeiro inimigo é fraco!,Kabur dari lab. Musuh pertama lemah kok!,연구소를 탈출하자. 첫 적은 약하니 괜찮아!,逃出研究所吧。第一個敵人很弱，別擔心！,逃出研究所吧。第一个敌人很弱，别担心！,หนีออกจากห้องแล็บ ศัตรูตัวแรกอ่อนแอ ไม่ต้องห่วง!,Échappe-toi du labo. Le premier ennemi est faible !,Flieh aus dem Labor. Der erste Gegner ist schwach!,"Сбеги из лаборатории. Первый враг слабый, не бойся!",Laboratuvardan kaç. İlk düşman zayıf!
+,研究所で生まれた最初の仲間。ぷるぷるはねてついてくる,,,"Your first friend, born in the lab. It wobbles and hops after you","Tu primer amigo, nacido en el laboratorio. Te sigue dando saltitos","Seu primeiro amigo, nascido no laboratório. Segue você pulando",Teman pertama dari lab. Melompat-lompat mengikutimu,연구소에서 태어난 첫 친구. 통통 튀며 따라와요,在研究所誕生的第一位夥伴，會軟軟地跳著跟著你,在研究所诞生的第一位伙伴，会软软地跳着跟着你,เพื่อนคนแรกจากห้องแล็บ เด้งดึ๋งตามคุณไป,"Ton premier ami, né au labo. Il te suit en rebondissant",Dein erster Freund aus dem Labor. Hüpft dir hinterher,"Первый друг, рождённый в лаборатории. Прыгает за тобой",Laboratuvarda doğan ilk dostun. Zıplayarak seni izler
 ,研究所のろうか,,,Lab Hallway,,,,,,,,,,,
 ,研究所の訓練室,,,Lab Training Room,,,,,,,,,,,
 ,破片の輪,,,Ring of Shards,Ring of Shards,Ring of Shards,Ring of Shards,파편의 고리,碎片之環,碎片之环,วงแหวนเศษกระจก,Ring of Shards,Ring of Shards,Кольцо осколков,Ring of Shards
@@ -2103,7 +2130,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,蝶の変異。当てた相手を、毒のりんぷんで弱らせる,,,Butterfly mutant who thrusts a rapier as if dancing. Foes she hits keep taking damage for a while from poison scales,Mutante mariposa que ataca con el estoque como si bailara. Sus escamas venenosas siguen dañando un rato,Mutante borboleta que ataca com a rapieira como se dançasse. Escamas venenosas causam dano por um tempo,Mutan kupu-kupu yang menusuk seolah menari. Lawan yang kena terus terluka oleh serbuk beracun,나비의 변이. 레이피어로 춤추듯 찌른다. 맞은 상대는 독 비늘가루로 한동안 대미지가 계속 쌓인다,蝴蝶的變異。如舞蹈般刺出細劍。被擊中的對手會因毒鱗粉持續受到傷害,蝴蝶的变异。如舞蹈般刺出细剑。被击中的对手会因毒鳞粉持续受到伤害,มิวแทนต์ผีเสื้อ แทงเรเปียร์ราวกับร่ายรำ คู่ต่อสู้ที่โดนจะติดละอองพิษและเสียหายต่อเนื่อง,Mutante papillon qui frappe de sa rapière comme en dansant. Ses écailles empoisonnées blessent encore un moment,"Schmetterlingsmutantin, die tanzend mit dem Rapier sticht. Giftstaub schadet Getroffenen noch eine Weile","Мутант-бабочка, колющая рапирой, словно в танце. Поражённые враги какое-то время получают урон от ядовитой пыльцы",Dans eder gibi meç kullanan kelebek mutantı. Vurduğu rakip zehirli pullardan bir süre hasar alır
 ,行っちゃった…。次は だれに会えるかな？,,,They left… I wonder who I'll meet next?,,,,,,,,,,,
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
+,表示,,,Shown,Visibles,Visíveis,Tampil,표시,顯示,显示,แสดง,Affichés,An,Видно,Açık
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
+,見た目だけの仲間・強さは同じ,,,Just for looks. Same strength,Solo apariencia. Misma fuerza,Só visual. Mesma força,Hanya tampilan. Kekuatan sama,외형용 친구 · 강함은 같아요,僅外觀夥伴・強度相同,仅外观伙伴・强度相同,เพื่อนเพื่อความสวยงาม พลังเท่าเดิม,Juste pour le style. Même force,Nur Optik. Gleiche Stärke,Только внешний вид. Сила та же,Sadece görünüm. Güç aynı
 ,見た目と技のエフェクト、奥義の演出が変わるよ。強さは同じ,,,"Changes your look, move effects and ultimate. Same strength","Cambia el aspecto, los efectos y la definitiva. Misma fuerza","Muda o visual, os efeitos e a suprema. Mesma força","Mengubah tampilan, efek, dan jurus pamungkas. Kekuatan sama","외형과 기술 이펙트, 오의 연출이 바뀌어요. 강함은 같아요",外觀、招式特效與奧義演出都會改變。強度相同,外观、招式特效与奥义演出都会改变。强度相同,เปลี่ยนรูปลักษณ์ เอฟเฟกต์ และท่าไม้ตาย ความแรงเท่าเดิม,"Change l'apparence, les effets et l'ultime. Même force","Ändert Aussehen, Effekte und Ultimative. Gleiche Stärke","Меняет вид, эффекты и ульту. Сила та же","Görünüm, efektler ve ulti değişir. Güç aynı"
 ,見つけてくれたのね…。ありがとう。友だちになりましょう,,,You found me… Thank you. Let's be friends.,,,,,,,,,,,
 ,見る,,,View,View,View,View,보기,查看,查看,ดู,View,View,Смотр.,View
@@ -2143,6 +2172,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,赤い目だけが光る黒衣の死神。大鎌で切りさく,,,A cloaked reaper with glowing red eyes. Slashes with a giant scythe,Un segador encapuchado de ojos rojos. Corta con una guadaña gigante,Um ceifador encapuzado de olhos vermelhos. Corta com uma foice gigante,Reaper berjubah bermata merah. Menebas dengan sabit raksasa,붉은 눈만 빛나는 검은 옷의 사신. 거대한 낫으로 벤다,只有紅眼發光的黑衣死神，以巨鐮斬擊,只有红眼发光的黑衣死神，以巨镰斩击,ยมทูตชุดดำตาแดงวาบ ฟันด้วยเคียวยักษ์,Un faucheur encapuchonné aux yeux rouges. Il tranche avec une faux géante,Ein Sensenmann mit glühend roten Augen. Schlägt mit einer Riesensense,Жнец в плаще с горящими красными глазами. Рубит огромной косой,Kızıl gözleri parlayan pelerinli azrail. Dev tırpanla biçer
 ,赤い鬼火が燃え上がるガチャ限定オーラ,,,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,붉은 도깨비불이 타오르는 뽑기 한정 오라,紅色鬼火燃燒的轉蛋限定光環,红色鬼火燃烧的扭蛋限定光环,ออร่าเฉพาะกาชา เพลิงโอนิสีแดงลุกโชน,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Аура только из гачи: алый огонь они,Gacha-only aura of blazing red demon fire
 ,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
+,走るのが大好き。奥義を使うと遠ぼえで応援する,,,Loves to run. Howls to cheer on your ultimate,Le encanta correr. Aúlla para animar tu definitiva,Adora correr. Uiva para torcer pelo seu supremo,Suka berlari. Melolong saat kamu memakai jurus pamungkas,달리기를 좋아해요. 오의를 쓰면 울음소리로 응원해요,最愛奔跑。使用奧義時會長嚎為你加油,最爱奔跑。使用奥义时会长嚎为你加油,ชอบวิ่งมาก หอนเชียร์เมื่อใช้ท่าไม้ตาย,Adore courir. Il hurle pour encourager ton ultime,Rennt für sein Leben gern. Heult zu deiner Ultimate,"Обожает бегать. Воет, поддерживая твой ульт",Koşmayı sever. Ultinde uluyarak destekler
 ,超新星,,,Supernova,Supernova,Supernova,Supernova,초신성,超新星,超新星,ซูเปอร์โนวา,Supernova,Supernova,Сверхновая,Süpernova
 ,足きりクロー,,,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
@@ -2164,6 +2194,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,通信がうまくいかなかった,,,Connection problem,,,,,,,,,,,
 ,速い相手よ！ よく見て！,,,This one's fast! Watch closely!,,,,,,,,,,,
 ,速くて強い,,,Fast and strong,Rápido y fuerte,Rápido e forte,Cepat dan kuat,빠르고 강하다,又快又強,又快又强,เร็วและแกร่ง,Rapide et fort,Schnell und stark,Быстрый и сильный,Hızlı ve güçlü
+,連れていく,,,Take along,Llevar,Levar,Ajak,데려가기,帶牠出發,带它出发,พาไปด้วย,Emmener,Mitnehmen,Взять с собой,Yanına al
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
 ,進化,,,Evolved,Evolucionado,Evoluído,Evolusi,진화,進化,进化,วิวัฒน์,Évolué,Entwickelt,Эволюция,Evrim
@@ -2187,6 +2218,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,部屋を作って 友だちと出発（1人でもOK）,,,Make a room and go with friends (solo is OK),Crea una sala y sal con amigos (solo vale),Crie uma sala e vá com amigos (sozinho pode),Buat ruang dan berangkat bersama teman (sendiri boleh),방을 만들어 친구와 출발 (혼자도 OK),建立房間和朋友出發（1人也OK）,创建房间和朋友出发（1人也OK）,สร้างห้องแล้วออกเดินทางกับเพื่อน (คนเดียวได้),Crée un salon et pars entre amis (solo possible),Raum erstellen und mit Freunden los (auch allein),Создай комнату и вперёд с друзьями (можно одному),"Oda kur, arkadaşlarla çık (tek başına da olur)"
 ,部屋を作って 友だちと挑もう（足りない分はNPC）,,,Make a room and challenge it with friends (NPCs fill seats),Crea una sala y reta con amigos (los NPC llenan),Crie uma sala e enfrente com amigos (NPCs completam),Buat ruang dan tantang bersama teman (NPC mengisi),방을 만들어 친구와 도전 (빈자리는 NPC),建立房間和朋友挑戰（空位由NPC補上）,创建房间和朋友挑战（空位由NPC补上）,สร้างห้องแล้วท้าชิงกับเพื่อน (NPC เติมที่ว่าง),Crée un salon et défie-le entre amis (PNJ en renfort),Raum erstellen und mit Freunden antreten (NPCs füllen auf),Создай комнату и сразись с друзьями (NPC займут места),"Oda kur, arkadaşlarla meydan oku (boşlara NPC)"
 ,部屋を作って、友だちが「準備OK」したら親がスタート！,,,"Make a room. When friends are Ready, the host starts!","¡Crea una sala; cuando tus amigos estén listos, el anfitrión empieza!","Crie uma sala; quando os amigos estiverem prontos, o anfitrião começa!","Buat ruang; saat teman siap, tuan rumah mulai!",방을 만들고 친구가 준비되면 방장이 시작!,建立房間，朋友準備好後由房主開始！,创建房间，朋友准备好后由房主开始！,สร้างห้อง เมื่อเพื่อนพร้อม หัวห้องกดเริ่ม!,"Crée un salon ; quand tes amis sont prêts, l'hôte lance !","Raum erstellen – wenn alle bereit sind, startet der Host!","Создай комнату — когда друзья готовы, хозяин начинает!",Oda kur; arkadaşlar hazır olunca kurucu başlatır!
+,部屋を作ってみんなと戦う,,,Make a room and fight others,Crea una sala y lucha,Crie uma sala e lute,Buat ruang dan bertarung,방을 만들어 함께 싸우기,建立房間和大家對戰,创建房间和大家对战,สร้างห้องสู้กับทุกคน,Crée une salle et combats,Raum erstellen und kämpfen,Создай комнату и сражайся,Oda kur ve savaş
 ,部屋を作る,,,Create a room,Crear sala,Criar sala,Buat ruang,방 만들기,建立房間,创建房间,สร้างห้อง,Créer une salle,Raum erstellen,Создать комнату,Oda kur
 ,部屋を作る・入る,,,Make / Join a room,Crear / Entrar a sala,Criar / Entrar na sala,Buat / Masuk ruang,방 만들기·들어가기,建立・加入房間,创建・加入房间,สร้าง / เข้าห้อง,Créer / Rejoindre un salon,Raum erstellen / beitreten,Создать / войти в комнату,Oda kur / katıl
 ,部屋を選ぶ,,,Choose a room,Elige una sala,Escolha uma sala,Pilih ruang,방 선택,選擇房間,选择房间,เลือกห้อง,Choisis une salle,Raum wählen,Выберите комнату,Oda seç
@@ -2258,6 +2290,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,青い火が見えるか？ 見た者は、もう山から帰れない！,,,See the blue fire? Those who see it never leave the mountain!,,,,,,,,,,,
 ,青白い月の光が立ちのぼる,,,Pale moonlight rises around you,Luz de luna pálida se eleva a tu alrededor,Luar pálido sobe ao seu redor,Cahaya bulan pucat naik di sekitarmu,푸른 달빛이 피어오른다,青白月光緩緩升起,青白月光缓缓升起,แสงจันทร์สีฟ้าลอยขึ้นรอบตัว,Une pâle lueur de lune s'élève autour de toi,Blasses Mondlicht steigt um dich auf,Вокруг поднимается бледный лунный свет,Çevrende soluk ay ışığı yükselir
 ,静かな朝,,,A Quiet Morning,,,,,,,,,,,
+,非表示,,,Hidden,Ocultas,Ocultos,Sembunyi,숨김,隱藏,隐藏,ซ่อน,Masqués,Aus,Скрыто,Gizli
 ,音のない朝,,,A Morning Without Sound,,,,,,,,,,,
 ,音の壁,,,Wall of Sound,Wall of Sound,Wall of Sound,Wall of Sound,소리의 벽,音之壁,音之壁,กำแพงเสียง,Wall of Sound,Wall of Sound,Стена звука,Wall of Sound
 ,音の変異。当て続けると攻撃が速くなり、くらうと戻る,,,"Sound mutant with a mic-stand spear. Every hit in a row makes her attacks faster, but taking a hit resets it","Mutante del sonido con lanza de micrófono. Cada golpe seguido acelera sus ataques, pero se reinicia si la golpean","Mutante do som com lança de microfone. Cada acerto seguido acelera os ataques, mas reinicia se for atingida","Mutan suara dengan tombak mik. Makin sering kena beruntun, serangan makin cepat; terkena serangan akan mengulangnya","소리의 변이. 마이크 스탠드 창으로 싸운다. 연속으로 맞힐수록 공격이 빨라지고, 맞으면 원래대로 돌아온다",聲音的變異。以麥克風架長槍戰鬥。連續命中時攻擊越來越快，被打中就會恢復原速,声音的变异。以麦克风架长枪战斗。连续命中时攻击越来越快，被打中就会恢复原速,มิวแทนต์แห่งเสียง ใช้หอกขาตั้งไมค์ ยิ่งโจมตีโดนต่อเนื่องยิ่งเร็ว แต่ถ้าโดนโจมตีจะกลับเป็นปกติ,"Mutante du son à la lance-micro. Chaque coup d'affilée accélère ses attaques, mais en prendre un remet à zéro","Klangmutantin mit Mikrofonspeer. Jeder Treffer in Folge macht sie schneller, ein Gegentreffer setzt das zurück","Мутант звука с копьём-микрофоном. Чем больше попаданий подряд, тем быстрее атаки; полученный удар сбрасывает темп","Mikrofon mızraklı ses mutantı. Art arda vurdukça hızlanır, darbe alınca sıfırlanır"

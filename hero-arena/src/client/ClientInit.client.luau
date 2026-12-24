@@ -103,6 +103,9 @@ local function applyProfile(p: any)
 	if p.Mastery then
 		ui.mastery:refresh()
 	end
+	if p.Pets or p.Coins then
+		ui.pet:refresh()
+	end
 	if p.Pass then
 		ui.pass:refresh()
 	end
@@ -139,6 +142,11 @@ local function applyProfile(p: any)
 			ctx.cam:set3D(c3)
 		end
 		ui:setCam3D(c3)
+		if ctx.pet then
+			ctx.pet.others = p.Settings.Pets ~= false
+		end
+		ui.pet:setOthers(p.Settings.Pets ~= false)
+		ui:setPets(p.Settings.Pets ~= false)
 	end
 	if p.Guide then
 		ui.guide:refresh()
@@ -653,6 +661,30 @@ function ctx:gachaEquip(slot: string, id: string)
 		applyProfile(res.profile)
 	end
 	return res
+end
+
+function ctx:petEquip(id: string)
+	local res = net:invoke("PetEquip", id)
+	if res and res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+function ctx:petBuy(id: string)
+	local res = net:invoke("PetBuy", id)
+	if res and res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+function ctx:setPets(on: boolean)
+	if ctx.state.profile and ctx.state.profile.Settings then
+		ctx.state.profile.Settings.Pets = on
+	end
+	ctx.pet.others = on
+	ui.pet:setOthers(on)
+	ui:setPets(on)
+	net:invoke("SetPets", on)
 end
 
 function ctx:setCam3D(on: boolean)

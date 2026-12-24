@@ -971,6 +971,25 @@ do
 	check("number skin fonts", okFonts)
 	check("number classic free", CosmeticConfig.number("classic").Price == 0)
 end
+do -- ペット：もちもの・コイン・つれて いく
+	local PC = require(game:GetService("ReplicatedStorage").Shared.Config.PetConfig)
+	local p: any = DataService.migrate({ Coins = 3500 })
+	check("pets old save", p.Pets.Own.slime == true and p.Pets.On == "slime" and p.Settings.Pets == true)
+	check("pets no steal", PC.equip(p, "dragon") == false and PC.equip(p, nil) == false and p.Pets.On == "slime")
+	check("pets egg only", PC.buy(p, "dragon") == false and PC.buy(p, "slime") == false and PC.buy(p, "zzz") == false and p.Coins == 3500)
+	check("pets buy", PC.buy(p, "wolf") == true and p.Coins == 500 and p.Pets.On == "wolf" and PC.buy(p, "wolf") == false and PC.buy(p, "fire") == false and p.Coins == 500)
+	check("pets home", PC.equip(p, "") == true and p.Pets.On == "")
+	local q: any = DataService.migrate({ Pets = p.Pets, Settings = { Pets = false } })
+	check("pets saved", q.Pets.On == "" and q.Pets.Own.wolf == true and q.Settings.Pets == false)
+	local bad: any = DataService.migrate({ Pets = { Own = { dragon = 1, zzz = true }, On = "dragon" } })
+	check("pets broken save", bad.Pets.On == "slime" and bad.Pets.Own.dragon == nil and bad.Pets.Own.zzz == nil and bad.Pets.Own.slime == true)
+	local m = Instance.new("Model")
+	PC.wear(m, p)
+	check("pets worn none", m:GetAttribute("HA_Pet") == nil)
+	PC.equip(p, "wolf")
+	PC.wear(m, p)
+	check("pets worn", m:GetAttribute("HA_Pet") == "wolf" and game:GetService("CollectionService"):HasTag(m, "HA_Pet"))
+end
 check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 
 -- ガチャ

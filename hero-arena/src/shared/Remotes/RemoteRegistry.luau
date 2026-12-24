@@ -92,6 +92,9 @@ local Defs: { [string]: Def } = {
 	BuyNumber = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
 	EquipNumber = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	SetMusic = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
+	PetEquip = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 6, 2 } }, -- ""＝お留守番
+	PetBuy = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } },
+	SetPets = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } }, -- ほかの 人の ペットを 見る
 	SetCam3D = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
 	SetShake = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
 	TutorialDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },

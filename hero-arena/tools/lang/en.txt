@@ -179,7 +179,6 @@ A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連�
 %s  ステージ %s || %s  Stage %s
 コイン +%d || Coins +%d
 クリア済みのステージ || Cleared stage
-%sが仲間になった！ || %s joined your team!
 おしい！ もう一度挑戦しよう || So close! Try again
 奥義ボタンが使える！ || Ultimate ready!
 奥義OK！ Lキーで放て！ || Ultimate ready! Press L!
@@ -1861,7 +1860,6 @@ KO 桜吹雪 || KO Sakura Storm
 マーク || Emblem
 色 || Color
 作る（%dコイン） || Create (%d coins)
-仲間 || Members
 チーム順位 || Team ranking
 チームを出る || Leave team
 本当に出る？ || Really leave?
@@ -2058,3 +2056,38 @@ KO 桜吹雪 || KO Sakura Storm
 新しいアバター登場！ || New Avatars!
 見た目と技のエフェクト、奥義の演出が変わるよ。強さは同じ || Changes your look, move effects and ultimate. Same strength
 アバターショップへ || Go to Avatar Shop
+ペット || Pets
+ミニスライム || Mini Slime
+子オオカミ || Wolf Pup
+ひのたま || Fireball Pal
+こばち || Little Bee
+月うさぎ || Moon Rabbit
+ミニドラゴン || Mini Dragon
+研究所で生まれた最初の仲間。ぷるぷるはねてついてくる || Your first friend, born in the lab. It wobbles and hops after you
+走るのが大好き。奥義を使うと遠ぼえで応援する || Loves to run. Howls to cheer on your ultimate
+ふわふわ浮かぶ小さな炎。うれしいと大きく燃える || A tiny floating flame. Burns brighter when happy
+はちみつが大好物。勝つとくるくる飛び回る || Loves honey. Flies in circles when you win
+月の光を集めるうさぎ。ぴょんと高くはねる || A rabbit that gathers moonlight. Hops up high
+いちばん珍しい仲間。小さなつばさで空を飛ぶ || The rarest friend. Flies on tiny wings
+見た目だけの仲間・強さは同じ || Just for looks. Same strength
+ほかの人：表示 || Others' pets: ON
+ほかの人：非表示 || Others' pets: OFF
+ほかの人のペット || Others' pets
+非表示 || Hidden
+表示 || Shown
+お供中 || With you
+仲間 || Friend
+たまご || Egg
+お留守番にする || Leave home
+連れていく || Take along
+もう一度押して決定 || Tap again to confirm
+%dコインで仲間に || Adopt for %d coins
+たまごは準備中 || Eggs coming soon
+%sが仲間になった！ || %s joined you!
+たまごはもうすぐ登場するよ！ || Eggs are coming soon!
+対戦 || Battle
+モードを選ぶ || Choose a mode
+部屋を作ってみんなと戦う || Make a room and fight others
+キャラごとの物語とボス戦 || Each hero's story and boss
+みんなで今日のボスに挑戦 || Take on today's boss together
+技とコンボを試す || Try moves and combos

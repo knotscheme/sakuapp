@@ -613,3 +613,28 @@ ui:closeAll()
 rawset(ctx, "cam", {})
 ui.ctx.state.profile.Diamonds = 620
 ui.avatar:open("onigiri")
+
+--@pet
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true, wolf = true }, On = "slime" }
+ctx.state.coins = 5200
+ui.pet:open()
+--@petegg
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true, wolf = true }, On = "slime" }
+ctx.state.coins = 5200
+ui.pet:open("fire")
+--@petset
+ui:closeAll()
+ui:open(ui.setWin)
+--@pethome
+ui:closeAll()
+ui.setQuestOpen(false)
+--@battle
+ui:closeAll()
+ui.setQuestOpen(false)
+ui.battle:set(true)
+--@battleopen
+ui:closeAll()
+ui.battle:set(false)
+ui.setQuestOpen(true)

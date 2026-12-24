@@ -24,6 +24,7 @@ local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("Master
 local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local SeasonPassConfig = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPassConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
+local PetConfig = require(Shared:WaitForChild("Config"):WaitForChild("PetConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
 export type Profile = {
@@ -36,7 +37,7 @@ export type Profile = {
 	Job: string,
 	OwnedJobs: { [string]: boolean },
 	Stats: { Matches: number, Wins: number, KOs: number },
-	Settings: { Volume: number, Music: boolean, Shake: boolean, Cam3D: boolean },
+	Settings: { Volume: number, Music: boolean, Shake: boolean, Cam3D: boolean, Pets: boolean },
 	Aura: string,
 	OwnedAuras: { [string]: boolean },
 	Number: string, -- ％の 数字の きせかえ
@@ -54,6 +55,7 @@ export type Profile = {
 	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
 	Farm: any, -- スライム・ラッシュ（ベスト・回数・かせいだ合計）
 	OwnedEvo: { [string]: boolean }, -- 進化アバター（もっている）
+	Pets: any, -- ペット（PetConfig）
 	Mastery: any, -- 熟練度（MasteryConfig）
 	EvoOn: { [string]: boolean }, -- 進化アバターを 使っている タイプ
 	Skins: { [string]: boolean }, -- シーズンの 限定アバター（もっている）
@@ -98,7 +100,7 @@ function DataService.defaultProfile(): Profile
 		Job = GameConfig.DefaultJob,
 		OwnedJobs = owned,
 		Stats = { Matches = 0, Wins = 0, KOs = 0 },
-		Settings = { Volume = 0.7, Music = true, Shake = true, Cam3D = false },
+		Settings = { Volume = 0.7, Music = true, Shake = true, Cam3D = false, Pets = true },
 		Aura = "none",
 		OwnedAuras = { none = true },
 		Number = "classic",
@@ -128,6 +130,7 @@ function DataService.defaultProfile(): Profile
 		NewYear = EventConfig.defaultState(),
 		Offer = OfferConfig.migrate(nil, false),
 		Mastery = MasteryConfig.migrate(nil),
+		Pets = PetConfig.defaultState(),
 	}
 end
 
@@ -177,6 +180,7 @@ function DataService.migrate(raw: any): Profile
 		p.Settings.Music = raw.Settings.Music ~= false
 		p.Settings.Shake = raw.Settings.Shake ~= false
 		p.Settings.Cam3D = raw.Settings.Cam3D == true
+		p.Settings.Pets = raw.Settings.Pets ~= false
 	end
 	if typeof(raw.OwnedAuras) == "table" then
 		for id, v in raw.OwnedAuras do
@@ -254,6 +258,7 @@ function DataService.migrate(raw: any): Profile
 	p.TwistDay = typeof(raw.TwistDay) == "number" and raw.TwistDay == raw.TwistDay and math.floor(math.clamp(raw.TwistDay, 0, 1e6)) or 0
 	p.Drop = DropConfig.migrate(raw.Drop)
 	p.Mastery = MasteryConfig.migrate(raw.Mastery)
+	p.Pets = PetConfig.migrate(raw.Pets)
 	-- 進化アバター（もっている・使っている）
 	for _, key in { "OwnedEvo", "EvoOn" } do
 		if typeof(raw[key]) == "table" then

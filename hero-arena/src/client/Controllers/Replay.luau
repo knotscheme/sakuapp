@@ -262,6 +262,9 @@ function Replay:play(blast: any, done: () -> ())
 	end
 	folder.Parent = workspace
 	self.playing = true
+	if type(ctx.pet) == "table" then
+		ctx.pet.off = true
+	end
 	local unhide = hide(reals)
 	local S = self:_screen()
 	S.root.Visible = true
@@ -297,6 +300,9 @@ function Replay:play(blast: any, done: () -> ())
 		unhide()
 		folder:Destroy()
 		self.playing = false
+		if type(ctx.pet) == "table" then
+			ctx.pet.off = false
+		end
 		self:clear()
 		done()
 	end

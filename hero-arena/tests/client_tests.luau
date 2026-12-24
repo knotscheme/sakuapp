@@ -2601,6 +2601,57 @@ try("art preload order", function()
 	im:Destroy()
 end)
 -- ペット（ミニスライム）：ついて くる・足場の ないところ・しぐさ・あとかたづけ
+try("battle button under quests", function()
+	local u = cctx.ui
+	local B, Q = u.battle, u.quest
+	u:setMode("lobby"); u:closeAll()
+	u.setQuestOpen(false)
+	assert(B.mini.Visible and Q.mini.Visible and B.mini.AbsolutePosition.Y >= Q.mini.AbsolutePosition.Y + Q.mini.AbsoluteSize.Y, "below the quest button")
+	B:set(true); assert(B.panel.Visible and not B.mini.Visible and not Q.mini.Visible and not Q.panel.Visible, "opens")
+	B:set(false); assert(not B.panel.Visible and B.mini.Visible and Q.mini.Visible, "closes")
+	-- クエストが ひらいて いた ときは もとに もどる・重ならない
+	u.setQuestOpen(true); assert(B.mini.AbsolutePosition.Y >= Q.panel.AbsolutePosition.Y + Q.panel.AbsoluteSize.Y, "under the open panel")
+	B:set(true); assert(not Q.panel.Visible and B.panel.Visible, "one at a time")
+	B:set(false); assert(Q.panel.Visible, "quests come back")
+	B:set(true); u.setQuestOpen(true); assert(not B.panel.Visible and Q.panel.Visible, "quests take over")
+	for _, k in { "room", "story", "raid", "farm", "practice" } do assert(B.rows[k], k) end
+	u.setQuestOpen(false)
+end)
+try("pet window", function()
+	local u = cctx.ui
+	local st = cctx.state
+	local keep, coins, inv = st.profile, st.coins, __fakeNet.invoke
+	st.profile, st.coins = { Coins = 3200, Settings = {}, Pets = { Own = { slime = true }, On = "slime" } }, 3200
+	local sent = {}
+	__fakeNet.invoke = function(_, n, x)
+		table.insert(sent, n .. ":" .. tostring(x))
+		if n == "PetBuy" then
+			return { ok = true, profile = { Coins = 200, Pets = { Own = { slime = true, [x] = true }, On = x } } }
+		elseif n == "PetEquip" then
+			return { ok = true, profile = { Pets = { Own = { slime = true, wolf = true }, On = x } } }
+		end
+		return { ok = true }
+	end
+	local ok, err = pcall(function()
+		local P = u.pet
+		P:open()
+		assert(P.win.Visible and P.sel == "slime" and P.act.Text == "お留守番にする" and P.cards.wolf.tag.Text == "3000", "open")
+		P:open("dragon"); P:_action(); assert(#sent == 0, "egg pets are not sold")
+		P:open("fire"); P:_action(); assert(#sent == 0 and not P.sure, "too expensive")
+		P:open("wolf"); P:_action(); assert(#sent == 0 and P.sure, "asks first")
+		P:_action(); assert(sent[1] == "PetBuy:wolf" and st.profile.Pets.On == "wolf" and st.coins == 200, "bought")
+		assert(P.cards.wolf.tag.Text == "お供中" and P.cards.slime.tag.Text == "仲間", "tags")
+		P:_action(); assert(sent[2] == "PetEquip:" and P.act.Text == "連れていく", "left at home")
+		cctx.pet.others = true; P:setOthers(true)
+		P:toggleOthers(); assert(cctx.pet.others == false and sent[3] == "SetPets:false" and u.petsBtn.Text == "非表示", "hide others")
+		P:toggleOthers(); assert(cctx.pet.others == true and u.petsBtn.Text == "表示", "show others")
+		assert(u:anyOpen(), "counts as a window")
+		u:closeAll(); assert(not P.win.Visible, "closes")
+		for _, d in require(game:GetService("ReplicatedStorage").Shared.Config.PetConfig).List do assert(require(game:GetService("ReplicatedStorage").Shared.Art).Pet[d.Id], d.Id .. " art") end
+	end)
+	__fakeNet.invoke, st.profile, st.coins = inv, keep, coins
+	assert(ok, err)
+end)
 try("dark covers reach the screen edges", function()
 	-- スマホの 切り欠き（左右 50〜60）まで 黒い 帯や 幕が とどく
 	assert(ui.gui.ClipToDeviceSafeArea == false, "clips to the safe area")
