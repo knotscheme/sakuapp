@@ -49,6 +49,17 @@ return {
 		click = { id = "rbxassetid://15675055424", vol = 0.4, speed = 1.2 }, -- Roblox UI pop
 		pop = { id = "rbxassetid://134383970285022", vol = 0.6, speed = 1 }, -- Cute pop sound（スライムが はじける）
 		coin = { id = "rbxassetid://135483737426662", vol = 0.45, speed = 1 }, -- Coin Collect
+		-- ひよこさん（声は じぶんで つくった もの、ほかは Pro Sound Effects）
+		quack = { id = "rbxassetid://95840795796170", vol = 0.5, speed = 1.15 }, -- クワッ
+		quack2 = { id = "rbxassetid://95020247543385", vol = 0.55, speed = 1.1 }, -- クワックワッ
+		piyo = { id = "rbxassetid://75550287266492", vol = 0.35, speed = 1 }, -- ピヨピヨ
+		cluck = { id = "rbxassetid://107916144727502", vol = 0.5, speed = 1.05 }, -- コッコッコッ
+		crow = { id = "rbxassetid://134384511713993", vol = 0.7, speed = 1 }, -- コケコッコー
+		splash = { id = "rbxassetid://9125703162", vol = 0.55, speed = 1.1 }, -- Mud Puddle Splash Shallow
+		bigSplash = { id = "rbxassetid://9120585252", vol = 0.7, speed = 1.15 }, -- Water Splash Big Dive In 1
+		slap = { id = "rbxassetid://9120497521", vol = 0.6, speed = 1.25 }, -- Water Balloon Slap 4
+		squeak = { id = "rbxassetid://9125994570", vol = 0.4, speed = 1.2 }, -- Squeeze Toy Squeaky
+		egg = { id = "rbxassetid://9113959343", vol = 0.8, speed = 1 }, -- Crack Egg Crunchy 11
 		glass = { id = "rbxassetid://9114592509", vol = 0.6, speed = 1.1 }, -- Glass Breaks 5 (Pro Sound Effects)（変身が とける）
 	},
 }

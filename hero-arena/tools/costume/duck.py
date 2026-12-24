@@ -55,15 +55,17 @@ def dome(K, col, hole=None, rim=None, th=.09):
 
 def plump(K, col):
     """ぽてっと した まるい からだ・つるんと した みじかい 手足（アヒルと ニワトリで おなじ）"""
-    K.loft(CHEST, [(1.05, .6, .55), (1.0, .9, .84), (.8, 1.03, .96, 0, .01), (.4, 1.08, 1.0), (-.1, 1.2, 1.1, 0, -.04), (-.65, 1.32, 1.2, 0, -.08), (-1.15, 1.3, 1.18, 0, -.08), (-1.55, 1.1, 1.0, 0, -.07), (-1.8, .74, .68, 0, -.05), (-1.9, .3, .28, 0, -.04)], col, 'plush', seg=40, sub=3)
-    K.loft(HIP, [(-1.7, .3, .3), (-1.6, .66, .6), (-1.15, .98, .88), (-.7, .98, .88), (-.5, .6, .55)], col, 'plush', seg=24)
+    K.loft(CHEST, [(1.05, .6, .55), (1.0, .9, .84), (.8, 1.03, .96, 0, .01), (.4, 1.08, 1.0), (-.1, 1.2, 1.1, 0, -.04), (-.65, 1.32, 1.2, 0, -.08), (-1.15, 1.24, 1.12, 0, -.07), (-1.55, .92, .82, 0, -.04), (-1.74, .4, .36, 0, -.02)], col, 'plush', seg=40, sub=3)
+    K.loft(HIP, [(-1.58, .3, .3), (-1.5, .7, .62), (-1.1, 1.02, .9), (-.7, 1.02, .9), (-.5, .7, .6)], col, 'plush', seg=24)
     # うで：1まいの なめらかな つばさ（しずくの 形）。先だけ 3つの 丸い 羽に わかれる
     def pl(part, y, z, ln, w, t, lean=0, x=0): K.ball(part, (1.4 - y * .24 + z * .5 + x, y, z), (t, ln, w), col, 'plush', rot=(lean, 30, 14), u=26, v=18)
     pl(UA, .42, .0, .66, .4, .27, 4, -.04); pl(UA, .06, .05, .5, .46, .24)
     pl(LA, -.2, .06, .68, .53, .235); pl(LA, -.5, .1, .5, .54, .2)
     pl(HAND, -.82, .08, .46, .52, .19); pl(HAND, -1.08, .4, .4, .2, .15, -22); pl(HAND, -1.2, .1, .44, .2, .15, -8); pl(HAND, -1.18, -.2, .44, .2, .15, 5)
     for p, n in ((UA, 700), (LA, 800), (HAND, 1100)): K.fuse(p, n, .032, 6)
-    # あしは ない：からだの すぐ 下に 足。ゲームでは もも・すねの 長さを SHORT だけ ちぢめる
+    # あし：ふとももから くるぶしまで 1本の つるんとした つつ（ひざの つぎ目を 見せない）
+    K.loft(UL, [(-.9, .36, .38, .5, 0), (-1.1, .5, .53, .51, 0), (-1.6, .492, .522, .52, 0), (-2.02, .482, .512, .52, 0), (-2.2, .4, .43, .52, 0), (-2.32, .2, .22, .52, 0)], col, 'plush', seg=26)
+    K.loft(LL, [(-1.6, .2, .22, .52, 0), (-1.72, .4, .43, .52, 0), (-1.9, .484, .514, .52, 0), (-2.1, .486, .516, .52, 0), (-2.5, .47, .5, .52, 0), (-2.72, .42, .45, .52, 0), (-2.82, .25, .27, .52, 0)], col, 'plush', seg=26)
 
 
 def paddle(K, col, w=1):
@@ -79,8 +81,7 @@ def g_duck(K):
     z = front(0, 1.6); K.ball(HEAD, (0, 1.6, z - .05), (.36, .1, .27), ora, 'plush', rot=(-8, 0, 0), u=26, v=14); K.ball(HEAD, (0, 1.66, z + .0), (.18, .12, .19), ora, 'plush', u=20, v=12)
     K.ball(HEAD, (0, 1.52, z - .01), (.26, .07, .21), OR2, 'plush', u=20, v=10)
     eye(K, .6, 1.7, .1); cheek(K, .82, 1.47, front(.82, 1.47) + .02, .16, 46)
-    for x, h, b in ((0, .4, -.1), (.13, .27, .0), (-.13, .29, -.03)):
-        P = [V((x * .4, 2.84, .06)).lerp(V((x * 2, 2.92 + h, .08 + b)), t) + V((0, 0, .12 * math.sin(t * 3.14))) for t in [i / 9 for i in range(10)]]; K.tube(HEAD, P, [.12 * max(0, 1 - (i / 9) ** 3) ** .5 + .012 for i in range(10)], yel, 'plush', seg=12)
+    for x, h, b in ((0, .34, -.14), (.1, .22, -.08), (-.1, .24, -.1)): K.tube(HEAD, [(x * .5, 2.86, .06), (x * 1.3, 2.93 + h * .5, .1), (x * 1.9, 2.93 + h * .86, .05), (x * 2, 2.93 + h, .05 + b)], [.13, .12, .09, .03], yel, 'plush', seg=10)
     plump(K, yel)
     for s in (1, -1): K.ball(CHEST, (s * .25, .66, -1.02), (.25, .18, .12), SK, 'plush', rot=(0, s * -14, s * 16), u=16, v=10)
     K.ball(CHEST, (0, .66, -1.07), (.1, .11, .1), rgb('3b96d0'), 'plush')
@@ -108,5 +109,73 @@ def duck(K):
     paddle(K, soft(OR, BE), .92)
 
 
-DUCK = {'g_duck': (g_duck, 'ffe98a'), 'duck': (duck, 'ffe98a')}
-SHORT = 1.08   # 足の つけねから 足までを ちぢめる 長さ
+def duckfx(K):
+    """わざの 部品：たまご（われる）・小さな ひよこ・羽・うきわ"""
+    sh = lambda c, n: lerp(rgb('e9d3b0'), rgb('fff8ea'), n.y * .4 + .62) if (math.sin(c.x * 9 + 2) * math.sin(c.y * 8) * math.sin(c.z * 9 + 1)) < .55 else rgb('e8b98a')
+    def egg(part, cut=0):
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=28, radius=1); bm.transform(Matrix.Rotation(math.pi / 2, 4, 'X'))
+        if cut:
+            z = lambda v: .06 + .15 * (1 - abs((math.atan2(v.co.z, v.co.x) / math.tau * 9) % 1 * 2 - 1) * 2)   # ぎざぎざ
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.y - z(v)) * cut < -.055], context='VERTS')
+            for v in bm.verts:
+                if v.is_boundary: v.co.y = z(v)
+        for v in bm.verts: k = 1 - .2 * max(0, v.co.y); v.co.x *= .78 * k; v.co.z *= .78 * k; v.co.y *= 1.02
+        h = K.add(part, bm, sh, 'plush')
+        if cut: m = h.modifiers.new('s', 'SOLIDIFY'); m.thickness = .07; K.apply(h); K.paint(h, sh)
+    egg('Egg'); egg('EggA', -1); egg('EggB', 1)
+    # 小さな ひよこ（おもちゃ みたいに まるい）
+    P = 'Chick'; K.ball(P, (0, 0, 0), (.8, .74, .78), yel, 'plush', u=28, v=20); K.ball(P, (0, .5, -.06), (.66, .62, .62), yel, 'plush', u=28, v=20)
+    for s in (1, -1): K.ball(P, (s * .27, .58, -.58), (.075, .085, .05), BK, 'skin', u=12, v=8); K.ball(P, (s * .4, .42, -.52), (.1, .07, .05), PK, 'plush', rot=(0, -s * 36, 0)); K.ball(P, (s * .8, .02, .04), (.13, .34, .3), yel, 'plush', rot=(20, 0, s * 24)); K.ball(P, (s * .3, -.72, -.14), (.22, .09, .3), ora, 'plush')
+    K.ball(P, (0, .46, -.68), (.17, .075, .16), ora, 'plush'); K.ball(P, (0, .1, .78), (.16, .16, .22), yel, 'plush', rot=(-40, 0, 0)); K.ball(P, (0, 1.14, 0), (.06, .16, .06), yel, 'plush')
+    # 羽
+    P = 'Feather'; n = 9
+    for i in range(2 * n + 1):
+        t = i / (2 * n); y = t * 1.5 - .6; w = .3 * math.sin(math.pi * (t * .86 + .1)) ** .8
+        for s in (1, -1): K.ball(P, (s * w * .5 + .1 * y * y, y, 0), (w * .62, .15, .05), HW, 'plush', rot=(0, 0, s * 38), u=10, v=6)
+    K.tube(P, [(.1, -1, 0), (.04, -.5, .0), (0, 0, 0), (.09, .9, 0)], [.03, .035, .03, .012], rgb('f0dcae'), 'plush', seg=6)
+    # うきわ（水玉）
+    P = 'Ring'; K.ring(P, (0, 0, 0), 1, .27, SK, 'plush', seg=44, rs=14)
+    for i in range(16):
+        a = i / 16 * math.tau
+        for u in ((.2, .18) if i % 2 else (.27, .0), (.13, -.23) if i % 2 else (.13, .235)): K.ball(P, (math.cos(a) * (1 + u[0]), u[1], math.sin(a) * (1 + u[0])), (.075, .075, .075), WH, 'plush', u=10, v=7)
+
+
+def duckwave(K):
+    """水の 部品：しずく・水の かんむり・水柱・水の 弧・足あと"""
+    A1, A2, A3 = rgb('2f8fe8'), rgb('63c4ff'), rgb('eefaff')
+    def wat(lo, hi): return lambda c, n: lerp(lerp(A1, A2, min(1, max(0, (c.y - lo) / (hi - lo) * 1.7))), A3, max(0, min(1, (c.y - lo) / (hi - lo) * 2.2 - 1.15)) * .95 + max(0, n.y) * .1)
+    def grid(part, f, nu, nv, col, wrap=True, thick=0):
+        bm = bmesh.new(); V_ = [[bm.verts.new(f(i / nu, j / nv)) for i in range(nu + (0 if wrap else 1))] for j in range(nv + 1)]
+        for j in range(nv):
+            for i in range(nu): i2 = (i + 1) % nu if wrap else i + 1; bm.faces.new((V_[j][i], V_[j][i2], V_[j + 1][i2], V_[j + 1][i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces); h = K.add(part, bm, col, 'plush')
+        if thick: m = h.modifiers.new('s', 'SOLIDIFY'); m.thickness = thick; m.offset = 0; K.apply(h); K.paint(h, col)
+        return h
+    # しずく
+    grid('Drop', lambda u, v: V((math.cos(u * math.tau) * .5 * math.sin(math.pi * v) * (1 - .55 * v), -.6 + 1.5 * v ** 1.15, math.sin(u * math.tau) * .5 * math.sin(math.pi * v) * (1 - .55 * v))), 16, 12, wat(-1.4, .9))
+    # かんむり（高さ 1・はんけい 1）
+    N = 11
+    def tip(a): return .55 + .45 * abs(math.cos(a * N / 2)) ** 1.6 * (.75 + .25 * math.sin(a * 3 + 1))
+    def cr(u, v):
+        a = u * math.tau; h = tip(a) * v; r = .8 + .42 * v ** 1.6 + .03 * math.sin(a * N); return V((math.cos(a) * r, h, math.sin(a) * r))
+    grid('Crown', cr, 99, 10, wat(0, .95), thick=.07)
+    for i in range(N): a = i * math.tau / N; r = 1.27; K.ball('Crown', (math.cos(a) * r, tip(a) + .13, math.sin(a) * r), (.085, .1, .085), A3, 'plush', u=10, v=8)
+    # 水柱（高さ 2・上が もこもこ）
+    def pl(u, v):
+        a = u * math.tau; r = (.62 - .3 * v + .06 * math.sin(a * 5 + v * 9)) if v < .72 else (.4 + .42 * math.sin((v - .72) / .28 * math.pi) ** .7 + .09 * math.sin(a * 6)) * (1 if v < .999 else 0); return V((math.cos(a) * r, 2 * v, math.sin(a) * r))
+    grid('Pillar', pl, 40, 26, wat(-.2, 2))
+    for i in range(6): a = i * 1.047 + .3; K.ball('Pillar', (math.cos(a) * .72, 1.72 + .12 * math.sin(i * 2.3), math.sin(a) * .72), (.24, .22, .24), A3, 'plush', u=14, v=10)
+    # 水の 弧（XY めん・はんけい 1、右が 頭）
+    def ar(u, v):
+        a = math.radians(-105 + 210 * u); k = math.sin(math.pi * min(1, u * 1.02)) ** .7; w = .05 + .3 * k * (.4 + .6 * u); r = 1 - w * (1 - v) + .05 * math.sin(u * 40) * v * k; return V((math.cos(a) * r, math.sin(a) * r, 0))
+    col = lambda c, n: lerp(lerp(A1, A2, max(0, (math.hypot(c.x, c.y) - .62) / .22)), A3, max(0, min(1, (math.hypot(c.x, c.y) - .87) / .09)))
+    grid('Arc', ar, 60, 5, col, wrap=False, thick=.12)
+    for i, (d, r, s) in enumerate(((112, 1.02, .07), (122, .96, .05), (100, 1.12, .06), (84, 1.13, .045), (60, 1.14, .05), (30, 1.13, .04))): K.ball('Arc', (math.cos(math.radians(d)) * r, math.sin(math.radians(d)) * r, 0), (s, s, s), A3, 'plush', u=10, v=7)
+    # 水かきの 足あと（XY めん）
+    P = 'Web'
+    for d, l in ((-34, .95), (0, 1.12), (34, .95)):
+        q = math.radians(d); K.ball(P, (math.sin(q) * l * .5, math.cos(q) * l * .5, 0), (.2, l * .56, .09), ora, 'plush', rot=(0, 0, -d)); K.ball(P, (math.sin(q) * l, math.cos(q) * l, 0), (.2, .2, .1), ora, 'plush', u=14, v=10)
+    K.ball(P, (0, .34, 0), (.42, .5, .07), rgb('ffb052'), 'plush'); K.ball(P, (0, -.16, 0), (.24, .26, .09), ora, 'plush')
+
+
+DUCK = {'g_duck': (g_duck, 'ffe98a'), 'duck': (duck, 'ffe98a'), 'duckfx': (duckfx, 'ffe98a'), 'duckwave': (duckwave, '63c4ff')}

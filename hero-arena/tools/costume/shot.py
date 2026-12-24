@@ -11,9 +11,6 @@ for s in ('Right', 'Left'): PAR[s + 'Wing'] = 'UpperTorso'
 P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {}
 def mat(p):
     if not p: return Matrix()
-    if p.endswith('Foot') and name in ('g_duck', 'duck'):   # 足が からだに 直接 つく（もも・すねを ちぢめた 形）
-        s = 1 if p[0] == 'R' else -1; c = V((s * .55, -2.7, .1)); st = V((s * .08, 0, .32 * s)) if pose else V()
-        return Matrix.Translation(V((0, 1.08, 0)) + st) @ Matrix.Translation(c) @ Euler((0, math.radians(-12 * s), 0)).to_matrix().to_4x4() @ Matrix.Translation(-c)
     j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1
     return mat(PAR[p]) @ Matrix.Translation(j) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-j)
 import json

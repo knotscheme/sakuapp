@@ -653,7 +653,17 @@ Mutation.IDLE = {
 		carry = { RS = true, RE = true },
 		stand = { RT = { -2, 0, 0 }, W = { 4, 0, 0 }, N = { 2, 0, 0 }, RS = { 42, 0, 14 }, LS = { 12, 0, -30 }, RE = { 138, 0, 0 }, LE = { 40, 0, 0 }, RH = { 14, 0, 13 }, LH = { -10, 0, -13 }, RK = { -20, 0, 0 }, LK = { -12, 0, 0 }, RA = { 6, 0, -13 }, LA = { 22, 0, 13 } },
 	},
+	-- ひよこさん：羽を すこし ひらいて まっすぐ。うごきは Pose の stepDuck が ぜんぶ きめる
+	duck = {
+		duck = true,
+		stand = { RT = { 0, 0, 0 }, W = { 0, 0, 0 }, N = { 0, 0, 0 }, RS = { 4, 0, 14 }, LS = { 4, 0, -14 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, RW = { 0, 0, 0 }, LW = { 0, 0, 0 }, RH = { 0, 0, 0 }, LH = { 0, 0, 0 }, RK = { 0, 0, 0 }, LK = { 0, 0, 0 }, RA = { 0, 0, 0 }, LA = { 0, 0, 0 } },
+	},
 } :: { [string]: any }
+-- きぐるみの 限定アバター：ふだんも 変身中も 全身を つつむ（じぶんの アバターは かくれる）。
+-- Big … 大きさ、Full … 変身中の 大きさ。
+-- あたり判定・つよさは ほかの 見た目と おなじ（HumanoidRootPart は かえない）
+local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.74, Full = 1.05 } }
+Mutation.BODY = BODY
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
 local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3 }
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
@@ -706,10 +716,10 @@ end
 
 -- アバターの 体型は 人によって ぜんぜん ちがう（手が 2ばい・すねが 3分の1 など）。
 -- 変身中は みんな おなじ ほねぐみに そろえて、コスチュームを 設計した とおりの 形で きせる
-local function shape(char: Model, job: string)
+local function shape(char: Model, job: string, big0: number?)
 	local idle = Mutation.IDLE[job]
 	local k = modelScale(char)
-	local big = BUILD[job] or 1
+	local big = big0 or BUILD[job] or 1
 	local free = not char:IsDescendantOf(workspace) -- 見本用の コピー：関節が うごかないので じぶんで ならべる
 	local function size(p: Instance?, v: Vector3)
 		if p and p:IsA("BasePart") then
@@ -1103,20 +1113,22 @@ local function eyeTrail(m: Model, head: BasePart, skin: any, at: (Vector3) -> Ve
 end
 
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
-local function costume(m: Model, char: Model, job: string, boss: string?, evo: any): boolean
+local function costume(m: Model, char: Model, job: string, boss: string?, evo: any, full: boolean?): boolean
 	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
 	if boss and not (all and all:FindFirstChild(boss)) then
 		all = script.Parent:FindFirstChild("StoryBossSets")
 	end
-	local set = if evo then evoSet(job, evo) else all and all:FindFirstChild(boss or job)
+	local body = if boss then nil else BODY[evo]
+	local set = if evo then evoSet(job, evo, if body and not full then "g_" else nil) else all and all:FindFirstChild(boss or job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
 	end
-	shape(char, job)
-	local all1 = modelScale(char) * (BUILD[job] or 1)
+	local big = if body then (if full then body.Full else body.Big) else BUILD[job] or 1
+	shape(char, if body then evo else job, big)
+	local all1 = modelScale(char) * big
 	local worn = 0
-	local limb: { [string]: { any } } = if boss then {} else { Hand = grown(set, "Hand"), Foot = grown(set, "Foot") }
+	local limb: { [string]: { any } } = if boss or body then {} else { Hand = grown(set, "Hand"), Foot = grown(set, "Foot") }
 	for _, t in set:GetChildren() do
 		local key = t:GetAttribute("Part")
 		local off = t:GetAttribute("Off") :: Vector3
@@ -1124,7 +1136,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 			local orbit = string.match(key, "^Planet(%d)$")
 			local att = if orbit then tor else find(char, { key })
 			if att then
-				local tune = limb[bare(key)] or SCALE[bare(key)]
+				local tune = if body then nil else limb[bare(key)] or SCALE[bare(key)]
 				local k = all1 * (if tune then tune[1] else 1)
 				local wide = if tune then tune[3] else Vector3.one
 				local at = off * all1
@@ -1495,7 +1507,7 @@ function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?,
 	m.Name = "Mutation"
 	m:SetAttribute("Job", job)
 	m.Parent = char
-	local ok = if full or boss then costume(m, char, job, boss, evo) else gear(m, char, job, evo)
+	local ok = if full or boss or BODY[evo] then costume(m, char, job, boss, evo, full == true) else gear(m, char, job, evo)
 	if not ok then
 		fn(m, char)
 	end

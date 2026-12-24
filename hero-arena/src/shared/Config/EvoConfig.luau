@@ -31,6 +31,17 @@ end
 
 -- 買う（p＝プロフィール）。まだ 仲間に していない タイプも 買える
 function EvoConfig.buy(p: any, id: any): (boolean, string?)
+	local sk: any = (EvoConfig :: any).skin(id)
+	if sk and sk.Price then
+		if p.Skins[sk.Id] then
+			return false, "OWNED"
+		elseif p.Diamonds < sk.Price then
+			return false, "NO_DIAMONDS"
+		end
+		p.Diamonds -= sk.Price
+		p.Skins[sk.Id] = true
+		return (EvoConfig :: any).wear(p, sk.Id, true), nil
+	end
 	local e = EvoConfig.get(id)
 	if not e or e.Soon then
 		return false, "BAD_ITEM"
@@ -48,6 +59,20 @@ end
 
 -- フレンドに おくる（p＝おくる 人、q＝もらう 人）。もらった 人は すぐ つけられる
 function EvoConfig.gift(p: any, q: any, id: any): (boolean, string?)
+	local sk: any = (EvoConfig :: any).skin(id)
+	if sk and sk.Price and p ~= q then
+		if q.Skins[sk.Id] then
+			return false, "FRIEND_OWNED"
+		elseif p.Diamonds < sk.Price then
+			return false, "NO_DIAMONDS"
+		end
+		p.Diamonds -= sk.Price
+		q.Skins[sk.Id] = true
+		if not q.SkinOn[sk.Job] and not q.EvoOn[sk.Job] then
+			q.SkinOn[sk.Job] = sk.Id
+		end
+		return true, nil
+	end
 	local e = EvoConfig.get(id)
 	if not e or e.Soon or p == q then
 		return false, "BAD_ITEM"
@@ -65,10 +90,12 @@ function EvoConfig.gift(p: any, q: any, id: any): (boolean, string?)
 end
 
 -- シーズンパスの 限定アバター（お店では 買えない）。モデルは PassSets の Id・g_Id・Idfx
-export type Skin = { Id: string, Job: string, Name: string, Short: string, Desc: string, Color: Color3 }
+-- Price … ダイヤで いつでも 買える スキン（シーズンの ものは ない）
+export type Skin = { Id: string, Job: string, Name: string, Short: string, Desc: string, Color: Color3, Price: number? }
 EvoConfig.Skins = {
 	{ Id = "moon", Job = "shadow", Name = "月影の忍", Short = "月影", Desc = "白い狐面の忍。青白く光る刀で切りさき、奥義で満月ごと敵を断つ", Color = Color3.fromRGB(170, 224, 255) },
 	{ Id = "moong", Job = "shadow", Name = "月影の忍・黒金", Short = "黒金", Desc = "黒い鎧に金のふち。金色の月を背負う特別な忍", Color = Color3.fromRGB(255, 206, 84) },
+	{ Id = "duck", Job = "beast", Name = "ひよこさん", Short = "ひよこ", Desc = "ぽてっとしたひよこの着ぐるみ。技は水しぶきと卵、奥義でニワトリに変身する", Color = Color3.fromRGB(255, 222, 92), Price = 600 },
 } :: { Skin }
 function EvoConfig.skin(id: any): Skin?
 	for _, k in EvoConfig.Skins do
