@@ -729,7 +729,7 @@ end
 for job, fn in Heroine.HITS do
 	HITS[job] = fn
 end
-local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30), melody = rgb(255, 90, 40), papillon = rgb(120, 220, 230), mirror = rgb(255, 200, 80) }
+local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30), melody = rgb(255, 90, 40), papillon = rgb(120, 220, 230), mirror = rgb(255, 200, 80), glass = rgb(150, 206, 255) }
 -- 奥義の はじまり：うしろに 巨大な すがたが うかぶ
 function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 	local skin = Theme.now() or "moon"
@@ -748,7 +748,7 @@ function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 		motes(b + V(0, 4, 0), 26, 12, rgb(170, 90, 255), 5, 0.4)
 		return
 	end
-	local set, col = (Heroine.HITS[job] and Mutation.passSet(Theme.now() or "") and Theme.now() :: string) or job .. "2", SHADE[job]
+	local set, col = (Heroine.HITS[job] and Mutation.passSet(Theme.now() or "") and Theme.now() :: string) or job .. "2", SHADE[skin] or SHADE[job]
 	if job == "plant" then
 		tree(K.ground(m, b) + V(-f * 1, 0, -6), 1.25, t + 0.9)
 	elseif job == "slime" then
@@ -890,7 +890,7 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 		end)
 	elseif Heroine.HITS[job] then
 		-- 巨大な すがたが うしろに 立つ（メロディ・パピヨン・ミラー）
-		spirit(Mutation.passSet(skin) and skin or job .. "2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.1, SHADE[job], function(u)
+		spirit(Mutation.passSet(skin) and skin or job .. "2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.1, SHADE[skin] or SHADE[job], function(u)
 			return chop(u), 50
 		end)
 		task.delay(0.2, Heroine.evoFin, job, b, f)

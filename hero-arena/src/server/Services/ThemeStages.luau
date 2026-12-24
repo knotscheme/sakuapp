@@ -950,7 +950,13 @@ local function liveFloor(f: Instance, c: Vector3, st: any)
 		part(f, "Panel", V(6.2, H - 2, 0.4), CN(at), NAVY, M.Metal)
 		if i % 2 == 0 then
 			for k = 0, 4 do
-				part(f, "Star", V(0.62, 1.7, 0.4), CN(at + V(0, 0, 0.3)) * R(0, 0, k * 72) * CN(0, 0.62, 0), GOLD, M.Neon)
+				for _, q in { -1, 1 } do -- 星の うで：三角を 2まい
+					local w = Instance.new("WedgePart")
+					w.Name, w.Anchored, w.CanCollide, w.CanQuery, w.CanTouch, w.CastShadow = "Star", true, false, false, false, false
+					w.Size, w.Color, w.Material = V(0.4, 1.9, 0.56), GOLD, M.Neon
+					w.CFrame = CN(at + V(0, 0, 0.3)) * R(0, 0, k * 72) * CN(q * 0.28, 0.93, 0) * R(0, q * -90, 0)
+					w.Parent = f
+				end
 			end
 		else
 			for k = -2, 2 do

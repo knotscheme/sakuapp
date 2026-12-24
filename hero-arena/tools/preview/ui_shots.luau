@@ -587,6 +587,18 @@ for _, c in ui.createWin:GetDescendants() do if c:IsA("ScrollingFrame") then c.C
 ui:closeAll()
 rawset(ctx, "cam", {})
 ui.avatar:open("melody")
+--@avatarbee
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("bee")
+--@avatardiva
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("diva")
+--@createskin
+ui:closeAll()
+ui:open(ui.createWin)
+for _, c in ui.createWin:GetDescendants() do if c:IsA("ScrollingFrame") then c.CanvasPosition = Vector2.new(900, 900) end end
 --@news
 ui:open(ui.news.win)
 --@offer

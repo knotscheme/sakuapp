@@ -31,8 +31,8 @@ function NewsUI.new(ui: any)
 		new("UIStroke", { Thickness = 2.5, Color = Style.INK }, n)
 		label(f, { Size = UDim2.new(1, -12, 0, 22), Position = UDim2.fromOffset(6, 34), Text = string.format("%sのアバター", j.Name), Font = Style.JP2, ZIndex = 43 })
 	end
-	label(body, { Size = UDim2.new(1, -330, 0, 48), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -16), Text = "見た目と技のエフェクト、奥義の演出が変わるよ。強さは同じ", Font = Style.JP2, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
-	local b = button(body, "アバターショップへ", Style.GREEN, { Size = UDim2.fromOffset(280, 60), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -10), ZIndex = 42 })
+	label(body, { Size = UDim2.new(1, -366, 0, 48), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -16), Text = "見た目と技のエフェクト、奥義の演出が変わるよ。強さは同じ", Font = Style.JP2, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
+	local b = button(body, "アバターショップへ", Style.GREEN, { Size = UDim2.fromOffset(316, 60), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -10), ZIndex = 42 })
 	b.Activated:Connect(function()
 		ui.ctx.fx:play("click")
 		win.Visible = false

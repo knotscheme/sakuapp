@@ -969,7 +969,7 @@ local Heroine: any = {}
 -- 流れ星：尾を ひいて おちる
 function Heroine.star(from: Vector3, v: Vector3, k: number, t: number, wait_: number)
 	task.delay(wait_, function()
-		K.tongue(from + v * t, v * -t * 0.75, k * 0.42, rnd() < 0.5 and WHITE or GOLD, t, -0.2, v * t * 0.2)
+		K.tongue(from + v * t, v * -t * 0.6, k * 0.2, rnd() < 0.5 and WHITE or GOLD, t, -0.2, v * t * 0.2)
 		play("melodyfx", "Star", k, t, function(u)
 			return CN(from + v * (u * t)) * A(0, 0, u * 5), Vector3.one * pop(u, 0.1, 0.12)
 		end)
@@ -1129,7 +1129,7 @@ Heroine.SHOW = {
 			for i = -3, 3 do -- 光の 柱
 				task.delay(math.abs(i) * 0.06, function()
 					local at = p + V(i * 2.2, 14, -10.4)
-					K.spike(at, -90 + i * 11, 30, 4.4, PANE[(i + 3) % 4 + 1], NEON, 0.76, t * 0.9)
+					K.spike(at, -90 + i * 11, 30, 3.6, PANE[(i + 3) % 4 + 1], NEON, 0.86, t * 0.9)
 				end)
 			end
 			for s = -1, 1, 2 do
@@ -1212,8 +1212,8 @@ Heroine.SHOW = {
 			end
 			task.delay(0.24, function()
 				bass(g + V(f * 4, 0, 0), 13, 3)
-				play("melodyfx", "Crescent", 11, 0.9, function(u)
-					return CN(o + V(0, 2, -2)) * A(0, 0, rad(-40 + 70 * out(u))), Vector3.one * pop(u, 0.16, 0.35)
+				play("melodyfx", "Crescent", 6.5, 0.8, function(u)
+					return CN(o + V(0, 2, -2)) * A(0, 0, rad(-40 + 70 * out(u))), Vector3.one * pop(u, 0.16, 0.35), 0.3
 				end)
 				every(3, 0.08, function(i)
 					K.oval(o, 4, 4, 26 - i * 4, 23 - i * 4, i % 2 == 0 and c[1] or WHITE, 0.6, 0.6, 0)
