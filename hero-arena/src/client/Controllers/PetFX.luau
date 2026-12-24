@@ -21,6 +21,17 @@ local FAR = 26 -- これより はなれたら ポンと あらわれる
 local ACT = { win = 2.7, hurt = 0.85, ult = 1.9, pet = 2.3 }
 PetFX.ACT = ACT
 
+-- ペットごとの くらしかた：fly … うかぶ 高さ（rest … じっと して いる とき）、T・hop … 一歩の はやさと 高さ、lie … ねる ときの ふせかた
+local KIND: { [string]: any } = {
+	slime = { T = 0.34, hop = 1, bit = "Drop" },
+	wolf = { T = 0.25, hop = 0.34, lie = 0.34, size = 0.95 },
+	rabbit = { T = 0.36, hop = 1.25, lie = 0.26, size = 0.95 },
+	fire = { fly = 0.55, rest = 0.4, bit = "HandFireL", size = 0.85 },
+	bee = { fly = 1.05, rest = 0.75, bit = "Honey", size = 0.85 },
+	dragon = { fly = 1.25, rest = 0, bit = "Crystal_N", size = 0.92 },
+}
+PetFX.KIND = KIND
+
 local pets: { [Model]: any } = {}
 PetFX.pets = pets
 local bits: { any } = {}
@@ -53,6 +64,10 @@ end
 local function bit(kind: string, name: string, pos: Vector3, vel: Vector3, size: number, life: number, grav: number, rise: number?)
 	local set = meshes(kind)
 	local t = set and set:FindFirstChild(name)
+	if name == "Heart" or name == "Bubble" then
+		set = meshes(name == "Heart" and "fx" or "slime")
+		t = set and set:FindFirstChild(name)
+	end
 	if not t or #bits > 70 then
 		return
 	end
@@ -61,9 +76,13 @@ local function bit(kind: string, name: string, pos: Vector3, vel: Vector3, size:
 	table.insert(bits, { p = p, base = (t :: MeshPart).Size, pos = pos, vel = vel, size = size, life = life, t = 0, g = grav, sway = rise and rnd() * 6 or nil })
 end
 local function splash(q: any, n: number, pow: number)
+	local name = KIND[q.kind] and KIND[q.kind].bit
+	if not name then
+		return
+	end
 	for i = 1, n do
 		local a = i / n * math.pi * 2 + rnd()
-		bit(q.kind, "Drop", q.pos + V(0, 0.15, 0), V(math.cos(a) * pow, pow * (0.7 + rnd() * 0.6), math.sin(a) * pow), (0.1 + rnd() * 0.12) * q.k / 0.6, 0.45 + rnd() * 0.15, 26)
+		bit(q.kind, name, q.pos + V(0, 0.15, 0), V(math.cos(a) * pow, pow * (0.7 + rnd() * 0.6), math.sin(a) * pow), (0.1 + rnd() * 0.12) * q.k / 0.6, 0.45 + rnd() * 0.15, 26)
 	end
 end
 local function stepBits(dt: number)
@@ -131,10 +150,13 @@ function PetFX.add(char: Model): any
 		if t:IsA("MeshPart") and t.Name ~= "Drop" and t.Name ~= "Heart" and t.Name ~= "Bubble" then
 			local p = copy(t)
 			p.Parent = m
-			parts[t.Name] = { p = p, size = t.Size, off = t:GetAttribute("Off") or Vector3.zero, a = p.Transparency }
+			parts[t.Name] = { p = p, size = t.Size, off = t:GetAttribute("Off") or Vector3.zero, a = p.Transparency, h = t:GetAttribute("Hinge"), up = t:GetAttribute("Up") }
+			if kind == "bee" and t.Name:sub(1, 4) == "Wing" then
+				parts[t.Name].a = 0.22
+			end
 		end
 	end
-	local bt = set:FindFirstChild("Bubble")
+	local bt = meshes("slime") and (meshes("slime") :: Instance):FindFirstChild("Bubble")
 	if bt then
 		local p = copy(bt)
 		p.Transparency = 1
@@ -142,25 +164,31 @@ function PetFX.add(char: Model): any
 		parts.Bubble = { p = p, size = (bt :: MeshPart).Size, off = Vector3.zero, a = 1 }
 	end
 	if parts.Body then
-		parts.Body.p.Transparency = 0.2
-		parts.Body.p.Reflectance = 0.04
+		if kind == "slime" then
+			parts.Body.p.Transparency = 0.2
+		end
+		parts.Body.p.Reflectance = kind == "slime" and 0.04 or 0
 		parts.Body.p.CastShadow = true
 		-- ロビーでは さわると なでられる
-		local cd = Instance.new("ClickDetector")
-		cd.MaxActivationDistance = 18
-		cd.Parent = parts.Body.p
-		cd.MouseClick:Connect(function()
-			PetFX.act(char, "pet")
-			if PetFX.onPet then
-				PetFX.onPet(char)
+		for _, n in { "Body", "Head" } do
+			if parts[n] then
+				local cd = Instance.new("ClickDetector")
+				cd.MaxActivationDistance = 18
+				cd.Parent = parts[n].p
+				cd.MouseClick:Connect(function()
+					PetFX.act(char, "pet")
+					if PetFX.onPet then
+						PetFX.onPet(char)
+					end
+				end)
 			end
-		end)
+		end
 	end
 	m.Parent = home()
 	local pos = spot(char, root)
 	local q = {
 		char = char, kind = kind, model = m, parts = parts, pos = pos, k = 0.01, yaw = 0, s = 0, sv = 0, lean = 0, bub = 0, face = "Eyes",
-		blink = 1 + rnd() * 2, idle = 2 + rnd() * 2, still = 0, born = 0, seed = rnd() * 10, gy = pos.Y,
+		blink = 1 + rnd() * 2, idle = 2 + rnd() * 2, still = 0, born = 0, mv = 0, ph = 0, fh = 0, lie = 0, seed = rnd() * 10, gy = pos.Y,
 	}
 	pets[char] = q
 	return q
@@ -189,6 +217,97 @@ local function out(u: number): number
 	return 1 - (1 - u) ^ 3
 end
 
+-- 止まって いる ときの むき
+local function rest(q: any, root: BasePart, char: Model): number
+	if PetFX.lane then
+		-- よこから 見る ときは 顔を すこし 画面へ
+		local l = root.CFrame.LookVector
+		return math.atan2(l.X, l.Z + 1.15)
+	end
+	local to = root.Position - q.pos
+	local cam = workspace.CurrentCamera
+	if cam and char == PetFX.mine and (q.still > 0.7 or q.act) then
+		to = cam.CFrame.Position - q.pos -- じぶんの ペットは こちらを 見て くれる
+	end
+	return math.atan2(to.X, to.Z)
+end
+
+-- 部品の まわしかた。前は +Z。rx が プラス … 上が 前へ たおれる（足は 後ろへ）
+local function pose(q: any, now: number, dt: number, asleep: boolean): { [string]: CFrame }
+	local R: { [string]: CFrame } = {}
+	local k, mv, act, at = q.kind, q.mv, q.act, q.at or 0
+	local s, c = math.sin, math.cos
+	local t = now + q.seed
+	local joy = act == "win" or act == "pet"
+	local howl = act == "ult" and math.clamp((at - 0.25) / 0.25, 0, 1) * math.clamp((1.8 - at) / 0.3, 0, 1) or 0
+	local look = (1 - mv) * (asleep and 0 or 1)
+	local tilt = act == "pet" and s(at * 6.5) * 0.22 or 0
+	local nod = act == "hurt" and 0.3 or 0
+	if k == "wolf" or k == "rabbit" then
+		local lie = q.lie
+		R.Head = A(-0.75 * howl + nod + lie * 0.25 + s(t * 1.9) * 0.03 - mv * 0.08, s(t * 0.7) * 0.18 * look, tilt + s(t * 0.9) * 0.05 * look)
+		if k == "wolf" then
+			q.ph += dt * 21 * mv
+			local a = s(q.ph)
+			local b = s(q.ph + 2.5)
+			R.LegFL = A(-a * 0.85 * mv - lie * 1.35, 0, 0)
+			R.LegFR = A(-s(q.ph + 0.5) * 0.85 * mv - lie * 1.35, 0, 0)
+			R.LegBL = A(-b * 0.85 * mv - lie * 1.2, 0, 0)
+			R.LegBR = A(-s(q.ph + 3) * 0.85 * mv - lie * 1.2, 0, 0)
+			R.Body = A(c(q.ph) * 0.1 * mv - howl * 0.12, 0, 0)
+			local wag = joy and 22 or 8
+			R.Tail = A(-mv * 0.5 + (act == "hurt" and -1.2 or 0) - lie * 0.7, s(now * wag) * (joy and 0.6 or 0.28) * (1 - lie), 0)
+			local e = (act == "hurt" and 0.7 or 0) + mv * 0.25 + (s(t * 1.3) > 0.97 and 0.3 or 0)
+			R.EarL, R.EarR = A(-e, 0, -e * 0.4), A(-e, 0, e * 0.4)
+		else
+			local h = q.hop
+			local u = h and math.min(1, h.t / h.T) or 0
+			local up = h and (1 - 2 * u) or 0 -- 上がる ＋1 … 下がる −1
+			local str = h and s(math.pi * u) or 0
+			R.Body = A(-up * 0.32 - howl * 0.2, 0, 0)
+			R.LegFL, R.LegFR = A(-str * 1.1 - lie * 1.2, 0, 0), A(-str * 0.95 - lie * 1.2, 0, 0)
+			R.LegBL, R.LegBR = A(str * 1.0, 0, 0), A(str * 0.85, 0, 0)
+			q.ear = (q.ear or 0) + (-up * 0.75 - (q.ear or 0)) * (1 - math.exp(-13 * dt))
+			local e = q.ear - lie * 0.7 + (act == "hurt" and -0.7 or 0)
+			R.EarL = A(e, 0, s(t * 1.6) * 0.06 + (joy and s(at * 13) * 0.22 or 0))
+			R.EarR = A(e * 0.8, 0, s(t * 1.6 + 1) * 0.07 - (joy and s(at * 13) * 0.22 or 0))
+			R.Tail = A(0, s(now * (joy and 25 or 9)) * (joy and 0.35 or 0.1), 0)
+			R.Ribbon = A(q.ear * 0.12, 0, 0)
+		end
+	elseif k == "bee" then
+		local f = asleep and s(t * 2) * 0.06 or s(now * 47) * 0.42
+		R.WingL, R.WingR = A(0, 0, f), A(0, 0, -f)
+		R.Wing2L, R.Wing2R = A(0, 0, -f * 0.8), A(0, 0, f * 0.8)
+		R.Body = A(mv * 0.3 - howl * 0.3, 0, s(t * 2.1) * 0.05)
+		R.Head = A(nod - mv * 0.16 + s(t * 2.3) * 0.04, s(t * 0.8) * 0.16 * look, tilt)
+		R.Antenna = A(-mv * 0.35 + s(t * 3.1) * 0.08, 0, joy and s(at * 14) * 0.2 or 0)
+		R.LegL, R.LegR = A(mv * 0.6 + s(t * 2.6) * 0.15, 0, 0), A(mv * 0.6 + s(t * 2.6 + 1) * 0.15, 0, 0)
+		R.Honey = A(s(t * 2.4) * 0.06, 0, s(t * 1.9) * 0.05)
+	elseif k == "fire" then
+		local w = s(t * 5.3) * 0.07 + s(t * 8.1) * 0.04
+		R.Body = A(mv * 0.32, 0, s(t * 1.7) * 0.05 + tilt * 0.6)
+		R.Flame = A(-mv * 0.5 + s(t * 6.2) * 0.05, 0, w)
+		R.HandFireL, R.HandFireR = A(0, 0, s(t * 7.1) * 0.14), A(0, 0, s(t * 6.7 + 1) * 0.14)
+		local arm = joy and s(at * 15) * 0.45 or asleep and -0.9 or s(t * 2.2) * 0.12
+		R.ArmL, R.ArmR = A(0, 0, arm - mv * 0.3), A(0, 0, -(arm - mv * 0.3))
+		q.big = { Flame = 1 + s(t * 7.7) * 0.05 + howl * 0.55 - (asleep and 0.25 or 0), HandFireL = 1 + s(t * 9) * 0.09 + howl * 0.7, HandFireR = 1 + s(t * 8.3) * 0.09 + howl * 0.7 }
+	elseif k == "dragon" then
+		local air = math.clamp(q.fh / 0.5, 0, 1)
+		q.ph += dt * (7 + 7 * air)
+		local f = s(q.ph) * (0.1 + 0.62 * air) + howl * 0.35 + (joy and s(at * 20) * 0.3 or 0)
+		local fold = (1 - air) * (1 - howl) * 0.55
+		R.WingL, R.WingR = A(0, fold, f), A(0, -fold, -f)
+		R.Body = A(air * mv * 0.45 - howl * 0.18, 0, 0)
+		R.Head = A(-air * mv * 0.35 - howl * 0.45 + nod + (asleep and 0.35 or 0) + s(t * 1.8) * 0.03, s(t * 0.7) * 0.2 * look, tilt)
+		R.LegL, R.LegR = A(air * 0.7 + s(t * 3) * 0.1 * air, 0, 0), A(air * 0.55 + s(t * 3 + 1.4) * 0.1 * air, 0, 0)
+		R.ArmL, R.ArmR = A(-air * 0.3 - howl * 0.8, 0, howl * 0.7 + (joy and 0.5 + s(at * 14) * 0.4 or 0)), A(-air * 0.3 - howl * 0.8, 0, -howl * 0.7 - (joy and 0.5 + s(at * 14) * 0.4 or 0))
+		R.Tail = A(-air * 0.2, s(t * (joy and 12 or 2.1)) * (joy and 0.4 or 0.22), 0)
+		local e = act == "hurt" and 0.6 or s(t * 1.4) * 0.08
+		R.EarFinL, R.EarFinR = A(0, e, 0), A(0, -e, 0)
+	end
+	return R
+end
+
 local function step(q: any, dt: number, now: number): boolean
 	local char: Model = q.char
 	local root = char.Parent and rootOf(char)
@@ -209,7 +328,7 @@ local function step(q: any, dt: number, now: number): boolean
 	q.lastRoot = root.Position
 	q.ov = (q.ov or Vector3.zero):Lerp(V(ov.X, 0, ov.Z), 1 - math.exp(-10 * dt))
 	q.born += dt
-	local base = PetFX.lane and SCALE.lane or SCALE.lobby
+	local base = (PetFX.lane and SCALE.lane or SCALE.lobby) * ((KIND[q.kind] or KIND.slime).size or 1)
 	q.k += (base - q.k) * (1 - math.exp(-9 * dt))
 
 	local d = V(want.X - q.pos.X, 0, want.Z - q.pos.Z)
@@ -269,7 +388,7 @@ local function step(q: any, dt: number, now: number): boolean
 			shake = (1 - u) * 0.12
 		else -- pet：なでられて うっとり
 			face = "Happy"
-			q.lean += (math.sin(q.at * 6.5) * 0.2 - q.lean) * (1 - math.exp(-14 * dt))
+			q.lean += (math.sin(q.at * 6.5) * (q.kind == "slime" and 0.2 or 0.06) - q.lean) * (1 - math.exp(-14 * dt))
 			if q.at > q.beat * 0.36 and q.beat < 5 then
 				q.beat += 1
 				q.sv += 2.2
@@ -282,7 +401,32 @@ local function step(q: any, dt: number, now: number): boolean
 		end
 	end
 
-	if air then --------------------------------------------- あわに 入って うかぶ
+	local K = KIND[q.kind] or KIND.slime
+	if K.fly then ------------------------------------------ とぶ：すうっと ついて くる
+		local gy = air and feet or g :: number
+		local far = d.Magnitude > (q.go and 0.35 or 1.1)
+		q.go = far and not q.act
+		moving = q.go or air
+		local hi = (moving or q.act == "ult") and K.fly or K.rest
+		q.still = moving and 0 or q.still + dt
+		if q.still > 16 then
+			hi = q.kind == "bee" and -0.28 or 0
+		end
+		q.fh += (hi - q.fh) * (1 - math.exp(-5 * dt))
+		local vel = (q.go or air) and V(q.ov.X, 0, q.ov.Z) * 0.75 + d * 3.4 or Vector3.zero
+		q.fv = (q.fv or Vector3.zero):Lerp(vel, 1 - math.exp(-9 * dt))
+		q.gy += (gy - q.gy) * (1 - math.exp(-7 * dt))
+		local bob = math.sin(now * 3 + q.seed) * 0.12 * math.clamp(q.fh / 0.4, 0, 1)
+		q.pos = V(q.pos.X, 0, q.pos.Z) + V(q.fv.X, 0, q.fv.Z) * dt + V(0, q.gy + math.max(q.fh, -0.28) * q.k / 0.6 + bob, 0)
+		if q.go and q.fv.Magnitude > 1.5 then
+			yawTo = math.atan2(q.fv.X, q.fv.Z)
+		elseif not moving then
+			yawTo = rest(q, root, char)
+		end
+		if air and not q.go then
+			yawTo = math.atan2(root.CFrame.LookVector.X, root.CFrame.LookVector.Z)
+		end
+	elseif air then --------------------------------------------- あわに 入って うかぶ
 		q.bub += (1 - q.bub) * (1 - math.exp(-9 * dt))
 		q.hop = nil
 		local to = want + V(0, 1.5 + math.sin(now * 2.2 + q.seed) * 0.25, 0)
@@ -306,24 +450,24 @@ local function step(q: any, dt: number, now: number): boolean
 			h.b = V(h.b.X, h.gy, h.b.Z)
 			local p = h.a:Lerp(h.b, u)
 			q.pos = V(p.X, h.a.Y + (h.b.Y - h.a.Y) * u + 4 * h.h * u * (1 - u), p.Z)
-			q.s = 0.26 * math.abs(1 - 2 * u) ^ 1.4 * math.min(1, u * 6)
+			q.s = (q.kind == "slime" and 0.26 or 0.09) * math.abs(1 - 2 * u) ^ 1.4 * math.min(1, u * 6)
 			q.sv = 0
 			moving = true
 			if u >= 1 then
 				q.hop = nil
-				q.sv = -(5 + math.min(6, h.h * 4))
+				q.sv = -(5 + math.min(6, h.h * 4)) * (q.kind == "slime" and 1 or 0.45)
 				if h.h > 0.9 then
 					splash(q, 3, 3)
 				end
 			end
 		elseif not q.act and d.Magnitude > 1.1 then
 			-- つぎの 一歩：もち主が 速いほど 大きく とぶ
-			local T = 0.34
+			local T = K.T
 			local lead = V(q.ov.X, 0, q.ov.Z) * T
 			local go = d + lead
 			local len = math.min(go.Magnitude, 13)
 			local to = q.pos + go.Unit * len
-			q.hop = { a = q.pos, b = to, gy = ground(to, feet) or g, t = 0, T = T, h = 0.45 + math.min(0.9, len * 0.13) }
+			q.hop = { a = q.pos, b = to, gy = ground(to, feet) or g, t = 0, T = T, h = (0.45 + math.min(0.9, len * 0.13)) * K.hop }
 			q.yawGo = math.atan2(go.X, go.Z)
 			moving = true
 			q.still = 0
@@ -334,17 +478,8 @@ local function step(q: any, dt: number, now: number): boolean
 		end
 		if moving then
 			yawTo = q.yawGo or q.yaw
-		elseif PetFX.lane then
-			-- よこから 見る ときは 顔を すこし 画面へ
-			local l = root.CFrame.LookVector
-			yawTo = math.atan2(l.X, l.Z + 1.15)
 		else
-			local to = root.Position - q.pos
-			local cam = workspace.CurrentCamera
-			if cam and char == PetFX.mine and (q.still > 0.7 or q.act) then
-				to = cam.CFrame.Position - q.pos -- じぶんの ペットは こちらを 見て くれる
-			end
-			yawTo = math.atan2(to.X, to.Z)
+			yawTo = rest(q, root, char)
 		end
 	end
 
@@ -366,11 +501,11 @@ local function step(q: any, dt: number, now: number): boolean
 			local r = rnd(3)
 			if r == 1 then
 				q.peek = { t = 0, w = (rnd() < 0.5 and -1 or 1) * 0.9 }
-			elseif r == 2 then
+			elseif r == 2 and not K.fly then
 				q.hop = { a = q.pos, b = q.pos, gy = g, t = 0, T = 0.34, h = 0.55 }
 				q.yawGo = yawTo
 			else
-				q.sv = 5.5
+				q.sv = q.kind == "slime" and 5.5 or 3
 			end
 		end
 	end
@@ -409,13 +544,35 @@ local function step(q: any, dt: number, now: number): boolean
 		end
 	end
 
+	q.mv += ((moving and 1 or 0) - q.mv) * (1 - math.exp(-12 * dt))
+	q.lie += ((asleep and 1 or 0) - q.lie) * (1 - math.exp(-5 * dt))
+	q.big = nil
+	local R = q.kind ~= "slime" and pose(q, now, dt, asleep) or nil
+
 	-- 部品を ならべる（足もとが まん中）
 	local k = q.k * sizeUp
-	local sy = 1 + q.s
+	local sy = 1 + (q.kind == "slime" and q.s or q.s * 0.55)
 	local sx = 1 / math.sqrt(sy)
 	local sc = V(sx, sy, sx) * k
-	local pos = q.pos + V(shake > 0 and math.sin(now * 70) * shake or 0, jump * q.k / 0.6, 0)
+	local pos = q.pos - V(0, (K.lie or 0) * q.lie * q.k, 0) + V(shake > 0 and math.sin(now * 70) * shake or 0, jump * q.k / 0.6, 0)
 	local cf = CN(pos) * A(0, q.yaw + spin, 0) * A(0, 0, q.lean)
+	local F: { [string]: CFrame } = {}
+	local function frame(name: string): CFrame
+		local t = q.parts[name]
+		if not R or not t or not t.h then
+			return cf
+		end
+		local f = F[name]
+		if not f then
+			f = t.up and t.up ~= "" and frame(t.up) or cf
+			local rot = R[name]
+			if rot then
+				f = f * CN(t.h * sc) * rot * CN(-t.h * sc)
+			end
+			F[name] = f
+		end
+		return f
+	end
 	for name, t in q.parts do
 		local s, a = sc, t.a
 		if name == "Bubble" then
@@ -438,7 +595,13 @@ local function step(q: any, dt: number, now: number): boolean
 			t.p.Transparency = a
 		end
 		t.p.Size = t.size * s
-		t.p.CFrame = cf * CN(t.off * sc)
+		local big = q.big and q.big[name]
+		if big then
+			t.p.Size *= big
+			t.p.CFrame = frame(name) * CN((t.h + (t.off - t.h) * big) * sc)
+		else
+			t.p.CFrame = frame(name) * CN(t.off * sc)
+		end
 	end
 	local body = q.parts.Body
 	if body and body.p.CanQuery ~= not PetFX.lane then

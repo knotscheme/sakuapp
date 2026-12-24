@@ -2625,6 +2625,24 @@ try("pet follows its owner", function()
 	-- ほかの 人の ペットを 消す
 	P.others = false; run(0.1); assert(q.model.Parent == nil, "hidden")
 	P.others = true; run(0.1); assert(q.model.Parent ~= nil, "shown")
+	-- ほかの 5匹：ついて くる・しぐさ・部品が はなれない
+	P.lane = false
+	for _, kind in { "wolf", "fire", "bee", "rabbit", "dragon" } do
+		root.CFrame = CFrame.lookAt(Vector3.new(2960, 103, 0), Vector3.new(2961, 103, 0))
+		m:SetAttribute("HA_Pet", kind)
+		q = P.add(m)
+		assert(q and q.parts.Eyes and q.parts.Body, kind .. " model")
+		run(1); run(2, 14)
+		assert((root.Position - q.pos).Magnitude < 12, kind .. " keeps up " .. (root.Position - q.pos).Magnitude)
+		run(1.5)
+		assert((root.Position - q.pos).Magnitude < 7, kind .. " comes back")
+		for _, k in { "pet", "hurt", "ult", "win" } do
+			P.act(m, k); run(0.6)
+			for n, t in q.parts do assert((t.p.Position - q.pos).Magnitude < 6, kind .. " " .. n .. " is off in " .. k) end
+			run(2.5); assert(q.act == nil, kind .. k)
+		end
+		run(22); assert(q.parts.Sleep.p.Transparency == 0, kind .. " sleeps")
+	end
 	m:Destroy(); run(0.1)
 	assert(next(P.pets) == nil, "cleaned up")
 	run(2); assert(#workspace.HA_Pets:GetChildren() == 0, "bits left")

@@ -20,6 +20,7 @@ for n in ids:
         if not p['neon']: pr['TextureID'] = f'rbxassetid://{dark[n]}' if n in dark else tex; pr['Reflectance'] = {'slime': .06, 'ice': .08, 'magnet': .08}.get(n.replace('g_', '').replace('2', ''), 0)
         if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('52b828'), Reflectance=.06)   # のびる うでと おなじ 色
         at = {'Part': {'String': p['part']}, 'Off': {'Vector3': p['off']}}
+        if p.get('hinge'): at.update(Hinge={'Vector3': p['hinge']}, Up={'String': p['up']})   # ペット：まわる 中心と 親
         if p['part'].endswith('Wing'):   # むねに つけて、つけねを 中心に はばたく
             s_ = 1 if p['part'].startswith('Right') else -1; hx, hy, hz = {'wind': (.28, .35, .6), 'g_wind': (.36, .4, .74), 'astral': (.42, .7, .5), 'papillon': (.1, .45, .36), 'bee': (.1, .5, .36), 'g_bee': (.3, .5, .72), 'glass': (.12, .28, .36), 'g_glass': (.3, .25, .72), 'g_papillon': (.3, .4, .72)}[n.replace('2', '')]
             at.update(Part={'String': 'UpperTorso'}, Hinge={'Vector3': [s_ * hx, hy, hz]})

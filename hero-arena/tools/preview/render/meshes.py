@@ -10,7 +10,7 @@ for f in ('Costumes', 'FxMeshes', 'GearSets', 'GooFx', 'BossSets', 'StoryBossSet
 Qi = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))).inverted(); out, tex = {}, {}
 for d in sys.argv[2:]:
     for jf in glob.glob(d + '/*.json'):
-        n = os.path.basename(jf)[:-5]; bpy.ops.wm.open_mainfile(filepath=f'{d}/{n}.blend'); im = bpy.data.images.load(f'{d}/{n}.png'); im.scale(512, 512); im.file_format = 'JPEG'; im.filepath_raw = '/tmp/_t.jpg'; im.save(); tex[n] = 'data:image/jpeg;base64,' + base64.b64encode(open('/tmp/_t.jpg', 'rb').read()).decode()
+        n = os.path.basename(jf)[:-5]; bpy.ops.wm.open_mainfile(filepath=f'{d}/{n}.blend'); im = bpy.data.images.load(f'{d}/{n}.png'); im.scale(*[int(os.environ.get('TEXS', 512))] * 2); im.file_format = 'JPEG'; im.filepath_raw = '/tmp/_t.jpg'; im.save(); tex[n] = 'data:image/jpeg;base64,' + base64.b64encode(open('/tmp/_t.jpg', 'rb').read()).decode()
         for q in json.load(open(jf))['pieces']:
             if (n, q['name']) not in ids: continue
             me = bpy.data.objects[q['name']].data; me.calc_loop_triangles(); vs = [Qi @ v.co for v in me.vertices]; lo = V([min(v[i] for v in vs) for i in range(3)]); hi = V([max(v[i] for v in vs) for i in range(3)]); c, z = (lo + hi) / 2, hi - lo; uv = me.uv_layers.active; P, N, T = [], [], []; cn = me.corner_normals
