@@ -8,98 +8,103 @@ soft = lambda a, b: (lambda c, n: lerp(a, b, n.y * .5 + .6))
 yel, whi, ora = soft(Y2, Y), soft(HW2, HW), soft(OR2, OR)
 
 
-def eye(K, x, y, z, r, lid, turn=14, droop=17):
-    """小さな 垂れ目：外がわが 下がった 黒い だ円 ＋ 白い ひかり ＋ うすい まぶた"""
+def eye(K, x, y, r, droop=26):
+    """小さな 垂れ目：外がわが 下がった 黒い だ円 と 小さな ひかり だけ（かざりは つけない）"""
     for s in (1, -1):
-        n = V((s * math.sin(math.radians(turn)), .1, -math.cos(math.radians(turn)))); t = V((math.cos(math.radians(turn)), 0, s * math.sin(math.radians(turn)))); c = V((s * x, y, z))
-        K.ball(HEAD, c, (r * 1.08, r, r * .55), BK, 'skin', rot=(0, s * -turn, s * -droop), u=18, v=12)
-        K.ball(HEAD, c + n * r * .46 - t * r * .28 + V((0, r * .22, 0)), (r * .27, r * .27, r * .16), WH, 'skin', rot=(0, s * -turn, 0))
-        K.ball(HEAD, c + V((s * r * .16, r * .98, 0)) - n * r * .12, (r * 1.3, r * .34, r * .56), lid, 'cloth', rot=(0, s * -turn, s * -droop * 1.15), u=16, v=10)
+        d = .02; z = front(x, y); n = V(((z - front(x + d, y)) / d * -s * -1, 0, -1)); n.x = s * abs(n.x); n.normalize(); a = math.degrees(math.atan2(n.x, -n.z)); c = V((s * x, y, z))
+        K.ball(HEAD, c, (r * 1.18, r * .84, r * .42), BK, 'skin', rot=(0, -a, s * -droop), u=20, v=14)
+        K.ball(HEAD, c + n * r * .4 + V((-r * .22, r * .26, 0)), (r * .27, r * .27, r * .2), WH, 'skin', rot=(0, -a, 0), u=10, v=7)
 
 
 def cheek(K, x, y, z, r, turn=34):
-    for s in (1, -1): K.ball(HEAD, (s * x, y, z), (r, r * .66, r * .3), PK, 'cloth', rot=(0, s * -turn, 0))
+    for s in (1, -1): K.ball(HEAD, (s * x, y, z), (r, r * .66, r * .3), PK, 'plush', rot=(0, s * -turn, 0))
 
 
-def hood(K, c, r, o, a, b, col, rim, th=.09):
-    """丸い フード。o … 顔の あなの 高さ、a・b … あなの よこ・たて（半分）"""
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=28, radius=1); bm.transform(Matrix.Translation(V(c)) @ Matrix.Diagonal((*r, 1)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-    d = lambda v: ((v.co.x - 0) / a) ** 2 + ((v.co.y - o) / b) ** 2
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.co.z < c[2] and d(v) < 1) or v.co.y < 1.06], context='VERTS')
-    # あなの ふちを なめらかな だ円に よせる
-    for v in bm.verts:
-        if v.is_boundary and v.co.z < c[2] and v.co.y > 1.1:
-            k = d(v) ** .5; v.co.x /= k; v.co.y = o + (v.co.y - o) / k; q = 1 - (v.co.x / r[0]) ** 2 - ((v.co.y - c[1]) / r[1]) ** 2; v.co.z = c[2] - r[2] * max(.02, q) ** .5
-    h = K.add(HEAD, bm, col, 'cloth'); m = h.modifiers.new('s', 'SOLIDIFY'); m.thickness = th; K.apply(h); K.paint(h, col)
-    P = []
-    for i in range(37):
-        t = math.radians(i * 10); x, y = math.cos(t) * a, o + math.sin(t) * b; q = 1 - (x / r[0]) ** 2 - ((y - c[1]) / r[1]) ** 2; P.append((x, y, c[2] - r[2] * max(.02, q) ** .5 - .01))
-    K.tube(HEAD, P, .065, rim, 'cloth', seg=8)
+# あたま：たて長の ドーム（下は そのまま からだへ なだらかに つながる）。CY から 上が 丸い 屋根
+CY, TOP, RX, RZ, LOW = 1.66, 1.3, 1.2, 1.08, .7
 
 
-def plump(K, col, belly):
-    """ぽてっと した 下ぶくれの からだ・みじかい うで・もこもこの あし（アヒルと ニワトリで おなじ）"""
-    K.loft(CHEST, [(1.12, .4, .38), (.98, .66, .6), (.62, .9, .8, 0, -.02), (.15, 1.1, .98, 0, -.05), (-.35, 1.24, 1.1, 0, -.08), (-.8, 1.27, 1.12, 0, -.08), (-1.05, 1.2, 1.05, 0, -.06)], col, 'cloth', seg=36, sub=3)
-    K.ball(CHEST, (0, -.22, -.56), (.9, .86, .68), belly, 'cloth', rot=(6, 0, 0), u=36, v=22)
-    K.loft(HIP, [(-1.62, .3, .3), (-1.56, .66, .58), (-1.36, 1.0, .88, 0, -.02), (-1.05, 1.18, 1.03, 0, -.05), (-.7, 1.2, 1.06, 0, -.06)], col, 'cloth', seg=36, sub=3)
-    # うで：つけね から さき まで まるい つばさ（少し ひらく）
-    K.loft(UA, [(1.0, .2, .24, 1.12, 0), (.88, .36, .42, 1.2, 0), (.5, .43, .5, 1.4, 0), (.08, .43, .5, 1.56, 0), (-.16, .36, .42, 1.62, 0)], col, 'cloth', seg=22)
-    K.loft(LA, [(.2, .3, .36, 1.55, 0), (.05, .42, .5, 1.6, 0), (-.35, .46, .56, 1.68, 0), (-.72, .43, .52, 1.72, 0), (-.9, .3, .38, 1.72, 0)], col, 'cloth', seg=22)
-    K.ball(HAND, (1.72, -.94, 0), (.36, .36, .47), col, 'cloth')
-    for z, l in ((-.27, .27), (0, .36), (.27, .27)): K.ball(HAND, (1.72, -1.12 - l * .3, z), (.24, l, .2), col, 'cloth', rot=(z * -34, 0, 0))
-    K.ball(HAND, (1.4, -1.0, -.34), (.15, .25, .16), col, 'cloth', rot=(18, 0, -22)); K.fuse(HAND, 900, .034, 4)
-    K.loft(UL, [(-.9, .34, .36, .5, 0), (-1.1, .52, .56, .53, 0), (-1.6, .56, .6, .57, 0), (-1.95, .5, .54, .57, 0), (-2.08, .34, .38, .56, 0)], col, 'cloth', seg=22)
-    K.loft(LL, [(-1.76, .4, .42, .56, 0), (-2.0, .53, .56, .57, 0), (-2.3, .53, .56, .57, 0), (-2.55, .42, .45, .56, 0), (-2.62, .26, .28, .56, 0)], col, 'cloth', seg=22)
+def wide(y):   # 高さごとの ふとさ（0〜1.07）
+    return max(0, 1 - ((y - CY) / TOP) ** 2) ** .5 if y > CY else 1 - .1 * min(1, (CY - y) / .95) ** 2
+
+
+def front(x, y):   # 顔の 面の z
+    return .02 - RZ * max(.01, wide(y) ** 2 - (x / RX) ** 2) ** .5
+
+
+def dome(K, col, hole=None, rim=None, th=.09):
+    """hole … (高さ, よこ, たて) 顔の あな"""
+    bm = bmesh.new(); R = []; n = 48; ys = [LOW - .02, LOW + .05] + [LOW + .14 + i * (CY - LOW - .14) / 11 for i in range(12)] + [CY + TOP * math.sin(math.radians(a)) for a in range(6, 90, 6)]
+    for k, y in enumerate(ys):
+        w = wide(y) * ((.86, .97)[k] if k < 2 else 1); R.append([bm.verts.new((math.cos(t) * RX * w, y, .02 + math.sin(t) * RZ * w)) for t in [i / n * math.tau for i in range(n)]])
+    for a, b in zip(R, R[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    t = bm.verts.new((0, CY + TOP, .02))
+    for i in range(n): bm.faces.new((R[-1][i], R[-1][(i + 1) % n], t))
+    if hole:
+        o, a, b = hole; d = lambda v: ((v.co.x / a) ** 2 + ((v.co.y - o) / b) ** 2) ** .5
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0 and d(v) < 1], context='VERTS')
+        for v in bm.verts:
+            if v.is_boundary and v.co.z < 0 and v.co.y > LOW + .1: k = d(v); v.co.x /= k; v.co.y = o + (v.co.y - o) / k; v.co.z = front(v.co.x, v.co.y)
+    else: bm.faces.new(R[0])
+    h = K.add(HEAD, bm, col, 'plush')
+    if hole:
+        m = h.modifiers.new('s', 'SOLIDIFY'); m.thickness = th; K.apply(h); K.paint(h, col)
+        P = [(math.cos(q) * a, o + math.sin(q) * b, front(math.cos(q) * a, o + math.sin(q) * b) - .01) for q in [math.radians(i * 10) for i in range(37)]]; K.tube(HEAD, P, .06, rim, 'plush', seg=8)
+
+
+def plump(K, col):
+    """ぽてっと した まるい からだ・つるんと した みじかい 手足（アヒルと ニワトリで おなじ）"""
+    K.loft(CHEST, [(1.05, .6, .55), (1.0, .9, .84), (.8, 1.03, .96, 0, .01), (.4, 1.08, 1.0), (-.1, 1.2, 1.1, 0, -.04), (-.65, 1.32, 1.2, 0, -.08), (-1.15, 1.24, 1.12, 0, -.07), (-1.55, .92, .82, 0, -.04), (-1.74, .4, .36, 0, -.02)], col, 'plush', seg=40, sub=3)
+    K.loft(HIP, [(-1.58, .3, .3), (-1.5, .7, .62), (-1.1, 1.02, .9), (-.7, 1.02, .9), (-.5, .7, .6)], col, 'plush', seg=24)
+    K.loft(UA, [(1.0, .16, .18, 1.06, 0), (.9, .3, .34, 1.14, 0), (.5, .37, .42, 1.33, 0), (.08, .38, .43, 1.5, 0), (-.16, .33, .37, 1.56, 0)], col, 'plush', seg=22)
+    K.loft(LA, [(.2, .3, .34, 1.49, 0), (.02, .38, .43, 1.53, 0), (-.4, .4, .46, 1.62, 0), (-.76, .37, .43, 1.66, 0), (-.96, .24, .28, 1.67, 0)], col, 'plush', seg=22)
+    K.ball(HAND, (1.67, -.9, 0), (.35, .42, .41), col, 'plush'); K.ball(HAND, (1.42, -.88, -.24), (.15, .19, .15), col, 'plush'); K.fuse(HAND, 700, .034, 6)
+    K.loft(UL, [(-.9, .34, .36, .5, 0), (-1.1, .46, .5, .5, 0), (-1.6, .49, .52, .52, 0), (-1.95, .47, .5, .52, 0), (-2.1, .34, .36, .52, 0)], col, 'plush', seg=22)
+    K.loft(LL, [(-1.76, .4, .42, .52, 0), (-2.0, .475, .505, .52, 0), (-2.4, .47, .5, .52, 0), (-2.64, .36, .39, .52, 0), (-2.7, .2, .22, .52, 0)], col, 'plush', seg=22)
 
 
 def paddle(K, col, web=True):
-    """まるい 足。web … 水かき（アヒル）、なければ 3本ゆび（ニワトリ）"""
-    K.loft(LL, [(-2.5, .23, .23, .56, 0), (-2.86, .25, .25, .56, 0)], col, 'cloth')
-    K.ball(FOOT, (.56, -2.82, .02), (.32, .22, .34), col, 'cloth')
-    if web:
-        K.ball(FOOT, (.58, -2.9, -.42), (.5, .12, .6), col, 'cloth', u=24, v=12)
-        for x, z in ((-.3, -.82), (0, -.96), (.3, -.82)): K.ball(FOOT, (.58 + x, -2.9, z), (.19, .13, .2), col, 'cloth'); K.tube(FOOT, [(.57, -2.76, -.1), (.58 + x * .6, -2.79, -.5), (.58 + x, -2.86, z)], [.12, .09, .08], col, 'cloth', seg=8)
-    else:
-        for x, z in ((-.32, -.56), (0, -.78), (.32, -.56)): K.tube(FOOT, [(.56, -2.84, 0), (.56 + x * .6, -2.85, z * .55), (.56 + x, -2.88, z)], [.2, .19, .17], col, 'cloth', seg=10); K.ball(FOOT, (.56 + x, -2.88, z), (.18, .14, .19), col, 'cloth')
-        K.ball(FOOT, (.56, -2.88, .36), (.15, .13, .2), col, 'cloth')
-    K.fuse(FOOT, 1100, .03, 3)
+    """まるい 足。さきが 3つに ゆるく わかれる"""
+    K.loft(LL, [(-2.55, .24, .24, .52, 0), (-2.86, .26, .26, .52, 0)], col, 'plush'); w = 1 if web else .84
+    K.ball(FOOT, (.53, -2.83, .0), (.34, .2, .36), col, 'plush'); K.ball(FOOT, (.54, -2.88, -.34), (.46 * w, .15, .5 * w), col, 'plush', u=24, v=12)
+    for x, z in ((-.28, -.66), (0, -.77), (.28, -.66)): K.ball(FOOT, (.54 + x * w, -2.88, z * w), (.19 * w, .15, .2), col, 'plush')
+    K.fuse(FOOT, 900, .03, 4)
 
 
 def g_duck(K):
     # フード：上に くちばしと 目。じぶんの 顔は あなから 見える
-    c, r = (0, 1.92, .1), (1.14, 1.06, 1.0)
-    hood(K, c, r, 1.56, .62, .47, yel, CR)
-    K.ball(HEAD, (0, 2.2, -.98), (.5, .13, .36), ora, 'cloth', rot=(-10, 0, 0), u=26, v=14); K.ball(HEAD, (0, 2.27, -.86), (.27, .17, .26), ora, 'cloth', u=20, v=12)
-    K.ball(HEAD, (0, 2.09, -.93), (.38, .09, .28), OR2, 'cloth', u=20, v=10)
-    for s in (1, -1): K.ball(HEAD, (s * .08, 2.4, -.98), (.03, .02, .04), OR2, 'cloth')
-    eye(K, .56, 2.35, -.71, .135, yel, 30); cheek(K, .84, 2.08, -.56, .19, 54)
-    for x, h, b in ((0, .46, -.2), (.11, .32, -.12), (-.11, .34, -.14)): K.tube(HEAD, [(x * .5, 2.88, .08), (x * 1.3, 2.9 + h * .5, .12), (x * 1.9, 2.9 + h * .86, .06), (x * 2, 2.9 + h, .06 + b)], [.13, .12, .09, .03], yel, 'cloth', seg=10)
-    plump(K, yel, soft(rgb('ead9b0'), CR))
-    K.ring(CHEST, (0, 1.02, 0), .64, .15, soft(rgb('ead9b0'), CR), 'cloth', seg=30, rs=8)
-    for s in (1, -1): K.ball(CHEST, (s * .27, .74, -.88), (.27, .2, .12), SK, 'cloth', rot=(0, s * -14, s * 16), u=16, v=10)
-    K.ball(CHEST, (0, .74, -.93), (.11, .12, .1), rgb('3b96d0'), 'cloth')
+    dome(K, yel, (1.46, .6, .42), CR)
+    z = front(0, 2.12); K.ball(HEAD, (0, 2.12, z - .03), (.33, .1, .25), ora, 'plush', rot=(-8, 0, 0), u=26, v=14); K.ball(HEAD, (0, 2.17, z + .02), (.17, .115, .18), ora, 'plush', u=20, v=12)
+    K.ball(HEAD, (0, 2.05, z), (.24, .065, .2), OR2, 'plush', u=20, v=10)
+    eye(K, .56, 2.16, .092); cheek(K, .76, 1.98, front(.76, 1.98) + .02, .14, 44)
+    for x, h, b in ((0, .34, -.14), (.1, .22, -.08), (-.1, .24, -.1)): K.tube(HEAD, [(x * .5, 2.86, .06), (x * 1.3, 2.93 + h * .5, .1), (x * 1.9, 2.93 + h * .86, .05), (x * 2, 2.93 + h, .05 + b)], [.13, .12, .09, .03], yel, 'plush', seg=10)
+    plump(K, yel)
+    for s in (1, -1): K.ball(CHEST, (s * .25, .66, -1.02), (.25, .18, .12), SK, 'plush', rot=(0, s * -14, s * 16), u=16, v=10)
+    K.ball(CHEST, (0, .66, -1.07), (.1, .11, .1), rgb('3b96d0'), 'plush')
     # しっぽ：ぷりっと 上むき
-    K.ball(HIP, (0, -.82, .98), (.5, .4, .42), yel, 'cloth', rot=(-20, 0, 0))
-    for x, h in ((0, .46), (.2, .3), (-.2, .3)): K.tube(HIP, [(x, -.8, 1.05), (x * 1.3, -.66 + h * .4, 1.34), (x * 1.5, -.7 + h, 1.46), (x * 1.5, -.62 + h * 1.25, 1.42)], [.26, .22, .14, .05], yel, 'cloth', seg=10)
+    K.ball(HIP, (0, -.82, .98), (.5, .4, .42), yel, 'plush', rot=(-20, 0, 0))
+    for x, h in ((0, .46), (.2, .3), (-.2, .3)): K.tube(HIP, [(x, -.8, 1.05), (x * 1.3, -.66 + h * .4, 1.34), (x * 1.5, -.7 + h, 1.46), (x * 1.5, -.62 + h * 1.25, 1.42)], [.26, .22, .14, .05], yel, 'plush', seg=10)
     paddle(K, ora)
 
 
 def duck(K):
     # あたま：まんまるで 大きい。赤い とさか・小さな くちばし・ほっぺ
-    K.ball(HEAD, (0, 1.95, .02), (1.12, 1.02, 1.0), whi, 'cloth', u=36, v=24)
-    for z, y, r in ((-.44, 2.92, .22), (-.06, 3.04, .3), (.36, 2.92, .23)): K.ball(HEAD, (0, y, z), (.19, r * 1.1, r), soft(RD2, RD), 'cloth', u=18, v=12)
-    K.ball(HEAD, (0, 1.88, -1.02), (.27, .17, .28), soft(OR, BE), 'cloth', rot=(12, 0, 0), u=20, v=12); K.ball(HEAD, (0, 1.76, -.96), (.19, .1, .22), OR2, 'cloth', rot=(8, 0, 0))
-    for s in (1, -1): K.ball(HEAD, (s * .1, 1.54, -.96), (.13, .2, .1), soft(RD2, RD), 'cloth', rot=(0, 0, s * 10))
-    eye(K, .52, 2.0, -.85, .135, whi, 28); cheek(K, .74, 1.74, -.74, .2, 44)
-    plump(K, whi, soft(rgb('ecd6a2'), rgb('fff0c6')))
-    # えりの 赤い スカーフと 金の すず
-    K.ring(CHEST, (0, 1.0, 0), .68, .17, soft(RD2, RD), 'cloth', seg=30, rs=8, rot=(4, 0, 0)); K.ball(CHEST, (0, .84, -.86), .17, BE, 'metal'); K.box(CHEST, (0, .8, -1.02), (.2, .035, .05), BK, 'skin', bevel=.01)
+    dome(K, whi)
+    for z, y, r in ((-.4, 2.9, .19), (-.06, 3.04, .26), (.32, 2.92, .2)): K.ball(HEAD, (0, y, z), (.18, r * 1.1, r), soft(RD2, RD), 'plush', u=18, v=12)
+    z = front(0, 1.6); K.ball(HEAD, (0, 1.6, z - .03), (.18, .12, .2), soft(OR, BE), 'plush', rot=(12, 0, 0), u=20, v=12); K.ball(HEAD, (0, 1.53, z), (.12, .06, .14), OR2, 'plush', rot=(8, 0, 0))
+    for s in (1, -1): K.ball(HEAD, (s * .065, 1.38, z - .0), (.085, .135, .07), soft(RD2, RD), 'plush', rot=(0, 0, s * 10))
+    eye(K, .58, 1.68, .1); cheek(K, .8, 1.46, front(.8, 1.46) + .02, .16, 44)
+    plump(K, whi)
+    # くびの 赤い リボンと 金の すず
+    P = [(math.cos(t) * 1.09, .7 + .07 * math.sin(t), math.sin(t) * 1.02) for t in [i / 40 * math.tau for i in range(41)]]; K.tube(CHEST, P, .075, soft(RD2, RD), 'plush', seg=8)
+    K.ball(CHEST, (0, .52, -1.09), .15, BE, 'metal'); K.box(CHEST, (0, .48, -1.235), (.18, .03, .04), BK, 'skin', bevel=.01)
     # せなかの ファスナー
-    b = K.surf(CHEST, 0); K.vein(CHEST, [(0, .8, 1), (0, .3, 1.2), (0, -.2, 1.3), (0, -.9, 1.3)], .045, rgb('9aa0ac'), neon=False, bvh=b, lift=.0, kind='metal', taper=False)
+    b = K.surf(CHEST, 0); K.vein(CHEST, [(0, .6, 1.1), (0, .3, 1.2), (0, -.2, 1.3), (0, -.9, 1.3)], .045, rgb('b4b8c0'), neon=False, bvh=b, lift=.0, kind='metal', taper=False)
     # しっぽ：まるい 羽が ふんわり
     for x, h, l, c in ((0, 1.25, .62, RD), (.3, .98, .7, rgb('2f9be0')), (-.3, .98, .7, rgb('2f9be0')), (.5, .58, .72, BE), (-.5, .58, .72, BE)):
         P = [V((x * .3, -.85, .9)).lerp(V((x * 1.5, -.85 + h, .95 + l)), t / 7) + V((0, .16 * math.sin(t / 7 * 3.14), .1 * math.sin(t / 7 * 3.14))) for t in range(8)]
-        K.tube(HIP, P, [.16, .2, .24, .27, .28, .25, .18, .05], soft(tuple(v * .62 for v in c), c), 'cloth', seg=12, flatz=.62)
+        K.tube(HIP, P, [.16, .2, .24, .27, .28, .25, .18, .05], soft(tuple(v * .62 for v in c), c), 'plush', seg=12, flatz=.62)
     paddle(K, soft(OR, BE), False)
 
 
