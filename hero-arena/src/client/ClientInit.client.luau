@@ -937,8 +937,17 @@ net:on("UltFreeze", function(info: any)
 	local dur = math.clamp(tonumber(info.dur) or 0.8, 0, 2)
 	ctx.fighter:timeStop(dur)
 	ctx.hazard.pause(dur)
+	ctx.pet.act(ctx.cam:modelOf(info.id), "ult")
 	ctx:ultFreeze(info.id, info.job, ctx.cam:modelOf(info.id), dur)
 end)
+
+-- ペット：試合の できごとに 合わせて しぐさを する
+ctx.pet = require(Controllers:WaitForChild("PetFX"))
+ctx.pet.mine = player.Character
+player.CharacterAdded:Connect(function(c)
+	ctx.pet.mine = c
+end)
+ctx.pet.start()
 
 ctx.hazard = require(Controllers:WaitForChild("HazardFX"))
 net:on("Hazard", function(info: any)
@@ -1068,6 +1077,9 @@ net:on("HitFx", function(info: any)
 		end
 		if vm then
 			ctx.fx:hitFlash(vm, info.heavy == true)
+			if info.heavy == true then
+				ctx.pet.act(vm, "hurt")
+			end
 			if typeof(info.slow) == "number" then
 				ctx.fx:slowMark(vm, info.slow)
 			end
@@ -1438,6 +1450,11 @@ task.spawn(function()
 end)
 net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
+	for _, w in typeof(info) == "table" and typeof(info.rows) == "table" and info.rows or {} do
+		if typeof(w) == "table" and w.rank == 1 and w.id then
+			ctx.pet.act(ctx.cam:modelOf(w.id), "win")
+		end
+	end
 	withReplay(info, function()
 		if typeof(info) == "table" and typeof(info.story) == "table" then
 			-- ストーリーは 専用の けっか画面を すぐ 出す

@@ -193,6 +193,20 @@ if HZ then
 		HZT += HC.Warn + (c.Shape == "run" and HC.runTime(c, 18) or c.T + 0.9)
 	end
 end
+-- pet,slime … ペット：ついて くる・まつ・なでる・びっくり・奥義・勝ち（高さ 1 … ロビーの ならび）
+local PET = SEQ[1] == "pet" and __req("PetFX") or nil
+local PETV = function(_t) return 0 end
+if PET then
+	V.HumanoidRootPart.CFrame = CFrame.new(0, V.HumanoidRootPart.Position.Y, -400)
+	A:SetAttribute("HA_Pet", SEQ[2])
+	game:GetService("CollectionService"):AddTag(A, "HA_Pet")
+	PET.lane = AIR == 0
+	PET.mine = A
+	PET.start()
+	workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
+	for t, k in { [6] = "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end
+	PETV = function(t) return t > 1 and t < 2.4 and 13 or t > 3.4 and t < 4.4 and (AIR == 0 and -11 or 11) or 0 end
+end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -250,6 +264,8 @@ local function rec(t)
 	if dr then for _, d in dr:GetChildren() do if d:IsA("BasePart") then add(d, 0) end end end
 	local hh = HZ and workspace:FindFirstChild("HA_Hazard")
 	if hh then for _, d in hh:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
+	local hp = PET and workspace:FindFirstChild("HA_Pets")
+	if hp then for _, d in hp:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	local ho = ITEM and workspace:FindFirstChild("HA_Items")
 	if ho then
 		fr.lb = {}
@@ -314,7 +330,9 @@ if SEQ[1] == "shed" then
 	end)
 	T = 1.2
 end
-if ITEM then
+if PET then
+	T = 15
+elseif ITEM then
 	T = ITEMT
 elseif HZ then
 	T = HZT
@@ -328,7 +346,7 @@ elseif DN or SEQ[1] == "rain" then
 elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (SHOW or ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (PET or SHOW or ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "giant" then
 		T += 0.3
 		task.delay(T, function()
@@ -384,11 +402,18 @@ while true do
 		end
 	end
 	if now >= holdUntil then
-		if not (AIR > 0 and cur == nil) and not (cur and cur.mv.Dive and now - cur.t0 < cur.mv.Startup) then vel = move(A, vel, dt) end
+		if not (AIR > 0 and cur == nil and not PET) and not (cur and cur.mv.Dive and now - cur.t0 < cur.mv.Startup) then vel = move(A, vel, dt) end
 		-- ゲームの magnetStop と おなじ：あいての 手前で 止まる
 		local ax, bx = A.HumanoidRootPart.Position.X, V.HumanoidRootPart.Position.X
 		if AIR == 0 and vel.X > 0 and bx > ax and bx - ax < 2.8 then vel = Vector3.new(0, vel.Y, 0) end
 		vvel = move(V, vvel, dt)
+		if PET then
+			workspace.CurrentCamera.CFrame = CFrame.new(A.HumanoidRootPart.Position + Vector3.new(0, 2, 14))
+			local v = PETV(t)
+			local rt = A.HumanoidRootPart
+			vel = Vector3.new(v, vel.Y, 0)
+			if v ~= 0 then rt.CFrame = CFrame.lookAt(rt.Position, rt.Position + Vector3.new(v, 0, 0)) end
+		end
 	end
 	-- とび道具
 	if cur and cur.mv.Proj and not cur.shot and now - cur.t0 >= cur.mv.Startup then
@@ -452,7 +477,7 @@ while true do
 	if JOB then
 		Pose.idle(A, BOSS and BOSS.Job or SB and SB.Float and "wind" or JOB)
 		local it = Pose._idlers[A]
-		if it and not cur and t > 0.6 then it.mv = 1 end
+		if it and not cur and t > 0.6 then it.mv = PET and (PETV(t) ~= 0 and 1 or 0) or 1 end
 	end
 	if DN then
 		Pose.dance({ [A] = DN, [V] = DN + 2 }, function() return (os.clock() - t00) * 128 / 60 end)

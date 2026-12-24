@@ -2582,6 +2582,54 @@ try("art preload order", function()
 	assert(im.Image == Art.Type.oni, "kick keeps the picture")
 	im:Destroy()
 end)
+-- ペット（ミニスライム）：ついて くる・足場の ないところ・しぐさ・あとかたづけ
+try("pet follows its owner", function()
+	local P, CS = __req("PetFX"), game:GetService("CollectionService")
+	P.clear()
+	P.lane = false
+	local floor = Instance.new("Part"); floor.Anchored, floor.Size, floor.Position = true, Vector3.new(120, 2, 40), Vector3.new(3000, 99, 0); floor.Parent = workspace
+	local m = Instance.new("Model"); m.Name = "PetOwner"
+	local root = Instance.new("Part"); root.Name, root.Size, root.Anchored, root.CanCollide = "HumanoidRootPart", Vector3.new(2, 2, 1), true, false
+	root.CFrame = CFrame.lookAt(Vector3.new(3000, 103, 0), Vector3.new(3001, 103, 0)); root.Parent = m
+	local hu = Instance.new("Humanoid"); hu.HipHeight = 2; hu.Parent = m
+	m:SetAttribute("HA_Pet", "slime"); m.Parent = workspace
+	local q = P.add(m)
+	assert(q, "pet model")
+	local clock = 100
+	local function run(sec, vx)
+		for _ = 1, math.floor(sec * 60) do
+			clock += 1 / 60
+			root.CFrame += Vector3.new((vx or 0) / 60, 0, 0)
+			P._step(1 / 60, clock)
+		end
+	end
+	run(1)
+	assert(math.abs(q.pos.Y - 100) < 0.2, "stands on the ground " .. q.pos.Y)
+	run(2, 14)
+	assert((root.Position - q.pos).Magnitude < 11, "keeps up " .. (root.Position - q.pos).Magnitude)
+	run(1.2)
+	assert((root.Position - q.pos).Magnitude < 6, "comes back")
+	for _, p in q.model:GetDescendants() do
+		if p:IsA("BasePart") then assert(p.Anchored and not p.CanCollide and not p.CanTouch, "no hit box") end
+	end
+	-- しぐさ：顔が かわって、もとに もどる
+	P.act(m, "pet"); run(0.5)
+	assert(q.parts.Happy.p.Transparency == 0 and q.parts.Eyes.p.Transparency == 1, "happy face")
+	run(3)
+	assert(q.parts.Happy.p.Transparency == 1 and q.act == nil, "back to normal")
+	for _, k in { "hurt", "ult", "win" } do P.act(m, k); run(3); assert(q.act == nil and math.abs(q.s) < 0.2, k) end
+	-- 足場が ない ときは あわで うかぶ・遠くへ ワープしたら すぐ 来る
+	P.lane = true
+	root.CFrame = CFrame.new(3000, 160, 0); run(1)
+	assert(q.bub > 0.8 and (root.Position - q.pos).Magnitude < 8, "floats in a bubble")
+	-- ほかの 人の ペットを 消す
+	P.others = false; run(0.1); assert(q.model.Parent == nil, "hidden")
+	P.others = true; run(0.1); assert(q.model.Parent ~= nil, "shown")
+	m:Destroy(); run(0.1)
+	assert(next(P.pets) == nil, "cleaned up")
+	run(2); assert(#workspace.HA_Pets:GetChildren() == 0, "bits left")
+	floor:Destroy(); P.lane = false
+end)
 task.wait(1)
 for _, m in logErr do
 	fails += 1

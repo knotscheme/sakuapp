@@ -4383,6 +4383,7 @@ end
 
 function UI:setMode(mode: string)
 	self.mode = mode
+	player:SetAttribute("HA_PetLane", mode ~= "lobby") -- ペットの いる 場所（対戦中は キャラの おくがわ）
 	if self.practice then
 		self:setPractice(false)
 	end
