@@ -8,7 +8,9 @@ game:GetService("LogService").MessageOut:Connect(function(msg, t)
 	end
 end)
 local function try(name, fn)
+	local t0 = os.clock()
 	local ok, e = pcall(fn)
+	if os.clock() - t0 > 2 then table.insert(L, string.format("TIME %.1f %s", os.clock() - t0, name)) end -- おそい ものを 見つける
 	if ok then table.insert(L, "OK   " .. name) else fails += 1; table.insert(L, "FAIL " .. name .. " " .. tostring(e)) end
 end
 if not workspace.CurrentCamera then
@@ -66,7 +68,7 @@ try("dive transforms", function()
 		task.wait(0.1)
 	end
 	local floor = Instance.new("Part")
-	floor.Anchored = true; floor.Size = Vector3.new(200, 2, 20); floor.CFrame = CFrame.new(3000, 100, 0); floor.Parent = workspace
+	floor.Anchored = true; floor.Size = Vector3.new(400, 2, 20); floor.CFrame = CFrame.new(3000, 100, 0); floor.Parent = workspace
 	for i, j in JobConfig.List do
 		local mv = JobConfig.move(j.Id, "downSp") :: any
 		assert(MoveFX.DIVE[mv.Fx] and Pose._moves[mv.Fx], "dive fx/pose " .. j.Id)

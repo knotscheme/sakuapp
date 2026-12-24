@@ -49,7 +49,7 @@ end
 -- ダウンロードが おわった 絵なのに まだ 出て いない ところを、1回だけ 入れなおす
 function ArtLoad.kick(only: { [string]: boolean }): number
 	local n = 0
-	local pg = player:FindFirstChild("PlayerGui")
+	local pg = player and player:FindFirstChild("PlayerGui")
 	for _, d in pg and pg:GetDescendants() or {} do
 		if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and only[d.Image] and not d.IsLoaded then
 			local id = d.Image

@@ -1353,8 +1353,17 @@ local function floorAt(pos: Vector3, model: Model?): Vector3?
 		local n = Theme.back(1)
 		off = n * (pos - root.Position):Dot(n)
 	end
-	local h = workspace:Raycast(pos - off, Vector3.new(0, -4.6, 0), params)
-	return h and h.Position + off or nil
+	-- 足もとに いる ほかの 人の 体は 床に しない（土けむりが 頭の 高さに 出て しまう）
+	for _ = 1, 4 do
+		local h = workspace:Raycast(pos - off, Vector3.new(0, -4.6, 0), params)
+		local who = h and h.Instance:FindFirstAncestorOfClass("Model")
+		if who and who:FindFirstChildOfClass("Humanoid") then
+			params:AddToFilter(who)
+		else
+			return h and h.Position + off or nil
+		end
+	end
+	return nil
 end
 
 -- 土けむり：dir の むきへ 低く 流れる

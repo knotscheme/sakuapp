@@ -566,6 +566,27 @@ do
 	ui.pass:refresh()
 	ui.offer:refresh()
 end
+--@storyrock
+ui:openStory()
+ui:setStory({ beast = 7, plant = 7, ice = 7, volt = 7, melody = 6 }, {}, {})
+ui:_showChapter("melody")
+ui.storyTabList.CanvasPosition = Vector2.new(0, 560)
+--@typesnew
+ctx.state.profile.OwnedJobs = { beast = true, melody = true }
+ui:open(ui.typeWin)
+for _, c in ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true):GetChildren() do
+	if c:IsA("GuiObject") then
+		c.Visible = false
+		for _, t in c:GetDescendants() do if t:IsA("TextLabel") and (t.Text == "メロディ" or t.Text == "パピヨン" or t.Text == "ミラー") then c.Visible = true end end
+	end
+end
+--@createnew
+ui:open(ui.createWin)
+for _, c in ui.createWin:GetDescendants() do if c:IsA("ScrollingFrame") then c.CanvasPosition = Vector2.new(520, 520) end end
+--@avatarnew
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("melody")
 --@news
 ui:open(ui.news.win)
 --@offer

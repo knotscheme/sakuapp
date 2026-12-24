@@ -1970,9 +1970,9 @@ KO 桜吹雪 || KO Sakura Storm
 音の槍 || Sound Spear
 レイピア || Rapier
 鏡と短剣 || Mirror & Dagger
-音の変異。マイクスタンドの槍で戦う。続けて当てるほど攻撃が速くなり、くらうと元に戻る || Sound mutant with a mic-stand spear. Every hit in a row makes her attacks faster, but taking a hit resets it
-蝶の変異。レイピアで舞うように刺す。当てた相手は毒のりんぷんで、しばらくダメージが増え続ける || Butterfly mutant who thrusts a rapier as if dancing. Foes she hits keep taking damage for a while from poison scales
-鏡の変異。短剣と鏡の盾で戦う。ガード中や鏡の技の間は、飛んできた技をはね返す || Mirror mutant with a dagger and mirror shield. While guarding or using her mirror move, she reflects projectiles
+音の変異。当て続けると攻撃が速くなり、くらうと戻る || Sound mutant with a mic-stand spear. Every hit in a row makes her attacks faster, but taking a hit resets it
+蝶の変異。当てた相手を、毒のりんぷんで弱らせる || Butterfly mutant who thrusts a rapier as if dancing. Foes she hits keep taking damage for a while from poison scales
+鏡の変異。盾と鏡で、飛んできた技をはね返す || Mirror mutant with a dagger and mirror shield. While guarding or using her mirror move, she reflects projectiles
 緋色のロックスター || Scarlet Rockstar
 白夜の女王蝶 || White Night Queen
 黒曜の鏡姫 || Obsidian Mirror Princess

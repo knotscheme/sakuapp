@@ -829,19 +829,26 @@ do
 end
 
 ------------------------------------------------------------ とびどうぐ（玉の かわりに 音符・蝶・かけら）
-for job, q in { melody = { "melodyfx", "Note", 1.5, 0 }, papillon = { "papillonfx", "Fly", 1.05, 0 }, mirror = { "mirrorfx", "Shard", 1.6, -90 } } :: { [string]: any } do
+for job, q in { melody = { "melodyfx", "Note", 1.5, 0 }, papillon = { "papillonfx", "Fly", 1.7, 0 }, mirror = { "mirrorfx", "Shard", 1.6, -90 } } :: { [string]: any } do
 	RichFX.BODY[job] = function(p: BasePart, info: any, f: number)
 		p.Transparency = 1
 		local list = bits(q[1], q[2], q[3] * info.r / 1.5)
 		for _, b in list do
 			b.p.Parent = p
 		end
-		local t0 = os.clock()
+		local t0, trail = os.clock(), 0
 		task.spawn(function()
 			while p.Parent and #list > 0 do
 				local x = os.clock() - t0
 				local cf, s = CN(p.Position), Vector3.one
 				if job == "papillon" then
+					-- 光る りんぷんの 尾（暗い ステージでも 見える ように）
+					if x > trail then
+						trail = x + 0.03
+						local k = 0.24 + rnd() * 0.2
+						local g = H.part(V(k, k, k), CN(p.Position + V(-f * 0.5, r1() * 0.5, -0.2)), rnd() < 0.4 and WHITE or LILAC, BALL)
+						H.fade(g, 0.4, { CFrame = g.CFrame + V(-f * 0.6, -0.5, 0), Size = V(0.03, 0.03, 0.03) })
+					end
 					cf *= CN(0, math.sin(x * 9) * 0.35, 0) * A(rad(-14), 0, rad(-24 * f))
 					s = V(0.35 + 0.65 * math.abs(math.cos(x * 16)), 1, 1)
 				elseif job == "mirror" then
