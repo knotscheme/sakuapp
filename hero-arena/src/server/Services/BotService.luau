@@ -343,6 +343,27 @@ function BotService:_stepOne(bot: Bot, now: number)
 		end
 		return
 	end
+	-- ステージの 仕掛け：気づいたら にげる・とびこえる
+	if (self :: any).danger then
+		local away, jump = (self :: any).danger(f, p)
+		if away then
+			if not busy and away ~= 0 then
+				f.facing = away
+			end
+			hum:Move(Vector3.new(away, 0, 0))
+			if jump and now >= bot.jumpCd then
+				if grounded then
+					bot.jumpCd = now + 0.28
+					hum.Jump = true
+				elseif bot.airJumps > 0 and root.AssemblyLinearVelocity.Y < 6 then
+					bot.airJumps -= 1
+					bot.jumpCd = now + 0.35
+					root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, JobConfig.airJumpVel(bot.job, MV.DoubleJump), 0)
+				end
+			end
+			return
+		end
+	end
 	-- いちばん 近い 相手
 	local best, bd, bestF = nil, math.huge, nil
 	for _, o in self.fighters:inArena(f.arena) do

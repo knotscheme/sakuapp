@@ -763,3 +763,24 @@ KO 桜吹雪 || KO Sakura Storm || KO Sakura Storm || KO Sakura Storm || KO 벚�
 たおされた… || Derrotado… || Derrotado… || Dikalahkan… || 쓰러졌다… || 被打倒了… || 被打倒了… || ถูกโค่นแล้ว… || Vaincu… || Besiegt… || Повержен… || Yenildin…
 巨大ミュータント撃破！ || ¡Mutante gigante derrotado! || Mutante gigante derrotado! || Mutan raksasa tumbang! || 거대 뮤턴트 격파! || 擊倒巨大變種人！ || 击倒巨大变种人！ || โค่นมิวแทนต์ยักษ์แล้ว! || Mutant géant vaincu ! || Riesenmutant besiegt! || Гигант повержен! || Dev mutant yenildi!
 巨大ミュータント撃破 || Mutante gigante derrotado || Mutante gigante derrotado || Mutan raksasa kalah || 거대 뮤턴트 격파 || 擊倒巨大變種人 || 击倒巨大变种人 || โค่นมิวแทนต์ยักษ์ || Mutant géant vaincu || Riesenmutant besiegt || Гигант повержен || Dev mutant yenildi
+仕掛け || Trampas || Armadilhas || Jebakan || 함정 || 機關 || 机关 || กับดัก || Pièges || Fallen || Ловушки || Tuzaklar
+仕掛け：%s！ 光った床からはなれよう || Trampa: %s. ¡Sal del suelo que brilla! || Armadilha: %s! Saia do chão que brilha || Jebakan: %s! Jauhi lantai yang menyala || 함정: %s! 빛나는 바닥에서 벗어나세요 || 機關：%s！快離開發光的地板 || 机关：%s！快离开发光的地板 || กับดัก: %s! รีบออกจากพื้นที่เรืองแสง || Piège : %s ! Quitte le sol qui brille || Falle: %s! Weg vom leuchtenden Boden || Ловушка: %s! Уйди со светящегося пола || Tuzak: %s! Parlayan zeminden uzaklaş
+電気の床 || Suelo eléctrico || Chão elétrico || Lantai listrik || 전기 바닥 || 電擊地板 || 电击地板 || พื้นไฟฟ้า || Sol électrique || Elektroboden || Электропол || Elektrikli zemin
+落ちてくる看板 || Carteles que caen || Placas em queda || Papan jatuh || 떨어지는 간판 || 墜落的招牌 || 坠落的招牌 || ป้ายร่วงหล่น || Enseignes qui tombent || Fallende Schilder || Падающие вывески || Düşen tabelalar
+水晶のとげ || Púas de cristal || Espinhos de cristal || Duri kristal || 수정 가시 || 水晶尖刺 || 水晶尖刺 || หนามคริสตัล || Pics de cristal || Kristallstacheln || Кристальные шипы || Kristal dikenler
+狼の群れ || Manada de lobos || Matilha de lobos || Kawanan serigala || 늑대 무리 || 狼群 || 狼群 || ฝูงหมาป่า || Meute de loups || Wolfsrudel || Стая волков || Kurt sürüsü
+火柱 || Columnas de fuego || Pilares de fogo || Pilar api || 불기둥 || 火柱 || 火柱 || เสาเพลิง || Colonnes de feu || Feuersäulen || Столбы огня || Ateş sütunları
+プレス機 || Prensa || Prensa || Mesin pres || 프레스기 || 壓力機 || 冲压机 || เครื่องอัด || Presse || Presse || Пресс || Pres makinesi
+巨大いばら || Espinas gigantes || Espinhos gigantes || Duri raksasa || 거대 가시덩굴 || 巨大荊棘 || 巨大荆棘 || หนามยักษ์ || Ronces géantes || Riesendornen || Гигантские шипы || Dev dikenler
+転がる大岩 || Roca rodante || Pedra rolante || Batu bergulir || 구르는 바위 || 滾動巨石 || 滚动巨石 || หินยักษ์กลิ้ง || Rocher roulant || Rollender Fels || Катящийся валун || Yuvarlanan kaya
+つらら || Carámbanos || Pingentes de gelo || Untaian es || 고드름 || 冰柱 || 冰柱 || แท่งน้ำแข็ง || Stalactites de glace || Eiszapfen || Сосульки || Buz sarkıtları
+落雷 || Rayos || Raios || Petir || 낙뢰 || 落雷 || 落雷 || ฟ้าผ่า || Foudre || Blitzschlag || Молния || Yıldırım
+スライムの噴水 || Géiser de slime || Gêiser de slime || Semburan slime || 슬라임 분수 || 史萊姆噴泉 || 史莱姆喷泉 || น้ำพุสไลม์ || Geyser de slime || Schleim-Geysir || Гейзер слизи || Slime fıskiyesi
+竜巻 || Tornado || Tornado || Tornado || 회오리바람 || 龍捲風 || 龙卷风 || พายุหมุน || Tornade || Tornado || Торнадо || Hortum
+いん石 || Meteoritos || Meteoros || Meteor || 운석 || 隕石 || 陨石 || อุกกาบาต || Météorites || Meteoriten || Метеориты || Göktaşları
+大手裏剣 || Shuriken gigante || Shuriken gigante || Shuriken raksasa || 거대 수리검 || 巨大手裡劍 || 巨大手里剑 || ดาวกระจายยักษ์ || Shuriken géant || Riesen-Shuriken || Гигантский сюрикен || Dev şuriken
+転がる歯車 || Engranaje rodante || Engrenagem rolante || Roda gigi bergulir || 구르는 톱니바퀴 || 滾動齒輪 || 滚动齿轮 || เฟืองกลิ้ง || Engrenage roulant || Rollendes Zahnrad || Катящаяся шестерня || Yuvarlanan çark
+鬼の金棒 || Garrote del oni || Clava do oni || Gada oni || 도깨비 방망이 || 鬼之狼牙棒 || 鬼之狼牙棒 || กระบองยักษ์ || Massue de l'oni || Oni-Keule || Палица они || Oni topuzu
+月の光 || Luz de luna || Luar || Cahaya bulan || 달빛 || 月光 || 月光 || แสงจันทร์ || Clair de lune || Mondlicht || Лунный свет || Ay ışığı
+あばれ牛 || Toro furioso || Touro furioso || Banteng mengamuk || 성난 황소 || 狂牛 || 狂牛 || วัวคลั่ง || Taureau furieux || Wilder Stier || Бешеный бык || Azgın boğa
+熱い鉄板 || Plancha ardiente || Chapa quente || Wajan panas || 뜨거운 철판 || 滾燙鐵板 || 滚烫铁板 || กระทะร้อน || Plaque brûlante || Heiße Platte || Горячая плита || Kızgın sac

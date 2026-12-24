@@ -1915,8 +1915,36 @@ if cctx then
 		assert(f and #f:GetChildren() == 0, "left " .. #f:GetChildren())
 		m:Destroy()
 	end)
+	-- ステージの 仕掛け：19ステージ ぜんぶ、予告 → うごく → かたづく
+	try("stage hazards", function()
+		local H, HC, SC = __req("HazardFX"), require(Shared.Config.HazardConfig), require(Shared.Config.StageConfig)
+		for _, n in { "Bull", "BullLeg", "Wolf", "Wolf_N", "WolfLeg", "Gear", "Kanabo", "Shuriken", "Shuriken_N", "Press", "Icicle", "Geode", "Thorn", "Rock", "Rock_N", "Geyser", "GooDrop", "Tesla", "Tesla_N", "Coil_N", "Sign", "Sign_N", "Arrow_N" } do
+			assert(Shared.HazardMeshes.hazards:FindFirstChild(n), "mesh " .. n)
+		end
+		local function play(n) assert(require(Shared.Snd).Sfx[n], "no sound " .. n) end
+		H.clear()
+		for i, st in SC.List do
+			local c = HC.get(st.Id)
+			local run = c.Shape == "run"
+			local name = H.on({ e = "warn", id = i, k = st.Id, xs = not run and { 0, 9 } or nil, dir = i % 2 == 0 and 1 or -1, half = 30, pos = Vector3.new(0, 900, 0), warn = 1.5 }, play)
+			assert((name ~= nil) == (i == 1), "name only once " .. st.Id)
+			local top = 0
+			for k = 1, 150 do
+				H.step(0.05)
+				top = math.max(top, #workspace.HA_Hazard:GetChildren())
+				if k == 10 then assert(H.live, "live " .. st.Id) end
+			end
+			assert(not H.live and top > 4 and top < 170, st.Id .. " parts " .. top)
+		end
+		H.on({ e = "warn", id = 1, k = "lab", xs = { 0 }, half = 30, pos = Vector3.zero, warn = 1.5 }, play)
+		H.pause(0.5)
+		H.step(0.4)
+		assert(H.live.t < 0, "paused")
+		H.on({ e = "clear" }, play)
+		assert(not H.live and #workspace.HA_Hazard:GetChildren() == 0, "left")
+	end)
 	try("room item choice", function()
-		assert(ui.createOpt.items == true, "default on")
+		assert(ui.createOpt.items == true and ui.createOpt.hazards == true, "default on")
 	end)
 	-- 着ぐるみ：もとの タイプの 技が ぜんぶ 着ぐるみの 動き・見た目・音に かわる
 	try("kigurumi moves", function()

@@ -3268,5 +3268,107 @@ do
 	for bot in table.clone(bb.bots) do bb:destroy(bot) end
 end
 
+-- ステージの 仕掛け
+do
+	local HC, HS = require(Shared.Config.HazardConfig), require(Services.HazardService)
+	local JC, SCx = require(Shared.Config.JobConfig), require(Shared.Config.StageConfig)
+	local bad = {}
+	for _, st in SCx.List do
+		local c = HC.get(st.Id)
+		if not c or not JC.get(c.El) or not c.Name or not (c.Shape == "run" and c.Speed or c.T) then table.insert(bad, st.Id) end
+	end
+	check("every stage has a hazard", #bad == 0, table.concat(bad, ","))
+	local n4 = RR.fake()
+	local ff = FighterService.new({ net = n4, clock = clock, ping = function() return 0 end })
+	local bb = BotService.new({ fighters = ff, folder = folder, clock = clock })
+	local mm = MatchService.new({ net = n4, fighters = ff, bots = bb, stages = stages, clock = clock, newId = function() return "H" end })
+	ff.onKO = function(f, by) mm:onKO(f, by) end
+	local hs = HS.new({ net = n4, fighters = ff, match = mm, clock = clock, rng = Random.new(3) })
+	local h1, h2 = P(981), P(982)
+	local LB, C0, S0 = FighterService.lobby()
+	local a, b = ff:add(h1, "beast", LB, C0, S0), ff:add(h2, "flame", LB, C0, S0)
+	local m = mm:start({ h1, h2 }, { slot = 6, stageId = "mine", size = 2, bots = false, hazards = true })
+	check("hazards on in match", m ~= nil and m.hazards == true)
+	hs:tick()
+	check("no hazard in countdown", hs.state[m] == nil)
+	T += GameConfig.Match.Countdown + 0.1
+	mm:tick(); hs:tick()
+	local st = hs.state[m]
+	check("first hazard waits", st ~= nil and st.live == nil and math.abs(st.nextAt - T - HC.First) < 0.01)
+	local ra, rb = ff:rootOf(a), ff:rootOf(b)
+	ra.Anchored, rb.Anchored = true, true
+	local function at(r, x, y) r.CFrame = CFrame.new(m.center + Vector3.new(x, y or 2.7, 0)) end
+	at(ra, 5); at(rb, 5, 40)
+	T = st.nextAt; hs:tick()
+	local w = n4:last("Hazard", h1)
+	check("warns first", st.live ~= nil and w and w.e == "warn" and w.k == "mine" and #w.xs == 3 and a.pct == 0)
+	local gap = true
+	for i, x in w.xs do for j, y in w.xs do if i ~= j and math.abs(x - y) < st.live.c.R * 2 + 3 then gap = false end end end
+	check("room to dodge", gap)
+	local hx = w.xs[1]
+	a.lastHitBy, a.lastHitAt = b, T
+	a.invulnUntil, b.invulnUntil = 0, 0
+	at(ra, hx); at(rb, hx, 20)
+	T += HC.Warn - 0.1; hs:tick()
+	check("no damage in warning", a.pct == 0)
+	T += 0.15; hs:tick()
+	local got = a.pct
+	check("hits on floor, not above", got == st.live.c.Damage and b.pct == 0, got)
+	check("launch sent, KO credit kept", n4:last("Launch", h1).vel.Y > 10 and a.lastHitBy == b)
+	T += 0.1; hs:tick()
+	check("only once", a.pct == got)
+	T += 1; hs:tick()
+	check("hazard ends, next later", st.live == nil and st.nextAt >= T + HC.Every[1] - 0.01 and st.nextAt <= T + HC.Every[2] + 0.01)
+	-- 走って くる もの：通った ときに 当たる。とびこえれば 当たらない
+	m.stage = table.clone(m.stage); m.stage.Id = "duck"
+	local half = m.stage.Main.W / 2
+	a.pct, b.pct, a.invulnUntil, b.invulnUntil = 0, 0, 0, 0
+	at(ra, 0); at(rb, 0, 9)
+	T = st.nextAt; hs:tick()
+	local hz = st.live
+	hs.rng = { NextNumber = function() return 0 end }
+	local early, dodge = nil, false
+	while st.live do
+		T += 0.05
+		local d, j = hs:danger(b, m.center + Vector3.new(0, 3, 0))
+		if j then dodge = true end
+		hs:tick()
+		if a.pct > 0 and not early then early = T end
+	end
+	local mid = hz.at + (half + HC.Out) / hz.c.Speed
+	check("bull hits when it passes", early ~= nil and math.abs(early - mid) < 0.25 and b.pct == 0, early and early - mid)
+	check("bot jumps over", dodge)
+	hs.rng = Random.new(5)
+	-- 奥義で 時間が とまって いる あいだは すすまない
+	T = st.nextAt; hs:tick()
+	local e0 = st.live.at
+	ff.freezeUntil[m.slot] = T + 0.5
+	T += 0.4; hs:tick()
+	check("pauses in time stop", math.abs(st.live.at - e0 - 0.4) < 0.01)
+	ff.freezeUntil[m.slot] = 0
+	-- 巨大は 仕掛けでは たおれない
+	local c = st.live.c
+	b.raidBoss = { hp = c.Damage, maxHp = 100, dmgBy = {}, giant = true, weight = 230 }
+	hs:_strike(m, st.live, b, 1, T)
+	local left = b.raidBoss.hp
+	b.raidBoss.hp = 100
+	hs:_strike(m, st.live, b, 1, T)
+	check("giant survives hazards", left == c.Damage and b.raidBoss.hp == 100 - c.Damage and next(b.raidBoss.dmgBy) == nil, left)
+	b.raidBoss = nil
+	-- 終わりぎわは 出さない・おわったら かたづく
+	st.live = nil; st.nextAt = T; m.endsAt = T + 2; hs:tick()
+	check("none at the end", st.live == nil)
+	m.state = "done"; hs:tick()
+	check("hazard cleared", hs.state[m] == nil and n4:last("Hazard", h1).e == "clear")
+	local rs = RoomService.new({ net = n4, startMatch = function() return true end })
+	rs:create(h1, 1, "lab", 2, true)
+	local def = rs:info(rs.rooms[1]).hazards
+	rs:leave(h1)
+	rs:create(h1, 1, "lab", 2, true, nil, false, true, false, false)
+	local i2 = rs:info(rs.rooms[1])
+	check("room hazards choice", def == true and i2.hazards == false and i2.items == true)
+	for bot in table.clone(bb.bots) do bb:destroy(bot) end
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

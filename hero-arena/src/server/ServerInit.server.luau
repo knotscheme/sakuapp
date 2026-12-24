@@ -308,7 +308,7 @@ rooms = RoomService.new({
 			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
-		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items, giant = (room :: any).Giant and rooms:takeGiant(room) or nil })
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items, hazards = (room :: any).Hazards, giant = (room :: any).Giant and rooms:takeGiant(room) or nil })
 		return m ~= nil
 	end,
 })
@@ -321,6 +321,21 @@ do -- 対戦中の アイテム
 	bots.itemGoal = function(f: any, from: Vector3): any
 		return items:goal(f, from)
 	end
+	-- ステージの 仕掛け
+	local hazards = require(Services:WaitForChild("HazardService")).new({ net = net, fighters = fighters, match = match })
+	bots.danger = function(f: any, from: Vector3): (number?, boolean?)
+		return hazards:danger(f, from)
+	end
+	task.spawn(function()
+		while true do
+			task.wait(0.05)
+			local ok, err = pcall(hazards.tick, hazards)
+			if not ok then
+				warn("[Hazard] " .. tostring(err))
+				task.wait(5)
+			end
+		end
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)
@@ -1463,14 +1478,14 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items, giant)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items, giant, hazards)
 	if busyInMatch(plr) then
 		return false, "IN_MATCH"
 	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items, giant)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items, giant, hazards)
 	if ok then
 		practice:leave(plr)
 	end

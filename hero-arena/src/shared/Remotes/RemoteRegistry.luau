@@ -73,7 +73,7 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
 	RoomTeam = { kind = "function", dir = "c2s", args = { A.int(1, 2) }, rate = { 6, 2 } }, -- 2対2：赤・青の チームを うつる
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
@@ -151,6 +151,7 @@ local Defs: { [string]: Def } = {
 	AdminFire = { kind = "event", dir = "s2c" }, -- 花火
 	Drops = { kind = "event", dir = "s2c" }, -- ロビーに コイン・ダイヤが おちた
 	Item = { kind = "event", dir = "s2c" }, -- 対戦中の アイテム（おちる・ひろった・われた）
+	Hazard = { kind = "event", dir = "s2c" }, -- ステージの 仕掛け（予告 → うごく）
 	DropGot = { kind = "event", dir = "s2c" }, -- だれかが ひろった
 	WeekResult = { kind = "event", dir = "s2c" }, -- 週間ランキング：前の 週の けっか
 	PassUp = { kind = "event", dir = "s2c" }, -- パスの ポイントが ふえた

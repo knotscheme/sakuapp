@@ -186,8 +186,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?, giant: boolean?)
-	if call("RoomCreate", id, stageId, max, bots, diff, team, items, giant).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?, giant: boolean?, hazards: boolean?)
+	if call("RoomCreate", id, stageId, max, bots, diff, team, items, giant, hazards).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -916,7 +916,18 @@ net:on("UltFreeze", function(info: any)
 	end
 	local dur = math.clamp(tonumber(info.dur) or 0.8, 0, 2)
 	ctx.fighter:timeStop(dur)
+	ctx.hazard.pause(dur)
 	ctx:ultFreeze(info.id, info.job, ctx.cam:modelOf(info.id), dur)
+end)
+
+ctx.hazard = require(Controllers:WaitForChild("HazardFX"))
+net:on("Hazard", function(info: any)
+	local name = ctx.hazard.on(info, function(n: string, p: number?, v: number?)
+		ctx.fx:play(n, p, v)
+	end)
+	if name then
+		ui:notice(string.format(Lang.t("仕掛け：%s！ 光った床からはなれよう"), Lang.t(name))) -- 試合で 1回だけ
+	end
 end)
 
 local ItemFX = require(Controllers:WaitForChild("ItemFX"))
@@ -1117,6 +1128,7 @@ end)
 
 local function toLobby()
 	ItemFX.clear()
+	ctx.hazard.clear()
 	if ui.mode ~= "lobby" then
 		ui:transition("ロビー", 0.45)
 		ui:setMode("lobby")

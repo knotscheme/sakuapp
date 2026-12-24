@@ -32,6 +32,7 @@ export type Room = {
 	Giant: boolean?, -- 巨大戦（1対3）
 	GiantN: { [any]: number }?, -- 巨大に なった 回数（"npc" も）
 	Items: boolean?, -- 対戦中に アイテムが おちる
+	Hazards: boolean?, -- ステージの 仕掛けが うごく
 	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
 }
@@ -147,6 +148,7 @@ function RoomService:info(room: Room)
 		diff = room.Diff,
 		bots = room.Bots,
 		items = room.Items == true,
+		hazards = room.Hazards == true,
 		team = room.Team or nil,
 		giant = room.Giant or nil,
 		giantNext = room.Giant and self:_nextGiant(room) or nil,
@@ -185,7 +187,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any, giant: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any, giant: any, hazards: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -216,6 +218,7 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.Giant = room.Kind == "vs" and giant == true and not room.Team -- 巨大戦（1対3）
 	room.GiantN = setmetatable({}, { __mode = "k" }) -- 巨大に なった 回数
 	room.Items = room.Kind == "vs" and items ~= false -- 対戦中に アイテムが おちる
+	room.Hazards = room.Kind == "vs" and hazards ~= false -- ステージの 仕掛けが うごく
 	if room.Team or room.Giant then
 		room.Max = 4
 	end

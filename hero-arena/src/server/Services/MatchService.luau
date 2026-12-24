@@ -163,6 +163,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		story = opts.story,
 		tutor = opts.tutor,
 		items = opts.items == true,
+		hazards = opts.hazards == true, -- ステージの 仕掛け
 		teams = opts.teams ~= nil or opts.giant ~= nil,
 		giant = opts.giant and { boss = nil, down = false } or nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,

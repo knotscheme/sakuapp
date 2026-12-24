@@ -1801,3 +1801,24 @@ KO 桜吹雪 || KO Sakura Storm
 たおされた… || Defeated…
 巨大ミュータント撃破！ || Giant Mutant down!
 巨大ミュータント撃破 || Giant Mutant defeated
+仕掛け || Hazards
+仕掛け：%s！ 光った床からはなれよう || Hazard: %s! Get off the glowing floor
+電気の床 || Electric floor
+落ちてくる看板 || Falling signs
+水晶のとげ || Crystal spikes
+狼の群れ || Wolf pack
+火柱 || Fire pillars
+プレス機 || Crusher press
+巨大いばら || Giant thorns
+転がる大岩 || Rolling boulder
+つらら || Icicles
+落雷 || Lightning
+スライムの噴水 || Slime geyser
+竜巻 || Tornado
+いん石 || Meteors
+大手裏剣 || Giant shuriken
+転がる歯車 || Rolling gear
+鬼の金棒 || Oni club
+月の光 || Moonlight
+あばれ牛 || Raging bull
+熱い鉄板 || Hot griddle

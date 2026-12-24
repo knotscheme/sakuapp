@@ -172,6 +172,20 @@ if ITEM then
 	end
 	ITEMT = t0 - 0.35
 end
+-- hz,lab,duck … ステージの 仕掛けを 順に
+local HZT
+local HZ = SEQ[1] == "hz" and __req("HazardFX") or nil
+if HZ then
+	local HC = require(Shared.Config.HazardConfig)
+	HZT = 0.2
+	for i, k in SEQ do
+		if i == 1 then continue end
+		local c = HC.get(k)
+		local xs = c.N == 1 and { 0 } or c.N == 2 and { -7, 6 } or c.N == 3 and { -10, 0, 10 } or { -12, -4, 4, 12 }
+		task.delay(HZT, HZ.on, { e = "warn", id = i, k = k, xs = c.Shape ~= "run" and xs or nil, dir = 1, half = 18, pos = O, warn = HC.Warn }, function() end)
+		HZT += HC.Warn + (c.Shape == "run" and HC.runTime(c, 18) or c.T + 0.9)
+	end
+end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -227,6 +241,8 @@ local function rec(t)
 	if BOSS or SB then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	local dr = SEQ[1] == "rain" and workspace:FindFirstChild("HA_Drops")
 	if dr then for _, d in dr:GetChildren() do if d:IsA("BasePart") then add(d, 0) end end end
+	local hh = HZ and workspace:FindFirstChild("HA_Hazard")
+	if hh then for _, d in hh:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	local ho = ITEM and workspace:FindFirstChild("HA_Items")
 	if ho then
 		fr.lb = {}
@@ -293,6 +309,8 @@ if SEQ[1] == "shed" then
 end
 if ITEM then
 	T = ITEMT
+elseif HZ then
+	T = HZT
 elseif KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 2.3
@@ -301,7 +319,7 @@ elseif DN or SEQ[1] == "rain" then
 elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (ITEM or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "giant" then
 		T += 0.3
 		task.delay(T, function()
