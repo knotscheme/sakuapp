@@ -529,3 +529,22 @@ ui.avatar:open("beast")
 ui.avatar:close()
 ui.tutWin.Visible = true
 ui.tut.go(5)
+--@offerhome
+do
+	local OC = require(game:GetService("ReplicatedStorage").Shared.Config.OfferConfig)
+	OC.Id = 777
+	ui:closeAll()
+	ui:setMode("lobby")
+	ui:setMyRoom(nil)
+	local pr = ui.ctx.state.profile
+	pr.Skins, pr.SkinOn, pr.Offer = {}, {}, { At = os.time() - 4000, Seen = true }
+	ui.pass:refresh()
+	ui.offer:refresh()
+end
+--@offer
+ui.offer:open()
+--@avatarduck
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.ctx.state.profile.Diamonds = 620
+ui.avatar:open("duck")

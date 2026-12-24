@@ -427,12 +427,16 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 15, "list " .. #A.list)
+		assert(#A.list == 16, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
 		assert(not ui.shopWin.Visible, "shop closed")
 		assert(A.buy.Text == "300", "price " .. A.buy.Text)
+		A:select("duck")
+		assert(A.buy.Text == "600" and A.gift.Visible, "duck is sold for diamonds " .. A.buy.Text)
+		A:select("moon")
+		assert(A.buy.Text ~= "600" and not A.gift.Visible, "season skin is not sold")
 		A:select("shadow")
 		assert(A.buy.Text == "400" and A.job == "shadow", "select")
 		A:_action() -- ダイヤが たりない → ダイヤの まど
@@ -1086,6 +1090,35 @@ if ui then
 		assert(p.Size.X.Offset == 66 and a.Size.X.Offset == 66 and b.Size.X.Offset == 66, "same width")
 		assert(b.Position.Y.Offset - a.Position.Y.Offset == a.Position.Y.Offset - p.Position.Y.Offset, "same gap")
 	end)
+	try("beginner offer", function()
+		local OC = require(Shared.Config.OfferConfig)
+		local O, pr, id0 = ui.offer, ui.ctx.state.profile, OC.Id
+		local keep = table.clone(pr)
+		OC.Id = 777
+		ui:setMode("lobby"); ui:setMyRoom(nil); ui:closeAll()
+		pr.Skins, pr.SkinOn = {}, {}
+		pr.Stats = { Matches = 0, Wins = 0, KOs = 0 }
+		pr.Offer = { At = os.time() - 3600, Seen = false }
+		O:refresh()
+		assert(O.btn.Visible and O.btnText.Text:match("^7[01]:%d%d:%d%d$"), "icon " .. O.btnText.Text)
+		for _ = 1, 6 do O:tick() end
+		assert(not O.win.Visible, "not before the first battle")
+		pr.Stats.Matches = 1
+		for _ = 1, 6 do O:tick() end
+		assert(O.win.Visible and pr.Offer.Seen, "opens once")
+		ui:closeAll()
+		assert(not O.win.Visible, "closes with others")
+		for _ = 1, 6 do O:tick() end
+		assert(not O.win.Visible, "only once")
+		O:open(); pr.Skins = { duck = true }; O:refresh()
+		assert(not O.btn.Visible and not O.win.Visible, "gone when owned")
+		pr.Skins, pr.Offer = {}, { At = os.time() - 3 * 86400, Seen = true }; O:refresh()
+		assert(not O.btn.Visible, "gone after 3 days")
+		OC.Id = 0; pr.Offer.At = os.time(); O:refresh()
+		assert(not O.btn.Visible, "off without a product")
+		OC.Id = id0
+		table.clear(pr); for k, v in keep do pr[k] = v end
+	end)
 	try("lobby mode", function() ui:setMode("lobby"); ui:introTitle() end)
 	task.wait(1)
 	table.insert(L, "gui objects: " .. #ui.gui:GetDescendants())
@@ -1101,7 +1134,9 @@ for fxName in Pose._moves do
 		Pose._step()
 		local j = r2.RightUpperArm.RightShoulder :: any
 		local w = r2.UpperTorso.Waist :: any
-		local moved = j.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999 or w.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999
+		-- 横に 上げる うで（ひよこの はね）は 前の 向きが かわらないので、上の 向きも 見る
+		local function turned(c) return c.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999 or c.UpVector:Dot(Vector3.yAxis) < 0.999 end
+		local moved = turned(j.Transform) or turned(w.Transform)
 		local ok = w.Transform == w.Transform and j.Transform == j.Transform -- 計算できない 数（NaN）に なって いないか
 		r2:Destroy()
 		assert(moved and ok, "joint did not move")

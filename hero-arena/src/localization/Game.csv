@@ -371,6 +371,7 @@ Boş"
 ,「%s」をつけた！,,,Equipped %s!,¡%s equipado!,%s equipado!,%s dipakai!,「%s」 장착!,已裝備「%s」！,已装备「%s」！,สวม %s แล้ว!,%s équipé !,%s angelegt!,Надето: %s!,%s takıldı!
 ,「%s」をゲット！もう一度押すとつけられます,,,Got %s! Tap again to equip,¡Conseguiste %s! Toca otra vez para equipar,Você ganhou %s! Toque de novo para equipar,Dapat %s! Ketuk lagi untuk memakai,「%s」 획득! 한 번 더 누르면 장착,獲得「%s」！再點一次即可裝備,获得「%s」！再点一次即可装备,ได้ %s แล้ว! แตะอีกครั้งเพื่อสวม,%s obtenu ! Touche encore pour équiper,%s erhalten! Nochmal tippen zum Anlegen,"Получено: %s! Нажми ещё раз, чтобы надеть",%s senin! Takmak için tekrar dokun
 ,「%s」をダイヤ%dで買いますか？,,,"Buy ""%s"" for %d diamonds?","¿Comprar ""%s"" por %d diamantes?","Comprar ""%s"" por %d diamantes?","Beli ""%s"" seharga %d berlian?",「%s」을(를) 다이아 %d개로 구매할까요?,購買「%s」需要%d鑽石，確定嗎？,购买「%s」需要%d钻石，确定吗？,"ซื้อ ""%s"" ด้วยเพชร %d เม็ด?",Acheter « %s » pour %d diamants ?,„%s“ für %d Diamanten kaufen?,Купить «%s» за %d алмазов?,"""%s"" %d elmasa alınsın mı?"
+,「%s」を手に入れた！,,,You got “%s”!,¡Conseguiste «%s»!,Você conseguiu “%s”!,Kamu mendapat “%s”!,「%s」을(를) 얻었다!,獲得了「%s」！,获得了“%s”！,ได้รับ “%s” แล้ว!,Tu as obtenu « %s » !,Du hast „%s“ erhalten!,Получено: «%s»!,“%s” kazandın!
 ,【アイスの達人】,,,【Ice Expert】,,,,,,,,,,,
 ,【アイスマスター】,,,【Ice Master】,,,,,,,,,,,
 ,【アイス使い】,,,【Ice User】,,,,,,,,,,,
@@ -632,6 +633,7 @@ Lobiye dönersin"
 ,のぼり三日月,,,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent
 ,はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！,,,"Huff, huff… You saved me! You're fast. Race me next!",,,,,,,,,,,
 ,はいずりクロー,,,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw
+,はじめての人だけ,,,New players only,New players only,New players only,New players only,처음 하는 분 한정,新手限定,新手限定,เฉพาะผู้เล่นใหม่,New players only,New players only,Только новичкам,New players only
 ,はじめての道,,,First Steps,Primeros pasos,Primeiros passos,Langkah Pertama,첫걸음,新手之路,新手之路,ก้าวแรก,Premiers pas,Erste Schritte,Первые шаги,İlk Adımlar
 ,はじめての道 クリア！,,,First Steps complete!,¡Primeros pasos completados!,Primeiros passos concluídos!,Langkah Pertama selesai!,첫걸음 클리어!,新手之路完成！,新手之路完成！,ผ่านก้าวแรกแล้ว!,Premiers pas terminés !,Erste Schritte geschafft!,Первые шаги пройдены!,İlk Adımlar tamam!
 ,はずす,,,Remove,Quitar,Remover,Lepas,해제,卸下,卸下,ถอด,Retirer,Ablegen,Снять,Çıkar
@@ -1463,6 +1465,7 @@ Yerini bir NPC alır"
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
 ,奥義OK！ Lキーで放て！,,,Ultimate ready! Press L!,,,,,,,,,,,
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
+,奥義で変身,,,Ultimate form,Ultimate form,Ultimate form,Ultimate form,오의로 변신,奧義變身,奥义变身,ร่างไม้ตาย,Ultimate form,Ultimate form,Форма ульты,Ultimate form
 ,奥義はガードできない,,,Ultimates can't be guarded,,,,,,,,,,,
 ,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
 ,奥義ゲージがMAX！ 奥義を放て！,,,Ultimate gauge is MAX! Unleash it!,¡Barra definitiva al MAX! ¡Lánzala!,Barra suprema no MAX! Solte!,Gauge ultimate MAX! Lepaskan!,궁극기 게이지 MAX! 발동하라!,奧義量表MAX！釋放奧義！,奥义量表MAX！释放奥义！,เกจอัลติ MAX! ปล่อยเลย!,Jauge ultime au MAX ! Lâche-la !,Ultimate-Leiste MAX! Setz sie ein!,Шкала ульты MAX! Применяй!,Ulti barı MAX! Kullan!
@@ -1685,6 +1688,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
 ,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
 ,歯車は取りもどした。あと一つ、足りない。,,,I got the gear back. Just one more to go.,,,,,,,,,,,
+,残り時間,,,Time left,Time left,Time left,Time left,남은 시간,剩餘時間,剩余时间,เวลาที่เหลือ,Time left,Time left,Осталось,Time left
 ,毎日0時に3品が入れかわる,,,3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),매일 0시(일본 시간)에 상품 3개 교체,每日0點（日本時間）更換3件商品,每日0点（日本时间）更换3件商品,สินค้า 3 ชิ้นเปลี่ยนทุกวัน 0:00 (เวลาญี่ปุ่น),3 new items every day at 0:00 (JST),3 new items every day at 0:00 (JST),3 новых товара каждый день в 0:00 (Япония),3 new items every day at 0:00 (JST)
 ,毎日もらえるよ。休んでも続きからもらえます,,,A gift every day. Miss a day? You continue where you left off,"Un regalo cada día. Si faltas, sigues donde lo dejaste","Um presente por dia. Se faltar, continua de onde parou","Hadiah setiap hari. Jika absen, lanjut dari terakhir",매일 받을 수 있어요. 쉬어도 이어서 받을 수 있어요,每天都能領取。中斷也會從上次繼續,每天都能领取。中断也会从上次继续,รับได้ทุกวัน ขาดไปก็รับต่อจากเดิมได้,"Un cadeau par jour. En cas d'absence, tu reprends où tu en étais",Jeden Tag ein Geschenk. Nach einer Pause geht es einfach weiter,Подарок каждый день. Пропустил — продолжишь с того же места,Her gün hediye. Ara versen de kaldığın yerden devam eder
 ,氷と炎、勝負だ！,,,"Ice versus fire, let's go!",,,,,,,,,,,
@@ -1878,6 +1882,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,買う,,,Buy,Comprar,Comprar,Beli,구매,購買,购买,ซื้อ,Acheter,Kaufen,Купить,Satın al
 ,買うとすぐに使えます,,,Ready to use right after purchase,Listo para usar al comprarlo,Pronto para usar após a compra,Langsung bisa dipakai setelah dibeli,구매하면 바로 사용할 수 있어요,購買後可立即使用,购买后可立即使用,ซื้อแล้วใช้ได้ทันที,Utilisable dès l'achat,Sofort nach dem Kauf nutzbar,Можно использовать сразу после покупки,Aldıktan hemen sonra kullanılır
 ,買うとすぐ限定アバターが使える,,,Buy it and use the limited avatar right away,Cómpralo y usa ya el avatar limitado,Compre e use já o avatar limitado,Beli dan langsung pakai avatar terbatas,사면 바로 한정 아바타를 쓸 수 있어요,購買後立即可用限定造型,购买后立即可用限定造型,ซื้อแล้วใช้อวาตาร์ลิมิเต็ดได้ทันที,Achète-le et utilise l'avatar limité tout de suite,Kaufen und den limitierten Avatar sofort nutzen,Особый аватар доступен сразу после покупки,Al ve sınırlı avatarı hemen kullan
+,買えるのは1人1回だけ。このあともダイヤ%dでいつでも買えます,,,One per player. After this you can still get it anytime for %d diamonds,Uno por jugador. Después podrás conseguirlo cuando quieras por %d diamantes,Um por jogador. Depois você ainda pode comprar quando quiser por %d diamantes,Satu per pemain. Setelah ini tetap bisa dibeli kapan saja dengan %d berlian,1인 1회 한정. 이후에도 다이아 %d개로 언제든 살 수 있어요,每人限購1次。之後也能隨時用%d顆鑽石購買,每人限购1次。之后也能随时用%d颗钻石购买,ซื้อได้คนละ 1 ครั้ง หลังจากนี้ยังซื้อได้ทุกเมื่อด้วยเพชร %d เม็ด,"Un par joueur. Ensuite, disponible à tout moment pour %d diamants",Einmal pro Spieler. Danach jederzeit für %d Diamanten erhältlich,Один раз на игрока. Потом можно купить в любое время за %d алмазов,Oyuncu başına bir kez. Sonrasında %d elmasa istediğin zaman alabilirsin
 ,購入済み,,,Purchased,Comprado,Comprado,Sudah dibeli,구매 완료,已購買,已购买,ซื้อแล้ว,Acheté,Gekauft,Куплено,Satın alındı
 ,贈る,,,Gift,Gift,Gift,Gift,선물,贈送,赠送,ส่ง,Gift,Gift,Дарить,Gift
 ,赤い月の鬼,,,Oni of the Red Moon,,,,,,,,,,,
