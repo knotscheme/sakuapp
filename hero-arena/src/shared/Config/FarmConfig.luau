@@ -11,7 +11,7 @@ FarmConfig.Time = 180
 FarmConfig.QueueWait = 8
 FarmConfig.Slot0 = 80 -- 会場番号（へや 1-4・ストーリー 11-50・レイド 61-80 と かぶらない）
 FarmConfig.Slots = 20
-FarmConfig.Stage = "roof" -- いちばん ひろい ステージ
+FarmConfig.Stage = "rush" -- スライム研究室（いちばん ひろい）
 
 FarmConfig.Max = 20 -- ステージに いる かず
 FarmConfig.SpawnEvery = 0.2 -- へったら この 間かくで 1たいずつ

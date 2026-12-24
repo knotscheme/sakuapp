@@ -19,11 +19,14 @@ def mat(p):
 import json
 # Mutation.TALL と おなじ 体の わりあい
 TALL = {'Head': (.92, .92, .92), 'UpperTorso': (.9, .87, 1.02), 'LowerTorso': (.96, .9, 1), 'UpperArm': (1, .96, 1), 'UpperLeg': (1, 1.22, 1), 'LowerLeg': (1, 1.22, 1)} if name in ('plant',) else {}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import base3
+SHJ, HPJ = .76, .92
+if name in base3.FORM: TALL, SHJ, HPJ = base3.FORM[name]
 if TALL:
     bare = lambda p: p.replace('Right', '').replace('Left', ''); fm = lambda p: V(TALL.get(bare(p), (1, 1, 1))) if p else V((1, 1, 1)); cen = lambda p: V([(-c if p.startswith('Left') and i == 0 else c) for i, c in enumerate(CENTER[p.replace('Left', 'Right')])]); vm = lambda a, b: V([x * y for x, y in zip(a, b)])
     def mat(p):
         if not p: return Matrix()
-        j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1; q = PAR[p]; ja = j.copy(); ja.x *= .76 if 'UpperArm' in p else .92 if 'UpperLeg' in p else 1; a = vm(ja - cen(q), fm(q)) + cen(q) if q else j + V((0, .42, 0)); b = vm(j - cen(p), fm(p)) + cen(p)
+        j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1; q = PAR[p]; ja = j.copy(); ja.x *= SHJ if 'UpperArm' in p else HPJ if 'UpperLeg' in p else 1; a = vm(ja - cen(q), fm(q)) + cen(q) if q else j + V((0, .42, 0)); b = vm(j - cen(p), fm(p)) + cen(p)
         return mat(q) @ Matrix.Translation(a) @ Euler([math.radians(x) for x in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-b)
     mat0 = mat; mat = lambda p: mat0(p)
 for q in json.load(open(f'{d}/{name}.json'))['pieces']:
@@ -46,7 +49,7 @@ if name.startswith('g_'):
     for p, z in SIZE.items():
         for sd in ((1, -1) if p.startswith('Right') else (1,)):
             q = p if sd > 0 else p.replace('Right', 'Left')
-            if (name in ('g_duck', 'g_onigiri') and p != 'Head') or 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name == 'g_plant' and 'LowerLeg' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
+            if (name in ('g_duck', 'g_onigiri') and p != 'Head') or 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or ((name == 'g_plant' or name in base3.B3) and 'LowerLeg' in p) or ((name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') or name in base3.B3) and 'LowerArm' in p): continue
             c = V(CENTER[p]); c.x *= sd; bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.materials.append(sh if 'Torso' in p or 'UpperArm' in p else pn if 'Leg' in p else sk)
             b = o.modifiers.new('b', 'BEVEL'); b.width = .28 if p == 'Head' else .05; b.segments = 5; bpy.ops.object.shade_smooth()
             for v in o.data.vertices: v.co = V((v.co.x * z[0], v.co.y * z[1], v.co.z * z[2]))

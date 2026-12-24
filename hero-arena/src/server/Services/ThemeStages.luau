@@ -41,6 +41,8 @@ ThemeStages.LOOK = {
 	hive = { top = rgb(196, 128, 40), topMat = M.Marble, trim = rgb(255, 196, 70), under = rgb(120, 70, 22), underMat = M.Marble, soft = rgb(214, 146, 46), softMat = M.Marble, sky = { rgb(46, 26, 10), rgb(140, 84, 24), rgb(70, 40, 14) }, fx = { rgb(255, 206, 96), rgb(255, 236, 170) }, rise = 1.5, skin = "hive" },
 	cathedral = { top = rgb(150, 156, 172), topMat = M.Marble, trim = rgb(226, 184, 92), under = rgb(92, 96, 114), underMat = M.Slate, soft = rgb(168, 176, 196), softMat = M.Marble, sky = { rgb(16, 20, 36), rgb(48, 56, 84), rgb(34, 38, 56) }, fx = { rgb(140, 210, 255), rgb(255, 214, 130), rgb(255, 150, 150) }, rise = -1.2, skin = "glass" },
 	moonlive = { top = rgb(44, 52, 92), topMat = M.SmoothPlastic, trim = rgb(150, 200, 255), under = rgb(26, 30, 54), underMat = M.Metal, soft = rgb(52, 62, 108), softMat = M.SmoothPlastic, sky = { rgb(8, 12, 34), rgb(26, 40, 88), rgb(40, 60, 116) }, fx = { rgb(200, 224, 255), rgb(255, 230, 150) }, rise = -1.5, skin = "live" },
+	-- スライム・ラッシュ
+	rush = { top = rgb(72, 76, 94), topMat = M.DiamondPlate, trim = rgb(176, 96, 255), under = rgb(46, 50, 64), underMat = M.Metal, soft = rgb(92, 98, 122), softMat = M.DiamondPlate, sky = { rgb(12, 14, 26), rgb(36, 52, 62), rgb(28, 24, 48) }, fx = { rgb(170, 255, 110), rgb(200, 140, 255) }, rise = 2, skin = "steel" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -102,7 +104,7 @@ local function sky(f: Instance, c: Vector3, look: Look, image: string?)
 	if image and image ~= "" then
 		local img = Instance.new("ImageLabel")
 		img.Size, img.BackgroundTransparency, img.Image, img.ScaleType = UDim2.fromScale(1, 1), 1, image, Enum.ScaleType.Crop
-		img.ImageColor3 = rgb(188, 184, 204) -- 少し 暗く して キャラを 目立たせる
+		img.ImageColor3 = look == ThemeStages.LOOK.rush and rgb(138, 136, 160) or rgb(188, 184, 204) -- 少し 暗く して キャラを 目立たせる
 		img.Parent = sg
 		return
 	end
@@ -1018,6 +1020,30 @@ local function farm(f: Instance, c: Vector3, st: any)
 	end
 end
 
+-- スライム研究室：足場の ふちから みどりと むらさきの 液が たれる
+THEME.rush = function() end
+local function gooEdge(f: Instance, c: Vector3, st: any)
+	local cols = { rgb(104, 208, 58), rgb(150, 80, 226) }
+	local function drip(p: Vector3, len: number, w: number, col: Color3, name: string)
+		part(f, name, V(len, w, w), CN(p + V(0, -len / 2, 0)) * R(0, 0, 90), col, nil, Enum.PartType.Cylinder).Reflectance = 0.08
+		ball(f, name, p + V(0, -len, 0), w * 1.02, col).Reflectance = 0.08
+		ball(f, name, p + V(0, -0.1, 0), w * 1.35, col).Reflectance = 0.08 -- つけねは ふとく
+	end
+	local W = st.Main.W
+	for s = 1, 2 do -- 左は みどり、右は むらさき
+		local dir = s == 1 and -1 or 1
+		part(f, "GooTop", V(W * 0.34, 0.6, 1.4), CN(c + V(dir * W * 0.31, -0.4, 8.9)), cols[s]).Reflectance = 0.08
+		for i = 0, 5 do
+			drip(c + V(dir * W * (0.16 + i * 0.06), -0.4, 9.2), 1.6 + (i * 5) % 4, 1.7, cols[s], "Goo")
+		end
+	end
+	for i, s in st.Soft do
+		for k = -1, 1 do
+			drip(c + V(s.X + k * s.W * 0.28, s.Y - 1.2, 6.4), 0.9 + math.abs(k) * 0.8, 1.1, cols[i % 2 == 1 and 1 or 2], "SoftGoo")
+		end
+	end
+end
+
 -- 台所の 足場：大きな まな板と まきす
 local function kitchen(f: Instance, c: Vector3, st: any)
 	local W, H = st.Main.W, st.Main.H
@@ -1079,6 +1105,9 @@ local function dress(f: Instance, c: Vector3, st: any, L: Look)
 			local h = H + (1 - math.abs(u)) * 12
 			part(f, "Chunk", V(W / 13, h, 9), CN(c + V(u * W * 0.48, -1.2 - h / 2, 4.2)) * R(rnd:NextNumber(-4, 4), rnd:NextNumber(-14, 14), u * -7), L.under:Lerp(Color3.new(0, 0, 0), rnd:NextNumber(0, 0.22)), L.underMat)
 		end
+	end
+	if st.Theme == "rush" then
+		gooEdge(f, c, st)
 	end
 	if st.Theme == "duck" then
 		farm(f, c, st)

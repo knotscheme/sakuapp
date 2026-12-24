@@ -32,6 +32,7 @@ local Art = {
 		hive = "rbxassetid://131539767825714",
 		cathedral = "rbxassetid://117040805547782",
 		moonlive = "rbxassetid://106022176734637",
+		rush = "rbxassetid://107520686252092", -- スライム・ラッシュ
 	},
 	PracticeKey = id(117650893379489), -- 練習部屋の 看板
 	Banner = id(116538816389871),
@@ -337,8 +338,8 @@ Art.Dia = {
 	banner = "rbxassetid://122775054019110",
 }
 Art.Farm = {
-	Banner = "rbxassetid://110168980221324",
-	Icon = "rbxassetid://119651430516254",
+	Banner = "rbxassetid://114540908411730",
+	Icon = "rbxassetid://131540584553645",
 }
 
 -- 日替わりレイド

@@ -53,7 +53,7 @@ end
 local themed: { any } = table.clone(JobConfig.List)
 table.insert(themed, { Id = "duck", Free = true })
 table.insert(themed, { Id = "onigiri", Free = true })
-for _, id in { "hive", "cathedral", "moonlive" } do
+for _, id in { "hive", "cathedral", "moonlive", "rush" } do
 	table.insert(themed, { Id = id, Free = true })
 end
 for _, j in themed do
@@ -3078,7 +3078,7 @@ do
 	local FarmService = require(Services.FarmService)
 	local DataService3 = require(Services.DataService)
 	check("farm config", FarmConfig.Max == 20 and FarmConfig.SpawnEvery == 0.2 and FarmConfig.Time == 180 and FarmConfig.Size == 4 and FarmConfig.Coins[1] == 1 and FarmConfig.Coins[2] == 5)
-	check("farm slots free", FarmConfig.Slot0 >= 80 and StageConfig.get(FarmConfig.Stage) ~= nil)
+	check("farm slots free", FarmConfig.Slot0 >= 80 and FarmConfig.Stage == "rush" and StageConfig.get(FarmConfig.Stage) ~= nil and not table.find(StageConfig.List, StageConfig.get(FarmConfig.Stage)))
 	local mg = DataService3.migrate({ Farm = { Best = 99, Plays = -3, Earned = "x" } })
 	check("farm migrate", mg.Farm.Best == 99 and mg.Farm.Plays == 0 and mg.Farm.Earned == 0)
 	check("farm default", DataService3.defaultProfile().Farm.Best == 0)

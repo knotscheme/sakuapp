@@ -315,6 +315,17 @@ StageConfig.Practice = {
 }
 StageConfig.PracticeCenter = Vector3.new(-900, 60, 0)
 
+-- スライム・ラッシュの 部屋（対戦の えらびには 出ない）
+StageConfig.Rush = {
+	Id = "rush",
+	Name = "スライム研究室",
+	Main = { W = 74, H = 8 },
+	Soft = { { X = -25, Y = 11, W = 14 }, { X = 25, Y = 11, W = 14 } },
+	Blast = { X = 95, Top = 95, Bottom = -45 },
+	Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
+	Theme = "rush",
+}
+
 -- しあい会場 i の 中心（ロビーと かさならない よう 横に ならべる）
 function StageConfig.arenaCenter(i: number): Vector3
 	return Vector3.new(600 * i, 60, 0)
@@ -326,6 +337,7 @@ for _, s in StageConfig.List do
 end
 byId.lobby = StageConfig.Lobby :: any
 byId.practice = StageConfig.Practice :: any
+byId.rush = StageConfig.Rush :: any
 
 function StageConfig.get(id: string): Stage?
 	return byId[id]
