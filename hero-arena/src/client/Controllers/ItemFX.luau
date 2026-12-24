@@ -208,11 +208,11 @@ function GET.power(o, c)
 			return CN(f + V(0, 0.1 + i * 0.04, 0)) * A(0, 0.4, 0), V(k, 1, k), tail(u, 0.45)
 		end)
 	end
-	for i, q in { { c, 3, 2.3 }, { Color3.fromRGB(255, 150, 60), 2.6, 1.7 }, { Color3.fromRGB(255, 232, 150), 2.25, 1.1 } } do
+	for i, q in { { c, 3, 2.9 }, { Color3.fromRGB(255, 150, 60), 2.6, 2.1 }, { Color3.fromRGB(255, 232, 150), 2.25, 1.35 } } do
 		add("Aura_N", q[1] :: Color3, 0.95, (i - 1) * 0.05, function(u, t)
 			local h = (q[3] :: number) * out(u * 3) * (1 - tail(u, 0.55)) * (1 + math.sin(t * 34 + i) * 0.1)
 			local r = (q[2] :: number) * (0.75 + 0.25 * out(u * 2))
-			return CN(o() + V(0, 0.95 * h, 0)) * A(0, i * 0.7 + t * 1.6, 0), V(r, h, r), 0.12 + 0.88 * tail(u, 0.7)
+			return CN(o()) * A(0, i * 0.7 + t * 1.6, 0), V(r, h, r), 0.12 + 0.88 * tail(u, 0.7)
 		end)
 	end
 	toss("Rock", f + V(0, 0.6, 0), Color3.fromRGB(120, 96, 92), 7, 0.55, 8, 15, 0.8)
@@ -277,7 +277,7 @@ function GET.charge(o, c)
 		local x, w = (i - 1) * 0.9, i * 0.09
 		for j, q in { { c, 9 }, { WHITE, 4.5 } } do
 			add("Bolt_N", q[1] :: Color3, 0.34, w, function(u)
-				return CN(o() + V(x, 13, -1.6 + j * 0.1)) * A(0, i * math.pi, 0), V(q[2] :: number, 26, 4) * V(1 - u * 0.5, 1, 1), u > 0.35 and u < 0.5 and 0.8 or tail(u, 0.6)
+				return CN(o() + V(x, 0, -1.6 + j * 0.1)) * A(0, i * math.pi, 0), V(q[2] :: number, 26, 4) * V(1 - u * 0.5, 1, 1), u > 0.35 and u < 0.5 and 0.8 or tail(u, 0.6)
 			end)
 		end
 	end
