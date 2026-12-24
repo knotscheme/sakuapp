@@ -16,6 +16,7 @@ DropConfig.RainWait = 25 -- 雨が おわって から つぎの 雨まで（秒
 DropConfig.Weekly = { { Day = 5, From = 23, To = 24 }, { Day = 6, From = 9, To = 11 }, { Day = 6, From = 23, To = 24 } }
 DropConfig.Every = 300
 DropConfig.Soon = 600 -- はじまる 何秒 前から カウントを 出すか
+DropConfig.OwnCost = 30 -- じぶんで コインの 雨を ふらせる（ダイヤ）
 DropConfig.Wide = 75 -- ふる はば（まん中から）
 DropConfig.HitEvery = 0.35 -- 攻撃で おちる 間かく（秒）
 DropConfig.Reach = { X = 3.4, Y = 5 } -- ひろえる きょり
@@ -62,6 +63,15 @@ function DropConfig.weekly(t: number): (string?, number?, string?, number?)
 		end
 	end
 	return nil, nil, nil, nil
+end
+
+-- じぶんの 雨を ふらせて いいか。ends＝いまの 雨が おわる 時こく（ふって いる・おわった ばかり・もうすぐ 毎週の 雨 なら だめ）
+function DropConfig.ownOk(t: number, ends: number): boolean
+	if t < ends + DropConfig.RainWait then
+		return false
+	end
+	local _, _, _, nx = DropConfig.weekly(t)
+	return not (nx and nx - t < DropConfig.RainTime + DropConfig.RainWait)
 end
 
 function DropConfig.migrate(raw: any): any

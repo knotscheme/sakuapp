@@ -3,6 +3,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,  達成！,,,  Done!,,,,,,,,,,,
 ,%d BP ・ %d試合,,,%d BP - %d matches,%d BP - %d matches,%d BP - %d matches,%d BP - %d matches,%d BP ・ %d경기,%d BP ・ %d場,%d BP ・ %d场,%d BP - %d แมตช์,%d BP - %d matches,%d BP - %d matches,%d BP - матчей: %d,%d BP - %d matches
 ,%d で +1回,,,%d for +1 run,%d por +1 vez,%d por +1 vez,%d untuk +1 kali,%d로 +1회,%d 換 +1次,%d 换 +1次,%d เพิ่ม 1 ครั้ง,%d pour +1 partie,%d für +1 Lauf,%d за +1 раз,%d ile +1 hak
+,%d でコインの雨,,,Coin rain for %d,Lluvia de monedas: %d,Chuva de moedas: %d,Hujan koin: %d,%d 로 코인 비,%d 降金幣雨,%d 降金币雨,%d ฝนเหรียญ,Pluie de pièces : %d,Münzregen: %d,Дождь монет: %d,Jeton yağmuru: %d
 ,%d〜%d位,,,#%d-%d,#%d-%d,#%d-%d,#%d-%d,%d~%d위,第%d〜%d名,第%d〜%d名,อันดับ %d-%d,#%d-%d,#%d-%d,%d–%d места,#%d-%d
 ,%dヒット ・ %d%% ダメージ,,,%d hits ・ %d%% damage,%d golpes ・ %d%% de daño,%d acertos ・ %d%% de dano,%d hit ・ %d%% damage,%d히트 ・ %d%% 대미지,%d連擊 ・ %d%% 傷害,%d连击 ・ %d%% 伤害,%d ฮิต ・ ดาเมจ %d%%,%d coups ・ %d%% de dégâts,%d Treffer ・ %d%% Schaden,%d ударов ・ %d%% урона,%d vuruş ・ %d%% hasar
 ,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
@@ -26,6 +27,11 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sが仲間になった！,,,%s joined your team!,¡%s se unió al equipo!,%s entrou no time!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นพวกแล้ว!,%s a rejoint l'équipe !,%s ist jetzt im Team!,%s в команде!,%s takıma katıldı!
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
 ,%sが抜けた。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
+,%sさんから進化アバター「%s」が届いた！,,,"%s sent you the evolved avatar ""%s""!","¡%s te regaló el avatar evolucionado ""%s""!","%s te deu o avatar evoluído ""%s""!","%s mengirimimu avatar evolusi ""%s""!",%s님이 진화 아바타 「%s」을(를) 선물했어요!,%s送了你進化造型「%s」！,%s送了你进化造型「%s」！,"%s ส่งอวาตาร์วิวัฒน์ ""%s"" ให้คุณ!",%s t'offre l'avatar évolué « %s » !,"%s schenkt dir den Evo-Avatar ""%s""!",%s дарит вам эволюцию «%s»!,"%s sana ""%s"" evrim avatarını gönderdi!"
+,%sさんがロビーにコインの雨を降らせた！,,,%s made it rain coins in the lobby!,¡%s hizo llover monedas en el lobby!,%s fez chover moedas no lobby!,%s menurunkan hujan koin di lobi!,%s님이 로비에 코인 비를 내렸어요!,%s在大廳降下了金幣雨！,%s在大厅降下了金币雨！,%s เรียกฝนเหรียญในล็อบบี้!,%s fait pleuvoir des pièces dans le lobby !,%s lässt in der Lobby Münzen regnen!,%s устроил(а) дождь из монет в лобби!,%s lobide jeton yağmuru başlattı!
+,%sさんに「%s」をダイヤ%dで贈りますか？,,,"Send %s ""%s"" for %d diamonds?","¿Regalar a %s ""%s"" por %d diamantes?","Dar a %s ""%s"" por %d diamantes?","Kirim ke %s ""%s"" seharga %d berlian?",%s님에게 「%s」을(를) 다이아 %d개로 선물할까요?,要送%s「%s」嗎？（%d鑽石）,要送%s「%s」吗？（%d钻石）,"ส่งให้ %s: ""%s"" ด้วยเพชร %d?",Offrir à %s « %s » pour %d diamants ?,"%s ""%s"" für %d Diamanten schenken?",Подарить %s «%s» за %d алмазов?,"%s için ""%s"" %d elmasa gönderilsin mi?"
+,%sさんに贈ったよ！,,,Sent to %s!,¡Enviado a %s!,Enviado para %s!,Terkirim ke %s!,%s님에게 선물했어요!,已送給%s！,已送给%s！,ส่งให้ %s แล้ว!,Envoyé à %s !,An %s geschickt!,Подарено: %s!,%s kişisine gönderildi!
+,%sさんの雨,,,%s's rain,Lluvia de %s,Chuva de %s,Hujan dari %s,%s님의 비,%s的雨,%s的雨,ฝนของ %s,Pluie de %s,Regen von %s,Дождь от %s,%s yağmuru
 ,%sの熟練度 +%d,,,%s mastery +%d,Maestría de %s +%d,Maestria de %s +%d,Penguasaan %s +%d,%s 숙련도 +%d,%s熟練度 +%d,%s熟练度 +%d,ความชำนาญ %s +%d,Maîtrise %s +%d,%s-Meisterschaft +%d,Мастерство «%s» +%d,%s ustalığı +%d
 ,%sの熟練度が Lv.%d に上がった！,,,%s mastery is now Lv.%d!,¡Maestría de %s: Lv.%d!,Maestria de %s: Lv.%d!,Penguasaan %s naik ke Lv.%d!,%s 숙련도가 Lv.%d로 올랐다!,%s熟練度升到 Lv.%d！,%s熟练度升到 Lv.%d！,ความชำนาญ %s ขึ้นเป็น Lv.%d!,Maîtrise %s : Lv.%d !,%s-Meisterschaft: Lv.%d!,Мастерство «%s»: Lv.%d!,%s ustalığı Lv.%d oldu!
 ,%sの進化アバター,,,Evolved avatar for %s,Avatar evolucionado de %s,Avatar evoluído de %s,Avatar evolusi %s,%s의 진화 아바타,%s的進化外觀,%s的进化外观,อวตารวิวัฒน์ของ %s,Avatar évolué de %s,Entwickelter Avatar für %s,Эволюция: %s,%s evrim avatarı
@@ -36,6 +42,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sマスター,,,%s Master,Maestro de %s,Mestre de %s,Master %s,%s 마스터,%s大師,%s大师,ปรมาจารย์ %s,Maître %s,%s-Meister,Мастер: %s,%s Ustası
 ,%s使い,,,%s User,Usuario de %s,Usuário de %s,Pengguna %s,%s 사용자,%s使者,%s使者,ผู้ใช้ %s,Adepte %s,%s-Kämpfer,Боец: %s,%s Kullanıcısı
 ,%s兵,,,%s Trooper,Soldado %s,Soldado %s,Prajurit %s,%s 병사,%s兵,%s兵,ทหาร %s,Soldat %s,%s-Soldat,Солдат %s,%s Askeri
+,%s（持っている）,,,%s (owned),%s (ya lo tiene),%s (já tem),%s (punya),%s (보유 중),%s（已擁有）,%s（已拥有）,%s (มีแล้ว),%s (possédé),%s (vorhanden),%s (уже есть),%s (var)
 ,%が高いほど、遠くまでふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高いほど遠くへふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高い相手ほど、遠くへふっとぶ,,,"The higher the %, the farther they fly","Cuanto mayor el %, más lejos vuelan","Quanto maior o %, mais longe voam","Makin tinggi %, makin jauh terpental",%가 높을수록 멀리 날아간다,%越高，飛得越遠,%越高，飞得越远,ยิ่ง % สูงยิ่งกระเด็นไกล,"Plus le % est haut, plus il vole loin","Je höher die %, desto weiter der Flug","Чем выше %, тем дальше отлёт",% yükseldikçe daha uzağa uçar
@@ -252,13 +259,13 @@ S … Drop through platforms",,,,,,,,,,,
 ,KO %d ／ 落ち %d,,,KO %d ／ Falls %d,KO %d ／ Caídas %d,KO %d ／ Quedas %d,KO %d ／ Jatuh %d,KO %d ／ 낙하 %d,KO %d ／ 墜落 %d,KO %d ／ 坠落 %d,KO %d ／ ตก %d,KO %d ／ Chutes %d,KO %d ／ Stürze %d,KO %d ／ Падения %d,KO %d ／ Düşme %d
 ,KO アイス,,,KO Ice,KO Ice,KO Ice,KO Ice,KO 아이스,KO 冰晶,KO 冰晶,KO น้ำแข็ง,KO Ice,KO Ice,KO Лёд,KO Ice
 ,KO クロック,,,KO Clock,KO Clock,KO Clock,KO Clock,KO 시계,KO時鐘,KO时钟,KO นาฬิกา,KO Clock,KO Clock,KO-часы,KO Clock
-,KO コイン噴水,,,KO Coin Fountain,KO Coin Fountain,KO Coin Fountain,KO Coin Fountain,KO 코인 분수,KO 金幣噴泉,KO 金币喷泉,KO น้ำพุเหรียญ,KO Coin Fountain,KO Coin Fountain,KO Фонтан монет,KO Coin Fountain
 ,KO サンダー,,,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder
 ,KO スライム,,,KO Slime,KO Slime,KO Slime,KO Slime,KO 슬라임,KO 史萊姆,KO 史莱姆,KO สไลม์,KO Slime,KO Slime,KO Слизь,KO Slime
 ,KO ブラックホール,,,KO Black Hole,KO Black Hole,KO Black Hole,KO Black Hole,KO 블랙홀,KO 黑洞,KO 黑洞,KO หลุมดำ,KO Black Hole,KO Black Hole,KO Чёрная дыра,KO Black Hole
 ,KO メテオ,,,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor
 ,KO 大金棒,,,KO Giant Club,KO Giant Club,KO Giant Club,KO Giant Club,KO 대몽둥이,KO大鐵棒,KO大铁棒,KO กระบองยักษ์,KO Giant Club,KO Giant Club,KO-палица,KO Giant Club
 ,KO 月断ち,,,KO Moon Slash,KO Corte lunar,KO Corte lunar,KO Tebasan Bulan,KO 달 가르기,KO 斬月,KO 斩月,KO ผ่าจันทร์,KO Tranche-lune,KO Mondschnitt,KO «Рассечение луны»,KO Ay Kesiği
+,KO 桜吹雪,,,KO Sakura Storm,KO Sakura Storm,KO Sakura Storm,KO Sakura Storm,KO 벚꽃 폭풍,KO 櫻花雪,KO 樱花雪,KO พายุซากุระ,KO Sakura Storm,KO Sakura Storm,KO Вихрь сакуры,KO Sakura Storm
 ,KO 紙ふぶき,,,KO Confetti,KO Confetti,KO Confetti,KO Confetti,KO 꽃가루,KO 彩紙,KO 彩纸,KO กระดาษสี,KO Confetti,KO Confetti,KO Конфетти,KO Confetti
 ,KO 虹ダイヤ,,,KO Rainbow Gem,KO Rainbow Gem,KO Rainbow Gem,KO Rainbow Gem,KO 무지개 다이아,KO 彩虹鑽石,KO 彩虹钻石,KO เพชรรุ้ง,KO Rainbow Gem,KO Rainbow Gem,KO Радужный алмаз,KO Rainbow Gem
 ,KOする,,,Get KOs,,,,,,,,,,,
@@ -555,6 +562,7 @@ Lobiye dönersin"
 ,そのコードは使えないよ,,,That code doesn't work,,,,,,,,,,,
 ,そのステージはないよ,,,That stage doesn't exist,,,,,,,,,,,
 ,そのチームはいっぱいです,,,That team is full,Ese equipo está lleno,Esse time está cheio,Tim itu penuh,그 팀은 가득 찼어요,該隊已滿,该队已满,ทีมนั้นเต็มแล้ว,Cette équipe est complète,Das Team ist voll,Команда заполнена,O takım dolu
+,そのフレンドはもう持っているよ,,,That friend already has it,That friend already has it,That friend already has it,That friend already has it,그 친구는 이미 가지고 있어요,該好友已經擁有,该好友已经拥有,เพื่อนคนนั้นมีแล้ว,That friend already has it,That friend already has it,У этого друга уже есть,That friend already has it
 ,その人は、もう全開放されているよ,,,They already have everything,They already have everything,They already have everything,They already have everything,이미 전체 해금된 사람이에요,對方已全部解鎖,对方已全部解锁,ปลดล็อกทั้งหมดแล้ว,They already have everything,They already have everything,У игрока уже всё открыто,They already have everything
 ,その人は、もう管理者だよ,,,Already an admin,Already an admin,Already an admin,Already an admin,이미 관리자예요,這個人已經是管理員,这个人已经是管理员,เป็นแอดมินอยู่แล้ว,Already an admin,Already an admin,Уже админ,Already an admin
 ,その人は今、試合中だよ,,,That player is in a match,Ese jugador está en un combate,Esse jogador está em uma partida,Pemain itu sedang bertanding,그 사람은 지금 경기 중이에요,那個人正在比賽,那个人正在比赛,คนนั้นกำลังแข่งอยู่,Ce joueur est en match,Der Spieler ist im Kampf,Этот игрок в бою,O oyuncu şu an maçta
@@ -686,6 +694,7 @@ Lobiye dönersin"
 ,もう1回（%d）,,,x1 again (%d),x1 otra vez (%d),x1 de novo (%d),x1 lagi (%d),1회 더 (%d),再來1抽（%d）,再来1抽（%d）,x1 อีกครั้ง (%d),x1 encore (%d),Nochmal x1 (%d),Ещё x1 (%d),Tekrar x1 (%d)
 ,もう一度,,,Retry,Reintentar,De novo,Ulangi,다시 도전,再來一次,再来一次,อีกครั้ง,Rejouer,Nochmal,Ещё раз,Tekrar
 ,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
+,もう一度押すと降る,,,Tap again to start,Tap again to start,Tap again to start,Tap again to start,한 번 더 누르면 내려요,再按一次就降下,再按一次就降下,แตะอีกครั้งเพื่อเริ่ม,Tap again to start,Tap again to start,Нажмите ещё раз,Tap again to start
 ,もう命令は聞かん。自分の足で歩く。,,,No more orders. I'll walk my own path.,,,,,,,,,,,
 ,もとは みんなの町の時計だ。返してもらう。,,,It belongs to the town's clock. I'm taking it back.,,,,,,,,,,,
 ,もどる,,,Back,Volver,Voltar,Kembali,돌아가기,返回,返回,กลับ,Retour,Zurück,Назад,Geri
@@ -1104,6 +1113,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,フレイム兵,,,Flame Trooper,Soldado Flame,Soldado Flame,Prajurit Flame,Flame 병사,Flame兵,Flame兵,ทหาร Flame,Soldat Flame,Flame-Soldat,Солдат Flame,Flame Askeri
 ,フレイム実験体が暴走した！ しずめろ！,,,The Flame subject is out of control! Stop it!,,,,,,,,,,,
 ,フレイム編,,,Flame Chapter,,,,,,,,,,,
+,フレンドが同じサーバーにいないよ,,,Your friend is not in this server,Your friend is not in this server,Your friend is not in this server,Your friend is not in this server,친구가 같은 서버에 없어요,好友不在同一伺服器,好友不在同一服务器,เพื่อนไม่ได้อยู่เซิร์ฟเวอร์เดียวกัน,Your friend is not in this server,Your friend is not in this server,Друга нет на этом сервере,Your friend is not in this server
 ,フロスト,,,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost
 ,フロスト アッパー,,,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper
 ,ブロンズ,,,Bronze,Bronce,Bronze,Perunggu,브론즈,青銅,青铜,บรอนซ์,Bronze,Bronze,Бронза,Bronz
@@ -1252,6 +1262,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロビーにコインの雨！ 拾いに行こう,,,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,로비에 코인 비! 주우러 가자,大廳下金幣雨！快去撿,大厅下金币雨！快去捡,ฝนเหรียญที่ล็อบบี้! ไปเก็บกัน,Coin rain in the lobby! Go grab some,Coin rain in the lobby! Go grab some,В лобби дождь из монет! Собирай,Coin rain in the lobby! Go grab some
 ,ロビーにダイヤの雨！ 拾いに行こう,,,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,로비에 다이아 비! 주우러 가자,大廳下鑽石雨！快去撿,大厅下钻石雨！快去捡,ฝนเพชรที่ล็อบบี้! ไปเก็บกัน,Diamond rain in the lobby! Go grab some,Diamond rain in the lobby! Go grab some,В лобби дождь из алмазов! Собирай,Diamond rain in the lobby! Go grab some
 ,ロビーのみんなが巨大化！,,,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,로비의 모두가 거대화!,大廳的大家巨大化！,大厅的大家巨大化！,ทุกคนในล็อบบี้ตัวยักษ์!,Everyone in the lobby is giant!,Everyone in the lobby is giant!,Все в лобби стали гигантами!,Everyone in the lobby is giant!
+,ロビーの全員に30秒降ります。あなたの名前も出ます,,,"Rains on everyone in the lobby for 30s, with your name shown","Rains on everyone in the lobby for 30s, with your name shown","Rains on everyone in the lobby for 30s, with your name shown","Rains on everyone in the lobby for 30s, with your name shown",로비 전원에게 30초 동안 내리고 당신의 이름도 나와요,對大廳所有人降30秒，也會顯示你的名字,对大厅所有人降30秒，也会显示你的名字,ฝนตกให้ทุกคนในล็อบบี้ 30 วิ พร้อมชื่อคุณ,"Rains on everyone in the lobby for 30s, with your name shown","Rains on everyone in the lobby for 30s, with your name shown","Дождь для всех в лобби 30 с, с вашим именем","Rains on everyone in the lobby for 30s, with your name shown"
 ,ロビーへ,,,To lobby,Al lobby,Ao lobby,Ke lobi,로비로,回大廳,回大厅,ไปล็อบบี้,Au lobby,Zur Lobby,В лобби,Lobiye
 ,ロビーへ戻る,,,Back to lobby,Volver al lobby,Voltar ao lobby,Kembali ke lobi,로비로 돌아가기,返回大廳,返回大厅,กลับล็อบบี้,Retour au lobby,Zurück zur Lobby,В лобби,Lobiye dön
 ,ロング ハンド,,,Long Hand,Long Hand,Long Hand,Long Hand,롱 핸드,長針迴斬,长针回斩,ลองแฮนด์,Long Hand,Long Hand,Длинная стрелка,Long Hand
@@ -1294,6 +1305,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今は招待できないよ,,,You can't send invites right now,,,,,,,,,,,
 ,今は混んでいるよ。少し待ってね,,,It's busy right now. Please wait a moment,,,,,,,,,,,
 ,今は送れなかった。もう一度試してね,,,Could not send now. Try again,Could not send now. Try again,Could not send now. Try again,Could not send now. Try again,지금은 보내지 못했어요. 다시 해 보세요,目前無法傳送，請再試一次,现在无法发送，请再试一次,ส่งไม่ได้ตอนนี้ ลองอีกครั้ง,Could not send now. Try again,Could not send now. Try again,Не отправилось. Попробуй ещё раз,Could not send now. Try again
+,今は降らせられないよ。少し待ってね,,,Can't start rain now. Wait a moment,Can't start rain now. Wait a moment,Can't start rain now. Wait a moment,Can't start rain now. Wait a moment,지금은 내릴 수 없어요. 잠시 기다려 주세요,現在無法降雨，請稍候,现在无法降雨，请稍候,ตอนนี้ยังเรียกฝนไม่ได้ รอสักครู่,Can't start rain now. Wait a moment,Can't start rain now. Wait a moment,Сейчас нельзя. Подождите немного,Can't start rain now. Wait a moment
 ,今シーズン,,,This season,This season,This season,This season,이번 시즌,本賽季,本赛季,ซีซันนี้,This season,This season,Этот сезон,This season
 ,今シーズンの トップ10,,,This Season's Top 10,Top 10 de la temporada,Top 10 da temporada,10 Teratas Musim Ini,이번 시즌 TOP 10,本季前10名,本赛季前10名,10 อันดับแรกของซีซัน,Top 10 de la saison,Top 10 der Saison,Топ-10 сезона,Sezonun İlk 10'u
 ,今日 %d / %d個,,,Today %d / %d,Today %d / %d,Today %d / %d,Today %d / %d,오늘 %d / %d개,今日 %d / %d個,今日 %d / %d个,วันนี้ %d / %d,Today %d / %d,Today %d / %d,Сегодня %d / %d,Today %d / %d
@@ -1380,6 +1392,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,友達をさそって対戦しよう！,,,Invite a friend to battle!,¡Invita a un amigo a luchar!,Convide um amigo para lutar!,Ajak teman bertarung!,친구를 초대해 대전하자!,邀請朋友對戰吧！,邀请朋友对战吧！,ชวนเพื่อนมาสู้กัน!,Invite un ami à combattre !,Lade einen Freund ein!,Позови друга в бой!,Bir arkadaşını davet et!
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
 ,受け取り済み,,,Claimed,Recibido,Recebido,Sudah diambil,받음,已領取,已领取,รับแล้ว,Reçu,Erhalten,Получено,Alındı
+,同じサーバーにいるフレンドに贈れます。今は誰もいません,,,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,같은 서버의 친구에게 선물할 수 있어요. 지금은 없어요,可送給同一伺服器的好友，目前沒有人,可送给同一服务器的好友，目前没有人,ส่งให้เพื่อนในเซิร์ฟเวอร์เดียวกันได้ ตอนนี้ไม่มีใคร,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,Можно дарить друзьям на этом сервере. Сейчас никого нет,You can gift friends in the same server. None here now
 ,同じ向きにすばやく2回で、ダッシュ！,,,Tap the same way twice to dash!,¡Toca 2 veces la misma dirección para correr!,Toque 2 vezes na mesma direção para correr!,Tekan arah sama 2 kali untuk lari cepat!,"같은 방향을 빠르게 2번, 대시!",同方向快按2次衝刺！,同方向快按2次冲刺！,กดทิศเดิมเร็ว ๆ 2 ครั้งเพื่อพุ่ง!,Deux fois la même direction pour foncer !,Zweimal in dieselbe Richtung: Sprint!,Дважды в одну сторону — рывок!,Aynı yöne hızlıca 2 kez: koş!
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
@@ -1425,7 +1438,7 @@ Yerini bir NPC alır"
 ,夜の森に 青く光るツメあとがある…,,,Glowing blue claw marks in the night forest…,,,,,,,,,,,
 ,夜の研究所。つかまった3人が、カプセルの中で眠っていた。,,,The lab at night. Three captives lay asleep inside capsules.,El laboratorio de noche. Tres cautivos dormían en cápsulas.,O laboratório à noite. Três cativos dormiam em cápsulas.,Lab di malam hari. Tiga tawanan tertidur di dalam kapsul.,밤의 연구소. 붙잡힌 세 사람이 캡슐 안에 잠들어 있었다.,夜晚的研究所。被抓的三人沉睡在膠囊中。,夜晚的研究所。被抓的三人沉睡在胶囊中。,ห้องแล็บยามค่ำคืน สามคนที่ถูกจับหลับใหลอยู่ในแคปซูล,"Le labo, la nuit. Trois captifs dormaient dans des capsules.",Das Labor bei Nacht. Drei Gefangene schliefen in Kapseln.,Ночь в лаборатории. Трое пленников спали в капсулах.,Gece laboratuvar. Üç tutsak kapsüllerde uyuyordu.
 ,夜空に星が一つ、こちらへ落ちてくる…,,,A single star is falling toward us from the night sky…,,,,,,,,,,,
-,大きなコインがはじけて金貨がふき上がる,,,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,큰 코인이 터지며 금화가 솟아올라요,大金幣爆開，金幣噴湧而出,大金币爆开，金币喷涌而出,เหรียญใหญ่แตกเป็นน้ำพุทอง,A big coin bursts into a fountain of gold,A big coin bursts into a fountain of gold,Большая монета взрывается фонтаном золота,A big coin bursts into a fountain of gold
+,大きな桜が咲いて花びらが舞い散る,,,A giant sakura blooms and scatters petals,A giant sakura blooms and scatters petals,A giant sakura blooms and scatters petals,A giant sakura blooms and scatters petals,큰 벚꽃이 피어나 꽃잎이 흩날려요,巨大櫻花綻放，花瓣飛舞,巨大樱花绽放，花瓣飞舞,ซากุระยักษ์บานแล้วกลีบปลิว,A giant sakura blooms and scatters petals,A giant sakura blooms and scatters petals,Огромная сакура расцветает и осыпает лепестками,A giant sakura blooms and scatters petals
 ,大地さき,,,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter
 ,大爆発,,,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast
 ,大蜘蛛のうたげ,,,The Great Spider's Feast,,,,,,,,,,,
@@ -1554,6 +1567,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,招待する人,,,Invite,Invitar a,Convidar,Undang,초대할 사람,邀請對象,邀请对象,ชวนใคร,Inviter,Einladen,Кого позвать,Davetliler
 ,持っている,,,Owned,Obtenido,Obtido,Dimiliki,보유 중,已擁有,已拥有,มีแล้ว,Possédé,Im Besitz,Есть,Sahipsin
 ,持っている数,,,You have,Tienes,Você tem,Milikmu,보유 수,持有數,持有数,มีอยู่,Tu as,Du hast,У тебя,Sahip olduğun
+,探しています…,,,Searching…,Searching…,Searching…,Searching…,찾는 중…,搜尋中…,搜索中…,กำลังค้นหา…,Searching…,Searching…,Поиск…,Searching…
 ,操作,,,Controls,,,,,,,,,,,
 ,攻撃 … 連打で3段コンボ,,,Attack … tap for a 3-hit combo,,,,,,,,,,,
 ,攻撃でコイン OFF,,,Hit for coins: OFF,Hit for coins: OFF,Hit for coins: OFF,Hit for coins: OFF,공격하면 코인 OFF,攻擊掉金幣 OFF,攻击掉金币 OFF,ตีได้เหรียญ OFF,Hit for coins: OFF,Hit for coins: OFF,Монеты за удар: ВЫКЛ,Hit for coins: OFF
@@ -1854,12 +1868,14 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,読みこみ中,,,Loading,Cargando,Carregando,Memuat,불러오는 중,載入中,加载中,กำลังโหลด,Chargement,Lädt,Загрузка,Yükleniyor
 ,読みこみ中…,,,Loading…,,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
+,誰に贈る？,,,Send to who?,Send to who?,Send to who?,Send to who?,누구에게 선물할까요?,要送給誰？,要送给谁？,ส่งให้ใคร?,Send to who?,Send to who?,Кому подарить?,Send to who?
 ,警報！ カプセルを破って、ひとりのミュータントが目を覚ました！,,,Alarm! One mutant awoke and shattered its capsule!,¡Alarma! ¡Un mutante despertó y destrozó su cápsula!,Alarme! Um mutante despertou e quebrou a cápsula!,Alarm! Satu mutan bangun dan memecahkan kapsulnya!,경보! 캡슐을 부수고 한 뮤턴트가 깨어났다!,警報！一名變種人打破膠囊醒來了！,警报！一名变种人打破胶囊醒来了！,สัญญาณเตือน! มิวแทนต์ตนหนึ่งตื่นและทำลายแคปซูล!,Alerte ! Un mutant s'est éveillé et a brisé sa capsule !,Alarm! Ein Mutant ist erwacht und hat seine Kapsel zerschmettert!,Тревога! Один мутант очнулся и разбил капсулу!,Alarm! Bir mutant uyandı ve kapsülünü parçaladı!
 ,負けた時間も、大事な時間だ。消させはしない。,,,The time you spend losing matters too. I won't let you erase it.,,,,,,,,,,,
 ,買う,,,Buy,Comprar,Comprar,Beli,구매,購買,购买,ซื้อ,Acheter,Kaufen,Купить,Satın al
 ,買うとすぐに使えます,,,Ready to use right after purchase,Listo para usar al comprarlo,Pronto para usar após a compra,Langsung bisa dipakai setelah dibeli,구매하면 바로 사용할 수 있어요,購買後可立即使用,购买后可立即使用,ซื้อแล้วใช้ได้ทันที,Utilisable dès l'achat,Sofort nach dem Kauf nutzbar,Можно использовать сразу после покупки,Aldıktan hemen sonra kullanılır
 ,買うとすぐ限定アバターが使える,,,Buy it and use the limited avatar right away,Cómpralo y usa ya el avatar limitado,Compre e use já o avatar limitado,Beli dan langsung pakai avatar terbatas,사면 바로 한정 아바타를 쓸 수 있어요,購買後立即可用限定造型,购买后立即可用限定造型,ซื้อแล้วใช้อวาตาร์ลิมิเต็ดได้ทันที,Achète-le et utilise l'avatar limité tout de suite,Kaufen und den limitierten Avatar sofort nutzen,Особый аватар доступен сразу после покупки,Al ve sınırlı avatarı hemen kullan
 ,購入済み,,,Purchased,Comprado,Comprado,Sudah dibeli,구매 완료,已購買,已购买,ซื้อแล้ว,Acheté,Gekauft,Куплено,Satın alındı
+,贈る,,,Gift,Gift,Gift,Gift,선물,贈送,赠送,ส่ง,Gift,Gift,Дарить,Gift
 ,赤い月の鬼,,,Oni of the Red Moon,,,,,,,,,,,
 ,赤い月の鬼ヶ山,,,Red Moon Oni Peak,Pico oni de la luna roja,Pico oni da lua vermelha,Gunung Oni Bulan Merah,붉은 달의 오니산,赤月鬼山,赤月鬼山,ภูเขาโอนิจันทร์สีเลือด,Pic des oni à la lune rouge,Oni-Berg unter rotem Mond,Гора они под красной луной,Kızıl Ay Oni Dağı
 ,赤い目だけが光る黒衣の死神。大鎌で切りさく,,,A cloaked reaper with glowing red eyes. Slashes with a giant scythe,Un segador encapuchado de ojos rojos. Corta con una guadaña gigante,Um ceifador encapuzado de olhos vermelhos. Corta com uma foice gigante,Reaper berjubah bermata merah. Menebas dengan sabit raksasa,붉은 눈만 빛나는 검은 옷의 사신. 거대한 낫으로 벤다,只有紅眼發光的黑衣死神，以巨鐮斬擊,只有红眼发光的黑衣死神，以巨镰斩击,ยมทูตชุดดำตาแดงวาบ ฟันด้วยเคียวยักษ์,Un faucheur encapuchonné aux yeux rouges. Il tranche avec une faux géante,Ein Sensenmann mit glühend roten Augen. Schlägt mit einer Riesensense,Жнец в плаще с горящими красными глазами. Рубит огромной косой,Kızıl gözleri parlayan pelerinli azrail. Dev tırpanla biçer

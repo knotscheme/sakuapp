@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
 local Style = require(script.Parent:WaitForChild("Style"))
@@ -86,6 +87,38 @@ function DiamondUI:_buildWindow()
 	self.count = label(own, { Size = UDim2.new(1, -200, 0, 40), Position = UDim2.fromOffset(190, 10), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	DiamondUI.rainbow(self.count)
 	label(body, { Size = UDim2.fromOffset(330, 54), Position = UDim2.fromOffset(14, 84), Text = "進化アバターや、報酬つきの追加プレイに使えます。強さは変わりません。", Font = JP2, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 42 })
+	-- じぶんで コインの 雨（2回 おして けってい）
+	local rb = button(body, "", PURPLE, { Name = "OwnRain", Size = UDim2.fromOffset(290, 60), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), ZIndex = 43 })
+	Style.icon(rb, Art.Dia.one)
+	self.rainBtn = rb
+	local sure = 0
+	local function face()
+		rb.Text = sure > os.clock() and "もう一度押すと降る" or Lang.f("%d でコインの雨", DropConfig.OwnCost)
+		rb.BackgroundColor3 = sure > os.clock() and GREEN or PURPLE
+	end
+	face()
+	rb.Activated:Connect(function()
+		ui.ctx.fx:play("click")
+		if self.busy then
+			return
+		elseif self:have() < DropConfig.OwnCost then
+			ui:error("NO_DIAMONDS")
+		elseif sure <= os.clock() then
+			sure = os.clock() + 4
+			task.delay(4.1, face)
+		else
+			sure, self.busy = 0, true
+			local res = ui:_call("ownRain")
+			self.busy = false
+			if res and res.ok then
+				win.Visible = false -- 雨が 見える ように
+			end
+		end
+		face()
+	end)
+	local rf = new("Frame", { Size = UDim2.fromOffset(290, 48), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 82), BackgroundColor3 = rgb(24, 14, 42), BackgroundTransparency = 0.15, ZIndex = 42 }, body)
+	corner(rf, 10)
+	label(rf, { Size = UDim2.new(1, -16, 1, -8), Position = UDim2.fromOffset(8, 4), Text = "ロビーの全員に30秒降ります。あなたの名前も出ます", Font = JP2, TextWrapped = true, ZIndex = 43 })
 	-- パック
 	local row = new("Frame", { Size = UDim2.new(1, -20, 0, 178), Position = UDim2.new(0, 10, 1, -188), BackgroundTransparency = 1, ZIndex = 42 }, body)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, row)

@@ -1630,6 +1630,7 @@ N・Sブラスト || N-S Blast
 金棒 なぎはらい || Club Sweep
 鬼の地ひびき || Oni Rumble
 天つき金棒 || Sky Piercer Club
+見る || View
 コイン2倍 || 2x Coins
 土日は、試合・レイド・スライムのコインが2倍！ || On weekends, matches, raids and slime rush give 2x coins!
 お正月イベント || New Year event
@@ -1733,11 +1734,26 @@ KO アイス || KO Ice
 氷の結晶が咲いてくだけ散る || Ice crystals bloom and shatter
 KO スライム || KO Slime
 スライムがべちゃっとはじける || A big slime goes splat
-KO コイン噴水 || KO Coin Fountain
-大きなコインがはじけて金貨がふき上がる || A big coin bursts into a fountain of gold
 KO 紙ふぶき || KO Confetti
 クラッカーが鳴って紙ふぶきが舞う || Party poppers fire off confetti
 毎日0時に3品が入れかわる || 3 new items every day at 0:00 (JST)
 この品はもう入れかわったよ || This item is no longer on sale
 手に入れて装備したよ！ || Got it and equipped it!
-見る || View
+%sさんがロビーにコインの雨を降らせた！ || %s made it rain coins in the lobby!
+%sさんの雨 || %s's rain
+%sさんから進化アバター「%s」が届いた！ || %s sent you the evolved avatar "%s"!
+%sさんに「%s」をダイヤ%dで贈りますか？ || Send %s "%s" for %d diamonds?
+%sさんに贈ったよ！ || Sent to %s!
+%s（持っている） || %s (owned)
+%d でコインの雨 || Coin rain for %d
+もう一度押すと降る || Tap again to start
+ロビーの全員に30秒降ります。あなたの名前も出ます || Rains on everyone in the lobby for 30s, with your name shown
+誰に贈る？ || Send to who?
+贈る || Gift
+探しています… || Searching…
+同じサーバーにいるフレンドに贈れます。今は誰もいません || You can gift friends in the same server. None here now
+そのフレンドはもう持っているよ || That friend already has it
+フレンドが同じサーバーにいないよ || Your friend is not in this server
+今は降らせられないよ。少し待ってね || Can't start rain now. Wait a moment
+KO 桜吹雪 || KO Sakura Storm
+大きな桜が咲いて花びらが舞い散る || A giant sakura blooms and scatters petals

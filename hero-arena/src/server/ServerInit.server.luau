@@ -511,12 +511,17 @@ do
 	end
 	-- 雨の あいだ、ロビーが クラブに なる（画面が 見て いる しるし）
 	-- HA_Ev_… は 画面の カウント（おわる 時こく）
-	local function rain(kind: string, secs: number?)
+	local function rain(kind: string, secs: number?, by: string?)
 		local s, now, list = secs or DropConfig.RainTime, workspace:GetServerTimeNow(), lobbyPeople()
 		workspace:SetAttribute("HA_ClubEnd", math.max(workspace:GetAttribute("HA_ClubEnd") or 0, now + s + DropConfig.ClubTail))
+		workspace:SetAttribute("HA_Ev_" .. kind .. "By", by)
 		workspace:SetAttribute("HA_Ev_" .. kind, now + s)
 		drops:rain(kind, #list, s)
-		news(kind == "dia" and "ロビーにダイヤの雨！ 拾いに行こう" or "ロビーにコインの雨！ 拾いに行こう", kind)
+		if by then
+			net:fireAll("Notice", { fmt = "%sさんがロビーにコインの雨を降らせた！", args = { by }, icon = "coin" })
+		else
+			news(kind == "dia" and "ロビーにダイヤの雨！ 拾いに行こう" or "ロビーにコインの雨！ 拾いに行こう", kind)
+		end
 		for _, plr in list do
 			local p = data:get(plr)
 			if p then
@@ -530,6 +535,29 @@ do
 	admins.act.dia = function(secs: number?)
 		rain("dia", secs)
 	end
+	-- じぶんで コインの 雨（ダイヤ）
+	admins.ownRain = function(plr: Player): any
+		local p, f = data:get(plr), fighters:get(plr)
+		if not p then
+			return { ok = false, err = "LOADING" }
+		elseif not f or f.arena ~= LOBBY then
+			return { ok = false, err = "IN_MATCH" }
+		elseif p.Diamonds < DropConfig.OwnCost then
+			return { ok = false, err = "NO_DIAMONDS" }
+		end
+		local ends = math.max(workspace:GetAttribute("HA_Ev_coin") or 0, workspace:GetAttribute("HA_Ev_dia") or 0)
+		if not DropConfig.ownOk(workspace:GetServerTimeNow(), ends) then
+			return { ok = false, err = "RAIN_BUSY" }
+		end
+		p.Diamonds -= DropConfig.OwnCost
+		data:markDirty(plr)
+		rain("coin", nil, plr.DisplayName)
+		task.spawn(function()
+			data:save(plr)
+		end)
+		return { ok = true, profile = { Diamonds = p.Diamonds } }
+	end
+	net:on("OwnRain", admins.ownRain)
 	admins.sendDrops = function(plr: Player)
 		drops:sendTo(plr)
 	end
@@ -758,6 +786,63 @@ net:on("BuyEvo", function(plr, id: string)
 	reEvo(plr, id)
 	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, SkinOn = p.SkinOn } }
 end)
+-- フレンドに 進化アバターを おくる（おなじ サーバーに いる フレンドだけ）
+do
+	local function isFriend(a: Player, b: Player): boolean
+		local ok, r = pcall(function()
+			return a:IsFriendsWith(b.UserId)
+		end)
+		return ok and r == true
+	end
+	admins.isFriend = isFriend
+	admins.giftList = function(plr: Player, id: string): any
+		local out = {}
+		for _, o in game:GetService("Players"):GetPlayers() do
+			local q = o ~= plr and data:get(o)
+			if q and #out < 30 and admins.isFriend(plr, o) then
+				table.insert(out, { uid = tostring(o.UserId), name = o.DisplayName, has = q.OwnedEvo[id] == true })
+			end
+		end
+		return { ok = true, list = out }
+	end
+	admins.gift = function(plr: Player, id: string, o: any): any
+		if not data:get(plr) then
+			return { ok = false, err = "LOADING" }
+		elseif not Mutation.hasEvo(id) then
+			return { ok = false, err = "BAD_ITEM" }
+		elseif not o or o == plr or not admins.isFriend(plr, o) then
+			return { ok = false, err = "FRIEND_GONE" }
+		end
+		local p, q = data:get(plr), data:get(o) -- フレンドの 確認で まつので、ここで とりなおす
+		if not p or not q then
+			return { ok = false, err = "FRIEND_GONE" }
+		end
+		for _, x in { plr, o } do -- 保存できない 状態の 人が いたら やめる（ダイヤだけ へる・ふえるを ふせぐ）
+			local ss = data.sessions[x]
+			if ss and (ss.saveBlocked or ss.released) then
+				return { ok = false, err = "LOADING" }
+			end
+		end
+		local ok, err = EvoConfig.gift(p, q, id)
+		if not ok then
+			return { ok = false, err = err }
+		end
+		for _, x in { o, plr } do
+			data:markDirty(x)
+			task.spawn(function()
+				data:save(x)
+			end)
+		end
+		reEvo(o, id)
+		net:fire(o, "ProfileChanged", { OwnedEvo = q.OwnedEvo, EvoOn = q.EvoOn, SkinOn = q.SkinOn })
+		net:fire(o, "Notice", { fmt = "%sさんから進化アバター「%s」が届いた！", args = { plr.DisplayName, (EvoConfig.get(id) :: any).Name }, tr = 2 })
+		return { ok = true, profile = { Diamonds = p.Diamonds } }
+	end
+	net:on("GiftList", admins.giftList)
+	net:on("GiftEvo", function(plr, id: string, uid: string)
+		return admins.gift(plr, id, game:GetService("Players"):GetPlayerByUserId(tonumber(uid) or 0))
+	end)
+end
 net:on("EquipEvo", function(plr, id: string, on: boolean)
 	local p: any = data:get(plr)
 	if not p then

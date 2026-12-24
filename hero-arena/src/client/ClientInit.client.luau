@@ -370,6 +370,26 @@ function ctx:buyEvo(id: string)
 	return res
 end
 
+-- フレンドに おくる・じぶんの 雨
+function ctx:giftList(id: string)
+	return net:invoke("GiftList", id)
+end
+function ctx:giftEvo(id: string, uid: string)
+	local res = call("GiftEvo", id, uid)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.7)
+	end
+	return res
+end
+function ctx:ownRain()
+	local res = call("OwnRain")
+	if res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+
 -- シーズンパス
 function ctx:passBuy()
 	local res = net:invoke("PassBuy")
@@ -1336,6 +1356,9 @@ net:on("Notice", function(text: any)
 	elseif typeof(text) == "table" and typeof(text.fmt) == "string" then
 		-- 名前などが 入る 文（プレイヤーの 言語で）
 		local args = typeof(text.args) == "table" and text.args or {}
+		if text.tr and args[text.tr] then -- 品の 名前も その 人の ことばで
+			args[text.tr] = Lang.t(args[text.tr])
+		end
 		local ok, s = pcall(Lang.f, text.fmt, table.unpack(args))
 		ui:notice(ok and s or text.fmt, text.icon == "dia" and Art.Dia.one or text.icon == "coin" and Art.Icon.coin or Art.UI.ic.gift)
 	elseif typeof(text) == "table" and typeof(text.text) == "string" then

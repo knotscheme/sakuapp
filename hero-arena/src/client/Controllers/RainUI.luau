@@ -58,7 +58,8 @@ function RainUI:step()
 		local left = typeof(z) == "number" and z - now or 0
 		if left > 0 then
 			self.long[e.id] = math.max(self.long[e.id] or 0, left)
-			table.insert(on, { e = e, left = left, k = left / self.long[e.id], got = e.id ~= "giant" and got(e.id) or "" })
+			local by = workspace:GetAttribute("HA_Ev_" .. e.id .. "By")
+			table.insert(on, { e = e, left = left, by = typeof(by) == "string" and by or nil, k = left / self.long[e.id], got = e.id ~= "giant" and got(e.id) or "" })
 		else
 			self.long[e.id] = nil
 		end
@@ -79,7 +80,7 @@ function RainUI:step()
 		if o then
 			local s = math.ceil(o.left)
 			r.pic.Image = o.e.pic
-			r.name.Text = if o.next then (o.e.id == "dia" and "次はダイヤの雨" or "次はコインの雨") else o.e.text
+			r.name.Text = if o.next then (o.e.id == "dia" and "次はダイヤの雨" or "次はコインの雨") elseif o.by then Lang.f("%sさんの雨", o.by) else o.e.text
 			r.got.Text = o.got
 			r.time.Text = ("%d:%02d"):format(s // 60, s % 60)
 			r.time.TextColor3 = not o.next and s <= 5 and rgb(255, 90, 90) or Color3.new(1, 1, 1)

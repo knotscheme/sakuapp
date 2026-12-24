@@ -109,6 +109,18 @@ local sf = ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true)
 for _, c in sf:GetChildren() do
 	if c:IsA("GuiObject") and c.LayoutOrder < 11 then c.Visible = false end
 end
+--@giftf
+ui:closeAll()
+rawset(ctx, "cam", {})
+ctx.state.profile.Diamonds = 900
+ui.avatar:open("ice")
+ctx.giftList = function() return { ok = true, list = { { uid = "7", name = "Tomo_123", has = false }, { uid = "8", name = "AkiGames", has = true }, { uid = "9", name = "ミナト", has = false } } } end
+ui.avatar:_friends()
+--@giftb
+ui.avatar.giftWin.Visible = false
+--@ownrain
+ui.avatar:close()
+ui.diamond:open()
 --@shopday
 ctx.state.profile.Coins = 2144
 ui:openShop()

@@ -1,5 +1,5 @@
 --!strict
--- ショップの KO演出（紙ふぶき・コイン・スライム・氷・ブラックホール・虹ダイヤ）
+-- ショップの KO演出（紙ふぶき・桜・スライム・氷・ブラックホール・虹ダイヤ）
 --  * たたかう 人より ずっと 奥（z = BACK）に 出す。キャラや ％ には けっして かぶらない
 --  * 1.6秒ほどで きえる。big = false（かんけいない 人の 画面）は 数を 半分に
 local RunService = game:GetService("RunService")
@@ -152,38 +152,60 @@ FX.confetti = function(fx, c, n)
 	end)
 end
 
--- コインばくはつ：大きな コインが 回って はじけ、金貨が ふき上がる
-FX.coins = function(fx, c, n)
-	local ps = { mesh(fx, "DropMeshes", "coin", 0.4, CN(c)), mesh(fx, "DropMeshes", "coin_N", 0.4, CN(c)) }
+-- 桜吹雪：大きな 桜が さいて、花びらが まう（コインの 形は 本物と まちがえるので つかわない）
+local SAKURA = { rgb(255, 170, 205), rgb(255, 205, 225), rgb(255, 236, 244), rgb(246, 128, 176) }
+FX.sakura = function(fx, c, n)
+	local at = c + V(0, 1, 0)
+	local ps = {}
+	for i = 1, 5 do
+		local p = mesh(fx, "KoMeshes", "Drop", 1, CN(at))
+		p.TextureID = ""
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = SAKURA[1]
+		ps[i] = { p = p, a = i / 5 * math.pi * 2, z = p.Size.Y }
+		local q = part(fx, V(0.1, 0.1, 0.1), CN(at), SAKURA[4])
+		ps[i + 5] = { p = q, a = ps[i].a, line = true }
+	end
+	local core = part(fx, V(0.2, 0.2, 0.2), CN(at), rgb(255, 226, 120), Enum.PartType.Ball)
 	local v = Instance.new("NumberValue")
-	local z = { ps[1].Size, ps[2].Size }
 	v.Changed:Connect(function(u)
-		for i, p in ps do
-			p.CFrame = CN(c + V(0, u * 2, 0)) * A(0, u * math.pi * 4 + 0.35, 0)
-			p.Size = z[i] * (1 + 11 * math.min(1, u * 1.6))
+		local k = math.min(1, u * 2.2)
+		k = 1 + 2.2 * (k - 1) ^ 3 + 1.2 * (k - 1) ^ 2 -- ぽんっと さく
+		k = math.max(0.03, k)
+		core.Size = V(1, 1, 1) * 2.4 * k
+		for _, o in ps do
+			local cf = CN(at) * A(0, 0, o.a + u * 1.3)
+			if o.line then
+				o.p.Size = V(0.35 * k, 3.4 * k, 0.2)
+				o.p.CFrame = cf * CN(0, 2.9 * k, 0.55)
+			else
+				o.p.Size = V(6.2 * k, 7.6 * k, 0.8)
+				o.p.CFrame = cf * CN(0, 4 * k, 0) * A(0, 0, math.pi) -- とがった ほうを まん中へ
+			end
 		end
 	end)
-	tw(v, 0.5, { Value = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	fx:play("coin", 0.8, 1)
-	task.delay(0.52, function()
+	tw(v, 0.6, { Value = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	fx:play("charge", 1.7, 0.7)
+	task.delay(0.62, function()
 		v:Destroy()
-		for _, p in ps do
-			p:Destroy()
+		core:Destroy()
+		for _, o in ps do
+			o.p:Destroy()
 		end
-		local at = c + V(0, 2, 0)
-		ring(fx, at, 4, 15, 1.1, rgb(255, 214, 80), 0.45)
-		ring(fx, at, 2, 9, 0.5, rgb(255, 255, 225), 0.35)
-		for i = 1, math.floor(30 * n) do
-			local a = math.rad(90 + r1() * 78)
-			local d = V(math.cos(a), math.sin(a), 0) * (26 + rnd() * 34)
-			local k, spin, rot = 0.9 + rnd() * 0.7, V(0, 9 + rnd() * 8, 0), A(r1() * 0.4, rnd() * 6, r1() * 0.5)
-			fly(mesh(fx, "DropMeshes", "coin", k, CN(at)), at + V(0, 0, r1() * 2), d, { g = 66, drag = 0.4, life = 1.15 + rnd() * 0.25, spin = spin, rot = rot })
+		ring(fx, at, 4, 17, 0.8, SAKURA[1], 0.5)
+		ring(fx, at, 2, 10, 0.4, SAKURA[3], 0.4)
+		for i = 1, math.floor(52 * n) do
+			local a = rnd() * math.pi * 2
+			local p = mesh(fx, "KoMeshes", "Drop", 1, CN(at))
+			local k = 0.9 + rnd() * 0.7
+			p.TextureID = ""
+			p.Material = Enum.Material.SmoothPlastic
+			p.Color = SAKURA[i % 4 + 1]
+			p.Size = V(1.7, 2.2, 0.2) * k
+			fly(p, at + V(math.cos(a), math.sin(a), 0) * 3, V(math.cos(a), math.sin(a) + 0.35, 0) * (18 + rnd() * 34) + V(8, 0, 0), { g = 13, drag = 2.1, life = 1.15 + rnd() * 0.45, sway = 1.1, spin = V(r1() * 5, r1() * 5, r1() * 4) })
 		end
-		fx:play("coin", 1.2, 1)
-		fx:play("boom", 1.4, 0.7)
-		task.delay(0.16, function()
-			fx:play("coin", 1.45, 0.8)
-		end)
+		fx:play("boom", 1.8, 0.7)
+		fx:play("cheer", 1.3, 0.6)
 	end)
 end
 
@@ -363,10 +385,12 @@ FX.gem = function(fx, c, n)
 		end
 		for i = 1, math.floor(26 * n) do
 			local a = rnd() * math.pi * 2
-			fly(mesh(fx, "DropMeshes", "dia", 0.5 + rnd() * 0.8, CN(at)), at, V(math.cos(a), math.sin(a) + 0.35, 0) * (26 + rnd() * 34), { g = 52, drag = 0.8, life = 1 + rnd() * 0.3 })
+			local q = mesh(fx, "KoMeshes", "Crystal_N", 0.45 + rnd() * 0.6, CN(at)) -- ひろえる ダイヤと まちがえない ように 結晶の かけら
+			q.Color = Color3.fromHSV(rnd(), 0.5, 1)
+			fly(q, at, V(math.cos(a), math.sin(a) + 0.35, 0) * (26 + rnd() * 34), { g = 52, drag = 0.8, life = 1 + rnd() * 0.3 })
 		end
 		fx:play("boom", 1.9, 0.8)
-		fx:play("coin", 1.7, 0.9)
+		fx:play("claw", 1.9, 0.8)
 		fx:play("cheer", 1.2, 0.6)
 	end)
 end

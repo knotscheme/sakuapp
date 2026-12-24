@@ -46,6 +46,24 @@ function EvoConfig.buy(p: any, id: any): (boolean, string?)
 	return true, nil
 end
 
+-- フレンドに おくる（p＝おくる 人、q＝もらう 人）。もらった 人は すぐ つけられる
+function EvoConfig.gift(p: any, q: any, id: any): (boolean, string?)
+	local e = EvoConfig.get(id)
+	if not e or e.Soon or p == q then
+		return false, "BAD_ITEM"
+	elseif q.OwnedEvo[e.Id] then
+		return false, "FRIEND_OWNED"
+	elseif p.Diamonds < e.Price then
+		return false, "NO_DIAMONDS"
+	end
+	p.Diamonds -= e.Price
+	q.OwnedEvo[e.Id] = true
+	if not q.SkinOn[e.Id] then
+		q.EvoOn[e.Id] = true
+	end
+	return true, nil
+end
+
 -- シーズンパスの 限定アバター（お店では 買えない）。モデルは PassSets の Id・g_Id・Idfx
 export type Skin = { Id: string, Job: string, Name: string, Short: string, Desc: string, Color: Color3 }
 EvoConfig.Skins = {

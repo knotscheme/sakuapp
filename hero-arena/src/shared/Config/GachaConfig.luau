@@ -116,7 +116,7 @@ GachaConfig.Extra = {
 -- コインショップの KO演出（ガチャからは 出ない）。ShopConfig が つかう
 GachaConfig.Shop = {
 	{ Id = "s_confetti", Name = "KO 紙ふぶき", Kind = "ko", Ref = "confetti", Rarity = 3, Weight = 0, Price = 1000, Desc = "クラッカーが鳴って紙ふぶきが舞う", Icon = "ko_confetti" },
-	{ Id = "s_coins", Name = "KO コイン噴水", Kind = "ko", Ref = "coins", Rarity = 3, Weight = 0, Price = 1500, Desc = "大きなコインがはじけて金貨がふき上がる", Icon = "ko_coins" },
+	{ Id = "s_coins", Name = "KO 桜吹雪", Kind = "ko", Ref = "sakura", Rarity = 3, Weight = 0, Price = 1500, Desc = "大きな桜が咲いて花びらが舞い散る", Icon = "ko_sakura" },
 	{ Id = "s_goo", Name = "KO スライム", Kind = "ko", Ref = "goo", Rarity = 3, Weight = 0, Price = 1500, Desc = "スライムがべちゃっとはじける", Icon = "ko_goo" },
 	{ Id = "s_ice", Name = "KO アイス", Kind = "ko", Ref = "ice", Rarity = 4, Weight = 0, Price = 2000, Desc = "氷の結晶が咲いてくだけ散る", Icon = "ko_ice" },
 	{ Id = "s_hole", Name = "KO ブラックホール", Kind = "ko", Ref = "hole", Rarity = 4, Weight = 0, Price = 2500, Desc = "光を吸いこんで大きくはじける", Icon = "ko_hole" },

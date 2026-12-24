@@ -2040,6 +2040,16 @@ do
 	check("late joiner sees the rain", fired[1] and fired[1][1] == "Drops")
 	-- 毎週の 雨：2026/12/25（金）23:00 JST ＝ 14:00 UTC
 	local fri = 1798207200
+	check("own rain", DC.ownOk(fri - 7200, 0) and not DC.ownOk(fri - 7200, fri - 7210) and not DC.ownOk(fri - 7200, fri - 7100) and not DC.ownOk(fri - 40, 0) and DC.ownOk(fri + 100, fri + 40) and not DC.ownOk(fri + 270, 0))
+	do
+		local EC = require(Shared.Config.EvoConfig)
+		local a = { Diamonds = 650, OwnedEvo = {}, EvoOn = {}, SkinOn = {} }
+		local b = { Diamonds = 0, OwnedEvo = {}, EvoOn = {}, SkinOn = {} }
+		check("gift evo", EC.gift(a, b, "beast") and a.Diamonds == 350 and b.OwnedEvo.beast and b.EvoOn.beast and not a.OwnedEvo.beast and b.Diamonds == 0)
+		check("gift twice", select(2, EC.gift(a, b, "beast")) == "FRIEND_OWNED" and a.Diamonds == 350)
+		check("gift poor", select(2, EC.gift(a, b, "shadow")) == "NO_DIAMONDS" and not b.OwnedEvo.shadow and a.Diamonds == 350)
+		check("gift bad", select(2, EC.gift(a, b, "moon")) == "BAD_ITEM" and select(2, EC.gift(a, a, "flame")) == "BAD_ITEM")
+	end
 	local k1, a1, n1, z1 = DC.weekly(fri + 10)
 	check("weekly first", k1 == "coin" and a1 == fri and n1 == "dia" and z1 == fri + 300, k1, a1, n1, z1)
 	check("weekly turns", DC.weekly(fri + 300) == "dia" and DC.weekly(fri + 600) == "coin")

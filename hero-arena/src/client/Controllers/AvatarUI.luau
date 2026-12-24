@@ -131,6 +131,29 @@ function AvatarUI:_build()
 	self.buy.Activated:Connect(function()
 		self:_action()
 	end)
+	-- フレンドに おくる
+	self.gift = button(right, "", PURPLE, { Name = "Gift", Size = UDim2.fromOffset(92, 70), Position = UDim2.new(1, -106, 1, -88), ZIndex = 3 })
+	image(self.gift, Art.UI.ic.gift, { Size = UDim2.fromOffset(40, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), ZIndex = 4 })
+	Style.cap(label(self.gift, { Size = UDim2.new(1, -10, 0, 20), Position = UDim2.new(0, 5, 1, -26), Text = "贈る", ZIndex = 4 }), 18)
+	self.gift.Activated:Connect(function()
+		self.ui.ctx.fx:play("click")
+		self:_friends()
+	end)
+	local gf = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(20, 11, 34), Visible = false, Active = true, ZIndex = 6 }, right)
+	corner(gf, 14)
+	stroke(gf, 4, PURPLE)
+	label(gf, { Size = UDim2.new(1, -28, 0, 34), Position = UDim2.fromOffset(14, 14), Text = "誰に贈る？", ZIndex = 7 })
+	self.giftNote = label(gf, { Size = UDim2.new(1, -28, 0, 60), Position = UDim2.fromOffset(14, 140), Text = "", Font = JP2, TextWrapped = true, ZIndex = 7 })
+	Style.cap(self.giftNote, 19)
+	self.giftRows = new("ScrollingFrame", { Size = UDim2.new(1, -28, 1, -136), Position = UDim2.fromOffset(14, 56), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 7 }, gf)
+	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, self.giftRows)
+	new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 10) }, self.giftRows)
+	local gx = button(gf, "やめる", GREY, { Size = UDim2.new(1, -40, 0, 54), Position = UDim2.new(0, 20, 1, -68), ZIndex = 7 })
+	gx.Activated:Connect(function()
+		self.ui.ctx.fx:play("click")
+		gf.Visible = false
+	end)
+	self.giftWin = gf
 	-- 本当に 買う？
 	local ask = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(20, 11, 34), Visible = false, Active = true, ZIndex = 8 }, right)
 	corner(ask, 14)
@@ -141,7 +164,11 @@ function AvatarUI:_build()
 	local yes = button(ask, "買う", GREEN, { Size = UDim2.new(1, -40, 0, 62), Position = UDim2.fromOffset(20, 238), ZIndex = 9 })
 	yes.Activated:Connect(function()
 		self.ui.ctx.fx:play("click")
-		self:_buy()
+		if self.giftTo then
+			self:_give()
+		else
+			self:_buy()
+		end
 	end)
 	local no = button(ask, "やめる", GREY, { Size = UDim2.new(1, -40, 0, 54), Position = UDim2.fromOffset(20, 314), ZIndex = 9 })
 	no.Activated:Connect(function()
@@ -149,6 +176,7 @@ function AvatarUI:_build()
 		ask.Visible = false
 	end)
 	self.ask = ask
+	self.askYes = yes
 	-- 上：ダイヤ と とじる
 	local top = new("Frame", { Size = UDim2.fromOffset(270, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -30, 0, 14), BackgroundTransparency = 1, ZIndex = 5 }, root)
 	autoScale(top, 640, 0.5, 1.1)
@@ -207,6 +235,7 @@ function AvatarUI:open(job: string?)
 	end
 	self.evo = true
 	self.ask.Visible = false
+	self.giftWin.Visible = false
 	self.root.Visible = true
 	ui.gui.Enabled = false -- うしろの ボタンを おせない ように
 	if ui.touch then
@@ -289,6 +318,7 @@ function AvatarUI:select(id: string)
 	self.sel, self.job = id, entry(id).Job or id
 	self.evo = true
 	self.ask.Visible = false
+	self.giftWin.Visible = false
 	self:refresh()
 	self:_dress(true)
 end
@@ -322,6 +352,8 @@ function AvatarUI:refresh()
 	end
 	local b = self.buy
 	Style.icon(b, nil)
+	self.gift.Visible = not e.Job
+	b.Size = UDim2.new(1, e.Job and -28 or -128, 0, 70)
 	self.tog[true].Text = e.Job and "限定" or "進化"
 	if e.Job then
 		if skins[e.Id] then
@@ -375,9 +407,71 @@ function AvatarUI:_action()
 		ui.diamond:open()
 		ui:error("NO_DIAMONDS")
 	else
+		self.giftTo = nil
+		self.askYes.Text = "買う"
 		self.askText.Text = Lang.f("「%s」をダイヤ%dで買いますか？", Lang.t(e.Name), e.Price)
 		self.ask.Visible = true
 	end
+end
+
+-- おなじ サーバーの フレンドを ならべる
+function AvatarUI:_friends()
+	local ui, id = self.ui, self.sel
+	local e: any = entry(id)
+	for _, c in self.giftRows:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	self.giftNote.Text = "探しています…"
+	self.giftWin.Visible = true
+	local tk = {}
+	self.giftTk = tk
+	local res = ui.ctx:giftList(id)
+	if self.giftTk ~= tk or self.sel ~= id then
+		return
+	end
+	local list = res and res.ok and res.list or {}
+	self.giftNote.Text = #list == 0 and "同じサーバーにいるフレンドに贈れます。今は誰もいません" or ""
+	self.giftBtns = {}
+	for i, f in list do
+		local b = button(self.giftRows, "", f.has and GREY or GREEN, { Size = UDim2.new(1, -4, 0, 50), LayoutOrder = i, AutoLocalize = false, ZIndex = 8 })
+		b.Text = f.has and Lang.f("%s（持っている）", f.name) or f.name
+		b.Activated:Connect(function()
+			ui.ctx.fx:play("click")
+			if f.has then
+				self:_say("そのフレンドはもう持っているよ")
+			elseif (tonumber(self:_prof().Diamonds) or 0) < e.Price then
+				self:close()
+				ui.diamond:open()
+				ui:error("NO_DIAMONDS")
+			else
+				self.giftTo = f
+				self.askYes.Text = "贈る"
+				self.askText.Text = Lang.f("%sさんに「%s」をダイヤ%dで贈りますか？", f.name, Lang.t(e.Name), e.Price)
+				self.ask.Visible = true
+			end
+		end)
+		self.giftBtns[i] = b
+	end
+end
+
+function AvatarUI:_give()
+	if self.busy then
+		return
+	end
+	self.busy = true
+	local f = self.giftTo
+	local res = self.ui:_call("giftEvo", self.sel, f.uid)
+	self.busy = false
+	self.giftTo = nil
+	self.ask.Visible, self.giftWin.Visible = false, false
+	if res and res.ok then
+		self:_say(Lang.f("%sさんに贈ったよ！", f.name))
+	elseif self.root.Visible then
+		self:_say("できなかった")
+	end
+	self:refresh()
 end
 
 function AvatarUI:_buy()

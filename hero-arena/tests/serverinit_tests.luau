@@ -136,6 +136,7 @@ do
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end
 -- 管理者の イベント：雨＋クラブ・巨大化・攻撃で コイン
+local DropConfigT = require(game:GetService("ReplicatedStorage").Shared.Config.DropConfig)
 do
 	local own = { UserId = 11694137373, Name = "O", DisplayName = "O" }
 	f.arena = LOBBY
@@ -156,6 +157,31 @@ do
 		local ev = workspace:GetAttribute("HA_Ev_dia")
 		log(a1 and not a2 and not a3 and sent.Drops and sent.Drops[1][2] == "dia" and ev and ev - workspace:GetServerTimeNow() > 25 and "weekly rain good" or "FAIL weekly rain", a1, a2, a3, ev)
 		admins.sendDrops(P)
+	end
+	do -- じぶんの 雨・フレンドへ プレゼント
+		local get0, save0, dirty0, list0, ok0 = data.get, data.save, data.markDirty, admins.isFriend, DropConfigT.ownOk
+		local A = { Diamonds = 350, OwnedEvo = {}, EvoOn = {}, SkinOn = {}, Drop = nil, Coins = 0 }
+		local B = { Diamonds = 0, OwnedEvo = {}, EvoOn = {}, SkinOn = {}, Drop = nil, Coins = 0 }
+		local Q = { UserId = 77, Name = "Q", DisplayName = "Q" }
+		function data:get(x) return x == P and A or x == Q and B or nil end
+		function data:save() end
+		function data:markDirty() end
+		workspace:SetAttribute("HA_Ev_coin", nil); workspace:SetAttribute("HA_Ev_dia", nil)
+		DropConfigT.ownOk = function(t, ends) return t >= ends end -- 時こくに よらず しらべる
+		sent.Drops = nil
+		local r1 = admins.ownRain(P)
+		local by = workspace:GetAttribute("HA_Ev_coinBy")
+		local r2 = admins.ownRain(P)
+		log(r1.ok and A.Diamonds == 320 and by == P.DisplayName and sent.Drops and #sent.Drops > 30 and sent.Notice.args[1] == P.DisplayName and not r2.ok and r2.err == "RAIN_BUSY" and "own rain good" or "FAIL own rain", r1.err, A.Diamonds, by, r2.err)
+		admins.isFriend = function() return false end
+		local g0 = admins.gift(P, "beast", Q)
+		admins.isFriend = function() return true end
+		local g1 = admins.gift(P, "beast", Q)
+		local g2 = admins.gift(P, "beast", Q)
+		log(g0.err == "FRIEND_GONE" and g1.ok and A.Diamonds == 20 and B.OwnedEvo.beast and g2.err == "FRIEND_OWNED" and admins.gift(P, "flame", Q).err == "NO_DIAMONDS" and admins.gift(P, "flame", P).err == "FRIEND_GONE" and "gift good" or "FAIL gift", g0.err, g1.err, A.Diamonds, g2.err)
+		DropConfigT.ownOk, admins.isFriend = ok0, list0
+		data.get, data.save, data.markDirty = get0, save0, dirty0
+		workspace:SetAttribute("HA_Ev_coin", nil); workspace:SetAttribute("HA_Ev_coinBy", nil)
 	end
 	local r2 = admins:run(own, "giant")
 	local big = rig:GetScale()

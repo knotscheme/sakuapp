@@ -451,6 +451,23 @@ if ui then
 			A:select(e.Id)
 			assert(A.job == ((e :: any).Job or e.Id) and A.name.Text ~= "", "select " .. e.Id)
 		end
+		do -- フレンドに おくる
+			local c, sentTo = ui.ctx, nil
+			local g0, g1 = c.giftList, c.giftEvo
+			c.giftList = function() return { ok = true, list = { { uid = "7", name = "Tomo", has = false }, { uid = "8", name = "Aki", has = true } } } end
+			c.giftEvo = function(_, id, uid) sentTo = id .. uid; return { ok = true } end
+			A:select("moon"); assert(not A.gift.Visible, "no gift for pass skin")
+			A:select("flame"); assert(A.gift.Visible, "gift btn")
+			A:_friends()
+			assert(A.giftWin.Visible and #A.giftBtns == 2 and A.giftBtns[1].Text == "Tomo", "friends")
+			A.giftTo = { uid = "7", name = "Tomo" }
+			A:_give()
+			assert(sentTo == "flame7" and not A.giftWin.Visible and not A.ask.Visible and A.giftTo == nil, "gift sent")
+			c.giftList = function() return { ok = true, list = {} } end
+			A:_friends(); assert(A.giftNote.Text ~= "", "nobody")
+			c.giftList, c.giftEvo = g0, g1
+		end
+		assert(string.find(ui.diamond.rainBtn.Text, "30", 1, true), "own rain btn")
 		A:select("beast")
 		if A.model then
 			for _, i in { 1, 2, 3, 4, 5 } do
@@ -2157,7 +2174,7 @@ if cctx then
 		cctx.fx:hit({ pos = Vector3.new(0, 60, 0), job = "galaxy", heavy = false, skin = "heart" }, false)
 	end)
 	try("fx ko skins", function()
-		for _, k in { "fireworks", "meteor", "thunder", "clock", "club", "confetti", "coins", "goo", "ice", "hole", "gem" } do
+		for _, k in { "fireworks", "meteor", "thunder", "clock", "club", "confetti", "sakura", "goo", "ice", "hole", "gem" } do
 			cctx.fx:koSkin(k, Vector3.new(0, 60, 0), Vector3.new(1, 0, 0))
 		end
 	end)
