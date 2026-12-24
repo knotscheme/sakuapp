@@ -204,7 +204,7 @@ if PET then
 	PET.mine, PET.any = A, true
 	PET.start()
 	workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-	for t, k in { [6] = "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end
+	for t, k in { [6] = SEQ[3] or "pet", [8.7] = "hurt", [10] = "ult", [12.3] = "win" } do task.delay(t, PET.act, A, k) end
 	PETV = function(t) return t > 1 and t < 2.4 and 13 or t > 3.4 and t < 4.4 and (AIR == 0 and -11 or 11) or 0 end
 end
 local ids, parts, n, prev = {}, {}, 0, {} :: { any }

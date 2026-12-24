@@ -20,7 +20,7 @@ local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local rnd = math.random
 local SCALE = { lobby = 0.72, lane = 0.6 }
 local FAR = 26 -- これより はなれたら ポンと あらわれる
-local ACT = { win = 2.7, hurt = 0.85, ult = 1.9, pet = 2.3 }
+local ACT = { win = 2.7, hurt = 0.85, ult = 1.9, pet = 2.3, love = 2.5 }
 PetFX.ACT = ACT
 
 -- ペットごとの くらしかた：fly … うかぶ 高さ（rest … じっと して いる とき）、T・hop … 一歩の はやさと 高さ、lie … ねる ときの ふせかた
@@ -178,7 +178,7 @@ function PetFX.add(char: Model): any
 				cd.MaxActivationDistance = 18
 				cd.Parent = parts[n].p
 				cd.MouseClick:Connect(function()
-					PetFX.act(char, "pet")
+					PetFX.act(char, (char:GetAttribute("HA_PetLv") or 1) >= 5 and "love" or "pet") -- なつき度 Lv5 から
 					if PetFX.onPet then
 						PetFX.onPet(char)
 					end
@@ -240,7 +240,7 @@ local function pose(q: any, now: number, dt: number, asleep: boolean): { [string
 	local k, mv, act, at = q.kind, q.mv, q.act, q.at or 0
 	local s, c = math.sin, math.cos
 	local t = now + q.seed
-	local joy = act == "win" or act == "pet"
+	local joy = act == "win" or act == "pet" or act == "love"
 	local howl = act == "ult" and math.clamp((at - 0.25) / 0.25, 0, 1) * math.clamp((1.8 - at) / 0.3, 0, 1) or 0
 	local look = (1 - mv) * (asleep and 0 or 1)
 	local tilt = act == "pet" and s(at * 6.5) * 0.22 or 0
@@ -342,7 +342,7 @@ local function step(q: any, dt: number, now: number): boolean
 	local g = ground(want, feet)
 	local air = g == nil or math.abs((g :: number) - feet) > 7
 	local yawTo = q.yaw
-	local spin, jump, sizeUp, shake = 0, 0, 1, 0
+	local spin, jump, sizeUp, shake, flip = 0, 0, 1, 0, 0
 	local face = "Eyes"
 	local moving = false
 
@@ -388,6 +388,22 @@ local function step(q: any, dt: number, now: number): boolean
 				splash(q, 4, 5)
 			end
 			shake = (1 - u) * 0.12
+		elseif q.act == "love" then
+			-- なついた しぐさ：2かい 宙がえりして、ハートを ふりまく
+			face = "Happy"
+			local n = q.at / (T / 2)
+			local i, f = math.floor(n), n % 1
+			local w = math.clamp((f - 0.12) / 0.62, 0, 1)
+			jump = 4 * 2.3 * w * (1 - w)
+			flip = -math.pi * 2 * w * w * (3 - 2 * w)
+			if i ~= q.beat - 1 and i < 2 then
+				q.beat = i + 1
+				q.sv = -9
+				for j = 1, 6 do
+					local a = j / 6 * math.pi * 2
+					bit(q.kind, "Heart", q.pos + V(math.cos(a) * 0.8, 1.2 * q.k, math.sin(a) * 0.8), V(math.cos(a) * 1.5, 2.4, math.sin(a) * 1.5), 0.4, 1.3, 0, 1)
+				end
+			end
 		else -- pet：なでられて うっとり
 			face = "Happy"
 			q.lean += (math.sin(q.at * 6.5) * (q.kind == "slime" and 0.2 or 0.06) - q.lean) * (1 - math.exp(-14 * dt))
@@ -558,6 +574,9 @@ local function step(q: any, dt: number, now: number): boolean
 	local sc = V(sx, sy, sx) * k
 	local pos = q.pos - V(0, (K.lie or 0) * q.lie * q.k, 0) + V(shake > 0 and math.sin(now * 70) * shake or 0, jump * q.k / 0.6, 0)
 	local cf = CN(pos) * A(0, q.yaw + spin, 0) * A(0, 0, q.lean)
+	if flip ~= 0 then
+		cf = cf * CN(0, 1.1 * q.k, 0) * A(flip, 0, 0) * CN(0, -1.1 * q.k, 0)
+	end
 	local F: { [string]: CFrame } = {}
 	local function frame(name: string): CFrame
 		local t = q.parts[name]

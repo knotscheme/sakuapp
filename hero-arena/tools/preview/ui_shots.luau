@@ -618,6 +618,7 @@ ui.avatar:open("onigiri")
 ui:closeAll()
 ctx.state.profile.Pets = { Own = { slime = true, wolf = true }, On = "slime" }
 ctx.state.coins = 5200
+ctx.state.profile.Pets.Xp = { slime = 75 }
 ui.pet:open()
 --@petegg
 ui:closeAll()
@@ -638,3 +639,27 @@ ui.battle:set(true)
 ui:closeAll()
 ui.battle:set(false)
 ui.setQuestOpen(true)
+--@eggs
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true, wolf = true, bee = true }, On = "slime", Xp = {} }
+ctx.state.profile.Diamonds = 300
+ctx.state.coins = 5200
+ui.pet._choose = function() return false end
+ui.pet:openEggs()
+--@eggpick
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true, bee = true }, On = "slime", Xp = {} }
+ctx.state.profile.Diamonds = 300
+ctx.state.coins = 5200
+ui.pet._choose = nil
+ui.pet:openEggs()
+ui.pet.pick = "dragon"
+ui.pet:refresh()
+--@eggwarm
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true }, On = "slime", Xp = {}, Egg = { Id = "coin", Left = 2 } }
+ui.pet:openEggs()
+--@eggready
+ui:closeAll()
+ctx.state.profile.Pets = { Own = { slime = true }, On = "slime", Xp = {}, Egg = { Id = "star", Left = 0 } }
+ui.pet:openEggs()

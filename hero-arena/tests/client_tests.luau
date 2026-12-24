@@ -2630,13 +2630,38 @@ try("pet window", function()
 		elseif n == "PetEquip" then
 			return { ok = true, profile = { Pets = { Own = { slime = true, wolf = true }, On = x } } }
 		end
+		if n == "PetHatch" then
+			return { ok = true, pet = { id = "dragon", new = true, xp = 0 }, profile = { Pets = { Own = { slime = true, dragon = true }, On = "slime", Xp = {} } } }
+		end
 		return { ok = true }
 	end
+	local PC = require(game:GetService("ReplicatedStorage").Shared.Config.PetConfig)
 	local ok, err = pcall(function()
 		local P = u.pet
 		P:open()
 		assert(P.win.Visible and P.sel == "slime" and P.act.Text == "お留守番にする" and P.cards.wolf.tag.Text == "3000", "open")
-		P:open("dragon"); P:_action(); assert(#sent == 0, "egg pets are not sold")
+		P:open("dragon"); assert(P.act.Text == "たまごを見る" and not P.bond.Visible, "egg pet")
+		P:_action(); assert(#sent == 0 and P.eggView.Visible and P.eggShop.Visible and not P.act.Visible, "opens the eggs")
+		-- 確率・えらぶ 地域
+		P._choose = function() return false end; P:refresh()
+		local cc, sc = P.eggCards.coin, P.eggCards.star
+		assert(cc.head.Text == "出る確率" and cc.rows[3].pct.Text == "15%" and sc.rows[1].pct.Text == "35%", "odds")
+		P._choose = function() return true end; P:refresh()
+		assert(cc.rows[3].pct.Text == "15%" and sc.head.Text == "中身を選べる" and sc.rows[1].pct.Text == "選ぶ", "choose")
+		st.profile.Diamonds = 100
+		P:_buyEgg(PC.egg("star")); assert(#sent == 0 and not P.eggSure, "must choose")
+		P.pick = "bee"; P:_buyEgg(PC.egg("star")); assert(#sent == 0 and P.eggSure == "star", "egg asks first")
+		P:_buyEgg(PC.egg("star")); assert(table.remove(sent) == "PetEgg:star", "egg bought")
+		P:_buyEgg(PC.egg("coin")); P:_buyEgg(PC.egg("coin")); assert(table.remove(sent) == "PetEgg:coin", "coin egg"); st.coins = 3200
+		-- あたためて いる → かえす
+		st.profile.Pets.Egg = { Id = "coin", Left = 2 }; P:refresh()
+		assert(P.warm.Visible and not P.eggShop.Visible and P.warmBar.Visible and not P.warmBtn.Visible and not P.dot.Visible, "warming")
+		st.profile.Pets.Egg.Left = 0; P:refresh()
+		assert(P.warmBtn.Visible and P.dot.Visible, "ready")
+		P:_hatch()
+		assert(sent[1] == "PetHatch:nil" and P.born and P.warmBtn.Text == "OK" and st.profile.Pets.Own.dragon and not P.dot.Visible, "hatched")
+		P:open("dragon"); assert(not P.eggView.Visible and P.act.Visible and P.bond.Visible and P.act.Text == "連れていく", "back")
+		table.clear(sent)
 		P:open("fire"); P:_action(); assert(#sent == 0 and not P.sure, "too expensive")
 		P:open("wolf"); P:_action(); assert(#sent == 0 and P.sure, "asks first")
 		P:_action(); assert(sent[1] == "PetBuy:wolf" and st.profile.Pets.On == "wolf" and st.coins == 200, "bought")
@@ -2650,6 +2675,7 @@ try("pet window", function()
 		for _, d in require(game:GetService("ReplicatedStorage").Shared.Config.PetConfig).List do assert(require(game:GetService("ReplicatedStorage").Shared.Art).Pet[d.Id], d.Id .. " art") end
 	end)
 	__fakeNet.invoke, st.profile, st.coins = inv, keep, coins
+	u.pet._choose = nil
 	assert(ok, err)
 end)
 try("dark covers reach the screen edges", function()
@@ -2709,7 +2735,7 @@ try("pet follows its owner", function()
 	assert(q.parts.Happy.p.Transparency == 0 and q.parts.Eyes.p.Transparency == 1, "happy face")
 	run(3)
 	assert(q.parts.Happy.p.Transparency == 1 and q.act == nil, "back to normal")
-	for _, k in { "hurt", "ult", "win" } do P.act(m, k); run(3); assert(q.act == nil and math.abs(q.s) < 0.2, k) end
+	for _, k in { "hurt", "ult", "win", "love" } do P.act(m, k); run(3); assert(q.act == nil and math.abs(q.s) < 0.2, k) end
 	-- 足場が ない ときは あわで うかぶ・遠くへ ワープしたら すぐ 来る
 	P.lane = true
 	root.CFrame = CFrame.new(3000, 160, 0); run(1)
@@ -2728,7 +2754,7 @@ try("pet follows its owner", function()
 		assert((root.Position - q.pos).Magnitude < 12, kind .. " keeps up " .. (root.Position - q.pos).Magnitude)
 		run(1.5)
 		assert((root.Position - q.pos).Magnitude < 7, kind .. " comes back")
-		for _, k in { "pet", "hurt", "ult", "win" } do
+		for _, k in { "pet", "hurt", "ult", "win", "love" } do
 			P.act(m, k); run(0.6)
 			for n, t in q.parts do assert((t.p.Position - q.pos).Magnitude < 6, kind .. " " .. n .. " is off in " .. k) end
 			run(2.5); assert(q.act == nil, kind .. k)

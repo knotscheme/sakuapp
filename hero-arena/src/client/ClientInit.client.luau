@@ -245,6 +245,7 @@ function ctx:claimDaily(id: string)
 end
 
 -- ちょうはつ・スタンプ
+ctx.PetConfig = require(Shared:WaitForChild("Config"):WaitForChild("PetConfig"))
 ctx.Mastery = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local function playEmote(model: Model?, id: string, job: string?)
 	local e = EmoteConfig.get(id)
@@ -677,6 +678,19 @@ function ctx:petBuy(id: string)
 	end
 	return res
 end
+function ctx:petEgg(id: string, pick: string)
+	local res = net:invoke("PetEgg", id, pick)
+	if res and res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+function ctx:petHatch()
+	return net:invoke("PetHatch") -- 絵が かえってから 画面が profile を 入れる
+end
+function ctx:applyPets(p: any)
+	applyProfile(p)
+end
 function ctx:setPets(on: boolean)
 	if ctx.state.profile and ctx.state.profile.Settings then
 		ctx.state.profile.Settings.Pets = on
@@ -978,6 +992,41 @@ ctx.pet = require(Controllers:WaitForChild("PetFX"))
 ctx.pet.mine = player.Character
 player.CharacterAdded:Connect(function(c)
 	ctx.pet.mine = c
+end)
+ctx.pet.onPet = function(c)
+	local s = ctx.state.profile and ctx.state.profile.Pets
+	if c ~= player.Character or not s or ctx.petRubFull then
+		return
+	end
+	task.spawn(function()
+		local res = net:invoke("PetStroke")
+		if res and res.ok then
+			applyProfile(res.profile)
+		elseif res and not res.err then
+			ctx.petRubFull = true -- きょうは もう ふえない（1時間 したら また きく）
+			task.delay(3600, function()
+				ctx.petRubFull = nil
+			end)
+		end
+	end)
+end
+net:on("PetUp", function(info: any)
+	if typeof(info) ~= "table" then
+		return
+	end
+	local d = ctx.PetConfig.get(info.id)
+	if d and info.lv then
+		task.delay(1.2, function() -- ロビーに もどった ところ
+			ctx.fx:play("cheer", 1.3, 0.6)
+			ui:notice(Lang.f(info.lv == ctx.PetConfig.Gesture and "%sのなつき度が Lv.%d！ 新しいしぐさを覚えた" or "%sのなつき度が Lv.%d に上がった！", Lang.t(d.Name), info.lv), Art.Pet[d.Id])
+		end)
+	end
+	if info.ready then
+		task.delay(d and info.lv and 3.9 or 1.2, function()
+			ctx.fx:play("cheer", 1.4, 0.6)
+			ui:notice("たまごがかえりそう！ ペット画面を見てみよう", Art.Pet.egg)
+		end)
+	end
 end)
 ctx.pet.start()
 

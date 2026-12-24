@@ -12,6 +12,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%d分 ・ コインかせぎ,,,%d min · Coin rush,%d min · Monedas,%d min · Moedas,%d mnt · Kumpul koin,%d분 · 코인 모으기,%d分・賺金幣,%d分・赚金币,%d นาที · เก็บเหรียญ,%d min · Pièces,%d Min · Münzen,%d мин · Монеты,%d dk · Jeton topla
 ,%d分間 スライムをたおしまくる！,,,Defeat slimes for %d minutes!,¡Derrota slimes durante %d minutos!,Derrote slimes por %d minutos!,Kalahkan slime selama %d menit!,%d분 동안 슬라임을 마구 쓰러뜨려라!,%d分鐘內狂打史萊姆！,%d分钟内狂打史莱姆！,ปราบสไลม์ให้เพียบใน %d นาที!,Bats des slimes pendant %d minutes !,Besiege %d Minuten lang Schleime!,Побеждай слизней %d минуты!,%d dakika boyunca balçıkları yen!
 ,%d日目,,,Day %d,Día %d,Dia %d,Hari %d,%d일차,第%d天,第%d天,วันที่ %d,Jour %d,Tag %d,День %d,%d. Gün
+,%d試合でかえる,,,Hatches in %d matches,Eclosiona en %d partidas,Choca em %d partidas,Menetas dalam %d laga,%d경기 후 부화,%d場比賽後孵化,%d场比赛后孵化,ฟักใน %d แมตช์,Éclot en %d matchs,Schlüpft in %d Matches,Вылупится через %d матчей,%d maçta çatlar
 ,%d試合で参加賞,,,Play %d matches,Play %d matches,Play %d matches,Play %d matches,%d경기 참가상,%d場參加獎,%d场参与奖,เล่น %d แมตช์,Play %d matches,Play %d matches,За %d матчей,Play %d matches
 ,%s  ステージ %s,,,%s  Stage %s,%s  Fase %s,%s  Fase %s,%s  Tahap %s,%s  스테이지 %s,%s  第%s關,%s  第%s关,%s  ด่าน %s,%s  Niveau %s,%s  Stufe %s,%s  Этап %s,%s  Aşama %s
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
@@ -35,6 +36,9 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sさんに「%s」をダイヤ%dで贈りますか？,,,"Send %s ""%s"" for %d diamonds?","¿Regalar a %s ""%s"" por %d diamantes?","Dar a %s ""%s"" por %d diamantes?","Kirim ke %s ""%s"" seharga %d berlian?",%s님에게 「%s」을(를) 다이아 %d개로 선물할까요?,要送%s「%s」嗎？（%d鑽石）,要送%s「%s」吗？（%d钻石）,"ส่งให้ %s: ""%s"" ด้วยเพชร %d?",Offrir à %s « %s » pour %d diamants ?,"%s ""%s"" für %d Diamanten schenken?",Подарить %s «%s» за %d алмазов?,"%s için ""%s"" %d elmasa gönderilsin mi?"
 ,%sさんに贈ったよ！,,,Sent to %s!,¡Enviado a %s!,Enviado para %s!,Terkirim ke %s!,%s님에게 선물했어요!,已送給%s！,已送给%s！,ส่งให้ %s แล้ว!,Envoyé à %s !,An %s geschickt!,Подарено: %s!,%s kişisine gönderildi!
 ,%sさんの雨,,,%s's rain,Lluvia de %s,Chuva de %s,Hujan dari %s,%s님의 비,%s的雨,%s的雨,ฝนของ %s,Pluie de %s,Regen von %s,Дождь от %s,%s yağmuru
+,%sの なつき度 +%d,,,%s: Bond +%d,%s: vínculo +%d,%s: vínculo +%d,%s: keakraban +%d,%s 친밀도 +%d,%s 親密度 +%d,%s 亲密度 +%d,%s ความสนิท +%d,%s : lien +%d,%s: Bindung +%d,%s: дружба +%d,%s: bağ +%d
+,%sのなつき度が Lv.%d に上がった！,,,%s's bond reached Lv.%d!,¡%s subió a vínculo Lv.%d!,%s subiu para vínculo Lv.%d!,Keakraban %s naik ke Lv.%d!,%s의 친밀도가 Lv.%d로 올랐다!,%s的親密度升到 Lv.%d！,%s的亲密度升到 Lv.%d！,ความสนิทกับ %s ถึง Lv.%d!,%s : lien au niveau %d !,%s: Bindung jetzt Lv.%d!,%s: дружба выросла до Lv.%d!,%s bağı Lv.%d oldu!
+,%sのなつき度が Lv.%d！ 新しいしぐさを覚えた,,,%s's bond is Lv.%d! It learned a new trick,¡%s: vínculo Lv.%d! Aprendió un gesto nuevo,%s: vínculo Lv.%d! Aprendeu um gesto novo,Keakraban %s Lv.%d! Belajar gerakan baru,%s 친밀도 Lv.%d! 새 몸짓을 배웠어요,%s的親密度 Lv.%d！學會了新動作,%s的亲密度 Lv.%d！学会了新动作,ความสนิทกับ %s ถึง Lv.%d! ได้ท่าทางใหม่,%s : lien niveau %d ! Nouveau geste appris,%s: Bindung Lv.%d! Neue Geste gelernt,%s: дружба Lv.%d! Выучен новый трюк,%s bağı Lv.%d! Yeni bir hareket öğrendi
 ,%sのアバター,,,Avatar for %s,Avatar de %s,Avatar de %s,Avatar untuk %s,%s 아바타,%s的造型,%s的造型,อวาตาร์ของ %s,Avatar pour %s,Avatar für %s,Аватар для %s,%s avatarı
 ,%sの熟練度 +%d,,,%s mastery +%d,Maestría de %s +%d,Maestria de %s +%d,Penguasaan %s +%d,%s 숙련도 +%d,%s熟練度 +%d,%s熟练度 +%d,ความชำนาญ %s +%d,Maîtrise %s +%d,%s-Meisterschaft +%d,Мастерство «%s» +%d,%s ustalığı +%d
 ,%sの熟練度が Lv.%d に上がった！,,,%s mastery is now Lv.%d!,¡Maestría de %s: Lv.%d!,Maestria de %s: Lv.%d!,Penguasaan %s naik ke Lv.%d!,%s 숙련도가 Lv.%d로 올랐다!,%s熟練度升到 Lv.%d！,%s熟练度升到 Lv.%d！,ความชำนาญ %s ขึ้นเป็น Lv.%d!,Maîtrise %s : Lv.%d !,%s-Meisterschaft: Lv.%d!,Мастерство «%s»: Lv.%d!,%s ustalığı Lv.%d oldu!
@@ -286,6 +290,7 @@ S … Drop through platforms",,,,,,,,,,,
 ,KO花火,,,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks
 ,K・右クリック … 必殺（連打で3段）,,,K / Right click … Special (3 steps),,,,,,,,,,,
 ,Lv.%dでもらえるよ,,,You get this at Lv.%d,Lo consigues en Lv.%d,Você ganha no Lv.%d,Didapat di Lv.%d,Lv.%d에 받을 수 있어요,Lv.%d時可以領取,Lv.%d时可以领取,ได้รับที่ Lv.%d,À obtenir au Lv.%d,Gibt es ab Lv.%d,Доступно на Lv.%d,Lv.%d'de alırsın
+,Lv.5で新しいしぐさ・強さは同じ,,,New trick at Lv.5. Same strength,Gesto nuevo en Lv.5. Misma fuerza,Gesto novo no Lv.5. Mesma força,Gerakan baru di Lv.5. Kekuatan sama,Lv.5에 새 몸짓 · 강함은 같아요,Lv.5學會新動作・強度相同,Lv.5学会新动作・强度相同,Lv.5 ได้ท่าทางใหม่ พลังเท่าเดิม,Nouveau geste au Nv.5. Même force,Neue Geste ab Lv.5. Gleiche Stärke,Новый трюк на Lv.5. Сила та же,Lv.5'te yeni hareket. Güç aynı
 ,MAXになったら L / Q で奥義！,,,"At MAX, press L / Q for your Ultimate!",,,,,,,,,,,
 ,MAXになると奥義ボタンが光る,,,At MAX the Ultimate button glows,,,,,,,,,,,
 ,NPCあり,,,With NPCs,,,,,,,,,,,
@@ -422,6 +427,7 @@ Boş"
 ,【ロック使い】,,,【Rock User】,,,,,,,,,,,
 ,あちち！ のびて よけちゃえ～！,,,"Hot, hot! I'll stretch out of the way!",,,,,,,,,,,
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
+,あと %d試合でかえる,,,%d matches to go,Faltan %d partidas,Faltam %d partidas,%d laga lagi,앞으로 %d경기,還差%d場孵化,还差%d场孵化,อีก %d แมตช์,Encore %d matchs,Noch %d Matches,Осталось матчей: %d,%d maç kaldı
 ,あと%d日,,,%d days left,Quedan %d días,Faltam %d dias,Sisa %d hari,%d일 남음,剩餘%d天,剩余%d天,เหลือ %d วัน,%d jours restants,Noch %d Tage,Осталось дней: %d,%d gün kaldı
 ,あと%d秒待ってね,,,Wait %d more seconds,Wait %d more seconds,Wait %d more seconds,Wait %d more seconds,%d초 기다려 주세요,請再等%d秒,请再等%d秒,รออีก %d วินาที,Wait %d more seconds,Wait %d more seconds,Подожди ещё %d с,Wait %d more seconds
 ,あと%d試合で参加賞,,,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d경기 더 하면 참가상,再%d場可得參加獎,再%d场可得参与奖,อีก %d แมตช์รับรางวัลร่วมสนุก,%d more matches for the reward,%d more matches for the reward,Ещё матчей до награды: %d,%d more matches for the reward
@@ -461,6 +467,7 @@ Boş"
 ,いなずまスライド,,,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide
 ,いばら スピン,,,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin
 ,いばらの輪,,,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring
+,いまのたまごがかえってからね,,,Hatch your current egg first,Primero abre tu huevo actual,Primeiro choque o ovo atual,Tetaskan telur sekarang dulu,지금 알이 부화한 뒤에 할 수 있어요,請先等現在的蛋孵化,请先等现在的蛋孵化,รอไข่ใบนี้ฟักก่อนนะ,Attends d'abord l'œuf actuel,Erst das jetzige Ei ausbrüten,Сначала дождись текущего яйца,Önce şimdiki yumurta çatlasın
 ,いん石,,,Meteors,Meteoritos,Meteoros,Meteor,운석,隕石,陨石,อุกกาบาต,Météorites,Meteoriten,Метеориты,Göktaşları
 ,いん石なんか おれの岩ではじき返す！,,,I'll knock meteors right back with my rocks!,,,,,,,,,,,
 ,いん石の雨,,,Meteor Shower,,,,,,,,,,,
@@ -487,6 +494,7 @@ Boş"
 ,お正月まで%d日,,,New Year in %d days,Año Nuevo en %d días,Ano Novo em %d dias,Tahun Baru %d hari lagi,새해까지 %d일,距離新年%d天,距离新年%d天,อีก %d วันถึงปีใหม่,Nouvel An dans %d j,Neujahr in %d Tagen,До Нового года: %d дн.,Yeni yıla %d gün
 ,お正月イベント,,,New Year event,Evento de Año Nuevo,Evento de Ano Novo,Event Tahun Baru,새해 이벤트,新年活動,新年活动,กิจกรรมปีใหม่,Événement du Nouvel An,Neujahrs-Event,Новогоднее событие,Yeni Yıl etkinliği
 ,お留守番にする,,,Leave home,Dejar en casa,Deixar em casa,Tinggalkan,집 보게 하기,讓牠看家,让它看家,ให้เฝ้าบ้าน,Laisser ici,Daheim lassen,Оставить дома,Evde bırak
+,かえす,,,Hatch,Eclosionar,Chocar,Tetaskan,부화,孵化,孵化,ฟักไข่,Faire éclore,Ausbrüten,Открыть,Çatlat
 ,かかってこい,,,Bring it on,,,,,,,,,,,
 ,かけらの矢,,,Shard Arrow,Shard Arrow,Shard Arrow,Shard Arrow,파편 화살,碎片箭,碎片箭,ศรเศษกระจก,Shard Arrow,Shard Arrow,Стрела-осколок,Shard Arrow
 ,かけらは あと二つ。…だれかが見ている。,,,Two shards left. …Someone is watching.,,,,,,,,,,,
@@ -565,6 +573,7 @@ Lobiye dönersin"
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
 ,この風、炎が大きくなりすぎる！ 止めてくれ！,,,This wind is making my flames too big! Make it stop!,,,,,,,,,,,
 ,こばち,,,Little Bee,Abejita,Abelhinha,Lebah Kecil,꼬마 벌,小蜜蜂,小蜜蜂,ผึ้งน้อย,Petite abeille,Bienchen,Пчёлка,Minik Arı
+,これにする,,,Selected,Elegido,Escolhido,Dipilih,선택됨,已選擇,已选择,เลือกแล้ว,Choisi,Gewählt,Выбрано,Seçildi
 ,これにする！,,,Choose!,¡Elegir!,Escolher!,Pilih ini!,이걸로!,就選這個！,就选这个！,เลือกตัวนี้!,Choisir !,Wählen!,Выбрать!,Seç!
 ,これは守るための毒。あなたのような人には さわらせないわ。,,,This poison exists to protect. The likes of you will never touch it.,,,,,,,,,,,
 ,こわせ！ 門番のかわりなど いくらでも作れる！,,,Smash it! I can make as many gatekeepers as I like!,,,,,,,,,,,
@@ -629,8 +638,10 @@ Lobiye dönersin"
 ,たつまきアッパー,,,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper
 ,たつまきキック,,,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick
 ,たまご,,,Egg,Huevo,Ovo,Telur,알,蛋,蛋,ไข่,Œuf,Ei,Яйцо,Yumurta
-,たまごはもうすぐ登場するよ！,,,Eggs are coming soon!,¡Los huevos llegarán pronto!,Os ovos chegam em breve!,Telur segera hadir!,알이 곧 등장해요!,蛋即將登場！,蛋即将登场！,ไข่กำลังจะมาเร็วๆ นี้!,Les œufs arrivent bientôt !,Eier kommen bald!,Яйца скоро появятся!,Yumurtalar çok yakında!
-,たまごは準備中,,,Eggs coming soon,Huevos pronto,Ovos em breve,Telur segera hadir,알 준비 중,蛋準備中,蛋准备中,ไข่เร็วๆ นี้,Œufs bientôt,Eier bald,Яйца скоро,Yumurtalar yakında
+,たまご あと%d,,,Egg: %d left,Huevo: %d más,Ovo: faltam %d,Telur: %d lagi,알 %d경기 남음,蛋 還差%d場,蛋 还差%d场,ไข่ อีก %d,Œuf : %d restants,Ei: noch %d,Яйцо: ещё %d,Yumurta: %d kaldı
+,たまごがかえりそう！ ペット画面を見てみよう,,,Your egg is ready! Check the Pets screen,¡Tu huevo está listo! Mira Mascotas,Seu ovo está pronto! Veja em Pets,Telurmu siap! Buka layar Peliharaan,알이 부화하려 해요! 펫 화면을 확인하세요,蛋要孵化了！快看寵物畫面,蛋要孵化了！快看宠物画面,ไข่พร้อมฟักแล้ว! ดูที่หน้าสัตว์เลี้ยง,Ton œuf est prêt ! Va voir Familiers,Dein Ei ist bereit! Schau bei Haustiere,Яйцо готово! Загляни к питомцам,Yumurtan hazır! Evcil ekranına bak
+,たまごがかえる！,,,Egg is ready!,¡Huevo listo!,Ovo pronto!,Telur siap menetas!,알이 부화해요!,蛋要孵化了！,蛋要孵化了！,ไข่พร้อมฟัก!,L'œuf est prêt !,Ei ist bereit!,Яйцо готово!,Yumurta hazır!
+,たまごを見る,,,See eggs,Ver huevos,Ver ovos,Lihat telur,알 보기,查看蛋,查看蛋,ดูไข่,Voir les œufs,Eier ansehen,К яйцам,Yumurtalara bak
 ,ため岩パンチ,,,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch
 ,だめ！ これはみんなの未来なの！,,,No! This is everyone's future!,,,,,,,,,,,
 ,だれの兵器にもならない。逃げるんだ、この力で！,,,I'm nobody's weapon. I'll break out with this power!,No soy el arma de nadie. ¡Escaparé con este poder!,Não sou arma de ninguém. Vou fugir com este poder!,Aku bukan senjata siapa pun. Kabur dengan kekuatan ini!,누구의 병기도 되지 않아. 이 힘으로 달아나자!,我不是任何人的兵器。用這股力量逃出去！,我不是任何人的兵器。用这股力量逃出去！,ข้าไม่ใช่อาวุธของใคร หนีไปด้วยพลังนี้!,Je ne suis l'arme de personne. Je m'évade avec ce pouvoir !,Ich bin niemandes Waffe. Mit dieser Kraft breche ich aus!,Я ничьё не оружие. Вырвусь этой силой!,Kimsenin silahı değilim. Bu güçle kaçacağım!
@@ -665,6 +676,8 @@ Lobiye dönersin"
 ,なし,,,None,Ninguno,Nenhum,Tidak ada,없음,無,无,ไม่มี,Aucun,Keins,Нет,Yok
 ,なぜ動ける！？ 時間を止める実験は かんぺきなはずだ！,,,How can you move!? The time-stop experiment was supposed to be perfect!,,,,,,,,,,,
 ,なぞの機械ミュータント,,,A mysterious machine mutant,,,,,,,,,,,
+,なつき度 Lv.%d,,,Bond Lv.%d,Vínculo Lv.%d,Vínculo Lv.%d,Keakraban Lv.%d,친밀도 Lv.%d,親密度 Lv.%d,亲密度 Lv.%d,ความสนิท Lv.%d,Lien Nv.%d,Bindung Lv.%d,Дружба Lv.%d,Bağ Lv.%d
+,なつき度 Lv.%d（最大）,,,Bond Lv.%d (MAX),Vínculo Lv.%d (máx.),Vínculo Lv.%d (máx.),Keakraban Lv.%d (maks),친밀도 Lv.%d (최대),親密度 Lv.%d（最高）,亲密度 Lv.%d（最高）,ความสนิท Lv.%d (สูงสุด),Lien Nv.%d (max),Bindung Lv.%d (max),Дружба Lv.%d (макс.),Bağ Lv.%d (en üst)
 ,なら おれが明かりになるさ！,,,Then I'll be the light!,,,,,,,,,,,
 ,なら その前に こおらせるだけよ。,,,Then I'll just freeze you first.,,,,,,,,,,,
 ,なら もっと大きい星を落とそうか！,,,Then how about an even bigger star!,,,,,,,,,,,
@@ -712,6 +725,7 @@ Lobiye dönersin"
 ,ひろった %d,,,Found %d,Recogidas %d,Coletadas %d,Didapat %d,주운 %d,撿到 %d,捡到 %d,เก็บได้ %d,Ramassées %d,Gesammelt %d,Собрано %d,Toplanan %d
 ,びよーん パンチ,,,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch
 ,ふう、落ち着いた。いい風だな、ありがとう！,,,"Phew, I've calmed down. Nice wind, thanks!",,,,,,,,,,,
+,ふしぎなたまご,,,Mystery Egg,Huevo misterioso,Ovo misterioso,Telur Misterius,신비한 알,神秘蛋,神秘蛋,ไข่ปริศนา,Œuf mystère,Rätsel-Ei,Загадочное яйцо,Gizemli Yumurta
 ,ふつう,,,Normal,Normal,Normal,Normal,보통,一般,普通,ปกติ,Normal,Normal,Обычно,Normal
 ,ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！,,,Launches harder than normal attacks. Finish off foes with high %!,,,,,,,,,,,
 ,ふまない。守りに来たんだ。,,,I won't step on it. I came to protect it.,,,,,,,,,,,
@@ -742,6 +756,7 @@ Lobiye dönersin"
 ,また明日,,,See you tomorrow,Hasta mañana,Até amanhã,Sampai besok,내일 또 만나요,明天見,明天见,แล้วเจอกันพรุ่งนี้,À demain,Bis morgen,До завтра,Yarın görüşürüz
 ,また来年,,,See you next year,Hasta el próximo año,Até o ano que vem,Sampai tahun depan,내년에 또 만나요,明年見,明年见,เจอกันปีหน้า,À l'année prochaine,Bis nächstes Jahr,До следующего года,Gelecek yıl görüşürüz
 ,まだ,,,Locked,Bloqueado,Bloqueado,Terkunci,잠김,未解鎖,未解锁,ยังไม่ปลดล็อก,Verrouillé,Gesperrt,Закрыто,Kilitli
+,まだいない仲間が必ず出る,,,Always a friend you don't have yet,Siempre sale un amigo nuevo,Sempre sai um amigo novo,Pasti teman yang belum ada,아직 없는 친구가 반드시 나와요,必定出現還沒有的夥伴,必定出现还没有的伙伴,ได้เพื่อนที่ยังไม่มีแน่นอน,Toujours un ami que tu n'as pas,Immer ein neuer Freund,Всегда новый друг,Her zaman yeni bir dost
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだチームがないよ。最初のチームを作ろう！,,,No teams yet. Create the first one!,Aún no hay equipos. ¡Crea el primero!,Ainda não há equipes. Crie a primeira!,Belum ada tim. Buat yang pertama!,아직 팀이 없어. 첫 팀을 만들자!,還沒有隊伍，來建立第一個吧！,还没有队伍，来创建第一个吧！,ยังไม่มีทีม มาสร้างทีมแรกกัน!,Pas encore d'équipe. Crée la première !,Noch keine Teams. Gründe das erste!,Команд ещё нет. Создай первую!,Henüz takım yok. İlkini sen kur!
 ,まだ今日の報酬が残っているよ,,,You still have rewarded runs today,Aún te quedan premios hoy,Você ainda tem prêmios hoje,Hadiah hari ini masih ada,오늘 보상이 아직 남아 있어요,今天的獎勵次數還有剩,今天的奖励次数还有剩,วันนี้ยังมีรางวัลเหลืออยู่,Il te reste des récompenses aujourd'hui,Du hast heute noch Belohnungen übrig,На сегодня ещё есть награды,Bugün hâlâ ödül hakkın var
@@ -776,6 +791,7 @@ Lobiye dönersin"
 ,もう10連（%d）,,,x10 again (%d),x10 otra vez (%d),x10 de novo (%d),x10 lagi (%d),10연 한 번 더 (%d),再來10抽（%d）,再来10抽（%d）,x10 อีกครั้ง (%d),x10 encore (%d),Nochmal x10 (%d),Ещё x10 (%d),Tekrar x10 (%d)
 ,もう1回,,,Again,,,,,,,,,,,
 ,もう1回（%d）,,,x1 again (%d),x1 otra vez (%d),x1 de novo (%d),x1 lagi (%d),1회 더 (%d),再來1抽（%d）,再来1抽（%d）,x1 อีกครั้ง (%d),x1 encore (%d),Nochmal x1 (%d),Ещё x1 (%d),Tekrar x1 (%d)
+,もうすぐ生まれそう！,,,It's about to hatch!,¡Está por nacer!,Está quase nascendo!,Sebentar lagi menetas!,곧 태어날 것 같아요!,快要孵化了！,快要孵化了！,ใกล้ฟักแล้ว!,Il va éclore !,Gleich schlüpft es!,Вот-вот вылупится!,Çatlamak üzere!
 ,もうチームに入っているよ,,,You're already on a team,Ya estás en un equipo,Você já está em uma equipe,Kamu sudah di dalam tim,이미 팀에 들어가 있어,你已經加入隊伍了,你已经加入队伍了,คุณอยู่ในทีมแล้ว,Tu es déjà dans une équipe,Du bist schon in einem Team,Ты уже в команде,Zaten bir takımdasın
 ,もう一度,,,Retry,Reintentar,De novo,Ulangi,다시 도전,再來一次,再来一次,อีกครั้ง,Rejouer,Nochmal,Ещё раз,Tekrar
 ,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
@@ -1459,6 +1475,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,下を長おしして、ガード！,,,Hold down to guard!,¡Mantén abajo para cubrirte!,Segure para baixo para defender!,Tahan bawah untuk bertahan!,아래를 길게 눌러 가드!,長按下進行防禦！,长按下进行防御！,กดลงค้างเพื่อป้องกัน!,Maintiens bas pour te protéger !,Halte unten zum Blocken!,Удерживай вниз для защиты!,Korunmak için aşağıyı basılı tut!
 ,下段攻撃,,,Low attack,Ataque bajo,Ataque baixo,Serangan bawah,하단 공격,下段攻擊,下段攻击,โจมตีล่าง,Attaque basse,Tiefer Angriff,Нижняя атака,Alçak saldırı
 ,与えたダメージ,,,Damage dealt,Daño infligido,Dano causado,Kerusakan diberikan,입힌 피해,造成傷害,造成伤害,ดาเมจที่ทำได้,Dégâts infligés,Verursachter Schaden,Нанесённый урон,Verilen hasar
+,中身を選べる,,,Choose who's inside,Elige quién sale,Escolha quem sai,Pilih isinya,내용을 고를 수 있어요,可選擇內容,可选择内容,เลือกตัวข้างในได้,Choisis qui en sort,Wähle den Inhalt,"Выбери, кто внутри",İçindekini seç
+,中身を選んでね,,,Choose who's inside first,Elige quién saldrá,Escolha quem vai sair,Pilih isinya dulu,내용을 골라 주세요,請先選擇內容,请先选择内容,เลือกตัวข้างในก่อนนะ,Choisis d'abord qui en sort,Wähle erst den Inhalt,"Сначала выбери, кто внутри",Önce içindekini seç
 ,九尾さまは月の力で千年の眠りからさめた。もうおそい！,,,The moon's power woke the Nine-Tails from a thousand-year sleep. You're too late!,,,,,,,,,,,
 ,九尾の黒狐,,,Nine-Tailed Black Fox,Zorro negro de nueve colas,Raposa negra de nove caudas,Rubah Hitam Ekor Sembilan,구미호 흑여우,九尾黑狐,九尾黑狐,จิ้งจอกดำเก้าหาง,Renard noir à neuf queues,Neunschwänziger Schwarzfuchs,Девятихвостая чёрная лиса,Dokuz Kuyruklu Kara Tilki
 ,二人がかりか。では、こちらも本気の刀をぬこう。,,,Two against one? Then I'll draw my blade in earnest.,,,,,,,,,,,
@@ -1537,6 +1555,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,入室ずみ,,,In your room,En tu sala,Na sua sala,Di ruanganmu,입장함,已進房,已进房,อยู่ในห้องแล้ว,Dans ta salle,In deinem Raum,В вашей комнате,Odanda
 ,全サーバー,,,All servers,All servers,All servers,All servers,모든 서버,所有伺服器,所有服务器,ทุกเซิร์ฟเวอร์,All servers,All servers,Все серверы,All servers
 ,全員変身,,,All transformed,Todos transformados,Todos transformados,Semua berubah,전원 변신,全員變身,全员变身,แปลงร่างทุกคน,Tous transformés,Alle verwandelt,Все в форме,Herkes dönüşmüş
+,全部そろった！,,,You have them all!,¡Los tienes todos!,Você tem todos!,Sudah lengkap!,모두 모았어요!,全部集齊了！,全部集齐了！,ครบทุกตัวแล้ว!,Tu les as tous !,Alle gesammelt!,Все собраны!,Hepsi tamam!
 ,全開放をプレゼント,,,Gift everything,Gift everything,Gift everything,Gift everything,전체 해금 선물,贈送全部解鎖,赠送全部解锁,ให้ปลดล็อกทั้งหมด,Gift everything,Gift everything,Подарить всё,Gift everything
 ,冷たい風…上に氷の部屋があるみたい。,,,A cold breeze… there must be an ice room above.,,,,,,,,,,,
 ,冷たい風がふいてくる…冷とう室だ。,,,A cold wind is blowing… it's the freezer room.,,,,,,,,,,,
@@ -1545,6 +1564,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,冷とう室に戻れ！ おまえは ただの冷ぞう係だ！,,,Back to the freezer! You're just the refrigerator!,,,,,,,,,,,
 ,冷とう室の外へ,,,Out of the Freezer,,,,,,,,,,,
 ,冷とう室を出たのは初めて。外は こんなに広いのね。,,,My first time out of the freezer. The world is so big.,,,,,,,,,,,
+,出る確率,,,Chances,Probabilidad,Chances,Peluang,확률,出現機率,出现概率,โอกาสออก,Probabilités,Chancen,Шансы,Çıkma şansı
 ,出口はこの先の温室だ！,,,The exit is through the greenhouse ahead!,,,,,,,,,,,
 ,分身たちの夜会,,,Party of Doubles,,,,,,,,,,,
 ,分身スピン,,,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin
@@ -1588,6 +1608,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
 ,受け取り済み,,,Claimed,Recibido,Recebido,Sudah diambil,받음,已領取,已领取,รับแล้ว,Reçu,Erhalten,Получено,Alındı
 ,同じサーバーにいるフレンドに贈れます。今は誰もいません,,,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,같은 서버의 친구에게 선물할 수 있어요. 지금은 없어요,可送給同一伺服器的好友，目前沒有人,可送给同一服务器的好友，目前没有人,ส่งให้เพื่อนในเซิร์ฟเวอร์เดียวกันได้ ตอนนี้ไม่มีใคร,You can gift friends in the same server. None here now,You can gift friends in the same server. None here now,Можно дарить друзьям на этом сервере. Сейчас никого нет,You can gift friends in the same server. None here now
+,同じ仲間が出たら なつき度 +%d,,,Same friend again: Bond +%d,Si se repite: vínculo +%d,Se repetir: vínculo +%d,Jika sama: keakraban +%d,같은 친구가 나오면 친밀도 +%d,重複夥伴：親密度 +%d,重复伙伴：亲密度 +%d,ถ้าซ้ำ ความสนิท +%d,Si déjà obtenu : lien +%d,Doppelt: Bindung +%d,Повтор: дружба +%d,Aynısı çıkarsa: bağ +%d
 ,同じ向きにすばやく2回で、ダッシュ！,,,Tap the same way twice to dash!,¡Toca 2 veces la misma dirección para correr!,Toque 2 vezes na mesma direção para correr!,Tekan arah sama 2 kali untuk lari cepat!,"같은 방향을 빠르게 2번, 대시!",同方向快按2次衝刺！,同方向快按2次冲刺！,กดทิศเดิมเร็ว ๆ 2 ครั้งเพื่อพุ่ง!,Deux fois la même direction pour foncer !,Zweimal in dieselbe Richtung: Sprint!,Дважды в одну сторону — рывок!,Aynı yöne hızlıca 2 kez: koş!
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
@@ -1824,6 +1845,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星くずが回るガチャ限定オーラ,,,Gacha-only aura of swirling stardust,,,,,,,,,,,
 ,星くずの目ざめ,,,Stardust Awakening,,,,,,,,,,,
 ,星と影,,,Star and Shadow,,,,,,,,,,,
+,星のたまご,,,Star Egg,Huevo estelar,Ovo estelar,Telur Bintang,별의 알,星星蛋,星星蛋,ไข่ดวงดาว,Œuf étoilé,Sternen-Ei,Звёздное яйцо,Yıldız Yumurtası
 ,星の光で照らしてやる！,,,I'll light it up with starlight!,,,,,,,,,,,
 ,星の光の前に、ヌルが待っている。,,,Null is waiting before the starlight.,,,,,,,,,,,
 ,星の高さまで,,,As High as the Stars,,,,,,,,,,,
@@ -2211,6 +2233,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,遊び方,,,How to play,Cómo jugar,Como jogar,Cara bermain,플레이 방법,玩法,玩法,วิธีเล่น,Comment jouer,Spielanleitung,Как играть,Nasıl oynanır
 ,遊んだ回数,,,Plays,Partidas,Partidas,Main,플레이,遊玩次數,游玩次数,จำนวนรอบ,Parties,Runden,Игр,Oyun
 ,遠距離,,,Ranged,A distancia,À distância,Jarak jauh,원거리,遠距離,远程,ระยะไกล,À distance,Fernkampf,Дальний бой,Uzak menzil
+,選ぶ,,,Choose,Elegir,Escolher,Pilih,선택,選擇,选择,เลือก,Choisir,Wählen,Выбрать,Seç
 ,部屋,,,Rooms,Salas,Salas,Ruang,방,房間,房间,ห้อง,Salles,Räume,Комнаты,Odalar
 ,部屋に入った！「準備OK」を押してね,,,"You joined the room! Press ""Ready""",¡Entraste! Pulsa «Listo»,"Você entrou! Toque em ""Pronto""","Kamu masuk! Tekan ""Siap""",방에 들어왔어요! '준비 OK'를 눌러요,進入房間了！請按「準備OK」,进入房间了！请按“准备OK”,"เข้าห้องแล้ว! กด ""พร้อม""",Tu es dans le salon ! Appuie sur « Prêt »,Du bist drin! Drück „Bereit“,Ты в комнате! Нажми «Готов»,"Odaya girdin! ""Hazır""a bas"
 ,部屋をぬける,,,Leave room,Salir de la sala,Sair da sala,Keluar ruang,방 나가기,離開房間,离开房间,ออกจากห้อง,Quitter la salle,Raum verlassen,Покинуть комнату,Odadan çık

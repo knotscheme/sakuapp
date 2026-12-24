@@ -140,6 +140,20 @@ local function passGain(plr: Player, p: any, n: number)
 		net:fire(plr, "PassUp", { gain = n, from = a, to = b })
 	end
 end
+-- ペット：試合の あと、なつき度と たまごを すすめる
+local function petPlayed(plr: Player)
+	local p = data:get(plr)
+	if not p then
+		return
+	end
+	local r = PetConfig.played(p)
+	data:markDirty(plr)
+	PetConfig.wear(plr.Character, p)
+	net:fire(plr, "ProfileChanged", { Pets = p.Pets })
+	if r.lv or r.ready then
+		net:fire(plr, "PetUp", r)
+	end
+end
 -- はじめての道を すすめて、本人に 知らせる
 local function guide(plr: Player, kind: string): boolean
 	local p = data:get(plr)
@@ -248,6 +262,11 @@ match = MatchService.new({
 		end
 	end,
 	onFinish = function(m)
+		if not m.practice then
+			for _, plr in m.humans do
+				task.spawn(petPlayed, plr)
+			end
+		end
 		if not m.story and not m.farm then
 			for _, list in { m.humans, m.gone } do
 				for _, plr in list do
@@ -1266,6 +1285,10 @@ local function onPlayerAdded(plr: Player)
 		local sid = tostring(seasonReward.season)
 		net:fire(plr, "Notice", { fmt = "シーズン %s 終了！ %s の報酬 +%d コイン", args = { string.sub(sid, 1, 4) .. "/" .. string.sub(sid, 5), seasonReward.name, seasonReward.coins } })
 	end
+	-- ランダムの 有料アイテムを 売れるか（たまごの 画面が 見る）
+	task.spawn(function()
+		plr:SetAttribute("HA_EggPick", products:randomLimited(plr))
+	end)
 	-- ゲームパス（見た目）を しらべる
 	task.spawn(function()
 		passes:check(plr)
@@ -1965,6 +1988,55 @@ net:on("PetBuy", function(plr, id: string)
 	data:markDirty(plr)
 	PetConfig.wear(plr.Character, p)
 	return { ok = true, profile = { Pets = p.Pets, Coins = p.Coins } }
+end)
+local petRng = Random.new()
+net:on("PetEgg", function(plr, id: string, pick: string)
+	local limited = products:randomLimited(plr) -- まつ ことが あるので 先に
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = PetConfig.buyEgg(p, id, pick, limited)
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	task.spawn(function()
+		data:save(plr)
+	end)
+	return { ok = true, profile = { Pets = p.Pets, Coins = p.Coins, Diamonds = p.Diamonds } }
+end)
+net:on("PetHatch", function(plr)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, r = PetConfig.hatch(p, petRng:NextNumber())
+	if not ok then
+		return { ok = false, err = r }
+	end
+	data:markDirty(plr)
+	task.spawn(function()
+		data:save(plr)
+	end)
+	PetConfig.wear(plr.Character, p)
+	return { ok = true, pet = r, profile = { Pets = p.Pets } }
+end)
+net:on("PetStroke", function(plr)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, a, b = PetConfig.stroke(p, GachaConfig.day(os.time()))
+	if not ok then
+		return { ok = false }
+	end
+	data:markDirty(plr)
+	if b and a and b > a then
+		PetConfig.wear(plr.Character, p)
+		net:fire(plr, "PetUp", { id = p.Pets.On, lv = b })
+	end
+	return { ok = true, profile = { Pets = p.Pets } }
 end)
 net:on("SetPets", function(plr, on: boolean)
 	local p = data:get(plr)

@@ -2082,12 +2082,35 @@ KO 桜吹雪 || KO Sakura Storm
 連れていく || Take along
 もう一度押して決定 || Tap again to confirm
 %dコインで仲間に || Adopt for %d coins
-たまごは準備中 || Eggs coming soon
 %sが仲間になった！ || %s joined you!
-たまごはもうすぐ登場するよ！ || Eggs are coming soon!
 対戦 || Battle
 モードを選ぶ || Choose a mode
 部屋を作ってみんなと戦う || Make a room and fight others
 キャラごとの物語とボス戦 || Each hero's story and boss
 みんなで今日のボスに挑戦 || Take on today's boss together
 技とコンボを試す || Try moves and combos
+ふしぎなたまご || Mystery Egg
+星のたまご || Star Egg
+%d試合でかえる || Hatches in %d matches
+あと %d試合でかえる || %d matches to go
+たまご あと%d || Egg: %d left
+たまごがかえる！ || Egg is ready!
+たまごを見る || See eggs
+まだいない仲間が必ず出る || Always a friend you don't have yet
+同じ仲間が出たら なつき度 +%d || Same friend again: Bond +%d
+出る確率 || Chances
+中身を選べる || Choose who's inside
+中身を選んでね || Choose who's inside first
+これにする || Selected
+全部そろった！ || You have them all!
+もうすぐ生まれそう！ || It's about to hatch!
+かえす || Hatch
+いまのたまごがかえってからね || Hatch your current egg first
+たまごがかえりそう！ ペット画面を見てみよう || Your egg is ready! Check the Pets screen
+なつき度 Lv.%d || Bond Lv.%d
+なつき度 Lv.%d（最大） || Bond Lv.%d (MAX)
+%sの なつき度 +%d || %s: Bond +%d
+%sのなつき度が Lv.%d に上がった！ || %s's bond reached Lv.%d!
+%sのなつき度が Lv.%d！ 新しいしぐさを覚えた || %s's bond is Lv.%d! It learned a new trick
+Lv.5で新しいしぐさ・強さは同じ || New trick at Lv.5. Same strength
+選ぶ || Choose

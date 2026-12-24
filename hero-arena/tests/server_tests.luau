@@ -983,6 +983,65 @@ do -- ペット：もちもの・コイン・つれて いく
 	check("pets saved", q.Pets.On == "" and q.Pets.Own.wolf == true and q.Settings.Pets == false)
 	local bad: any = DataService.migrate({ Pets = { Own = { dragon = 1, zzz = true }, On = "dragon" } })
 	check("pets broken save", bad.Pets.On == "slime" and bad.Pets.Own.dragon == nil and bad.Pets.Own.zzz == nil and bad.Pets.Own.slime == true)
+	-- なつき度
+	local z: any = DataService.migrate({ Coins = 9000 })
+	z.Diamonds = 250
+	check("bond need", PC.level(0) == 1 and PC.level(19) == 1 and PC.level(20) == 2 and PC.level(550) == 10 and PC.level(9999) == 10 and PC.ratio(10) == 0.5 and PC.ratio(550) == 1)
+	local r = PC.played(z)
+	check("bond play", z.Pets.Xp.slime == 10 and r.lv == nil and r.ready == nil)
+	r = PC.played(z)
+	check("bond level", r.lv == 2 and r.id == "slime")
+	for _ = 1, 5 do check("bond stroke", (PC.stroke(z, 100)) == true) end
+	check("bond stroke limit", (PC.stroke(z, 100)) == false and z.Pets.Xp.slime == 30 and (PC.stroke(z, 101)) == true)
+	PC.equip(z, "")
+	PC.played(z)
+	check("bond at home", z.Pets.Xp.slime == 32 and (PC.stroke(z, 102)) == false)
+	-- たまご
+	for _, e in PC.Eggs do
+		local sum = 0
+		for id, w in e.Weight do sum += w; assert(PC.get(id).How == "egg", id) end
+		check("egg odds 100 " .. e.Id, sum == 100)
+	end
+	check("egg not ready", PC.hatch(z, 0) == false)
+	check("egg buy", PC.buyEgg(z, "coin", "", true) == true and z.Coins == 6500 and z.Pets.Egg.Left == 5 and z.Pets.Egg.Pick == nil)
+	check("egg one at a time", PC.buyEgg(z, "star", "", false) == false and z.Diamonds == 250)
+	for i = 1, 5 do r = PC.played(z); check("egg ready " .. i, (r.ready == true) == (i == 5)) end
+	check("egg saved", DataService.migrate({ Pets = z.Pets }).Pets.Egg.Left == 0 and PC.played(z).ready == nil)
+	local ok, h = PC.hatch(z, 0.9999)
+	check("egg hatch", ok and h.id == "dragon" and h.new and z.Pets.Own.dragon == true and z.Pets.Egg == nil and PC.hatch(z, 0) == false)
+	-- ダイヤの たまご：もって いない ペットだけ。えらぶ 地域では 中身を えらばないと 買えない
+	local star = PC.egg("star")
+	local od = PC.odds(star, z.Pets.Own)
+	check("star new only", #od == 2 and od[1].Pct == 50 and od[2].Pct == 50)
+	check("star must choose", PC.buyEgg(z, "star", "", true) == false and PC.buyEgg(z, "star", "dragon", true) == false and PC.buyEgg(z, "star", "wolf", true) == false and z.Diamonds == 250)
+	check("star no pick elsewhere", PC.buyEgg(z, "star", "bee", false) == false and z.Diamonds == 250)
+	check("star chosen", PC.buyEgg(z, "star", "rabbit", true) == true and z.Diamonds == 150 and z.Pets.Egg.Pick == "rabbit")
+	for _ = 1, 3 do PC.played(z) end
+	ok, h = PC.hatch(z, 0)
+	check("star gives the pick", ok and h.id == "rabbit" and h.new)
+	check("star random", PC.buyEgg(z, "star", "", false) == true)
+	for _ = 1, 3 do PC.played(z) end
+	ok, h = PC.hatch(z, 0.5)
+	check("star last one", ok and h.id == "bee" and h.new and z.Diamonds == 50)
+	z.Diamonds = 500
+	check("star sold out", PC.buyEgg(z, "star", "", false) == false and z.Diamonds == 500)
+	check("coin egg again", PC.buyEgg(z, "coin", "", false) == true)
+	for _ = 1, 5 do PC.played(z) end
+	ok, h = PC.hatch(z, 0)
+	check("same pet gives bond", ok and h.id == "bee" and not h.new and z.Pets.Xp.bee == 60)
+	z.Coins, z.Diamonds = 10, 10
+	check("egg no money", PC.buyEgg(z, "coin", "", false) == false and PC.buyEgg(z, "zzz", "", false) == false and z.Pets.Egg == nil)
+	local n = { bee = 0, rabbit = 0, dragon = 0 }
+	local rng = Random.new(7)
+	for _ = 1, 4000 do
+		local t: any = { Pets = PC.defaultState() }
+		t.Pets.Egg = { Id = "coin", Left = 0 }
+		local _, g = PC.hatch(t, rng:NextNumber())
+		n[g.id] += 1
+	end
+	check("egg odds as shown", math.abs(n.bee / 40 - 45) < 3 and math.abs(n.rabbit / 40 - 40) < 3 and math.abs(n.dragon / 40 - 15) < 3)
+	local bd: any = DataService.migrate({ Pets = { Egg = { Id = "zzz", Left = 1 }, Xp = { slime = 1e9, zzz = 4, wolf = "a" }, Rub = -4 } })
+	check("egg broken save", bd.Pets.Egg == nil and bd.Pets.Xp.slime == 550 and bd.Pets.Xp.zzz == nil and bd.Pets.Xp.wolf == 0 and bd.Pets.Rub == 0)
 	local m = Instance.new("Model")
 	PC.wear(m, p)
 	check("pets worn none", m:GetAttribute("HA_Pet") == nil)
