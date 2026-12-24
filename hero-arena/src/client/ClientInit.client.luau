@@ -186,8 +186,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?, giant: boolean?, hazards: boolean?)
-	if call("RoomCreate", id, stageId, max, bots, diff, team, items, giant, hazards).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?, items: boolean?, giant: boolean?, hazards: boolean?, twist: boolean?)
+	if call("RoomCreate", id, stageId, max, bots, diff, team, items, giant, hazards, twist).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -237,9 +237,16 @@ function ctx:claimDaily(id: string)
 end
 
 -- ちょうはつ・スタンプ
-local function playEmote(model: Model?, id: string)
+ctx.Mastery = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
+local function playEmote(model: Model?, id: string, job: string?)
 	local e = EmoteConfig.get(id)
 	if not e or not model then
+		return
+	end
+	if e.Pose == "sig" then
+		Pose.show(model, "sig", job, EmoteConfig.time(e), function(n: string, p: number?, v: number?)
+			ctx.fx:play(n, p, v)
+		end)
 		return
 	end
 	Pose.emote(model, e.Pose or "flex", EmoteConfig.TauntTime, true)
@@ -252,15 +259,19 @@ function ctx:emote(id: string)
 	if not e then
 		return
 	end
+	if e.Pose == "sig" and not ctx.Mastery.canPose((ctx.state.profile or {}).Mastery or { XP = {} }, ctx.state.job) then
+		ui:notice(Lang.f("専用ポーズは、使っているタイプの熟練度Lv.%dで使えるよ", ctx.Mastery.PoseLevel), Art.UI.ic.medal)
+		return
+	end
 	local fc = ctx.fighter
 	local now = os.clock()
 	if fc.frozen or now < fc.busyUntil or now < fc.stunUntil then
 		return
 	end
-	fc.busyUntil = now + EmoteConfig.TauntTime
+	fc.busyUntil = now + EmoteConfig.time(e)
 	local res = net:invoke("DoEmote", id)
 	if res.ok then
-		playEmote(player.Character, id)
+		playEmote(player.Character, id, ctx.state.job)
 	else
 		fc.busyUntil = 0
 	end
@@ -268,7 +279,7 @@ end
 
 net:on("Emote", function(info: any)
 	if typeof(info) == "table" then
-		playEmote(ctx.cam:modelOf(info.id), tostring(info.emote))
+		playEmote(ctx.cam:modelOf(info.id), tostring(info.emote), info.job)
 	end
 end)
 
@@ -465,6 +476,12 @@ function ctx:farmJoin(on: boolean)
 		ui:notice("スライム・ラッシュの仲間を待っています…", Art.Icon.coin)
 	end
 	return res
+end
+
+-- チーム
+ctx.myId = myId
+function ctx:clan(name: string, ...)
+	return net:invoke(name, ...)
 end
 
 -- ランキング（自分の BP・上位10人）
@@ -998,6 +1015,7 @@ do
 end
 
 net:on("Swing", function(info: any)
+	ctx.replay:event("swing", info)
 	local m = ctx.cam:modelOf(info.id)
 	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
 	-- タメ はじめ（ほかの 人）
@@ -1029,6 +1047,7 @@ net:on("AirJumpFx", function(info: any)
 end)
 
 net:on("HitFx", function(info: any)
+	ctx.replay:event("hit", info)
 	ctx.fx:hit(info, info.victim == myId or info.attacker == myId)
 	-- 手ごたえ：当てた人は 一瞬 止まる、当たった人は 白く 光る
 	local hs = Pose.stopOf(info.fx, info.heavy == true)
@@ -1116,6 +1135,7 @@ end)
 
 net:on("KO", function(info: any)
 	info.mine = info.id == myId or info.by == myId -- かんけいない 人には ひかえめに
+	ctx.replay:onKO(info)
 	ctx.fx:ko(info, ctx.cam.blast)
 	ui:feedKO(info)
 	if info.id == myId then
@@ -1158,6 +1178,45 @@ net:on("Respawn", function(info: any)
 	end
 end)
 
+-- 決着リプレイ
+do
+	local rep = require(Controllers:WaitForChild("Replay")).new(ctx, ui)
+	ctx.replay = rep
+	game:GetService("RunService").Heartbeat:Connect(function()
+		if ui.mode == "match" and not ui.practice.on then
+			rep:record(ctx.state.fighters or {}, function(id: number)
+				return ctx.cam:modelOf(id)
+			end, os.clock())
+		end
+	end)
+end
+-- けっかを 出す（KO で きまった ときは さきに リプレイ）
+local function withReplay(info: any, show: () -> ())
+	local rep = ctx.replay
+	if typeof(info) ~= "table" or info.why ~= "last" or info.quit or typeof(info.raid) == "table" or typeof(info.farm) == "table" then
+		rep:clear()
+		show()
+		return
+	end
+	if ui.hud then
+		ui.hud.Visible = false
+	end
+	if ui.touch then
+		ui.touch.Enabled = false
+	end
+	ui:setSpectate(false)
+	local done = false
+	local function go()
+		if not done then
+			done = true
+			show()
+		end
+	end
+	if not pcall(rep.play, rep, ctx.cam.blast, go) then
+		go()
+	end
+end
+
 local tutorNext = false -- はじめての ストーリー1（れんしゅうの 案内つき）
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
@@ -1190,6 +1249,9 @@ net:on("MatchState", function(info: any)
 		if typeof(info.giant) == "table" then
 			local mine = info.giant.id == myId
 			ui:notice(mine and "あなたが巨大ミュータント！ 時間切れまで生きのこれば勝ち" or Lang.f("%sが巨大ミュータント！ 3人で力を合わせてHPを0にしよう", tostring(info.giant.name)), Art.UI.ic.vs)
+		elseif info.twist then
+			local tw = require(Shared.Config.TwistConfig).get(info.twist)
+			ui:notice(tw and Lang.f("今日のルール：%s　%s", Lang.t(tw.Name), Lang.t(tw.Desc)) or "", Art.UI.ic.star)
 		elseif info.teams then
 			ui:notice("2対2！ 味方には攻撃が当たらないよ", Art.UI.ic.vs)
 		end
@@ -1373,12 +1435,14 @@ task.spawn(function()
 end)
 net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
-	if typeof(info) == "table" and typeof(info.story) == "table" then
-		-- ストーリーは 専用の けっか画面を すぐ 出す
-		ui:storyResult(info.story, info)
-	else
-		ui:showResults(info)
-	end
+	withReplay(info, function()
+		if typeof(info) == "table" and typeof(info.story) == "table" then
+			-- ストーリーは 専用の けっか画面を すぐ 出す
+			ui:storyResult(info.story, info)
+		else
+			ui:showResults(info)
+		end
+	end)
 	task.delay(GameConfig.Match.ResultsTime, function()
 		if ui.mode == "lobby" then
 			ctx.fx:playBgm("lobby")

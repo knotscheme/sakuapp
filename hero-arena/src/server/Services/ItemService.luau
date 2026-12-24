@@ -1,6 +1,7 @@
 --!strict
 -- 対戦中の アイテム：おとす・ひろう・ききめ。ぜんぶ サーバーが きめる（画面は 見せるだけ）
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local TwistConfig = require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig"))
 local ItemConfig = require(Shared:WaitForChild("Config"):WaitForChild("ItemConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
@@ -93,7 +94,7 @@ function ItemService:_state(m: any): any
 		local now = self.clock()
 		local len = math.max(0, m.endsAt - now)
 		local R = ItemConfig.RainbowAt
-		s = { list = {}, nextAt = now + ItemConfig.First, rainbowAt = now + len * self.rng:NextNumber(R[1], R[2]) }
+		s = { list = {}, nextAt = now + (m.twist == "item" and TwistConfig.Item.First or ItemConfig.First), rainbowAt = now + len * self.rng:NextNumber(R[1], R[2]) }
 		self.state[m] = s
 	end
 	return s
@@ -244,8 +245,9 @@ function ItemService:_step(m: any, now: number)
 		end
 	end
 	if now >= s.nextAt then
-		s.nextAt = now + ItemConfig.Every
-		if n < ItemConfig.Max and #who > 0 then
+		local lots = m.twist == "item" and TwistConfig.Item or nil -- 今日のルール「アイテム大量」
+		s.nextAt = now + (lots and lots.Every or ItemConfig.Every)
+		if n < (lots and lots.Max or ItemConfig.Max) and #who > 0 then
 			self:drop(m, ItemConfig.pick(self.rng:NextNumber()))
 		end
 	end

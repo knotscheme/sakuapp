@@ -5,6 +5,7 @@ local WeekConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeekConfi
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
 local Style = require(script.Parent:WaitForChild("Style"))
+local ClanUI = require(script.Parent:WaitForChild("ClanUI"))
 
 local rgb, new, corner, stroke, label, image, button = Style.rgb, Style.new, Style.corner, Style.stroke, Style.label, Style.image, Style.button
 local INK, YELLOW, JP2, EN, GREEN = Style.INK, Style.YELLOW, Style.JP2, Style.EN, Style.GREEN
@@ -19,11 +20,14 @@ function WeekUI.new(ui: any, body: Frame, season: Frame)
 	local self: any = setmetatable({ ui = ui, season = season, queue = {} }, WeekUI)
 	-- タブ
 	self.tabs = {}
-	for i, t in { "今週", "今シーズン" } do
-		local b = Style.roundButton(body, t, rgb(60, 45, 90), { Size = UDim2.new(0.5, -5, 0, 34), Position = UDim2.new(i == 1 and 0 or 0.5, i == 1 and 0 or 5, 0, 0), ZIndex = 43 })
+	for i, t in { "今週", "チーム", "今シーズン" } do
+		local b = Style.roundButton(body, t, rgb(60, 45, 90), { Size = UDim2.new(1 / 3, -6, 0, 34), Position = UDim2.new((i - 1) / 3, (i - 1) * 3, 0, 0), ZIndex = 43 })
 		b.Activated:Connect(function()
 			ui.ctx.fx:play("click")
 			self:tab(i)
+			if i == 2 then
+				self.clan:open()
+			end
 		end)
 		self.tabs[i] = b
 	end
@@ -66,6 +70,8 @@ function WeekUI.new(ui: any, body: Frame, season: Frame)
 	new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingLeft = UDim.new(0, 3), PaddingRight = UDim.new(0, 8) }, list)
 	self.list = list
 	self.empty = label(list, { Size = UDim2.new(1, 0, 0, 40), Text = "", Font = JP2, LayoutOrder = 0, ZIndex = 43 })
+	self.clanPane = new("Frame", { Name = "Clan", Size = UDim2.new(1, 0, 1, -42), Position = UDim2.fromOffset(0, 42), BackgroundTransparency = 1, Visible = false, ZIndex = 41 }, body)
+	self.clan = ClanUI.new(ui, self.clanPane)
 	self:tab(1)
 	self:_buildResult()
 	return self
@@ -73,7 +79,8 @@ end
 
 function WeekUI:tab(i: number)
 	self.pane.Visible = i == 1
-	self.season.Visible = i == 2
+	self.clanPane.Visible = i == 2
+	self.season.Visible = i == 3
 	for k, b in self.tabs do
 		b.BackgroundColor3 = k == i and rgb(214, 150, 30) or rgb(60, 45, 90)
 	end

@@ -16,6 +16,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
 ,%s %s  合計 %.1f%%,,,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  합계 %.1f%%,%s %s  合計 %.1f%%,%s %s  合计 %.1f%%,%s %s  รวม %.1f%%,%s %s  Total %.1f%%,%s %s  Gesamt %.1f%%,%s %s  Всего %.1f%%,%s %s  Toplam %.1f%%
 ,%s から招待！,,,%s invited you!,¡%s te invita!,%s convidou você!,%s mengundangmu!,%s님이 초대했어요!,%s 邀請你！,%s 邀请你！,%s ชวนคุณ!,%s t'invite !,%s lädt dich ein!,%s приглашает!,%s seni davet etti!
+,%s が %s をKO！,,,%s KO'd %s!,¡%s dejó KO a %s!,%s nocauteou %s!,%s meng-KO %s!,%s 님이 %s 님을 KO!,%s 把 %s KO了！,%s 把 %s KO了！,%s น็อก %s!,%s met K.O. %s !,%s hat %s K.o. geschlagen!,%s отправляет в нокаут: %s!,"%s, %s oyuncusunu nakavt etti!"
 ,%s で解放！,,,Unlock: %s,Desbloqueo: %s,Desbloqueio: %s,Buka: %s,해금: %s,解鎖：%s,解锁：%s,ปลดล็อก: %s,Déblocage : %s,Freischalten: %s,Открыть: %s,Kilidi aç: %s
 ,%s に変異！,,,Mutated into %s!,¡Mutaste a %s!,Você virou %s!,Bermutasi menjadi %s!,%s(으)로 변이!,變異成%s！,变异成%s！,กลายพันธุ์เป็น %s!,Muté en %s !,Zu %s mutiert!,Мутация: %s!,%s olarak mutasyona uğradın!
 ,%s の提供割合（確率）,,,%s drop rates,Probabilidades: %s,Probabilidades: %s,Peluang %s,%s 확률,%s 的機率,%s 的概率,อัตราการออกของ %s,Taux : %s,Chancen: %s,Шансы: %s,%s oranları
@@ -423,6 +424,7 @@ Boş"
 ,あと%d日,,,%d days left,Quedan %d días,Faltam %d dias,Sisa %d hari,%d일 남음,剩餘%d天,剩余%d天,เหลือ %d วัน,%d jours restants,Noch %d Tage,Осталось дней: %d,%d gün kaldı
 ,あと%d秒待ってね,,,Wait %d more seconds,Wait %d more seconds,Wait %d more seconds,Wait %d more seconds,%d초 기다려 주세요,請再等%d秒,请再等%d秒,รออีก %d วินาที,Wait %d more seconds,Wait %d more seconds,Подожди ещё %d с,Wait %d more seconds
 ,あと%d試合で参加賞,,,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d경기 더 하면 참가상,再%d場可得參加獎,再%d场可得参与奖,อีก %d แมตช์รับรางวัลร่วมสนุก,%d more matches for the reward,%d more matches for the reward,Ещё матчей до награды: %d,%d more matches for the reward
+,あと%d試合で報酬の対象,,,%d more matches for rewards,%d combates más para premios,Mais %d partidas para prêmios,%d match lagi untuk hadiah,%d경기 더 하면 보상 대상,再打%d場可獲獎勵,再打%d场可获奖励,อีก %d แมตช์รับรางวัลได้,Encore %d matchs pour les prix,Noch %d Kämpfe bis zur Belohnung,Ещё %d боёв до наград,Ödül için %d maç daha
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
 ,あと1人必要！「招待」で友だちをよぼう,,,"Need 1 more! Tap ""Invite"" to call a friend",¡Falta 1! Pulsa «Invitar» para llamar a un amigo,"Falta 1! Toque em ""Convidar"" para chamar um amigo","Kurang 1! Tekan ""Undang"" untuk memanggil teman",1명 더 필요해요! '초대'로 친구를 불러요,還差1人！按「邀請」叫朋友來,还差1人！按“邀请”叫朋友来,"ขาดอีก 1 คน! กด ""ชวน"" เรียกเพื่อน",Il manque 1 joueur ! Appuie sur « Inviter »,Noch 1 fehlt! Tippe auf „Einladen“,Нужен ещё 1! Нажми «Пригласить»,"1 kişi daha lazım! ""Davet""e bas"
 ,あと1分ある。わたしには じゅうぶんだ。,,,There's still one minute left. That's plenty for me.,,,,,,,,,,,
@@ -456,6 +458,7 @@ Boş"
 ,いん石,,,Meteors,Meteoritos,Meteoros,Meteor,운석,隕石,陨石,อุกกาบาต,Météorites,Meteoriten,Метеориты,Göktaşları
 ,いん石なんか おれの岩ではじき返す！,,,I'll knock meteors right back with my rocks!,,,,,,,,,,,
 ,いん石の雨,,,Meteor Shower,,,,,,,,,,,
+,うまくつながらなかったよ。少し待ってもう一度試してね,,,Connection failed. Please try again shortly,Falló la conexión. Inténtalo de nuevo en un momento,Falha na conexão. Tente de novo em instantes,Gagal terhubung. Coba lagi sebentar,연결에 실패했어. 잠시 후 다시 시도해 줘,連線失敗，請稍後再試,连接失败，请稍后再试,เชื่อมต่อไม่ได้ รอสักครู่แล้วลองใหม่,Échec de la connexion. Réessaie dans un instant,Verbindung fehlgeschlagen. Versuch es gleich noch mal,Нет связи. Попробуй чуть позже,Bağlantı kurulamadı. Biraz sonra tekrar dene
 ,うるせえ！ 祭りは今夜なんだ。力ずくで通る！,,,Quiet! The festival is tonight. I'm forcing my way through!,,,,,,,,,,,
 ,えーん,,,Waah,,,,,,,,,,,
 ,おしい！ もう一度挑戦しよう,,,So close! Try again,,,,,,,,,,,
@@ -525,6 +528,8 @@ Retour au hall","Diese Stufe zählt nicht als geschafft.
 Zurück in die Lobby","Этап не будет пройден.
 Вернёшься в лобби","Bu aşama geçilmiş sayılmaz.
 Lobiye dönersin"
+,このチームには入れないよ,,,You can't join this team,No puedes unirte a este equipo,Você não pode entrar nesta equipe,Kamu tidak bisa masuk tim ini,이 팀에는 들어갈 수 없어,無法加入這個隊伍,无法加入这个队伍,เข้าทีมนี้ไม่ได้,Tu ne peux pas rejoindre cette équipe,Du kannst diesem Team nicht beitreten,В эту команду нельзя вступить,Bu takıma katılamazsın
+,このチームは満員だよ,,,This team is full,Este equipo está lleno,Esta equipe está cheia,Tim ini sudah penuh,이 팀은 가득 찼어,這個隊伍已滿,这个队伍已满,ทีมนี้เต็มแล้ว,Cette équipe est complète,Dieses Team ist voll,Команда заполнена,Bu takım dolu
 ,この上が天守…月の光がもれている。,,,The keep is just above… moonlight is spilling out.,,,,,,,,,,,
 ,この先はヌル研究所の本部だ。ふき飛ばしてやる！,,,Null Lab HQ is ahead. I'll blow you away!,,,,,,,,,,,
 ,この力…にげるなら今だ！,,,This power… now's my chance to escape!,,,,,,,,,,,
@@ -571,6 +576,7 @@ Lobiye dönersin"
 ,すべるろうか,,,The Slippery Hallway,,,,,,,,,,,
 ,ずっと奥からゴゴゴ…と音がする。,,,A rumbling sound comes from deep inside…,,,,,,,,,,,
 ,せんぷうげり,,,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick
+,そのコードのチームは見つからないよ,,,No team found with that code,No hay ningún equipo con ese código,Nenhuma equipe com esse código,Tim dengan kode itu tidak ditemukan,그 코드의 팀을 찾을 수 없어,找不到這個代碼的隊伍,找不到这个代码的队伍,ไม่พบทีมจากรหัสนี้,Aucune équipe avec ce code,Kein Team mit diesem Code,Команда с таким кодом не найдена,Bu kodla takım bulunamadı
 ,そのコードは使えないよ,,,That code doesn't work,,,,,,,,,,,
 ,そのステージはないよ,,,That stage doesn't exist,,,,,,,,,,,
 ,そのチームはいっぱいです,,,That team is full,Ese equipo está lleno,Esse time está cheio,Tim itu penuh,그 팀은 가득 찼어요,該隊已滿,该队已满,ทีมนั้นเต็มแล้ว,Cette équipe est complète,Das Team ist voll,Команда заполнена,O takım dolu
@@ -580,6 +586,7 @@ Lobiye dönersin"
 ,その人は今、試合中だよ,,,That player is in a match,Ese jugador está en un combate,Esse jogador está em uma partida,Pemain itu sedang bertanding,그 사람은 지금 경기 중이에요,那個人正在比賽,那个人正在比赛,คนนั้นกำลังแข่งอยู่,Ce joueur est en match,Der Spieler ist im Kampf,Этот игрок в бою,O oyuncu şu an maçta
 ,その力は だれのものでもない！,,,That power belongs to no one!,,,,,,,,,,,
 ,その名前の人が見つからないよ,,,No user with that name,No user with that name,No user with that name,No user with that name,그 이름의 사람을 찾을 수 없어요,找不到這個名字的人,找不到这个名字的人,ไม่พบผู้ใช้ชื่อนี้,No user with that name,No user with that name,Пользователь не найден,No user with that name
+,その名前は使えないよ。別の名前にしてね,,,That name can't be used. Try another,Ese nombre no se puede usar. Prueba otro,Esse nome não pode ser usado. Tente outro,Nama itu tidak bisa dipakai. Coba yang lain,그 이름은 쓸 수 없어. 다른 이름으로 해 줘,這個名字無法使用，請換一個,这个名字无法使用，请换一个,ใช้ชื่อนี้ไม่ได้ ลองชื่ออื่น,Ce nom n'est pas autorisé. Essaie autre chose,Dieser Name geht nicht. Nimm einen anderen,Это название нельзя использовать. Выбери другое,Bu ad kullanılamaz. Başka bir ad dene
 ,その種、ぼくのおやつにする～！,,,That seed is my snack!,,,,,,,,,,,
 ,その種をよこせ！ 最強の植物兵器に育ててやる！,,,Hand over that seed! I'll grow it into the ultimate plant weapon!,,,,,,,,,,,
 ,その部屋には まだだれもいないよ,,,Nobody is in that room yet,,,,,,,,,,,
@@ -686,6 +693,7 @@ Lobiye dönersin"
 ,また来年,,,See you next year,Hasta el próximo año,Até o ano que vem,Sampai tahun depan,내년에 또 만나요,明年見,明年见,เจอกันปีหน้า,À l'année prochaine,Bis nächstes Jahr,До следующего года,Gelecek yıl görüşürüz
 ,まだ,,,Locked,Bloqueado,Bloqueado,Terkunci,잠김,未解鎖,未解锁,ยังไม่ปลดล็อก,Verrouillé,Gesperrt,Закрыто,Kilitli
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
+,まだチームがないよ。最初のチームを作ろう！,,,No teams yet. Create the first one!,Aún no hay equipos. ¡Crea el primero!,Ainda não há equipes. Crie a primeira!,Belum ada tim. Buat yang pertama!,아직 팀이 없어. 첫 팀을 만들자!,還沒有隊伍，來建立第一個吧！,还没有队伍，来创建第一个吧！,ยังไม่มีทีม มาสร้างทีมแรกกัน!,Pas encore d'équipe. Crée la première !,Noch keine Teams. Gründe das erste!,Команд ещё нет. Создай первую!,Henüz takım yok. İlkini sen kur!
 ,まだ今日の報酬が残っているよ,,,You still have rewarded runs today,Aún te quedan premios hoy,Você ainda tem prêmios hoje,Hadiah hari ini masih ada,오늘 보상이 아직 남아 있어요,今天的獎勵次數還有剩,今天的奖励次数还有剩,วันนี้ยังมีรางวัลเหลืออยู่,Il te reste des récompenses aujourd'hui,Du hast heute noch Belohnungen übrig,На сегодня ещё есть награды,Bugün hâlâ ödül hakkın var
 ,まだ使えない,,,Locked,,,,,,,,,,,
 ,まだ天井じゃないよ,,,Pity not reached yet,,,,,,,,,,,
@@ -695,6 +703,7 @@ Lobiye dönersin"
 ,まとめて受け取る,,,Claim all,Recibir todo,Receber tudo,Ambil semua,모두 받기,全部領取,全部领取,รับทั้งหมด,Tout prendre,Alles abholen,Забрать всё,Hepsini al
 ,まとめて燃やしてやる！,,,I'll burn you both!,,,,,,,,,,,
 ,まぼろしの竹林,,,Bamboo Grove of Illusions,Bambudal de ilusiones,Bambuzal das ilusões,Hutan Bambu Ilusi,환상의 대숲,幻影竹林,幻影竹林,ป่าไผ่มายา,Bambouseraie des illusions,Bambushain der Trugbilder,Бамбуковая роща иллюзий,Yanılsama Bambuluğu
+,みんな100%から始まる,,,Everyone starts at 100%,Todos empiezan al 100%,Todos começam em 100%,Semua mulai dari 100%,모두 100%에서 시작,大家都從100%開始,大家都从100%开始,ทุกคนเริ่มที่ 100%,Tout le monde commence à 100%,Alle starten bei 100%,Все начинают со 100%,Herkes %100'den başlar
 ,みんなが「準備OK」になるまで待ってね,,,"Wait until everyone is ""Ready""",,,,,,,,,,,
 ,みんなで巨大ボスに挑戦！ メダルを集めて限定アイテムをゲットしよう,,,Team up against a giant boss! Collect medals for limited items,¡Uníos contra un jefe gigante! Consigue medallas y objetos limitados,Juntos contra um chefe gigante! Junte medalhas por itens limitados,Lawan bos raksasa bersama! Kumpulkan medali untuk item terbatas,다 함께 거대 보스에 도전! 메달을 모아 한정 아이템을 얻자,一起挑戰巨大頭目！收集獎牌換限定道具,一起挑战巨大头目！收集奖牌换限定道具,ร่วมกันสู้บอสยักษ์! สะสมเหรียญตราแลกไอเทมลิมิเต็ด,Affrontez un boss géant ! Gagne des médailles pour des objets limités,Gemeinsam gegen einen Riesenboss! Sammle Medaillen für limitierte Items,Вместе на гигантского босса! Собирай медали на редкие предметы,"Dev boss'a karşı birlik ol! Madalya topla, sınırlı eşya al"
 ,みんなに伝えたいこと,,,Message to everyone,Message to everyone,Message to everyone,Message to everyone,모두에게 전할 말,想告訴大家的話,想告诉大家的话,ข้อความถึงทุกคน,Message to everyone,Message to everyone,Сообщение для всех,Message to everyone
@@ -704,6 +713,7 @@ Lobiye dönersin"
 ,みんなの合計 %dコイン,,,Team total: %d coins,Total del equipo: %d monedas,Total da equipe: %d moedas,Total tim: %d koin,모두의 합계 %d코인,大家合計 %d金幣,大家合计 %d金币,ยอดรวมทีม %d เหรียญ,Total de l'équipe : %d pièces,Teamsumme: %d Münzen,Итог команды: %d монет,Takım toplamı: %d altın
 ,みんなの合計が みんなの報酬！,,,The team total goes to everyone!,¡El total del equipo es para todos!,O total da equipe vai para todos!,Total tim untuk semua!,모두의 합계가 모두의 보상!,大家的總和就是大家的獎勵！,大家的总和就是大家的奖励！,ยอดรวมทั้งทีมเป็นรางวัลของทุกคน!,Le total de l'équipe pour tout le monde !,Die Teamsumme bekommt jeder!,Общий итог — награда для всех!,Takım toplamı herkesin ödülü!
 ,みんなの明かりを返せ！,,,Give everyone their light back!,,,,,,,,,,,
+,みんなの足が速くなる,,,Everyone runs faster,Todos corren más rápido,Todos correm mais rápido,Semua berlari lebih cepat,모두 발이 빨라진다,大家都跑得更快,大家都跑得更快,ทุกคนวิ่งเร็วขึ้น,Tout le monde court plus vite,Alle rennen schneller,Все бегают быстрее,Herkes daha hızlı koşar
 ,みんなを待っている…,,,Waiting for everyone…,,,,,,,,,,,
 ,みんな巨大化,,,Everyone giant,Everyone giant,Everyone giant,Everyone giant,모두 거대화,全員巨大化,全员巨大化,ทุกคนตัวยักษ์,Everyone giant,Everyone giant,Все гиганты,Everyone giant
 ,むかっ,,,Grr,,,,,,,,,,,
@@ -713,6 +723,7 @@ Lobiye dönersin"
 ,もう10連（%d）,,,x10 again (%d),x10 otra vez (%d),x10 de novo (%d),x10 lagi (%d),10연 한 번 더 (%d),再來10抽（%d）,再来10抽（%d）,x10 อีกครั้ง (%d),x10 encore (%d),Nochmal x10 (%d),Ещё x10 (%d),Tekrar x10 (%d)
 ,もう1回,,,Again,,,,,,,,,,,
 ,もう1回（%d）,,,x1 again (%d),x1 otra vez (%d),x1 de novo (%d),x1 lagi (%d),1회 더 (%d),再來1抽（%d）,再来1抽（%d）,x1 อีกครั้ง (%d),x1 encore (%d),Nochmal x1 (%d),Ещё x1 (%d),Tekrar x1 (%d)
+,もうチームに入っているよ,,,You're already on a team,Ya estás en un equipo,Você já está em uma equipe,Kamu sudah di dalam tim,이미 팀에 들어가 있어,你已經加入隊伍了,你已经加入队伍了,คุณอยู่ในทีมแล้ว,Tu es déjà dans une équipe,Du bist schon in einem Team,Ты уже в команде,Zaten bir takımdasın
 ,もう一度,,,Retry,Reintentar,De novo,Ulangi,다시 도전,再來一次,再来一次,อีกครั้ง,Rejouer,Nochmal,Ещё раз,Tekrar
 ,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
 ,もう一度押すと降る,,,Tap again to start,Tap again to start,Tap again to start,Tap again to start,한 번 더 누르면 내려요,再按一次就降下,再按一次就降下,แตะอีกครั้งเพื่อเริ่ม,Tap again to start,Tap again to start,Нажмите ещё раз,Tap again to start
@@ -756,6 +767,8 @@ Lobiye dönersin"
 ,アイス兵,,,Ice Trooper,,,,,,,,,,,
 ,アイス編,,,Ice Chapter,,,,,,,,,,,
 ,アイテム,,,Items,Items,Items,Items,아이템,道具,道具,ไอเทม,Items,Items,Предметы,Items
+,アイテムがどんどん落ちてくる,,,Items keep falling,No paran de caer objetos,Itens caem sem parar,Item terus berjatuhan,아이템이 계속 떨어진다,道具不斷掉落,道具不断掉落,ไอเทมตกลงมาไม่หยุด,Les objets tombent sans arrêt,Ständig fallen Items,Предметы падают без остановки,Eşyalar durmadan düşer
+,アイテム大量,,,Item rain,Lluvia de objetos,Chuva de itens,Banjir item,아이템 대량,道具大放送,道具大放送,ไอเทมล้น,Pluie d'objets,Item-Regen,Море предметов,Eşya yağmuru
 ,アストラル,,,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral
 ,アバター,,,Avatars,Avatares,Avatares,Avatar,아바타,外觀,外观,อวตาร,Avatars,Avatare,Аватары,Avatarlar
 ,アブソリュート・ゼロ,,,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero
@@ -893,7 +906,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインかせぎ・4人まで,,,Coin farming · up to 4,Monedas · hasta 4,Moedas · até 4,Koin · hingga 4,코인 벌기 · 최대 4명,賺金幣・最多4人,赚金币・最多4人,ล่าเหรียญ · สูงสุด 4 คน,Pièces · jusqu'à 4,Münzen · bis zu 4,Монеты · до 4,Altın · en fazla 4
 ,コインかせぎ！,,,Coin Rush!,¡A por monedas!,Hora das moedas!,Kumpulkan koin!,코인 벌기!,賺金幣！,赚金币！,ล่าเหรียญ!,Chasse aux pièces !,Münzjagd!,Фарм монет!,Altın avı!
 ,コインがもらえる,,,Get coins,,,,,,,,,,,
-,コインが足りないよ,,,Not enough coins,No tienes suficientes monedas,Moedas insuficientes,Koin tidak cukup,코인이 부족해요,金幣不足,金币不足,เหรียญไม่พอ,Pas assez de pièces,Nicht genug Münzen,Недостаточно монет,Yeterli jeton yok
+,コインが足りないよ,,,Not enough coins,No tienes suficientes monedas,Moedas insuficientes,Koin tidak cukup,코인이 부족해,金幣不足,金币不足,เหรียญไม่พอ,Pas assez de pièces,Nicht genug Münzen,Не хватает монет,Yeterli para yok
 ,コインが足りないよ（試合やクエストでためよう）,,,Not enough coins (earn more in matches and quests),,,,,,,,,,,
 ,コインでガチャを引こう,,,Use coins on the gacha,Usa monedas en el gacha,Use moedas no gacha,Pakai koin untuk gacha,코인으로 가챠를 뽑자,用金幣扭蛋,用金币扭蛋,ใช้เหรียญหมุนกาชา,Utilise tes pièces au gacha,Nutze Münzen im Gacha,Потрать монеты на гачу,Paralarla gacha çek
 ,コインでガチャを引こう！,,,Use coins on the gacha!,¡Usa monedas en el gacha!,Use moedas no gacha!,Pakai koin untuk gacha!,코인으로 가챠를 뽑자!,用金幣扭蛋吧！,用金币扭蛋吧！,ใช้เหรียญหมุนกาชา!,Utilise tes pièces au gacha !,Nutze Münzen im Gacha!,Потрать монеты на гачу!,Paralarla gacha çek!
@@ -901,6 +914,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインをためてガチャを引けば、新しいキャラが仲間になるかも！,,,Save coins and pull. A new character may join you!,Ahorra monedas y tira: ¡puede unirse un nuevo personaje!,Junte moedas e tente: um novo personagem pode entrar!,"Kumpulkan koin lalu gacha, mungkin dapat karakter baru!",코인을 모아 뽑으면 새 캐릭터가 동료가 될지도!,存金幣扭蛋，說不定會有新角色加入！,存金币扭蛋，说不定会有新角色加入！,เก็บเหรียญหมุนกาชา อาจได้ตัวละครใหม่!,Économise et tire : un nouveau perso te rejoindra peut-être !,Spare Münzen und zieh – vielleicht kommt ein neuer Charakter!,Копи монеты и крути — может выпасть новый герой!,"Para biriktir, çek: yeni bir karakter katılabilir!"
 ,コメット キック,,,Comet Kick,,,,,,,,,,,
 ,コモン,,,Common,Común,Comum,Umum,커먼,普通,普通,ธรรมดา,Commun,Gewöhnlich,Обычный,Yaygın
+,コード %s ・ %d/%d人,,,Code %s · %d/%d,Código %s · %d/%d,Código %s · %d/%d,Kode %s · %d/%d,코드 %s · %d/%d명,代碼 %s ・ %d/%d人,代码 %s ・ %d/%d人,รหัส %s · %d/%d คน,Code %s · %d/%d,Code %s · %d/%d,Код %s · %d/%d,Kod %s · %d/%d
 ,コードを入力,,,Enter code,,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
 ,ゴールドカラー,,,Gold Color,Color oro,Cor ouro,Warna emas,골드 컬러,金色外觀,金色外观,สีทอง,Couleur or,Goldfarbe,Золотой цвет,Altın renk
@@ -969,6 +983,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ステージ1に挑もう！,,,Take on Stage 1!,¡A por la fase 1!,Encare a fase 1!,Hadapi Tahap 1!,스테이지 1에 도전!,挑戰第1關！,挑战第1关！,ลุยด่าน 1!,À l'assaut du stage 1 !,Auf zu Stufe 1!,"Вперёд, этап 1!",1. Bölüme başla!
 ,ステージ1をクリアしよう,,,Clear Stage 1,Supera la fase 1,Vença a fase 1,Selesaikan Tahap 1,스테이지 1을 클리어하자,通過第1關,通过第1关,ผ่านด่าน 1,Termine le stage 1,Schaffe Stufe 1,Пройди этап 1,1. Bölümü geç
 ,ステージ3で%s、ステージ7で%sが仲間になる！,,,"%s joins at Stage 3, %s joins at Stage 7!",¡%s se une en la fase 3 y %s en la fase 7!,%s entra na fase 3 e %s na fase 7!,"%s bergabung di tahap 3, %s di tahap 7!","스테이지3에서 %s, 스테이지7에서 %s 합류!",第3關%s、第7關%s成為夥伴！,第3关%s、第7关%s成为伙伴！,ด่าน 3 %s และด่าน 7 %s มาเป็นพวก!,"%s rejoint au niveau 3, %s au niveau 7 !","%s kommt in Stufe 3, %s in Stufe 7 dazu!","%s присоединится на этапе 3, %s — на этапе 7!","3. aşamada %s, 7. aşamada %s katılır!"
+,ステージの仕掛けが次々に動く,,,Stage hazards strike nonstop,Las trampas no paran,As armadilhas não param,Jebakan arena terus aktif,스테이지 함정이 연달아 작동,舞台機關接連啟動,舞台机关接连启动,กับดักในด่านทำงานต่อเนื่อง,Les pièges s'enchaînent,Fallen lösen pausenlos aus,Ловушки арены срабатывают одна за другой,Tuzaklar peş peşe çalışır
 ,ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう,,,"Launch them off the stage for a KO! If you fall, air jump back",,,,,,,,,,,
 ,ステージの外までふっとばせばKO！,,,Knock them off the stage for a KO!,,,,,,,,,,,
 ,"ステージの外までふっとばせばKO！
@@ -1042,7 +1057,17 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ダメージは小さめ。転んだすきにスマッシュを決めよう！,,,Low damage. Land a smash while they are down!,Poco daño. ¡Remata con un smash mientras está en el suelo!,Pouco dano. Acerte um smash enquanto ele está caído!,Damage kecil. Smash saat lawan jatuh!,대미지는 작아요. 넘어진 틈에 스매시!,傷害較小。趁對手跌倒時使出重擊！,伤害较小。趁对手跌倒时使出重击！,ดาเมจน้อย ใช้สแมชตอนที่ล้ม!,Peu de dégâts. Smash pendant qu'il est à terre !,"Wenig Schaden. Smash, solange er liegt!","Урон мал. Бей мощным ударом, пока враг лежит!",Az hasar. Yerdeyken smaç vur!
 ,チュートリアル,,,Tutorial,Tutorial,Tutorial,Tutorial,튜토리얼,教學,教程,สอนเล่น,Tutoriel,Tutorial,Обучение,Eğitim
 ,チュートリアルクリア！ 次は本番だ！,,,Tutorial clear! Now for the real fight!,¡Tutorial completado! ¡Ahora va en serio!,Tutorial concluído! Agora é pra valer!,Tutorial selesai! Sekarang bertarung sungguhan!,튜토리얼 클리어! 이제 실전이다!,教學完成！接下來是實戰！,教程完成！接下来是实战！,ผ่านการสอนแล้ว! ต่อไปของจริง!,Tutoriel terminé ! Place au vrai combat !,Tutorial geschafft! Jetzt wird's ernst!,Обучение пройдено! Теперь настоящий бой!,Eğitim tamam! Sırada gerçek dövüş!
+,チーム,,,Team,Equipo,Equipe,Tim,팀,隊伍,队伍,ทีม,Équipe,Team,Команда,Takım
+,チームに入っていないよ,,,You're not on a team,No estás en un equipo,Você não está em uma equipe,Kamu belum punya tim,팀에 들어가 있지 않아,你沒有加入隊伍,你没有加入队伍,คุณยังไม่มีทีม,Tu n'es dans aucune équipe,Du bist in keinem Team,Ты не в команде,Bir takımda değilsin
+,チームに入ると、仲間のBPの合計で毎週競えるよ,,,Join a team and compete weekly with your total BP,Únete a un equipo y compite cada semana con el BP total,Entre numa equipe e dispute toda semana com o BP total,Gabung tim dan bersaing tiap minggu dengan total BP,팀에 들어가면 동료의 BP 합계로 매주 겨룰 수 있어,加入隊伍，每週用隊友BP總和一較高下,加入队伍，每周用队友BP总和一较高下,เข้าทีมแล้วแข่งทุกสัปดาห์ด้วย BP รวมของเพื่อน,Rejoins une équipe et affronte les autres chaque semaine au BP total,Tritt einem Team bei und messt euch wöchentlich mit eurem Gesamt-BP,Вступи в команду и соревнуйся каждую неделю общим BP,"Bir takıma katıl, her hafta toplam BP ile yarış"
+,チームを作る,,,Create a team,Crear equipo,Criar equipe,Buat tim,팀 만들기,建立隊伍,创建队伍,สร้างทีม,Créer une équipe,Team gründen,Создать команду,Takım kur
+,チームを出る,,,Leave team,Salir,Sair,Keluar tim,팀 나가기,離開隊伍,离开队伍,ออกจากทีม,Quitter,Verlassen,Покинуть,Ayrıl
+,チームコード,,,Team code,Código del equipo,Código da equipe,Kode tim,팀 코드,隊伍代碼,队伍代码,รหัสทีม,Code d'équipe,Team-Code,Код команды,Takım kodu
+,チーム名,,,Team name,Nombre del equipo,Nome da equipe,Nama tim,팀 이름,隊名,队名,ชื่อทีม,Nom d'équipe,Teamname,Название,Takım adı
+,チーム名は2〜12文字で入れてね,,,Team names must be 2-12 characters,El nombre debe tener de 2 a 12 caracteres,O nome deve ter de 2 a 12 caracteres,Nama tim harus 2-12 karakter,팀 이름은 2~12자로 입력해 줘,隊名請輸入2～12個字,队名请输入2～12个字,ชื่อทีมต้องยาว 2-12 ตัวอักษร,Le nom doit faire de 2 à 12 caractères,Teamnamen brauchen 2-12 Zeichen,Название команды: 2-12 символов,Takım adı 2-12 karakter olmalı
+,チーム名（2〜12文字）,,,Team name (2-12 characters),Nombre del equipo (2-12 caracteres),Nome da equipe (2-12 caracteres),Nama tim (2-12 karakter),팀 이름 (2~12자),隊名（2～12個字）,队名（2～12个字）,ชื่อทีม (2-12 ตัวอักษร),Nom d'équipe (2 à 12 caractères),Teamname (2-12 Zeichen),Название (2-12 символов),Takım adı (2-12 karakter)
 ,チーム戦,,,Team Battle,Batalla por equipos,Batalha em equipe,Tarung Tim,팀전,團隊戰,团队战,ต่อสู้แบบทีม,Combat en équipe,Teamkampf,Командный бой,Takım Savaşı
+,チーム順位,,,Team ranking,Ranking,Ranking,Peringkat tim,팀 순위,隊伍排名,队伍排名,อันดับทีม,Classement,Rangliste,Рейтинг команд,Sıralama
 ,ツインプラネット,,,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets
 ,ツタ アッパー,,,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper
 ,ツタ キャッチ,,,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch
@@ -1119,6 +1144,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ビースト使い,,,Beast User,,,,,,,,,,,
 ,ビースト兵,,,Beast Trooper,Soldado Beast,Soldado Beast,Prajurit Beast,Beast 병사,Beast兵,Beast兵,ทหาร Beast,Soldat Beast,Beast-Soldat,Солдат Beast,Beast Askeri
 ,ビースト編,,,Beast Chapter,,,,,,,,,,,
+,ピンチスタート,,,Danger start,Inicio al límite,Início no limite,Mulai kritis,핀치 스타트,危機開局,危机开局,เริ่มแบบวิกฤต,Départ critique,Kritischer Start,Старт на грани,Kritik başlangıç
 ,ファイアドーム,,,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome
 ,ファイアボール,,,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball
 ,ファイルには「実験体 No.0」…おれは最初のミュータントだった。,,,"The file says ""Subject No.0""… I was the first mutant.",,,,,,,,,,,
@@ -1217,6 +1243,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグマ・タイタン,,,Magma Titan,Titán de Magma,Titã de Magma,Titan Magma,마그마 타이탄,熔岩泰坦,熔岩泰坦,ไททันแมกมา,Titan de Magma,Magma-Titan,Магмовый Титан,Magma Titanı
 ,マスター,,,Master,Maestro,Mestre,Master,마스터,大師,大师,มาสเตอร์,Maître,Meister,Мастер,Usta
 ,マルチ戦,,,Free-for-all,Todos contra todos,Todos contra todos,Bebas,개인전,混戰,混战,ต่อสู้อิสระ,Chacun pour soi,Jeder gegen jeden,Все против всех,Herkes tek
+,マーク,,,Emblem,Emblema,Emblema,Lambang,마크,標誌,标志,ตราทีม,Emblème,Emblem,Эмблема,Amblem
 ,ミストラル,,,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral
 ,ミッドナイト,,,Midnight,Midnight,Midnight,Midnight,미드나이트,午夜十二時,午夜十二时,มิดไนต์,Midnight,Midnight,Полночь,Midnight
 ,ミュウ,,,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu
@@ -1259,6 +1286,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,リストから外したよ。もう開いた分は残るよ,,,Removed. Unlocked items stay,Removed. Unlocked items stay,Removed. Unlocked items stay,Removed. Unlocked items stay,목록에서 뺐어요. 이미 해금된 것은 남아요,已移出名單，已解鎖的會保留,已移出名单，已解锁的会保留,นำออกแล้ว ของที่ปลดล็อกยังอยู่,Removed. Unlocked items stay,Removed. Unlocked items stay,Убрано. Открытое останется,Removed. Unlocked items stay
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
 ,リワインド,,,Rewind,Rewind,Rewind,Rewind,리와인드,時間回溯,时间回溯,รีไวนด์,Rewind,Rewind,Перемотка,Rewind
+,リーダーだけができるよ,,,Only the leader can do that,Solo el líder puede hacerlo,Só o líder pode fazer isso,Hanya ketua yang bisa,리더만 할 수 있어,只有隊長可以操作,只有队长可以操作,หัวหน้าทีมเท่านั้น,Réservé au chef d'équipe,Das kann nur der Anführer,Это может только лидер,Bunu sadece lider yapabilir
 ,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
 ,レイド,,,Raid,Raid,Raid,Raid,레이드,團隊戰,团队战,เรด,Raid,Raid,Рейд,Baskın
 ,レイド %d,,,RAID %d,INCURSIÓN %d,RAIDE %d,RAID %d,레이드 %d,團隊戰 %d,团队战 %d,เรด %d,RAID %d,RAID %d,РЕЙД %d,BASKIN %d
@@ -1341,6 +1369,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日 %d / %d個,,,Today %d / %d,Today %d / %d,Today %d / %d,Today %d / %d,오늘 %d / %d개,今日 %d / %d個,今日 %d / %d个,วันนี้ %d / %d,Today %d / %d,Today %d / %d,Сегодня %d / %d,Today %d / %d
 ,今日のボス,,,Today's boss,,,,,,,,,,,
 ,今日のミッションを全部達成,,,Clear all of today's missions,Completa todas las misiones de hoy,Complete todas as missões de hoje,Selesaikan semua misi hari ini,오늘의 미션 모두 달성,完成今日全部任務,完成今日全部任务,ทำภารกิจวันนี้ให้ครบ,Terminer toutes les missions du jour,Alle heutigen Missionen schaffen,Выполнить все задания дня,Bugünün tüm görevlerini bitir
+,今日のルールボーナス +%d コイン！,,,Today's rule bonus +%d coins!,¡Bono de la regla de hoy: +%d monedas!,Bônus da regra de hoje: +%d moedas!,Bonus aturan hari ini +%d koin!,오늘의 룰 보너스 +%d 코인!,今日規則獎勵 +%d 金幣！,今日规则奖励 +%d 金币！,โบนัสกฎวันนี้ +%d เหรียญ!,Bonus règle du jour : +%d pièces !,Tagesregel-Bonus: +%d Münzen!,Бонус правила дня: +%d монет!,Günün kuralı bonusu: +%d para!
+,今日のルール：%s　%s,,,Today's rule: %s - %s,Regla de hoy: %s - %s,Regra de hoje: %s - %s,Aturan hari ini: %s - %s,오늘의 룰: %s　%s,今日規則：%s　%s,今日规则：%s　%s,กฎวันนี้: %s - %s,Règle du jour : %s - %s,Regel des Tages: %s - %s,Правило дня: %s - %s,Günün kuralı: %s - %s
 ,今日の初クリア！,,,First clear today!,,,,,,,,,,,
 ,今日の初クリア：+%dコイン ＋ %dメダル,,,First clear today: +%d coins + %d medals,Primera victoria hoy: +%d monedas + %d medallas,Primeira vitória hoje: +%d moedas + %d medalhas,Menang pertama hari ini: +%d koin + %d medali,오늘 첫 클리어: +%d 코인 + %d 메달,今日首次通關：+%d金幣＋%d獎章,今日首次通关：+%d金币＋%d奖章,ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา,1re victoire du jour : +%d pièces + %d médailles,Erster Sieg heute: +%d Münzen + %d Medaillen,Первая победа сегодня: +%d монет + %d медалей,Bugünün ilk zaferi: +%d jeton + %d madalya
 ,今日の報酬 残り %d/%d,,,Rewards left today: %d/%d,Premios de hoy: %d/%d,Prêmios de hoje: %d/%d,Sisa hadiah hari ini: %d/%d,오늘 보상 남은 횟수 %d/%d,今日獎勵剩餘 %d/%d,今日奖励剩余 %d/%d,รางวัลวันนี้เหลือ %d/%d,Récompenses du jour : %d/%d,Belohnungen heute: %d/%d,Наград на сегодня: %d/%d,Bugün kalan ödül: %d/%d
@@ -1352,32 +1382,38 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今週の順位,,,Your rank this week,Your rank this week,Your rank this week,Your rank this week,이번 주 순위,本週名次,本周名次,อันดับสัปดาห์นี้,Your rank this week,Your rank this week,Место за неделю,Your rank this week
 ,今週も上位を目指そう！,,,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,이번 주도 상위를 노리자!,本週也朝前幾名邁進！,本周也朝前几名迈进！,สัปดาห์นี้ลุยขึ้นอันดับต้น ๆ อีก!,Aim for the top again this week!,Aim for the top again this week!,Вперёд к вершине и на этой неделе!,Aim for the top again this week!
 ,仕掛け,,,Hazards,Trampas,Armadilhas,Jebakan,함정,機關,机关,กับดัก,Pièges,Fallen,Ловушки,Tuzaklar
+,仕掛けラッシュ,,,Hazard rush,Avalancha de trampas,Enxurrada de armadilhas,Serbuan jebakan,함정 러시,機關連發,机关连发,กับดักรัว,Ruée de pièges,Fallen-Rausch,Шквал ловушек,Tuzak akını
 ,仕掛け：%s！ 光った床からはなれよう,,,Hazard: %s! Get off the glowing floor,Trampa: %s. ¡Sal del suelo que brilla!,Armadilha: %s! Saia do chão que brilha,Jebakan: %s! Jauhi lantai yang menyala,함정: %s! 빛나는 바닥에서 벗어나세요,機關：%s！快離開發光的地板,机关：%s！快离开发光的地板,กับดัก: %s! รีบออกจากพื้นที่เรืองแสง,Piège : %s ! Quitte le sol qui brille,Falle: %s! Weg vom leuchtenden Boden,Ловушка: %s! Уйди со светящегося пола,Tuzak: %s! Parlayan zeminden uzaklaş
 ,他の人との対戦で増えたBPの合計（NPC戦は0）,,,BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),다른 사람과의 대전에서 얻은 BP 합계(NPC전은 0),與其他玩家對戰獲得的BP總和（NPC戰為0）,与其他玩家对战获得的BP总和（NPC战为0）,BP ที่ได้จากการสู้กับผู้เล่นอื่น (NPC ได้ 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP из боёв с игроками (с NPC — 0),BP gained against other players (NPC matches: 0)
-,仲間,,,Ally,,,,,,,,,,,
+,仲間,,,Members,Miembros,Membros,Anggota,동료,隊友,队友,สมาชิก,Membres,Mitglieder,Участники,Üyeler
 ,仲間にすると遊べる,,,Recruit to unlock,Recluta para jugar,Recrute para jogar,Rekrut untuk main,동료가 되면 플레이 가능,招募後可遊玩,招募后可游玩,รับเป็นพวกเพื่อเล่น,Recrutez pour jouer,Zum Spielen anwerben,"Наймите, чтобы играть",Oynamak için ekibe kat
 ,仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,A friend's story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia de un aliado! Diamantes en las fases 3 y 7: +%d / +%d,História de um aliado! Diamantes nas fases 3 e 7: +%d / +%d,Kisah teman! Berlian di tahap 3 & 7: +%d / +%d,동료의 스토리! 스테이지 3·7 다이아 +%d / +%d,夥伴的故事！第3、7關鑽石 +%d / +%d,伙伴的故事！第3、7关钻石 +%d / +%d,เรื่องราวของเพื่อน! เพชรด่าน 3 และ 7: +%d / +%d,Histoire d'un allié ! Diamants aux niveaux 3 et 7 : +%d / +%d,Geschichte eines Freundes! Diamanten in Stufe 3 & 7: +%d / +%d,История друга! Алмазы на этапах 3 и 7: +%d / +%d,Bir dostun hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
 ,仲間を募集中の部屋：%d,,,Rooms looking for players: %d,Salas buscando jugadores: %d,Salas procurando jogadores: %d,Ruang mencari pemain: %d,모집 중인 방: %d,招募中的房間：%d,招募中的房间：%d,ห้องที่หาคน: %d,Salons qui cherchent des joueurs : %d,Räume suchen Spieler: %d,Комнат ищут игроков: %d,Oyuncu arayan odalar: %d
 ,仲間を待っています… %d/%d,,,Waiting for teammates… %d/%d,Esperando compañeros… %d/%d,Esperando parceiros… %d/%d,Menunggu rekan… %d/%d,동료를 기다리는 중… %d/%d,等待隊友中… %d/%d,等待队友中… %d/%d,กำลังรอเพื่อนร่วมทีม… %d/%d,En attente d'alliés… %d/%d,Warte auf Mitspieler… %d/%d,Ждём союзников… %d/%d,Takım arkadaşları bekleniyor… %d/%d
 ,仲間を探しています… %d/%d,,,Finding teammates… %d/%d,Buscando compañeros… %d/%d,Procurando parceiros… %d/%d,Mencari rekan… %d/%d,동료를 찾는 중… %d/%d,尋找隊友中… %d/%d,寻找队友中… %d/%d,กำลังหาเพื่อนร่วมทีม… %d/%d,Recherche d'alliés… %d/%d,Suche Mitspieler… %d/%d,Поиск союзников… %d/%d,Takım arkadaşı aranıyor… %d/%d
 ,会場がいっぱい。少し待ってね,,,All arenas are full. Please wait,,,,,,,,,,,
+,低重力,,,Low gravity,Baja gravedad,Baixa gravidade,Gravitasi rendah,저중력,低重力,低重力,แรงโน้มถ่วงต่ำ,Gravité faible,Wenig Schwerkraft,Низкая гравитация,Düşük yerçekimi
 ,体が熱い…だが 前より強くなった。,,,My body burns… but I'm stronger than before.,,,,,,,,,,,
+,体が軽くなって、高く遠くへ,,,Light bodies fly high and far,Cuerpos ligeros: más alto y más lejos,Corpos leves: mais alto e mais longe,"Tubuh ringan, terbang tinggi dan jauh",몸이 가벼워져 높이 멀리,身體變輕，飛得又高又遠,身体变轻，飞得又高又远,ตัวเบา ลอยสูงและไกล,"Corps légers : plus haut, plus loin",Leicht: höher und weiter,Лёгкое тело летит выше и дальше,"Hafif beden: daha yükseğe, daha uzağa"
 ,体の中で星が回ってる…これがぼくの変異？,,,Stars are spinning inside me… is this my mutation?,,,,,,,,,,,
 ,作る,,,Create,Crear,Criar,Buat,만들기,建立,创建,สร้าง,Créer,Erstellen,Создать,Kur
+,作る（%dコイン）,,,Create (%d coins),Crear (%d monedas),Criar (%d moedas),Buat (%d koin),만들기 (%d코인),建立（%d金幣）,创建（%d金币）,สร้าง (%d เหรียญ),Créer (%d pièces),Gründen (%d Münzen),Создать (%d монет),Kur (%d para)
 ,使う,,,Use,Usar,Usar,Pakai,사용하기,使用,使用,ใช้,Utiliser,Benutzen,Надеть,Kullan
 ,使用中,,,In use,En uso,Em uso,Dipakai,사용 중,使用中,使用中,กำลังใช้,Utilisé,In Benutzung,Используется,Kullanımda
 ,保存できなかった。もう一度試してね,,,Could not save. Try again,Could not save. Try again,Could not save. Try again,Could not save. Try again,저장하지 못했어요. 다시 해 보세요,無法儲存，請再試一次,无法保存，请再试一次,บันทึกไม่ได้ ลองอีกครั้ง,Could not save. Try again,Could not save. Try again,Не сохранилось. Попробуй ещё раз,Could not save. Try again
 ,停電の町,,,The Blackout Town,,,,,,,,,,,
 ,先に「%s」でこのステージをクリアしよう,,,Clear this stage on %s first,Primero supera esta fase en %s,Primeiro vença esta fase no %s,Selesaikan stage ini di %s dulu,먼저 %s에서 이 스테이지를 클리어하자,先在「%s」通過這關吧,先在「%s」通过这关吧,ผ่านด่านนี้ในระดับ %s ก่อน,Termine d'abord ce niveau en %s,Schaffe diese Stufe zuerst auf %s,Сначала пройди этап на уровне: %s,Önce bu bölümü %s modunda geç
+,先週のチームランキング %d位！ ダイヤ +%d、コイン +%d,,,"Last week's team ranking: #%d! Diamonds +%d, coins +%d","Ranking de equipos de la semana pasada: n.º %d. Diamantes +%d, monedas +%d","Ranking de equipes da semana passada: %dº! Diamantes +%d, moedas +%d","Peringkat tim minggu lalu: #%d! Berlian +%d, koin +%d","지난주 팀 랭킹 %d위! 다이아 +%d, 코인 +%d",上週隊伍排名第%d名！鑽石 +%d、金幣 +%d,上周队伍排名第%d名！钻石 +%d、金币 +%d,อันดับทีมสัปดาห์ก่อน: ที่ %d! เพชร +%d เหรียญ +%d,"Classement d'équipes de la semaine dernière : n°%d ! Diamants +%d, pièces +%d","Teamrangliste letzte Woche: Platz %d! Diamanten +%d, Münzen +%d","Рейтинг команд за неделю: %d-е место! Алмазы +%d, монеты +%d","Geçen haftanın takım sıralaması: %d.! Elmas +%d, para +%d"
 ,先週のランキング結果,,,Last week's results,Last week's results,Last week's results,Last week's results,지난주 랭킹 결과,上週排行結果,上周排行结果,ผลอันดับสัปดาห์ที่แล้ว,Last week's results,Last week's results,Итоги прошлой недели,Last week's results
 ,先週は %d位！,,,#%d last week!,#%d last week!,#%d last week!,#%d last week!,지난주 %d위!,上週第%d名！,上周第%d名！,สัปดาห์ที่แล้วอันดับ %d!,#%d last week!,#%d last week!,%d место за неделю!,#%d last week!
 ,光が強いほど影もこくなる。,,,"The stronger the light, the darker the shadow.",,,,,,,,,,,
 ,光を吸いこんで大きくはじける,,,"Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts","Swallows light, then bursts",빛을 빨아들인 뒤 크게 터져요,吸入光芒後猛烈爆開,吸入光芒后猛烈爆开,ดูดแสงแล้วระเบิด,"Swallows light, then bursts","Swallows light, then bursts",Поглощает свет и взрывается,"Swallows light, then bursts"
 ,入っている,,,Joined,,,,,,,,,,,
 ,入りなおすと、はじめての人の流れを試せるよ,,,Rejoin to try the beginner flow,Vuelve a entrar para probar el inicio,Entre de novo para testar o início,Masuk lagi untuk mencoba alur pemula,다시 들어오면 초보자 흐름을 시험할 수 있어,重新進入即可體驗新手流程,重新进入即可体验新手流程,เข้าใหม่เพื่อลองโหมดมือใหม่,Reviens pour essayer le parcours débutant,"Tritt neu bei, um den Einstieg zu testen","Перезайди, чтобы пройти путь новичка",Başlangıcı denemek için yeniden gir
-,入る,,,Join,Entrar,Entrar,Masuk,입장,進入,进入,เข้า,Rejoindre,Beitreten,Войти,Katıl
+,入る,,,Join,Entrar,Entrar,Masuk,들어가기,加入,加入,เข้าร่วม,Rejoindre,Beitreten,Войти,Katıl
 ,入室ずみ,,,In your room,En tu sala,Na sua sala,Di ruanganmu,입장함,已進房,已进房,อยู่ในห้องแล้ว,Dans ta salle,In deinem Raum,В вашей комнате,Odanda
 ,全サーバー,,,All servers,All servers,All servers,All servers,모든 서버,所有伺服器,所有服务器,ทุกเซิร์ฟเวอร์,All servers,All servers,Все серверы,All servers
+,全員変身,,,All transformed,Todos transformados,Todos transformados,Semua berubah,전원 변신,全員變身,全员变身,แปลงร่างทุกคน,Tous transformés,Alle verwandelt,Все в форме,Herkes dönüşmüş
 ,全開放をプレゼント,,,Gift everything,Gift everything,Gift everything,Gift everything,전체 해금 선물,贈送全部解鎖,赠送全部解锁,ให้ปลดล็อกทั้งหมด,Gift everything,Gift everything,Подарить всё,Gift everything
 ,冷たい風…上に氷の部屋があるみたい。,,,A cold breeze… there must be an ice room above.,,,,,,,,,,,
 ,冷たい風がふいてくる…冷とう室だ。,,,A cold wind is blowing… it's the freezer room.,,,,,,,,,,,
@@ -1409,6 +1445,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,北の空に 光のカーテンがゆれてる！,,,A curtain of light is swaying in the northern sky!,,,,,,,,,,,
 ,北へ行くほど 体が軽いわ。,,,"The farther north I go, the lighter I feel.",,,,,,,,,,,
 ,十文字ぎり,,,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash
+,参加,,,Join,Participar,Participar,Ikut,참가,參加,参加,เข้าร่วม,Participer,Teilnahme,Участие,Katılım
 ,参加ありがとう！,,,Thanks for playing!,Thanks for playing!,Thanks for playing!,Thanks for playing!,참가해 줘서 고마워요!,感謝參加！,感谢参加！,ขอบคุณที่ร่วมเล่น!,Thanks for playing!,Thanks for playing!,Спасибо за участие!,Thanks for playing!
 ,参加が%d人より少なかったので、ダイヤは半分,,,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved",참가자가 %d명보다 적어 다이아는 절반,參加不足%d人，鑽石減半,参加不足%d人，钻石减半,ผู้เข้าร่วมน้อยกว่า %d คน เพชรจึงเหลือครึ่ง,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Участников меньше %d, алмазов вдвое меньше","Fewer than %d players joined, so diamonds were halved"
 ,参加賞ゲット確定！,,,Participation reward secured!,Participation reward secured!,Participation reward secured!,Participation reward secured!,참가상 확정!,確定獲得參加獎！,确定获得参与奖！,ได้รางวัลร่วมสนุกแน่นอน!,Participation reward secured!,Participation reward secured!,Награда за участие твоя!,Participation reward secured!
@@ -1496,9 +1533,11 @@ Yerini bir NPC alır"
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
 ,奥義で変身,,,Ultimate form,Ultimate form,Ultimate form,Ultimate form,오의로 변신,奧義變身,奥义变身,ร่างไม้ตาย,Ultimate form,Ultimate form,Форма ульты,Ultimate form
 ,奥義はガードできない,,,Ultimates can't be guarded,,,,,,,,,,,
+,奥義まつり,,,Ultimate party,Fiesta de definitivas,Festa de supremas,Pesta jurus pamungkas,오의 축제,奧義祭,奥义祭,เทศกาลท่าไม้ตาย,Fête des ultimes,Ultimate-Party,Праздник ульты,Ulti şöleni
 ,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
 ,奥義ゲージ+50%,,,Ultimate gauge +50%,Ultimate gauge +50%,Ultimate gauge +50%,Ultimate gauge +50%,오의 게이지 +50%,奧義量表+50%,奥义量表+50%,เกจท่าไม้ตาย +50%,Ultimate gauge +50%,Ultimate gauge +50%,Шкала ульты +50%,Ultimate gauge +50%
 ,奥義ゲージがMAX！ 奥義を放て！,,,Ultimate gauge is MAX! Unleash it!,¡Barra definitiva al MAX! ¡Lánzala!,Barra suprema no MAX! Solte!,Gauge ultimate MAX! Lepaskan!,궁극기 게이지 MAX! 발동하라!,奧義量表MAX！釋放奧義！,奥义量表MAX！释放奥义！,เกจอัลติ MAX! ปล่อยเลย!,Jauge ultime au MAX ! Lâche-la !,Ultimate-Leiste MAX! Setz sie ein!,Шкала ульты MAX! Применяй!,Ulti barı MAX! Kullan!
+,奥義ゲージがどんどんたまる,,,The ultimate gauge fills fast,La barra de definitiva se llena rápido,A barra suprema enche rápido,Gauge jurus cepat penuh,오의 게이지가 쑥쑥 찬다,奧義量表快速累積,奥义量表快速累积,เกจท่าไม้ตายเต็มเร็ว,La jauge d'ultime monte vite,Die Ultimate-Leiste füllt sich schnell,Шкала ульты быстро растёт,Ulti çubuğu hızla dolar
 ,奥義チャージ,,,Ultimate Charge,Ultimate Charge,Ultimate Charge,Ultimate Charge,오의 차지,奧義充能,奥义充能,ชาร์จท่าไม้ตาย,Ultimate Charge,Ultimate Charge,Заряд ульты,Ultimate Charge
 ,奥義ボタンが使える！,,,Ultimate ready!,,,,,,,,,,,
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
@@ -1516,6 +1555,9 @@ Yerini bir NPC alır"
 ,対戦の種類,,,Match type,Tipo,Tipo,Jenis,대전 종류,對戰類型,对战类型,ประเภทการต่อสู้,Type,Kampfart,Тип боя,Maç türü
 ,対戦中,,,In battle,,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
+,専用ポーズ,,,Signature pose,Pose propia,Pose exclusiva,Pose khas,전용 포즈,專屬姿勢,专属姿势,ท่าประจำตัว,Pose signature,Signaturpose,Фирменная поза,Özel poz
+,専用ポーズは、使っているタイプの熟練度Lv.%dで使えるよ,,,Signature poses unlock at Mastery Lv.%d for your type,La pose propia se desbloquea con Maestría Nv.%d de tu tipo,A pose exclusiva libera na Maestria Nv.%d do seu tipo,Pose khas terbuka di Mastery Lv.%d untuk tipemu,전용 포즈는 사용 중인 타입의 숙련도 Lv.%d부터 쓸 수 있어,專屬姿勢在目前類型的熟練度達Lv.%d後可使用,专属姿势在当前类型的熟练度达Lv.%d后可使用,ท่าประจำตัวใช้ได้เมื่อความชำนาญสายที่ใช้ถึง Lv.%d,La pose signature se débloque à la Maîtrise Nv.%d de ton type,Signaturposen gibt es ab Meisterschaft Lv.%d deines Typs,Фирменная поза откроется на ур. мастерства %d твоего типа,"Özel poz, tipinin Ustalık Sv.%d seviyesinde açılır"
+,専用ポーズ（勝利・エモート）,,,Signature pose (wins & emote),Pose propia (victoria y gesto),Pose exclusiva (vitória e emote),Pose khas (menang & emote),전용 포즈 (승리・이모트),專屬姿勢（勝利・表情）,专属姿势（胜利・表情）,ท่าประจำตัว (ชนะ/อีโมต),Pose signature (victoire et emote),Signaturpose (Sieg & Emote),Фирменная поза (победа и эмоция),Özel poz (zafer ve ifade)
 ,小さな歯車が回るガチャ限定オーラ,,,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,작은 톱니바퀴가 도는 뽑기 한정 오라,小齒輪轉動的轉蛋限定光環,小齿轮转动的扭蛋限定光环,ออร่าเฉพาะกาชา เฟืองเล็กหมุนรอบตัว,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Аура только из гачи: крошечные шестерни,Gacha-only aura of tiny spinning gears
 ,小判,,,Gold Coin,Gold Coin,Gold Coin,Gold Coin,금화,小判,小判,เหรียญทอง,Gold Coin,Gold Coin,Золото,Gold Coin
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
@@ -1633,7 +1675,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,敵はもうフラフラ！ 横をはじいて攻撃、場外へふっとばせ！,,,The enemy is dizzy! Flick sideways and attack to launch it off the stage!,¡El enemigo se tambalea! Mueve rápido al lado y ataca para sacarlo.,O inimigo está tonto! Toque para o lado e ataque para lançá-lo!,"Musuh pusing! Sentak ke samping lalu serang, lempar dari arena!",적이 비틀거려! 옆으로 튕기고 공격해 장외로 날려라!,敵人搖搖晃晃了！輕撥側向並攻擊，打出場外！,敌人摇摇晃晃了！轻拨侧向并攻击，打出场外！,ศัตรูมึนแล้ว! สะบัดด้านข้างแล้วโจมตีให้กระเด็นตกเวที!,L'ennemi vacille ! Un coup sec sur le côté et attaque pour l'éjecter !,"Der Gegner wankt! Seitlich schnippen und angreifen, raus mit ihm!",Враг шатается! Рывок вбок и удар — выбей его с арены!,"Düşman sersem! Yana hızlı it ve saldır, sahneden at!"
 ,文字は1〜80文字で入れてね,,,Use 1 to 80 characters,Use 1 to 80 characters,Use 1 to 80 characters,Use 1 to 80 characters,1~80자로 입력해 주세요,請輸入1〜80個字,请输入1〜80个字,ใส่ 1-80 ตัวอักษร,Use 1 to 80 characters,Use 1 to 80 characters,От 1 до 80 символов,Use 1 to 80 characters
 ,文字ばんトラップ,,,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap
-,日替わり,,,Daily,,,,,,,,,,,
+,日替わり,,,Daily,Diaria,Diário,Harian,오늘의 룰,每日規則,每日规则,รายวัน,Du jour,Täglich,Правило дня,Günlük
 ,日替わりレイド,,,Daily Raid,,,,,,,,,,,
 ,明日：%s,,,Tomorrow: %s,Mañana: %s,Amanhã: %s,Besok: %s,내일: %s,明天：%s,明天：%s,พรุ่งนี้: %s,Demain : %s,Morgen: %s,Завтра: %s,Yarın: %s
 ,星が好きな人に悪い人はいないわね。道をあけるわ,,,No one who loves stars can be bad. I'll let you through.,,,,,,,,,,,
@@ -1669,6 +1711,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,暗い森,,,The Dark Forest,,,,,,,,,,,
 ,暗やみでは 速さも役に立たない。,,,Speed is useless in the dark.,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
+,最初から最後まで変身したまま,,,Transformed from start to finish,Transformados de principio a fin,Transformados do início ao fim,Berubah dari awal sampai akhir,처음부터 끝까지 변신 상태,從頭到尾都是變身狀態,从头到尾都是变身状态,แปลงร่างตั้งแต่ต้นจนจบ,Transformés du début à la fin,Von Anfang bis Ende verwandelt,В форме с начала до конца,Baştan sona dönüşmüş halde
 ,最初の1回は無料。★4以上が必ず出るよ！,,,"The first pull is free, and ★4 or better is guaranteed!","La primera tirada es gratis, ¡con ★4 o más asegurado!","A primeira é grátis, com ★4 ou mais garantido!","Pertama gratis, pasti ★4 ke atas!",첫 1회는 무료. ★4 이상 확정!,首次免費，必得★4以上！,首次免费，必得★4以上！,ครั้งแรกฟรี ได้ ★4 ขึ้นไปแน่นอน!,"Le premier tirage est gratuit, ★4 ou plus garanti !","Der erste Zug ist gratis, ★4 oder besser garantiert!","Первый раз бесплатно, и точно ★4 или выше!","İlk çekiliş bedava, ★4 veya üstü garanti!"
 ,最大コンボ,,,Best combo,Mejor combo,Melhor combo,Kombo terbaik,최대 콤보,最大連擊,最大连击,คอมโบสูงสุด,Meilleur combo,Beste Kombo,Лучшее комбо,En iyi kombo
 ,最後の実験,,,The Final Experiment,,,,,,,,,,,
@@ -1701,6 +1744,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,月食は いつか終わる。シャドウを返してもらう！,,,Every eclipse ends. I'm taking Shadow back!,,,,,,,,,,,
 ,期間限定！ 誰でも月影の忍で遊べる。クリアでダイヤとパスのポイント,,,Limited time! Everyone plays as the Moonshade Ninja. Clear for diamonds and pass points,¡Tiempo limitado! Todos juegan como el ninja de sombra lunar. Gana diamantes y puntos del pase,Tempo limitado! Todos jogam como o ninja da sombra lunar. Ganhe diamantes e pontos do passe,Waktu terbatas! Semua bisa main sebagai Ninja Bayang Bulan. Dapat berlian dan poin pass,기간 한정! 누구나 월영의 닌자로 플레이. 클리어하면 다이아와 패스 포인트,期間限定！人人都能用月影之忍遊玩。通關可得鑽石和通行證點數,限时开放！人人都能用月影之忍游玩。通关可得钻石和通行证点数,เวลาจำกัด! ทุกคนเล่นเป็นนินจาเงาจันทร์ได้ ผ่านแล้วได้เพชรและแต้มพาส,Durée limitée ! Tout le monde joue le ninja d'ombre lunaire. Diamants et points du passe à gagner,Zeitlich begrenzt! Alle spielen als Mondschatten-Ninja. Diamanten und Pass-Punkte winken,Ограниченное время! Каждый играет за ниндзя лунной тени. Награда: алмазы и очки пропуска,Sınırlı süre! Herkes Ay Gölgesi Ninjası ile oynar. Elmas ve bilet puanı kazan
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
+,本当に出る？,,,Really leave?,¿Seguro?,Sair mesmo?,Yakin keluar?,정말 나갈래?,確定離開？,确定离开？,ออกจริงหรือ?,Vraiment ?,Wirklich?,Точно выйти?,Emin misin?
 ,本当に？,,,Sure?,Sure?,Sure?,Sure?,정말요?,確定嗎？,确定吗？,แน่ใจ?,Sure?,Sure?,Точно?,Sure?
 ,本日の上限に達しました（%d個）,,,Daily limit reached (%d),Daily limit reached (%d),Daily limit reached (%d),Daily limit reached (%d),오늘의 한도 도달 (%d개),已達今日上限（%d個）,已达今日上限（%d个）,ถึงขีดจำกัดวันนี้ (%d),Daily limit reached (%d),Daily limit reached (%d),Лимит на сегодня (%d),Daily limit reached (%d)
 ,本部の前に大きな石の門番がいる…,,,A huge stone gatekeeper stands before HQ…,,,,,,,,,,,
@@ -1886,6 +1930,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,脱走者,,,Escapee,Fugitivo,Fugitivo,Pelarian,탈주자,逃脫者,逃脱者,ผู้หลบหนี,Évadé,Ausbrecher,Беглец,Firari
 ,自分の%も見ておこう（画面下のカード）,,,Keep an eye on your own % (cards at the bottom),,,,,,,,,,,
 ,自由の空,,,The Free Sky,,,,,,,,,,,
+,色,,,Color,Color,Cor,Warna,색,顏色,颜色,สี,Couleur,Farbe,Цвет,Renk
 ,花は生きてるから きれいなの！,,,Flowers are beautiful because they're alive!,,,,,,,,,,,
 ,花を守る。それが おれの仕事だ。,,,I protect this flower. That is my job.,,,,,,,,,,,
 ,花火,,,Fireworks,Fireworks,Fireworks,Fireworks,불꽃놀이,煙火,烟花,ดอกไม้ไฟ,Fireworks,Fireworks,Салют,Fireworks
@@ -2005,6 +2050,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,鉄のおり,,,The Iron Cage,,,,,,,,,,,
 ,鉄の工場,,,Steel Factory,Fábrica de acero,Fábrica de aço,Pabrik Baja,강철 공장,鋼鐵工廠,钢铁工厂,โรงงานเหล็ก,Usine d'acier,Stahlfabrik,Стальной завод,Çelik Fabrikası
 ,鉄の羽なら 引きよせほうだいだ！,,,Metal wings? I can pull those all day!,,,,,,,,,,,
+,長押しでスキップ,,,Hold to skip,Mantén para saltar,Segure para pular,Tahan untuk lewati,길게 눌러 건너뛰기,長按跳過,长按跳过,กดค้างเพื่อข้าม,Maintiens pour passer,Halten zum Überspringen,"Удерживай, чтобы пропустить",Geçmek için basılı tut
 ,門の バッジ,,,Gate Badge,Gate Badge,Gate Badge,Gate Badge,문의 배지,門之徽章,门之徽章,เข็มประตู,Gate Badge,Gate Badge,Значок врат,Gate Badge
 ,門番機バスティオン,,,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion
 ,限定,,,Limited,Limitado,Limitado,Terbatas,한정,限定,限定,ลิมิเต็ด,Limité,Limitiert,Особый,Sınırlı

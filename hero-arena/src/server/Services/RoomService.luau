@@ -5,6 +5,7 @@
 -- じょうたい: Empty → Recruiting → InMatch → Recruiting（だれも いなくなれば Empty）
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local TwistConfig = require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Validate = require(Shared:WaitForChild("Validate"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
@@ -32,6 +33,7 @@ export type Room = {
 	Giant: boolean?, -- 巨大戦（1対3）
 	GiantN: { [any]: number }?, -- 巨大に なった 回数（"npc" も）
 	Items: boolean?, -- 対戦中に アイテムが おちる
+	Twist: boolean?, -- 今日のルール
 	Hazards: boolean?, -- ステージの 仕掛けが うごく
 	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
@@ -150,6 +152,7 @@ function RoomService:info(room: Room)
 		items = room.Items == true,
 		hazards = room.Hazards == true,
 		team = room.Team or nil,
+		twist = room.Twist and TwistConfig.today(os.time()).Id or nil,
 		giant = room.Giant or nil,
 		giantNext = room.Giant and self:_nextGiant(room) or nil,
 		hostId = room.Host and room.Host.UserId or nil,
@@ -187,7 +190,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any, giant: any, hazards: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any, items: any, giant: any, hazards: any, twist: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -219,6 +222,11 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.GiantN = setmetatable({}, { __mode = "k" }) -- 巨大に なった 回数
 	room.Items = room.Kind == "vs" and items ~= false -- 対戦中に アイテムが おちる
 	room.Hazards = room.Kind == "vs" and hazards ~= false -- ステージの 仕掛けが うごく
+	room.Twist = room.Kind == "vs" and twist == true and not room.Team and not room.Giant -- 今日のルール
+	if room.Twist then
+		local id = TwistConfig.today(os.time()).Id
+		room.Items, room.Hazards = room.Items or id == "item", room.Hazards or id == "trap"
+	end
 	if room.Team or room.Giant then
 		room.Max = 4
 	end

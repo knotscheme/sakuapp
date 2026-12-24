@@ -16,7 +16,7 @@ MasteryConfig.Reward = {
 	[3] = { Title = "%s使い" },
 	[4] = { Coins = 100 },
 	[5] = { Color = "silver" },
-	[6] = { Coins = 150 },
+	[6] = { Pose = true, Coins = 150 }, -- 専用ポーズ：けっか画面と エモートで つかえる
 	[7] = { Title = "%sの達人" },
 	[8] = { Coins = 200 },
 	[9] = { Coins = 300 },
@@ -51,9 +51,9 @@ function MasteryConfig.titleOf(job: any, lv: any): string?
 	return jc and r and r.Title and string.format(r.Title, jc.Name) or nil
 end
 
--- XP … タイプ → 合計 ／ Title … つけている 称号 { Job, Lv } ／ Color … タイプ → "silver" | "gold"
+-- XP … タイプ → 合計 ／ Title … つけている 称号 { Job, Lv } ／ Pose … けっか画面で 専用ポーズを する タイプ ／ Color … タイプ → "silver" | "gold"
 function MasteryConfig.migrate(raw: any): any
-	local s = { XP = {}, Title = nil :: any, Color = {} }
+	local s = { XP = {}, Title = nil :: any, Color = {}, Pose = {} }
 	if typeof(raw) ~= "table" then
 		return s
 	end
@@ -66,6 +66,9 @@ function MasteryConfig.migrate(raw: any): any
 		if MasteryConfig.canColor(s, j.Id, c) then
 			s.Color[j.Id] = c
 		end
+		if typeof(raw.Pose) == "table" and raw.Pose[j.Id] == true and MasteryConfig.canPose(s, j.Id) then
+			s.Pose[j.Id] = true
+		end
 	end
 	local t = raw.Title
 	if typeof(t) == "table" and MasteryConfig.canTitle(s, t.Job, t.Lv) then
@@ -76,6 +79,11 @@ end
 
 function MasteryConfig.canTitle(s: any, job: any, lv: any): boolean
 	return typeof(lv) == "number" and MasteryConfig.titleOf(job, lv) ~= nil and MasteryConfig.level(s.XP[job]) >= lv
+end
+
+MasteryConfig.PoseLevel = 6
+function MasteryConfig.canPose(s: any, job: any): boolean
+	return JobConfig.get(job) ~= nil and MasteryConfig.level(s.XP[job]) >= MasteryConfig.PoseLevel
 end
 
 function MasteryConfig.canColor(s: any, job: any, c: any): boolean

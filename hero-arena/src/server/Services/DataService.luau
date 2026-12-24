@@ -15,6 +15,7 @@ local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfi
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local WeekConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeekConfig"))
+local ClanConfig = require(Shared:WaitForChild("Config"):WaitForChild("ClanConfig"))
 local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
@@ -116,6 +117,8 @@ function DataService.defaultProfile(): Profile
 		Farm = FarmConfig.defaultState(),
 		Rank = RankConfig.defaultState(),
 		Week = WeekConfig.defaultState(),
+		Clan = ClanConfig.defaultState(),
+		TwistDay = 0,
 		Drop = DropConfig.migrate(nil),
 		OwnedEvo = {},
 		EvoOn = {},
@@ -247,6 +250,8 @@ function DataService.migrate(raw: any): Profile
 	p.Farm = FarmConfig.migrate(raw.Farm)
 	p.Rank = RankConfig.migrate(raw.Rank)
 	p.Week = WeekConfig.migrate(raw.Week)
+	p.Clan = ClanConfig.migrate(raw.Clan)
+	p.TwistDay = typeof(raw.TwistDay) == "number" and raw.TwistDay == raw.TwistDay and math.floor(math.clamp(raw.TwistDay, 0, 1e6)) or 0
 	p.Drop = DropConfig.migrate(raw.Drop)
 	p.Mastery = MasteryConfig.migrate(raw.Mastery)
 	-- 進化アバター（もっている・使っている）
@@ -431,6 +436,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 		snapshot.Raid = table.clone(s.profile.Raid)
 		snapshot.Drop = DropConfig.migrate(s.profile.Drop)
 		snapshot.Week = WeekConfig.migrate(s.profile.Week)
+		snapshot.Clan = ClanConfig.migrate(s.profile.Clan)
 		snapshot.Farm = table.clone(s.profile.Farm)
 		snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
 		snapshot.EvoOn = table.clone(s.profile.EvoOn)

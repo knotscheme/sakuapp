@@ -73,7 +73,7 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()), A.opt(A.bool()) }, rate = { 4, 1 } },
 	RoomTeam = { kind = "function", dir = "c2s", args = { A.int(1, 2) }, rate = { 6, 2 } }, -- 2対2：赤・青の チームを うつる
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
@@ -125,6 +125,11 @@ local Defs: { [string]: Def } = {
 	QuickPlay = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 	-- ランク戦の ようす（自分の BP・上位）
 	AdminDo = { kind = "function", dir = "c2s", args = { A.str(8), A.opt(A.str(420)), A.opt(A.bool()) }, rate = { 6, 1.5 } }, -- 管理者メニュー
+	ClanInfo = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
+	ClanCreate = { kind = "function", dir = "c2s", args = { A.str(48), A.str(16), A.int(1, 8) }, rate = { 3, 0.2 } },
+	ClanJoin = { kind = "function", dir = "c2s", args = { A.str(12) }, rate = { 4, 0.3 } },
+	ClanLeave = { kind = "function", dir = "c2s", args = {}, rate = { 2, 0.2 } },
+	ClanKick = { kind = "function", dir = "c2s", args = { A.int(1) }, rate = { 4, 0.5 } },
 	GetRanking = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
 
 	-- クライアント → サーバー（一方通行）

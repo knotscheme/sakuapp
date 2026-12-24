@@ -6,7 +6,9 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local TwistConfig = require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig"))
 local GiantConfig = require(Shared:WaitForChild("Config"):WaitForChild("GiantConfig"))
+local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 
 local M = GameConfig.Match
@@ -36,6 +38,7 @@ export type Match = {
 	tutor: boolean?,
 	story: any?, -- { chapter, stage, player }
 	raid: any?, -- { cfg, boss, won }
+	twist: string?, -- 今日のルール
 	giant: any?, -- 巨大戦 { boss, down }
 	farm: any?, -- { total, pops, coinsBy }
 }
@@ -164,6 +167,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		tutor = opts.tutor,
 		items = opts.items == true,
 		hazards = opts.hazards == true, -- ステージの 仕掛け
+		twist = opts.twist,
 		teams = opts.teams ~= nil or opts.giant ~= nil,
 		giant = opts.giant and { boss = nil, down = false } or nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
@@ -320,10 +324,70 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		self.fighters:respawn(gf, gf.spawnIndex)
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", giant = gf and { id = gf.id, name = gf.name } or nil, t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, tutor = opts.tutor, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", twist = opts.twist, giant = gf and { id = gf.id, name = gf.name } or nil, t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, tutor = opts.tutor, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
 	end
+	self:_twist(m, now, 0)
 	self.fighters:markDirty(slot)
 	return m
+end
+
+-- 今日のルール：全員に おなじ ききめを かけつづける（でなおした あとも・とちゅうで 入った NPC にも）
+function MatchService:_twist(m: any, now: number, dt: number)
+	local id = m.twist
+	if not id then
+		return
+	end
+	local fight = m.state == "fight"
+	for _, f in m.fighters do
+		local fa = f :: any
+		if f.out or f.dead then
+			continue
+		end
+		if id == "pinch" then
+			if not fa.startPct then
+				fa.startPct = TwistConfig.StartPct
+				f.pct = math.max(f.pct, TwistConfig.StartPct)
+				self.fighters:markDirty(m.slot)
+			end
+		elseif id == "moon" then
+			local root = self.fighters:rootOf(f)
+			local up = root and root:FindFirstChild("HA_Moon") :: VectorForce?
+			if root and not up then
+				local at = root:FindFirstChild("RootAttachment") or root:FindFirstChildOfClass("Attachment")
+				if not at then
+					at = Instance.new("Attachment")
+					at.Parent = root
+				end
+				up = Instance.new("VectorForce")
+				up.Name = "HA_Moon"
+				up.ApplyAtCenterOfMass = true
+				up.RelativeTo = Enum.ActuatorRelativeTo.World
+				up.Attachment0 = at
+				up.Parent = root
+			end
+			if root and up then
+				local k = root.AssemblyMass * workspace.Gravity * TwistConfig.Lift
+				if math.abs(up.Force.Y - k) > k * 0.02 then
+					up.Force = Vector3.new(0, k, 0)
+				end
+			end
+		elseif fight and id == "morph" then
+			if not fa.powerUntil or fa.powerUntil < now + 1 then
+				self.fighters:itemPower(f, math.max(2, m.endsAt - now + 1))
+			end
+		elseif fight and id == "speed" then
+			if not fa.itSpeed and not fa.itPower then
+				fa.itSpeed = m.endsAt + 1
+				self.fighters:markDirty(m.slot)
+			end
+		elseif fight and id == "ult" and dt > 0 then
+			local old = f.meter
+			f.meter = math.min(JobConfig.Ult.Max, old + JobConfig.Ult.Max * dt / TwistConfig.UltTime)
+			if math.floor(f.meter / 10) ~= math.floor(old / 10) then
+				self.fighters:markDirty(m.slot)
+			end
+		end
+	end
 end
 
 -- 巨大の 役に する（見た目は onGiant … ServerInit）
@@ -541,7 +605,7 @@ end
 
 -- とちゅうで ぬけた 人の BP：まだ たたかえるのに ぬけたら さいかい あつかい（負けそうな ときの にげどく ぼうし）
 function MatchService:_quitRank(m: Match, f: any): number?
-	if not self.rank or f.isBot or m.story or m.raid or m.farm or (m :: any).giant or m.state == "done" then
+	if not self.rank or f.isBot or m.story or m.raid or m.farm or (m :: any).giant or (m :: any).twist or m.state == "done" then
 		return nil
 	end
 	local at = f.out and table.find(m.outOrder, f)
@@ -723,6 +787,9 @@ function MatchService:tick()
 				self:_endResults(m)
 			end
 		elseif m.state == "fight" then
+			local mm = m :: any
+			self:_twist(m, now, math.clamp(now - (mm.twistAt or now), 0, 0.5))
+			mm.twistAt = now
 			if m.tutor then
 				self:_tutor(m)
 			end
@@ -845,11 +912,20 @@ function MatchService:finish(m: Match, why: string)
 			coins *= wk
 			;(f :: any).coinMul = coins > 0 and wk > 1 and wk or nil
 			-- ランク戦の BP（ストーリーは のぞく）
-			if self.rank and not m.story and not (m :: any).giant then
+			if self.rank and not m.story and not (m :: any).giant and not (m :: any).twist then
 				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1, self:_foes(m, f))
 			end
 			local prof = self.data and self.data:get(f.player)
 			if prof then
+				-- 今日のルール：1日 1回の ボーナス
+				local day = TwistConfig.day(os.time())
+				if (m :: any).twist and prof.TwistDay ~= day then
+					prof.TwistDay = day
+					coins += TwistConfig.Bonus
+					if self.net then
+						self.net:fire(f.player, "Notice", { fmt = "今日のルールボーナス +%d コイン！", args = { TwistConfig.Bonus } })
+					end
+				end
 				prof.Coins += coins
 				prof.Stats.Matches += 1
 				prof.Stats.KOs += f.kos
@@ -865,7 +941,7 @@ function MatchService:finish(m: Match, why: string)
 				end
 			end
 		end
-		table.insert(rows, { rank = m.teams and math.min(i, 2) or i, team = m.teams and f.team or nil, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, mul = not f.isBot and (f :: any).coinMul or nil, bp = bp, dmg = math.floor((f :: any).dealt or 0), combo = (f :: any).bestCombo or 0, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
+		table.insert(rows, { rank = m.teams and math.min(i, 2) or i, team = m.teams and f.team or nil, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, sig = self.sigOf and self.sigOf(f) or nil, coins = coins, mul = not f.isBot and (f :: any).coinMul or nil, bp = bp, dmg = math.floor((f :: any).dealt or 0), combo = (f :: any).bestCombo or 0, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then

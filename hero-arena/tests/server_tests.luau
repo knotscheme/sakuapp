@@ -2467,6 +2467,146 @@ do
 	check("vs room solo w/o bots blocked", (kr:create(d, 2, "lab", 2, false)) and select(2, kr:start(d)) == "NEED_PLAYERS")
 end
 
+-- 専用ポーズ（熟練度 Lv.6）
+do
+	local MC = require(Shared.Config.MasteryConfig)
+	local s = MC.migrate({ XP = { beast = MC.Need[6] }, Pose = { beast = true, flame = true, nope = true } })
+	check("pose reward saved only when earned", s.Pose.beast == true and s.Pose.flame == nil and s.Pose.nope == nil and MC.canPose(s, "beast") and not MC.canPose(s, "flame"), s)
+end
+
+-- 今日のルール
+do
+	local TC = require(Shared.Config.TwistConfig)
+	local seen = {}
+	for i = 0, 6 do seen[TC.today(1766534400 + i * 86400).Id] = true end
+	local n = 0
+	for _ in seen do n += 1 end
+	local at = 1766534400 -- 日本時間の 9時
+	check("twist changes at midnight JST", n == 7 and TC.today(at + 15 * 3600 - 1).Id == TC.today(at).Id and TC.today(at + 15 * 3600).Id ~= TC.today(at).Id)
+	local function run(id: string, plrId: number)
+		local tk, tnet = 100, RR.fake()
+		local tf = FighterService.new({ clock = function() return tk end, net = tnet })
+		local a = P(plrId)
+		tf:add(a, "beast", "lobby", Vector3.zero)
+		local prof: any = { Coins = 0, TwistDay = 0, Stats = { Matches = 0, KOs = 0, Wins = 0 } }
+		local paid = 0
+		local tm = MatchService.new({ clock = function() return tk end, net = tnet, fighters = tf, bots = BotService.new({ fighters = tf, clock = function() return tk end }), data = { get = function() return prof end, markDirty = function() end } })
+		tm.rank = { award = function() paid += 1 return 5 end }
+		tf.onKO = function(vic, by) tm:onKO(vic, by) end
+		local m = tm:start({ a }, { slot = 1, size = 3, twist = id })
+		tk += 20
+		tm:tick()
+		tk += 0.4
+		tm:tick()
+		return m, tf, tm, function(d) tk += d end, prof, function() return paid end, a, tnet
+	end
+	local m, tf, tm, go, prof, paid, a = run("pinch", 9701)
+	local f = m.fighters[1]
+	check("twist pinch starts at 100", f.pct == 100 and m.fighters[3].pct == 100)
+	tf:respawn(f, 1)
+	check("twist pinch respawn at 100", f.pct == 100)
+	tm:finish(m, "time")
+	check("twist daily bonus, no BP", prof.TwistDay == TC.day(os.time()) and prof.Coins >= TC.Bonus and paid() == 0, prof.Coins)
+	tf:setArena(f, "lobby", Vector3.zero, nil)
+	tf:respawn(f, 1)
+	check("twist pinch ends with match", f.pct == 0)
+	m, tf, tm, go = run("moon", 9702)
+	local up = tf:rootOf(m.fighters[1]):FindFirstChild("HA_Moon")
+	check("twist moon lifts everyone", up ~= nil and up.Force.Y > 0 and tf:rootOf(m.fighters[2]):FindFirstChild("HA_Moon") ~= nil)
+	tf:setArena(m.fighters[1], "lobby", Vector3.zero, nil)
+	check("twist moon ends with match", tf:rootOf(m.fighters[1]):FindFirstChild("HA_Moon") == nil)
+	m = run("morph", 9703)
+	check("twist morph", (m.fighters[1] :: any).powerUntil and (m.fighters[1] :: any).powerUntil >= m.endsAt and (m.fighters[2] :: any).powerUntil ~= nil)
+	m = run("speed", 9704)
+	check("twist speed", (m.fighters[1] :: any).itSpeed ~= nil and (m.fighters[3] :: any).itSpeed ~= nil)
+	m, tf, tm, go = run("ult", 9705)
+	local before = 1
+	for _ = 1, 24 do go(0.4) tm:tick() end
+	check("twist ult fills", before > 0 and m.fighters[1].meter >= JobConfig.Ult.Max, m.fighters[1].meter)
+	m = run("trap", 9706)
+	check("twist kept on match", m.twist == "trap")
+	-- へや
+	local kr = RoomService.new({ net = RR.fake(), startMatch = function() return true end })
+	kr:create(P(9707), 1, "lab", 3, true, nil, nil, true, nil, true, true)
+	check("twist room", kr.rooms[1].Twist and kr.rooms[1].Items and kr.rooms[1].Hazards and kr:info(kr.rooms[1]).twist == TC.today(os.time()).Id)
+	kr:create(P(9708), 2, "lab", 4, true, nil, true, nil, nil, nil, true)
+	check("twist not with teams", kr.rooms[2].Twist == false and kr:info(kr.rooms[2]).twist == nil)
+end
+
+-- チーム（クラン）
+do
+	local ClanService = require(Services.ClanService)
+	local CC = require(Shared.Config.ClanConfig)
+	local WC = require(Shared.Config.WeekConfig)
+	local docs, ords, fail = {}, {}, false
+	local store = {
+		GetAsync = function(_, k) if fail then error("x") end return docs[k] and game:GetService("HttpService"):JSONDecode(docs[k]) or nil end,
+		UpdateAsync = function(_, k, fn)
+			if fail then error("x") end
+			local r = fn(docs[k] and game:GetService("HttpService"):JSONDecode(docs[k]) or nil)
+			if r then docs[k] = game:GetService("HttpService"):JSONEncode(r) end
+			return r
+		end,
+	}
+	local function week(w)
+		ords[w] = ords[w] or {}
+		local o = ords[w]
+		return { SetAsync = function(_, k, v) o[k] = v end, RemoveAsync = function(_, k) o[k] = nil end, GetSortedAsync = function()
+			return { GetCurrentPage = function()
+				local l = {}
+				for k, v in o do table.insert(l, { key = k, value = v }) end
+				table.sort(l, function(x, y) return x.value > y.value end)
+				return l
+			end }
+		end }
+	end
+	local now, clk = 1766534400, 0
+	local profs = {}
+	local here = {}
+	local function who(id, coins)
+		local p: any = { UserId = id, DisplayName = "P" .. id, Name = "P" .. id }
+		profs[p] = { Coins = coins or 1000, Diamonds = 0, Clan = CC.migrate(nil) }
+		table.insert(here, p)
+		return p
+	end
+	local cs = ClanService.new({ data = { get = function(_, p) return profs[p] end, markDirty = function() end }, now = function() return now end, clock = function() clk += 100 return clk end, store = function() return store end, weekStore = week, filter = function(_, t) return (t:gsub("bad", "###")) end, players = function() return here end })
+	local a, b, c = who(1), who(2), who(3, 100)
+	check("clan name rules", CC.name(" ab ") == "ab" and CC.name("a") == nil and CC.name("1234567890123") == nil and CC.name("夜明けの牙") == "夜明けの牙" and CC.name("a\nb") == nil)
+	check("clan create rejects", select(2, cs:create(a, "x", "beast", 1)) == "BAD_NAME" and select(2, cs:create(a, "ok", "nope", 1)) == "BAD_NAME" and select(2, cs:create(a, "badname", "beast", 1)) == "NAME_NG" and select(2, cs:create(c, "poor", "beast", 1)) == "NO_COINS" and profs[a].Coins == 1000)
+	fail = true
+	check("clan create store down refunds", select(2, cs:create(a, "Fang", "beast", 1)) == "STORE" and profs[a].Coins == 1000 and profs[a].Clan.Id == "")
+	fail = false
+	check("clan create", (cs:create(a, "Fang", "beast", 1)) and profs[a].Coins == 1000 - CC.Cost and #profs[a].Clan.Id == CC.CodeLen)
+	local id = profs[a].Clan.Id
+	check("clan one team only", select(2, cs:create(a, "Fang2", "beast", 1)) == "IN_CLAN")
+	check("clan join", select(2, cs:join(b, "ZZZZZZ")) == "BAD_CODE" and (cs:join(b, id:lower())) and profs[b].Clan.Id == id)
+	for _ = 1, 5 do cs:add(a, 20, true) cs:add(b, 10, true) end
+	cs:flush()
+	local w = WC.id(now)
+	check("clan points sum", ords[w][id] == 150, ords[w])
+	local inf = cs:info(a)
+	check("clan info", inf.mine.pts == 150 and inf.mine.place == 1 and #inf.mine.members == 2 and inf.mine.members[1].pts == 100 and inf.mine.owner == 1 and inf.top[1].name == "Fang" and #inf.near == 0)
+	check("clan info outsider", cs:info(c).mine == nil and #cs:info(c).near == 1)
+	fail = true
+	cs:add(a, 7, true) cs:flush()
+	fail = false
+	cs:flush()
+	check("clan points kept on failure", ords[w][id] == 157, ords[w][id])
+	check("clan kick", select(2, cs:kick(b, 1)) == "NOT_OWNER" and (cs:kick(a, 2)) and profs[b].Clan.Id == "" and select(2, cs:join(b, id)) == "BANNED")
+	cs:join(c, id)
+	cs:add(c, 5, true)
+	-- 週が かわる
+	now = WC.ends(w) + WC.Grace + 5
+	local r = cs:settle(a)
+	check("clan weekly reward", r and r.place == 1 and r.dia == math.floor(CC.Prizes[1] / 2) and profs[a].Diamonds == r.dia and cs:settle(a) == nil, r)
+	check("clan reward needs games", cs:settle(c) == nil and profs[c].Diamonds == 0)
+	check("clan new week from 0", cs:info(a).mine.pts == 0)
+	check("clan leader passes on", (cs:leave(a)) and cs:info(c).mine.owner == 3 and profs[a].Clan.Id == "")
+	check("clan last one closes", (cs:leave(c)) and select(2, cs:join(a, id)) == "BAD_CODE")
+	local bad = CC.migrate({ Id = 5, W = 0 / 0, Games = -3, Prev = { W = 1 } })
+	check("clan bad data", bad.Id == "" and bad.W == 0 and bad.Games == 0 and bad.Prev == nil)
+end
+
 -- 熟練度
 do
 	local MC = require(Shared.Config.MasteryConfig)

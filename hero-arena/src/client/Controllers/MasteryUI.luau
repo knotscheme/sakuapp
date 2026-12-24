@@ -55,7 +55,7 @@ function MasteryUI.new(ui: any)
 	for lv = 2, MasteryConfig.Max do
 		local r = MasteryConfig.Reward[lv]
 		-- 1つの レベルに 称号と 色ちがい 両方 ある ことも（1行ずつ）
-		for _, kind in { "Coins", "Title", "Color" } do
+		for _, kind in { "Coins", "Title", "Pose", "Color" } do
 			if r[kind] then
 				local f = new("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Style.ROW, LayoutOrder = #self.rows + 1, ZIndex = 42 }, list)
 				corner(f, 9)
@@ -63,6 +63,8 @@ function MasteryUI.new(ui: any)
 				local t = label(f, { Size = UDim2.fromOffset(62, 26), Position = UDim2.fromOffset(8, 9), Text = "Lv." .. lv, AutoLocalize = false, Font = EN, ZIndex = 43 })
 				if kind == "Coins" then
 					image(f, Art.Icon.coin, { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(80, 6), ZIndex = 43 })
+				elseif kind == "Pose" then
+					image(f, Art.Stamp and Art.Stamp.flex or Art.UI.ic.star, { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(77, 3), ZIndex = 43 })
 				elseif kind == "Title" then
 					image(f, Art.UI.ic.medal, { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(79, 5), ZIndex = 43 })
 				else
@@ -132,6 +134,11 @@ function MasteryUI:refresh()
 		elseif r.kind == "Title" then
 			r.text.Text = MasteryConfig.titleOf(self.job, r.lv) or ""
 			local on = s.Title ~= nil and s.Title.Job == self.job and s.Title.Lv == r.lv
+			r.btn.Text = not got and "まだ" or on and "はずす" or "つける"
+			r.on = on
+		elseif r.kind == "Pose" then
+			r.text.Text = "専用ポーズ（勝利・エモート）"
+			local on = (s.Pose or {})[self.job] == true
 			r.btn.Text = not got and "まだ" or on and "はずす" or "つける"
 			r.on = on
 		else

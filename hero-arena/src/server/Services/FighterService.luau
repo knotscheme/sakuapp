@@ -197,6 +197,12 @@ function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage:
 	self:_endPower(f)
 	self:_endItems(f)
 	self.dirty[f.arena] = true
+	;(f :: any).startPct = nil
+	local rt = self:rootOf(f)
+	local up = rt and rt:FindFirstChild("HA_Moon")
+	if up then
+		up:Destroy() -- 低重力は その 試合だけ
+	end
 	f.arena = arena
 	f.center = center
 	f.stage = stage
@@ -247,7 +253,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 	local root = self:rootOf(f)
 	f.dead = false
 	f.respawnAt = nil
-	f.pct = 0
+	f.pct = (f :: any).startPct or 0
 	f.attack = nil
 	f.busyUntil = 0
 	f.hitstunUntil = 0
@@ -644,6 +650,9 @@ function FighterService:emote(plr: any, id: string): (boolean, string?)
 	if not f or not e then
 		return false, "BAD_EMOTE"
 	end
+	if e.Pose == "sig" and not (f.isBot or self.canPose and self.canPose(plr, f.job)) then
+		return false, "MASTERY"
+	end
 	local now = self.clock()
 	local fa = f :: any
 	if f.dead or now < (fa.emoteAt or 0) + EmoteConfig.Cooldown then
@@ -656,7 +665,7 @@ function FighterService:emote(plr: any, id: string): (boolean, string?)
 		if f.arena ~= nil and now < (self.freezeUntil[f.arena] or 0) then
 			return false, "BUSY"
 		end
-		f.busyUntil = now + EmoteConfig.TauntTime
+		f.busyUntil = now + EmoteConfig.time(e)
 		f.attack = nil
 	end
 	fa.emoteAt = now
@@ -667,7 +676,7 @@ function FighterService:emote(plr: any, id: string): (boolean, string?)
 				table.insert(list, p)
 			end
 		end
-		self.net:fireList(list, "Emote", { id = f.id, emote = e.Id })
+		self.net:fireList(list, "Emote", { id = f.id, emote = e.Id, job = f.job })
 	end
 	return true
 end

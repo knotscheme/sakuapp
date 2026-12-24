@@ -101,6 +101,8 @@ local function errText(e: any): string
 	return ERR[e] or "できなかった"
 end
 
+local TwistConfig = require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig"))
+local twistName: (string) -> string
 local UI = {}
 UI.__index = UI
 
@@ -1182,7 +1184,7 @@ function UI:_buildRoomWindows()
 	local function choices(y: number, opts: { { any } }, key: string, onPick: (() -> ())?, x: number?, width: number?)
 		local btns = {}
 		local holder = new("Frame", { Size = UDim2.new(1, -150, 0, 50), Position = UDim2.fromOffset(x or 148, y), BackgroundTransparency = 1 }, cb)
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, holder)
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, holder)
 		local function refresh()
 			for _, bb in btns do
 				local on = self.createOpt[key] == bb.value
@@ -1190,9 +1192,9 @@ function UI:_buildRoomWindows()
 				bb.btn.TextColor3 = on and YELLOW or rgb(200, 200, 215)
 			end
 		end
-		for _, o in opts do
+		for oi, o in opts do
 			local w = math.min(225, math.floor(((width or 456) - 6 * (#opts - 1)) / #opts))
-			local b = button(holder, o[2], GREY, { Size = UDim2.fromOffset(w, 48) })
+			local b = button(holder, o[2], GREY, { Size = UDim2.fromOffset(w, 48), LayoutOrder = oi })
 			table.insert(btns, { btn = b, value = o[1] })
 			b.Activated:Connect(function()
 				self.ctx.fx:play("click")
@@ -1262,8 +1264,17 @@ function UI:_buildRoomWindows()
 	local numTeam, rowTeam = choices(244, { { 4, "2対2" } }, "tmax")
 	local numGiant, rowGiant = choices(244, { { 4, "1対3" } }, "tmax")
 	label(rowGiant, { Size = UDim2.fromOffset(220, 48), Text = "巨大の役は1試合ごとに交代", Font = JP2, TextColor3 = rgb(200, 190, 225), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, LayoutOrder = 9 })
-	self.createSizes = { multi = rowMulti, team = rowTeam, giant = rowGiant }
+	-- 今日のルール：左に 人数、右に きょうの ルール
+	local numTwist, rowTwist = choices(244, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, "max", nil, nil, 216)
+	do
+		local tw = new("Frame", { Size = UDim2.fromOffset(236, 48), BackgroundTransparency = 1, LayoutOrder = 9 }, rowTwist)
+		self.twistName = label(tw, { Size = UDim2.new(1, 0, 0, 25), Text = "", AutoLocalize = false, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left })
+		self.twistDesc = label(tw, { Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 27), Text = "", AutoLocalize = false, Font = JP2, TextColor3 = rgb(215, 205, 235), TextXAlignment = Enum.TextXAlignment.Left })
+	end
+	self.createSizes = { multi = rowMulti, team = rowTeam, giant = rowGiant, twist = rowTwist }
 	local function showSizes(pop: boolean?)
+		local tw = TwistConfig.today(os.time())
+		self.twistName.Text, self.twistDesc.Text = Lang.t(tw.Name), Lang.t(tw.Desc)
 		for mode, row in self.createSizes do
 			local on = self.createOpt.mode == mode
 			if pop and on and not row.Visible then
@@ -1274,10 +1285,10 @@ function UI:_buildRoomWindows()
 			row.Visible = on
 		end
 	end
-	local modes = choices(192, { { "multi", "マルチ戦" }, { "team", "チーム戦" }, { "giant", "巨大戦" } }, "mode", function()
+	local modes = choices(192, { { "multi", "マルチ戦" }, { "team", "チーム戦" }, { "giant", "巨大戦" }, { "twist", "日替わり" } }, "mode", function()
 		showSizes(true)
 	end)
-	for _, fn in { modes, numMulti, numTeam, numGiant, showSizes } do
+	for _, fn in { modes, numTwist, numMulti, numTeam, numGiant, showSizes } do
 		table.insert(self.createRefresh, fn)
 	end
 	showSizes()
@@ -1306,10 +1317,15 @@ function UI:_buildRoomWindows()
 				table.insert(inv, id)
 			end
 		end
-		self:_call("roomCreate", self.createRoomId or 1, o.stage, if o.mode == "multi" then o.max else o.tmax, o.bots, inv, nil, o.mode == "team", o.items, o.mode == "giant", o.hazards)
+		self:_call("roomCreate", self.createRoomId or 1, o.stage, if o.mode == "multi" or o.mode == "twist" then o.max else o.tmax, o.bots, inv, nil, o.mode == "team", o.items, o.mode == "giant", o.hazards, o.mode == "twist")
 	end)
 	self:_buildInvite()
 	self:_buildKindRooms()
+end
+
+twistName = function(id: string): string
+	local tw = TwistConfig.get(id)
+	return tw and tw.Name or "日替わり"
 end
 
 local FACE = "rbxthumb://type=AvatarHeadShot&id=%d&w=48&h=48"
@@ -1647,7 +1663,7 @@ function UI:setRooms(list: { any })
 				row.btn.BackgroundColor3 = PURPLE
 				row.btn.Visible = mine == nil
 			else
-				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.giant and "巨大戦" or r.team and "2対2" or r.bots and "NPCあり" or "人だけ")
+				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.twist and twistName(r.twist) or r.giant and "巨大戦" or r.team and "2対2" or r.bots and "NPCあり" or "人だけ")
 				row.count.Text = ("%d/%d"):format(r.count, r.max)
 				row.host.Visible = true
 				row.host.Text = r.hostName or ""
@@ -1838,7 +1854,7 @@ function UI:setMyRoom(info: any)
 	else
 		self.myIcon.Image = Art.UI.ic.vs
 		self.myTitle.Text = Lang.f("対戦 ・ ROOM %d", info.id)
-		self.myInfo.Text = Lang.f("%s ・ %s", Lang.name(info.stageName or ""), info.giant and Lang.t("巨大戦") or info.bots and Lang.t("NPCあり") or Lang.t("人だけ"))
+		self.myInfo.Text = Lang.f("%s ・ %s", Lang.name(info.stageName or ""), info.twist and Lang.t(twistName(info.twist)) or info.giant and Lang.t("巨大戦") or info.bots and Lang.t("NPCあり") or Lang.t("人だけ"))
 		if info.giant then
 			local nm = "NPC"
 			for _, m in info.members do
@@ -2821,6 +2837,9 @@ end
 ----------------------------------------------------------------- エモート（ちょうはつ・スタンプ）
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local function emoteIcon(e: any): string
+	if e.Pose == "sig" then
+		return Art.UI.ic.medal
+	end
 	return (Art.Stamp and e.Icon and Art.Stamp[e.Icon]) or Art.UI.ic.star
 end
 
@@ -3528,6 +3547,7 @@ function UI:storyResult(r: any, info: any?)
 		chips = chips,
 		note = note,
 		hero = info and info.myId,
+		sig = mine and mine.sig,
 		out = not won,
 		job = r.job or self.ctx.state.job,
 		name = mine and mine.name or player.DisplayName,
@@ -4241,6 +4261,10 @@ function UI:showResults(info: any)
 		job = first and first.job,
 		name = first and first.name,
 		tag = "WINNER",
+		champ = true,
+		sig = first and first.sig,
+		loser = me and rank == last and info.myId or nil,
+		loserJob = me and me.job,
 	})
 end
 

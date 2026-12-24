@@ -8,6 +8,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local Art = require(Shared:WaitForChild("Art"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
+local Replay = require(script.Parent:WaitForChild("Replay"))
 
 local rgb, new, corner, stroke, label, image = Style.rgb, Style.new, Style.corner, Style.stroke, Style.label, Style.image
 local INK, YELLOW, JP2, EN = Style.INK, Style.YELLOW, Style.JP2, Style.EN
@@ -18,7 +19,6 @@ local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local ResultUI = {}
 ResultUI.__index = ResultUI
 
-local POSE = { beast = "flex", flame = "come", magnet = "cool", plant = "wave", rock = "flex", ice = "cool", volt = "come", slime = "flex", wind = "thumb", galaxy = "cool", shadow = "cool", chrono = "cool", oni = "flex" }
 -- 1位 金・2位 銀・3位 銅
 local TIER = { { R.wing, R.wingl, rgb(255, 214, 120) }, { R.wings, R.wingsl, rgb(205, 225, 255) }, { R.wingb, R.wingbl, rgb(255, 175, 120) } }
 local GRADE = { S = rgb(255, 205, 60), A = rgb(120, 220, 255), B = rgb(200, 200, 215) }
@@ -177,7 +177,27 @@ function ResultUI:hide()
 	self.root.Visible = false
 end
 
+function ResultUI:_loser(m: Model?, job: string?, hr: BasePart)
+	local g = m and Replay.ghost(m)
+	local r = g and g:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not g or not r then
+		return
+	end
+	-- 足もとの 高さを そろえて、すこし おくへ
+	r.CFrame = CFrame.lookAt(Vector3.zero, Vector3.xAxis) + hr.Position + Vector3.new(4.4, (r.Size.Y - hr.Size.Y) / 2, -5)
+	g.Parent = workspace
+	self.ghost = g
+	Pose.show(g, "lose", job, 60)
+end
+
 function ResultUI:_clean()
+	if self.ghost then
+		self.ghost:Destroy()
+		self.ghost = nil
+	end
+	if self.hero then
+		Pose.showEnd(self.hero.model)
+	end
 	self.tok, self.o, self.last = nil, nil, nil
 	local cam = self.ui.ctx.cam
 	if typeof(cam) == "table" and self.hero and cam.hero == self.hero then
@@ -329,8 +349,14 @@ function ResultUI:show(o: any)
 		self.hero = { model = char, till = os.clock() + 60 }
 		cam.hero = self.hero
 		self:_solo(char)
-		if win then
-			Pose.emote(char, POSE[o.job] or "flex", 30, true)
+		-- 勝ち・負けの ポーズ（タイプごと。熟練度の 専用ポーズを つけて いれば そちら）
+		local up = win or o.champ == true
+		Pose.show(char, up and (o.sig and "sig" or "win") or "lose", o.job, 60, function(n: string, p: number?, v: number?)
+			ui.ctx.fx:play(n, p, (v or 1) * 0.8)
+		end)
+		-- 対戦で 負けた とき：1位の うしろに くやしがる じぶん
+		if o.loser and o.loser ~= o.hero then
+			pcall(self._loser, self, cam:modelOf(o.loser), o.loserJob, hr)
 		end
 	end
 	self.againBtn.Visible = o.again ~= nil

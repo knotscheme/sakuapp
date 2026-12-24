@@ -911,13 +911,112 @@ if ui then
 			{ rank = 3, id = 2, name = "B", job = "magnet", kos = 0, falls = 3, coins = 10 },
 		} })
 	end)
+	try("win/lose/signature poses exist for all", function()
+		local PS = Pose._showDefs
+		for _, j in JobConfig.List do
+			for _, k in PS.KINDS do
+				local d = PS.find(j.Id, nil, k)
+				assert(d and #d.keys > 1, j.Id .. " " .. k)
+			end
+		end
+		for th, j in { duck = "beast", onigiri = "rock", moon = "shadow", shadow = "shadow" } do
+			assert(PS.find(j, th, "lose") ~= PS.find(j, nil, "lose"), th)
+		end
+		for _, d in PS.DEF do
+			for _, s in d.se or {} do
+				assert(require(Shared.Snd).Sfx[s[2]], "sound " .. tostring(s[2]))
+			end
+		end
+	end)
+	try("replay", function()
+		local Replay = __req("Replay")
+		local rig = workspace:FindFirstChild("HA_RepRig") or Instance.new("Model")
+		local rp = Replay.new({}, ui)
+		assert(rp:span(10) == nil, "nothing to show")
+		for i = 1, 100 do table.insert(rp.frames, { t = i / 30, c = {} }) end
+		rp.ko = { t = 3, i = { id = 7 } }
+		rp.events = { { t = 1.0, k = "hit", i = { victim = 7 } }, { t = 2.2, k = "hit", i = { victim = 7 } }, { t = 2.6, k = "hit", i = { victim = 8 } } }
+		local a, h, b = rp:span(4)
+		assert(math.abs(a - 1.45) < .02 and h == 2.2 and math.abs(b - 3.3) < .01, "span")
+		assert(rp:span(9) == nil, "old KO is not replayed")
+		assert(Replay.rate(h, h, b) < Replay.rate(a, h, b), "slow at impact")
+		local len = 0
+		local t = a
+		while t < b do t += Replay.rate(t, h, b) / 60 len += 1 / 60 end
+		assert(len > 2 and len < 6, "length " .. len)
+		local called = 0
+		rp.off = true
+		rp:play(nil, function() called += 1 end)
+		assert(called == 1, "always continues")
+		rig:Destroy()
+	end)
+	try("replay with real rigs", function()
+		local Replay = __req("Replay")
+		local ms = {}
+		for i = 1, 2 do
+			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			r.Parent = workspace
+			r.HumanoidRootPart.Anchored = true
+			r:PivotTo(CFrame.new(i * 8, 300, 0))
+			ms[i] = r
+		end
+		local sent = {}
+		local fk = setmetatable({}, { __index = function(_, k) return function() sent[k] = (sent[k] or 0) + 1 end end })
+		local cam = { modelOf = function(_, id) return ms[id] end }
+		local rp = Replay.new({ cam = cam, fx = fk, state = { fighters = { { id = 1 }, { id = 2 } } } }, ui)
+		rp.tick = game:GetService("RunService").Heartbeat
+		local t0 = os.clock()
+		for i = 0, 60 do
+			ms[2]:PivotTo(CFrame.new(16 + math.max(0, i - 30) * 1.5, 300, 0))
+			local j = ms[1].RightUpperArm:FindFirstChildWhichIsA("Motor6D") or ms[1].RightUpperArm:FindFirstChildWhichIsA("AnimationConstraint")
+			j.Transform = CFrame.Angles(i / 60, 0, 0)
+			rp:record({ { id = 1 }, { id = 2 } }, function(id) return ms[id] end, t0 - 2 + i / 30)
+		end
+		rp.events = { { t = t0 - 1.2, k = "swing", i = { id = 1, job = "beast", key = "side", facing = 1 } }, { t = t0 - 1, k = "hit", i = { victim = 2, attacker = 1, heavy = true, pos = Vector3.new(16, 300, 0) } } }
+		rp:onKO({ id = 2, by = 1, name = "B", byName = "A", pos = Vector3.new(60, 300, 0), center = Vector3.new(0, 300, 0) })
+		rp.ko.t = t0 - 0.05
+		local done = 0
+		local started = rp:play({ X = 88, Top = 95, Bottom = -45 }, function() done += 1 end)
+		assert(started and rp.playing and rp.gui.root.Visible, "plays")
+		local gh = workspace:FindFirstChild("HA_Replay")
+		assert(gh and #gh:GetChildren() == 2 and ms[1].Head.LocalTransparencyModifier == 1, "ghosts")
+		local minX, maxX = math.huge, 0
+		local lim = os.clock() + 9
+		local g2 = nil
+		repeat
+			task.wait()
+			assert(done > 0 or cam.film and typeof(cam.film(1 / 60)) == "CFrame", "camera")
+			for _, g in gh:GetChildren() do
+				local x = g.HumanoidRootPart.Position.X
+				if x > 12 then minX, maxX = math.min(minX, x), math.max(maxX, x) end
+			end
+		until done > 0 or os.clock() > lim
+		assert(done == 1 and not rp.playing, "ends once")
+		assert(minX < 17 and maxX > 40, "victim flies " .. minX .. " " .. maxX)
+		assert(sent.swing == 1 and sent.hit == 1 and sent.ko == 1, "effects")
+		assert(cam.film == nil and not workspace:FindFirstChild("HA_Replay") and ms[1].Head.LocalTransparencyModifier == 0 and #rp.frames == 0, "cleans up")
+		for _, m in ms do m:Destroy() end
+	end)
+	try("clan window", function()
+		local cu = ui.week.clan
+		cu:fill({ top = {}, near = {} })
+		assert(cu.find.Visible and not cu.mine.Visible, "find page")
+		cu:_show("make")
+		cu:fill({ top = {}, near = {} })
+		assert(cu.make.Visible, "keeps make page")
+		cu:fill({ mine = { id = "K7PXR2", name = "A", emb = "beast", col = 4, n = 2, pts = 9, place = 1, owner = ui.ctx.myId, members = { { id = ui.ctx.myId, name = "Me", pts = 9 }, { id = 5, name = "B", pts = 0 } } }, games = 9, ends = 999, top = { { id = "K7PXR2", name = "A", emb = "beast", col = 4, n = 2, pts = 9, place = 1 } } })
+		assert(cu.mine.Visible and cu.name.Text == "A", "mine page")
+		ui.week:tab(2)
+		assert(ui.week.clanPane.Visible and not ui.week.pane.Visible and not ui.week.season.Visible, "tab")
+		ui.week:tab(1)
+	end)
 	try("mastery", function()
 		ui.ctx.state.profile = ui.ctx.state.profile or {}
 		local was = ui.ctx.state.profile.Mastery
 		ui.ctx.state.profile.Mastery = { XP = { beast = 510 }, Title = { Job = "beast", Lv = 3 }, Color = {} }
 		ui.mastery:open("beast")
 		assert(ui.mastery.win.Visible and ui.mastery.lv.Text == "Lv.5" and ui.jobCards.beast.mastery.Text == "Lv.5" and ui.jobCards.flame.mastery.Text == "Lv.1", "mastery level")
-		assert(#ui.mastery.rows == 10, "rows " .. #ui.mastery.rows)
+		assert(#ui.mastery.rows == 11, "rows " .. #ui.mastery.rows)
 		local on = 0
 		for _, r in ui.mastery.rows do on += r.on and 1 or 0 end
 		assert(on == 1 and ui.mastery.rows[2].text.Text == "ビースト使い", "mastery title on")
@@ -1419,7 +1518,7 @@ if cctx then
 	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "PowerEnd", "Emote" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
-	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomTeam", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote", "masteryEquip" } do
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomTeam", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote", "masteryEquip", "clan" } do
 		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
 	end
 	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)
@@ -2195,7 +2294,7 @@ if cctx then
 		assert(w.pane.Visible and not w.season.Visible, "week tab first")
 		w:fill({ pts = 120, games = 3, place = 2, people = 4, ends = 86400 * 2, top = { { place = 1, id = 5, name = "A", bp = 200 }, { place = 2, id = 1, name = "Tester", bp = 120 } } })
 		assert(w.place.Text == "2位" and string.find(w.join.Text, "2", 1, true) and string.find(w.note.Text, "半分", 1, true) and not w.empty.Visible, w.place.Text)
-		w:tab(2); assert(w.season.Visible and not w.pane.Visible); w:tab(1)
+		w:tab(3); assert(w.season.Visible and not w.pane.Visible); w:tab(1)
 		w:showResult({ place = 1, pts = 330, games = 14, dia = 150, coins = 300, half = true, crown = true })
 		assert(w.win.Visible and w.big.Text == "先週は 1位！" and w.prize[1].t.Text == "+150" and w.prize[2].f.Visible, w.big.Text)
 		w.win.Visible = false

@@ -290,6 +290,14 @@ function Cam:_step(dt: number)
 		cam.CFrame = CFrame.lookAt(at + Vector3.new(0, show.dist * 0.1, show.dist), at) + self.ctx.fx:takeShake(dt)
 		return
 	end
+	-- 決着リプレイ
+	local film = self.film and self.film(dt)
+	if film then
+		cam.FieldOfView = 50
+		cam.CFrame = film
+		self.cur = film
+		return
+	end
 	-- けっか画面：その 人を 画面の 左下に 大きく（上は つばさと 星）
 	local hero = self.hero
 	local hr = hero and os.clock() < hero.till and hero.model:FindFirstChild("HumanoidRootPart") :: BasePart?

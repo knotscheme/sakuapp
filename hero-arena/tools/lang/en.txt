@@ -26,7 +26,6 @@ OUT…  %s位 || OUT…  #%s
 無料は また明日 || Free pull again tomorrow
 ★3以上 確定 || ★3+ guaranteed
 初回半額！ || First time half price!
-コインが足りないよ || Not enough coins
 無料は また明日！ || Next free pull tomorrow!
 読みこみ中… || Loading…
 まだ天井じゃないよ || Pity not reached yet
@@ -131,7 +130,6 @@ ROOM %d を作る || Create ROOM %d
 NPCあり || With NPCs
 入っている || Joined
 満員 || Full
-入る || Join
 スタート！ || Start!
 部屋をぬける || Leave room
 対戦中… || In battle…
@@ -164,7 +162,6 @@ A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連�
 エモート || Emotes
 マグネ || Magne
 クリア 0 / 7 || Cleared 0 / 7
-仲間 || Ally
 敵 || Enemy
 タップで次へ ▶ || Tap to continue ▶
 戦う！ || Fight!
@@ -205,7 +202,6 @@ KO %d ／ 落ち %d || KO %d ／ Falls %d
 勝ち || Win
 データを読みこみ中です。少し待ってから もう一度入ってね。 || Loading your data. Please wait a moment and join again.
 レイド：%s || Raid: %s
-日替わり || Daily
 なし || None
 トキシック || Toxic
 スパーク || Spark
@@ -646,7 +642,6 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ムチ || Whip
 怪力 || Brute
 つき || Thrust
-スピード || Speed
 のびる || Stretch
 けり || Kicks
 忍び || Ninja
@@ -1822,3 +1817,54 @@ KO 桜吹雪 || KO Sakura Storm
 月の光 || Moonlight
 あばれ牛 || Raging bull
 熱い鉄板 || Hot griddle
+専用ポーズ（勝利・エモート） || Signature pose (wins & emote)
+専用ポーズ || Signature pose
+専用ポーズは、使っているタイプの熟練度Lv.%dで使えるよ || Signature poses unlock at Mastery Lv.%d for your type
+%s が %s をKO！ || %s KO'd %s!
+長押しでスキップ || Hold to skip
+日替わり || Daily
+今日のルール：%s　%s || Today's rule: %s - %s
+今日のルールボーナス +%d コイン！ || Today's rule bonus +%d coins!
+アイテム大量 || Item rain
+アイテムがどんどん落ちてくる || Items keep falling
+全員変身 || All transformed
+最初から最後まで変身したまま || Transformed from start to finish
+低重力 || Low gravity
+体が軽くなって、高く遠くへ || Light bodies fly high and far
+ピンチスタート || Danger start
+みんな100%から始まる || Everyone starts at 100%
+奥義まつり || Ultimate party
+奥義ゲージがどんどんたまる || The ultimate gauge fills fast
+仕掛けラッシュ || Hazard rush
+ステージの仕掛けが次々に動く || Stage hazards strike nonstop
+スピード || Speed
+みんなの足が速くなる || Everyone runs faster
+先週のチームランキング %d位！ ダイヤ +%d、コイン +%d || Last week's team ranking: #%d! Diamonds +%d, coins +%d
+チーム || Team
+うまくつながらなかったよ。少し待ってもう一度試してね || Connection failed. Please try again shortly
+チーム名は2〜12文字で入れてね || Team names must be 2-12 characters
+その名前は使えないよ。別の名前にしてね || That name can't be used. Try another
+もうチームに入っているよ || You're already on a team
+コインが足りないよ || Not enough coins
+そのコードのチームは見つからないよ || No team found with that code
+このチームには入れないよ || You can't join this team
+このチームは満員だよ || This team is full
+リーダーだけができるよ || Only the leader can do that
+チームに入っていないよ || You're not on a team
+参加 || Join
+チームに入ると、仲間のBPの合計で毎週競えるよ || Join a team and compete weekly with your total BP
+チームを作る || Create a team
+チームコード || Team code
+入る || Join
+チーム名（2〜12文字） || Team name (2-12 characters)
+チーム名 || Team name
+マーク || Emblem
+色 || Color
+作る（%dコイン） || Create (%d coins)
+仲間 || Members
+チーム順位 || Team ranking
+チームを出る || Leave team
+本当に出る？ || Really leave?
+コード %s ・ %d/%d人 || Code %s · %d/%d
+あと%d試合で報酬の対象 || %d more matches for rewards
+まだチームがないよ。最初のチームを作ろう！ || No teams yet. Create the first one!

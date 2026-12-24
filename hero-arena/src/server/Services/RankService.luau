@@ -63,7 +63,11 @@ function RankService:award(plr: any, place: number, kos: number, botOnly: boolea
 	p.Rank.BP = math.max(0, before + d)
 	p.Rank.Best = math.max(p.Rank.Best, RankConfig.tierIndex(p.Rank.BP))
 	-- 週間：上がった分だけ。NPC だけの 試合は 0（foes が から）
-	if WeekConfig.add(p, self.now(), RankConfig.points(place, kos, false), foes or {}, done ~= false) > 0 then
+	local wk = WeekConfig.add(p, self.now(), RankConfig.points(place, kos, false), foes or {}, done ~= false)
+	if self.clans then
+		self.clans:add(plr, wk, done ~= false)
+	end
+	if wk > 0 then
 		self:_weekPut(p.Week.W, plr.UserId, p.Week.Pts)
 	end
 	self.data:markDirty(plr)

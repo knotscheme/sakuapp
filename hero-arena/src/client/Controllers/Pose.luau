@@ -9,6 +9,7 @@ local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
 local PoseLow = require(script.Parent:WaitForChild("PoseLow")) -- 下段・上下スマッシュ（PoseTypes に たす）
 local PoseDuck: any = require(script.Parent:WaitForChild("PoseDuck")) -- 着ぐるみの 限定アバター「ひよこさん」
 local PoseRice: any = require(script.Parent:WaitForChild("PoseRice")) -- 着ぐるみの 限定アバター「おにぎり」
+local PoseShow = require(script.Parent:WaitForChild("PoseShow")) -- 勝ち・負け・専用の ポーズ
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
@@ -1354,7 +1355,106 @@ local function stepDuck(char: Model, it: any, now: number)
 	end
 end
 
+------------------------------------------------------------ 勝ち・負け・専用の ポーズ
+-- ばね { かたさ, ねばり }：からだの はしほど おくれて ついて くる
+local SHOWSP: { [string]: { number } } = { RT = { 24, 0.8 }, W = { 20, 0.68 }, N = { 16, 0.66 }, RS = { 20, 0.62 }, LS = { 20, 0.62 }, RE = { 19, 0.6 }, LE = { 19, 0.6 }, RW = { 15, 0.55 }, LW = { 15, 0.55 }, MV = { 26, 0.85 }, TURN = { 22, 0.9 }, TIP = { 26, 0.85 }, PL = { 26, 1 } }
+local shows: { [Model]: any } = {}
+local function stepShow(char: Model, it: any, now: number)
+	local dt = math.clamp(now - it.last, 0, 0.1)
+	it.last = now
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or running[char] then
+		shows[char] = nil -- わざを 出した
+		return
+	end
+	local t = now - it.t0
+	if t > it.dur then
+		it.w -= dt / 0.18
+	else
+		it.w = math.min(1, it.w + dt / 0.16)
+	end
+	if it.w <= 0 then
+		for key, j in it.js do
+			pcall(function()
+				local inst = j.inst :: any
+				if inst.Transform == it.wrote[key] then
+					inst.Transform = CFrame.identity
+				end
+			end)
+		end
+		shows[char] = nil
+		return
+	end
+	local T = PoseShow.at(it.def, t)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for key, tg in T do
+		local sp = it.sp[key]
+		if not sp then
+			sp = { p = table.clone(tg), v = { 0, 0, 0 } }
+			it.sp[key] = sp
+		end
+		local c = SHOWSP[key] or { 24, 0.85 }
+		for _ = 1, n do
+			for i = 1, 3 do
+				sp.v[i] += (c[1] * c[1] * (tg[i] - sp.p[i]) - 2 * c[2] * c[1] * sp.v[i]) * h
+				sp.p[i] += sp.v[i] * h
+			end
+		end
+	end
+	local S = it.sp
+	local rt, mv, pl = S.RT.p, S.MV.p, math.clamp(S.PL.p[1], 0, 1)
+	local L = it.legs
+	-- いちばん 下に ある 足（ひざ）が 地面に つく 高さ
+	local deep = 0
+	for _, s in { "R", "L" } do
+		local a = S[s .. "H"].p[1] * D2R
+		local b = a + S[s .. "K"].p[1] * D2R
+		deep = math.max(deep, L[1] * math.cos(a) + math.max(0, L[2] * math.cos(b)))
+	end
+	local y = mv[2] * it.k - (L[1] + L[2] - deep) * pl
+	local breath, sk = math.sin(t * 2.2), it.def.shake
+	for key, j in it.js do
+		local p = S[key] and table.clone(S[key].p) or { 0, 0, 0 }
+		if key == "W" then
+			p[1] += breath * 1.4
+			if sk and not it.def.soft then
+				p[1] += math.noise(t * 14, 3) * 3 * sk
+			end
+		elseif key == "RH" or key == "LH" then
+			p[1] -= rt[1]
+		elseif (key == "RA" or key == "LA") and S.RH then
+			local s = string.sub(key, 1, 1)
+			local shin = S[s .. "H"].p[1] + S[s .. "K"].p[1]
+			local hz = S[s .. "H"].p[3]
+			p = { pl > 0.5 and math.clamp(-shin, -34, 50) or math.clamp(-shin * 0.5, -30, 30), 0, -hz * pl }
+		end
+		if sk and sk > 1 and (key == "RS" or key == "LS") then
+			p[1] += math.sin(t * 46 + (key == "RS" and 0 or 1)) * 1.6
+		end
+		local cf = rotOf(j, p)
+		if key == "RT" then
+			-- TURN 0 で カメラ（+Z）の ほう。むいて いる ほうに あわせて かえる
+			local side = -root.CFrame.RightVector.Z
+			local yaw = (90 - S.TURN.p[1]) * (side < 0 and -1 or 1) * D2R
+			cf = CFrame.new(0, y, 0) * CFrame.Angles(0, yaw, 0) * CFrame.new(0, 0, -mv[1] * it.k) * CFrame.Angles(S.TIP.p[1] * D2R, 0, S.TIP.p[3] * D2R) * cf
+		end
+		pcall(function()
+			local inst = j.inst :: any
+			local cur: CFrame = inst.Transform
+			local base = (it.wrote[key] and cur == it.wrote[key]) and it.base[key] or cur
+			inst.Transform = it.w >= 1 and cf or base:Lerp(cf, it.w)
+			it.base[key] = base
+			it.wrote[key] = inst.Transform
+		end)
+	end
+end
+
 local function stepIdle(char: Model, it: Idle, now: number)
+	if shows[char] then
+		it.last, it.w, it.yaw = now, 0, 0
+		return
+	end
 	if it.def.duck then
 		stepDuck(char, it, now)
 		return
@@ -1460,6 +1560,13 @@ local function stepAll()
 			dancers[char] = nil
 		end
 	end
+	for char, it in shows do
+		if char.Parent then
+			stepShow(char, it, now)
+		else
+			shows[char] = nil
+		end
+	end
 	for char, r in running do
 		if not char.Parent then
 			running[char] = nil
@@ -1510,7 +1617,7 @@ local function stepAll()
 			end
 		end
 	end
-	if next(running) == nil and next(flips) == nil and next(idlers) == nil and next(dancers) == nil and conn then
+	if next(running) == nil and next(flips) == nil and next(idlers) == nil and next(dancers) == nil and next(shows) == nil and conn then
 		conn:Disconnect()
 		conn = nil
 	end
@@ -1793,6 +1900,39 @@ function Pose.emote(char: Model?, name: string, dur: number, face: boolean?)
 		r.face = face and char:FindFirstChild("HumanoidRootPart") or nil
 	end
 end
+
+-- 勝ち・負け・専用の ポーズ（kind … "win" | "lose" | "sig"）。タイプと 着て いる 見た目で かわる
+-- play … 音を ならす 関数。ポーズが あれば true
+function Pose.show(char: Model?, kind: string, job: string?, dur: number, play: ((string, number?, number?) -> ())?): boolean
+	local def = char and PoseShow.find(job, Theme.of(char), kind)
+	if not char or not def then
+		return false
+	end
+	local js = joints(char)
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not js.RT or not root then
+		return false
+	end
+	running[char], flips[char] = nil, nil
+	local it: any = { def = def, js = js, t0 = os.clock(), last = os.clock(), dur = dur, w = 0, k = root.Size.Y / 2, legs = legsOf(char), sp = {}, base = {}, wrote = {} }
+	shows[char] = it
+	ensureConn()
+	for _, s in play and def.se or {} do
+		task.delay(s[1], function()
+			if shows[char] == it then
+				(play :: any)(s[2], s[3], s[4])
+			end
+		end)
+	end
+	return true
+end
+function Pose.showEnd(char: Model?)
+	local it = char and shows[char]
+	if it then
+		it.dur = math.min(it.dur, os.clock() - it.t0)
+	end
+end
+Pose._shows, Pose._showDefs = shows, PoseShow
 
 -- おしっぱなしの かまえ（ガード など）：release まで つづく
 function Pose.sustain(char: Model?, name: string)

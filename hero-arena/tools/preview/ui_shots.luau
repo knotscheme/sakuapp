@@ -469,6 +469,24 @@ ui:closeAll()
 ui:setMode("lobby")
 ui:open(ui.rankWin)
 ui.week:fill({ pts = 164, games = 3, place = 2, people = 4, ends = 86400 * 4, top = { { place = 1, id = 5, name = "さくら", bp = 238 }, { place = 2, id = 1, name = "Tester", bp = 164 }, { place = 3, id = 7, name = "Mio", bp = 90 }, { place = 4, id = 8, name = "Leo", bp = 32 } } })
+--@clan
+ui:openRanking() task.wait(.3)
+ui.week:tab(2)
+ui.week.clan:fill({ mine = { id = "K7PXR2", name = "夜明けの牙", emb = "beast", col = 4, n = 5, pts = 612, place = 2, owner = 1, members = { { id = 1, name = "Tester", pts = 240 }, { id = 5, name = "さくら", pts = 198 }, { id = 7, name = "Mio", pts = 104 }, { id = 8, name = "Leo", pts = 70 } } }, games = 3, ends = 86400 * 4, top = {} })
+--@clanfind
+ui:openRanking() task.wait(.3)
+ui.week:tab(2)
+ui.week.clan:fill({ near = { { id = "K7PXR2", name = "夜明けの牙", emb = "beast", col = 4, n = 5, pts = 612, place = 2 } }, top = { { id = "AAAAA2", name = "Dragon Fist", emb = "flame", col = 1, n = 20, pts = 1480, place = 1 }, { id = "AAAAA3", name = "ぷるぷる団", emb = "slime", col = 3, n = 9, pts = 233, place = 3 } }, games = 0, ends = 1000 })
+--@clanmake
+ui:openRanking() task.wait(.3)
+ui.week:tab(2)
+ui.week.clan:fill({ top = {}, near = {} })
+ui.week.clan:_show("make")
+ui.week.clan.nameBox.Text = "夜明けの牙"
+--@twist
+ui.createOpt.mode = "twist"
+for _, fn in ui.createRefresh do fn() end
+ui:closeAll() ui:open(ui.createWin)
 --@weekres
 ui:closeAll()
 ui:setMode("lobby")

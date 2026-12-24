@@ -35,7 +35,7 @@ local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.
 local function mk(job, x, f, y)
 	-- つかう 人は 本物の アバター（装備の あい ぐあいを 見る）
 	local okD, own = pcall(function() return game:GetService("Players"):GetHumanoidDescriptionFromUserId(11694137373) end)
-	local d = if job and okD and AIR ~= 2 then own else Instance.new("HumanoidDescription")
+	local d = if job and okD and AIR ~= 2 and SEQ[1] ~= "show" then own else Instance.new("HumanoidDescription")
 	local r = game:GetService("Players"):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 	r.Parent = workspace
 	local root = r.HumanoidRootPart
@@ -56,7 +56,7 @@ local function mk(job, x, f, y)
 	elseif job then Mutation.apply(r, job, FULL or SEQ[1] == "ult" or SEQ[1] == "shed", nil, EVO) end
 	return r
 end
-local A = mk(JOB, -3, 1, AIR)
+local A = mk(JOB, SEQ[1] == "show" and 0 or -3, 1, AIR)
 if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身（全身）で 立つだけ、gearup … 装備だけ
 local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
 if KO then require(Shared.Gear).apply(A, if KO == "moon" then { back = "moon", hat = "fox" } else { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
@@ -134,6 +134,12 @@ local function fk(m)
 	for _, j in rigs[m].order do j.b.CFrame = j.a.CFrame * j.c0 * j.j.Transform * j.c1:Inverse() end
 	for _, w in m:GetDescendants() do if w:IsA("Weld") and w.Name == "WingWeld" and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
+end
+-- show,win / show,lose / show,sig … 勝ち・負け・専用の ポーズ
+local SHOW = SEQ[1] == "show" and SEQ[2] or nil
+if SHOW then
+	V.HumanoidRootPart.CFrame = CFrame.new(0, V.HumanoidRootPart.Position.Y, -400)
+	task.delay(0.25, function() Pose.show(A, SHOW, JOB, 60) end)
 end
 -- rain … ロビーに ふる 3Dの コインと ダイヤ
 if SEQ[1] == "rain" then
@@ -314,12 +320,14 @@ elseif HZ then
 elseif KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 2.3
+elseif SHOW then
+	T = tonumber(SEQ[3]) or 3.4
 elseif DN or SEQ[1] == "rain" then
 	T = SEQ[1] == "rain" and 3.2 or 4.2
 elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (SHOW or ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "giant" then
 		T += 0.3
 		task.delay(T, function()

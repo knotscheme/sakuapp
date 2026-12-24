@@ -2,6 +2,7 @@
 -- ステージの 仕掛け：いつ・どこで うごくか と 当たり。画面は HazardFX が 見せる だけ
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local TwistConfig = require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig"))
 local HazardConfig = require(Shared:WaitForChild("Config"):WaitForChild("HazardConfig"))
 local B = GameConfig.Body
 
@@ -182,7 +183,7 @@ function HazardService:tick()
 		local s = self.state[m]
 		if m.hazards and m.state == "fight" and HazardConfig.get(m.stage.Id) then
 			if not s then
-				s = { nextAt = now + HazardConfig.First, last = now }
+				s = { nextAt = now + (m.twist == "trap" and TwistConfig.Trap.First or HazardConfig.First), last = now }
 				self.state[m] = s
 			end
 			-- 奥義の 時間停止の あいだは 仕掛けも とまる
@@ -198,7 +199,8 @@ function HazardService:tick()
 					self:_run(m, s.live, now, s.last)
 					if now >= s.live.ends then
 						s.live = nil
-						s.nextAt = now + self.rng:NextNumber(HazardConfig.Every[1], HazardConfig.Every[2])
+						local ev = m.twist == "trap" and TwistConfig.Trap.Every or HazardConfig.Every
+						s.nextAt = now + self.rng:NextNumber(ev[1], ev[2])
 					end
 				elseif now >= s.nextAt and m.endsAt - now > HazardConfig.Clear then
 					s.live = self:start(m, now)

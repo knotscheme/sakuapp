@@ -97,7 +97,8 @@ local function isAdmin(plr: any): boolean
 end
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
-local fighters = FighterService.new({
+local fighters: any -- さきに 名前だけ（中の 関数からも 見える ように）
+fighters = FighterService.new({
 	net = net,
 	onKO = function(f, by)
 		if match then
@@ -274,15 +275,19 @@ match = MatchService.new({
 -- ランク戦（BP・シーズン・ランキング）
 local rank = RankService.new({ data = data })
 match.rank = rank
+local clans = require(Services:WaitForChild("ClanService")).new({ data = data }) -- チーム
+;(rank :: any).clans = clans
 task.spawn(function()
 	while true do
 		task.wait(30)
 		rank:flush()
+		clans:flush()
 	end
 end)
 game:BindToClose(function()
 	match.closing = true
 	rank:flush()
+	clans:flush()
 end)
 -- 今日の 報酬が もう ない 人に はじまる とき 知らせる
 local function tellNoReward(list: { Player }, kind: string): boolean
@@ -308,7 +313,7 @@ rooms = RoomService.new({
 			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
-		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items, hazards = (room :: any).Hazards, giant = (room :: any).Giant and rooms:takeGiant(room) or nil })
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil, items = room.Items, hazards = (room :: any).Hazards, twist = (room :: any).Twist and require(Shared:WaitForChild("Config"):WaitForChild("TwistConfig")).today(os.time()).Id or nil, giant = (room :: any).Giant and rooms:takeGiant(room) or nil })
 		return m ~= nil
 	end,
 })
@@ -443,6 +448,14 @@ local function settleWeek(plr: Player)
 	if r then
 		net:fire(plr, "ProfileChanged", { Coins = p.Coins, Diamonds = p.Diamonds })
 		net:fire(plr, "WeekResult", r)
+		task.spawn(function()
+			data:save(plr)
+		end)
+	end
+	local cr = clans:settle(plr)
+	if cr then
+		net:fire(plr, "ProfileChanged", { Coins = p.Coins, Diamonds = p.Diamonds })
+		net:fire(plr, "Notice", { fmt = "先週のチームランキング %d位！ ダイヤ +%d、コイン +%d", args = { cr.place, cr.dia, cr.coins } })
 		task.spawn(function()
 			data:save(plr)
 		end)
@@ -1022,6 +1035,8 @@ net:on("MasteryEquip", function(plr, job: string, kind: string, lv: number)
 	if kind == "Title" and MasteryConfig.canTitle(s, job, lv) then
 		local on = s.Title and s.Title.Job == job and s.Title.Lv == lv
 		s.Title = not on and { Job = job, Lv = lv } or nil
+	elseif kind == "Pose" and MasteryConfig.canPose(s, job) then
+		s.Pose[job] = not s.Pose[job] or nil
 	else
 		local c = kind == "Color" and MasteryConfig.Reward[lv] and MasteryConfig.Reward[lv].Color
 		if not c or not MasteryConfig.canColor(s, job, c) then
@@ -1478,14 +1493,14 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items, giant, hazards)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team, items, giant, hazards, twist)
 	if busyInMatch(plr) then
 		return false, "IN_MATCH"
 	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items, giant, hazards)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team, items, giant, hazards, twist)
 	if ok then
 		practice:leave(plr)
 	end
@@ -1606,6 +1621,36 @@ net:on("GetRanking", function(plr)
 	end
 	return { ok = true, info = rank:info(plr) }
 end)
+
+-- チーム
+do
+	local function reply(plr: Player, ok: boolean, err: string?): any
+		local p = data:get(plr)
+		if ok and p then
+			net:fire(plr, "ProfileChanged", { Coins = p.Coins })
+			task.spawn(function()
+				data:save(plr)
+			end)
+		end
+		return { ok = ok, err = err, info = ok and clans:info(plr) or nil }
+	end
+	net:on("ClanInfo", function(plr)
+		local i = clans:info(plr)
+		return { ok = i ~= nil, err = i == nil and "LOADING" or nil, info = i }
+	end)
+	net:on("ClanCreate", function(plr, name: string, emb: string, col: number)
+		return reply(plr, clans:create(plr, name, emb, col))
+	end)
+	net:on("ClanJoin", function(plr, code: string)
+		return reply(plr, clans:join(plr, code))
+	end)
+	net:on("ClanLeave", function(plr)
+		return reply(plr, clans:leave(plr))
+	end)
+	net:on("ClanKick", function(plr, uid: number)
+		return reply(plr, clans:kick(plr, uid))
+	end)
+end
 
 ----------------------------------------------------------------- レイド
 net:on("RaidInfo", function(plr)
@@ -1992,6 +2037,14 @@ diagLogJoin = function(plr: Player)
 	diag(("JOIN %d"):format(plr.UserId))
 end
 
+match.sigOf = function(f: any): boolean?
+	local p: any = not f.isBot and data:get(f.player)
+	return p and p.Mastery.Pose[f.job] or nil
+end
+fighters.canPose = function(plr: any, job: string): boolean
+	local p: any = data:get(plr)
+	return p ~= nil and MasteryConfig.canPose(p.Mastery, job)
+end
 net:on("DoEmote", function(plr, id: string)
 	local ok, why = fighters:emote(plr, id)
 	return { ok = ok, err = why }
