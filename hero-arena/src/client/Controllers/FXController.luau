@@ -318,7 +318,16 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	local rich = MoveFX.RICH[mv.Fx]
 	if rich and rich.pre then
 		local r0 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		rich.pre(model, r0 and r0.Position or rootPos, facing, mv)
+		rich.pre(model, (r0 and r0.Position or rootPos) + Theme.back(), facing, mv)
+	end
+	-- はやく 動いた 手足だけに 細い 光の すじ（前に 見える ただ ひとつの もの。どこで 打ったか わかる）
+	if model and not mv.Dive and not isUlt then
+		for limb, tip in { RightHand = MoveFX._h.HAND, LeftHand = MoveFX._h.HAND, RightFoot = MoveFX._h.FOOT, LeftFoot = MoveFX._h.FOOT } do
+			local p = model:FindFirstChild(limb)
+			if p and not p:FindFirstChild("HA_TrailA") then
+				MoveFX._h.limbTrail(model, limb, 0.14, tip, jc.Color, mv.Startup + mv.Active + 0.06, 0.09, mv.Startup * 0.75, jc.Color)
+			end
+		end
 	end
 	local evo = Theme.now() ~= nil
 	if evo then
@@ -331,26 +340,26 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		if mv.Fx == "beastUlt" then
 			MoveFX.roar(model, facing, delayT)
 		elseif MoveFX.ULTS[mv.Fx] then
-			MoveFX.ULTS[mv.Fx].pre(model, rootPos, facing, delayT)
+			MoveFX.ULTS[mv.Fx].pre(model, rootPos + Theme.back(), facing, delayT)
 		else
 			MoveFX.charge(model, jc.Color, delayT)
 		end
-		UltShow.pre(mv.Fx, model, rootPos, facing, delayT)
+		UltShow.pre(mv.Fx, model, rootPos + Theme.back(2), facing, delayT)
 		self.shake = math.max(self.shake, 0.4)
 	end
 	-- 残像：つよい わざの 通り道に うすい すがたが のこる（速くても 動きが わかる）
 	if not isUlt and elem ~= "shadow" and model and (mv.Heavy or mv.Lunge or mv.SelfVel or key == "side" or key == "up" or key == "recover") then
 		local col = jc.Color
-		for i = 0, 2 do
-			task.delay(delayT * 0.7 + i * math.max(0.045, mv.Active / 3), function()
-				MoveFX.afterimage(model, col, Vector3.new(-facing * 0.25, 0, -0.35), 0.24, (key and job == "oni" and 0.82 or 0.62) + i * 0.05)
+		for i = 0, 1 do
+			task.delay(delayT * 0.7 + i * math.max(0.06, mv.Active / 2), function()
+				MoveFX.afterimage(model, col, Vector3.new(-facing * 0.25, 0, -0.35), 0.2, (job == "oni" and 0.86 or 0.78) + i * 0.05)
 			end)
 		end
 	end
 	-- シャドウ：わざの たびに 影の 分身が うしろに のこる
 	if elem == "shadow" then
 		task.delay(delayT * 0.5, function()
-			MoveFX.afterimage(model, Color3.fromRGB(120, 40, 200), Vector3.new(-facing * 2.5, 0, 0.6), isUlt and 0.6 or 0.32)
+			MoveFX.afterimage(model, Color3.fromRGB(120, 40, 200), Vector3.new(-facing * 2.5, 0, 0.6), isUlt and 0.6 or 0.26, 0.66)
 		end)
 		if isUlt and not MoveFX.ULTS[mv.Fx] then
 			for i = 1, 4 do
@@ -365,7 +374,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local base = (root and (mv.Lunge or mv.SelfVel)) and root.Position or rootPos
 		local hit = mv.Hit or { X = 2, Y = 0.5, R = 2 }
-		local c = base + Vector3.new(hit.X * facing, hit.Y, 1)
+		-- 大きな 光は 奥へ。前に 出す わざは すこし 相手の がわへ（むきが わかる）
+		base += Theme.back()
+		local c = base + Vector3.new((hit.X + (hit.X > 0.5 and 0.9 or 0)) * facing, hit.Y, 1)
 		if isUlt then
 			local hits = mv.Hits or 1
 			local gap = mv.Active / hits
@@ -374,7 +385,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			for i = 0, hits - 2 do
 				task.delay(i * gap, function()
 					local r2 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-					local b2 = r2 and r2.Position or base
+					local b2 = r2 and r2.Position + Theme.back() or base
 					local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1) + Vector3.new((math.random() - 0.5) * hit.R * 0.6, (math.random() - 0.5) * hit.R * 0.5, 0)
 					local k = 1.1 + i * 0.12
 					local RUSHM = Pose.rush(mv.Fx)
@@ -385,7 +396,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						Pose.play(model, n, rm.Startup * T, rm.Active * T, rm.Recovery * T)
 						local rr = MoveFX.RICH[n]
 						local ud = MoveFX.ULTS[mv.Fx]
-						UltShow.wave(mv.Fx, model, b2, facing, i)
+						UltShow.wave(mv.Fx, model, b2 - Theme.back(Theme.DEPTH - 2), facing, i)
 						if ud then
 							ud.wave(model, b2, facing, hit.R, i)
 						end
@@ -421,7 +432,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end
 			task.delay((hits - 1) * gap, function()
 				local r2 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-				local b2 = r2 and r2.Position or base
+				local b2 = r2 and r2.Position + Theme.back() or base
 				local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1)
 				if mv.Fx == "beastUlt" then
 					MoveFX.beastFinish(model, c2, b2, facing, hit.R)
@@ -435,7 +446,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				if evo then
 					EvoFX.fin(model, job, b2, facing)
 				end
-				UltShow.fin(mv.Fx, model, b2, facing, function()
+				UltShow.fin(mv.Fx, model, b2 - Theme.back(Theme.DEPTH - 2), facing, function()
 					self:play("bigBoom", 0.7, 1.2)
 					self:play("boom", 0.6, 1)
 					self.shake = math.max(self.shake, 2.2)
@@ -841,20 +852,17 @@ function FX:hit(info: any, isMe: boolean)
 	local heavy = info.heavy == true
 	local jc = JobConfig.get(info.job)
 	local color = jc and jc.Color or Color3.new(1, 1, 1)
-	burst(pos, heavy and rgb(255, 230, 90) or color, heavy and 40 or 18, heavy and 60 or 35, heavy and 1.6 or 1)
+	local far = pos + Theme.back()
+	burst(far, heavy and rgb(255, 230, 90) or color, heavy and 22 or 10, heavy and 60 or 35, heavy and 1.4 or 0.9)
 	-- ほしがたの 光（作りこんだ わざは MoveFX.hit が 出す）
-	local rich = MoveFX.IMPACT(info.job, pos, heavy, info.dir)
-	local flash = part(Vector3.new(0.2, 3, 3), CFrame.new(pos + Vector3.new(0, 0, 1)) * CFrame.Angles(0, math.rad(90), 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
-	flash.Transparency = (rich or info.job == "beast") and 1 or 0.1
-	flash.Parent = self.folder
-	TweenService:Create(flash, TweenInfo.new(0.16), { Size = Vector3.new(0.2, heavy and 9 or 5, heavy and 9 or 5), Transparency = 1 }):Play()
-	Debris:AddItem(flash, 0.3)
+	local rich = MoveFX.IMPACT(info.job, far, heavy, info.dir)
 	local hj = JobConfig.get(info.job)
 	if not rich then
-		MoveFX.hit(hj and hj.Elem or info.job, pos, heavy, info.dir)
+		MoveFX.hit(hj and hj.Elem or info.job, far, heavy, info.dir)
 	end
+	MoveFX._h.impactStar(pos, heavy and 1.5 or 0.95, color, info.dir, true) -- 当たった ところ（前に 小さく）
 	if info.skin then
-		self:hitSkin(info.skin, pos, heavy)
+		self:hitSkin(info.skin, far, heavy)
 	end
 	if heavy then
 		self:comic(pos, info.job)
@@ -885,11 +893,11 @@ local WORDS = {
 }
 function FX:comic(pos: Vector3, job: string?)
 	local list = WORDS[job or ""] or { "BAM!", "POW!", "WHAM!" }
-	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(math.random(-2, 2), 3, 2)), Color3.new(1, 1, 1))
+	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(math.random(-2, 2), 5.5, 0)), Color3.new(1, 1, 1))
 	anchor.Transparency = 1
 	anchor.Parent = self.folder
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(200, 90)
+	bb.Size = UDim2.fromOffset(150, 68)
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
 	bb.Adornee = anchor
@@ -1537,7 +1545,7 @@ function FX:proj(info: any)
 		local pr = self.projs[info.id]
 		if pr then
 			self.projs[info.id] = nil
-			if not RichFX.projEnd(pr.job, pr.part.Position, pr.r) then
+			if not RichFX.projEnd(pr.job, pr.part.Position + Theme.back(), pr.r) then
 				burst(pr.part.Position, rgb(255, 160, 50), 14, 30, 1.2)
 			end
 			pr.part:Destroy()
@@ -1584,9 +1592,20 @@ do
 	end
 	-- 当たった ときの 光も 強は 少し ゆっくり
 	local swing0, hit0 = FX.swing, FX.hit
+	local lights: { [any]: { BasePart } } = setmetatable({}, { __mode = "k" }) :: any
 	FX.swing = function(self, pos, job, key, ...)
 		local mv = JobConfig.move(job, key)
-		return Theme.timed(mv and mv.T or 1, swing0, self, pos, job, key, ...)
+		-- まえの わざの 光が のこって いたら すっと けす（かさなって 何の わざか わからなく ならない ように）
+		local _, model = ...
+		local list = {}
+		if model then
+			local old = lights[model]
+			if old then
+				Theme.soften(old)
+			end
+			lights[model] = list
+		end
+		return Theme.owned(list, Theme.timed, mv and mv.T or 1, swing0, self, pos, job, key, ...)
 	end
 	FX.hit = function(self, info, ...)
 		return Theme.timed(info.heavy and JobConfig.Slow.Hit or 1, hit0, self, info, ...)

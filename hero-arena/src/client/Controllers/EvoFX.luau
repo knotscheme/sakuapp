@@ -27,7 +27,7 @@ local Evo = {}
 
 local function rootPos(m: Model?, b: Vector3): Vector3
 	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return r and r.Position or b
+	return r and r.Position + Theme.back() or b
 end
 local function sets(name: string): Instance?
 	local all = Shared:FindFirstChild("EvoSets")

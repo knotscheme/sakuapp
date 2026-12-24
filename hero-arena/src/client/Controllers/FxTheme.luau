@@ -198,21 +198,64 @@ Theme.TweenInfo = {
 	end,
 }
 
+-- 奥ゆき：大きな エフェクトは たたかう 人の うしろへ（カメラから 見た 奥。横でも 3Dカメラでも 見た目の いちは ずれない）
+-- 手足に ついた 光の おびと、当たった しゅんかんの 小さな ほしだけが 前に のこる
+Theme.DEPTH = 4.5
+function Theme.back(d: number?): Vector3
+	local cam = workspace.CurrentCamera
+	local l = cam and cam.CFrame.LookVector or Vector3.new(0, 0, -1)
+	local flat = Vector3.new(l.X, 0, l.Z)
+	flat = if flat.Magnitude > 0.2 then flat.Unit else Vector3.new(0, 0, -1)
+	return flat * (d or Theme.DEPTH)
+end
+
+-- 持ちぬし：その わざで 出した 部品を おぼえる（つぎの わざを 出したら 前のを はやく けす）
+type Own = { BasePart }
+local own: { [thread]: Own } = setmetatable({}, { __mode = "k" }) :: any
+function Theme.keep(p: BasePart)
+	local o = own[coroutine.running()]
+	if o then
+		table.insert(o, p)
+	end
+end
+function Theme.owned(list: Own, fn: (...any) -> ...any, ...: any): ...any
+	local co = coroutine.running()
+	local old = own[co]
+	own[co] = list
+	local r = table.pack(pcall(fn, ...))
+	own[co] = old :: any
+	if not r[1] then
+		error(r[2], 0)
+	end
+	return table.unpack(r, 2, r.n)
+end
+function Theme.soften(list: Own)
+	for _, p in list do
+		if p.Parent and p.Transparency < 0.98 then
+			game:GetService("TweenService"):Create(p, TweenInfo.new(0.16), { Transparency = 1 }):Play()
+		end
+	end
+	table.clear(list)
+end
+
 -- いまの テーマと スローを ひきつぐ task
 local function carry(fn: any): any
 	local n = Theme.now()
 	local k = Theme.scale()
-	if (not n and k == 1) or typeof(fn) ~= "function" then
+	local o = own[coroutine.running()]
+	if (not n and k == 1 and not o) or typeof(fn) ~= "function" then
 		return fn
 	end
 	return function(...)
 		local co = coroutine.running()
 		cur[co] = n :: any
 		slow[co] = if k ~= 1 then k else nil :: any
+		own[co] = o
 		fn(...)
 		-- task の コルーチンは つかいまわされる ことが あるので かならず けす
 		cur[co] = nil :: any
 		slow[co] = nil :: any
+		own[co] = nil :: any
 	end
 end
 Theme.bind = carry

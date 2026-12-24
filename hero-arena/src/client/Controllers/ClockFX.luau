@@ -21,7 +21,7 @@ local function r1(): number
 end
 local function rootPos(m: Model?, b: Vector3): Vector3
 	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return r and r.Position or b
+	return r and r.Position + Theme.back() or b
 end
 
 local Clock = {}
@@ -39,6 +39,7 @@ local function piece(name: string, k: number): (BasePart?, Vector3)
 		p.Color = Theme.col(CY)
 	end
 	p.Parent = H.folder()
+	Theme.keep(p)
 	return p, (t:GetAttribute("Off") :: Vector3) * k
 end
 -- dur 秒 うごかす。u … 0〜1

@@ -26,7 +26,7 @@ local function r1(): number
 end
 local function pos(m: Model?, b: Vector3): Vector3
 	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return r and r.Position or b
+	return r and r.Position + Theme.back() or b
 end
 local function limb(m: Model?, n: string, b: Vector3): Vector3
 	local r = m and m:FindFirstChild(n) :: BasePart?

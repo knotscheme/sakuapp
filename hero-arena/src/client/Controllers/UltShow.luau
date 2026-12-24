@@ -210,7 +210,7 @@ T.flameUlt = {
 		K.firePillar(g + V(s * (4 + i * 1.2), 0, -1.5), 9 + i, 1.7)
 	end,
 	sig = function(g, p, f, c)
-		local from = g + V(-f * 15, 32, -1)
+		local from = g + V(-f * 15, 32, -7)
 		local m = K.boulder(from, 8.5, 0.18)
 		if Theme.now() then -- 進化：岩の かわりに 青い 太陽（EvoFX）
 			m.Transparency = 1
@@ -220,7 +220,7 @@ T.flameUlt = {
 				end
 			end
 		end
-		tw(m, 0.17, { CFrame = CN(g + V(f, 3, -1)) * A(2, 1, 3) }, ES.Quad, ED.In)
+		tw(m, 0.17, { CFrame = CN(g + V(f, 3, -7)) * A(2, 1, 3) }, ES.Quad, ED.In)
 		for k = 1, 5 do
 			task.delay(k * 0.028, function()
 				for i = 1, 3 do
@@ -328,8 +328,8 @@ T.rockUlt = {
 		end
 	end,
 	sig = function(g, p, f, c)
-		local m = K.boulder(g + V(0, 36, -2), 14, 0.44)
-		tw(m, 0.18, { CFrame = CN(g + V(0, 5.5, -2)) * A(0.6, 1.2, 0.4) }, ES.Quad, ED.In)
+		local m = K.boulder(g + V(0, 36, -10), 14, 0.44)
+		tw(m, 0.18, { CFrame = CN(g + V(0, 5.5, -10)) * A(0.6, 1.2, 0.4) }, ES.Quad, ED.In)
 		task.delay(0.18, function()
 			K.quake(g, 17)
 			K.slabs(g, 1, 20, 9, 8, c[1])

@@ -53,13 +53,14 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 		p.Shape = shape
 	end
 	p.Parent = folder
+	Theme.keep(p)
 	busy()
 	crowd += 1
 	return p
 end
 
 -- LINGER … 光が のこる 長さ。技の 速さは そのままで、動きは さきに おわり、色が ゆっくり きえる
-local LINGER = 1.7
+local LINGER = 1.35
 local function fade(p: BasePart, t: number, goal: { [string]: any }, style: Enum.EasingStyle?)
 	local long = t * (LINGER - 0.75 * busy())
 	goal.Transparency = nil
@@ -103,7 +104,7 @@ local function emit(at: Vector3, opts: { [string]: any }, n: number)
 	em.Drag = opts.drag or 3
 	em.RotSpeed = NumberRange.new(-200, 200)
 	em.Rate = 0
-	em.ZOffset = 1
+	em.ZOffset = 0
 	em.TimeScale = 1 / math.max(1, Theme.scale())
 	em.Parent = p
 	em:Emit(n)
@@ -435,7 +436,7 @@ function MoveFX.charge(model: Model?, color: Color3, t: number)
 	if not root then
 		return
 	end
-	local pos = root.Position
+	local pos = root.Position + Theme.back()
 	ring(pos, 14, 2, color, t, 0.55)
 	-- まわりから すいこむ つぶ
 	for i = 1, 10 do
@@ -459,7 +460,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	if not model or not root then
 		return
 	end
-	local pos = root.Position
+	local pos = root.Position + Theme.back()
 	local white = Color3.new(1, 1, 1)
 	-- からだが 光る
 	local hl = Instance.new("Highlight")
@@ -1345,8 +1346,15 @@ local function floorAt(pos: Vector3, model: Model?): Vector3?
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = model and { model, folder } or { folder }
 	params.RespectCanCollide = true
-	local h = workspace:Raycast(pos, Vector3.new(0, -4.6, 0), params)
-	return h and h.Position or nil
+	-- エフェクトは 奥へ ずらして いるので、足場は 本人の いる 面で しらべて、奥ゆきだけ もどす
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local off = Vector3.zero
+	if root then
+		local n = Theme.back(1)
+		off = n * (pos - root.Position):Dot(n)
+	end
+	local h = workspace:Raycast(pos - off, Vector3.new(0, -4.6, 0), params)
+	return h and h.Position + off or nil
 end
 
 -- 土けむり：dir の むきへ 低く 流れる
@@ -1354,10 +1362,10 @@ local function dust(g: Vector3?, dir: number, n: number, size: number)
 	if not g then
 		return
 	end
-	for _ = 1, n do
+	for _ = 1, math.ceil(n * 0.6) do
 		local s = size * (0.6 + math.random() * 0.7)
 		local p = part(Vector3.new(s, s, s), CFrame.new(g + Vector3.new((math.random() - 0.5) * 1.6, s * 0.3, 0.4 + math.random())), rgb(214, 206, 194), Enum.PartType.Ball, Enum.Material.SmoothPlastic)
-		p.Transparency = 0.55
+		p.Transparency = 0.68
 		local go = Vector3.new(dir * (1.5 + math.random() * 3.4) + (math.random() - 0.5) * 2, 0.4 + math.random() * 1.3, 0)
 		fade(p, 0.28 + math.random() * 0.25, { CFrame = p.CFrame + go, Size = p.Size * 1.9 }, Enum.EasingStyle.Quart)
 	end
@@ -1378,7 +1386,7 @@ local function halo(c: Vector3, d0: number, d1: number, color: Color3, t: number
 end
 
 -- 当たりの ほし：するどい 光の トゲが いっきに ひらく。dir の むきは 長い
-local function impactStar(c: Vector3, size: number, color: Color3, dir: Vector3?)
+local function impactStar(c: Vector3, size: number, color: Color3, dir: Vector3?, bare: boolean?)
 	local base = dir and math.atan2(dir.Y, dir.X) or math.random() * math.pi
 	for i = 0, 8 do
 		local a = base + i / 9 * math.pi * 2 + (math.random() - 0.5) * 0.25
@@ -1390,7 +1398,9 @@ local function impactStar(c: Vector3, size: number, color: Color3, dir: Vector3?
 	end
 	local fl = disc(c + Vector3.new(0, 0, 1.3), size * 0.75, WHITE, 0)
 	fade(fl, 0.09, { Size = Vector3.new(0.15, size * 0.2, size * 0.2) })
-	halo(c + Vector3.new(0, 0, 1.2), size * 0.5, size * 2.6, color, 0.26)
+	if not bare then
+		halo(c + Vector3.new(0, 0, 1.2), size * 0.5, size * 2.6, color, 0.26)
+	end
 end
 
 -- 地面を 走る 3本の さけめ
@@ -1529,7 +1539,7 @@ local RICH: { [string]: Rich } = {
 			-- とどいた ところで 両手を とじる（X の 斬撃）
 			task.delay(mv.Active * 0.55, function()
 				local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-				local p = (rt and rt.Position or b) + Vector3.new(f * 3, 0.4, 0.6)
+				local p = (rt and rt.Position + Theme.back() or b) + Vector3.new(f * 3, 0.4, 0.6)
 				crescent(p, r * 1.2, r * 0.45, -42 * f, f > 0 and 160 or 20, f > 0 and 0 or 180, 0.8, CYAN, 0.04, 0.22)
 				crescent(p, r * 1.2, r * 0.45, 42 * f, f > 0 and -160 or -20, f > 0 and 0 or -180, 0.8, CYAN, 0.04, 0.22)
 			end)
@@ -1545,7 +1555,7 @@ local RICH: { [string]: Rich } = {
 			for i = 0, 3 do
 				task.delay(i * mv.Active / 4, function()
 					local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-					local p = (rt and rt.Position or b) + Vector3.new(f * 0.8, 0.2 + i * 0.5, 0.4)
+					local p = (rt and rt.Position + Theme.back() or b) + Vector3.new(f * 0.8, 0.2 + i * 0.5, 0.4)
 					local s = i % 2 == 0
 					crescent(p, r * (1.25 + i * 0.12), r * 0.36, s and 9 or -9, s and 200 or -20, s and -20 or 200, 0.85, CYAN, 0.045, 0.2)
 					crescent(p, r * (1.5 + i * 0.12), r * 0.46, s and -6 or 6, s and 190 or -10, s and -10 or 190, 0.35, DEEP, 0.05, 0.22)
@@ -1589,7 +1599,7 @@ local RICH: { [string]: Rich } = {
 			for i = 0, 4 do
 				task.delay(i * mv.Active / 5, function()
 					local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-					local p = (rt and rt.Position or b) + Vector3.new(0, 0.6, 0.4)
+					local p = (rt and rt.Position + Theme.back() or b) + Vector3.new(0, 0.6, 0.4)
 					local s = i % 2 == 0
 					crescent(p, r * (0.95 - i * 0.08), r * 0.3, 16 * f, s and 200 or -20, s and -20 or 200, 0.6, CYAN, 0.04, 0.22)
 				end)
@@ -1605,7 +1615,7 @@ function MoveFX.roar(m: Model?, f: number, t: number)
 	if not root then
 		return
 	end
-	local p = root.Position
+	local p = root.Position + Theme.back()
 	for i = 1, 16 do
 		local a = i / 16 * math.pi * 2 + math.random() * 0.3
 		local v = Vector3.new(math.cos(a), math.sin(a), 0)
@@ -1616,7 +1626,7 @@ function MoveFX.roar(m: Model?, f: number, t: number)
 		Debris:AddItem(s, t * 0.55)
 	end
 	task.delay(t * 0.6, function()
-		p = root.Position
+		p = root.Position + Theme.back()
 		local g = floorAt(p, m)
 		for i = 0, 2 do
 			task.delay(i * 0.05, function()
@@ -1676,17 +1686,19 @@ function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: num
 					g.Color = Theme.col(color)
 					g.Anchored = true
 					g.Transparency = alpha or 0.45
+					g.CFrame += Theme.back(1.6) -- からだに かぶせない
 					g.Parent = folder
-					fade(g, t, { CFrame = d.CFrame + offset })
+					Theme.keep(g)
+					fade(g, t, { CFrame = d.CFrame + offset + Theme.back(1.6) })
 				end
 				continue
 			end
-			local p = part(d.Size, d.CFrame, color, nil, Enum.Material.Neon)
+			local p = part(d.Size, d.CFrame + Theme.back(1.6), color, nil, Enum.Material.Neon)
 			if d:IsA("Part") then
 				p.Shape = d.Shape
 			end
 			p.Transparency = alpha or 0.45
-			fade(p, t, { CFrame = d.CFrame + offset })
+			fade(p, t, { CFrame = d.CFrame + offset + Theme.back(1.6) })
 		end
 	end
 end

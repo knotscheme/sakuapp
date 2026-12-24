@@ -51,6 +51,7 @@ local function mesh(name: string, k: number, cf: CFrame): (BasePart?, Vector3)
 		p.Color = MOONFLOWER[name]
 	end
 	p.Parent = H.folder()
+	Theme.keep(p)
 	return p, t.Size
 end
 
@@ -73,7 +74,7 @@ local PAL: { [string]: { Color3 } } = {
 ------------------------------------------------------------ 共通の 部品
 local function rootPos(m: Model?, b: Vector3): Vector3
 	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return r and r.Position or b
+	return r and r.Position + Theme.back() or b
 end
 local function limbPos(m: Model?, limb: string, b: Vector3): Vector3
 	local r = m and m:FindFirstChild(limb) :: BasePart?
@@ -278,7 +279,7 @@ end
 local function explode(c: Vector3, r: number, smokeN: number?, k_: number?)
 	-- まんなかから 炎の トゲが 3だんで ひらく（赤 → オレンジ → 黄 → 白）
 	local a0 = rnd() * 6
-	for k, L in { { 11, 1.9, FIRE[4], -0.2, 0.36 }, { 9, 1.45, FIRE[3], 0.05, 0.31 }, { 8, 1, FIRE[2], 0.3, 0.25 } } do
+	for k, L in { { 8, 1.9, FIRE[4], -0.2, 0.36 }, { 7, 1.4, FIRE[3], 0.05, 0.31 }, { 6, 0.9, FIRE[2], 0.3, 0.25 } } do
 		local n: number, len: number = L[1] :: number, L[2] :: number
 		for i = 1, n do
 			local a = a0 + k * 0.3 + i / n * math.pi * 2 + r1() * 0.14
@@ -286,10 +287,10 @@ local function explode(c: Vector3, r: number, smokeN: number?, k_: number?)
 			tongue(c + v * r * 0.12, v * r * len * (0.75 + rnd() * 0.5), r * 0.72 * (1.15 - k * 0.12), L[3] :: Color3, (L[5] :: number) * (k_ or 1) * (0.85 + rnd() * 0.3), L[4] :: number, v * r * 0.5 + V(0, r * 0.35, 0))
 		end
 	end
-	local core = part(V(r, r, r) * 1.1, CN(c), WHITE, BALL)
+	local core = part(V(r, r, r) * 1.1, CN(c + Theme.back(r * 0.7)), WHITE, BALL) -- 大きい ほど 奥へ（人を かくさない）
 	fade(core, 0.12, { Size = V(r, r, r) * 0.5 }, Q)
 	H.fireBurst(c, math.floor(8 + r * 7), r * 0.9, r * 12)
-	for _ = 1, smokeN or 5 do
+	for _ = 1, math.ceil((smokeN or 5) * 0.5) do
 		local s = r * (0.4 + rnd() * 0.4)
 		task.delay(0.12 + rnd() * 0.08, function()
 			local p = part(V(s, s, s), CN(c + V(r1() * r, r1() * r * 0.6, -0.8)), rgb(60, 46, 44), BALL, MAT.SmoothPlastic)
@@ -437,6 +438,7 @@ end
 -- 薔薇：まいた つぼみ → 中 → 外の 花びらが じゅんに ひらいて、さいごは 花びらに なって 散る
 local ROSE = { { "RoseInner", 0.362, 0, -200 }, { "RoseMid", 0.187, 0.045, -130 }, { "RoseOuter", 0.04, 0.09, -80 }, { "RoseLeaf", -0.147, 0.12, 50 } }
 local function flower(c: Vector3, r: number, hold: number, _col: Color3?)
+	c += Theme.back(math.max(0, r - 3) * 0.45) -- 大きい 花ほど 奥へ
 	local tilt = CN(c) * A(math.rad(-10), math.rad(r1() * 14), math.rad(r1() * 20))
 	for _, L in ROSE do
 		task.delay(L[3], function()
@@ -939,6 +941,7 @@ local function meteor(from: Vector3, to: Vector3, s: number, t: number)
 	end)
 end
 local function blackHole(c: Vector3, r: number, t: number)
+	c += Theme.back(math.max(0, r - 2) * 0.7)
 	local p = part(V(r, r, r) * 0.2, CN(c), rgb(8, 2, 20), BALL, MAT.SmoothPlastic)
 	grow(p, 0.15, { Size = V(r, r, r) })
 	task.delay(t, function()

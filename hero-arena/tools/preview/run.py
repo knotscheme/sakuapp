@@ -8,6 +8,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, '..', '..')
 src = open(os.path.join(here, 'capture.luau'), encoding='utf-8').read()
 src = src.replace('__LIST', '{' + ', '.join('{ %s, {%s}, %s }' % (json.dumps(j), ','.join(json.dumps(k) for k in ks.split(',')), air) for _, j, air, ks in items) + '}')
+if os.environ.get('HALF'):  # 記録が 大きすぎる 奥義は 2コマに 1つ
+    src = src.replace('\trec(now - t00)\n', '\ttickN = (tickN or 0) + 1; if tickN % 2 == 0 then rec(now - t00) end\n').replace('local frames = {}\n', 'local frames, tickN = {}, 0\n')
 tmp = os.path.join(out, name + '.cap.luau'); open(tmp, 'w', encoding='utf-8').write(src)
 s = subprocess.check_output([sys.executable, os.path.join(root, 'tests', 'client_bundle.py'), tmp], text=True, encoding='utf-8')
 def req(m, url, body=None):
