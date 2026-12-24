@@ -1990,7 +1990,7 @@ local function ground(m: Model?, p: Vector3): Vector3
 end
 
 -- UltShow（奥義の 大演出）が つかう 部品
-;(MoveFX :: any)._r = { FIRE = FIRE, tongue = tongue, oval = oval, arc = arc, spike = spike, toss = toss, explode = explode, firePillar = firePillar, fieldLines = fieldLines, scrap = scrap, magArcs = magArcs, vine = vine, leaves = leaves, flower = flower, slabs = slabs, quake = quake, boulder = boulder, crystals = crystals, flake = flake, snow = snow, zbolt = zbolt, strike = strike, blob = blob, splat = splat, tornado = tornado, gust = gust, airRings = airRings, star = star, starDust = starDust, meteor = meteor, blackHole = blackHole, ink = ink, eyes = eyes, ground = ground }
+;(MoveFX :: any)._r = { FIRE = FIRE, tongue = tongue, oval = oval, arc = arc, spike = spike, toss = toss, explode = explode, firePillar = firePillar, fieldLines = fieldLines, scrap = scrap, magArcs = magArcs, vine = vine, leaves = leaves, flower = flower, slabs = slabs, quake = quake, boulder = boulder, crystals = crystals, flake = flake, snow = snow, zbolt = zbolt, strike = strike, blob = blob, splat = splat, tornado = tornado, gust = gust, airRings = airRings, star = star, starDust = starDust, meteor = meteor, blackHole = blackHole, ink = ink, eyes = eyes, ground = ground, dust = dust }
 
 U.flameUlt = {
 	pre = function(m, b, f, t)

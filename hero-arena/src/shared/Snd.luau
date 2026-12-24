@@ -60,6 +60,10 @@ return {
 		slap = { id = "rbxassetid://9120497521", vol = 0.6, speed = 1.25 }, -- Water Balloon Slap 4
 		squeak = { id = "rbxassetid://9125994570", vol = 0.4, speed = 1.2 }, -- Squeeze Toy Squeaky
 		egg = { id = "rbxassetid://9113959343", vol = 0.8, speed = 1 }, -- Crack Egg Crunchy 11
+		-- おにぎり（じぶんで つくった 音）
+		geta = { id = "rbxassetid://75417583117393", vol = 0.6, speed = 1 }, -- げた「カランッ」
+		sizzle = { id = "rbxassetid://132597073324116", vol = 0.5, speed = 1 }, -- 炭火「ジューッ」
+		mochi = { id = "rbxassetid://86817573927102", vol = 0.65, speed = 1 }, -- ごはん「ぺちっ」
 		glass = { id = "rbxassetid://9114592509", vol = 0.6, speed = 1.1 }, -- Glass Breaks 5 (Pro Sound Effects)（変身が とける）
 	},
 }

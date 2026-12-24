@@ -427,7 +427,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 16, "list " .. #A.list)
+		assert(#A.list == 17, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -435,6 +435,8 @@ if ui then
 		assert(A.buy.Text == "300", "price " .. A.buy.Text)
 		A:select("duck")
 		assert(A.buy.Text == "600" and A.gift.Visible, "duck is sold for diamonds " .. A.buy.Text)
+		A:select("onigiri")
+		assert(A.buy.Text == "600" and A.gift.Visible, "onigiri is sold for diamonds " .. A.buy.Text)
 		A:select("moon")
 		assert(A.buy.Text ~= "600" and not A.gift.Visible, "season skin is not sold")
 		A:select("shadow")
@@ -1864,6 +1866,22 @@ if cctx then
 		H.RaidFx({ kind = "down", id = -50, boss = "nullmech" })
 		cctx.fx:hit({ pos = Vector3.new(0, 62, 0), job = "beast", heavy = true, boss = true, dmg = 12, power = 40 }, true)
 		task.delay(2.5, function() boss:Destroy() end)
+	end)
+	-- 着ぐるみ：もとの タイプの 技が ぜんぶ 着ぐるみの 動き・見た目・音に かわる
+	try("kigurumi moves", function()
+		local P, M = __req("Pose"), __req("MoveFX")
+		local bad = {}
+		for _, s in { { "beast", __req("DuckFX"), P.duckName }, { "rock", __req("RiceFX"), P.riceName } } do
+			for key, m in JobConfig.get(s[1]).Moves do
+				local fx = m.Fx
+				local n = s[2].name(fx)
+				local seen = M.RICH[n] or M.ULTS[n] or M._h.DIVE[n]
+				if n == fx or s[3](fx) ~= n or not P.has(n) or not seen or not s[2].SND[n] then
+					table.insert(bad, key .. "=" .. tostring(fx) .. ">" .. n)
+				end
+			end
+		end
+		assert(#bad == 0, table.concat(bad, " "))
 	end)
 	try("slime rush flow", function()
 		local u = cctx.ui

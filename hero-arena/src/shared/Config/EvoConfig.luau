@@ -96,6 +96,7 @@ EvoConfig.Skins = {
 	{ Id = "moon", Job = "shadow", Name = "月影の忍", Short = "月影", Desc = "白い狐面の忍。青白く光る刀で切りさき、奥義で満月ごと敵を断つ", Color = Color3.fromRGB(170, 224, 255) },
 	{ Id = "moong", Job = "shadow", Name = "月影の忍・黒金", Short = "黒金", Desc = "黒い鎧に金のふち。金色の月を背負う特別な忍", Color = Color3.fromRGB(255, 206, 84) },
 	{ Id = "duck", Job = "beast", Name = "ひよこさん", Short = "ひよこ", Desc = "ぽてっとしたひよこの着ぐるみ。技は水しぶきと卵、奥義でニワトリに変身する", Color = Color3.fromRGB(255, 222, 92), Price = 600 },
+	{ Id = "onigiri", Job = "rock", Name = "なかみナイショおにぎり", Short = "おにぎり", Desc = "むすっとしたおにぎりの着ぐるみ。鮭や昆布、巨大な梅干しで戦い、奥義で焼きおにぎりに変身する", Color = Color3.fromRGB(255, 226, 170), Price = 600 },
 } :: { Skin }
 function EvoConfig.skin(id: any): Skin?
 	for _, k in EvoConfig.Skins do

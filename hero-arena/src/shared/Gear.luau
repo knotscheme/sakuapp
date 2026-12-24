@@ -117,10 +117,15 @@ end
 type HeadBox = { W: number, H: number, D: number, At: CFrame }
 local function headBox(char: Instance, head: BasePart): HeadBox
 	local mut = char:FindFirstChild("Mutation")
-	if mut and mut:GetAttribute("Skin") == "duck" then
+	local skin = mut and mut:GetAttribute("Skin")
+	if mut and (skin == "duck" or skin == "onigiri") then
 		-- 着ぐるみ：ドームの 頭の 上に のせる
 		for _, d in mut:GetDescendants() do
 			if d:IsA("MeshPart") and d.Name == "Head" then
+				if skin == "onigiri" then
+					local q = d.Size.X / 3.19 -- 三角の 頭：上が せまい
+					return { W = 2.2 * q, H = 1.5 * q, D = 2 * q, At = CFrame.new(0, 0.22 * q, 0) }
+				end
 				local k = d.Size.X / 2.4
 				return { W = 2 * k, H = 1.5 * k, D = 2 * k, At = CFrame.new(0, 0.85 * k, 0) }
 			end
@@ -274,7 +279,8 @@ function Gear.apply(char: Model, look: { [string]: string })
 	if look.back and tor and BACK[look.back] then
 		-- ひよこの 着ぐるみは おなかも 背中も まるい：ふくらみの 外に つける
 		local mut = char:FindFirstChild("Mutation")
-		local suit = mut and mut:GetAttribute("Skin") == "duck" and mut:FindFirstChild("UpperTorso", true)
+		local sk = mut and mut:GetAttribute("Skin")
+		local suit = mut and (sk == "duck" or sk == "onigiri") and mut:FindFirstChild("UpperTorso", true)
 		if suit and suit:IsA("BasePart") then
 			tor = mk(m, tor, Vector3.new(tor.Size.X, tor.Size.Y, suit.Size.Z * 0.94), CFrame.new(), rgb(255, 255, 255))
 			tor.Transparency = 1

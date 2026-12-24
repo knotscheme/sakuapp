@@ -1766,3 +1766,6 @@ KO 桜吹雪 || KO Sakura Storm
 買えるのは1人1回だけ。このあともダイヤ%dでいつでも買えます || One per player. After this you can still get it anytime for %d diamonds
 「%s」を手に入れた！ || You got “%s”!
 奥義で変身 || Ultimate form
+なかみナイショおにぎり || Secret-Filling Onigiri
+おにぎり || Onigiri
+むすっとしたおにぎりの着ぐるみ。鮭や昆布、巨大な梅干しで戦い、奥義で焼きおにぎりに変身する || A grumpy rice ball suit. Fights with salmon, kelp and a giant pickled plum, and the ultimate turns you into a grilled onigiri

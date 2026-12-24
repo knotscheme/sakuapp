@@ -45,6 +45,10 @@ local BLACKGOLD: Ramp = { { 0, rgb(8, 6, 5) }, { 0.2, rgb(54, 32, 6) }, { 0.4, r
 local CHICK: Ramp = { { 0, rgb(150, 70, 10) }, { 0.35, rgb(255, 150, 40) }, { 0.65, rgb(255, 216, 84) }, { 1, rgb(255, 252, 232) } }
 local WATER: Ramp = { { 0, rgb(30, 90, 200) }, { 0.4, rgb(70, 170, 245) }, { 0.7, rgb(140, 220, 255) }, { 1, rgb(245, 253, 255) } }
 
+-- おにぎり：こんがり しょうゆ色 → ごはんの 白。赤は うめぼし
+local TOAST: Ramp = { { 0, rgb(80, 40, 14) }, { 0.35, rgb(206, 124, 44) }, { 0.65, rgb(255, 206, 122) }, { 1, rgb(255, 250, 236) } }
+local PLUM: Ramp = { { 0, rgb(90, 8, 16) }, { 0.4, rgb(224, 48, 58) }, { 0.7, rgb(255, 128, 116) }, { 1, rgb(255, 238, 230) } }
+
 local MAP: { [string]: (number, number) -> Color3 } = {
 	flame = function(_h, k)
 		return ramp(BLUE, k)
@@ -90,6 +94,9 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	moong = function(_h, k)
 		return ramp(BLACKGOLD, k)
 	end,
+	onigiri = function(h, k)
+		return ramp(if h < 0.03 or h > 0.94 then PLUM else TOAST, k)
+	end,
 	duck = function(h, k)
 		return ramp(if h > 0.4 and h < 0.75 then WATER else CHICK, k)
 	end,
@@ -103,7 +110,7 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	end,
 }
 -- UI や からだの 光に つかう 代表の 色
-Theme.MAIN = { duck = rgb(255, 214, 80), moon = rgb(150, 214, 255), moong = rgb(255, 200, 70), flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
+Theme.MAIN = { onigiri = rgb(255, 214, 140), duck = rgb(255, 214, 80), moon = rgb(150, 214, 255), moong = rgb(255, 200, 70), flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
 
 local cur: { [thread]: string } = setmetatable({}, { __mode = "k" }) :: any
 

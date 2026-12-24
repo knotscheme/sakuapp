@@ -548,3 +548,8 @@ ui:closeAll()
 rawset(ctx, "cam", {})
 ui.ctx.state.profile.Diamonds = 620
 ui.avatar:open("duck")
+--@avatarrice
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.ctx.state.profile.Diamonds = 620
+ui.avatar:open("onigiri")

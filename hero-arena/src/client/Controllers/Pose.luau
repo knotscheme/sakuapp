@@ -8,6 +8,7 @@ local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
 local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
 local PoseLow = require(script.Parent:WaitForChild("PoseLow")) -- 下段・上下スマッシュ（PoseTypes に たす）
 local PoseDuck: any = require(script.Parent:WaitForChild("PoseDuck")) -- 着ぐるみの 限定アバター「ひよこさん」
+local PoseRice: any = require(script.Parent:WaitForChild("PoseRice")) -- 着ぐるみの 限定アバター「おにぎり」
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
@@ -575,9 +576,11 @@ for name, km in PoseTypes.moves do
 	M[name] = km :: any;
 	(km :: any).contact = PoseTypes.contact[name]
 end
-for name, km in PoseDuck.moves do
-	M[name] = km;
-	(km :: any).contact = PoseDuck.contact[name]
+for _, set in { PoseDuck, PoseRice } do
+	for name, km in set.moves do
+		M[name] = km;
+		(km :: any).contact = set.contact[name]
+	end
 end
 -- 着ぐるみは こし・首・ひじが あまり まがらない（つぎ目が ひらかない ように、どの 動きも 小さく する）
 local SOFT: { [string]: number } = { W = 0.35, N = 0.4, RE = 0.3, LE = 0.3, RW = 0.3, LW = 0.3 }
@@ -588,7 +591,7 @@ type Spr = { p: { number }, v: { number } }
 local function joints(char: Model): { [string]: Joint }
 	local out: { [string]: Joint } = {}
 	local r15 = char:FindFirstChild("UpperTorso") ~= nil
-	local suit = Theme.of(char) == "duck"
+	local suit = Mutation.BODY[Theme.of(char) or ""] ~= nil
 	for key, path in (r15 and R15 or R6) :: { [string]: { string } } do
 		local part = char:FindFirstChild(path[1])
 		local j = part and part:FindFirstChild(path[2])
@@ -1310,12 +1313,20 @@ local function stepDuck(char: Model, it: any, now: number)
 	local pulse = math.max(0, math.sin(t * 0.9)) ^ 3 * (1 - it.mv) * (1 - air)
 	local flap = math.sin(t * 27) * air
 	local wing = 15 + math.sin(t * 2.4) * 4 + pulse * (18 + 16 * math.sin(t * 15)) + go * (26 + 12 * math.abs(c)) + air * 62 + flap * 40
+	-- おにぎり：羽ばたかず、短い うでを 前後に ふって 歩く。空中では ばんざい
+	local rice = it.def.rice
+	local arm = -8
+	if rice then
+		wing = 17 + math.sin(t * 2.4) * 2 + go * 8 + air * 14
+		arm = -34
+	end
+	local up = if rice then air * (118 + 14 * math.sin(t * 13)) else 0
 	local p: any = {
 		RT = { -5 * go + 5 * air, 4 * math.sin(t * 13) * pulse, 8.5 * s * go + 1.6 * math.sin(t * 1.7) * (1 - it.mv) },
 		W = { 0, 0, 0 },
 		N = { 0, 0, -6 * s * go + 5 * math.sin(t * 1.1) * (1 - it.mv) },
-		RS = { 4 - 8 * s * go, 0, wing },
-		LS = { 4 + 8 * s * go, 0, -wing },
+		RS = { 4 + arm * s * go + up, 0, wing },
+		LS = { 4 - arm * s * go + up, 0, -wing },
 		RH = { 36 * s * go + air * (14 + 13 * math.sin(t * 11)), 0, 0 },
 		LH = { -36 * s * go + air * (14 - 13 * math.sin(t * 11)), 0, 0 },
 		RK = { -46 * math.max(0, c) * go - 24 * air, 0, 0 },
@@ -1524,8 +1535,9 @@ function Pose.idle(char: Model, job: string?)
 		local mu = char:FindFirstChild("Mutation")
 		job = mu and mu:GetAttribute("Full") and "reaperFull" or "reaper"
 	end
-	if job == "beast" and Theme.of(char) == "duck" then
-		job = "duck"
+	local look = Theme.of(char)
+	if look and Mutation.BODY[look] then
+		job = look
 	end
 	local def = job and Mutation.IDLE[job]
 	local it = idlers[char]
@@ -1604,6 +1616,14 @@ local function start(char: Model, mv: Move, s: number, a: number, h: number, seq
 	ensureConn()
 end
 
+-- ロックの わざの 名前 → おにぎりの 名前
+function Pose.riceName(fx: string): string
+	if fx == "diveRock" then
+		return "diveRice"
+	end
+	local d = "rice" .. string.sub(fx, 5)
+	return if string.sub(fx, 1, 4) == "rock" and M[d] then d else fx
+end
 -- ビーストの わざの 名前 → ひよこさんの 名前
 function Pose.duckName(fx: string): string
 	if fx == "diveClaw" then
@@ -1622,6 +1642,8 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	local rf = string.sub(fx, 1, 6) == "shadow" and Theme.of(char) ~= nil and M["reaper" .. string.sub(fx, 7)]
 	if Theme.of(char) == "duck" then
 		fx = Pose.duckName(fx)
+	elseif Theme.of(char) == "onigiri" then
+		fx = Pose.riceName(fx)
 	end
 	local mv = rf or M[fx] or M.punch
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
@@ -1643,7 +1665,7 @@ local RUSH: { [string]: { string } } = {
 	beastUlt = { "beast1", "beast2", "beastSpin", "beast1", "beastUp" },
 }
 function Pose.rush(fx: string): { string }?
-	return RUSH[fx] or PoseTypes.rush[fx] or PoseDuck.rush[fx]
+	return RUSH[fx] or PoseTypes.rush[fx] or PoseDuck.rush[fx] or PoseRice.rush[fx]
 end
 
 -- やられ：当たった 場所（relY … こしからの 高さ）・飛ぶ むきで えらぶ
@@ -1700,7 +1722,7 @@ end
 
 -- 当たった ときに 止まる 長さ
 function Pose.stopOf(fx: string?, heavy: boolean): number
-	return (fx and (PoseKeys.stop[fx] or PoseTypes.stop[fx] or PoseDuck.stop[fx])) or (heavy and 0.09 or 0.05)
+	return (fx and (PoseKeys.stop[fx] or PoseTypes.stop[fx] or PoseDuck.stop[fx] or PoseRice.stop[fx])) or (heavy and 0.09 or 0.05)
 end
 
 -- 奥義の しめ（なければ その 奥義の うごき）

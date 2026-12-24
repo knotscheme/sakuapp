@@ -1142,7 +1142,8 @@ do
 			end
 		end
 		-- ひよこの 着ぐるみは ドームの 頭の 高さに のる
-		Mutation.apply(rig, "beast", nil, nil, "duck")
+		for _, w in { { "beast", "duck" }, { "rock", "onigiri" } } do
+		Mutation.apply(rig, w[1], nil, nil, w[2])
 		for _, hat in { "helmet", "mask", "horns", "fox" } do
 			Gear.apply(rig, { hat = hat, back = "cape" })
 			local y = -9
@@ -1151,9 +1152,10 @@ do
 					y = math.max(y, head.CFrame:PointToObjectSpace(p.Position).Y)
 				end
 			end
-			if y < 0.5 or not rig.HA_Gear:FindFirstChild("BackAt") then
-				table.insert(bad, "duck " .. hat .. " " .. y)
+			if y < (if w[2] == "duck" then 0.5 else 0.3) or not rig.HA_Gear:FindFirstChild("BackAt") then
+				table.insert(bad, w[2] .. " " .. hat .. " " .. y)
 			end
+		end
 		end
 		Mutation.clear(rig)
 		check("hats fit any head", #bad == 0, table.concat(bad, ", "))
@@ -1173,6 +1175,7 @@ do
 		local a6 = EC.buy(p, "moon")
 		check("duck costs 600", a1 and p.Diamonds == 100 and EC.using(p, "beast") == "duck" and not a2 and e2 == "OWNED" and not a3 and e3 == "NO_DIAMONDS" and poor.Diamonds == 599)
 		check("duck gift", a4 and q.Skins.duck and EC.using(q, "beast") == "duck" and not a5 and e5 == "FRIEND_OWNED")
+		check("onigiri costs 600", (EC.buy({ Diamonds = 600, Skins = {}, SkinOn = {}, OwnedEvo = {}, EvoOn = {} }, "onigiri")) == true and EC.skin("onigiri").Job == "rock")
 		check("season skins not for sale", not a6 and not p.Skins.moon)
 	end
 	rig:Destroy()

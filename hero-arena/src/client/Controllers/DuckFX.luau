@@ -426,6 +426,13 @@ Duck.SND = {
 	diveDuck = { { -0.05, "quack2", 1.2, 0.8 } },
 	duckUlt = { { -0.26, "piyo", 1.2, 0.9 }, { -0.1, "quack2", 1.1, 1 } },
 }
+Duck.CHEER = { { "slap", "piyo" }, { "splash", "quack" } } -- 奥義の れんだの 音
+Duck.VOICE = { "cluck", 1, 0.65 } -- 変身中：わざの たびに コッ
+Duck.FREEZE = { "quack2", 0.9, 1 }
+Duck.FIN = { "crow", 1, 1.25 }
+Duck.LAND = { { 0, "egg", 0.6, 1.3 }, { 0, "bigSplash", 0.75, 1.2 }, { 0.3, "piyo", 0.8, 1 } }
+Duck.SHED = { { 0, "cluck", 1.1, 0.8 }, { 1, "piyo", 1, 0.9 }, { 1, "jump", 1.3, 0.4 } } -- 0 … はじめ、1 … とける とき
+Duck.HIT = { { "slap", 0.8, 1 }, { "squeak", 1.2, 0.45 } } -- つよい・よわい
 Duck.WORDS = { "QUACK!", "SPLASH!", "PECK!" }
 Duck.name = function(fx: string): string
 	if fx == "diveClaw" then
@@ -434,4 +441,6 @@ Duck.name = function(fx: string): string
 	local d = "duck" .. string.sub(fx, 6)
 	return if string.sub(fx, 1, 5) == "beast" and (R[d] or MoveFX.ULTS[d]) then d else fx
 end
+-- ほかの 着ぐるみ（RiceFX）でも つかう 道具
+Duck.kit = { run = run, rootPos = rootPos, out = out, pop = pop, tail = tail, puff = puff, anim = anim }
 return Duck
