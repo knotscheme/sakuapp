@@ -39,7 +39,7 @@ for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "r
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
 
 ---------------------------------------------------------------- 狩人
-type Hunter = { poison: number, bind: number, bite: number?, hp: number, jinki: number, musou: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, ready: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
+type Hunter = { saved: boolean?, breath: number?, poison: number, bind: number, bite: number?, hp: number, jinki: number, musou: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, ready: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
 local hunters: { [Player]: Hunter } = {}
 local lives, fightId = C.player.lives, 0
 local setPhase, bossDamage
@@ -68,7 +68,8 @@ end
 local function refresh(p: Player)
 	local h = hunters[p]
 	h.poison, h.bind = 0, 0
-	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks, false, 0, {}, {}, {}, 0
+	h.saved = false
+	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks + Forge.of(p).water, false, 0, {}, {}, {}, 0
 	show(p, h)
 end
 local function join(p: Player)
@@ -149,6 +150,7 @@ local function hurt(p: Player, dmg: number, kind: string)
 	h.safe = clock() + C.player.safe
 	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
 	dmg = math.max(1, math.floor(dmg * Forge.of(p).guard + 0.5))
+	if dmg >= h.hp and h.hp > 1 and Forge.of(p).last and not h.saved then h.saved = true; h.hp, dmg = 1, 0; h.safe = clock() + 2.4; Fx:FireClient(p, "saved") end -- 了念の文：一度だけ、こらえる
 	h.hp = math.max(0, h.hp - dmg)
 	if kind ~= "block" then mark(p, "hurt") end
 	gain(h, dmg * C.musou.hurt, p)
@@ -369,9 +371,10 @@ local function echo(p: Player, h: any, name: string, again: (number) -> ())
 end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string): number
-	if Forge.of(p).blade ~= "shiranagashi" or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return 1 end
+	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
+	if Forge.of(p).blade ~= "shiranagashi" or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return base end
 	h.spent = h.lastDodge
-	return 1.5
+	return 1.5 * base
 end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
@@ -412,9 +415,9 @@ end
 local function cast(...: any) Fx:FireAllClients(...) end
 Mobs.init(State, spots, cast)
 Chapter.init(State, cast, function() -- 切り抜けたら、水を満たして少し癒やす
-	for p, h in hunters do if not h.down then h.poison = 0; h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks; show(p, h) end end
+	for p, h in hunters do if not h.down then h.poison = 0; h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks + Forge.of(p).water; show(p, h) end end
 end, World)
-local function mend() for p, h in hunters do if not h.down then h.poison = 0; h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks; show(p, h) end end end
+local function mend() for p, h in hunters do if not h.down then h.poison = 0; h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks + Forge.of(p).water; show(p, h) end end end
 if Stage.n > 1 then require(script.Parent.Quest)(Chapter, State, cast, mend) end
 -- 初めて出会う妖怪：まだ見ていない人にだけ短い映像を流し、見終えるか飛ばすまで敵を出さない
 local watching: { [Player]: boolean } = {}
@@ -625,7 +628,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	h.reports[key] = true
 	if result == "parry" and now - h.lastParry >= 1.7 then task.wait(0.2) end -- 受けの知らせが、結果より後に届く事がある
 	if result == "parry" and hit.parry and now - h.lastParry < 1.7 then
-		gain(h, C.musou.parry, p)
+		gain(h, C.musou.parry * Forge.of(p).parry, p)
 		if rec.mob then
 			mark(p, "parry")
 			show(p, h)
@@ -642,7 +645,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
 		hurt(p, math.floor(hit.dmg * 0.35), "block")
 	elseif result == "dodge" and now - h.lastDodge < 1.4 then
-		gain(h, C.musou.dodge, p)
+		gain(h, C.musou.dodge * Forge.of(p).dodge, p)
 		show(p, h)
 	else
 		if not h.down and now >= h.safe and now >= h.musou then
@@ -782,7 +785,7 @@ Act.OnServerEvent:Connect(function(p, name, what)
 	local h, r = hunters[p], rootOf(p)
 	if name ~= "look" or not h or not r or h.down or not h.ready or State:GetAttribute("Phase") ~= "path" then return end
 	if what == "jizo" and Mobs.count == 0 then
-		h.hp, h.drinks, h.poison = topOf(p), C.player.drinks, 0
+		h.hp, h.drinks, h.poison = topOf(p), C.player.drinks + Forge.of(p).water, 0
 		show(p, h)
 	elseif typeof(what) == "string" and what ~= "skip" and what ~= "jizo" then
 		Chapter.look(what, -r.Position.X / M, r.Position.Z / M)
@@ -809,6 +812,14 @@ Run.Heartbeat:Connect(function(dt)
 	end
 	local ph = State:GetAttribute("Phase")
 	Mobs.tick(dt)
+	local hot = ph == "fight" or Mobs.count > 0
+	for p, h in hunters do -- 黒髪の組紐：斬り合いの間、少しずつ戻る
+		if hot and not h.down and h.hp > 0 and h.hp < topOf(p) and clock() > (h.breath or 0) then
+			local v = Forge.of(p).regen
+			h.breath = clock() + 1
+			if v > 0 then h.hp = math.min(topOf(p), h.hp + v); show(p, h) end
+		end
+	end
 	for p, h in hunters do -- 毒。斬り結ぶ力は奪うが、とどめは刺さない
 		if h.poison > 0 and not h.down then
 			if clock() > h.poison then h.poison = 0; show(p, h)

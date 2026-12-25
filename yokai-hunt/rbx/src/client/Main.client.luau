@@ -323,7 +323,8 @@ local function knocked(dmg: number, from: Vector3, kind: string)
 		Fx.hit(0.5)
 	end
 end
-local PARRY = Hud.touch and C.player.parryTouch or C.player.parry
+local PARRY = 0
+do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide end; fit(); me:GetAttributeChangedSignal("Charm"):Connect(fit) end -- 井戸の鈴を付けると、少し長い
 local function parried(pos: Vector3)
 	Fx.sound("parry", nil, 1)
 	Fx.sparks(pos, 1.6); Fx.card(pos, "burst", 9, math.random(0, 360), Color3.fromRGB(255, 226, 170), 0.2, 1.5, 4, true); Fx.card(pos, "ring", 6, 0, Color3.fromRGB(255, 214, 140), 0.32, 2.6, 2, true); Fx.card(pos, "glint", 22, -8, Color3.new(1, 1, 1), 0.22, 1.2, 3, true)
@@ -559,6 +560,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			Hud.tip("妖怪図鑑に「" .. require(Shared.Yokai).list[a].name .. "」を記した"); task.delay(4, function() Hud.tip("") end)
 		end)
 	elseif k == "count" then Note.count(a)
+	elseif k == "saved" then Hud.flash(Color3.fromRGB(236, 230, 214), 0.7); Fx.sound("bell", nil, 0.6, 1.3); Hud.tip("懐の文が、破れた。……まだ、倒れない"); task.delay(4, function() Hud.tip("") end)
 	elseif k == "named" then
 		Note.close()
 		Fx.sound("bell", nil, 0.9, 0.8); Hud.flash(Color3.fromRGB(240, 238, 228), 0.35)

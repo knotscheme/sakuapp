@@ -523,8 +523,8 @@ end
 local Forge = require(RS.Shared:WaitForChild("Forge"))
 local got: { any } = {}
 local function icon(id: string, props: { [string]: any }, parent: Instance): any
-	local i = (Forge.items[id] or Forge.charms[id]).icon - 1
-	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any).items, ImageRectOffset = Vector2.new(i % 5 * 192, math.floor(i / 5) * 192), ImageRectSize = Vector2.new(192, 192) }, parent)
+	local s, x, y = Forge.pic(id)
+	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)[s], ImageRectOffset = Vector2.new(x, y), ImageRectSize = Vector2.new(192, 192) }, parent)
 	for k, v in props do o[k] = v end
 	return o
 end

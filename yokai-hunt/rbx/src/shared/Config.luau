@@ -123,7 +123,7 @@ for k, v in {
 			{ clip = "stab", speed = 0.95, lock = 0.45, stop = 1.55, range = { 0, 3.0 }, w = 3, hits = { { kind = "arc", from = 0.56, to = 0.72, r = 2.4, ang = 55, dmg = 8, parry = true }, { kind = "arc", from = 0.90, to = 1.06, r = 2.6, ang = 55, dmg = 8, parry = true } } },
 			{ clip = "dive", speed = 1, lock = 0.40, stop = 2.3, range = { 2.4, 8 }, v = 4.4, delay = 0.62, dur = 1.0, w = 2, high = { 0.62, 1.60 }, hits = { { kind = "body", from = 1.58, to = 1.84, r = 1.35, dmg = 11, parry = true } } },
 		} },
-	datara = { name = "一本だたら", hp = 1500, body = 0.62, move = "hop", v = 1.35, near = 2.9, gain = 34, flinch = 330, big = true, mid = true, low = "FootL", react = { hit = { "hit", 0.95, 1 }, parry = { "kneel", 3.0, 1.1 } },
+	datara = { name = "一本だたら", hp = 1500, body = 0.62, move = "hop", v = 1.35, near = 2.9, gain = 34, flinch = 330, big = true, mid = true, low = "Foot", react = { hit = { "hit", 0.95, 1 }, parry = { "kneel", 3.0, 1.1 } },
 		attacks = {
 			{ clip = "smash", speed = 1, lock = 0.85, stop = 2.45, range = { 0, 3.4 }, w = 3, cry = 0.4, hits = { { kind = "arc", from = 0.98, to = 1.12, r = 3.2, ang = 45, dmg = 14, parry = true }, { kind = "circle", at = 2.2, from = 1.12, to = 1.20, r = 1.9, dmg = 8, slam = 1.2 } } },
 			{ clip = "sweep", speed = 1, lock = 0.70, stop = 2.15, range = { 0, 3.4 }, w = 3, hits = { { kind = "arc", from = 0.84, to = 1.08, r = 3.2, ang = 95, dmg = 12, parry = true } } },

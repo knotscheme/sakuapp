@@ -38,7 +38,7 @@ Y.list = {
 	-- 二章
 	datara = { name = "一本だたら", yomi = "いっぽんだたら", line = "鍛冶に疲れた、一つ目一つ足", text = "鐘を直すと約束し、寺の炉で打ち続けた鍛冶。\n片目と片足は、火にくれてやった。", hint = "鎚を振り上げたら、下ろす寸前に見切る。跳んだら離れる。",
 		shots = {
-			{ clip = "idle", sec = 2.0, from = { 0.5, 0.1, 1.4 }, to = { 0.3, 0.14, 1.15 }, look = "FootL", sound = "stomp", vol = 0.5, fov = 44 },
+			{ clip = "idle", sec = 2.0, from = { 0.5, 0.1, 1.4 }, to = { 0.3, 0.14, 1.15 }, look = "Foot", sound = "stomp", vol = 0.5, fov = 44 },
 			{ clip = "hop", sec = 1.9, from = { -1.2, 0.5, 2.4 }, to = { -0.8, 0.55, 2.0 }, go = 1.2, sound = "stomp", fov = 48 },
 			{ clip = "smash", sec = 3.8, stop = 1.02, go = 1.2, was = 1.2, from = { 0.35, 0.5, 2.8 }, to = { 0.28, 0.55, 2.5 }, sound = "swing_heavy", voice = true, fov = 52, turn = 14, name = true },
 		} },

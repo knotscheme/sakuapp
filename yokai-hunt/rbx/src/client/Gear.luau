@@ -65,8 +65,13 @@ for i, q in { { "sword", "刀" }, { "charm", "守り" } } do
 	tabs[q[1]] = button(-2 + (i - 1) * 86, 40, 88, 32, forgeP, function() Fx.sound("paper", nil, 0.4); Gear.tabTo(q[1]) end)
 	tabs[q[1]].t:set(q[2])
 end
-for i = 1, 6 do
-	local o = make("TextButton", { Position = at(-2, 78 + (i - 1) * 44), Size = at(176, 42), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, forgeP)
+-- 中身が多い時に、指でも送れる一覧
+local function roll(x: number, y: number, w: number, h: number, parent: Instance): ScrollingFrame
+	return make("ScrollingFrame", { Position = at(x, y), Size = at(w, h), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = GOLD, ScrollBarImageTransparency = 0.4, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ZIndex = 42 }, parent) :: ScrollingFrame
+end
+local listF = roll(-2, 78, 182, 266, forgeP)
+for i = 1, math.max(#Forge.swordOrder, #Forge.charmOrder) do
+	local o = make("TextButton", { Position = at(0, (i - 1) * 44), Size = at(176, 42), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, listF)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.15, ZIndex = 42 }, o)
 	local a = text({ ruby = false, size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(24), 0.5, 0), z = 43 }, o)
 	local b = text({ ruby = false, size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(22), 0.5, 0), z = 43 }, o)
@@ -110,6 +115,7 @@ function drawForge()
 	local list = tab == "sword" and Forge.swordOrder or Forge.charmOrder
 	local gear, mat = read("Gear"), read("Mat")
 	for k, q in tabs do q.t:color(k == tab and GOLD or DIM); q.ink.ImageColor3 = k == tab and Color3.fromRGB(70, 22, 18) or INK end
+	listF.CanvasSize = UDim2.fromOffset(0, px(#list * 44))
 	for i, q in rows do
 		local id = list[i]
 		q.o.Visible = id ~= nil
@@ -153,10 +159,10 @@ function drawForge()
 		local want = cost and cost[k]
 		if want then
 			n += 1
-			local q, i = needs[n], Forge.items[k].icon - 1
+			local q, s, x, y = needs[n], Forge.pic(k)
 			local have = mat[k] or 0
 			q.f.Visible = true
-			q.im.ImageRectOffset = Vector2.new(i % 5 * 192, math.floor(i / 5) * 192)
+			q.im.Image, q.im.ImageRectOffset = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y)
 			q.im.ImageColor3 = have >= want and Color3.new(1, 1, 1) or Color3.fromRGB(120, 112, 108)
 			q.t:set(have .. "/" .. want); q.t:color(have >= want and PAPER or BAD)
 		end
@@ -195,8 +201,10 @@ local traits = text({ size = 12, align = 0, wide = 226, lead = 1.5, pos = at(206
 local rHead = text({ size = 16, align = 0, pos = at(452, 6), color = GOLD, z = 43 }, kitP)
 rule(450, 30, 236, kitP)
 local cells: { any } = {}
+local bagF = roll(448, 36, 246, 136, kitP)
+bagF.CanvasSize = UDim2.fromOffset(0, px(math.ceil(#Forge.itemOrder / 5) * 62 + 4))
 for i, id in Forge.itemOrder do
-	local o = make("TextButton", { Position = at(450 + (i - 1) % 5 * 47, 40 + math.floor((i - 1) / 5) * 62), Size = at(46, 60), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, kitP)
+	local o = make("TextButton", { Position = at(2 + (i - 1) % 5 * 47, 4 + math.floor((i - 1) / 5) * 62), Size = at(46, 60), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, bagF)
 	local d = pic("disc", { Size = at(46, 46), ImageColor3 = INK, ImageTransparency = 0.3, ZIndex = 42 }, o)
 	local im = Hud.icon(id, { Position = at(3, 2), Size = at(40, 40), ZIndex = 43 }, o)
 	local t = text({ size = 12, anchor = Vector2.new(0.5, 0), pos = at(23, 42), z = 44 }, o)
@@ -206,9 +214,10 @@ end
 local iName = text({ size = 16, align = 0, pos = at(452, 176), z = 43 }, kitP)
 local iFrom = text({ size = 13, align = 0, lead = 1.55, wide = 228, pos = at(452, 202), color = DIM, z = 43 }, kitP)
 local opts: { any } = {}
-for i = 1, 6 do
+local optF = roll(446, 36, 248, 262, kitP)
+for i = 1, math.max(#Forge.swordOrder, #Forge.charmOrder) do
 	local q
-	q = button(446, 36 + (i - 1) * 43, 242, 41, kitP, function() Gear.pick(i) end)
+	q = button(0, (i - 1) * 43, 242, 41, optF, function() Gear.pick(i) end)
 	q.b = text({ ruby = false, size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(24), 0.5, 0), z = 43 }, q.o)
 	opts[i] = q
 end
@@ -220,7 +229,7 @@ function drawKit()
 	slotB.t:set(def.name .. (w.lv > 0 and " +" .. w.lv or "")); slotB.im.Image = "rbxassetid://" .. img["sword_" .. w.blade]
 	slotC.t:set(w.charm ~= "" and Forge.charms[w.charm].name or "なし")
 	slotC.im.Visible = w.charm ~= ""
-	if w.charm ~= "" then local i = Forge.charms[w.charm].icon - 1; slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. img.items, Vector2.new(i % 5 * 192, math.floor(i / 5) * 192), Vector2.new(192, 192) end
+	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192) end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
 	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
 	traits:set(def.trait .. (w.charm ~= "" and "\n" .. Forge.charms[w.charm].trait or ""))
@@ -240,6 +249,7 @@ function drawKit()
 	iFrom:set(it and it.from .. "から手に入る" or bag and "素材を押すと、出どころが分かる。" or "")
 	rHead:set(bag and "持ち物" or room == "blade" and "刀を選ぶ" or "守りを選ぶ")
 	local l = room == "blade" and bladesOf() or room == "charm" and charmsOf() or {}
+	bagF.Visible, optF.Visible, optF.CanvasSize = bag, not bag, UDim2.fromOffset(0, px(#l * 43))
 	for i, q in opts do
 		local k = l[i]
 		q.o.Visible = k ~= nil
@@ -314,7 +324,7 @@ function Gear.forged(id: string?, lv: number?)
 	done.o.size = px((utf8.len(def.name) or 3) > 4 and 40 or 60)
 	done:set(def.name); said:set((lv or 0) > 0 and "鍛え上がった　+" .. lv or def.line or def.trait)
 	if isS then work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. img["sword_" .. id], Vector2.zero, Vector2.zero, at(600, 240)
-	else local i = def.icon - 1; work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. img.items, Vector2.new(i % 5 * 192, math.floor(i / 5) * 192), Vector2.new(192, 192), at(210, 210) end
+	else local s, x, y = Forge.pic(id); work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192), at(210, 210) end
 	work.ImageColor3 = isS and Color3.fromRGB(255, 96, 30) or Color3.fromRGB(150, 140, 130)
 	hot.ImageTransparency = isS and 0.45 or 1
 	task.spawn(function()

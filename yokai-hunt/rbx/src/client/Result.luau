@@ -10,7 +10,7 @@ local me, img = Players.LocalPlayer, Assets.img :: any
 local Result = { go = nil :: (() -> ())? }
 local PAPER, INK, GOLD, RED, DIM = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 34, 26), Color3.fromRGB(158, 152, 140)
 local W, H = 690, 344
-local RARE = { tama = true, tsuno = true, kama = true }
+local RARE = { tama = true, tsuno = true, kama = true, kane = true, hashi = true, shiro = true, ore = true, obi = true }
 local WORD = { ["極"] = "一筋の乱れもない", ["秀"] = "見事な太刀だった", ["良"] = "危うい所もあった", ["了"] = "それでも、祓った" } :: { [string]: string }
 local function at(x: number, y: number): UDim2 return UDim2.fromOffset(px(x), px(y)) end
 local gui = make("ScreenGui", { Name = "Result", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 4, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)

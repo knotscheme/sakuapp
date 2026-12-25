@@ -1,0 +1,128 @@
+-- 二章・三章を、道と物をよけて歩き、画面のボタンだけで最後まで進める動かし手（sim.luau から呼ぶ）
+return function(X: any): any
+	local Stage, Rules, C, State, player, Hud, Note, key, now = X.Stage, X.Rules, X.C, X.State, X.player, X.Hud, X.Note, X.key, X.now
+	local M, G = 3.2, 0.4
+	local pt = Stage.data.pt
+	local B: any = { far = {}, stuck = nil }
+	local open: { [number]: boolean } = {}
+	local function id(i: number, j: number): number return (i + 500) * 2000 + j + 1000 end
+	local function free(i: number, j: number): boolean
+		local k = id(i, j)
+		if open[k] ~= nil then return open[k] end
+		local x, y = i * G, j * G
+		local ok = Rules.edge(Stage.path, x, y) < -0.3
+		if ok then
+			local lo = Stage.h(y) + 0.7
+			for _, b in Stage.data.solid do
+				if b[9] ~= "Floor" and b[3] - b[8] / 2 < lo + 1.0 and b[3] + b[8] / 2 > lo then
+					local q = math.rad(b[4]); local dx, dy = x - b[1], y - b[2]
+					local u, v = dx * math.cos(q) + dy * math.sin(q), -dx * math.sin(q) + dy * math.cos(q)
+					if math.abs(u) < b[6] / 2 + 0.28 and math.abs(v) < b[7] / 2 + 0.28 then ok = false; break end
+				end
+			end
+		end
+		open[k] = ok
+		return ok
+	end
+	local field, fkey = {}, ""
+	-- 目的地からの道のりを広げ、足元から近い方へ下る
+	function B.way(x: number, y: number, gx: number, gy: number): (number, number)
+		local step = State:GetAttribute("Step")
+		local k = string.format("%.0f,%.0f,%s", gx / G, gy / G, step)
+		local ti, tj, td = 0, 0, 1e9
+		if k ~= fkey then
+			local a, b = math.round(gx / G), math.round(gy / G)
+			for i = a - 7, a + 7 do for j = b - 7, b + 7 do if free(i, j) then local d = (i * G - gx) ^ 2 + (j * G - gy) ^ 2; if d < td then ti, tj, td = i, j, d end end end end
+			fkey, field = k, {}
+			if td > 1e8 then B.stuck = "行けない所 " .. gx .. " " .. gy; return 0, 0 end
+			B.far[k] = math.sqrt(td)
+			local list, n = { { ti, tj } }, 1
+			field[id(ti, tj)] = 0
+			local h = 1
+			while h <= n do
+				local c = list[h]; h += 1
+				local d = field[id(c[1], c[2])]
+				for _, o in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } } do
+					local i, j = c[1] + o[1], c[2] + o[2]
+					if field[id(i, j)] == nil and free(i, j) and (o[1] == 0 or o[2] == 0 or free(c[1] + o[1], c[2]) and free(c[1], c[2] + o[2])) then
+						field[id(i, j)] = d + 1; n += 1; list[n] = { i, j }
+					end
+				end
+			end
+		end
+		local i, j = math.round(x / G), math.round(y / G)
+		local best, bi, bj = 1e9, i, j
+		for a = -2, 2 do for b = -2, 2 do local d = field[id(i + a, j + b)]; if d then local s = d + 0.7 * math.sqrt((((i + a) * G - x) ^ 2 + ((j + b) * G - y) ^ 2)) / G; if s < best and (a ~= 0 or b ~= 0 or d == 0) then best, bi, bj = s, i + a, j + b end end end end
+		if best > 1e8 then B.stuck = string.format("道が無い %.1f %.1f → %.1f %.1f (%s)", x, y, gx, gy, step); return 0, 0 end
+		local dx, dy = bi * G - x, bj * G - y
+		local l = math.sqrt(dx * dx + dy * dy)
+		if l < 0.12 then return 0, 0 end
+		return dx / l, dy / l
+	end
+	local at, memo, named, tries = 0, 0, 0, {}
+	local function use(name: string, choice: string?): any
+		local q = pt[name]
+		B.want = name
+		if B.near then
+			local d = math.sqrt((B.x - q[1]) ^ 2 + (B.y - q[2]) ^ 2)
+			if d < 2.0 and now() > at then
+				at = now() + 0.9
+				if Hud.choosing() then key(choice or "One") else key("Q") end
+			end
+		end
+		return q
+	end
+	local has = function(k: string): boolean return table.find(string.split(State:GetAttribute("Clues") or "", ","), k) ~= nil end
+	local get = function(k: string): any return State:GetAttribute(k) end
+	-- 次に行く所。戦っていない時に呼ぶ
+	function B.go(x: number, y: number): { number }?
+		B.x, B.y, B.near = x, y, true
+		local s = get("Step")
+		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end
+		if s == "name" then
+			if now() > at then
+				at = now() + 1.6
+				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
+				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
+				else X.name(Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+			end
+			return nil
+		end
+		if Stage.n == 2 then
+			if s == "start" then return { 0, -110 }
+			elseif s == "yard" then for i, k in { "anvil", "rock", "logs" } do if not string.find(get("Traces"), tostring(i)) then return use(k) end end return nil
+			elseif s == "hall" then for _, k in { "form", "diary", "diary2" } do if not has(k) then return use(k) end end return nil
+			elseif s == "brush" then tries.brush = (tries.brush or 0) + (Hud.choosing() and now() > at and 1 or 0); return use("form", (tries.brush or 0) > 1 and "Two" or "One")
+			elseif s == "chant" then return { 0, -44 }
+			elseif s == "bell" then
+				if get("Bell") > 0 then return nil end
+				if not get("Pond") then if not tries.winch then local q = use("winch"); if at > now() then tries.winch = true end; return q end return use("sluice") end
+				return use("winch")
+			elseif s == "seat" then return use(has("bell") and "seat" or "bell")
+			elseif s == "last" then return { 0, 2 } end
+			return nil
+		end
+		if s == "start" then return { 0, -122 }
+		elseif s == "loft" then return use("boat")
+		elseif s == "inside" then return use(not has("form") and "form" or get("Crank") == 0 and "crank" or "window")
+		elseif s == "wheel" then return use("wheel1")
+		elseif s == "boat" then return { 0, -90 }
+		elseif s == "mud" then return { 0, -52 }
+		elseif s == "smithy" then return use(not has("anvil") and "anvil" or "forge")
+		elseif s == "low" then return use("wheel2")
+		elseif s == "bells" then
+			local n = get("Rung") == "" and 0 or #string.split(get("Rung"), ",")
+			if n == 1 and not tries.suzu then local q = use("suzu_suisha"); if at > now() + 0.8 then tries.suzu = true end; return q end
+			local k = ({ "yanagi", "hashi", "ido", "yashiro" })[n + 1]
+			return k and use("suzu_" .. k) or nil
+		elseif s == "last" then return use("well") end
+		return nil
+	end
+	-- ボスが手の届かない所にいる時
+	function B.high(x: number, y: number): { number }?
+		B.x, B.y, B.near = x, y, true
+		if Stage.n == 2 then return use((x - pt.bangi1[1]) ^ 2 + (y - pt.bangi1[2]) ^ 2 < (x - pt.bangi2[1]) ^ 2 + (y - pt.bangi2[2]) ^ 2 and "bangi1" or "bangi2") end
+		return use("pit_" .. ({ "yanagi", "hashi", "ido", "yashiro" })[get("Verse")])
+	end
+	return B
+end
