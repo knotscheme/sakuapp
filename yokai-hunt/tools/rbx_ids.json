@@ -1,7 +1,7 @@
 {
 "arena.glb": {
-"h": "7ec5a34fac9509c3",
-"id": 135110876795877
+"h": "7479fc0ba9603b26",
+"id": 110694525534001
 },
 "bamboo_color.jpg": {
 "h": "cfb5c44f4aec6624",
@@ -26,6 +26,22 @@
 "bark_rough.png": {
 "h": "c94edc923e89efce",
 "id": 86208067280584
+},
+"gaki.glb": {
+"h": "deafc1e00c2b85ec",
+"id": 97556611329313
+},
+"gaki_color.jpg": {
+"h": "8c4c386ad921c67c",
+"id": 77657628290478
+},
+"gaki_normal.png": {
+"h": "cef23b6a4f5b3a63",
+"id": 74307436953642
+},
+"gaki_rough.png": {
+"h": "a65d01129915a889",
+"id": 132528397138107
 },
 "ground_color.jpg": {
 "h": "4b02bcf115f07dc0",
@@ -83,6 +99,54 @@
 "h": "b8a16a8cc55ca695",
 "id": 127148878413228
 },
+"kamaitachi.glb": {
+"h": "7f5405d689562bbc",
+"id": 77491505519229
+},
+"kamaitachi_color.jpg": {
+"h": "adc26ef47d4d9e06",
+"id": 83209395231769
+},
+"kamaitachi_normal.png": {
+"h": "f14e777ef01102e8",
+"id": 110211910133895
+},
+"kamaitachi_rough.png": {
+"h": "992c9c11a3e12614",
+"id": 88887922786142
+},
+"karakasa.glb": {
+"h": "7328b81235fee865",
+"id": 119451855290501
+},
+"karakasa_color.jpg": {
+"h": "4467170d934d49fb",
+"id": 112515462543714
+},
+"karakasa_normal.png": {
+"h": "7b9c38d58532cd7e",
+"id": 71653757028580
+},
+"karakasa_rough.png": {
+"h": "b7d84276f19367b3",
+"id": 96810133101074
+},
+"katashiro.glb": {
+"h": "8e7d452551136386",
+"id": 126411190527079
+},
+"katashiro_color.jpg": {
+"h": "84bea2406540e158",
+"id": 70556607724529
+},
+"katashiro_normal.png": {
+"h": "e79b8905f54ec7ed",
+"id": 131106276880577
+},
+"katashiro_rough.png": {
+"h": "452a959d8967e654",
+"id": 96958774254489
+},
 "leaves_color.png": {
 "h": "ada6ef78b91d4efd",
 "id": 124536345106471
@@ -130,6 +194,10 @@
 "oni_weapon_rough.png": {
 "h": "75950b8d26600321",
 "id": 76445309742255
+},
+"path.glb": {
+"h": "497763a739a9815e",
+"id": 70888712934742
 },
 "plank_color.jpg": {
 "h": "540089f9b9f1b1ba",

@@ -71,18 +71,20 @@ function Hud.gauge(v: number, mode: string)
 end
 -- ボス
 local bf = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0.52, 0, 0, 50), Position = UDim2.new(0.5, 0, 1, touch and -14 or -34), Visible = false })
-text({ Text = "赤鬼", Size = UDim2.new(1, 0, 0, 24), TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left }, bf)
+local bossName = text({ Text = "赤鬼", Size = UDim2.new(1, 0, 0, 24), TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left }, bf)
 local _, bhF, bhG = bar(UDim2.new(1, 0, 0, 10), UDim2.new(0, 0, 0, 27), Vector2.zero, RED, bf)
 local pb, ppF = bar(UDim2.new(1, 0, 0, 4), UDim2.new(0.5, 0, 0, 41), Vector2.new(0.5, 0), GOLD, bf)
 ppF.AnchorPoint, ppF.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 pb.BackgroundTransparency = 0.6
-function Hud.boss(vis: boolean, hp: number, max: number, posture: number, lives: number)
+function Hud.boss(vis: boolean, hp: number, max: number, posture: number, lives: number, name: string?)
+	bossName.Text = name or "赤鬼"
+	pb.Visible = name == nil
 	bf.Visible = vis
 	set(bhF, bhG, hp / math.max(1, max))
 	ppF.Size = UDim2.fromScale(math.clamp(posture / 100, 0, 1), 1)
 	ppF.BackgroundColor3 = posture > 75 and Color3.fromRGB(240, 120, 50) or GOLD
 	lifeText.Text = lives > 1 and ("あと" .. (lives - 1) .. "回まで倒れてよい") or "次に倒れたら終わり"
-	lifeText.Visible = vis
+	lifeText.Visible = vis and name == nil
 end
 -- 大きな文字と、下の案内
 local big = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.new(0.9, 0, 0, 90), TextSize = 58, TextTransparency = 1, TextStrokeTransparency = 1 })
@@ -124,6 +126,38 @@ function Hud.flash(c: Color3?, a: number)
 	flash.BackgroundColor3, flash.BackgroundTransparency = c or RED, a
 	Tween:Create(flash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 end
+-- 語り：下に一行ずつ出す
+local line = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, touch and -34 or -60), Size = UDim2.new(touch and 0.5 or 0.7, 0, 0, 60), TextSize = 21, TextWrapped = true, TextTransparency = 1, TextStrokeTransparency = 1, TextYAlignment = Enum.TextYAlignment.Bottom })
+local sayId = 0
+function Hud.say(list: { string })
+	sayId += 1
+	local id = sayId
+	task.spawn(function()
+		for _, s in list do
+			if sayId ~= id then return end
+			line.Text = s
+			Tween:Create(line, TweenInfo.new(0.5), { TextTransparency = 0, TextStrokeTransparency = 0.4 }):Play()
+			task.wait(1.8 + (utf8.len(s) or 20) * 0.11)
+			if sayId ~= id then return end
+			Tween:Create(line, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			task.wait(0.5)
+		end
+	end)
+end
+-- 拾った紙。どこかを押すと閉じる
+local paper = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.new(0, 420, 0, 230), BackgroundColor3 = Color3.fromRGB(214, 203, 176), BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20, Rotation = -1.2 })
+make("UIGradient", { Rotation = 100, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(196, 184, 160)) }, paper)
+local pBody = text({ Position = UDim2.fromScale(0.08, 0.08), Size = UDim2.fromScale(0.84, 0.56), TextSize = 27, TextWrapped = true, TextColor3 = Color3.fromRGB(38, 32, 28), TextStrokeTransparency = 1, ZIndex = 21 }, paper)
+local pNote = text({ Position = UDim2.fromScale(0.08, 0.66), Size = UDim2.fromScale(0.84, 0.26), TextSize = 15, TextWrapped = true, TextColor3 = Color3.fromRGB(92, 78, 64), TextStrokeTransparency = 1, ZIndex = 21 }, paper)
+paper.Activated:Connect(function() paper.Visible = false end)
+function Hud.paper(a: string?, b: string?) paper.Visible = a ~= nil; pBody.Text, pNote.Text = a or "", b or "" end
+function Hud.reading(): boolean return paper.Visible end
+-- 近くの物を調べるボタン
+local act = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.64), Size = UDim2.fromOffset(190, 48), BackgroundColor3 = INK, BackgroundTransparency = 0.25, BorderSizePixel = 0, TextColor3 = PAPER, FontFace = FONT, TextSize = 20, AutoButtonColor = false, Visible = false })
+make("UICorner", { CornerRadius = UDim.new(0, 8) }, act)
+make("UIStroke", { Color = GOLD, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, act)
+act.Activated:Connect(function() if Hud.press.look then Hud.press.look(true) end end)
+function Hud.look(s: string?) act.Visible = s ~= nil and not paper.Visible; if s then act.Text = (touch and "" or "[ Q ]  ") .. s end end
 -- 狙いの印
 local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(7, 7), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.25, BorderSizePixel = 0, Visible = false })
 make("UIStroke", { Color = INK, Thickness = 1.5, Transparency = 0.3 }, mark)

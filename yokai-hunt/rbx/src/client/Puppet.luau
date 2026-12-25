@@ -33,15 +33,17 @@ function Puppet.new(who: string): any
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
 	for _, b in model:GetDescendants() do if b:IsA("Bone") and not bones[b.Name] then bones[b.Name] = b end end
-	assert(bones.Head and bones.Hips and bones.HandL and bones.HandR, who .. " の骨が見つからない")
-	local span = (rest.HandL - rest.HandR).Magnitude / (bones.HandL.WorldPosition - bones.HandR.WorldPosition).Magnitude
+	local L, R, H, P = "HandL", "HandR", "Head", "Hips"
+	if info.fit then L, R, H, P = info.fit[1], info.fit[2], info.fit[3], info.fit[4] end
+	assert(bones[H] and bones[P] and bones[L] and bones[R], who .. " の骨が見つからない")
+	local span = (rest[L] - rest[R]).Magnitude / (bones[L].WorldPosition - bones[R].WorldPosition).Magnitude
 	if math.abs(span - 1) > 0.002 then model:ScaleTo(model:GetScale() * span) end
 	local function frame(l: Vector3, r: Vector3, h: Vector3, p: Vector3): CFrame
 		local x = (r - l).Unit
 		local y = h - p
 		return CFrame.fromMatrix(p, x, (y - x * y:Dot(x)).Unit) -- 右と上から
 	end
-	local fit = frame(rest.HandL, rest.HandR, rest.Head, rest.Hips) * frame(bones.HandL.WorldPosition, bones.HandR.WorldPosition, bones.Head.WorldPosition, bones.Hips.WorldPosition):Inverse()
+	local fit = frame(rest[L], rest[R], rest[H], rest[P]) * frame(bones[L].WorldPosition, bones[R].WorldPosition, bones[H].WorldPosition, bones[P].WorldPosition):Inverse()
 	fit = fit:Orthonormalize()
 	self.pivot = fit * model:GetPivot()
 	-- 親が先に来るように並べる

@@ -2,7 +2,7 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
-local C, A, Assets = require(Shared.Config), require(Shared.Arena), require(Shared.Assets)
+local C, A, Assets, Path = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path)
 local M = C.M
 local World = {}
 
@@ -44,7 +44,7 @@ end
 function World.build()
 	local models = Instance.new("Folder")
 	models.Name = "Models"
-	for _, n in { "hero", "oni" } do
+	for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 		local m = load(Assets.models[n], n)
 		if m then
 			local extra = m:FindFirstChild("InitialPoses", true) -- 読み込みの控え。使わないので送らない
@@ -61,16 +61,19 @@ function World.build()
 			m.Parent = models
 		end
 	end
-	local arena = load(Assets.models.arena, "arena")
 	local kit: { [string]: MeshPart } = {}
-	if arena then
+	local mesh = table.clone(A.mesh) :: any
+	for k, v in Path.mesh do mesh[k] = v end
+	for _, name in { "arena", "path" } do
+		local arena = load(Assets.models[name], name)
+		if not arena then continue end
 		for _, p in arena:GetDescendants() do
 			if p:IsA("MeshPart") then
 				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
-				if n and A.mesh[n] then
-					skin(p, A.mesh[n][1])
+				if n and mesh[n] then
+					skin(p, mesh[n][1])
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "Hito0" and n ~= "Hito1"
+					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "Hito0" and n ~= "Hito1"
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
 					kit[n] = p
 				end
@@ -86,13 +89,16 @@ function World.build()
 
 	local map = Instance.new("Folder")
 	map.Name = "Map"
-	local pair = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop" }
+	local pair = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop", Jizo = "JizoBib", Logs = "LogsTop", Axe = "AxeHead" }
+	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
 	-- 読み込んだ模型は前後が逆（glTF は前=+Z）なので、半回転させて合わせる
 	local flip = CFrame.Angles(0, math.pi, 0)
-	for _, l in A.list do
+	local list = table.clone(A.list) :: any
+	for _, l in Path.list do table.insert(list, l) end
+	for _, l in list do
 		local cf = CFrame.new(at(l[2], l[3], l[4])) * CFrame.Angles(0, math.rad(l[5]), 0) * CFrame.Angles(-math.rad(l[6]), 0, 0)
 		for _, n in { l[1], pair[l[1]] } do
-			local src, b = kit[n], A.mesh[n]
+			local src, b = kit[n], mesh[n]
 			if src then
 				local p = src:Clone()
 				p.Name = n
@@ -104,8 +110,11 @@ function World.build()
 		if string.find(l[1], "^Stump") and l[1] ~= "StumpBig" then
 			block(map, cf * CFrame.new(0, 0.7, 0), Vector3.new(1.9, 2.2, 1.9), "Block")
 		end
+		local b = solid[l[1]]
+		if b then block(map, cf * CFrame.new(0, b[2] * M / 2, 0), Vector3.new(b[1], b[2], b[3]) * M, "Block") end
 	end
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
+	block(map, CFrame.new(at(0, -112, 0)) - Vector3.new(0, 2, 0), Vector3.new(230, 4, 130 * M), "Floor")
 	local h, s = A.house, A.stump
 	block(map, CFrame.new(at(h[1], h[2], 0)) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.new(0, 5, 0), Vector3.new(5.6, 0, 3.7) * M + Vector3.new(0, 14, 0), "House")
 	for i = 0, 5 do block(map, CFrame.new(at(s[1], s[2], 0)) * CFrame.Angles(0, i * math.pi / 6, 0) * CFrame.new(0, 0.9, 0), Vector3.new(3.1 * M, 1.9, 0.85 * M), "Stump") end
@@ -132,6 +141,39 @@ function World.build()
 		e.Color, e.LightInfluence, e.SpreadAngle, e.RotSpeed, e.Rotation = ColorSequence.new(Color3.fromRGB(176, 190, 188)), 0.6, Vector2.new(180, 20), NumberRange.new(-4, 4), NumberRange.new(0, 360)
 		e.Parent = p
 	end
+	-- 分かれ道の印：低い所か、大人の目の高さに、なた目が三つ
+	local cuts = {}
+	for i, q in Path.marks do
+		local b = kit.Notch and Path.mesh.Notch
+		if b then
+			local p = (kit.Notch :: MeshPart):Clone()
+			for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o:Destroy() end end
+			p.Name, p.Material, p.Color, p.Size, p.CastShadow = "Notch", Enum.Material.SmoothPlastic, Color3.fromRGB(232, 212, 164), Vector3.new(b[5], b[7], b[6]) * M, false
+			p.Parent = map
+			cuts[i] = { p, CFrame.new(at(q[1], q[2], 0)) * CFrame.Angles(0, math.rad(q[3]), 0) * CFrame.new(at(b[2], b[3], b[4])) * flip }
+		end
+	end
+	function World.marks(f: (number) -> any)
+		for i, c in cuts do
+			local k = f(i)
+			c[1].Transparency = k == "none" and 1 or 0
+			c[1].CFrame = CFrame.new(0, (k == "low" and 0.62 or 1.68) * M, 0) * c[2]
+		end
+	end
+	World.marks(function() return "none" end)
+	-- 先へ進めない時に、道をふさぐ濃い霧
+	local mist: any = {}
+	for k, y in C.path.gates do
+		local p = block(map, CFrame.new(at(0, y + 0.8, 1.6)), Vector3.new(5.6, 3.2, 0.4) * M, "Mist")
+		p.CanCollide, p.CanQuery = false, false
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Rate, e.Lifetime, e.Speed, e.Enabled = "rbxasset://textures/particles/smoke_main.dds", 16, NumberRange.new(2, 4), NumberRange.new(0.2, 1), false
+		e.Size, e.Transparency = NumberSequence.new(7, 11), NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		e.Color, e.LightInfluence, e.SpreadAngle, e.Rotation = ColorSequence.new(Color3.fromRGB(60, 66, 68)), 0.7, Vector2.new(180, 180), NumberRange.new(0, 360)
+		e.Parent = p
+		mist[k] = e
+	end
+	function World.gate(step: string) for k, e in mist do e.Enabled = k == step end end
 	map:SetAttribute("N", #map:GetDescendants())
 	map.Parent = workspace
 end

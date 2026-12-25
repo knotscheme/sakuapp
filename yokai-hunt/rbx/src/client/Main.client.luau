@@ -8,7 +8,9 @@ game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
 local C, Rules = require(Shared.Config), require(Shared.Rules)
 local M, S = C.M, C.slash
+local Path = require(Shared.Path)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
+local Mobs = require(script.Parent:WaitForChild("Mobs"))
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 local net, State = RS:WaitForChild("Net", 120), RS:WaitForChild("State", 120)
 local Act, Hit, Struck, FxR = net:WaitForChild("Act"), net:WaitForChild("Hit"), net:WaitForChild("Struck"), net:WaitForChild("Fx")
@@ -19,7 +21,7 @@ local waited = 0
 while waited < 40 do
 	local n, all = #models:GetDescendants() + #map:GetDescendants(), models:GetAttribute("N") and map:GetAttribute("N") and models:GetAttribute("N") + map:GetAttribute("N")
 	if all and n >= all then break end
-	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "切り株の広場へ向かっています")
+	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "霧竹の森へ向かっています")
 	waited += task.wait(0.1)
 end
 -- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）
@@ -34,6 +36,8 @@ local now = function() return workspace:GetServerTimeNow() end
 local ground = function(r: BasePart): CFrame return r.CFrame * CFrame.new(0, -2.8, 0) end
 local phase = function(): string return State:GetAttribute("Phase") end
 
+local camPos, camLook = nil :: Vector3?, nil :: Vector3?
+local yaw, pitch = math.pi, math.rad(-8)
 ---------------------------------------------------------------- 赤鬼
 local oni = Puppet.new("oni")
 local ROOTS = {}
@@ -81,6 +85,13 @@ local function touchBoss(a: Vector3, b: Vector3): (string?, Vector3?)
 	return part, pos
 end
 
+-- いま向き合う相手。道の途中は一番近い小さな敵、広場では赤鬼
+local FAR = CFrame.new(0, -4000, 0)
+local foe: any = nil
+local foeCF, foeAt = FAR, Vector3.zero
+local function fighting(): boolean return phase() == "fight" or phase() == "path" and foe ~= nil end
+local function near(): number return foe and foe.def.body + 0.95 or 1.8 end
+
 ---------------------------------------------------------------- 狩人（自分と仲間）
 type Actor = any
 local actors: { [Player]: Actor } = {}
@@ -102,7 +113,6 @@ Players.PlayerRemoving:Connect(dropActor)
 
 local st = { mode = "free", name = "", t = 0, buffer = nil :: string?, bufferT = 0, drawn = false, parryT = -9, dodgeT = -9, lastFight = 0, dir = Vector3.zero, hitDone = false, rx = 0, rz = 0, safe = 0, kick = Vector3.zero, heavyHeld = false, lunge = 0 }
 local lock = true
-local yaw, pitch = math.pi, math.rad(-8)
 local function root(): (BasePart?, Humanoid?)
 	local c = me.Character
 	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?, c and c:FindFirstChildOfClass("Humanoid")
@@ -120,7 +130,7 @@ local function begin(name: string)
 	local a = actors[me]
 	if not a then return end
 	local s = S[name]
-	st.mode, st.name, st.t, st.hitDone, st.rx, st.rz = "act", name, FROM[name] or 0, false, 0, 0
+	st.mode, st.name, st.t, st.hitDone, st.rx, st.rz, st.cut = "act", name, FROM[name] or 0, false, 0, 0, {}
 	st.arc = false
 	st.drawn = name ~= "sheathe" and name ~= "drink"
 	a.puppet:play(CLIP[name] or name, { fade = name == "parry" and 0.04 or name == "hurt" and 0.05 or 0.1, speed = rate(name), from = FROM[name] or 0, restart = true })
@@ -135,18 +145,19 @@ local function begin(name: string)
 		st.safe = os.clock() + 1.0
 	elseif name == "ougi" and r then
 		st.safe, st.swung, ouT, ouI = os.clock() + C.ougi.free + 0.3, false, 0, 0
-		local v = r.Position - bossCF.Position
+		local v = (r.Position - foeCF.Position) * Vector3.new(1, 0, 1) + Vector3.new(0.01, 0, 0)
+		st.ouC = foeCF.Position
 		ouYaw, ouCam = math.atan2(v.X, v.Z), Vector3.new(v.X, 0, v.Z).Unit
 	elseif name == "dodge" and r then
 		Fx.dust(r.Position - Vector3.new(0, 2.7, 0), 0.35)
 	end
 	-- 狙いへ体を向け、踏み込みを伸ばす
 	st.lunge = 0
-	if s and r and plan and (phase() == "fight" or phase() == "purge") then
-		local v = Vector3.new(bossCF.X - r.Position.X, 0, bossCF.Z - r.Position.Z)
+	if s and r and plan and (fighting() or phase() == "purge") then
+		local v = Vector3.new(foeCF.X - r.Position.X, 0, foeCF.Z - r.Position.Z)
 		if v.Magnitude < 7 * M then
 			st.face = Rules.yawTo(v.X, v.Z)
-			st.lunge = math.clamp(v.Magnitude / M - 1.8, 0, 3.2)
+			st.lunge = math.clamp(v.Magnitude / M - near(), 0, 3.2)
 		end
 	end
 end
@@ -179,10 +190,10 @@ local function try(name: string)
 		local n = s and s.next or "slash1"
 		if can(n) then begin(n); return end
 	elseif name == "musou" then
-		if phase() ~= "fight" or st.mode == "down" or st.name == "ougi" or st.name == "musou" then return end
+		if not fighting() or st.mode == "down" or st.name == "ougi" or st.name == "musou" then return end
 		if musou() then
 			local r = root()
-			if r and (r.Position - bossCF.Position).Magnitude < C.ougi.reach * M then begin("ougi") else Hud.tip("もう少し近づいて、奥義") end
+			if r and (r.Position - foeCF.Position).Magnitude < C.ougi.reach * M then begin("ougi") else Hud.tip("もう少し近づいて、奥義") end
 		elseif (me:GetAttribute("Jinki") or 0) >= C.musou.need then begin("musou")
 		else Hud.tip("斬る・見切る・避けると、無双の気が溜まる") end
 		return
@@ -304,7 +315,41 @@ local function judge(r: BasePart)
 	end
 end
 
+-- 小さな敵の攻撃
+local function judgeMobs(r: BasePart)
+	if st.mode == "down" then return end
+	for _, m in Mobs.list do
+		local a = m.alive and m.plan and m.plan.attack and m.def.attacks[m.plan.attack]
+		if not a or not m.top then continue end
+		for hi, h in a.hits do
+			local key = m.plan.id .. ":" .. hi
+			if judged[key] or not Rules.areaHit(h, m.e, (r.Position.X - m.cf.X) / M, (r.Position.Z - m.cf.Z) / M, m.face) then continue end
+			judged[key] = true
+			local c = os.clock()
+			local dodge = st.name == "dodge" and c - st.dodgeT > C.player.dodgeFrom and c - st.dodgeT < C.player.dodgeTo
+			local g = h.parry and Rules.guard(c - st.parryT, PARRY, C.player.parryLate) or "none"
+			local src, at = m.cf.Position, r.Position:Lerp(m.chest, 0.4)
+			if c < st.safe or dodge then Struck:FireServer(m.plan.id, hi, "dodge")
+			elseif g == "parry" then Struck:FireServer(m.plan.id, hi, "parry"); parried(at); bossFreeze = 0; m.freeze = 0.14; m.slip -= m.cf.LookVector * 1.2
+			elseif g == "block" then Struck:FireServer(m.plan.id, hi, "block"); Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, src, "block")
+			else Struck:FireServer(m.plan.id, hi, "hit"); knocked(h.dmg, src, h.kind) end
+		end
+	end
+end
 -- 次に来る攻撃を、押すべき頃合いで知らせる
+local function mobCue(r: BasePart): string?
+	for _, m in Mobs.list do
+		local a = m.alive and m.plan and m.plan.attack and m.def.attacks[m.plan.attack]
+		if a then
+			local d = Vector3.new(r.Position.X - m.cf.X, 0, r.Position.Z - m.cf.Z).Magnitude / M
+			for hi, h in a.hits do
+				local lead = (h.from - m.e) / m.plan.s
+				if not judged[m.plan.id .. ":" .. hi] and lead < 0.36 and m.e < h.to and d < (a.v and 4.5 or h.r + 0.8) then return h.parry and "parry" or "dodge" end
+			end
+		end
+	end
+	return nil
+end
 local function nextCue(r: BasePart): string?
 	if not plan or not plan.attack or phase() ~= "fight" or st.name == "ougi" then return nil end
 	local def = C.attacks[plan.attack]
@@ -365,12 +410,15 @@ local forest = Fx.sound("forest", nil, 0.35, 1, true)
 FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	if k == "hurt" and a == me then
 		if (me:GetAttribute("HP") or 1) <= 0 or b >= 999 then return end
-		if c == "late" then knocked(b, bossCF.Position, "hit") end
+		if c == "late" then knocked(b, foeCF.Position, "hit") end
 	elseif k == "hurt" then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then Fx.sound("hurt", r, 0.6); local q = actors[a]; if q and c ~= "block" then q.puppet:play("hurt", { fade = 0.05, restart = true }) end end
 	elseif k == "cut" and a ~= me and b == "ougi" then
 		Fx.slash(CFrame.new(d), math.random(-90, 90), 8, 2.4, FIRE, 0.25); Fx.ink(d, Vector3.zero, 1); Fx.sound("cut", d, 0.6)
+	elseif k == "cut" and c == "guard" then
+		Fx.sparks(d, 0.5); Fx.sound("parry", d, 0.4, 0.8)
+		if a == me then Hud.tip("傘に弾かれた。溜め斬りか、見切りで崩す"); task.delay(3, function() if phase() == "path" then Hud.tip("") end end) end
 	elseif k == "cut" and a ~= me then
 		Fx.ink(d, Vector3.zero, b == "heavy" and 1.6 or 1)
 		Fx.sound(b == "heavy" and "cut_heavy" or "cut", d, 0.6)
@@ -386,6 +434,17 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			if a == me then Fx.hit(1.6); Hud.flash(Color3.fromRGB(255, 150, 90), 0.35); Hud.title("無双", "", 0.9) end
 		end
 	elseif k == "ougi" then return
+	elseif k == "mob" then Fx.dust(a, 0.9); Fx.papers(a, 5); Fx.sound("grunt", a, 0.35, 1.5)
+	elseif k == "warp" then
+		local r = root()
+		Hud.veil(0, 0.25)
+		Fx.sound(c == "wrong" and "drag" or "bell", nil, 0.5, c == "wrong" and 0.7 or 1.1)
+		task.wait(0.35)
+		if r then r.CFrame = CFrame.new(-a * M + math.random(-2, 2), r.Position.Y, b * M) * CFrame.Angles(0, math.pi, 0); r.AssemblyLinearVelocity = Vector3.zero end
+		yaw, camPos, camLook = math.pi, nil, nil
+		task.wait(0.35)
+		Hud.veil(1, 1.1)
+		Hud.say(c == "wrong" and { "気がつくと、同じ場所に立っていた。" } or c == "right" and { "道が、少しだけ明るくなった。", "けれど、分かれ道はまだ続いている。" } or { "霧が切れた。木を割る場所に出たようだ。" })
 	elseif k == "break" then Fx.sound("break", bossCF.Position, 0.9); Hud.tip("体勢が崩れた。斬り込め")
 	elseif k == "horn" then
 		Fx.sound("break", a, 1, 0.8); Fx.sparks(a, 1.5); Fx.rocks(a, 3, 0.4); Fx.hit(1)
@@ -406,7 +465,7 @@ local function restoreOni()
 	if plan then oni:play(plan.clip, { speed = plan.s }) end
 	st.gone = false
 end
-local HELP = Hud.touch and "霧の奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 無双　R 水\n霧の奥へ進むと、戦いが始まる"
+local HELP = Hud.touch and "奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 無双　R 水\n奥へ進むと、戦いが始まる"
 local LESSON = {
 	{ "move", 1, Hud.touch and "左下を押して動かし、歩く" or "WASD で歩く" },
 	{ "slash3", 1, Hud.touch and "「斬る」を続けて3回押す" or "左クリックを続けて3回" },
@@ -417,18 +476,40 @@ local LESSON = {
 local lesson, lessonN, walked = 1, 0, 0
 local function learn(what: string)
 	local l = LESSON[lesson]
-	if not l or l[1] ~= what or phase() ~= "wait" then return end
+	if not l or l[1] ~= what or phase() ~= "path" then return end
 	lessonN += 1
 	if lessonN >= (l[2] :: number) then lesson += 1; lessonN = 0; Fx.sound("parry", nil, 0.35, 1.3) end
 end
 st.learn = learn
+local STEP: { [string]: { string } } = {
+	glade = { "紙の擦れる音がする。", "……人の形をした紙が、立っている。" },
+	fork = { "斬った紙から、墨の匂いがした。", "この先で、道が三つに分かれている。" },
+	last = { "獣が消えて、森が静かになった。", "奥の霧で、鉄を引きずる音がする。", "地面に、重い物を引きずった溝。奥へ、続いている。" },
+}
+State:GetAttributeChangedSignal("Step"):Connect(function()
+	local s = State:GetAttribute("Step") :: string
+	if phase() ~= "path" or not STEP[s] then return end
+	Hud.guide(nil)
+	Hud.say(STEP[s])
+	if s == "last" then task.delay(3, function() Fx.sound("drag", Fx.spot(Vector3.new(0, 2, -28 * M), 9), 1, 0.9) end) end
+end)
 local lastPhase = ""
 local function onPhase()
 	local p = phase()
 	if p == lastPhase then return end
 	local before = lastPhase
 	lastPhase = p
-	if p == "wait" then
+	if p == "path" then
+		judged = {}
+		st.purged, st.skipLesson = false, false
+		if before == "win" then restoreOni() end
+		Hud.result(nil)
+		Hud.tip("")
+		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
+		yaw, camPos, camLook = math.pi, nil, nil
+		Hud.title("第一章　約束", "霧竹の森", 4)
+		task.delay(4.5, function() if State:GetAttribute("Step") == "start" and phase() == "path" then Hud.say({ "灯ノ里から、歩いて半日。霧の晴れない竹林で、木こりが四人、戻らない。", "出がけに、燈は言った。「夜までに、戻ってきて」", "懐には、茶屋のハツが持たせた団子。いつも、一人分だけ多い。" }) end end)
+	elseif p == "wait" then
 		judged = {}
 		st.purged = false
 		if before ~= "" and before ~= "loading" then restoreOni() end
@@ -514,11 +595,14 @@ end
 local ouT, ouI, ouYaw, ouCam = 0, 0, 0, Vector3.zAxis
 -- 奥義：鬼のまわりを駆け抜けながら八太刀、最後に大きく薙ぐ（傷はサーバーが同じ時刻に入れる）
 local function ougi(a: Actor, r: BasePart, dt: number)
-	local at, c = C.ougi.at, Vector3.new(bossCF.X, r.Position.Y, bossCF.Z)
+	local at, c = C.ougi.at, Vector3.new(st.ouC.X, r.Position.Y, st.ouC.Z)
+	local mid = Vector3.new(st.ouC.X, (foe and 1.1 or 2) * M, st.ouC.Z)
 	ouT += dt
 	local function stand(ang: number, d: number)
 		local q = c + Vector3.new(math.sin(ang), 0, math.cos(ang)) * d * M
-		if Vector3.new(q.X, 0, q.Z).Magnitude > (C.radius - 0.8) * M then q = c - (q - c) end
+		if phase() == "path" then local x, y = Rules.keep(Path, -q.X / M, q.Z / M, 0.6); q = Vector3.new(-x * M, q.Y, y * M)
+		elseif Vector3.new(q.X, 0, q.Z).Magnitude > (C.radius - 0.8) * M then q = c - (q - c) end
+		if (q - c).Magnitude < 0.5 then q += Vector3.new(0, 0, -2) end
 		Fx.streak(r.Position, q, 1.1, FIRE, 0.22)
 		r.CFrame = CFrame.lookAt(q, c)
 	end
@@ -528,13 +612,11 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 		stand(ouYaw + n * 2.4, 2.1)
 		local clip = n % 2 == 1 and "slash1" or "slash2"
 		a.puppet:play(clip, { from = 0.2, speed = 2.6, fade = 0.03, restart = true })
-		local mid = bossCF.Position + Vector3.new(0, 2 * M, 0)
 		Fx.slash(CFrame.lookAt(mid, mid + r.CFrame.LookVector), n * 67 % 180 - 90, 7.5, 2.4, n % 2 == 0 and FIRE or WHITE, 0.24, n % 2 == 0)
 		Fx.sound("swing", r, 0.6, 1.25)
 		task.delay(0.07, function()
 			Fx.sound("cut", mid, 0.9, 1 + n * 0.03); Fx.ink(mid, r.CFrame.RightVector, 1.1); Fx.sparks(mid, 0.5); Fx.hit(0.75); Hud.combo()
-			bossFreeze = 0.05
-			slip += r.CFrame.LookVector * 0.3
+			if phase() == "path" then for _, m in Mobs.list do if (m.cf.Position - st.ouC).Magnitude < 6.5 * M then m.freeze = 0.05 end end else bossFreeze = 0.05; slip += r.CFrame.LookVector * 0.3 end
 		end)
 	elseif n == #at and not st.swung and ouT >= at[n] - 0.52 then
 		st.swung = true
@@ -543,21 +625,20 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 		Fx.sound("sheathe", r, 0.8, 0.8)
 	elseif n == #at and ouT >= at[n] then
 		ouI = n
-		local mid = bossCF.Position + Vector3.new(0, 2 * M, 0)
 		local cf = CFrame.lookAt(mid, mid + r.CFrame.LookVector)
 		Fx.slash(cf, 12, 15, 6, WHITE, 0.55); Fx.slash(cf, 58, 12, 4, FIRE, 0.5); Fx.slash(cf, -62, 12, 4, FIRE, 0.5, true)
 		Fx.streak(mid - r.CFrame.RightVector * 34, mid + r.CFrame.RightVector * 34, 2.2, WHITE, 0.45)
 		Fx.sound("cut_heavy", mid, 1); Fx.sound("break", mid, 1, 0.8); Fx.sound("slam", mid, 0.9, 1.1); Fx.sound("swing_heavy", r, 1)
-		Fx.sparks(mid, 2.4); Fx.ink(mid, r.CFrame.LookVector, 2.6); Fx.dust(bossCF.Position, 2); Fx.rocks(bossCF.Position, 8, 0.9); Fx.papers(bossCF.Position, 26)
+		Fx.sparks(mid, 2.4); Fx.ink(mid, r.CFrame.LookVector, 2.6); Fx.dust(c - Vector3.new(0, 2.6, 0), 2); Fx.rocks(c - Vector3.new(0, 2.6, 0), 8, 0.9); Fx.papers(c - Vector3.new(0, 2.6, 0), 26)
 		Hud.flash(Color3.new(1, 1, 1), 0.15); Hud.title("百夜断ち", "", 1.1); Hud.combo(true); Fx.hit(1.6)
 		a.puppet.freeze, bossFreeze = 0.24, 0.24
-		slip += r.CFrame.LookVector * 2.4
+		if phase() ~= "path" then slip += r.CFrame.LookVector * 2.4 end
 	end
 end
 local function control(r: BasePart, h: Humanoid, dt: number)
 	local a = actors[me]
 	local dir = h.MoveDirection
-	local dist = (r.Position - bossCF.Position).Magnitude / M
+	local dist = (r.Position - foeCF.Position).Magnitude / M
 	local face: number? = nil
 	h.AutoRotate = false
 	if st.mode == "act" then
@@ -573,11 +654,11 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		if S[st.name] and st.lunge > 0 then
 			local s = S[st.name]
 			local w = s.to - s.from * 0.4
-			if st.t > s.from * 0.4 and st.t < s.to and dist > 1.7 then move += r.CFrame.LookVector * st.lunge * M * dt * rate(st.name) / w end
+			if st.t > s.from * 0.4 and st.t < s.to and dist > near() - 0.1 then move += r.CFrame.LookVector * st.lunge * M * dt * rate(st.name) / w end
 		end
 		if st.name == "dodge" then
 			-- 戦いの間は鬼を見たまま跳ぶ。それ以外は進む方を向く
-			face = lock and phase() == "fight" and Rules.yawTo(bossCF.X - r.Position.X, bossCF.Z - r.Position.Z) or (dir.Magnitude > 0.1 and Rules.yawTo(st.dir.X, st.dir.Z) or nil)
+			face = lock and fighting() and Rules.yawTo(foeCF.X - r.Position.X, foeCF.Z - r.Position.Z) or (dir.Magnitude > 0.1 and Rules.yawTo(st.dir.X, st.dir.Z) or nil)
 			local D = C.player.dodgeSec
 			local f = function(t: number): number local u = math.clamp(t / D, 0, 1); return 1 - (1 - u) ^ 2 end
 			move = st.dir * C.player.dodgeDist * M * (f(st.t) - f(st.t - dt))
@@ -593,6 +674,29 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 			local on = musou()
 			Fx.slash(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * (on and 1.3 or 1), arc[3] * (on and 1.35 or 1), on and FIRE or WHITE, st.name == "heavy" and 0.34 or 0.22, arc[4])
 			if st.name == "heavy" or st.name == "slash3" then Fx.dust(r.Position - Vector3.new(0, 2.6, 0), 0.5) end
+		end
+		if s and st.t >= s.from and st.t <= s.to and phase() == "path" then -- 一振りで、触れた相手をみな斬る
+			local w = a.puppet:at("Weapon")
+			for k = 0, 3 do
+				local q = a.prevW and a.prevW:Lerp(w, k / 3) or w
+				for _, t in Mobs.touch(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, BLADE1 * M, 0)) do
+					local m, pos = t[1], t[2]
+					if st.cut[m] then continue end
+					st.cut[m] = true
+					Hit:FireServer(st.name, "body", pos, m.id)
+					local big = st.name == "heavy" or st.name == "slash3"
+					Fx.ink(pos, r.CFrame.RightVector * (st.name == "slash1" and -1 or 1), big and 1.4 or 0.9)
+					Fx.sound(big and "cut_heavy" or "cut", pos, 0.9)
+					Fx.hit(big and 1.1 or 0.6)
+					Fx.sparks(pos, big and 0.7 or 0.35)
+					local cut = r.CFrame.RightVector * (big and 6 or 4) + Vector3.new(0, st.name == "heavy" and 0 or 2.6, 0)
+					Fx.streak(pos - cut, pos + cut, big and 0.7 or 0.4, musou() and FIRE or WHITE, big and 0.2 or 0.13)
+					Hud.combo(big)
+					a.puppet.freeze = big and 0.11 or 0.055
+					m.freeze = big and 0.13 or 0.07
+					m.slip += r.CFrame.LookVector * (m.def.big and 0.3 or big and 1.5 or 0.7)
+				end
+			end
 		end
 		if s and not st.hitDone and st.t >= s.from and st.t <= s.to and (phase() == "fight") then
 			local w = a.puppet:at("Weapon")
@@ -625,10 +729,10 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		if st.t >= free then st.mode, st.name, st.swung = "free", "", false; st.lastFight = os.clock(); if st.face then st.face = nil end end
 	elseif st.mode == "free" then
 		-- 走る時・離れた時は刀を納める
-		local want = sprint or dist > 9 or phase() == "wait" or phase() == "win"
+		local want = sprint or dist > 9 or phase() == "wait" or phase() == "win" or (phase() == "path" and not foe and os.clock() - st.lastFight > 6)
 		if st.drawn and want and os.clock() - st.lastFight > (sprint and 0.1 or 2.2) then begin("sheathe"); return end
-		h.WalkSpeed = (st.drawn and C.player.drawn or (sprint or Hud.touch or dir.Magnitude > 0.1 and phase() == "fight") and C.player.run or C.player.walk * 1.5) * M
-		if st.drawn and lock and phase() == "fight" then face = Rules.yawTo(bossCF.X - r.Position.X, bossCF.Z - r.Position.Z) elseif dir.Magnitude > 0.1 then face = Rules.yawTo(dir.X, dir.Z) end
+		h.WalkSpeed = (st.drawn and C.player.drawn or (sprint or Hud.touch or dir.Magnitude > 0.1 and fighting()) and C.player.run or C.player.walk * 1.5) * M
+		if st.drawn and lock and fighting() then face = Rules.yawTo(foeCF.X - r.Position.X, foeCF.Z - r.Position.Z) elseif dir.Magnitude > 0.1 then face = Rules.yawTo(dir.X, dir.Z) end
 	else
 		h.WalkSpeed = 0
 	end
@@ -643,6 +747,19 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		local _, cy = r.CFrame:ToOrientation()
 		r.CFrame = CFrame.new(r.Position) * CFrame.Angles(0, cy + Rules.wrap(face - cy) * math.min(1, dt * 16), 0)
 	end
+	if phase() == "path" then -- 道の外へ出ない・敵の体に埋まらない・霧の壁を越えない
+		for _, m in Mobs.list do
+			local v = Vector3.new(r.Position.X - m.cf.X, 0, r.Position.Z - m.cf.Z)
+			local b = (m.def.body + 0.3) * M
+			if m.alive and st.name ~= "dodge" and v.Magnitude < b and v.Magnitude > 0.01 then r.CFrame += v.Unit * math.min(b - v.Magnitude, dt * 24) end
+		end
+		local x, y = -r.Position.X / M, r.Position.Z / M
+		local nx, ny = Rules.keep(Path, x, y, 0.35)
+		local gate = State:GetAttribute("Gate")
+		if gate then ny = math.min(ny, gate) end
+		if nx ~= x or ny ~= y then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
+		return
+	end
 	-- 鬼の体に埋まらない・広場の外へ出ない
 	local v = Vector3.new(r.Position.X - bossCF.X, 0, r.Position.Z - bossCF.Z)
 	if not st.gone and v.Magnitude < C.boss.body * M and v.Magnitude > 0.01 then r.CFrame += v.Unit * (C.boss.body * M - v.Magnitude) end
@@ -650,7 +767,6 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 	if q.Magnitude > C.radius * M and q.Z > C.gate * M then r.CFrame += q.Unit * (C.radius * M - q.Magnitude) end
 end
 
-local camPos, camLook = nil :: Vector3?, nil :: Vector3?
 local rayP = RaycastParams.new()
 rayP.FilterType = Enum.RaycastFilterType.Include
 local fov = 66
@@ -659,12 +775,12 @@ local function camera(r: BasePart, dt: number)
 	pitch += stick.Y * dt * 1.8
 	pitch = math.clamp(pitch, math.rad(-55), math.rad(38))
 	local ph = phase()
-	local aim = lock and (ph == "fight" or ph == "purge" or ph == "intro") and not st.gone
-	local chest = oni:at("Chest").Position
+	local aim = lock and (ph == "fight" or ph == "purge" or ph == "intro") and not st.gone or lock and ph == "path" and foe ~= nil
+	local chest = foeAt
 	if aim then
 		local v = chest - r.Position
 		local want = Rules.yawTo(v.X, v.Z)
-		yaw += Rules.wrap(want - yaw) * math.min(1, dt * 5)
+		yaw += Rules.wrap(want - yaw) * math.min(1, dt * (foe and not foe.def.big and 3 or 5))
 		pitch += (math.rad(-7) - pitch) * math.min(1, dt * 3)
 	end
 	local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
@@ -673,7 +789,7 @@ local function camera(r: BasePart, dt: number)
 	local back = aim and 13.5 or 11
 	local want = head + rot * Vector3.new(aim and 2.6 or 1.9, 1.2, back)
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
-		head = bossCF.Position + Vector3.new(0, 2.2 * M, 0)
+		head = st.ouC + Vector3.new(0, (foe and 1.4 or 2.2) * M, 0)
 		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < C.ougi.at[9] - 0.5 and 15 or 18) + Vector3.new(0, 1.5, 0)
 	end
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
@@ -694,7 +810,86 @@ local function camera(r: BasePart, dt: number)
 	cam.FieldOfView = fov - Fx.zoom -- 当てた瞬間に、画面がぐっと寄る
 	if UIS.MouseEnabled and not Hud.touch then UIS.MouseBehavior, UIS.MouseIconEnabled = Enum.MouseBehavior.LockCenter, false end
 	local v, on = cam:WorldToViewportPoint(chest)
-	Hud.mark(aim and on and ph == "fight" and Vector2.new(v.X, v.Y) or nil)
+	Hud.mark(aim and on and (ph == "fight" or ph == "path") and Vector2.new(v.X, v.Y) or nil)
+end
+
+---------------------------------------------------------------- 道端の物を調べる
+local explore: (BasePart) -> (), cull: (BasePart, number) -> ()
+local MARK = { low = "腰ほどの低い所に、小さななた目が三つ。力の弱い手で、何度もなぞってある。", high = "大人の目の高さに、深いなた目が三つ。", none = "印はない。竹の肌が、濡れているだけだ。" }
+local LOOK: { any } = {
+	{ -1.9, -157.5, "近道の札を読む", function() Act:FireServer("look", "skip") end, "start" },
+	{ 1.3, -114.2, "落ちている紙を読む", function() Hud.paper("おとうが\nまよわないように", "子どもの字。低い机で書いたのか、紙の下の方だけが、こすれて汚れている。") end },
+	{ -7.2, -109.6, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。", "傷と水が、元に戻った。" }) end },
+	{ 1.6, -137.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
+	{ 1.6, -48.3, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
+	{ -5.4, -55.2, "斧を調べる", function() Hud.say({ "刃こぼれのない、手入れされた斧。柄は、右手の形に減っている。" }) end },
+	{ 5.9, -60.6, "斧を調べる", function() Hud.say({ "ほかの二本より、柄が太い。左手の形に、深く減っている。", "柄の端に、小さな手で彫った線が、五本。" }) end },
+	{ -3.4, -69.6, "斧を調べる", function() Hud.say({ "柄に、村の焼き印。右手の形に減っている。" }) end },
+	{ -8.6, -61, "書き付けを読む", function() Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。誰に渡すのか、名の所だけが、墨で塗りつぶされている。") end },
+}
+for i, q in Path.marks do table.insert(LOOK, { q[1] * 0.93, -104 + (q[2] + 104) * 0.93, "竹の印を調べる", function() Hud.say({ (MARK :: any)[State:GetAttribute("Mark" .. i) or "none"] }) end, "fork" }) end
+local function sheet(x: number, y: number, z: number) -- 落ちている紙。かすかに光る
+	local p = Fx.spot(Vector3.new(-x * M, z * M, y * M))
+	p.Size, p.Transparency, p.Color, p.CFrame = Vector3.new(1.0, 0.03, 1.4), 0, Color3.fromRGB(214, 203, 176), CFrame.new(-x * M, z * M, y * M) * CFrame.Angles(0.04, 0.6, 0.03)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 236, 196), 9, 0.9
+	l.Parent = p
+end
+sheet(1.3, -114.2, 0.03)
+sheet(-8.6, -61, 0.03)
+do -- 近道の立て札
+	local p = Fx.spot(Vector3.new(1.9 * M, 1.05 * M, -157.5 * M))
+	p.Size, p.Transparency, p.Color, p.Material, p.CFrame = Vector3.new(0.16, 1.7, 3.0), 0, Color3.fromRGB(96, 78, 60), Enum.Material.Wood, CFrame.lookAt(p.Position, Vector3.new(0, 1.05 * M, -160.5 * M)) * CFrame.Angles(0, math.pi / 2, 0)
+	local leg = Fx.spot(p.Position - Vector3.new(0, 1.7, 0))
+	leg.Size, leg.Transparency, leg.Color, leg.Material = Vector3.new(0.3, 3.4, 0.3), 0, Color3.fromRGB(70, 56, 44), Enum.Material.Wood
+	for _, f in { Enum.NormalId.Left, Enum.NormalId.Right } do
+		local g = Instance.new("SurfaceGui")
+		g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = f, Enum.SurfaceGuiSizingMode.PixelsPerStud, 60, 0.4
+		g.Parent = p
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency, t.Size, t.TextScaled, t.Text, t.TextColor3 = 1, UDim2.fromScale(1, 1), true, "赤鬼の広場へ\n（近道・試し用）", Color3.fromRGB(230, 220, 196)
+		t.Parent = g
+	end
+end
+local spotted: any = nil
+Hud.press.look = function(d) if d then if Hud.reading() then Hud.paper(nil) elseif spotted then spotted[4]() end end end
+KEYS[Enum.KeyCode.Q] = "look"
+KEYS[Enum.KeyCode.DPadDown] = "look"
+function explore(r: BasePart)
+	local best, bd = nil, 2.1
+	if not foe and st.mode ~= "down" then
+		local x, y = -r.Position.X / M, r.Position.Z / M
+		for _, l in LOOK do
+			local d = math.sqrt((l[1] - x) ^ 2 + (l[2] - y) ^ 2)
+			if d < bd and (not l[5] or l[5] == State:GetAttribute("Step")) then best, bd = l, d end
+		end
+	end
+	spotted = best
+	Hud.look(best and best[3] or nil)
+end
+-- 遠くの竹や石は、霧で見えないので外しておく（スマホを軽くする）
+local rows: { [number]: { Instance } }, shown: { [number]: boolean }, cullT = {}, {}, 0
+for _, p in map:GetChildren() do
+	if p:IsA("MeshPart") and p.Name ~= "Ground" and p.Name ~= "PathG" and p.Name ~= "Notch" then
+		local k = math.floor(p.Position.Z / M / 10)
+		rows[k] = rows[k] or {}
+		shown[k] = true
+		table.insert(rows[k], p)
+	end
+end
+function cull(r: BasePart, dt: number)
+	cullT -= dt
+	if cullT > 0 then return end
+	cullT = 0.25
+	local z, n = r.Position.Z / M / 10, 0
+	for k, list in rows do
+		local want = math.abs(k + 0.5 - z) < 5.4
+		if want ~= shown[k] and n < 3 then
+			n += 1
+			shown[k] = want
+			for _, p in list do p.Parent = want and map or nil end
+		end
+	end
 end
 
 local tone, air = Lighting:WaitForChild("Color") :: ColorCorrectionEffect, Lighting:WaitForChild("Atmosphere", 60) :: Atmosphere
@@ -729,7 +924,12 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			if oni.step > (plan.clip == "charge" and 1.9 or 1.15) then oni.step = 0; Fx.sound("oni_step", bossCF.Position, plan.clip == "charge" and 1 or 0.6); Fx.hit(plan.clip == "charge" and 0.55 or 0.28); if plan.clip == "charge" then Fx.dust(bossCF.Position, 0.8) end end
 		end
 	end
+	Mobs.update(State, now(), dt)
 	local r, h = root()
+	if phase() == "path" then
+		foe = r and Mobs.pick(r.Position, foe) or nil
+		if foe then foeCF, foeAt, st.lastFoe = foe.cf, foe.chest, os.clock() else foeCF = FAR end
+	else foe, foeCF, foeAt = nil, bossCF, oni:at("Chest").Position end
 	for _, p in Players:GetPlayers() do
 		local c = p.Character
 		local q = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -738,7 +938,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		if not a then a = newActor(p); actors[p] = a end
 		local legs
 		if p == me and h then
-			if h.Health > 0 then control(q, h, dt); judge(q) end
+			if h.Health > 0 then control(q, h, dt); judge(q); judgeMobs(q) end
 			legs = locomote(a, q, dt, st.drawn, st.mode == "free")
 			a.tilt = nil
 			if st.mode == "act" and st.name == "dodge" then legs = dash(a, q, st.dir, st.t) end
@@ -777,26 +977,34 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	end
 	if r then
 		camera(r, dt)
-		Hud.cue(nextCue(r))
+		Hud.cue(phase() == "path" and mobCue(r) or nextCue(r))
 		local left = (me:GetAttribute("Musou") or 0) - now()
 		local ki = (me:GetAttribute("Jinki") or 0) / C.musou.need
 		Hud.gauge(left > 0 and left / C.musou.sec or ki, left > 0 and "on" or ki >= 1 and "ready" or "fill")
-		if phase() == "wait" then
+		if phase() == "path" then
 			walked += h and h.MoveDirection.Magnitude * dt or 0
 			if walked > 0.8 then learn("move") end
-			local l = LESSON[lesson]
-			if l then Hud.guide("稽古 " .. lesson .. " / " .. #LESSON, l[3] :: string) else Hud.guide("稽古おわり", "霧の奥へ進む") end
-		else Hud.guide(nil) end
+			local l, step = LESSON[lesson], State:GetAttribute("Step")
+			if step == "start" and l then Hud.guide("稽古 " .. lesson .. " / " .. #LESSON .. "（飛ばして進んでもよい）", l[3] :: string)
+			elseif step == "start" then Hud.guide("稽古おわり", "鳥居をくぐり、奥へ進む")
+			elseif step == "fork" and not foe then Hud.guide("分かれ道 " .. (State:GetAttribute("Fork") or 1) .. " / 3", "正しい道を選ぶ（竹の印を調べる）")
+			else Hud.guide(nil) end
+			local big = nil
+			for _, m in Mobs.list do if m.def.big and m.alive then big = m end end
+			if big then Hud.boss(true, big.hp, big.o:GetAttribute("Max"), 0, 1, big.def.name); st.bigBar = true elseif st.bigBar then st.bigBar = false; Hud.boss(false, 1, 1, 0, 1) end
+			explore(r)
+		else Hud.guide(nil); Hud.look(nil) end
+		cull(r, dt)
 	end
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける
 	local ph, rage = phase(), State:GetAttribute("Rage")
-	battle.Volume += ((ph == "fight" and 0.42 or 0) - battle.Volume) * math.min(1, dt * 1.2)
+	battle.Volume += (((ph == "fight" or ph == "path" and os.clock() - (st.lastFoe or -9) < 1.5) and 0.42 or 0) - battle.Volume) * math.min(1, dt * 1.2)
 	battle.PlaybackSpeed = musou() and 1.16 or rage and 1.08 or 1
 	forest.Volume += ((ph == "fight" and 0.12 or 0.4) - forest.Volume) * math.min(1, dt)
 	local hp = me:GetAttribute("HP") or 100
 	tone.Saturation += ((hp < 30 and -0.6 or -0.22) - tone.Saturation) * math.min(1, dt * 2)
 	tone.TintColor = tone.TintColor:Lerp(musou() and Color3.new(1, 0.86, 0.76) or rage and ph == "fight" and Color3.new(1, 0.93, 0.89) or Color3.new(0.93, 1, 0.98), math.min(1, dt * 1.2))
-	if air then air.Density += ((ph == "wait" and 0.56 or ph == "win" and 0.36 or 0.47) - air.Density) * math.min(1, dt * 0.6) end
+	if air then air.Density += (((ph == "wait" or ph == "path") and 0.56 or ph == "win" and 0.36 or 0.47) - air.Density) * math.min(1, dt * 0.6) end
 end)
 UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
 onPhase()

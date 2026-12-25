@@ -20,6 +20,7 @@ net.Parent = RS
 
 local World = require(script.Parent.World)
 World.build()
+local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter)
 local motion = {}
 for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do motion[n] = require(Shared.Motion.oni[n]) end
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
@@ -54,7 +55,9 @@ local function spawnAt(p: Player)
 	h.UseJumpPower, h.JumpPower, h.AutoJumpEnabled, h.DisplayDistanceType, h.WalkSpeed = true, 0, false, Enum.HumanoidDisplayDistanceType.None, C.player.walk * M
 	r.Parent, h.Parent = m, m
 	m.PrimaryPart = r
-	m:PivotTo(CFrame.new(World.at(C.entry.x + rng:NextNumber(-0.7, 0.7), C.entry.y + rng:NextNumber(-1.5, 0.5), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, math.pi, 0))
+	local sx, sy = C.entry.x, C.entry.y
+	if State:GetAttribute("Phase") == "path" then sx, sy = Chapter.spot() end
+	m:PivotTo(CFrame.new(World.at(sx + rng:NextNumber(-0.7, 0.7), sy + rng:NextNumber(-1.5, 0.5), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, math.pi, 0))
 	p:SetAttribute("Clip", nil)
 	p:SetAttribute("Drawn", false)
 	p.Character = m
@@ -135,13 +138,14 @@ local function hurt(p: Player, dmg: number, kind: string)
 	gain(h, dmg * C.musou.hurt)
 	if h.hp <= 0 then
 		h.down = true
-		lives -= 1
+		local ph = State:GetAttribute("Phase")
+		if ph ~= "path" then lives -= 1 end
 		syncBoss()
 		p:SetAttribute("Clip", "down|" .. clock())
 		local id = fightId
 		task.delay(4.2, function()
 			if hunters[p] ~= h or fightId ~= id then return end
-			if lives > 0 and (State:GetAttribute("Phase") == "fight" or State:GetAttribute("Phase") == "intro") then
+			if State:GetAttribute("Phase") == "path" or lives > 0 and (State:GetAttribute("Phase") == "fight" or State:GetAttribute("Phase") == "intro") then
 				local drinks = h.drinks
 				refresh(p)
 				h.drinks = math.max(1, drinks)
@@ -366,6 +370,28 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	end
 end
 
+local function spots(): { BasePart }
+	local o = {}
+	for p, h in hunters do local r = rootOf(p); if r and h.ready and not h.down then table.insert(o, r) end end
+	return o
+end
+local function cast(...: any) Fx:FireAllClients(...) end
+Mobs.init(State, spots, cast)
+Chapter.init(State, cast, function() -- 切り抜けたら、水を満たして少し癒やす
+	for p, h in hunters do if not h.down then h.hp, h.drinks = math.min(C.player.hp, h.hp + 60), C.player.drinks; show(p, h) end end
+end, World)
+local function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
+	local h, r = hunters[p], rootOf(p)
+	local m = Mobs.live[id]
+	if not m or not r then return end
+	local s = C.slash[name]
+	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg, clock() < h.musou or not s, false), s and r.Position or nil, name == "heavy")
+	if s and not blocked then gain(h, s.jinki * 1.4) end
+	if dead then gain(h, m.def.gain) end
+	show(p, h)
+	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
+end
+
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
 local CLIPS = { slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
@@ -377,26 +403,41 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	t = math.clamp(t, now - 0.4, now + 0.05)
 	if name == "musou" or name == "ougi" then
 		local r = rootOf(p)
-		if State:GetAttribute("Phase") ~= "fight" or not r then return end
+		local path = State:GetAttribute("Phase") == "path"
+		if not r or not path and State:GetAttribute("Phase") ~= "fight" then return end
 		local x, z = where()
+		local foe
+		if path then
+			foe = Mobs.near(r.Position)
+			if not foe then return end
+			x, z = Mobs.where(foe)
+		end
 		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
 		if name == "musou" then
 			if h.jinki < C.musou.need or now < h.musou then return end
 			h.jinki, h.musou, h.safe = 0, now + C.musou.sec, now + 1.0
 			show(p, h)
 			Fx:FireAllClients("musou", p)
-			if far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
+			if path then for _, m in Mobs.around(r.Position, 7) do Mobs.parried(m) end elseif far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
 		else
 			if now >= h.musou or far > (C.ougi.reach + 1.5) * M then return end
 			h.musou, h.safe = now, now + C.ougi.free + 0.3
 			p:SetAttribute("Musou", 0)
 			p:SetAttribute("Ougi", now + C.ougi.free)
 			Fx:FireAllClients("ougi", p)
-			if plan.clip ~= "kneel" then interrupt = "break" end
+			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m) end elseif plan.clip ~= "kneel" then interrupt = "break" end
 			local id = fightId
 			for i, at in C.ougi.at do
 				task.delay(at, function()
-					if hunters[p] ~= h or h.down or fightId ~= id or State:GetAttribute("Phase") ~= "fight" then return end
+					if hunters[p] ~= h or h.down or fightId ~= id then return end
+					if path then
+						for _, m in Mobs.around(Vector3.new(x, 0, z), 6.5) do
+							local mx, mz = Mobs.where(m)
+							strike(p, "ougi", m.uid, i == #C.ougi.at and C.ougi.last or C.ougi.dmg, Vector3.new(mx, 1.1 * M, mz))
+						end
+						return
+					end
+					if State:GetAttribute("Phase") ~= "fight" then return end
 					local bx, bz = where()
 					bossDamage(p, "ougi", "body", Vector3.new(bx, 2 * M, bz), i == #C.ougi.at and C.ougi.last or C.ougi.dmg)
 				end)
@@ -420,16 +461,26 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	p:SetAttribute("Drawn", name ~= "sheathe" and name ~= "drink")
 	p:SetAttribute("Clip", name .. "|" .. t)
 end)
-Hit.OnServerEvent:Connect(function(p, name, part, pos)
+Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 	local h, r = hunters[p], rootOf(p)
 	if not h or h.down or not r or typeof(name) ~= "string" or not C.slash[name] or typeof(part) ~= "string" or typeof(pos) ~= "Vector3" or pos ~= pos then return end
 	local ph = State:GetAttribute("Phase")
-	if h.act ~= name or h.used[name] then return end
+	local key = number(mob) and name .. mob or name
+	if h.act ~= name or h.used[key] then return end
 	local s, el = C.slash[name], clock() - h.actAt
 	if el > (s.to / s.speed) + 0.6 or el < s.from / s.speed - 0.35 then return end
+	if ph == "path" then
+		local m = number(mob) and Mobs.live[mob]
+		if not m then return end
+		local mx, mz = Mobs.where(m)
+		if Vector3.new(r.Position.X - mx, 0, r.Position.Z - mz).Magnitude > 5 * M or (pos - r.Position).Magnitude > 5 * M then return end
+		h.used[key] = true
+		strike(p, name, mob, C.slash[name].dmg, pos)
+		return
+	end
 	local x, z = where()
 	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > 4.6 * M or (pos - r.Position).Magnitude > 4 * M then return end
-	h.used[name] = true
+	h.used[key] = true
 	if ph == "fight" then
 		if part == "horn" and plan.clip ~= "kneel" and name ~= "slash3" then part = "body" end
 		bossDamage(p, name, part, pos)
@@ -438,7 +489,7 @@ end)
 Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	local h, r = hunters[p], rootOf(p)
 	if not h or h.down or not r or not number(id) or not number(hi) then return end
-	local rec = recent[id]
+	local rec = recent[id] or Mobs.recent[id]
 	local hit = rec and rec.def.hits[hi]
 	if not hit then return end
 	local key = id .. ":" .. hi
@@ -449,6 +500,12 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	h.reports[key] = true
 	if result == "parry" and hit.parry and now - h.lastParry < 1.0 then
 		gain(h, C.musou.parry)
+		if rec.mob then
+			show(p, h)
+			Fx:FireAllClients("parry", p)
+			Mobs.parried(rec.mob)
+			return
+		end
 		boss.posture = math.min(C.boss.posture, boss.posture + C.boss.parryPosture)
 		show(p, h)
 		syncBoss()
@@ -470,7 +527,8 @@ function setPhase(ph: string)
 	State:SetAttribute("Phase", ph)
 	State:SetAttribute("PhaseAt", clock())
 	local id = fightId
-	if ph == "wait" then
+	if ph == "wait" or ph == "path" then
+		if ph == "path" then Chapter.begin() else Chapter.stop() end
 		fightId += 1
 		lives, interrupt, current, recent, purged = C.player.lives, nil, nil, {}, {}
 		boss.hp, boss.posture, boss.rage, boss.horns.L = C.boss.hp, 0, false, 0
@@ -503,7 +561,7 @@ function setPhase(ph: string)
 			local x, z = where()
 			Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 		end
-		task.delay(ph == "win" and 16 or 7, function() if fightId == id then setPhase("wait") end end)
+		task.delay(ph == "win" and 16 or 7, function() if fightId == id then setPhase(ph == "win" and "path" or "wait") end end)
 	end
 end
 -- 祓い：全員が最後の一太刀を振る
@@ -517,6 +575,18 @@ Act.OnServerEvent:Connect(function(p, name)
 	task.delay(1.1, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
 end)
 
+-- 道端の物：地蔵で休む、道しるべで広場へ（試し遊び用の近道）
+Act.OnServerEvent:Connect(function(p, name, what)
+	local h, r = hunters[p], rootOf(p)
+	if name ~= "look" or not h or not r or h.down or not h.ready or State:GetAttribute("Phase") ~= "path" then return end
+	if what == "jizo" and Mobs.count == 0 then
+		h.hp, h.drinks = C.player.hp, C.player.drinks
+		show(p, h)
+	elseif what == "skip" and Chapter.step == "start" then
+		setPhase("wait")
+	end
+end)
+
 Act.OnServerEvent:Connect(function(p, name)
 	local h = hunters[p]
 	if name ~= "ready" or not h or h.ready then return end
@@ -527,14 +597,18 @@ end)
 Players.PlayerAdded:Connect(join)
 for _, p in Players:GetPlayers() do task.spawn(join, p) end
 Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil end)
-setPhase("wait")
+setPhase("path")
 Run.Heartbeat:Connect(function(dt)
 	for p in hunters do -- 万一地面の下へ落ちたら、入口へ戻す
 		local r = rootOf(p)
 		if (r and r.Position.Y < -15) or (p.Character and not r) then spawnAt(p) end
 	end
 	local ph = State:GetAttribute("Phase")
-	if ph == "wait" then
+	if ph == "path" then
+		local l = {}
+		for _, r in spots() do table.insert(l, { -r.Position.X / M, r.Position.Z / M }) end
+		if #l > 0 and Chapter.tick(l, clock()) then setPhase("wait") end
+	elseif ph == "wait" then
 		for p in hunters do local r = rootOf(p); if r and r.Position.Z > C.gate * M then setPhase("intro") break end end
 	elseif ph == "fight" then
 		if current and current.plan.id == plan.id and plan.clip == "slam" then
@@ -552,6 +626,6 @@ Run.Heartbeat:Connect(function(dt)
 		local any = false
 		for _, h in hunters do if h.ready and not h.down then any = true end end
 		if lives <= 0 and not any then setPhase("lose") end
-		if next(hunters) == nil then setPhase("wait") end
+		if next(hunters) == nil then setPhase("path") end
 	end
 end)

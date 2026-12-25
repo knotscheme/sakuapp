@@ -27,7 +27,7 @@ local function enum(p: string): any return setmetatable({ _n = p }, { __index = 
 local Enum = enum("Enum")
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
-local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
+local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
 local counts = {}
 local function new(class: string): any
 	counts[class] = (counts[class] or 0) + 1
@@ -126,7 +126,7 @@ local function event(n: string): any
 	return r
 end
 local Rand = {}
-Rand.new = function() return { NextNumber = function(_, a, b) a, b = a or 0, b or 1; return a + math.random() * (b - a) end, NextUnitVector = function() return V.new(0, 1, 0) end } end
+Rand.new = function() return { NextNumber = function(_, a, b) a, b = a or 0, b or 1; return a + math.random() * (b - a) end, NextInteger = function(_, a, b) return math.random(a, b) end, NextUnitVector = function() return V.new(0, 1, 0) end } end
 local fake = setmetatable({ new = function() return {} end }, { __index = function() return function() return {} end end })
 ---------------------------------------------------------------- 読み込み
 local env: any
@@ -138,7 +138,7 @@ local function dir(p: string): any -- フォルダの中身を先に全部読ん
 		if fs.isDir(p .. "/" .. f) then t[f] = dir(p .. "/" .. f)
 		elseif string.find(f, "%.luau$") then
 			files[p .. "/" .. f] = fs.readFile(p .. "/" .. f)
-			if f == "init.luau" then t._path = p .. "/" .. f else t[string.match(f, "^[^.]+")] = { _path = p .. "/" .. f } end
+			if f == "init.luau" then t._path = p .. "/" .. f else t[string.match(f, "^[^.]+")] = { _path = p .. "/" .. f, Parent = t } end
 		end
 	end
 	return t
@@ -164,8 +164,9 @@ local function rig(n: string): any
 	return m
 end
 local heroRig, oniRig = rig("hero"), rig("oni")
+local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
-rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -174,14 +175,16 @@ task_.spawn(load("src/first/Loading.client.luau", first))
 task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
+if process.args[4] == "wrong" then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
-RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
 local function click(b) for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, nil, nil, 0
 local jump, lastB, maxErr = 0, nil, 0
 local frame = 0
+local lastStep, stepLog, skipped, fork, pickN, wasDown, downs, wrongs = nil, {}, false, nil, 1, false, 0, 0
 while T < start + LIMIT do
 	T += 1 / 60; frame += 1
 	table.sort(queue, function(a, b) return a[1] < b[1] end)
@@ -196,7 +199,33 @@ while T < start + LIMIT do
 		local x, z, _, e = Rules.pose(plan, T, env.require(shared.Motion.oni[plan.clip]), C.M)
 		local v = V.new(x - r.Position.X, 0, z - r.Position.Z); local d = v.Magnitude / C.M
 		local dir_ = V.zero
-		if ph == "wait" or ph == "intro" then dir_ = r.Position.Z < -12 * C.M and V.new(0, 0, 1) or V.zero
+		if ph == "path" then
+			local Path, step, x, y = env.require(shared.Path), State:GetAttribute("Step"), -r.Position.X / C.M, r.Position.Z / C.M
+			if step ~= lastStep then lastStep = step; table.insert(stepLog, step .. string.format("%.0f", T - start)) end
+			assert(Rules.edge(Path, x, y) < 0.6, "道の外 " .. x .. " " .. y)
+			if process.args[4] == "skip" and not skipped and T > start + 18 then skipped = true; RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("look", "skip") end
+			local m, md, plan_ = nil, 1e9, nil
+			for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then
+				local q = serde.decode("json", o:GetAttribute("Plan")); local mx, mz, _, me_ = Rules.pose(q, T, env.require(shared.Motion[o:GetAttribute("Kind")][q.clip]), C.M)
+				assert(Rules.edge(Path, -mx / C.M, mz / C.M) < 1.5, "敵が道の外 " .. o:GetAttribute("Kind"))
+				local w = V.new(mx - r.Position.X, 0, mz - r.Position.Z); if w.Magnitude < md then m, md, plan_ = o, w.Magnitude, q; v = w; e = me_ end
+			end end
+			local goal
+			if m then
+				d = md / C.M
+				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
+				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 4 then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
+				if (player:GetAttribute("Jinki") or 0) >= 100 or (player:GetAttribute("Musou") or 0) - T > 0 and player:GetAttribute("Musou") - T < 3 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
+				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
+				if d > 1.9 then dir_ = v.Unit end
+				if d < 3 and T > nextAct then click(math.random() < 0.06 and 2 or 1); nextAct = T + 0.12 end
+			elseif step == "start" then goal = { 0, -130 } elseif step == "fork" then
+				local low = State:GetAttribute("Low"); if fork ~= (State:GetAttribute("Fork") or 0) .. "" .. low then fork = State:GetAttribute("Fork") .. "" .. low; pickN = (process.args[4] == "wrong" and wrongs < 2 or math.random() < 0.25) and low % 3 + 1 or low; if pickN ~= low then wrongs += 1 end end
+				goal = Path.forks[pickN]; if y < -112 then goal = { 0, -108 } elseif math.abs(x) < 1 and y < -105 then goal = { 0, -103.5 } end
+			elseif step == "yard" then goal = { 0, -62 } elseif step == "last" then goal = { 0, y < -62 and x ~= 0 and -61 or -20 } if math.abs(x) > 1.5 and y < -50 then goal = { 0, y } end end
+			if goal then local w = V.new(-goal[1] * C.M - r.Position.X, 0, goal[2] * C.M - r.Position.Z); if w.Magnitude > 0.5 then dir_ = w.Unit end end
+			if player:GetAttribute("Down") then dir_ = V.zero; if not wasDown then wasDown = true; downs += 1 end else wasDown = false end
+		elseif ph == "wait" or ph == "intro" then dir_ = r.Position.Z < -12 * C.M and V.new(0, 0, 1) or V.zero
 		elseif ph == "fight" and player:GetAttribute("HP") > 0 then
 			if plan.id ~= lastPlan then lastPlan = plan.id; log.moves[plan.attack or plan.clip] = (log.moves[plan.attack or plan.clip] or 0) + 1 end
 			local a = plan.attack and C.attacks[plan.attack]
@@ -223,22 +252,24 @@ while T < start + LIMIT do
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査
 local Puppet = env.require(clientDir.Puppet)
-for _, n in { "hero", "oni" } do
+for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 	local p = Puppet.new(n); maxErr = math.max(maxErr, p.err)
-	p:play(n == "hero" and "slash1" or "slam"); p.time = 0.6
+	p:play(n == "hero" and "slash1" or n == "oni" and "slam" or "die"); p.time = 0.6
 	local root = CF.new(10, 0, -7) * CF.Angles(0, 1, 0)
 	p:update(0, root)
 	local worst = 0
 	local function tw(b) local q = b._parent; local up = q.ClassName == "Bone" and tw(q) or q._cf; return up * b.CFrame * b.Transform end
 	for _, b in p.model:GetDescendants() do if b.ClassName == "Bone" and p.index[b.Name] then worst = math.max(worst, (tw(b).Position - p:at(b.Name).Position).Magnitude) end end
-	print(n, "骨のずれ(stud) 休み", string.format("%.4f", p.err), "動き", string.format("%.5f", worst), "頭の高さ(m)", string.format("%.2f", p:at("Head").Position.Y / 3.2))
+	print(n, "骨のずれ(stud) 休み", string.format("%.4f", p.err), "動き", string.format("%.5f", worst), "頭の高さ(m)", string.format("%.2f", p:at(n == "karakasa" and "Eye" or "Head").Position.Y / 3.2))
 	maxErr = math.max(maxErr, worst)
 end
 local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. v) end; table.sort(o); return table.concat(o, " ") end
+print("道のり", table.concat(stepLog, " "), "倒れた", downs)
 print("流れ", table.concat(seen, " → "))
 print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))
 print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
+print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)

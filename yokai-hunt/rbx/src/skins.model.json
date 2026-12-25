@@ -20,6 +20,15 @@
    }
   },
   {
+   "name": "gaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77657628290478",
+    "NormalMap": "rbxassetid://74307436953642",
+    "RoughnessMap": "rbxassetid://132528397138107"
+   }
+  },
+  {
    "name": "ground",
    "className": "SurfaceAppearance",
    "properties": {
@@ -61,6 +70,33 @@
     "NormalMap": "rbxassetid://89930022257192",
     "RoughnessMap": "rbxassetid://127148878413228",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kamaitachi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83209395231769",
+    "NormalMap": "rbxassetid://110211910133895",
+    "RoughnessMap": "rbxassetid://88887922786142"
+   }
+  },
+  {
+   "name": "karakasa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112515462543714",
+    "NormalMap": "rbxassetid://71653757028580",
+    "RoughnessMap": "rbxassetid://96810133101074"
+   }
+  },
+  {
+   "name": "katashiro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70556607724529",
+    "NormalMap": "rbxassetid://131106276880577",
+    "RoughnessMap": "rbxassetid://96958774254489"
    }
   },
   {

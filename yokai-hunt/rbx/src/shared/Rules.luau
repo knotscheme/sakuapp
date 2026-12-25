@@ -75,6 +75,10 @@ function Rules.areaHit(h: any, e: number, dx: number, dz: number, yaw: number): 
 	local d, t = math.sqrt(dx * dx + dz * dz), e - h.from
 	if t < 0 or e > h.to then return false end
 	if h.kind == "circle" or h.kind == "body" or h.kind == "push" then return d < h.r end
+	if h.kind == "arc" then
+		local lx, lz = Rules.dir(yaw)
+		return d < 0.6 or d < h.r and (dx * lx + dz * lz) / d > math.cos(math.rad(h.ang))
+	end
 	if h.kind == "ring" then
 		local front = 0.8 + t * h.speed
 		return d < math.min(h.r, front) and d > front - 1.6
@@ -126,5 +130,28 @@ function Rules.choose(c: any): string
 		if r <= 0 then return n end
 	end
 	return names[#names]
+end
+-- 一章の道の内側か（m。負=内側、0=縁）。x, y は制作時の座標
+function Rules.edge(P: any, x: number, y: number): number
+	local d = 1e9
+	for _, c in P.clear do d = math.min(d, math.sqrt((x - c[1]) ^ 2 + (y - c[2]) ^ 2) - c[3]) end
+	for _, c in P.corr do
+		local ux, uy = c[3] - c[1], c[4] - c[2]
+		local t = math.clamp(((x - c[1]) * ux + (y - c[2]) * uy) / (ux * ux + uy * uy), 0, 1)
+		d = math.min(d, math.sqrt((x - c[1] - ux * t) ^ 2 + (y - c[2] - uy * t) ^ 2) - c[5])
+	end
+	return d
+end
+-- はみ出していたら、内側へ戻した位置を返す
+function Rules.keep(P: any, x: number, y: number, m: number): (number, number)
+	for _ = 1, 4 do
+		local d = Rules.edge(P, x, y)
+		if d <= -m then break end
+		local gx, gy = Rules.edge(P, x + 0.02, y) - Rules.edge(P, x - 0.02, y), Rules.edge(P, x, y + 0.02) - Rules.edge(P, x, y - 0.02)
+		local g = math.sqrt(gx * gx + gy * gy)
+		if g < 1e-6 then break end
+		x, y = x - gx / g * (d + m), y - gy / g * (d + m)
+	end
+	return x, y
 end
 return Rules

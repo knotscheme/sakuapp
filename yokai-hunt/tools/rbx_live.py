@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, 
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
-src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Client', 'Main.client')))+'local TOUCH='+touch+'\n'+weak+r'''
+src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client')))+'local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -37,8 +37,8 @@ svc.ReplicatedStorage = proxy(RS, { WaitForChild = function(_, n, t) if n == "Ne
 local g = { IsLoaded = function() return true end, GetService = function(_, n) return svc[n] or G:GetService(n) end }
 local gs = { GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
 local cache = {}
-local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n end })
-local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = par }, m == "World" and gs or g, W, req, Inst) end return cache[m] end return require(m) end
+local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n == "Mobs" and "SMobs" or n end })
+local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = par }, (m == "World" or m == "SMobs" or m == "Chapter") and gs or g, W, req, Inst) end return cache[m] end return require(m) end
 local cam = W.CurrentCamera
 if not cam then say("カメラなし→作る") cam = Instance.new("Camera") cam.Parent = W W.CurrentCamera = cam end
 local t0 = os.clock()
@@ -55,9 +55,10 @@ local C, Rules = require(RS.Shared.Config), require(RS.Shared.Rules)
 local State = RS:FindFirstChild("State")
 local phases, last, dt, cost, frames, worst, nextA, hits = {}, os.clock(), 1 / 60, 0, 0, 0, 0, 0
 local Js = G:GetService("HttpService")
-local clips, acts = {}, {}
+local clips, acts, steps_, kinds, skipped, nextL = {}, {}, {}, {}, false, 0
+local function at(x, z, y) return Vector3.new(-x * C.M, y, z * C.M) end
 me:GetAttributeChangedSignal("Clip"):Connect(function() local k = string.match(me:GetAttribute("Clip") or "", "^[^|]+") if k then acts[k] = (acts[k] or 0) + 1 end end)
-while os.clock() - t0 < 60 do
+while os.clock() - t0 < 75 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 	local ph = State:GetAttribute("Phase") if phases[#phases] ~= ph then table.insert(phases, ph) end
 	local ch = me.Character local r = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -68,7 +69,18 @@ while os.clock() - t0 < 60 do
 			local y = r.Position.Y local goal
 			if ph == "fight" or ph == "purge" then goal = Vector3.new(x, y, z) local d = goal - r.Position if d.Magnitude < 1.6 * C.M then goal = nil end
 			elseif r.Position.Z < -12 * C.M then goal = Vector3.new(0, y, 0) end
-			if goal then r.CFrame += (goal - r.Position).Unit * math.min(12 * dt, (goal - r.Position).Magnitude) end
+			if ph == "path" then
+				local step = State:GetAttribute("Step") if steps_[#steps_] ~= step then table.insert(steps_, step) end
+				if SKIP and n - t0 > 12 and not skipped then skipped = true rems[1]:FireServer("look", "skip") end
+				local Path, best = require(RS.Shared.Path), 1e9 goal = nil
+				for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then local q = Js:JSONDecode(o:GetAttribute("Plan")) kinds[o:GetAttribute("Kind") .. "/" .. q.clip] = true
+					local mx, mz = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind")][q.clip]), C.M) local v = Vector3.new(mx, y, mz) if (v - r.Position).Magnitude < best then best = (v - r.Position).Magnitude goal = v end end end
+				if goal then if best < 4.5 then goal = nil end
+				elseif step == "start" and not SKIP then goal = at(0, -130, y) elseif step == "fork" then local f = Path.forks[State:GetAttribute("Low")] goal = r.Position.Z < -106 * C.M and at(0, -104, y) or at(f[1], f[2], y)
+				elseif step == "yard" then goal = at(0, -62, y) elseif step == "last" then goal = math.abs(r.Position.X) > 5 and at(0, -60, y) or at(0, -25, y) end
+				if not SKIP and n > nextL then nextL = n + 1 local h = cache.Hud if h and h.press.look then h.press.look(true) end end
+			end
+			if goal and (goal - r.Position).Magnitude > 0.1 then r.CFrame += (goal - r.Position).Unit * math.min((ph == "path" and 26 or 12) * dt, (goal - r.Position).Magnitude) end
 			if ph == "fight" and me:GetAttribute("HP") < 60 then me:SetAttribute("HP", 60) end
 			if n > nextA and ph ~= "wait" and ph ~= "intro" then nextA = n + 0.2 local q = math.random(12) if ph == "purge" then click(1) elseif q == 1 then key("F") elseif q == 2 then key("Space") elseif q == 3 then click(2) elseif q == 4 then key("R") elseif q == 5 then key("T") elseif q == 6 then key("LeftShift") elseif q == 7 then key("E") else click(1) end
 				if TOUCH then local h = cache.Hud if h then for _, b in { "attack", "heavy", "parry", "dodge", "musou" } do if h.press[b] and math.random() < 0.2 then h.press[b](true) h.press[b](false) end end end end end
@@ -79,7 +91,7 @@ while os.clock() - t0 < 60 do
 	if ph == "lose" and #phases > 6 then break end
 end
 if State:GetAttribute("Phase") then say("流れ", table.concat(phases, " → "), "ボス体力", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP")) end
-local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " ")) local al = {} for k, v in acts do table.insert(al, k .. v) end say("自分の技", table.concat(al, " "))
+local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " ")) local al = {} for k, v in acts do table.insert(al, k .. v) end local kl = {} for k in kinds do table.insert(kl, k) end table.sort(kl) say("道", table.concat(steps_, " → ")) say("小さな敵", table.concat(kl, " ")) say("自分の技", table.concat(al, " "))
 say("1コマの計算", string.format("平均 %.2fms 最悪 %.1fms コマ数 %d", cost / math.max(1, frames) * 1000, worst * 1000, frames))
 local gui = pg:FindFirstChild("Magagari") say("画面の部品", gui and #gui:GetDescendants())
 say("ロード画面が残っているか", pg:FindFirstChild("Loading") ~= nil)
