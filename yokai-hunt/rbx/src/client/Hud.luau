@@ -50,7 +50,7 @@ local function sketch(o: any, n: string, bad: boolean)
 end
 local function pic(n: string, props: { [string]: any }, parent: Instance?): any
 	local q = SHEET[n]
-	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. Assets.img.ui, ImageRectOffset = Vector2.new(q[1], q[2]), ImageRectSize = Vector2.new(q[3], q[4]) }, parent)
+	local o = make("ImageLabel", { BackgroundTransparency = 1, ImageTransparency = 0, Image = "rbxassetid://" .. Assets.img.ui, ImageRectOffset = Vector2.new(q[1], q[2]), ImageRectSize = Vector2.new(q[3], q[4]) }, parent)
 	for k, v in props do o[k] = v end
 	plain[o] = n
 	if Type.bad then sketch(o, n, true) end
@@ -133,14 +133,14 @@ function Hud.gauge(v: number, mode: string)
 		gauge = mode
 		kiText:color(mode == "fill" and PAPER or GOLD)
 	end
-	kiText:set((mode == "on" and "無双　もう一度押すと奥義" or mode == "ready" and (touch and "無双を放てる" or "E　無双を放てる") or touch and "" or "無双の気") .. (touch and "" or "　水 " .. (kiB.drinks or 0) .. "（R）"))
+	kiText:set((mode == "on" and "無双" or mode == "ready" and (touch and "奥義を放てる" or "E　奥義を放てる") or touch and "" or "奥義の気") .. (touch and "" or "　水 " .. (kiB.drinks or 0) .. "（R）"))
 	if Hud.pad then
 		local b = Hud.pad.musou
-		b.fill.Size = UDim2.fromScale(1, mode == "fill" and v or 1)
+		b.fill.Size = UDim2.fromScale(1, mode == "ready" and 1 or v)
 		b.fillI.ImageColor3 = mode == "on" and Color3.fromRGB(196, 44, 22) or mode == "ready" and Color3.fromRGB(176, 118, 30) or Color3.fromRGB(104, 78, 34)
 		b.ring.ImageColor3 = mode == "fill" and PAPER or GOLD
 		b.glow.ImageTransparency = mode == "fill" and 1 or 0.15 + 0.5 * blink
-		b.word:set(mode == "on" and "奥義" or "無双")
+		b.word:set(mode == "on" and "無双" or "奥義")
 		b.live = mode ~= "fill"
 	end
 end
@@ -251,6 +251,7 @@ function Hud.say(list: { string }, done: (() -> ())?)
 		if sayId == id then saying = false; if done then done() end end
 	end)
 end
+function Hud.talking(): boolean return saying end
 function Hud.next(): boolean -- 話の途中なら、次の行へ送る
 	if saying then skip = true end
 	return saying
@@ -267,8 +268,13 @@ shade.Activated:Connect(function() shade.Visible = false end)
 function Hud.paper(a: string?, b: string?) -- 中身の行数に合わせて、紙の大きさを決める
 	shade.Visible = a ~= nil
 	if not a then return end
-	pBody:set(a); pNote:set(b or "")
 	local y = px(16)
+	for _, k in { 1, 0.88, 0.77, 0.68 } do -- 行の多い紙は、画面に収まるまで字を詰める
+		pBody.o.size, pNote.o.size = px(30 * k), px(18 * math.max(k, 0.84))
+		pBody.text, pNote.text = a, b or ""
+		pBody:draw(); pNote:draw()
+		if pBody.h + pNote.h + px(50) < gui.AbsoluteSize.Y - px(66) then break end
+	end
 	pBody.f.Position = UDim2.new(0.5, 0, 0, y); y += pBody.h + px(8)
 	pLine.Position = UDim2.new(0.5, 0, 0, y); y += px(10)
 	pNote.f.Position = UDim2.new(0.5, 0, 0, y); y += pNote.h + px(16)
@@ -342,7 +348,7 @@ function Hud.mark(p: Vector2?) mark.Visible = p ~= nil; if p then mark.Position 
 if touch then
 	Hud.pad = {}
 	local fingers: { [any]: any } = {}
-	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "無双", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 } } do
+	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "奥義", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 } } do
 		local name, size = b[1] :: string, b[3] :: number
 		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Position = UDim2.new(1, b[4] :: number, 1, b[5] :: number), BackgroundTransparency = 1, Text = "", AutoButtonColor = false })
 		local C5 = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }

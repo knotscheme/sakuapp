@@ -60,19 +60,17 @@ function Swing.level(r: any, hilt: Vector3, lv: number)
 	if lv == 3 then Fx.sound("musou", r, 0.4, 1.3); Fx.leaves(r.Position - Vector3.new(0, 2.4, 0), Vector3.yAxis, 16) end
 end
 -- 無双の目覚め。flash があれば自分の画面
-function Swing.wake(p: Vector3, y: any, blade: string, flash: ((Color3, number) -> ())?)
+function Swing.enter(p: Vector3, y: any, blade: string, flash: ((Color3, number) -> ())?)
 	Fx.sound("draw", p, 0.6); Fx.sound("kin", p, 0.7, 0.8)
 	Fx.motes(y.motes or "ember", p, Vector3.yAxis, 1.4)
 	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
-	task.delay(0.6, function() -- 溜めた気が、弾ける
-		local g = p - Vector3.new(0, 2.6, 0)
-		Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
-		Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)
-		Fx.motes(y.motes or "ember", p, Vector3.yAxis, 3); Fx.leaves(g, Vector3.yAxis, 24); Fx.ring(g, 14, 0.35); Fx.rocks(g, 5, 0.6)
-		for i = 0, 2 do Fx.slash(CFrame.new(p) * CFrame.Angles(0, i * 2.1, 0), i * 14, 10, 2.4, y.hot, 0.45, i == 1, y.ink, y.core) end
-		if y.quake then for i = 0, 4 do Fx.fissure(g, CFrame.Angles(0, i * 1.257, 0).LookVector, 5 * M, 30 * M) end; Fx.sound("slam", p, 1, 0.8) end -- 地が、放射に割れる
-		if flash then Fx.hit(1.7); flash(y.hot, 0.45) end
-	end)
+	local g = p - Vector3.new(0, 2.6, 0)
+	Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
+	Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)
+	Fx.motes(y.motes or "ember", p, Vector3.yAxis, 3); Fx.leaves(g, Vector3.yAxis, 24); Fx.ring(g, 14, 0.35); Fx.rocks(g, 5, 0.6)
+	for i = 0, 2 do Fx.slash(CFrame.new(p) * CFrame.Angles(0, i * 2.1, 0), i * 14, 10, 2.4, y.hot, 0.45, i == 1, y.ink, y.core) end
+	if y.quake then for i = 0, 4 do Fx.fissure(g, CFrame.Angles(0, i * 1.257, 0).LookVector, 5 * M, 30 * M) end; Fx.sound("slam", p, 1, 0.8) end -- 地が、放射に割れる
+	if flash then Fx.hit(1.7); flash(y.hot, 0.45) end
 end
 -- 刀の技：遅れて走る風の刃 / 前へ裂ける地面 / 遅れて降る骨の一太刀 / 妖怪の一撃
 function Swing.wind(p: Vector3, f: Vector3, n: number, mine: boolean)

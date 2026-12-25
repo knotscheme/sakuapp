@@ -80,7 +80,7 @@ function Result.open(r: any, haul: { [string]: number })
 	-- 評：朱の判
 	local seal = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(X + 298, 72), Size = at(84, 84), Rotation = -5, BackgroundTransparency = 1, Image = "rbxassetid://" .. img.res, ImageRectSize = Vector2.new(256, 256), ImageColor3 = RED, ImageTransparency = 1, ZIndex = 5 }, box)
 	local sealS = make("UIScale", { Scale = 1 }, seal)
-	local mark = text({ size = 50, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0, z = 6 }, seal):set(mine.rank)
+	local mark = text({ size = 50, ruby = false, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0, z = 6 }, seal):set(mine.rank)
 	local word = text({ size = 12, anchor = Vector2.new(0.5, 0), pos = at(X + 298, 118), color = PAPER, alpha = 0 }, box):set(WORD[mine.rank] or "")
 
 	-- 手に入れた物：札が一枚ずつ返る

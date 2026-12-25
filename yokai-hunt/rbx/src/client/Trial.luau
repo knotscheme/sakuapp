@@ -1,5 +1,5 @@
 --!strict
--- 試し斬り：鍛冶場で選んだ刀を、藁人形を相手に振って見せる。太刀 → 溜め斬り → 無双 → 奥義
+-- 試し斬り：鍛冶場で選んだ刀を、藁人形を相手に振って見せる。太刀 → 溜め斬り → 奥義 → 無双
 -- 型・効果・時刻は戦いと同じ物（Swing / Spirit / Config）を使う。まだ打っていない刀も見られる
 local RS, Run = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local Shared = RS:WaitForChild("Shared")
@@ -13,10 +13,10 @@ local Trial = { on = false, stage = nil :: (() -> CFrame)? }
 local PAPER, INK, GOLD, DIM, WINE = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 162, 150), Color3.fromRGB(70, 22, 18)
 local KEY = "trial"
 local UP = 2.8 -- 地面から体の中心まで（stud）
-local ORDER = { "all", "slash", "heavy", "musou", "ougi" }
+local ORDER = { "all", "slash", "heavy", "ougi", "musou" }
 local LABEL = { all = "通し", slash = "太刀", heavy = "溜め斬り", musou = "無双", ougi = "奥義" }
-local HOW = Hud.touch and { slash = "「斬る」を続けて押す", heavy = "「斬る」を長く押して、離す", musou = "気が満ちたら「無双」", ougi = "無双の間に、もう一度「無双」" }
-	or { slash = "左クリックを続けて押す", heavy = "左クリックを長く押して、離す", musou = "気が満ちたら E", ougi = "無双の間に、もう一度 E" }
+local HOW = Hud.touch and { slash = "「斬る」を続けて押す", heavy = "「斬る」を長く押して、離す", ougi = "気が満ちたら「奥義」", musou = "奥義のあと、十秒間つづく" }
+	or { slash = "左クリックを続けて押す", heavy = "左クリックを長く押して、離す", ougi = "気が満ちたら E", musou = "奥義のあと、十秒間つづく" }
 local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
@@ -28,9 +28,9 @@ local gui = make("ScreenGui", { Name = "Trial", IgnoreGuiInset = true, ResetOnSp
 local black = make("ScreenGui", { Name = "TrialDark", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 1, Enabled = false }, Hud.gui.Parent)
 local dip = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, black)
 local function text(o: any): any o.size = px(o.size); o.color = o.color or PAPER; return Type.new(gui, o) end
-local name = text({ size = 40, font = "b", align = 0, pos = UDim2.fromOffset(px(26), px(48)), z = 4 })
-local line = text({ size = 14, align = 0, pos = UDim2.fromOffset(px(30), px(96)), color = DIM, z = 4 })
-local state = text({ size = 13, align = 0, pos = UDim2.fromOffset(px(30), px(118)), color = GOLD, z = 4 })
+local name = text({ size = 40, font = "b", align = 0, pos = UDim2.fromOffset(px(26), px(56)), z = 4 })
+local line = text({ size = 14, align = 0, pos = UDim2.fromOffset(px(30), px(108)), color = DIM, z = 4 })
+local state = text({ size = 13, align = 0, pos = UDim2.fromOffset(px(30), px(131)), color = GOLD, z = 4 })
 local art = text({ size = 24, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(84)), z = 4 })
 local tell = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(62)), color = DIM, z = 4 })
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
@@ -127,7 +127,7 @@ local function play(k: string) -- 一つの見せ場の手順
 	if k == "slash" then local c = chain(); caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
 	elseif k == "heavy" then L = { { "charge" }, { "heavy", "heavy" } }; caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
-		later(0.95, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
+		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
 	else L = { { "ougi" } }; caption(LABEL.ougi .. "　" .. C.ougi.of[id].name, HOW.ougi) end
 	table.insert(L, { "rest" })
 	cur.list, cur.n, cur.k = L, 0, k
@@ -170,11 +170,8 @@ local function start(q: any)
 		a.lv, cur.fx = 0, Fx.charge()
 	elseif a.k == "wake" then
 		cur.hot = true
-		local w = y.wake
-		p:play(w[1], { from = w[2], speed = w[3], fade = 0.1, restart = true })
-		Hud.flash(Color3.new(0, 0, 0), 0.25)
-		Cut.play("無双", C.musou.of[cur.id].name, y.hot, 0.62, y.brush)
-		Swing.wake(r.Position, y, cur.id, Hud.flash)
+		Cut.play("無双", C.musou.of[cur.id].name, y.hot, 0.45, y.brush)
+		Swing.enter(r.Position, y, cur.id, Hud.flash)
 	elseif a.k == "ougi" then
 		cur.hot = true
 		local v = (r.Position - cur.base.Position) * Vector3.new(1, 0, 1)
@@ -230,7 +227,7 @@ local function tick(dt: number)
 		if a.t > C.charge.at[3] + 0.3 then advance() end
 	elseif a.k == "wake" then
 		a.t += dt
-		if a.t > 0.95 then advance() end
+		if a.t > 0.8 then advance() end
 	elseif a.k == "ougi" then
 		a.t += dt
 		if cur.ou then Swing.ougi(cur.ou, r, dt) end
@@ -351,17 +348,13 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	cur.tip = t1
 	dummyStep(cur.dummy, cur.doll, dt)
 	Cut.edge(cur.hot and not (cur.step and cur.step.k == "wake"), y.hot, 1, dt)
-	-- 視点：斜め後ろから。目覚めは顔の前、奥義はゆっくり回り込む
+	-- 視点：斜め後ろから。奥義はゆっくり回り込む
 	cur.spin += dt
 	local a = cur.step
-	local wake = a and a.k == "wake" and a.t < 0.6
 	local ou = cur.ou ~= nil
 	local b = cur.base
 	local from, at, fov
-	if wake then
-		local h = r.Position + Vector3.new(0, 1.9, 0)
-		from, at, fov = h + r.CFrame:VectorToWorldSpace(Vector3.new(2.0 - a.t * 1.2, -0.5 + a.t * 0.5, -5.4 + a.t)), h + r.CFrame.RightVector * -0.9, 46
-	elseif ou then
+	if ou then
 		local t = cur.ou.t
 		local h = b.Position + Vector3.new(0, 1.5 * M, 0)
 		from, at, fov = h + CFrame.Angles(0, 0.6 + t * 0.26, 0) * cur.view * (t < cur.ou.w.at[#cur.ou.w.at] - 0.5 and 14.5 or 17) + Vector3.new(0, 1.2, 0), h - Vector3.new(0, 1.6, 0), 60
@@ -371,11 +364,9 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 		from, at, fov = b * (Vector3.new(math.sin(s) * back, 1.75, 1.35 + math.cos(s) * back) * M), b * (Vector3.new(-0.1, 1.02, 1.0) * M), cur.hot and 60 or 54
 		if a and a.k == "charge" then fov -= 9 * math.min(1, a.t / C.charge.at[3]) end
 	end
-	local cutTo = wake ~= cur.waked -- 顔への寄りと戻りは、つながずに切り替える
-	cur.waked = wake
-	cur.pos = cur.pos and not cutTo and not wake and (cur.pos :: Vector3):Lerp(from, 1 - math.exp(-dt * 7)) or from
-	cur.look = cur.look and not cutTo and not wake and (cur.look :: Vector3):Lerp(at, 1 - math.exp(-dt * 7)) or at
-	cur.fov = cur.fov and not cutTo and cur.fov + (fov - cur.fov) * math.min(1, dt * 5) or fov
+	cur.pos = cur.pos and (cur.pos :: Vector3):Lerp(from, 1 - math.exp(-dt * 7)) or from
+	cur.look = cur.look and (cur.look :: Vector3):Lerp(at, 1 - math.exp(-dt * 7)) or at
+	cur.fov = cur.fov and cur.fov + (fov - cur.fov) * math.min(1, dt * 5) or fov
 	Fx.shake = math.max(0, Fx.shake - dt * 3.2)
 	local s, t = Fx.shake * Fx.shake, os.clock() * 31
 	Fx.tilt *= math.exp(-dt * 8)

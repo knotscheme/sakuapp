@@ -21,7 +21,7 @@ local waited = 0
 while waited < 40 do
 	local n, all = #models:GetDescendants() + #map:GetDescendants(), models:GetAttribute("N") and map:GetAttribute("N") and models:GetAttribute("N") + map:GetAttribute("N")
 	if all and n >= all then break end
-	Hud.loading(0.15 + 0.35 * (all and n / all or 0), State:GetAttribute("Mode") == "village" and "灯ノ里へ向かっています" or "霧竹の森へ向かっています")
+	Hud.loading(0.15 + 0.35 * (all and n / all or 0), State:GetAttribute("Mode") == "village" and "ひのさとへ　むかっています" or "きりたけの森へ　むかっています")
 	waited += task.wait(0.1)
 end
 -- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）
@@ -30,8 +30,8 @@ for _, o in models:GetDescendants() do if o:IsA("MeshPart") or o:IsA("SurfaceApp
 local got = 0
 for _, o in list do task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ o }) end); got += 1 end) end
 task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync(Fx.preload()) end) end)
-while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / #list, "絵を読み込んでいます"); task.wait(0.1) end
-Hud.loading(0.97, "霧の中へ……")
+while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / #list, "絵を　よみこんでいます"); task.wait(0.1) end
+Hud.loading(0.97, "きりの中へ……")
 require(script.Parent:WaitForChild("Type")).report = function(s: string) Act:FireServer("img", s) end
 Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
@@ -130,21 +130,22 @@ local function root(): (BasePart?, Humanoid?)
 	local c = me.Character
 	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?, c and c:FindFirstChildOfClass("Humanoid")
 end
-local SPEED = { draw = 1.9, sheathe = 2.2, parry = 1.1, dodge = 1, musou = 1, charge = 2.2, ougi = 1, drink = 1.7, hurt = 1, down = 1 }
+local SPEED = { draw = 1.9, sheathe = 2.2, parry = 1.1, dodge = 1, charge = 2.2, ougi = 1, drink = 1.7, hurt = 1, down = 1 }
 local FROM = { drink = 0.25, charge = 0.1 }
 local CLIP = { charge = "heavy", drink = "lift_cloth", ougi = "slash1" }
 -- 持っている刀の、構え・型・無双
-local function clipOf(p: Player, n: string): string return n == "musou" and Style.of(p).wake[1] or n == "dodge" and Style.of(p).guard or CLIP[n] or n end
+local function clipOf(p: Player, n: string): string return n == "dodge" and Style.of(p).guard or CLIP[n] or n end
 local function first(): string return C.first[Forge.of(me).blade] end
 local function way(): any return C.musou.of[Forge.of(me).blade] end
 local function art(): any return C.ougi.of[Forge.of(me).blade] end
 local function musou(): boolean return now() < (me:GetAttribute("Musou") or 0) end
-local function rate(n: string): number return S[n] and S[n].speed * Forge.of(me).speed * (musou() and way().speed or 1) or n == "musou" and Style.of(me).wake[3] or SPEED[n] or 1 end
+local function rate(n: string): number return S[n] and S[n].speed * Forge.of(me).speed * (musou() and way().speed or 1) or SPEED[n] or 1 end
 -- いまの瞬間の速さ。斬り込んだ直後は、刃が肉に食い込んで進みにくい
 local function pace(): number return rate(st.name) * (S[st.name] and Rules.pace(S[st.name], st.t) or 1) * (os.clock() < (st.drag or 0) and 0.3 or 1) end
 local FIRE = Color3.fromRGB(255, 120, 64)
 local function arcOf(p: Player, n: string): any return Swing.arcOf(Style.of(p), n) end
-local FREE = { charge = 99, draw = 0.95, sheathe = 2.35, parry = 0.62, dodge = 0.42, musou = 0.95, ougi = 99, drink = 2.75, hurt = 0.55 }
+local FREE = { charge = 99, draw = 0.95, sheathe = 2.35, parry = 0.62, dodge = 0.42, ougi = 99, drink = 2.75, hurt = 0.55 }
+local ouT, ouYaw, ouCam = 0, 0, Vector3.zAxis -- 奥義：始めてからの秒, 立ち位置とカメラの向き（相手から見た自分の方）
 local function begin(name: string, from: number?)
 	FREE.ougi = art().free
 	if st.fx and name ~= "charge" then st.fx.stop(); st.fx = nil; Hud.charge(nil) end
@@ -157,7 +158,7 @@ local function begin(name: string, from: number?)
 	if name ~= "heavy" then st.lv = 0 end
 	st.arc = false
 	st.drawn = name ~= "sheathe" and name ~= "drink"
-	a.puppet:play(clipOf(me, name), { fade = name == "parry" and 0.04 or name == "hurt" and 0.05 or 0.1, speed = rate(name), from = from or name == "musou" and Style.of(me).wake[2] or FROM[name] or 0, restart = true })
+	a.puppet:play(clipOf(me, name), { fade = name == "parry" and 0.04 or name == "hurt" and 0.05 or 0.1, speed = rate(name), from = from or FROM[name] or 0, restart = true })
 	if name ~= "down" then Act:FireServer(name, now()) end
 	if s and s.step and musou() then Spirit.strike(me, s.step, s.last, name, rate(name)) end
 	if st.learn then st.learn(s and s.last and "last" or name) end
@@ -167,9 +168,7 @@ local function begin(name: string, from: number?)
 		elseif name == "charge" then Fx.sound("sheathe", r, 0.6); Fx.sound("rustle", r, 0.6); st.ct, st.clv, st.fx = 0, 0, Fx.charge()
 		elseif name == "heavy" and not from then Fx.sound("sheathe", r, 0.4) elseif Shared.Assets and ({ draw = 1, dodge = 1, drink = 1, sheathe = 1 })[name] then Fx.sound(name, r, 0.5) end
 	end
-	if name == "musou" then
-		st.safe, st.burst = os.clock() + 1.3, false
-	elseif name == "ougi" and r then
+	if name == "ougi" and r then
 		st.safe, st.swung, ouT, st.ou = os.clock() + art().free + 0.3, false, 0, nil
 		local v = (r.Position - foeCF.Position) * Vector3.new(1, 0, 1) + Vector3.new(0.01, 0, 0)
 		st.ouC = foeCF.Position
@@ -197,7 +196,7 @@ local function can(name: string): boolean
 	if st.name == "charge" then return name == "dodge" or name == "parry" end
 	if name == "charge" then name = "heavy" end
 	local s = S[st.name]
-	if st.name == "ougi" or st.name == "musou" then return st.t > FREE[st.name] end
+	if st.name == "ougi" then return st.t > FREE[st.name] end
 	if name == "dodge" then return st.name ~= "hurt" and st.name ~= "dodge" and (not s or st.t < s.from * 0.8 or st.t > s.to) or st.t > (FREE[st.name] or 9) * 0.9 end
 	if name == "parry" then return s ~= nil or st.name == "draw" or st.name == "sheathe" or (st.name == "dodge" or st.name == "parry") and st.t > 0.16 or st.name == "hurt" and st.t > 0.12 or st.t > (FREE[st.name] or 9) * 0.5 end -- 刀を振っている途中でも、すぐ受けに回れる
 	if S[name] then return s ~= nil and st.t >= s.cancel or not s and st.t > (FREE[st.name] or 9) * 0.92 end
@@ -223,12 +222,11 @@ local function try(name: string)
 		if st.name == "charge" then return end
 		if can("charge") then begin("charge"); return end
 	elseif name == "musou" then
-		if not fighting() or st.mode == "down" or st.name == "ougi" or st.name == "musou" then return end
-		if musou() then
+		if not fighting() or st.mode == "down" or st.name == "ougi" or musou() then return end
+		if (me:GetAttribute("Jinki") or 0) >= C.musou.need then
 			local r = root()
 			if r and (r.Position - foeCF.Position).Magnitude < C.ougi.reach * M then begin("ougi") else Hud.tip("もう少し近づいて、奥義") end
-		elseif (me:GetAttribute("Jinki") or 0) >= C.musou.need then begin("musou")
-		else Hud.tip("斬る・見切る・避けると、無双の気が溜まる") end
+		else Hud.tip("斬る・見切る・避けると、奥義の気が溜まる") end
 		return
 	elseif name == "drink" then
 		if st.mode == "free" and (me:GetAttribute("Drinks") or 0) > 0 and (me:GetAttribute("HP") or 0) < (me:GetAttribute("Top") or 100) then begin("drink") end
@@ -523,13 +521,11 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "parry" and a ~= me then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then Fx.sparks(r.Position + r.CFrame.LookVector * 2, 1); Fx.sound("parry", r.Position, 0.7) end
-	elseif k == "musou" then
+	elseif k == "ougi" and a ~= me then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then
 			local p = r.Position
-			local y, w = Style.of(a), C.musou.of[Forge.of(a).blade]
-			if a == me then Hud.flash(Color3.new(0, 0, 0), 0.25); Cut.play("無双", w.name, y.hot, 0.62, y.brush) end
-			Swing.wake(p, y, Forge.of(a).blade, a == me and Hud.flash or nil)
+			Swing.enter(p, Style.of(a), Forge.of(a).blade)
 		end
 	elseif k == "ougi" then return
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
@@ -592,7 +588,7 @@ local function restoreOni()
 	if plan then oni:play(plan.clip, { speed = plan.s }) end
 	st.gone = false
 end
-local HELP = Hud.touch and "奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 無双　R 水\n奥へ進むと、戦いが始まる"
+local HELP = Hud.touch and "奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 奥義　R 水\n奥へ進むと、戦いが始まる"
 local LESSON = {
 	{ "move", 1, Hud.touch and "左下を押して動かし、歩く" or "WASD で歩く" },
 	{ "last", 1, Hud.touch and "「斬」を続けて押し、最後まで振り切る" or "左クリックを続けて、最後まで振り切る" },
@@ -785,7 +781,6 @@ local function dash(a: Actor, r: BasePart, dir: Vector3, t: number): any
 	a.tilt = axis.Magnitude > 0.1 and CFrame.fromAxisAngle(axis.Unit, math.rad(17) * k) or nil
 	return { name = "run", time = (back and 1 - u or u) * 0.32, yaw = math.clamp(y, -1.4, 1.4), w = math.min(1, t / 0.05) * math.clamp((0.42 - t) / 0.1, 0, 1) }
 end
-local ouT, ouYaw, ouCam = 0, 0, Vector3.zAxis
 -- 奥義：立ち回りは Swing。ここでは、いまの相手と立てる所を渡す
 local function ougi(a: Actor, r: BasePart, dt: number)
 	local q = st.ou
@@ -906,6 +901,10 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		local free = s and s.free or FREE[st.name] or 0.6
 		if s and st.t > s.free and dir.Magnitude < 0.1 and not st.buffer then free = Puppet.load("hero", st.name).len end
 		if st.name == "ougi" then free = art().free end
+		if st.name == "ougi" and st.t >= free and musou() then -- 奥義のあと、そのまま無双へ
+			Cut.play("無双", way().name, y.hot, 0.45, y.brush)
+			Swing.enter(r.Position, y, Forge.of(me).blade, Hud.flash)
+		end
 		if st.t >= free then st.mode, st.name, st.swung = "free", "", false; st.lastFight = os.clock(); if st.face then st.face = nil end end
 	elseif st.mode == "free" then
 		-- 走る時・離れた時は刀を納める
@@ -977,8 +976,6 @@ local function camera(r: BasePart, dt: number)
 		head = st.ouC + Vector3.new(0, (foe and 1.4 or 2.2) * M, 0)
 		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) + Vector3.new(0, 1.5, 0)
 	end
-	local face = st.mode == "act" and st.name == "musou" and st.t < 0.6 and not Zoom.first
-	if face then head = r.Position + Vector3.new(0, 1.9, 0); want = head + r.CFrame:VectorToWorldSpace(Vector3.new(2.0 - st.t * 1.2, -0.5 + st.t * 0.5, -5.4 + st.t)) end
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
 	if ray and ray.Instance.Name ~= "Block" and ray.Instance.Name ~= "Stump" then want = head + (ray.Position - head) * 0.92 end
@@ -987,8 +984,6 @@ local function camera(r: BasePart, dt: number)
 	camPos = camPos and not Zoom.first and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 	local look = aim and (Zoom.first and chest or head:Lerp(chest, 0.45) + rot.RightVector * 1.0) or want + rot.LookVector * 20
 	if show then look = head - Vector3.new(0, 1.5, 0) end
-	if face then camPos, camLook, look = want, head + r.CFrame.RightVector * -0.9, head + r.CFrame.RightVector * -0.9 elseif st.faced then camPos, camLook = nil, nil; camPos = want end
-	st.faced = face
 	camLook = camLook and (aim and not Zoom.first or show) and (camLook :: Vector3):Lerp(look, 1 - math.exp(-dt * 10)) or look
 	Zoom.body(actors[me] and actors[me].puppet.model)
 	Fx.shake = math.max(0, Fx.shake - dt * 3.2)
@@ -1001,7 +996,6 @@ local function camera(r: BasePart, dt: number)
 	cam.CFrame = CFrame.lookAt(camPos :: Vector3, camLook :: Vector3) * sh
 	Fx.zoom *= math.exp(-dt * 9)
 	local wind = st.name == "charge" and math.min(1, st.ct / C.charge.at[3]) or 0
-	if face then fov = 46 end
 	fov += ((musou() and 72 or aim and 64 or 66) - 13 * wind - fov) * math.min(1, dt * 5)
 	if wind >= 1 then Fx.shake = math.max(Fx.shake, 0.22) end
 	cam.FieldOfView = fov - Fx.zoom -- 当てた瞬間に、画面がぐっと寄る
@@ -1181,7 +1175,7 @@ do -- 近道の立て札
 		g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = f, Enum.SurfaceGuiSizingMode.PixelsPerStud, 60, 0.4
 		g.Parent = p
 		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency, t.Size, t.TextScaled, t.Text, t.TextColor3 = 1, UDim2.fromScale(1, 1), true, "赤鬼の広場へ\n（近道・試し用）", Color3.fromRGB(230, 220, 196)
+		t.BackgroundTransparency, t.Size, t.TextScaled, t.Text, t.TextColor3 = 1, UDim2.fromScale(1, 1), true, "あかおにの ひろばへ\n（ちかみち・ためし用）", Color3.fromRGB(230, 220, 196)
 		t.Parent = g
 	end
 end
@@ -1273,6 +1267,7 @@ function cull(r: BasePart, dt: number)
 	end
 end
 
+local readOn = false
 local tone, air = Lighting:WaitForChild("Color") :: ColorCorrectionEffect, Lighting:WaitForChild("Atmosphere", 60) :: Atmosphere
 Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	dt = math.min(dt, 0.1)
@@ -1332,10 +1327,9 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 				local n, t = string.match(s, "([^|]+)|(.+)")
 				if n then
 					if n == "dodge" then a.dash = os.clock() end
-					local wake = n == "musou" and Style.of(p).wake
-					local sp = wake and wake[3] or S[n] and S[n].speed or SPEED[n] or 1
+					local sp = S[n] and S[n].speed or SPEED[n] or 1
 					if S[n] and S[n].step then Spirit.strike(p, S[n].step, S[n].last, n, sp * C.musou.of[Forge.of(p).blade].speed) end
-					local head = n == "heavy" and a.last == "charge" and C.charge.start or wake and wake[2] or FROM[n] or 0
+					local head = n == "heavy" and a.last == "charge" and C.charge.start or FROM[n] or 0
 					a.last = n
 					a.arcAt = arcOf(p, n)
 					a.puppet:play(clipOf(p, n), { fade = 0.1, speed = sp, from = head + math.clamp(now() - tonumber(t) :: number, 0, 0.4) * sp, restart = true })
@@ -1393,6 +1387,9 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	end
 	if r then
 		camera(r, dt)
+		-- 読んでいる・選んでいる間だと知らせる（閉じるまで、敵は現れない）
+		local busy = Hud.reading() or Hud.choosing() or Hud.talking()
+		if busy ~= readOn then readOn = busy; Act:FireServer("read", busy) end
 		if phase() == "path" then Hud.cue(mobCue(r)) else Hud.cue(nextCue(r)) end
 		local left = (me:GetAttribute("Musou") or 0) - now()
 		local ki = (me:GetAttribute("Jinki") or 0) / C.musou.need
@@ -1425,11 +1422,11 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける
 	local ph, rage = phase(), State:GetAttribute("Rage")
 	battle.Volume += (((ph == "fight" or ph == "path" and os.clock() - (st.lastFoe or -9) < 1.5) and 0.42 or 0) - battle.Volume) * math.min(1, dt * 1.2)
-	if r then Cut.edge(musou() and st.name ~= "musou", Style.of(me).hot, ((me:GetAttribute("Musou") or 0) - now()) / way().sec, dt) end
+	if r then Cut.edge(musou() and st.name ~= "ougi", Style.of(me).hot, ((me:GetAttribute("Musou") or 0) - now()) / way().sec, dt) end
 	battle.PlaybackSpeed = musou() and 1.16 or rage and 1.08 or 1
 	forest.Volume += ((ph == "fight" and 0.12 or 0.4) - forest.Volume) * math.min(1, dt)
 	local hp = me:GetAttribute("HP") or 100
-	tone.Saturation += ((st.name == "musou" and -1 or musou() and -0.5 or hp < 30 and -0.6 or -0.22) - tone.Saturation) * math.min(1, dt * (st.name == "musou" and 16 or musou() and 5 or 2))
+	tone.Saturation += ((musou() and -0.5 or hp < 30 and -0.6 or -0.22) - tone.Saturation) * math.min(1, dt * (musou() and 5 or 2))
 	tone.Contrast += ((musou() and 0.2 or 0.05) - tone.Contrast) * math.min(1, dt * 4)
 	tone.TintColor = tone.TintColor:Lerp(musou() and Color3.new(1, 1, 1):Lerp(Style.of(me).hot, 0.16) or rage and ph == "fight" and Color3.new(1, 0.93, 0.89) or Color3.new(0.93, 1, 0.98), math.min(1, dt * 1.2))
 	if air then air.Density += (((ph == "wait" or ph == "path") and 0.56 or ph == "win" and 0.36 or 0.47) - air.Density) * math.min(1, dt * 0.6) end

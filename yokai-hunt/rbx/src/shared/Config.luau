@@ -32,9 +32,9 @@ C.player = {
 	run = 6.0, drawn = 4.3, walk = 2.0, -- m/s
 	safe = 1.4, -- 打たれた後の無敵
 }
--- 奥義の気：斬る・見切る・避ける・打たれると溜まり、満ちると無双に入れる
-C.musou = { need = 100, sec = 11, dmg = 1.35, speed = 1.3, guard = 0.4, parry = 14, dodge = 7, hurt = 0.35 }
--- 無双の締めの技。at: 押してから各太刀が当たるまでの秒数。最後の一つが止めの一撃
+-- 奥義の気：斬る・見切る・避ける・打たれると溜まり、満ちると奥義を放てる。奥義のあと、そのまま無双が続く
+C.musou = { need = 100, sec = 10, dmg = 1.35, speed = 1.3, guard = 0.4, parry = 14, dodge = 7, hurt = 0.35 }
+-- 奥義。at: 押してから各太刀が当たるまでの秒数。最後の一つが止めの一撃
 C.ougi = { reach = 9, of = {
 	mumei = { name = "百夜断ち", at = { 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 2.02 }, dmg = 48, last = 330, free = 2.75 },
 	shiranagashi = { name = "千枚流し", at = { 0.30, 0.39, 0.48, 0.57, 0.66, 0.75, 0.84, 0.93, 1.02, 1.11, 1.20, 1.95 }, dmg = 30, last = 384, free = 2.7 },
@@ -45,11 +45,11 @@ C.ougi = { reach = 9, of = {
 } }
 -- 無双の間の、刀ごとの性質。hand: 一緒に戦う妖怪の一撃 { 傷, 届き(m), 太刀を出してから当たるまでの秒 }。heal: 斬るたびに戻る体力, rain: 遅れて降る骨の割合, wind: 太刀ごとの風の刃, quake: 締めの太刀の地割れ
 C.musou.of = {
-	mumei = { name = "無明", sec = 11, dmg = 1.2, speed = 1.3, hand = { 16, 3.6, 0.34 } },
-	shiranagashi = { name = "雛流し", sec = 12, dmg = 1.05, speed = 1.55, hand = { 13, 4.5, 0.30 } },
-	uemura = { name = "餓え", sec = 11, dmg = 1.15, speed = 1.25, heal = 2, hand = { 18, 4.8, 0.34 } },
-	honeshigure = { name = "本降り", sec = 11, dmg = 1.2, speed = 1.15, rain = 0.4 },
-	tsujikaze = { name = "三番風", sec = 11, dmg = 1.15, speed = 1.4, wind = 18 },
+	mumei = { name = "無明", sec = 10, dmg = 1.2, speed = 1.3, hand = { 16, 3.6, 0.34 } },
+	shiranagashi = { name = "雛流し", sec = 10, dmg = 1.05, speed = 1.55, hand = { 13, 4.5, 0.30 } },
+	uemura = { name = "餓え", sec = 10, dmg = 1.15, speed = 1.25, heal = 2, hand = { 18, 4.8, 0.34 } },
+	honeshigure = { name = "本降り", sec = 10, dmg = 1.2, speed = 1.15, rain = 0.4 },
+	tsujikaze = { name = "三番風", sec = 10, dmg = 1.15, speed = 1.4, wind = 18 },
 	yakusoku = { name = "鬼の腕", sec = 10, dmg = 1.35, speed = 1.1, quake = 60, hand = { 48, 6, 0.40 } },
 } :: { [string]: any }
 

@@ -31,7 +31,7 @@ local function title(q: any, id: number)
 			if run ~= id then return end
 			local ink = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at, Size = UDim2.fromOffset(big * 1.7, big * 1.25), Rotation = k * 70, ImageColor3 = Color3.fromRGB(8, 7, 9), ImageTransparency = 1, ZIndex = 5 }, f)
 			Tween:Create(ink, TweenInfo.new(0.18), { ImageTransparency = 0.35, Size = UDim2.fromOffset(big * 1.35, big * 1.2) }):Play()
-			local t = Type.new(f, { size = big, font = "k", anchor = Vector2.new(0.5, 0.5), pos = at, color = Color3.fromRGB(238, 232, 218), z = 6 }):set(utf8.char(c))
+			local t = Type.new(f, { size = big, font = "k", ruby = false, anchor = Vector2.new(0.5, 0.5), pos = at, color = Color3.fromRGB(238, 232, 218), z = 6 }):set(utf8.char(c))
 			local s = make("UIScale", { Scale = 2 }, t.f)
 			Tween:Create(s, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 1 }):Play()
 			task.delay(0.12, function() if run == id then Fx.sound("stomp", nil, 0.55, 0.9 + k * 0.08); if cur then cur.shake = 1 end end end)
@@ -41,7 +41,7 @@ local function title(q: any, id: number)
 		local len, j = utf8.len(s) or 1, 0
 		for _, c in utf8.codes(s) do
 			j += 1
-			Type.new(f, { size = size, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(x, dx, 0.5, math.floor((j - (len + 1) / 2) * size * 1.16)), color = color, alpha = 0, z = 6 }):set(utf8.char(c)):fade(1, 0.5, delay + j * 0.05)
+			Type.new(f, { size = size, ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(x, dx, 0.5, math.floor((j - (len + 1) / 2) * size * 1.16)), color = color, alpha = 0, z = 6 }):set(utf8.char(c)):fade(1, 0.5, delay + j * 0.05)
 		end
 	end
 	column(q.yomi, px(17), big * 0.66, Color3.fromRGB(214, 172, 96), 0.9)

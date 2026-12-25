@@ -23,7 +23,7 @@ F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },
 	kakewan = { name = "欠け椀", icon = 12, trait = "水で戻る体力が、三割増える", cost = { tsume = 4, tama = 1 } },
-	aburabukuro = { name = "油紙の守り袋", icon = 13, trait = "無双の気が、三割たまった所から始まる", cost = { abura = 3, ke = 1 } },
+	aburabukuro = { name = "油紙の守り袋", icon = 13, trait = "奥義の気が、三割たまった所から始まる", cost = { abura = 3, ke = 1 } },
 	kebusa = { name = "毛房の根付", icon = 14, trait = "無双の時間が、三秒伸びる", cost = { ke = 4, kama = 1 } },
 	byowa = { name = "鋲の腕輪", icon = 15, trait = "体力の上限が、二十五増える", cost = { byo = 5, tama = 2 } },
 } :: { [string]: any }

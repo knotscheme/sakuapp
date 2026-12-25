@@ -193,7 +193,7 @@ local C, Rules = env.require(shared.Config), env.require(shared.Rules)
 if process.args[4] == "wrong" then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
-RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "ougi" then log[k] = (log[k] or 0) + 1; log.musou = math.max(log.musou or 0, a:GetAttribute("Musou") - T) elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
 local function click(b) if process.args[5] == "touch" then local H = env.require(clientDir.Hud); local n = b == 1 and "attack" or "heavy"; H.press[n](true); H.press[n](false) return end; for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local holding = 0
@@ -294,9 +294,16 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end
 		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
-			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "musou", "ougi" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
+			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
 		shots.note = function() local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.paper = function() if process.env.N == "2" then Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。") else Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end end
+		shots.hud = function()
+			Hud.guide("家の中を調べる", "席の持ち物を見て、持ち主のいない席に椀を置く"); Hud.look("地蔵に手を合わせる"); Hud.gauge(1, "ready"); Hud.me(62, 2)
+			Hud.say({ "霧竹の森へ入った木こりが四人、まだ帰らない。門は開けてあるわ。支度ができたら、行きなさい" }); tick(1.5)
+		end
+		shots.menu = function() Hud.menu("この斧を、抜くか", "柄は、左手の形に、深く減っている", { { "抜く", function() end }, { "ほかを見る", function() end } }) end
+		shots.book = function() rich(); for _, k in { "gaki", "oni", "kamaitachi" } do player:SetAttribute("Saw_" .. k, true) end; env.require(clientDir.Book).open(true) end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		local other
@@ -313,10 +320,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
 	local seenAll = true
-	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "六郎太", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 } } do
+	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 } } do
 		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
 		if l[2] then
 			local n, b4 = #said, pap; local hit = looked ~= nil and string.find(looked, l[2]) ~= nil; key("Q")
+			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
+				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
+			end
 			local re = #said > n or pap ~= b4; if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
 			for _ = 1, 8 do key("Q") end; if Hud.choosing() then Hud.menu(nil) end
@@ -475,12 +485,13 @@ while T < start + LIMIT do
 				assert(Rules.edge(Path, -mx / C.M, mz / C.M) < 1.5, "敵が道の外 " .. o:GetAttribute("Kind"))
 				local w = V.new(mx - r.Position.X, 0, mz - r.Position.Z); if w.Magnitude < md then m, md, plan_ = o, w.Magnitude, q; v = w; e = me_ end
 			end end
+			if m and log.memo and not log.memoAt then log.memoAt = T - log.memo; print(log.memoAt > 9.5 and log.memoAt < 40 and "○" or "だめ", "手紙を閉じてから敵が出る", string.format("開いてから %.1f 秒（閉じたのは約9秒）", log.memoAt)) end
 			local goal
 			if m then
 				d = md / C.M
 				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
 				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 4 then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
-				if (player:GetAttribute("Jinki") or 0) >= 100 or (player:GetAttribute("Musou") or 0) - T > 0 and player:GetAttribute("Musou") - T < 3 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
+				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				if d > 1.9 then dir_ = v.Unit end
 				if d < 3 and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
@@ -491,6 +502,10 @@ while T < start + LIMIT do
 			elseif step == "fork" then
 				local low = State:GetAttribute("Low"); if fork ~= (State:GetAttribute("Fork") or 0) .. "" .. low then fork = State:GetAttribute("Fork") .. "" .. low; pickN = (process.args[4] == "wrong" and wrongs < 2 or math.random() < 0.25) and low % 3 + 1 or low; if pickN ~= low then wrongs += 1 end end
 				goal = Path.forks[pickN]; if y < -112 then goal = { 0, -108 } elseif math.abs(x) < 1 and y < -105 then goal = { 0, -103.5 } end
+			elseif step == "yard" and not (log.memo and T > log.memo + 9) then -- 書き付けを開いたまま九秒。閉じるまで敵が出ない事
+				local H = env.require(clientDir.Hud)
+				if not log.memo then goal = { -8.6, -61 }; if (x + 8.6) ^ 2 + (y + 61) ^ 2 < 2.5 and T > nextAct then key("Q"); nextAct = T + 1; if H.reading() then log.memo = T end end
+				elseif T > log.memo + 8.8 then if H.reading() then key("Q") end end
 			elseif step == "yard" or step == "rain" then goal = { 0, -62 }
 			else -- 木こりの家 → 斧 → 風の空き地 → 名寄せ → 広場
 				local Room, Act = env.require(shared.Room), RS:FindFirstChild("Net"):FindFirstChild("Act")
@@ -530,7 +545,7 @@ while T < start + LIMIT do
 			end
 			local danger = a and e < (a.hits[1].to) and e > a.hits[1].from - 0.75
 			if player:GetAttribute("HP") < 45 and player:GetAttribute("Drinks") > 0 and d > 5 and T > nextAct then key("R"); nextAct = T + 2 end
-			if d < 6 and T > nextAct and math.random() < 0.04 and ((player:GetAttribute("Jinki") or 0) >= 100 or (player:GetAttribute("Musou") or 0) - T > 0 and (player:GetAttribute("Musou") - T) < 3) then key("E"); nextAct = T + 0.1 end
+			if d < 6 and T > nextAct and math.random() < 0.04 and (player:GetAttribute("Jinki") or 0) >= 100 then key("E"); nextAct = T + 0.1 end
 			if d > 2.2 then dir_ = v.Unit elseif not danger and T > nextAct then if plan.clip == "kneel" and math.random() < 0.02 then click(2) else click(1) end; nextAct = T + 0.12 end
 			if d < 2.6 and not danger and T > nextAct then click(1); nextAct = T + 0.15 end
 		elseif ph == "purge" then if d > 3 then dir_ = v.Unit else click(1) end end
@@ -653,7 +668,7 @@ print("ロード画面が消えた時刻(秒)", log.cover, "動けるように�
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
 print("結果の画面が出るまで", log.res, "帰るまで", log.left)
-print("無双", log.musou, "奥義", log.ougi)
+print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end

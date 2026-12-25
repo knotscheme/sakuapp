@@ -7,7 +7,7 @@ local House = require(Shared.House)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
-local Chapter = { step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)? }
+local Chapter = { step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)?, quiet = nil :: (() -> boolean)? }
 local State: Instance
 local cast: (string, ...any) -> ()
 local heal: () -> ()
@@ -33,6 +33,9 @@ local function waves(name: string, list: any, x: number, y: number, r: number, d
 	local id = Chapter.run
 	task.spawn(function()
 		for i, w in list do
+			-- 手紙や帳面を開いている間は、敵を出さない（どの章の仕掛けも、ここを通す）
+			while Chapter.quiet and not Chapter.quiet() do task.wait(0.1) if Chapter.run ~= id then return end end
+			if Chapter.run ~= id then return end
 			State:SetAttribute("Wave", i)
 			local met = {}
 			for _, kind in w do
@@ -193,6 +196,7 @@ function Chapter.tick(spots: { { number } }, now: number): boolean
 			end
 		end
 	elseif s == "last" then
+		if Chapter.quiet and not Chapter.quiet() then return false end
 		for _, q in spots do if (q[1] - P.door[1]) ^ 2 + (q[2] - P.door[2]) ^ 2 < 6 then return true end end
 	end
 	return false

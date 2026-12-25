@@ -39,8 +39,8 @@ for i, q in Room.note do
 	local y = 82 + (i - 1) * 74
 	button(390, y, 242, 66, box, function() choose(i) end)
 	local mark = make("Frame", { Position = at(390, y + 6), Size = at(3, 54), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 5, Visible = false }, box)
-	text({ size = 13, align = 0, pos = at(400, y + 6), color = SOFT }, box):set(q.ask)
-	local a = text({ size = 19, align = 0, pos = at(400, y + 28) }, box)
+	text({ size = 13, align = 0, pos = at(400, y + 2), color = SOFT }, box):set(q.ask)
+	local a = text({ size = 19, align = 0, pos = at(400, y + 31) }, box)
 	make("Frame", { Position = at(400, y + 58), Size = at(224, 1), BackgroundColor3 = SOFT, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 4 }, box)
 	rows[i] = { mark = mark, a = a }
 end
@@ -54,7 +54,7 @@ local left: { any } = {}
 for i = 1, 6 do
 	local y = 74 + (i - 1) * 43
 	local b = button(108, y, 238, 42, box, function() if open then (Note.pick :: any)(i) end end)
-	left[i] = { b = b, a = text({ size = 12, align = 0, pos = at(6, 3), color = RED }, b), t = text({ size = 14, align = 0, pos = at(6, 19) }, b), big = text({ size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(12), 0.5, 0) }, b) }
+	left[i] = { b = b, a = text({ size = 12, align = 0, pos = at(6, 0), color = RED }, b), t = text({ size = 14, align = 0, pos = at(6, 22) }, b), big = text({ size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(12), 0.5, 0) }, b) }
 end
 local back = button(108, 336, 130, 26, box, function() if open then choose(open) end end)
 text({ size = 12, align = 0, pos = at(6, 6), color = SOFT }, back):set("手がかりを読み返す")

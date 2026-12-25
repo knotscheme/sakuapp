@@ -430,6 +430,24 @@ local function meet(kind: string, x: number, y: number): boolean
 	return true
 end
 Chapter.meet = meet
+-- 手紙・帳面・選ぶ札・言葉を読んでいる人。閉じて一息つくまで、敵は現れない。仲間がいる時だけ、長くても 45 秒で進む
+local reading: { [Player]: { on: boolean, at: number } } = {}
+function Chapter.quiet(): boolean
+	local n = 0
+	for _, h in hunters do if h.ready then n += 1 end end
+	for p, q in reading do
+		local h = hunters[p]
+		if not h then reading[p] = nil; continue end
+		local sec = clock() - q.at
+		if not h.down and (q.on and (n < 2 or sec < 45) or not q.on and sec < 1.2) then return false end
+	end
+	return true
+end
+Act.OnServerEvent:Connect(function(p, name, what)
+	if not hunters[p] then return end
+	if name == "read" then reading[p] = { on = what == true, at = clock() }
+	elseif name == "look" and not (reading[p] and reading[p].on) then reading[p] = { on = false, at = clock() } end -- 調べた知らせが先に届いても、待つ
+end)
 Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
 local function count(kind: string) -- 祓った数と、素材
 	for p, h in hunters do
@@ -475,7 +493,7 @@ local function sweep(p: Player, name: string, dmg: number, far: number, wide: nu
 	end
 end
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
-local CLIPS = { charge = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
+local CLIPS = { charge = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
 Act.OnServerEvent:Connect(function(p, name, t)
 	local h = hunters[p]
@@ -486,7 +504,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	t = math.clamp(t, now - 0.4, now + 0.05)
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end -- 斬った直後の受けや避けも、必ず認める
 	if name ~= "hurt" and name ~= "parry" and name ~= "dodge" and now - h.actAt < 0.16 then return end
-	if name == "musou" or name == "ougi" then
+	if name == "ougi" then -- 気をすべて使って奥義。終わると、そのまま無双が続く
 		local r = rootOf(p)
 		local path = State:GetAttribute("Phase") == "path"
 		if not r or not path and State:GetAttribute("Phase") ~= "fight" then return end
@@ -498,17 +516,11 @@ Act.OnServerEvent:Connect(function(p, name, t)
 			x, z = Mobs.where(foe)
 		end
 		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
-		if name == "musou" then
-			if h.jinki < C.musou.need or now < h.musou then return end
-			h.jinki, h.musou, h.safe = 0, now + way(p).sec + Forge.of(p).musou, now + 1.3
-			show(p, h)
-			Fx:FireAllClients("musou", p)
-			if path then for _, m in Mobs.around(r.Position, 7) do Mobs.parried(m) end elseif far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
-		else
-			if now >= h.musou or far > (C.ougi.reach + 1.5) * M then return end
+		do
+			if h.jinki < C.musou.need or now < h.musou or far > (C.ougi.reach + 1.5) * M then return end
 			local O = C.ougi.of[Forge.of(p).blade]
-			h.musou, h.safe = now, now + O.free + 0.3
-			p:SetAttribute("Musou", 0)
+			h.jinki, h.musou, h.safe = 0, now + O.free + way(p).sec + Forge.of(p).musou, now + O.free + 0.3
+			show(p, h)
 			p:SetAttribute("Ougi", now + O.free)
 			Fx:FireAllClients("ougi", p)
 			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m) end elseif plan.clip ~= "kneel" then interrupt = "break" end

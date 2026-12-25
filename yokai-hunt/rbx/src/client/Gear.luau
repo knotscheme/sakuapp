@@ -77,9 +77,9 @@ local sword = make("ImageLabel", { Position = at(186, 6), Size = at(500, 200), B
 local charm: any = nil
 local name = text({ size = 38, font = "b", align = 0, pos = at(192, -4), z = 44 }, forgeP)
 local plus = text({ size = 18, align = 0, pos = at(192, 14), color = GOLD, z = 44 }, forgeP)
-local from = text({ size = 12, align = 0, pos = at(196, 42), color = DIM, z = 44 }, forgeP)
-local line = text({ size = 14, align = 0, pos = at(196, 180), color = PAPER, z = 44 }, forgeP)
-local trait = text({ size = 14, align = 0, pos = at(196, 200), color = GOLD, z = 44 }, forgeP)
+local from = text({ size = 12, align = 0, pos = at(196, 48), color = DIM, z = 44 }, forgeP)
+local line = text({ size = 14, align = 0, pos = at(196, 176), color = PAPER, z = 44 }, forgeP)
+local trait = text({ size = 14, align = 0, pos = at(196, 199), color = GOLD, z = 44 }, forgeP)
 local power_ = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 41 }, forgeP)
 rule(194, 222, 226, power_)
 local stats = { meter(196, 230, 104, "攻め", power_), meter(196, 256, 104, "崩し", power_), meter(196, 282, 104, "気", power_), meter(196, 308, 104, "速さ", power_) }
@@ -183,8 +183,8 @@ rule(202, 40, 226, kitP)
 local function slot(y: number, h: string, r: string): any
 	local o = make("TextButton", { Position = at(200, y), Size = at(230, 58), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, kitP)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.15, ZIndex = 42 }, o)
-	text({ size = 12, align = 0, pos = at(20, 8), color = DIM, z = 44 }, o):set(h)
-	local t = text({ size = 18, align = 0, pos = at(20, 26), z = 44 }, o)
+	text({ size = 12, align = 0, pos = at(20, 5), color = DIM, z = 44 }, o):set(h)
+	local t = text({ size = 18, align = 0, pos = at(20, 29), z = 44 }, o)
 	local im = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(14), 0.5, 0), Size = r == "blade" and at(112, 45) or at(46, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 43 }, o)
 	o.Activated:Connect(function() room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
 	return { o = o, ink = ink, t = t, im = im }

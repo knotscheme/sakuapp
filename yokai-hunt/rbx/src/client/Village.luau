@@ -87,7 +87,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	function talk(n: string)
 		local f = folk[n]
 		if talking == n and Hud.next() then return end
-		if n == "rokurota" and f.n > 0 and not f.chat then -- 二度目からは、鍛冶場を開く
+		if n == "rokurota" and not f.chat then -- いつでも、すぐ鍛冶場を開ける。話は、選んだ時だけ
 			Fx.sound("anvil", nil, 0.35)
 			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return
@@ -266,7 +266,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going")
 		local on = best and talking and best[6] == talking
-		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and folk.rokurota.n > 0 and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and folk.rokurota.n > 0 and "打つ" or best[6] and "話す" or best[7] or "調べる"))
+		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and "話す" or best[7] or "調べる"))
 		local l, mine = party()
 		local left = math.max(0, math.ceil((State:GetAttribute("PartyAt") or 0) - workspace:GetServerTimeNow()))
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　" .. #l .. " / " .. C.village.party or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)

@@ -44,10 +44,7 @@ St.yakusoku = {
 	swing = { "swing_yakusoku", 0.95, 0.8 }, cut = { 1.15, 0.78 }, stamp = 1.8, quake = true,
 	ougi = { slow = true, turn = 1.5, near = 2.2, clips = { { "yakusoku_1", 0.55 }, { "yakusoku_1", 0.55 } }, speed = 1.35, last = { "yakusoku_2", 0.68, 0.82, 2.3 } },
 }
--- 無双の目覚めの動き { 型, 始める時刻, 速さ }（0.6 秒で地を打つ）と、切り込みの筆の傾き
-for k, v in {
-	mumei = { "heavy", 0.42, 0.95, -24 }, shiranagashi = { "shiranagashi_4", 0, 0.75, 8 }, uemura = { "uemura_3", 0.02, 0.95, 42 },
-	honeshigure = { "honeshigure_3", 0.05, 0.95, -76 }, tsujikaze = { "tsujikaze_3", 0, 0.92, -4 }, yakusoku = { "yakusoku_2", 0.10, 1, 74 },
-} do local s = (St :: any)[k]; s.wake, s.brush = v, v[4] end
+-- 奥義と無双の切り込みの、筆の傾き
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St
