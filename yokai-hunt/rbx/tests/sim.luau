@@ -204,10 +204,40 @@ local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, n
 local jump, lastB, maxErr = 0, nil, 0
 local frame = 0
 local lastStep, stepLog, skipped, fork, pickN, wasDown, downs, wrongs = nil, {}, false, nil, 1, false, 0, 0
+-- 部品の位置を書き出す（tools/rbx_shot.py が絵にする）。重なりは ZIndex の順
+local function dump(path: string, gui: any)
+	local out, W, H = {}, 751, 390
+	local function walk(o, x, y, w, h, clip, k0)
+		local kids = {}
+		for i, k in o._kids do if k.Visible ~= false and k.ClassName ~= "BillboardGui" and (k.Size or k.ClassName == "ImageLabel") and type(k.Size) ~= "number" then table.insert(kids, { k.ZIndex or 1, i, k }) end end
+		table.sort(kids, function(a, b) return a[1] == b[1] and a[2] < b[2] or a[1] < b[1] end)
+		for _, q_ in kids do
+			local k = q_[3]
+			local z, p, a = k.Size or rb.UDim2.new(), k.Position or rb.UDim2.new(), k.AnchorPoint or rb.Vector2.new()
+			local sc = k0
+			local us = M_.FindFirstChildOfClass(k, "UIScale"); if us then sc = k0 * us.Scale end
+			local kw, kh = z.X.Scale * w + z.X.Offset * sc, z.Y.Scale * h + z.Y.Offset * sc
+			if us then kw, kh = (z.X.Scale * w + z.X.Offset * k0) * us.Scale, (z.Y.Scale * h + z.Y.Offset * k0) * us.Scale end
+			local kx, ky = x + p.X.Scale * w + p.X.Offset * k0 - a.X * kw, y + p.Y.Scale * h + p.Y.Offset * k0 - a.Y * kh
+			local c = clip
+			if k.ClipsDescendants then c = { kx, ky, kx + kw, ky + kh }; if clip then c = { math.max(c[1], clip[1]), math.max(c[2], clip[2]), math.min(c[3], clip[3]), math.min(c[4], clip[4]) } end end
+			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, clip = c }) end
+			if (k.ClassName == "ImageLabel" or k.ClassName == "ImageButton") and k.Image and k.Image ~= "" then
+				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
+				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "" })
+			end
+			local st = M_.FindFirstChildOfClass(k, "UIStroke")
+			if st and (st.Transparency or 0) < 1 then local i, t, a_ = st.Color, st.Thickness or 1, 1 - (st.Transparency or 0); for _, e in { { kx - t, ky - t, kw + 2 * t, t }, { kx - t, ky + kh, kw + 2 * t, t }, { kx - t, ky, t, kh }, { kx + kw, ky, t, kh } } do table.insert(out, { kind = "f", b = e, c = { i.R, i.G, i.B }, a = a_, rot = 0, clip = clip }) end end
+			walk(k, kx, ky, kw, kh, c, sc)
+		end
+	end
+	walk(gui, 0, 0, W, H, nil, 1)
+	fs.writeFile(path, serde.encode("json", out))
+end
 if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発・失敗してからのやり直し
 	local V_, Hud, Act = env.require(shared.Village), env.require(clientDir.Hud), RS.Net.Act
 	local bad, won = 0, process.args[6] == "won"
-	local function tick(sec, dir) for _ = 1, math.floor(sec * 60) do
+	local tick; function tick(sec, dir) for _ = 1, math.floor(sec * 60) do
 		T += 1 / 60; table.sort(queue, function(a, b) return a[1] < b[1] end)
 		while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end
 		local c = player.Character; local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
@@ -237,6 +267,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		return false
 	end
 	tick(22)
+	if process.env.UI then -- 画面を絵にする（UI=book など）
+		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); Hud.pick(tonumber(process.env.N) or 2) end }
+		shots[process.env.UI](); tick(3); dump("/tmp/ui.json", Hud.gui); print("エラー", errors); process.exit(0)
+	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
 	local seenAll = true
 	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "六郎太", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 } } do
@@ -393,25 +427,7 @@ if process.args[5] == "touch" then
 		if process.args[7] == "fight" then Hud.peace(false); Hud.guide(nil); Hud.look(nil); Hud.boss(true, 4200, 6400, 60, 2); Hud.gauge(1, "ready"); Hud.me(62, 2); Hud.combo(); Hud.combo(); Hud.combo(); Hud.cue("parry"); Hud.charge(1.0, C.charge.at, 2)
 		else Hud.peace(true); Hud.boss(false, 1, 1, 0, 1); Hud.me(90, 3); Hud.gauge(0.4, "fill"); Hud.guide("迷い竹　2 / 3", "三本の道の、杭の印を見比べる　1 / 3"); Hud.look("地蔵に手を合わせる"); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。" }) end
 		step(0.1)
-		local out, W, H = {}, 751, 390
-		local function walk(o, x, y, w, h, clip)
-			for _, k in o._kids do
-				if (k.Size or k.ClassName == "ImageLabel") and k.Visible ~= false then
-					local z, p, a = k.Size or rb.UDim2.new(), k.Position or rb.UDim2.new(), k.AnchorPoint or rb.Vector2.new()
-					if type(z) ~= "number" then
-						local kw, kh = z.X.Scale * w + z.X.Offset, z.Y.Scale * h + z.Y.Offset
-						local kx, ky = x + p.X.Scale * w + p.X.Offset - a.X * kw, y + p.Y.Scale * h + p.Y.Offset - a.Y * kh
-						local c = clip
-						if k.ClipsDescendants then c = { kx, ky, kx + kw, ky + kh } end
-						if k.ClassName == "ImageLabel" then local q, s_, i = k.ImageRectOffset, k.ImageRectSize, k.ImageColor3; table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = clip, z = k.ZIndex or 1 })
-						elseif (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, z = k.ZIndex or 1 }) end
-						walk(k, kx, ky, kw, kh, c)
-					end
-				end
-			end
-		end
-		walk(Hud.gui, 0, 0, W, H, nil)
-		fs.writeFile(process.args[6], serde.encode("json", out))
+		dump(process.args[6], Hud.gui)
 	end
 	-- 絵が届かない時の代わりの描き方：長い文が切れず、戻した時に元へ戻るか
 	do

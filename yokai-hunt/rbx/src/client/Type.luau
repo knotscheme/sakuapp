@@ -90,7 +90,7 @@ function T.draw(self: any)
 				g.Parent = self.f
 				self.pool[n] = g
 			end
-			g.Image = "rbxassetid://" .. (Assets.img :: any)[(o.ink and "type_p" or PAGE[font]) .. q[1][1]]
+			g.Image = "rbxassetid://" .. (Assets.img :: any)[(o.ink and (font == "k" and "type_q" or "type_p") or PAGE[font]) .. q[1][1]]
 			g.ImageRectOffset, g.ImageRectSize = Vector2.new(q[1][2], q[1][3]), Vector2.new(cell, cell)
 			g.Size, g.Position = UDim2.fromOffset(box, box), UDim2.fromOffset(x0 + q[2], (i - 0.5) * lh)
 			g.ImageColor3, g.ImageTransparency, g.Visible = self.col, 1 - self.alpha, true

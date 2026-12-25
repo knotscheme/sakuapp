@@ -4,11 +4,11 @@ import os, sys, json, io, wave, subprocess, urllib.request, urllib.parse, numpy 
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 VV = os.environ.get('VV', 'http://127.0.0.1:50021'); O = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/rbx/snd'; SR = 48000; R = np.random.default_rng(5)
-# 名前: (声の番号, 読ませる文, 速さ, 高さ, 抑揚, 加工)。九州そら16 囁き19／玄野武宏11 ツンギレ40 悲しみ41／雀松朱司52
+# 名前: (声の番号, 読ませる文, 速さ, 高さ, 抑揚, 加工)。東北イタコ109（燈。里の長なので、年配の落ち着いた声へ寄せる）／玄野武宏11 ツンギレ40 悲しみ41／雀松朱司52
 L = {
- 'tomori1': (16, '霧の中で、名前を呼ばれても、……返事を、しないで。', .86, -.055, .85, 'near'),
- 'tomori2': (16, '夜までに、戻ってきて。', .84, -.055, .9, 'near'),
- 'tomori3': (16, '……気をつけて。', .80, -.05, .8, 'near'),
+ 'tomori1': (109, '霧の中で名前を呼ばれても、返事をしないで。', 1.04, -.05, .92, 'elder'),
+ 'tomori2': (109, '夜までに、戻ってきて。', 1.0, -.05, .95, 'elder'),
+ 'tomori3': (109, '気をつけて。', .98, -.05, .9, 'elder'),
  'yasuke1': (41, '……まだか。……まだ、こんのか。', .74, -.09, .8, 'oni'),
  'yasuke2': (11, '誰だ。……村の者か。', .78, -.10, 1.0, 'oni'),
  'yasuke3': (40, '約束したろうが！', .95, -.05, 1.5, 'rage'),
@@ -39,6 +39,8 @@ def fit(n, *xs):
 def treat(x, k):
     x = flt(x, 'high', 70); n = len(x)
     if k == 'near': return room(x+.25*flt(x, 'low', 260), .5, .10, 3000)
+    if k == 'elder':  # 声の太さを少し下げ、かすれと、わずかなふるえを足す
+        y = lower(x, -1.8); m = len(y); y = flt(y, 'low', 6500); e = flt(np.abs(y), 'low', 20); t = np.arange(m)/SR; y = y*(1+.07*np.sin(2*np.pi*5.2*t+1.5*np.sin(2*np.pi*.9*t)))+.28*np.maximum(e, 0)*flt(R.normal(0, 1, m), 'band', 1400, 5200); return room(y+.18*flt(y, 'low', 260), .45, .07, 2800)
     if k == 'cloth': return room(flt(x, 'low', 4200)+.4*flt(x, 'low', 240), .7, .12, 2200)  # 面布ごしの声
     if k == 'man': return room(x+.3*flt(x, 'low', 240), 1.6, .20, 2400)
     env = flt(np.abs(x), 'low', 18); t = np.arange(n)/SR

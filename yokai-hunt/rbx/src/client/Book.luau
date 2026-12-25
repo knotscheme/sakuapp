@@ -1,26 +1,29 @@
 --!strict
 -- 妖怪図鑑。出会った妖怪だけが読め、登場の映像を見直せる
 local RS, Players, Http = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService")
-local Yokai = require(RS:WaitForChild("Shared").Yokai)
+local Yokai, Assets = require(RS:WaitForChild("Shared").Yokai), require(RS:WaitForChild("Shared").Assets)
 local Hud, Movie, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
 local Book = { stage = nil :: (() -> CFrame)? }
 local PAPER, INK, DARK, GOLD, RED = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(34, 26, 20), Color3.fromRGB(214, 172, 96), Color3.fromRGB(150, 38, 28)
 local function text(o: any, parent: Instance): any o.size = px(o.size); if o.wide then o.wide = px(o.wide) end; o.color = o.color or PAPER; return Type.new(parent, o) end
-local shade = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.25, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 })
+local shade = make("TextButton", { Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.18, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 })
 local W, H = 640, 330
 local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(px(W), px(H)), BackgroundTransparency = 1, ZIndex = 41 }, shade)
-text({ size = 22, pos = UDim2.fromOffset(px(6), 0), align = 0, z = 42 }, box):set("妖怪図鑑")
 local page = make("Frame", { Position = UDim2.fromOffset(px(176), 0), Size = UDim2.fromOffset(px(W - 176), px(H)), BackgroundColor3 = Color3.fromRGB(232, 222, 196), BorderSizePixel = 0, ZIndex = 41 }, box)
 make("UIStroke", { Color = Color3.fromRGB(120, 98, 68), Transparency = 0.3, Thickness = 2 }, page)
 local names, big = {}, {}
-for i = 1, 2 do big[i] = text({ size = 92, font = "k", ink = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(66), px(74 + (i - 1) * 98)), color = DARK, z = 42 }, page) end
-local yomi = text({ size = 15, align = 0, ink = true, pos = UDim2.fromOffset(px(132), px(18)), color = RED, z = 42 }, page)
-local line = text({ size = 19, align = 0, ink = true, pos = UDim2.fromOffset(px(132), px(40)), color = DARK, z = 42 }, page)
-local body = text({ size = 15, align = 0, lead = 1.6, ink = true, wide = 316, pos = UDim2.fromOffset(px(132), px(78)), color = DARK, z = 42 }, page)
-local hint = text({ size = 15, align = 0, lead = 1.5, ink = true, wide = 316, pos = UDim2.fromOffset(px(132), px(184)), color = RED, z = 42 }, page)
-local count = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(H - 40)), color = DARK, z = 42 }, page)
+-- 姿絵：足元に薄い影を置き、紙の上に立たせる
+local ground = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px(156), px(274)), Size = UDim2.fromOffset(px(150), px(22)), ImageColor3 = DARK, ImageTransparency = 0.72, ZIndex = 41 }, page)
+local figure = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(px(156), px(280)), Size = UDim2.fromOffset(px(196), px(256)), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 42 }, page)
+local head = text({ size = 13, align = 1, ink = true, anchor = Vector2.new(1, 0), pos = UDim2.new(1, -px(16), 0, px(12)), color = RED, z = 42 }, page)
+for i = 1, 2 do big[i] = text({ size = 60, font = "k", ink = true, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(42), px(48 + (i - 1) * 64)), color = DARK, z = 43 }, page) end
+local yomi = text({ size = 15, align = 0, ink = true, pos = UDim2.fromOffset(px(262), px(34)), color = RED, z = 42 }, page)
+local line = text({ size = 18, align = 0, ink = true, wide = 190, pos = UDim2.fromOffset(px(262), px(54)), color = DARK, z = 42 }, page)
+local body = text({ size = 14, align = 0, lead = 1.6, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(88)), color = DARK, z = 42 }, page)
+local hint = text({ size = 14, align = 0, lead = 1.5, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(204)), color = RED, z = 42 }, page)
+local count = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px(20), px(H - 38)), color = DARK, z = 42 }, page)
 local function button(s: string, x: number, y: number, w: number, parent: Instance, color: Color3, go: () -> ()): any
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(x), px(y)), Size = UDim2.fromOffset(px(w), px(42)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, parent)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = color, ImageTransparency = 0.05, ZIndex = 42 }, o)
@@ -42,6 +45,11 @@ local function draw()
 	local q, on = Yokai.list[k], seen(k)
 	local j = 0
 	for _, c in utf8.codes(q.name) do j += 1; if big[j] then big[j]:set(on and utf8.char(c) or "？") end end
+	figure.Image = "rbxassetid://" .. (Assets.img :: any)["book_" .. k]
+	figure.ImageColor3, figure.ImageTransparency = on and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), on and 0 or 0.45 -- まだ会っていない物は、影だけ
+	local got = 0
+	for _, n in Yokai.order do if seen(n) then got += 1 end end
+	head:set("妖怪図鑑　" .. got .. " / " .. #Yokai.order)
 	yomi:set(on and q.yomi or ""); line:set(on and q.line or "まだ出会っていない"); body:set(on and q.text or "霧の中で出会うと、ここに記される。"); hint:set(on and q.hint or "")
 	local ok, kills = pcall(function() return Http:JSONDecode(me:GetAttribute("Kills") or "{}") end)
 	count:set(on and "祓った数　" .. tostring(ok and kills[k] or 0) or "")

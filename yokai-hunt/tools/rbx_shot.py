@@ -7,7 +7,10 @@ for d in json.load(open(sys.argv[1])):
     x, y, w, h = [v*K for v in d['b']]; x += OX*K; w, h = max(1, round(w)), max(1, round(h))
     if d['a'] <= .01: continue
     if d['kind'] == 'i':
-        n = by[d['id']]; im = cache.setdefault(n, Image.open(f'{R}/art/rbx/{n}').convert('RGBA')); a, b, c, e = d['r']; t = im.crop((int(a), int(b), int(a+c), int(b+e))).resize((w, h), Image.LANCZOS)
+        n = by[d['id']]; im = cache.setdefault(n, Image.open(f'{R}/art/rbx/{n}').convert('RGBA')); a, b, c, e = d['r'] if d['r'][2] else (0, 0, *im.size)
+        if d.get('fit', '').endswith('Fit'): f = min(w/c, h/e); x += (w-c*f)/2; y += (h-e*f)/2; w, h = max(1, round(c*f)), max(1, round(e*f))
+        if d.get('fit', '').endswith('Crop'): f = max(w/c, h/e); a += (c-w/f)/2; b += (e-h/f)/2; c, e = w/f, h/f
+        t = im.crop((int(a), int(b), int(a+c), int(b+e))).resize((w, h), Image.LANCZOS)
         ch = t.split(); t = Image.merge('RGBA', [ch[i].point(lambda v, k=d['c'][i]: int(v*k)) for i in range(3)]+[ch[3].point(lambda v: int(v*d['a']))])
     else: t = Image.new('RGBA', (w, h), tuple(int(v*255) for v in d['c'])+(int(d['a']*255),))
     if d['rot']: q = t.rotate(-d['rot'], Image.BICUBIC, expand=True); x -= (q.width-w)/2; y -= (q.height-h)/2; t = q

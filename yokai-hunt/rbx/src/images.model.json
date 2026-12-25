@@ -2,6 +2,48 @@
  "className": "Folder",
  "children": [
   {
+   "name": "book_gaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112365645997960"
+   }
+  },
+  {
+   "name": "book_hero",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133760355872139"
+   }
+  },
+  {
+   "name": "book_kamaitachi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87897621435458"
+   }
+  },
+  {
+   "name": "book_karakasa",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135497811972575"
+   }
+  },
+  {
+   "name": "book_katashiro",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://101053746711559"
+   }
+  },
+  {
+   "name": "book_oni",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://129582103722705"
+   }
+  },
+  {
    "name": "fx_hit",
    "className": "Decal",
    "properties": {
@@ -97,6 +139,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://100872864464753"
+   }
+  },
+  {
+   "name": "type_q0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138910553520863"
    }
   },
   {

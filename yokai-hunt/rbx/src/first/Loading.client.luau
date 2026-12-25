@@ -23,7 +23,7 @@ make("UIGradient", { Rotation = 90, Color = ColorSequence.new(INK), Transparency
 local title = text({ Text = "禍　狩", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.40), Size = UDim2.fromScale(0.8, 0.2), TextScaled = true })
 local sub = text({ Text = "M A G A G A R I", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.51), Size = UDim2.fromScale(0.6, 0.04), TextScaled = true, TextTransparency = 0.25 })
 local tip = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.80), Size = UDim2.new(0.86, 0, 0, 52), TextSize = 19, TextWrapped = true })
-local credit = text({ Text = "声　VOICEVOX:九州そら　VOICEVOX:玄野武宏　VOICEVOX:雀松朱司", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(0.9, 0, 0, 16), TextSize = 12, TextTransparency = 0.4 })
+local credit = text({ Text = "声　VOICEVOX:東北イタコ　VOICEVOX:玄野武宏　VOICEVOX:雀松朱司", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(0.9, 0, 0, 16), TextSize = 12, TextTransparency = 0.4 })
 local bar = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.85), Size = UDim2.new(0.42, 0, 0, 3), BackgroundColor3 = PAPER, BackgroundTransparency = 0.8, BorderSizePixel = 0, ZIndex = 5 }, gui)
 local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 6 }, bar)
 local state = text({ Text = "霧の中へ……", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.85, 12), Size = UDim2.new(0.9, 0, 0, 20), TextSize = 15, TextTransparency = 0.3 })
