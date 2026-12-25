@@ -26,7 +26,7 @@ def bake(name, font, size, cell, cs):
     for p, im in enumerate(pages):
         a = np.asarray(im).astype(np.float32)/255; sh = np.clip(cv2.GaussianBlur(a, (0, 0), size/22)*1.5, 0, 1)*.62; al = a+(1-a)*sh
         save(f'{name}{p}', np.repeat((a/np.maximum(al, 1e-3))[..., None], 3, 2), al) # 白い字に、暗いにじみを一緒に焼く
-        if name in ('type_m', 'type_k'): save(f'type_{"p" if name == "type_m" else "q"}{p}', white(a), a) # 紙の上の字は、にじみ無し
+        save(f'type_{dict(type_m="p", type_b="r", type_k="q")[name]}{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
 big = sorted(set('祓い了極秀良雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ名寄せ弥助拾置開選く0123456789'))

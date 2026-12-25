@@ -284,6 +284,10 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), SpreadAngle = Vector2.new(180, 180), Drag = 1.6, Acceleration = Vector3.new(0, 7, 0), Size = seq(0, 0.6, 1, 0), LightEmission = 1, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 120, 40), Color3.fromRGB(120, 12, 8)) })
 	end
 end
+-- 藁しべ。軽く跳ね、回りながら落ちる
+function Fx.straw(p: Vector3, k: number)
+	burst(p, 14 * k, { Texture = LEAF, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(180, 180), Drag = 2.6, Acceleration = Vector3.new(0, -26, 0), Size = seq(0, 0.34, 0.8, 0.3, 1, 0), Squash = NumberSequence.new(1.6), Transparency = seq(0, 0, 0.8, 0.1, 1, 1), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-420, 420), Color = ColorSequence.new(Color3.fromRGB(206, 178, 118), Color3.fromRGB(150, 122, 76)) })
+end
 -- 赤い糸が、斬り口から刀へ吸い込まれる。to: いまの刀の位置を返す
 function Fx.drain(p: Vector3, to: () -> Vector3, n: number)
 	local h = Fx.spot(Vector3.zero, 0.8)

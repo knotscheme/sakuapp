@@ -19,6 +19,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
 	Gear.town = true
+	local Trial = require(script.Parent:WaitForChild("Trial")) :: any
+	Trial.stage = function() return CFrame.new(at(0, -44, 0)) end
 	Gear.tab(true, 50)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
 	Hud.zoom = Zoom.add
@@ -145,6 +147,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 入力
 	local USE = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.F] = true, [Enum.KeyCode.DPadDown] = true, [Enum.KeyCode.ButtonX] = true, [Enum.KeyCode.ButtonA] = true } :: { [any]: boolean }
 	UIS.InputBegan:Connect(function(i, used)
+		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then Trial.key(i.KeyCode) end return end
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
 		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end

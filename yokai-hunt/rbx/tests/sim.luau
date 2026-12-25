@@ -293,6 +293,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			if process.env.AT then X.play("無双", C.musou.of[n].name, Y[n].hot, 9) else for _ = 1, 90 do X.edge(true, Y[n].hot, 0.8, 1 / 30) end end
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end
+		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
+			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "musou", "ougi" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
+		end
+		shots.note = function() local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		local other
@@ -373,6 +377,27 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local d = vault.u77; ok("鍛えた段だけが残る", d and d.gear.yakusoku == 1 and not d.gear.uemura and next(d.mat) == nil and next(d.seen) == nil, d and serde.encode("json", d))
 		ok("ほかの人は解放されない", not Save.admin(player)); q.Parent = nil; Save.leave(q)
 	end
+	do -- 試し斬り：六振りとも、通しで最後まで進み、藁人形が割れ、閉じると鍛冶場へ戻る
+		local Tr, G, Forge = env.require(clientDir.Trial), env.require(clientDir.Gear), env.require(shared.Forge)
+		player:SetAttribute("Gear", '{"mumei":0}'); player:SetAttribute("Loaded", true)
+		G.open("forge")
+		for i, id in Forge.swordOrder do
+			G.pick(i); G.try()
+			local saw, cut, t0, near_ = {}, false, T, 1e9
+			while T - t0 < 60 do
+				tick(0.1)
+				local c = Tr.now()
+				if c.step then saw[c.step.k] = true end
+				if c.dummy.cut then cut = true end
+				near_ = math.min(near_, ((c.r.Position - c.base.Position) * rb.Vector3.new(1, 0, 1)).Magnitude / 3.2)
+				if not c.all then break end
+			end
+			ok("試し斬り " .. id, saw.slash and saw.heavy and saw.wake and saw.ougi and cut and Tr.on and not Hud.gui.Enabled, string.format("%.1f秒 近さ%.2fm", T - t0, near_))
+			key("C")
+			ok("鍛冶場へ戻る", not Tr.on and Hud.gui.Enabled and Hud.choosing())
+		end
+		G.try(); key("D"); ok("次の刀へ", Tr.now().id == "mumei"); key("Three"); ok("溜め斬りだけ", Tr.now().tab == "heavy"); tick(1); key("C"); G.open(nil)
+	end
 	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
 		key("B"); ok("図鑑が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2); key("Two"); key("B"); ok("図鑑が閉じる", not Hud.choosing())
@@ -444,8 +469,9 @@ while T < start + LIMIT do
 					elseif b == 1 then -- 一度は間違えてみる
 						local i = log.seat and 1 or 5; local q = env.require(shared.House).seat[i]; local gx, gy = Room.at(i == 1 and 1.7 or 2.6, i == 1 and 2.4 or q[2])
 						if i == 1 and x > -34.5 then gx, gy = Room.at(1.9, 0.6) end
-						if (x - gx) ^ 2 + (y - gy) ^ 2 < 1.6 and T > nextAct + 2 and State:GetAttribute("Bowl") == 1 and i == 5 then log.seat = true end
+						local near5 = i == 5 and (x - gx) ^ 2 + (y - gy) ^ 2 < 1.6 and T > nextAct
 						to(gx, gy, "seat" .. i)
+						if near5 then log.seat = true end
 						if i == 1 and x > -34.5 and (x - gx) ^ 2 + (y - gy) ^ 2 < 1 then goal = { -36.4, y } end
 					else local gx, gy = Room.at(1.05, 2.4); to(gx, gy, "deed") end
 				elseif step == "out" then local ix, iy = -(-34 - x), 0; goal = x < -30.5 and math.abs(y + 62) > 0.8 and { x < -33.4 and x + 1 or -31.5, x < -32.4 and y or -62 } or { 0, -62 }

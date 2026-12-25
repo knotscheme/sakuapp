@@ -4,6 +4,7 @@ local RS, Players, Http, Tween = game:GetService("ReplicatedStorage"), game:GetS
 local Shared = RS:WaitForChild("Shared")
 local Forge, Assets, C = require(Shared.Forge), require(Shared.Assets), require(Shared.Config)
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
+local Trial = require(script.Parent:WaitForChild("Trial")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
 local Act = RS:WaitForChild("Net"):WaitForChild("Act")
@@ -93,6 +94,9 @@ for i = 1, 4 do
 end
 local waiting = false
 local chosen: () -> string = function(): string return (tab == "sword" and Forge.swordOrder or Forge.charmOrder)[pick] or "" end
+-- 選んだ刀を、藁人形で試す（打っていない刀も）
+local try = button(566, 164, 122, 38, forgeP, function() Gear.try() end)
+try.t:set("試し斬り"); try.t:color(GOLD)
 local go = button(548, 302, 140, 42, forgeP, function()
 	if waiting then return end
 	waiting = true
@@ -133,7 +137,7 @@ function drawForge()
 	plus:set(lv and lv > 0 and "+" .. lv or ""); plus.f.Position = UDim2.fromOffset(px(200) + name.w, px(14))
 	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
 	line:set(isS and def.line or ""); trait:set(def.trait)
-	power_.Visible = isS
+	power_.Visible, try.o.Visible = isS, isS
 	if isS then
 		local w = Forge.of(me)
 		local now = Forge.swords[w.blade]
@@ -281,6 +285,11 @@ function Gear.pick(i: number)
 	end
 end
 Hud.gearPick = Gear.pick
+function Gear.try()
+	if playing or view ~= "forge" or tab ~= "sword" then return end
+	local gear = read("Gear")
+	Trial.open(chosen(), function(id: string): boolean return gear[id] ~= nil end, function(id: string) pick = table.find(Forge.swordOrder, id) or pick; if shade.Visible then drawForge() end end)
+end
 function Gear.tabTo(k: string) tab, pick = k, 1; draw() end
 function Gear.slot(k: string) room = k; draw() end
 for _, k in { "Mat", "Gear", "Charms", "Blade", "BladeLv", "Charm", "Loaded" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not playing then draw() end end) end

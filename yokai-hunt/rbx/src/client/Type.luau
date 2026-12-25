@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local Glyph, Assets = require(Shared:WaitForChild("Glyph")), require(Shared:WaitForChild("Assets"))
 local Type = { bad = false, onChange = {} :: { (boolean) -> () } }
 local all: { any } = {}
+local INKED = { m = "type_p", b = "type_r", k = "type_q" } -- 紙の上の字は、にじみ無し
 local PAGE = { m = "type_m", b = "type_b", k = "type_k" }
 local NOHEAD = "、。」』）！？…ーっゃゅょ"
 local T = {}
@@ -90,7 +91,7 @@ function T.draw(self: any)
 				g.Parent = self.f
 				self.pool[n] = g
 			end
-			g.Image = "rbxassetid://" .. (Assets.img :: any)[(o.ink and (font == "k" and "type_q" or "type_p") or PAGE[font]) .. q[1][1]]
+			g.Image = "rbxassetid://" .. (Assets.img :: any)[(o.ink and INKED[font] or PAGE[font]) .. q[1][1]]
 			g.ImageRectOffset, g.ImageRectSize = Vector2.new(q[1][2], q[1][3]), Vector2.new(cell, cell)
 			g.Size, g.Position = UDim2.fromOffset(box, box), UDim2.fromOffset(x0 + q[2], (i - 0.5) * lh)
 			g.ImageColor3, g.ImageTransparency, g.Visible = self.col, 1 - self.alpha, true

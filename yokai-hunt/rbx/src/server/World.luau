@@ -85,8 +85,8 @@ function World.build(mode: string)
 	local kit: { [string]: MeshPart } = {}
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
-	if town then for k, v in V.mesh do mesh[k] = v end else for k, v in House.mesh do mesh[k] = v end end
-	for _, name in town and { "arena", "path", "village" } or { "arena", "path", "house" } do
+	if town then for k, v in V.mesh do mesh[k] = v end; for k, v in require(Shared.Dummy).mesh do mesh[k] = v end else for k, v in House.mesh do mesh[k] = v end end
+	for _, name in town and { "arena", "path", "village", "dummy" } or { "arena", "path", "house" } do
 		local arena = load(Assets.models[name], name)
 		if not arena then continue end
 		for _, p in arena:GetDescendants() do
@@ -105,7 +105,7 @@ function World.build(mode: string)
 	end
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS
