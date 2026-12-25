@@ -33,6 +33,10 @@ def rod(w, M):
     return Ro.from_rotvec(Ro.from_matrix(M).as_rotvec()*w).as_matrix()
 
 
+def turnto(a, b):
+    c = np.cross(a, b); s = np.linalg.norm(c); return axis(c/s, np.arctan2(s, a@b)) if s > 1e-6 else np.eye(3)
+
+
 def swing(a, b, v):
     """a を b へ最短で向ける回転を v に掛ける（b, v は並びでもよい）"""
     c = np.cross(a, b); k = (a*b).sum(-1, keepdims=True); return v*k+np.cross(c, v)+c*(c*v).sum(-1, keepdims=True)/(1+k+1e-3)
@@ -54,7 +58,7 @@ class Rig:
     def __init__(s, who):
         s.who = who; s.B = SK[who]['bones']; s.names = list(s.B); s.par = {n: b[0] for n, b in s.B.items()}; s.j = {n: A(b[1], float) for n, b in s.B.items()}
         s.side = -1 if who == 'hero' else 1       # 武器を持つ手
-        s.gap = 60 if who == 'hero' else 95; s.tip = 7. if who == 'hero' else 5.; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
+        s.hk = [n for n in s.names if n.startswith('Hk')]; s.gap = 60 if who == 'hero' else 95; s.tip = 7. if who == 'hero' else 5.; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
         s.body = (112, 112, 0, -4) if who == 'hero' else (138, 124, 0, -4)      # 手が入ってはいけない胴の楕円（左右, 前後, 中心）
         p0, p1 = np.meshgrid(np.radians(np.arange(0, 360, 9)), np.radians(np.arange(0, 360, 15)), indexing='ij'); s.grid = p0.ravel(), p1.ravel()
         for k in 'LR':
@@ -63,7 +67,9 @@ class Rig:
     def saya(s, p):
         """鞘の口の位置と、向き（列：刃の側, 横, 鞘尻の向き）"""
         r = np.clip(p.get('rdy', 0), 0, 1); u = np.clip(p.get('u', 0), 0, 1)*r; k = [A([*SAYA[n][0], *nz(A(SAYA[n][1], float)), SAYA[n][2]], float) for n in ('rest', 'ready', 'out')]; v = k[0]*(1-r)+k[1]*(r-u)+k[2]*u; d = nz(v[3:6]); e = nz(Z3-d*d[2]); o = np.cross(e, d); o = o if o[0] > 0 else -o; a = np.radians(v[6]); e = e*np.cos(a)+o*np.sin(a)
-        R = p['Rh']; return A(p['hip'], float)+R @ v[:3], R @ np.stack([e, np.cross(d, e), d], 1)
+        R = p['Rh']; F = R @ np.stack([e, np.cross(d, e), d], 1)
+        if 'sw' in p: F = turnto(F[:, 2], nz(F[:, 2]+p['sw']*(1-r)*(1-.8*np.clip(p.get('lw', 0), 0, 1)))) @ F      # 歩みに遅れて、鞘尻が揺れる
+        return A(p['hip'], float)+R @ v[:3], F
 
     def sword(s, p):
         """鞘の中の刀：反りの円に沿って滑る → (握りの位置, 先への向き, 刃の向き)"""
@@ -87,6 +93,7 @@ class Rig:
             T, S, F = 'Thigh'+k, 'Shin'+k, 'Foot'+k; P[T] = at(T); f = A(p['f'+k], float); R = p['F'+k]
             low = min((R @ (A(s.B[F][2])-j[F]))[2], (R @ A([0, 26., 14-j[F][2]]))[2]); f[2] = max(f[2], 13-low)      # 爪先と踵を地面より上に
             K, W = ik(P[T], f, *s.len[T], p['k'+k]); P[S], P[F] = K, W; D[F] = R; s.limb(D, P, T, S, F, K, W, p['k'+k])
+        for n in s.hk: P[n] = at(n)+p.get('hk', {}).get(n, 0); D[n] = D[s.par[n]]
         G, d = A(p['grip'], float), nz(A(p['dir'], float)); mk = 'L' if s.side > 0 else 'R'
         for k in 'LR': P['UpperArm'+k] = at('UpperArm'+k)
         for k in (mk, 'R' if mk == 'L' else 'L'):

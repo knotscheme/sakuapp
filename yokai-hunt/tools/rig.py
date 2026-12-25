@@ -5,9 +5,25 @@ from kit import *
 from skeleton import SK
 import bmesh, hand
 w = sys.argv[1]; S = SK[w]; H = S['H']; bpy.ops.wm.open_mainfile(filepath=f'{os.environ["WORK"]}/{w}.blend')
-body = bpy.data.objects['Body']; extra = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body]
+body = bpy.data.objects['Body']; _hakama_todo = w == 'hero'; extra = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body]
 # 腕（袖）を、脇の下まで胴から切り離す。切り口には面を張る
 CUT, PIT = (95.5, 655) if w == 'hero' else (118., 652)
+def hakama():
+    """袴：丸い膨らみを絞り、縦のひだを彫る。網目が粗いので、先に細かくする"""
+    me = body.data; bm = bmesh.new(); bm.from_mesh(me); inr = lambda v: 222 < v.co.z/H < 452 and not (v.co.z/H > 340 and abs(v.co.x/H) > 116)
+    for lim in (18, 14.5):
+        es = [e for e in bm.edges if e.calc_length()/H > lim and all(inr(v) for v in e.verts)]; bmesh.ops.subdivide_edges(bm, edges=es, cuts=1, use_grid_fill=False); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(min(1, max(0, (x-a)/(b-a)))); n = 0
+    for v in bm.verts:
+        x, y, z = v.co/H
+        if not inr(v) or (z > 340 and abs(x) > 112): continue
+        m = 1 if x > 0 else -1; u = x*m-66; t = y+8; g = ss(z, 222, 285)*(1-ss(z, 375, 450)); th = math.atan2(t, u); r = math.hypot(u, t)
+        if r < 25: continue
+        ph = th*13/math.pi+.5*math.sin(3*th+m)+.25*math.sin(z/47+2*th); tri = abs((ph % 2)-1)*2-1; pl = tri*4.6*ss(z, 225, 262)*(1-ss(z, 400, 450))*(1 if u > -40 else .3)
+        k = (r+pl)/r; u, t = u*(1-.07*g)*k, t*(1-.21*g)*k; v.co = ((66+u)*m*H, (t-8)*H, v.co.z); n += 1
+    for _ in range(5): bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if 378 < v.co.z/H < 446 and not (v.co.z/H > 340 and abs(v.co.x/H) > 112)], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=False)      # 腰板の下の段差をならす
+    bm.to_mesh(me); bm.free(); me.update(); print('袴の点', n, '面', len(me.polygons))
+if _hakama_todo: hakama()
 def part():
     me = body.data; bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active; lay = bm.verts.layers.int.new('side'); nc = 0; own = {}
     for sg in (1, -1):
@@ -106,7 +122,13 @@ N_ = names.index; J = {n: np.array(q[1], float) for n, q in S['bones'].items()}
 def hinge(a, b, c, wd):
     ia, ib = N_(a), N_(b); t = W[:, ia]+W[:, ib]; n = (J[b]-J[a])/np.linalg.norm(J[b]-J[a])+(J[c]-J[b])/np.linalg.norm(J[c]-J[b]); n /= np.linalg.norm(n); u = np.clip((V-J[b]) @ n/wd*.5+.5, 0, 1); u = u*u*(3-2*u); W[:, ia] = t*(1-u); W[:, ib] = t*u
 for q in 'LR':
-    hinge('Thigh'+q, 'Shin'+q, 'Foot'+q, 24 if w == 'hero' else 30)
+    hinge('Thigh'+q, 'Shin'+q, 'Foot'+q, 46 if w == 'hero' else 30)
+if w == 'hero':      # 袴の布は、前後左右の揺れる骨に預ける
+    for q, m in (('L', 1), ('R', -1)):
+        k = (V[:, 0]*m > 0) & (V[:, 2] > 235) & (V[:, 2] < 440); st_ = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); u, t = V[:, 0]*m-66, V[:, 1]+8; r = np.hypot(u, t)+1e-6; c_, s_ = u/r, t/r; tot = (W[:, N_('Thigh'+q)]+W[:, N_('Shin'+q)])*k; a = tot*.85*st_(V[:, 2], 238, 300)*(1-st_(V[:, 2], 355, 440)); f = a/(tot+1e-9)
+        for n in ('Thigh', 'Shin'): W[:, N_(n+q)] *= 1-f
+        for n, x in (('F', np.maximum(-s_, 0)**2), ('B', np.maximum(s_, 0)**2), ('O', np.maximum(c_, 0)**2), ('I', np.maximum(-c_, 0)**2)): W[:, N_('Hk'+n+q)] = a*x
+    W[W < np.sort(W, 1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
 wr = S['wrist']; sd = np.sign(V[:, 0]); oldhand = (np.abs(V[:, 0]) > wr[0]) & (V[:, 2] < wr[1]) & (V[:, 2] > wr[2])
 for q, sg in (('L', 1), ('R', -1)):
     fo = N_('Forearm'+q); a, b, c = J['UpperArm'+q], J['Forearm'+q], J['Hand'+q]; k = sd == sg; st = lambda x: np.clip(x, 0, 1)**2*(3-2*np.clip(x, 0, 1))
@@ -133,8 +155,11 @@ bmesh.ops.delete(bm, geom=junk, context='FACES_ONLY'); print('切れ端', len(ju
 be = [e for e in bm.edges if e.is_boundary and not all(abs(abs(v.co.x/H)-CUT) < .3 and 515 < v.co.z/H < PIT+2 for v in e.verts) and not all(abs(v.co.x/H) > wr[0]-6 and wr[1]-16 < v.co.z/H < wr[1]+16 for v in e.verts)]; r = bmesh.ops.holes_fill(bm, edges=be, sides=40); uvl = bm.loops.layers.uv.active; nf = bmesh.ops.triangulate(bm, faces=r['faces'])['faces']
 new = set(nf)
 old = [f for f in bm.faces if f not in new and len(f.verts) == 3]; oc = np.array([f.calc_center_median() for f in old])/H if nf else None
-for f in nf:      # 色は、少し離れた布の面から借りる
-    c = np.array(f.calc_center_median())/H; dd = np.linalg.norm(oc-c, axis=1); dd[dd < 26] = 1e9; g = old[dd.argmin()]
+import cv2 as cv_; tx_ = cv_.imread(f'{ROOT}/art/tex/{w}_color.jpg').astype(float); n_ = tx_.shape[0]
+def tone(f): u = np.mean([l[uvl].uv for l in f.loops], 0); return tx_[int(np.clip((1-u[1])*n_, 0, n_-1)), int(np.clip(u[0]*n_, 0, n_-1))]
+tone_ = np.array([tone(f) for f in old]) if nf else None
+for f in nf:      # 色は、少し離れた布の面から借りる（まわりといちばん近い明るさの所）
+    c = np.array(f.calc_center_median())/H; dd = np.linalg.norm(oc-c, axis=1); rim_ = np.median(tone_[(dd > 14) & (dd < 45)], 0) if ((dd > 14) & (dd < 45)).any() else tone_[dd.argmin()]; g = old[np.where((dd > 20) & (dd < 90), np.abs(tone_-rim_).sum(1), 1e9).argmin()]
     for l, m in zip(f.loops, g.loops): l[uvl].uv = m[uvl].uv.copy()
 bm.to_mesh(me); bm.free(); assert len(me.vertices) == len(W); print('穴ふさぎ', len(r['faces']))
 W[W < np.sort(W, 1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
@@ -154,7 +179,7 @@ for t in rg_.permutation(len(X_)//3)[:300]:
 cf = np.linalg.lstsq(Bm[ok], U_[ok], rcond=None)[0]; er = np.abs(Bm[ok] @ cf-U_[ok]).max(1); lo_, hi_ = X_[ok].min(0), X_[ok].max(0); print('模様の範囲', lo_.round(), hi_.round())
 print('脇の模様 ずれ', np.median(er).round(5), '使えた割合', ok.mean().round(2)); sd_ = ((np.abs(np.abs(V[Tq][:, :, 0])-CUT) < .3).all(1) | (np.abs(np.abs(Cq[:, 0])-CUT) < 12) & (np.abs(Nq[:, 0]) > .85)) & (Cq[:, 2] > 540) & (Cq[:, 2] < PIT+45)
 for i in np.flatnonzero(sd_):
-    for v_, l_ in zip(Tq[i], Lq[i]): t = np.clip((V[v_, 1]+75)/150, 0, 1); uvd[int(l_)].uv = np.array([lo_[0]+6+(hi_[0]-lo_[0]-12)*t, np.clip(556+(V[v_, 2]-540)*.55, 552, 632), 1]) @ cf
+    for v_, l_ in zip(Tq[i], Lq[i]): t = abs((V[v_, 1]/(hi_[0]-lo_[0]-12)) % 2-1); uvd[int(l_)].uv = np.array([lo_[0]+6+(hi_[0]-lo_[0]-12)*t, np.clip(552+80*abs(((V[v_, 2]-540)/80) % 2-1), 552, 632), 1]) @ cf
 # 袴に写り込んだ手の色を、まわりの布の色で消す
 import cv2; from sculpt import raster; from scipy import ndimage as ndi
 tp = f'{ROOT}/art/tex/{w}_color.jpg'; tx = cv2.imread(tp); ts = tx.shape[0]; me.calc_loop_triangles(); li = np.array([l.vertex_index for l in me.loops]); tl = np.array([t.loops for t in me.loop_triangles], np.int32); uv = np.array([q.uv for q in me.uv_layers[0].data], float); leg = W[:, [names.index(n) for n in ('Hips', 'ThighL', 'ThighR', 'ShinL', 'ShinR')]].sum(1)

@@ -78,6 +78,16 @@ def _helpers():
             B['FTwA'+q] = ('Forearm'+q, at(e, h, .3), at(e, h, .5)); B['FTwB'+q] = ('Forearm'+q, at(e, h, .55), at(e, h, .75))
 
 
+HK = dict(F=(0, -78), B=(0, 62), O=(50, -8), I=(-46, -8))      # 袴の布：前・後・外・内
+
+
+def _hakama():
+    """袴の布が、脚から遅れて揺れるための骨。片脚に4本"""
+    S = SK['hero']; S['noauto'] = (*S['noauto'], *(f'Hk{n}{q}' for n in HK for q in 'LR'))
+    for q, m in (('L', 1), ('R', -1)):
+        for n, (x, y) in HK.items(): S['bones'][f'Hk{n}{q}'] = ('Thigh'+q, ((66+x*.9)*m, y, 345), ((68+x)*m, y, 300))
+
+
 def _hands():
     """指の骨の位置を、彫った手に合わせる"""
     import hand
@@ -87,4 +97,4 @@ def _hands():
             for q, m in (('L', 1), ('R', -1)): B[n+q] = (p+q, tuple(at(a)*[m, 1, 1]), tuple(at(b)*[m, 1, 1]))
 
 
-_helpers(); _hands()
+_helpers(); _hakama(); _hands()
