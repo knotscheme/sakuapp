@@ -5,12 +5,27 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared.Config), require(Shared.Rules)
 local M, S = C.M, C.slash
 local me = Players.LocalPlayer
-local Hud, Fx, Puppet = require(script.Parent.Hud), require(script.Parent.Fx), require(script.Parent.Puppet)
+local Hud = require(script.Parent.Hud)
+game:GetService("ScriptContext").Error:Connect(function(m) Hud.loading("準備中に問題が起きました\n" .. string.sub(m, 1, 220)) end)
+local Fx, Puppet = require(script.Parent.Fx), require(script.Parent.Puppet)
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 local net, State = RS:WaitForChild("Net", 120), RS:WaitForChild("State", 120)
 local Act, Hit, Struck, FxR = net:WaitForChild("Act"), net:WaitForChild("Hit"), net:WaitForChild("Struck"), net:WaitForChild("Fx")
-RS:WaitForChild("Models", 120)
-game:GetService("ContentProvider"):PreloadAsync({ RS.Models })
+-- 模型は中身が少しずつ届くので、サーバーが数えた数だけ揃うまで待つ（途中で組み立てると骨が足りない）
+local models = RS:WaitForChild("Models", 120)
+local waited = 0
+while waited < 40 do
+	local n, all = #models:GetDescendants(), models:GetAttribute("N")
+	if all and n >= all then break end
+	Hud.loading(string.format("霧の中へ……　%d%%", all and n / all * 100 or 0))
+	waited += task.wait(0.1)
+end
+-- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）
+local loaded = false
+task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ models }) end); loaded = true end)
+local since = os.clock()
+while not loaded and os.clock() - since < 8 do Hud.loading("霧の中へ……　絵を読み込んでいます"); task.wait(0.1) end
+Hud.loading("霧の中へ……")
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
 local ground = function(r: BasePart): CFrame return r.CFrame * CFrame.new(0, -2.8, 0) end

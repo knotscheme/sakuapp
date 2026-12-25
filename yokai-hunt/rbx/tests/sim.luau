@@ -67,7 +67,8 @@ function M_.PivotTo(s, cf) parts(s, function(p) p._cf = cf * (s._pivot:Inverse()
 function M_.GetPivot(s) return s._pivot end
 function M_.GetScale(s) return s._scale end
 function M_.ScaleTo(s, k) local r = k / s._scale; s._scale = k; for _, o in M_.GetDescendants(s) do if o.ClassName == "Bone" then o.CFrame = o.CFrame.Rotation + o.CFrame.Position * r elseif PARTS[o.ClassName] then local q = s._pivot:Inverse() * o._cf; o._cf = s._pivot * (q.Rotation + q.Position * r) end end end
-for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "PreloadAsync", "SetCoreGuiEnabled" } do M_[n] = function() end end
+for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "SetCoreGuiEnabled" } do M_[n] = function() end end
+function M_.PreloadAsync() task_.wait(500) end -- 絵の読み込みが終わらない回線
 function M_.WorldToViewportPoint() return V.new(600, 300, 10), true end
 function M_.Raycast() return nil end
 function M_.GetServerTimeNow() return T end
@@ -102,6 +103,7 @@ local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("
 local steps = {}
 rawset(Run, "Heartbeat", signal())
 rawset(Run, "BindToRenderStep", function(_, _, _, f) table.insert(steps, f) end)
+rawset(game:GetService("ScriptContext"), "Error", signal())
 rawset(game:GetService("HttpService"), "JSONEncode", function(_, t) return serde.encode("json", t) end)
 rawset(game:GetService("HttpService"), "JSONDecode", function(_, t) return serde.decode("json", t) end)
 rawset(game:GetService("TweenService"), "Create", function(_, o, _, p) return { Play = function() for k, v in p do o[k] = v end end } end)
@@ -162,7 +164,9 @@ local function rig(n: string): any
 end
 local heroRig, oniRig = rig("hero"), rig("oni")
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
-rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp.Parent = workspace end })
+rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; f:SetAttribute("N", #f:GetDescendants())
+	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
+	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める

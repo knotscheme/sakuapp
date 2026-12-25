@@ -47,6 +47,8 @@ function World.build()
 	for _, n in { "hero", "oni" } do
 		local m = load(Assets.models[n], n)
 		if m then
+			local extra = m:FindFirstChild("InitialPoses", true) -- 読み込みの控え。使わないので送らない
+			if extra then extra:Destroy() end
 			for _, p in m:GetDescendants() do
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
@@ -76,6 +78,7 @@ function World.build()
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
 	for _, n in { "RockB", "Hito0" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
+	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS
 
 	local map = Instance.new("Folder")
