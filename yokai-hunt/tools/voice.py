@@ -16,6 +16,36 @@ L = {
  'yasuke5': (41, '……うちの子は、……飯、くえてるか。', .74, -.05, .95, 'man'),
  'nanashi1': (52, 'やすけ。', .80, -.05, .7, 'cloth'),
  'nanashi2': (52, 'くえている。', .82, -.05, .7, 'cloth'),
+ # 二章：円慶＝麒ヶ島宗麟53、了念＝白上虎太郎12／三章：小夜＝東北きりたん108、おたき＝九州そら16、六郎太＝玄野武宏11
+ 'tomori4': (109, '……あの山のことは、聞いたことがないの。', .98, -.05, .85, 'elder'),
+ 'enkei1': (53, '……異議は、ないか。', .74, -.06, .9, 'oni'),
+ 'enkei2': (53, 'ある！ここに、ある！', .92, -.02, 1.6, 'rage'),
+ 'enkei3': (53, '……書いてくれ。十三人、いたと。', .80, -.04, 1.0, 'half'),
+ 'enkei4': (53, 'わたしは、反対だ。鐘は、おろさせぬ。', .88, -.03, 1.15, 'man'),
+ 'enkei5': (53, '名簿には、十二ではなく、十三と書け。', .90, -.03, 1.1, 'man'),
+ 'enkei6': (53, '……そうか。鐘は、なったか。', .80, -.03, .9, 'man'),
+ 'ryonen1': (12, '……えんけいさま。鐘を沈めたのは、わたしです。', .86, -.04, .8, 'man'),
+ 'ryonen2': (12, '止められませんでした。……せめて、鐘の中に、名を。', .84, -.04, .85, 'man'),
+ 'nanashi3': (52, 'えんけい。異議は、残った。', .82, -.05, .7, 'cloth'),
+ 'nanashi4': (52, '里まで、聞こえている。', .82, -.05, .7, 'cloth'),
+ 'rokurota1': (11, '俺は、ひとりもんだ。', .90, -.08, .75, 'near'),
+ 'otaki1': (16, '三つ目の節は、もう歌うんじゃないよ。', .90, -.09, .85, 'elder'),
+ 'otaki2': (16, '歌えば、あの子の父親が、思い出しちまう。', .90, -.09, .85, 'elder'),
+ 'sayo1': (108, '……だれか、きた。', .74, -.06, .6, 'ghost'),
+ 'sayo2': (108, 'よんで。……なまえを、よんで。', .76, -.04, .9, 'ghost'),
+ 'sayo3': (108, '……くらい。みずが、つめたい。', .76, -.03, .7, 'girl'),
+ 'sayo4': (108, 'よんだ？……おとう、ごはん、たいてる？', .86, 0, .95, 'girl'),
+ 'sayo5': (108, 'おとう。わたし、ここだよ。', .88, 0, .95, 'girl'),
+ 'nanashi5': (52, 'さよ。', .78, -.05, .7, 'cloth'),
+ 'nanashi6': (52, '毎晩、二人分だ。', .82, -.05, .7, 'cloth'),
+ 'rokurota2': (11, '……これは、どこで。', .86, -.09, .7, 'near'),
+ 'nanashi7': (52, '沼の底だ。', .84, -.05, .7, 'cloth'),
+ 'rokurota3': (11, 'そうか。', .84, -.10, .6, 'near'),
+ 'rokurota4': (11, '俺は、ひとりもんだ。なのに毎晩、ふたりぶん、たいちまう。', .90, -.09, .75, 'near'),
+ 'rokurota5': (11, 'さめたほうを捨てる時、いつも謝ってた。だれにかは、わからずに。', .88, -.09, .75, 'near'),
+ 'rokurota6': (11, '打つぞ。……離れてろ。煙が、目にはいる。', .86, -.09, .8, 'near'),
+ 'rokurota7': (41, '……さよ、か。', .76, -.08, .8, 'near'),
+ 'nanashi8': (52, 'さよは、あんたの娘だ。', .84, -.05, .7, 'cloth'),
 }
 def post(p, d=None): return O.open(urllib.request.Request(VV+p, data=json.dumps(d).encode() if d is not None else b'', headers={'Content-Type': 'application/json'}, method='POST')).read()
 def flt(x, kind, *f): return sosfilt(butter(2, f if len(f) > 1 else f[0], kind, fs=SR, output='sos'), x)
@@ -43,7 +73,9 @@ def treat(x, k):
         y = lower(x, -1.8); m = len(y); y = flt(y, 'low', 6500); e = flt(np.abs(y), 'low', 20); t = np.arange(m)/SR; y = y*(1+.07*np.sin(2*np.pi*5.2*t+1.5*np.sin(2*np.pi*.9*t)))+.28*np.maximum(e, 0)*flt(R.normal(0, 1, m), 'band', 1400, 5200); return room(y+.18*flt(y, 'low', 260), .45, .07, 2800)
     if k == 'cloth': return room(flt(x, 'low', 4200)+.4*flt(x, 'low', 240), .7, .12, 2200)  # 面布ごしの声
     if k == 'man': return room(x+.3*flt(x, 'low', 240), 1.6, .20, 2400)
+    if k == 'girl': return room(flt(x, 'low', 5200), 1.9, .26, 2600)      # 井戸の底から届く、小さな声
     env = flt(np.abs(x), 'low', 18); t = np.arange(n)/SR
+    if k == 'ghost': y = fit(n, .7*x, .5*lower(x, -9)); y = y+.35*env*flt(R.normal(0, 1, n), 'band', 300, 1600); return room(y, 2.6, .42, 2000)      # 子どもの声の下に、獣の息
     if k == 'half': y = fit(n, .75*x, .55*lower(x, -5)); return room(y+.25*flt(y, 'low', 220), 2.0, .30, 2000)
     a, b = lower(x, -4), lower(x, -10); y = fit(n, .25*x, a, .75*b)  # 人の声の下に、太い喉を二つ重ねる
     y = y*(1+.35*np.sin(2*np.pi*31*t+2*np.sin(2*np.pi*3*t)))+.5*env*flt(R.normal(0, 1, n), 'band', 180, 900)

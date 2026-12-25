@@ -130,7 +130,7 @@ return function(X: any): any
 		if s == "name" then
 			Hud.look(nil)
 			Fx.sound("rustle", nil, 0.8, 0.7)
-			Memory.show({ { "otaki", 0.6, 7.6, 0.44 }, { "sayo", 9.0, 6.0, 0.57 } }, 16)
+			Memory.show({ { "otaki", 0.6, 12.2, 0.44 }, { "sayo", 14.0, 4.6, 0.57 } }, 19.6)
 			Hud.say({ "@otaki1", "@otaki2", "@sayo5" }, function() Hud.say({ "三つ目の節は、消されたのだ。……思い出さないように。", "帳面を開き、名を、寄せてみよう。" }) end)
 		elseif s == "boss" then st.raged, st.walls = false, 0; task.delay(4.2, function() if get("Step") == "boss" then Hud.title("牛鬼", "", 2.4) end end)
 		elseif s == "purge" then Hud.tip("膝をついた牛鬼に近づき、最後の一太刀で祓う（斬る）"); task.delay(1.2, function() if get("Step") == "purge" then Hud.say({ "@sayo3" }) end end) end
@@ -171,7 +171,7 @@ return function(X: any): any
 	end
 	function Q.win()
 		Hud.say({ "@nanashi5", "@sayo4", "@nanashi6" })
-		task.wait(12)
+		task.wait(13.6)
 		if phase() == "win" then Hud.say({ "折れた角の先が、水の底で光っている。", "右下が、欠けている。……六郎太の、印と同じ所が。" }); task.wait(7.5) end
 	end
 

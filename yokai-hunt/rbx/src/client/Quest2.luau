@@ -138,7 +138,7 @@ return function(X: any): any
 			if a then Hud.say({ "もう少し。水が引くのを、待とう。" }) else Hud.say({ "縄が張ったまま、動かない。", "水が、鐘を抱えている。……先に、池の水を抜かなければ。" }) end
 		elseif k == "memory" then
 			Hud.look(nil)
-			Memory.show({ { "enkei", 0.6, 8.6, 0.42 }, { "ryonen", 10.2, 7.2, 0.58 } }, 18.4)
+			Memory.show({ { "enkei", 0.6, 11.0, 0.42 }, { "ryonen", 12.8, 13.0, 0.58 } }, 27)
 			Hud.say({ "@enkei4", "@enkei5", "@ryonen1", "@ryonen2" }, function()
 				Hud.say({ "声が、消えた。", "懐の帳面が、重くなった気がする。……名を、寄せてみよう。" })
 			end)
@@ -163,7 +163,7 @@ return function(X: any): any
 	end
 	function Q.win()
 		Hud.say({ "@nanashi3", "@enkei6", "@nanashi4" })
-		task.wait(11.5)
+		task.wait(14.6)
 	end
 	-------------------------------------------------- 道しるべ
 	local function mark(on: { [string]: string }) for k, f in flags do f.set(on[k]) end end
