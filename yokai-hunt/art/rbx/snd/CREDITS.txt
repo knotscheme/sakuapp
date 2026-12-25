@@ -1,0 +1,4 @@
+声（vo_*.ogg）は VOICEVOX で作り、tools/voice.py で加工した。表記が必要：
+VOICEVOX:九州そら（燈）　VOICEVOX:玄野武宏（弥助）　VOICEVOX:雀松朱司（名無し）
+規約: https://zunko.jp/con_ongen_kiyaku.html ／ https://www.virvoxproject.com/voicevoxの利用規約
+ゲーム内のロード画面に表記済み。公開する時は、ゲームの説明文にも書く。

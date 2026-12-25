@@ -3,6 +3,7 @@
 local RS, Tween, Debris, SoundService = game:GetService("ReplicatedStorage"), game:GetService("TweenService"), game:GetService("Debris"), game:GetService("SoundService")
 local Shared = RS:WaitForChild("Shared")
 local Assets = require(Shared.Assets)
+local Voice = require(Shared.Voice)
 local Fx = { shake = 0, kick = Vector3.zero }
 local holder = Instance.new("Folder")
 holder.Name = "Fx"
@@ -57,6 +58,13 @@ function Fx.sound(name: string, at: any?, vol: number?, pitch: number?, loop: bo
 	end
 	return first
 end
+-- 台詞の声。at があればその場所から聞こえる
+function Fx.voice(n: string, at: any?)
+	if not (Assets.snd :: any)["vo_" .. n] then return end
+	local s = one("vo_" .. n, typeof(at) == "Vector3" and Fx.spot(at, 12) or SoundService, (Voice[n] and Voice[n][3] or 1), 1)
+	s.RollOffMinDistance = 30
+	Debris:AddItem(s, 12)
+end
 -- 初めて鳴らす時に遅れないよう、先に取り寄せる
 function Fx.preload(): { Instance }
 	local seen, out = {}, {}
@@ -66,6 +74,11 @@ function Fx.preload(): { Instance }
 		s.SoundId = "rbxassetid://" .. tostring(type(id) == "number" and id or (Assets.snd :: any)[id] or 0)
 		table.insert(out, s)
 	end end end end
+	for n in Voice do
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://" .. tostring((Assets.snd :: any)["vo_" .. n] or 0)
+		table.insert(out, s)
+	end
 	return out
 end
 function Fx.spot(p: Vector3, life: number?): Part

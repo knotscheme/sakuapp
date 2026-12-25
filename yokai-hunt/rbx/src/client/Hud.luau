@@ -1,6 +1,7 @@
 --!strict
 -- 画面の表示：墨の筆跡と明朝。余白を広く取り、ボタンと文字を重ねない
 local Players, Tween, UIS, RS = game:GetService("Players"), game:GetService("TweenService"), game:GetService("UserInputService"), game:GetService("ReplicatedStorage")
+local Voice = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Voice"))
 local Assets = require(RS:WaitForChild("Shared"):WaitForChild("Assets"))
 local Type = require(script.Parent:WaitForChild("Type"))
 local gui = Instance.new("ScreenGui")
@@ -196,16 +197,20 @@ end
 -- 語り：下に一行ずつ。スマホでは左の指とボタンの間に置く
 local line = text({ size = touch and 16 or 20, lead = 1.5, anchor = Vector2.new(0.5, 1), pos = touch and UDim2.new(0.43, 0, 1, -18) or UDim2.new(0.5, 0, 1, -px(104)), wide = touch and 300 or 640, alpha = 0 })
 local sayId = 0
+-- 「@名前」は、声のある台詞（shared/Voice）
+Hud.speak = nil :: ((string) -> ())?
 function Hud.say(list: { string })
 	sayId += 1
 	local id = sayId
 	task.spawn(function()
 		for _, s in list do
 			if sayId ~= id then return end
+			local v = string.sub(s, 1, 1) == "@" and Voice[string.sub(s, 2)] or nil
+			if v and Hud.speak then Hud.speak(string.sub(s, 2)) end
 			line:show(0)
-			line:set(s)
+			line:set(v and v[1] or s)
 			line:fade(1, 0.35, 0.022)
-			task.wait(1.9 + (utf8.len(s) or 20) * 0.12)
+			task.wait(v and math.max(2.4, v[2] + 0.2) or 1.9 + (utf8.len(s) or 20) * 0.12)
 			if sayId ~= id then return end
 			line:fade(0, 0.4)
 			task.wait(0.45)

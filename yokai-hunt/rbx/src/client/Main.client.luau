@@ -524,6 +524,7 @@ local function learn(what: string)
 	if lessonN >= (l[2] :: number) then lesson += 1; lessonN = 0; Fx.sound("parry", nil, 0.35, 1.3) end
 end
 st.learn = learn
+Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7, 0) or nil) end
 local STEP: { [string]: { string } } = {
 	glade = { "紙の擦れる音がする。", "……人の形をした紙が、立っている。" },
 	fork = { "斬った紙から、墨の匂いがした。", "この先で、道が三つに分かれている。" },
@@ -551,7 +552,7 @@ local function onPhase()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
 		yaw, camPos, camLook = math.pi, nil, nil
 		Hud.title("第一章　約束", "霧竹の森", 4)
-		task.delay(4.5, function() if State:GetAttribute("Step") == "start" and phase() == "path" then Hud.say({ "灯ノ里から、歩いて半日。霧の晴れない竹林で、木こりが四人、戻らない。", "出がけに、燈は言った。「夜までに、戻ってきて」", "懐には、茶屋のハツが持たせた団子。いつも、一人分だけ多い。" }) end end)
+		task.delay(4.5, function() if State:GetAttribute("Step") == "start" and phase() == "path" then Hud.say({ "灯ノ里から、歩いて半日。霧の晴れない竹林で、木こりが四人、戻らない。", "出がけに、燈は言った。", "@tomori1", "@tomori2", "懐には、茶屋のハツが持たせた団子。いつも、一人分だけ多い。" }) end end)
 	elseif p == "wait" then
 		judged = {}
 		st.purged = false
@@ -560,14 +561,22 @@ local function onPhase()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 1.6)
 		Hud.title("切り株の広場", "霧の奥から、鉄を引きずる音がする", 4.5)
 		Hud.tip(HELP)
-	elseif p == "intro" then Hud.tip("")
+		task.delay(5, function() if phase() == "wait" then Hud.say({ "@yasuke1" }) end end)
+	elseif p == "intro" then Hud.tip(""); Hud.say({ "@yasuke2" })
 	elseif p == "fight" then Hud.title("赤鬼", "", 2.2); task.delay(3, function() if phase() == "fight" then Hud.tip("金棒が当たる寸前に「見切り」で受け流せる") end end); task.delay(10, function() if phase() == "fight" then Hud.tip("") end end)
 	elseif p == "purge" then
 		st.purged = false
+		task.delay(1.2, function() if phase() == "purge" then Hud.say({ "@yasuke4" }) end end)
 		Hud.tip("膝をついた赤鬼に近づき、最後の一太刀で祓う（斬る）")
 	elseif p == "win" then
 		Hud.tip("")
-		task.delay(2.2, function() Hud.title("祓い了", "「……うちの子は、飯、食えてるか」", 9); Hud.result(C.drops) end)
+		Hud.say({ "@nanashi1" })
+		task.delay(3, function()
+			if phase() ~= "win" then return end
+			Hud.title("祓い了", "「……うちの子は、飯、食えてるか」", 8); Hud.result(C.drops); Fx.voice("yasuke5")
+			task.wait(7.4)
+			if phase() == "win" then Hud.say({ "@nanashi2" }) end
+		end)
 	elseif p == "lose" then Hud.tip(""); Hud.title("影に呑まれた", "霧が、もう一度だけ道を開く", 5); Hud.veil(0.25, 3) end
 end
 State:GetAttributeChangedSignal("Phase"):Connect(function() task.spawn(onPhase) end)
@@ -575,6 +584,11 @@ local function hudBoss()
 	local p = phase()
 	Hud.boss(p == "fight" or p == "intro" or p == "purge", State:GetAttribute("HP") or 0, State:GetAttribute("MaxHP") or 1, State:GetAttribute("Posture") or 0, State:GetAttribute("Lives") or 3)
 end
+-- 半分まで斬られると、待たされた怒りが言葉になる
+State:GetAttributeChangedSignal("HP"):Connect(function()
+	local hp, top = State:GetAttribute("HP") or 0, State:GetAttribute("MaxHP") or 1
+	if phase() ~= "fight" then st.raged = false elseif not st.raged and hp < top * 0.5 and hp > 0 then st.raged = true; Hud.say({ "@yasuke3" }) end
+end)
 for _, k in { "HP", "MaxHP", "Posture", "Lives", "Phase" } do State:GetAttributeChangedSignal(k):Connect(hudBoss) end
 local function hudMe() Hud.me(me:GetAttribute("HP") or 100, me:GetAttribute("Drinks") or 0) end
 for _, k in { "HP", "Drinks" } do me:GetAttributeChangedSignal(k):Connect(hudMe) end

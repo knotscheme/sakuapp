@@ -1,0 +1,67 @@
+"""台詞の声を作る（VOICEVOX）。VOICEVOX エンジンを起動しておき、VV=http://… python tools/voice.py [名前…] → art/rbx/snd/vo_*.ogg
+使う声は、規約で商用利用ができるものだけ。クレジット表記が要る（art/rbx/snd/CREDITS.txt と、ゲームの説明文）。"""
+import os, sys, json, io, wave, subprocess, urllib.request, urllib.parse, numpy as np
+from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
+VV = os.environ.get('VV', 'http://127.0.0.1:50021'); O = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/rbx/snd'; SR = 48000; R = np.random.default_rng(5)
+# 名前: (声の番号, 読ませる文, 速さ, 高さ, 抑揚, 加工)。九州そら16 囁き19／玄野武宏11 ツンギレ40 悲しみ41／雀松朱司52
+L = {
+ 'tomori1': (16, '霧の中で、名前を呼ばれても、……返事を、しないで。', .86, -.055, .85, 'near'),
+ 'tomori2': (16, '夜までに、戻ってきて。', .84, -.055, .9, 'near'),
+ 'tomori3': (16, '……気をつけて。', .80, -.05, .8, 'near'),
+ 'yasuke1': (41, '……まだか。……まだ、こんのか。', .74, -.09, .8, 'oni'),
+ 'yasuke2': (11, '誰だ。……村の者か。', .78, -.10, 1.0, 'oni'),
+ 'yasuke3': (40, '約束したろうが！', .95, -.05, 1.5, 'rage'),
+ 'yasuke4': (41, '帰らせてくれ……。', .74, -.06, 1.1, 'half'),
+ 'yasuke5': (41, '……うちの子は、……飯、くえてるか。', .74, -.05, .95, 'man'),
+ 'nanashi1': (52, 'やすけ。', .80, -.05, .7, 'cloth'),
+ 'nanashi2': (52, 'くえている。', .82, -.05, .7, 'cloth'),
+}
+def post(p, d=None): return O.open(urllib.request.Request(VV+p, data=json.dumps(d).encode() if d is not None else b'', headers={'Content-Type': 'application/json'}, method='POST')).read()
+def flt(x, kind, *f): return sosfilt(butter(2, f if len(f) > 1 else f[0], kind, fs=SR, output='sos'), x)
+def room(x, s, w, dark):
+    n = int(s*SR); k = flt(R.normal(0, 1, n), 'low', dark)*np.exp(-np.arange(n)/SR*5.5/s); k[:int(.012*SR)] = 0; k /= np.sqrt((k**2).sum()); return np.pad(x, (0, n-1))+w*fftconvolve(x, k)
+def lower(x, semi):  # 声の太さごと下げる：遅く回して、縮めた長さへ重ね合わせで戻す
+    r = 2**(semi/12); q = np.interp(np.arange(0, len(x)-1, r), np.arange(len(x)), x); N, H = 2048, 512; w = np.hanning(N); out = np.zeros(int(len(q)*r)+N*2); nrm = out.copy(); p = 0; last = None; i = 0
+    while i*H+N < len(out):
+        a = int(i*H/r)
+        if a+N+400 >= len(q): break
+        if last is not None:  # 波の山が合う位置へずらす
+            ref = q[last+H:last+H+800]; lo = max(0, a-300); c = np.correlate(q[lo:a+300+len(ref)], ref, 'valid') if len(ref) == 800 else [1]; a = lo+int(np.argmax(c))
+        g = q[a:a+N]
+        if len(g) < N: break
+        out[i*H:i*H+N] += g*w; nrm[i*H:i*H+N] += w; last = a; i += 1
+    return (out/np.maximum(nrm, .3))[:i*H]
+def fit(n, *xs):
+    o = np.zeros(n)
+    for x in xs: m = min(n, len(x)); o[:m] += x[:m]
+    return o
+def treat(x, k):
+    x = flt(x, 'high', 70); n = len(x)
+    if k == 'near': return room(x+.25*flt(x, 'low', 260), .5, .10, 3000)
+    if k == 'cloth': return room(flt(x, 'low', 4200)+.4*flt(x, 'low', 240), .7, .12, 2200)  # 面布ごしの声
+    if k == 'man': return room(x+.3*flt(x, 'low', 240), 1.6, .20, 2400)
+    env = flt(np.abs(x), 'low', 18); t = np.arange(n)/SR
+    if k == 'half': y = fit(n, .75*x, .55*lower(x, -5)); return room(y+.25*flt(y, 'low', 220), 2.0, .30, 2000)
+    a, b = lower(x, -4), lower(x, -10); y = fit(n, .25*x, a, .75*b)  # 人の声の下に、太い喉を二つ重ねる
+    y = y*(1+.35*np.sin(2*np.pi*31*t+2*np.sin(2*np.pi*3*t)))+.5*env*flt(R.normal(0, 1, n), 'band', 180, 900)
+    y = np.tanh(y/np.abs(y).max()*(3.2 if k == 'rage' else 1.8)); y += .5*flt(y, 'low', 170)
+    return room(y, 2.2, .34 if k == 'oni' else .28, 1700)
+os.makedirs(OUT, exist_ok=True)
+for name in sys.argv[1:] or L:
+    sp, text, speed, pitch, into, kind = L[name]
+    q = json.loads(post(f'/audio_query?speaker={sp}&text='+urllib.parse.quote(text)))
+    q.update(speedScale=speed, pitchScale=pitch, intonationScale=into, prePhonemeLength=.08, postPhonemeLength=.25, outputSamplingRate=SR, outputStereo=False)
+    w = wave.open(io.BytesIO(post(f'/synthesis?speaker={sp}', q))); x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float)/32768
+    y = treat(np.pad(x, (0, int(.1*SR))), kind); y /= np.abs(y).max(); y[-int(.1*SR):] *= np.linspace(1, 0, int(.1*SR))
+    p = f'{OUT}/vo_{name}.wav'; o = wave.open(p, 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((y*.89*32767).astype('<i2').tobytes()); o.close()
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-af', 'loudnorm=I=-17:TP=-1.5', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '6', p[:-3]+'ogg'], check=True); os.remove(p)
+    f = np.abs(np.fft.rfft(x*np.hanning(len(x)))); fr = np.fft.rfftfreq(len(x), 1/SR)
+    def f0(z):
+        r = []
+        for i in range(0, len(z)-4096, 2400):
+            g = z[i:i+4096]
+            if np.sqrt((g**2).mean()) < .25*np.sqrt((z**2).mean())*1.5: continue
+            c = np.correlate(g, g, 'full')[4095:]; lo, hi = SR//420, SR//45; j = lo+np.argmax(c[lo:hi]); r.append(SR/j) if c[j] > .4*c[0] else None
+        return round(float(np.median(r))) if r else 0
+    print(name, 'よみ', ''.join(m['text'] for a in q['accent_phrases'] for m in a['moras']), f'{len(y)/SR:.1f}秒 高さ {f0(x)}→{f0(y)}Hz', flush=True)
