@@ -3,8 +3,8 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 
-L, SORI = .72, .018          # 刃の長さ、反り
-curve = lambda z: SORI * 4 * (z/L) * (1 - z/L)  # 中ほどが刃側へふくらむ
+L, SORI = .72, .017          # 刃の長さ、反り
+curve = lambda z: -SORI*4*(z/L)**2*(1 if z > 0 else .6)  # 柄から折れずにつながり、切先へ向かって棟の側（-x）へ反る
 rng = np.random.default_rng(7)
 
 
@@ -111,6 +111,9 @@ def build():
     for y in (1, -1):   # 目貫
         m = sweep('Menuki', [[(.0065*s*math.cos(t)*.6, y*(.0108+h), -.13+.020*s*math.sin(t)) for t in (2*math.pi*i/20 for i in range(20))][::-y] for s, h in ((1, 0), (.85, .0022), (.4, .0032))], brass)
         parts.append(m)
+    for o in parts:      # 柄も、同じ弧の続きに乗せる
+        for v in o.data.vertices:
+            if o.name != 'Blade': v.co.x += curve(v.co.z)
     # 向きのそろった法線にする
     import bmesh
     for o in parts:

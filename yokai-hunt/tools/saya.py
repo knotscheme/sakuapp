@@ -22,7 +22,7 @@ def build_saya():
     turns = 5; pts = []
     for i in range(turns*16+1): t = 2*math.pi*i/16; z = .112+.0072*i/16; pts.append((curve(z)-.0012+.0222*math.cos(t), .0139*math.sin(t), z))
     parts.append(tube('Sageo', pts, .0036))
-    parts.append(tube('SageoLoop', [(-.012, .0135, .150), (-.024, .020, .158), (-.040, .021, .168), (-.056, .018, .170), (-.066, .015, .160), (-.060, .014, .148), (-.042, .015, .143), (-.022, .015, .146), (-.010, .0135, .150)], .0034))
+    parts.append(tube('SageoLoop', [(x-.015, y, z) for x, y, z in [(-.012, .0135, .150), (-.024, .020, .158), (-.040, .021, .168), (-.056, .018, .170), (-.066, .015, .160), (-.060, .014, .148), (-.042, .015, .143), (-.022, .015, .146), (-.010, .0135, .150)]], .0034))
     import bmesh
     for o in parts: bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
     return parts
