@@ -263,7 +263,7 @@ make("UIStroke", { Color = Color3.fromRGB(120, 98, 68), Transparency = 0.3, Thic
 local pBody = text({ size = 30, lead = 1.45, anchor = Vector2.new(0.5, 0), wide = 440, color = Color3.fromRGB(20, 15, 12), ink = true, z = 22 }, paper)
 local pLine = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(1, -px(60), 0, 1), BackgroundColor3 = Color3.fromRGB(120, 98, 68), BackgroundTransparency = 0.4, BorderSizePixel = 0, ZIndex = 22 }, paper)
 local pNote = text({ size = 18, lead = 1.55, anchor = Vector2.new(0.5, 0), wide = 440, color = Color3.fromRGB(52, 38, 28), ink = true, z = 22 }, paper)
-local pClose = text({ size = 14, anchor = Vector2.new(0.5, 0), z = 22 }, paper):set(touch and "画面を押して閉じる" or "Q で閉じる")
+local pClose = text({ ruby = false, size = 14, anchor = Vector2.new(0.5, 0), z = 22 }, paper):set(touch and "画面を押して閉じる" or "Q で閉じる")
 shade.Activated:Connect(function() shade.Visible = false end)
 function Hud.paper(a: string?, b: string?) -- 中身の行数に合わせて、紙の大きさを決める
 	shade.Visible = a ~= nil
@@ -289,9 +289,9 @@ local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.
 local talkGlow = pic("glow", mid, talkB); talkGlow.Size, talkGlow.ImageColor3 = UDim2.fromScale(1.3, 1.3), GOLD
 local talkDisc = pic("disc", mid, talkB); talkDisc.ImageColor3, talkDisc.ImageTransparency = INK, 0.2
 local talkRing = pic("enso", mid, talkB); talkRing.ImageColor3, talkRing.ZIndex = GOLD, 3
-local talkW = text({ size = 30, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, talkB)
+local talkW = text({ ruby = false, size = 30, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, talkB)
 local capF = pic("band", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -px(6)), Size = UDim2.fromOffset(px(150), px(32)), ImageColor3 = INK, ImageTransparency = 0.15 }, talkB)
-local capT = text({ size = 15, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4 }, capF)
+local capT = text({ ruby = false, size = 15, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4 }, capF)
 talkB.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then talkS.Scale = 0.9 end end)
 talkB.InputEnded:Connect(function() talkS.Scale = 1 end)
 talkB.MouseLeave:Connect(function() talkS.Scale = 1 end)
@@ -322,7 +322,7 @@ function Hud.menu(a: string?, b: string?, list: { any }?)
 	for i, l in list do
 		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -px(46) + (i - 1) * px(52)), Size = UDim2.fromOffset(px(300), px(46)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 31 }, menuF)
 		local ink = pic("band", { Size = UDim2.new(1, px(30), 1, px(4)), Position = UDim2.fromOffset(-px(15), -px(2)), ImageColor3 = i == 1 and RED or INK, ImageTransparency = 0.08, ZIndex = 31 }, o)
-		text({ size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 32 }, o):set((touch and "" or i .. "　") .. l[1])
+		text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 32 }, o):set((touch and "" or i .. "　") .. l[1])
 		o.MouseEnter:Connect(function() ink.ImageTransparency = 0 end)
 		o.MouseLeave:Connect(function() ink.ImageTransparency = 0.08 end)
 		local function go() Hud.menu(nil); l[2]() end
@@ -335,7 +335,7 @@ function Hud.pick(i: number): boolean if Hud.res then return true end; if Hud.no
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
-text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
+text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
 exit.Activated:Connect(function() if Hud.press.home then Hud.press.home(true) end end)
 function Hud.exit(on: boolean) exit.Visible = on end
 -- 狙いの印
@@ -359,7 +359,7 @@ if touch then
 			q.fill = make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 2 }, o)
 			q.fillI = pic("disc", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(size, size), ImageTransparency = 0.2, ZIndex = 2 }, q.fill)
 		end
-		q.word = text({ size = b[6], font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, o):set(b[2] :: string)
+		q.word = text({ ruby = false, size = b[6], font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, o):set(b[2] :: string)
 		if name == "drink" then drinkN = text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.86, 0.86), z = 5, color = GOLD }, o):set("3") end
 		Hud.pad[name] = q
 		q.down = function(d: boolean)
@@ -482,7 +482,7 @@ end
 local comboF = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(48), 0.22, 0), Size = UDim2.fromOffset(px(120), px(56)) })
 local comboScale = make("UIScale", { Scale = 1 }, comboF)
 local comboInk = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 1, ZIndex = 1 }, comboF)
-local combo = text({ size = 38, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0 }, comboF)
+local combo = text({ ruby = false, size = 38, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0 }, comboF)
 local comboN, comboT = 0, 0
 function Hud.combo(big_: boolean?)
 	comboN = os.clock() - comboT > 2.6 and 1 or comboN + 1

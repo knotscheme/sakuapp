@@ -29,7 +29,7 @@ local kitP = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparenc
 local function button(x: number, y: number, w: number, h: number, parent: Instance, go: () -> ()): any
 	local o = make("TextButton", { Position = at(x, y), Size = at(w, h), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, parent)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 42 }, o)
-	local t = text({ size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 43 }, o)
+	local t = text({ ruby = false, size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 43 }, o)
 	o.Activated:Connect(go)
 	return { o = o, ink = ink, t = t }
 end
@@ -68,8 +68,8 @@ end
 for i = 1, 6 do
 	local o = make("TextButton", { Position = at(-2, 78 + (i - 1) * 44), Size = at(176, 42), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, forgeP)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.15, ZIndex = 42 }, o)
-	local a = text({ size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(24), 0.5, 0), z = 43 }, o)
-	local b = text({ size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(22), 0.5, 0), z = 43 }, o)
+	local a = text({ ruby = false, size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(24), 0.5, 0), z = 43 }, o)
+	local b = text({ ruby = false, size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(22), 0.5, 0), z = 43 }, o)
 	o.Activated:Connect(function() Gear.pick(i) end)
 	rows[i] = { o = o, ink = ink, a = a, b = b }
 end
@@ -184,7 +184,7 @@ local function slot(y: number, h: string, r: string): any
 	local o = make("TextButton", { Position = at(200, y), Size = at(230, 58), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, kitP)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.15, ZIndex = 42 }, o)
 	text({ size = 12, align = 0, pos = at(20, 5), color = DIM, z = 44 }, o):set(h)
-	local t = text({ size = 18, align = 0, pos = at(20, 29), z = 44 }, o)
+	local t = text({ ruby = false, size = 18, align = 0, pos = at(20, 29), z = 44 }, o)
 	local im = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(14), 0.5, 0), Size = r == "blade" and at(112, 45) or at(46, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 43 }, o)
 	o.Activated:Connect(function() room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
 	return { o = o, ink = ink, t = t, im = im }
@@ -209,7 +209,7 @@ local opts: { any } = {}
 for i = 1, 6 do
 	local q
 	q = button(446, 36 + (i - 1) * 43, 242, 41, kitP, function() Gear.pick(i) end)
-	q.b = text({ size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(24), 0.5, 0), z = 43 }, q.o)
+	q.b = text({ ruby = false, size = 12, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(24), 0.5, 0), z = 43 }, q.o)
 	opts[i] = q
 end
 local function bladesOf(): { string } local g, l = read("Gear"), {}; for _, k in Forge.swordOrder do if g[k] then table.insert(l, k) end end; return l end
@@ -341,7 +341,7 @@ end
 -- 右上の札
 local tag = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, tag)
-text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tag):set(Hud.touch and "身支度" or "C　身支度")
+text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tag):set(Hud.touch and "身支度" or "C　身支度")
 tag.Activated:Connect(function() Gear.open("kit") end)
 function Gear.tab(on: boolean, y: number) tag.Visible = on; tag.Position = UDim2.new(1, -px(10), 0, px(y)) end
 function Gear.key()

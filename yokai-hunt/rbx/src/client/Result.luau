@@ -132,7 +132,7 @@ function Result.open(r: any, haul: { [string]: number })
 	local go = make("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = at(X + 352, H + 4), Size = at(196, 48), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 5 }, box)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.fromRGB(116, 28, 20), ImageTransparency = 0.05, ZIndex = 5 }, go)
 	local goS = make("UIScale", { Scale = 1 }, go)
-	local goT = text({ size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 6 }, go):set("灯ノ里へ帰る")
+	local goT = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 6 }, go):set("灯ノ里へ帰る")
 	local note = text({ size = 12, align = 0, anchor = Vector2.new(0, 1), pos = at(X, H - 12), color = DIM }, box)
 	local sent, ready = false, false
 	Result.go = function()

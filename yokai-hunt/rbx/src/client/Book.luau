@@ -27,7 +27,7 @@ local count = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px
 local function button(s: string, x: number, y: number, w: number, parent: Instance, color: Color3, go: () -> ()): any
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(x), px(y)), Size = UDim2.fromOffset(px(w), px(42)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, parent)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = color, ImageTransparency = 0.05, ZIndex = 42 }, o)
-	local t = text({ size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 43 }, o):set(s)
+	local t = text({ ruby = false, size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 43 }, o):set(s)
 	o.Activated:Connect(go)
 	return { o = o, ink = ink, t = t }
 end
@@ -72,7 +72,7 @@ button("閉じる", 176 + 328, H - 52, 120, box, INK, function() Book.open(false
 -- 右上の札
 local tab = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, tab)
-text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tab):set(Hud.touch and "妖怪図鑑" or "B　妖怪図鑑")
+text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tab):set(Hud.touch and "妖怪図鑑" or "B　妖怪図鑑")
 tab.Activated:Connect(function() Book.open(true) end)
 function Book.tab(on: boolean, y: number) tab.Visible = on; tab.Position = UDim2.new(1, -px(10), 0, px(y)) end
 function Book.key() if shade.Visible then Book.open(false) elseif tab.Visible and not Hud.choosing() then Book.open(true) end end

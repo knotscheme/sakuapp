@@ -47,7 +47,7 @@ end
 local told = text({ size = 13, align = 0, lead = 1.35, wide = 150, pos = at(396, 312), color = RED }, box)
 local call = button(540, 312, 96, 40, box, function() (Note :: any).send() end)
 local callI = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.2, 1.05), ImageColor3 = RED, ZIndex = 4 }, call)
-local callT = text({ size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(240, 230, 210), z = 6 }, call):set("名を呼ぶ")
+local callT = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(240, 230, 210), z = 6 }, call):set("名を呼ぶ")
 -- 左の頁
 local head = text({ size = 16, align = 0, pos = at(114, 46) }, box)
 local left: { any } = {}
@@ -61,7 +61,7 @@ text({ size = 12, align = 0, pos = at(6, 6), color = SOFT }, back):set("手が�
 -- 閉じる
 local shut = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(10)), Size = at(104, 34), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6 }, root)
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.fromRGB(12, 11, 13), ImageTransparency = 0.1, ZIndex = 6 }, shut)
-text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(232, 226, 212), z = 7 }, shut):set(Hud.touch and "閉じる" or "Q　閉じる")
+text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(232, 226, 212), z = 7 }, shut):set(Hud.touch and "閉じる" or "Q　閉じる")
 shut.Activated:Connect(function() Note.close() end)
 
 function draw()

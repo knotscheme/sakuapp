@@ -36,7 +36,7 @@ local tell = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
 	local o = make("TextButton", { AnchorPoint = anchor, Position = at, Size = UDim2.fromOffset(px(w), px(h)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3 }, gui)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 3 }, o)
-	local t = Type.new(o, { size = px(16), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 4 }):set(s)
+	local t = Type.new(o, { ruby = false, size = px(16), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 4 }):set(s)
 	o.Activated:Connect(go)
 	return { o = o, ink = ink, t = t }
 end
