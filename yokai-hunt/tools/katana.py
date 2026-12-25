@@ -124,6 +124,7 @@ if __name__ == '__main__':
     p = build()
     print('三角形', tris(p))
     export(p, f'{ROOT}/art/mesh/katana_mumei.glb')
+    if os.environ.get('WORK'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['WORK']+'/katana.blend')
     if '--render' in sys.argv:
         e = bpy.data.objects.new('root', None); bpy.context.collection.objects.link(e)
         for o in p: o.parent = e
