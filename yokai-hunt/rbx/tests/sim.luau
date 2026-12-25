@@ -55,10 +55,11 @@ function M_.IsA(s, c) return s.ClassName == c or c == "BasePart" and PARTS[s.Cla
 function M_.SetAttribute(s, k, v) if s._attr[k] == v then return end; s._attr[k] = v; if s._asig[k] then s._asig[k].fire() end end
 function M_.GetAttribute(s, k) return s._attr[k] end
 function M_.GetAttributeChangedSignal(s, k) s._asig[k] = s._asig[k] or signal(); return s._asig[k] end
+function M_.GetPropertyChangedSignal(s, k) s._psig = rawget(s, "_psig") or {}; s._psig[k] = s._psig[k] or signal(); return s._psig[k] end
 function M_.Destroy(s) s.Parent = nil; s._dead = true end
 function M_.Clone(s)
 	local c = new(s.ClassName)
-	for k, v in s do if k ~= "_kids" and k ~= "_parent" and k ~= "_sig" and k ~= "_asig" then rawset(c, k, v) end end
+	for k, v in s do if k ~= "_kids" and k ~= "_parent" and k ~= "_sig" and k ~= "_psig" and k ~= "_asig" then rawset(c, k, v) end end
 	c._kids = {}
 	for _, k in s._kids do local q = M_.Clone(k); q.Parent = c end
 	return c
@@ -92,7 +93,7 @@ Obj.__newindex = function(o, k, v)
 	elseif k == "CFrame" and PARTS[o.ClassName] then assert(v.Position == v.Position, "NaN の位置"); rawset(o, "_cf", v)
 	elseif k == "Position" and PARTS[o.ClassName] then rawset(o, "_cf", CF.new(v))
 	elseif k == "Character" then rawset(o, k, v); if o._sig.CharacterAdded then task_.defer(o._sig.CharacterAdded.fire, v) end
-	else rawset(o, k, v) end
+	else rawset(o, k, v); local ps = rawget(o, "_psig"); if ps and ps[k] then ps[k].fire() end end
 end
 ---------------------------------------------------------------- 場
 local services = {}
@@ -301,6 +302,17 @@ if process.args[5] == "touch" then
 		end
 		walk(Hud.gui, 0, 0, W, H, nil)
 		fs.writeFile(process.args[6], serde.encode("json", out))
+	end
+	-- 絵が届かない時の代わりの描き方：長い文が切れず、戻した時に元へ戻るか
+	do
+		local Type = env.require(clientDir.Type)
+		local t = Type.new(Hud.gui, { size = 16, wide = 300, pos = rb.UDim2.new() }):set("大人の目の高さに、深いなた目が三つ。子どもの手は、届かない。")
+		Type.bad = true; t:draw(); for _, f in Type.onChange do f(true) end
+		local ok = t.h >= 16 * 1.45 * 2 and t.plain ~= nil
+		Type.bad = false; t:draw(); for _, f in Type.onChange do f(false) end
+		ok = ok and t.plain == nil and t.n > 20
+		print(ok and "○" or "✗", "絵が届かない時の表示"); if not ok then errors += 1 end
+		t:destroy()
 	end
 	-- 使っている字が、すべて焼いてあるか
 	local G = env.require(shared.Glyph).m.map; local miss = {}

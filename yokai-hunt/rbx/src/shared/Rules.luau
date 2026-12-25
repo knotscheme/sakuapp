@@ -101,6 +101,13 @@ end
 function Rules.damage(C: any, base: number, musou: boolean, weak: boolean): number
 	return math.floor(base * (musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
 end
+-- 太刀の緩急：引いて、一拍こらえ、一気に走り、重さに引かれて残る。t は動きの中の時刻、返すのは速さの倍率
+function Rules.pace(s: any, t: number): number
+	if t < s.from * 0.55 then return 1.05 end
+	if t < s.from - 0.035 then return 0.5 end
+	if t < s.to - 0.05 then return 1.7 end
+	return math.clamp(0.5 + (t - s.to) * 1.6, 0.5, 0.95)
+end
 -- 溜めた秒数 → 段（0〜3）
 function Rules.level(C: any, t: number): number
 	local n = 0

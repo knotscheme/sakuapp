@@ -26,9 +26,9 @@ C.ougi = { at = { 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 2.02 }, dmg = 
 
 -- from〜to: 刃が当たる時刻。cancel: 次の太刀へ。free: 動ける。jinki: 気の溜まり
 C.slash = {
-	slash1 = { dmg = 30, posture = 2, jinki = 1.6, from = 0.24, to = 0.47, cancel = 0.47, free = 0.66, speed = 1.70, next = "slash2" },
-	slash2 = { dmg = 32, posture = 2, jinki = 1.6, from = 0.21, to = 0.50, cancel = 0.50, free = 0.68, speed = 1.70, next = "slash3" },
-	slash3 = { dmg = 64, posture = 4, jinki = 3.2, from = 0.38, to = 0.62, cancel = 0.84, free = 0.92, speed = 1.60, next = "slash1" },
+	slash1 = { dmg = 30, posture = 2, jinki = 1.6, from = 0.24, to = 0.47, cancel = 0.51, free = 0.70, speed = 1.70, next = "slash2" },
+	slash2 = { dmg = 32, posture = 2, jinki = 1.6, from = 0.21, to = 0.50, cancel = 0.54, free = 0.72, speed = 1.70, next = "slash3" },
+	slash3 = { dmg = 64, posture = 4, jinki = 3.2, from = 0.38, to = 0.62, cancel = 0.86, free = 0.96, speed = 1.60, next = "slash1" },
 	heavy = { dmg = 125, posture = 14, jinki = 6, from = 0.96, to = 1.16, cancel = 1.45, free = 1.50, speed = 1.95, next = "slash1" },
 }
 

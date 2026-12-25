@@ -312,5 +312,21 @@ function Fx.aura(host: BasePart): ParticleEmitter
 	return e
 end
 Fx.zoom = 0
+-- 画面の重い傾き（度）。縦, 横, 回り。すぐに戻る
+Fx.tilt = Vector3.zero
+function Fx.kick(x: number, y: number, z: number) Fx.tilt += Vector3.new(x, y, z) end
+-- スマホや手元の機器を震わせる
+local pulse: { [boolean]: any } = {}
+function Fx.haptic(big: boolean)
+	pcall(function()
+		if not pulse[big] then
+			local h = Instance.new("HapticEffect") :: any
+			h.Type = big and (Enum :: any).HapticEffectType.GameplayExplosion or (Enum :: any).HapticEffectType.GameplayCollision
+			h.Parent = workspace
+			pulse[big] = h
+		end
+		pulse[big]:Play()
+	end)
+end
 function Fx.hit(k: number) Fx.shake = math.max(Fx.shake, k); Fx.zoom = math.max(Fx.zoom, k * 4.5) end
 return Fx

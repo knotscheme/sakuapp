@@ -576,6 +576,15 @@ Act.OnServerEvent:Connect(function(p, name)
 	task.delay(1.1, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
 end)
 
+-- 絵が届かなかった端末の記録（原因を調べるため、結果だけを残す）
+local told: { [Player]: number } = {}
+Act.OnServerEvent:Connect(function(p, name, s)
+	if name ~= "img" or typeof(s) ~= "string" or #s > 400 or (told[p] or 0) > 8 then return end
+	told[p] = (told[p] or 0) + 1
+	pcall(function() game:GetService("MemoryStoreService"):GetSortedMap("ImgLog"):SetAsync(os.time() .. "-" .. told[p], "v" .. game.PlaceVersion .. " " .. s, 604800) end)
+end)
+Players.PlayerRemoving:Connect(function(p) told[p] = nil end)
+
 -- 道端の物：地蔵で休む、道しるべで広場へ（試し遊び用の近道）
 Act.OnServerEvent:Connect(function(p, name, what)
 	local h, r = hunters[p], rootOf(p)

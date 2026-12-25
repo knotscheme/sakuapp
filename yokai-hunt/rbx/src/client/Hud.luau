@@ -23,12 +23,39 @@ local function make(class: string, props: { [string]: any }, parent: Instance?):
 	return o
 end
 local SHEET: { [string]: { number } } = { disc = { 0, 0, 384, 384 }, enso = { 384, 0, 384, 384 }, glow = { 768, 0, 256, 256 }, band = { 0, 400, 1024, 192 }, bar = { 0, 604, 1024, 96 }, thin = { 0, 712, 1024, 48 } }
+-- 絵が届くまでの代わり：同じ場所に、角の丸い図形で描く
+local plain: { [any]: string } = {}
+local kept: { [any]: { parts: { any }, links: { any } } } = {}
+local function sketch(o: any, n: string, bad: boolean)
+	local old = kept[o]
+	if old then
+		for _, q in old.parts do q:Destroy() end
+		for _, q in old.links do q:Disconnect() end
+	end
+	kept[o] = nil
+	o.BackgroundTransparency = 1
+	if not bad then return end
+	local round = n == "disc" or n == "enso" or n == "glow"
+	local list: { any } = { make("UICorner", { CornerRadius = UDim.new(round and 1 or 0.5, 0) }, o) }
+	local line = (n == "enso" or n == "glow") and make("UIStroke", { Thickness = n == "enso" and 2.5 or 5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o) or nil
+	if line then table.insert(list, line) end
+	if n == "band" then table.insert(list, make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.16, 0.15), NumberSequenceKeypoint.new(0.84, 0.15), NumberSequenceKeypoint.new(1, 1) }) }, o)) end
+	local function sync()
+		if line then line.Color, line.Transparency = o.ImageColor3, n == "glow" and 0.4 + 0.6 * o.ImageTransparency or o.ImageTransparency
+		else o.BackgroundColor3, o.BackgroundTransparency = o.ImageColor3, o.ImageTransparency end
+	end
+	sync()
+	kept[o] = { parts = list, links = { o:GetPropertyChangedSignal("ImageColor3"):Connect(sync), o:GetPropertyChangedSignal("ImageTransparency"):Connect(sync) } }
+end
 local function pic(n: string, props: { [string]: any }, parent: Instance?): any
 	local q = SHEET[n]
 	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. Assets.img.ui, ImageRectOffset = Vector2.new(q[1], q[2]), ImageRectSize = Vector2.new(q[3], q[4]) }, parent)
 	for k, v in props do o[k] = v end
+	plain[o] = n
+	if Type.bad then sketch(o, n, true) end
 	return o
 end
+table.insert(Type.onChange, function(bad: boolean) for o, n in plain do if o.Parent then sketch(o, n, bad) else plain[o], kept[o] = nil, nil end end end)
 local function text(o: any, parent: Instance?): any
 	o.size = px(o.size)
 	if o.wide then o.wide = px(o.wide) end

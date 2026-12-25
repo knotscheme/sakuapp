@@ -1,0 +1,75 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "fx_hit",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88673782127753"
+   }
+  },
+  {
+   "name": "fx_slash",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112220555868775"
+   }
+  },
+  {
+   "name": "p_leaf",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115105981858492"
+   }
+  },
+  {
+   "name": "p_smoke",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://137745171177310"
+   }
+  },
+  {
+   "name": "p_spark",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119689186298713"
+   }
+  },
+  {
+   "name": "type_b0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106618426284723"
+   }
+  },
+  {
+   "name": "type_b1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76363432227954"
+   }
+  },
+  {
+   "name": "type_m0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70980916493603"
+   }
+  },
+  {
+   "name": "type_m1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108142436344763"
+   }
+  },
+  {
+   "name": "ui",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82960657477158"
+   }
+  }
+ ]
+}

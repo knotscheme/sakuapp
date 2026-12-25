@@ -3,7 +3,7 @@
 local RS, Tween, Content = game:GetService("ReplicatedStorage"), game:GetService("TweenService"), game:GetService("ContentProvider")
 local Shared = RS:WaitForChild("Shared")
 local Glyph, Assets = require(Shared:WaitForChild("Glyph")), require(Shared:WaitForChild("Assets"))
-local Type = { bad = false }
+local Type = { bad = false, onChange = {} :: { (boolean) -> () } }
 local all: { any } = {}
 local PAGE = { m = "type_m", b = "type_b" }
 local NOHEAD = "、。」』）！？…ーっゃゅょ"
@@ -43,8 +43,14 @@ function T.draw(self: any)
 			self.plain = l
 		end
 		l.Text, l.TextColor3, l.TextTransparency = s, self.col, 1 - self.alpha
-		self.w = o.wide or (utf8.len(s) or 1) * z
-		self.f.Size = UDim2.fromOffset(self.w, z * 1.5 * (1 + select(2, string.gsub(s, "\n", ""))))
+		local rows, long = 0, 0 -- 折り返した後の行数ぶん、高さを取る
+		for _, part in string.split(s, "\n") do
+			local wide = (utf8.len(part) or 1) * z * 1.02
+			long = math.max(long, wide)
+			rows += o.wide and math.max(1, math.ceil(wide / (o.wide - z))) or 1
+		end
+		self.w, self.h = o.wide or long, z * 1.45 * rows
+		self.f.Size = UDim2.fromOffset(self.w, self.h)
 		for _, g in self.pool do g.Visible = false end
 		return
 	end
@@ -66,6 +72,7 @@ function T.draw(self: any)
 	end
 	local w, lh = 0, z * (o.lead or 1.42)
 	for _, l in lines do w = math.max(w, l.w) end
+	if self.plain then self.plain:Destroy(); self.plain = nil end
 	self.w, self.h = w, lh * #lines
 	self.f.Size = UDim2.fromOffset(o.wide or w, self.h)
 	local n, box, cell = 0, z * F.cell / F.size, F.cell
@@ -113,12 +120,27 @@ function T.destroy(self: any)
 	if i then table.remove(all, i) end
 	self.f:Destroy()
 end
--- 字の絵が届かない時は、標準の文字に切り替える
+-- 絵が届かない時は標準の文字と図形に切り替え、届くまで取り直す
+Type.report = nil :: ((string) -> ())?
 task.spawn(function()
-	local list = {}
-	for k, id in Assets.img do if string.sub(k, 1, 4) == "type" then table.insert(list, "rbxassetid://" .. id) end end
-	local fail = 0
-	Content:PreloadAsync(list, function(_, st) if st == Enum.AssetFetchStatus.Failure or st == Enum.AssetFetchStatus.TimedOut then fail += 1 end end)
-	if fail > 0 then Type.bad = true; for _, t in all do t:draw() end end
+	local names, need = {}, {}
+	for k, id in Assets.img do names["rbxassetid://" .. id] = k; if string.sub(k, 1, 4) == "type" or k == "ui" then table.insert(need, "rbxassetid://" .. id) end end
+	for try = 1, 40 do
+		local bad = {}
+		pcall(function()
+			Content:PreloadAsync(need, function(id, st)
+				if st == Enum.AssetFetchStatus.Failure or st == Enum.AssetFetchStatus.TimedOut then table.insert(bad, (names[id] or id) .. "=" .. st.Name) end
+			end)
+		end)
+		local now = #bad > 0
+		if now ~= Type.bad then
+			Type.bad = now
+			for _, t in all do t:draw() end
+			for _, f in Type.onChange do f(now) end
+		end
+		if Type.report and (now or try > 1) then Type.report(try .. ":" .. table.concat(bad, ",")) end
+		if not now then return end
+		task.wait(math.min(20, 3 + try))
+	end
 end)
 return Type

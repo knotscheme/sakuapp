@@ -47,4 +47,6 @@ if __name__ == '__main__':
         if c in ('leaves', 'hito'): p['AlphaMode'] = 'Transparency'
         ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
     json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
+    # 画面と効果の絵は、部品としても入れておく。番号だけだと、公開の時に「このゲームが使う絵」と数えられない
+    json.dump({'className': 'Folder', 'children': [{'name': n(k), 'className': 'Decal', 'properties': {'Texture': f'rbxassetid://{v["id"]}'}} for k, v in sorted(ids.items()) if k.startswith('ui/')]}, open(f'{ROOT}/rbx/src/images.model.json', 'w'), indent=1)
     json.dump({'className': 'Folder', 'children': ch}, open(f'{ROOT}/rbx/src/skins.model.json', 'w'), indent=1); print('模型', g('.glb'), '質感', len(ch))
