@@ -71,7 +71,7 @@ for m, ps in g.items():
         bm.to_mesh(d); bm.free(); n = f'Dum{m.capitalize()}{side}'; q = bpy.data.objects.new(f'{n}__{m}', d); bpy.context.scene.collection.objects.link(q); K[n] = q
     bpy.data.objects.remove(o)
 new = [K[k] for k in K if k not in base]; print([(o.name, tris([o])) for o in new]); assert max(tris([o]) for o in new) < 19900
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in new]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/dummy.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+bpy.ops.object.select_all(action='DESELECT'); [(o.select_set(True), setattr(o.data, 'name', o.name)) for o in new]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/dummy.glb', use_selection=True, export_image_format='NONE', export_animations=False)
 BH = {o.name: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for o in new}
 open(f'{ROOT}/rbx/src/shared/Dummy.luau', 'w').write('-- tools/rbx_dummy.py が作る。試し斬りの藁人形。名の終わりが T の物は、袈裟に割れて落ちる上半分\nreturn { mesh = {\n'+''.join(f'{n.split("__")[0]} = {{ "{n.split("__")[1]}", '+', '.join(f'{v:.4f}' for v in (*c, *s))+' },\n' for n, (c, s) in BH.items())+'} }\n')
 if LOOK:
