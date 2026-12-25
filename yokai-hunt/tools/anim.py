@@ -51,14 +51,15 @@ def twist(M, ax):
 # 鞘の置き方（腰の座標, 腰の付け根から）：口の位置, 鞘尻への向き, 刃の傾き（0=上, 90=外）。休み → 手を掛けた時 → 抜き切る時
 SAYA = dict(rest=((62, -84, 22), (.40, .85, -.43), 8), ready=((66, -91, 21), (.62, .66, -.25), 90), out=((116, -62, 20), (.74, .20, -.42), 110))
 PXM = 905/1.70; SR = .36**2/(2*.018)+.009; SC = A([.018-SR, 0, .36])*PXM; GRIP = A([0, 0, -.066])*PXM; OUT = .68/SR      # 反りの円の半径と中心, 柄を握る所, 抜き切る角度
-REST = dict(two=0., pin=0., u=0., rdy=0., hold=1., lw=0.)      # pin 刀が鞘にある / u 抜いた割合 / rdy 鞘を起こす / hold 利き手が柄を握る / lw 左手が鞘を握る
+REST = dict(two=0., pin=0., u=0., rdy=0., hold=1., lw=0., drag=0., bump=0., plant=0.)      # pin 刀が鞘にある / u 抜いた割合 / rdy 鞘を起こす / hold 利き手が柄を握る / lw 左手が鞘を握る / drag 先端を地面に預けて引きずる / bump 先端の跳ね / plant 先端を置いた場所から動かさない
 
 
 class Rig:
     def __init__(s, who):
         s.who = who; s.B = SK[who]['bones']; s.names = list(s.B); s.par = {n: b[0] for n, b in s.B.items()}; s.j = {n: A(b[1], float) for n, b in s.B.items()}
         s.side = -1 if who == 'hero' else 1       # 武器を持つ手
-        s.hk = [n for n in s.names if n.startswith('Hk')]; s.gap = 60 if who == 'hero' else 95; s.tip = 7. if who == 'hero' else 5.; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
+        s.hk = [n for n in s.names if n.startswith('Hk')]; s.gap = 60 if who == 'hero' else 95; s.wlen, s.wr = (385, 0) if who == 'hero' else (612, 38);      # 武器の先までの長さと、先の太さ
+        s.tip = 7. if who == 'hero' else 5.; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
         s.body = (112, 112, 0, -4) if who == 'hero' else (138, 124, 0, -4)      # 手が入ってはいけない胴の楕円（左右, 前後, 中心）
         p0, p1 = np.meshgrid(np.radians(np.arange(0, 360, 9)), np.radians(np.arange(0, 360, 15)), indexing='ij'); s.grid = p0.ravel(), p1.ravel()
         for k in 'LR':
@@ -196,6 +197,11 @@ class Rig:
             if np.linalg.norm(G-G0) < .5: break
         return G
 
+    def ground(s, q):
+        """引きずっている間は、先端が地面に触れる向きにする"""
+        w = q.get('drag', 0.)
+        if w > .001: d = nz(A(q['dir'], float)); z = np.clip((s.wr+q.get('bump', 0.)-q['grip'][2])/s.wlen, -.97, .5); h = nz(d*[1, 1, 0])*np.sqrt(1-z*z); q['dir'] = nz(mixv(d, h+Z3*z, w))
+
     def rest_pose(s, p):
         """止まった姿勢の持ち方を、落ち着くまで直しておく"""
         S = [dict(p) for _ in range(3)]; s.bake(S, False, 1., 12); return {k: v for k, v in S[1].items() if k[:2] not in ('hv', 'el')}
@@ -216,13 +222,13 @@ class Rig:
     def bake(s, S, loop=False, sig=1.3, rounds=9):
         """動き全体を通して、武器の位置と向きを人の可動域に収め、手首と肘の向きを姿勢に書き込む"""
         from scipy.ndimage import gaussian_filter1d as gs
-        mode = 'wrap' if loop else 'nearest'; mk = 'L' if s.side > 0 else 'R'; n = len(S); ln = 385 if s.who == 'hero' else 440; w_ = max(sig, 1.6)
+        mode = 'wrap' if loop else 'nearest'; mk = 'L' if s.side > 0 else 'R'; n = len(S); ln = s.wlen; lo = 9+s.wr*.8; w_ = max(sig, 1.6)
         s.shoulders(S, mode); free = A([1-q.get('pin', 0.) for q in S]); fr = np.sqrt(np.clip(free, 0, 1))*(free > .001)      # 鞘にある間の刀は動かさない
         for r in range(rounds):
             for q in S:
                 if q.get('pin', 0) > .999: q['grip'], q['dir'], _ = s.sword(q)
             dG = A([(s.push(q)-q['grip'])*a if a > 0 else np.zeros(3) for q, a in zip(S, fr)]); dG = gs(dG, w_, axis=0, mode=mode)*(fr > 0)[:, None]
-            for q, a in zip(S, dG): q['grip'] = q['grip']+a; q['dir'] = nz(q['dir'])
+            for q, a in zip(S, dG): q['grip'] = q['grip']+a; q['dir'] = nz(q['dir']); s.ground(q)
             rot = np.zeros((n, 3)); mv = np.zeros((n, 3)); worst = 0
             for k in 'LR':
                 idx = [i for i in range(n) if s.tgt(S[i], k)[2] > .004]
@@ -235,9 +241,9 @@ class Rig:
                         x = max(v['dev']-37, 0)+min(v['dev']+34, 0); t = np.sign(v['tw'])*max(abs(v['tw'])-94, 0); rot[i] += w*(nz(np.cross(v['fa'], d))*np.radians(x)-v['fa']*np.radians(t)*.7); mv[i] += v['pull']*w*.5; worst = max(worst, abs(x)*w, abs(t)*w)
             for i, q in enumerate(S):      # 先端を地面に埋めない
                 z = q['grip'][2]+q['dir'][2]*ln
-                if z < 9 and fr[i] > 0: a = np.arcsin(np.clip((9-q['grip'][2])/ln, -1, 1))-np.arcsin(np.clip(q['dir'][2], -1, 1)); rot[i] += nz(np.cross(q['dir'], Z3))*min(a, .6)*1.3; worst = max(worst, 9-z)
+                if z < lo and fr[i] > 0 and q.get('drag', 0) < .9: a = np.arcsin(np.clip((lo-q['grip'][2])/ln, -1, 1))-np.arcsin(np.clip(q['dir'][2], -1, 1)); rot[i] += nz(np.cross(q['dir'], Z3))*min(a, .6)*1.3; worst = max(worst, lo-z)
             if worst < 2 or r == rounds-1: break
             rot, mv = gs(rot, w_, axis=0, mode=mode), gs(mv, w_, axis=0, mode=mode)
-            rot, mv = rot*(fr > 0)[:, None], mv*(fr > 0)[:, None]
+            rot, mv = rot*((fr > 0)*A([1-q.get('plant', 0.) for q in S]))[:, None], mv*(fr > 0)[:, None]
             for q, a, b in zip(S, rot, mv): t = np.linalg.norm(a); q['dir'] = nz(axis(a/(t+1e-9), min(t, .5)) @ q['dir']); q['grip'] = q['grip']+b
         return S
