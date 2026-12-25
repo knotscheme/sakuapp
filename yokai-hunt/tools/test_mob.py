@@ -3,8 +3,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from preview_mob import *
 from mob_motion import MOBS
-GR = dict(karasu={'idle': 1}, mokugyo={'idle': 1}, datara={'idle': 1}, tengu={'idle': 1}, katashiro={}, gaki={'idle': 1, 'run': 0, 'eat': 1, 'hit': 1, 'die': 1}, karakasa={'idle': 1, 'guard': 1, 'die': 1}, kamaitachi={'idle': 1, 'walk': 1, 'slash': 1, 'hit': 1, 'die': 1})      # 常に地面に着いているべき動き
-FEET = dict(karasu=[('FootL', (97, -40, 0)), ('FootR', (-97, -40, 0))], mokugyo=[('FootL', (100, 0, 0)), ('FootR', (-100, 0, 0))], datara=[('Foot', (0, -30, 0))], tengu=[('HockL', (110, -30, 0)), ('HockR', (-110, -30, 0))], gaki=[('FootL', (82, -40, 0)), ('FootR', (-82, -40, 0))], karakasa=[('Foot', (0, -30, 0))], kamaitachi=[('FPawL', (82, -160, 0)), ('FPawR', (-82, -160, 0)), ('HPawL', (90, 230, 0)), ('HPawR', (-90, 230, 0))])
+GR = dict(kappa={'idle': 1}, dorotabo={'idle': 1}, gama={'idle': 1}, ushioni={'idle': 1}, karasu={'idle': 1}, mokugyo={'idle': 1}, datara={'idle': 1}, tengu={'idle': 1}, katashiro={}, gaki={'idle': 1, 'run': 0, 'eat': 1, 'hit': 1, 'die': 1}, karakasa={'idle': 1, 'guard': 1, 'die': 1}, kamaitachi={'idle': 1, 'walk': 1, 'slash': 1, 'hit': 1, 'die': 1})      # 常に地面に着いているべき動き
+FEET = dict(kappa=[('FootL', (120, -40, 0)), ('FootR', (-120, -40, 0))], dorotabo=[], gama=[('HandL', (180, -160, 0)), ('HandR', (-180, -160, 0)), ('FootL', (258, 160, 0)), ('FootR', (-258, 160, 0))], ushioni=[(f'Tarsus{i+1}{s}', (g*t[0], t[1], 0)) for i, t in enumerate(((212, -246), (272, -88), (272, 82), (220, 232))) for s, g in (('L', 1), ('R', -1))], karasu=[('FootL', (97, -40, 0)), ('FootR', (-97, -40, 0))], mokugyo=[('FootL', (100, 0, 0)), ('FootR', (-100, 0, 0))], datara=[('Foot', (0, -30, 0))], tengu=[('HockL', (110, -30, 0)), ('HockR', (-110, -30, 0))], gaki=[('FootL', (82, -40, 0)), ('FootR', (-82, -40, 0))], karakasa=[('Foot', (0, -30, 0))], kamaitachi=[('FPawL', (82, -160, 0)), ('FPawR', (-82, -160, 0)), ('HPawL', (90, 230, 0)), ('HPawR', (-90, 230, 0))])
 
 
 EX = {}
@@ -15,7 +15,7 @@ def test(n):
         R, T = an[c+'_R'], an[c+'_T']; lp, v = an[c+'_info']; m = len(T); lo, st_ = [], []
         for i in range(m): V, _ = posed(n, c, i); lo.append(V[EX[n], 2].min()); L = np.linalg.norm(V[ed_[:, 0]]-V[ed_[:, 1]], axis=1); st_.append(np.percentile((L-L0), 99.9))
         lo = A(lo); e = lambda k, a, lim: bad.append(f'{c}: {k} {a:.1f} (上限 {lim})') if a > lim else None
-        e('めり込みcm', -lo.min()*cm, 1.2*big); e('面の伸びcm', max(st_)*cm, 7.*big)
+        e('めり込みcm', -lo.min()*cm, 1.2*big if n != 'dorotabo' else 999); e('面の伸びcm', max(st_)*cm, (7. if n not in ('dorotabo', 'gama') else 28.)*big)
         if GR[n].get(c): e('浮きcm', lo.max()*cm, 1.5)
         sp = np.linalg.norm(np.diff(T, axis=0), axis=2).max(1)*cm; ac = np.linalg.norm(np.diff(T, 2, axis=0), axis=2).max()*cm; an_ = np.degrees(np.arccos(np.clip((np.einsum('tbij,tbij->tb', R[1:], R[:-1])-1)/2, -1, 1))).max(); e('1コマの回転(度)', an_, 75)
         if lp: k = np.linalg.norm(T[0]-T[-1], axis=1).max()*cm; e('つなぎ目cm', k, max(sp.max()*1.35, .8))

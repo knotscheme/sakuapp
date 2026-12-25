@@ -34,7 +34,7 @@ class Mob:
                 if hand: T = P[p]+D[p] @ (j[c]+g[:3]-j[p]) if ch+'b' in s.opt else j[c]+g[:3]+q.get('move', np.zeros(3))*0; Fr = D[a]
                 else:
                     R = eul((g[3], 0, 0)); yw = q.get('yaw', np.zeros(1))[0]; Y = eul((0, 0, yw)); t0 = Y @ (j[c]+g[:3]); R = Y @ R; lo = min((R @ (A(v, float)))[2] for v in pts); t0[2] = max(t0[2], -lo+.5); T1 = P[p]+D[p] @ (j[c]+g[:3]-j[p]-(A([0, q['move'][1], 0]) if 'far' in q else 0)); T = t0*(1-air)+T1*air; Fr = D[p]
-                T = W0*(1-w)+T*w; pv = Fr @ A(pole, float); pv = A(pole, float) if hand else np.cross(Fr[:, 0], nz(T-P[a]))*pole[1]; K, Wr = ik(P[a], T, l1, l2, pv)
+                T = W0*(1-w)+T*w; pv = Fr @ A(pole, float); pv = A(pole, float) if hand else Fr @ A(pole, float) if pole[2] else np.cross(Fr[:, 0], nz(T-P[a]))*pole[1]; K, Wr = ik(P[a], T, l1, l2, pv)
                 n0 = nz(np.cross(j[b]-j[a], j[c]-j[b])); n1 = np.cross(K-P[a], Wr-K); n1 = nz(n1) if np.linalg.norm(n1) > l1*l2*.02 else nz(np.cross(pv, Wr-K))*(1 if np.cross(A(pole, float), j[c]-j[b]) @ n0 > 0 else -1)
                 D[a] = frame(K-P[a], n1) @ frame(j[b]-j[a], n0).T; D[b] = frame(Wr-K, n1) @ frame(j[c]-j[b], n0).T; P[b], P[c] = K, Wr
                 if hand: D[c] = D[b] @ (eul(q[c]) if c in q else np.eye(3))
@@ -68,7 +68,10 @@ class Mob:
         for r in range(3 if loop else 1):
             if not loop: [s.solve(Q[0], so) for _ in range(45)]      # 揺れが落ち着いた所から始める
             for i, q in enumerate(Q): out[i] = s.solve(q, so)
-        for i, (D, P) in enumerate(out): m = s.skin(D, P)[:, 2].min(); lift[i] = -m*gr[i] if m > 0 else -m
+        sink = 'sink' in Q[0]      # 地面の下へ潜る動き
+        for i, (D, P) in enumerate(out):
+            if sink: continue
+            m = s.skin(D, P)[:, 2].min(); lift[i] = -m*gr[i] if m > 0 else -m
         from scipy.ndimage import gaussian_filter1d as gs, maximum_filter1d as mf
         md = 'wrap' if loop else 'nearest'; sm = gs(lift, 1.2, mode=md); lift = np.maximum(sm, lift*(lift > 1.5)) if not gr.any() else np.where(lift > sm, lift, np.where(gr > .99, lift, sm*.5+lift*.5))
         R = np.stack([[D[k] for k in s.names] for D, _ in out]); T = np.stack([[P[k]+[0, 0, l] for k in s.names] for (_, P), l in zip(out, lift)]); return R, T
@@ -230,6 +233,7 @@ def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 
 
 def build(n):
+    if n not in SPEC: from ch3_motion import SPEC3; SPEC.update(SPEC3)
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     M = Mob(n); base, C = SPEC[n](); out = {}
     for c, v in C.items():
