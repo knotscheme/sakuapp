@@ -66,5 +66,7 @@ C.mobs = {
 			{ clip = "whirl", speed = 1.1, lock = 0.5, stop = 2.0, range = { 2.2, 8 }, v = 8.6, delay = 0.56, dur = 0.62, w = 2, hits = { { kind = "body", from = 0.62, to = 1.24, r = 1.5, dmg = 26 } } },
 		} },
 }
+-- 村の門：集まれる人数、待つ秒数、門からの距離(m)
+C.village = { party = 4, wait = 20, near = 13 }
 C.drops = { { "赤鬼の角", 1 }, { "鉄錆の鋲", 3 }, { "煤けた野良着の切れ端", 2 } }
 return C

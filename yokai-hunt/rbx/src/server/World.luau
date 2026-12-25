@@ -2,7 +2,7 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
-local C, A, Assets, Path = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path)
+local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
 local M = C.M
 local World = {}
 
@@ -41,10 +41,11 @@ local function block(parent: Instance, cf: CFrame, size: Vector3, name: string):
 	return p
 end
 
-function World.build()
+function World.build(mode: string)
+	local town = mode == "village"
 	local models = Instance.new("Folder")
 	models.Name = "Models"
-	for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
+	for _, n in town and { "hero", "tomori", "rokurota", "hatsu" } or { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 		local m = load(Assets.models[n], n)
 		if m then
 			local extra = m:FindFirstChild("InitialPoses", true) -- 読み込みの控え。使わないので送らない
@@ -64,7 +65,8 @@ function World.build()
 	local kit: { [string]: MeshPart } = {}
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
-	for _, name in { "arena", "path" } do
+	if town then for k, v in V.mesh do mesh[k] = v end end
+	for _, name in town and { "arena", "path", "village" } or { "arena", "path" } do
 		local arena = load(Assets.models[name], name)
 		if not arena then continue end
 		for _, p in arena:GetDescendants() do
@@ -72,8 +74,9 @@ function World.build()
 				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
 				if n and mesh[n] then
 					skin(p, mesh[n][1])
+					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "Hito0" and n ~= "Hito1"
+					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
 					kit[n] = p
 				end
@@ -82,7 +85,7 @@ function World.build()
 	end
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS
@@ -93,11 +96,11 @@ function World.build()
 	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
 	-- 読み込んだ模型は前後が逆（glTF は前=+Z）なので、半回転させて合わせる
 	local flip = CFrame.Angles(0, math.pi, 0)
-	local list = table.clone(A.list) :: any
-	for _, l in Path.list do table.insert(list, l) end
+	local list = town and V.list or table.clone(A.list) :: any
+	if not town then for _, l in Path.list do table.insert(list, l) end end
 	for _, l in list do
 		local cf = CFrame.new(at(l[2], l[3], l[4])) * CFrame.Angles(0, math.rad(l[5]), 0) * CFrame.Angles(-math.rad(l[6]), 0, 0)
-		for _, n in { l[1], pair[l[1]] } do
+		for _, n in town and (V.set :: any)[l[1]] or { l[1], pair[l[1]] } do
 			local src, b = kit[n], mesh[n]
 			if src then
 				local p = src:Clone()
@@ -110,10 +113,20 @@ function World.build()
 		if string.find(l[1], "^Stump") and l[1] ~= "StumpBig" then
 			block(map, cf * CFrame.new(0, 0.7, 0), Vector3.new(1.9, 2.2, 1.9), "Block")
 		end
-		local b = solid[l[1]]
+		local b = not town and solid[l[1]]
 		if b then block(map, cf * CFrame.new(0, b[2] * M / 2, 0), Vector3.new(b[1], b[2], b[3]) * M, "Block") end
 	end
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
+	if town then
+		for _, b in V.solid do block(map, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, b[6] > 2.5 and "House" or "Block") end
+		local air = Instance.new("Atmosphere") -- 里の霧。森より少し薄く、灯りが遠くまで見える
+		air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = 0.44, 0.0, Color3.fromRGB(150, 162, 164), Color3.fromRGB(84, 92, 98), 0, 2.8
+		air.Parent = Lighting
+		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 17.75, 0.7, Color3.fromRGB(40, 46, 52), Color3.fromRGB(62, 72, 80)
+		map:SetAttribute("N", #map:GetDescendants())
+		map.Parent = workspace
+		return
+	end
 	block(map, CFrame.new(at(0, -112, 0)) - Vector3.new(0, 2, 0), Vector3.new(230, 4, 130 * M), "Floor")
 	local h, s = A.house, A.stump
 	block(map, CFrame.new(at(h[1], h[2], 0)) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.new(0, 5, 0), Vector3.new(5.6, 0, 3.7) * M + Vector3.new(0, 14, 0), "House")

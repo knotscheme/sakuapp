@@ -14,7 +14,10 @@ white = lambda a: np.ones(a.shape+(3,))
 src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau'])
 kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 0x30fc])
 chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
+def lacks(font, cs):      # 書体に無い字は「☒」になる。その形と同じ字を探す
+    ft = ImageFont.truetype(f'{F}/{font}', 40); pic = lambda c: bytes(ft.getmask(c)); no = pic(chr(0xFFFF)); return [c for c in cs if pic(c) == no]
 def bake(name, font, size, cell, cs):
+    assert not lacks(font, cs), f'書体に無い字: {lacks(font, cs)}'
     ft = ImageFont.truetype(f'{F}/{font}', size); n = 1024//cell; out = {}; pages = []
     for i, c in enumerate(cs):
         p, k = divmod(i, n*n)
@@ -23,6 +26,7 @@ def bake(name, font, size, cell, cs):
     for p, im in enumerate(pages):
         a = np.asarray(im).astype(np.float32)/255; sh = np.clip(cv2.GaussianBlur(a, (0, 0), size/22)*1.5, 0, 1)*.62; al = a+(1-a)*sh
         save(f'{name}{p}', np.repeat((a/np.maximum(al, 1e-3))[..., None], 3, 2), al) # 白い字に、暗いにじみを一緒に焼く
+        if name == 'type_m': save(f'type_p{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
 big = sorted(set('禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち0123456789'))

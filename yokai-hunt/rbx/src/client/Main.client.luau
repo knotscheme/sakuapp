@@ -21,7 +21,7 @@ local waited = 0
 while waited < 40 do
 	local n, all = #models:GetDescendants() + #map:GetDescendants(), models:GetAttribute("N") and map:GetAttribute("N") and models:GetAttribute("N") + map:GetAttribute("N")
 	if all and n >= all then break end
-	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "霧竹の森へ向かっています")
+	Hud.loading(0.15 + 0.35 * (all and n / all or 0), State:GetAttribute("Mode") == "village" and "灯ノ里へ向かっています" or "霧竹の森へ向かっています")
 	waited += task.wait(0.1)
 end
 -- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）
@@ -33,6 +33,8 @@ task.spawn(function() pcall(function() game:GetService("ContentProvider"):Preloa
 while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / #list, "絵を読み込んでいます"); task.wait(0.1) end
 Hud.loading(0.97, "霧の中へ……")
 require(script.Parent:WaitForChild("Type")).report = function(s: string) Act:FireServer("img", s) end
+Hud.speak = function(n) Fx.voice(n) end
+if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
 local ground = function(r: BasePart): CFrame return r.CFrame * CFrame.new(0, -2.8, 0) end
@@ -246,6 +248,7 @@ UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA then used = false end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
+	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
 	local k = KEYS[i.KeyCode]
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then k = "attack" elseif i.UserInputType == Enum.UserInputType.MouseButton2 then k = "heavy" elseif i.UserInputType == Enum.UserInputType.MouseButton3 then k = "lock" end
 	if k and Hud.press[k] then Hud.press[k](true) end
@@ -889,7 +892,7 @@ local function camera(r: BasePart, dt: number)
 	fov += ((musou() and 72 or aim and 64 or 66) - 13 * wind - fov) * math.min(1, dt * 5)
 	if wind >= 1 then Fx.shake = math.max(Fx.shake, 0.22) end
 	cam.FieldOfView = fov - Fx.zoom -- 当てた瞬間に、画面がぐっと寄る
-	if UIS.MouseEnabled and not Hud.touch then UIS.MouseBehavior, UIS.MouseIconEnabled = Enum.MouseBehavior.LockCenter, false end
+	if UIS.MouseEnabled and not Hud.touch then local on = Hud.choosing(); UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on end
 	local v, on = cam:WorldToViewportPoint(chest)
 	Hud.mark(aim and on and (ph == "fight" or ph == "path") and Vector2.new(v.X, v.Y) or nil)
 end
@@ -899,14 +902,14 @@ local explore: (BasePart) -> (), cull: (BasePart, number) -> ()
 local MARK = { low = "腰ほどの低い所に、小さななた目が三つ。子どもの手が、届く高さだ。", high = "大人の目の高さに、深いなた目が三つ。子どもの手は、届かない。", none = "印はない。竹の肌が、濡れているだけだ。" }
 local LOOK: { any } = {
 	{ -1.9, -157.5, "近道の札を読む", function() Act:FireServer("look", "skip") end, "start" },
-	{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Hud.paper("おとうが\nまよわないように", "子どもの字。低い机で書いたのか、紙の下の方だけが、こすれて汚れている。\n道の印は、この子が付けたのか。背は、大人の腰ほど。") end },
+	{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end },
 	{ -7.2, -109.6, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。", "傷と水が、元に戻った。" }) end },
 	{ 1.6, -137.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
 	{ 1.6, -48.3, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
 	{ -5.4, -55.2, "斧を調べる", function() Hud.say({ "刃こぼれのない、手入れされた斧。柄は、右手の形に減っている。" }) end },
 	{ 5.9, -60.6, "斧を調べる", function() Hud.say({ "ほかの二本より、柄が太い。左手の形に、深く減っている。", "柄の端に、小さな手で彫った線が、五本。" }) end },
 	{ -3.4, -69.6, "斧を調べる", function() Hud.say({ "柄に、村の焼き印。右手の形に減っている。" }) end },
-	{ -8.6, -61, "書き付けを読む", function() Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。誰に渡すのか、名の所だけが、墨で塗りつぶされている。") end },
+	{ -8.6, -61, "書き付けを読む", function() Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
 }
 for i, q in Path.marks do table.insert(LOOK, { q[1] * 0.93, -104 + (q[2] + 104) * 0.93, "竹の印を調べる", function() st.seen = st.seen or {}; st.seen[i] = true; Hud.say({ (MARK :: any)[State:GetAttribute("Mark" .. i) or "none"] }) end, "fork" }) end
 local function sheet(x: number, y: number, z: number) -- 落ちている紙。かすかに光る
@@ -939,11 +942,11 @@ for i, q in Path.marks do flags[i] = Hud.flag(Vector3.new(-q[1] * M, 2.35 * M, q
 local TAG: any = { low = { "低い印", Color3.fromRGB(255, 214, 130) }, high = { "高い印", Color3.fromRGB(190, 196, 200) }, none = { "印なし", Color3.fromRGB(150, 156, 160) } }
 local function forkGuide()
 	local on = phase() == "path" and State:GetAttribute("Step") == "fork" and not foe
-	noteFlag.set(on and not st.note and "◇ 紙" or nil)
+	noteFlag.set(on and not st.note and "紙" or nil)
 	local n = 0
 	for i, f in flags do
 		local k = TAG[State:GetAttribute("Mark" .. i) or "none"] or TAG.none
-		if st.seen and st.seen[i] then n += 1; f.set(on and k[1] or nil, k[2]) else f.set(on and "◇ 調べる" or nil) end
+		if st.seen and st.seen[i] then n += 1; f.set(on and k[1] or nil, k[2]) else f.set(on and "調べる" or nil) end
 	end
 	if not on then return end
 	local head = "迷い竹　" .. (State:GetAttribute("Fork") or 1) .. " / 3"
@@ -968,6 +971,12 @@ for _, l in Path.list do -- 石灯籠に火を入れる。分かれ道の三つ�
 end
 Hud.press.look = function(d) if d then if Hud.reading() then Hud.paper(nil) elseif spotted then spotted[4]() end end end
 KEYS[Enum.KeyCode.Q] = "look"
+KEYS[Enum.KeyCode.H] = "home"
+Hud.press.home = function(d)
+	if not d or fighting() or phase() == "intro" or phase() == "win" or Hud.choosing() then return end
+	Hud.menu("里へ帰る", "ここまでの道のりは、はじめからになる", { { "このまま進む", function() end }, { "灯ノ里へ帰る", function() Act:FireServer("home") end } })
+end
+me:GetAttributeChangedSignal("Going"):Connect(function() if me:GetAttribute("Going") then Hud.tip(""); Hud.veil(0, 1.2) else Hud.veil(1, 0.8) end end)
 KEYS[Enum.KeyCode.DPadDown] = "look"
 function explore(r: BasePart)
 	local best, bd = nil, 2.1
@@ -1129,6 +1138,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			explore(r)
 		else Hud.guide(nil); Hud.look(nil); forkGuide() end
 		Hud.peace(not (fighting() or phase() == "purge"))
+		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
 		cull(r, dt)
 	end
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける

@@ -18,8 +18,14 @@ State:SetAttribute("Phase", "loading")
 State.Parent = RS
 net.Parent = RS
 
-local World = require(script.Parent.World)
-World.build()
+-- 専用サーバー（村の門から開いた物）なら狩り、みんなのサーバーなら村
+local hunting = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+State:SetAttribute("Mode", hunting and "hunt" or "village")
+local World, Travel, Body = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body)
+World.build(hunting and "hunt" or "village")
+Travel.tell = function(p, s) Fx:FireClient(p, "tell", s) end
+Travel.watch()
+if not hunting then require(script.Parent.Village)(Act, Fx, State, World) return end
 local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter)
 local motion = {}
 for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do motion[n] = require(Shared.Motion.oni[n]) end
@@ -44,26 +50,9 @@ local function rootOf(p: Player): BasePart?
 	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 local function spawnAt(p: Player)
-	if p.Character then p.Character:Destroy() end
-	local m = Instance.new("Model")
-	m.Name = p.Name
-	local r = Instance.new("Part")
-	r.Name, r.Size, r.Transparency, r.CanCollide, r.TopSurface = "HumanoidRootPart", Vector3.new(1.7, 2.8, 1.4), 1, true, Enum.SurfaceType.Smooth
-	r.CustomPhysicalProperties = PhysicalProperties.new(1.2, 0.2, 0, 100, 1)
-	local h = Instance.new("Humanoid")
-	h.RigType, h.HipHeight, h.RequiresNeck, h.BreakJointsOnDeath = Enum.HumanoidRigType.R15, 1.4, false, false
-	h.UseJumpPower, h.JumpPower, h.AutoJumpEnabled, h.DisplayDistanceType, h.WalkSpeed = true, 0, false, Enum.HumanoidDisplayDistanceType.None, C.player.walk * M
-	r.Parent, h.Parent = m, m
-	m.PrimaryPart = r
 	local sx, sy = C.entry.x, C.entry.y
 	if State:GetAttribute("Phase") == "path" then sx, sy = Chapter.spot() end
-	m:PivotTo(CFrame.new(World.at(sx + rng:NextNumber(-0.7, 0.7), sy + rng:NextNumber(-1.5, 0.5), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, math.pi, 0))
-	p:SetAttribute("Clip", nil)
-	p:SetAttribute("Drawn", false)
-	p.Character = m
-	m.Parent = workspace
-	r.Anchored = not hunters[p].ready -- 画面の準備ができるまでは動かない
-	if not r.Anchored then pcall(function() r:SetNetworkOwner(p) end) end
+	Body(p, CFrame.new(World.at(sx + rng:NextNumber(-0.7, 0.7), sy + rng:NextNumber(-1.5, 0.5), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, math.pi, 0), hunters[p].ready)
 end
 local function refresh(p: Player)
 	local h = hunters[p]
@@ -562,7 +551,14 @@ function setPhase(ph: string)
 			local x, z = where()
 			Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 		end
-		task.delay(ph == "win" and 16 or 7, function() if fightId == id then setPhase(ph == "win" and "path" or "wait") end end)
+		task.delay(ph == "win" and 16 or 7, function()
+			if fightId ~= id then return end
+			if ph == "lose" then setPhase("wait") return end
+			local list = {}
+			for p in hunters do table.insert(list, p) end
+			if #list > 0 and Travel.home(list, "yakusoku") then task.wait(45) end -- 灯ノ里へ帰る。残ってしまった時だけ、道の始めへ
+			if fightId == id then setPhase("path") end
+		end)
 	end
 end
 -- 祓い：全員が最後の一太刀を振る
@@ -584,6 +580,13 @@ Act.OnServerEvent:Connect(function(p, name, s)
 	pcall(function() game:GetService("MemoryStoreService"):GetSortedMap("ImgLog"):SetAsync(os.time() .. "-" .. told[p], "v" .. game.PlaceVersion .. " " .. s, 604800) end)
 end)
 Players.PlayerRemoving:Connect(function(p) told[p] = nil end)
+
+-- 途中で灯ノ里へ帰る
+Act.OnServerEvent:Connect(function(p, name)
+	local h = hunters[p]
+	if name ~= "home" or not h or not h.ready or p:GetAttribute("Going") then return end
+	Travel.home({ p })
+end)
 
 -- 道端の物：地蔵で休む、道しるべで広場へ（試し遊び用の近道）
 Act.OnServerEvent:Connect(function(p, name, what)

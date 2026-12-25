@@ -13,6 +13,7 @@ function Type.has(s: string, font: string): boolean
 	for _, c in utf8.codes(s) do local ch = utf8.char(c); if ch ~= " " and ch ~= "　" and ch ~= "\n" and not (Glyph :: any)[font].map[ch] then return false end end
 	return true
 end
+-- ink = 明るい紙の上に書く濃い字（にじみ無し）
 -- o: font size color align(0 0.5 1) wide(折り返す幅px) pos anchor z alpha
 function Type.new(parent: Instance, o: any): any
 	local f = Instance.new("Frame")
@@ -89,7 +90,7 @@ function T.draw(self: any)
 				g.Parent = self.f
 				self.pool[n] = g
 			end
-			g.Image = "rbxassetid://" .. (Assets.img :: any)[PAGE[font] .. q[1][1]]
+			g.Image = "rbxassetid://" .. (Assets.img :: any)[(o.ink and "type_p" or PAGE[font]) .. q[1][1]]
 			g.ImageRectOffset, g.ImageRectSize = Vector2.new(q[1][2], q[1][3]), Vector2.new(cell, cell)
 			g.Size, g.Position = UDim2.fromOffset(box, box), UDim2.fromOffset(x0 + q[2], (i - 0.5) * lh)
 			g.ImageColor3, g.ImageTransparency, g.Visible = self.col, 1 - self.alpha, true

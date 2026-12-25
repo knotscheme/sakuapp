@@ -20,6 +20,16 @@
    }
   },
   {
+   "name": "earth",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108181817267828",
+    "NormalMap": "rbxassetid://118987131454338",
+    "RoughnessMap": "rbxassetid://97755855261232",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
    "name": "gaki",
    "className": "SurfaceAppearance",
    "properties": {
@@ -35,6 +45,15 @@
     "ColorMap": "rbxassetid://130147389743925",
     "NormalMap": "rbxassetid://123023715174866",
     "RoughnessMap": "rbxassetid://117507635407652"
+   }
+  },
+  {
+   "name": "hatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112145563046832",
+    "NormalMap": "rbxassetid://120974401070228",
+    "RoughnessMap": "rbxassetid://76315876086035"
    }
   },
   {
@@ -70,6 +89,24 @@
     "NormalMap": "rbxassetid://89930022257192",
     "RoughnessMap": "rbxassetid://127148878413228",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "indigo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://90580550140338",
+    "NormalMap": "rbxassetid://111562363746281",
+    "RoughnessMap": "rbxassetid://120123647629265"
+   }
+  },
+  {
+   "name": "iron",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78477273459564",
+    "NormalMap": "rbxassetid://72034671031099",
+    "RoughnessMap": "rbxassetid://81012031867000"
    }
   },
   {
@@ -144,12 +181,30 @@
    }
   },
   {
+   "name": "plaster",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125220676708742",
+    "NormalMap": "rbxassetid://74940303764149",
+    "RoughnessMap": "rbxassetid://105650124985873"
+   }
+  },
+  {
    "name": "rings",
    "className": "SurfaceAppearance",
    "properties": {
     "ColorMap": "rbxassetid://128813807823579",
     "NormalMap": "rbxassetid://128586007304232",
     "RoughnessMap": "rbxassetid://111677751421377"
+   }
+  },
+  {
+   "name": "rokurota",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://82828484062217",
+    "NormalMap": "rbxassetid://117282756929434",
+    "RoughnessMap": "rbxassetid://79280084219148"
    }
   },
   {
@@ -168,6 +223,15 @@
     "ColorMap": "rbxassetid://121521433504744",
     "NormalMap": "rbxassetid://71584991377643",
     "RoughnessMap": "rbxassetid://89789896521299"
+   }
+  },
+  {
+   "name": "tomori",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://100505195228525",
+    "NormalMap": "rbxassetid://107523910554159",
+    "RoughnessMap": "rbxassetid://99641624958556"
    }
   },
   {

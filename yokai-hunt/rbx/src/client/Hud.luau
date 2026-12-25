@@ -196,12 +196,18 @@ function Hud.flash(c: Color3?, a: number)
 end
 -- 語り：下に一行ずつ。スマホでは左の指とボタンの間に置く
 local line = text({ size = touch and 16 or 20, lead = 1.5, anchor = Vector2.new(0.5, 1), pos = touch and UDim2.new(0.43, 0, 1, -18) or UDim2.new(0.5, 0, 1, -px(104)), wide = touch and 300 or 640, alpha = 0 })
-local sayId = 0
+local sayId, skip, saying = 0, false, false
 -- 「@名前」は、声のある台詞（shared/Voice）
 Hud.speak = nil :: ((string) -> ())?
-function Hud.say(list: { string })
+function Hud.say(list: { string }, done: (() -> ())?)
 	sayId += 1
 	local id = sayId
+	saying, skip = true, false
+	local function hold(sec: number)
+		local t = 0
+		while t < sec and not skip and sayId == id do t += task.wait() end
+		skip = false
+	end
 	task.spawn(function()
 		for _, s in list do
 			if sayId ~= id then return end
@@ -210,23 +216,38 @@ function Hud.say(list: { string })
 			line:show(0)
 			line:set(v and v[1] or s)
 			line:fade(1, 0.35, 0.022)
-			task.wait(v and math.max(2.4, v[2] + 0.2) or 1.9 + (utf8.len(s) or 20) * 0.12)
+			hold(v and math.max(2.4, v[2] + 0.2) or 1.9 + (utf8.len(s) or 20) * 0.12)
 			if sayId ~= id then return end
-			line:fade(0, 0.4)
-			task.wait(0.45)
+			line:fade(0, 0.25)
+			task.wait(0.3)
 		end
+		if sayId == id then saying = false; if done then done() end end
 	end)
 end
+function Hud.next(): boolean -- 話の途中なら、次の行へ送る
+	if saying then skip = true end
+	return saying
+end
 -- 拾った紙。どこかを押すと閉じる
-local shade = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20 })
-local paper = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(px(400), px(230)), BackgroundColor3 = Color3.fromRGB(216, 204, 174), BorderSizePixel = 0, ZIndex = 21, Rotation = -1.4 }, shade)
-make("UIGradient", { Rotation = 105, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(214, 206, 192)), ColorSequenceKeypoint.new(0.35, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, Color3.fromRGB(158, 142, 118)) }) }, paper)
-make("UIStroke", { Color = Color3.fromRGB(92, 74, 52), Transparency = 0.5, Thickness = 1 }, paper)
-local pBody = text({ size = 27, font = "m", lead = 1.6, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.38), wide = 340, color = Color3.fromRGB(36, 28, 24), z = 22 }, paper)
-local pNote = text({ size = 14, lead = 1.5, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(16)), wide = 340, color = Color3.fromRGB(96, 66, 44), z = 22 }, paper)
-text({ size = 13, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(16)), z = 22 }, shade):set(touch and "画面を押して閉じる" or "Q で閉じる")
+local shade = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.3, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20 })
+local paper = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(12)), BackgroundColor3 = Color3.fromRGB(232, 222, 196), BorderSizePixel = 0, ZIndex = 21 }, shade)
+make("UIStroke", { Color = Color3.fromRGB(120, 98, 68), Transparency = 0.3, Thickness = 2 }, paper)
+local pBody = text({ size = 30, lead = 1.45, anchor = Vector2.new(0.5, 0), wide = 440, color = Color3.fromRGB(20, 15, 12), ink = true, z = 22 }, paper)
+local pLine = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(1, -px(60), 0, 1), BackgroundColor3 = Color3.fromRGB(120, 98, 68), BackgroundTransparency = 0.4, BorderSizePixel = 0, ZIndex = 22 }, paper)
+local pNote = text({ size = 18, lead = 1.55, anchor = Vector2.new(0.5, 0), wide = 440, color = Color3.fromRGB(52, 38, 28), ink = true, z = 22 }, paper)
+local pClose = text({ size = 14, anchor = Vector2.new(0.5, 0), z = 22 }, paper):set(touch and "画面を押して閉じる" or "Q で閉じる")
 shade.Activated:Connect(function() shade.Visible = false end)
-function Hud.paper(a: string?, b: string?) shade.Visible = a ~= nil; pBody:set(a or ""); pNote:set(b or "") end
+function Hud.paper(a: string?, b: string?) -- 中身の行数に合わせて、紙の大きさを決める
+	shade.Visible = a ~= nil
+	if not a then return end
+	pBody:set(a); pNote:set(b or "")
+	local y = px(16)
+	pBody.f.Position = UDim2.new(0.5, 0, 0, y); y += pBody.h + px(8)
+	pLine.Position = UDim2.new(0.5, 0, 0, y); y += px(10)
+	pNote.f.Position = UDim2.new(0.5, 0, 0, y); y += pNote.h + px(16)
+	pClose.f.Position = UDim2.new(0.5, 0, 0, y + px(8))
+	paper.Size = UDim2.fromOffset(px(480), y)
+end
 function Hud.reading(): boolean return shade.Visible end
 -- 近くの物を調べる札：主人公の頭の上に出し、体もボタンも隠さない
 local act = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.31), Size = UDim2.fromOffset(px(150), px(40)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
@@ -238,6 +259,37 @@ function Hud.look(s: string?)
 	act.Visible = s ~= nil and not shade.Visible
 	if s then actText:set((touch and "" or "Q　") .. s); act.Size = UDim2.fromOffset(actText.w + px(42), px(40)); actInk.ImageTransparency = 0.12 + 0.12 * math.sin(os.clock() * 4) end
 end
+-- 選ぶ画面。list: { 文字, 選んだ時 }。大きな画面では数字キーでも選べる
+local menuF = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 })
+local menuInk = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(104)), Size = UDim2.fromOffset(px(460), px(84)), ImageColor3 = INK, ImageTransparency = 0.1, ZIndex = 30 }, menuF)
+local menuA = text({ size = 34, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, 0, 0.5, -px(112)), z = 31 }, menuF)
+local menuB = text({ size = 15, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0.5, -px(76)), z = 31, color = GOLD }, menuF)
+local picks: { any } = {}
+function Hud.menu(a: string?, b: string?, list: { any }?)
+	for _, q in picks do q.o:Destroy() end
+	picks = {}
+	menuF.Visible = a ~= nil
+	if not a or not list then return end
+	menuA:set(a); menuB:set(b or "")
+	for i, l in list do
+		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -px(46) + (i - 1) * px(52)), Size = UDim2.fromOffset(px(300), px(46)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 31 }, menuF)
+		local ink = pic("band", { Size = UDim2.new(1, px(30), 1, px(4)), Position = UDim2.fromOffset(-px(15), -px(2)), ImageColor3 = i == 1 and RED or INK, ImageTransparency = 0.08, ZIndex = 31 }, o)
+		text({ size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 32 }, o):set((touch and "" or i .. "　") .. l[1])
+		o.MouseEnter:Connect(function() ink.ImageTransparency = 0 end)
+		o.MouseLeave:Connect(function() ink.ImageTransparency = 0.08 end)
+		local function go() Hud.menu(nil); l[2]() end
+		o.Activated:Connect(go)
+		picks[i] = { o = o, go = go }
+	end
+end
+function Hud.choosing(): boolean return menuF.Visible end
+function Hud.pick(i: number): boolean if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+-- 右上の小さな札（里へ帰る）
+local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
+pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
+text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
+exit.Activated:Connect(function() if Hud.press.home then Hud.press.home(true) end end)
+function Hud.exit(on: boolean) exit.Visible = on end
 -- 狙いの印
 local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false })
 make("UIStroke", { Color = INK, Thickness = 1.5, Transparency = 0.3 }, mark)
@@ -317,6 +369,11 @@ function Hud.peace(on: boolean)
 		q.word:fade(1 - a, 0.4)
 	end
 end
+-- 村では、戦いの表示をしまう
+function Hud.town()
+	me.Visible = false
+	for _, q in Hud.pad or {} do q.o.Visible = false end
+end
 -- 溜め：刀の下に三つの刻み。段が上がるたびに、色が変わる
 local cg = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.80 or 0.76), Size = UDim2.fromOffset(px(150), px(7)), Visible = false })
 local cgs = {}
@@ -388,8 +445,12 @@ function Hud.flag(p: Vector3, s: string): any
 	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)
 	local g = make("BillboardGui", { Size = UDim2.fromOffset(px(120), px(40)), LightInfluence = 0, AlwaysOnTop = true, Adornee = part, ResetOnSpawn = false }, part)
 	local ink = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.8), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, g)
-	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, g):set(s)
-	return { part = part, set = function(v: string?, c: Color3?) g.Enabled = v ~= nil; if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(36), 0.8, 0) end end }
+	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, px(7), 0.5, 0) }, g):set(s)
+	local dot = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, g)
+	return { part = part, set = function(v: string?, c: Color3?)
+		g.Enabled = v ~= nil
+		if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
+	end }
 end
 -- 結果
 local res = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.34, px(100)), Size = UDim2.fromOffset(px(360), px(170)), BackgroundTransparency = 1, Visible = false })

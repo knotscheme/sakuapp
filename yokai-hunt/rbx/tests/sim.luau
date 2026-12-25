@@ -25,9 +25,10 @@ end
 local anyMeta = {}
 local function enum(p: string): any return setmetatable({ _n = p }, { __index = function(t, k) local v = k == "Value" and 200 or k == "Name" and p or enum(p .. "." .. k); rawset(t, k, v); return v end, __tostring = function() return p end }) end
 local Enum = enum("Enum")
+for i, n in { "One", "Two", "Three" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
-local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
+local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent", "TeleportInitFailed", "MouseEnter", "MouseLeave" }
 local counts = {}
 local function new(class: string): any
 	counts[class] = (counts[class] or 0) + 1
@@ -99,6 +100,11 @@ end
 local services = {}
 local game = { IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
+local VILLAGE = process.args[4] == "village"
+game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
+local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
+rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, t = T }) end)
+if not VILLAGE then block = 1e9 end
 workspace.CurrentCamera = new("Camera")
 local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
 local steps = {}
@@ -117,12 +123,15 @@ local cc = new("ColorCorrectionEffect"); cc.Name = "Color"; cc.Parent = lit
 local at = new("Atmosphere"); at.Parent = lit
 local player = new("Player"); player.Name = "bot"
 new("PlayerGui").Parent = player
-rawset(Players, "GetPlayers", function() return { player } end)
+local crowd = { player }; player.Parent = Players
+rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = process.args[6] == "won" and 7 or 0, TeleportData = { won = "yakusoku" } } end)
+rawset(Players, "GetPlayers", function() return table.clone(crowd) end)
 Players.LocalPlayer = player
 local LAG = 0.06 -- 片道の遅れ
 local function event(n: string): any
 	local r = new("RemoteEvent")
 	rawset(r, "FireServer", function(_, ...) local a = table.pack(...); task_.delay(LAG, function() r.OnServerEvent.fire(player, table.unpack(a, 1, a.n)) end) end)
+	rawset(r, "FireClient", function(_, p, ...) if p ~= player then return end; local a = table.pack(...); task_.delay(LAG, function() r.OnClientEvent.fire(table.unpack(a, 1, a.n)) end) end)
 	rawset(r, "FireAllClients", function(_, ...) local a = table.pack(...); task_.delay(LAG, function() r.OnClientEvent.fire(table.unpack(a, 1, a.n)) end) end)
 	return r
 end
@@ -148,26 +157,28 @@ local function load(p: string, self: any): any
 	local e = table.clone(env); e.script = self
 	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
 end
-env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
 	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
 local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
 local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
+local BONES = {}
+for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
 	local k = n == "oni" and 1 or 3.571
 	part._cf = CF.new(3, 5, -2) * CF.Angles(0, n == "oni" and 0 or math.pi, 0)
 	local function add(b, parent) local o = new("Bone"); o.Name = b.name; o.CFrame = CF.new(b.p[1] * k, b.p[2] * k, b.p[3] * k, b.q[1], b.q[2], b.q[3], b.q[4]); o.Parent = parent; for _, c in b.c do add(c, o) end end
-	for _, b in serde.decode("json", fs.readFile("tests/bones_" .. n .. ".json")) do add(b, part) end
+	for _, b in serde.decode("json", BONES[n]) do add(b, part) end
 	for _, q in { "M_Upper", "M_HornL" } do local p = new("MeshPart"); p.Name = q; p._cf = part._cf; p.Parent = m end
 	return m
 end
 local heroRig, oniRig = rig("hero"), rig("oni")
 local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
-rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -190,6 +201,76 @@ local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, n
 local jump, lastB, maxErr = 0, nil, 0
 local frame = 0
 local lastStep, stepLog, skipped, fork, pickN, wasDown, downs, wrongs = nil, {}, false, nil, 1, false, 0, 0
+if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発・失敗してからのやり直し
+	local V_, Hud, Act = env.require(shared.Village), env.require(clientDir.Hud), RS.Net.Act
+	local bad, won = 0, process.args[6] == "won"
+	local function tick(sec, dir) for _ = 1, math.floor(sec * 60) do
+		T += 1 / 60; table.sort(queue, function(a, b) return a[1] < b[1] end)
+		while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end
+		local c = player.Character; local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
+		if r and h then local d = dir and dir(r) or V.zero; h.MoveDirection = d; local v = r.Anchored and V.zero or d * (h.WalkSpeed or 0); r.AssemblyLinearVelocity = v; r.CFrame += v / 60 end
+		for _, f in steps do local good, e = xpcall(f, function(m) return m .. debug.traceback() end, 1 / 60); if not good then print("画面のエラー", e); errors += 1; if errors > 3 then process.exit(1) end end end
+		Run.Heartbeat.fire(1 / 60)
+	end end
+	local function root() return player.Character.HumanoidRootPart end
+	local function ok(n, v, more) print(v and "○" or "✗", n, more or ""); if not v then bad += 1 end end
+	local function shown() local s = {}; local function w(o) for _, k in o._kids do if k.Visible ~= false and k.Enabled ~= false then if k.ClassName == "TextLabel" then table.insert(s, k.Text) end; w(k) end end end; w(Hud.gui); return s end
+	local looked, said, menus, pap = nil, {}, {}, nil
+	local l0, s0, m0, p0 = Hud.look, Hud.say, Hud.menu, Hud.paper
+	Hud.look = function(s) looked = s; return l0(s) end
+	Hud.say = function(l, f) for _, x in l do table.insert(said, x) end; return s0(l, f) end
+	Hud.menu = function(a, b, l) if a then table.insert(menus, l) end; return m0(a, b, l) end
+	Hud.paper = function(a, b) pap = a or pap; return p0(a, b) end
+	local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false); tick(0.4) end
+	local function go(x, y, near) -- 建物に当たらずに歩けるかも見る
+		local a = T
+		while T - a < 25 do
+			local r = root(); local px, py = -r.Position.X / 3.2, r.Position.Z / 3.2
+			if math.sqrt((px - x) ^ 2 + (py - y) ^ 2) < near then return true end
+			assert(Rules.edge(V_, px, py) < 0.6, "里の外")
+			for _, b in V_.solid do local q = math.rad(b[3]); local dx, dy = px - b[1], py - b[2]; local u, v = dx * math.cos(q) + dy * math.sin(q), -dx * math.sin(q) + dy * math.cos(q); if math.abs(u) < b[4] / 2 + 0.15 and math.abs(v) < b[5] / 2 + 0.15 then print("物の中", px, py, b[1], b[2]); return false end end
+			tick(1 / 60, function() return V.new(-(x - px), 0, y - py).Unit end)
+		end
+		return false
+	end
+	tick(22)
+	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
+	local seenAll = true
+	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "六郎太", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 } } do
+		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
+		if l[2] then
+			local n, b4 = #said, pap; local hit = looked ~= nil and string.find(looked, l[2]) ~= nil; key("Q")
+			local re = #said > n or pap ~= b4; if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			if pap ~= b4 then key("Q") end
+			for _ = 1, 8 do key("Q") end
+		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
+	end
+	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
+	tick(16)
+	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
+	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Three"); ok("やめられる", not Hud.choosing() and #trips == 0)
+	-- 待ち合わせ：もう一人が加わり、二人で出る
+	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
+	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
+	key("Q"); key("Two"); ok("待ち始める", State:GetAttribute("Party") == "11")
+	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("遠い人は加われない", State:GetAttribute("Party") == "11")
+	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
+	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("近くの人は加われる", State:GetAttribute("Party") == "11,22")
+	key("Q"); key("Three"); ok("抜けられる", State:GetAttribute("Party") == "22")
+	key("Q"); key("Two"); ok("また加われる", State:GetAttribute("Party") == "22,11")
+	block = 3; tick(27); ok("時間で出発し、失敗なら知らせて里に残る", #trips == 0 and not player:GetAttribute("Going")); tick(6)
+	key("Q"); ok("もう一度選べる", Hud.choosing()); key("One"); tick(3)
+	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
+	Act.OnServerEvent.fire(player, "gate", "solo"); tick(3); ok("二重に出発しない", #trips == 1)
+	game:GetService("TeleportService").TeleportInitFailed.fire(player, "Flooded", "x", 7, { ShouldReserveServer = true, data = trips[1].data }); tick(4); ok("途中で失敗しても、送り直す", #trips == 2)
+	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); tick(1); ok("抜けた人は待ち合わせから消える", State:GetAttribute("Party") == "")
+	ok(won and "帰ってきた後の話になる" or "初めての話になる", table.find(said, won and "燈「……おかえり」" or "燈「起きていたのね、名無し」") ~= nil)
+	local G = env.require(shared.Glyph).m.map; local miss = {}
+	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
+	ok("字がすべて焼いてある", next(miss) == nil, next(miss) or "")
+	if process.args[7] then Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end
+	print("エラー", errors, "だめ", bad); process.exit((errors + bad > 0) and 1 or 0)
+end
 while T < start + LIMIT do
 	T += 1 / 60; frame += 1
 	table.sort(queue, function(a, b) return a[1] < b[1] end)
@@ -316,7 +397,7 @@ if process.args[5] == "touch" then
 	end
 	-- 使っている字が、すべて焼いてあるか
 	local G = env.require(shared.Glyph).m.map; local miss = {}
-	for _, f in { "Hud", "Main.client" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x3040 and not G[ch] then miss[ch] = true end end end
+	for _, f in { "Hud", "Main.client", "Village" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end end
 	local m = {}; for ch in miss do table.insert(m, ch) end; print("焼いていない字", #m, table.concat(m, "")); if #m > 0 then errors += 1 end
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査
