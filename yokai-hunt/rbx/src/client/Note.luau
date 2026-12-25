@@ -3,7 +3,8 @@
 -- 間違えても罰はない。いくつ合っているかだけを返し、どれが違うかは教えない
 local RS, Tween = game:GetService("ReplicatedStorage"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
-local Room, Assets = require(Shared.Room), require(Shared.Assets)
+local Assets = require(Shared.Assets)
+local Room: any = require(Shared.Story)[require(Shared.Stage).n]
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Type")) :: any, require(script.Parent:WaitForChild("Fx")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")

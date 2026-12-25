@@ -3,7 +3,7 @@
 -- 映像の場面: clip 動き, sec 長さ, from→to カメラの位置 { 右, 高さ, 前 }（頭の高さを 1 とした倍数）, look 見る骨, go 歩み寄る量, speed, fov, turn 右へ振る角度, name この場面で名を出す
 export type Shot = { [string]: any }
 local Y = {}
-Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni" }
+Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni" }
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -34,6 +34,56 @@ Y.list = {
 			{ clip = "idle", sec = 2.3, from = { 0.5, 0.06, 1.5 }, to = { 0.35, 0.08, 1.2 }, look = "Hips", sound = "drag", vol = 0.5, fov = 46 },
 			{ clip = "walk", sec = 2.1, from = { -0.7, 0.35, 2.2 }, to = { -0.6, 0.35, 1.9 }, go = 0.7, sound = "oni_step", fov = 44 },
 			{ clip = "roar", sec = 4.2, stop = 1.5, go = 0.7, was = 0.7, from = { 0.35, 0.45, 2.6 }, to = { 0.28, 0.5, 2.3 }, sound = "roar", fov = 50, turn = 14, name = true },
+		} },
+	-- 二章
+	datara = { name = "一本だたら", yomi = "いっぽんだたら", line = "鍛冶に疲れた、一つ目一つ足", text = "鐘を直すと約束し、寺の炉で打ち続けた鍛冶。\n片目と片足は、火にくれてやった。", hint = "鎚を振り上げたら、下ろす寸前に見切る。跳んだら離れる。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.5, 0.1, 1.4 }, to = { 0.3, 0.14, 1.15 }, look = "FootL", sound = "stomp", vol = 0.5, fov = 44 },
+			{ clip = "hop", sec = 1.9, from = { -1.2, 0.5, 2.4 }, to = { -0.8, 0.55, 2.0 }, go = 1.2, sound = "stomp", fov = 48 },
+			{ clip = "smash", sec = 3.8, stop = 1.02, go = 1.2, was = 1.2, from = { 0.35, 0.5, 2.8 }, to = { 0.28, 0.55, 2.5 }, sound = "swing_heavy", voice = true, fov = 52, turn = 14, name = true },
+		} },
+	mokugyo = { name = "木魚", yomi = "もくぎょ", line = "経を覚えてしまった木", text = "十二の声に叩かれ続け、口が開いた。\n読み手が消えた後も、経の続きを探す。", hint = "鳴く前に斬る。鳴くと、経の紙が起き上がる。",
+		shots = {
+			{ clip = "idle", sec = 1.9, from = { 0.8, 0.3, 2.2 }, to = { 0.6, 0.4, 1.8 }, sound = "mokugyo", fov = 42 },
+			{ clip = "walk", sec = 1.6, from = { -1.8, 0.4, 2.6 }, to = { -1.3, 0.5, 2.3 }, go = 0.5, sound = "mokugyo", fov = 46 },
+			{ clip = "bite", sec = 3.6, stop = 0.62, go = 0.5, was = 0.5, from = { 0.3, 0.7, 3.4 }, to = { 0.25, 0.8, 3.1 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	karasu = { name = "烏天狗", yomi = "からすてんぐ", line = "鐘の音で起きる、山の番人", text = "鐘が鳴らぬ間に、寺を見張る者もいなくなった。\n杉の梢で、次の鐘を待っていた。", hint = "二度突いてくる。続けて見切る。舞い上がったら、下りてくる所を狙う。",
+		shots = {
+			{ clip = "dive", sec = 1.5, from = { 1.6, 0.2, 3.0 }, to = { 1.2, 0.25, 2.7 }, sound = "rustle", fov = 58 },
+			{ clip = "idle", sec = 1.7, from = { -0.5, 0.9, 1.1 }, to = { -0.35, 0.95, 0.95 }, fov = 40 },
+			{ clip = "stab", sec = 3.6, stop = 0.62, go = 0.4, was = 0.4, from = { 0.35, 0.6, 2.9 }, to = { 0.28, 0.7, 2.6 }, sound = "swing", voice = true, fov = 50, turn = 14, name = true },
+		} },
+	tengu = { name = "大天狗", yomi = "だいてんぐ", line = "ただ一人、異議を唱えた者", text = "十二人が黙った夜、一人だけ、否と言った。\nその声は名簿から消え、山の風になった。", hint = "宙へ昇ったら、板木を打つ。鐘が答えると、墜ちて隙ができる。",
+		shots = {
+			{ clip = "idle", sec = 2.2, from = { 0.45, 0.1, 1.5 }, to = { 0.3, 0.14, 1.2 }, look = "Hips", sound = "rustle", fov = 46 },
+			{ clip = "walk", sec = 2.0, from = { -0.8, 0.4, 2.2 }, to = { -0.6, 0.45, 1.9 }, go = 0.8, sound = "oni_step", fov = 46 },
+			{ clip = "roar", sec = 4.2, stop = 1.3, go = 0.8, was = 0.8, from = { 0.35, 0.4, 3.0 }, to = { 0.28, 0.45, 2.7 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	-- 三章
+	kappa = { name = "河童", yomi = "かっぱ", line = "水に呼ばれた、子どもの影", text = "沈んだ村の水路に棲む。小さな足跡を残し、\n遊び相手が来ると、組みつこうとする。", hint = "張り手は三度。見切ると皿の水がこぼれ、しばらく動けない。",
+		shots = {
+			{ clip = "idle", sec = 1.8, from = { -0.8, 0.2, 1.6 }, to = { -0.5, 0.3, 1.3 }, sound = "splash", vol = 0.5, fov = 42 },
+			{ clip = "run", sec = 1.5, from = { 2.2, 0.5, -0.4 }, to = { 1.9, 0.5, 1.5 }, back = 5, go = 2, sound = "splash", fov = 54 },
+			{ clip = "palm", sec = 3.6, stop = 0.56, go = 0.5, was = 0.5, from = { 0.3, 0.7, 3.0 }, to = { 0.24, 0.8, 2.7 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	dorotabo = { name = "泥田坊", yomi = "どろたぼう", line = "田を返せ、と泣く泥", text = "沈んだ田から起き上がる。指は三本。\n耕した者の名を、誰も覚えていない。", hint = "足元の泥が動いたら、そこから離れる。捕まると、足を取られる。",
+		shots = {
+			{ clip = "rise", sec = 2.4, from = { 0.6, 0.2, 2.2 }, to = { 0.4, 0.4, 1.9 }, look = "Hips", sound = "splash", fov = 46 },
+			{ clip = "walk", sec = 1.8, from = { -1.4, 0.7, 2.5 }, to = { -1.0, 0.75, 2.2 }, go = 0.5, sound = "splash", vol = 0.5, fov = 44 },
+			{ clip = "slam", sec = 3.6, stop = 0.70, go = 0.5, was = 0.5, from = { 0.3, 0.6, 3.0 }, to = { 0.24, 0.7, 2.7 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	gama = { name = "大蝦蟇", yomi = "おおがま", line = "村の物を、呑み続けた腹", text = "流れてきた物は、何でも呑んだ。\n茶碗も、位牌も、戸に彫られた名も。", hint = "舌は見切れる。跳んだら、影の外へ。口を開けたら、横へ回る。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 1.0, 0.3, 1.7 }, to = { 0.75, 0.4, 1.4 }, sound = "croak", fov = 42 },
+			{ clip = "hop", sec = 1.7, from = { -2.2, 0.4, 2.6 }, to = { -1.7, 0.5, 2.4 }, go = 1.2, sound = "stomp", fov = 52 },
+			{ clip = "roar", sec = 4.0, stop = 1.0, go = 1.2, was = 1.2, from = { 0.4, 0.5, 3.6 }, to = { 0.3, 0.6, 3.3 }, voice = true, fov = 52, turn = 14, name = true },
+		} },
+	ushioni = { name = "牛鬼", yomi = "うしおに", line = "井戸の底で、待っている子", text = "名を呼ばれるのを、暗い水の中で待った。\n待つほどに、脚が増え、角が生えた。", hint = "壁を駆けたら、歌に出る場所の鈴を鳴らす。脚が止まり、墜ちる。",
+		shots = {
+			{ clip = "idle", sec = 2.1, from = { 0.9, 0.12, 1.9 }, to = { 0.65, 0.18, 1.5 }, look = "Hips", sound = "suzu", vol = 0.7, fov = 46 },
+			{ clip = "walk", sec = 2.0, from = { -1.6, 0.5, 2.6 }, to = { -1.2, 0.55, 2.3 }, go = 0.9, sound = "oni_step", fov = 48 },
+			{ clip = "roar", sec = 4.2, stop = 1.2, go = 0.9, was = 0.9, from = { 0.45, 0.4, 3.6 }, to = { 0.35, 0.45, 3.3 }, voice = true, fov = 54, turn = 14, name = true },
 		} },
 } :: { [string]: any }
 return Y

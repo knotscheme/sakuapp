@@ -18,7 +18,12 @@ local names, big = {}, {}
 local ground = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px(163), px(274)), Size = UDim2.fromOffset(px(150), px(22)), ImageColor3 = DARK, ImageTransparency = 0.72, ZIndex = 41 }, page)
 local figure = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(px(163), px(280)), Size = UDim2.fromOffset(px(184), px(256)), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 42 }, page)
 local head = text({ size = 13, align = 1, ink = true, anchor = Vector2.new(1, 0), pos = UDim2.new(1, -px(16), 0, px(12)), color = RED, z = 42 }, page)
-for i = 1, 2 do big[i] = text({ ruby = false, size = 60, font = "k", ink = true, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(42), px(48 + (i - 1) * 64)), color = DARK, z = 43 }, page) end
+-- 縦書きの名。長い名は、小さく詰める
+local SIZE = { 60, 60, 52, 44, 38 }
+for n = 1, 5 do
+	big[n] = {}
+	for i = 1, n do big[n][i] = text({ ruby = false, size = SIZE[n], font = "k", ink = true, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(42), px(18 + SIZE[n] / 2 + (i - 1) * SIZE[n] * 1.07)), color = DARK, z = 43 }, page) end
+end
 local yomi = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px(262), px(30)), color = RED, z = 42 }, page)
 local line = text({ size = 18, align = 0, ink = true, wide = 190, pos = UDim2.fromOffset(px(262), px(60)), color = DARK, z = 42 }, page)
 local body = text({ size = 14, align = 0, lead = 1.6, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(95)), color = DARK, z = 42 }, page)
@@ -44,7 +49,9 @@ local function draw()
 	local k = Yokai.order[pick]
 	local q, on = Yokai.list[k], seen(k)
 	local j = 0
-	for _, c in utf8.codes(q.name) do j += 1; if big[j] then big[j]:set(on and utf8.char(c) or "？") end end
+	local len = math.min(5, utf8.len(q.name) or 2)
+	for n, row in big do for _, t in row do t.f.Visible = n == len end end
+	for _, c in utf8.codes(q.name) do j += 1; if big[len][j] then big[len][j]:set(on and utf8.char(c) or "？") end end
 	figure.Image = "rbxassetid://" .. (Assets.img :: any)["book_" .. k]
 	figure.ImageColor3, figure.ImageTransparency = on and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), on and 0 or 0.45 -- まだ会っていない物は、影だけ
 	local got = 0
@@ -61,7 +68,8 @@ function Book.open(on: boolean)
 	if on then Fx.sound("paper", nil, 0.6); draw() end
 end
 function Book.pick(i: number) if Yokai.order[i] then pick = i; Fx.sound("paper", nil, 0.4); draw() end end
-for i in Yokai.order do names[i] = button("", 0, 34 + (i - 1) * 48, 160, box, INK, function() Book.pick(i) end) end
+local rows = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(px(170), px(H)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = px(3), ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.fromOffset(0, px(#Yokai.order * 44)), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 41 }, box)
+for i in Yokai.order do names[i] = button("", 0, (i - 1) * 44, 160, rows, INK, function() Book.pick(i) end) end
 play = button("登場を見る", 176 + 170, H - 52, 150, box, RED, function()
 	local k = Yokai.order[pick]
 	if not seen(k) or not Book.stage then return end

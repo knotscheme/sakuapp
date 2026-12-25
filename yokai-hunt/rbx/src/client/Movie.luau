@@ -3,6 +3,7 @@
 local RS, Run, Tween, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("TweenService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Yokai = require(Shared.Config), require(Shared.Yokai)
+local function crown(p: any): string return p.index.Head and "Head" or p.index.Eye and "Eye" or "Crown" end
 local M = C.M
 local Hud, Fx, Puppet, Type = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet")), require(script.Parent:WaitForChild("Type"))
 local Movie = { on = false, hide = nil :: (() -> { Instance })? }
@@ -22,6 +23,7 @@ local function title(q: any, id: number)
 	card = f
 	local big = math.floor(workspace.CurrentCamera.ViewportSize.Y * 0.30)
 	local n, x = utf8.len(q.name) or 2, 0.77
+	if n > 2 then big = math.floor(big * ({ 0.94, 0.72, 0.58 })[math.min(n, 5) - 2]) end -- 長い名は、画面に収まるように詰める
 	local i = 0
 	for _, c in utf8.codes(q.name) do
 		i += 1
@@ -79,7 +81,7 @@ function Movie.play(kind: string, base: CFrame, done: ((boolean?) -> ())?)
 	local p = Puppet.new(kind)
 	p:play("idle")
 	p:update(0, base)
-	local head = (p.index.Head or p.index.Eye) and p:at(p.index.Head and "Head" or "Eye").Position.Y or 1.5 * M
+	local head = p:at(crown(p)).Position.Y
 	local H = math.max(0.95 * M, head - base.Position.Y)
 	local lights = {}
 	for _, l in { { 1.6, 1.6, 2.2, Color3.fromRGB(255, 214, 170), 1.7 }, { -1.8, 1.9, -1.4, Color3.fromRGB(140, 190, 230), 3 }, { -1.6, 0.5, 1.8, Color3.fromRGB(150, 180, 190), 0.8 } } do -- 主の灯り、後ろの縁、影の起こし
@@ -116,8 +118,8 @@ Run:BindToRenderStep("Movie", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	c.p:update(dt, root)
 	local a = Vector3.new(s.from[1], s.from[2], s.from[3]):Lerp(Vector3.new(s.to[1], s.to[2], s.to[3]), u * (2 - u))
 	local pos = c.base * Vector3.new(a.X * c.H, a.Y * c.H, -a.Z * c.H - (s.go or 0) * M)
-	if pos.Y < 0.5 then pos = Vector3.new(pos.X, 0.5, pos.Z) end
-	local bone = s.look or (c.p.index.Head and "Head" or "Eye")
+	if pos.Y < c.base.Position.Y + 0.5 then pos = Vector3.new(pos.X, c.base.Position.Y + 0.5, pos.Z) end
+	local bone = s.look or crown(c.p)
 	local aim = c.p:at(bone).Position
 	if s.name then aim = aim:Lerp(c.p:at("Hips").Position, 0.45) end
 	c.look = c.look and (c.look :: Vector3):Lerp(aim, 1 - math.exp(-dt * 6)) or aim
