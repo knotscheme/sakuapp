@@ -13,7 +13,7 @@ P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0),
 RBX = os.environ.get('FIGHT')
 if RBX:
     import re
-    job = (name[2:] if name.startswith('g_') else name).rstrip('2'); G = {}
+    job = (name[2:] if name.startswith('g_') else name).rstrip('2'); job = {'moon': 'shadow', 'moong': 'shadow'}.get(job, job); G = {}
     if job == 'beast':
         G = dict(stance=dict(RT=(-14, -12, 0), W=(-16, -10, 0), RS=(30, 0, 22), RE=(75, 0, 0), LS=(55, 0, -14), LE=(70, 0, 0), RH=(-18, 0, 0), RK=(-42, 0, 0), LH=(48, 0, 0), LK=(-62, 0, 0)),
             claw=dict(RT=(-26, 34, 0), W=(-28, 44, 8), RS=(58, 0, -16), RE=(4, 0, 0), LS=(-42, 0, -28), LE=(62, 0, 0), RH=(-46, 0, 0), RK=(-12, 0, 0), LH=(62, 0, 0), LK=(-74, 0, 0)),

@@ -8,7 +8,7 @@ evo.EVO.update(evo2.EVO2)
 chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3, sboss2; chars.ALL.update(sboss2.SBOSS2); sboss.SBOSS.update(sboss2.SBOSS2); girls.GIRLS.update(girls3.GIRLS3); import girls4; girls.GIRLS.update(girls4.G4); chars.ALL.update(girls.GIRLS); import base2; chars.ALL.update(base2.BASE2); import base3; chars.ALL.update(base3.BASE3)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
 fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K)
-import face3, face4, face5, face6
+import face3, face4, face5, face6, face7
 if name in face3.FACES:   # 3代目の 顔に とりかえる
     for o_ in K.objs.pop(HEAD, []) + K.neon.pop(HEAD, []): bpy.data.objects.remove(o_)
     face3.make(name, K)

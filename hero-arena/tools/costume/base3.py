@@ -182,7 +182,7 @@ def reg(name, col, tris):
 
 
 import importlib
-for m_ in ('b3_a', 'b3_b', 'b3_c', 'b4', 'b5', 'b6'):
+for m_ in ('b3_a', 'b3_b', 'b3_c', 'b4', 'b5', 'b6', 'b7'):
     try: importlib.import_module(m_)
     except ModuleNotFoundError as e:
         if e.name != m_: raise
