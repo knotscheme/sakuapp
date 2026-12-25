@@ -3,6 +3,7 @@
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); nz = lambda v: v/(np.linalg.norm(v)+1e-9)
+from npc_shape import NPC
 LR = (('L', 1), ('R', -1))
 
 
@@ -23,6 +24,12 @@ def skel(n):
             for s, g in LR: SOFT['Hand'+s] = ((g*222, 12, 370), 90, 11, .55, 65)
         else:
             lr(B, 'Fingers', 'Hand', (270, -30, 386)); B['Bowl'] = ('Hips', (124, 40, 448)); SOFT['Bowl'] = ((140, 55, 380), 150, 7, .8, 45)
+    if n in NPC:      # 灯ノ里の人々。裾の中の足は動かさない
+        k = {'tomori': (0, 0, 0), 'rokurota': (22, 8, 25), 'hatsu': (4, 4, 6)}[n]; c = NPC[n]['face'][0]
+        for a, b, p in zip(('Hips', 'Spine', 'Chest', 'Neck', 'Head'), ('Root', 'Hips', 'Spine', 'Chest', 'Neck'), ((0, 5, 500), (0, 6, 590), (0, 10, 690), (0, 8, c-15), (0, -14, c+24))): B[a] = (b, p)
+        hd = {'tomori': ((92, 16, 800), (172, 14, 655), (226, -8, 535)), 'rokurota': ((118, 22, 820), (184, 34, 665), (221, 2, 545)), 'hatsu': ((98, 10, 805), (176, 8, 660), (228, -14, 545))}[n]
+        for a, b, p in zip(('UpperArm', 'Forearm', 'Hand'), ('Chest', 'UpperArm', 'Forearm'), hd): lr(B, a, b, p)
+        for s, _ in LR: LIMB['h'+s] = ('UpperArm'+s, 'Forearm'+s, 'Hand'+s, 'Elbow'+s, (.75 if s == 'L' else -.75, .5, -.45), None)
     if n == 'karakasa':
         B.update(Hips=('Root', (0, 8, 500)), Core=('Hips', (0, 6, 520)), Thigh=('Hips', (0, 8, 500)), Shin=('Thigh', (-2, 10, 285)), Foot=('Shin', (0, 16, 92)), Lid=('Core', (0, -2, 958)), Eye=('Lid', (0, -92, 706)))
         LIMB['f'] = ('Thigh', 'Shin', 'Foot', 'Knee', (0, -1, 0), [(0, -122, -92), (0, 38, -92)])
@@ -61,8 +68,15 @@ def weights(n, part, V, E=None):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
     if part in ('ArmL', 'ArmR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
-        if n != 'katashiro': c.append(('Fingers'+s, None))
-        add(chain(V, None, c, B, (34, 62) if n == 'katashiro' else (22, 13, 12)))
+        if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))
+        add(chain(V, None, c, B, {'katashiro': (34, 62), 'tomori': (44, 16), 'hatsu': (44, 16), 'rokurota': (34, 16)}[n] if n == 'katashiro' or n in NPC else (22, 13, 12)))
+    elif n in NPC:
+        c = NPC[n]['face'][0]
+        if part == 'Head': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
+        else:
+            lf = np.ones(len(V))
+            for b, s in (('Neck', st((z-c+6)/40)*.6), ('Chest', st((z-600)/130)), ('Spine', st((z-500)/130))): W[b] = lf*s; lf = lf*(1-s)
+            W['Hips'] = lf
     elif n in ('katashiro', 'gaki'):
         if part == 'Bowl': W['Bowl'] = np.ones(len(V))
         else:

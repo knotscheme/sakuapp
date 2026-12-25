@@ -186,7 +186,35 @@ def kamaitachi():
     return b, dict(idle=(4., idle, 0), walk=(1.1, walk, 293), run=(.52, run, 2150), slash=(2.0, slash), whirl=(2.1, whirl), hit=(.8, hit), die=(2.6, die))
 
 
-SPEC = dict(katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
+# ---------- 灯ノ里の人々：立ち姿、話す時の身ぶり、六郎太の槌打ち ----------
+def folk(n):
+    """手を体の前で重ねて立つ。hL/hR は休みの手首からのずれ"""
+    J = {k: v[1] for k, v in skel(n)[0].items()}; L_ = J['HandL']; to = lambda x, y, z: (x-L_[0], y-L_[1], z-L_[2]); rt = lambda t: (-t[0], t[1], t[2], 0)
+    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2}[n]
+    b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
+    if n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
+    else: a = to(*f); b.update({'hL': (*a, 0), 'hR': rt((a[0]-6, a[1]-9, a[2]+9)), 'hLw': 1, 'hRw': 1, 'HandL': (-24, 10, 34), 'HandR': (-24, -10, -34)})
+    def idle(p):
+        br = sin(2*p); lk = st((p-.30)/.05)*(1-st((p-.52)/.06)); l2 = st((p-.70)/.05)*(1-st((p-.88)/.06)); q = {'move': (3.2*sin(p, .1), 0, 0), 'Hips': (0, .5*sin(p, .1), .8*sin(p, .3)), 'Spine': (.5*br, 0, 0), 'Chest': (-1.*br, -.4*sin(p, .1), 0), 'Head': (.7*br+2*lk, 1.5*l2, 15*lk-11*l2)}
+        if n != 'rokurota': q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})
+        return q
+    def talk(p):
+        nod = max(0, np.sin(2*np.pi*3*p))*st(p/.1)*(1-st((p-.85)/.1)); g = st((p-.12)/.12)*(1-st((p-.62)/.16)); q = idle(p*0); q['Head'] = (3.4*nod, 2*g, 3*sin(p)); q['Chest'] = (1.2*nod, 0, 2.5*g)
+        if n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
+        else: q['hR'] = (-52*g, -16*g, 44*g+5*nod, 0); q['HandR'] = (-20*g, 0, 10*g)
+        return q
+    C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
+    if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む
+        def work(p):
+            q4 = p*4; i, u = int(q4), q4 % 1; up = st(u/.42)*(1-st((u-.42)/.13)) if i < 3 else .10*np.sin(np.pi*u); hit = np.exp(-((u-.57)/.05)**2)*(i < 3)
+            return {'move': (0, 0, -7), 'Hips': (5, 0, -6+4*up), 'Spine': (13-7*up+3*hit, 0, -8*up), 'Chest': (9-7*up+2*hit, 0, -13*up), 'Neck': (7, 0, 5*up), 'Head': (7+3*up, 0, 9*up), 'hL': (*to(70, -205, 575+4*hit), 0), 'hLw': 1, 'hR': (*(A((-96-52*up, -190+118*up, 594+300*up))-A(J['HandR'])), 0), 'hRw': 1, 'HandR': (-30-34*up+10*hit, 0, 0), 'HandL': (-20, 0, 10), 'UpperArmL': (-4, -13, 0), 'UpperArmR': (-4, 13, 0)}
+        C['work'] = (3.2, work, 0)
+    return b, C
+
+
+from functools import partial
+from npc_shape import NPC
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
 
 
 def ribs(q):

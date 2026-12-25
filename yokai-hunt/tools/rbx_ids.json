@@ -363,6 +363,46 @@
 "h": "6aefbd38ee8acc32",
 "id": 80578044146651
 },
+"snd/vo_nanashi1.ogg": {
+"h": "c89e686f2b0169da",
+"id": 126847440098187
+},
+"snd/vo_nanashi2.ogg": {
+"h": "6fedd58c1c6840b7",
+"id": 136045094303414
+},
+"snd/vo_tomori1.ogg": {
+"h": "acd088406a514507",
+"id": 126508882149379
+},
+"snd/vo_tomori2.ogg": {
+"h": "408590ab043b3d7c",
+"id": 71030797029910
+},
+"snd/vo_tomori3.ogg": {
+"h": "c7ad1dccc3195f85",
+"id": 97620038938514
+},
+"snd/vo_yasuke1.ogg": {
+"h": "d06797b8c1eeb0d0",
+"id": 99237628152318
+},
+"snd/vo_yasuke2.ogg": {
+"h": "a5e5a788655770c1",
+"id": 139727614394469
+},
+"snd/vo_yasuke3.ogg": {
+"h": "83b232a1fa2f996e",
+"id": 88873474422243
+},
+"snd/vo_yasuke4.ogg": {
+"h": "e3b64e93f400b459",
+"id": 80858166134928
+},
+"snd/vo_yasuke5.ogg": {
+"h": "4e876d3598d42d87",
+"id": 99576004184908
+},
 "stone_color.jpg": {
 "h": "5233c1f51d15880e",
 "id": 138695984413177
@@ -432,8 +472,8 @@
 "id": 70980916493603
 },
 "ui/type_m1.png": {
-"h": "dee41ceee82abb41",
-"id": 108142436344763
+"h": "117e7f7cb4612913",
+"id": 122445891028754
 },
 "ui/ui.png": {
 "h": "d6abf6dee0a48d66",

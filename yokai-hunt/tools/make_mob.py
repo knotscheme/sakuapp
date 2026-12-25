@@ -38,6 +38,11 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
         w = np.where(np.char.startswith(A_ := np.array(names)[ido], 'Sickle') & (v in ('front', 'back')), 0, w)
     if n == 'katashiro' and v in ('left', 'right'): w = np.where((np.array(names)[ido] == 'Body') & (pos[:, 2] > 400) & (pos[:, 2] < 800), w*.0005, w)       # 横の絵は袖で隠れている
     if n == 'gaki' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; b_ = np.array(names)[ido] == 'Body'; arm = b_ & (pos[:, 2] > 300) & (pos[:, 2] < 720) & (q > 215) & (q < 435) | b_ & (pos[:, 2] > 430) & (pos[:, 2] < 640) & (pos[:, 0] > 25); w = np.where(arm, w*.0005, w)
+    if 'face' in c:      # 村人：横の絵の腕は、胴には写さない。腕には、胴の絵を写さない。顔は正面を強く
+        nm_ = np.array(names)[ido]; q = pos[:, 1]+c['SY']; hx = q-c['SY']
+        if v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 2] > 405) & (pos[:, 2] < 850) & (hx > -62) & (hx < 95), w*.0005, w); w = np.where((nm_ == 'Head') & (pos[:, 1] < c['face'][2]+34), w*.25, w)
+        else: w = np.where((nm_ == 'Body') & (pos[:, 2] > 420) & (pos[:, 2] < 830) & (np.abs(nor[:, 1]) < .5), 0, w)
+        if v == 'front': w = np.where(np.char.startswith(nm_, 'Arm') & (np.abs(pos[:, 0]) < 118), w*.001, w)
     if n == 'karakasa' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; arm = np.isin(np.array(names)[ido], ('Shade', 'Ribs')) & (pos[:, 2] < 760) & (q > 150) & (q < 330); w = np.where(arm, w*.0005, w)
     x, y = fn(pos)
     if n == 'kamaitachi' and v in ('left', 'right'):      # 背中の上：横の絵を、背骨から左右へ巻き付けて写す（真横から写すと縞になる）
