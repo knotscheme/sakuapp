@@ -6,7 +6,7 @@ local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string } }
 local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {} } end
-local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean } } = {}
+local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
 	for _, k in { "seen", "charm" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
@@ -37,6 +37,15 @@ local function show(p: Player)
 	p:SetAttribute("Blade", blade)
 	p:SetAttribute("Loaded", b.ok)
 end
+-- 管理者（このゲームの作成者）：図鑑・刀・守り・素材を、はじめから全部。書き残す記録（n）には混ぜない
+function Save.admin(p: Player): boolean return game.CreatorType == Enum.CreatorType.User and p.UserId == game.CreatorId end
+local function unlock(b: any)
+	b.admin, b.met = true, table.clone(b.d.seen) -- met: 本当に出会った物。登場の映像は、初めての時にちゃんと流れる
+	for _, k in Yokai.order do b.d.seen[k] = true end
+	for _, k in Forge.swordOrder do b.d.gear[k] = b.d.gear[k] or 0 end
+	for _, k in Forge.charmOrder do b.d.charm[k] = true end
+	for _, k in Forge.itemOrder do b.d.mat[k] = 999 end
+end
 function Save.load(p: Player)
 	if books[p] then return end
 	local b = { d = blank(), n = blank(), busy = false, ok = false }
@@ -49,6 +58,7 @@ function Save.load(p: Player)
 			local ok, d = pcall(function() return store:GetAsync("u" .. p.UserId) end)
 			if ok then
 				if typeof(d) == "table" then local mine = b.d; b.d = blank(); merge(b.d, d); merge(b.d, mine) end
+				if Save.admin(p) then unlock(b) end
 				b.ok = true
 				break
 			end
@@ -81,9 +91,10 @@ local function add(p: Player, n: any)
 	merge(b.d, n); merge(b.n, n)
 	show(p)
 end
-function Save.seen(p: Player, kind: string): boolean return books[p] ~= nil and books[p].d.seen[kind] == true end
+function Save.seen(p: Player, kind: string): boolean local b = books[p]; return b ~= nil and (b.met or b.d.seen)[kind] == true end
 function Save.see(p: Player, kind: string)
 	if Save.seen(p, kind) then return end
+	if books[p] and books[p].met then books[p].met[kind] = true end
 	add(p, { seen = { [kind] = true } })
 	task.spawn(Save.flush, p)
 end
@@ -107,8 +118,10 @@ function Save.forge(p: Player, what: string, id: string): (string?, number?)
 		if (d.use.charm or "") == "" then n.use = { charm = id } end
 	end
 	if not cost or not Forge.enough(d.mat, cost) then return nil end
-	n.mat = {}
-	for k, v in cost do n.mat[k] = -v end
+	if not b.admin then -- 管理者は、素材が減らない
+		n.mat = {}
+		for k, v in cost do n.mat[k] = -v end
+	end
 	add(p, n)
 	task.spawn(Save.flush, p)
 	return id, lv

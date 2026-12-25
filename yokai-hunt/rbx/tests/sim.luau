@@ -98,7 +98,7 @@ Obj.__newindex = function(o, k, v)
 end
 ---------------------------------------------------------------- 場
 local services = {}
-local game = { IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
+local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
@@ -335,6 +335,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Act:FireServer("equip", "blade", "mumei"); tick(0.5); ok("差し替えられる", player:GetAttribute("Blade") == "mumei"); G.open(nil)
 		tick(1); Save.flush(player); tick(1); local d = vault.u11; ok("書き残される", d and d.gear.tsujikaze == 1 and d.mat.byo == 0 and d.charm.byowa and d.use.blade == "mumei", d and serde.encode("json", d))
 		for _, k in env.require(shared.Forge).swordOrder do player:SetAttribute("Blade", k); tick(0.2) end
+	end
+	do -- 管理者：全部使えて、記録には混ざらない
+		local Save = env.require(serverDir.Save)
+		game.CreatorId, game.CreatorType = 77, env.Enum.CreatorType.User
+		local q = new("Player"); rawset(q, "UserId", 77); rawset(q, "DisplayName", "boss"); q.Parent = Players
+		Save.load(q); tick(1)
+		ok("管理者は刀と素材が全部ある", string.find(q:GetAttribute("Gear"), "yakusoku") ~= nil and string.find(q:GetAttribute("Mat"), '"tama":999') ~= nil and string.find(q:GetAttribute("Charms"), "byowa") ~= nil and string.find(q:GetAttribute("Seen"), "oni") ~= nil)
+		ok("管理者にも登場の映像は流れる", not Save.seen(q, "oni"))
+		Save.forge(q, "sword", "yakusoku"); Save.equip(q, "blade", "yakusoku"); tick(1); Save.flush(q); tick(1)
+		local d = vault.u77; ok("鍛えた段だけが残る", d and d.gear.yakusoku == 1 and not d.gear.uemura and next(d.mat) == nil and next(d.seen) == nil, d and serde.encode("json", d))
+		ok("ほかの人は解放されない", not Save.admin(player)); q.Parent = nil; Save.leave(q)
 	end
 	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
