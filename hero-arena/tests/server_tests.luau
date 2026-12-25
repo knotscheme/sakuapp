@@ -1478,7 +1478,8 @@ do
 				end
 			end
 			local min = ({ melody = 0.45, papillon = 0.45, mirror = 0.45 })[j.Id] or 1 -- ほっそりした 3人は 小さめ
-			check("full body limbs " .. j.Id, (got.RightHand or 0) > min and (got.RightFoot or 0) > min and got.RightHand < 1.7 and got.RightFoot < 1.7, tostring(got.RightHand) .. " " .. tostring(got.RightFoot))
+			local max = j.Id == "rock" and 2 or 1.7 -- ロックは いかつく 大きい
+			check("full body limbs " .. j.Id, (got.RightHand or 0) > min and (got.RightFoot or 0) > min and got.RightHand < max and got.RightFoot < max, tostring(got.RightHand) .. " " .. tostring(got.RightFoot))
 			r:Destroy()
 		end
 	end

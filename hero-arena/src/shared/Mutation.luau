@@ -1200,12 +1200,28 @@ end
 -- うでを 前へ のばすと 刃先も まっすぐ 前を むく
 local ARMS: { [string]: any } = {
 	melody = { Set = "melodyfx", Name = "Spear", K = 0.96, Evo = rgb(255, 90, 42) },
-	ice = { Set = "icefx", Name = "Spear", K = 1, Same = true, At = Vector3.new(-0.1, -0.39, 0), Tilt = -112, Evo = rgb(111, 230, 255) } -- Same：進化しても おなじ 槍,
+	ice = { Set = "icefx", Name = "Spear", K = 1, Same = true, At = Vector3.new(-0.1, -0.39, 0), Tilt = -112, Evo = rgb(111, 230, 255) }, -- Same：進化しても おなじ 槍
 	papillon = { Set = "papillonfx", Name = "Rapier", K = 1.1, Evo = rgb(111, 240, 230) },
 	mirror = { Set = "mirrorfx", Name = "Dagger", K = 1, Off = "Shield", Evo = rgb(255, 216, 74) },
 }
 Mutation.ARMS = ARMS
 local function arms(m: Model, char: Model, job: string, k: number, evo: any)
+	if job == "magnet" and not evo then -- 右手は 赤、左手は 青に 光る
+		for _, h in { { "RightHand", rgb(255, 74, 74) }, { "LeftHand", rgb(63, 155, 255) } } :: { any } do
+			local limb = find(char, { h[1] })
+			local p = Instance.new("Part")
+			p.Name = "HA_HandGlow"
+			p.Size, p.Transparency = Vector3.one * 0.1, 1
+			p.CanCollide, p.CanQuery, p.CanTouch, p.Massless, p.Anchored = false, false, false, true, false
+			local l = Instance.new("PointLight")
+			l.Color, l.Range, l.Brightness, l.Shadows = h[2], 7 * k, 2.2, false
+			l.Parent = p
+			if limb then
+				p.Parent = m
+				weld(p, limb, CFrame.new(0, -0.3 * k, -0.4 * k))
+			end
+		end
+	end
 	local A = ARMS[job]
 	local all = script.Parent:FindFirstChild("FxMeshes")
 	local own = if typeof(evo) == "string" then passSet(evo .. "fx") else nil -- スキンの 武器
