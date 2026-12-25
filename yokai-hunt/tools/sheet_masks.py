@@ -1,0 +1,38 @@
+"""1枚の三面図から、正面・左・背面の輪郭を切り出す。全員2倍に拡大した画像の座標を単位にする。
+→ $WORK/sheets/<名前>.npz  (front/side/back の画像と輪郭、足元の高さ)"""
+import os, sys, cv2, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from scipy import ndimage as ndi
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.environ['WORK']+'/sheets'; os.makedirs(OUT, exist_ok=True)
+NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko'.split()
+SPLIT = dict(kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640))
+GROUND = dict(katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555)
+
+
+def cut(n):
+    im = cv2.imread(f'{ROOT}/art/raw/{n}_sheet.jpg'); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(float); g = GROUND[n]
+    bg = np.median(np.concatenate([lab[:, :24], lab[:, -24:]], 1), 1); bg = ndi.gaussian_filter1d(bg, 4, axis=0)[:, None]; d = np.linalg.norm((lab-bg)*[.7, 1.8, 1.8], axis=2)
+    # 接地線（横に細く長い線）は背景扱い
+    m = np.full(d.shape, cv2.GC_PR_BGD, np.uint8); m[d < 6] = cv2.GC_BGD; m[d > 16] = cv2.GC_PR_FGD; m[d > 34] = cv2.GC_FGD
+    core = ndi.binary_opening(d > 10, np.ones((5, 1))); m[~ndi.binary_dilation(core, iterations=2)] = cv2.GC_BGD; m[g+7 if n != 'kamaitachi' else g+45:] = cv2.GC_BGD
+    cv2.grabCut(im, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK); m = ((m == 1) | (m == 3)).astype(np.uint8)
+    k, l, s, _ = cv2.connectedComponentsWithStats(m); m = np.isin(l, [i for i in range(1, k) if s[i, 4] > 160])
+    a, b = SPLIT.get(n, (385, 640)); o = {'ground': 2*g}
+    for v, (x0, x1) in dict(front=(0, a), side=(a, b), back=(b, 1024)).items():
+        o[v] = cv2.resize(im[:, x0:x1], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); mm = cv2.resize(m[:, x0:x1].astype(np.float32), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); o['m_'+v] = (cv2.GaussianBlur(mm, (0, 0), 1.2) > .5)
+    np.savez(f'{OUT}/{n}.npz', **o)
+    q = []
+    for v in ('front', 'side', 'back'):
+        w = o[v].copy(); w[~o['m_'+v]] = (150, 60, 150)
+        for z in range(0, 1100, 100):
+            y = 2*g-z
+            if 0 < y < w.shape[0]: cv2.line(w, (0, y), (w.shape[1], y), (0, 255, 255), 1); cv2.putText(w, str(z), (2, y-3), 0, .55, (0, 255, 255), 1)
+        for x in range(0, w.shape[1], 100): cv2.line(w, (x, 0), (x, w.shape[0]), (90, 255, 90), 1); cv2.putText(w, str(x), (x+2, 16), 0, .5, (90, 255, 90), 1)
+        q.append(w)
+    cv2.imwrite(f'{OUT}/{n}_grid.jpg', np.hstack(q))
+    return n, {v: (int(np.flatnonzero(o['m_'+v].any(0))[0]), int(np.flatnonzero(o['m_'+v].any(0))[-1]), 2*g-int(np.flatnonzero(o['m_'+v].any(1))[0]), 2*g-int(np.flatnonzero(o['m_'+v].any(1))[-1])) for v in ('front', 'side', 'back')}
+
+
+if __name__ == '__main__':
+    with ProcessPoolExecutor(4) as e:
+        for r in e.map(cut, sys.argv[1:] or NAMES): print(*r)

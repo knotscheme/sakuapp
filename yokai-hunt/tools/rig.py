@@ -26,6 +26,29 @@ ax = W[:, [names.index(a+q) for a in ('Forearm', 'Hand', 'Fingers') for q in 'LR
 cl = W[:, [i for i, n in enumerate(names) if n.startswith('Cloth')]].sum(1); ch = W[:, [names.index(a) for a in ('Chest', 'Neck', 'UpperArmL', 'UpperArmR')]].sum(1)
 bm = bmesh.new(); bm.from_mesh(me); kill = [f for f in bm.faces if max(ax[v.index] for v in f.verts) > .5 and max(lx[v.index] for v in f.verts) > .5 or max(cl[v.index] for v in f.verts) > .3 and max(ch[v.index] for v in f.verts) > .3]; print('切り離した面', len(kill))
 bmesh.ops.delete(bm, geom=kill, context='FACES_ONLY'); bm.to_mesh(me); bm.free(); assert len(me.vertices) == len(W)
+# 実際の動きで曲げてみて、引き裂かれる所の重みをまわりとなじませる。髪や布が体に張り付いた面は切り離す
+import motion, scipy.sparse as sp
+def tris(): me.calc_loop_triangles(); return np.array([t.vertices for t in me.loop_triangles])
+MR = motion.Rig(w); poses = [MR.solve(q[int(i)]) for q, _, _ in motion.ALL[w]().values() for i in np.linspace(0, len(q)-1, 6)]; V = V.astype(float); edge = lambda X, T: np.stack([np.linalg.norm(X[T[:, a]]-X[T[:, b]], axis=1) for a, b in ((0, 1), (1, 2), (2, 0))], 1)
+def torn(T):
+    e0 = edge(V, T); bad = np.zeros(len(T), bool); worst = 0
+    for D, Q in poses:
+        X = sum(W[:, i, None]*((V-MR.j[n]) @ D[n].T+Q[n]) for i, n in enumerate(names)); e = edge(X, T); bad |= ((e-e0 > 18) & (e > 2*(e0+1))).any(1); worst = max(worst, (e-e0).max())
+    return bad, worst
+T = tris(); E = np.r_[T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]; Ad = sp.coo_matrix((np.ones(len(E)*2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(len(V),)*2).tocsr(); Ad.data[:] = 1; Mn = sp.diags(1/np.maximum(Ad.sum(1).A1 if hasattr(Ad.sum(1), 'A1') else np.asarray(Ad.sum(1)).ravel(), 1)) @ Ad
+loose = [i for i, n in enumerate(names) if n.startswith(('Hair', 'Cloth'))]; keep = W[:, loose+[i for i, n in enumerate(names) if n.startswith(('Hand', 'Fingers', 'Head'))]].sum(1) > .3
+b, x = torn(T); print('裂け面 前', b.sum(), '最大', round(x)); kill = set(np.flatnonzero(b & (np.ptp(W[:, loose].sum(1)[T], axis=1) > .3)) if loose else [])
+kv = {tuple(sorted(T[i])) for i in kill}; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[f for f in bm.faces if tuple(sorted(v.index for v in f.verts)) in kv], context='FACES_ONLY'); bm.to_mesh(me); bm.free(); T = tris()
+for r in range(8):
+    b, x = torn(T)
+    if not b.any(): break
+    m = np.zeros(len(V)); m[T[b]] = 1
+    for _ in range(7): m = np.maximum(m, (Mn @ m > 0)*m.max()*1.)
+    for _ in range(3): m = Mn @ m
+    m[keep] = 0
+    for _ in range(12): W = W*(1-m[:, None])+(Mn @ W)*m[:, None]
+    W[W < np.sort(W, 1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
+b, x = torn(T); print('切り離し', len(kill), '裂け面 後', b.sum(), '最大', round(x))
 body.vertex_groups.clear()
 def setw(o, W):
     for i, n in enumerate(names):

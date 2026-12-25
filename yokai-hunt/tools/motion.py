@@ -1,0 +1,272 @@
+"""動きの中身。全身は実測（mocap.py）、歩きと走りは歩行研究の関節角度、刀は体の回転に乗せて走らせ、
+顔布・髪・よろめきは揺れの計算で付ける。座標は px（前=-y, 上=z, 本人の左=+x）、30コマ/秒。"""
+from anim import *
+import mocap as M
+from mocap import I, Ro, gs
+from scipy.interpolate import PchipInterpolator
+FPS = 30; X, Y, Z = np.eye(3)
+VEC = ('hip', 'fL', 'fR', 'kL', 'kR', 'uL', 'aL', 'uR', 'aR', 'grip', 'dir'); ROT = ('Rh', 'Rs', 'Rc', 'Rn', 'Rk', 'FL', 'FR'); NUM = ('two', 'curl', 'curl2')
+rv = lambda m: Ro.from_matrix(m).as_rotvec()
+mr = lambda v: Ro.from_rotvec(v).as_matrix()
+mix = lambda a, b, t: a @ mr(rv(a.T @ b)*t)
+
+
+def track(keys, ts):
+    """[(秒, 値)...] を滑らかにつなぐ"""
+    keys = keys if len(keys) > 1 else [keys[0], (keys[0][0]+1,)+tuple(keys[0][1:])]; T = [k[0] for k in keys]; V = np.array([np.atleast_1d(np.array(k[1], float)) for k in keys]); return PchipInterpolator(T, V, axis=0)(np.clip(ts, T[0], T[-1]))
+
+
+class Body:
+    def __init__(s, who):
+        s.R = Rig(who); s.who = who; j = s.R.j; s.k = sum(s.R.len['ThighL'])/.825; s.mid = (j['ThighL']+j['ThighR'])/2-j['Hips']; s.ank = j['FootL'][2]
+        s.sho = (j['UpperArmL']+j['UpperArmR'])/2-j['Chest']; s.main = 'R' if who == 'hero' else 'L'
+
+    def take(s, f, a, b, warp=None, sec=None, lean=0, **kw):
+        """実測の切り出し → 姿勢の列。warp: [(再生秒, 元のコマ)] で速さに緩急を付ける"""
+        P, D = M.clip(f, a, b, **kw); n = len(P); warp = warp or [(0, a), (sec or (b-a)/FPS, b)]; ts = np.arange(int(round(warp[-1][0]*FPS))+1)/FPS
+        u = np.clip(track([(t, q-a) for t, q in warp], ts)[:, 0], 0, n-1); out = []
+        for t in u:
+            i = min(int(t), n-2); r = t-i; p = P[i]*(1-r)+P[i+1]*r; d = lambda b: mix(D[i, I[b]], D[i+1, I[b]], r); q = {}
+            q['Rh'], q['Rs'], q['Rc'], q['Rn'], q['Rk'] = d('Hips'), d('Spine1'), d('Spine2'), d('Neck'), d('Head')
+            if lean: L = M.rz(M.yaw_of(q['Rc'] @ -Y)) @ eul((lean, 0, 0)) @ M.rz(-M.yaw_of(q['Rc'] @ -Y)); q['Rs'] = mix(np.eye(3), L, .5) @ q['Rs']; q['Rc'] = L @ q['Rc']; q['Rn'] = mix(np.eye(3), L, .6) @ q['Rn']
+            m = (p[I['LeftUpLeg']]+p[I['RightUpLeg']])/2; g = lambda v: np.array([v[0]*s.k, v[1]*s.k, s.ank+(v[2]-.05)*s.k]); q['hip'] = g(m)-q['Rh'] @ s.mid
+            for sd, N in (('L', 'Left'), ('R', 'Right')):
+                H, K, F = p[I[N+'UpLeg']], p[I[N+'Leg']], p[I[N+'Foot']]; q['f'+sd] = g(F); q['F'+sd] = d(N+'Foot'); v = K-(H+F)/2; ax = nz(F-H); v = v-ax*(v@ax); q['k'+sd] = nz(v)+.25*(q['Rh'] @ -Y)
+                q['u'+sd] = nz(p[I[N+'ForeArm']]-p[I[N+'Arm']])+.12*(q['Rc'] @ X)*(1 if sd == 'L' else -1); q['a'+sd] = nz(p[I[N+'Hand']]-p[I[N+'ForeArm']])
+            q.update(two=0., curl=78. if s.who == 'hero' else 70., curl2=30.); out.append(q)
+        return out
+
+    def chest(s, q):
+        """肩の中心と、胸の向きの座標"""
+        j = s.R.j; p = q['hip']+q['Rh'] @ (j['Spine']-j['Hips']); p = p+q['Rs'] @ (j['Chest']-j['Spine']); return p+q['Rc'] @ s.sho
+
+    def arm(s, S, keys, follow=.8):
+        """武器の軌道。胸の向きに follow だけ乗せる。値: (握りの位置, 向き, 添え手)"""
+        ts = np.arange(len(S))/FPS; g = track([(k[0], k[1]) for k in keys], ts); d = track([(k[0], nz(np.array(k[2], float))) for k in keys], ts); w = track([(k[0], k[3]) for k in keys], ts)[:, 0]
+        for q, a, b, c in zip(S, g, d, w): F = M.rz(M.yaw_of(q['Rc'] @ -Y)*follow); q['grip'] = s.chest(q)+F @ a; q['dir'] = nz(F @ b); q['two'] = float(np.clip(c, 0, 1))
+        return S
+
+
+def shift(S, v):
+    for q in S:
+        for k in ('hip', 'fL', 'fR', 'grip'):
+            if k in q: q[k] = q[k]+v
+    return S
+
+
+def stitch(prev, S, sec=.16):
+    """前の動きの終わりから、ずれを減衰させながらつなぐ。足は滑らせず、持ち上げて運ぶ"""
+    e = prev[-1]; S = shift([dict(q) for q in S], (e['hip']-S[0]['hip'])*[1, 1, 0]); f = S[0]; dv = {k: e[k]-f[k] for k in VEC}; dr = {k: rv(e[k] @ f[k].T) for k in ROT}; dn = {k: e[k]-f[k] for k in NUM}; m = max(2, int(sec*FPS))
+    for i, q in enumerate(S[:m*2]):
+        u = min(1, i/(m*1.6)); w = 1-u*u*u*(u*(6*u-15)+10)
+        for k in VEC: q[k] = q[k]+dv[k]*w
+        for k in ROT: q[k] = mr(dr[k]*w) @ q[k]
+        for k in NUM: q[k] = q[k]+dn[k]*w
+        for k in 'LR': c = np.linalg.norm(dv['f'+k][:2]); q['f'+k] = q['f'+k]+Z*min(34, c*.4+np.linalg.norm(dr['F'+k])*26)*4*w*(1-w)
+    return S
+
+
+def turn(S, deg):
+    R = M.rz(np.radians(deg)); o = S[0]['hip']*[1, 1, 0]
+    for q in S:
+        for k in ('hip', 'fL', 'fR', 'grip'): q[k] = R @ (q[k]-o)+o
+        for k in ('kL', 'kR', 'uL', 'aL', 'uR', 'aR', 'dir'): q[k] = R @ q[k]
+        for k in ROT: q[k] = R @ q[k]
+    return S
+
+
+def bend(S, keys, delay=.05):
+    """上体への重ね掛け：(秒, (前傾, 横, ひねり))。腰→背→胸→頭の順に遅れて伝わる"""
+    ts = np.arange(len(S))/FPS; tr = {k: track(keys, ts-d) for k, d in (('Rs', 0), ('Rc', delay), ('Rn', delay*1.6), ('Rk', delay*2.2))}
+    for i, q in enumerate(S):
+        F = M.rz(M.yaw_of(q['Rh'] @ -Y))
+        for k, w in (('Rs', .45), ('Rc', 1.), ('Rn', .8), ('Rk', .55)): q[k] = F @ eul(tr[k][i]*w) @ F.T @ q[k]
+    return S
+
+
+def sway(B, sec, amp=1., breath=1., seed=0):
+    """実測の立ち姿の揺れ（135_01 の構え 110コマ）を、つなぎ目なしの輪にする"""
+    P, D = M.clip('135_01', 0, 112, 60); n = int(sec*FPS); L = min(n, 84); src = np.linspace(0, 84, n, endpoint=False); f = 26; out = []
+    a = np.concatenate([P[:, 0]*B.k, *[np.array([rv(D[i, I[b]] @ D[56, I[b]].T) for i in range(113)]) for b in ('Hips', 'Spine2', 'Head')]], 1); a = gs(a, 2, axis=0); a -= gs(a, 24, axis=0); a[:, :3] *= 5./(a[:, :3].std()+1e-6); a[:, 3:] *= .017/(a[:, 3:].std()+1e-6)
+    for i, u in enumerate(src):
+        g = lambda t: np.array([np.interp(t, range(113), a[:, c]) for c in range(a.shape[1])]); w = np.clip(1-u/f, 0, 1); w = w*w*(3-2*w); v = g(u)*(1-w)+g(u+84)*w; out.append(v*amp)
+    b = np.sin(2*np.pi*np.arange(n)/n*max(1, round(sec/3.4))); return np.array(out), b*breath
+
+
+def hold(B, q, sec, amp=1.6, breath=1.):
+    """止まった姿勢に、揺れと呼吸を与える。足は地面に付けたまま"""
+    v, b = sway(B, sec, amp); out = []
+    for i in range(len(v)):
+        c = {k: (x.copy() if hasattr(x, 'copy') else x) for k, x in q.items()}; c['hip'] = c['hip']+v[i, :3]+Z*b[i]*2*breath
+        c['Rh'] = mr(v[i, 3:6]) @ c['Rh']; br = M.rz(M.yaw_of(c['Rc'] @ -Y)); br = br @ eul((-2.2*b[i]*breath, 0, 0)) @ br.T; c['Rs'] = mr(v[i, 6:9]*.5) @ c['Rs']; c['Rc'] = br @ mr(v[i, 6:9]) @ c['Rc']; c['Rn'] = mr(v[i, 6:9]) @ c['Rn']; c['Rk'] = mr(v[i, 9:12]) @ c['Rk']
+        if 'grip' in c: c['grip'] = c['grip']+v[i, :3]+Z*b[i-3]*5*breath; c['dir'] = nz(c['dir']+np.array([v[i, 7]*.4, 0, b[i-5]*.02]))
+        for k in 'LR': c['u'+k] = c['u'+k]+(c['Rc'] @ X)*(1 if k == 'L' else -1)*.02*b[i-2]
+        out.append(c)
+    return out
+
+
+# 歩行と走行の関節角度（1周期を10%刻み、踵が着く時=0。度）
+GAIT = {'walk': dict(hip=(22, 18, 9, -1, -11, -17, -9, 8, 21, 27, 24), knee=(5, 16, 14, 7, 6, 14, 38, 60, 54, 20, 4), ank=(0, -6, 3, 7, 10, 3, -17, -7, 0, 1, 0), st=.62, lift=0),
+        'run': dict(hip=(30, 25, 10, -8, -22, -20, -2, 24, 44, 43, 33), knee=(17, 38, 41, 28, 20, 48, 84, 101, 82, 38, 17), ank=(3, 14, 21, 8, -18, -20, -10, 0, 4, 5, 3), st=.37, lift=1)}
+
+
+def gait(B, kind, sec, amp=1., lean=3, yaw=6, drop=4, lat=9, width=30, arms=(20, 18, 30), crouch=0, chest=1.2):
+    G = GAIT[kind]; n = int(round(sec*FPS)); N = 240; g = np.linspace(0, 1, 11); j = B.R.j; Lt, Ls = B.R.len['ThighL']; fr = lambda k: PchipInterpolator(np.r_[g-1, g[1:], g[1:]+1], np.r_[G[k], G[k][1:], G[k][1:]]); c = {k: fr(k) for k in ('hip', 'knee', 'ank')}
+    ph = np.arange(N)/N; legs = {}
+    for k, o in (('L', 0), ('R', .5)):
+        q = (ph+o) % 1; th = np.radians(c['hip'](q)*amp+crouch*.5); kn = np.radians(c['knee'](q)*(.6+.4*amp)+crouch); an = np.radians(c['ank'](q)+crouch*.5); sh = th-kn; ft = sh+an
+        y = -(Lt*np.sin(th)+Ls*np.sin(sh)); z = -(Lt*np.cos(th)+Ls*np.cos(sh)); f = lambda py, pz: (y+py*np.cos(ft)+pz*np.sin(ft), z+pz*np.cos(ft)-py*np.sin(ft))      # 足裏の点
+        legs[k] = dict(y=y, z=z, ft=ft, pts=[f(26., -B.ank+6), f(-30., -B.ank+6), f(-84. if B.who == 'hero' else -88., -B.ank+6)])
+    zs = np.stack([p[1] for k in 'LR' for p in legs[k]['pts']]); ys = np.stack([p[0] for k in 'LR' for p in legs[k]['pts']]); low = zs.argmin(0); h = -zs.min(0); vy = np.array([(np.roll(ys[l], -1)[i]-np.roll(ys[l], 1)[i])/2*N/sec for i, l in enumerate(low)])
+    if G['lift']:      # 宙に浮く間は放物線
+        st = np.zeros(N, bool)
+        for o in (0, .5): st |= ((ph+o) % 1) < G['st']
+        T = (.5-G['st'])*sec; h2 = h.copy();
+        for o in (0, .5):
+            i0 = int((1-o+G['st'])*N) % N; m = int((.5-G['st'])*N); a, b = h[i0-1], h[(i0+m) % N]
+            for i in range(m): u = i/m; h2[(i0+i) % N] = a*(1-u)+b*u+980/8*T*T*4*u*(1-u)*B.R.len['ThighL'][0]/40
+        h = h2; vy = np.where(st, vy, np.nan); vy = np.where(np.isnan(vy), np.nanmean(vy), vy)
+    h = gs(h, N*.022, mode='wrap'); v = gs(vy, N*.03, mode='wrap'); sp = v.mean(); dy = -np.cumsum(v-sp)*sec/N; dy -= dy.mean(); out = []
+    for i in range(n):
+        u = i/n; t = int(round(u*N)) % N; w = 2*np.pi*u; q = {}; s1, c1 = np.sin(w), np.cos(w)
+        # 左足の着地が u=0。骨盤は前に出る足の側が前へ、浮く足の側が下がる
+        hl = np.array([np.sin(w+.25)*lat, dy[t], h[t]]); Rh = eul((lean*.5, 0, 0)) @ eul((0, drop*np.sin(w+.15)*1., -yaw*c1)); q['Rh'] = Rh; q['hip'] = hl-Rh @ B.mid
+        cy = yaw*chest*np.cos(w-.25); q['Rs'] = eul((lean*.8, -drop*.3*np.sin(w), cy*.3)); q['Rc'] = eul((lean+1.6*np.cos(2*w-.6), -drop*.55*np.sin(w-.1), cy)); q['Rn'] = eul((lean*.6, 0, cy*.45)); q['Rk'] = eul((lean*.25-1.2*np.cos(2*w-1.), -drop*.2*np.sin(w-.3), cy*.12))
+        for k, sg in (('L', 1), ('R', -1)):
+            l = legs[k]; q['f'+k] = np.array([sg*width, l['y'][t]+hl[1], max(l['z'][t]+hl[2], 0)]); q['F'+k] = eul((-np.degrees(l['ft'][t]), 0, sg*4)); q['k'+k] = np.array([sg*.10, -1, .1])
+            sw = -sg*np.cos(w-.12)      # 腕は反対の足と一緒に前へ
+            f, e0, e1 = arms; th = np.radians(-4+f*sw); el = np.radians(e0+e1*(.5+.5*sw)); q['u'+k] = np.array([sg*.20, -np.sin(th), -np.cos(th)]); q['a'+k] = np.array([sg*(.06-.10*max(0, sw)), -np.sin(th+el), -np.cos(th+el)])
+        q.update(two=0., curl=78. if B.who == 'hero' else 70., curl2=34. if kind == 'walk' else 58.); out.append(q)
+    return out, float(sp)
+
+
+def carry(B, S, off, d, swing=.5, pend=.05):
+    """武器を片手で提げる。手は腕の振りに従い、重い先端は遅れて揺れる"""
+    k = B.main; l = B.R.len['UpperArm'+k]; j = B.R.j; n = len(S); g = []
+    for q in S: sh = B.chest(q)+q['Rc'] @ (j['UpperArm'+k]-j['Chest']-B.sho); g.append(sh+nz(q['u'+k])*l[0]+nz(q['a'+k])*l[1]+q['Rc'] @ A(off, float))
+    g = np.array(g); m = g.mean(0); g = m+(g-m)*swing; a = np.roll(g, 3, axis=0)-m
+    for i, q in enumerate(S): q['grip'] = g[i]; q['dir'] = nz(A(d, float)+a[i]*[pend*.3, pend, pend*.6]*.12)
+    return S
+
+
+def simulate(B, S, loop=False, wind=(0, 0, 0)):
+    """顔布と髪。頭の動きに引かれる振り子として揺らす"""
+    if B.who != 'hero': return S
+    r = B.R; j = r.j; seq = S*3 if loop else [S[0]]*30+S; L = dict(Cloth=(j['Cloth2']-j['Cloth']), Cloth2=A(r.B['Cloth2'][2])-j['Cloth2'], Hair=A(r.B['Hair'][2])-j['Hair']); heads = []
+    for q in seq: D, P = r.solve(q); heads.append((D['Head'], P['Head']))
+    res = [dict() for _ in seq]; g = A([0, 0, -9.8*532/2.2]); drag = dict(Cloth=11., Cloth2=9., Hair=5.5); sub = 8; dt = 1/FPS/sub; x = {}; v = {}; tip = {}
+    for t, (R, p) in enumerate(heads):
+        R0, p0 = heads[max(0, t-1)]
+        for s_ in range(sub):
+            u = (s_+1)/sub; Rh = mix(R0, R, u); ph = p0*(1-u)+p*u; top = None
+            for n in ('Cloth', 'Cloth2', 'Hair'):
+                an = ph+Rh @ (j[n]-j['Head']) if n != 'Cloth2' else x['Cloth']; l = np.linalg.norm(L[n])
+                if n not in x: x[n] = an+Rh @ L[n]; v[n] = np.zeros(3)
+                v[n] = (v[n]+(g+A(wind, float))*dt)*np.exp(-drag[n]*dt); y = x[n]+v[n]*dt; y = an+nz(y-an)*l; q = Rh.T @ (y-an); d0 = nz(L[n])
+                if n == 'Hair': q[1] = max(q[1], 8.); lim = 1.15
+                else: q[1] = min(q[1], 0. if n == 'Cloth' else 3.); lim = .62      # 顔にはめり込まない
+                q[0] *= .55; q = nz(q); a = np.arccos(np.clip(q@d0, -1, 1))
+                if a > lim: q = nz(d0*np.sin(a-lim)+q*np.sin(lim))
+                y2 = an+Rh @ (q*l); v[n] = (y2-x[n])/dt if t+s_ else v[n]; x[n] = y2
+        for n in ('Cloth', 'Cloth2', 'Hair'):
+            an = p+R @ (j[n]-j['Head']) if n != 'Cloth2' else x['Cloth']; a, b = nz(R @ L[n]), nz(x[n]-an); c = np.cross(a, b); si = np.linalg.norm(c); res[t][n] = (mr(c/si*np.arctan2(si, a@b)) if si > 1e-5 else np.eye(3)) @ R
+    k = len(S) if loop else 30
+    for i, q in enumerate(S): q.update(res[k+i])
+    return S
+
+
+def react(B, q, sec, push=58, down=34, rot=(-28, 7, 20), step=70):
+    """攻撃を受けた反動。腰が押され、胸と頭が遅れて振られ、後ろ足を引いて踏みとどまる"""
+    n = int(sec*FPS); S = [dict(q) for _ in range(n)]; f = lambda t, w, c, d=0: np.exp(-c*max(0, t-d))*np.sin(w*max(0, t-d)); bk = max('LR', key=lambda k: q['f'+k][1]); F = M.rz(M.yaw_of(q['Rh'] @ -Y)); x0 = nz(-F @ Y*-1)
+    for i, c in enumerate(S):
+        t = i/FPS; e = 1-np.exp(-9*t); k = np.clip((t-.10)/.20, 0, 1); k = k*k*(3-2*k); c['hip'] = q['hip']+x0*push*e+x0*step*.35*k-Z*down*(1.5*f(t, 7, 4.5, .06)+.35*k); c['f'+bk] = q['f'+bk]+x0*step*k+Z*26*np.sin(np.pi*np.clip((t-.10)/.20, 0, 1))
+        for n_, a, d in (('Rh', .35, 0), ('Rs', .7, .02), ('Rc', 1.1, .04), ('Rn', 1.2, .07), ('Rk', 1.4, .09)): c[n_] = F @ eul(A(rot)*a*(1.55*f(t, 10, 5.2, d))) @ F.T @ q[n_]
+        c['grip'] = B.chest(c)+mr(rv(c['Rc'] @ q['Rc'].T)*.8) @ (q['grip']-B.chest(q))+Z*30*f(t, 9, 5, .05); c['dir'] = nz(mr(rv(c['Rc'] @ q['Rc'].T)*1.5) @ q['dir']+Z*.25*f(t, 9, 5, .07))
+        for k2, sg in (('L', 1), ('R', -1)): c['u'+k2] = nz(q['u'+k2])+F @ A([sg*.5, -.35, .25])*f(t, 8, 4, .05); c['a'+k2] = nz(q['a'+k2])+F @ A([sg*.5, -.3, .5])*f(t, 8, 4, .08)
+    return S
+
+
+def hero():
+    B = Body('hero'); C = {}; tk = B.take
+    # 構え：右足前の自然な立ち（実測の左右反転）、刀は正眼
+    g0 = B.arm(tk('135_02', 984, 994, ref=990, mirror=True), [(0, (-6, -118, -152), (.02, -.76, .62), 1)], .35)[-1]; C['guard'] = hold(B, g0, 3.4, 1.8), True, 0
+    i0 = tk('135_02', 8, 14, ref=8)[0]
+    for k, sg in (('L', 1), ('R', -1)): i0['f'+k] = i0['f'+k]+A([sg*8, 0, 0])
+    i0 = carry(B, [i0], (-14, 0, 0), (-.28, -.42, -.86), 1.)[0]; C['idle'] = hold(B, i0, 5.0, 1.5), True, 0
+    S, v = gait(B, 'walk', 1.06, .95, 3, 6, 4, 10, 32, (17, 12, 20)); C['walk'] = carry(B, S, (-12, 0, 0), (-.25, .42, -.86), .55), True, v
+    S, v = gait(B, 'run', .64, 1., 17, 9, 5, 5, 20, (34, 62, 34), 0, 1.5); C['run'] = carry(B, S, (-26, 34, -30), (-.32, .86, -.36), .35, .03), True, v
+    # 一の太刀：右上から左下へ。腰が先に回り、刀は遅れて走る
+    s1 = tk('135_02', 243, 270, ref=258, warp=[(0, 243), (.20, 251.5), (.30, 254.6), (.40, 258.5), (.52, 262.5), (.85, 268)], lean=6)
+    B.arm(s1, [(0, (-10, -112, -120), (.02, -.55, .83), 1), (.14, (-70, -52, 36), (-.22, .30, .93), 1), (.23, (-82, -34, 66), (-.30, .72, .62), 1), (.30, (-52, -104, 46), (-.34, .10, .93), 1), (.345, (-14, -160, -16), (-.20, -.86, .46), 1), (.385, (22, -166, -92), (.16, -.93, -.33), 1), (.43, (50, -132, -160), (.34, -.72, -.62), 1), (.52, (66, -106, -182), (.34, -.50, -.79), 1), (.85, (60, -110, -176), (.28, -.58, -.76), 1)])
+    S1 = stitch([g0], s1, .12); C['slash1'] = S1, False, 0
+    # 二の太刀：反対の足で踏み込み、左下から右上へ返す
+    s2 = tk('135_02', 246, 270, ref=258, mirror=True, warp=[(0, 246), (.16, 251.5), (.26, 254.6), (.36, 258.5), (.48, 262.5), (.80, 268)], lean=2)
+    B.arm(s2, [(0, (62, -106, -178), (.32, -.50, -.79), 1), (.14, (88, -62, -176), (.72, .20, -.66), 1), (.21, (88, -84, -172), (.78, .16, -.60), 1), (.275, (60, -136, -140), (.66, -.62, -.42), 1), (.335, (-6, -168, -44), (-.02, -.98, .20), 1), (.39, (-56, -132, 26), (-.55, -.50, .67), 1), (.48, (-84, -76, 52), (-.62, .18, .76), 1), (.80, (-80, -80, 46), (-.58, .14, .80), 1)])
+    S2 = stitch(S1, s2, .12); C['slash2'] = S2, False, 0
+    # 三の太刀：膝を上げて飛び込み、真上から落とす
+    s3 = tk('135_01', 144, 176, ref=170, warp=[(0, 144), (.22, 150), (.36, 154), (.46, 157.5), (.56, 161), (.70, 165), (1.15, 175)], lean=10)
+    B.arm(s3, [(0, (-70, -80, 60), (-.4, .2, .9), 1), (.22, (-10, -40, 104), (0, .72, .70), 1), (.38, (-4, -34, 116), (0, .93, .36), 1), (.44, (-2, -84, 104), (0, .35, .94), 1), (.48, (0, -150, 40), (0, -.62, .78), 1), (.52, (2, -172, -50), (.02, -.99, .05), 1), (.56, (4, -146, -132), (.04, -.86, -.50), 1), (.64, (6, -122, -168), (.05, -.74, -.67), 1), (1.15, (4, -124, -160), (.04, -.80, -.60), 1)], .45)
+    bend(s3, [(0, (0, 0, 0)), (.36, (-13, 0, 0)), (.55, (15, 0, 0)), (.75, (9, 0, 0)), (1.15, (5, 0, 0))], .02); S3 = stitch(S2, s3, .14); C['slash3'] = S3, False, 0
+    # 居合の溜め斬り：低く沈んで溜め、右足を大きく出して横一文字
+    s4 = tk('135_02', 166, 196, ref=189, turn=-26, warp=[(0, 166), (.55, 172), (.80, 179), (.90, 182.5), (.98, 186), (1.06, 189), (1.25, 190.5), (1.75, 191.5)], lean=12)
+    B.arm(s4, [(0, (60, -70, -190), (.34, .80, -.30), 1), (.55, (76, -44, -196), (.24, .93, -.16), 1), (.80, (80, -44, -192), (.30, .92, -.14), 1), (.89, (60, -120, -150), (.85, .20, -.10), .8), (.94, (0, -184, -110), (.62, -.78, .0), .2), (.99, (-84, -170, -96), (-.40, -.91, .02), 0), (1.05, (-160, -110, -104), (-.92, -.38, .04), 0), (1.13, (-186, -62, -112), (-.99, .06, .06), 0), (1.25, (-184, -58, -120), (-.97, .16, .02), 0), (1.75, (-176, -66, -132), (-.95, .14, -.12), 0)], .75)
+    for i, q in enumerate(s4): u = np.clip((i/FPS-.84)/.2, 0, 1); q['hip'] = q['hip']-Y*34*u*u*(3-2*u)
+    C['heavy'] = stitch([g0], s4, .26), False, 0
+    # 見切り：前足を踏み、刀の腹で受け流す
+    s5 = tk('135_01', 1081, 1100, ref=1089, warp=[(0, 1081), (.12, 1085), (.24, 1089), (.70, 1098)])
+    B.arm(s5, [(0, (-20, -110, -110), (.2, -.6, .77), 1), (.09, (-58, -122, 30), (.80, -.30, .52), 1), (.15, (-52, -138, 52), (.93, -.30, .10), 1), (.20, (-60, -112, 40), (.90, .02, .28), 1), (.30, (-54, -122, 34), (.88, -.14, .30), 1), (.70, (-40, -118, -20), (.70, -.42, .55), 1)], .4); C['parry'] = stitch([g0], s5, .10), False, 0
+    # 回避：低く跳んで沈む
+    s6 = tk('135_02', 283, 312, ref=300, warp=[(0, 283), (.12, 288), (.30, 296), (.42, 301), (.62, 308)], lean=10); carry(B, s6, (-26, 30, -10), (-.30, .90, -.20), .8, .02)
+    C['dodge'] = stitch([g0], s6, .10), False, 0
+    C['hurt'] = stitch([g0], react(B, g0, .75), .03), False, 0
+    # 顔布をめくる
+    q = [dict(x) for x in hold(B, i0, 3.4, 1.4)]; hd = lambda t: track([(0, 0), (.35, 0), (.85, 1), (1.05, 1), (1.45, 1.), (2.35, 1), (2.85, 0), (3.4, 0)], [t])[0, 0]
+    for i, c in enumerate(q):
+        t = i/FPS; w = hd(t); r = B.R; up = track([(0, 0), (.95, 0), (1.45, 1), (2.35, 1), (2.7, 0), (3.4, 0)], [t])[0, 0]; hp = B.chest(c)+c['Rc'] @ (r.j['Head']-r.j['Chest']-B.sho); tg = hp+c['Rk'] @ A([26, -118, -14+66*up]); sh = B.chest(c)+c['Rc'] @ (r.j['UpperArmL']-r.j['Chest']-B.sho)
+        E, W = ik(sh, tg, *r.len['UpperArmL'], c['Rc'] @ A([.75, .1, -.7])); u0, a0 = nz(c['uL']), nz(c['aL']); c['uL'] = nz(u0*(1-w)+nz(E-sh)*w+A([.15, -.35, 0])*w*(1-w)); c['aL'] = nz(a0*(1-w)+nz(W-E)*w+A([.1, -.5, .2])*w*(1-w)); c['curl2'] = 30+45*min(1, w*1.2); c['up'] = up
+    bend(q, [(0, (0, 0, 0)), (.8, (5, 0, 4)), (1.5, (-3, 0, -2)), (2.0, (-4, 2, 6)), (2.4, (-3, 0, 0)), (3.4, (0, 0, 0))]); C['lift_cloth'] = q, False, 0
+    for n, (S, lp, v) in C.items():
+        B.R.bake(S, lp); simulate(B, S, lp, (0, v*2.2, 0) if v else (0, 0, 0))
+        if n == 'lift_cloth':
+            for c in S:
+                Rk = c['Rk']; f = Rk @ eul((-78*c.pop('up'), 0, 0)); u = min(1, max(0, (np.degrees(np.linalg.norm(rv(Rk.T @ f)))/78))); c['Cloth'] = mix(c['Cloth'], f, u); c['Cloth2'] = mix(c['Cloth2'], f @ eul((-14, 0, 0)), u)
+    return C
+
+
+def oni():
+    B = Body('oni'); C = {}; tk = B.take
+    i0 = tk('135_02', 8, 14, ref=8, lean=9)[0]; i0['hip'] = i0['hip']+A([10, 6, -30])
+    for k, sg in (('L', 1), ('R', -1)): i0['f'+k] = i0['f'+k]+A([sg*22, -26 if k == 'R' else 24, 0]); i0['F'+k] = eul((0, 0, sg*12)); i0['u'+k] = nz(i0['u'+k])+A([sg*.10, .02, 0])
+    i0 = carry(B, [i0], (34, -34, 6), (.04, -.66, -.75), 1.)[0]; C['idle'] = hold(B, i0, 5.4, 2.2, 2.2), True, 0
+    S, v = gait(B, 'walk', 1.75, .82, 12, 8, 7, 26, 74, (15, 16, 16), 12, 1.1); C['walk'] = carry(B, S, (18, -10, 0), (.30, .55, -.78), .5), True, v
+    # 薙ぎ払い：左腕で溜め、右足を踏み込んで振り抜く。金棒の重さで体が持っていかれる
+    s = tk('135_02', 240, 272, ref=258, mirror=True, warp=[(0, 240), (.55, 250.5), (.85, 252), (1.00, 254.6), (1.14, 258.5), (1.34, 262.5), (1.75, 266), (2.2, 270)], lean=12)
+    B.arm(s, [(0, (150, -60, -260), (.2, -.5, -.8), 0), (.50, (212, 36, -96), (.50, .84, .18), 0), (.86, (222, 60, -80), (.42, .90, .14), 0), (1.00, (214, -50, -110), (.94, .30, -.06), 0), (1.07, (150, -176, -130), (.80, -.60, -.08), 0), (1.14, (52, -220, -140), (.12, -.99, -.10), 0), (1.22, (-34, -186, -140), (-.66, -.74, -.08), 0), (1.36, (-70, -130, -130), (-.98, -.14, .02), 0), (1.75, (-62, -134, -150), (-.96, -.12, -.24), 0), (2.2, (-10, -140, -190), (-.70, -.40, -.58), 0)])
+    bend(s, [(0, (0, 0, 0)), (.8, (-4, -3, 10)), (1.15, (8, 3, -8)), (1.45, (14, 4, -14)), (2.2, (4, 0, 0))], .05); C['sweep'] = stitch([i0], s, .3), False, 0
+    # 叩きつけ：足を上げて踏み込み、全体重で落とす
+    s = tk('135_01', 142, 178, ref=170, mirror=True, warp=[(0, 142), (.55, 149), (.95, 153), (1.12, 156), (1.24, 159), (1.38, 163), (1.8, 170), (2.4, 177)], lean=14)
+    B.arm(s, [(0, (150, -60, -220), (.2, -.5, -.8), 0), (.45, (170, -60, 60), (.15, .1, 1), 0), (.92, (130, -10, 150), (-.02, .86, .52), 0), (1.08, (110, -80, 150), (-.04, .40, .92), 0), (1.16, (80, -190, 70), (-.04, -.55, .84), 0), (1.22, (62, -226, -70), (-.04, -.98, .10), 0), (1.28, (54, -196, -200), (-.04, -.90, -.44), 0), (1.8, (52, -190, -206), (-.04, -.90, -.43), 0), (2.4, (90, -150, -210), (.05, -.80, -.6), 0)], .5)
+    bend(s, [(0, (0, 0, 0)), (.90, (-20, 0, 6)), (1.26, (18, 0, -6)), (1.42, (9, 0, -4)), (1.8, (12, 0, -4)), (2.4, (6, 0, 0))], .03)
+    for i, q in enumerate(s): t = i/FPS; e = np.clip((t-1.05)/.22, 0, 1)*np.clip((2.4-t)/.5, 0, 1); q['hip'] = q['hip']-Z*48*e*e*(3-2*e)
+    C['slam'] = stitch([i0], s, .3), False, 0
+    # 咆哮：息を吸って縮み、胸を開いて吐く
+    s = hold(B, i0, 2.8, 1.5, .4); ts = np.arange(len(s))/FPS; o = track([(0, 0), (.55, -1), (.65, -1), (1.2, 1), (2.0, 1), (2.8, 0)], ts)[:, 0]; sh = np.where((ts > .9) & (ts < 1.95), 1, 0)*np.sin(ts*62)
+    for q, a, r in zip(s, o, gs(sh.astype(float), .8)):
+        u = max(0, a); d = max(0, -a); q['hip'] = q['hip']+A([0, 14*d-6*u, -34*d+6*u]); q['uR'] = nz(q['uR'])+A([-.95, .05, .85])*u+A([.2, -.5, .1])*d; q['aR'] = nz(q['aR'])+A([-.45, -.45, 1.7])*u+A([.6, -.5, .5])*d; q['curl2'] = 30-26*u+30*d; q['Rk'] = q['Rk'] @ eul((0, 0, 3.5*r)); q['grip'] = q['grip']+A([70, 10, 90])*u+A([-30, -30, 0])*d; q['dir'] = nz(q['dir']+A([.5, .3, .1])*u)
+    bend(s, [(0, (0, 0, 0)), (.55, (20, 0, 0)), (.95, (-30, 0, 0)), (1.3, (-26, 0, 0)), (1.9, (-30, 0, 0)), (2.8, (0, 0, 0))], .06); C['roar'] = s, False, 0
+    C['stagger'] = stitch([i0], react(B, i0, 1.15, 60, 40, (-20, 7, -20), 90), .03), False, 0
+    # 片膝をつく（実測）→ 肩で息をする → 立つ
+    kw = dict(by='Hips', ref=152, lean=8); dn = tk('135_02', 134, 153, warp=[(0, 134), (.36, 143), (.80, 152.5), (.9, 153)], **kw)
+    B.arm(dn, [(0, (150, -60, -230), (.2, -.5, -.8), 0), (.8, (150, -120, -150), (.12, -.30, -.95), 0), (.9, (150, -122, -156), (.12, -.30, -.95), 0)], 1); dn = stitch([i0], dn, .24)
+    hd = stitch(dn, hold(B, dn[-1], 1.8, 1.4, 4.), .1); up = stitch(hd, hold(B, i0, 1.5, 1.2, 2.), .62); ts = np.arange(len(up))/FPS; f = track([(0, 0), (.35, 1), (.9, 0), (1.5, 0)], ts)[:, 0]
+    for q, u in zip(up, f): q['hip'] = q['hip']+A([0, -34, -26])*u      # 前の足に体重を移してから立つ
+    K = dn+hd+up; bend(K, [(0, (0, 0, 0)), (.35, (-8, 0, 4)), (.8, (24, 0, 4)), (1.0, (18, 0, 4)), (2.6, (20, 0, 2)), (3.05, (30, 0, 0)), (3.8, (0, 0, 0)), (4.2, (0, 0, 0))]); C['kneel'] = K, False, 0
+    # 祓われる最期：膝をついたまま、金棒が手から離れるように下がり、空を見て、うなだれる
+    s = hold(B, dn[-1], 6.0, 1.3, 2.6); ts = np.arange(len(s))/FPS; dr = track([(0, 0), (.6, 0), (1.6, 1), (6, 1)], ts)[:, 0]; rs = track([(0, 0), (1.6, 0), (2.8, 1), (3.6, 1), (4.8, 0), (6, 0)], ts)[:, 0]
+    for q, a, r in zip(s, dr, rs): q['grip'] = q['grip']+A([40, 10, -190])*a; q['dir'] = nz(q['dir']*(1-a)+A([.60, -.78, -.12])*a); q['uR'] = nz(q['uR'])+A([.15, -.7, .4])*r; q['aR'] = nz(q['aR'])+A([.3, -.6, .9])*r; q['curl2'] = 30-22*r
+    bend(s, [(0, (18, 0, 4)), (1.2, (12, 0, 0)), (2.8, (-16, 0, 0)), (3.7, (-14, 0, 5)), (5.0, (30, 0, 0)), (6.0, (34, 0, 0))], .12); C['release'] = s, False, 0
+    for S, lp, _ in C.values(): B.R.bake(S, lp, 2.6)
+    return C
+
+
+ALL = {'hero': hero, 'oni': oni}
