@@ -344,7 +344,7 @@ def make(name, K):
         for o in K.objs[HEAD] + K.neon.get(HEAD, []): o.data.transform(Matrix.Translation((0, -.3, .02)))
     if name.rstrip('2') == 'rock':   # 肩の あいだに しずめる
         for o in K.objs[HEAD] + K.neon.get(HEAD, []): o.data.transform(Matrix.Translation((0, -.2, -.1)))
-    if name in ('slime', 'slime2', 'beast'): return
+    if name.rstrip('2') in ('slime', 'beast') or name == 'wind2': return
     for D in (K.objs, K.neon):
         for o in D[HEAD]:
             if not o.get('fix') and o['kind'][:4] != 'cyl:': o.data.transform(Matrix.Translation((0, -.13, 0)))

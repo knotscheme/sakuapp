@@ -761,6 +761,14 @@ local FORMS: { [string]: { [string]: Vector3 } } = {
 	magnet2 = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(1.23, 0.87, 1.14), Vector3.new(0.94, 0.86, 0.96), Vector3.new(0.98, 0.98, 0.98), Vector3.new(1, 1.02, 1), Vector3.new(0.98, 1.2, 0.98), Vector3.new(1, 1.2, 1), 1.07, 1.4, 1),
 	slime2 = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1.14, 0.86, 1.16), Vector3.new(1.1, 0.92, 1.14), Vector3.new(1.14, 0.96, 1.14), Vector3.new(1.14, 1, 1.14), Vector3.new(1.2, 1.08, 1.2), Vector3.new(1.18, 1.06, 1.18), 1.04, 1.36, 1.14),
 	rock2 = frame(Vector3.new(1, 1, 1), Vector3.new(1.26, 0.92, 1.18), Vector3.new(1.02, 0.86, 1.04), Vector3.new(1.08, 1.02, 1.08), Vector3.new(1.1, 1.08, 1.1), Vector3.new(1.04, 1.16, 1.04), Vector3.new(1.06, 1.14, 1.06), 1.1, 1.34, 1.08),
+	plant2 = frame(Vector3.new(1, 1, 1), Vector3.new(0.9, 0.83, 0.96), Vector3.new(0.9, 0.86, 0.94), Vector3.new(0.92, 0.98, 0.92), Vector3.new(0.93, 1, 0.93), Vector3.new(0.8, 1.32, 0.8), Vector3.new(0.8, 1.32, 0.8), 0.86, 1.4, 0.84),
+	wind2 = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	shadow2 = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	galaxy2 = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1, 0.83, 0.97), Vector3.new(0.92, 0.85, 0.95), Vector3.new(0.96, 0.97, 0.96), Vector3.new(0.98, 0.99, 0.98), Vector3.new(0.97, 1.31, 0.97), Vector3.new(0.97, 1.31, 0.97), 0.89, 1.4, 0.89),
+	flame2 = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1.04, 0.84, 1.02), Vector3.new(0.92, 0.86, 0.94), Vector3.new(0.98, 1, 0.98), Vector3.new(1, 1.02, 1), Vector3.new(0.98, 1.3, 0.98), Vector3.new(0.98, 1.3, 0.98), 0.92, 1.4, 0.92),
+	ice2 = frame(Vector3.new(1.02, 1.02, 1.02), Vector3.new(1.02, 0.84, 1), Vector3.new(0.94, 0.86, 0.94), Vector3.new(0.98, 0.98, 0.98), Vector3.new(1, 1, 1), Vector3.new(0.98, 1.3, 0.98), Vector3.new(0.98, 1.3, 0.98), 0.9, 1.4, 0.92),
+	volt2 = frame(Vector3.new(1, 1, 1), Vector3.new(0.94, 0.82, 0.94), Vector3.new(0.9, 0.85, 0.92), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.97, 1, 0.97), Vector3.new(0.95, 1.33, 0.95), Vector3.new(0.95, 1.33, 0.95), 0.86, 1.4, 0.86),
+	beast2 = frame(Vector3.new(1.1, 1.1, 1.1), Vector3.new(1, 0.83, 0.97), Vector3.new(0.9, 0.86, 0.94), Vector3.new(0.95, 1.02, 0.95), Vector3.new(0.97, 1.08, 0.97), Vector3.new(0.95, 1.32, 0.95), Vector3.new(0.95, 1.32, 0.95), 0.85, 1.42, 0.85),
 }
 -- 作り直した 進化アバターは、初期キャラと おなじ 体の わりあい
 local function formed(job: string, evo: any): any
