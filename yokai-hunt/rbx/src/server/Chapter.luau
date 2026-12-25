@@ -197,7 +197,9 @@ function Chapter.tick(spots: { { number } }, now: number): boolean
 		end
 	elseif s == "last" then
 		if Chapter.quiet and not Chapter.quiet() then return false end
-		for _, q in spots do if (q[1] - P.door[1]) ^ 2 + (q[2] - P.door[2]) ^ 2 < 6 then return true end end
+		for _, q in spots do -- 入口を走り抜けた後でも始まるように、輪ではなく線で見る
+			if q[2] > P.door[2] - 1.5 then return true end
+		end
 	end
 	return false
 end

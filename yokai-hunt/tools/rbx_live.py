@@ -1,12 +1,14 @@
 """公開した場所の中で、本物の Roblox の部品を使ってサーバーと画面側を一緒に動かし、間違った設定名や実行時の誤りを探す。
 入力・プレイヤー・通信だけ代役。つかい方: python3 tools/rbx_live.py <universe> <place> [touch]"""
-import json, os, sys, time, urllib.request, urllib.error
+import json, os, re, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, P = sys.argv[1:3]; touch = 'true' if 'touch' in sys.argv else 'false'; weak = 'require(game.ReplicatedStorage.Shared.Config).boss.hp = 900\n' if 'weak' in sys.argv else ''
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
+ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
+if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
-src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Zoom', 'Zoom'), ('Movie', 'Movie'), ('Book', 'Book'), ('Gear', 'Gear'), ('Name', 'Name'), ('Styles', 'Styles'), ('Cut', 'Cut'), ('Result', 'Result'), ('Note', 'Note'), ('Spirit', 'Spirit'), ('Swing', 'Swing'), ('Trial', 'Trial'), ('Grand', 'Grand')))+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+mod('Quest', 'server/Quest.luau')+mod('Loading', 'first/Loading.client.luau')+mod('Client', 'client/Main.client.luau')+''.join(mod(f[:-5], 'client/'+f) for f in sorted(os.listdir(R+'client')) if f != 'Main.client.luau')+'local BOT=(function()\n'+re.sub(r'^--.*\n', '', open(R+'../tests/bot.luau').read())+'\nend)()\nlocal CH='+ch+' '+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -17,7 +19,7 @@ local function sig() local s = { l = {} } function s:Connect(f) s.l[f] = true re
 local function proxy(real, over) return setmetatable({}, { __index = function(_, k) if over[k] ~= nil or k == "Character" then return over[k] end local v = real[k] if type(v) == "function" then return function(_, ...) return v(real, ...) end end return v end, __newindex = function(_, k, v) if over[k] ~= nil or k == "Character" then over[k] = v if k == "Character" and v then task.defer(over.CharacterAdded.fire, v) end else real[k] = v end end }) end
 local folder = Instance.new("Folder") folder.Name = "bot" folder.Parent = game:GetService("ServerStorage")
 local pg = Instance.new("Folder") pg.Name = "PlayerGui" pg.Parent = folder
-local me = proxy(folder, { UserId = 1, DisplayName = "bot", CharacterAdded = sig(), Character = nil })
+local me = proxy(folder, { UserId = 1, DisplayName = "bot", CharacterAdded = sig(), Character = nil, GetJoinData = function() return { SourcePlaceId = game.PlaceId, TeleportData = CH > 1 and { chapter = ({ "yakusoku", "iginashi", "futarizen" })[CH], party = 1 } or nil } end })
 local rems = {}
 local function remote() local r = { Parent = false, OnServerEvent = sig(), OnClientEvent = sig() } table.insert(rems, r)
 	function r:FireServer(...) local a = table.pack(...) task.delay(0.05, function() r.OnServerEvent.fire(me, table.unpack(a, 1, a.n)) end) end
@@ -42,7 +44,7 @@ local g = { IsLoaded = function() return true end, GetService = function(_, n) r
 local gs = { PlaceId = game.PlaceId, PrivateServerId = TOWN and "" or "x", PrivateServerOwnerId = 0, BindToClose = function() end, GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
 local cache = {}
 local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n end })
-local ours = { World = 1, SMobs = 1, Chapter = 1, SVillage = 1, Body = 1, Travel = 1, Save = 1, Server = 1 }
+local ours = { World = 1, SMobs = 1, Chapter = 1, SVillage = 1, Body = 1, Travel = 1, Save = 1, Server = 1, Quest = 1 }
 local spar = setmetatable({}, { __index = function(_, n) return n == "Mobs" and "SMobs" or n == "Village" and "SVillage" or n end })
 local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = ours[m] and spar or par }, ours[m] and gs or g, W, req, Inst) end return cache[m] end return require(m) end
 local cam = W.CurrentCamera
@@ -87,7 +89,50 @@ if TOWN then
 	for _, k in require(RS.Shared.Forge).swordOrder do me:SetAttribute("Blade", k) run(0.4) end me:SetAttribute("Blade", "mumei")
 	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
 end
-while not TOWN and os.clock() - t0 < 75 do
+if CH > 1 then
+	local Stage = require(RS.Shared.Stage) local M = C.M
+	repeat task.wait() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, 1 / 60) end until os.clock() - t0 > 14
+	say("章", State:GetAttribute("Chapter"), "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren(), "段", State:GetAttribute("Step"))
+	local miss = {} for n in Stage.data.mesh or {} do if not W.Map:FindFirstChild(n, true) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
+	local bot = BOT({ Stage = Stage, Rules = Rules, C = C, State = State, player = me, Hud = cache.Hud, Note = cache.Note, key = key, now = function() return os.clock() - t0 end, name = function(a) net:WaitForChild("Act"):FireServer("name", a) end })
+	local step0, stuck, nextAct, planned, downs, wasDown, act = "", {}, 0, {}, 0, false, 0
+	if FROM ~= "" then local Ch, F, T = cache.Chapter, FROM, W:GetServerTimeNow() local all = CH == 2 and "form,diary,diary2,brush" or "form,anvil,drawing"
+		if CH == 2 and (F == "name" or F == "last" or F == "crows" or F == "seat") then State:SetAttribute("Pond", true) State:SetAttribute("PondAt", T - 60) State:SetAttribute("Bell", 2) State:SetAttribute("BellAt", T - 60) if F ~= "crows" and F ~= "seat" then all ..= ",bell,voice" end end
+		if CH == 3 then local low = F == "bells" or F == "name" or F == "last" State:SetAttribute("Crank", 2) State:SetAttribute("WaterAt", T - 60) State:SetAttribute("Water", low and "low" or "mid") if F == "name" or F == "last" then all ..= ",song" end end
+		State:SetAttribute("Clues", all) Ch.set(F) local px, py = Ch.spot() me.Character.HumanoidRootPart.CFrame = CFrame.new(-px * M, Stage.h(py) * M + 3, py * M) say("途中から", F) end
+	while os.clock() - t0 < 108 do
+		task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
+		local ph, step = State:GetAttribute("Phase"), State:GetAttribute("Step") if phases[#phases] ~= ph then table.insert(phases, ph) end
+		if step ~= step0 then step0 = step table.insert(steps_, step .. math.floor(n - t0)) end
+		local r = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+		if r and (ph == "path" or ph == "boss" or ph == "fight" or ph == "purge") then
+			local x, y = -r.Position.X / M, r.Position.Z / M local m, md, mp, mx, my = nil, 1e9, nil, 0, 0
+			for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then local q = Js:JSONDecode(o:GetAttribute("Plan")) kinds[o:GetAttribute("Kind") .. "/" .. q.clip] = true
+				local a, b = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind")][q.clip]), M) local d = math.sqrt((-a / M - x) ^ 2 + (b / M - y) ^ 2) if d < md then m, md, mp, mx, my = o, d, q, -a / M, b / M end end end
+			local goal
+			if m and m:GetAttribute("Air") then goal = bot.high(x, y)
+			elseif m then if md > (C.mobs[m:GetAttribute("Kind")].big and 2.5 or 1.7) then goal = { mx, my } end
+				local at_ = mp.attack and C.mobs[m:GetAttribute("Kind")].attacks[mp.attack] local e = W:GetServerTimeNow() - (mp.t or 0)
+				if at_ and not planned[mp.id] and e > at_.hits[1].from - 0.14 and md < 4 then planned[mp.id] = true key(at_.hits[1].parry and "F" or "Space") nextAct = n + 0.4 end
+				if md < 3.2 and n > nextAct then nextAct = n + 0.15 if (me:GetAttribute("Jinki") or 0) >= 100 then key("E") else click(math.random() < 0.08 and 2 or 1) end end
+				if step == "purge" and md < 2.6 and n > act then act = n + 0.6 click(1) end
+			else goal = bot.go(x, y) end
+			if goal and not me:GetAttribute("Down") then local ux, uy = bot.way(x, y, goal[1], goal[2])
+				if ux ~= 0 or uy ~= 0 then local v = (m and 5 or 9) * dt x, y = x + ux * v, y + uy * v r.CFrame = CFrame.new(-x * M, Stage.h(y) * M + 2.9, y * M) * r.CFrame.Rotation r.AssemblyLinearVelocity = Vector3.zero end
+				if bot.stuck and not stuck[bot.stuck] then stuck[bot.stuck] = true say("道", bot.stuck) end end
+			if (me:GetAttribute("HP") or 100) < 50 and not me:GetAttribute("Down") then me:SetAttribute("HP", 90) end
+			if me:GetAttribute("Down") ~= wasDown then wasDown = me:GetAttribute("Down") if wasDown then downs += 1 end end
+		elseif ph == "win" then
+			local g = pg:FindFirstChild("Result") if g and g.Enabled and not RES then RES = n say("結果の画面", math.floor(n - t0)) end
+			if RES and n > RES + 4 and RES > 0 then RES = -1 say("続きへ", cache.After ~= nil) cache.Result.go() end
+			if RES == -1 and trips > 0 then say("里へ帰った", math.floor(n - t0)) break end
+		end
+		local a = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end a = os.clock() - a
+		if #steps > 0 then cost += a frames += 1 worst = math.max(worst, a) end
+	end
+	say("倒れた", downs, "手がかり", State:GetAttribute("Clues"))
+end
+while not TOWN and CH == 1 and os.clock() - t0 < 75 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 	local ph = State:GetAttribute("Phase") if phases[#phases] ~= ph then table.insert(phases, ph) end
 	local ch = me.Character local r = ch and ch:FindFirstChild("HumanoidRootPart")
