@@ -2,6 +2,27 @@
  "className": "Folder",
  "children": [
   {
+   "name": "bg_forge",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123857926584724"
+   }
+  },
+  {
+   "name": "bg_room",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111427302398279"
+   }
+  },
+  {
+   "name": "bg_shrine",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120436683745348"
+   }
+  },
+  {
    "name": "book_gaki",
    "className": "Decal",
    "properties": {
@@ -40,7 +61,7 @@
    "name": "book_oni",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://129582103722705"
+    "Texture": "rbxassetid://115832220474761"
    }
   },
   {
@@ -55,6 +76,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://112220555868775"
+   }
+  },
+  {
+   "name": "items",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://98108298471479"
    }
   },
   {
@@ -79,17 +107,59 @@
    }
   },
   {
+   "name": "sword_honeshigure",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://129362830267305"
+   }
+  },
+  {
+   "name": "sword_mumei",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134162668474103"
+   }
+  },
+  {
+   "name": "sword_shiranagashi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110063963388714"
+   }
+  },
+  {
+   "name": "sword_tsujikaze",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140559241423784"
+   }
+  },
+  {
+   "name": "sword_uemura",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81626310599369"
+   }
+  },
+  {
+   "name": "sword_yakusoku",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://79090645129111"
+   }
+  },
+  {
    "name": "type_b0",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://124509986002979"
+    "Texture": "rbxassetid://77471097785797"
    }
   },
   {
    "name": "type_b1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://136195855297933"
+    "Texture": "rbxassetid://102352752372590"
    }
   },
   {
@@ -110,14 +180,14 @@
    "name": "type_m1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://126851601036329"
+    "Texture": "rbxassetid://86660644621061"
    }
   },
   {
    "name": "type_m2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://99845366476007"
+    "Texture": "rbxassetid://124558559090712"
    }
   },
   {
@@ -131,14 +201,14 @@
    "name": "type_p1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://127812313108295"
+    "Texture": "rbxassetid://119226576674592"
    }
   },
   {
    "name": "type_p2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://100872864464753"
+    "Texture": "rbxassetid://122463677826750"
    }
   },
   {

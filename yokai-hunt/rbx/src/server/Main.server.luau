@@ -3,7 +3,7 @@
 -- 当たり・見切りは各自の画面で即座に判定し、ここで時刻と距離を確かめる（遅延で見切りが失敗しないように）
 local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
 local Shared = RS.Shared
-local C, Rules, A = require(Shared.Config), require(Shared.Rules), require(Shared.Arena)
+local C, Rules, A, Forge = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge)
 local M = C.M
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
@@ -38,14 +38,16 @@ local hunters: { [Player]: Hunter } = {}
 local lives, fightId = C.player.lives, 0
 local setPhase, bossDamage
 
+local function topOf(p: Player): number return C.player.hp + Forge.of(p).hp end
 local function show(p: Player, h: Hunter)
 	p:SetAttribute("HP", h.hp)
+	p:SetAttribute("Top", topOf(p))
 	p:SetAttribute("Jinki", h.jinki)
 	p:SetAttribute("Musou", h.musou)
 	p:SetAttribute("Drinks", h.drinks)
 	p:SetAttribute("Down", h.down)
 end
-local function gain(h: Hunter, v: number) if clock() >= h.musou then h.jinki = math.min(C.musou.need, h.jinki + v) end end
+local function gain(h: Hunter, v: number, p: Player?) if clock() >= h.musou then h.jinki = math.min(C.musou.need, h.jinki + v * (p and Forge.of(p).gain or 1)) end end
 local function rootOf(p: Player): BasePart?
 	local c = p.Character
 	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -57,7 +59,7 @@ local function spawnAt(p: Player)
 end
 local function refresh(p: Player)
 	local h = hunters[p]
-	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = C.player.hp, 0, C.player.drinks, false, 0, {}, {}, {}, 0
+	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks, false, 0, {}, {}, {}, 0
 	show(p, h)
 end
 local function join(p: Player)
@@ -66,6 +68,10 @@ local function join(p: Player)
 	Save.load(p)
 	refresh(p)
 	spawnAt(p)
+	p:GetAttributeChangedSignal("Loaded"):Connect(function() -- 記録が届いたら、守りの効き目を入れる
+		local h = hunters[p]
+		if h and p:GetAttribute("Loaded") and not h.down then h.hp = math.min(topOf(p), h.hp + Forge.of(p).hp); h.jinki = math.max(h.jinki, Forge.of(p).start / 100 * C.musou.need); show(p, h) end
+	end)
 end
 
 ---------------------------------------------------------------- ボス
@@ -125,8 +131,9 @@ local function hurt(p: Player, dmg: number, kind: string)
 	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
 	h.safe = clock() + C.player.safe
 	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
+	dmg = math.max(1, math.floor(dmg * Forge.of(p).guard + 0.5))
 	h.hp = math.max(0, h.hp - dmg)
-	gain(h, dmg * C.musou.hurt)
+	gain(h, dmg * C.musou.hurt, p)
 	if h.hp <= 0 then
 		h.down = true
 		local ph = State:GetAttribute("Phase")
@@ -331,14 +338,20 @@ local function brain(id: number)
 	end
 end
 
+-- 白流し：避けた直後の、最初の一太刀だけ強い
+local function edge(p: Player, h: any, name: string): number
+	if Forge.of(p).blade ~= "shiranagashi" or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return 1 end
+	h.spent = h.lastDodge
+	return 1.5
+end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
-	local s = C.slash[name]
-	local n = Rules.damage(C, amount or name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or s.dmg, clock() < h.musou or amount ~= nil, weak)
+	local s, g = C.slash[name], Forge.of(p)
+	local n = Rules.damage(C, g.atk * edge(p, h, name) * (amount or name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or s.dmg), clock() < h.musou or name == "ougi", weak)
 	boss.hp -= n
-	if s then gain(h, s.jinki) end
-	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture)) end
+	if s then gain(h, s.jinki, p) end
+	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
 		if boss.horns.L >= C.boss.hornHp then
@@ -353,7 +366,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	Fx:FireAllClients("cut", p, name, part, pos, n)
 	if boss.hp <= 0 then
 		setPhase("purge")
-	elseif not boss.rage and name ~= "ougi" and boss.hp < boss.max * C.boss.rageAt and plan.clip ~= "kneel" then
+	elseif not boss.rage and s and boss.hp < boss.max * C.boss.rageAt and plan.clip ~= "kneel" then
 		interrupt = "rage"
 		boss.rage = true
 	elseif boss.posture >= C.boss.posture and plan.clip ~= "kneel" then
@@ -369,7 +382,7 @@ end
 local function cast(...: any) Fx:FireAllClients(...) end
 Mobs.init(State, spots, cast)
 Chapter.init(State, cast, function() -- 切り抜けたら、水を満たして少し癒やす
-	for p, h in hunters do if not h.down then h.hp, h.drinks = math.min(C.player.hp, h.hp + 60), C.player.drinks; show(p, h) end end
+	for p, h in hunters do if not h.down then h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks; show(p, h) end end
 end, World)
 -- 初めて出会う妖怪：まだ見ていない人にだけ短い映像を流し、見終えるか飛ばすまで敵を出さない
 local watching: { [Player]: boolean } = {}
@@ -397,19 +410,47 @@ local function meet(kind: string, x: number, y: number): boolean
 end
 Chapter.meet = meet
 Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
-local function count(kind: string) for p, h in hunters do if h.ready then Save.kill(p, kind) end end end
+local function count(kind: string) -- 祓った数と、素材
+	for p, h in hunters do
+		if not h.ready then continue end
+		Save.kill(p, kind)
+		local got = table.clone(Forge.drops[kind])
+		if kind == "oni" and State:GetAttribute("HornBroken") then got.tsuno += 1 end
+		Save.give(p, got)
+		Fx:FireClient(p, "got", got)
+		if Forge.of(p).blade == "uemura" and not h.down and kind ~= "oni" then h.hp = math.min(topOf(p), h.hp + (C.mobs[kind].big and 40 or 8)); show(p, h) end -- 飢村：祓うたびに満ちる
+	end
+end
 local function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	local h, r = hunters[p], rootOf(p)
 	local m = Mobs.live[id]
 	if not m or not r then return end
 	local s = C.slash[name]
-	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg, clock() < h.musou or not s, false), s and r.Position or nil, name == "heavy")
-	if s and not blocked then gain(h, s.jinki * 1.4) end
-	if dead then gain(h, m.def.gain); count(m.kind) end
+	local g = Forge.of(p)
+	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name), clock() < h.musou or name == "ougi", false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil)
+	if s and not blocked then gain(h, s.jinki * 1.4, p) end
+	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
 end
 
+-- 刀の技：辻風は三太刀目のあとに風の刃、約束は溜め切った時に地割れ。前の扇の中の敵へ、まとめて当てる
+local function sweep(p: Player, name: string, dmg: number, far: number, wide: number)
+	local h, r = hunters[p], rootOf(p)
+	if not h or h.down or not r then return end
+	local look = r.CFrame.LookVector
+	local function inside(x: number, z: number, extra: number): boolean
+		local v = Vector3.new(x - r.Position.X, 0, z - r.Position.Z)
+		return v.Magnitude < 2 or v.Magnitude < (far + extra) * M and v.Unit:Dot(look) > wide
+	end
+	local ph = State:GetAttribute("Phase")
+	if ph == "path" then
+		for _, m in Mobs.around(r.Position, far) do local x, z = Mobs.where(m); if inside(x, z, 0) then strike(p, name, m.uid, dmg, Vector3.new(x, 1.0 * M, z)) end end
+	elseif ph == "fight" then
+		local x, z = where()
+		if inside(x, z, 1) then bossDamage(p, name, "body", Vector3.new(x, 1.6 * M, z), dmg) end
+	end
+end
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
 local CLIPS = { charge = 1, slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
@@ -434,7 +475,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
 		if name == "musou" then
 			if h.jinki < C.musou.need or now < h.musou then return end
-			h.jinki, h.musou, h.safe = 0, now + C.musou.sec, now + 1.0
+			h.jinki, h.musou, h.safe = 0, now + C.musou.sec + Forge.of(p).musou, now + 1.0
 			show(p, h)
 			Fx:FireAllClients("musou", p)
 			if path then for _, m in Mobs.around(r.Position, 7) do Mobs.parried(m) end elseif far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
@@ -466,6 +507,12 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	h.lv = name == "heavy" and h.act == "charge" and Rules.level(C, now - h.actAt + 0.1) or 0 -- 溜めの段はサーバーの時計で決める
 	h.act, h.actAt = name, now
 	h.used = {}
+	local blade = Forge.of(p).blade
+	if blade == "tsujikaze" and name == "slash3" then
+		task.delay(0.62, function() if hunters[p] == h and h.act == "slash3" and h.actAt == now then Fx:FireAllClients("wind", p); sweep(p, "wind", 46, 5.5, 0.55) end end)
+	elseif blade == "yakusoku" and name == "heavy" and h.lv >= 3 then
+		task.delay(0.30, function() if hunters[p] == h and h.actAt == now then Fx:FireAllClients("crack", p); sweep(p, "crack", 90, 8, 0.8) end end)
+	end
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end
 	if name == "drink" then
 		if h.drinks <= 0 then return end
@@ -473,7 +520,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		show(p, h)
 		task.delay(1.0, function()
 			if hunters[p] == h and not h.down and h.act == "drink" then
-				h.hp = math.min(C.player.hp, h.hp + C.player.heal)
+				h.hp = math.min(topOf(p), h.hp + C.player.heal * Forge.of(p).heal)
 				show(p, h)
 			end
 		end)
@@ -488,7 +535,8 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 	local key = number(mob) and name .. mob or name
 	if h.act ~= name or h.used[key] then return end
 	local s, el = C.slash[name], clock() - h.actAt
-	if el > (s.to / s.speed) + 0.6 or el < (s.from - (h.lv > 0 and C.charge.start or 0)) / s.speed - 0.35 then return end
+	local quick = s.speed * Forge.of(p).speed
+	if el > (s.to / quick) + 0.6 or el < (s.from - (h.lv > 0 and C.charge.start or 0)) / quick - 0.35 then return end
 	if ph == "path" then
 		local m = number(mob) and Mobs.live[mob]
 		if not m then return end
@@ -520,7 +568,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	h.reports[key] = true
 	if result == "parry" and now - h.lastParry >= 1.7 then task.wait(0.2) end -- 受けの知らせが、結果より後に届く事がある
 	if result == "parry" and hit.parry and now - h.lastParry < 1.7 then
-		gain(h, C.musou.parry)
+		gain(h, C.musou.parry, p)
 		if rec.mob then
 			show(p, h)
 			Fx:FireAllClients("parry", p)
@@ -535,7 +583,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
 		hurt(p, math.floor(hit.dmg * 0.35), "block")
 	elseif result == "dodge" and now - h.lastDodge < 1.4 then
-		gain(h, C.musou.dodge)
+		gain(h, C.musou.dodge, p)
 		show(p, h)
 	else
 		hurt(p, hit.dmg, hit.kind)
@@ -629,7 +677,7 @@ Act.OnServerEvent:Connect(function(p, name, what)
 	local h, r = hunters[p], rootOf(p)
 	if name ~= "look" or not h or not r or h.down or not h.ready or State:GetAttribute("Phase") ~= "path" then return end
 	if what == "jizo" and Mobs.count == 0 then
-		h.hp, h.drinks = C.player.hp, C.player.drinks
+		h.hp, h.drinks = topOf(p), C.player.drinks
 		show(p, h)
 	elseif typeof(what) == "string" and what ~= "skip" and what ~= "jizo" then
 		Chapter.look(what, -r.Position.X / M, r.Position.Z / M)

@@ -3,6 +3,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
+local Swords = require(Shared.Swords)
 local M = C.M
 local Puppet = {}
 Puppet.__index = Puppet
@@ -120,6 +121,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	end
 	self.root = root
 	self.model:PivotTo(root * self.pivot)
+	if self.arms then for _, q in self.arms do q[1].CFrame = root * X[q[2]] * q[3] end end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
 		local rested = up * it.cf
@@ -131,6 +133,23 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 			it.bone.Transform = CFrame.identity
 			it.now = rested
 		end
+	end
+end
+-- 手にする刀を替える。無銘は模型の刀、ほかは形の違う部品を、同じ骨に乗せる
+function Puppet.wield(self: any, id: string)
+	if self.blade == id then return end
+	local rack = RS.Models:FindFirstChild("Swords")
+	if id ~= "mumei" and not (rack and rack:FindFirstChild(id .. "_Blade") and rack:FindFirstChild(id .. "_Sheath")) then id = "mumei" end
+	if self.blade == id then return end
+	for _, q in self.arms or {} do q[1]:Destroy() end
+	self.blade, self.arms = id, nil
+	for _, p in self.model:GetDescendants() do if p:IsA("BasePart") and (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) then p.Transparency = id == "mumei" and 0 or 1 end end
+	if id == "mumei" then return end
+	self.arms = {}
+	for n, bone in { Blade = "Weapon", Sheath = "Saya" } do
+		local p, b = rack[id .. "_" .. n]:Clone(), Swords[id][n]
+		p.Parent = self.model
+		table.insert(self.arms, { p, self.index[bone], CFrame.new(Vector3.new(-b[1], b[3], b[2]) * M) })
 	end
 end
 -- 骨の関節の、いまの位置（世界）

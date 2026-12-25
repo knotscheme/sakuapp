@@ -7,7 +7,7 @@ local M = C.M
 local Body, Travel, Save = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
-	local folk: { [Player]: { ready: boolean, at: number } } = {}
+	local folk: { [Player]: { ready: boolean, at: number, forged: number? } } = {}
 	local function spot(): CFrame
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
@@ -56,9 +56,20 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		for _, p in q.list do if folk[p] and toGate(p) < C.village.near then table.insert(list, p) elseif folk[p] then Fx:FireClient(p, "tell", "門から離れていたので、出発を見送った") end end
 		if #list > 0 then leave(list) end
 	end
-	Act.OnServerEvent:Connect(function(p, name, what)
+	Act.OnServerEvent:Connect(function(p, name, what, id)
 		local f = folk[p]
 		if not f then return end
+		if (name == "forge" or name == "equip") and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then
+			local now = os.clock()
+			if now - (f.forged or 0) < 0.3 then return end
+			f.forged = now
+			if name == "equip" then Save.equip(p, what, id) return end
+			local r = rootOf(p)
+			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.npc.rokurota[1], V.npc.rokurota[2], 0)).Magnitude > 8 * M then return end
+			local got, lv = Save.forge(p, what, id)
+			Fx:FireClient(p, "forged", got, lv)
+			return
+		end
 		if name == "ready" then
 			if f.ready then return end
 			f.ready = true

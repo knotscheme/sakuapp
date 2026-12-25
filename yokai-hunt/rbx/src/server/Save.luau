@@ -1,35 +1,58 @@
 --!strict
--- 人ごとの記録（出会った妖怪、祓った数）。サーバーを移っても消えないように、足し合わせる形で書く
+-- 人ごとの記録（出会った妖怪、祓った数、素材、刀と守り）。サーバーを移っても消えないように、足し合わせる形で書く
 local Http = game:GetService("HttpService")
-local Yokai = require(game:GetService("ReplicatedStorage").Shared.Yokai)
+local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai), require(game:GetService("ReplicatedStorage").Shared.Forge)
 local Save = {}
-local books: { [Player]: { seen: { [string]: boolean }, kills: { [string]: number }, newSeen: { [string]: boolean }, newKills: { [string]: number }, busy: boolean } } = {}
+-- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string } }
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {} } end
+local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean } } = {}
+-- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
+local function merge(a: any, b: any)
+	for _, k in { "seen", "charm" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
+	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
+	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
+	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
+end
+local function empty(n: any): boolean for _, t in n do if next(t) ~= nil then return false end end return true end
 local store: any = nil
 pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magagari1") end)
 local function show(p: Player)
 	local b = books[p]
 	if not b then return end
-	local l = {}
-	for _, k in Yokai.order do if b.seen[k] then table.insert(l, k) end end
+	local d = b.d
+	local l, c = {}, {}
+	for _, k in Yokai.order do if d.seen[k] then table.insert(l, k) end end
+	for _, k in Forge.charmOrder do if d.charm[k] then table.insert(c, k) end end
+	local gear = { mumei = 0 }
+	for k, v in d.gear do gear[k] = v end
+	local blade = d.use.blade and gear[d.use.blade] and d.use.blade or "mumei"
 	p:SetAttribute("Seen", table.concat(l, ","))
-	p:SetAttribute("Kills", Http:JSONEncode(b.kills))
+	p:SetAttribute("Kills", Http:JSONEncode(d.kills))
+	p:SetAttribute("Mat", Http:JSONEncode(d.mat))
+	p:SetAttribute("Gear", Http:JSONEncode(gear))
+	p:SetAttribute("Charms", table.concat(c, ","))
+	p:SetAttribute("BladeLv", gear[blade])
+	p:SetAttribute("Charm", d.use.charm and d.charm[d.use.charm] and d.use.charm or "")
+	p:SetAttribute("Blade", blade)
+	p:SetAttribute("Loaded", b.ok)
 end
 function Save.load(p: Player)
 	if books[p] then return end
-	local b = { seen = {}, kills = {}, newSeen = {}, newKills = {}, busy = false }
+	local b = { d = blank(), n = blank(), busy = false, ok = false }
 	books[p] = b
 	show(p)
 	task.spawn(function()
-		for i = 1, 3 do
+		local i = 0
+		while books[p] == b do
+			i += 1
 			local ok, d = pcall(function() return store:GetAsync("u" .. p.UserId) end)
 			if ok then
-				if typeof(d) == "table" then
-					for k in d.seen or {} do b.seen[k] = true end
-					for k, n in d.kills or {} do b.kills[k] = (b.kills[k] or 0) + n end
-				end
+				if typeof(d) == "table" then local mine = b.d; b.d = blank(); merge(b.d, d); merge(b.d, mine) end
+				b.ok = true
 				break
 			end
-			task.wait(2 * i)
+			task.wait(math.min(30, 2 * i))
 		end
 		show(p)
 	end)
@@ -37,39 +60,64 @@ end
 -- まだ書いていない分だけを、いまの記録に足す
 function Save.flush(p: Player)
 	local b = books[p]
-	if not b or b.busy or next(b.newSeen) == nil and next(b.newKills) == nil then return end
+	if not b or b.busy or empty(b.n) then return end
 	b.busy = true
-	local seen, kills = b.newSeen, b.newKills
-	b.newSeen, b.newKills = {}, {}
+	local n = b.n
+	b.n = blank()
 	local ok = pcall(function()
 		store:UpdateAsync("u" .. p.UserId, function(d)
 			d = typeof(d) == "table" and d or {}
-			d.v, d.seen, d.kills = 1, d.seen or {}, d.kills or {}
-			for k in seen do d.seen[k] = true end
-			for k, n in kills do d.kills[k] = (d.kills[k] or 0) + n end
+			d.v = 2
+			merge(d, n)
 			return d
 		end)
 	end)
-	if not ok then -- 次の機会にもう一度
-		for k in seen do b.newSeen[k] = true end
-		for k, n in kills do b.newKills[k] = (b.newKills[k] or 0) + n end
-	end
+	if not ok then local late = b.n; b.n = n; merge(b.n, late) end -- 次の機会にもう一度
 	b.busy = false
 end
-function Save.seen(p: Player, kind: string): boolean return books[p] ~= nil and books[p].seen[kind] == true end
-function Save.see(p: Player, kind: string)
-	local b = books[p]
-	if not b or b.seen[kind] then return end
-	b.seen[kind], b.newSeen[kind] = true, true
-	show(p)
-	task.spawn(Save.flush, p)
-end
-function Save.kill(p: Player, kind: string)
+local function add(p: Player, n: any)
 	local b = books[p]
 	if not b then return end
-	b.kills[kind] = (b.kills[kind] or 0) + 1
-	b.newKills[kind] = (b.newKills[kind] or 0) + 1
+	merge(b.d, n); merge(b.n, n)
 	show(p)
+end
+function Save.seen(p: Player, kind: string): boolean return books[p] ~= nil and books[p].d.seen[kind] == true end
+function Save.see(p: Player, kind: string)
+	if Save.seen(p, kind) then return end
+	add(p, { seen = { [kind] = true } })
+	task.spawn(Save.flush, p)
+end
+function Save.kill(p: Player, kind: string) add(p, { kills = { [kind] = 1 } }) end
+function Save.give(p: Player, list: { [string]: number }) add(p, { mat = list }) end
+-- 刀を打つ・鍛える・守りを作る。できた時は、名前と段を返す
+function Save.forge(p: Player, what: string, id: string): (string?, number?)
+	local b = books[p]
+	if not b or not b.ok then return nil end
+	local d = b.d
+	local cost, n: any = nil, {}
+	local lv = 0
+	if what == "sword" and Forge.swords[id] then
+		local now = d.gear[id] or id == "mumei" and 0 or nil
+		if now == nil then cost = Forge.swords[id].cost else lv = now + 1; if lv > Forge.top then return nil end; cost = Forge.up(id, now) end
+		n.gear = { [id] = lv }
+		if now == nil then n.use = { blade = id } end -- 打ったばかりの刀は、そのまま腰へ
+	elseif what == "charm" and Forge.charms[id] and not d.charm[id] then
+		cost = Forge.charms[id].cost
+		n.charm = { [id] = true }
+		if (d.use.charm or "") == "" then n.use = { charm = id } end
+	end
+	if not cost or not Forge.enough(d.mat, cost) then return nil end
+	n.mat = {}
+	for k, v in cost do n.mat[k] = -v end
+	add(p, n)
+	task.spawn(Save.flush, p)
+	return id, lv
+end
+function Save.equip(p: Player, slot: string, id: string)
+	local b = books[p]
+	if not b or not b.ok then return end
+	if slot == "blade" and (id == "mumei" or b.d.gear[id]) then add(p, { use = { blade = id } })
+	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } }) end
 end
 function Save.leave(p: Player)
 	Save.flush(p)

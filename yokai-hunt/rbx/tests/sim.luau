@@ -183,7 +183,7 @@ local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" } do for _, b in { "Blade", "Sheath" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -226,6 +226,7 @@ local function dump(path: string, gui: any)
 				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
 				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "" })
 			end
+			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
 			local st = M_.FindFirstChildOfClass(k, "UIStroke")
 			if st and (st.Transparency or 0) < 1 then local i, t, a_ = st.Color, st.Thickness or 1, 1 - (st.Transparency or 0); for _, e in { { kx - t, ky - t, kw + 2 * t, t }, { kx - t, ky + kh, kw + 2 * t, t }, { kx - t, ky, t, kh }, { kx + kw, ky, t, kh } } do table.insert(out, { kind = "f", b = e, c = { i.R, i.G, i.B }, a = a_, rot = 0, clip = clip }) end end
 			walk(k, kx, ky, kw, kh, c, sc)
@@ -269,6 +270,15 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	tick(22)
 	if process.env.UI then -- 画面を絵にする（UI=book など）
 		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); Hud.pick(tonumber(process.env.N) or 2) end }
+		local function rich() for k, v in { Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
+		local G = env.require(clientDir.Gear)
+		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
+		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
+		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
+		shots.kit = function() rich(); G.open("kit") end
+		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
+		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
+		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots[process.env.UI](); tick(3); dump("/tmp/ui.json", Hud.gui); print("エラー", errors); process.exit(0)
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
@@ -279,7 +289,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local n, b4 = #said, pap; local hit = looked ~= nil and string.find(looked, l[2]) ~= nil; key("Q")
 			local re = #said > n or pap ~= b4; if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
-			for _ = 1, 8 do key("Q") end
+			for _ = 1, 8 do key("Q") end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
@@ -289,6 +299,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	-- 待ち合わせ：もう一人が加わり、二人で出る
 	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
+	do local r2 = p2.Character and M_.FindFirstChild(p2.Character, "HumanoidRootPart"); print((r2 and M_.FindFirstChild(r2, "Name") and "○" or "だめ") .. " ほかの人の頭の上に、アイコンと名前") end
 	key("Q"); key("Two"); ok("待ち始める", State:GetAttribute("Party") == "11")
 	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("遠い人は加われない", State:GetAttribute("Party") == "11")
 	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
@@ -303,13 +314,27 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); tick(1); ok("抜けた人は待ち合わせから消える", State:GetAttribute("Party") == "")
 	ok(won and "帰ってきた後の話になる" or "初めての話になる", table.find(said, won and "燈「……おかえり」" or "燈「起きていたのね、名無し」") ~= nil)
 	local G = env.require(shared.Glyph).m.map; local miss = {}
-	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
+	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau") .. fs.readFile("src/client/Gear.luau") .. fs.readFile("src/shared/Forge.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
 	ok("字がすべて焼いてある", next(miss) == nil, next(miss) or "")
 	do -- 寄り引き：寄り切ると一人称、引くと戻る
 		local Z = env.require(clientDir.Zoom); local cam = env.workspace.CurrentCamera
 		local function gap() return (cam.CFrame.Position - root().Position - V.new(0, 2.1, 0)).Magnitude end
 		tick(1); local a = gap(); for _ = 1, 8 do env.require(clientDir.Hud).zoom(-0.14) end; tick(1.5); local b = gap(); ok("寄り切ると一人称", Z.first and b < 0.2)
 		for _ = 1, 3 do Z.add(0.14) end; tick(1.5); local c = gap(); for _ = 1, 20 do Z.add(0.14) end; tick(1.5); print("距離", a, b, c, gap()); ok("引くと戻る", not Z.first and c > 3 and gap() >= c); Z.want = 1
+	end
+	do -- 鍛冶：素材を得て打ち、鍛え、差し替え、書き残す
+		local Save, G = env.require(serverDir.Save), env.require(clientDir.Gear)
+		local function pos(x, y) root().CFrame = CF.new(-x * 3.2, 2.9, y * 3.2); tick(0.3) end
+		Act.OnServerEvent.fire(player, "forge", "sword", "tsujikaze"); tick(1); ok("素材が無ければ打てない", player:GetAttribute("Blade") == "mumei")
+		Save.give(player, { ke = 9, kama = 3, tama = 20, byo = 5 }); pos(0, 20); Act.OnServerEvent.fire(player, "forge", "sword", "tsujikaze"); tick(1); ok("離れた所からは打てない", player:GetAttribute("Blade") == "mumei")
+		pos(V_.npc.rokurota[1] + 1.2, V_.npc.rokurota[2] + 1); G.open("forge"); tick(0.5); Act:FireServer("forge", "sword", "tsujikaze"); tick(4); G.key(); tick(0.2)
+		ok("刀を打つと腰に差す", player:GetAttribute("Blade") == "tsujikaze" and string.find(player:GetAttribute("Mat"), '"tama":14') ~= nil, player:GetAttribute("Mat"))
+		Act:FireServer("forge", "sword", "tsujikaze"); tick(4); G.key(); ok("鍛えると段が上がる", player:GetAttribute("BladeLv") == 1)
+		Act:FireServer("forge", "charm", "byowa"); tick(4); G.key(); ok("守りを作ると身に付く", player:GetAttribute("Charm") == "byowa")
+		Act:FireServer("equip", "blade", "yakusoku"); tick(0.5); ok("持っていない刀は差せない", player:GetAttribute("Blade") == "tsujikaze")
+		Act:FireServer("equip", "blade", "mumei"); tick(0.5); ok("差し替えられる", player:GetAttribute("Blade") == "mumei"); G.open(nil)
+		tick(1); Save.flush(player); tick(1); local d = vault.u11; ok("書き残される", d and d.gear.tsujikaze == 1 and d.mat.byo == 0 and d.charm.byowa and d.use.blade == "mumei", d and serde.encode("json", d))
+		for _, k in env.require(shared.Forge).swordOrder do player:SetAttribute("Blade", k); tick(0.2) end
 	end
 	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
@@ -427,6 +452,9 @@ if process.args[5] == "touch" then
 		if process.args[7] == "fight" then Hud.peace(false); Hud.guide(nil); Hud.look(nil); Hud.boss(true, 4200, 6400, 60, 2); Hud.gauge(1, "ready"); Hud.me(62, 2); Hud.combo(); Hud.combo(); Hud.combo(); Hud.cue("parry"); Hud.charge(1.0, C.charge.at, 2)
 		else Hud.peace(true); Hud.boss(false, 1, 1, 0, 1); Hud.me(90, 3); Hud.gauge(0.4, "fill"); Hud.guide("迷い竹　2 / 3", "三本の道の、杭の印を見比べる　1 / 3"); Hud.look("地蔵に手を合わせる"); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。" }) end
 		step(0.1)
+		if process.env.PARTY then
+			Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 })
+		end
 		dump(process.args[6], Hud.gui)
 	end
 	-- 絵が届かない時の代わりの描き方：長い文が切れず、戻した時に元へ戻るか

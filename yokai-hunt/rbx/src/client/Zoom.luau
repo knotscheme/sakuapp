@@ -23,10 +23,11 @@ function Zoom.step(dt: number, pull: boolean?): number
 	return Zoom.now
 end
 -- 自分の体を隠す（一人称で、体の内側が見えないように）。刀と腕を振る間は、その軌跡だけが見える
-local hid: { [Instance]: boolean } = {}
+local hid: { [Instance]: string } = {}
 function Zoom.body(model: Instance?)
-	if not model or hid[model] == Zoom.first then return end
-	hid[model] = Zoom.first
+	local key = model and tostring(Zoom.first) .. #model:GetChildren() -- 刀を替えた時も、隠し直す
+	if not model or hid[model] == key then return end
+	hid[model] = key :: string
 	for _, p in model:GetDescendants() do if p:IsA("BasePart") then (p :: any).LocalTransparencyModifier = Zoom.first and 1 or 0 end end
 end
 return Zoom

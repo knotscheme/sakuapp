@@ -16,6 +16,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
 	Book.tab(true, 10)
+	local Gear = require(script.Parent:WaitForChild("Gear"))
+	local Name = require(script.Parent:WaitForChild("Name"))
+	Gear.town = true
+	Gear.tab(true, 50)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
 	Hud.zoom = Zoom.add
 	local function root(): (BasePart?, Humanoid?)
@@ -77,9 +81,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		end
 	end
 	local talking: string? = nil
-	local function talk(n: string)
+	local talk: (string) -> ()
+	function talk(n: string)
 		local f = folk[n]
 		if talking == n and Hud.next() then return end
+		if n == "rokurota" and f.n > 0 and not f.chat then -- 二度目からは、鍛冶場を開く
+			Fx.sound("anvil", nil, 0.35)
+			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
+			return
+		end
+		f.chat = nil
 		local lines = LINES[n]
 		f.n = f.n % #lines + 1
 		talking = n
@@ -110,14 +121,15 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
 	end)
-	FxR.OnClientEvent:Connect(function(k: string, s: any)
-		if k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
+	FxR.OnClientEvent:Connect(function(k: string, s: any, lv: any)
+		if k == "forged" then Gear.forged(s, lv)
+		elseif k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
 	end)
 
 	---------------------------------------------------------------- 調べる
 	local LOOK: { any } = {
 		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4, nil, "行く" },
-		{ V.board[1], V.board[2], "高札を読む", function() Hud.paper("寄合の知らせ", "仲間と素材を集める狩りは、ただいま支度中。\n鍛冶場の刀打ちも、まもなく始まる。") end, 2, nil, "読む" },
+		{ V.board[1], V.board[2], "高札を読む", function() Hud.paper("寄合の知らせ", "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
@@ -134,7 +146,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local USE = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.F] = true, [Enum.KeyCode.DPadDown] = true, [Enum.KeyCode.ButtonX] = true, [Enum.KeyCode.ButtonA] = true } :: { [any]: boolean }
 	UIS.InputBegan:Connect(function(i, used)
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
-		if i.KeyCode == Enum.KeyCode.B and not used then Book.key() return end
+		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
+		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 		if Hud.choosing() then
 			local pad = ({ [Enum.KeyCode.ButtonA] = 1, [Enum.KeyCode.ButtonX] = 2, [Enum.KeyCode.ButtonB] = 3 } :: any)[i.KeyCode]
@@ -155,21 +168,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local actors: { [Player]: any } = {}
 	local function drop(p: Player)
 		local a = actors[p]
-		if a then a.p:destroy(); if a.tag then a.tag:Destroy() end; actors[p] = nil end
+		if a then a.p:destroy(); Name.drop(a); actors[p] = nil end
 	end
 	Players.PlayerRemoving:Connect(drop)
 	local function add(p: Player, r: BasePart): any
 		local a: any = { p = Puppet.new("hero"), foot = { FootL = { 0, false }, FootR = { 0, false } } }
 		a.p:play("idle")
-		if p ~= me then -- ほかの人の名前（絵の字には無い字もあるので、標準の文字で出す）
-			local g = Instance.new("BillboardGui")
-			g.Size, g.StudsOffsetWorldSpace, g.MaxDistance, g.LightInfluence, g.Adornee = UDim2.fromOffset(180, 24), Vector3.new(0, 3.9, 0), 70, 0, r
-			local t = Instance.new("TextLabel")
-			t.BackgroundTransparency, t.Size, t.Text, t.TextSize, t.TextColor3, t.TextStrokeTransparency, t.Font = 1, UDim2.fromScale(1, 1), p.DisplayName, 15, Color3.fromRGB(232, 226, 212), 0.55, Enum.Font.SourceSansSemibold
-			t.Parent = g
-			g.Parent = r
-			a.tag = g
-		end
 		actors[p] = a
 		return a
 	end
@@ -205,6 +209,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local a = actors[p]
 			if a and a.root ~= q then drop(p); a = nil end
 			if not a then a = add(p, q); a.root = q end
+			a.p:wield(p:GetAttribute("Blade") or "mumei")
+			Name.follow(a, p, q, false)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
 			if sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 3.94 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
@@ -257,7 +263,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going")
 		local on = best and talking and best[6] == talking
-		Hud.look(best and not busy and (on and "続きを聞く" or best[3]) or nil, best and (on and "次へ" or best[6] and "話す" or best[7] or "調べる"))
+		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and folk.rokurota.n > 0 and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and folk.rokurota.n > 0 and "打つ" or best[6] and "話す" or best[7] or "調べる"))
 		local l, mine = party()
 		local left = math.max(0, math.ceil((State:GetAttribute("PartyAt") or 0) - workspace:GetServerTimeNow()))
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　" .. #l .. " / " .. C.village.party or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)

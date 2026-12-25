@@ -93,9 +93,35 @@ kiB.g.Visible = false
 local kiText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(26)), alpha = 0.9 }, me)
 local lifeText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(44)), alpha = 0.75 }, me)
 local drinkN: any = nil
-function Hud.me(hp: number, drinks: number)
-	set(hpB, hp / 100)
+function Hud.me(hp: number, drinks: number, top: number?)
+	set(hpB, hp / (top or 100))
 	if drinkN then drinkN:set(tostring(drinks)) else kiB.drinks = drinks end
+end
+-- 仲間：自分の下に、アイコン・名前・体力を小さく並べる。list: { { id, name, hp, top, down } }
+local mates: { any } = {}
+function Hud.party(list: { any })
+	for i, d in list do
+		local q = mates[i]
+		if not q then
+			local f = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(MW, 24), Position = UDim2.new(0, 0, 0, px(64) + (i - 1) * 27) }, me)
+			local face = make("ImageLabel", { Size = UDim2.fromOffset(22, 22), BackgroundColor3 = INK, BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 2 }, f)
+			make("UICorner", { CornerRadius = UDim.new(1, 0) }, face)
+			local edge = make("UIStroke", { Color = GOLD, Transparency = 0.35, Thickness = 1 }, face)
+			-- 名前には絵の字に無い字もあるので、標準の文字で出す
+			local n = make("TextLabel", { Position = UDim2.fromOffset(29, -2), Size = UDim2.fromOffset(MW - 30, 15), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = 13, TextStrokeTransparency = 0.55, Font = Enum.Font.SourceSansSemibold, ZIndex = 2 }, f)
+			q = { f = f, face = face, edge = edge, n = n, hp = bar(MW * 0.62, 6, UDim2.fromOffset(29, 15), Color3.fromRGB(190, 52, 40), f) }
+			mates[i] = q
+		end
+		q.f.Visible = true
+		q.face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, d.id) .. "&w=48&h=48"
+		q.face.ImageColor3 = d.down and Color3.fromRGB(90, 86, 84) or Color3.new(1, 1, 1)
+		q.edge.Color = d.down and Color3.fromRGB(190, 52, 40) or GOLD
+		q.n.Text = d.name .. (d.down and "　倒れた" or "")
+		q.n.TextColor3 = d.down and Color3.fromRGB(206, 92, 74) or Color3.fromRGB(232, 226, 212)
+		set(q.hp, d.down and 0 or d.hp / d.top)
+	end
+	for i = #list + 1, #mates do mates[i].f.Visible = false end
+	Hud.mates = #list
 end
 -- v: 0〜1, mode: "fill"=溜め中 "ready"=満ちた "on"=無双中
 local gauge = ""
@@ -298,8 +324,8 @@ function Hud.menu(a: string?, b: string?, list: { any }?)
 		picks[i] = { o = o, go = go }
 	end
 end
-function Hud.choosing(): boolean return menuF.Visible or Hud.book == true end
-function Hud.pick(i: number): boolean if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+function Hud.choosing(): boolean return menuF.Visible or Hud.book == true or Hud.gear == true end
+function Hud.pick(i: number): boolean if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
@@ -486,6 +512,56 @@ function Hud.flag(p: Vector3, s: string): any
 		g.Enabled = v ~= nil
 		if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
 	end }
+end
+-- 手に入れた物：左の中ほどに、絵と名前が一つずつ流れる
+local Forge = require(RS.Shared:WaitForChild("Forge"))
+local got: { any } = {}
+local function icon(id: string, props: { [string]: any }, parent: Instance): any
+	local i = (Forge.items[id] or Forge.charms[id]).icon - 1
+	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any).items, ImageRectOffset = Vector2.new(i % 5 * 192, math.floor(i / 5) * 192), ImageRectSize = Vector2.new(192, 192) }, parent)
+	for k, v in props do o[k] = v end
+	return o
+end
+Hud.icon = icon
+Hud.haul = {} :: { [string]: number }
+function Hud.got(list: { [string]: number })
+	local n = 0
+	if (Hud.mates or 0) > 0 then -- 仲間がいる時は、その下に絵と数だけを一行で（視界と指の邪魔をしない）
+		local f = make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, px(64) + Hud.mates * 27 + 4), Size = UDim2.fromOffset(MW, 26) }, me)
+		for _, id in Forge.itemOrder do
+			if not list[id] then continue end
+			Hud.haul[id] = (Hud.haul[id] or 0) + list[id]
+			icon(id, { Position = UDim2.fromOffset(n * 46, 0), Size = UDim2.fromOffset(24, 24), ZIndex = 2 }, f)
+			text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 25, 0.5, 0), z = 2 }, f):set("×" .. list[id])
+			n += 1
+		end
+		if Hud.gotRow then Hud.gotRow:Destroy() end
+		Hud.gotRow = f
+		task.delay(3.2, function() if Hud.gotRow == f then f:Destroy(); Hud.gotRow = nil end end)
+		return
+	end
+	local left = touch and px(20) or px(26)
+	for _, id in Forge.itemOrder do
+		local c = list[id]
+		if not c then continue end
+		Hud.haul[id] = (Hud.haul[id] or 0) + c
+		n += 1
+		task.delay(n * 0.28, function()
+			local f = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -px(210), touch and 0.62 or 0.7, 0), Size = UDim2.fromOffset(px(200), px(36)) })
+			local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.2, ZIndex = 1 }, f)
+			local im = icon(id, { Position = UDim2.fromOffset(px(16), px(1)), Size = UDim2.fromOffset(px(34), px(34)), ZIndex = 2 }, f)
+			local t = text({ size = 14, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(56), 0.5, 0), z = 2 }, f):set(Forge.items[id].name .. "　×" .. c)
+			for _, q in got do q.y += px(38); Tween:Create(q.f, TweenInfo.new(0.2), { Position = UDim2.new(0, left, touch and 0.62 or 0.7, -q.y) }):Play() end
+			local e = { f = f, y = 0 }
+			table.insert(got, e)
+			Tween:Create(f, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, left, touch and 0.62 or 0.7, 0) }):Play()
+			task.wait(3.4)
+			t:fade(0, 0.4); Tween:Create(ink, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play(); Tween:Create(im, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play()
+			task.wait(0.5)
+			local i = table.find(got, e); if i then table.remove(got, i) end
+			t:destroy(); f:Destroy()
+		end)
+	end
 end
 -- 結果
 local res = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.34, px(100)), Size = UDim2.fromOffset(px(360), px(170)), BackgroundTransparency = 1, Visible = false })

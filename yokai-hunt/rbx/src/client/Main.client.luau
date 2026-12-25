@@ -6,7 +6,7 @@ local me = Players.LocalPlayer
 local Hud = require(script.Parent:WaitForChild("Hud"))
 game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(m, 1, 220)) end)
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
-local C, Rules = require(Shared.Config), require(Shared.Rules)
+local C, Rules, Forge = require(Shared.Config), require(Shared.Rules), require(Shared.Forge)
 local M, S = C.M, C.slash
 local Path = require(Shared.Path)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
@@ -37,6 +37,7 @@ Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
 local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
+local Gear, Name = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name"))
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
@@ -102,7 +103,8 @@ local function near(): number return foe and foe.def.body + 0.95 or 1.8 end
 ---------------------------------------------------------------- 狩人（自分と仲間）
 type Actor = any
 local actors: { [Player]: Actor } = {}
-local BLADE0, BLADE1 = 0.207, 0.661
+local BLADE0 = 0.207
+local function edgeOf(): number return Forge.of(me).len - 0.06 end -- 刃の届き。長い刀ほど遠くへ
 local function newActor(p: Player): Actor
 	local a = { puppet = Puppet.new("hero"), player = p, legW = 0, legT = 0, legYaw = 0, stamp = "", step = 0, trail = Fx.trail(1, Color3.fromRGB(255, 246, 232), 0.16), drawn = false, busy = false }
 	a.puppet:play("idle")
@@ -114,7 +116,7 @@ local function newActor(p: Player): Actor
 end
 local function dropActor(p: Player)
 	local a = actors[p]
-	if a then a.puppet:destroy(); a.trail.part:Destroy(); actors[p] = nil end
+	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); actors[p] = nil end
 end
 Players.PlayerRemoving:Connect(dropActor)
 
@@ -128,7 +130,7 @@ local SPEED = { draw = 1.9, sheathe = 2.2, parry = 1.1, dodge = 1, musou = 1.6, 
 local FROM = { drink = 0.25, charge = 0.1 }
 local CLIP = { charge = "heavy", drink = "lift_cloth", dodge = "guard", musou = "draw", ougi = "slash1" }
 local function musou(): boolean return now() < (me:GetAttribute("Musou") or 0) end
-local function rate(n: string): number return S[n] and S[n].speed * (musou() and C.musou.speed or 1) or SPEED[n] or 1 end
+local function rate(n: string): number return S[n] and S[n].speed * Forge.of(me).speed * (musou() and C.musou.speed or 1) or SPEED[n] or 1 end
 -- いまの瞬間の速さ。斬り込んだ直後は、刃が肉に食い込んで進みにくい
 local function pace(): number return rate(st.name) * (S[st.name] and Rules.pace(S[st.name], st.t) or 1) * (os.clock() < (st.drag or 0) and 0.3 or 1) end
 local WHITE, FIRE = Color3.fromRGB(255, 250, 236), Color3.fromRGB(255, 120, 64)
@@ -219,7 +221,7 @@ local function try(name: string)
 		else Hud.tip("斬る・見切る・避けると、無双の気が溜まる") end
 		return
 	elseif name == "drink" then
-		if st.mode == "free" and (me:GetAttribute("Drinks") or 0) > 0 and (me:GetAttribute("HP") or 0) < 100 then begin("drink") end
+		if st.mode == "free" and (me:GetAttribute("Drinks") or 0) > 0 and (me:GetAttribute("HP") or 0) < (me:GetAttribute("Top") or 100) then begin("drink") end
 		return
 	elseif can(name) then
 		if name == "parry" then st.parryT = os.clock(); aim()
@@ -251,7 +253,8 @@ local KEYS: { [any]: string } = { [Enum.KeyCode.F] = "parry", [Enum.KeyCode.E] =
 UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA then used = false end
 	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
-	if i.KeyCode == Enum.KeyCode.B and not used then Book.key() return end
+	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
+	if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
@@ -498,6 +501,19 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "hurt" then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then Fx.sound("hurt", r, 0.6); local q = actors[a]; if q and c ~= "block" then q.puppet:play("hurt", { fade = 0.05, restart = true }) end end
+	elseif k == "got" then Hud.got(a)
+	elseif k == "wind" or k == "crack" then -- 刀の技：遅れて走る風の刃、前へ裂ける地面
+		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
+		if not r then return end
+		local p, f = r.Position, r.CFrame.LookVector
+		if k == "wind" then
+			for i = 0, 2 do task.delay(i * 0.05, function() Fx.slash(CFrame.lookAt(p + f * (4 + i * 4), p + f * 30), i * 24 - 24, 7 + i, 1.6, Color3.fromRGB(206, 232, 244), 0.32, i % 2 == 0) end) end
+			Fx.leaves(p + f * 6, f, 16); Fx.sound("swing", p, 1, 1.35); if a == me then Fx.hit(0.5) end
+		else
+			Fx.fissure(p - Vector3.new(0, 2.7, 0), f, 8 * M, 26 * M); Fx.dust(p + f * 4 - Vector3.new(0, 2.6, 0), 1.4); Fx.rocks(p + f * 5 - Vector3.new(0, 2.6, 0), 6, 0.7); Fx.sound("crack", p, 1); if a == me then Fx.hit(1.3) end
+		end
+	elseif k == "cut" and (b == "wind" or b == "crack") then
+		Fx.ink(d, Vector3.zero, 1.2); Fx.impact(d, Vector3.xAxis, 1, b == "wind" and Color3.fromRGB(206, 232, 244) or FIRE); Fx.sound("cut", d, 0.8)
 	elseif k == "cut" and a ~= me and b == "ougi" then
 		Fx.slash(CFrame.new(d), math.random(-90, 90), 8, 2.4, FIRE, 0.25); Fx.ink(d, Vector3.zero, 1); Fx.sound("cut", d, 0.6)
 	elseif k == "cut" and c == "guard" then
@@ -520,7 +536,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "ougi" then return
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
 	elseif k == "movie" then -- 初めて出会う妖怪
-		Hud.menu(nil); Book.open(false)
+		Hud.menu(nil); Book.open(false); Gear.open(nil)
 		Hud.press.attack(false); Hud.press.heavy(false); sprint = false -- 押したままの指を離した事にする
 		Movie.play(a, CFrame.new(-b * M, 0, c * M), function()
 			Act:FireServer("seen")
@@ -675,9 +691,19 @@ State:GetAttributeChangedSignal("HP"):Connect(function()
 	if phase() ~= "fight" then st.raged = false elseif not st.raged and hp < top * 0.5 and hp > 0 then st.raged = true; Hud.say({ "@yasuke3" }) end
 end)
 for _, k in { "HP", "MaxHP", "Posture", "Lives", "Phase" } do State:GetAttributeChangedSignal(k):Connect(hudBoss) end
-local function hudMe() Hud.me(me:GetAttribute("HP") or 100, me:GetAttribute("Drinks") or 0) end
-for _, k in { "HP", "Drinks" } do me:GetAttributeChangedSignal(k):Connect(hudMe) end
+local function hudMe() Hud.me(me:GetAttribute("HP") or 100, me:GetAttribute("Drinks") or 0, me:GetAttribute("Top")) end
+for _, k in { "HP", "Drinks", "Top" } do me:GetAttributeChangedSignal(k):Connect(hudMe) end
 hudMe(); hudBoss()
+task.spawn(function() -- 仲間の体力
+	while true do
+		local l = {}
+		for _, p in Players:GetPlayers() do
+			if p ~= me and #l < C.village.party - 1 then table.insert(l, { id = p.UserId, name = p.DisplayName, hp = p:GetAttribute("HP") or 100, top = p:GetAttribute("Top") or 100, down = p:GetAttribute("Down") == true }) end
+		end
+		Hud.party(l)
+		task.wait(0.12)
+	end
+end)
 me:GetAttributeChangedSignal("Down"):Connect(function()
 	if me:GetAttribute("Down") then begin("down"); st.mode = "down"; Hud.veil(0.35, 2.4) else st.mode, st.drawn = "free", false; Hud.veil(1, 1) end
 end)
@@ -853,7 +879,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 			local w = a.puppet:at("Weapon")
 			for k = 0, 3 do
 				local q = a.prevW and a.prevW:Lerp(w, k / 3) or w
-				for _, t in Mobs.touch(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (BLADE1 + long) * M, 0)) do
+				for _, t in Mobs.touch(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (edgeOf() + long) * M, 0)) do
 					local m, pos = t[1], t[2]
 					if st.cut[m] then continue end
 					st.cut[m] = true
@@ -868,7 +894,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 			local w = a.puppet:at("Weapon")
 			for k = 0, 3 do
 				local q = a.prevW and a.prevW:Lerp(w, k / 3) or w
-				local part, pos = touchBoss(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (BLADE1 + long) * M, 0))
+				local part, pos = touchBoss(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (edgeOf() + long) * M, 0))
 				if part and pos then
 					st.hitDone = true
 					Hit:FireServer(st.name, part, pos)
@@ -1153,10 +1179,12 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		if not q then if actors[p] then dropActor(p) end continue end
 		local a = actors[p]
 		if not a then a = newActor(p); actors[p] = a end
+		Name.follow(a, p, q, true)
 		local legs
 		if p == me and h then
 			if h.Health > 0 then control(q, h, dt); settle(); judge(q); judgeMobs(q) end
 			legs = locomote(a, q, dt, st.drawn, st.mode == "free")
+			a.puppet:wield(p:GetAttribute("Blade") or "mumei")
 			a.tilt = nil
 			if st.mode == "act" and st.name == "dodge" then legs = dash(a, q, st.dir, st.t) end
 		else
@@ -1175,6 +1203,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			end
 			if S[a.last] and a.puppet.name == a.last then a.puppet.speed = S[a.last].speed * Rules.pace(S[a.last], a.puppet.time) end
 			legs = locomote(a, q, dt, p:GetAttribute("Drawn") == true, os.clock() > (a.free or 0) and not p:GetAttribute("Down"))
+			a.puppet:wield(p:GetAttribute("Blade") or "mumei")
 			a.tilt = nil
 			local went = a.prevP and (q.Position - a.prevP) * Vector3.new(1, 0, 1) or Vector3.zero
 			if os.clock() - a.dash < 0.4 and went.Magnitude > 0.02 then legs = dash(a, q, went.Unit, os.clock() - a.dash) end
@@ -1206,8 +1235,8 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			end
 		end
 		local w = a.puppet:at("Weapon")
-		local t0, t1 = w * Vector3.new(0, BLADE0 * M, 0), w * Vector3.new(0, BLADE1 * M, 0)
-		local sp = a.prevW and (t1 - a.prevW * Vector3.new(0, BLADE1 * M, 0)).Magnitude / M / math.max(dt, 0.004) or 0
+		local t0, t1 = w * Vector3.new(0, BLADE0 * M, 0), w * Vector3.new(0, (Forge.of(p).len - 0.06) * M, 0)
+		local sp = a.prevW and (t1 - a.prevW * Vector3.new(0, (Forge.of(p).len - 0.06) * M, 0)).Magnitude / M / math.max(dt, 0.004) or 0
 		setTrail(a.trail, t0, t1, sp > 8 and S[a.puppet.name] ~= nil)
 		a.prevW = w
 	end
@@ -1238,6 +1267,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		else Hud.guide(nil); Hud.look(nil); forkGuide() end
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
+		Gear.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90)
 		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
 		cull(r, dt)
 	end

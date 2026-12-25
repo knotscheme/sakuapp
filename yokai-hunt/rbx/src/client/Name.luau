@@ -1,0 +1,34 @@
+--!strict
+-- ほかの人の頭の上の札：小さな丸いロブロックスのアイコンと名前。自分には出さない
+-- 絵の字には無い字もあるので、名前だけは標準の文字で出す
+local me = game:GetService("Players").LocalPlayer
+local Name = {}
+-- 毎コマ呼ぶ。生き返って体が替わったら、付け直す。far: 狩り場では、霧や木の向こうでも仲間が分かる
+function Name.follow(a: any, p: Player, r: BasePart, far: boolean)
+	if p == me then return end
+	local g = a.tag
+	if not g then
+		g = Instance.new("BillboardGui")
+		g.Name, g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.ResetOnSpawn = "Name", UDim2.fromOffset(240, 24), Vector3.new(0, 4, 0), 0, false
+		g.AlwaysOnTop, g.MaxDistance = far, far and 400 or 90
+		local row = Instance.new("UIListLayout")
+		row.FillDirection, row.HorizontalAlignment, row.VerticalAlignment, row.Padding, row.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0, 5), Enum.SortOrder.LayoutOrder
+		row.Parent = g
+		local i = Instance.new("ImageLabel")
+		i.Size, i.BackgroundColor3, i.BackgroundTransparency, i.BorderSizePixel, i.LayoutOrder = UDim2.fromOffset(20, 20), Color3.fromRGB(24, 22, 24), 0.2, 0, 1
+		i.Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, p.UserId) .. "&w=48&h=48"
+		local c = Instance.new("UICorner")
+		c.CornerRadius, c.Parent = UDim.new(1, 0), i
+		local e = Instance.new("UIStroke")
+		e.Color, e.Transparency, e.Thickness, e.Parent = Color3.fromRGB(214, 172, 96), 0.35, 1, i
+		i.Parent = g
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency, t.AutomaticSize, t.Size, t.LayoutOrder = 1, Enum.AutomaticSize.X, UDim2.fromOffset(0, 22), 2
+		t.Text, t.TextSize, t.TextColor3, t.TextStrokeTransparency, t.Font = p.DisplayName, 15, Color3.fromRGB(232, 226, 212), 0.5, Enum.Font.SourceSansSemibold
+		t.Parent = g
+		a.tag = g
+	end
+	if g.Adornee ~= r then g.Adornee, g.Parent = r, r end
+end
+function Name.drop(a: any) if a.tag then a.tag:Destroy(); a.tag = nil end end
+return Name

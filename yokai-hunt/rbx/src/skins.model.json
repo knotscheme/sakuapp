@@ -217,6 +217,56 @@
    }
   },
   {
+   "name": "sw_honeshigure",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113511590680167",
+    "NormalMap": "rbxassetid://92500801017333",
+    "RoughnessMap": "rbxassetid://99396172650548",
+    "MetalnessMap": "rbxassetid://112647615090014"
+   }
+  },
+  {
+   "name": "sw_shiranagashi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130077478754172",
+    "NormalMap": "rbxassetid://86843577375614",
+    "RoughnessMap": "rbxassetid://124837442340376",
+    "MetalnessMap": "rbxassetid://79229928348541"
+   }
+  },
+  {
+   "name": "sw_tsujikaze",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127096977532005",
+    "NormalMap": "rbxassetid://80370813722643",
+    "RoughnessMap": "rbxassetid://135508985454402",
+    "MetalnessMap": "rbxassetid://85757479347124"
+   }
+  },
+  {
+   "name": "sw_uemura",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139320374833434",
+    "NormalMap": "rbxassetid://98971738299966",
+    "RoughnessMap": "rbxassetid://134722770825569",
+    "MetalnessMap": "rbxassetid://138923267847196"
+   }
+  },
+  {
+   "name": "sw_yakusoku",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://122913941357072",
+    "NormalMap": "rbxassetid://78653345559609",
+    "RoughnessMap": "rbxassetid://80724825339741",
+    "MetalnessMap": "rbxassetid://136924901239290"
+   }
+  },
+  {
    "name": "thatch",
    "className": "SurfaceAppearance",
    "properties": {

@@ -183,10 +183,10 @@ def tsujikaze():
     s.habaki('steel', .0180); s.seppa('steel'); s.ringplate(.0225, .012, -.0078, -.0008, 'dark')
     for k in range(3): a = 2*PI*k/3+.35; r = lambda R_, d: (R_*math.cos(a+d), R_*math.sin(a+d), -.0043); sickle(s, [r(.017, 0), r(.036, .15), r(.052, .75), r(.050, 1.55), r(.046, 2.0)], lambda q: .0165*(1-q)**.7+.0007, .0052, 'steel', (0, 0, 1))
     ring = lambda A0, B0, z, dz, out: (lambda q: ((A0*math.cos(2*PI*q), B0*math.sin(2*PI*q), z), (out*math.cos(2*PI*q), out*math.sin(2*PI*q), dz)))
-    s.fur(ring(.0165, .0060, .006, 1, .30), 'fur', 260, .040, .002, .22); s.grip('same', .260); s.ito('gray', 14, .0050); s.cap('dark')
+    s.fur(ring(.0165, .0060, .006, 1, .30) , 'fur', 200, .040, .002, .22); s.grip('same', .260); s.ito('gray', 14, .0050); s.cap('dark')
     s.tube([(0, 0, -.266), (-.010, 0, -.280), (-.016, 0, -.292)], .0024, 'gray'); tl = [(-.016, 0, -.290), (-.026, 0, -.330), (-.052, 0, -.370), (-.085, 0, -.392)]
     def tail(q): i = min(2, int(q*3)); f = q*3-i; a, b = np.array(tl[i]), np.array(tl[i+1]); return a+(b-a)*f, (b-a)/np.linalg.norm(b-a)
-    s.fur(tail, 'fur', 520, .040, .0085, .42); s.fur(lambda q: tail(.75+.25*q), 'tail', 220, .040, .0075, .30)
+    s.fur(tail, 'fur', 380, .040, .0085, .42); s.fur(lambda q: tail(.75+.25*q), 'tail', 150, .040, .0075, .30)
     s.saya('saya', a1=.0200, prof=lambda t, q: 1+.55*st(.70, .80, q)*st(1., .93, q)*max(0, -math.cos(t))); s.band(.018, .006, 'steel'); s.band(s.E-.018, .010, 'steel', 1.06)
     for z in (.060, .078, .096, .114): s.fur(ring(s.sa(z)*.98, s.sb(z)*.98, z, 1.25, .55), 'fur', 200, .034, .003, .30)
     s.coil(.145, 3, .0026, 'gray', 1.05)
@@ -228,14 +228,31 @@ def out(n):
 YAW = 24
 def draw(n, O, w=1000, h=400, scale=1.30, at=(0, 0), f=None, spp=40):
     m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
-    for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), ('normal', None)):
-        q = t.nodes.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(f'{A}/sw_{n}_{k}.png'); q.image.colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
+    for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), *((('normal', None),) if n != 'mumei' else ())):
+        q = t.nodes.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(f'{A}/{"hero_weapon" if n == "mumei" else "sw_"+n}_{k}.png'); q.image.colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
         if i: t.links.new(q.outputs[0], b.inputs[i])
         else: nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(q.outputs[0], nm.inputs['Color']); t.links.new(nm.outputs[0], b.inputs['Normal'])
     for k, o in O.items(): o.data.materials.clear(); o.data.materials.append(m); o.rotation_euler = (PI, math.radians(-94), math.radians(YAW)); o.location = (-.22, 0, .10) if k == 'Blade' else (-.30, -.1, -.125)
     light('AREA', (0, -1.0, 1.4), (0, 0, 0), 17, (1, .95, .88), 1.4); light('AREA', (-.9, -.9, -.3), (-.2, 0, 0), 5, (1, .62, .36), .6); light('AREA', (.2, -2.4, -.5), (0, 0, 0), 15, (.86, .93, 1), 1.6); light('AREA', (.8, .9, .8), (0, 0, 0), 34, (.7, .85, 1), .8)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_denoising = True; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; w_ = bpy.data.worlds.new('w'); s.world = w_; w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs[0].default_value = (.10, .11, .12, 1)
     c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(c); s.camera = c; c.data.type = 'ORTHO'; c.rotation_euler = (PI/2, 0, 0)
-    for (ww, hh, sc, x, z, fn) in ((w, h, scale, .02, 0, f'{A}/ui/sword_{n}.png'), (800, 640, .30, -.20, .10, f'{os.environ["WORK"]}/sw_{n}_z.png')): [setattr(o, 'rotation_euler', (PI, math.radians(-94), math.radians(YAW if sc > 1 else -52))) for o in O.values()]; O['Sheath'].hide_render = sc < 1; s.render.resolution_x, s.render.resolution_y = ww, hh; c.data.ortho_scale = sc; c.location = (x, -2, z); s.render.filepath = fn; bpy.ops.render.render(write_still=True)
+    for (ww, hh, sc, x, z, fn) in ((w, h, scale, .02, 0, f'{A}/ui/sword_{n}.png'), (800, 640, .30, -.20, .10, f'{os.environ["WORK"]}/sw_{n}_z.png')): [setattr(o, 'rotation_euler', (PI, math.radians(-94), math.radians(YAW if sc > 1 else -52))) for o in O.values()]; O['Sheath'].hide_render = sc < 1; s.render.resolution_x, s.render.resolution_y = ww, hh; c.data.ortho_scale = sc; c.location = (x, -2, z); s.render.filepath = fn; bpy.ops.render.render(write_still=True); lift(fn)
+def mumei():      # 無銘は主人公の模型の刀。絵だけを描く
+    reset(); bpy.ops.import_scene.gltf(filepath=f'{A}/hero.glb'); O = {}
+    for o in list(bpy.data.objects):
+        if o.name in ('M_Weapon', 'M_Saya'): o.parent = None; o.modifiers.clear(); o.rotation_mode = 'XYZ'; O['Blade' if o.name == 'M_Weapon' else 'Sheath'] = o
+        elif o.type != 'ARMATURE': bpy.data.objects.remove(o)
+    return O
+def lift(fn):      # 暗い画面の上でも刃と拵えが読めるように、暗部を持ち上げる
+    import cv2; a = cv2.imread(fn, -1); c = a[..., :3].astype(np.float32)/255; a[..., :3] = np.clip(c**.72*1.12, 0, 1)*255; cv2.imwrite(fn, a)
+def table():      # 部品の中心と大きさを、ゲームへ渡す
+    import glob, json, struct; L = []
+    for f in sorted(glob.glob(f'{A}/sw_*.glb')):
+        b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20+n]); q = []
+        for o in g['nodes']:
+            if 'mesh' in o: a = g['accessors'][g['meshes'][o['mesh']]['primitives'][0]['attributes']['POSITION']]; lo, hi = a['min'], a['max']; c = [(p+r)/2 for p, r in zip(lo, hi)]; z = [r-p for p, r in zip(lo, hi)]; q.append('%s = { %s }' % (o['name'], ', '.join('%.4f' % v for v in (c[0], -c[2], c[1], z[0], z[2], z[1]))))
+        L.append('\t%s = { %s },' % (os.path.basename(f)[3:-4], ', '.join(q)))
+    open(f'{ROOT}/rbx/src/shared/Swords.luau', 'w').write('-- tools/swords.py table が書く。部品 = 中心 x y z, 大きさ x y z（制作時の座標、m）\nreturn {\n'+'\n'.join(L)+'\n} :: { [string]: { [string]: { number } } }\n')
 if __name__ == '__main__':
-    for n in sys.argv[1:]: draw(n, out(n))
+    if sys.argv[1:] == ['table']: table(); sys.exit()
+    for n in sys.argv[1:]: draw(n, mumei() if n == 'mumei' else out(n))

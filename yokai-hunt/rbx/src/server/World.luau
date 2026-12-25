@@ -3,6 +3,7 @@
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
 local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
+local Swords = require(Shared.Swords)
 local M = C.M
 local World = {}
 
@@ -62,6 +63,24 @@ function World.build(mode: string)
 			m.Parent = models
 		end
 	end
+	-- 打った刀：形の違う五本。寸法は表のとおりに合わせ、主人公の刀の骨に乗せる
+	local rack = Instance.new("Folder")
+	rack.Name = "Swords"
+	for id, b in Swords do
+		local m = load(Assets.models["sw_" .. id], id)
+		if not m then continue end
+		for _, p in m:GetDescendants() do
+			local q = p:IsA("MeshPart") and (b[p.Name] or b[string.match(p.Name, "^(%a+)") or ""])
+			if not q then continue end
+			skin(p, "sw_" .. id)
+			p.Name = id .. "_" .. string.match(p.Name, "^(%a+)") :: string
+			p.Size = Vector3.new(q[4], q[6], q[5]) * M
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
+			for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
+			p.Parent = rack
+		end
+	end
+	rack.Parent = models
 	local kit: { [string]: MeshPart } = {}
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
