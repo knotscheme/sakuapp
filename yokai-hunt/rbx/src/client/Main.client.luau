@@ -790,7 +790,7 @@ local ouT, ouYaw, ouCam = 0, 0, Vector3.zAxis
 local function ougi(a: Actor, r: BasePart, dt: number)
 	local q = st.ou
 	if not q then
-		q = { y = Style.of(me), w = art(), p = a.puppet, key = me, yaw = ouYaw, t = 0, i = 0 }
+		q = { y = Style.of(me), w = art(), p = a.puppet, key = me, yaw = ouYaw, t = 0, i = 0, blade = Forge.of(me).blade }
 		st.ou = q
 		function q.keep(p: Vector3, c: Vector3): Vector3
 			if phase() == "path" then local x, z = Rules.keep(Path, -p.X / M, p.Z / M, 0.6); return Vector3.new(-x * M, p.Y, z * M) end
@@ -1070,7 +1070,8 @@ st.seat = function(i: number, ok: boolean)
 			Hud.say({ "家の主が座る、横座。", "六つ目の膳は、帰らない男のために、毎晩並べてあった。", "……床板が、浮いた。" })
 		else
 			Fx.sound("drag", nil, 0.35, 1.2)
-			Hud.say({ "瞬きをした間に、椀が消えた。……元の所に、落ちている。", "ここは、もう、誰かの席だ。" })
+			Hud.say({ "瞬きをした間に、椀が消えた。……元の所に、落ちている。", "ここには、もう持ち主がいる。", "何も置かれていない席を、探すのだ。" })
+			st.missed = (st.missed or 0) + 1
 		end
 	end)
 end
@@ -1078,11 +1079,12 @@ inside("欠けた椀を拾う", Room.bowl[1], Room.bowl[2], "拾う", function()
 	Act:FireServer("look", "bowl"); Fx.sound("rustle", nil, 0.6)
 	Hud.say({ "縁の欠けた椀。欠けは、長く使って丸くなっている。", "膳が一つだけ、椀が足りない。……誰の席だろう。" })
 end, function() return State:GetAttribute("Bowl") == 0 and os.clock() > (st.seatBusy or 0) end)
+local SEAT = { "一番奥の席", "針箱の席", "草鞋の席", "杖の席", "仕事着の席", "木馬の席" } -- どの席の前にいるのか、名でわかるように
 for i, s in House.seat do
-	inside(i == 1 and "奥の席を調べる" or "席を調べる", s[1], s[2], "調べる", function()
+	inside(SEAT[i] .. "を調べる", s[1], s[2], "調べる", function()
 		local t = Room.seats[i]
 		if State:GetAttribute("Bowl") ~= 1 then Hud.say(t) return end
-		Hud.menu("この席に、椀を置くか", t[2] or t[1], { { "椀を置く", function() Act:FireServer("look", "seat" .. i) end }, { "やめておく", function() end } })
+		Hud.menu(SEAT[i] .. "に、椀を置くか", t[2] or t[1], { { "椀を置く", function() Act:FireServer("look", "seat" .. i) end }, { "やめておく", function() end } })
 	end, function() return State:GetAttribute("Bowl") ~= 2 end)
 end
 inside("書き付けを読む", 4.0, 2.9, "読む", function()
@@ -1115,6 +1117,9 @@ for i, q in Room.axes do
 end
 local axeFlag = {}
 for i, q in Room.axes do axeFlag[i] = Hud.flag(Vector3.new(-q[1] * M, 1.6 * M, q[2] * M), "斧") end
+local seatFlag = Hud.flag(hut(House.seat[Room.seat][1], House.seat[Room.seat][2], Room.floor + 0.75), "椀を置く")
+local bowlFlag = Hud.flag(hut(Room.bowl[1], Room.bowl[2], Room.floor + 0.45), "欠けた椀")
+local deedFlag = Hud.flag(hut(House.board[1], House.board[2], Room.floor + 0.6), "浮いた床板")
 local hutFlag = Hud.flag(hut(0, -4.4, 2.0), "木こりの家")
 -- 段階ごとの道しるべ。手が止まっている時は、少しずつ詳しくする
 local function roomGuide(on: boolean)
@@ -1122,17 +1127,23 @@ local function roomGuide(on: boolean)
 	local late = os.clock() - (st.stepAt or 0)
 	local bowl = State:GetAttribute("Bowl") or 0
 	hutFlag.set(on and s == "hut" and spottedFar(hut(0, 0, 0)) > 9 and "木こりの家" or nil)
+	local inHut = on and s == "hut" and spottedFar(hut(0, 0, 0)) <= 9
+	if bowl ~= st.bowlWas then st.bowlWas = bowl; if bowl == 1 then st.bowlAt = st.bowlAt or os.clock() end end
+	local held = os.clock() - (st.bowlAt or os.clock()) + 30 * (st.missed or 0) -- 椀を拾ってから。置き間違えるほど、早く詳しくする
+	seatFlag.set(inHut and bowl == 1 and held > 60 and "椀を置く" or nil)
+	bowlFlag.set(inHut and bowl == 0 and (late > 45 or (st.missed or 0) > 0) and "欠けた椀" or nil)
+	deedFlag.set(inHut and bowl == 2 and "浮いた床板" or nil)
 	for i, f in axeFlag do f.set(on and s == "axe" and "斧" or nil) end
 	if not on then return end
 	if s == "hut" then
 		if spottedFar(hut(0, 0, 0)) > 9 then Hud.guide("木こりの家", "西の道を、灯りの方へ")
-		elseif bowl == 0 then Hud.guide("余った膳", late > 60 and "上がり口に落ちている、欠けた椀を拾う" or "家の中を調べる")
-		elseif bowl == 1 then Hud.guide("余った膳", late > 150 and "囲炉裏の奥、土間を見渡す席に置く" or late > 80 and "持ち物の無い席が、一つだけある" or "欠けた椀を、持ち主の席に置く")
+		elseif bowl == 0 then Hud.guide("余った膳", late > 45 and "上がり口に落ちている、欠けた椀を拾う" or "家の中を調べる")
+		elseif bowl == 1 then Hud.guide("余った膳", held > 60 and "囲炉裏の向こう側、印の付いた席に置く" or held > 25 and "何も置かれていない席が、一つだけある" or "席の持ち物を見て、持ち主のいない席に椀を置く")
 		else Hud.guide("床の下", "浮いた床板の下を見る") end
 	elseif s == "out" then Hud.guide("木こりの家", "外へ出る")
 	elseif s == "axe" then Hud.guide("折れた斧", late > 90 and "左手の形に減った斧を、抜く" or string.find(State:GetAttribute("Clues") or "", "post") and "柱の傷は、左側が深い。合う斧を抜く" or "家の柱の傷に合う斧を、選ぶ")
 	elseif s == "wind" then Hud.guide("薪割り場の先", "風の来る方へ")
-	elseif s == "name" then Hud.guide("名寄せ", "帳面を開き、三つの欄を埋める")
+	elseif s == "name" then Hud.guide("名寄せ", late > 200 and "木こりの弥助。寄合が差し出した。願いは、家族" or late > 90 and "柱の文字は「やすけ」。証文には、寄合の判" or "帳面を開き、三つの欄を埋める")
 	elseif s == "last" then Hud.guide("切り株の広場へ", "引きずった溝をたどる") end
 end
 local TRACE = require(Shared.Trace).list
@@ -1146,7 +1157,7 @@ local function sheet(x: number, y: number, z: number): BasePart -- 落ちてい�
 	local p = Fx.spot(Vector3.new(-x * M, z * M, y * M))
 	p.Size, p.Transparency, p.Color, p.CFrame = Vector3.new(1.0, 0.03, 1.4), 0, Color3.fromRGB(214, 203, 176), CFrame.new(-x * M, z * M, y * M) * CFrame.Angles(0.04, 0.6, 0.03)
 	local l = Instance.new("PointLight")
-	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 236, 196), 9, 0.9
+	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 236, 196), 5, 0.6
 	l.Parent = p
 	return p
 end
@@ -1351,7 +1362,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)
 		local y = Style.of(p)
-		Spirit.update(p, hot, p:GetAttribute("Blade") or "mumei", y, g, dt, p == me)
+		Spirit.update(p, hot, p:GetAttribute("Blade") or "mumei", y, g, dt, p == me, a.puppet:at("HandR").Position)
 		if hot ~= (a.hot or false) or a.look ~= y then
 			a.hot, a.look = hot, y
 			a.glow.Enabled, a.glow.FillColor, a.glow.OutlineColor = hot, y.deep, y.hot

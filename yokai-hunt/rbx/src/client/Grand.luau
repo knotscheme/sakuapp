@@ -1,0 +1,147 @@
+--!strict
+-- 奥義の見せ場：色が抜ける → 斬り跡が宙に残る → 静寂 → 妖怪が巨きな姿で止めを刺す → 斬り跡が一斉に爆ぜる
+-- 自分の奥義と試し斬りだけで使う。傷と時刻には触らない
+local RS, Tween, Lighting = game:GetService("ReplicatedStorage"), game:GetService("TweenService"), game:GetService("Lighting")
+local Shared = RS:WaitForChild("Shared")
+local M = require(Shared.Config).M
+local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
+local Fx, Cut, Spirit = part("Fx"), part("Cut"), part("Spirit")
+local Grand = {}
+local HUSH = 0.36 -- 止めの前の、静けさの長さ
+local tone, bloom
+do
+	tone = Instance.new("ColorCorrectionEffect")
+	tone.Name, tone.Enabled, tone.Parent = "OugiTone", false, Lighting
+	bloom = Instance.new("BloomEffect")
+	bloom.Name, bloom.Enabled, bloom.Intensity, bloom.Size, bloom.Threshold, bloom.Parent = "OugiBloom", false, 0, 34, 1.1, Lighting
+end
+local turn = 0
+local function to(sec: number, sat: number, con: number, bri: number, tint: Color3, glow: number)
+	turn += 1
+	tone.Enabled, bloom.Enabled = true, true
+	if sec <= 0 then tone.Saturation, tone.Contrast, tone.Brightness, tone.TintColor, bloom.Intensity = sat, con, bri, tint, glow return end
+	Tween:Create(tone, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Saturation = sat, Contrast = con, Brightness = bri, TintColor = tint }):Play()
+	Tween:Create(bloom, TweenInfo.new(sec), { Intensity = glow }):Play()
+end
+local WHITE = Color3.new(1, 1, 1)
+function Grand.clear(q: any?)
+	to(0, 0, 0, 0, WHITE, 0)
+	tone.Enabled, bloom.Enabled = false, false
+	if q then
+		if q.big then q.big.stop(); q.big = nil end
+		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
+	end
+end
+function Grand.start(q: any)
+	local y = q.y
+	q.scars = {}
+	to(0.18, -0.6, 0.22, -0.05, WHITE:Lerp(y.hot, 0.10), 0.15)
+	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
+	Fx.sound("musou", nil, 0.9, 1.12)
+	q.big = Spirit.giant(q.blade, y) -- 出番までは見えない
+end
+-- 斬った跡が、細い光になって宙に残る
+function Grand.scar(q: any, n: number)
+	local a = math.rad(n * 67 % 180 - 90 + math.random(-9, 9))
+	local cam = workspace.CurrentCamera.CFrame
+	local dir = cam.RightVector * math.cos(a) + cam.UpVector * math.sin(a)
+	local mid = q.mid + cam.UpVector * math.random(-10, 10) / 10 + cam.RightVector * math.random(-10, 10) / 10
+	local h = Fx.spot(Vector3.zero, 6)
+	h.CFrame = CFrame.identity
+	local s: any = { host = h, mid = mid, dir = dir, beams = {} }
+	local p: { Attachment } = {}
+	for i = -1, 1 do local o = Instance.new("Attachment"); o.Position = mid + dir * i * (n % 3 + 8.5); o.Parent = h; p[i + 2] = o end
+	for i = 1, 2 do
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1, b.FaceCamera, b.Segments = p[i], p[i + 1], true, 1
+		b.Width0, b.Width1 = i == 1 and 0 or 0.2, i == 1 and 0.2 or 0 -- 両端は細く消える
+		b.LightEmission, b.LightInfluence, b.Color, b.Transparency, b.Parent = 1, 0, ColorSequence.new(n % 2 == 0 and q.y.hot or q.y.core), NumberSequence.new(0.2), h
+		s.beams[i] = b
+	end
+	table.insert(q.scars, s)
+end
+-- 止めの直前：音と色が消え、画面がゆっくり寄る。毎コマ
+function Grand.hush(q: any, left: number, tip: Vector3)
+	if not q.hush and left < HUSH then
+		q.hush = true
+		to(0.1, -1, 0.5, -0.12, WHITE, 0)
+		Fx.sound("kin", nil, 0.8, 0.62)
+		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
+	end
+	if q.hush then Fx.zoom = 15 * (1 - math.max(0, left) / HUSH) end
+end
+local function around(n: number, r: number, fn: (Vector3, number) -> ()) for i = 1, n do local a = i / n * math.pi * 2; fn(Vector3.new(math.cos(a), 0, math.sin(a)) * r, i) end end
+-- 刀ごとの、爆ぜ方。low: 相手の足元, f: 前
+local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
+	mumei = function(q, low, _) -- 百の夜が、扇に裂ける
+		for i = 0, 7 do task.delay(i * 0.022, function() if q.off then return end; local a = i / 8 * math.pi; local c = workspace.CurrentCamera.CFrame; local d = (c.RightVector * math.cos(a) + c.UpVector * math.sin(a)) * 40; Fx.streak(q.mid - d, q.mid + d, i % 2 == 0 and 1.1 or 0.6, i % 2 == 0 and q.y.core or q.y.hot, 0.32) end) end
+		around(6, 7, function(d) Fx.geyser(low + d, 0.7, q.y.hot, q.y.deep) end)
+		Fx.papers(low, 34)
+	end,
+	shiranagashi = function(q, low, _) -- 千の紙が、柱になって昇る
+		for i = 0, 5 do task.delay(i * 0.09, function() if not q.off then Fx.papers(low + Vector3.new(0, i * 2.2, 0), 30); Fx.motes("paper", low + Vector3.new(0, 2 + i * 3, 0), Vector3.yAxis, 3) end end) end
+		around(5, 5, function(d, i) task.delay(i * 0.03, function() Fx.streak(low + d - Vector3.new(0, 2, 0), low + d + Vector3.new(0, 34, 0), 0.9, i % 2 == 0 and q.y.hot or q.y.core, 0.5) end) end)
+	end,
+	uemura = function(q, low, f) -- 上と下から、顎が閉じる
+		local cf = CFrame.lookAt(q.mid, q.mid + f)
+		Fx.slash(cf + Vector3.new(0, 3.4, 0), 4, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core); Fx.slash(cf - Vector3.new(0, 2.2, 0), 184, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core)
+		around(9, 6.5, function(d, i) task.delay(0.02 * i, function() Fx.motes("soot", low + d, Vector3.yAxis, 2.2); Fx.geyser(low + d, 0.6, q.y.hot, q.y.ink) end) end)
+	end,
+	honeshigure = function(q, low, _) -- 骨の柱と、土砂降り
+		Fx.streak(q.mid + Vector3.new(0, 60, 0), low, 5, q.y.core, 0.42); Fx.streak(q.mid + Vector3.new(0, 60, 0), low, 9, q.y.hot, 0.26)
+		for i = 1, 26 do task.delay(0.05 + i * 0.028, function()
+			if q.off then return end
+			local d = Vector3.new(math.random(-15, 15), 0, math.random(-15, 15))
+			Fx.streak(low + d + Vector3.new(math.random(-3, 3), 34, 0), low + d, 0.8, i % 3 == 0 and q.y.core or q.y.hot, 0.24)
+			if i % 3 == 0 then Fx.dust(low + d, 0.6); Fx.sound("cut", low + d, 0.4, 0.8 + i * 0.01) end
+		end) end
+		Fx.motes("rain", q.mid, Vector3.yAxis, 5)
+	end,
+	tsujikaze = function(q, low, _) -- 竜巻。風の輪が、下から上へ
+		for i = 0, 6 do task.delay(i * 0.05, function()
+			if q.off then return end
+			local p = low + Vector3.new(0, 0.8 + i * 1.9, 0)
+			Fx.slash(CFrame.lookAt(p, p + workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)), i % 2 == 0 and 9 or -9, 8 + i * 1.5, 2.2, i % 2 == 0 and q.y.hot or q.y.color, 0.42, i % 2 == 0, q.y.ink, q.y.core)
+			Fx.leaves(p, Vector3.yAxis * 2, 22); Fx.motes("wind", p, Vector3.yAxis, 2)
+		end) end
+	end,
+	yakusoku = function(q, low, f) -- 地が割れ、火の柱が走る
+		for k = -1, 1 do
+			local d = CFrame.Angles(0, k * 0.62, 0):VectorToWorldSpace(f)
+			for i = 1, 5 do task.delay(i * 0.055 + math.abs(k) * 0.04, function() if not q.off then Fx.geyser(low + d * i * 4.2, (k == 0 and 1.7 or 1.25) - i * 0.12, q.y.hot, q.y.deep) end end) end
+		end
+		around(8, 6, function(d, i) task.delay(0.24 + i * 0.02, function() if not q.off then Fx.geyser(low + d, 1, q.y.hot, q.y.deep) end end) end)
+		Fx.rocks(low, 12, 1.3)
+	end,
+}
+function Grand.boom(q: any, low: Vector3, f: Vector3)
+	local y = q.y
+	q.hush = nil
+	to(0, -1, 0.75, 0.38, WHITE:Lerp(y.hot, 0.25), 1.2) -- 一瞬、焼き付く
+	local my = turn
+	task.delay(0.075, function() if turn == my and not q.off then to(0.16, 0.12, 0.2, -0.03, WHITE:Lerp(y.hot, 0.22), 0.7) end end)
+	task.delay(0.55, function() if not q.off then to(0.7, 0, 0, 0, WHITE, 0) end end)
+	task.delay(1.35, function() if not q.off then tone.Enabled, bloom.Enabled = false, false end end)
+	Cut.strike(y.hot, y.brush)
+	Fx.card(q.mid, "ring", 12, 0, y.core, 0.42, 4.2, 2.4, true); Fx.card(q.mid, "ring", 9, 40, y.hot, 0.62, 5, 1.6); Fx.card(q.mid, "burst", 20, math.random(0, 360), y.hot, 0.24, 1.6, 4, true)
+	Fx.ring(low, 19, 0.45); Fx.dust(low, 2.6)
+	Fx.sound("slam", q.mid, 1, 0.72); Fx.sound("musou", nil, 0.8, 0.8)
+	Fx.shake, Fx.zoom = 2.1, -15 -- 弾けるように、画角が開く
+	Fx.haptic(true)
+	;(BOOM[q.blade] or BOOM.mumei)(q, low, f)
+	-- 残っていた斬り跡が、遅れて一斉に爆ぜる
+	task.delay(0.30, function()
+		if q.off then return end
+		for i, s in q.scars do
+			s.host:Destroy()
+			Fx.streak(s.mid - s.dir * 13, s.mid + s.dir * 13, 1.5, i % 2 == 0 and y.hot or y.core, 0.3)
+			if i % 3 == 1 then Fx.impact(s.mid + s.dir * math.random(-4, 4), s.dir, 0.9, y.hot) end
+		end
+		q.scars = {}
+		Fx.motes(y.motes or "ember", q.mid, Vector3.yAxis, 5)
+		Fx.sound("break", q.mid, 0.8, 0.9); Fx.sound("cut_heavy", q.mid, 0.9, 0.8); Fx.sound("crack", q.mid, 0.7)
+		Fx.shake = math.max(Fx.shake, 1.35); Fx.zoom = -6
+	end)
+end
+Grand.HUSH = HUSH
+return Grand

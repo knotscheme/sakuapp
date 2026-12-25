@@ -284,6 +284,12 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), SpreadAngle = Vector2.new(180, 180), Drag = 1.6, Acceleration = Vector3.new(0, 7, 0), Size = seq(0, 0.6, 1, 0), LightEmission = 1, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 120, 40), Color3.fromRGB(120, 12, 8)) })
 	end
 end
+-- 地割れから噴き上がる火。根元は明るく、上へいくほど墨になる
+function Fx.geyser(p: Vector3, k: number, hot: Color3, deep: Color3)
+	burst(p, 15, { Texture = SMOKE, Lifetime = NumberRange.new(0.3, 0.75), Speed = NumberRange.new(14 * k, 34 * k), SpreadAngle = Vector2.new(9, 9), EmissionDirection = Enum.NormalId.Top, Drag = 2.4, Acceleration = Vector3.new(0, 10, 0), Size = seq(0, 0.7 * k, 0.4, 2.3 * k, 1, 3.4 * k), Transparency = seq(0, 0.05, 0.45, 0.35, 1, 1), LightEmission = 0.85, LightInfluence = 0, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Color = ColorSequence.new(hot, deep) })
+	burst(p, 9, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(18 * k, 46 * k), SpreadAngle = Vector2.new(16, 16), EmissionDirection = Enum.NormalId.Top, Drag = 1.6, Acceleration = Vector3.new(0, -34, 0), Size = seq(0, 0.32, 1, 0), LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(hot, deep) })
+	burst(p, 6, { Texture = SMOKE, Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(6 * k, 15 * k), SpreadAngle = Vector2.new(14, 14), EmissionDirection = Enum.NormalId.Top, Drag = 1.8, Size = seq(0, 1.2 * k, 1, 4.6 * k), Transparency = seq(0, 0.6, 0.4, 0.55, 1, 1), LightEmission = 0, LightInfluence = 0.4, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(deep, Color3.new(0, 0, 0)) })
+end
 -- 藁しべ。軽く跳ね、回りながら落ちる
 function Fx.straw(p: Vector3, k: number)
 	burst(p, 14 * k, { Texture = LEAF, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(180, 180), Drag = 2.6, Acceleration = Vector3.new(0, -26, 0), Size = seq(0, 0.34, 0.8, 0.3, 1, 0), Squash = NumberSequence.new(1.6), Transparency = seq(0, 0, 0.8, 0.1, 1, 1), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-420, 420), Color = ColorSequence.new(Color3.fromRGB(206, 178, 118), Color3.fromRGB(150, 122, 76)) })

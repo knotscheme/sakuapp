@@ -377,6 +377,39 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local d = vault.u77; ok("鍛えた段だけが残る", d and d.gear.yakusoku == 1 and not d.gear.uemura and next(d.mat) == nil and next(d.seen) == nil, d and serde.encode("json", d))
 		ok("ほかの人は解放されない", not Save.admin(player)); q.Parent = nil; Save.leave(q)
 	end
+	do -- 無双の妖怪は、足で歩く。地に付いた足が滑らないか（歩く・走る・止まる・向きを変える・斬る）
+		local Sp, St_ = env.require(clientDir.Spirit), env.require(clientDir.Styles)
+		for _, id in { "yakusoku", "mumei", "uemura" } do
+			local V, CF = rb.Vector3, rb.CFrame
+			local x, z, yaw, v, dt = 0, 0, 0, 0, 1 / 60
+			local bad, all, worst, was, far, jump = 0, 0, 0, {}, 0, 0
+			local slip = {}
+			for f = 0, 60 * 14 do
+				local t = f * dt
+				v = t < 1.2 and 0 or t < 4 and 2 or t < 6.5 and 6 or t < 8 and 0 or t < 10 and 4.3 or 0
+				yaw += (t > 3 and t < 5 or t > 8.5 and t < 9.5) and dt * 1.2 or 0
+				x -= math.sin(yaw) * v * dt; z -= math.cos(yaw) * v * dt
+				Sp.update("walk", true, id, St_[id], CF.new(x * 3.2, 0, z * 3.2) * CF.Angles(0, yaw, 0), dt, false, V.new(0, 3, 0))
+				if t > 10.5 and f % 40 == 0 and t < 13 then Sp.strike("walk", f // 40 % 3 + 1, f // 40 % 3 == 2, id == "mumei" and "slash1" or nil, 1.5) end
+				for i, q in Sp.list("walk") do
+					far = math.max(far, t > 2 and math.sqrt((q.pos.X / 3.2 - x) ^ 2 + (q.pos.Z / 3.2 - z) ^ 2) or 0)
+					local L, R_ = q.p:at("FootL").Position, q.p:at("FootR").Position
+					local n = L.Y < R_.Y and "L" or "R"
+					local p_ = n == "L" and L or R_
+					local w = was[i]
+					if w and t > 1.4 then if w[1] == n and not q.back and w[3] == q.p.name and q.p.fadeT >= q.p.fade then
+						local s_ = math.sqrt((p_.X - w[2].X) ^ 2 + (p_.Z - w[2].Z) ^ 2) / 3.2 / dt
+						local body = math.sqrt((q.pos.X - w[4].X) ^ 2 + (q.pos.Z - w[4].Z) ^ 2) / 3.2 / dt
+						if body > 0.3 then all += 1; table.insert(slip, s_ / body) end
+					end end
+					was[i] = { n, p_, q.p.name, q.pos }
+				end
+			end
+			table.sort(slip)
+			Sp.drop("walk")
+			ok("妖怪が足で歩く " .. id, slip[math.floor(#slip * 0.5)] < 0.35, string.format("支える足の滑り/体の速さ 中央 %.2f 九割 %.2f コマ %d 離れた最大 %.1fm", slip[math.floor(#slip * 0.5)], slip[math.floor(#slip * 0.9)], #slip, far))
+		end
+	end
 	do -- 試し斬り：六振りとも、通しで最後まで進み、藁人形が割れ、閉じると鍛冶場へ戻る
 		local Tr, G, Forge = env.require(clientDir.Trial), env.require(clientDir.Gear), env.require(shared.Forge)
 		player:SetAttribute("Gear", '{"mumei":0}'); player:SetAttribute("Loaded", true)

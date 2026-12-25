@@ -19,7 +19,7 @@ def mat(who, name, spirit, see):
         l = nt.nodes.new('ShaderNodeLayerWeight'); l.inputs[0].default_value = .30; p = nt.nodes.new('ShaderNodeMath'); p.operation = 'POWER'; p.inputs[1].default_value = 7.; nt.links.new(l.outputs['Facing'], p.inputs[0]); q = nt.nodes.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = 6.; nt.links.new(p.outputs[0], q.inputs[0]); b.inputs['Emission Color'].default_value = (*hot, 1); nt.links.new(q.outputs[0], b.inputs['Emission Strength'])
         b.inputs['Alpha'].default_value = see
     return m
-def put(who, n, t, pos, yaw, spirit=False, hide=(), see=1.):      # pos: 右, 上, 後ろ(m)
+def put(who, n, t, pos, yaw, spirit=False, hide=(), see=1., size=1.):      # pos: 右, 上, 後ろ(m)
     N, rest, P, Q = clip(who, n); f = min(len(P)-1, int(t*30)) if t >= 0 else 0; P, M = P[f], Ro.from_quat(Q[f]).as_matrix(); I = {k: i for i, k in enumerate(N)}
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{A}/{who}.glb'); new = [o for o in bpy.data.objects if o not in old]
     for o in new:
@@ -29,7 +29,7 @@ def put(who, n, t, pos, yaw, spirit=False, hide=(), see=1.):      # pos: 右, �
             for e in v.groups:
                 k = I.get(g[e.group])
                 if k is not None: X[i] += e.weight*(M[k]@(V[i]-rest[k])+P[k]); T[i] += e.weight
-        X /= np.maximum(T, 1e-6)[:, None]; c, s = math.cos(yaw), math.sin(yaw); X = np.stack([X[:, 0]*c+X[:, 2]*s, X[:, 1], -X[:, 0]*s+X[:, 2]*c], 1)+np.array(pos)
+        X /= np.maximum(T, 1e-6)[:, None]; X *= size; c, s = math.cos(yaw), math.sin(yaw); X = np.stack([X[:, 0]*c+X[:, 2]*s, X[:, 1], -X[:, 0]*s+X[:, 2]*c], 1)+np.array(pos)
         o.parent = None; o.modifiers.clear(); o.matrix_world.identity()
         for v, x in zip(o.data.vertices, X): v.co = (-x[0], x[2], x[1])
         o.data.materials.clear(); o.data.materials.append(mat(who, o.name, spirit, see)); [setattr(p, 'use_smooth', True) for p in o.data.polygons]

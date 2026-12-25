@@ -5,6 +5,7 @@ local RS = game:GetService("ReplicatedStorage")
 local C = require(RS:WaitForChild("Shared").Config)
 local M = C.M
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
+local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Swing = {}
 local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi" } :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -102,6 +103,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 	local y, o, at, c, mid, p = q.y, q.y.ougi, q.w.at, q.c, q.mid, q.p
 	local low = c - Vector3.new(0, 2.6, 0)
 	q.t += dt
+	if not q.scars then Grand.start(q) end
 	local function stand(ang: number, d: number)
 		local to = q.keep(c + Vector3.new(math.sin(ang), 0, math.cos(ang)) * d * M, c)
 		if (to - c).Magnitude < 0.5 then to += Vector3.new(0, 0, -2) end
@@ -115,9 +117,16 @@ function Swing.ougi(q: any, r: any, dt: number)
 		if q.off then return end
 		Fx.sound(k > 1.3 and "cut_heavy" or "cut", mid, 0.9, y.cut[2] * (1 + n * 0.02)); Fx.impact(mid, r.CFrame.RightVector, k, n % 2 == 0 and y.hot or y.color); Fx.motes(y.motes, mid, r.CFrame.LookVector, k); Fx.hit(0.7 * k)
 		if y.drain then Fx.drain(mid, tip, 5) end
+		Grand.scar(q, n)
+		Fx.zoom = -2 - n * 0.4 -- 斬るたびに、少しずつ開いていく
 		q.hurt(n, k)
 	end
 	local n = q.i + 1
+	if n == #at then
+		local left = at[n] - q.t
+		if left < 0.78 and q.big and not q.rose then q.rose = true; Spirit.hide(q.key); q.big.rise(low, q.yaw, math.max(0.3, left)) end
+		if left > 0 then Grand.hush(q, left, tip()) end
+	end
 	local lead = o.slow and 0.34 or 0.07
 	if n < #at and q.t >= at[n] - lead then
 		q.i = n
@@ -164,6 +173,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 		if y.drain then Fx.drain(mid, function() return r.Position + Vector3.new(0, 1, 0) end, 18) end
 		if o.rain then for i = 1, 10 do task.delay(i * 0.03, function() local d = Vector3.new(math.random(-12, 12), 0, math.random(-12, 12)); Fx.streak(mid + d + Vector3.new(0, 30, 0), mid + d - Vector3.new(0, 4, 0), 0.7, y.hot, 0.3) end) end end
 		Fx.hit(1.7)
+		Grand.boom(q, low, r.CFrame.LookVector)
 		p.freeze = 0.26
 		q.final(r.CFrame.LookVector)
 	end

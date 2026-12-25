@@ -2,9 +2,14 @@
 E = {'yakusoku': 'yakusoku_1'}; rng = np.random.default_rng(3); up = Ro.identity
 SEQ = dict(yakusoku=('yakusoku_1', .62, 'yakusoku_2', .78), mumei=('slash1', .40, 'slash3', .55), shiranagashi=('shiranagashi_1', .34, 'shiranagashi_4', .5), uemura=('uemura_1', .47, 'uemura_3', .6), honeshigure=('honeshigure_1', .42, 'honeshigure_3', .66), tsujikaze=('tsujikaze_1', .40, 'tsujikaze_3', .62))[blade]
 WAKE = dict(mumei=('heavy', .42, .95), shiranagashi=('shiranagashi_4', 0, .75), uemura=('uemura_3', .02, .95), honeshigure=('honeshigure_3', .05, .95), tsujikaze=('tsujikaze_3', 0, .92), yakusoku=('yakusoku_2', .10, 1))[blade]
-trial = scene == 'trial'; T_ = 2 if scene in ('last', 'trial') else 0; h = (WAKE[0], WAKE[1]+.52*WAKE[2]) if scene == 'wake' else (SEQ[T_], SEQ[T_+1]); put('hero', *h, (0, 0, 0), 0); foe = (0, 0, -2.6)
-cs, sn = math.cos, math.sin; last = scene in ('last', 'trial'); sm = []; J = lambda r, q: r[0][r[2][q]]
-if blade == 'yakusoku':
+ougi = scene.startswith('ougi'); trial = scene == 'trial' or ougi; T_ = 2 if scene in ('last', 'trial', 'ougi', 'ougi0') else 0; h = (WAKE[0], WAKE[1]+.52*WAKE[2]) if scene == 'wake' else (SEQ[T_], SEQ[T_+1]); h = {'ougi': h, 'ougi0': (h[0], max(0, h[1]-.3))}.get(scene, h); put('hero', *h, (0, 0, 2.3 if ougi else 0), 0); foe = (0, 0, -2.6)
+cs, sn = math.cos, math.sin; last = scene in ('last', 'trial', 'ougi', 'ougi0'); sm = []; J = lambda r, q: r[0][r[2][q]]
+if ougi:        # Spirit.giant と同じ立ち位置：一撃が相手（原点）に落ちる
+    who, act, ht, k, bone, tip, deg = dict(yakusoku=('oni', 'slam', 1.36, 2.3, 'Weapon', 2.25, 180), mumei=('hero', 'slash3', .58, 3.3, 'Weapon', .6, 180), shiranagashi=('katashiro', 'attack', .65, 3., 'HandR', 0, 180), uemura=('gaki', 'leap', .94, 3.9, 'Head', 0, 180), honeshigure=('karakasa', 'spin', .9, 2.8, 'Hips', 0, 180), tsujikaze=('kamaitachi', 'slash', .70, 2.7, 'SickleR', .4, 249))[blade]
+    N, _, P, Q = clip(who, act); f = int(ht*30); I = {n: i for i, n in enumerate(N)}; w_ = (P[f][I[bone]]+Ro.from_quat(Q[f][I[bone]]).as_matrix()@np.array([0, tip, 0]))*k; a = math.radians(deg); c_, s_ = math.cos(a), math.sin(a)
+    pos = -np.array([w_[0]*c_+w_[2]*s_, 0, -w_[0]*s_+w_[2]*c_]); r = put(who, act, ht-(.36 if scene == 'ougi0' else 0), pos, a, True, size=k); R_ = lambda v: np.array([v[0]*c_+v[2]*s_, v[1], -v[0]*s_+v[2]*c_]); sm = [(R_(np.array(J(r, 'Hips'))*k)+pos, 3.)]
+    HD = r[0][r[2]['Head' if 'Head' in r[2] else 'Hips']], r[1][r[2]['Head' if 'Head' in r[2] else 'Hips']]; EY = [R_((HD[0]+HD[1]@np.array((sg*.052, .085, -.135)))*k)+pos for sg in (-1, 1)]
+elif blade == 'yakusoku':
     if scene == 'wake': pos = (.35, 0, 2.5); r = put('oni', 'roar', .87, pos, 0, True)
     else: a = ('slam', 1.29, .4, .9) if last else ('sweep', 1.16, .5, .35); pos = (-1.75+a[3], 0, -.2-a[2]); r = put('oni', a[0], a[1], pos, 0, True)
     sm = [(np.array(J(r, 'Hips'))+pos, 2.6)]; HD = r[0][r[2]['Head']]+pos, r[1][r[2]['Head']]; EY = [HD[0]+HD[1]@np.array((sg*.052, .085, -.135)) for sg in (-1, 1)]
@@ -33,7 +38,7 @@ if trial:
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{A}/dummy.glb')
     for o in set(bpy.data.objects)-old:
         if o.type != 'MESH': continue
-        n = o.name.split('__')[1].split('.')[0]; m = bpy.data.materials.new('g_'+n) if False else bpy.data.materials.new('d_'+n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .95; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{A}/{n}_color.jpg'); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); o.data.materials.clear(); o.data.materials.append(m); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.pi); o.location = (0, 1.8, 0)
+        n = o.name.split('__')[1].split('.')[0]; m = bpy.data.materials.new('g_'+n) if False else bpy.data.materials.new('d_'+n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .95; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{A}/{n}_color.jpg'); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); o.data.materials.clear(); o.data.materials.append(m); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.pi); o.location = (0, 0 if ougi else 1.8, 0)
     for x, z in ((-2.7, -3.3), (2.9, -3.7)):
         bpy.ops.mesh.primitive_cylinder_add(radius=.17, depth=.5, location=(-x, -z, .3)); m = bpy.data.materials.new('l'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .5, .2, 1); b.inputs['Emission Strength'].default_value = 5; bpy.context.object.data.materials.append(m)
         d = bpy.data.lights.new('l', 'POINT'); d.energy, d.color, d.shadow_soft_size = 90, (1, .55, .25), .2; o = bpy.data.objects.new('l', d); sc.collection.objects.link(o); o.location = (-x, -z+.3, .6)
@@ -41,6 +46,7 @@ wake = scene == 'wake'; V3 = mathutils.Vector
 cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; M_ = 3.2
 eye, look, fv = ((1.35/M_, (2.8+1.9-.2)/M_, -4.8/M_), (-.9/M_, 4.7/M_, 0), 46) if wake else ((1.9/M_, (4.9+1.2)/M_+.25, 11/M_), (.2, .95, -4), 72)
 if trial: eye, look, fv = ((math.sin(.75)*5.2, 1.75, -1.8+1.35+math.cos(.75)*5.2), (-.1, 1.02, -.8), 60)
+if ougi: eye, look, fv = ((math.sin(1.2)*5.6, 1.87, math.cos(1.2)*5.6), (0, .93+.6, 0), 80)
 w = lambda p: V3((-p[0], p[2], p[1])); cam.location = w(eye); cam.rotation_euler = (w(look)-w(eye)).to_track_quat('-Z', 'Y').to_euler(); cam.data.sensor_fit = 'VERTICAL'; cam.data.angle = math.radians(fv)
 face = cam.rotation_euler.copy(); face.x -= math.pi/2
 ink = dict(yakusoku=(8, 4, 4), mumei=(9, 8, 11), shiranagashi=(120, 132, 142), uemura=(6, 4, 5), honeshigure=(44, 14, 8), tsujikaze=(14, 28, 40))[blade]

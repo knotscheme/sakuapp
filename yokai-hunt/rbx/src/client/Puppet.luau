@@ -21,14 +21,16 @@ local function clipOf(who: string, name: string): any
 end
 Puppet.load = clipOf
 
-function Puppet.new(who: string): any
+-- size: 大きさ（奥義の巨きな妖怪）
+function Puppet.new(who: string, size: number?): any
 	local info = require(Shared.Motion[who])
 	local model = RS:WaitForChild("Models"):WaitForChild(who):Clone() :: Model
 	local self = setmetatable({ who = who, names = info.names, count = #info.names, index = {}, X = {}, snap = {}, fade = 0, fadeT = 0, clip = nil, time = 0, speed = 1, model = model, list = {}, world = {}, freeze = 0, root = CFrame.identity }, Puppet)
+	self.m = M * (size or 1)
 	local rest: { [string]: Vector3 } = {}
 	for i, n in info.names do
 		self.index[n] = i
-		rest[n] = Vector3.new(info.rest[i][1], info.rest[i][2], info.rest[i][3]) * M
+		rest[n] = Vector3.new(info.rest[i][1], info.rest[i][2], info.rest[i][3]) * self.m
 		self.X[i], self.snap[i] = CFrame.identity, CFrame.identity
 	end
 	model.Parent = workspace
@@ -112,7 +114,7 @@ end
 
 -- 時刻 f コマ目の姿勢。コマとコマの間も、曲がりで補う（位置で補うと、速い振りで腕が縮む）
 local function sample(self: any, c: any, f: number, X: { CFrame }, key: string)
-	local q = self[key]
+	local q, M = self[key], self.m
 	if not q then q = { a = {}, b = {} }; self[key] = q end
 	local f0 = math.floor(f)
 	if q.c ~= c or q.f ~= f0 then

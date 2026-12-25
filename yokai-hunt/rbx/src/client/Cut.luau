@@ -60,6 +60,7 @@ function Cut.play(a: string, b: string, color: Color3, hold: number, turn: numbe
 	brush.ImageColor3, line.ImageColor3 = Color3.fromRGB(6, 5, 7), color
 	brush.Rotation, line.Rotation = turn or -24, turn or -24 -- 刀ごとの、振る向き
 	brush.ImageTransparency, line.ImageTransparency = 0.05, 0.1
+	brush.Size, line.Size = UDim2.fromScale(1.35, 0.8), UDim2.fromScale(1.35, 0.8)
 	Tween:Create(blot, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(px(640), px(640)) }):Play()
 	for _, f in bars do Tween:Create(f, TweenInfo.new(0.12), { Size = UDim2.fromScale(1, 0.1) }):Play() end
 	A:fade(1, 0.12, 0.08); B:fade(1, 0.3, 0.05)
@@ -77,6 +78,23 @@ function Cut.play(a: string, b: string, color: Color3, hold: number, turn: numbe
 		A:fade(0, 0.25); B:fade(0, 0.25)
 		for _, f in bars do Tween:Create(f, TweenInfo.new(0.2), { Size = UDim2.fromScale(1, 0) }):Play() end
 		for _, o in { blot, brush, line } do Tween:Create(o, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play() end
+	end)
+end
+-- 奥義の止め：画面を断つ、一瞬の筆
+function Cut.strike(color: Color3, turn: number)
+	id += 1
+	local my = id
+	A:fade(0, 0.05); B:fade(0, 0.05)
+	for _, f in bars do f.Size = UDim2.fromScale(1, 0.12) end
+	brush.ImageColor3, line.ImageColor3 = Color3.fromRGB(6, 5, 7), color
+	brush.Rotation, line.Rotation = turn, turn
+	brush.ImageTransparency, line.ImageTransparency, blot.ImageTransparency = 0, 0, 1
+	for _, g in sweep do g.Transparency = NumberSequence.new(0) end
+	brush.Size, line.Size = UDim2.fromScale(1.7, 1.25), UDim2.fromScale(1.7, 1.1)
+	task.delay(0.09, function()
+		if id ~= my then return end
+		for _, o in { brush, line } do Tween:Create(o, TweenInfo.new(0.34, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 1, Size = UDim2.fromScale(1.9, 0.12) }):Play() end
+		for _, f in bars do Tween:Create(f, TweenInfo.new(0.5), { Size = UDim2.fromScale(1, 0) }):Play() end
 	end)
 end
 return Cut

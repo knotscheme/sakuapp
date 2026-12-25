@@ -7,7 +7,7 @@ local C, Rules, Forge, Dummy, V = require(Shared.Config), require(Shared.Rules),
 local M = C.M
 local S: { [string]: any } = C.slash :: any
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
-local Hud, Type, Fx, Puppet, Style, Cut, Swing, Spirit = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Styles"), part("Cut"), part("Swing"), part("Spirit")
+local Hud, Type, Fx, Puppet, Style, Cut, Swing, Spirit, Grand = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Styles"), part("Cut"), part("Swing"), part("Spirit"), part("Grand")
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local Trial = { on = false, stage = nil :: (() -> CFrame)? }
 local PAPER, INK, GOLD, DIM, WINE = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 162, 150), Color3.fromRGB(70, 22, 18)
@@ -136,7 +136,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	local d = cur.dummy
 	d.cut, d.down, d.slid, d.sway, d.turn, d.vs, d.vt = nil, nil, nil, 0, 0, 0, 0
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
-	if cur.ou then cur.ou.off = true; cur.ou = nil end
+	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
 	Spirit.drop(KEY)
 	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view = false, nil, nil, {}, 0, nil
 	cur.p.freeze = 0
@@ -182,7 +182,7 @@ local function start(q: any)
 		cur.ou = { y = y, w = C.ougi.of[cur.id], p = p, key = KEY, yaw = math.atan2(v.X, v.Z), t = 0, i = 0, c = cur.base.Position + Vector3.new(0, UP, 0), mid = mid(),
 			keep = function(q_: Vector3): Vector3 return q_ end,
 			hurt = function(n: number, k: number) knock(26 * k, n % 2 == 0 and 1 or -1); chaff(mid(), 0.5) end,
-			final = function() Hud.flash(Color3.new(1, 1, 1), 0.15); knock(60, 1); chaff(mid(), 2); cur.dummy.cut = 0 end }
+			final = function() Hud.flash(Color3.new(1, 1, 1), 0.15); knock(60, 1); chaff(mid(), 2); cur.dummy.cut = 0 end, blade = cur.id }
 	end
 end
 local function advance() cur.n += 1; local q = cur.list[cur.n]; if q then start(q) else cur.step, cur.list = nil, nil; cur.idle = 0 end end
@@ -340,7 +340,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	local p, r, y = cur.p, cur.r, Style[cur.id]
 	local feet = r.CFrame * CFrame.new(0, -UP, 0)
 	p:update(dt, feet)
-	Spirit.update(KEY, cur.hot, cur.id, y, feet, dt, true)
+	Spirit.update(KEY, cur.hot, cur.id, y, feet, dt, true, p:at("HandR").Position)
 	if cur.glow.Enabled ~= cur.hot then cur.glow.Enabled = cur.hot; if cur.aura then cur.aura:Destroy(); cur.aura = nil end; if cur.hot then cur.aura = Fx.aura(r, y.hot, y.deep) end end
 	cur.glow.FillColor, cur.glow.OutlineColor = y.deep, y.hot
 	cur.trail.trail.Color, cur.trail.trail.Lifetime = ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)
