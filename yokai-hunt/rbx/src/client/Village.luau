@@ -20,7 +20,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Name = require(script.Parent:WaitForChild("Name"))
 	Gear.town = true
 	local Trial = require(script.Parent:WaitForChild("Trial")) :: any
-	Trial.stage = function() return CFrame.new(at(0, -44, 0)) end
+	Trial.stage = function() return CFrame.new(at(4.5, -52, 0)) end -- 竹が、回り込む視点を横切らない空き地
 	Gear.tab(true, 50)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
 	Hud.zoom = Zoom.add

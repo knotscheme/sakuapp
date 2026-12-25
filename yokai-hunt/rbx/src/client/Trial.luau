@@ -98,9 +98,9 @@ local function dummyStep(d: any, base: CFrame, dt: number)
 			local p = CUTDIR * slide + Vector3.new(0.34 * fall, 0, 0)
 			local c = Vector3.new(0.27, 1.5, 0) -- 上半分の重心あたりで回る
 			local y = fall < 1 and -4.9 * u * u or 0
-			local rest = Vector3.new(0, 0.30 - (c.Y + p.Y), 0)
+			local rest = Vector3.new(0, 0.21 - (c.Y + p.Y), 0)
 			if fall >= 1 or y < rest.Y then y = rest.Y end
-			top = tilt * CFrame.new((c + p + Vector3.new(0, y, 0)) * M) * CFrame.Angles(math.rad(-14 * fall), 0, math.rad(-12 * math.min(1, t / 0.5) - 74 * fall)) * CFrame.new(-c * M)
+			top = tilt * CFrame.new((c + p + Vector3.new(0, y, 0)) * M) * CFrame.Angles(math.rad(-87 * fall), 0, math.rad(-12 * math.min(1, t / 0.5) - 34 * fall)) * CFrame.new(-c * M)
 			if fall >= 1 and not d.down then
 				d.down = true
 				local g = base * (Vector3.new(0.95, 0.1, 0) * M)

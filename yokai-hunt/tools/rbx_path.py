@@ -90,7 +90,16 @@ if LOOK:
     for n, x, y, z, yw, t, s in L2:
         for k in (n, pair.get(n)):
             if k: o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
-    v = os.environ.get('VIEW', 'a'); c, t, hero, mobs, lens = dict(a=((.9, -165.5, 2.5), (0, -148, 1.4), (0, -161), [], 26), b=((1.2, -108.5, 2.4), (.6, -97, 1.3), (-1.3, -105.5), [], 17), c=((2.5, -75.5, 3.), (-.5, -62, 1.), (0, -71), [('gaki', -2.2, -66, .3), ('gaki', 2.6, -65, -.3), ('karakasa', .4, -63, 0), ('kamaitachi', -4.4, -61, .4), ('katashiro', 5, -62, -.4)], 26))[v]
+    v = os.environ.get('VIEW', 'a'); c, t, hero, mobs, lens = dict(a=((.9, -165.5, 2.5), (0, -148, 1.4), (0, -161), [], 26), b=((1.2, -108.5, 2.4), (.6, -97, 1.3), (-1.3, -105.5), [], 17), c=((2.5, -75.5, 3.), (-.5, -62, 1.), (0, -71), [('gaki', -2.2, -66, .3), ('gaki', 2.6, -65, -.3), ('karakasa', .4, -63, 0), ('kamaitachi', -4.4, -61, .4), ('katashiro', 5, -62, -.4)], 26),
+        yard=((-1.5, -69.5, 2.6), (-10, -60, 1.4), (-3, -66), [], 22), hut=((-19, -64.5, 2.4), (-34, -61.5, 1.8), (-23, -62.6), [], 24), axe=((1.5, -65, 2.4), (6, -60, .8), (4, -62.5), [], 24), wind=((2.5, -56.5, 2.6), (12, -40, 1.), (5, -53), [], 22), name=((9.5, -45.5, 2.2), (12.3, -38.5, 1.), (11.6, -42.6), [], 24), last=((4.5, -38.5, 2.5), (0, -26, 1.6), (2.4, -36), [], 24))[v]
+    if v in ('yard', 'hut'):
+        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/house.glb'); piv = bpy.data.objects.new('piv', None); bpy.context.collection.objects.link(piv)
+        for o in set(bpy.data.objects)-old-{piv}:
+            if o.type != 'MESH': continue
+            n = o.data.name.split('__')[1].split('.')[0]; f = f'{OUT}/{n}_color.jpg'; m = bpy.data.materials.new('h_'+n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .9
+            if os.path.exists(f): t_ = m.node_tree.nodes.new('ShaderNodeTexImage'); t_.image = bpy.data.images.load(f); m.node_tree.links.new(t_.outputs[0], b.inputs['Base Color'])
+            o.data.materials.clear(); o.data.materials.append(m); w = o.matrix_world.copy(); o.parent = piv; o.matrix_world = w
+        piv.location, piv.rotation_euler = (-34, -62, 0), (0, 0, math.radians(90))
     with bpy.data.libraries.load(f'{os.environ["WORK"]}/hero.blend') as (a, b): b.objects = a.objects
     for o in b.objects:
         if o and o.type == 'MESH': bpy.context.collection.objects.link(o); o.location, o.rotation_euler = (*hero, 0), (0, 0, math.pi)
