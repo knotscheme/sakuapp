@@ -330,7 +330,11 @@ while T < start + LIMIT do
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				if d > 1.9 then dir_ = v.Unit end
 				if d < 3 and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
-			elseif step == "start" then goal = { 0, -130 } elseif step == "fork" then
+			elseif step == "start" then goal = { 0, -130 }
+			elseif step == "trace" then
+				for i, q in env.require(shared.Trace).list do if not string.find(State:GetAttribute("Traces"), tostring(i)) then goal = { q.x, q.y }; if (x - q.x) ^ 2 + (y - q.y) ^ 2 < 1.5 and T > nextAct then key("Q"); nextAct = T + 0.5 end; break end end
+				if not goal then goal = { 0, -126 } end
+			elseif step == "fork" then
 				local low = State:GetAttribute("Low"); if fork ~= (State:GetAttribute("Fork") or 0) .. "" .. low then fork = State:GetAttribute("Fork") .. "" .. low; pickN = (process.args[4] == "wrong" and wrongs < 2 or math.random() < 0.25) and low % 3 + 1 or low; if pickN ~= low then wrongs += 1 end end
 				goal = Path.forks[pickN]; if y < -112 then goal = { 0, -108 } elseif math.abs(x) < 1 and y < -105 then goal = { 0, -103.5 } end
 			elseif step == "yard" then goal = { 0, -62 } elseif step == "last" then goal = { 0, y < -62 and x ~= 0 and -61 or -20 } if math.abs(x) > 1.5 and y < -50 then goal = { 0, y } end end

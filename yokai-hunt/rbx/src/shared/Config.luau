@@ -5,9 +5,9 @@ C.M = 3.2 -- 1m = 3.2 stud
 C.entry = { x = 0, y = -24 } -- 主人公が現れる所（鳥居の手前）
 C.bossHome = { x = 0, y = 7 }
 C.path = {
-	start = { 0, -160 }, glade = { 0, -136 }, fork = { 0, -111 }, yard = { 0, -78 }, last = { 0, -47 }, -- 倒れた時に戻る所
+	start = { 0, -160 }, trace = { 0, -136 }, glade = { 0, -111 }, fork = { 0, -111 }, yard = { 0, -78 }, last = { 0, -47 }, -- 倒れた時に戻る所
 	waves = { glade = { { "katashiro", "katashiro", "katashiro" }, { "katashiro", "katashiro", "katashiro", "katashiro" } }, yard = { { "gaki", "gaki", "gaki" }, { "karakasa", "gaki", "karakasa", "gaki" }, { "kamaitachi" } } },
-	gates = { glade = -119.5, yard = -49.5 }, forks = 3,
+	gates = { trace = -119.5, yard = -49.5 }, forks = 3, calm = 40,
 }
 C.gate = -14.5 -- ここを越えたら戦い開始
 C.radius = 16.0

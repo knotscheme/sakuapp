@@ -526,14 +526,16 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "warp" then
 		local r = root()
 		Hud.veil(0, 0.25)
-		Fx.sound(c == "wrong" and "drag" or "bell", nil, 0.5, c == "wrong" and 0.7 or 1.1)
+		Fx.sound(c == "wrong" and "drag" or c == "paper" and "leaf2" or "bell", nil, 0.5, c == "wrong" and 0.7 or 1.1)
 		task.wait(0.35)
 		if r then r.CFrame = CFrame.new(-a * M + math.random(-2, 2), r.Position.Y, b * M) * CFrame.Angles(0, math.pi, 0); r.AssemblyLinearVelocity = Vector3.zero end
 		yaw, camPos, camLook = math.pi, nil, nil
 		task.wait(0.35)
 		Hud.veil(1, 1.1)
 		if c == "wrong" then st.hint, st.note = true, true end
-		Hud.say(c == "wrong" and { "気がつくと、同じ場所に立っていた。", "……大人の印ではない。子どもが付けた、低い印だ。" } or c == "right" and { "道が、少しだけ明るくなった。", "けれど、分かれ道はまだ続いている。" } or { "霧が切れた。木を割る場所に出たようだ。" })
+		Hud.say(c == "wrong" and { "気がつくと、同じ場所に立っていた。", "……大人の印ではない。子どもが付けた、低い印だ。" } or c == "right" and ((State:GetAttribute("Fork") or 0) >= 3 and { "飯の炊ける匂いがした。", "……けれど、この森に、家の灯りは見えない。" } or { "道が、少しだけ明るくなった。", "背の低い足音が、前を駆けていった。" })
+			or c == "paper" and { "霧が、止まった。", "紙の擦れる音がする。……人の形をした紙が、立っている。" } or { "斬った紙から、墨の匂いがした。", "霧が切れた。木を割る場所に出たようだ。" })
+		if c == "right" then for i = 0, 6 do task.delay(3.4 + i * 0.17, function() Fx.sound("leaf" .. i % 4 + 1, Fx.spot(Vector3.new((i - 3) * 1.4 * M, 1, (-100 + i * 1.6) * M), 4), 0.55, 1.35) end) end end -- 子どもの駆ける足音
 	elseif k == "break" then Fx.sound("break", bossCF.Position, 0.9); Hud.tip("体勢が崩れた。斬り込め")
 	elseif k == "horn" then
 		Fx.sound("break", a, 1, 0.8); Fx.sparks(a, 1.5); Fx.rocks(a, 3, 0.4); Fx.hit(1)
@@ -578,9 +580,33 @@ Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
 end
 Book.stage = function() local r = root(); local p = r and r.Position or Vector3.zero; return CFrame.new(p.X, 0, p.Z) end
 Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7, 0) or nil) end
+-- 霧の奥に立つ人影。近づくと、紙になって散る
+local shadow: any = nil
+local function watcher()
+	Fx.sound("drag", Fx.spot(Vector3.new(0, 2, -84 * M), 9), 0.8, 0.8)
+	if shadow then shadow.p:destroy() end
+	local p = Puppet.new("katashiro")
+	for _, o in p.model:GetDescendants() do
+		if o:IsA("SurfaceAppearance") then o:Destroy() elseif o:IsA("BasePart") then o.Color, o.Material, o.CastShadow = Color3.fromRGB(12, 14, 15), Enum.Material.SmoothPlastic, false end
+	end
+	p:play("idle")
+	shadow = { p = p, cf = CFrame.new(0.4 * M, 0, -112.5 * M), t = os.clock() }
+	p:update(0, shadow.cf)
+end
+local function watch(dt: number, r: BasePart)
+	local s = shadow
+	if not s then return end
+	s.p:update(dt * 0.4, s.cf)
+	if (r.Position - s.cf.Position).Magnitude < 9.5 * M or os.clock() - s.t > 40 then
+		shadow = nil
+		s.p:destroy()
+		Fx.papers(s.cf.Position + Vector3.new(0, 3.5, 0), 14)
+		Fx.sound("leaf3", s.cf.Position, 0.8, 0.8)
+	end
+end
 local STEP: { [string]: { string } } = {
-	glade = { "紙の擦れる音がする。", "……人の形をした紙が、立っている。" },
-	fork = { "斬った紙から、墨の匂いがした。", "この先で、道が三つに分かれている。" },
+	trace = { "開けた場所に出た。誰かが、ここで休んでいた。" },
+	fork = { "奥で、鉄を引きずる音がした。", "……道の先に、誰か立っている。" },
 	last = { "獣が消えて、森が静かになった。", "奥の霧で、鉄を引きずる音がする。", "地面に、重い物を引きずった溝。奥へ、続いている。" },
 }
 State:GetAttributeChangedSignal("Step"):Connect(function()
@@ -588,6 +614,7 @@ State:GetAttributeChangedSignal("Step"):Connect(function()
 	if phase() ~= "path" or not STEP[s] then return end
 	Hud.guide(nil)
 	Hud.say(STEP[s])
+	if s == "fork" then watcher() end
 	if s == "last" then task.delay(3, function() Fx.sound("drag", Fx.spot(Vector3.new(0, 2, -28 * M), 9), 1, 0.9) end) end
 end)
 local lastPhase = ""
@@ -963,8 +990,14 @@ local LOOK: { any } = {
 	{ -5.4, -55.2, "斧を調べる", function() Hud.say({ "刃こぼれのない、手入れされた斧。柄は、右手の形に減っている。" }) end },
 	{ 5.9, -60.6, "斧を調べる", function() Hud.say({ "ほかの二本より、柄が太い。左手の形に、深く減っている。", "柄の端に、小さな手で彫った線が、五本。" }) end },
 	{ -3.4, -69.6, "斧を調べる", function() Hud.say({ "柄に、村の焼き印。右手の形に減っている。" }) end },
-	{ -8.6, -61, "書き付けを読む", function() Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
+	{ -8.6, -61, "書き付けを読む", function() Act:FireServer("look", "memo"); Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
 }
+local TRACE = require(Shared.Trace).list
+local tflags = {}
+for i, q in TRACE do
+	table.insert(LOOK, { q.x, q.y, q.name, function() Hud.say(q.say); if i == 3 then Fx.sound("leaf4", nil, 0.5, 0.8) end; Act:FireServer("look", "trace" .. i) end, "trace" })
+	tflags[i] = Hud.flag(Vector3.new(-q.x * M, 1.5 * M, q.y * M), "")
+end
 for i, q in Path.marks do table.insert(LOOK, { q[1] * 0.93, -104 + (q[2] + 104) * 0.93, "竹の印を調べる", function() st.seen = st.seen or {}; st.seen[i] = true; Hud.say({ (MARK :: any)[State:GetAttribute("Mark" .. i) or "none"] }) end, "fork" }) end
 local function sheet(x: number, y: number, z: number) -- 落ちている紙。かすかに光る
 	local p = Fx.spot(Vector3.new(-x * M, z * M, y * M))
@@ -995,6 +1028,8 @@ local flags, noteFlag = {}, Hud.flag(Vector3.new(-1.3 * M, 0.9 * M, -114.2 * M),
 for i, q in Path.marks do flags[i] = Hud.flag(Vector3.new(-q[1] * M, 2.35 * M, q[2] * M), "印") end
 local TAG: any = { low = { "低い印", Color3.fromRGB(255, 214, 130) }, high = { "高い印", Color3.fromRGB(190, 196, 200) }, none = { "印なし", Color3.fromRGB(150, 156, 160) } }
 local function forkGuide()
+	local seen = State:GetAttribute("Traces") or ""
+	for i, f in tflags do f.set(phase() == "path" and State:GetAttribute("Step") == "trace" and not string.find(seen, tostring(i)) and "調べる" or nil) end
 	local on = phase() == "path" and State:GetAttribute("Step") == "fork" and not foe
 	noteFlag.set(on and not st.note and "紙" or nil)
 	local n = 0
@@ -1183,6 +1218,10 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			local l, step = LESSON[lesson], State:GetAttribute("Step")
 			if step == "start" and l then Hud.guide("稽古 " .. lesson .. " / " .. #LESSON .. "（飛ばして進んでもよい）", l[3] :: string)
 			elseif step == "start" then Hud.guide("稽古おわり", "鳥居をくぐり、奥へ進む")
+			elseif step == "trace" then
+				local n = select(2, string.gsub(State:GetAttribute("Traces") or "", "%d", ""))
+				if n < 3 then Hud.guide("木こりたちの跡　" .. n .. " / 3", "広場に残された物を調べる") else Hud.guide("霧の奥へ", "霧が、薄くなるのを待つ") end
+			elseif step == "yard" and State:GetAttribute("Wave") == 0 then Hud.guide("薪割り場", "残された斧と、書き付けを調べる")
 			elseif step == "fork" and not foe then -- 案内は forkGuide
 			else Hud.guide(nil) end
 			local big = nil
@@ -1190,6 +1229,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			if big then Hud.boss(true, big.hp, big.o:GetAttribute("Max"), 0, 1, big.def.name); st.bigBar = true elseif st.bigBar then st.bigBar = false; Hud.boss(false, 1, 1, 0, 1) end
 			forkGuide()
 			explore(r)
+			watch(dt, r)
 		else Hud.guide(nil); Hud.look(nil); forkGuide() end
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)

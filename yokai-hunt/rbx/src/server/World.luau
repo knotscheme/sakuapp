@@ -96,7 +96,7 @@ function World.build(mode: string)
 	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
 	-- 前後は Roblox が読み込む時に合わせている（部品の Position が (-x, z, y) と一致する）。ここで回すと裏返しになる
 	local list = town and V.list or table.clone(A.list) :: any
-	if not town then for _, l in Path.list do table.insert(list, l) end end
+	if not town then for _, l in Path.list do table.insert(list, l) end; for _, l in require(Shared.Trace).put do table.insert(list, l) end end
 	for _, l in list do
 		local cf = CFrame.new(at(l[2], l[3], l[4])) * CFrame.Angles(0, math.rad(l[5]), 0) * CFrame.Angles(-math.rad(l[6]), 0, 0)
 		for _, n in town and (V.set :: any)[l[1]] or { l[1], pair[l[1]] } do

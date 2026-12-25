@@ -95,7 +95,9 @@ while not TOWN and os.clock() - t0 < 75 do
 				for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then local q = Js:JSONDecode(o:GetAttribute("Plan")) kinds[o:GetAttribute("Kind") .. "/" .. q.clip] = true
 					local mx, mz = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind")][q.clip]), C.M) local v = Vector3.new(mx, y, mz) if (v - r.Position).Magnitude < best then best = (v - r.Position).Magnitude goal = v end end end
 				if goal then if best < 4.5 then goal = nil end
-				elseif step == "start" and not SKIP then goal = at(0, -130, y) elseif step == "fork" then local f = Path.forks[State:GetAttribute("Low")] goal = r.Position.Z < -106 * C.M and at(0, -104, y) or at(f[1], f[2], y)
+				elseif step == "start" and not SKIP then goal = at(0, -130, y)
+				elseif step == "trace" then goal = at(0, -126, y) for i, q in require(RS.Shared.Trace).list do if not string.find(State:GetAttribute("Traces"), tostring(i)) then goal = at(q.x, q.y, y) if (goal - r.Position).Magnitude < 3 then cache.Hud.press.look(true) end break end end
+				elseif step == "fork" then local f = Path.forks[State:GetAttribute("Low")] goal = r.Position.Z < -106 * C.M and at(0, -104, y) or at(f[1], f[2], y)
 				elseif step == "yard" then goal = at(0, -62, y) elseif step == "last" then goal = math.abs(r.Position.X) > 5 and at(0, -60, y) or at(0, -25, y) end
 				if not SKIP and n > nextL then nextL = n + 1 local h = cache.Hud if h and h.press.look then h.press.look(true) end end
 			end

@@ -631,6 +631,8 @@ Act.OnServerEvent:Connect(function(p, name, what)
 	if what == "jizo" and Mobs.count == 0 then
 		h.hp, h.drinks = C.player.hp, C.player.drinks
 		show(p, h)
+	elseif typeof(what) == "string" and what ~= "skip" and what ~= "jizo" then
+		Chapter.look(what, -r.Position.X / M, r.Position.Z / M)
 	elseif what == "skip" and Chapter.step == "start" then
 		setPhase("wait")
 	end
