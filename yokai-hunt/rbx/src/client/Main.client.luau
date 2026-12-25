@@ -40,6 +40,7 @@ local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script
 local Gear, Name = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name"))
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
+local Result = require(script.Parent:WaitForChild("Result")) :: any
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
@@ -512,6 +513,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "hurt" then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then Fx.sound("hurt", r, 0.6); local q = actors[a]; if q and c ~= "block" then q.puppet:play("hurt", { fade = 0.05, restart = true }) end end
+	elseif k == "result" then st.result = a
 	elseif k == "got" then Hud.got(a)
 	elseif k == "wind" or k == "crack" then -- 刀の技：遅れて走る風の刃、前へ裂ける地面
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
@@ -671,7 +673,8 @@ local function onPhase()
 		judged = {}
 		st.purged, st.skipLesson = false, false
 		if before == "win" then restoreOni() end
-		Hud.result(nil)
+		Result.close()
+		Hud.haul, st.result = {}, nil
 		Hud.tip("")
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
 		yaw, camPos, camLook = math.pi, nil, nil
@@ -681,7 +684,7 @@ local function onPhase()
 		judged = {}
 		st.purged = false
 		if before ~= "" and before ~= "loading" then restoreOni() end
-		Hud.result(nil)
+		Result.close()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 1.6)
 		Hud.title("切り株の広場", "霧の奥から、鉄を引きずる音がする", 4.5)
 		Hud.tip(HELP)
@@ -697,9 +700,14 @@ local function onPhase()
 		Hud.say({ "@nanashi1" })
 		task.delay(3, function()
 			if phase() ~= "win" then return end
-			Hud.title("祓い了", "「……うちの子は、飯、食えてるか」", 8); Hud.result(C.drops); Fx.voice("yasuke5")
-			task.wait(7.4)
-			if phase() == "win" then Hud.say({ "@nanashi2" }) end
+			Hud.say({ "@yasuke5", "@nanashi2" })
+			task.wait(10.4)
+			if phase() ~= "win" then return end
+			Hud.veil(0, 0.9)
+			task.wait(1)
+			while phase() == "win" and not st.result do task.wait(0.1) end
+			if phase() == "win" then Result.open(st.result, Hud.haul) end
+			Hud.veil(1, 0)
 		end)
 	elseif p == "lose" then Hud.tip(""); Hud.title("影に呑まれた", "霧が、もう一度だけ道を開く", 5); Hud.veil(0.25, 3) end
 end

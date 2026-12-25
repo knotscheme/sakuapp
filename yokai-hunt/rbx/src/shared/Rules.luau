@@ -98,6 +98,11 @@ function Rules.guard(since: number, window: number, late: number): string
 	if since < 0 then return "none" end
 	return since <= window and "parry" or since <= late and "block" or "none"
 end
+-- 戦いの評。早さ・見切り・受けた傷を、それぞれ 0〜2 で見る。倒れると下がる
+function Rules.rank(sec: number, parry: number, hurt: number, fell: number): string
+	local n = (sec <= 120 and 2 or sec <= 210 and 1 or 0) + (parry >= 6 and 2 or parry >= 3 and 1 or 0) + (hurt <= 2 and 2 or hurt <= 6 and 1 or 0) - 2 * fell
+	return n >= 6 and "極" or n >= 4 and "秀" or n >= 2 and "良" or "了"
+end
 function Rules.damage(C: any, base: number, musou: any, weak: boolean): number -- musou: 無双の倍率。無ければ false
 	return math.floor(base * (tonumber(musou) or musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
 end

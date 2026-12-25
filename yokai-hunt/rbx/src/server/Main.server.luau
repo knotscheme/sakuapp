@@ -126,6 +126,14 @@ local function nearest(): (Player?, number, number, number) -- 相手, 距離(m)
 	end
 	return best, bd, by, 0
 end
+local tally: { [Player]: { parry: number, hurt: number, fell: number } } = {} -- 鬼との戦いの跡（結果の画面に出す）
+local function mark(p: Player, k: string)
+	if State:GetAttribute("Phase") ~= "fight" then return end
+	local t: any = tally[p] or { parry = 0, hurt = 0, fell = 0 }
+	t[k] += 1
+	tally[p] = t
+end
+Players.PlayerRemoving:Connect(function(p) tally[p] = nil end)
 local function hurt(p: Player, dmg: number, kind: string)
 	local h = hunters[p]
 	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
@@ -133,10 +141,12 @@ local function hurt(p: Player, dmg: number, kind: string)
 	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
 	dmg = math.max(1, math.floor(dmg * Forge.of(p).guard + 0.5))
 	h.hp = math.max(0, h.hp - dmg)
+	if kind ~= "block" then mark(p, "hurt") end
 	gain(h, dmg * C.musou.hurt, p)
 	if h.hp <= 0 then
 		h.down = true
 		local ph = State:GetAttribute("Phase")
+		mark(p, "fell")
 		if ph ~= "path" then lives -= 1 end
 		syncBoss()
 		p:SetAttribute("Clip", "down|" .. clock())
@@ -595,6 +605,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 			Mobs.parried(rec.mob)
 			return
 		end
+		mark(p, "parry")
 		boss.posture = math.min(C.boss.posture, boss.posture + C.boss.parryPosture)
 		show(p, h)
 		syncBoss()
@@ -612,10 +623,12 @@ end)
 
 ---------------------------------------------------------------- 進行
 local purged: { [Player]: boolean } = {}
+local fightAt, fightSec, leaving = 0, 0, {} :: { [Player]: boolean }
 function setPhase(ph: string)
 	State:SetAttribute("Phase", ph)
 	State:SetAttribute("PhaseAt", clock())
 	local id = fightId
+	if ph == "fight" then tally, fightAt = {}, clock() elseif ph == "purge" then fightSec = math.floor(clock() - fightAt) end
 	if ph == "wait" or ph == "path" then
 		if ph == "path" then Chapter.begin() else Chapter.stop() end
 		fightId += 1
@@ -654,8 +667,20 @@ function setPhase(ph: string)
 			count("oni")
 			local x, z = where()
 			Fx:FireAllClients("purged", Vector3.new(x, 0, z))
+			local list = {}
+			for p, h in hunters do
+				local t: any = tally[p] or { parry = 0, hurt = 0, fell = 0 }
+				if h.ready then table.insert(list, { id = p.UserId, name = p.DisplayName, parry = t.parry, hurt = t.hurt, fell = t.fell, rank = Rules.rank(fightSec, t.parry, t.hurt, t.fell) }) end
+			end
+			Fx:FireAllClients("result", { sec = fightSec, list = list })
+			leaving = {}
+			State:SetAttribute("Leave", 0)
+			State:SetAttribute("LeaveAt", clock() + 100)
 		end
-		task.delay(ph == "win" and 16 or 7, function()
+		task.spawn(function()
+			if ph == "lose" then task.wait(7) else -- 皆が「帰る」を押すか、時間が来るまで待つ
+				while fightId == id and clock() < (State:GetAttribute("LeaveAt") :: number) do task.wait(0.2) end
+			end
 			if fightId ~= id then return end
 			if ph == "lose" then setPhase("wait") return end
 			local list = {}
@@ -665,6 +690,15 @@ function setPhase(ph: string)
 		end)
 	end
 end
+-- 結果を見終えて、帰る。最初の一人が押してから、待つのは二十秒まで
+Act.OnServerEvent:Connect(function(p, name)
+	if name ~= "leave" or State:GetAttribute("Phase") ~= "win" or not hunters[p] or leaving[p] or clock() - (State:GetAttribute("PhaseAt") :: number) < 8 then return end
+	leaving[p] = true
+	local n, of = 0, 0
+	for q, h in hunters do if h.ready then of += 1; if leaving[q] then n += 1 end end end
+	State:SetAttribute("Leave", n)
+	State:SetAttribute("LeaveAt", math.min(State:GetAttribute("LeaveAt") :: number, clock() + (n >= of and 0.8 or 20)))
+end)
 -- 祓い：全員が最後の一太刀を振る
 Act.OnServerEvent:Connect(function(p, name)
 	if name ~= "purge" or State:GetAttribute("Phase") ~= "purge" or not hunters[p] or hunters[p].down then return end

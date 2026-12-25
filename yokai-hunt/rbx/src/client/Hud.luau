@@ -324,8 +324,8 @@ function Hud.menu(a: string?, b: string?, list: { any }?)
 		picks[i] = { o = o, go = go }
 	end
 end
-function Hud.choosing(): boolean return menuF.Visible or Hud.book == true or Hud.gear == true end
-function Hud.pick(i: number): boolean if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+function Hud.choosing(): boolean return Hud.res == true or menuF.Visible or Hud.book == true or Hud.gear == true end
+function Hud.pick(i: number): boolean if Hud.res then return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
@@ -562,14 +562,5 @@ function Hud.got(list: { [string]: number })
 			t:destroy(); f:Destroy()
 		end)
 	end
-end
--- 結果
-local res = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.34, px(100)), Size = UDim2.fromOffset(px(360), px(170)), BackgroundTransparency = 1, Visible = false })
-local rows: { any } = {}
-function Hud.result(list: any?)
-	for _, t in rows do t:destroy() end
-	rows = {}
-	res.Visible = list ~= nil
-	if list then for i, d in list do table.insert(rows, text({ size = 18, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, (i - 1) * px(28)) }, res):set(d[1] .. "　×" .. d[2])) end end
 end
 return Hud

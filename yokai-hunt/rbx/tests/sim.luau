@@ -280,6 +280,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
 		shots.kit = function() rich(); G.open("kit") end
+		shots.result = function()
+			local X = env.require(clientDir.Result); local party = process.env.N == "2"
+			X.open({ sec = 107, list = party and { { id = 11, name = "bot", parry = 9, hurt = 3, fell = 0, rank = "秀" }, { id = 2, name = "Taro_2010", parry = 4, hurt = 8, rank = "良" }, { id = 3, name = "さくら", parry = 12, hurt = 1, rank = "極" } } or { { id = 11, name = "bot", parry = 9, hurt = 1, fell = 0, rank = "極" } } }, party and { kami = 9, tsume = 5, hone = 2, abura = 1, ke = 2, kama = 1, byo = 3, nuno = 2, tsuno = 2, tama = 9 } or { byo = 3, nuno = 2, tsuno = 1, tama = 5 })
+			for _ = 1, 60 do tick(0.3); Run.RenderStepped.fire(1 / 60) end
+			if process.env.TAP then X.rush() end
+			dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Result")); print("エラー", errors); process.exit(0)
+		end
 		shots.musou = function() -- 切り込み（AT=1）と、続いている間の縁
 			local X, Y = env.require(clientDir.Cut), env.require(clientDir.Styles)
 			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" })[tonumber(process.env.N) or 1]
@@ -453,7 +460,14 @@ while T < start + LIMIT do
 	for _, f in steps do run(coroutine.create(f), 1 / 60) end
 	Run.Heartbeat.fire(1 / 60); Run.RenderStepped.fire(1 / 60)
 	local cover = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"); if cover then log.cover = T - start end
-	if finish and T > finish + 22 then break end
+	if finish and T > finish + 5 then -- 結果の画面を見終えて「帰る」を押す
+		local X = env.require(clientDir.Result)
+		local g = player:FindFirstChild("PlayerGui"):FindFirstChild("Result")
+		if g and g.Enabled and not log.res then log.res = T - finish end
+		if X.go then X.go() end
+		if (State:GetAttribute("Leave") or 0) > 0 and not log.left then log.left = T - finish end
+	end
+	if finish and T > finish + 36 then break end
 end
 if process.args[5] == "touch" then
 	local Hud = env.require(clientDir.Hud)
@@ -555,6 +569,7 @@ print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry,
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
+print("結果の画面が出るまで", log.res, "帰るまで", log.left)
 print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")

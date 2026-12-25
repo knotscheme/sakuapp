@@ -29,7 +29,7 @@ def bake(name, font, size, cell, cs):
         if name in ('type_m', 'type_k'): save(f'type_{"p" if name == "type_m" else "q"}{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
-big = sorted(set('雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ0123456789'))
+big = sorted(set('祓い了極秀良雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ0123456789'))
 brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
 name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(set('形代餓鬼唐傘鎌鼬赤')))      # 名乗りの大きな字
 q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)
@@ -61,6 +61,8 @@ y, x = np.mgrid[0:256, 0:64].astype(np.float32); v = y/255; a = np.exp(-((x-31.5
 y, x = np.mgrid[0:256, 0:256].astype(np.float32); u = y/255; w = 24*np.clip(np.sin(np.pi*u**.7), 0, 1)**1.2+.3; c_ = 128+16*np.sin(u*2.4); f = st(1, -1, np.abs(x-c_)-w); save('p_leaf', np.dstack([.62+.1*(np.abs(x-c_) < 1.5), .66+0*x, .42+0*x]), f)
 # 破れた紙片：四角いが、縁が裂け、折り目で明るさが変わる
 y, x = np.mgrid[0:256, 0:256].astype(np.float32); e_ = noise(256, 256, 9, 9, 4, 61)-.5; q0 = (x-128)*.94+(y-128)*.34; q1 = (y-128)*.94-(x-128)*.34; d_ = np.maximum(np.abs(q0+18*e_)/74, np.abs(q1+30*e_)/104); f = st(1.0, .95, d_); g_ = .80+.20*(q1+q0*.35 > 6)-.10*np.exp(-((q1+q0*.35-6)/3)**2)+.12*(noise(256, 256, 30, 30, 3, 62)-.5); save('p_paper', np.dstack([g_, g_, g_]).clip(0, 1), f)
+# 結果の判：縁の欠けた朱の四角
+y, x = np.mgrid[0:256, 0:256].astype(np.float32); n_ = noise(256, 256, 12, 12, 4, 95)-.5; d_ = (np.abs((x-128)/106)**7+np.abs((y-128)/106)**7)**(1/7)+.09*n_; f = st(1.0, .97, d_)*(1-.8*st(.36, .46, noise(256, 256, 34, 34, 3, 96)*st(.55, 1., d_)))*(1-.4*st(.70, .78, noise(256, 256, 60, 60, 3, 97))); f *= 1-.9*st(.02, .0, np.abs(d_-.86)); g_ = np.clip(1-np.hypot(x-128, y-128)/124, 0, 1)**2.2; save('res', np.ones((256, 512, 3)), np.hstack([f.clip(0, 1), g_]))      # 右=柔らかい明かり
 # 無双の画面演出：上=かすれた太い一筆 中=筆の光る縁 下=画面の縁で揺れる墨の炎（1024×340 ずつ）
 def musou_sheet():
     out = np.zeros((1024, 1024, 4), np.float32); out[..., :3] = 1; W, H = 1024, 340; y, x = np.mgrid[0:H, 0:W].astype(np.float32); u = x/W; rs = np.random.default_rng(5)
