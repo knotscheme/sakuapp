@@ -50,6 +50,9 @@ function World.build()
 			local extra = m:FindFirstChild("InitialPoses", true) -- 読み込みの控え。使わないので送らない
 			if extra then extra:Destroy() end
 			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") and not p:IsA("MeshPart") then -- 読み込みで付く見えない箱。体にぶつかると、主人公を地面の下へ押し出してしまう
+					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.CastShadow = true, false, false, false, 1, false
+				end
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
 					skin(p, n .. (string.find(p.Name, "^M_Hand") and "_hand" or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and "_weapon" or ""))
@@ -129,6 +132,7 @@ function World.build()
 		e.Color, e.LightInfluence, e.SpreadAngle, e.RotSpeed, e.Rotation = ColorSequence.new(Color3.fromRGB(176, 190, 188)), 0.6, Vector2.new(180, 20), NumberRange.new(-4, 4), NumberRange.new(0, 360)
 		e.Parent = p
 	end
+	map:SetAttribute("N", #map:GetDescendants())
 	map.Parent = workspace
 end
 return World

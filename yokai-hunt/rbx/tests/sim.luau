@@ -167,7 +167,7 @@ local heroRig, oniRig = rig("hero"), rig("oni")
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp.Parent = workspace end })
+	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))

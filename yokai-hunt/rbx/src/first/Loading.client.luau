@@ -4,7 +4,7 @@ local First, Tween, Run, Content = game:GetService("ReplicatedFirst"), game:GetS
 local me = game:GetService("Players").LocalPlayer
 local PAPER, INK, RED = Color3.fromRGB(226, 221, 208), Color3.fromRGB(8, 9, 10), Color3.fromRGB(150, 34, 26)
 local gui = Instance.new("ScreenGui")
-gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, true, 100, Enum.ZIndexBehavior.Sibling
+gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any
 	local o = Instance.new(class) :: any
 	for k, v in props do o[k] = v end

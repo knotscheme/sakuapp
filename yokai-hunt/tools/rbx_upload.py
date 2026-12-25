@@ -45,4 +45,5 @@ if __name__ == '__main__':
         p = {a: im[f'{c}_{b}'] for a, b in (('ColorMap', 'color'), ('NormalMap', 'normal'), ('RoughnessMap', 'rough'), ('MetalnessMap', 'metal')) if f'{c}_{b}' in im}
         if c in ('leaves', 'hito'): p['AlphaMode'] = 'Transparency'
         ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
+    json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
     json.dump({'className': 'Folder', 'children': ch}, open(f'{ROOT}/rbx/src/skins.model.json', 'w'), indent=1); print('模型', g('.glb'), '質感', len(ch))

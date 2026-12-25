@@ -4,6 +4,9 @@ local Players, Tween, UIS = game:GetService("Players"), game:GetService("TweenSe
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.ZIndexBehavior = "Magagari", false, true, Enum.ZIndexBehavior.Sibling
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+local full = Instance.new("ScreenGui") -- 幕や縁の暗さは、画面の丸みや切り欠きまで覆う
+full.Name, full.ResetOnSpawn, full.ScreenInsets, full.DisplayOrder, full.ZIndexBehavior = "MagagariFull", false, Enum.ScreenInsets.None, -1, Enum.ZIndexBehavior.Sibling
+full.Parent = gui.Parent
 local Hud = { gui = gui, press = {} :: { [string]: (boolean) -> () } }
 local PAPER, INK, RED, GOLD = Color3.fromRGB(226, 221, 208), Color3.fromRGB(14, 14, 16), Color3.fromRGB(150, 34, 26), Color3.fromRGB(205, 164, 92)
 local FONT = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold)
@@ -35,7 +38,7 @@ local touch = UIS.TouchEnabled and not UIS.MouseEnabled
 Hud.touch = touch
 
 -- 自分
-local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0.28, 40, 0, 60), Position = UDim2.new(0, 28, 0, touch and 52 or 44) })
+local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0.28, 40, 0, 60), Position = UDim2.new(0, 28, 0, touch and 70 or 66) })
 local _, hpF, hpG = bar(UDim2.new(1, 0, 0, 12), UDim2.new(), Vector2.zero, Color3.fromRGB(176, 58, 44), me)
 local jin = {}
 for i = 1, 3 do
@@ -81,7 +84,7 @@ end
 local tip = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, touch and -84 or -104), Size = UDim2.new(0.9, 0, 0, 46), TextSize = 19, TextWrapped = true, Text = "" })
 function Hud.tip(s: string) tip.Text = s end
 -- 幕と、縁の暗さ・赤み
-local veil = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 50, BorderSizePixel = 0 })
+local veil = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 50, BorderSizePixel = 0 }, full)
 -- 準備中の進み具合と誤りは、ロード画面（first/Loading）へ渡す
 local cover = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Loading", 10)
 local ready = false
@@ -95,11 +98,11 @@ end
 local edges = {}
 for i, r in { 0, 90, 180, 270 } do
 	local side = r % 180 == 0
-	local f = make("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, BackgroundTransparency = 0, Size = side and UDim2.fromScale(0.22, 1) or UDim2.fromScale(1, 0.28), AnchorPoint = Vector2.new(r == 180 and 1 or 0, r == 270 and 1 or 0), Position = UDim2.fromScale(r == 180 and 1 or 0, r == 270 and 1 or 0), ZIndex = 0 })
-	make("UIGradient", { Rotation = r, Color = ColorSequence.new(Color3.new(0, 0, 0)), Transparency = NumberSequence.new(0.35, 1) }, f)
+	local f = make("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, BackgroundTransparency = 0, Size = side and UDim2.fromScale(0.34, 1) or UDim2.fromScale(1, 0.36), AnchorPoint = Vector2.new(r == 180 and 1 or 0, r == 270 and 1 or 0), Position = UDim2.fromScale(r == 180 and 1 or 0, r == 270 and 1 or 0), ZIndex = 0 }, full)
+	make("UIGradient", { Rotation = r, Color = ColorSequence.new(Color3.new(0, 0, 0)), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.35, 0.8), NumberSequenceKeypoint.new(0.7, 0.95), NumberSequenceKeypoint.new(1, 1) }) }, f)
 	edges[i] = f
 end
-local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = RED, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 })
+local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = RED, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 }, full)
 function Hud.flash(c: Color3?, a: number)
 	flash.BackgroundColor3, flash.BackgroundTransparency = c or RED, a
 	Tween:Create(flash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()

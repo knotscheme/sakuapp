@@ -14,11 +14,12 @@ local net, State = RS:WaitForChild("Net", 120), RS:WaitForChild("State", 120)
 local Act, Hit, Struck, FxR = net:WaitForChild("Act"), net:WaitForChild("Hit"), net:WaitForChild("Struck"), net:WaitForChild("Fx")
 -- 模型は中身が少しずつ届くので、サーバーが数えた数だけ揃うまで待つ（途中で組み立てると骨が足りない）
 local models = RS:WaitForChild("Models", 120)
+local map = workspace:WaitForChild("Map", 60)
 local waited = 0
 while waited < 40 do
-	local n, all = #models:GetDescendants(), models:GetAttribute("N")
+	local n, all = #models:GetDescendants() + #map:GetDescendants(), models:GetAttribute("N") and map:GetAttribute("N") and models:GetAttribute("N") + map:GetAttribute("N")
 	if all and n >= all then break end
-	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "鬼と刀を運んでいます")
+	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "切り株の広場へ向かっています")
 	waited += task.wait(0.1)
 end
 -- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）

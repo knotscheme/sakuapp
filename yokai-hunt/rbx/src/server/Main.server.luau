@@ -497,6 +497,10 @@ for _, p in Players:GetPlayers() do task.spawn(join, p) end
 Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil end)
 setPhase("wait")
 Run.Heartbeat:Connect(function(dt)
+	for p in hunters do -- 万一地面の下へ落ちたら、入口へ戻す
+		local r = rootOf(p)
+		if (r and r.Position.Y < -15) or (p.Character and not r) then spawnAt(p) end
+	end
 	local ph = State:GetAttribute("Phase")
 	if ph == "wait" then
 		for p in hunters do local r = rootOf(p); if r and r.Position.Z > C.gate * M then setPhase("intro") break end end
