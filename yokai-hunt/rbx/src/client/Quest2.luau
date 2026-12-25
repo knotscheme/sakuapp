@@ -127,7 +127,7 @@ return function(X: any): any
 	function Q.step(s: string)
 		if STEP[s] then Hud.say(STEP[s]) end
 		if s == "chant" then for i = 0, 7 do task.delay(6 + i * 0.6, function() if get("Step") == "chant" then Fx.sound("mokugyo", Props.at(0, -44, 16), 0.8, 0.95) end end) end end
-		if s == "boss" then st.sky, st.raged = 0, false; task.delay(3.4, function() if get("Step") == "boss" then Hud.title("大天狗", "", 2.4) end end) end
+		if s == "boss" then Fx.wail(0.55, true); st.sky, st.raged = 0, false; task.delay(3.4, function() if get("Step") == "boss" then Hud.title("大天狗", "", 2.4) end end) end
 		if s == "purge" then Hud.tip("膝をついた大天狗に近づき、最後の一太刀で祓う（斬る）"); task.delay(1.2, function() if get("Step") == "purge" then Hud.say({ "@enkei3" }) end end) end
 	end
 	function Q.warp(_) end

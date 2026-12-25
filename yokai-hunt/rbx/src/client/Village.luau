@@ -393,6 +393,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if air then air.Density += (0.44 - air.Density) * math.min(1, dt) end
 	end)
 	Hud.veil(1, 1.8)
+	if not won then Fx.wail(0.75) end -- 初めて霧を抜ける、その一声
 	task.delay(0.6, function() Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end)
 	while true do -- 動けるようになるまで知らせる
 		local r = root()

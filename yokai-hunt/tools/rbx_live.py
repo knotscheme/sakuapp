@@ -9,7 +9,7 @@ ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で
 if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
 src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+mod('Quest', 'server/Quest.luau')+mod('Loading', 'first/Loading.client.luau')+mod('Client', 'client/Main.client.luau')+''.join(mod(f[:-5], 'client/'+f) for f in sorted(os.listdir(R+'client')) if f != 'Main.client.luau')+'local BOT=(function()\n'+re.sub(r'^--.*\n', '', open(R+'../tests/bot.luau').read())+'\nend)()\nlocal CH='+ch+' '+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
-local out, errs, seen = {}, 0, {}
+local PLACED = {} local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
 game:GetService("ScriptContext").Error:Connect(function(m, st) bad(m .. "\n" .. st) end)
@@ -55,6 +55,7 @@ go("Server")
 repeat task.wait(0.1) until RS:FindFirstChild("State") and RS:FindFirstChild("Models") and #rems >= 4 or os.clock() - t0 > 30
 if not RS:FindFirstChild("State") then return table.concat(out, "\n") end
 task.wait(0.5)
+if CH > 1 then local M_ = {} for _, p in W.Map:GetDescendants() do M_[p.Name] = true end PLACED = M_ end
 go("Loading")
 go("Client")
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard, Position = Vector3.zero }, false) end
@@ -87,13 +88,13 @@ if TOWN then
 	local swN = 0 for _, q in RS.Models.Swords:GetChildren() do swN += 1 if not q:FindFirstChildOfClass("SurfaceAppearance") then bad("質感が無い " .. q.Name) end end say("刀の部品", swN)
 	me:SetAttribute("Mat", '{"kami":40,"tama":60,"ke":9,"kama":4}') me:SetAttribute("Loaded", true) cache.Gear.open("forge") run(0.5) for i = 1, 6 do cache.Gear.pick(i) run(0.1) end cache.Gear.forged("tsujikaze", 0) run(3.5) cache.Gear.key() cache.Gear.open(nil) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil)
 	for _, k in require(RS.Shared.Forge).swordOrder do me:SetAttribute("Blade", k) run(0.4) end me:SetAttribute("Blade", "mumei")
-	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
+	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
 end
 if CH > 1 then
 	local Stage = require(RS.Shared.Stage) local M = C.M
 	repeat task.wait() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, 1 / 60) end until os.clock() - t0 > 14
 	say("章", State:GetAttribute("Chapter"), "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren(), "段", State:GetAttribute("Step"))
-	local miss = {} for n in Stage.data.mesh or {} do if not W.Map:FindFirstChild(n, true) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
+	local miss = {} for n in Stage.data.mesh or {} do if not PLACED[n] and not (RS.Models:FindFirstChild("Bits") and RS.Models.Bits:FindFirstChild(n)) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
 	local bot = BOT({ Stage = Stage, Rules = Rules, C = C, State = State, player = me, Hud = cache.Hud, Note = cache.Note, key = key, now = function() return os.clock() - t0 end, name = function(a) net:WaitForChild("Act"):FireServer("name", a) end })
 	local step0, stuck, nextAct, planned, downs, wasDown, act = "", {}, 0, {}, 0, false, 0
 	if FROM ~= "" then local Ch, F, T = cache.Chapter, FROM, W:GetServerTimeNow() local all = CH == 2 and "form,diary,diary2,brush" or "form,anvil,drawing"

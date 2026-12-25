@@ -62,9 +62,31 @@ end
 -- 台詞の声。at があればその場所から聞こえる
 function Fx.voice(n: string, at: any?)
 	if not (Assets.snd :: any)["vo_" .. n] then return end
+	if Fx.under then Fx.under() end
 	local s = one("vo_" .. n, typeof(at) == "Vector3" and Fx.spot(at, 12) or SoundService, (Voice[n] and Voice[n][3] or 1), 1)
 	s.RollOffMinDistance = 30
 	Debris:AddItem(s, 12)
+end
+-- 嘆きの声。大事な所だけで鳴らし、重ねない。far = 霧の奥から（at があればその方向）
+local cry: any = nil
+function Fx.under() -- 台詞の間は、下がる
+	if cry and cry.Parent then game:GetService("TweenService"):Create(cry, TweenInfo.new(0.5), { Volume = math.min(cry.Volume, 0.22) }):Play() end
+end
+function Fx.hush(sec: number?)
+	local c = cry
+	cry = nil
+	if not c then return end
+	local t = game:GetService("TweenService"):Create(c, TweenInfo.new(sec or 1.5), { Volume = 0 })
+	t:Play()
+	Debris:AddItem(c, (sec or 1.5) + 0.2)
+end
+function Fx.wail(vol: number, far: boolean?, at: Vector3?): Sound?
+	if cry and cry.Parent and cry.IsPlaying then if far then return nil end; Fx.hush(0.6) end
+	local s = one(far and "wail_far" or "wail", at and Fx.spot(at, 14) or SoundService, vol, 1)
+	s.RollOffMinDistance = 60
+	cry = s
+	Debris:AddItem(s, 14)
+	return s
 end
 -- 初めて鳴らす時に遅れないよう、先に取り寄せる
 function Fx.preload(): { Instance }
@@ -75,6 +97,11 @@ function Fx.preload(): { Instance }
 		s.SoundId = "rbxassetid://" .. tostring(type(id) == "number" and id or (Assets.snd :: any)[id] or 0)
 		table.insert(out, s)
 	end end end end
+	for _, n in { "wail", "wail_far" } do
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://" .. tostring((Assets.snd :: any)[n] or 0)
+		table.insert(out, s)
+	end
 	for n in Voice do
 		local s = Instance.new("Sound")
 		s.SoundId = "rbxassetid://" .. tostring((Assets.snd :: any)["vo_" .. n] or 0)

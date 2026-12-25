@@ -565,6 +565,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "named" then
 		Note.close()
 		Fx.sound("bell", nil, 0.9, 0.8); Hud.flash(Color3.fromRGB(240, 238, 228), 0.35)
+		Fx.wail(0.85); st.cryAt = os.clock() + 120
 		task.delay(0.5, function() Hud.title(Stage.soul[Stage.n], "忘れられていた名を、取り戻した", 4.5) end)
 	elseif k == "mob" then Fx.dust(a, 0.9); Fx.papers(a, 5); Fx.sound("v_" .. b, a, 0.5)
 	elseif k == "warp" then
@@ -652,6 +653,7 @@ local function onPhase()
 		Hud.tip("")
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
 		yaw, camPos, camLook = math.pi, nil, nil
+		Fx.wail(0.7); st.cryAt = os.clock() + 100
 		Hud.title(Stage.name[Stage.n][1], Stage.name[Stage.n][2], 4)
 		if Quest.reset then Quest.reset() end
 		Quest.open()
@@ -661,11 +663,12 @@ local function onPhase()
 		if before ~= "" and before ~= "loading" then restoreOni() end
 		Result.close(); After.close()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 1.6)
+		Fx.wail(0.55, true)
 		Hud.title("切り株の広場", "霧の奥から、鉄を引きずる音がする", 4.5)
 		Hud.tip(HELP)
 		task.delay(5, function() if phase() == "wait" then Hud.say({ "@yasuke1" }) end end)
 	elseif p == "intro" then Hud.tip(""); Hud.say({ "@yasuke2" })
-	elseif p == "fight" then Hud.title("赤鬼", "", 2.2); task.delay(3, function() if phase() == "fight" then Hud.tip("「見切」が金色に光っている間に押すと、受け流せる") end end); task.delay(10, function() if phase() == "fight" then Hud.tip("") end end)
+	elseif p == "fight" then Fx.hush(1.2); Hud.title("赤鬼", "", 2.2); task.delay(3, function() if phase() == "fight" then Hud.tip("「見切」が金色に光っている間に押すと、受け流せる") end end); task.delay(10, function() if phase() == "fight" then Hud.tip("") end end)
 	elseif p == "purge" then
 		st.purged = false
 		task.delay(1.2, function() if phase() == "purge" then Hud.say({ "@yasuke4" }) end end)
@@ -1193,6 +1196,11 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	local ph, rage = phase(), State:GetAttribute("Rage")
 	battle.Volume += (((ph == "fight" or ph == "path" and os.clock() - (st.lastFoe or -9) < 1.5) and 0.42 or 0) - battle.Volume) * math.min(1, dt * 1.2)
 	if r then Cut.edge(musou() and st.name ~= "ougi", Style.of(me).hot, ((me:GetAttribute("Musou") or 0) - now()) / way().sec, dt) end
+	-- 探索の間、ごくまれに、霧の奥から声がする
+	if r and ph == "path" and os.clock() > (st.cryAt or 1e9) then
+		if os.clock() - (st.lastFoe or -99) < 20 or Hud.reading() or Hud.choosing() or Hud.note or State:GetAttribute("Step") == "boss" then st.cryAt = os.clock() + 15
+		else local a = math.random() * 6.28; Fx.wail(0.5, true, r.Position + Vector3.new(math.cos(a), 0.1, math.sin(a)) * 70); st.cryAt = os.clock() + math.random(150, 240) end
+	end
 	battle.PlaybackSpeed = musou() and 1.16 or rage and 1.08 or 1
 	forest.Volume += ((ph == "fight" and 0.12 or 0.4) - forest.Volume) * math.min(1, dt)
 	local hp = me:GetAttribute("HP") or 100

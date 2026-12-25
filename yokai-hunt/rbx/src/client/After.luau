@@ -149,7 +149,9 @@ local function finish(c: any)
 	Type.new(card, { size = px(40), font = "b", ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.48), color = PAPER, z = 10, alpha = 0 }):set(nx[1]):fade(1, 1.2, 0.09)
 	Type.new(card, { size = px(16), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.60), color = Color3.fromRGB(214, 172, 96), z = 10, alpha = 0 }):set(nx[2]):fade(1, 1.6)
 	Fx.sound("bell", nil, 0.7, 0.6)
+	Fx.wail(0.8)
 	local my = run
+	task.delay(3.0, function() if run == my then Fx.hush(0.09) end end) -- 言い終わらないうちに、断ち切れる
 	task.delay(3.4, function() if run == my and c.done then c.done() end end)
 end
 function After.skip() if cur and cur.t > 0.6 then finish(cur) end end
