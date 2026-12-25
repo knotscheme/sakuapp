@@ -25,7 +25,7 @@ for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "r
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
 
 ---------------------------------------------------------------- 狩人
-type Hunter = { hp: number, jinki: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
+type Hunter = { hp: number, jinki: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, ready: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
 local hunters: { [Player]: Hunter } = {}
 local lives, fightId = C.player.lives, 0
 local setPhase, bossDamage
@@ -57,7 +57,8 @@ local function spawnAt(p: Player)
 	p:SetAttribute("Drawn", false)
 	p.Character = m
 	m.Parent = workspace
-	pcall(function() r:SetNetworkOwner(p) end)
+	r.Anchored = not hunters[p].ready -- 画面の準備ができるまでは動かない
+	if not r.Anchored then pcall(function() r:SetNetworkOwner(p) end) end
 end
 local function refresh(p: Player)
 	local h = hunters[p]
@@ -66,7 +67,7 @@ local function refresh(p: Player)
 end
 local function join(p: Player)
 	if hunters[p] then return end
-	hunters[p] = { hp = 100, jinki = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, reports = {}, sure = {} }
+	hunters[p] = { hp = 100, jinki = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
 	refresh(p)
 	spawnAt(p)
 end
@@ -125,7 +126,7 @@ local function nearest(): (Player?, number, number, number) -- 相手, 距離(m)
 end
 local function hurt(p: Player, dmg: number, kind: string)
 	local h = hunters[p]
-	if not h or h.down or clock() < h.safe or dmg <= 0 then return end
+	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
 	h.safe = clock() + C.player.safe
 	h.hp = math.max(0, h.hp - dmg)
 	h.jinki = math.max(0, h.jinki - 40)
@@ -479,11 +480,18 @@ Act.OnServerEvent:Connect(function(p, name)
 	if clock() - (State:GetAttribute("PhaseAt") :: number) < 1.5 then return end
 	purged[p] = true
 	Fx:FireAllClients("purgeCut", p)
-	for q, h in hunters do if not h.down and not purged[q] then return end end
+	for q, h in hunters do if h.ready and not h.down and not purged[q] then return end end
 	local id = fightId
 	task.delay(1.1, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
 end)
 
+Act.OnServerEvent:Connect(function(p, name)
+	local h = hunters[p]
+	if name ~= "ready" or not h or h.ready then return end
+	h.ready = true
+	local r = rootOf(p)
+	if r then r.Anchored = false; pcall(function() r:SetNetworkOwner(p) end) end
+end)
 Players.PlayerAdded:Connect(join)
 for _, p in Players:GetPlayers() do task.spawn(join, p) end
 Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil end)
@@ -506,7 +514,7 @@ Run.Heartbeat:Connect(function(dt)
 			State:SetAttribute("Posture", boss.posture)
 		end
 		local any = false
-		for _, h in hunters do if not h.down then any = true end end
+		for _, h in hunters do if h.ready and not h.down then any = true end end
 		if lives <= 0 and not any then setPhase("lose") end
 		if next(hunters) == nil then setPhase("wait") end
 	end

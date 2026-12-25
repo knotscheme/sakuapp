@@ -82,12 +82,14 @@ local tip = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 
 function Hud.tip(s: string) tip.Text = s end
 -- 幕と、縁の暗さ・赤み
 local veil = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 50, BorderSizePixel = 0 })
-local load = text({ Text = "霧の中へ……", Size = UDim2.fromScale(1, 1), TextSize = 22, ZIndex = 51, TextWrapped = true, TextStrokeTransparency = 1 }, veil)
+-- 準備中の進み具合と誤りは、ロード画面（first/Loading）へ渡す
+local cover = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Loading", 10)
 local ready = false
-function Hud.loading(s: string) if not ready then load.Text = s end end -- 準備中だけ、進み具合や誤りを出す
+function Hud.loading(v: number, s: string) if cover and not ready then cover:SetAttribute("V", v); cover:SetAttribute("Text", s) end end
+function Hud.fault(m: string) if cover and not ready then cover:SetAttribute("Err", m) end end
 function Hud.veil(v: number, sec: number)
+	if cover and not ready then cover:SetAttribute("V", 1); cover:SetAttribute("Done", true) end
 	ready = true
-	load.Visible = false
 	Tween:Create(veil, TweenInfo.new(sec), { BackgroundTransparency = v }):Play()
 end
 local edges = {}

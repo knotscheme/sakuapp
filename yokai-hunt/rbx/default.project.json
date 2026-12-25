@@ -3,6 +3,7 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": { "Shared": { "$path": "src/shared" }, "Skins": { "$path": "src/skins.model.json" } },
+    "ReplicatedFirst": { "$path": "src/first" },
     "ServerScriptService": { "$path": "src/server" },
     "StarterPlayer": { "StarterPlayerScripts": { "$path": "src/client" } },
     "Players": { "$properties": { "CharacterAutoLoads": false, "RespawnTime": 3 } },

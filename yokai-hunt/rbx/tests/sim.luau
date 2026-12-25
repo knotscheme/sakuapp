@@ -96,12 +96,13 @@ Obj.__newindex = function(o, k, v)
 end
 ---------------------------------------------------------------- 場
 local services = {}
-local game = { GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
+local game = { IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 workspace.CurrentCamera = new("Camera")
 local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
 local steps = {}
 rawset(Run, "Heartbeat", signal())
+rawset(Run, "RenderStepped", signal())
 rawset(Run, "BindToRenderStep", function(_, _, _, f) table.insert(steps, f) end)
 rawset(game:GetService("ScriptContext"), "Error", signal())
 rawset(game:GetService("HttpService"), "JSONEncode", function(_, t) return serde.encode("json", t) end)
@@ -168,6 +169,8 @@ rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, 
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
+local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
+task_.spawn(load("src/first/Loading.client.luau", first))
 task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
@@ -207,12 +210,14 @@ while T < start + LIMIT do
 			if d > 2.2 then dir_ = v.Unit elseif not danger and T > nextAct then if plan.clip == "kneel" and math.random() < 0.02 then click(2) else click(1) end; nextAct = T + 0.12 end
 			if d < 2.6 and not danger and T > nextAct then click(1); nextAct = T + 0.15 end
 		elseif ph == "purge" then if d > 3 then dir_ = v.Unit else click(1) end end
+		if r.Anchored then dir_ = V.zero; log.held = T - start; if process.args[4] == "mid" and T > start + 10 and ph == "wait" then State:SetAttribute("Phase", "intro") end end
 		h.MoveDirection = dir_
 		r.AssemblyLinearVelocity = dir_ * h.WalkSpeed
 		r.CFrame += dir_ * h.WalkSpeed / 60
 	end
 	for _, f in steps do run(coroutine.create(f), 1 / 60) end
-	Run.Heartbeat.fire(1 / 60)
+	Run.Heartbeat.fire(1 / 60); Run.RenderStepped.fire(1 / 60)
+	local cover = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"); if cover then log.cover = T - start end
 	if finish and T > finish + 22 then break end
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査
@@ -232,6 +237,7 @@ local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. 
 print("流れ", table.concat(seen, " → "))
 print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))
 print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
+print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
 print("鬼の手", s(log.moves))
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
 process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

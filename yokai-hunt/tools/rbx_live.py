@@ -4,7 +4,7 @@ import json, os, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, P = sys.argv[1:3]; touch = 'true' if 'touch' in sys.argv else 'false'; weak = 'require(game.ReplicatedStorage.Shared.Config).boss.hp = 900\n' if 'weak' in sys.argv else ''
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
-src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, f'client/{f}.luau') for k, f in (('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Client', 'Main.client')))+'local TOUCH='+touch+'\n'+weak+r'''
+src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Client', 'Main.client')))+'local TOUCH='+touch+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -28,14 +28,15 @@ local uis = { TouchEnabled = TOUCH, MouseEnabled = not TOUCH, MouseBehavior = En
 for _, n in { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased" } do uis[n] = sig() end
 local players = proxy(G:GetService("Players"), { LocalPlayer = me, PlayerAdded = sig(), PlayerRemoving = sig(), GetPlayers = function() return { me } end })
 local svc = { Players = players, UserInputService = uis }
-svc.RunService = proxy(G:GetService("RunService"), { BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end })
+svc.RunService = proxy(G:GetService("RunService"), { RenderStepped = G:GetService("RunService").Heartbeat, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end })
+svc.ReplicatedFirst = { WaitForChild = function(_, n) return G:GetService("ReplicatedFirst"):WaitForChild(n, 5) end, RemoveDefaultLoadingScreen = function() end }
 svc.StarterGui = { SetCoreGuiEnabled = function() end }
 svc.ContentProvider = { PreloadAsync = function() end }
 svc.ReplicatedStorage = proxy(RS, { WaitForChild = function(_, n, t) if n == "Net" then return net end return RS:WaitForChild(n, t) end })
-local g = { GetService = function(_, n) return svc[n] or G:GetService(n) end }
+local g = { IsLoaded = function() return true end, GetService = function(_, n) return svc[n] or G:GetService(n) end }
 local gs = { GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
 local cache = {}
-local par = setmetatable({}, { __index = function(_, n) return n end })
+local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n end })
 local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = par }, m == "World" and gs or g, W, req, Inst) end return cache[m] end return require(m) end
 local cam = W.CurrentCamera
 if not cam then say("カメラなし→作る") cam = Instance.new("Camera") cam.Parent = W W.CurrentCamera = cam end
@@ -45,6 +46,7 @@ go("Server")
 repeat task.wait(0.1) until RS:FindFirstChild("State") and RS:FindFirstChild("Models") and #rems >= 4 or os.clock() - t0 > 30
 if not RS:FindFirstChild("State") then return table.concat(out, "\n") end
 task.wait(0.5)
+go("Loading")
 go("Client")
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard, Position = Vector3.zero }, false) end
 local function click(b) uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b], Position = Vector3.zero }, false) end
@@ -53,7 +55,7 @@ local State = RS:FindFirstChild("State")
 local phases, last, dt, cost, frames, worst, nextA, hits = {}, os.clock(), 1 / 60, 0, 0, 0, 0, 0
 local Js = G:GetService("HttpService")
 local clips = {}
-while os.clock() - t0 < 80 do
+while os.clock() - t0 < 60 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 	local ph = State:GetAttribute("Phase") if phases[#phases] ~= ph then table.insert(phases, ph) end
 	local ch = me.Character local r = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -78,6 +80,7 @@ if State:GetAttribute("Phase") then say("流れ", table.concat(phases, " → "),
 local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " "))
 say("1コマの計算", string.format("平均 %.2fms 最悪 %.1fms コマ数 %d", cost / math.max(1, frames) * 1000, worst * 1000, frames))
 local gui = pg:FindFirstChild("Magagari") say("画面の部品", gui and #gui:GetDescendants())
+say("ロード画面が残っているか", pg:FindFirstChild("Loading") ~= nil)
 say("誤り", errs)
 return table.concat(out, "\n")
 '''

@@ -2,12 +2,13 @@
 -- 操作・カメラ・当たりの判定・演出
 local Players, RS, UIS, Run, Http, Lighting = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("UserInputService"), game:GetService("RunService"), game:GetService("HttpService"), game:GetService("Lighting")
 local Shared = RS:WaitForChild("Shared")
+local me = Players.LocalPlayer
+local Hud = require(script.Parent:WaitForChild("Hud"))
+game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(m, 1, 220)) end)
+if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
 local C, Rules = require(Shared.Config), require(Shared.Rules)
 local M, S = C.M, C.slash
-local me = Players.LocalPlayer
-local Hud = require(script.Parent.Hud)
-game:GetService("ScriptContext").Error:Connect(function(m) Hud.loading("準備中に問題が起きました\n" .. string.sub(m, 1, 220)) end)
-local Fx, Puppet = require(script.Parent.Fx), require(script.Parent.Puppet)
+local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
 local net, State = RS:WaitForChild("Net", 120), RS:WaitForChild("State", 120)
 local Act, Hit, Struck, FxR = net:WaitForChild("Act"), net:WaitForChild("Hit"), net:WaitForChild("Struck"), net:WaitForChild("Fx")
@@ -17,15 +18,16 @@ local waited = 0
 while waited < 40 do
 	local n, all = #models:GetDescendants(), models:GetAttribute("N")
 	if all and n >= all then break end
-	Hud.loading(string.format("霧の中へ……　%d%%", all and n / all * 100 or 0))
+	Hud.loading(0.15 + 0.35 * (all and n / all or 0), "鬼と刀を運んでいます")
 	waited += task.wait(0.1)
 end
 -- 絵の読み込みは先に進めておくが、終わりまでは待たない（遅い回線で止まらないように）
-local loaded = false
-task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ models }) end); loaded = true end)
-local since = os.clock()
-while not loaded and os.clock() - since < 8 do Hud.loading("霧の中へ……　絵を読み込んでいます"); task.wait(0.1) end
-Hud.loading("霧の中へ……")
+local since, list = os.clock(), {}
+for _, o in models:GetDescendants() do if o:IsA("MeshPart") or o:IsA("SurfaceAppearance") then table.insert(list, o) end end
+local got = 0
+for _, o in list do task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ o }) end); got += 1 end) end
+while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / #list, "絵を読み込んでいます"); task.wait(0.1) end
+Hud.loading(0.97, "霧の中へ……")
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
 local ground = function(r: BasePart): CFrame return r.CFrame * CFrame.new(0, -2.8, 0) end
@@ -615,3 +617,11 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 end)
 UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
 onPhase()
+if phase() ~= "wait" then Hud.veil(1, 1.6) end -- 戦いの途中から来た人にも、必ず幕を上げる
+-- 参加の処理より先に届くことがあるので、動けるようになるまで知らせる
+while true do
+	local r = root()
+	if r and not r.Anchored then break end
+	Act:FireServer("ready")
+	task.wait(0.5)
+end
