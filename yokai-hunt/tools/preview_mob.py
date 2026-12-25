@@ -6,14 +6,17 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import raster, normals, ndi
 from mob_rig import *
-WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300); C_ = {}
+WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750); C_ = {}
 
 
 def load(n):
     if n not in C_:
         d = np.load(f'{WK}/{n}_rig.npz'); P = d['P'].astype(float); N = normals(P, d['F']); key = np.unique(np.round(P, 1), axis=0, return_inverse=True)[1].ravel()
         if n != 'karakasa': a = np.zeros((key.max()+1, 3)); np.add.at(a, key, N); N = a[key]; N /= np.linalg.norm(N, axis=1, keepdims=True)+1e-9
-        C_[n] = P, N, d['F'], d['U'].astype(float), d['W'], cv2.imread(f'{ROOT}/art/tex/{n}_color.jpg').astype(np.float32), (cv2.imread(f'{ROOT}/art/tex/{n}_normal.png').astype(np.float32)/127.5-1)[..., ::-1], dict(np.load(f'{WK}/{n}_anim.npz')), A([v[1] for v in skel(n)[0].values()])
+        U = d['U'].astype(float); im = [cv2.imread(f'{ROOT}/art/tex/{n}_{k}') for k in ('color.jpg', 'normal.png')]
+        if n in EXTRA:      # 二枚目の絵は、右隣に並べる
+            im = [np.hstack([q, cv2.resize(cv2.imread(f'{ROOT}/art/tex/{EXTRA[n]}_{k}'), q.shape[:2], interpolation=cv2.INTER_AREA)]) for q, k in zip(im, ('color.jpg', 'normal.png'))]; U[:, 0] = (U[:, 0]+(d['X'] > 0))*.5
+        C_[n] = P, N, d['F'], U, d['W'], im[0].astype(np.float32), (im[1].astype(np.float32)/127.5-1)[..., ::-1], dict(np.load(f'{WK}/{n}_anim.npz')), A([v[1] for v in skel(n)[0].values()])
     return C_[n]
 
 
@@ -25,15 +28,18 @@ def posed(n, c, i):
     return V, M
 
 
+T_z = lambda n, c, i: load(n)[7][c+'_T'][i][1, 2]
+
+
 def draw(a):
-    n, c, i, az, W, H, go, at = a; P, N, F, U, Wt, tex, nm, an, J = load(n); TS = tex.shape[0]; V, M = posed(n, c, i); t = np.radians(az); el = np.radians(8); C = A([[1, 0, 0], [0, np.cos(el), -np.sin(el)], [0, np.sin(el), np.cos(el)]]) @ A([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]]); s = H/JA[n]; cz = JA[n]*.40; dist = 3600.
+    n, c, i, az, W, H, go, at = a; P, N, F, U, Wt, tex, nm, an, J = load(n); TS = tex.shape[0]; V, M = posed(n, c, i); t = np.radians(az); el = np.radians(8); C = A([[1, 0, 0], [0, np.cos(el), -np.sin(el)], [0, np.sin(el), np.cos(el)]]) @ A([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]]); s = H/JA[n]; cz = JA[n]*.40+max(0, float(T_z(n, c, i))-JA[n]*.45)*(os.environ.get('FOLLOW') is not None); dist = 3600.
     def cam(X): q = (X-[at[0], at[1], cz]) @ C.T; f = dist/(dist+q[:, 1]); return np.stack([W/2+q[:, 0]*s*f, H*.52-q[:, 2]*s*f], 1), q[:, 1]
     L = nz(A([-.45, -.65, .75])); y = np.mgrid[0:H, 0:W][0]; im = np.full((H, W, 3), (62, 60, 54), np.float32)*(1.15-.5*np.abs(y/H-.45))[..., None]; g = JA[n]*.28; x0 = round(at[0]/g)*g
     for k in range(-6, 7):
         yy = at[1]+k*g+((go-at[1]) % g)
         for q in ([[x0+k*g, at[1]-6*g, 0], [x0+k*g, at[1]+6*g, 0]], [[x0-6*g, yy, 0], [x0+6*g, yy, 0]]): l, _ = cam(A(q, float)); cv2.line(im, tuple(int(v) for v in l[0]), tuple(int(v) for v in l[1]), (84, 82, 74), 1, cv2.LINE_AA)
     sh, _ = cam(V-np.outer(V[:, 2]/L[2], L)); f = raster(sh, np.zeros(len(sh)), F, np.zeros((len(sh), 1)), W, H)[2]; im *= (1-.55*cv2.GaussianBlur((f >= 0).astype(np.float32), (0, 0), 5))[..., None]
-    uv, z = cam(V); _, o, f = raster(uv, z, F, np.c_[U, M], W, H); m = f >= 0; o = o[m]; tc = [(1-o[:, 1])*TS-.5, o[:, 0]*TS-.5]; col = np.stack([ndi.map_coordinates(tex[..., k], tc, order=1, mode='nearest') for k in range(3)], 1); de = [ndi.map_coordinates(nm[..., k], tc, order=1, mode='nearest') for k in range(2)]; q = o[:, 2:]/(np.linalg.norm(o[:, 2:], axis=1, keepdims=True)+1e-9); cv = C.T @ A([0, -1., 0])
+    uv, z = cam(V); _, o, f = raster(uv, z, F, np.c_[U, M], W, H); m = f >= 0; o = o[m]; tc = [(1-o[:, 1])*TS-.5, o[:, 0]*tex.shape[1]-.5]; col = np.stack([ndi.map_coordinates(tex[..., k], tc, order=1, mode='nearest') for k in range(3)], 1); de = [ndi.map_coordinates(nm[..., k], tc, order=1, mode='nearest') for k in range(2)]; q = o[:, 2:]/(np.linalg.norm(o[:, 2:], axis=1, keepdims=True)+1e-9); cv = C.T @ A([0, -1., 0])
     if n == 'karakasa': q = np.where((q @ cv)[:, None] < 0, -q, q)
     lam = np.clip(q @ L, 0, 1); rim = np.clip(q @ nz(C.T @ A([.8, .75, .5])), 0, 1)**2; im[m] = col*((.34+.16*q[:, 2]+1.05*lam)*(1+de[0]*-.35+de[1]*.45))[:, None]+(rim*55)[:, None]*A([1.05, 1, .85])+(np.clip(q @ nz(L+cv), 0, 1)**30*(4 if n == 'kamaitachi' else 14))[:, None]; return np.clip(im, 0, 255).astype(np.uint8)
 

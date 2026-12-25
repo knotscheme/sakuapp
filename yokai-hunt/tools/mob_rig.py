@@ -4,6 +4,8 @@ import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); nz = lambda v: v/(np.linalg.norm(v)+1e-9)
 from npc_shape import NPC
+import ch2_rig
+from ch2_rig import RIG2, EXTRA
 LR = (('L', 1), ('R', -1))
 
 
@@ -41,6 +43,7 @@ def skel(n):
         for a, b, p in (('FUpper', 'Chest', (84, -165, 318)), ('FLower', 'FUpper', (85, -122, 196)), ('FPaw', 'FLower', (82, -148, 66)), ('HUpper', 'Hips', (80, 205, 310)), ('HLower', 'HUpper', (87, 178, 196)), ('HMeta', 'HLower', (88, 274, 110)), ('HPaw', 'HMeta', (88, 252, 38)), ('Sickle', 'FUpper', (132, -160, 218))): lr(B, a, b, p)
         for s, _ in LR: LIMB['f'+s] = ('FUpper'+s, 'FLower'+s, 'FPaw'+s, 'FElbow'+s, (0, 1, 0), [(0, -80, -67), (0, 36, -67)]); LIMB['b'+s] = ('HUpper'+s, 'HLower'+s, 'HMeta'+s, 'HKnee'+s, (0, -1, 0), [(0, -96, -112), (0, 4, -112)])
         SOFT.update(Tail1=((0, 338, 190), 170, 18, .15, 26), Tail2=((0, 425, 72), 110, 11, .2, 45), Tail3=((0, 505, 52), 95, 9, .15, 45), Tail4=((0, 590, 26), 85, 8, .1, 45))
+    if n in RIG2: ch2_rig.skel(n, B, LIMB, SOFT)
     for a, b, c, m, *_ in LIMB.values(): B[m] = (a, B[b][1])
     return {k: (p, A(v, float)) for k, (p, v) in B.items()}, LIMB, SOFT
 
@@ -66,7 +69,8 @@ def weights(n, part, V, E=None):
     B, LIMB, _ = skel(n); x, y, z = V.T; W = {}
     def add(D, m=1.):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
-    if part in ('ArmL', 'ArmR'):
+    if n in RIG2: W = ch2_rig.weights(n, part, V, B, chain, segd)
+    elif part in ('ArmL', 'ArmR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
         if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))
         add(chain(V, None, c, B, {'katashiro': (34, 62), 'tomori': (44, 16), 'hatsu': (44, 16), 'rokurota': (34, 16)}[n] if n == 'katashiro' or n in NPC else (22, 13, 12)))
@@ -125,7 +129,7 @@ def main(n):
         if p: b.parent = ar.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT')
     for o in objs:
-        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n == 'kamaitachi' and o.name == 'Body' else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
+        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n == 'kamaitachi' and o.name == 'Body' or n in RIG2 and o.name in ('Body', 'Head', 'ArmL', 'ArmR') else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
         for i, k in enumerate(names):
             v = np.flatnonzero(M[:, i])
             if len(v):
@@ -133,7 +137,14 @@ def main(n):
                 for q in v: g.add([int(q)], float(M[q, i]), 'REPLACE')
         for v in me.vertices: v.co = v.co*H
         o.parent = arm; m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; print(n, o.name, len(tl))
-    np.savez(f'{WORK}/{n}_rig.npz', P=np.concatenate(P).astype(np.float32), F=np.concatenate(F), U=np.concatenate(U), W=np.concatenate(Wt), names=names)
+    X = np.zeros(base, np.float32)
+    for k, v, f, u, w in (ch2_rig.extra(n) if n in EXTRA else []):      # 二枚目の絵を使う部品
+        me = bpy.data.meshes.new('X_'+k); me.from_pydata((v*H).tolist(), [], f.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', u[f.ravel()].ravel().astype(np.float32)); o = bpy.data.objects.new('X_'+k, me); bpy.context.scene.collection.objects.link(o); [setattr(q, 'use_smooth', True) for q in me.polygons]; M = np.zeros((len(v), len(names)), np.float32)
+        for b, q in w.items():
+            M[:, names.index(b)] = q; g = o.vertex_groups.new(name=b)
+            for i in np.flatnonzero(q > .01): g.add([int(i)], float(q[i]), 'REPLACE')
+        o.parent = arm; m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; P.append(v); F.append(f+base); U.append(u); Wt.append(M); X = np.r_[X, np.ones(len(v))]; base += len(v); print(n, k, len(f))
+    np.savez(f'{WORK}/{n}_rig.npz', X=X, P=np.concatenate(P).astype(np.float32), F=np.concatenate(F), U=np.concatenate(U), W=np.concatenate(Wt), names=names)
     for i in bpy.data.images:      # 絵は art/tex を使うので、glb には色だけ小さく入れる
         if i.size[0] > 0 and 'color' not in i.name: [nt.links.remove(l) for m in bpy.data.materials if m.use_nodes for nt in [m.node_tree] for l in list(nt.links) if l.from_node.type in ('TEX_IMAGE', 'NORMAL_MAP') and l.to_socket.name in ('Roughness', 'Normal')]
     bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb', use_selection=True, export_skins=True, export_animations=False)

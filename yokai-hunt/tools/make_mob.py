@@ -67,6 +67,8 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
     if len(gi) < 50: gi = np.flatnonzero(good)
     gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
+if n in ('karasu', 'tengu', 'mokugyo'):      # 背景の灰色を拾った明るい斑点を、まわりの色で埋める
+    lu = col.mean(1); k = (col.max(1)-col.min(1) < 26) & (lu > (104 if n != 'mokugyo' else 135)) & np.isin(nmz, ('Body', 'ArmL', 'ArmR', 'Legs', 'Pad') if n != 'karasu' else ('Body', 'ArmL', 'ArmR', 'Head')); k &= ~((n == 'karasu') & (pos[:, 2] > 840) & (pos[:, 1] < -60)); gi = np.flatnonzero(~k)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*10]).query(np.c_[pos[k], nor[k]*10], k=6, workers=1); col[k] = np.median(col[gi][ii], 1); print('斑点', int(k.sum()))
 if n == 'karakasa':
     from mob_shape import A
     ins = (nmz == 'Shade') & (((nor[:, :2]*(pos[:, :2]-[0, 4])).sum(1)) < 0); lum = col.mean(1, keepdims=True); col = np.where(ins[:, None], np.array([38, 46, 74])*(.55+.45*lum/90), col); k = nmz == 'Shaft'; col[k] = np.array([60, 82, 104])*(.8+.2*np.sin(pos[k, 0]*.5+pos[k, 2]*.013))[:, None]; k = nmz == 'Ribs'; col[k] = np.array([74, 104, 134])*(.82+.08*np.sin(pos[k, 2]*.05+pos[k, 0])[:, None])      # 傘の裏は暗い油紙、骨は竹

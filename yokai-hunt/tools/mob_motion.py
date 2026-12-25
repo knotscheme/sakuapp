@@ -12,7 +12,7 @@ FPS = 30; sin = lambda p, o=0.: np.sin(2*np.pi*(p+o)); MOBS = ('katashiro', 'gak
 class Mob:
     def __init__(s, n):
         s.n = n; s.B, s.LIMB, s.SOFT = skel(n); s.names = list(s.B); s.j = {k: v[1] for k, v in s.B.items()}; s.par = {k: v[0] for k, v in s.B.items()}; d = np.load(f'{os.environ["WORK"]}/{n}_rig.npz'); assert list(d['names']) == s.names
-        g = np.random.default_rng(0).permutation(len(d['P'])); lowest = np.argsort(d['P'][:, 2])[::97]; g = np.r_[g[:6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
+        ok = np.flatnonzero(d['X'] == 0) if 'X' in d.files else np.arange(len(d['P'])); g = ok[np.random.default_rng(0).permutation(len(ok))]; lowest = ok[np.argsort(d['P'][ok, 2])[::97]]; g = np.r_[g[:14000 if 'X' in d.files and n in ('tengu', 'karasu') else 6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
         s.order = [k for k in s.names if k not in s.mids and not any(k in v[:3] for v in s.LIMB.values())]
 
     def solve(s, q, soft=None):
@@ -230,10 +230,13 @@ def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 
 
 def build(n):
+    if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     M = Mob(n); base, C = SPEC[n](); out = {}
     for c, v in C.items():
         lp = callable(v[1]); Q = loop(base, v[0], v[1]) if lp else tracks(base, v[0], v[1])
         if n == 'karakasa': Q = [ribs(q) for q in Q]
+        if 'wing' in base: Q = [wingq(q) for q in Q]
+        if n == 'datara': Q = hold(M, Q)
         R, T = M.bake(Q, lp, wind=v[2]/1400 if lp else 0); out[c+'_R'], out[c+'_T'], out[c+'_info'] = R.astype(np.float32), T.astype(np.float32), A([lp, v[2] if lp else 0], float)
     np.savez(f'{os.environ["WORK"]}/{n}_anim.npz', names=M.names, clips=list(C), **out); return n, {c: len(out[c+'_R']) for c in C}
 
