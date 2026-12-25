@@ -151,9 +151,9 @@ local bossName = text({ size = 19, font = "b", align = 0, pos = UDim2.fromOffset
 local bhB = bar(BW, px(9), UDim2.fromOffset(0, px(27)), RED, bf)
 local pb = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(BW, px(4)), Position = UDim2.fromOffset(0, px(41)) }, bf)
 local ppF = pic("thin", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0, 1), ImageColor3 = GOLD }, pb)
-function Hud.boss(vis: boolean, hp: number, max: number, posture: number, lives: number, name: string?)
+function Hud.boss(vis: boolean, hp: number, max: number, posture: number, lives: number, name: string?, post: boolean?)
 	bossName:set(name or "赤鬼")
-	pb.Visible = name == nil
+	pb.Visible = name == nil or post == true
 	bf.Visible = vis
 	set(bhB, hp / math.max(1, max))
 	ppF.Size = UDim2.fromScale(math.clamp(posture / 100, 0, 1), 1)
