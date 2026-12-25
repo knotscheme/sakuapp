@@ -2,7 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-for w in ('katana', 'kanabo'):
+for w in ('katana', 'kanabo', 'saya'):
     bpy.ops.wm.open_mainfile(filepath=f'{os.environ["WORK"]}/{w}.blend'); V, F, C, b = [], [], [], 0
     for o in bpy.data.objects:
         if o.type != 'MESH': continue

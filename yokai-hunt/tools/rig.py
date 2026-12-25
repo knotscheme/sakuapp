@@ -6,6 +6,45 @@ from skeleton import SK
 import bmesh, hand
 w = sys.argv[1]; S = SK[w]; H = S['H']; bpy.ops.wm.open_mainfile(filepath=f'{os.environ["WORK"]}/{w}.blend')
 body = bpy.data.objects['Body']; extra = [o for o in bpy.data.objects if o.type == 'MESH' and o is not body]
+# 腕（袖）を、脇の下まで胴から切り離す。切り口には面を張る
+CUT, PIT = (95.5, 655) if w == 'hero' else (118., 652)
+def part():
+    me = body.data; bm = bmesh.new(); bm.from_mesh(me); uvl = bm.loops.layers.uv.active; lay = bm.verts.layers.int.new('side'); nc = 0; own = {}
+    for sg in (1, -1):
+        geo = [f for f in bm.faces if min(v.co.z for v in f.verts)/H < PIT and max(v.co.z for v in f.verts)/H > 520 and min(v.co.x*sg for v in f.verts)/H < CUT < max(v.co.x*sg for v in f.verts)/H]
+        es = {e for f in geo for e in f.edges}; vs = {v for f in geo for v in f.verts}; bmesh.ops.bisect_plane(bm, geom=geo+list(es)+list(vs), dist=1e-6, plane_co=(sg*CUT*H, 0, 0), plane_no=(1, 0, 0))
+        on = lambda v: abs(v.co.x*sg/H-CUT) < .02 and v.co.z/H > 520
+        cut = [e for e in bm.edges if on(e.verts[0]) and on(e.verts[1]) and max(v.co.z for v in e.verts)/H < PIT and len(e.link_faces) == 2]; bmesh.ops.split_edges(bm, edges=cut)
+        be = [e for e in bm.edges if e.is_boundary and on(e.verts[0]) and on(e.verts[1])]
+        for side in (1, -1):      # 切り口のふた：高さごとに、いちばん前と後ろの点をつなぐ。布のひだは、ふたの裏に隠れる
+            vs = list({v for e in be if (e.link_faces[0].calc_center_median().x*sg/H-CUT)*side > 0 for v in e.verts}); Yv, Zv = np.array([v.co.y for v in vs])/H, np.array([v.co.z for v in vs])/H
+            near = [f for f in bm.faces if 6 < (f.calc_center_median().x*sg/H-CUT)*side < 45 and 535 < f.calc_center_median().z/H < PIT+10]; nc_ = np.array([f.calc_center_median() for f in near])/H; nu = [[l[uvl].uv.copy() for l in f.loops][:3] for f in near]; rows = []
+            zg = np.arange(Zv.min(), Zv.max()+7, 7.); ed = []
+            for m_ in (-1, 1):      # 前（後ろ）の輪郭。点のない高さは飛ばし、ひだで大きく引っ込んだ点は使わない
+                kk = [k[(Yv[k]*m_).argmax()] for z in zg for k in [np.flatnonzero(np.abs(Zv-z) <= 3.5)] if len(k)]; kk = [i for i in kk if Yv[i]*m_ >= np.interp(Zv[i], zg, [max([Yv[j]*m_ for j in kk if abs(Zv[j]-z) < 22] or [-999]) for z in zg])-14]; ed.append(sorted(set(kk), key=lambda i: Zv[i]))
+            for z in zg:
+                a, b = (vs[min(e, key=lambda i: abs(Zv[i]-z))] for e in ed)
+                if rows and rows[-1][0].co == a.co and rows[-1][-1].co == b.co: continue
+                if a is b: continue
+                r = []
+                for v in (a, b):
+                    if own.setdefault(v, side) != side: v = bm.verts.new(v.co, v); own[v] = side
+                    r.append(v)
+                mid = []
+                for t in np.linspace(0, 1, 7)[1:-1]: v = bm.verts.new(r[0].co.lerp(r[1].co, t), r[0] if t < .5 else r[1]); own[v] = side; mid.append(v)
+                rows.append([r[0]]+mid+[r[1]])
+            for p, q in zip(rows, rows[1:]):
+                for i in range(6):
+                    for T in ((p[i], p[i+1], q[i+1]), (p[i], q[i+1], q[i])):
+                        if len(set(T)) < 3 or (T[1].co-T[0].co).cross(T[2].co-T[0].co).length < 1e-9: continue
+                        if (T[1].co-T[0].co).cross(T[2].co-T[0].co).x*sg*side > 0: T = T[::-1]
+                        try: f = bm.faces.new(T)
+                        except ValueError: continue
+                        f.smooth = True; nc += 1; u = nu[np.linalg.norm(nc_-np.array(f.calc_center_median())/H, axis=1).argmin()]
+                        for l, x in zip(f.loops, u): l[uvl].uv = x
+    for v in bm.verts:
+        x = [abs(f.calc_center_median().x)/H-CUT for f in v.link_faces]; v[lay] = own[v] > 0 if v in own else 1 if x and np.mean(x) > 0 else 0
+    side = np.array([v[lay] for v in bm.verts]); bm.to_mesh(me); bm.free(); me.update(); print('脇の切り離し 面', nc); return side.astype(bool)
 arm = bpy.data.objects.new('Rig', bpy.data.armatures.new('Rig')); bpy.context.collection.objects.link(arm)
 bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
 for n, (p, a, b) in S['bones'].items():
@@ -15,16 +54,28 @@ bpy.ops.object.mode_set(mode='OBJECT'); names = list(S['bones'])
 bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); arm.select_set(True); bpy.context.view_layer.objects.active = arm
 for n in S.get('noauto', ()): arm.data.bones[n].use_deform = False
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+ARM = part()
 me = body.data; V = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3)/H
 W = np.zeros((len(V), len(names))); gi = {g.index: names.index(g.name) for g in body.vertex_groups}
 for v in me.vertices:
     for g in v.groups: W[v.index, gi[g.group]] = g.weight
 print('重みなし', int((W.sum(1) < 1e-4).sum()), '/', len(V)); W = S['fix'](V, W, names)
+# 脇より下は、腕は腕だけ・胴は胴だけで動かす
+ac = [i for i, n in enumerate(names) if n.startswith(('UpperArm', 'Forearm', 'Hand'))]
+ARM &= (V[:, 2] > 538) | ((np.abs(V[:, 0]) > (120 if w == 'hero' else 133)) & (W[:, ac].sum(1) > .5))      # 腰の布は腕に数えない
+bc = [names.index(n) for n in ('Hips', 'Spine', 'Chest', 'Neck')]; fz = np.clip((PIT+6-V[:, 2])/34, 0, 1); fz = fz*fz*(3-2*fz)*(V[:, 2] > 335)
+def apart():      # 腕と胴の重みを分ける
+    for k, cols, to in ((ARM, bc, None), (~ARM, ac, 'Chest')):
+        mv = W[np.ix_(k, cols)]*fz[k][:, None]; W[np.ix_(k, cols)] -= mv
+        if to: lo_ = V[k][:, 2] < 538; W[k, names.index(to)] += mv.sum(1)*~lo_; W[k, names.index('Hips')] += mv.sum(1)*lo_
+        else:
+            for q, sg in (('L', 1), ('R', -1)): z = V[k][:, 0]*sg > 0; ii = np.flatnonzero(k)[z]; W[ii, names.index('UpperArm'+q)] += mv.sum(1)[z]
+apart()
 W[W < np.sort(W, 1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
 # 手と袴など、つながってしまった面を切り離す
 ax = W[:, [names.index(a+q) for a in ('Forearm', 'Hand', 'Fingers') for q in 'LR']].sum(1); lx = W[:, [names.index(a) for a in ('Hips', 'Spine', 'Chest', 'ThighL', 'ThighR', 'ShinL', 'ShinR')]].sum(1)
 cl = W[:, [i for i, n in enumerate(names) if n.startswith('Cloth')]].sum(1); ch = W[:, [names.index(a) for a in ('Chest', 'Neck', 'UpperArmL', 'UpperArmR')]].sum(1)
-bm = bmesh.new(); bm.from_mesh(me); kill = [f for f in bm.faces if max(ax[v.index] for v in f.verts) > .5 and max(lx[v.index] for v in f.verts) > .5 or max(cl[v.index] for v in f.verts) > .3 and max(ch[v.index] for v in f.verts) > .3]; print('切り離した面', len(kill))
+low = V[:, 2] < PIT-30; bm = bmesh.new(); bm.from_mesh(me); st_ = [f for f in bm.faces if all(low[v.index] for v in f.verts) and len({bool(ARM[v.index]) for v in f.verts}) > 1]; print('腕と胴をまたぐ面', len(st_), np.array([np.mean([V[v.index] for v in f.verts], 0) for f in st_]).round().tolist()[:6]); bmesh.ops.delete(bm, geom=st_, context='FACES_ONLY'); kill = [f for f in bm.faces if max(ax[v.index] for v in f.verts) > .5 and max(lx[v.index] for v in f.verts) > .5 or max(cl[v.index] for v in f.verts) > .3 and max(ch[v.index] for v in f.verts) > .3]; print('切り離した面', len(kill))
 bmesh.ops.delete(bm, geom=kill, context='FACES_ONLY'); bm.to_mesh(me); bm.free(); assert len(me.vertices) == len(W)
 # 実際の動きで曲げてみて、引き裂かれる所の重みをまわりとなじませる。髪や布が体に張り付いた面は切り離す
 import motion, scipy.sparse as sp
@@ -47,6 +98,7 @@ for r in range(8):
     for _ in range(3): m = Mn @ m
     m[keep] = 0
     for _ in range(12): W = W*(1-m[:, None])+(Mn @ W)*m[:, None]
+    apart()
     W[W < np.sort(W, 1)[:, -4][:, None]] = 0; W /= W.sum(1, keepdims=True)
 b, x = torn(T); print('切り離し', len(kill), '裂け面 後', b.sum(), '最大', round(x))
 # 肘と膝：骨の中ほどは曲げず、関節の所だけで折る。前腕のひねりは手首へ向けて少しずつ
@@ -54,10 +106,17 @@ N_ = names.index; J = {n: np.array(q[1], float) for n, q in S['bones'].items()}
 def hinge(a, b, c, wd):
     ia, ib = N_(a), N_(b); t = W[:, ia]+W[:, ib]; n = (J[b]-J[a])/np.linalg.norm(J[b]-J[a])+(J[c]-J[b])/np.linalg.norm(J[c]-J[b]); n /= np.linalg.norm(n); u = np.clip((V-J[b]) @ n/wd*.5+.5, 0, 1); u = u*u*(3-2*u); W[:, ia] = t*(1-u); W[:, ib] = t*u
 for q in 'LR':
-    hinge('UpperArm'+q, 'Forearm'+q, 'Hand'+q, 17 if w == 'hero' else 27); hinge('Thigh'+q, 'Shin'+q, 'Foot'+q, 24 if w == 'hero' else 30)
+    hinge('Thigh'+q, 'Shin'+q, 'Foot'+q, 24 if w == 'hero' else 30)
 wr = S['wrist']; sd = np.sign(V[:, 0]); oldhand = (np.abs(V[:, 0]) > wr[0]) & (V[:, 2] < wr[1]) & (V[:, 2] > wr[2])
 for q, sg in (('L', 1), ('R', -1)):
-    fo, tw = N_('Forearm'+q), N_('FTwist'+q); a, b = J['Forearm'+q], J['Hand'+q]; u = np.clip(((V-a) @ (b-a)/((b-a)@(b-a))-.30)/.62, 0, 1); k = sd == sg; z = W[:, fo]+W[:, N_('Hand'+q)]+W[:, N_('Fingers'+q)]; W[k, tw] = (z*u)[k]; W[k, fo] = (z*(1-u))[k]; W[k, N_('Hand'+q)] = W[k, N_('Fingers'+q)] = 0
+    fo = N_('Forearm'+q); a, b, c = J['UpperArm'+q], J['Forearm'+q], J['Hand'+q]; k = sd == sg; st = lambda x: np.clip(x, 0, 1)**2*(3-2*np.clip(x, 0, 1))
+    z = (W[:, fo]+W[:, N_('Hand'+q)]+W[:, N_('Fingers'+q)])*k; za = W[:, N_('UpperArm'+q)]*k; t = z+za; W[k, N_('Hand'+q)] = W[k, N_('Fingers'+q)] = 0
+    d1, d2 = (b-a)/np.linalg.norm(b-a), (c-b)/np.linalg.norm(c-b); n = d1+d2; n /= np.linalg.norm(n); s_ = (V-b) @ n; ro = 26. if w == 'hero' else 34.; g1, g2 = st((s_/ro+.62)/.60), st((s_/ro-.02)/.60)      # 上腕→肘→前腕
+    up, el, lo = t*(1-g1), t*(g1-g2), t*g2; W[k, N_('Elbow'+q)] = el[k]
+    def spread(tot, u, bones, xs):
+        for i, B_ in enumerate(bones):
+            v = np.interp(u, xs, np.eye(len(xs))[i]); W[k, N_(B_+q)] = (tot*v)[k]
+    spread(up, (V-a) @ d1/np.linalg.norm(b-a), ('UTwA', 'UTwB', 'UpperArm'), (.10, .45, .80)); spread(lo, (V-b) @ d2/np.linalg.norm(c-b), ('Forearm', 'FTwA', 'FTwB', 'FTwist'), (.22, .45, .68, .90))
 bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(oldhand[v.index] for v in f.verts)], context='FACES_ONLY')
 # 古い手の切れ端を捨てる
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if sum(oldhand[v.index] for v in f.verts) > 1 and min(v.co.z for v in f.verts)/H < wr[1]-14], context='FACES_ONLY'); seen = set(); junk = []
@@ -69,9 +128,9 @@ for f0 in bm.faces:
         for e in f.edges:
             for g in e.link_faces:
                 if g not in seen: seen.add(g); st.append(g)
-    if len(comp) < 160: junk += comp
+    if len(comp) < 160 and not all(abs(abs(v.co.x/H)-CUT) < .3 for f in comp[:5] for v in f.verts): junk += comp
 bmesh.ops.delete(bm, geom=junk, context='FACES_ONLY'); print('切れ端', len(junk))
-be = [e for e in bm.edges if e.is_boundary and not all(abs(v.co.x/H) > wr[0]-6 and wr[1]-16 < v.co.z/H < wr[1]+16 for v in e.verts)]; r = bmesh.ops.holes_fill(bm, edges=be, sides=40); uvl = bm.loops.layers.uv.active; nf = bmesh.ops.triangulate(bm, faces=r['faces'])['faces']
+be = [e for e in bm.edges if e.is_boundary and not all(abs(abs(v.co.x/H)-CUT) < .3 and 515 < v.co.z/H < PIT+2 for v in e.verts) and not all(abs(v.co.x/H) > wr[0]-6 and wr[1]-16 < v.co.z/H < wr[1]+16 for v in e.verts)]; r = bmesh.ops.holes_fill(bm, edges=be, sides=40); uvl = bm.loops.layers.uv.active; nf = bmesh.ops.triangulate(bm, faces=r['faces'])['faces']
 new = set(nf)
 old = [f for f in bm.faces if f not in new and len(f.verts) == 3]; oc = np.array([f.calc_center_median() for f in old])/H if nf else None
 for f in nf:      # 色は、少し離れた布の面から借りる
@@ -83,11 +142,25 @@ hv, hf, huv, hw = hand.make(w, S['bones']); mat = bpy.data.materials.new(w+'_han
 for q, m in (('L', 1), ('R', -1)):
     hm = bpy.data.meshes.new('Hand'+q); T_ = hf if m > 0 else hf[:, ::-1]; U_ = huv if m > 0 else huv[:, ::-1]; hm.from_pydata((hv*[m, 1, 1]*H).tolist(), [], T_.tolist()); ul = hm.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', U_.astype(np.float32).ravel()); hm.polygons.foreach_set('use_smooth', [True]*len(hf)); hm.materials.append(mat); o = bpy.data.objects.new('Hand'+q, hm); bpy.context.collection.objects.link(o)
     HW = np.zeros((len(hv), len(names))); HW[:, [N_(n+q) for n in ('Hand', 'Fingers', 'Fingers2', 'Thumb', 'FTwist')]] = hw; hands.append((o, HW))
+# 脇の切り口まわりは、胴の前の布（肌）と同じ模様を貼る
+me.calc_loop_triangles(); uvd = me.uv_layers[0].data; Tq = np.array([p.vertices[:3] for p in me.polygons]); Lq = np.array([p.loop_indices[:3] for p in me.polygons]); Cq = V[Tq].mean(1); Nq = np.cross(V[Tq[:, 1]]-V[Tq[:, 0]], V[Tq[:, 2]]-V[Tq[:, 0]]); Nq /= np.linalg.norm(Nq, axis=1)[:, None]+1e-9
+x0_, x1_ = (-82, -46) if w == 'hero' else (-92, -40); fr = (Nq[:, 1] < -.6) & (Cq[:, 0] > x0_-3) & (Cq[:, 0] < x1_+3) & (Cq[:, 2] > 545) & (Cq[:, 2] < 650) & (Cq[:, 1] < 0); X_ = V[Tq[fr]].reshape(-1, 3)[:, [0, 2]]; U_ = np.array([uvd[i].uv for i in Lq[fr].ravel()]); Bm = np.c_[X_, np.ones(len(X_))]; ok = np.ones(len(X_), bool)
+best = 0; rg_ = np.random.default_rng(3)      # 絵は何枚かに分かれているので、いちばん広い一枚を選ぶ
+for t in rg_.permutation(len(X_)//3)[:300]:
+    M_ = Bm[t*3:t*3+3]
+    if abs(np.linalg.det(M_)) < 15: continue
+    c_ = np.linalg.solve(M_, U_[t*3:t*3+3]); o_ = np.abs(Bm @ c_-U_).max(1) < .004
+    if o_.sum() > best: best, ok = o_.sum(), o_
+cf = np.linalg.lstsq(Bm[ok], U_[ok], rcond=None)[0]; er = np.abs(Bm[ok] @ cf-U_[ok]).max(1); lo_, hi_ = X_[ok].min(0), X_[ok].max(0); print('模様の範囲', lo_.round(), hi_.round())
+print('脇の模様 ずれ', np.median(er).round(5), '使えた割合', ok.mean().round(2)); sd_ = ((np.abs(np.abs(V[Tq][:, :, 0])-CUT) < .3).all(1) | (np.abs(np.abs(Cq[:, 0])-CUT) < 12) & (np.abs(Nq[:, 0]) > .85)) & (Cq[:, 2] > 540) & (Cq[:, 2] < PIT+45)
+for i in np.flatnonzero(sd_):
+    for v_, l_ in zip(Tq[i], Lq[i]): t = np.clip((V[v_, 1]+75)/150, 0, 1); uvd[int(l_)].uv = np.array([lo_[0]+6+(hi_[0]-lo_[0]-12)*t, np.clip(556+(V[v_, 2]-540)*.55, 552, 632), 1]) @ cf
 # 袴に写り込んだ手の色を、まわりの布の色で消す
 import cv2; from sculpt import raster; from scipy import ndimage as ndi
 tp = f'{ROOT}/art/tex/{w}_color.jpg'; tx = cv2.imread(tp); ts = tx.shape[0]; me.calc_loop_triangles(); li = np.array([l.vertex_index for l in me.loops]); tl = np.array([t.loops for t in me.loop_triangles], np.int32); uv = np.array([q.uv for q in me.uv_layers[0].data], float); leg = W[:, [names.index(n) for n in ('Hips', 'ThighL', 'ThighR', 'ShinL', 'ShinR')]].sum(1)
 _, at, fi = raster(np.stack([uv[:, 0]*ts-.5, (1-uv[:, 1])*ts-.5], 1), np.zeros(len(li)), tl, np.c_[V, leg][li].astype(float), ts, ts); lab = cv2.cvtColor(tx, cv2.COLOR_BGR2LAB).astype(int); z0, z1, x0 = (335, 520, 66) if w == 'hero' else (285, 500, 100)
-m = (fi >= 0) & (at[..., 2] > z0) & (at[..., 2] < z1) & (np.abs(at[..., 0]) > x0) & (at[..., 3] > .5) & ((lab[..., 1] > (133 if w == 'hero' else 146)) | ((lab[..., 0] > 110) if w == 'hero' else False)); m |= (w == 'oni') & (fi >= 0) & (at[..., 2] > 435) & (at[..., 2] < 512) & (np.abs(at[..., 0]) > 100) & (at[..., 3] > .5) & (lab[..., 1] > 134); m = ndi.binary_dilation(ndi.binary_opening(m, iterations=1), iterations=7); print('塗り直し', int(m.sum()))
+m = (fi >= 0) & (at[..., 2] > z0) & (at[..., 2] < z1) & (np.abs(at[..., 0]) > x0) & (at[..., 3] > .5) & ((lab[..., 1] > (133 if w == 'hero' else 146)) | ((lab[..., 0] > 110) if w == 'hero' else False)); m |= (w == 'oni') & (fi >= 0) & (at[..., 2] > 435) & (at[..., 2] < 512) & (np.abs(at[..., 0]) > 100) & (at[..., 3] > .5) & (lab[..., 1] > 134); ax = np.abs(at[..., 0]); m |= (fi >= 0) & (((at[..., 2] > 526) & (at[..., 2] < 556) & (ax > 138) & (at[..., 1] < 25) & (lab[..., 0] < 62)) if w == 'hero' else ((at[..., 2] > 545) & (at[..., 2] < 700) & (ax > 80) & (at[..., 3] < .3) & (lab[..., 2] < 131) & (lab[..., 1] < 140)))      # 肘の内側の黒い影（主人公）と、わきの灰色（鬼）
+m = ndi.binary_dilation(ndi.binary_opening(m, iterations=1), iterations=7); print('塗り直し', int(m.sum()))
 idx = ndi.distance_transform_edt(m | (fi < 0), return_distances=False, return_indices=True); cl = tx[tuple(idx)].astype(np.float32); nb = np.random.default_rng(1).normal(0, 1, m.shape); nb = ndi.gaussian_filter(nb, 2); nb /= nb.std(); so = ndi.gaussian_filter(m.astype(np.float32), 2)[..., None]; cl = cv2.GaussianBlur(cl, (0, 0), 5)*(1+.09*nb[..., None]); tx = tx*(1-so)+cl*so; cv2.imwrite(tp, np.clip(tx, 0, 255).astype(np.uint8), [1, 94]) if m.any() else None
 body.vertex_groups.clear()
 def setw(o, W):

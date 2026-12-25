@@ -10,11 +10,15 @@ WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(
 who = sys.argv[1]; WP, HP = 640, 640
 R = Rig(who); d = np.load(f'{WK}/{who}_rig.npz'); P, F, U, Wt = d['P'].astype(float), d['F'], d['U'].astype(float), d['W']; assert list(d['names']) == R.names
 N0 = normals(P, F)
-key = np.unique(np.round(P, 1), axis=0, return_inverse=True)[1].ravel(); acc = np.zeros((key.max()+1, 3)); np.add.at(acc, key, N0); N0 = acc[key]; N0 /= np.linalg.norm(N0, axis=1, keepdims=True)+1e-9
+arm_ = Wt[:, [i for i, n in enumerate(R.names) if n.startswith(('UpperArm', 'UTw', 'Elbow', 'Forearm', 'FTw'))]].sum(1) > .5; key = np.unique(np.c_[np.round(P, 1), arm_], axis=0, return_inverse=True)[1].ravel(); acc = np.zeros((key.max()+1, 3)); np.add.at(acc, key, N0); N0 = acc[key]; N0 /= np.linalg.norm(N0, axis=1, keepdims=True)+1e-9
 tex = cv2.imread(f'{ROOT}/art/tex/{who}_color.jpg').astype(np.float32); nmap = (cv2.imread(f'{ROOT}/art/tex/{who}_normal.png').astype(np.float32)/127.5-1)[..., ::-1]
 ht = cv2.resize(cv2.imread(f'{ROOT}/art/tex/{who}_hand_color.jpg'), (2048, 2048)).astype(np.float32); tex = np.hstack([tex, ht]); nmap = np.hstack([nmap, np.zeros_like(ht)+[0, 0, 1]])      # 右半分が手
 w = np.load(f'{WK}/{"katana" if who == "hero" else "kanabo"}_np.npz'); PX = 1/SK[who]['H']; WV, WF, WC = w['V']*PX, w['F'], w['C'][:, ::-1].copy()
 if who == 'hero': WV = WV+[0, 0, .066*PX]
+
+
+sy = np.load(f'{WK}/saya_np.npz') if who == 'hero' else None; SV = sy['V']*PX if sy else None; NW = len(WV)
+if sy: WF, WC = np.r_[WF, sy['F']+NW], np.r_[WC, sy['C'][:, ::-1]]
 
 
 def pose_mesh(p):
@@ -22,7 +26,9 @@ def pose_mesh(p):
     for i, n in enumerate(R.names):
         k = Wt[:, i] > 0
         if k.any(): V[k] += Wt[k, i, None]*((P[k]-R.j[n]) @ D[n].T+Q[n]); N[k] += Wt[k, i, None]*(N0[k] @ D[n].T)
-    d, e, g = R.d, R.f, R.G; B = np.stack([e, np.cross(d, e), d], 1); return V, N, WV @ B.T+g, normals(WV, WF) @ B.T
+    d, e, g = R.d, R.f, R.G; B = np.stack([e, np.cross(d, e), d], 1); X = WV @ B.T+g
+    if sy: O, Bs = R.saya(p); X = np.r_[X, SV @ Bs.T+O]
+    return V, N, X, normals(X, WF)
 
 
 def draw(p, az=35, W=WP, H=HP, at=(0, 0), go=0.):
@@ -46,7 +52,7 @@ def draw(p, az=35, W=WP, H=HP, at=(0, 0), go=0.):
 def one(a): return draw(*a)
 
 
-SHOW = {'hero': [('idle', 1), ('walk', 4), ('run', 6), ('guard', 1), ('slash1', 1), ('slash2', 1), ('slash3', 1), ('guard', .4), ('heavy', 1), ('guard', .4), ('parry', 1), ('dodge', 1), ('guard', .3), ('hurt', 1), ('guard', .4), ('lift_cloth', 1)],
+SHOW = {'hero': [('idle', 1), ('walk', 4), ('run', 6), ('idle', .3), ('draw', 1), ('guard', .6), ('slash1', 1), ('slash2', 1), ('slash3', 1), ('guard', .4), ('heavy', 1), ('guard', .4), ('parry', 1), ('dodge', 1), ('guard', .3), ('hurt', 1), ('guard', .4), ('sheathe', 1), ('idle', .3), ('walk', 2), ('idle', .2), ('lift_cloth', 1)],
         'oni': [('idle', 1), ('walk', 3), ('idle', .3), ('sweep', 1), ('idle', .3), ('slam', 1), ('idle', .3), ('roar', 1), ('stagger', 1), ('idle', .3), ('kneel', 1), ('release', 1)]}
 
 
@@ -75,7 +81,7 @@ if __name__ == '__main__':
             fr, _, v = st[n]; idx = np.linspace(0, len(fr)-1, 12).astype(int); row = np.hstack(list(ex.map(one, [(fr[i], 40, 300, 330, fr[i]['hip'][:2], i*v/30) for i in idx]))); cv2.putText(row, n, (8, 24), 0, .8, (255, 255, 255), 2); rows.append(row)
         cv2.imwrite(f'{WK}/sheet_{who}.jpg', np.vstack(rows))
     else:
-        rl = reel(st); jobs = [(q, 42, WP, HP, c, g) for q, n, g, c in rl]; lab = [r[1] for r in rl]
+        rl = reel(st); side = [-38 if who == 'hero' and n in ('idle', 'walk', 'run', 'draw', 'sheathe', 'lift_cloth') else 42 for _, n, _, _ in rl]; az = gs(np.array(side, float), 9, mode='nearest'); jobs = [(q, a, WP, HP, c, g) for (q, n, g, c), a in zip(rl, az)]; lab = [r[1] for r in rl]      # 鞘が見える側から撮り、戦いでは反対側へ回る
         ims = ex.map(one, jobs, chunksize=6)      # ffmpeg より先に子を起こす（後だと入力口を子が握り、書き出しが終わらない）
         import imageio_ffmpeg; out = f'{ROOT}/art/preview/{who}_motion.mp4'
         q = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{WP}x{HP}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-movflags', '+faststart', out+'.part.mp4'], stdin=subprocess.PIPE)

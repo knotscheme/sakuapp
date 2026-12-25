@@ -54,7 +54,7 @@ def fix_hero(V, W, N):
 
 
 C = lambda **k: k
-EXT = tuple(n+q for n in ('Fingers', 'Fingers2', 'Thumb', 'FTwist') for q in 'LR')
+EXT = tuple(n+q for n in ('Fingers', 'Fingers2', 'Thumb', 'FTwist', 'FTwA', 'FTwB', 'UTwA', 'UTwB', 'Elbow') for q in 'LR')
 SK = {
  'oni': dict(wrist=(140, 432, 272), H=3.5/870, cut=415, fix=fix_oni, noauto=('Root', *EXT), bones=mk(
     C(Root=(None, (0, 0, 0), (0, 0, 60)), Hips=('Root', (0, -2, 480), (0, -2, 560)), Spine=('Hips', (0, -2, 560), (0, 0, 650)), Chest=('Spine', (0, 0, 650), (0, -25, 750)), Neck=('Chest', (0, -25, 750), (0, -95, 790)), Head=('Neck', (0, -95, 790), (0, -125, 870))),
@@ -68,6 +68,16 @@ SK = {
 }
 
 
+def _helpers():
+    """腕がつぶれないための補助の骨。上腕のひねり2本、肘の曲げ半分、前腕のひねり2本"""
+    for S in SK.values():
+        B = S['bones']
+        for q in 'LR':
+            u, e, h = [np.array(B[n+q][1], float) for n in ('UpperArm', 'Forearm', 'Hand')]; at = lambda a, b, t: tuple(a+(b-a)*t)
+            B['UTwA'+q] = ('Chest', tuple(u), at(u, e, .3)); B['UTwB'+q] = ('Chest', tuple(u), at(u, e, .6)); B['Elbow'+q] = ('UpperArm'+q, tuple(e), at(e, h, .2))
+            B['FTwA'+q] = ('Forearm'+q, at(e, h, .3), at(e, h, .5)); B['FTwB'+q] = ('Forearm'+q, at(e, h, .55), at(e, h, .75))
+
+
 def _hands():
     """指の骨の位置を、彫った手に合わせる"""
     import hand
@@ -77,4 +87,4 @@ def _hands():
             for q, m in (('L', 1), ('R', -1)): B[n+q] = (p+q, tuple(at(a)*[m, 1, 1]), tuple(at(b)*[m, 1, 1]))
 
 
-_hands()
+_helpers(); _hands()

@@ -11,6 +11,9 @@ def eul(r):
     return A([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ A([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]) @ A([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
 
 
+mixv = lambda a, b, t: a*(1-t)+b*t
+
+
 def frame(d, n):
     d = nz(d); n = nz(n-d*(n@d)); return np.stack([d, n, np.cross(d, n)], 1)
 
@@ -30,21 +33,47 @@ def rod(w, M):
     return Ro.from_rotvec(Ro.from_matrix(M).as_rotvec()*w).as_matrix()
 
 
+def swing(a, b, v):
+    """a を b へ最短で向ける回転を v に掛ける（b, v は並びでもよい）"""
+    c = np.cross(a, b); k = (a*b).sum(-1, keepdims=True); return v*k+np.cross(c, v)+c*(c*v).sum(-1, keepdims=True)/(1+k+1e-3)
+
+
 def twist(M, ax):
     """回転 M のうち、軸 ax まわりのひねり"""
     from scipy.spatial.transform import Rotation as Ro
     q = Ro.from_matrix(M).as_quat(); a = 2*np.arctan2(q[:3]@ax, q[3]); return (a+np.pi) % (2*np.pi)-np.pi
 
 
+# 鞘の置き方（腰の座標, 腰の付け根から）：口の位置, 鞘尻への向き, 刃の傾き（0=上, 90=外）。休み → 手を掛けた時 → 抜き切る時
+SAYA = dict(rest=((62, -84, 22), (.40, .85, -.43), 8), ready=((66, -91, 21), (.62, .66, -.25), 90), out=((116, -62, 20), (.74, .20, -.42), 110))
+PXM = 905/1.70; SR = .36**2/(2*.018)+.009; SC = A([.018-SR, 0, .36])*PXM; GRIP = A([0, 0, -.066])*PXM; OUT = .68/SR      # 反りの円の半径と中心, 柄を握る所, 抜き切る角度
+REST = dict(two=0., pin=0., u=0., rdy=0., hold=1., lw=0.)      # pin 刀が鞘にある / u 抜いた割合 / rdy 鞘を起こす / hold 利き手が柄を握る / lw 左手が鞘を握る
+
+
 class Rig:
     def __init__(s, who):
         s.who = who; s.B = SK[who]['bones']; s.names = list(s.B); s.par = {n: b[0] for n, b in s.B.items()}; s.j = {n: A(b[1], float) for n, b in s.B.items()}
         s.side = -1 if who == 'hero' else 1       # 武器を持つ手
-        s.gap = 60 if who == 'hero' else 95; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
+        s.gap = 60 if who == 'hero' else 95; s.tip = 7. if who == 'hero' else 5.; s.len = {}; s.mem = {}; s.open = 1; s.ew = 1.1; M, c, d = SK[who]['hand']; s.wl = d['wrist']; s.M = {'L': M, 'R': np.diag([-1, 1, 1]) @ M}
         s.body = (112, 112, 0, -4) if who == 'hero' else (138, 124, 0, -4)      # 手が入ってはいけない胴の楕円（左右, 前後, 中心）
         p0, p1 = np.meshgrid(np.radians(np.arange(0, 360, 9)), np.radians(np.arange(0, 360, 15)), indexing='ij'); s.grid = p0.ravel(), p1.ravel()
         for k in 'LR':
             for a, b, c in (('UpperArm', 'Forearm', 'Hand'), ('Thigh', 'Shin', 'Foot')): s.len[a+k] = (np.linalg.norm(s.j[b+k]-s.j[a+k]), np.linalg.norm(s.j[c+k]-s.j[b+k]))
+
+    def saya(s, p):
+        """鞘の口の位置と、向き（列：刃の側, 横, 鞘尻の向き）"""
+        r = np.clip(p.get('rdy', 0), 0, 1); u = np.clip(p.get('u', 0), 0, 1)*r; k = [A([*SAYA[n][0], *nz(A(SAYA[n][1], float)), SAYA[n][2]], float) for n in ('rest', 'ready', 'out')]; v = k[0]*(1-r)+k[1]*(r-u)+k[2]*u; d = nz(v[3:6]); e = nz(Z3-d*d[2]); o = np.cross(e, d); o = o if o[0] > 0 else -o; a = np.radians(v[6]); e = e*np.cos(a)+o*np.sin(a)
+        R = p['Rh']; return A(p['hip'], float)+R @ v[:3], R @ np.stack([e, np.cross(d, e), d], 1)
+
+    def sword(s, p):
+        """鞘の中の刀：反りの円に沿って滑る → (握りの位置, 先への向き, 刃の向き)"""
+        O, B = s.saya(p); a = -OUT*np.clip(p.get('u', 0), 0, 1.); Ry = A([[np.cos(a), 0, -np.sin(a)], [0, 1, 0], [np.sin(a), 0, np.cos(a)]]); return O+B @ (SC+Ry @ (GRIP-SC)), B @ Ry[:, 2], B @ Ry[:, 0]
+
+    def tgt(s, q, k):
+        """手 k が握る物：(位置, 親指側の向き, 度合い)"""
+        if k == ('L' if s.side > 0 else 'R'): return A(q['grip'], float), nz(A(q['dir'], float)), q.get('hold', 1.)
+        if q.get('lw', 0) > 0: O, B = s.saya(q); return O+B @ A([-.0012*PXM, 0, 30.]), -B[:, 2], q['lw']
+        d = nz(A(q['dir'], float)); return q['grip']-d*s.gap, d, q['two']
 
     def solve(s, p):
         """姿勢 → 骨ごとの (回転の差分, 関節位置)。
@@ -58,29 +87,39 @@ class Rig:
             T, S, F = 'Thigh'+k, 'Shin'+k, 'Foot'+k; P[T] = at(T); f = A(p['f'+k], float); R = p['F'+k]
             low = min((R @ (A(s.B[F][2])-j[F]))[2], (R @ A([0, 26., 14-j[F][2]]))[2]); f[2] = max(f[2], 13-low)      # 爪先と踵を地面より上に
             K, W = ik(P[T], f, *s.len[T], p['k'+k]); P[S], P[F] = K, W; D[F] = R; s.limb(D, P, T, S, F, K, W, p['k'+k])
-        G, d = A(p['grip'], float), nz(A(p['dir'], float)); two = float(p['two']); mk = 'L' if s.side > 0 else 'R'
+        G, d = A(p['grip'], float), nz(A(p['dir'], float)); mk = 'L' if s.side > 0 else 'R'
         for k in 'LR': P['UpperArm'+k] = at('UpperArm'+k)
         for k in (mk, 'R' if mk == 'L' else 'L'):
-            sg = 1 if k == 'L' else -1; U, Fo, H = 'UpperArm'+k, 'Forearm'+k, 'Hand'+k; main = k == mk; w = 1. if main else two; g = G if main else G-d*s.gap
+            sg = 1 if k == 'L' else -1; U, Fo, H = 'UpperArm'+k, 'Forearm'+k, 'Hand'+k; main = k == mk; gt, dt, w = s.tgt(p, k); g, d_, w = (G, d, w) if main else (gt, dt, w) if p.get('lw', 0) > 0 else (G-d*s.gap, d, w)
             l1, l2 = s.len[U]; e0 = P[U]+nz(p['u'+k])*l1; free = e0+nz(p['a'+k])*l2; pole = e0-(P[U]+free)/2; pole = pole+D['Chest'] @ A([sg*.1, .25, -.2])*20
             if w > 0:
-                if 'hv'+k in p: f = nz(p['hv'+k]-d*(p['hv'+k]@d)); el = p['el'+k]
-                else: f, el, s.viol = s.search(k, P[U], g, d, D['Chest'], P['Chest'], s.mem.get(k))
-                s.mem[k] = (f, el); Rw = s.hand(k, d, f); W0 = g+Rw @ s.wl; E, W1 = ik(P[U], W0*w+free*(1-w), l1, l2, el*w+nz(pole)*(1-w)); Dh = Rw @ s.M[k].T
-                if main: s.f = f; G = W1-Rw @ s.wl
+                if 'hv'+k in p: f = nz(p['hv'+k]-d_*(p['hv'+k]@d_)); el = p['el'+k]
+                else: f, el, s.viol = s.search(k, P[U], g, d_, D['Chest'], P['Chest'], s.mem.get(k))
+                s.mem[k] = (f, el); Rw = s.hand(k, d_, f); W0 = g+Rw @ s.wl; E, W1 = ik(P[U], W0*w+free*(1-w), l1, l2, el*w+nz(pole)*(1-w)); Dh = Rw @ s.M[k].T
+                if main:
+                    s.f = f
+                    if w > .99 and p.get('pin', 0) < .999: G = W1-Rw @ s.wl
             else: E, W1 = ik(P[U], free, l1, l2, pole)
-            P[Fo], P[H] = E, W1; s.limb(D, P, U, Fo, H, E, W1, pole); Df = D[Fo] @ eul((0, 0, sg*-14))
+            P[Fo], P[H] = E, W1; s.limb(D, P, U, Fo, H, E, W1, pole, D['Chest']); Df = D[Fo] @ eul((0, 0, sg*-14))
             D[H] = Dh if w > .99 else Df if w < .01 else Df @ rod(w, Df.T @ Dh)
-            ax = nz(W1-E); tw = twist(D[H] @ D[Fo].T, ax); T = 'FTwist'+k; P[T] = at(T); D[T] = axis(ax, tw) @ D[Fo]
-            c = p['curl'] if main else p['curl2']*(1-w)+78*w; o = np.clip(1-c/78, 0, 1); o = 0 if w > .97 else max(o, 1.6*w*(1-w)); t = D[H] @ s.M[k][:, 2]*(1 if k == 'L' else -1)      # 開く時は、柄の軸まわりに指を起こす
+            ax = nz(W1-E); tw = twist(D[H] @ D[Fo].T, ax); 
+            for T, a in (('FTwA', 1/3), ('FTwB', 2/3), ('FTwist', 1.)): P[T+k] = at(T+k); D[T+k] = axis(ax, tw*a) @ D[Fo]
+            # 肘は曲げの半分だけ回り、外へ少し張り出す。上腕のひねりは肩から肘へ少しずつ
+            b_ = D[U].T @ D[Fo]; D['Elbow'+k] = D[U] @ rod(.5, b_); m_ = nz(E-P[U]); o_ = m_-ax; P['Elbow'+k] = E+o_*s.tip*.5
+            r0 = nz(j[Fo]-j[U]); q0 = D['Chest'] @ r0; c_ = np.cross(q0, m_); s_ = np.linalg.norm(c_); sw_ = (axis(c_/s_, np.arctan2(s_, q0@m_)) if s_ > 1e-6 else np.eye(3)) @ D['Chest']; tu = twist(D[U] @ sw_.T, m_)
+            for T, a in (('UTwA', 0.), ('UTwB', .5)): P[T+k] = P[U]; D[T+k] = axis(m_, tu*a) @ sw_
+            c = p['curl2']*(1-w)+(p['curl'] if main else 78)*w; o = np.clip(1-c/78, 0, 1); o = 0 if w > .97 else max(o, 1.6*w*(1-w)); t = D[H] @ s.M[k][:, 2]*(1 if k == 'L' else -1)      # 開く時は、柄の軸まわりに指を起こす
             for n, a in (('Fingers', 48), ('Fingers2', 78), ('Thumb', 30)): pr = s.par[n+k]; P[n+k] = P[pr]+D[pr] @ (j[n+k]-j[pr]); D[n+k] = axis(t, np.radians(a*o)*s.open) @ D[pr]
+        if p.get('pin', 0) > .999: G, d, s.f = s.sword(p)
+        elif p.get('pin', 0) > 0: s.f = nz(mixv(s.f, s.sword(p)[2], p['pin']))
         s.G, s.d = G, d
         if s.who == 'hero':
             for n in ('Cloth', 'Cloth2', 'Hair'): P[n] = at(n); D[n] = p[n] if n in p else D[s.par[n]]
         return D, P
 
-    def limb(s, D, P, a, b, c, K, W, pole):
+    def limb(s, D, P, a, b, c, K, W, pole, C=None):
         j = s.j; n0 = np.cross(j[b]-j[a], j[c]-j[b]); n1 = np.cross(K-P[a], W-K); n1 = n1 if np.linalg.norm(n1) > 1 else np.cross(pole, W-K)
+        if C is not None: n1 = n1/np.prod(s.len[a])+.22*swing(C @ nz(j[b]-j[a]), nz(K-P[a]), C @ nz(n0))      # 肘がほぼ伸びた時に、腕が軸まわりに回ってしまわないように
         D[a] = frame(K-P[a], n1) @ frame(j[b]-j[a], n0).T; D[b] = frame(W-K, n1) @ frame(j[c]-j[b], n0).T
 
     def hand(s, k, d, f):
@@ -95,8 +134,9 @@ class Rig:
             a = (l1*l1-l2*l2+Lc**2)/(2*Lc); h = np.sqrt(np.maximum(l1*l1-a*a, 0)); r = C @ A([sg*.55, .40, -.75]); e1 = r-u*(u@r)[:, None]; e1 /= np.linalg.norm(e1, axis=1, keepdims=True)+1e-6; e2 = np.cross(u, e1); q = np.cos(ps)[:, None]*e1+np.sin(ps)[:, None]*e2; E = U+u*a[:, None]+q*h[:, None]; W = U+u*Lc[:, None]
             fa = (W-E)/l2; flex = np.degrees(np.arctan2((fa*p).sum(1), (fa*f).sum(1))); dev = np.degrees(np.arcsin(np.clip(fa@d, -1, 1)))-29; n = np.cross(E-U, W-E); sn = np.linalg.norm(n, axis=1); n = n/(sn[:, None]+1e-6)*sg; pp = p-fa*(p*fa).sum(1)[:, None]; tw = np.degrees(np.arctan2((np.cross(n, pp)*fa).sum(1), (n*pp).sum(1))); st = np.clip(sn/(l1*l2)/.35, 0, 1)
             over = np.maximum(np.abs(flex)-42, 0)+np.maximum(dev-36, 0)+np.maximum(-32-dev, 0); ot = np.maximum(np.abs(tw)-92, 0)*st
+            j_ = s.j; u0 = j_['Forearm'+k]-j_['UpperArm'+k]; h0 = nz(np.cross(u0, j_['Hand'+k]-j_['Forearm'+k])); m_ = (E-U)/l1; hs = swing(C @ nz(u0), m_, np.broadcast_to(C @ h0, m_.shape)); nn = n*sg; tu = np.degrees(np.arctan2((np.cross(hs, nn)*m_).sum(1), (hs*nn).sum(1)))      # 上腕のひねり
             loc = (((E+W)/2-Cp) @ C)/A([s.body[0]*.90, s.body[1]*.82, 1e9]); lo2 = ((E-Cp) @ C)/A([s.body[0]*.80, s.body[1]*.70, 1e9]); ins = np.maximum(1-np.linalg.norm(loc[:, :2], axis=1), 0)+np.maximum(1-np.linalg.norm(lo2[:, :2], axis=1), 0)
-            J = (flex/38)**2*.5+(np.where(dev > 0, dev/34, dev/28))**2*.5+(tw/75)**2*.9*st+s.ew*(1-np.cos(ps))+5*np.maximum(-.1-np.cos(ps), 0)+3.*np.maximum(((E-np.maximum(U[2], W[:, 2])[:, None])[:, 2])/l1+.12, 0)+(over/7)**2+over*.4+(ot/14)**2+(far/6)**2+ins*9+np.maximum((E-U)[:, 2]/l1, 0)*.6
+            J = (flex/38)**2*.5+(np.where(dev > 0, dev/34, dev/28))**2*.5+(tw/75)**2*.9*st+s.ew*(1-np.cos(ps))+5*np.maximum(-.1-np.cos(ps), 0)+3.*np.maximum(((E-np.maximum(U[2], W[:, 2])[:, None])[:, 2])/l1+.12, 0)+(over/7)**2+over*.4+(ot/14)**2+(far/6)**2+ins*9+np.maximum((E-U)[:, 2]/l1, 0)*.6+(np.maximum(np.abs(tu)-60, 0)/14)**2*st
             if getattr(s, 'full', False): return f, q, J
             if prev is not None: J = J+1.6*(1-f@prev[0])+.8*(1-q@prev[1])
             i = J.argmin(); best = (f[i], q[i], dict(over=over[i], twist=ot[i], far=far[i], ins=ins[i], dev=dev[i], flex=flex[i], tw=tw[i], fa=fa[i])); w = (.16, .045)[min(it, 1)]
@@ -114,7 +154,7 @@ class Rig:
     def path(s, k, S, idx, loop):
         """候補を全コマ通してつなぎ、急に持ち替えない、無理の最も少ない並びを選ぶ"""
         mk = 'L' if s.side > 0 else 'R'; c = []
-        for i in idx: q = S[i]; s.ew = 1.1 if q['two'] > .3 else 3.; Cp, U, _ = s.base(q); d = nz(q['dir']); c.append(s.cands(k, U[k], q['grip'] if k == mk else q['grip']-d*s.gap, d, q['Rc'], Cp))
+        for i in idx: q = S[i]; s.ew = 1.1 if q['two'] > .3 else 3.; Cp, U, _ = s.base(q); g, d, _ = s.tgt(q, k); f, e, J = s.cands(k, U[k], g, d, q['Rc'], Cp); J = J+400*q['pin']*(1-f @ s.sword(q)[2]) if k == mk and q.get('pin', 0) > 0 else J; c.append((f, e, J))
         seq = list(range(len(c)))*(3 if loop else 1); cost = c[seq[0]][2]; back = []
         for a, b in zip(seq[:-1], seq[1:]): T = 26*(1-c[a][0] @ c[b][0].T)+12*(1-c[a][1] @ c[b][1].T)+cost[:, None]; j = T.argmin(0); back.append(j); cost = T[j, np.arange(len(j))]+c[b][2]
         j = cost.argmin(); o = [j]
@@ -153,27 +193,44 @@ class Rig:
         """止まった姿勢の持ち方を、落ち着くまで直しておく"""
         S = [dict(p) for _ in range(3)]; s.bake(S, False, 1., 12); return {k: v for k, v in S[1].items() if k[:2] not in ('hv', 'el')}
 
+    def shoulders(s, S, mode):
+        """空いた腕の肩のひねりを、人の可動域（60度）に収める。直した所は前後となじませる"""
+        from scipy.ndimage import gaussian_filter1d as gs, maximum_filter1d as mx
+        for k in 'LR':
+            r = nz(s.j['Forearm'+k]-s.j['UpperArm'+k]); h = nz(np.cross(r, s.j['Hand'+k]-s.j['Forearm'+k])); o, c, w = [], [], []
+            for q in S:
+                m, a = nz(q['u'+k]), nz(q['a'+k]); C = q['Rc']; hs = nz(swing(C @ r, m, C @ h)); n = np.cross(m, a); t = np.arctan2(np.cross(hs, n)@m, hs@n) if np.linalg.norm(n) > .02 else 0.; x = np.clip(t, -1.05, 1.05)-t; b = axis(m, x) @ a
+                if abs(t) > 2.: b = nz(m+.45*nz(np.cross(hs, m)))      # 肘が逆に折れている所は、軽く曲げた自然な形へ
+                o.append(a); c.append(C.T @ b); w.append(min(1, abs(x)/.25)*(s.tgt(q, k)[2] < .99))
+            if max(w) <= 0: continue
+            w = gs(mx(A(w), 7, mode=mode), 2., mode=mode); c = gs(A(c), 3., axis=0, mode=mode)
+            for q, a, b, e in zip(S, o, c, w): q['a'+k] = nz(mixv(a, q['Rc'] @ nz(b), min(1, e)))
+
     def bake(s, S, loop=False, sig=1.3, rounds=9):
         """動き全体を通して、武器の位置と向きを人の可動域に収め、手首と肘の向きを姿勢に書き込む"""
         from scipy.ndimage import gaussian_filter1d as gs
         mode = 'wrap' if loop else 'nearest'; mk = 'L' if s.side > 0 else 'R'; n = len(S); ln = 385 if s.who == 'hero' else 440; w_ = max(sig, 1.6)
+        s.shoulders(S, mode); free = A([1-q.get('pin', 0.) for q in S]); fr = np.sqrt(np.clip(free, 0, 1))*(free > .001)      # 鞘にある間の刀は動かさない
         for r in range(rounds):
-            dG = A([s.push(q)-q['grip'] for q in S]); dG = gs(dG, w_, axis=0, mode=mode)
+            for q in S:
+                if q.get('pin', 0) > .999: q['grip'], q['dir'], _ = s.sword(q)
+            dG = A([(s.push(q)-q['grip'])*a if a > 0 else np.zeros(3) for q, a in zip(S, fr)]); dG = gs(dG, w_, axis=0, mode=mode)*(fr > 0)[:, None]
             for q, a in zip(S, dG): q['grip'] = q['grip']+a; q['dir'] = nz(q['dir'])
             rot = np.zeros((n, 3)); mv = np.zeros((n, 3)); worst = 0
             for k in 'LR':
-                idx = [i for i in range(n) if k == mk or S[i]['two'] > .02]
+                idx = [i for i in range(n) if s.tgt(S[i], k)[2] > .004]
                 if not idx: continue
                 runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1)
                 for run in runs:
                     f, el = s.path(k, S, run, loop and len(run) == n); m_ = mode if len(run) == n else 'nearest'; f, el = gs(f, sig, axis=0, mode=m_), gs(el, sig, axis=0, mode=m_)
                     for i, a, b in zip(run, f, el):
-                        q = S[i]; q['hv'+k], q['el'+k] = nz(a), nz(b); _, U, _ = s.base(q); d = q['dir']; v = s.measure(k, U[k], q['grip'] if k == mk else q['grip']-d*s.gap, d, q['hv'+k], q['el'+k]); w = 1. if k == mk else .8*(q['two'] > .6)
+                        q = S[i]; pin = q.get('pin', 0) if k == mk else 0; q['hv'+k], q['el'+k] = nz(mixv(a, s.sword(q)[2], pin) if pin > 0 else a), nz(b); _, U, _ = s.base(q); g, d, _ = s.tgt(q, k); v = s.measure(k, U[k], g, d, q['hv'+k], q['el'+k]); w = fr[i]*(1. if k == mk else .8*(q['two'] > .6 and q.get('lw', 0) <= 0))
                         x = max(v['dev']-37, 0)+min(v['dev']+34, 0); t = np.sign(v['tw'])*max(abs(v['tw'])-94, 0); rot[i] += w*(nz(np.cross(v['fa'], d))*np.radians(x)-v['fa']*np.radians(t)*.7); mv[i] += v['pull']*w*.5; worst = max(worst, abs(x)*w, abs(t)*w)
             for i, q in enumerate(S):      # 先端を地面に埋めない
                 z = q['grip'][2]+q['dir'][2]*ln
-                if z < 9: a = np.arcsin(np.clip((9-q['grip'][2])/ln, -1, 1))-np.arcsin(np.clip(q['dir'][2], -1, 1)); rot[i] += nz(np.cross(q['dir'], Z3))*min(a, .6)*1.3; worst = max(worst, 9-z)
+                if z < 9 and fr[i] > 0: a = np.arcsin(np.clip((9-q['grip'][2])/ln, -1, 1))-np.arcsin(np.clip(q['dir'][2], -1, 1)); rot[i] += nz(np.cross(q['dir'], Z3))*min(a, .6)*1.3; worst = max(worst, 9-z)
             if worst < 2 or r == rounds-1: break
             rot, mv = gs(rot, w_, axis=0, mode=mode), gs(mv, w_, axis=0, mode=mode)
+            rot, mv = rot*(fr > 0)[:, None], mv*(fr > 0)[:, None]
             for q, a, b in zip(S, rot, mv): t = np.linalg.norm(a); q['dir'] = nz(axis(a/(t+1e-9), min(t, .5)) @ q['dir']); q['grip'] = q['grip']+b
         return S
