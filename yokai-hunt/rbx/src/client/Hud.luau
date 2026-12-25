@@ -347,13 +347,25 @@ if touch then
 			elseif name == "attack" then task.delay(0.16, function() if fingers[i] == f and not f.look and not f.sent then f.sent = true; Hud.press.attack(true) end end) end
 		end)
 	end
+	local pinch: number? = nil
 	UIS.TouchStarted:Connect(function(i, used)
 		if used or fingers[i] or i.Position.X < cam.ViewportSize.X * 0.4 then return end
 		fingers[i] = { look = true, p = i.Position }
+		pinch = nil
 	end)
 	UIS.TouchMoved:Connect(function(i)
 		local f = fingers[i]
 		if not f then return end
+		local other: any, oi: any = nil, nil
+		if f.look and not f.b then for j, g in fingers do if j ~= i and g.look and not g.b then other, oi = g, j end end end
+		if other then -- 何も無い所を二本の指で：寄る・引く（その間は見回さない）
+			f.last = i.Position
+			local gap = (i.Position - (other.last or other.p)).Magnitude
+			if pinch and Hud.zoom and math.abs(gap - pinch) < cam.ViewportSize.Y * 0.3 then Hud.zoom((pinch - gap) / cam.ViewportSize.Y * 2.6) end
+			pinch = gap
+			return
+		end
+		pinch = nil
 		if not f.look and not f.now and not (f.sent and f.b.name == "attack") and (i.Position - f.p).Magnitude > 11 then f.look = true; f.b.down(false) end
 		local d = i.Position - (f.last or f.p)
 		f.last = i.Position

@@ -271,6 +271,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local G = env.require(shared.Glyph).m.map; local miss = {}
 	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
 	ok("字がすべて焼いてある", next(miss) == nil, next(miss) or "")
+	do -- 寄り引き：寄り切ると一人称、引くと戻る
+		local Z = env.require(clientDir.Zoom); local cam = env.workspace.CurrentCamera
+		local function gap() return (cam.CFrame.Position - root().Position - V.new(0, 2.1, 0)).Magnitude end
+		tick(1); local a = gap(); for _ = 1, 8 do env.require(clientDir.Hud).zoom(-0.14) end; tick(1.5); local b = gap(); ok("寄り切ると一人称", Z.first and b < 0.2)
+		for _ = 1, 3 do Z.add(0.14) end; tick(1.5); local c = gap(); for _ = 1, 20 do Z.add(0.14) end; tick(1.5); print("距離", a, b, c, gap()); ok("引くと戻る", not Z.first and c > 3 and gap() >= c); Z.want = 1
+	end
 	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
 		key("B"); ok("図鑑が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2); key("Two"); key("B"); ok("図鑑が閉じる", not Hud.choosing())
@@ -416,7 +422,7 @@ if process.args[5] == "touch" then
 	end
 	-- 使っている字が、すべて焼いてあるか
 	local G = env.require(shared.Glyph).m.map; local miss = {}
-	for _, f in { "Hud", "Main.client", "Village", "Book", "Movie" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end end
+	for _, f in { "Hud", "Main.client", "Village", "Book", "Movie", "Zoom" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end end
 	local m = {}; for ch in miss do table.insert(m, ch) end; print("焼いていない字", #m, table.concat(m, "")); if #m > 0 then errors += 1 end
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査

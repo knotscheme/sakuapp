@@ -16,6 +16,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
 	Book.tab(true, 10)
+	local Zoom = require(script.Parent:WaitForChild("Zoom"))
+	Hud.zoom = Zoom.add
 	local function root(): (BasePart?, Humanoid?)
 		local c = me.Character
 		return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?, c and c:FindFirstChildOfClass("Humanoid")
@@ -269,12 +271,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
 		local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 		local head = r.Position + Vector3.new(0, 2.1, 0)
-		local want = head + rot * Vector3.new(1.9, 1.2, 11)
+		local z = Zoom.step(dt)
+		local side = math.min(1, z)
+		local want = head + rot * Vector3.new(1.9 * side, 1.2 * side, 11 * z)
 		local ray = workspace:Raycast(head, want - head, rayP)
 		if ray and ray.Instance.Name ~= "Block" then want = head + (ray.Position - head) * 0.92 end
 		if want.Y < 0.8 then want = Vector3.new(want.X, 0.8, want.Z) end
 		if ray and camPos and ((camPos :: Vector3) - head).Magnitude > (want - head).Magnitude + 0.5 then camPos = want end -- 壁の裏に取り残されない
-		camPos = camPos and (camPos :: Vector3).Magnitude < 1e5 and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
+		if ray and Zoom.first then want = head end
+		Zoom.body(actors[me] and actors[me].p.model)
+		camPos = camPos and not Zoom.first and (camPos :: Vector3).Magnitude < 1e5 and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 		cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 66
 		cam.CFrame = CFrame.lookAt(camPos :: Vector3, want + rot.LookVector * 20)
 		if UIS.MouseEnabled and not Hud.touch then

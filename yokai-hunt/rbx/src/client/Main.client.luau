@@ -34,6 +34,8 @@ while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / 
 Hud.loading(0.97, "霧の中へ……")
 require(script.Parent:WaitForChild("Type")).report = function(s: string) Act:FireServer("img", s) end
 Hud.speak = function(n) Fx.voice(n) end
+local Zoom = require(script.Parent:WaitForChild("Zoom"))
+Hud.zoom = Zoom.add
 local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
@@ -914,7 +916,9 @@ local function camera(r: BasePart, dt: number)
 	local show = st.mode == "act" and st.name == "ougi"
 	local head = r.Position + Vector3.new(0, 2.1, 0)
 	local back = aim and 13.5 or 11
-	local want = head + rot * Vector3.new(aim and 2.6 or 1.9, 1.2, back)
+	local z = Zoom.step(dt, show or ph == "intro" or ph == "win" or st.mode == "down")
+	local side = math.min(1, z)
+	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
 		head = st.ouC + Vector3.new(0, (foe and 1.4 or 2.2) * M, 0)
 		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < C.ougi.at[9] - 0.5 and 15 or 18) + Vector3.new(0, 1.5, 0)
@@ -923,10 +927,12 @@ local function camera(r: BasePart, dt: number)
 	local ray = workspace:Raycast(head, want - head, rayP)
 	if ray and ray.Instance.Name ~= "Block" and ray.Instance.Name ~= "Stump" then want = head + (ray.Position - head) * 0.92 end
 	if want.Y < 0.8 then want = Vector3.new(want.X, 0.8, want.Z) end
-	camPos = camPos and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
-	local look = aim and head:Lerp(chest, 0.45) + rot.RightVector * 1.0 or want + rot.LookVector * 20
+	if ray and Zoom.first then want = head end
+	camPos = camPos and not Zoom.first and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
+	local look = aim and (Zoom.first and chest or head:Lerp(chest, 0.45) + rot.RightVector * 1.0) or want + rot.LookVector * 20
 	if show then look = head - Vector3.new(0, 1.5, 0) end
-	camLook = camLook and (aim or show) and (camLook :: Vector3):Lerp(look, 1 - math.exp(-dt * 10)) or look
+	camLook = camLook and (aim and not Zoom.first or show) and (camLook :: Vector3):Lerp(look, 1 - math.exp(-dt * 10)) or look
+	Zoom.body(actors[me] and actors[me].puppet.model)
 	Fx.shake = math.max(0, Fx.shake - dt * 3.2)
 	local s, t = Fx.shake * Fx.shake, os.clock() * 31
 	local sh = CFrame.Angles(math.noise(t, 1) * 0.055 * s, math.noise(t, 2) * 0.055 * s, math.noise(t, 3) * 0.04 * s)
