@@ -29,7 +29,7 @@ def load(im, m, e=4):
     m = ndi.binary_erosion(m, iterations=e); i = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); return im[tuple(i)].astype(np.float32)
 
 
-fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); OFF = 420 if n == 'kamaitachi' else 0; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n == 'kamaitachi' else 1000
+fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n == 'kamaitachi' else 1000
 for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
     im = load(S[k], S['m_'+k]); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
@@ -39,7 +39,10 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
     if n == 'katashiro' and v in ('left', 'right'): w = np.where((np.array(names)[ido] == 'Body') & (pos[:, 2] > 400) & (pos[:, 2] < 800), w*.0005, w)       # 横の絵は袖で隠れている
     if n == 'gaki' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; b_ = np.array(names)[ido] == 'Body'; arm = b_ & (pos[:, 2] > 300) & (pos[:, 2] < 720) & (q > 215) & (q < 435) | b_ & (pos[:, 2] > 430) & (pos[:, 2] < 640) & (pos[:, 0] > 25); w = np.where(arm, w*.0005, w)
     if n == 'karakasa' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; arm = np.isin(np.array(names)[ido], ('Shade', 'Ribs')) & (pos[:, 2] < 760) & (q > 150) & (q < 330); w = np.where(arm, w*.0005, w)
-    x, y = fn(pos); acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
+    x, y = fn(pos)
+    if n == 'kamaitachi' and v in ('left', 'right'):      # 背中の上：横の絵を、背骨から左右へ巻き付けて写す（真横から写すと縞になる）
+        up = np.clip((nor[:, 2]-.35)/.3, 0, 1)*(nmz_ == 'Body')*(pos[:, 1] > -300)*(pos[:, 2] > 330); mine = (pos[:, 0] >= 0) == (v == 'left'); y = y+up*np.maximum(62-np.abs(pos[:, 0]), 0)*.9; w = np.where(up > 0, np.where(mine, np.maximum(w, up*.6), w*(1-up)), w)
+    acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
 col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .012
 for q in range(len(names)):      # 見えない所は、同じ部品の近い面から借りる
     k = ido == q; gi = np.flatnonzero(k & good); bad = np.flatnonzero(k & ~good)
@@ -49,7 +52,7 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
 nmz = np.array(names)[ido]
 if n == 'karakasa':
     from mob_shape import A
-    ins = (nmz == 'Shade') & (((nor[:, :2]*(pos[:, :2]-[0, 4])).sum(1)) < 0); lum = col.mean(1, keepdims=True); col = np.where(ins[:, None], np.array([38, 46, 74])*(.55+.45*lum/90), col); k = nmz == 'Ribs'; col[k] = np.array([74, 104, 134])*(.82+.08*np.sin(pos[k, 2]*.05+pos[k, 0])[:, None])      # 傘の裏は暗い油紙、骨は竹
+    ins = (nmz == 'Shade') & (((nor[:, :2]*(pos[:, :2]-[0, 4])).sum(1)) < 0); lum = col.mean(1, keepdims=True); col = np.where(ins[:, None], np.array([38, 46, 74])*(.55+.45*lum/90), col); k = nmz == 'Shaft'; col[k] = np.array([60, 82, 104])*(.8+.2*np.sin(pos[k, 0]*.5+pos[k, 2]*.013))[:, None]; k = nmz == 'Ribs'; col[k] = np.array([74, 104, 134])*(.82+.08*np.sin(pos[k, 2]*.05+pos[k, 0])[:, None])      # 傘の裏は暗い油紙、骨は竹
     k = nmz == 'Eye'; r = np.hypot(pos[k, 0], pos[k, 2]-706); fr = pos[k, 1] < -92; e = np.clip(1-r/37, 0, 1)[:, None]; base = np.array([196, 200, 200])*(.62+.38*e); ir = np.array([150, 148, 140])*(.9+.08*np.sin(np.arctan2(pos[k, 2]-706, pos[k, 0])*31))[:, None]; m = np.clip((19-r)/2, 0, 1)[:, None]; pu = np.clip((7-r)/2, 0, 1)[:, None]; q = base*(1-m)+ir*m; q = q*(1-pu)+np.array([92, 88, 84])*pu; col[k] = np.where(fr[:, None], q, [120, 124, 150])
 if n == 'gaki':      # 腰の椀の後ろの布は、反対側の布を写す
     b_ = nmz == 'Body'; k = b_ & (pos[:, 0] > 66) & (pos[:, 2] > 318) & (pos[:, 2] < 474); gi = np.flatnonzero(b_ & (pos[:, 0] < -40) & (pos[:, 2] > 300) & (pos[:, 2] < 490)); dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[k]*[-1, 1, 1], nor[k]*[-14, 14, 14]], k=1, workers=1); col[k] = col[gi][ii]

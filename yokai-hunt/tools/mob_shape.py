@@ -144,6 +144,10 @@ def karakasa(d, h=2.):
     s = Field((-66, -80, 910), (66, 60, 1030), h); s.path([(0, -10, 930), (0, -12, 1012)], (20, 21), 3); s.ell((0, -12, 1008), (24, 24, 14), 3, mir=False); s.loft([(0, -8, 928, 53, 52), (0, -10, 960, 40, 40), (0, -12, 992, 22, 22)], 3, jag=30, fold=7, nf=8, seed=2)
     for z in (985, 993): s.path([(25*np.cos(t), -12+25*np.sin(t), z) for t in np.linspace(0, 2*np.pi, 18)], 4, 2)
     out.append(('Cap', s, .07))
+    # 芯棒と、腕を縛り付けた横木
+    s = Field((-125, -40, 480), (125, 50, 960), h); s.cap((0, 6, 492), (0, -6, 950), 12, 11, 2, mir=False); s.path([(-112, 8, 728), (0, 2, 722), (112, 8, 728)], 9, 3); s.ell((0, 3, 722), (20, 20, 18), 5, mir=False)
+    for q_ in range(4): s.path([(19*np.cos(t), 3+19*np.sin(t), 712+q_*7+5*np.cos(t+q_)) for t in np.linspace(0, 2*np.pi, 16)], 3.4, 2)
+    out.append(('Shaft', s, .06))
     # まぶた：破れた紙の奥の肉
     s = Field((-95, -145, 600), (95, -60, 830), h); s.ell((0, -84, 706), (72, 38, 60), 5, mir=False)
     for q_, r in ((0, 7), (1, 6)):
@@ -151,7 +155,7 @@ def karakasa(d, h=2.):
     s.path([(-88, -86, 698), (-56, -106, 700)], (4, 10), 5); s.path([(88, -86, 698), (56, -106, 700)], (4, 10), 5); s.path([(0, -100, 660), (0, -112, 622)], (14, 5), 6); s.path([(0, -84, 760), (0, -72, 806)], (13, 5), 6)
     s.ell((0, -100, 706), (40, 40, 38), 3, mir=False, sub=True); out.append(('Lid', s, .11)); s = Field((-45, -140, 660), (45, -50, 752), h); s.ell((0, -92, 706), (37, 37, 37), 1, mir=False); out.append(('Eye', s, .035))
     # 一本足と高下駄
-    s = Field((-55.3, -125.4, -4.3), (55, 65, 620), h); C = s.cap; C((0, 8, 600), (0, 8, 400), 12, 13, 2); s.path([(0, 10, 400), (-2, 12, 262), (0, 14, 130), (0, 16, 92)], (14, 15, 14, 17), 5); s.ell((0, 26, 76), (20, 22, 20), 8, mir=False); s.ell((14, 14, 108), (9, 10, 10), 6)
+    s = Field((-55.3, -125.4, -4.3), (55, 65, 620), h); C = s.cap; C((0, 8, 505), (0, 8, 400), 12, 13, 2); s.path([(0, 10, 400), (-2, 12, 262), (0, 14, 130), (0, 16, 92)], (14, 15, 14, 17), 5); s.ell((0, 26, 76), (20, 22, 20), 8, mir=False); s.ell((14, 14, 108), (9, 10, 10), 6)
     s.path([(0, 12, 84), (0, -34, 76), (0, -68, 66)], (19, 21, 14), 8)
     for i, x in enumerate((20, 5, -8, -19, -28)): s.path([(x*.7, -54, 68), (x, -82+i*5, 65), (x, -94+i*7, 62)], (10, 9 if i else 11, 6 if i else 8), 3)
     s.path([(-23, 0, 68), (-19, -34, 88), (3, -70, 80), (19, -34, 89), (24, 0, 68)], 4.5, 3)
@@ -169,7 +173,7 @@ def karakasa(d, h=2.):
     return out
 
 
-def fur(s, g, amp=4.5):
+def fur(s, g, amp=1.8):
     q = g.normal(size=tuple(s.n//2+1)).astype(np.float32); q = ndi.gaussian_filter(q, (1.5, 5.5, 2.2)); q = q/q.std(); z = [np.arange(k)/2 for k in s.n]; Z = s.lo[2]+s.h*np.arange(s.n[2]); y = s.lo[1]+s.h*np.arange(s.n[1])
     sh = (np.arange(s.n[2])[None]*.16)      # 下へ行くほど後ろへ流す
     G = np.meshgrid(*z, indexing='ij', sparse=True); w = np.clip((Z-55)/60, 0, 1)[None, None]*np.clip((y+395)/90, .12, 1)[None, :, None]; o = ndi.map_coordinates(q, np.broadcast_arrays(G[0], G[1]+sh[None], G[2]), order=1, mode='wrap'); s.f = (s.f+amp*w*np.maximum(o, -1.4)).astype(np.float32)
@@ -193,7 +197,7 @@ def kamaitachi(d, h=2.5):
     # 毛並み：後ろへ流れる細かな凹凸。輪郭のほつれは三面図から
     s.f -= 5; trim(s, n, d, ('front',), 5., 9); trim(s, n, d, ('side',), 1., 2.5); fur(s, g)
     # 尾
-    T = [(770, 330), (812, 262), (838, 190), (868, 120), (925, 72), (1000, 52), (1086, 24)]; s.path([(0, y_(u), z) for u, z in T], (56, 48, 40, 37, 35, 32, 6), 16)
+    T = [(770, 330), (812, 262), (838, 190), (868, 120), (925, 72), (1000, 52), (1086, 24)]; s.path([(0, y_(u), z) for u, z in T], (56, 44, 36, 36, 35, 32, 6), 4)
     for i in range(110): q = g.uniform(.1, .97)*(len(T)-1); k = min(int(q), len(T)-2); u, z = A(T[k])*(1-q+k)+A(T[k+1])*(q-k); D = A(T[k+1])-A(T[k]); D = D/np.hypot(*D); a = g.uniform(0, 6.28); r = np.interp(q, range(7), (50, 45, 37, 34, 32, 28, 4)); o = A([r*np.sin(a), 0, 0])+np.cos(a)*r*A([0, D[1], -D[0]]); b = A([0, y_(u), z])+o*.9; L = g.uniform(24, 46); s.path([b, b+A([0, *D])*L*.6+o*.14, b+A([0, *D])*L+o*.10], (9, 7, 1.5), 9)
     for q in (1.3, 1.65, 2.0, 2.35, 4.2, 4.55, 4.9):      # 赤い紐
         k = int(q); u, z = A(T[k])*(1-q+k)+A(T[k+1])*(q-k); D = A(T[k+1])-A(T[k]); D = D/np.hypot(*D); r = np.interp(q, range(7), (56, 49, 41, 38, 36, 33, 6))+1; s.path([(r*np.cos(t), y_(u)+D[1]*r*np.sin(t)+D[0]*9*np.cos(t), z-D[0]*r*np.sin(t)+D[1]*9*np.cos(t)) for t in np.linspace(0, 2*np.pi, 20)], 4.5, 2)
