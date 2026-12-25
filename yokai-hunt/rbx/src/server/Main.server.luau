@@ -718,7 +718,7 @@ function setPhase(ph: string)
 			Fx:FireAllClients("result", { sec = fightSec, list = list })
 			leaving = {}
 			State:SetAttribute("Leave", 0)
-			State:SetAttribute("LeaveAt", clock() + 100)
+			State:SetAttribute("LeaveAt", clock() + 150)
 		end
 		task.spawn(function()
 			if ph == "lose" then task.wait(7) else -- 皆が「帰る」を押すか、時間が来るまで待つ

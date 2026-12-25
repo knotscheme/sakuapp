@@ -8,6 +8,7 @@ local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
 Stage.ids = { "yakusoku", "iginashi", "futarizen" }
 Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" } }
+Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
 Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ" }
 Stage.boss = { "oni", "tengu", "ushioni" }
 Stage.soul = { "弥助", "円慶", "小夜" }

@@ -45,6 +45,12 @@ L = {
  'rokurota5': (11, 'さめたほうを捨てる時、いつも謝ってた。だれにかは、わからずに。', .88, -.09, .75, 'near'),
  'rokurota6': (11, '打つぞ。……離れてろ。煙が、目にはいる。', .86, -.09, .8, 'near'),
  'rokurota7': (41, '……さよ、か。', .76, -.08, .8, 'near'),
+ # 章の終わりの、引きの場面
+ 'yasuke6': (41, '……おまえも、……呼ばれなかったのか。', .74, -.06, 1.0, 'half'),
+ 'nanashi9': (52, '……いま、だれか。', .82, -.05, .7, 'cloth'),
+ 'nanashi10': (52, 'だれかが、先に来ている。', .84, -.05, .7, 'cloth'),
+ 'sayo6': (108, '……よっつ、……やしろで、手をあわす。', .72, 0, .9, 'ghost'),
+ 'sayo7': (108, 'わたしのつぎは、……だれ？', .78, 0, 1.0, 'ghost'),
  'nanashi8': (52, 'さよは、あんたの娘だ。', .84, -.05, .7, 'cloth'),
 }
 def post(p, d=None): return O.open(urllib.request.Request(VV+p, data=json.dumps(d).encode() if d is not None else b'', headers={'Content-Type': 'application/json'}, method='POST')).read()

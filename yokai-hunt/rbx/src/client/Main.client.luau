@@ -37,7 +37,7 @@ require(script.Parent:WaitForChild("Type")).report = function(s: string) Act:Fir
 Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
-local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
+local Movie, Book, After = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book")), require(script.Parent:WaitForChild("After")) :: any
 local Gear, Name = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name"))
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
@@ -272,6 +272,7 @@ Hud.press.lock = function(d) if d then lock = not lock end end
 local KEYS: { [any]: string } = { [Enum.KeyCode.F] = "parry", [Enum.KeyCode.E] = "musou", [Enum.KeyCode.ButtonB] = "musou", [Enum.KeyCode.Space] = "dodge", [Enum.KeyCode.R] = "drink", [Enum.KeyCode.ButtonX] = "attack", [Enum.KeyCode.ButtonY] = "heavy", [Enum.KeyCode.ButtonL1] = "parry", [Enum.KeyCode.ButtonA] = "dodge", [Enum.KeyCode.DPadUp] = "drink", [Enum.KeyCode.ButtonR3] = "lock", [Enum.KeyCode.T] = "lock" }
 UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA then used = false end
+	if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
 	if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
@@ -623,6 +624,7 @@ Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
 	for _, a in actors do table.insert(o, a.puppet.model) end
 	return o
 end
+After.hide = Movie.hide
 Book.stage = function() local r = root(); local p = r and r.Position or Vector3.zero; return CFrame.new(p.X, 0, p.Z) end
 Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7, 0) or nil) end
 State:GetAttributeChangedSignal("Step"):Connect(function()
@@ -645,7 +647,7 @@ local function onPhase()
 		st.seen, st.note, st.hint = {}, false, false
 		Note.reset()
 		if before == "win" then restoreOni() end
-		Result.close()
+		Result.close(); After.close()
 		Hud.haul, st.result = {}, nil
 		Hud.tip("")
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
@@ -657,7 +659,7 @@ local function onPhase()
 		judged = {}
 		st.purged = false
 		if before ~= "" and before ~= "loading" then restoreOni() end
-		Result.close()
+		Result.close(); After.close()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 1.6)
 		Hud.title("切り株の広場", "霧の奥から、鉄を引きずる音がする", 4.5)
 		Hud.tip(HELP)

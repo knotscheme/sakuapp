@@ -7,6 +7,7 @@ local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")) :: any, require
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")
 local me, img = Players.LocalPlayer, Assets.img :: any
+local After = require(script.Parent:WaitForChild("After")) :: any
 local Result = { go = nil :: (() -> ())? }
 local PAPER, INK, GOLD, RED, DIM = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 34, 26), Color3.fromRGB(158, 152, 140)
 local W, H = 690, 344
@@ -139,7 +140,8 @@ function Result.open(r: any, haul: { [string]: number })
 		if not alive() or not ready or sent then return end
 		sent = true
 		Fx.sound("bell", nil, 0.7); ink.ImageColor3 = INK
-		Act:FireServer("leave")
+		Result.close()
+		After.play(function() Act:FireServer("leave") end) -- 続きが気になる短い場面を見てから、帰る
 	end
 	go.Activated:Connect(function() (Result.go :: any)() end)
 	go.MouseEnter:Connect(function() goS.Scale = 1.04 end)
