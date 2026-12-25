@@ -54,14 +54,27 @@ def fix_hero(V, W, N):
 
 
 C = lambda **k: k
+EXT = tuple(n+q for n in ('Fingers', 'Fingers2', 'Thumb', 'FTwist') for q in 'LR')
 SK = {
- 'oni': dict(H=3.5/870, cut=415, fix=fix_oni, noauto=('Root', 'FingersL', 'FingersR'), bones=mk(
+ 'oni': dict(wrist=(140, 432, 272), H=3.5/870, cut=415, fix=fix_oni, noauto=('Root', *EXT), bones=mk(
     C(Root=(None, (0, 0, 0), (0, 0, 60)), Hips=('Root', (0, -2, 480), (0, -2, 560)), Spine=('Hips', (0, -2, 560), (0, 0, 650)), Chest=('Spine', (0, 0, 650), (0, -25, 750)), Neck=('Chest', (0, -25, 750), (0, -95, 790)), Head=('Neck', (0, -95, 790), (0, -125, 870))),
-    C(UpperArm=('Chest', (130, 4, 708), (160, 24, 556)), Forearm=('UpperArm', (160, 24, 556), (183, -4, 432)), Hand=('Forearm', (183, -4, 432), (185, -16, 356)), Fingers=('Hand', (185, -16, 356), (168, -22, 290)),
+    C(UpperArm=('Chest', (130, 4, 708), (160, 24, 556)), Forearm=('UpperArm', (160, 24, 556), (183, -4, 432)), Hand=('Forearm', (183, -4, 432), (185, -16, 356)), FTwist=('Forearm', (171, 10, 494), (183, -4, 432)), Fingers=('Hand', (185, -16, 356), (168, -22, 290)), Fingers2=('Fingers', (180, -16, 330), (168, -22, 290)), Thumb=('Hand', (170, -30, 400), (160, -40, 370)),
       Thigh=('Hips', (58, -2, 455), (78, -12, 288)), Shin=('Thigh', (78, -12, 288), (90, 6, 58)), Foot=('Shin', (90, 6, 58), (112, -90, 14))))),
- 'hero': dict(H=1.70/905, cut=440, fix=fix_hero, noauto=('Root', 'FingersL', 'FingersR', 'Cloth', 'Cloth2', 'Hair'), bones=mk(
+ 'hero': dict(wrist=(119, 440, 346), H=1.70/905, cut=440, fix=fix_hero, noauto=('Root', *EXT, 'Cloth', 'Cloth2', 'Hair'), bones=mk(
     C(Root=(None, (0, 0, 0), (0, 0, 60)), Hips=('Root', (0, -8, 485), (0, -8, 560)), Spine=('Hips', (0, -8, 560), (0, -4, 640)), Chest=('Spine', (0, -4, 640), (0, 0, 738)), Neck=('Chest', (0, 0, 738), (0, -12, 785)), Head=('Neck', (0, -12, 785), (0, -14, 905)),
       Cloth=('Head', (0, -80, 858), (0, -82, 800)), Cloth2=('Cloth', (0, -82, 800), (0, -86, 742)), Hair=('Head', (0, 42, 812), (-3, 66, 735))),
-    C(UpperArm=('Chest', (104, 8, 704), (135, 38, 565)), Forearm=('UpperArm', (135, 38, 565), (148, 30, 440)), Hand=('Forearm', (148, 30, 440), (151, 20, 402)), Fingers=('Hand', (151, 20, 402), (138, 14, 358)),
+    C(UpperArm=('Chest', (104, 8, 704), (135, 38, 565)), Forearm=('UpperArm', (135, 38, 565), (148, 30, 440)), Hand=('Forearm', (148, 30, 440), (151, 20, 402)), FTwist=('Forearm', (141, 34, 502), (148, 30, 440)), Fingers=('Hand', (151, 20, 402), (138, 14, 358)), Fingers2=('Fingers', (148, 20, 385), (138, 14, 358)), Thumb=('Hand', (140, 10, 420), (135, 0, 405)),
       Thigh=('Hips', (52, -8, 455), (74, -12, 262)), Shin=('Thigh', (74, -12, 262), (86, 8, 60)), Foot=('Shin', (86, 8, 60), (110, -86, 14))))),
 }
+
+
+def _hands():
+    """指の骨の位置を、彫った手に合わせる"""
+    import hand
+    for who, S in SK.items():
+        B = S['bones']; d = hand.dims(who); M, c = hand.rest(who, B); S['hand'] = (M, c, d); at = lambda p: c+M @ np.array(p, float); K, Q, T = [[*d[n], 0.] for n in 'KQT']
+        for n, p, a, b in (('Fingers', 'Hand', K, Q), ('Fingers2', 'Fingers', Q, T), ('Thumb', 'Hand', d['th'][0]*.4+d['th'][1]*.6, d['th'][3])):
+            for q, m in (('L', 1), ('R', -1)): B[n+q] = (p+q, tuple(at(a)*[m, 1, 1]), tuple(at(b)*[m, 1, 1]))
+
+
+_hands()

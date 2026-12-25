@@ -1,20 +1,40 @@
-"""動きの検査：接地した足の滑り、めり込み、武器と手のずれ、急な飛び、輪のつなぎ目、膝の伸びすぎ"""
+"""動きの検査。足：滑り・めり込み。手：柄から離れていないか、手首・ひねり・肘の可動域、胴への埋まり。全体：急な飛び、輪のつなぎ目、骨の長さ、武器と地面。
+python tools/test_anim.py [hero|oni]"""
+import os; os.environ.setdefault('OMP_NUM_THREADS', '1')
 from motion import *
-bad = 0
-for who in ('hero', 'oni'):
-    R = Rig(who); cm = SK[who]['H']*100; big = SK[who]['H']/(1.7/905)
+from concurrent.futures import ProcessPoolExecutor
+
+
+def check(who):
+    R = Rig(who); H = SK[who]['H']; cm = H*100; big = H/(1.7/905); out = []; bad = 0; mk = 'L' if R.side > 0 else 'R'
     for n, (S, lp, v) in ALL[who]().items():
-        Q = [R.solve(p) for p in S]; J = np.array([[P[b] for b in R.names] for _, P in Q]); slip = pen = lh = wp = 0; tip = []
-        for i, ((D, P), p) in enumerate(zip(Q, S)):
-            h = 'HandR' if who == 'hero' else 'HandL'; sg = R.side; g = P[h]+D[h] @ A([-sg*R.grip[1], 0, -R.grip[0]]); d = D[h] @ A([0, -1., 0]); tip.append(g+d*(370 if who == 'hero' else 420)); wp = max(wp, -tip[-1][2])
+        Q = []; m = dict.fromkeys(('滑り', 'めり込み', '柄ずれ', '手首', 'ひねり', '肘', '膝', '骨', '埋まり', '武器地面', '急変', 'つなぎ目', '武器揺れ'), 0.); Js = []; ds = []
+        for i, p in enumerate(S):
+            D, P = R.solve(p); Q.append((D, P)); Js.append([P[b] for b in R.names if not b.startswith(('Cloth', 'Hair'))]); ds.append(R.d); up = lambda k, x: m.__setitem__(k, max(m[k], float(x)))
             for b in R.names: assert abs(np.linalg.det(D[b])-1) < 1e-5 and np.isfinite(P[b]).all(), (n, b)
-            if p['two'] > .99: q = P['HandL']+D['HandL'] @ A([-R.grip[1], 0, -R.grip[0]]) if who == 'hero' else g; e = q-g; lh = max(lh, np.linalg.norm(e-d*(e@d)))
             for k in 'LR':
-                t = P['Foot'+k]+D['Foot'+k] @ (A(R.B['Foot'+k][2])-R.j['Foot'+k]); pen = max(pen, 9-t[2])
-                if i:      # 爪先が地面にある間に動いた量（1コマ）
-                    D0, P0 = Q[i-1]; t0 = P0['Foot'+k]+D0['Foot'+k] @ (A(R.B['Foot'+k][2])-R.j['Foot'+k])
-                    if max(t[2], t0[2]) < 17 and max(P['Foot'+k][2], P0['Foot'+k][2]) < R.j['Foot'+k][2]+6: slip = max(slip, min(np.linalg.norm((t-t0)[:2]-[0, v/FPS]), np.linalg.norm((P['Foot'+k]-P0['Foot'+k])[:2]-[0, v/FPS])))      # 踵か爪先を軸にした回転は滑りに数えない
-        ex = [i for i, b in enumerate(R.names) if not b.startswith(('Cloth', 'Hair'))]; jump = np.linalg.norm(np.diff(J[:, ex], axis=0), axis=2).max(); acc = np.linalg.norm(np.diff(J[:, ex], 2, axis=0), axis=2).max() if len(J) > 2 else 0; seam = np.linalg.norm(J[0, ex]-J[-1, ex], axis=1).max() if lp else 0
-        m = [x*cm for x in (slip, pen, lh, wp, jump, seam, acc)]; ng = m[0] > 3*big or m[1] > 2 or m[2] > 2 or m[3] > 6*big or m[6] > 30*big**.9 or (lp and seam > jump*1.8+2); bad += ng
-        print(f'{who:5}{n:11}{len(S):4}コマ 接地足の滑り{m[0]:5.1f} めり込み{m[1]:5.1f} 左手{m[2]:5.1f} 武器の地面{m[3]:6.1f} 最大移動{m[4]:5.1f} 急変{m[6]:5.1f} つなぎ目{m[5]:5.1f}cm 進む速さ{v*cm/100:4.1f}m/s', '★' if ng else '')
-print('要修正', bad)
+                t = lambda D, P: P['Foot'+k]+D['Foot'+k] @ (A(R.B['Foot'+k][2])-R.j['Foot'+k]); up('めり込み', (9-t(D, P)[2])*cm)
+                if i:
+                    D0, P0 = Q[i-1]
+                    if max(t(D, P)[2], t(D0, P0)[2]) < 17 and max(P['Foot'+k][2], P0['Foot'+k][2]) < R.j['Foot'+k][2]+6: up('滑り', min(np.linalg.norm((a-b)[:2]-[0, v/FPS]) for a, b in ((t(D, P), t(D0, P0)), (P['Foot'+k], P0['Foot'+k])))*cm)
+                for a, b, c in (('UpperArm', 'Forearm', 'Hand'), ('Thigh', 'Shin', 'Foot')):
+                    l1, l2 = R.len[a+k]; x, y = P[b+k]-P[a+k], P[c+k]-P[b+k]; up('骨', max(abs(np.linalg.norm(x)-l1), abs(np.linalg.norm(y)-l2))*cm); an = np.degrees(np.arccos(np.clip(nz(x)@nz(y), -1, 1))); up('肘' if a == 'UpperArm' else '膝', an)
+                if k == mk or p['two'] > .99:
+                    M, c, d = SK[who]['hand']; sg = 1 if k == 'L' else -1; g = P['Hand'+k]+D['Hand'+k] @ (R.M[k] @ -R.wl); e = g-(R.G if k == mk else R.G-R.d*R.gap); up('柄ずれ', np.linalg.norm(e-R.d*(e@R.d))*cm); up('柄ずれ', np.linalg.norm(D['Hand'+k] @ R.M[k][:, 2]-R.d)*10)
+                    fa = nz(P['Hand'+k]-P['Forearm'+k]); X_ = D['Hand'+k] @ R.M[k]; fx = np.degrees(np.arctan2(fa@X_[:, 0], fa@X_[:, 1])); dv = np.degrees(np.arcsin(np.clip(fa@X_[:, 2], -1, 1)))-29; up('手首', max(abs(fx)-62, dv-42, -dv-40, 0))
+                    n_ = np.cross(P['Forearm'+k]-P['UpperArm'+k], fa); 
+                    if np.linalg.norm(n_) > .35*R.len['UpperArm'+k][0]: n_ = nz(n_)*sg; pp = X_[:, 0]-fa*(X_[:, 0]@fa); up('ひねり', max(abs(np.degrees(np.arctan2(np.cross(n_, pp)@fa, n_@pp)))-105, 0))
+                    C, _, H_ = R.base(p); u = nz(C-H_); c0 = H_+u*np.clip((g-H_)@u, -60, 260); l = (g-c0) @ p['Rc']; 
+                    if -60 < (g-H_)@u < 235: up('埋まり', max(1-np.hypot(l[0]/R.body[0], l[1]/R.body[1]), 0)*R.body[1]*cm)
+            up('武器地面', -(R.G+R.d*(345 if who == 'hero' else 425))[2]*cm)
+        Js = np.array(Js); m['急変'] = np.linalg.norm(np.diff(Js, 2, axis=0), axis=2).max()*cm; m['つなぎ目'] = np.linalg.norm(Js[0]-Js[-1], axis=1).max()*cm if lp else 0
+        if lp and not v: m['武器揺れ'] = np.degrees(np.arccos(np.clip(np.array(ds)@nz(np.mean(ds, 0)), -1, 1))).max()
+        lim = dict(滑り=3*big, めり込み=2, 柄ずれ=.6, 手首=0.5, ひねり=0.5, 肘=150, 膝=152, 骨=.5, 埋まり=5*big, 武器地面=6*big, 急変=30*big**.9, つなぎ目=np.linalg.norm(np.diff(Js, axis=0), axis=2).max()*cm*1.8+2, 武器揺れ=8); ng = [k for k in m if m[k] > lim[k]]; bad += len(ng) > 0
+        out.append(f'{who:5}{n:11}{len(S):4} '+' '.join(f'{k}{x:.1f}' for k, x in m.items())+(' ★'+','.join(ng) if ng else ''))
+    return out+[f'{who} 要修正 {bad}']
+
+
+if __name__ == '__main__':
+    w = [a for a in sys.argv[1:] if a in ALL] or list(ALL)
+    with ProcessPoolExecutor(2) as ex:
+        for r in ex.map(check, w): print('\n'.join(r))

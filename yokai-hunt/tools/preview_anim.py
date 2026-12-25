@@ -12,6 +12,7 @@ R = Rig(who); d = np.load(f'{WK}/{who}_rig.npz'); P, F, U, Wt = d['P'].astype(fl
 N0 = normals(P, F)
 key = np.unique(np.round(P, 1), axis=0, return_inverse=True)[1].ravel(); acc = np.zeros((key.max()+1, 3)); np.add.at(acc, key, N0); N0 = acc[key]; N0 /= np.linalg.norm(N0, axis=1, keepdims=True)+1e-9
 tex = cv2.imread(f'{ROOT}/art/tex/{who}_color.jpg').astype(np.float32); nmap = (cv2.imread(f'{ROOT}/art/tex/{who}_normal.png').astype(np.float32)/127.5-1)[..., ::-1]
+ht = cv2.resize(cv2.imread(f'{ROOT}/art/tex/{who}_hand_color.jpg'), (2048, 2048)).astype(np.float32); tex = np.hstack([tex, ht]); nmap = np.hstack([nmap, np.zeros_like(ht)+[0, 0, 1]])      # 右半分が手
 w = np.load(f'{WK}/{"katana" if who == "hero" else "kanabo"}_np.npz'); PX = 1/SK[who]['H']; WV, WF, WC = w['V']*PX, w['F'], w['C'][:, ::-1].copy()
 if who == 'hero': WV = WV+[0, 0, .066*PX]
 
@@ -21,8 +22,7 @@ def pose_mesh(p):
     for i, n in enumerate(R.names):
         k = Wt[:, i] > 0
         if k.any(): V[k] += Wt[k, i, None]*((P[k]-R.j[n]) @ D[n].T+Q[n]); N[k] += Wt[k, i, None]*(N0[k] @ D[n].T)
-    H = 'HandR' if who == 'hero' else 'HandL'; M = D[H]; d = M @ A([0, -1., 0]); e = M @ A([0, 0, -1.]); sg = R.side; g = Q[H]+e*R.grip[0]+M @ A([-sg*R.grip[1], 0, 0])
-    B = np.stack([e, np.cross(d, e), d], 1); return V, N, WV @ B.T+g, normals(WV, WF) @ B.T
+    d, e, g = R.d, R.f, R.G; B = np.stack([e, np.cross(d, e), d], 1); return V, N, WV @ B.T+g, normals(WV, WF) @ B.T
 
 
 def draw(p, az=35, W=WP, H=HP, at=(0, 0), go=0.):
