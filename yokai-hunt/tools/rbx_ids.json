@@ -1,0 +1,282 @@
+{
+"arena.glb": {
+"h": "7ec5a34fac9509c3",
+"id": 135110876795877
+},
+"bamboo_color.jpg": {
+"h": "cfb5c44f4aec6624",
+"id": 123427225761950
+},
+"bamboo_normal.png": {
+"h": "b4002d5e52aabfa5",
+"id": 86185308883751
+},
+"bamboo_rough.png": {
+"h": "65cadc6a9c057cb7",
+"id": 118018311085957
+},
+"bark_color.jpg": {
+"h": "977ecc2fc0801a81",
+"id": 109997039737335
+},
+"bark_normal.png": {
+"h": "4a651dae1eda1aaf",
+"id": 75030490475140
+},
+"bark_rough.png": {
+"h": "c94edc923e89efce",
+"id": 86208067280584
+},
+"ground_color.jpg": {
+"h": "4b02bcf115f07dc0",
+"id": 130147389743925
+},
+"ground_normal.png": {
+"h": "3355e0273efb7adf",
+"id": 123023715174866
+},
+"ground_rough.png": {
+"h": "46e1d48ea3d92df8",
+"id": 117507635407652
+},
+"hero.glb": {
+"h": "39a384b332249e55",
+"id": 121100679451869
+},
+"hero_color.jpg": {
+"h": "468069e724508e40",
+"id": 130778249273900
+},
+"hero_hand_color.jpg": {
+"h": "e874bc727dc465b6",
+"id": 126495548966834
+},
+"hero_normal.png": {
+"h": "ccb62ef0fa757f5e",
+"id": 72757703105671
+},
+"hero_rough.png": {
+"h": "5b60c6a9923014ce",
+"id": 126738387785177
+},
+"hero_weapon_color.png": {
+"h": "220bcdca554dc18f",
+"id": 87583610809025
+},
+"hero_weapon_metal.png": {
+"h": "0af9e43924ce71cb",
+"id": 120381054540518
+},
+"hero_weapon_rough.png": {
+"h": "88edbb584e4bae69",
+"id": 137661491510762
+},
+"hito_color.png": {
+"h": "937f971fbe010f04",
+"id": 120865473864623
+},
+"hito_normal.png": {
+"h": "2181d67435298703",
+"id": 89930022257192
+},
+"hito_rough.png": {
+"h": "b8a16a8cc55ca695",
+"id": 127148878413228
+},
+"leaves_color.png": {
+"h": "ada6ef78b91d4efd",
+"id": 124536345106471
+},
+"leaves_normal.png": {
+"h": "440a62172c601957",
+"id": 71925693148939
+},
+"leaves_rough.png": {
+"h": "f04d01a0c20a7391",
+"id": 77255207757084
+},
+"oni.glb": {
+"h": "306816c60abb2901",
+"id": 133475875503625
+},
+"oni_color.jpg": {
+"h": "4e09a8cfebfb44aa",
+"id": 138875633403063
+},
+"oni_hand_color.jpg": {
+"h": "e676631eda3a4252",
+"id": 130328407670256
+},
+"oni_normal.png": {
+"h": "58ec833dd2c9dfc7",
+"id": 81307894730551
+},
+"oni_rough.png": {
+"h": "cea47c7071b88b58",
+"id": 127808265228859
+},
+"oni_weapon_color.png": {
+"h": "ad4afc01335e5049",
+"id": 71792202142898
+},
+"oni_weapon_metal.png": {
+"h": "0dc4b21f9ad5c4a0",
+"id": 136129865110246
+},
+"oni_weapon_rough.png": {
+"h": "75950b8d26600321",
+"id": 76445309742255
+},
+"plank_color.jpg": {
+"h": "540089f9b9f1b1ba",
+"id": 133707308018293
+},
+"plank_normal.png": {
+"h": "73e28f7b4bb2ba5f",
+"id": 82146531342608
+},
+"plank_rough.png": {
+"h": "7e044cc3ced84e1f",
+"id": 126125021789608
+},
+"rings_color.jpg": {
+"h": "3db18804d6c74647",
+"id": 128813807823579
+},
+"rings_normal.png": {
+"h": "e45c21fbc59f41f9",
+"id": 128586007304232
+},
+"rings_rough.png": {
+"h": "d04b4894147f0804",
+"id": 111677751421377
+},
+"snd/battle.ogg": {
+"h": "5c00c771ed150d05",
+"id": 116571816258653
+},
+"snd/bell.ogg": {
+"h": "43cf3bd541fc7d91",
+"id": 115462816223249
+},
+"snd/break.ogg": {
+"h": "9b08bb32c5275d15",
+"id": 90936399581838
+},
+"snd/club.ogg": {
+"h": "d54d7aeb30e20c18",
+"id": 101506405162642
+},
+"snd/crack.ogg": {
+"h": "2c122d4ec2c53784",
+"id": 135862636057899
+},
+"snd/cut.ogg": {
+"h": "87a48cab2bed063c",
+"id": 128932081791467
+},
+"snd/cut_heavy.ogg": {
+"h": "c31cacb1512d424f",
+"id": 128074952335328
+},
+"snd/dodge.ogg": {
+"h": "aeb207c4b9b783d0",
+"id": 75688221923772
+},
+"snd/drag.ogg": {
+"h": "fc9b02870c2a6797",
+"id": 123377269022969
+},
+"snd/draw.ogg": {
+"h": "f38c07fcc9dbf684",
+"id": 81253495896002
+},
+"snd/drink.ogg": {
+"h": "f1dd2038999882bd",
+"id": 71939069251492
+},
+"snd/forest.ogg": {
+"h": "01f22f2644b1fef5",
+"id": 139002904828113
+},
+"snd/grunt.ogg": {
+"h": "e18a27013eb125b6",
+"id": 120222318000478
+},
+"snd/hurt.ogg": {
+"h": "ca1b4df6f0b74e0c",
+"id": 85773270129520
+},
+"snd/oni_step.ogg": {
+"h": "1053668bc571762c",
+"id": 119124661254984
+},
+"snd/parry.ogg": {
+"h": "6a7a21ce6f23c395",
+"id": 105228167731064
+},
+"snd/roar.ogg": {
+"h": "3225825fd8016ca0",
+"id": 114853905368406
+},
+"snd/sheathe.ogg": {
+"h": "efa58a8b74656c30",
+"id": 70765035591001
+},
+"snd/slam.ogg": {
+"h": "b22e0c0c4662a2e6",
+"id": 102429178452087
+},
+"snd/step.ogg": {
+"h": "1bf9bd48bc6e5c29",
+"id": 88006303278279
+},
+"snd/stomp.ogg": {
+"h": "ddf97289d4eeab0e",
+"id": 81114088780651
+},
+"snd/swing.ogg": {
+"h": "b3af92a1c3e8bfab",
+"id": 101224123187367
+},
+"snd/swing_heavy.ogg": {
+"h": "48c31a5fa7447d89",
+"id": 79884286023446
+},
+"stone_color.jpg": {
+"h": "5233c1f51d15880e",
+"id": 138695984413177
+},
+"stone_normal.png": {
+"h": "87774ad341444243",
+"id": 114005841267985
+},
+"stone_rough.png": {
+"h": "8b622a7f0b9485de",
+"id": 132362046943169
+},
+"thatch_color.jpg": {
+"h": "308808de00d0b391",
+"id": 121521433504744
+},
+"thatch_normal.png": {
+"h": "2b9a4304b8e60b11",
+"id": 71584991377643
+},
+"thatch_rough.png": {
+"h": "7bc6de52b042ee0c",
+"id": 89789896521299
+},
+"torii_color.jpg": {
+"h": "a9b401ce8d28b01e",
+"id": 121332509554252
+},
+"torii_normal.png": {
+"h": "fb074535d16d399d",
+"id": 117086679087077
+},
+"torii_rough.png": {
+"h": "05069575cbce6180",
+"id": 104704210768178
+}
+}

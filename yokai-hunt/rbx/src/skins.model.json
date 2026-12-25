@@ -1,1 +1,147 @@
-{ "className": "Folder", "children": [ { "name": "test", "className": "SurfaceAppearance", "properties": { "ColorMap": "rbxassetid://1", "AlphaMode": "Transparency" } } ] }
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "bamboo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123427225761950",
+    "NormalMap": "rbxassetid://86185308883751",
+    "RoughnessMap": "rbxassetid://118018311085957"
+   }
+  },
+  {
+   "name": "bark",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109997039737335",
+    "NormalMap": "rbxassetid://75030490475140",
+    "RoughnessMap": "rbxassetid://86208067280584"
+   }
+  },
+  {
+   "name": "ground",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130147389743925",
+    "NormalMap": "rbxassetid://123023715174866",
+    "RoughnessMap": "rbxassetid://117507635407652"
+   }
+  },
+  {
+   "name": "hero",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130778249273900",
+    "NormalMap": "rbxassetid://72757703105671",
+    "RoughnessMap": "rbxassetid://126738387785177"
+   }
+  },
+  {
+   "name": "hero_hand",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126495548966834"
+   }
+  },
+  {
+   "name": "hero_weapon",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87583610809025",
+    "RoughnessMap": "rbxassetid://137661491510762",
+    "MetalnessMap": "rbxassetid://120381054540518"
+   }
+  },
+  {
+   "name": "hito",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://120865473864623",
+    "NormalMap": "rbxassetid://89930022257192",
+    "RoughnessMap": "rbxassetid://127148878413228",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "leaves",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://124536345106471",
+    "NormalMap": "rbxassetid://71925693148939",
+    "RoughnessMap": "rbxassetid://77255207757084",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "oni",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138875633403063",
+    "NormalMap": "rbxassetid://81307894730551",
+    "RoughnessMap": "rbxassetid://127808265228859"
+   }
+  },
+  {
+   "name": "oni_hand",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130328407670256"
+   }
+  },
+  {
+   "name": "oni_weapon",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://71792202142898",
+    "RoughnessMap": "rbxassetid://76445309742255",
+    "MetalnessMap": "rbxassetid://136129865110246"
+   }
+  },
+  {
+   "name": "plank",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133707308018293",
+    "NormalMap": "rbxassetid://82146531342608",
+    "RoughnessMap": "rbxassetid://126125021789608"
+   }
+  },
+  {
+   "name": "rings",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://128813807823579",
+    "NormalMap": "rbxassetid://128586007304232",
+    "RoughnessMap": "rbxassetid://111677751421377"
+   }
+  },
+  {
+   "name": "stone",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138695984413177",
+    "NormalMap": "rbxassetid://114005841267985",
+    "RoughnessMap": "rbxassetid://132362046943169"
+   }
+  },
+  {
+   "name": "thatch",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121521433504744",
+    "NormalMap": "rbxassetid://71584991377643",
+    "RoughnessMap": "rbxassetid://89789896521299"
+   }
+  },
+  {
+   "name": "torii",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121332509554252",
+    "NormalMap": "rbxassetid://117086679087077",
+    "RoughnessMap": "rbxassetid://104704210768178"
+   }
+  }
+ ]
+}
