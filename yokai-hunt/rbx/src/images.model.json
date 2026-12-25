@@ -100,6 +100,20 @@
    }
   },
   {
+   "name": "items2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90252389240045"
+   }
+  },
+  {
+   "name": "items3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114579534644912"
+   }
+  },
+  {
    "name": "load_fog",
    "className": "Decal",
    "properties": {

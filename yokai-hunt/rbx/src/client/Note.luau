@@ -80,10 +80,10 @@ function draw()
 	head:set(open and Room.note[open].ask or "見つけた手がかり")
 	for i, l in left do
 		local q, c = open and Room.note[open].list[i], Room.clues[i]
-		l.b.Visible = open == nil or q ~= nil
+		l.b.Visible = q ~= nil or open == nil and c ~= nil
 		if open then
 			l.a:set(""); l.t:set(""); l.big:set((Hud.touch and "" or i .. "　") .. (q or "")); l.big:color(answer[open] == i and RED or INK)
-		else
+		elseif c then
 			local has = table.find(got, c[1]) ~= nil
 			l.big:set("")
 			l.a:set(has and c[2] or "…………"); l.a:color(has and RED or FAINT)

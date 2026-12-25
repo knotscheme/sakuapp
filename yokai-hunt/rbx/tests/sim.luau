@@ -490,14 +490,25 @@ while T < start + LIMIT do
 			end end
 			if m and log.memo and not log.memoAt then log.memoAt = T - log.memo; print(log.memoAt > 9.5 and log.memoAt < 40 and "○" or "だめ", "手紙を閉じてから敵が出る", string.format("開いてから %.1f 秒（閉じたのは約9秒）", log.memoAt)) end
 			local goal
-			if CH and not bot then bot = require("./bot")({ Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and not bot then bot = require("./bot")({ debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and process.env.FROM and step == "start" and T > start + 16.5 and not log.from then -- 途中の段から
+				log.from = true
+				local Ch = env.require(serverDir.Chapter); local W, F = Ch.waves, process.env.FROM
+				local all = CH == 2 and "form,diary,diary2,brush" or "form,anvil,drawing"
+				if CH == 2 and (F == "name" or F == "last" or F == "crows" or F == "seat") then State:SetAttribute("Pond", true); State:SetAttribute("PondAt", T - 60); State:SetAttribute("Bell", 2); State:SetAttribute("BellAt", T - 60) end
+				if CH == 2 and (F == "name" or F == "last") then all ..= ",bell,voice" end
+				if CH == 3 and (F == "bells" or F == "name" or F == "last") then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "low") elseif CH == 3 and F ~= "loft" then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "mid") end
+				if CH == 3 and (F == "name" or F == "last") then all ..= ",song" end
+				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
+			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
-			if high then goal = high; if T > (log.highAt or 0) then log.highAt = T + 5 end
+			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 2.6 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m then
 				d = md / C.M
 				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
 				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 4 then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
+				if CH and a and a.hits[1].kind == "spot" and not planned[plan_.id] and e > a.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space"); nextAct = T + 0.5 end end
 				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				if d > (CH and C.mobs[m:GetAttribute("Kind")].big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end

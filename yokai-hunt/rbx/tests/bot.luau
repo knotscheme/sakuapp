@@ -2,6 +2,7 @@
 return function(X: any): any
 	local Stage, Rules, C, State, player, Hud, Note, key, now = X.Stage, X.Rules, X.C, X.State, X.player, X.Hud, X.Note, X.key, X.now
 	local M, G = 3.2, 0.4
+	local DBG = X.debug
 	local pt = Stage.data.pt
 	local B: any = { far = {}, stuck = nil }
 	local open: { [number]: boolean } = {}
@@ -64,6 +65,7 @@ return function(X: any): any
 		local q = pt[name]
 		B.want = name
 		if B.near then
+			if DBG and now() % 1 < 0.02 then print(name, B.x, B.y, now(), at, Hud.choosing(), Hud.reading()) end
 			local d = math.sqrt((B.x - q[1]) ^ 2 + (B.y - q[2]) ^ 2)
 			if d < 2.0 and now() > at then
 				at = now() + 0.9
@@ -80,6 +82,8 @@ return function(X: any): any
 		local s = get("Step")
 		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end
 		if s == "name" then
+			local c = Stage.P.name -- 調べる物の無い所まで離れてから、帳面を開く
+			if not Hud.note and (x - c[1]) ^ 2 + (y - c[2]) ^ 2 > 2.2 then return { c[1], c[2] } end
 			if now() > at then
 				at = now() + 1.6
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")

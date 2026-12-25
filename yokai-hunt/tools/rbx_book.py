@@ -1,7 +1,8 @@
 """妖怪図鑑の姿絵 art/rbx/ui/book_<名前>.png（背景なし）。ゲームと同じ模型・動きの一場面を描く。python tools/rbx_book.py <名前>"""
 import os, sys, re
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); who = sys.argv[1]
-POSE = dict(katashiro=('attack', .62, -38), gaki=('leap', .30, -46), karakasa=('idle', .5, -30), kamaitachi=('idle', .5, -52), oni=('walk', .3, -18), hero=('guard', .5, -34)); clip, t, az = POSE[who]; S = 1500
+POSE = dict(katashiro=('attack', .62, -38), gaki=('leap', .30, -46), karakasa=('idle', .5, -30), kamaitachi=('idle', .5, -52), oni=('walk', .3, -18), hero=('guard', .5, -34),
+    datara=('smash', .62, -40), mokugyo=('call', .9, -34), karasu=('stab', .40, -44), tengu=('roar', 1.2, -26), kappa=('palm', .35, -44), gama=('idle', .5, -38), dorotabo=('slam', .55, -34), ushioni=('roar', 1.3, -38)); clip, t, az = POSE[who]; S = 1500
 src = open(f'{D}/preview_{"anim" if who in ("oni", "hero") else "mob"}.py', encoding='utf-8').read().split("if __name__ == '__main__':")[0]
 n = src.count('return np.clip(im, 0, 255).astype(np.uint8)'); assert n == 1; src = src.replace('return np.clip(im, 0, 255).astype(np.uint8)', 'return np.dstack([np.clip(im, 0, 255), m*255.])')
 src = src.replace('np.radians(8)', 'np.radians(0)') if who == 'oni' else src      # 鬼は低い所から見る：金棒を引きずって、こちらへ来る

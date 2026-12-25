@@ -81,7 +81,18 @@ local function attack(m: any, i: number, ex: any?)
 	p.attack, p.yaw1, p.lock, p.s = i, p.yaw1 or yaw, a.lock, s
 	if a.v then
 		p.v, p.delay, p.dur = a.v, a.delay / s, a.dur / s
-		if a.leap then p.v = math.clamp((dist - a.leap) / p.dur, 0, 30) end -- ちょうど届く所へ跳ぶ
+		if a.leap then -- ちょうど届く所へ跳ぶ。戦う場所の外へは出ない
+			local far = r and math.max(dist - a.leap, 0) or 0
+			local x, z = where(m)
+			local dx, dz = Rules.dir(p.yaw1)
+			while far > 0.3 do
+				local gx, gy = -(x + dx * far * M) / M, (z + dz * far * M) / M
+				local kx, ky = keep(m, gx, gy)
+				if (kx - gx) ^ 2 + (ky - gy) ^ 2 < 0.36 then break end
+				far -= 0.4
+			end
+			p.v = math.max(far, 0) / p.dur
+		end
 	end
 	if r then p.tx, p.tz = r.Position.X, r.Position.Z end
 	start(m, a.clip, p)

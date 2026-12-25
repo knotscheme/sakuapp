@@ -9,7 +9,7 @@ from mob_rig import skel, EXTRA
 from scipy.ndimage import gaussian_filter1d as gs
 from scipy.spatial.transform import Rotation as Ro
 A = np.array; C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); OUT = f'{ROOT}/art/rbx'
-FIT = dict(mokugyo=('HandL', 'HandR', 'Crown', 'Hips'), karakasa=('HandL', 'HandR', 'Eye', 'Hips'), kamaitachi=('HPawL', 'HPawR', 'Head', 'Hips'))      # 骨の向きを合わせる目印：左, 右, 上, 基準
+FIT = dict(dorotabo=('Stump', 'HandR', 'Head', 'Hips'), ushioni=('Femur1L', 'Femur1R', 'Head', 'Hips'), mokugyo=('HandL', 'HandR', 'Crown', 'Hips'), karakasa=('HandL', 'HandR', 'Eye', 'Hips'), kamaitachi=('HPawL', 'HPawR', 'Head', 'Hips'))      # 骨の向きを合わせる目印：左, 右, 上, 基準
 for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     reset(); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb'); arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; ms = [o for o in bpy.data.objects if o.type == 'MESH' and o.find_armature()]
     for o in list(bpy.data.objects):
