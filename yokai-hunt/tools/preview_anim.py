@@ -84,7 +84,7 @@ def one(a): return draw(*a)
 
 
 SHOW = {'hero': [('idle', 1), ('walk', 4), ('run', 6), ('idle', .3), ('draw', 1), ('guard', .6), ('slash1', .5), ('slash2', .5), ('slash3', 1), ('guard', .4), ('slash1', 1), ('guard', .3), ('heavy', 1), ('guard', .4), ('parry', 1), ('dodge', 1), ('guard', .3), ('hurt', 1), ('guard', .4), ('sheathe', 1), ('idle', .3), ('walk', 2), ('idle', .2), ('lift_cloth', 1)],
-        'oni': [('idle', 1), ('walk', 5), ('idle', .3), ('sweep', 1), ('idle', .3), ('slam', 1), ('idle', .3), ('roar', 1), ('stagger', 1), ('idle', .3), ('kneel', 1), ('release', 1)]}
+        'oni': [('idle', 1), ('walk', 5), ('idle', .3), ('sweep', 1), ('slam', 1), ('idle', .3), ('roar', 1), ('stagger', 1), ('idle', .3), ('kneel', 1), ('release', 1)]}
 
 
 def reel(st):
@@ -112,7 +112,7 @@ if __name__ == '__main__':
             fr, _, v = st[n]; idx = np.linspace(0, len(fr)-1, 12).astype(int); row = np.hstack(list(ex.map(one, [(fr[i], 40, 300, 330, fr[i]['hip'][:2], i*v/30) for i in idx]))); cv2.putText(row, n, (8, 24), 0, .8, (255, 255, 255), 2); rows.append(row)
         cv2.imwrite(f'{WK}/sheet_{who}.jpg', np.vstack(rows))
     else:
-        rl = reel(st); side = [-38 if who == 'hero' and n in ('idle', 'walk', 'run', 'draw', 'sheathe', 'lift_cloth') else -62 if who == 'oni' and n == 'walk' else 42 for _, n, _, _ in rl]; az = gs(np.array(side, float), 9, mode='nearest'); jobs = [(q, a, WP, HP, c, g, t, m) for (q, n, g, c), a, t, m in zip(rl, az, trails(rl), marks(rl))]; lab = [r[1] for r in rl]      # 鞘が見える側から撮り、戦いでは反対側へ回る
+        rl = reel(st); side = [-38 if who == 'hero' and n in ('idle', 'walk', 'run', 'draw', 'sheathe', 'lift_cloth') else -62 if who == 'oni' and n not in ('sweep', 'slam') else 42 for _, n, _, _ in rl]; az = gs(np.array(side, float), 9 if who == 'hero' else 13, mode='nearest'); jobs = [(q, a, WP, HP, c, g, t, m) for (q, n, g, c), a, t, m in zip(rl, az, trails(rl), marks(rl))]; lab = [r[1] for r in rl]      # 鞘が見える側から撮り、戦いでは反対側へ回る
         ims = ex.map(one, jobs, chunksize=6)      # ffmpeg より先に子を起こす（後だと入力口を子が握り、書き出しが終わらない）
         import imageio_ffmpeg; out = f'{ROOT}/art/preview/{who}_motion.mp4'
         q = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{WP}x{HP}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-movflags', '+faststart', out+'.part.mp4'], stdin=subprocess.PIPE)
