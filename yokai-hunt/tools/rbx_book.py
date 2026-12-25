@@ -1,8 +1,9 @@
 """妖怪図鑑の姿絵 art/rbx/ui/book_<名前>.png（背景なし）。ゲームと同じ模型・動きの一場面を描く。python tools/rbx_book.py <名前>"""
 import os, sys, re
-D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); who = sys.argv[1]
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); who = sys.argv[1]; TRY = sys.argv[2:]      # 試しに描く時：動き 秒 向き 出す先
 POSE = dict(katashiro=('attack', .62, -38), gaki=('leap', .30, -46), karakasa=('idle', .5, -30), kamaitachi=('idle', .5, -52), oni=('walk', .3, -18), hero=('guard', .5, -34),
-    datara=('smash', .62, -40), mokugyo=('call', .9, -34), karasu=('stab', .40, -44), tengu=('roar', 1.2, -26), kappa=('palm', .35, -44), gama=('idle', .5, -38), dorotabo=('slam', .55, -34), ushioni=('roar', 1.3, -38)); clip, t, az = POSE[who]; S = 1500
+    datara=('smash', .62, -40), mokugyo=('call', .9, 34), karasu=('run', .2, -30), tengu=('roar', 1.2, -26), kappa=('palm', .35, -44), gama=('idle', .5, -38), dorotabo=('slam', .55, -34), ushioni=('roar', 1.3, -38)); clip, t, az = POSE[who]; S = 1500
+if TRY: clip, t, az = TRY[0], float(TRY[1]), float(TRY[2])
 src = open(f'{D}/preview_{"anim" if who in ("oni", "hero") else "mob"}.py', encoding='utf-8').read().split("if __name__ == '__main__':")[0]
 n = src.count('return np.clip(im, 0, 255).astype(np.uint8)'); assert n == 1; src = src.replace('return np.clip(im, 0, 255).astype(np.uint8)', 'return np.dstack([np.clip(im, 0, 255), m*255.])')
 src = src.replace('np.radians(8)', 'np.radians(0)') if who == 'oni' else src      # 鬼は低い所から見る：金棒を引きずって、こちらへ来る
@@ -12,4 +13,7 @@ else: g['JA']['kamaitachi'] = 1500; A2 = (-90, -160); im = g['draw']((who, clip,
 a = im[..., 3:]/255; k = cv2.GaussianBlur; c = np.clip(im[..., :3]*(1.08 if who == 'oni' else 1.22), 0, 255)*a      # 縁がにじまないように、色を先に掛けてから縮める
 y, x = np.nonzero(a[..., 0]); p = 12; y0, y1, x0, x1 = y.min()-p, y.max()+p, x.min()-p, x.max()+p; w, h = x1-x0, y1-y0; W, H = 460, 600; s = min(W/w, H/h); M = np.float32([[s, 0, W/2-s*(x0+x1)/2], [0, s, H-s*y1]]); big = lambda q: cv2.resize(cv2.warpAffine(q, M*3, (W*3, H*3), flags=cv2.INTER_LINEAR), (W, H), interpolation=cv2.INTER_AREA)
 A_ = big(a[..., 0]); C = big(c)/np.maximum(A_, 1e-3)[..., None]; far = A_ < .02; C[far] = (20, 24, 34)
-out = np.dstack([np.clip(C, 0, 255), A_*255]).astype(np.uint8); cv2.imwrite(f'{D}/../art/rbx/ui/book_{who}.png', out); print(who, round(s, 2), w, h)
+_, L_, st_, _ = cv2.connectedComponentsWithStats((A_ > .05).astype(np.uint8), connectivity=8); A_ = A_*np.where(np.isin(L_, 1+np.flatnonzero(st_[1:, 4] >= .02*st_[1:, 4].max())), 1, 0)      # 宙に浮いた小さなかけらを消す
+if who in ('datara', 'mokugyo', 'karasu', 'tengu', 'kappa', 'gama', 'dorotabo', 'ushioni'):      # 赤い紐や房が傷に見えないように、枯れた藁色へ
+    h = cv2.cvtColor(np.clip(C, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32); d = np.minimum(h[..., 0], 180-h[..., 0]); k = np.clip((13-d)/5, 0, 1)*np.clip((h[..., 1]-45)/40, 0, 1); k = cv2.GaussianBlur(k, (0, 0), 1.0)[..., None]; g = C.mean(2, keepdims=True); C = C*(1-k)+g*np.array([.62, .98, 1.22])*k
+out = np.dstack([np.clip(C, 0, 255), A_*255]).astype(np.uint8); cv2.imwrite(TRY[3] if TRY else f'{D}/../art/rbx/ui/book_{who}.png', out); print(who, round(s, 2), w, h)

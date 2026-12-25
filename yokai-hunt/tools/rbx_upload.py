@@ -7,12 +7,19 @@ ids = json.load(open(DB)) if os.path.exists(DB) else {}
 KIND = {'.glb': ('Model', 'model/gltf-binary'), '.jpg': ('Image', 'image/jpeg'), '.png': ('Image', 'image/png'), '.ogg': ('Audio', 'audio/ogg')}
 
 
+STOP = []      # 審査で止められたら、残りは送らない
+
+
 def req(m, url, body=None, ct=None):
+    if STOP: raise RuntimeError('審査で止まっているので、送らない')
     for i in range(6):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, data=body, method=m, headers={'x-api-key': 'set-by-proxy', **({'Content-Type': ct} if ct else {})}), timeout=180) as f: return json.loads(f.read() or b'{}')
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 502, 503) or i == 5: raise RuntimeError(f'{m} {url} {e.code} {e.read()[:300]!r}')
+            if e.code not in (429, 500, 502, 503) or i == 5:
+                t = e.read()[:300]
+                if b'moderated' in t: STOP.append(1)
+                raise RuntimeError(f'{m} {url} {e.code} {t!r}')
             time.sleep(4+i*5)
 
 
