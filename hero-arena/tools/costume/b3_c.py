@@ -31,6 +31,17 @@ def mg_hand(K, s=1):
         K.box(HAND, o(.2, -.42, z), (.25 * s, .26 * s, .185 * s), mg, 'inkm', rot=(0, 0, 20), bevel=.05); K.box(HAND, o(.13, -.6, z), (.3 * s, .2 * s, .18 * s), mg, 'inkm', bevel=.05); K.box(HAND, o(-.12, -.58, z), (.2 * s, .24 * s, .175 * s), mg, 'inkm', rot=(0, 0, -16), bevel=.05); K.box(HAND, o(-.19, -.4, z), (.12 * s, .22 * s, .165 * s), md, 'inkm', bevel=.04)
         bolt(K, HAND, o(.3, -.36, z), .085 * s, (1, .25, 0))
     K.box(HAND, o(-.04, -.2, -.42), (.24 * s, .28 * s, .2 * s), mg, 'inkm', rot=(-20, 0, 20), bevel=.06); K.box(HAND, o(-.2, -.4, -.4), (.2 * s, .3 * s, .19 * s), mg, 'inkm', rot=(16, 0, -14), bevel=.05); K.box(HAND, o(-.29, -.55, -.24), (.17 * s, .18 * s, .28 * s), mg, 'inkm', bevel=.05)
+    # 磁力の ひかり（右手＝赤、左手＝青。色は build / template で つく）：指の すきま・甲の いた・手首の 輪・こぶしを まわる 電気
+    G = lambda P, r: K.tube(HAND, [o(*p) for p in P], [r * s] * len(P) if isinstance(r, float) else [q * s for q in r], 1, 'skin', seg=5, neon=True)
+    for z in (-.215, -.005, .205): G([(.27, -.3, z), (.33, -.44, z), (.27, -.62, z), (.1, -.7, z), (-.14, -.7, z), (-.22, -.56, z)], .03)
+    K.slab(HAND, [(-.2, .07), (.2, .07), (.26, 0), (.2, -.07), (-.2, -.07), (-.26, 0)], .05 * s, 1, 'skin', Matrix.Translation(o(.285, -.2, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Scale(s, 4), bevel=0, neon=True)
+    G([(.335 * math.cos(a), .03, .4 * math.sin(a)) for a in [math.tau * i / 14 for i in range(15)]], .034)
+    R_ = random.Random(8)
+    for a0, y0, y1, r0 in ((.3, -.05, -.75, .56), (2.3, -.7, -.1, .56), (4.2, -.2, -.85, .58)):   # いなずま
+        P = []
+        for i in range(8): t = i / 7; a = a0 + 1.9 * t; r_ = r0 + (.09 if i % 2 else -.05) + R_.uniform(-.03, .03); P.append((r_ * .86 * math.cos(a), y0 + (y1 - y0) * t + (.07 if i % 2 else -.07), r_ * 1.05 * math.sin(a)))
+        G(P, [.004, .026, .034, .036, .034, .03, .022, .002])
+        q = P[3]; G([q, (q[0] * 1.22, q[1] + .12, q[2] * 1.2), (q[0] * 1.3, q[1] + .04, q[2] * 1.34)], [.024, .018, .002])
 
 
 def mg_shin(K, s=1):
@@ -47,21 +58,35 @@ def mg_foot(K, s=1):
 
 
 def umag(K, x, c, ch, k=1, at_=(.7, .82, 0)):
-    """U字 磁石：かたに またがって、まえで ふたつの 足に わかれる"""
-    f = lambda p, n: lerp(c, ch, n.y * .4 + .35); n = 16; w, t = .44 * k, .2 * k; W = [(-w, -.4 * k)] + [(math.cos(math.pi * (1 - i / n)) * w, math.sin(math.pi * (1 - i / n)) * w) for i in range(n + 1)] + [(w, -.4 * k)]; q = w - t; I = [(q, -.4 * k)] + [(math.cos(math.pi * i / n) * q, math.sin(math.pi * i / n) * q) for i in range(n + 1)] + [(-q, -.4 * k)]
-    # せなかから かたの 上を こえて まえへ まげた 帯
-    for dx in (-1, 1):
-        P = [(x * (at_[0] + dx * .17 * k), at_[1] + a, at_[2] + b) for a, b in ((-.42 * k, -.5 * k), (-.1 * k, -.52 * k), (.2 * k, -.4 * k), (.37 * k, -.12 * k), (.38 * k, .16 * k), (.22 * k, .4 * k), (-.05 * k, .48 * k))]
-        for i, (a, b) in enumerate(zip(P[:3], P[1:4])): pass
-        bm = bmesh.new(); R = []
-        for i, p in enumerate(P):
-            a = V(P[max(0, i - 1)]); b = V(P[min(len(P) - 1, i + 1)]); d = (b - a).normalized(); up = V((1, 0, 0)).cross(d).normalized(); up = up if up.y > 0 or (up.z * p[2] > 0) else -up; mx = x * at_[0]
-            inner = (mx if 2 <= i else p[0] - dx * x * (.1 if i else .13) * k); outer = p[0] + dx * x * .17 * k
-            R.append([bm.verts.new(V((X, p[1], p[2])) + up * s_ * .1 * k) for X, s_ in ((inner, -1), (outer, -1), (outer, 1), (inner, 1))])
+    """磁石の 肩あて：胸の 上の いたから 2本の 帯が V字に わかれ、首の よこと かたを すきまを あけて またぐ。下に 金ぐ"""
+    f = lambda p, n: lerp(c, ch, max(0, n.y) * .75 - n.z * .22 + .12); U = []; PP = []; X = Matrix.Diagonal((x, 1, 1, 1)); B = Matrix.Translation(at_ if x > 0 else (-at_[0], at_[1], at_[2])) @ X @ Matrix.Scale(k, 4)
+    for Q in ([(-.17, -.6, -.605), (-.175, -.32, -.605), (-.18, -.08, -.585), (-.19, .17, -.47), (-.19, .33, -.2), (-.18, .33, .1), (-.17, .18, .37), (-.14, -.08, .5), (-.1, -.36, .54)],
+              [(-.01, -.6, -.605), (.1, -.33, -.605), (.23, -.09, -.585), (.35, .1, -.46), (.42, .23, -.2), (.42, .23, .1), (.36, .1, .37), (.24, -.12, .5), (.09, -.36, .54)]):
+        Q = [V(q) for q in Q]; P = []
+        for m in range(len(Q) - 1):
+            a, b, c_, d = Q[max(0, m - 1)], Q[m], Q[m + 1], Q[min(len(Q) - 1, m + 2)]
+            for h in (0, .5): P.append(.5 * (2 * b + (c_ - a) * h + (2 * a - 5 * b + 4 * c_ - d) * h * h + (3 * b - a - 3 * c_ + d) * h ** 3))
+        P.append(Q[-1]); PP.append(P); bm = bmesh.new(); R = []
+        for m, p in enumerate(P):
+            T = (P[min(len(P) - 1, m + 1)] - P[max(0, m - 1)]).normalized(); n_ = p - V((p.x * .8, -.35, 0)); n_ = (n_ - T * n_.dot(T)).normalized(); sd = T.cross(n_)
+            R.append([bm.verts.new(B @ (p + sd * a + n_ * b)) for a, b in ((-.125, -.07), (.125, -.07), (.125, .07), (-.125, .07))])
         for a, b in zip(R, R[1:]):
-            for j in range(4): bm.faces.new((a[j], a[(j + 1) % 4], b[(j + 1) % 4], b[j]))
-        bm.faces.new(R[0]); bm.faces.new(R[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); K.add(CHEST, bm, f, 'inkm', bevel=.03 * k)
-        for i, d in ((0, 1), (6, 1)): y = P[i][1] + (.05 if i == 0 else .1) * k; bolt(K, CHEST, (P[i][0], y, P[i][2] + (-.1 if i == 0 else .1) * k), .05 * k, (0, 0, -1 if i == 0 else 1))
+            for m in range(4): bm.faces.new((a[m], a[(m + 1) % 4], b[(m + 1) % 4], b[m]))
+        bm.faces.new(R[0]); bm.faces.new(R[-1]); U.append(K.add(CHEST, bm, f, 'inkm'))
+    U.append(K.slab(CHEST, [(-.3, -.3), (-.05, -.33), (-.03, -.38), (.0, -.4), (.03, -.38), (.05, -.33), (.215, -.4), (.12, -.74), (.1, -.77), (-.24, -.72), (-.27, -.69)], .141, f, 'inkm', B @ Matrix.Translation((0, 0, -.605)), bevel=0)); o = U[2]   # 1つの かたまりに
+    for u in U[:2]: q = o.modifiers.new('b', 'BOOLEAN'); q.operation = 'UNION'; q.object = u; q.solver = 'EXACT'; K.apply(o); K.objs[CHEST].remove(u); bpy.data.objects.remove(u)
+    q = o.modifiers.new('w', 'WELD'); q.merge_threshold = .006; q = o.modifiers.new('b', 'BEVEL'); q.width = .024 * k; q.segments = 2; q.limit_method = 'ANGLE'; q.angle_limit = math.radians(40); K.apply(o); o.data.set_sharp_from_angle(angle=math.radians(38)); K.paint(o, f)
+    K.slab(CHEST, [(-.12, -.18), (.07, -.26), (.07, -.8), (-.2, -.75)], .1, f, 'inkm', B @ Matrix.Translation((0, 0, .52)), bevel=.022 * k)
+    # V の あいだ：帯の 下に ふくらんだ 黒い 肩の よろい（すきまから むこうが 見えない）
+    bm = bmesh.new(); R = []; ct = V((.1, -.3, -.02))
+    for m, (p, q) in enumerate(zip(*PP)):
+        e = V((.12, 0, 0)); w = [ct.lerp(p - e * .5, .86), ct.lerp(p.lerp(q, .3), .95), ct.lerp(p.lerp(q, .5), .985), ct.lerp(p.lerp(q, .7), .95), ct.lerp(q + e * .5, .86), ct.lerp(q, .35), ct.lerp(p, .35)]; R.append([bm.verts.new(B @ v) for v in w])
+    for a, b in zip(R, R[1:]):
+        for m in range(7): bm.faces.new((a[m], a[(m + 1) % 7], b[(m + 1) % 7], b[m]))
+    bm.faces.new(R[0]); bm.faces.new(R[-1]); K.add(CHEST, bm, mg, 'inkm')
+    for m in (5, 8, 11): p, q = PP[0][m], PP[1][m]; K.tube(CHEST, [B @ ct.lerp(p.lerp(q, h), z) for h, z in ((.05, .91), (.3, .965), (.5, 1.0), (.7, .965), (.95, .91))], .016 * k, rgb('08090b'), 'inkb', seg=5)
+    for q in ((-.14, -.58, -.68), (.05, -.63, -.68)): bolt(K, CHEST, B @ V(q), .055 * k)
+    K.tube(CHEST, [B @ V(q) for q in ((-.17, -.7, -.6), (-.17, -.88, -.6), (-.13, -.93, -.6), (.01, -.95, -.6), (.05, -.91, -.6), (.05, -.72, -.6))], .035 * k, rgb('9aa0ac'), 'inkm', seg=6)
 
 
 @reg('magnet', '8fe6ff', 28000)
@@ -73,6 +98,7 @@ def magnet(K):
         X = Matrix.Diagonal((x, 1, 1, 1))
         B(C, (x * .42, .5, -.34), (.46, .38, .24)); plate(K, C, [(.03, .34), (.4, .38), (.8, .3), (.86, .02), (.62, -.26), (.24, -.34), (.03, -.24)], .13, mg, Matrix.Translation((0, .46, -.55)) @ Euler((.06, x * -.2, 0)).to_matrix().to_4x4() @ X, bevel=.05); B(C, (x * .5, .5, .3), (.42, .42, .22)); plate(K, C, [(.05, .36), (.5, .4), (.8, .2), (.66, -.2), (.3, -.44), (.05, -.4)], .12, mg, Matrix.Translation((0, .5, .47)) @ Euler((0, x * .16, 0)).to_matrix().to_4x4() @ X, bevel=.045)
         for i, y in enumerate((-.02, -.24, -.46)): plate(K, C, [(.34, .1), (.62 - i * .03, .16), (.6 - i * .03, -.02), (.34, -.11)], .1, mg, Matrix.Translation((0, y, -.4)) @ Euler((0, x * -.42, 0)).to_matrix().to_4x4() @ X, bevel=.03)
+        B(C, (x * .84, .74, -.04), (.36, .34, .42))   # かたの 丸い 装甲
         K.loft(C, [(.7, .3, .32, x * .82, 0), (.9, .22, .26, x * .74, 0)], md, 'inkm', seg=16)
     for i, y in enumerate((.02, -.2, -.42, -.64)): K.slab(C, [(-.3 + i * .015, .1), (0, .06), (.3 - i * .015, .1), (.26 - i * .015, -.09), (0, -.13), (-.26 + i * .015, -.09)], .15, mg, 'inkm', Matrix.Translation((0, y, -.42 + i * .015)), bevel=.035); K.box(C, (0, y, .4 - .01 * i), (.6, .16, .12), mg, 'inkm', bevel=.035)
     K.loft(C, [(.84, .62, .5, 0, .0, 2.5), (1.04, .56, .5, 0, .0, 2.5), (1.18, .47, .44, 0, .02, 2.5)], mg, 'inkm', seg=30, sub=2, bevel=.02); K.loft(C, [(1.12, .52, .49, 0, .01, 2.5), (1.24, .5, .47, 0, .02, 2.5), (1.27, .42, .39, 0, .03, 2.5)], mgl, 'inkm', seg=30, sub=2, bevel=.02)   # えりの 輪
@@ -116,7 +142,8 @@ go = lambda c, n: lerp(GS, GH, n.y * .45 - n.z * .15 + .25)
 
 def drip(K, p, a, ln, r):
     """とろりと たれる しずく"""
-    a = V(a); K.tube(p, [a + V((0, .08, 0)), a + V((0, -.04, 0)), a + V((0, -ln * .55, 0)), a + V((0, -ln * .85, 0)), a + V((0, -ln, 0))], [r * 1.5, r, r * .55, r * .85, r * .5], go, 'inkgoo', seg=10)
+    a = V(a); c = {UA: 1.5, LA: 1.5, HAND: 1.5, UL: .5, LL: .5, FOOT: .5}.get(p, 0); q = V((c + (a.x - c) * .8, a.y, a.z * .8)); b = a + V((0, 0, 0))   # 上は 体に とけこみ、下で まるく ふくらむ
+    K.tube(p, [q + V((0, .16, 0)), q.lerp(b, .5) + V((0, .02, 0)), q.lerp(b, .8) + V((0, -ln * .4, 0)), q.lerp(b, .85) + V((0, -ln * .7, 0)), q.lerp(b, .85) + V((0, -ln * .92, 0)), q.lerp(b, .85) + V((0, -ln, 0))], [r * .7, r * 1.35, r * .62, r * .6, r * .95, r * .45], go, 'inkgoo', seg=10)
 def bub(K, p, L): pass   # あわの つぶは つけない（きもちわるく 見える）
 
 
@@ -136,7 +163,7 @@ def slime(K):
     # ぽっこり した おなか・まるい むね
     K.loft(CHEST, [(-.95, .6, .5), (-.6, .72, .58, 0, -.05), (-.2, .74, .56, 0, -.03), (.2, .74, .48), (.6, .76, .44), (.9, .5, .38), (1.1, .28, .3)], go, 'inkgoo', seg=26); g(CHEST, (0, -.4, -.2), (.78, .6, .68))
     for x in (1, -1): g(CHEST, (x * .34, .5, -.24), (.46, .3, .19), (0, 0, x * -6)); g(CHEST, (x * .5, .8, 0), (.44, .26, .36), (0, 0, x * -24)); g(CHEST, (x * .84, .7, 0), (.3, .3, .34)); g(CHEST, (x * .4, .4, .26), (.42, .44, .26)); g(CHEST, (x * .5, -.4, .1), (.34, .36, .4)); drip(K, CHEST, (x * .78, .2, .1), .4, .07)
-    sculpt(K, CHEST, .028, 4); bub(K, CHEST, [(.3, -.3, -.9, .08), (-.36, -.1, -.9, .06), (.1, -.7, -.9, .05), (-.2, -.6, -.9, .035), (.6, .5, -.6, .055), (-.55, .55, -.6, .06), (.7, -.4, -.5, .05), (-.7, -.5, -.4, .055), (.3, .5, .8, .07), (-.4, .2, .8, .055), (.1, -.3, .8, .06), (.15, .1, -.8, .035)])
+    g(CHEST, (0, .52, -.22), (.3, .34, .2)); g(CHEST, (0, .84, -.05), (.42, .22, .34)); sculpt(K, CHEST, .028, 4); bub(K, CHEST, [(.3, -.3, -.9, .08), (-.36, -.1, -.9, .06), (.1, -.7, -.9, .05), (-.2, -.6, -.9, .035), (.6, .5, -.6, .055), (-.55, .55, -.6, .06), (.7, -.4, -.5, .05), (-.7, -.5, -.4, .055), (.3, .5, .8, .07), (-.4, .2, .8, .055), (.1, -.3, .8, .06), (.15, .1, -.8, .035)])
     K.loft(HIP, [(-1.34, .26, .28), (-1.15, .5, .42), (-.85, .66, .52), (-.5, .62, .5)], go, 'inkgoo', seg=24); [g(HIP, (x * .3, -.95, .2), (.34, .28, .3)) for x in (1, -1)]; [g(HIP, (x * .48, -.98, -.06), (.28, .28, .34)) for x in (1, -1)]; drip(K, HIP, (.46, -.7, -.5), .5, .08); drip(K, HIP, (-.2, -.7, -.56), .44, .07); drip(K, HIP, (.7, -.76, .1), .4, .07); drip(K, HIP, (-.68, -.76, -.1), .5, .075); drip(K, HIP, (.2, -.8, .52), .46, .07); sculpt(K, HIP, .028, 4); bub(K, HIP, [(.5, -.8, -.6, .06), (-.4, -.9, -.6, .05), (.3, -.9, .7, .06)])
     g(UA, (1.16, .74, 0), (.28, .27, .3)); K.loft(UA, [(.96, .2, .22, 1.36, 0), (.7, .31, .33, 1.42, 0), (.3, .27, .29, 1.47, 0), (-.16, .23, .25, 1.5, 0)], go, 'inkgoo', seg=20); drip(K, UA, (1.78, .42, .1), .46, .08); drip(K, UA, (1.46, .3, -.32), .36, .065); K.ball(UA, (1.52, .5, 0), (.32, .36, .34), go, 'inkgoo', u=20, v=14); sculpt(K, UA, .025, 4); bub(K, UA, [(1.4, .8, -.5, .06), (1.7, .5, -.3, .045), (1.5, .2, -.5, .05), (1.8, .7, .2, .06), (1.4, .4, .5, .055)])
     K.loft(UL, [(-.8, .28, .3, .47, 0), (-1.15, .36, .39, .5, 0), (-1.6, .31, .33, .5, 0), (-1.98, .26, .28, .5, 0)], go, 'inkgoo', seg=22); drip(K, UL, (.62, -1.4, -.4), .44, .07); drip(K, UL, (.88, -1.3, .1), .4, .06); sculpt(K, UL, .027, 4); bub(K, UL, [(.7, -1.1, -.5, .07), (.4, -1.4, -.5, .05), (.9, -1.4, 0, .06), (.6, -1.7, -.4, .04), (.5, -1.3, .5, .06)])
@@ -229,7 +256,7 @@ def wind(K):
     for x in (1, -1):
         K.slab(H, [(.04, -.02), (.32, .13), (.33, .2), (.18, .2), (.04, .08)], .1, wn, 'inkm', Matrix.Translation((0, 1.72, -.375)) @ Euler((0, x * -.3, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((x, 1, 1, 1)), bevel=.02); K.horn(H, (x * .08, 1.67, -.43), (x * .3, 1.78, -.3), .045, 1, neon=True, n=4, seg=6, bend=(0, -.015, -.02))
         for i, (y, l, q) in enumerate(((1.8, .62, .1), (1.7, .5, .2), (1.6, .36, .3))): K.slab(H, [(0, -.06), (-.04, .08), (-.12 - .1 * i, l * .6), (-.26 - .16 * i, l), (-.2 - .1 * i, l * .4), (-.2, 0)], .045, wn, 'inkm', side(x * (.36 + .025 * i), y, .0) @ Matrix.Scale(1.0, 4), bevel=.012)
-    mwing(K, 1.0); glowpaint(K, WG, .055, .7)
+    glowpaint(K, WG, .055, .7); mwing(K, 1.0)
 
 
 @reg('g_wind', '7dffd8', 22000)

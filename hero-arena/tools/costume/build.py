@@ -33,7 +33,7 @@ def facemat(kind):
 def inkmat(kind):
     '''コミックの インク：すきまの 黒い 線・うえからの ひかり（段の ある 明るさ）・かげの ふちの 細い 斜線'''
     # dark かげの こさ, hi ひかりの 色と つよさ, lo ひかりの はじまり, ink 黒い 線の つよさ, tex ざらつき, hat 斜線
-    P = dict(ink=dict(hi=(.26, .28, .36), a=.55, lo=.8), inky=dict(hi=(1, .9, .45), a=.5, lo=.76), inkfur=dict(hi=(.2, .24, .31), a=.4, lo=.74, fur=1), inkrock=dict(hi=(.86, .76, .6), a=.3, lo=.7, rock=1), inkgoo=dict(hi=(.62, 1, .42), a=.6, lo=.9, goo=1), inkm=dict(hi=(.74, .79, .9), a=.5, lo=.88, metal=1), inkice=dict(hi=(1, 1, 1), a=.5, lo=.62, ice=1), inkstar=dict(hi=(.4, .6, 1), a=.28, lo=.82, star=1), inkw=dict(hi=(1, 1, 1), a=.5, lo=.6), inkb=dict(hi=(0, 0, 0), a=0, lo=.9), inkcl=dict(hi=(.7, .7, .8), a=.18, lo=.7), inkgem=dict(hi=(1, .93, .55), a=.5, lo=.78, ice=1), inkfur2=dict(hi=(.5, .54, .64), a=.22, lo=.78, paint=1), inkp=dict(hi=(.45, .49, .58), a=.3, lo=.84, paint=1), inkgoo2=dict(hi=(.62, 1, .42), a=.15, lo=.9, paint=1))[kind.split(':')[-1]]; cyl = kind[:4] == 'cyl:'
+    P = dict(ink=dict(hi=(.26, .28, .36), a=.55, lo=.8), inky=dict(hi=(1, .9, .45), a=.5, lo=.76), inkfur=dict(hi=(.2, .24, .31), a=.4, lo=.74, fur=1), inkrock=dict(hi=(.86, .72, .52), a=.2, lo=.78, rock=1), inkgoo=dict(hi=(.62, 1, .42), a=.6, lo=.9, goo=1), inkm=dict(hi=(.74, .79, .9), a=.5, lo=.88, metal=1), inkice=dict(hi=(1, 1, 1), a=.5, lo=.62, ice=1), inkstar=dict(hi=(.4, .6, 1), a=.28, lo=.82, star=1), inkw=dict(hi=(1, 1, 1), a=.5, lo=.6), inkb=dict(hi=(0, 0, 0), a=0, lo=.9), inkcl=dict(hi=(.7, .7, .8), a=.18, lo=.7), inkgem=dict(hi=(1, .93, .55), a=.5, lo=.78, ice=1), inkfur2=dict(hi=(.5, .54, .64), a=.22, lo=.78, paint=1), inkp=dict(hi=(.45, .49, .58), a=.3, lo=.84, paint=1), inkgoo2=dict(hi=(.62, 1, .42), a=.15, lo=.9, paint=1))[kind.split(':')[-1]]; cyl = kind[:4] == 'cyl:'
     if cyl: P = dict(hi=P['hi'], a=.16, lo=.8, paint=1)   # 絵を まきつける 顔
     m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     def n(t, **k):
@@ -60,24 +60,24 @@ def inkmat(kind):
     if P.get('ice'): nn = geo.outputs['True Normal']
     lit = M('MAXIMUM', dot((0, .62, -.78), nn), M('SUBTRACT', dot((0, .6, .8), nn), .06))      # まえ・うしろ どちらも 左右 おなじ
     # 斜線：ひかりと かげの さかいに ペンの 線
-    wv = n('ShaderNodeTexWave', bands_direction='DIAGONAL'); wv.inputs['Scale'].default_value = 13 if not P.get('fur') else 8; wv.inputs['Distortion'].default_value = 1.6; wv.inputs['Detail'].default_value = 1; L.new(tc, wv.inputs[0]); hatch = M('MULTIPLY', M('SUBTRACT', wv.outputs['Fac'], .5), 0 if P.get('goo') or P.get('ice') or P.get('paint') else .035 if P.get('metal') else .13)
+    wv = n('ShaderNodeTexWave', bands_direction='DIAGONAL'); wv.inputs['Scale'].default_value = 13 if not P.get('fur') else 8; wv.inputs['Distortion'].default_value = 1.6; wv.inputs['Detail'].default_value = 1; L.new(tc, wv.inputs[0]); hatch = M('MULTIPLY', M('SUBTRACT', wv.outputs['Fac'], .5), 0 if P.get('goo') or P.get('ice') or P.get('paint') else 0 if P.get('metal') else .13)
     v = M('ADD', lit, hatch)
     if P.get('fur'):
         fr = noise(7, 3, (2.4, .3, 2.4), .7); v = M('ADD', v, M('MULTIPLY', M('SUBTRACT', fr, .5), .9)); col = mul(col, M('ADD', M('MULTIPLY', step(fr, .4, .22), .75), .42))
     if P.get('rock'):
-        col = mul(col, M('ADD', M('MULTIPLY', noise(3, 6, ro=.7), .7), .64)); sp = noise(26, 2); col = mul(col, M('SUBTRACT', 1, M('MULTIPLY', step(sp, .64, .05), .4)))
+        col = mul(col, M('ADD', M('MULTIPLY', noise(3, 6, ro=.7), .7), .42)); sp = noise(26, 2); col = mul(col, M('SUBTRACT', 1, M('MULTIPLY', step(sp, .64, .05), .4)))
         vo = n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 1.5; wob = n('ShaderNodeVectorMath', operation='ADD'); L.new(tc, wob.inputs[0]); q = n('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = 4; L.new(tc, q.inputs['Vector']); w2 = n('ShaderNodeVectorMath', operation='SCALE'); L.new(q.outputs[1], w2.inputs[0]); w2.inputs[3].default_value = .22; L.new(w2.outputs[0], wob.inputs[1]); L.new(wob.outputs[0], vo.inputs['Vector']); col = mul(col, M('SUBTRACT', 1, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', 1, step(vo.outputs['Distance'], .004, .014)), step(noise(1.3, 1), .46, .06)), .75)))
     if P.get('metal'): col = mul(col, M('ADD', M('MULTIPLY', noise(3, 5, ro=.75), .4), .8)); col = mul(col, M('SUBTRACT', 1, M('MULTIPLY', step(noise(14, 2, (.12, 2.2, 1)), .69, .02), .35)))
     if P.get('star'):
-        nb = noise(1.25, 4); col = mul(col, M('ADD', M('MULTIPLY', nb, 1.3), .3)); col = mix(col, rgb('8a3fd0'), M('MULTIPLY', step(nb, .52, .2), .55)); col = mix(col, rgb('2f86d8'), M('MULTIPLY', step(noise(1.7, 3, (1, 1, 1.3)), .56, .2), .4))
-        for sc_, k_, c_ in ((5.5, 15, (.85, .97, 1)), (11, 13, (.9, .8, 1))): vo = n('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = sc_; L.new(tc, vo.inputs['Vector']); col = mix(col, c_, M('SUBTRACT', 1, M('MULTIPLY', vo.outputs['Distance'], k_), True))
+        nb = noise(1.25, 4); col = mul(col, M('ADD', M('MULTIPLY', step(nb, .36, .3), .75), .2)); col = mix(col, rgb('7a35c4'), M('MULTIPLY', step(nb, .52, .16), .7)); col = mix(col, rgb('d66ad2'), M('MULTIPLY', step(nb, .61, .12), .6)); col = mix(col, rgb('2f86d8'), M('MULTIPLY', step(noise(1.7, 3, (1, 1, 1.3)), .55, .16), .5))
+        for sc_, k_, c_ in ((5.5, 9, (.85, .97, 1)), (11, 8.5, (1, .85, 1))): vo = n('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = sc_; L.new(tc, vo.inputs['Vector']); col = mix(col, c_, M('SUBTRACT', 1, M('MULTIPLY', vo.outputs['Distance'], k_), True))
     if P.get('ice'):
         fac = M('ADD', M('MULTIPLY', dot((.2, .7, -.68), nn), .3), .8); col = mul(col, fac); col = mul(col, M('ADD', M('MULTIPLY', noise(2.2, 2), .5), .76)); vo = n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 2.6; L.new(tc, vo.inputs['Vector']); col = mix(col, (1, 1, 1), M('MULTIPLY', M('SUBTRACT', 1, step(vo.outputs['Distance'], .004, .022)), .5))
     # 段の ある かげ → ひかり
-    sh = step(v, -.02, .16); col = mul(col, M('ADD', M('MULTIPLY', sh, .2 if P.get('ice') else .72 if P.get('metal') else .56), .8 if P.get('ice') else .28 if P.get('metal') else .44)); col = mix(col, P['hi'], M('MULTIPLY', step(v, P['lo'], .07), P['a']))
+    sh = step(v, -.02, .16); col = mul(col, M('ADD', M('MULTIPLY', sh, .2 if P.get('ice') else .72 if P.get('metal') else .7 if P.get('rock') or P.get('star') else .56), .8 if P.get('ice') else .28 if P.get('metal') else .3 if P.get('rock') or P.get('star') else .44)); col = mix(col, P['hi'], M('MULTIPLY', step(v, P['lo'], .07), P['a']))
     if P.get('goo'): col = mix(col, rgb('5fdf3e'), M('MULTIPLY', step(dot((0, .2, -1), nn), .55, .4), .6)); col = mix(col, rgb('0f4a17'), M('MULTIPLY', step(dot((0, -1, .1), nn), .02, .55), .85))
     if P.get('goo'):   # みずみずしい つや・ふちの 明るい はんしゃ
-        rim = M('SUBTRACT', 1, M('ABSOLUTE', dot((0, .25, -1), nn))); col = mix(col, rgb('9ff26a'), M('MULTIPLY', step(rim, .72, .2), .35)); col = mix(col, (1, 1, 1), M('MULTIPLY', step(M('MAXIMUM', dot((.34, .72, -.6), nn), dot((.2, .8, .55), nn)), .955, .02), .75))
+        rim = M('SUBTRACT', 1, M('ABSOLUTE', dot((0, .25, -1), nn))); col = mix(col, rgb('0a3310'), M('MULTIPLY', step(rim, .42, .4), .8)); col = mix(col, rgb('9ff26a'), M('MULTIPLY', step(M('MULTIPLY', rim, dot((0, .75, .2), nn)), .55, .2), .5)); col = mix(col, (1, 1, 1), M('MULTIPLY', step(M('MAXIMUM', dot((.34, .72, -.6), nn), dot((.2, .8, .55), nn)), .955, .02), .75))
         pass   # （あわの もようは なし）
     ao = n('ShaderNodeAmbientOcclusion', samples=6, only_local=True); ao.inputs['Distance'].default_value = .5; col = mul(col, M('ADD', M('MULTIPLY', M('POWER', ao.outputs['AO'], 1.2), .8), .2))
     a2 = n('ShaderNodeAmbientOcclusion', samples=8, only_local=True); a2.inputs['Distance'].default_value = .11; ln = step(a2.outputs['AO'], .34 if not P.get('rock') else .42, .16); col = mul(col, M('ADD', M('MULTIPLY', ln, .93), .07))   # 黒い 線
@@ -176,6 +176,11 @@ if 'HANDONLY' in os.environ:   # 手だけ すばやく 見る：HEAD の かわ
     M_ = Matrix.Translation((0, 1.68, 0)) @ Matrix.Scale(.72, 4) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-1.5, 1.75, 0))
     for D_ in (K.objs, K.neon):
         D_[HEAD] = D_.pop(base3.HAND, [])
+        for o in D_[HEAD]: o.data.transform(M_)
+if 'CHESTONLY' in os.environ:   # 胸だけ すばやく 見る
+    M_ = Matrix.Translation((0, 1.6, 0)) @ Matrix.Scale(.52, 4)
+    for D_ in (K.objs, K.neon):
+        D_[HEAD] = D_.pop(base3.CHEST, [])
         for o in D_[HEAD]: o.data.transform(M_)
 if 'HEADONLY' in os.environ:   # 顔だけ すばやく 見る（やきこむ 絵と おなじ 色）
     glow_ = bpy.data.materials.new('g'); glow_.use_nodes = True; b_ = glow_.node_tree.nodes['Principled BSDF']; b_.inputs['Base Color'].default_value = (0, 0, 0, 1); b_.inputs['Emission Color'].default_value = (*rgb(neoncol), 1); b_.inputs['Emission Strength'].default_value = 1
@@ -296,8 +301,12 @@ pieces, final = [], []
 if name == 'kyubi':   # 目だけ 金
     gold = glow.copy()
     for k in ('Base Color', 'Emission Color'): gold.node_tree.nodes['Principled BSDF'].inputs[k].default_value = (*rgb('ffc21f'), 1)
+MG = {}
+for q_, h_ in (('Righ', 'ff4a4a'), ('Left', '3f9bff')):
+    MG[q_] = glow.copy()
+    for k in ('Base Color', 'Emission Color'): MG[q_].node_tree.nodes['Principled BSDF'].inputs[k].default_value = (*rgb(h_), 1)
 def put(o, part, isneon, nm):
-    me = o.data; me.materials.clear(); me.materials.append((gold if name == 'kyubi' and part == 'Head' else glow) if isneon else skin)
+    me = o.data; me.materials.clear(); me.materials.append((gold if name == 'kyubi' and part == 'Head' else MG[part[:4]] if name in ('magnet', 'g_magnet') and part[:4] in MG else glow) if isneon else skin)
     for q in me.polygons: q.material_index = 0
     for a in [a.name for a in me.color_attributes]: me.color_attributes.remove(me.color_attributes[a])
     c = V(CENTER.get(part.replace('Left', 'Right'), (0, 0, 0)));  c.x *= -1 if part.startswith('Left') else 1

@@ -15,7 +15,7 @@ for n in ids:
     info = json.load(open(f'{d}/{n}.json')); ch = []
     for p in info['pieces']:
         mesh, tex, *sz = got[(n, p['name'])]; assert all(abs(a - b) < .02 for a, b in zip(sz, p['size'])), (n, p, sz); assert p['neon'] or tex, (n, p)
-        col = (('4a9dff' if p['part'].startswith('Left') else 'ff5a5a' if p['part'].startswith('Right') else info['neon']) if n == 'magnet' else 'ffc21f' if n == 'kyubi' and p['part'] == 'Head' else info['neon']) if p['neon'] else 'ffffff'
+        col = (('4a9dff' if p['part'].startswith('Left') else 'ff5a5a' if p['part'].startswith('Right') else info['neon']) if n in ('magnet', 'g_magnet') else 'ffc21f' if n == 'kyubi' and p['part'] == 'Head' else info['neon']) if p['neon'] else 'ffffff'
         pr = {'MeshId': mesh, 'InitialSize': sz, 'Size': sz, 'Color': hexc(col), 'Material': 'Neon' if p['neon'] else 'SmoothPlastic', 'Anchored': False, 'CanCollide': False, 'CanQuery': False, 'CanTouch': False, 'Massless': True, 'CastShadow': not p['neon'], 'CollisionFidelity': 'Box'}
         if not p['neon']: pr['TextureID'] = f'rbxassetid://{dark[n]}' if n in dark else tex; pr['Reflectance'] = {'slime': .06, 'ice': .08, 'magnet': .08}.get(n.replace('g_', '').replace('2', ''), 0)
         if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('52b828'), Reflectance=.06)   # のびる うでと おなじ 色

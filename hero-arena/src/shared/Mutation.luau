@@ -752,8 +752,8 @@ local FORMS: { [string]: { [string]: Vector3 } } = {
 	flame = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
 	magnet = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(1.23, 0.87, 1.14), Vector3.new(0.94, 0.86, 0.96), Vector3.new(0.98, 0.98, 0.98), Vector3.new(1, 1.02, 1), Vector3.new(0.98, 1.2, 0.98), Vector3.new(1, 1.2, 1), 1.07, 1.4, 1),
 	rock = frame(Vector3.new(1, 1, 1), Vector3.new(1.17, 0.89, 1.08), Vector3.new(0.98, 0.86, 0.98), Vector3.new(1, 1, 1), Vector3.new(1.03, 1.06, 1.03), Vector3.new(0.98, 1.18, 0.98), Vector3.new(1, 1.16, 1), 1.04, 1.34, 1.04),
-	ice = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
-	volt = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	ice = frame(Vector3.new(0.97, 0.97, 0.97), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	volt = frame(Vector3.new(0.97, 0.97, 0.97), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
 	slime = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1.14, 0.86, 1.16), Vector3.new(1.1, 0.92, 1.14), Vector3.new(1.14, 0.96, 1.14), Vector3.new(1.14, 1, 1.14), Vector3.new(1.2, 1.08, 1.2), Vector3.new(1.18, 1.06, 1.18), 1.04, 1.36, 1.14),
 	wind = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
 	galaxy = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(0.98, 0.82, 0.96), Vector3.new(0.9, 0.85, 0.94), Vector3.new(0.95, 0.96, 0.95), Vector3.new(0.97, 0.98, 0.97), Vector3.new(0.96, 1.32, 0.96), Vector3.new(0.96, 1.32, 0.96), 0.88, 1.4, 0.88),
@@ -1200,6 +1200,7 @@ end
 -- うでを 前へ のばすと 刃先も まっすぐ 前を むく
 local ARMS: { [string]: any } = {
 	melody = { Set = "melodyfx", Name = "Spear", K = 0.96, Evo = rgb(255, 90, 42) },
+	ice = { Set = "icefx", Name = "Spear", K = 1, Same = true, At = Vector3.new(-0.1, -0.39, 0), Tilt = -112, Evo = rgb(111, 230, 255) } -- Same：進化しても おなじ 槍,
 	papillon = { Set = "papillonfx", Name = "Rapier", K = 1.1, Evo = rgb(111, 240, 230) },
 	mirror = { Set = "mirrorfx", Name = "Dagger", K = 1, Off = "Shield", Evo = rgb(255, 216, 74) },
 }
@@ -1214,7 +1215,7 @@ local function arms(m: Model, char: Model, job: string, k: number, evo: any)
 	end
 	local function hold(name: string, part: string, at: CFrame, size: number)
 		local limb = find(char, { part })
-		local want = name .. (if evo and not own then "G" else "")
+		local want = name .. (if evo and not own and not A.Same then "G" else "")
 		for _, t in set:GetChildren() do
 			if limb and t:IsA("MeshPart") and t:GetAttribute("Part") == want then
 				local p = t:Clone()
@@ -1228,7 +1229,7 @@ local function arms(m: Model, char: Model, job: string, k: number, evo: any)
 			end
 		end
 	end
-	hold(A.Name, "RightHand", CFrame.new(0, -0.1 * k, 0) * CFrame.Angles(math.rad(-168), 0, 0), k * A.K)
+	hold(A.Name, "RightHand", CFrame.new((A.At or Vector3.new(0, -0.1, 0)) * k) * CFrame.Angles(math.rad(A.Tilt or -168), 0, 0), k * A.K)
 	if A.Off then
 		hold(A.Off, "LeftLowerArm", CFrame.new(-0.42 * k, -0.24 * k, 0) * CFrame.Angles(0, math.rad(90), 0), k)
 		if own then -- 盾の うらがわにも バラ窓（よこから 見て いつも 見える）

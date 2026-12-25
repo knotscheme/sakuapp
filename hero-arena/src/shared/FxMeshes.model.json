@@ -2252,6 +2252,98 @@
      }
     }
    ]
+  },
+  {
+   "Name": "icefx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Spear",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://123538074259642",
+      "InitialSize": [
+       1.0199999809265137,
+       6,
+       0.26053065061569214
+      ],
+      "Size": [
+       1.0199999809265137,
+       6,
+       0.26053065061569214
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://102229421353364",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Spear"
+      },
+      "Off": {
+       "Vector3": [
+        0.01,
+        0.25,
+        0.0003
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Spear_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://104726725670011",
+      "InitialSize": [
+       0.3278481364250183,
+       4.421055793762207,
+       0.2739671468734741
+      ],
+      "Size": [
+       0.3278481364250183,
+       4.421055793762207,
+       0.2739671468734741
+      ],
+      "Color": [
+       0.43529411764705883,
+       0.9019607843137255,
+       1.0
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Spear"
+      },
+      "Off": {
+       "Vector3": [
+        0.01,
+        0.49,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
   }
  ]
 }

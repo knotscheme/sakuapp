@@ -30,7 +30,8 @@ local STANCE: { [string]: { N } } = {
 	magnet = { { 0, 0.15, 0, 0, 0, 0, 0 }, { 50, 30, 50, 50, -30, 50 }, { -12, -14, 16, -20 } },
 	plant = { { 0, 0, 4, 10, -8, 14, 6 }, { 20, 30, 20, 30, -34, 24 }, { -14, -20, 18, -24 } },
 	rock = { { 0, 0, -12, 0, -14, 0, 0 }, { 34, 34, 70, 34, -34, 70 }, { -30, -40, 44, -56 } },
-	ice = { { 0, 0, 0, 34, 2, 10, 0 }, { 64, 0, 20, -30, -20, 80 }, { 14, -10, -12, -8 } },
+	-- 4つめ：手首 { 右X, 右Y, 右Z, 左X, 左Y, 左Z }（槍を 両手で にぎる）
+	ice = { { 0, 0, -10, -40, -4, 34, 0 }, { -31, 24, 111, 37, 30, 39 }, { 34, -34, -26, -22 }, { -27, 21, -6, -2, 24, -9 } },
 	volt = { { 0, 0, -22, -14, -10, -8, 0 }, { 50, 10, 110, 60, -8, 100 }, { -34, -30, 40, -64 } },
 	slime = { { 0, 0, 4, 0, -14, 0, 0 }, { 24, 10, 14, 24, -10, 14 }, { -10, -30, 18, -40 } },
 	wind = { { 0, 0.3, 4, -20, 0, -10, 0 }, { 40, 50, 40, 60, -40, 40 }, { 60, -90, 0, -6 } },
@@ -47,7 +48,16 @@ local STANCE: { [string]: { N } } = {
 local function mk(job: string, name: string, keys: { any }, contact: number?, stop: number?, spin: N?)
 	local s = STANCE[job]
 	local air = (job == "wind" or job == "galaxy" or job == "papillon") and 0 or 1
-	table.insert(keys, K(3, s[1], s[2], s[3], { air, spin and spin[1] or 0, spin and spin[2] or 0 }))
+	local rest = K(3, s[1], s[2], s[3], { air, spin and spin[1] or 0, spin and spin[2] or 0 })
+	table.insert(keys, rest)
+	if job == "ice" then
+		-- 槍は にぎった ゆびの 穴を とおる。手首を まげて、うでの さきへ まっすぐ つきだす
+		for _, k in keys do
+			k.p.RW = { -55, 0, 0 }
+		end
+		local w = s[4]
+		rest.p.RW, rest.p.LW = { w[1], w[2], w[3] }, { w[4], w[5], w[6] }
+	end
 	-- まっすぐ つきだす うでは、体が かたむいて いても 地面と 水平に
 	for _, k in keys do
 		local lean = k.p.RT[1] + k.p.W[1]

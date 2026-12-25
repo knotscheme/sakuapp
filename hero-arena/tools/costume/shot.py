@@ -19,9 +19,10 @@ if RBX:
             claw=dict(RT=(-26, 34, 0), W=(-28, 44, 8), RS=(58, 0, -16), RE=(4, 0, 0), LS=(-42, 0, -28), LE=(62, 0, 0), RH=(-46, 0, 0), RK=(-12, 0, 0), LH=(62, 0, 0), LK=(-74, 0, 0)),
             claw2=dict(RT=(4, -54, 6), W=(22, -52, -16), RS=(172, 0, 44), RE=(104, 0, 0), LS=(96, 0, -4), LE=(10, 0, 0), RH=(-26, 0, 0), RK=(-92, 0, 0), LH=(62, 0, 0), LK=(-58, 0, 0)))[RBX]
     else:
-        T_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/client/Controllers/PoseTypes.luau')).read(); n_ = [float(x) for x in re.findall(r'-?[\d.]+', re.search(r'\n\t%s = (.*)' % job, T_[T_.index('local STANCE'):]).group(1))]; b_, a_, l_ = n_[:7], n_[7:13], n_[13:17]
+        T_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/client/Controllers/PoseTypes.luau')).read(); n_ = [float(x) for x in re.findall(r'-?[\d.]+', re.search(r'\n\t%s = (.*)' % job, T_[T_.index('local STANCE'):]).group(1))]; b_, a_, l_ = n_[:7], n_[7:13], n_[13:17]; hw_ = n_[17:23]
         G = dict(RT=(b_[2], b_[3], 0), W=(b_[4], b_[5], b_[6]), RS=(a_[0], 0, a_[1]), RE=(a_[2], 0, 0), LS=(a_[3], 0, a_[4]), LE=(a_[5], 0, 0), RH=(l_[0], 0, 0), RK=(l_[1], 0, 0), LH=(l_[2], 0, 0), LK=(l_[3], 0, 0))
-    lean = G['RT'][0] + G['W'][0]; P = {'LowerTorso': G['RT'], 'UpperTorso': G['W'], 'Head': (-lean * .85, -(G['RT'][1] + G['W'][1]) * .8, 0)}
+    hw_ = [-55, 0, 0, 0, 0, 0] if job == 'ice' and RBX != 'stance' else hw_ if job != 'beast' and len(hw_ := globals().get('hw_', [])) == 6 else [0] * 6
+    lean = G['RT'][0] + G['W'][0]; P = {'RightHand': tuple(hw_[:3]), 'LeftHand': tuple(hw_[3:]), 'LowerTorso': G['RT'], 'UpperTorso': G['W'], 'Head': (-lean * .85, -(G['RT'][1] + G['W'][1]) * .8, 0)}
     for s_, w_ in (('R', 'Right'), ('L', 'Left')): h_, k_ = G[s_ + 'H'][0], G[s_ + 'K'][0]; P.update({w_ + 'UpperArm': G[s_ + 'S'], w_ + 'LowerArm': G[s_ + 'E'], w_ + 'UpperLeg': (h_ - G['RT'][0], 0, 7 if s_ == 'R' else -7), w_ + 'LowerLeg': (k_, 0, 0), w_ + 'Foot': (max(-50, min(40, -(h_ + k_))), 0, 0)})
 if not RBX and not name.startswith('g_'): P = dict(P, RightUpperArm=(6, 0, 9), LeftUpperArm=(6, 0, -9), RightLowerArm=(14, 0, 0), LeftLowerArm=(14, 0, 0)) if __import__('base3').FORM.get(name) and not pose else P
 EO = 'ZYX' if RBX else 'YXZ'
@@ -55,7 +56,7 @@ for q in json.load(open(f'{d}/{name}.json'))['pieces']:
 for w_ in filter(None, os.environ.get('ARMS', '').split(',')):
     fx, pn = w_.split(':'); L_ = [q for q in json.load(open(f'{d}/{fx}.json'))['pieces'] if q['part'] == pn]
     with bpy.data.libraries.load(f'{d}/{fx}.blend') as (A_, B_): B_.objects = [q['name'] for q in L_]
-    h = float(os.environ.get('WK', 1.0)); M_ = mat('LeftLowerArm') @ Matrix.Translation((-1.78, -.5, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') if 'Shield' in pn else mat('RightHand') @ Matrix.Translation((1.5, -.95, 0)) @ Matrix.Rotation(math.radians(-90 + float(os.environ.get('WA', 14))), 4, 'X')
+    h = float(os.environ.get('WK', 1.0)); M_ = mat('LeftLowerArm') @ Matrix.Translation((-1.78, -.5, 0)) @ Matrix.Rotation(math.radians(90), 4, 'Y') if 'Shield' in pn else mat('RightHand') @ Matrix.Translation((1.4, -1.24, 0) if pn == 'Spear' and fx == 'icefx' else (1.5, -.95, 0)) @ Matrix.Rotation(math.radians(-90 + float(os.environ.get('WA', 14))), 4, 'X')
     gl_ = bpy.data.materials.get('Glow')
     for o in B_.objects: bpy.context.collection.objects.link(o); o.data.materials[0] = gl_ if o.name.split('.')[0].endswith('_N') and name.endswith('2') else o.data.materials[0]; o.matrix_world = Q @ M_ @ Matrix.Scale(h, 4) @ Q.inverted()
 # 見本の アバター（手と 足は 装備に おきかわる）

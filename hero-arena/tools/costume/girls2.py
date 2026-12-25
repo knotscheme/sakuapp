@@ -1,6 +1,7 @@
 """パピヨン（蝶）と ミラー（鏡）"""
 from girls import *
 import girls, wingart
+import numpy as np
 from chars import lerp
 
 # ============================================================ パピヨン
@@ -285,4 +286,29 @@ def mirrorfx(K):
     for P, c, g in (('Shard', rgb('dfeefc'), None), ('ShardG', rgb('6a6a90'), rgb('e8b445'))): shard(K, P, T4(0, -.45, 0), 1.0, .3, c, g, .07)
 
 
-GIRLS2 = {'melodyfx': (melodyfx, '74f0ff'), 'papillonfx': (papillonfx, 'd8ff5a'), 'mirrorfx': (mirrorfx, '8fe6ff'), 'papillon': (big(papillon), 'b88cff'), 'papillon2': (big(lambda K: papillon(K, PE)), '6ff0e6'), 'mirror': (big(mirror, 1.1, .5), '8fe6ff'), 'mirror2': (big(lambda K: mirror(K, ME), 1.1, .5), 'ffd84a')}
+def icefx(K):
+    """アイスの 氷の 槍：でこぼこの 柄・石づきの とげ・トゲの ある 大きな 穂先・光る ひび"""
+    P = 'Spear'; R_ = random.Random(6); c0, c1, c2 = rgb('83cbe2'), rgb('c6edf7'), rgb('ffffff'); ic = lambda p, n: lerp(lerp(c0, c1, min(1, max(0, .5 + n.x * .7 + n.z * .25))), c2, max(0, n.x * .5 + n.y * .5 - .15) + (.35 if abs(n.z) > .93 else 0))
+    # 柄：6角の 氷の ぼう（ところどころ ふくらむ）
+    Y = [(-2.75, .004), (-2.3, .1), (-2.12, .135), (-2.02, .075), (-1.7, .085), (-1.56, .11), (-1.4, .072), (-1.0, .066), (-.8, .088), (-.55, .06), (0, .058), (.45, .06), (.62, .085), (.8, .066), (1.0, .08), (1.12, .09)]
+    bm = bmesh.new(); L = []
+    for y, r in Y:
+        L.append([bm.verts.new((math.cos(D(a)) * r * R_.uniform(.88, 1.14), y + (R_.uniform(-.05, .05) if r > .07 else 0), math.sin(D(a)) * r * R_.uniform(.88, 1.14))) for a in range(0, 360, 60)])
+    for a, b in zip(L, L[1:]):
+        for j in range(6): bm.faces.new((a[j], b[j], b[(j + 1) % 6], a[(j + 1) % 6]))
+    K.add(P, bm, ic, 'crystal', flat=True)
+    # 穂先：左右の ふち（y, はば）
+    A = [(1.0, .08), (1.12, .12), (1.02, .27), (1.24, .13), (1.42, .12), (1.56, .19), (1.44, .52), (1.68, .27), (1.95, .4), (1.86, .23), (2.12, .29), (2.5, .22), (3.25, .0)]
+    B = [(1.0, .08), (1.1, .1), (.98, .24), (1.2, .14), (1.36, .11), (1.5, .17), (1.36, .5), (1.62, .24), (1.84, .37), (1.8, .22), (2.05, .3), (2.44, .23), (3.25, .0)]; C = [(1.0, .06), (1.1, .08), (1.14, .09), (1.24, .09), (1.42, .1), (1.54, .12), (1.6, .13), (1.7, .13), (1.8, .125), (1.9, .12), (2.1, .115), (2.48, .08), (3.25, .0)]
+    bm = bmesh.new(); L = [[bm.verts.new(q) for q in ((a[1], a[0], 0), (.02, c[0], c[1]), (-b[1], b[0], 0), (-.02, c[0], -c[1]))] for a, b, c in zip(A, B, C)]
+    for a, b in zip(L, L[1:]):
+        for j in range(4): bm.faces.new((a[j], b[j], b[(j + 1) % 4], a[(j + 1) % 4]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); K.add(P, bm, ic, 'crystal', flat=True)
+    # 光る ひび（りょうめん）
+    for z in (1, -1):
+        h = lambda x, y: (x, y, z * (max(0, float(np.interp(y, [c[0] for c in C], [c[1] for c in C])) * (1 - abs(x) / max(.05, float(np.interp(y, [1.0, 1.5, 2.1, 2.5, 3.25], [.09, .2, .3, .23, .01]))))) + .006))
+        for q in ([(.0, 1.3), (.05, 1.5), (-.03, 1.68), (.06, 1.88), (.0, 2.1), (.05, 2.35), (.0, 2.7)], [(-.03, 1.68), (-.12, 1.8), (-.15, 1.98)], [(.06, 1.88), (.15, 1.98), (.17, 2.15)], [(.0, 2.1), (-.1, 2.22), (-.12, 2.38)]): K.tube(P, [h(*p) for p in q], [.012] + [.016] * (len(q) - 2) + [.003], 1, neon=True, seg=4)
+    for y in (-1.56, .62, -.8): K.tube(P, [(.07, y - .16, .045), (.09, y, .05), (.05, y + .14, .06)], [.003, .012, .003], 1, neon=True, seg=4)
+
+
+GIRLS2 = {'icefx': (icefx, '6fe6ff'), 'melodyfx': (melodyfx, '74f0ff'), 'papillonfx': (papillonfx, 'd8ff5a'), 'mirrorfx': (mirrorfx, '8fe6ff'), 'papillon': (big(papillon), 'b88cff'), 'papillon2': (big(lambda K: papillon(K, PE)), '6ff0e6'), 'mirror': (big(mirror, 1.1, .5), '8fe6ff'), 'mirror2': (big(lambda K: mirror(K, ME), 1.1, .5), 'ffd84a')}
