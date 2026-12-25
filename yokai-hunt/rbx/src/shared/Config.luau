@@ -133,7 +133,7 @@ for k, v in {
 		attacks = {
 			{ clip = "claw", speed = 1, lock = 0.50, stop = 1.95, range = { 0, 3.7 }, w = 4, hits = { { kind = "arc", from = 0.60, to = 0.78, r = 3.3, ang = 75, dmg = 12, parry = true }, { kind = "arc", from = 0.96, to = 1.14, r = 3.5, ang = 75, dmg = 13, parry = true } } },
 			{ clip = "fan", speed = 1, lock = 0.62, stop = 1.85, range = { 2.4, 11 }, w = 3, wind = 0.84, hits = { { kind = "lines", from = 0.84, to = 1.60, n = 3, spread = 20, len = 12, speed = 17, width = 0.85, dmg = 12 } } },
-			{ clip = "dive", speed = 1, lock = 0.55, stop = 1.95, range = { 0, 99 }, w = 0, v = 9, delay = 0.56, dur = 0.42, high = { 0, 0.90 }, hits = { { kind = "body", from = 0.86, to = 1.08, r = 2.1, dmg = 18, parry = true }, { kind = "ring", from = 1.04, to = 1.5, r = 5.2, speed = 12, dmg = 9, slam = 1.6 } } },
+			{ clip = "dive", speed = 1, lock = 0.55, stop = 1.95, range = { 0, 99 }, w = 0, v = 9, leap = 0.9, delay = 0.50, dur = 0.50, high = { 0, 0.90 }, hits = { { kind = "body", from = 0.86, to = 1.08, r = 2.1, dmg = 18, parry = true }, { kind = "ring", from = 1.04, to = 1.5, r = 5.2, speed = 12, dmg = 9, slam = 1.6 } } },
 			{ clip = "storm", speed = 1, lock = 0.4, stop = 2.2, range = { 0, 99 }, w = 0, wind = 0.62, high = { 0, 9 }, hits = {
 				{ kind = "lines", from = 0.62, to = 1.12, n = 3, spread = 30, len = 14, speed = 24, width = 0.9, dmg = 10 }, { kind = "lines", from = 1.17, to = 1.67, n = 4, spread = 24, len = 14, speed = 24, width = 0.9, dmg = 10 }, { kind = "lines", from = 1.72, to = 2.2, n = 5, spread = 20, len = 14, speed = 24, width = 0.9, dmg = 10 } } },
 		} },
@@ -158,7 +158,8 @@ for k, v in {
 			{ clip = "gore", speed = 1, lock = 0.55, stop = 1.95, range = { 0, 5.0 }, w = 3, hits = { { kind = "arc", from = 0.72, to = 0.90, r = 4.2, ang = 55, dmg = 15, parry = true } } },
 			{ clip = "stab", speed = 1, lock = 0.45, stop = 1.95, range = { 0, 4.8 }, w = 3, hits = { { kind = "arc", from = 0.62, to = 0.76, r = 4.1, ang = 65, dmg = 11, parry = true }, { kind = "arc", from = 0.92, to = 1.06, r = 4.3, ang = 65, dmg = 12, parry = true } } },
 			{ clip = "spit", speed = 1, lock = 0.55, stop = 2.45, range = { 3.6, 12 }, w = 2, spray = 0.93, hits = { { kind = "arc", from = 0.98, to = 1.75, r = 8.0, ang = 26, dmg = 8, poison = 6 } } },
-			{ clip = "pounce", speed = 1, lock = 0.55, stop = 2.3, range = { 4.0, 9.5 }, w = 2, high = { 0.70, 1.18 }, hits = { { kind = "body", from = 1.14, to = 1.40, r = 2.3, dmg = 17, parry = true }, { kind = "ring", from = 1.30, to = 1.75, r = 5.4, speed = 12, dmg = 9, slam = 1.6 } } },
+			{ clip = "spit", speed = 1, lock = 0.2, stop = 2.5, range = { 0, 99 }, w = 0, spray = 0.93, hits = { { kind = "spot", from = 1.25, to = 1.75, r = 1.9, dmg = 8, poison = 5 } } }, -- 壁の上から
+			{ clip = "pounce", speed = 1, lock = 0.55, stop = 2.3, range = { 4.0, 9.5 }, w = 2, v = 6, leap = 1.6, delay = 0.62, dur = 0.62, high = { 0.70, 1.18 }, hits = { { kind = "body", from = 1.14, to = 1.40, r = 2.3, dmg = 17, parry = true }, { kind = "ring", from = 1.30, to = 1.75, r = 5.4, speed = 12, dmg = 9, slam = 1.6 } } },
 		} },
 } :: { [string]: any } do
 	(C.mobs :: any)[k] = v

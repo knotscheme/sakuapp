@@ -1,10 +1,11 @@
 --!strict
--- 小さな敵の頭脳。動きの約束（Plan）を決めて配り、各画面は同じ式で位置を求める
+-- 鬼のほかの、すべての妖怪の頭脳。動きの約束（Plan）を決めて配り、各画面は同じ式で位置を求める。
+-- 大物（def.boss）は、体勢の計り・空や壁への逃げ・祓いを持つ
 local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpService")
 local Shared = RS.Shared
-local C, Rules, Path = require(Shared.Config), require(Shared.Rules), require(Shared.Path)
-local M = C.M
-local Mobs = { live = {} :: { [number]: any }, recent = {} :: { [number]: any }, count = 0 }
+local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
+local M, F = C.M, C.foe
+local Mobs = { live = {} :: { [number]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())? }
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
 local motion: { [string]: any } = {}
@@ -23,12 +24,24 @@ end
 
 local function where(m: any): (number, number, number, number) return Rules.pose(m.plan, clock(), clip(m.kind, m.plan.clip), M) end
 Mobs.where = where
+-- 立てる所へ戻す。大物は、戦う場所の円の外へ出ない
+local function keep(m: any, ax: number, ay: number): (number, number)
+	ax, ay = Rules.keep(Stage.path, ax, ay, 0.7)
+	local r = m.def.area
+	if r then
+		local dx, dy = ax - r[1], ay - r[2]
+		local d = math.sqrt(dx * dx + dy * dy)
+		if d > r[3] then ax, ay = r[1] + dx * r[3] / d, r[2] + dy * r[3] / d end
+	end
+	return ax, ay
+end
 local function start(m: any, name: string, extra: any?)
 	local x, z, yaw = where(m)
-	local ax, ay = Rules.keep(Path, -x / M, z / M, 0.7)
 	local p = extra or {}
+	local ax, ay = -x / M, z / M
+	if not p.wall then ax, ay = keep(m, ax, ay) end
 	serial += 1
-	p.id, p.clip, p.t0, p.x, p.z, p.yaw0, p.s, p.lock = serial, name, clock(), -ax * M, ay * M, yaw, p.s or 1, p.lock or 0
+	p.id, p.clip, p.t0, p.x, p.z, p.yaw0, p.s, p.lock = serial, name, clock(), -ax * M, ay * M, p.yaw0 or yaw, p.s or 1, p.lock or 0
 	p.yaw1 = p.yaw1 or yaw
 	m.plan = p
 	m.o:SetAttribute("Plan", Http:JSONEncode(p))
@@ -36,17 +49,19 @@ end
 local function nearest(m: any): (BasePart?, number, number)
 	local x, z = where(m)
 	local best, bd, by = nil, 1e9, 0
-	for _, r in targets() do
-		local q = r.Position
+	local r = m.def.area
+	for _, t in targets() do
+		local q = t.Position
+		if r and ((-q.X / M - r[1]) ^ 2 + (q.Z / M - r[2]) ^ 2) > (r[3] + 3.5) ^ 2 then continue end -- 戦う場所の外にいる人は、追わない
 		local d = math.sqrt((q.X - x) ^ 2 + (q.Z - z) ^ 2) / M
-		if d < bd then best, bd, by = r, d, Rules.yawTo(q.X - x, q.Z - z) end
+		if d < bd then best, bd, by = t, d, Rules.yawTo(q.X - x, q.Z - z) end
 	end
 	return best, bd, by
 end
 local function wait(m: any, sec: number): boolean -- 途中で斬られたら false
 	local n, t = m.cut, clock() + sec
 	while clock() < t do
-		if m.dead or m.cut ~= n then return false end
+		if m.dead or m.over or m.cut ~= n then return false end
 		task.wait(0.05)
 	end
 	return not m.dead and m.cut == n
@@ -56,21 +71,156 @@ local function busy(m: any): number
 	for _, q in Mobs.live do if q ~= m and q.attacking then n += 1 end end
 	return n
 end
-local function attack(m: any, a: any, i: number)
-	local _, _, yaw = nearest(m)
+-- ex: 約束への付け足し（壁の位置など）
+local function attack(m: any, i: number, ex: any?)
+	local a = m.def.attacks[i]
+	local r, dist, yaw = nearest(m)
+	local s = a.speed * (m.rage and 1.16 or 1)
 	m.attacking = true
-	start(m, a.clip, { attack = i, yaw1 = yaw, lock = a.lock, s = a.speed, v = a.v, delay = a.v and a.delay / a.speed or nil, dur = a.v and a.dur or nil })
+	local p = ex or {}
+	p.attack, p.yaw1, p.lock, p.s = i, p.yaw1 or yaw, a.lock, s
+	if a.v then
+		p.v, p.delay, p.dur = a.v, a.delay / s, a.dur / s
+		if a.leap then p.v = math.clamp((dist - a.leap) / p.dur, 0, 30) end -- ちょうど届く所へ跳ぶ
+	end
+	if r then p.tx, p.tz = r.Position.X, r.Position.Z end
+	start(m, a.clip, p)
 	Mobs.recent[m.plan.id] = { plan = m.plan, def = a, mob = m }
 	local id = m.plan.id
 	task.delay(6, function() Mobs.recent[id] = nil end)
-	wait(m, a.stop / a.speed)
+	if a.call then
+		task.delay(1.6 / s, function() -- 経の紙を、呼び起こす
+			if m.dead or m.plan.id ~= id or Mobs.count >= 5 then return end
+			local x, z = where(m)
+			local b = rng:NextNumber(0, 6.28)
+			local cx, cy = Rules.keep(Stage.path, -x / M + math.sin(b) * 1.6, z / M + math.cos(b) * 1.6, 0.7)
+			cast("mob", Stage.at(cx, cy), "katashiro")
+			Mobs.spawn("katashiro", cx, cy)
+		end)
+	end
+	local ok = wait(m, a.stop / s)
 	m.attacking = false
+	return ok
 end
+local function post(m: any, v: number)
+	m.post = math.clamp(m.post + v, 0, F.posture)
+	m.o:SetAttribute("Post", math.floor(m.post))
+end
+
+---------------------------------------------------------------- 大天狗：宙へ昇り、風を撒いて、降ってくる
+local function sky(m: any)
+	m.air = clock() + 0.35
+	m.up = true
+	m.o:SetAttribute("Air", true)
+	start(m, "rise")
+	local ok = wait(m, 1.4)
+	local r = m.def.area
+	for round = 1, 2 do
+		if not ok then break end
+		-- 広場の縁に沿って、大きく回る
+		local x, z = where(m)
+		local a = math.atan2(z / M - r[2], -x / M - r[1]) + (round == 1 and 1.9 or -1.7)
+		local gx, gy = r[1] + math.cos(a) * 8.6, r[2] + math.sin(a) * 8.6
+		local dx, dz = -gx * M - x, gy * M - z
+		local far = math.sqrt(dx * dx + dz * dz) / M
+		start(m, "fly", { yaw1 = Rules.yawTo(dx, dz), lock = 0.4, v = 6.2, dur = far / 6.2 })
+		ok = wait(m, far / 6.2)
+		if not ok then break end
+		local _, _, yaw = nearest(m)
+		start(m, "fly", { yaw1 = yaw, lock = 0.45 })
+		ok = wait(m, 0.6)
+		if ok then ok = attack(m, 4) end
+		if ok then local _, _, y = nearest(m); start(m, "fly", { yaw1 = y, lock = 0.5 }); ok = wait(m, round == 1 and 2.6 or 1.5) end
+	end
+	if ok then
+		m.diving = true
+		attack(m, 3) -- 鐘が鳴らなければ、自分から降ってくる
+		m.diving = false
+	end
+	m.up, m.air = false, 0
+	m.o:SetAttribute("Air", false)
+	m.landed = clock()
+end
+-- 鐘が答えた：宙から落ちて、長く隙ができる。鐘は三度で割れる。返り値：効いたか
+function Mobs.bell(): boolean
+	for _, m in Mobs.live do
+		if m.kind == "tengu" and m.up and not m.diving and not m.over then
+			m.bells = (m.bells or 0) + 1
+			m.cut += 1
+			m.up, m.air, m.attacking = false, 0, false
+			m.o:SetAttribute("Air", false)
+			m.react = { "fall", F.tengu.fall, 1 }
+			m.open = clock() + F.tengu.fall
+			m.landed = clock() + F.tengu.fall
+			post(m, -F.posture)
+			if m.bells >= F.tengu.bells then m.rage = true; m.o:SetAttribute("Rage", true) end
+			return true
+		end
+	end
+	return false
+end
+
+---------------------------------------------------------------- 牛鬼：井戸の壁を駆け、上から毒を落とす
+local function wall(m: any)
+	local r, w = m.def.area, F.ushioni
+	local x, z = where(m)
+	local a = math.atan2(z / M - r[2], -x / M - r[1])
+	-- 壁まで走る
+	local gx, gy = r[1] + math.cos(a) * (r[3] - 0.2), r[2] + math.sin(a) * (r[3] - 0.2)
+	local dx, dz = -gx * M - x, gy * M - z
+	local far = math.sqrt(dx * dx + dz * dz) / M
+	if far > 0.6 then
+		start(m, "run", { yaw1 = Rules.yawTo(dx, dz), lock = 0.3, v = 5, dur = far / 5, s = 1.1 })
+		if not wait(m, far / 5) then return end
+	end
+	m.up, m.air = true, clock()
+	m.o:SetAttribute("Air", true)
+	local ok, turn = true, rng:NextNumber() < 0.5 and 1 or -1
+	local t0 = clock()
+	while ok and clock() - t0 < w.wall do
+		start(m, "run", { wall = { r[1], r[2], w.r, a, turn * w.v / w.r, w.h }, s = 0.85, yaw1 = 0, yaw0 = 0, dir = turn })
+		local sec = rng:NextNumber(3.2, 4.6)
+		ok = wait(m, sec)
+		a += turn * w.v / w.r * (clock() - m.plan.t0)
+		if ok then ok = attack(m, 4, { wall = { r[1], r[2], w.r, a, 0, w.h }, yaw1 = 0, yaw0 = 0, dir = 0 }) end
+		if rng:NextNumber() < 0.4 then turn = -turn end
+	end
+	if ok then -- 鈴が鳴らなければ、自分から跳び下りる
+		m.up, m.air = false, clock() + 1.0
+		m.o:SetAttribute("Air", false)
+		attack(m, 5)
+	end
+	m.up, m.air = false, 0
+	m.o:SetAttribute("Air", false)
+	m.landed = clock()
+end
+-- 鈴の音で、壁から落ちる。返り値：効いたか
+function Mobs.drop(): boolean
+	for _, m in Mobs.live do
+		if m.kind == "ushioni" and m.up and not m.over then
+			local x, z = where(m)
+			local ax, ay = keep(m, -x / M, z / M)
+			m.plan = { clip = "idle", t0 = clock(), x = -ax * M, z = ay * M, yaw0 = 0, yaw1 = 0, lock = 0, s = 1, id = 0 }
+			m.plan.yaw0 = Rules.yawTo(-m.def.area[1] * M - m.plan.x, m.def.area[2] * M - m.plan.z)
+			m.plan.yaw1 = m.plan.yaw0
+			m.cut += 1
+			m.up, m.air, m.attacking = false, 0, false
+			m.o:SetAttribute("Air", false)
+			m.react = { "fall", F.ushioni.fall, 1 }
+			m.open = clock() + F.ushioni.fall
+			m.landed = clock() + F.ushioni.fall
+			post(m, -F.posture)
+			return true
+		end
+	end
+	return false
+end
+
 local function brain(m: any)
 	local d = m.def
-	start(m, "idle")
-	wait(m, rng:NextNumber(0.3, 1.0))
-	while not m.dead do
+	if d.born then start(m, d.born); wait(m, 2.0) else start(m, "idle"); wait(m, rng:NextNumber(0.3, 1.0)) end
+	m.landed = clock()
+	while not m.dead and not m.over do
 		if m.react then
 			local r = m.react
 			m.react = nil
@@ -84,14 +234,16 @@ local function brain(m: any)
 			wait(m, 0.4)
 			continue
 		end
+		if m.kind == "tengu" and (m.bells or 0) < F.tengu.bells and m.hp < m.max * 0.9 and clock() - m.landed > F.tengu.land then sky(m) continue end
+		if m.kind == "ushioni" and m.hp < m.max * 0.9 and clock() - m.landed > F.ushioni.floor then wall(m) continue end
 		local can, sum = {}, 0
 		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) then
-			for i, a in d.attacks do if dist >= a.range[1] and dist <= a.range[2] then sum += a.w; table.insert(can, { a, i, sum }) end end
+			for i, a in d.attacks do if a.w > 0 and dist >= a.range[1] and dist <= a.range[2] then sum += a.w; table.insert(can, { i, sum }) end end
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
-			for _, q in can do if roll <= q[3] then attack(m, q[1], q[2]); break end end
-			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * (d.big and 0.6 or 1)
+			for _, q in can do if roll <= q[2] then attack(m, q[1]); break end end
+			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * (m.rage and 0.35 or d.big and 0.6 or 1)
 		elseif d.guard and dist < 3 and rng:NextNumber() < 0.5 then
 			start(m, "guard", { yaw1 = yaw, lock = 0.25 })
 			m.shield = clock() + 1.35
@@ -99,8 +251,9 @@ local function brain(m: any)
 			m.shield = 0
 		elseif dist > d.near + 0.3 then
 			-- 固まらないように、少しずつ回り込む
-			local off = dist > d.near + 1.5 and math.sin(m.uid * 2.1) * 0.5 or 0
-			start(m, d.move, { yaw1 = yaw + off, lock = 0.2, v = d.v, dur = math.min(0.55, (dist - d.near) / d.v), s = d.v / clip(m.kind, d.move).speed * (d.move == "hop" and 0.8 or d.v > 2 and 0.8 or 0.7) })
+			local off = dist > d.near + 1.5 and not d.big and math.sin(m.uid * 2.1) * 0.5 or 0
+			local cs = clip(m.kind, d.move).speed or d.v
+			start(m, d.move, { yaw1 = yaw + off, lock = d.big and 0.4 or 0.2, v = d.v, dur = math.min(0.55, (dist - d.near) / d.v), s = d.v / cs * (d.big and 1 or d.move == "hop" and 0.8 or d.v > 2 and 0.8 or 0.7) })
 			wait(m, 0.45)
 		else
 			start(m, "idle", { yaw1 = yaw, lock = 0.3 })
@@ -108,15 +261,15 @@ local function brain(m: any)
 		end
 	end
 end
-function Mobs.spawn(kind: string, x: number, y: number)
+function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	uid += 1
 	local def = C.mobs[kind]
 	local o = Instance.new("Folder")
 	o.Name = "Mob"
 	o:SetAttribute("Kind", kind)
 	o:SetAttribute("Uid", uid)
-	local hp = math.floor(def.hp * (1 + 0.5 * (math.max(1, #targets()) - 1)))
-	local m = { uid = uid, kind = kind, def = def, hp = hp, max = hp, o = o, cut = 0, dead = false, attacking = false, nextA = clock() + rng:NextNumber(0.5, 1.6), hurt = 0, shield = 0, plan = { clip = "idle", t0 = clock(), x = -x * M, z = y * M, yaw0 = rng:NextNumber(-3, 3), yaw1 = 0, lock = 0, s = 1, id = 0 } }
+	local hp = math.floor(def.hp * (1 + (def.big and 0.7 or 0.5) * (math.max(1, #targets()) - 1)))
+	local m: any = { uid = uid, kind = kind, def = def, hp = hp, max = hp, o = o, cut = 0, dead = false, attacking = false, nextA = clock() + rng:NextNumber(0.5, 1.6), hurt = 0, shield = 0, post = 0, air = 0, plan = { clip = "idle", t0 = clock(), x = -x * M, z = y * M, yaw0 = yaw or rng:NextNumber(-3, 3), yaw1 = 0, lock = 0, s = 1, id = 0 } }
 	m.plan.yaw1 = m.plan.yaw0
 	o:SetAttribute("HP", hp)
 	o:SetAttribute("Max", hp)
@@ -125,12 +278,15 @@ function Mobs.spawn(kind: string, x: number, y: number)
 	Mobs.count += 1
 	o.Parent = holder
 	task.spawn(brain, m)
+	return m
 end
 -- 返り値: 与えた傷, 防がれたか, 倒したか
-function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?): (number, boolean, boolean)
+function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, press: number?): (number, boolean, boolean)
 	local m = Mobs.live[id]
-	if not m or m.dead then return 0, false, false end
-	local x, z, yaw = where(m)
+	if not m or m.dead or m.over or m.up then return 0, false, false end
+	local x, z, yaw, e = where(m)
+	local a = m.plan.attack and m.def.attacks[m.plan.attack]
+	if a and a.high and e > a.high[1] and e < a.high[2] then return 0, false, false end -- 跳んでいる間は、届かない
 	local blocked = false
 	if from and clock() < m.shield then
 		local dx, dz = Rules.dir(yaw)
@@ -139,9 +295,19 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?): 
 			if heavy then m.shield = 0; m.react = { "broken", 2.2, 1 }; m.open = clock() + 2.2; m.cut += 1 else blocked = true; dmg = math.ceil(dmg * m.def.guard) end
 		end
 	end
-	if clock() < (m.open or 0) then dmg = math.floor(dmg * C.boss.weak) end
+	local open = clock() < (m.open or 0)
+	if open then dmg = math.floor(dmg * C.boss.weak) end
 	m.hp -= dmg
 	m.o:SetAttribute("HP", math.max(0, m.hp))
+	if m.hp <= 0 and m.def.boss then -- 大物は、膝をついて、祓われるのを待つ
+		m.over = true
+		m.cut += 1
+		m.attacking = false
+		m.o:SetAttribute("Over", true)
+		start(m, "kneel", { yaw1 = m.plan.yaw1, hold = { m.kind == "tengu" and 1.7 or 1.6, 60 } })
+		if Mobs.beaten then (Mobs.beaten :: any)(m) end
+		return dmg, false, false
+	end
 	if m.hp <= 0 then
 		m.dead = true
 		m.cut += 1
@@ -152,26 +318,63 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?): 
 		task.delay(m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
 		return dmg, false, true
 	end
-	if not blocked and not m.react then
+	if m.def.boss then
+		if not open and press then
+			post(m, press)
+			if m.post >= F.posture then Mobs.kneel(m) end
+		end
+	elseif not blocked and not m.react then
 		m.hurt += dmg
 		if m.hurt >= m.def.flinch and not (m.attacking and (m.def.big or dmg < 55)) then -- 攻撃に入ったら、軽い太刀では止まらない（三太刀目・溜め斬り・見切りで止める）
 			m.hurt = 0
 			m.cut += 1
 			m.attacking = false
-			m.react = m.kind == "karakasa" and { "idle", 0.35, 1 } or { "hit", 0.55, 1.2 }
+			m.react = m.def.react and m.def.react.hit or m.kind == "karakasa" and { "idle", 0.35, 1 } or { "hit", 0.55, 1.2 }
 			m.nextA = math.max(m.nextA, clock() + 0.25)
 		end
 	end
 	return dmg, blocked, false
 end
-function Mobs.parried(m: any)
-	if m.dead then return end
+-- 体勢が崩れた：膝をつき、深く斬り込める
+function Mobs.kneel(m: any)
+	if m.dead or m.over or m.up then return end
+	local k = m.def.react and m.def.react.kneel or m.def.react and m.def.react.parry or { "hit", 1.6, 0.5 }
 	m.cut += 1
 	m.attacking = false
-	local long = m.def.big and 1.9 or m.kind == "karakasa" and 2.2 or 1.3
-	m.react = { m.kind == "karakasa" and "broken" or "hit", long, m.kind == "karakasa" and 1 or m.def.big and 0.42 or 0.55 }
+	m.react = k
+	m.open = clock() + k[2] + 0.2
+	m.nextA = clock() + k[2] + 0.5
+	m.landed = (m.landed or 0) + k[2]
+	if m.def.boss then post(m, -F.posture); cast("kneel", m.uid) end
+end
+function Mobs.parried(m: any, ougi: boolean?)
+	if m.dead or m.over then return end
+	if m.up then return end
+	if m.def.boss then
+		post(m, F.parry)
+		if ougi or m.post >= F.posture then Mobs.kneel(m) return end
+	end
+	m.cut += 1
+	m.attacking = false
+	local k = m.def.react and m.def.react.parry
+	local long = k and k[2] or m.def.big and 1.9 or m.kind == "karakasa" and 2.2 or 1.3
+	m.react = k or { m.kind == "karakasa" and "broken" or "hit", long, m.kind == "karakasa" and 1 or m.def.big and 0.42 or 0.55 }
 	m.open = clock() + long
-	m.nextA = clock() + long + 0.6
+	m.nextA = clock() + long + (m.def.boss and 0.25 or 0.6)
+end
+-- 祓い終えた
+function Mobs.finish(m: any)
+	if m.dead then return end
+	m.dead = true
+	m.cut += 1
+	Mobs.live[m.uid] = nil
+	Mobs.count -= 1
+	m.o:SetAttribute("Dead", true)
+	start(m, "die", { yaw1 = m.plan.yaw1 })
+	task.delay(4.6, function() m.o:Destroy() end)
+end
+function Mobs.tick(dt: number) -- 体勢は、攻めが途切れると戻る
+	for _, m in Mobs.live do if m.def.boss and m.post > 0 and not m.over then post(m, -F.decay * dt) end end
 end
 function Mobs.around(p: Vector3, r: number): { any }
 	local o = {}
@@ -184,6 +387,7 @@ end
 function Mobs.near(p: Vector3): (any, number)
 	local best, bd = nil, 1e9
 	for _, m in Mobs.live do
+		if m.over then continue end
 		local x, z = where(m)
 		local d = Vector3.new(x - p.X, 0, z - p.Z).Magnitude
 		if d < bd then best, bd = m, d end

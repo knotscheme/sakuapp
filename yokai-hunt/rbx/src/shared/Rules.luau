@@ -38,6 +38,11 @@ end
 function Rules.pose(p: any, now: number, m: any, M: number): (number, number, number, number)
 	local e = Rules.clipTime(p, now)
 	local yaw = Rules.yaw(p, e)
+	local w = p.wall -- 壁を回る：{ 中心x, 中心y, 半径, 角度, 角の速さ, 高さ }（m・ラジアン）
+	if w then
+		local a = w[4] + w[5] * math.max(0, now - p.t0)
+		return -(w[1] + w[3] * math.cos(a)) * M, (w[2] + w[3] * math.sin(a)) * M, yaw, e
+	end
 	if p.v then
 		local t = math.clamp(now - p.t0 - (p.delay or 0), 0, p.dur or 1e9)
 		local dx, dz = Rules.dir(p.yaw1)
@@ -70,11 +75,17 @@ end
 function Rules.lineYaw(yaw: number, i: number, n: number, spread: number): number
 	return yaw + math.rad(spread) * (i - (n + 1) / 2)
 end
+-- 攻撃の中心（stud）。at: 体の前へずらす, spot: 狙いを付けた時に相手がいた所
+function Rules.center(h: any, p: any, x: number, z: number, yaw: number, M: number): (number, number)
+	if h.kind == "spot" and p.tx then return p.tx, p.tz end
+	if h.at then local dx, dz = Rules.dir(yaw); return x + dx * h.at * M, z + dz * h.at * M end
+	return x, z
+end
 -- 広がる攻撃が、いま当たるか（m。dx,dz は攻撃の中心から見た位置）
 function Rules.areaHit(h: any, e: number, dx: number, dz: number, yaw: number): boolean
 	local d, t = math.sqrt(dx * dx + dz * dz), e - h.from
 	if t < 0 or e > h.to then return false end
-	if h.kind == "circle" or h.kind == "body" or h.kind == "push" then return d < h.r end
+	if h.kind == "circle" or h.kind == "body" or h.kind == "push" or h.kind == "spot" then return d < h.r end
 	if h.kind == "arc" then
 		local lx, lz = Rules.dir(yaw)
 		return d < 0.6 or d < h.r and (dx * lx + dz * lz) / d > math.cos(math.rad(h.ang))
