@@ -2,6 +2,7 @@
 入力・プレイヤー・通信だけ代役。つかい方: python3 tools/rbx_live.py <universe> <place> [touch]"""
 import json, os, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, P = sys.argv[1:3]; touch = 'true' if 'touch' in sys.argv else 'false'; weak = 'require(game.ReplicatedStorage.Shared.Config).boss.hp = 900\n' if 'weak' in sys.argv else ''
+if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Client', 'Main.client')))+'local TOUCH='+touch+'\n'+weak+r'''
@@ -54,7 +55,8 @@ local C, Rules = require(RS.Shared.Config), require(RS.Shared.Rules)
 local State = RS:FindFirstChild("State")
 local phases, last, dt, cost, frames, worst, nextA, hits = {}, os.clock(), 1 / 60, 0, 0, 0, 0, 0
 local Js = G:GetService("HttpService")
-local clips = {}
+local clips, acts = {}, {}
+me:GetAttributeChangedSignal("Clip"):Connect(function() local k = string.match(me:GetAttribute("Clip") or "", "^[^|]+") if k then acts[k] = (acts[k] or 0) + 1 end end)
 while os.clock() - t0 < 60 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 	local ph = State:GetAttribute("Phase") if phases[#phases] ~= ph then table.insert(phases, ph) end
@@ -68,8 +70,8 @@ while os.clock() - t0 < 60 do
 			elseif r.Position.Z < -12 * C.M then goal = Vector3.new(0, y, 0) end
 			if goal then r.CFrame += (goal - r.Position).Unit * math.min(12 * dt, (goal - r.Position).Magnitude) end
 			if ph == "fight" and me:GetAttribute("HP") < 60 then me:SetAttribute("HP", 60) end
-			if n > nextA then nextA = n + 0.2 local q = math.random(12) if ph == "purge" then click(1) elseif q == 1 then key("F") elseif q == 2 then key("Space") elseif q == 3 then click(2) elseif q == 4 then key("R") elseif q == 5 then key("T") elseif q == 6 then key("LeftShift") else click(1) end
-				if TOUCH then local h = cache.Hud if h then for _, b in { "attack", "heavy", "parry", "dodge", "lock" } do if h.press[b] and math.random() < 0.2 then h.press[b](true) h.press[b](false) end end end end end
+			if n > nextA and ph ~= "wait" and ph ~= "intro" then nextA = n + 0.2 local q = math.random(12) if ph == "purge" then click(1) elseif q == 1 then key("F") elseif q == 2 then key("Space") elseif q == 3 then click(2) elseif q == 4 then key("R") elseif q == 5 then key("T") elseif q == 6 then key("LeftShift") elseif q == 7 then key("E") else click(1) end
+				if TOUCH then local h = cache.Hud if h then for _, b in { "attack", "heavy", "parry", "dodge", "musou" } do if h.press[b] and math.random() < 0.2 then h.press[b](true) h.press[b](false) end end end end end
 		end
 	end
 	local a = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end a = os.clock() - a
@@ -77,7 +79,7 @@ while os.clock() - t0 < 60 do
 	if ph == "lose" and #phases > 6 then break end
 end
 if State:GetAttribute("Phase") then say("流れ", table.concat(phases, " → "), "ボス体力", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP")) end
-local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " "))
+local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " ")) local al = {} for k, v in acts do table.insert(al, k .. v) end say("自分の技", table.concat(al, " "))
 say("1コマの計算", string.format("平均 %.2fms 最悪 %.1fms コマ数 %d", cost / math.max(1, frames) * 1000, worst * 1000, frames))
 local gui = pg:FindFirstChild("Magagari") say("画面の部品", gui and #gui:GetDescendants())
 say("ロード画面が残っているか", pg:FindFirstChild("Loading") ~= nil)

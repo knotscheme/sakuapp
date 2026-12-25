@@ -25,7 +25,7 @@ for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "r
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
 
 ---------------------------------------------------------------- 狩人
-type Hunter = { hp: number, jinki: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, ready: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
+type Hunter = { hp: number, jinki: number, musou: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, ready: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
 local hunters: { [Player]: Hunter } = {}
 local lives, fightId = C.player.lives, 0
 local setPhase, bossDamage
@@ -33,9 +33,11 @@ local setPhase, bossDamage
 local function show(p: Player, h: Hunter)
 	p:SetAttribute("HP", h.hp)
 	p:SetAttribute("Jinki", h.jinki)
+	p:SetAttribute("Musou", h.musou)
 	p:SetAttribute("Drinks", h.drinks)
 	p:SetAttribute("Down", h.down)
 end
+local function gain(h: Hunter, v: number) if clock() >= h.musou then h.jinki = math.min(C.musou.need, h.jinki + v) end end
 local function rootOf(p: Player): BasePart?
 	local c = p.Character
 	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -62,12 +64,12 @@ local function spawnAt(p: Player)
 end
 local function refresh(p: Player)
 	local h = hunters[p]
-	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used = C.player.hp, 0, C.player.drinks, false, 0, {}, {}, {}
+	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = C.player.hp, 0, C.player.drinks, false, 0, {}, {}, {}, 0
 	show(p, h)
 end
 local function join(p: Player)
 	if hunters[p] then return end
-	hunters[p] = { hp = 100, jinki = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
+	hunters[p] = { hp = 100, jinki = 0, musou = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
 	refresh(p)
 	spawnAt(p)
 end
@@ -128,8 +130,9 @@ local function hurt(p: Player, dmg: number, kind: string)
 	local h = hunters[p]
 	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
 	h.safe = clock() + C.player.safe
+	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
 	h.hp = math.max(0, h.hp - dmg)
-	h.jinki = math.max(0, h.jinki - 40)
+	gain(h, dmg * C.musou.hurt)
 	if h.hp <= 0 then
 		h.down = true
 		lives -= 1
@@ -333,13 +336,14 @@ local function brain(id: number)
 	end
 end
 
-function bossDamage(p: Player, name: string, part: string, pos: Vector3)
+function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
-	local n = Rules.damage(C, name, h.jinki, weak)
+	local s = C.slash[name]
+	local n = Rules.damage(C, amount or s.dmg, clock() < h.musou or amount ~= nil, weak)
 	boss.hp -= n
-	h.jinki = math.min(300, h.jinki + C.slash[name].jinki)
-	if plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + C.slash[name].posture) end
+	if s then gain(h, s.jinki) end
+	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + s.posture) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
 		if boss.horns.L >= C.boss.hornHp then
@@ -354,7 +358,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3)
 	Fx:FireAllClients("cut", p, name, part, pos, n)
 	if boss.hp <= 0 then
 		setPhase("purge")
-	elseif not boss.rage and boss.hp < boss.max * C.boss.rageAt and plan.clip ~= "kneel" then
+	elseif not boss.rage and name ~= "ougi" and boss.hp < boss.max * C.boss.rageAt and plan.clip ~= "kneel" then
 		interrupt = "rage"
 		boss.rage = true
 	elseif boss.posture >= C.boss.posture and plan.clip ~= "kneel" then
@@ -363,7 +367,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3)
 end
 
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
-local CLIPS = { slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1 }
+local CLIPS = { slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
 Act.OnServerEvent:Connect(function(p, name, t)
 	local h = hunters[p]
@@ -371,6 +375,34 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	local now = clock()
 	if name ~= "hurt" and now - h.actAt < 0.16 then return end
 	t = math.clamp(t, now - 0.4, now + 0.05)
+	if name == "musou" or name == "ougi" then
+		local r = rootOf(p)
+		if State:GetAttribute("Phase") ~= "fight" or not r then return end
+		local x, z = where()
+		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
+		if name == "musou" then
+			if h.jinki < C.musou.need or now < h.musou then return end
+			h.jinki, h.musou, h.safe = 0, now + C.musou.sec, now + 1.0
+			show(p, h)
+			Fx:FireAllClients("musou", p)
+			if far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
+		else
+			if now >= h.musou or far > (C.ougi.reach + 1.5) * M then return end
+			h.musou, h.safe = now, now + C.ougi.free + 0.3
+			p:SetAttribute("Musou", 0)
+			p:SetAttribute("Ougi", now + C.ougi.free)
+			Fx:FireAllClients("ougi", p)
+			if plan.clip ~= "kneel" then interrupt = "break" end
+			local id = fightId
+			for i, at in C.ougi.at do
+				task.delay(at, function()
+					if hunters[p] ~= h or h.down or fightId ~= id or State:GetAttribute("Phase") ~= "fight" then return end
+					local bx, bz = where()
+					bossDamage(p, "ougi", "body", Vector3.new(bx, 2 * M, bz), i == #C.ougi.at and C.ougi.last or C.ougi.dmg)
+				end)
+			end
+		end
+	end
 	h.act, h.actAt = name, now
 	h.used = {}
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end
@@ -416,7 +448,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	if e < hit.from - 0.3 or e > hit.to + 0.9 then return end
 	h.reports[key] = true
 	if result == "parry" and hit.parry and now - h.lastParry < 1.0 then
-		h.jinki = math.min(300, h.jinki + 30)
+		gain(h, C.musou.parry)
 		boss.posture = math.min(C.boss.posture, boss.posture + C.boss.parryPosture)
 		show(p, h)
 		syncBoss()
@@ -425,7 +457,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
 		hurt(p, math.floor(hit.dmg * 0.35), "block")
 	elseif result == "dodge" and now - h.lastDodge < 1.4 then
-		h.jinki = math.min(300, h.jinki + 6)
+		gain(h, C.musou.dodge)
 		show(p, h)
 	else
 		hurt(p, hit.dmg, hit.kind)

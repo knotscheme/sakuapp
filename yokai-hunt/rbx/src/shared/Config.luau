@@ -10,18 +10,21 @@ C.radius = 16.0
 C.player = {
 	hp = 100, drinks = 3, heal = 45, lives = 3,
 	parry = 0.20, parryTouch = 0.28, parryLate = 0.45, -- 受付
-	dodgeFrom = 0.04, dodgeTo = 0.44, dodgeDist = 3.2,
-	run = 4.9, drawn = 2.7, walk = 1.6, -- m/s
+	dodgeFrom = 0.0, dodgeTo = 0.42, dodgeDist = 4.2, dodgeSec = 0.32,
+	run = 6.0, drawn = 4.3, walk = 2.0, -- m/s
 	safe = 0.9, -- 打たれた後の無敵
 }
-C.jinki = { need = { 100, 200, 300 }, mult = { [0] = 1, 1.10, 1.22, 1.38 } }
+-- 奥義の気：斬る・見切る・避ける・打たれると溜まり、満ちると無双に入れる
+C.musou = { need = 100, sec = 11, dmg = 1.35, speed = 1.3, guard = 0.4, parry = 14, dodge = 7, hurt = 0.35 }
+-- 無双の締めの技。at: 押してから各太刀が当たるまでの秒数。最後の一つが止めの一撃
+C.ougi = { at = { 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 2.02 }, dmg = 48, last = 330, reach = 9, free = 2.75 }
 
--- cancel: この時刻から次の太刀へ。free: この時刻から動ける
+-- from〜to: 刃が当たる時刻。cancel: 次の太刀へ。free: 動ける。jinki: 気の溜まり
 C.slash = {
-	slash1 = { dmg = 34, posture = 2, jinki = 7, from = 0.26, to = 0.45, cancel = 0.56, free = 0.80, speed = 1.12, next = "slash2" },
-	slash2 = { dmg = 36, posture = 2, jinki = 7, from = 0.23, to = 0.50, cancel = 0.54, free = 0.80, speed = 1.12, next = "slash3" },
-	slash3 = { dmg = 62, posture = 4, jinki = 11, from = 0.40, to = 0.60, cancel = 1.00, free = 1.05, speed = 1.10, next = "slash1" },
-	heavy = { dmg = 130, posture = 14, jinki = 18, from = 0.98, to = 1.16, cancel = 1.62, free = 1.70, speed = 1.10, next = "slash1" },
+	slash1 = { dmg = 30, posture = 2, jinki = 1.6, from = 0.24, to = 0.47, cancel = 0.47, free = 0.66, speed = 1.70, next = "slash2" },
+	slash2 = { dmg = 32, posture = 2, jinki = 1.6, from = 0.21, to = 0.50, cancel = 0.50, free = 0.68, speed = 1.70, next = "slash3" },
+	slash3 = { dmg = 64, posture = 4, jinki = 3.2, from = 0.38, to = 0.62, cancel = 0.84, free = 0.92, speed = 1.60, next = "slash1" },
+	heavy = { dmg = 125, posture = 14, jinki = 6, from = 0.96, to = 1.16, cancel = 1.45, free = 1.50, speed = 1.95, next = "slash1" },
 }
 
 C.boss = {

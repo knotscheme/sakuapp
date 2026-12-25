@@ -118,7 +118,7 @@ end
 ok(seen.sweep and seen.slam and seen.stomp and seen.charge and seen.approach, "全部の手が出る")
 -- 倒すまでの太刀数の目安
 local hp, cnt = R.bossHp(C, 1), 0
-while hp > 0 do for _, k in { "slash1", "slash2", "slash3" } do hp -= R.damage(C, k, 100, false); cnt += 1 end end
+while hp > 0 do for _, k in { "slash1", "slash2", "slash3" } do hp -= R.damage(C, C.slash[k].dmg, false, false); cnt += 1 end end
 print("一人で、三連の太刀", cnt, "振りぶん。四人の体力", R.bossHp(C, 4))
 -- 画面側の部品は端末に少しずつ届く。待たずに使うと、実機だけで止まる
 for _, f in fs.readDir("src/client") do ok(not string.find(fs.readFile("src/client/" .. f), "script%.Parent%.%a"), f .. " は隣の部品を WaitForChild で待つ") end

@@ -94,11 +94,8 @@ function Rules.guard(since: number, window: number, late: number): string
 	if since < 0 then return "none" end
 	return since <= window and "parry" or since <= late and "block" or "none"
 end
-function Rules.jinkiLevel(v: number): number
-	return math.clamp(math.floor(v / 100), 0, 3)
-end
-function Rules.damage(C: any, name: string, jinki: number, weak: boolean): number
-	return math.floor(C.slash[name].dmg * C.jinki.mult[Rules.jinkiLevel(jinki)] * (weak and C.boss.weak or 1) + 0.5)
+function Rules.damage(C: any, base: number, musou: boolean, weak: boolean): number
+	return math.floor(base * (musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
 end
 function Rules.bossHp(C: any, n: number): number
 	return math.floor(C.boss.hp * (1 + C.boss.perPlayer * (math.max(1, n) - 1)))

@@ -176,9 +176,9 @@ task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
-RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
-local function click(b) uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end
+local function click(b) for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, nil, nil, 0
 local jump, lastB, maxErr = 0, nil, 0
 local frame = 0
@@ -207,6 +207,7 @@ while T < start + LIMIT do
 			end
 			local danger = a and e < (a.hits[1].to) and e > a.hits[1].from - 0.75
 			if player:GetAttribute("HP") < 45 and player:GetAttribute("Drinks") > 0 and d > 5 and T > nextAct then key("R"); nextAct = T + 2 end
+			if d < 6 and T > nextAct and math.random() < 0.04 and ((player:GetAttribute("Jinki") or 0) >= 100 or (player:GetAttribute("Musou") or 0) - T > 0 and (player:GetAttribute("Musou") - T) < 3) then key("E"); nextAct = T + 0.1 end
 			if d > 2.2 then dir_ = v.Unit elseif not danger and T > nextAct then if plan.clip == "kneel" and math.random() < 0.02 then click(2) else click(1) end; nextAct = T + 0.12 end
 			if d < 2.6 and not danger and T > nextAct then click(1); nextAct = T + 0.15 end
 		elseif ph == "purge" then if d > 3 then dir_ = v.Unit else click(1) end end
@@ -238,6 +239,7 @@ print("流れ", table.concat(seen, " → "))
 print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))
 print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
+print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
 process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

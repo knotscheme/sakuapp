@@ -138,5 +138,71 @@ function Fx.trail(len: number, color: Color3, life: number): any
 	t.Parent = p
 	return { part = p, a = a, b = b, trail = t }
 end
-function Fx.hit(k: number) Fx.shake = math.max(Fx.shake, k) end
+-- 斬撃の光：三日月形の帯が、刀の走る向きに現れて消える
+-- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 太さ, back: 逆向きに走る
+function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?)
+	local p = Fx.spot(cf.Position, sec + 0.3)
+	p.CFrame = cf * CFrame.Angles(0, 0, math.rad(tilt))
+	local function at(pos: Vector3, x: Vector3): Attachment
+		local a = Instance.new("Attachment")
+		a.CFrame = CFrame.fromMatrix(pos, x, Vector3.yAxis)
+		a.Parent = p
+		return a
+	end
+	local k = back and -1 or 1
+	local a0, a1, a2 = at(Vector3.new(-r * k, 0, r * 0.25), Vector3.new(0, 0, -1)), at(Vector3.new(0, 0, -r), Vector3.new(k, 0, 0)), at(Vector3.new(r * k, 0, r * 0.25), Vector3.new(0, 0, 1))
+	local bs = {}
+	for i = 1, 2 do
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = i == 1 and a0 or a1, i == 1 and a1 or a2
+		b.CurveSize0, b.CurveSize1, b.Segments, b.FaceCamera = r * 0.6, r * 0.6, 14, true
+		b.Width0, b.Width1 = i == 1 and 0.05 or w, i == 1 and w or 0.05
+		b.LightEmission, b.LightInfluence, b.Color, b.Transparency = 1, 0, ColorSequence.new(color), NumberSequence.new(1)
+		b.Parent = p
+		bs[i] = b
+	end
+	task.spawn(function()
+		local t = 0
+		while t < sec do
+			t += task.wait()
+			local head = math.min(1, t / (sec * 0.35)) * 1.15
+			local gone = math.max(0, (t - sec * 0.3) / (sec * 0.7))
+			for i, b in bs do
+				local f = function(u: number): number
+					local s = (i - 1 + u) / 2
+					if s > head then return 1 end
+					return math.clamp(0.05 + gone * (1.6 - s * 0.7), 0, 1)
+				end
+				b.Transparency = seq(0, f(0), 0.25, f(0.25), 0.5, f(0.5), 0.75, f(0.75), 1, f(1))
+			end
+		end
+		p:Destroy()
+	end)
+end
+-- 斬り口に走る、まっすぐな光
+function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number)
+	local p = Fx.spot(Vector3.zero, sec + 0.2)
+	p.CFrame = CFrame.identity
+	local at = {}
+	for i, q in { a, a:Lerp(b, 0.5), b } do at[i] = Instance.new("Attachment"); at[i].Position = q; at[i].Parent = p end
+	for i = 1, 2 do
+		local m = Instance.new("Beam")
+		m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments = at[i], at[i + 1], true, 1
+		m.LightEmission, m.LightInfluence, m.Color, m.Transparency = 1, 0, ColorSequence.new(color), NumberSequence.new(0.05)
+		m.Width0, m.Width1 = i == 1 and 0 or w, i == 1 and w or 0
+		m.Parent = p
+		Tween:Create(m, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Width0 = 0, Width1 = 0 }):Play()
+	end
+end
+-- 無双の間、体から立ちのぼる気
+function Fx.aura(host: BasePart): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = SMOKE, 26, NumberRange.new(0.4, 0.9), NumberRange.new(3, 9), Vector2.new(18, 18)
+	e.Color, e.LightEmission, e.LightInfluence = ColorSequence.new(Color3.fromRGB(255, 96, 60), Color3.fromRGB(120, 10, 10)), 0.9, 0
+	e.Size, e.Transparency = seq(0, 1.1, 1, 2.6), seq(0, 1, 0.2, 0.72, 1, 1)
+	e.Parent = host
+	return e
+end
+Fx.zoom = 0
+function Fx.hit(k: number) Fx.shake = math.max(Fx.shake, k); Fx.zoom = math.max(Fx.zoom, k * 4.5) end
 return Fx
