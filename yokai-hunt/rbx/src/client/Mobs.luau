@@ -2,11 +2,38 @@
 -- 小さな敵の表示。位置はサーバーの約束（Plan）から毎コマ求める
 local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpService")
 local Shared = RS:WaitForChild("Shared")
-local C, Rules = require(Shared.Config), require(Shared.Rules)
+local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
-local TOP = { karakasa = "Eye" }
+local TOP = { karakasa = "Eye", mokugyo = "Crown" }
+local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
+local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage.y(z), z) end
+-- 攻撃が、目に見える形で届く：風の筋・飛沫・地を打つ波・舌
+local function show(m: any, h: any)
+	local dx, dz = Rules.dir(m.face)
+	local at = m.cf.Position
+	if h.slam then
+		local cx, cz = Rules.center(h, m.plan, m.cf.X, m.cf.Z, m.face, M)
+		local p = ground(cx, cz)
+		Fx.dust(p, h.slam); Fx.rocks(p, math.floor(4 * h.slam), 0.55 * h.slam)
+		Fx.sound(m.def.big and "slam" or "stomp", p, 0.5 + 0.25 * h.slam, 1.12 - 0.12 * h.slam)
+		Fx.hit(0.45 * h.slam)
+		if h.kind == "ring" then Fx.ring(p, h.r * M, (h.to - h.from) / m.plan.s) end
+		if Stage.n == 3 and m.kind ~= "ushioni" then Fx.splash(p, h.slam) end
+	elseif h.kind == "lines" and m.def.attacks[m.plan.attack].wind then
+		for i = 1, h.n do
+			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+			Fx.gust(ground(at.X, at.Z) + Vector3.new(0, 2.6, 0), Vector3.new(lx, 0, lz), h.len * M, h.speed * M * m.plan.s)
+		end
+	elseif h.kind == "ring" then
+		Fx.wave(ground(at.X, at.Z), h.r * M, (h.to - h.from) / m.plan.s)
+	elseif h.kind == "spot" and m.plan.tx then
+		local p = ground(m.plan.tx, m.plan.tz)
+		if h.poison then Fx.venom(p, h.r * M, 1.6) else Fx.mudhand(p, h.r * M) end
+	end
+	local _ = dx + dz
+end
 
 local function add(o: Instance): any
 	local kind = o:GetAttribute("Kind") :: string
@@ -41,7 +68,8 @@ local function read(m: any, now: number)
 	end
 	m.cues = {}
 	m.p:play(p.clip, { fade = (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
-	if p.attack or p.clip == "die" then Fx.sound("v_" .. m.kind, m.spot, 0.6, p.clip == "die" and 0.8 or 1) end
+	m.sprayed = false
+	if p.attack or p.clip == "die" or p.clip == "roar" or p.clip == "rise" or p.clip == "fall" then Fx.sound("v_" .. m.kind, m.spot, m.def.boss and 0.9 or 0.6, p.clip == "die" and 0.8 or p.clip == "fall" and 1.12 or 1) end
 end
 function Mobs.update(State: Instance, now: number, dt: number)
 	for _, o in State:GetChildren() do
@@ -57,12 +85,33 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.slip *= math.exp(-dt * 10)
 		local _, cy = m.cf:ToOrientation()
 		m.yaw = os.clock() - m.born < 0.1 and y or cy + Rules.wrap(y - cy) * math.min(1, dt * 14)
-		m.cf = CFrame.new(x + m.slip.X, 0, z + m.slip.Z) * CFrame.Angles(0, m.yaw, 0)
+		local flat = CFrame.new(x + m.slip.X, Stage.y(z + m.slip.Z), z + m.slip.Z) * CFrame.Angles(0, m.yaw, 0)
+		m.cf = flat
+		-- 井戸の壁：腹を壁へ向けて貼り付く。走る時は壁に沿い、毒を落とす時は頭を下へ
+		local w = m.plan.wall
+		m.stick = math.clamp((m.stick or 0) + (w and dt / 0.75 or -dt / 0.45), 0, 1)
+		if w then
+			local a = w[4] + w[5] * math.max(0, now - m.plan.t0)
+			local n = Vector3.new(math.cos(a), 0, -math.sin(a)) -- 壁から中心へ
+			local side = Vector3.new(math.sin(a), 0, math.cos(a)) * (w[5] < 0 and -1 or 1)
+			local look = w[5] ~= 0 and side or (Vector3.new(0, -1, 0) + side * 0.25).Unit
+			m.high = CFrame.fromMatrix(Vector3.new(-w[1], Stage.h(w[2]) + w[6], w[2]) * M - n * WALL * M, look:Cross(n), n)
+			m.hang = m.hang and m.hang:Lerp(m.high, math.min(1, dt * 7)) or m.high
+		end
+		if m.stick > 0 and m.hang then
+			local u = m.stick * m.stick * (3 - 2 * m.stick)
+			m.cf = flat:Lerp(m.hang, u)
+		else m.hang = nil end
+		m.up, m.over = o:GetAttribute("Air") == true, o:GetAttribute("Over") == true
 		m.e, m.face = e, y
 		if m.freeze > 0 then
 			m.freeze -= dt
 			m.p:update(0, m.cf * CFrame.new(math.noise(os.clock() * 60, m.id) * 0.3, 0, 0))
-		else m.p:update(dt, m.cf) end
+		else
+			local hold = m.plan.hold -- 膝をついたまま、待つ
+			m.p.speed = hold and m.p.time >= hold[1] and m.e <= hold[1] + 0.02 and 0 or m.plan.s
+			m.p:update(dt, m.cf)
+		end
 		m.top = m.p:at((TOP :: any)[m.kind] or "Head").Position
 		m.chest = m.top:Lerp(m.p:at("Hips").Position, 0.45)
 		m.spot.Position = m.top + Vector3.new(0, 1.6, 0)
@@ -74,19 +123,27 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		end
 		if m.alive and o:GetAttribute("Dead") then 
 			m.alive = false; m.bar.Enabled = false
-			local low = m.kind == "karakasa" and "Foot" or "Hips"
-			Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, m.def.big and 1.6 or 0.9, m.def.big and 3.3 or 2.2)
+			local low = m.kind == "karakasa" and "Foot" or m.def.low or "Hips"
+			Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, m.def.boss and 2.4 or m.def.big and 1.6 or 0.9, m.def.boss and 4.0 or m.def.big and 3.3 or 2.2)
 		end
 		local a = m.plan.attack and m.def.attacks[m.plan.attack]
-		if a then for i, h in a.hits do if e > h.from - 0.05 and not m.cues[i] then m.cues[i] = true; Fx.sound(m.def.big and "swing_heavy" or "swing", m.spot, 0.55, m.def.big and 1.25 or 0.85) end end end
+		if a and a.spray and e > a.spray and e < a.spray + 0.7 and m.alive then -- 口から吐く毒の霧
+			local j = m.p.index.Jaw and m.p:at("Jaw").Position or m.top
+			local dx, dz = Rules.dir(m.face)
+			local dir = m.plan.tx and (Vector3.new(m.plan.tx, Stage.y(m.plan.tz), m.plan.tz) - j).Unit or Vector3.new(dx, -0.12, dz)
+			if not m.sprayed then m.sprayed = true; Fx.sound("spit", m.spot, 1) end
+			m.puff = (m.puff or 0) - dt
+			if m.puff <= 0 then m.puff = 0.07; Fx.spray(j, dir, m.plan.wall and 1.3 or 1) end
+		end
+		if a then for i, h in a.hits do if e > h.from - (h.kind == "spot" and 0.02 or 0.05) and not m.cues[i] then m.cues[i] = true; show(m, h); Fx.sound(m.def.big and "swing_heavy" or "swing", m.spot, 0.55, m.def.big and 1.25 or 0.85) end end end
 	end
 end
 -- 刃の線が触れた相手を、まとめて返す
 function Mobs.touch(a: Vector3, b: Vector3): { any }
 	local o = {}
 	for _, m in Mobs.list do
-		if m.alive and m.top then
-			local low = m.p:at("Hips").Position
+		if m.alive and m.top and not m.over and not m.up then
+			local low = m.p:at(m.def.low or "Hips").Position
 			local d, at = Rules.segDist(a, b, m.top, m.kind == "kamaitachi" and low or low - Vector3.new(0, 0.35 * M, 0))
 			if d < (m.def.body + 0.28) * M then table.insert(o, { m, at }) end
 		end
@@ -95,9 +152,9 @@ function Mobs.touch(a: Vector3, b: Vector3): { any }
 end
 -- いま向き合う相手。いちど選んだ相手は、離れるまで替えない
 function Mobs.pick(p: Vector3, cur: any): any
-	local best, bd = nil, 15 * M
+	local best, bd = nil, (cur and cur.def.boss and 30 or 15) * M
 	for _, m in Mobs.list do
-		if m.alive and m.top then
+		if m.alive and m.top and not m.over then
 			local d = Vector3.new(m.cf.X - p.X, 0, m.cf.Z - p.Z).Magnitude * (m == cur and 0.55 or 1)
 			if d < bd then best, bd = m, d end
 		end

@@ -9,6 +9,7 @@ def mix(n, *p):
     return o
 def room(x, s=1.2, w=.25, dark=2600): k = lp(noise(s), dark)*np.exp(-t_(s)*5.5/s); k /= np.sqrt((k**2).sum()); n = len(x)+len(k)-1; return np.pad(x, (0, n-len(x)))+w*fftconvolve(x, k)
 def save(n, x, pk=.85, loop=False):
+    if sys.argv[1:] and n not in sys.argv[1:]: return      # 名を挙げると、その音だけ作り直す
     x = x-x.mean(); x = np.tanh(x/np.abs(x).max()*1.3); x = x/np.abs(x).max()*pk
     if not loop: f = int(.03*SR); x[-f:] *= np.linspace(1, 0, f)
     p = f'{OUT}/{n}.wav'; w = wave.open(p, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes()); w.close()
@@ -38,6 +39,13 @@ for i in range(4): save(f'leaf{i+1}', mix(.42, (0, .55*lp(noise(.2), 240, 3)*np.
 n = 3.2; t = t_(n); save('charge', looped(.9*np.sin(2*np.pi*55*t+1.2*np.sin(2*np.pi*3*t))+.5*np.sin(2*np.pi*110.4*t)*(.7+.3*np.sin(2*np.pi*5*t))+.30*bp(noise(n), 300, 900)*2+.10*np.sin(2*np.pi*1244*t)*(.6+.4*np.sin(2*np.pi*7*t))+.06*np.sin(2*np.pi*2489*t+2*np.sin(2*np.pi*4*t))), .7, True)
 n = 2.6; t = t_(n); e = np.clip(t/.10, 0, 1)*np.exp(-t*1.15); fl = .65+.35*np.clip(lp(noise(n), 11)*30, -1, 1); save('soul', room((lp(noise(n), 420)*2.0+bp(noise(n), 500, 1700)*.8)*e*fl+.10*crunch(n, 90, 1200, 6000, .9)*np.exp(-t*.6)+.10*np.sin(2*np.pi*(392+6*np.sin(2*np.pi*4*t))*t)*np.exp(-t*1.4)*np.clip(t/.4, 0, 1), 1.6, .35, 3000), .7)      # 青い炎
 save('kin', room(mix(1.5, (0, ring((2489, 3951, 5587, 7459, 9956), 1.4, 5)), (0, .5*hp(noise(.02), 5000)*np.exp(-t_(.02)*200))), 1.2, .35, 8000), .7)
+# 木魚：うつろな木の胴 / 鈴：小さな玉が震え、澄んで残る / 水しぶき / 流れる水（輪）/ 蝦蟇の声
+save('mokugyo', room(mix(.7, (0, 1.2*thump(330, 214, .4, 17)), (0, .6*ring((214, 437, 702), .4, 20)), (0, .5*bp(noise(.03), 500, 2400)*np.exp(-t_(.03)*120))), .9, .22, 1500), .8)
+save('suzu', room(mix(2.4, *[(i*.055+.012*(i % 2), (.9-.12*i)*ring((1244, 2510, 3390, 5120), 2., 3.2+1.2*(i > 0), [1, .5, .34, .18])) for i in range(5)], (0, .3*hp(noise(.03), 4000)*np.exp(-t_(.03)*120))), 2.2, .45, 5200), .7)
+def drops(s, n, f0, f1): return mix(s, *[(R.uniform(0, s-.12), R.uniform(.2, 1)*(lambda q, f: np.sin(2*np.pi*np.cumsum(f*(1+2.2*q/.09))/SR)*np.exp(-q*46))(t_(.09), R.uniform(f0, f1))) for _ in range(n)])
+save('splash', mix(1.1, (0, 1.1*bp(noise(.7), 300, 2600)*np.exp(-t_(.7)*8)*np.clip(t_(.7)/.02, 0, 1)), (0, .9*thump(140, 60, .3, 14)), (.08, .5*drops(1., 34, 420, 1300)*np.exp(-t_(1.)*2.5))))
+n = 6.4; save('water', looped(lp(noise(n), 420)*1.1+bp(noise(n), 500, 2200)*.35*(.7+.3*np.clip(lp(noise(n), 2)*30, -1, 1))+.5*drops(n, 210, 260, 900), .6), .6, True)
+s = 1.5; t = t_(s); g = np.clip(np.sin(2*np.pi*11.5*t), 0, 1)**.6*np.sin(np.pi*np.clip(t/1.3, 0, 1))**.5; f = 62+16*np.sin(np.pi*t/s); src = 2*(np.cumsum(f)/SR % 1)-1+.25*noise(s); save('croak', room(sum(a*bp(src, c*.8, c*1.25) for c, a in ((190, 1.), (420, .8), (860, .35)))*g, 1.2, .3, 1400), .85)
 if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9

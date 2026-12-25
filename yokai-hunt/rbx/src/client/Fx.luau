@@ -290,6 +290,55 @@ function Fx.geyser(p: Vector3, k: number, hot: Color3, deep: Color3)
 	burst(p, 9, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(18 * k, 46 * k), SpreadAngle = Vector2.new(16, 16), EmissionDirection = Enum.NormalId.Top, Drag = 1.6, Acceleration = Vector3.new(0, -34, 0), Size = seq(0, 0.32, 1, 0), LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(hot, deep) })
 	burst(p, 6, { Texture = SMOKE, Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(6 * k, 15 * k), SpreadAngle = Vector2.new(14, 14), EmissionDirection = Enum.NormalId.Top, Drag = 1.8, Size = seq(0, 1.2 * k, 1, 4.6 * k), Transparency = seq(0, 0.6, 0.4, 0.55, 1, 1), LightEmission = 0, LightInfluence = 0.4, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(deep, Color3.new(0, 0, 0)) })
 end
+-- 突風：白い筋と葉が、地を這って走り抜ける
+function Fx.gust(p: Vector3, dir: Vector3, len: number, speed: number)
+	task.spawn(function()
+		local side = dir:Cross(Vector3.yAxis)
+		for d = 1.5, len, 3.4 do
+			local q = p + dir * d + side * rng:NextNumber(-0.8, 0.8)
+			Fx.streak(q - dir * 5 + Vector3.new(0, rng:NextNumber(-1.2, 1.6), 0), q + dir * 4, 0.34, Color3.fromRGB(214, 224, 222), 0.24)
+			Fx.streak(q - dir * 3 + side * 1.2, q + dir * 5 + side * 0.6, 0.2, Color3.fromRGB(170, 186, 188), 0.3)
+			burst(q - Vector3.new(0, 1.6, 0), 4, { Texture = SMOKE, Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(4, 12), SpreadAngle = Vector2.new(60, 60), Drag = 3, Acceleration = dir * 26 + Vector3.new(0, 6, 0), Size = seq(0, 1.4, 1, 5), Transparency = seq(0, 0.55, 1, 1), LightInfluence = 0.8, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-160, 160), Color = ColorSequence.new(Color3.fromRGB(150, 156, 152)) })
+			Fx.leaves(q, dir, 3)
+			task.wait(3.4 / speed)
+		end
+	end)
+end
+-- 音の波：地面を走る、薄い輪
+function Fx.wave(p: Vector3, r: number, sec: number)
+	for i = 1, 14 do
+		local a = i / 14 * 6.283
+		local v = Vector3.new(math.cos(a), 0, math.sin(a))
+		for k = 1, 3 do task.delay(sec * k / 3, function() Fx.streak(p + v * r * k / 3 + Vector3.new(0, 0.5, 0) - v:Cross(Vector3.yAxis) * r * k * 0.07, p + v * r * k / 3 + Vector3.new(0, 0.5, 0) + v:Cross(Vector3.yAxis) * r * k * 0.07, 0.16, Color3.fromRGB(206, 184, 130), 0.3) end) end
+	end
+end
+-- 水しぶき：柱が立ち、粒が落ちる
+function Fx.splash(p: Vector3, k: number)
+	burst(p, 26 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.45, 0.95), Speed = NumberRange.new(10 * k, 30 * k), SpreadAngle = Vector2.new(48, 48), EmissionDirection = Enum.NormalId.Top, Drag = 0.6, Acceleration = Vector3.new(0, -64, 0), Size = seq(0, 0.5, 1, 0.12), Transparency = seq(0, 0.25, 0.8, 0.5, 1, 1), LightInfluence = 0.7, LightEmission = 0.1, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(196, 212, 210)) })
+	burst(p, 7 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(5 * k, 15 * k), SpreadAngle = Vector2.new(40, 40), EmissionDirection = Enum.NormalId.Top, Drag = 3, Acceleration = Vector3.new(0, -12, 0), Size = seq(0, 1.2, 1, 4.2 * k), Transparency = seq(0, 0.45, 1, 1), LightInfluence = 0.9, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(Color3.fromRGB(176, 192, 190)) })
+end
+-- 毒の霧。濁った緑が、向きに沿って流れる
+local VENOM, VDEEP = Color3.fromRGB(112, 128, 52), Color3.fromRGB(30, 34, 20)
+function Fx.spray(p: Vector3, dir: Vector3, k: number)
+	burst(p, 5, { Texture = SMOKE, Lifetime = NumberRange.new(0.5, 1.0), Speed = NumberRange.new(2, 7), SpreadAngle = Vector2.new(180, 180), Drag = 1.4, Acceleration = dir * 62 * k, Size = seq(0, 0.8, 1, 5.2 * k), Transparency = seq(0, 0.25, 0.6, 0.5, 1, 1), LightInfluence = 0.7, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Color = ColorSequence.new(VENOM, VDEEP) })
+	burst(p, 5, { Texture = SPARK, Lifetime = NumberRange.new(0.4, 0.9), Speed = NumberRange.new(4, 10), SpreadAngle = Vector2.new(60, 60), Drag = 0.8, Acceleration = dir * 56 * k - Vector3.new(0, 18, 0), Size = seq(0, 0.45, 1, 0.1), LightInfluence = 0.5, Color = ColorSequence.new(VENOM) })
+end
+function Fx.venom(p: Vector3, r: number, sec: number) -- 地に溜まって、煙る
+	for i = 0, math.floor(sec / 0.16) do
+		task.delay(i * 0.16, function()
+			local a, d = rng:NextNumber(0, 6.28), r * math.sqrt(rng:NextNumber())
+			burst(p + Vector3.new(math.cos(a) * d, 0.3, math.sin(a) * d), 4, { Texture = SMOKE, Lifetime = NumberRange.new(0.7, 1.3), Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(50, 50), EmissionDirection = Enum.NormalId.Top, Drag = 1.5, Size = seq(0, 1, 1, 4.4), Transparency = seq(0, 0.35, 1, 1), LightInfluence = 0.7, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(VENOM, VDEEP) })
+		end)
+	end
+end
+-- 地から噴き上がる泥
+function Fx.mudhand(p: Vector3, r: number)
+	Fx.sound("splash", p, 0.9, 0.7)
+	for i = 1, 7 do
+		local a = i / 7 * 6.283
+		burst(p + Vector3.new(math.cos(a) * r * 0.6, 0.1, math.sin(a) * r * 0.6), 9, { Texture = SMOKE, Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(9, 22), SpreadAngle = Vector2.new(10, 10), EmissionDirection = Enum.NormalId.Top, Drag = 2, Acceleration = Vector3.new(0, -44, 0), Size = seq(0, 0.7, 1, 1.9), Transparency = seq(0, 0.05, 0.7, 0.2, 1, 1), LightInfluence = 1, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(Color3.fromRGB(58, 48, 36), Color3.fromRGB(26, 22, 18)) })
+	end
+end
 -- 藁しべ。軽く跳ね、回りながら落ちる
 function Fx.straw(p: Vector3, k: number)
 	burst(p, 14 * k, { Texture = LEAF, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(180, 180), Drag = 2.6, Acceleration = Vector3.new(0, -26, 0), Size = seq(0, 0.34, 0.8, 0.3, 1, 0), Squash = NumberSequence.new(1.6), Transparency = seq(0, 0, 0.8, 0.1, 1, 1), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-420, 420), Color = ColorSequence.new(Color3.fromRGB(206, 178, 118), Color3.fromRGB(150, 122, 76)) })
