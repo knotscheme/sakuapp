@@ -531,6 +531,28 @@ if ui then
 				task.wait(0.3)
 			end
 		end
+		do -- 変身モード（奥義とは べつ）と 舞台の あかり
+			local L = game:GetService("Lighting")
+			assert(A.lit and L.Brightness < A.lit.b, "shop light is soft")
+			local mu = function() return A.model and A.model:FindFirstChild("Mutation") end
+			if A.model then
+				A.acting = false
+				A:_change()
+				assert(A.full and A.fullBtn.Text == "変身を解く" and mu() and mu():GetAttribute("Full") == true, "full look")
+				A.acting = false
+				A:_perform({ A.moves[1][2] })
+				task.wait(0.4)
+				assert(mu() and mu():GetAttribute("Full") == true, "full stays while attacking")
+				A:select("flame")
+				assert(A.full and mu() and mu():GetAttribute("Full") == true, "full stays for next avatar")
+				A:_change()
+				assert(not A.full and A.fullBtn.Text == "変身" and not mu():GetAttribute("Full"), "back to gear")
+			end
+			local b0 = A.lit.b
+			A:close()
+			assert(not A.lit and math.abs(L.Brightness - b0) < 0.001, "light restored")
+			A:open("beast")
+		end
 		ui:setMode("match")
 		assert(not A:isOpen() and ui.gui.Enabled, "closed by match")
 		ui:setMode("lobby")
@@ -920,6 +942,25 @@ if ui then
 		ui.storyDiff = 1
 		ui:setStory({ beast = 3 }, {}, {})
 		ui:closeAll()
+	end)
+	try("test play", function() -- 一覧の カード → 練習部屋 → もどると 一覧
+		local old, args = ui.ctx.practice, nil
+		ui.ctx.practice = function(_, on, id) args = { on, id }; return { ok = true } end
+		ui:setMode("lobby")
+		ui:open(ui.typeWin)
+		for id, c in ui.jobCards do
+			local jc: any = JobConfig.get(id)
+			local t = c.btn and c.btn:FindFirstChild("Test")
+			assert(not c.btn or jc.Soon or (t and t.ZIndex > c.lock.ZIndex), "test btn " .. id)
+		end
+		ui:testPlay("ice")
+		assert(args and args[1] == true and args[2] == "ice" and not ui.typeWin.Visible and ui.testJob == "ice", "test play call")
+		ui:setMode("match"); ui:setPractice(true)
+		ui:setMode("lobby")
+		task.wait(1)
+		assert(ui.typeWin.Visible and ui.testJob == nil, "list comes back")
+		ui.typeWin.Visible = false
+		ui.ctx.practice = old
 	end)
 	try("practice ui", function()
 		ui:setMode("match")

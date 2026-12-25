@@ -1008,3 +1008,6 @@ Lv.10で大きくなり、背中に乗れる || Crece en Lv.10 y puedes montarlo
 ラッシュ || Rush || Rush || Rush || 러시 || 狂潮 || 狂潮 || รัช || Rush || Rush || Раш || Rush
 スライム・ラッシュを1回クリアで仲間に || Completa Slime Rush 1 vez para tenerlo || Conclua o Slime Rush 1 vez para ganhar || Selesaikan Slime Rush 1x untuk mendapatkannya || 슬라임 러시를 1회 클리어하면 동료가 돼요 || 通關史萊姆狂潮1次即可獲得 || 通关史莱姆狂潮1次即可获得 || ผ่าน Slime Rush 1 ครั้งเพื่อรับ || Finis Slime Rush 1 fois pour l'avoir || Schaffe Slime Rush 1x, um ihn zu holen || Пройди Slime Rush 1 раз || Slime Rush'ı 1 kez bitirip kazan
 スライム研究室 || Laboratorio Slime || Laboratório Slime || Lab Slime || 슬라임 연구실 || 史萊姆研究室 || 史莱姆研究室 || ห้องแล็บสไลม์ || Labo Slime || Schleimlabor || Лаборатория слаймов || Slime Laboratuvarı
+変身 || Transformar || Transformar || Transformasi || 변신 || 變身 || 变身 || แปลงร่าง || Transformer || Verwandeln || Превращение || Dönüş
+変身を解く || Volver || Voltar || Kembali || 변신 해제 || 解除變身 || 解除变身 || คืนร่าง || Revenir || Zurück || Вернуться || Geri dön
+テストプレイ || Probar || Testar || Coba Main || 테스트 플레이 || 試玩 || 试玩 || ทดลองเล่น || Tester || Testen || Попробовать || Dene

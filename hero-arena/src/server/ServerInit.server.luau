@@ -690,7 +690,7 @@ end
 	if f.arena ~= LOBBY and not f.isBot and (fighters :: any).leaveLobby then
 		(fighters :: any).leaveLobby(f.player) -- 巨大化は ロビーだけ
 	end
-	if f.evoForce and f.arena == LOBBY then
+	if (f.evoForce or f.lend) and f.arena == LOBBY then
 		f.evoForce = nil
 		local plr = f.player
 		if f.lend then
@@ -1355,6 +1355,9 @@ net:on("SelectJob", function(plr, id: string)
 	if f.arena ~= LOBBY and not practice:has(plr) then
 		return { ok = false, err = "IN_MATCH" }
 	end
+	if f.lend then -- テストプレイ中に じぶんの タイプを えらんだ
+		f.lend, lent[p] = nil, nil
+	end
 	applyJob(plr, p, f, id)
 	return { ok = true, profile = profileView(p) }
 end)
@@ -1624,7 +1627,18 @@ net:on("QuickPlay", function(plr, on: boolean)
 end)
 
 ----------------------------------------------------------------- 練習部屋（いつでも 入れる）
-net:on("Practice", function(plr, on: boolean)
+-- テストプレイ：練習部屋の あいだだけ その タイプに なる（きろくは かえない。出ると onArena で もどる）
+local function trial(plr: Player, f: any, id: string)
+	local p: any = data:get(plr)
+	if id ~= p.Job then
+		lent[p] = id
+		f.lend = true
+		swapJob(plr, f, id)
+	elseif f.lend then
+		unlend(plr, f)
+	end
+end
+net:on("Practice", function(plr, on: boolean, job: string?)
 	local f = fighters:get(plr)
 	if not f then
 		return { ok = false, err = "LOADING" }
@@ -1632,7 +1646,14 @@ net:on("Practice", function(plr, on: boolean)
 	if not on then
 		return { ok = practice:leave(plr) }
 	end
+	local jc: any = job and JobConfig.get(job)
+	if job and (not jc or jc.Soon or not data:get(plr)) then
+		return { ok = false, err = "BAD_JOB" }
+	end
 	if practice:has(plr) then
+		if job then
+			trial(plr, f, job)
+		end
 		return { ok = true }
 	end
 	if f.arena ~= LOBBY or match:matchOf(plr) then
@@ -1643,6 +1664,9 @@ net:on("Practice", function(plr, on: boolean)
 	farms:leave(plr)
 	match:leaveQueue(plr)
 	local ok, err = practice:enter(plr)
+	if ok and job then
+		trial(plr, f, job)
+	end
 	return { ok = ok, err = err }
 end)
 net:on("PracticeSet", function(plr, act: string, n: number?)

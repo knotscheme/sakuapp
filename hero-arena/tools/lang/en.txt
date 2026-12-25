@@ -2144,3 +2144,6 @@ Lv.10で大きくなり、背中に乗れる || Grows big at Lv.10 so you can ri
 ラッシュ || Rush
 スライム・ラッシュを1回クリアで仲間に || Clear Slime Rush once to get it
 スライム研究室 || Slime Lab
+変身 || Transform
+変身を解く || Turn back
+テストプレイ || Test Play

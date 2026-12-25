@@ -3,6 +3,7 @@
 --  * ロビーから はなれた 小さな 舞台に じぶんの コピーを おいて、カメラを そこへ うつす
 --  * 見た目だけ（強さは おなじ）。もっている ものは ここで 切りかえ
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
@@ -32,6 +33,7 @@ function AvatarUI.new(ui: any)
 	local self = setmetatable({}, AvatarUI)
 	self.ui = ui
 	self.evo = true
+	self.full = false -- 変身した すがたを 見る（奥義とは べつ）
 	self.token = nil :: any
 	self.list = {} :: { any }
 	for _, k in EvoConfig.Skins do -- シーズン限定（いちばん 上）
@@ -73,7 +75,7 @@ function AvatarUI:_build()
 	local root = new("Frame", { Name = "Avatar", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, self.gui)
 	self.root = root
 	-- 左：一覧
-	local left = new("Frame", { Size = UDim2.fromOffset(300, 520), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 34, 0.5, 16), BackgroundColor3 = Style.PANEL, ZIndex = 2 }, root)
+	local left = new("Frame", { Size = UDim2.fromOffset(300, 470), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 34, 0.5, 34), BackgroundColor3 = Style.PANEL, ZIndex = 2 }, root)
 	corner(left, 14)
 	stroke(left, 5)
 	Style.panelBg(left, 2)
@@ -191,9 +193,10 @@ function AvatarUI:_build()
 		self:close()
 	end)
 	-- 下：技を 見る
-	local bar = new("Frame", { Size = UDim2.fromOffset(700, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), BackgroundTransparency = 1, ZIndex = 3 }, root)
-	autoScale(bar, 720, 0.42, 1.1)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	local bar = new("Frame", { Size = UDim2.fromOffset(420, 118), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), BackgroundTransparency = 1, ZIndex = 3 }, root)
+	autoScale(bar, 640, 0.42, 1.1)
+	-- 2だん（左右の まどに かさならない はば）
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(128, 52), CellPadding = UDim2.fromOffset(14, 12), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, bar)
 	self.moves = {
 		{ "弱攻撃", { "attack", "attack2", "attack3" }, rgb(60, 130, 230) },
 		{ "下段攻撃", { "low", "low2" }, rgb(40, 150, 120) },
@@ -207,6 +210,10 @@ function AvatarUI:_build()
 			self:_perform({ m[2] })
 		end)
 	end
+	self.fullBtn = button(bar, "変身", GREEN, { Size = UDim2.fromOffset(126, 54), LayoutOrder = 9, ZIndex = 3 })
+	self.fullBtn.Activated:Connect(function()
+		self:_change()
+	end)
 	self.toast = label(root, { Size = UDim2.fromOffset(420, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Text = "", TextColor3 = YELLOW, Visible = false, ZIndex = 9 })
 	autoScale(self.toast, 720, 0.6, 1)
 end
@@ -234,6 +241,7 @@ function AvatarUI:open(job: string?)
 		self.sel, self.job = job, entry(job).Job or job
 	end
 	self.evo = true
+	self.full = false
 	self.ask.Visible = false
 	self.giftWin.Visible = false
 	self.root.Visible = true
@@ -245,6 +253,7 @@ function AvatarUI:open(job: string?)
 		(GuiService :: any).TouchControlsEnabled = false
 	end)
 	self:_stage()
+	self:_light(true)
 	self:_marks(true)
 	-- あとから 来た 人の ぶんも
 	task.spawn(function()
@@ -284,6 +293,30 @@ function AvatarUI:_marks(hide: boolean)
 	end
 end
 
+-- 舞台の あかり：白や 銀の 装備が まっしろに とばない ように、見せる あいだだけ 光を おさえる
+function AvatarUI:_light(on: boolean)
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	if on then
+		if self.lit then
+			return
+		end
+		self.lit = { b = Lighting.Brightness, a = Lighting.Ambient, o = Lighting.OutdoorAmbient, e = Lighting.EnvironmentDiffuseScale, i = bloom and bloom.Intensity, t = bloom and bloom.Threshold }
+		Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 1.1, rgb(104, 104, 120), rgb(112, 112, 130)
+		Lighting.EnvironmentDiffuseScale = 0.4
+		if bloom then
+			bloom.Intensity, bloom.Threshold = 0.1, 3
+		end
+	elseif self.lit then
+		local w = self.lit
+		self.lit = nil
+		Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = w.b, w.a, w.o
+		Lighting.EnvironmentDiffuseScale = w.e
+		if bloom and w.i then
+			bloom.Intensity, bloom.Threshold = w.i, w.t
+		end
+	end
+end
+
 function AvatarUI:close()
 	if not self.root.Visible then
 		return
@@ -291,6 +324,7 @@ function AvatarUI:close()
 	self.root.Visible = false
 	self.token = nil
 	self:_marks(false)
+	self:_light(false)
 	self.ui.gui.Enabled = true
 	if self.ui.touch then
 		self.ui.touch.Enabled = true
@@ -351,6 +385,8 @@ function AvatarUI:refresh()
 	for k, b in self.tog do
 		b.BackgroundColor3 = k == self.evo and rgb(255, 200, 40) or rgb(70, 55, 100)
 	end
+	self.fullBtn.Text = self.full and "変身を解く" or "変身"
+	self.fullBtn.BackgroundColor3 = self.full and GREY or GREEN
 	local b = self.buy
 	Style.icon(b, nil)
 	self.gift.Visible = not season
@@ -525,7 +561,7 @@ function AvatarUI:_stage()
 	self.disc = block(Vector3.new(0.2, 11, 11), Vector3.zero, rgb(170, 90, 255), { Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, CFrame = turn })
 	block(Vector3.new(0.26, 10.2, 10.2), Vector3.zero, rgb(28, 18, 46), { Shape = Enum.PartType.Cylinder, CFrame = turn })
 	local lamp = block(Vector3.new(1, 1, 1), Vector3.new(0, 12, 14), INK, { Transparency = 1 })
-	new("PointLight", { Range = 34, Brightness = 1.6, Color = rgb(255, 246, 235) }, lamp)
+	new("PointLight", { Range = 34, Brightness = 0.45, Color = rgb(255, 246, 235) }, lamp)
 	local cam = self.ui.ctx.cam
 	cam.show = { at = O + Vector3.new(0, 4, 0), dist = NEAR, want = NEAR }
 	self.pos, self.vel, self.acting = Vector3.zero, Vector3.zero, false
@@ -551,7 +587,7 @@ function AvatarUI:_copy(): Model?
 		return nil
 	end
 	for _, d in m:GetDescendants() do
-		if d:IsA("LuaSourceContainer") or d:IsA("Highlight") or d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Sound") or d:IsA("Trail") or d:IsA("Fire") or d:IsA("ForceField") or (d:IsA("Model") and d.Name == "HA_Gear") then
+		if d:IsA("LuaSourceContainer") or d:IsA("Highlight") or d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Sound") or d:IsA("Light") or d:IsA("Trail") or d:IsA("Fire") or d:IsA("ForceField") or (d:IsA("Model") and d.Name == "HA_Gear") then
 			d:Destroy()
 		end
 	end
@@ -593,12 +629,12 @@ function AvatarUI:_dress(demo: boolean?)
 		self:_place()
 		self.model.Parent = self.folder
 	end
-	Mutation.apply(self.model, self.job, nil, nil, self:_look())
+	Mutation.apply(self.model, self.job, self.full or nil, nil, self:_look())
 	self:_soft()
 	if self.disc then
 		local e: any = entry(self.sel)
 		local jc: any = JobConfig.get(self.job)
-		self.disc.Color = self.evo and e.Color or jc.Color
+		self.disc.Color = (self.evo and e.Color or jc.Color):Lerp(Color3.new(0, 0, 0), 0.45) -- まぶしく ない くらい
 	end
 	self.ui.ctx.cam.show.want = NEAR
 	if demo then
@@ -611,6 +647,23 @@ function AvatarUI:_dress(demo: boolean?)
 	end
 end
 
+-- 変身した すがた ⇔ ふだんの 装備（奥義を うたずに 見くらべる）
+function AvatarUI:_change()
+	if not self.model or not self.root.Visible then
+		return
+	end
+	local fx = self.ui.ctx.fx
+	self.full = not self.full
+	if self.full then
+		fx:play("cheer", 1.3, 0.35)
+	else
+		fx:play("click")
+		fx:shed(self.model, self.job) -- よろいが パリーンと はがれる
+	end
+	self:refresh()
+	self:_dress()
+end
+
 -- あとから つく 装備も 当たらない ように
 function AvatarUI:_soft()
 	for _, d in self.model:GetDescendants() do
@@ -618,6 +671,8 @@ function AvatarUI:_soft()
 			d.CanCollide = false
 			d.CanQuery = false
 			d.CanTouch = false
+		elseif d:IsA("PointLight") then
+			d.Brightness = math.min(d.Brightness, 0.5) -- 近くで 見るので よろいの あかりも ひかえめ
 		end
 	end
 end
@@ -711,9 +766,9 @@ function AvatarUI:_perform(groups: { { string } })
 				end
 				cam.show.want = NEAR
 				self.acting = false -- 変身した すがたを 正面から
-				task.wait(3)
-				if not live() then
-					return
+				task.wait(self.full and 0.2 or 3)
+				if not live() or self.full then
+					return -- 変身モードの ときは とけない
 				end
 				fx:shed(m, job)
 				task.wait(JobConfig.Ult.Shed)

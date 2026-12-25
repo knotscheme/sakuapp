@@ -1184,6 +1184,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ツメ,,,Claw,Garra,Garra,Cakar,발톱,利爪,利爪,กรงเล็บ,Griffes,Krallen,Когти,Pençe
 ,ツメでひっかいてやる！,,,I'll scratch you with my claws!,,,,,,,,,,,
 ,ツー・ビート,,,Two Beat,Two Beat,Two Beat,Two Beat,투 비트,第二拍,第二拍,ทูบีต,Two Beat,Two Beat,Второй бит,Two Beat
+,テストプレイ,,,Test Play,Probar,Testar,Coba Main,테스트 플레이,試玩,试玩,ทดลองเล่น,Tester,Testen,Попробовать,Dene
 ,テスラ,,,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla
 ,テンペスト,,,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest,Tempest
 ,テンペスト、すべてふき飛ばせ！,,,"Tempest, blow it all away!",,,,,,,,,,,
@@ -1666,7 +1667,9 @@ Yerini bir NPC alır"
 ,場外へふっとばせ！,,,Launch them off the stage!,,,,,,,,,,,
 ,場外へ落とせばKO！ 落ちたら空中ジャンプで戻ろう,,,"Knock them off the stage for a KO! If you fall, air-jump back","¡Sácalos del escenario para un KO! Si caes, salta en el aire","Jogue para fora e faça KO! Se cair, pule no ar","Jatuhkan dari arena = KO! Kalau jatuh, lompat di udara",장외로 떨어뜨리면 KO! 떨어지면 공중 점프로 돌아오자,打出場外就KO！掉下去時用空中跳躍回來,打出场外就KO！掉下去时用空中跳跃回来,ตกเวทีคือ KO! ถ้าร่วงให้กระโดดกลางอากาศกลับ,"Hors de l'arène = KO ! Si tu tombes, saute en l'air","Wirf sie raus = KO! Fällst du, spring in der Luft zurück",Сбрось врага — KO! Упал — вернись прыжком в воздухе,"Sahneden at, KO yap! Düşersen havada zıpla"
 ,変異タイプを選ぶ,,,Choose your mutation,,,,,,,,,,,
+,変身,,,Transform,Transformar,Transformar,Transformasi,변신,變身,变身,แปลงร่าง,Transformer,Verwandeln,Превращение,Dönüş
 ,変身する,,,Transform,Transformarse,Transformar,Berubah,변신하기,變身,变身,แปลงร่าง,Se transformer,Verwandeln,Превратиться,Dönüş
+,変身を解く,,,Turn back,Volver,Voltar,Kembali,변신 해제,解除變身,解除变身,คืนร่าง,Revenir,Zurück,Вернуться,Geri dön
 ,変身中！ 攻撃力2倍,,,Transformed! 2x attack,¡Transformado! Ataque x2,Transformado! Ataque x2,Berubah! Serangan x2,변신 중! 공격력 2배,變身中！攻擊力2倍,变身中！攻击力2倍,แปลงร่าง! โจมตี x2,Transformé ! Attaque x2,Verwandelt! Angriff x2,Превращение! Атака x2,Dönüştün! Saldırı x2
 ,変身！,,,Transform!,Transform!,Transform!,Transform!,변신!,變身！,变身！,แปลงร่าง!,Transform!,Transform!,Превращение!,Transform!
 ,外す,,,Remove,Remove,Remove,Remove,해제,移除,移除,ถอด,Remove,Remove,Убрать,Remove

@@ -88,6 +88,22 @@ do
 		local mu = P.Character and P.Character:FindFirstChild("Mutation")
 		local s1 = mu and mu:GetAttribute("Skin")
 		unlend(P, f)
+		-- テストプレイ：もって いない タイプも 練習部屋の あいだだけ
+		do
+			local own0 = prof.OwnedJobs.ice
+			prof.OwnedJobs.ice = nil
+			local ar = f.arena
+			f.arena = "practice"
+			trial(P, f, "ice")
+			local a1, a2 = f.job, prof.Job
+			trial(P, f, "beast")
+			local a3, a4 = f.job, f.lend
+			trial(P, f, "ice")
+			f.arena = LOBBY
+			;(fighters :: any).onArena(f)
+			log((a1 == "ice" and a2 == "beast" and a3 == "beast" and not a4 and f.job == "beast" and not f.lend and not lent[prof] and prof.OwnedJobs.ice == nil) and "test play good" or "FAIL test play", a1, a2, a3, a4, f.job)
+			f.arena, prof.OwnedJobs.ice = ar, own0
+		end
 		log((prof.Job == "beast" and j1 == "shadow" and e1 == "moon" and v1 == "shadow" and f.job == "beast" and not f.evo and not lent[prof] and not f.evoForce) and "moon lend good" or "FAIL moon lend", j1, e1, s1, f.job)
 		prof.Story.moon = 4
 		local r = match.onStory({ story = { chapter = "moon", stage = 5, player = P, diff = 1 } }, { { player = P, out = false, falls = 1, kos = 2 } })

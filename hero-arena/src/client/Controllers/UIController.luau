@@ -801,7 +801,7 @@ end
 
 ----------------------------------------------------------------- タイプ
 function UI:_buildTypeWindow()
-	local win, body = Style.window(self.gui, "変異タイプを選ぶ", 760, 440)
+	local win, body = Style.window(self.gui, "変異タイプを選ぶ", 760, 476)
 	self.typeWin = win
 	-- 研究所の 背景（カードの うしろ）
 	local back = image(body, Art.UI.selectBg, { Size = UDim2.new(1, 0, 1, 0), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.15, ZIndex = 41 })
@@ -851,7 +851,7 @@ end
 -- タイプ 1つぶんの カード（アバターの 3D ＋ 名前の 帯 ＋ わざ）
 function UI:_typeCard(parent: Instance, j: any, order: number): any
 	local Z = 43
-	local c = new("TextButton", { Size = UDim2.fromOffset(226, 356), BackgroundColor3 = rgb(22, 12, 36), Text = "", LayoutOrder = order, AutoButtonColor = false, ZIndex = Z }, parent)
+	local c = new("TextButton", { Size = UDim2.fromOffset(226, 392), BackgroundColor3 = rgb(22, 12, 36), Text = "", LayoutOrder = order, AutoButtonColor = false, ZIndex = Z }, parent)
 	corner(c, 14)
 	local st = stroke(c, 4)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(j.Color:Lerp(Color3.new(0, 0, 0), 0.25), rgb(20, 10, 32)), Transparency = NumberSequence.new(0.05, 0) }, c)
@@ -905,7 +905,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	corner(ub, 8)
 	Style.cap(label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = Lang.f("奥義  %s", ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z }), 15)
 	-- えらんでる しるし
-	local sel = label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -39), Text = "変身する", BackgroundTransparency = 0, BackgroundColor3 = rgb(40, 150, 70), ZIndex = Z + 1 })
+	local sel = label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -77), Text = "変身する", BackgroundTransparency = 0, BackgroundColor3 = rgb(40, 150, 70), ZIndex = Z + 1 })
 	corner(sel, 10)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5) }, sel)
 	Style.cap(sel, 17)
@@ -917,7 +917,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	label(lock, { Size = UDim2.new(1, -20, 0, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.36, 34), Text = j.Unlock or "", Font = JP2, TextWrapped = true, TextColor3 = YELLOW, ZIndex = Z + 5 })
 	if j.Gacha and Art.Char[j.Id] then
 		image(lock, Art.Char[j.Id], { Size = UDim2.new(1, 0, 0, 230), Position = UDim2.fromOffset(0, -6), ScaleType = Enum.ScaleType.Fit, ZIndex = Z + 4, ImageTransparency = 0.15 })
-		local gt = new("Frame", { Size = UDim2.new(1, -24, 0, 40), Position = UDim2.new(0, 12, 1, -52), BackgroundColor3 = rgb(255, 200, 40), ZIndex = Z + 6 }, lock)
+		local gt = new("Frame", { Size = UDim2.new(1, -24, 0, 40), Position = UDim2.new(0, 12, 1, -90), BackgroundColor3 = rgb(255, 200, 40), ZIndex = Z + 6 }, lock)
 		corner(gt, 10)
 		stroke(gt, 3)
 		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5ガチャで出る！ ▶", ZIndex = Z + 7 })
@@ -932,11 +932,19 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		self.ctx.fx:play("click")
 		self.mastery:open(j.Id)
 	end)
+	-- テストプレイ：練習部屋で ためす（まだ もって いない タイプも。じぶんの タイプは かわらない）
+	if not j.Soon then
+		local tb = Style.roundButton(c, "テストプレイ", rgb(30, 130, 170), { Name = "Test", Size = UDim2.new(1, -16, 0, 32), Position = UDim2.new(0, 8, 1, -38), ZIndex = Z + 8 })
+		tb.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			self:testPlay(j.Id)
+		end)
+	end
 	-- ノーマル → 進化 → 限定 の 切りかえ（ひとつも なければ お店へ）
 	local evoBtn = nil
 	if Mutation.hasEvo(j.Id) then
 		sel.Size = UDim2.new(0.5, -12, 0, 34)
-		evoBtn = Style.roundButton(c, "", PURPLE, { Size = UDim2.new(0.5, -12, 0, 34), Position = UDim2.new(0.5, 4, 1, -39), ZIndex = Z + 1 })
+		evoBtn = Style.roundButton(c, "", PURPLE, { Size = UDim2.new(0.5, -12, 0, 34), Position = UDim2.new(0.5, 4, 1, -77), ZIndex = Z + 1 })
 		evoBtn.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			local p = self.ctx.state.profile or {}
@@ -980,6 +988,20 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		self:_call("selectJob", j.Id)
 	end)
 	return card
+end
+
+-- 練習部屋で その タイプを ためす。ロビーに もどったら 一覧を また ひらく
+function UI:testPlay(id: string)
+	if self.testBusy then
+		return
+	end
+	self.testBusy = true
+	local res = self:_call("practice", true, id)
+	self.testBusy = false
+	if res and res.ok then
+		self.testJob = id
+		self.typeWin.Visible = false
+	end
 end
 
 -- じぶんの アバターを コピーして、それぞれの 変異を つける
@@ -4380,6 +4402,14 @@ function UI:setMode(mode: string)
 	local lobby = mode == "lobby"
 	if mode == "lobby" then
 		self.res:hide()
+		if self.testJob then
+			self.testJob = nil
+			task.delay(0.8, function()
+				if self.mode == "lobby" and not self:anyOpen() then
+					self:open(self.typeWin)
+				end
+			end)
+		end
 	end
 	for _, bb in self.teamMarks or {} do
 		bb:Destroy()

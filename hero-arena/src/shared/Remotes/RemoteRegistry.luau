@@ -153,7 +153,7 @@ local Defs: { [string]: Def } = {
 	ResultsOk = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
 	-- 観戦を やめて ロビーへ（ストックが なくなった あと）
 	LeaveSpectate = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
-	Practice = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 3, 1 } }, -- 練習部屋に 入る・出る
+	Practice = { kind = "function", dir = "c2s", args = { A.bool(), A.opt(A.str(16)) }, rate = { 3, 1 } }, -- 練習部屋に 入る・出る
 	PracticeSet = { kind = "function", dir = "c2s", args = { A.str(8), A.opt(A.int(1, 4)) }, rate = { 8, 1 } },
 	QuitMatch = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 

@@ -683,3 +683,8 @@ ui:openFarm()
 --@petrush
 ctx.state.profile.Pets = { Own = {}, On = "", Xp = {} }
 ui.pet:open("slime")
+--@avatarfull
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("moon")
+ui.avatar:_change()

@@ -345,8 +345,8 @@ function ctx:leaveSpectate()
 end
 
 -- しあいの とちゅうで 退会（じぶんだけ リザルト → OK で ロビー）
-function ctx:practice(on: boolean)
-	return call("Practice", on)
+function ctx:practice(on: boolean, job: string?)
+	return call("Practice", on, job)
 end
 
 -- 動かして おぼえる チュートリアル：練習部屋へ 入って はじめる
