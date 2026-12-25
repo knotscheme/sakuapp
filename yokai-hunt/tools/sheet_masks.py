@@ -4,9 +4,10 @@ import os, sys, cv2, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy import ndimage as ndi
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.environ['WORK']+'/sheets'; os.makedirs(OUT, exist_ok=True)
-NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko'.split()
-SPLIT = dict(kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640))
-GROUND = dict(katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555)
+NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko karasu mokugyo datara tengu butsu'.split()
+SPLIT = dict(kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640), karasu=(376, 660), mokugyo=(388, 645), datara=(385, 645), tengu=(441, 905))
+FX = dict(tengu=1.5)      # 大きな絵は 1.5 倍
+GROUND = dict(katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555, karasu=541, mokugyo=507, datara=538, tengu=718)
 
 
 def cut(n):
@@ -17,20 +18,21 @@ def cut(n):
     core = ndi.binary_opening(d > 10, np.ones((5, 1))); m[~ndi.binary_dilation(core, iterations=2)] = cv2.GC_BGD; m[g+7 if n != 'kamaitachi' else g+45:] = cv2.GC_BGD
     cv2.grabCut(im, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK); m = ((m == 1) | (m == 3)).astype(np.uint8)
     k, l, s, _ = cv2.connectedComponentsWithStats(m); m = np.isin(l, [i for i in range(1, k) if s[i, 4] > 160])
-    a, b = SPLIT.get(n, (385, 640)); o = {'ground': 2*g}
-    for v, (x0, x1) in dict(front=(0, a), side=(a, b), back=(b, 1024)).items():
-        o[v] = cv2.resize(im[:, x0:x1], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); mm = cv2.resize(m[:, x0:x1].astype(np.float32), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); o['m_'+v] = (cv2.GaussianBlur(mm, (0, 0), 1.2) > .5)
+    a, b = SPLIT.get(n, (385, 640)); fx = FX.get(n, 2); W1 = im.shape[1]; o = {'ground': fx*g}
+    if n == 'tengu': m = m.copy(); fr = m.copy(); m[300:, 441:470] = False; fr[:, 441:470] &= np.arange(m.shape[0])[:, None] > 300; a = 441      # 前の絵の翼の先が、横の絵の嘴の列まで来ている
+    for v, (x0, x1) in dict(front=(0, a), side=(a, b), back=(b, W1)).items():
+        o[v] = cv2.resize(im[:, x0:x1], None, fx=fx, fy=fx, interpolation=cv2.INTER_CUBIC); mm = cv2.resize(m[:, x0:x1].astype(np.float32), None, fx=fx, fy=fx, interpolation=cv2.INTER_CUBIC); o['m_'+v] = (cv2.GaussianBlur(mm, (0, 0), 1.2) > .5)
     np.savez(f'{OUT}/{n}.npz', **o)
     q = []
     for v in ('front', 'side', 'back'):
         w = o[v].copy(); w[~o['m_'+v]] = (150, 60, 150)
         for z in range(0, 1100, 100):
-            y = 2*g-z
+            y = int(o['ground'])-z
             if 0 < y < w.shape[0]: cv2.line(w, (0, y), (w.shape[1], y), (0, 255, 255), 1); cv2.putText(w, str(z), (2, y-3), 0, .55, (0, 255, 255), 1)
         for x in range(0, w.shape[1], 100): cv2.line(w, (x, 0), (x, w.shape[0]), (90, 255, 90), 1); cv2.putText(w, str(x), (x+2, 16), 0, .5, (90, 255, 90), 1)
         q.append(w)
     cv2.imwrite(f'{OUT}/{n}_grid.jpg', np.hstack(q))
-    return n, {v: (int(np.flatnonzero(o['m_'+v].any(0))[0]), int(np.flatnonzero(o['m_'+v].any(0))[-1]), 2*g-int(np.flatnonzero(o['m_'+v].any(1))[0]), 2*g-int(np.flatnonzero(o['m_'+v].any(1))[-1])) for v in ('front', 'side', 'back')}
+    return n, {v: (int(np.flatnonzero(o['m_'+v].any(0))[0]), int(np.flatnonzero(o['m_'+v].any(0))[-1]), int(fx*g)-int(np.flatnonzero(o['m_'+v].any(1))[0]), int(fx*g)-int(np.flatnonzero(o['m_'+v].any(1))[-1])) for v in ('front', 'side', 'back')}
 
 
 if __name__ == '__main__':
