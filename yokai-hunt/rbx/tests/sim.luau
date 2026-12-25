@@ -327,7 +327,7 @@ local react = { seen = 0, won = 0, shown = false, movies = {} }
 do
 	local H, Mv = env.require(clientDir.Hud), nil
 	local c0 = H.cue
-	H.cue = function(k, u) c0(k, u); if HUMAN then if k == "parry" and not react.shown then react.seen += 1; react.cueAt = T; local was = T; task_.delay(0.2 + math.random() * 0.25, function() react.pressAt = T; H.press.parry(true) end) end; react.shown = k == "parry" end end
+	H.cue = function(k, u) c0(k, u); if HUMAN then if k == "parry" and not react.shown then react.seen += 1; if State:GetAttribute("Phase") == "fight" then local n = log.parry; react.boss = (react.boss or 0) + 1; task_.delay(1.6, function() if log.parry > n then react.bossWon = (react.bossWon or 0) + 1 else print("鬼の合図を逃した", State:GetAttribute("Plan")) end end) end; react.cueAt = T; local was = T; task_.delay(0.2 + math.random() * 0.25, function() react.pressAt = T; H.press.parry(true) end) end; react.shown = k == "parry" end end
 	RS.Net.Fx.OnClientEvent:Connect(function(k, a, b, c) if HUMAN and k == "hurt" and (c == "arc" or c == "body" or c == "club") then print("打たれた", c, string.format("合図から%.2f 押してから%.2f", T - (react.cueAt or 0), T - (react.pressAt or 0))) end; if k == "movie" then table.insert(react.movies, a); if #react.movies % 2 == 0 then task_.delay(1.5, function() env.require(clientDir.Movie).skip() end) end end end)
 end
 while T < start + LIMIT do
@@ -469,6 +469,6 @@ do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t,
 print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
-if HUMAN then print("合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
+if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
 process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

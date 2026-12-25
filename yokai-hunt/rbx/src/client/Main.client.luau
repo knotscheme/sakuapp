@@ -344,6 +344,7 @@ local function settle()
 		elseif os.clock() - l.at > C.player.grace then late[k] = nil; l.done("hit") end
 	end
 end
+local REACH = 5.0 -- 金棒の届く距離(m)。この内側だけ、見切りの合図を出す
 local function judge(r: BasePart)
 	if not plan or not plan.attack or st.mode == "down" or phase() ~= "fight" then return end
 	local def = C.attacks[plan.attack]
@@ -370,9 +371,13 @@ local function judge(r: BasePart)
 				hit = Rules.areaHit(h, e, (r.Position.X - cx) / M, (r.Position.Z - cz) / M, y)
 				at = r.Position:Lerp(Vector3.new(x, r.Position.Y, z), 0.3)
 			end
+			-- 合図の間に押していれば、金棒がわずかに逸れていても、必ず弾いた事にする
+			local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude / M
+			if not hit and h.parry and ready[key] and (h.kind == "club" and far < REACH and e >= h.from + 0.17 or h.kind == "body" and far < h.r + 1.0) then hit, at = true, r.Position:Lerp(Vector3.new(x, r.Position.Y, z), 0.3) end
 			if hit then
 				judged[key] = true
 				local id = plan.id
+				if h.parry and (ready[key] or os.clock() - st.parryT <= PARRY) then for k in def.hits do judged[id .. ":" .. k] = true end end -- 弾いた一撃に続く、地面の衝撃や地割れも起きない
 				if h.kind == "push" then knocked(0, bossCF.Position, "push")
 				else outcome(key, h, function(g)
 					Struck:FireServer(id, hi, g)
@@ -430,7 +435,7 @@ local function nextCue(r: BasePart, mark: boolean?): (string?, number?)
 		if h.dmg > 0 and not judged[plan.id .. ":" .. hi] and not (h.rage and not plan.rage) then
 			local lead = (h.from - bossE) / plan.s
 			if def.v then lead = (math.max(h.from, h.from + (d - 1.6) / def.v) - bossE) / plan.s end
-			if lead < PARRY and bossE < h.to and (def.v or d < 7.5) then
+			if lead < PARRY and bossE < h.to and (def.v or d < (h.kind == "club" and REACH or 7.5)) then
 				if not mark then return h.parry and "parry" or "dodge", math.max(0, lead / PARRY) elseif h.parry then ready[plan.id .. ":" .. hi] = true end
 			end
 			if lead >= PARRY then return nil end
