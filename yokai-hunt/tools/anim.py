@@ -162,7 +162,7 @@ class Rig:
     def path(s, k, S, idx, loop):
         """候補を全コマ通してつなぎ、急に持ち替えない、無理の最も少ない並びを選ぶ"""
         mk = 'L' if s.side > 0 else 'R'; c = []
-        for i in idx: q = S[i]; s.ew = 1.1 if q['two'] > .3 else 3.; Cp, U, _ = s.base(q); g, d, _ = s.tgt(q, k); f, e, J = s.cands(k, U[k], g, d, q['Rc'], Cp); J = J+400*q['pin']*(1-f @ s.sword(q)[2]) if k == mk and q.get('pin', 0) > 0 else J; c.append((f, e, J))
+        for i in idx: q = S[i]; s.ew = 1.1 if q['two'] > .3 else 3.; Cp, U, _ = s.base(q); g, d, _ = s.tgt(q, k); f, e, J = s.cands(k, U[k], g, d, q['Rc'], Cp); J = J+400*q['pin']*(1-f @ s.sword(q)[2]) if k == mk and q.get('pin', 0) > 0 else J; L = q['Rc'] if S[0].get('spun') else np.eye(3); c.append((f @ L, e @ L, J))      # 体ごと回る技は、胸を基準に持ち方をつなぐ
         seq = list(range(len(c)))*(3 if loop else 1); cost = c[seq[0]][2]; back = []
         for a, b in zip(seq[:-1], seq[1:]): T = 26*(1-c[a][0] @ c[b][0].T)+12*(1-c[a][1] @ c[b][1].T)+cost[:, None]; j = T.argmin(0); back.append(j); cost = T[j, np.arange(len(j))]+c[b][2]
         j = cost.argmin(); o = [j]
@@ -237,6 +237,7 @@ class Rig:
                 for run in runs:
                     f, el = s.path(k, S, run, loop and len(run) == n); m_ = mode if len(run) == n else 'nearest'; f, el = gs(f, sig, axis=0, mode=m_), gs(el, sig, axis=0, mode=m_)
                     for i, a, b in zip(run, f, el):
+                        if S[0].get('spun'): a, b = S[i]['Rc'] @ a, S[i]['Rc'] @ b
                         q = S[i]; pin = q.get('pin', 0) if k == mk else 0; q['hv'+k], q['el'+k] = nz(mixv(a, s.sword(q)[2], pin) if pin > 0 else a), nz(b); _, U, _ = s.base(q); g, d, _ = s.tgt(q, k); v = s.measure(k, U[k], g, d, q['hv'+k], q['el'+k]); w = fr[i]*(1. if k == mk else .8*(q['two'] > .6 and q.get('lw', 0) <= 0))
                         x = max(v['dev']-37, 0)+min(v['dev']+34, 0); t = np.sign(v['tw'])*max(abs(v['tw'])-94, 0); rot[i] += w*(nz(np.cross(v['fa'], d))*np.radians(x)-v['fa']*np.radians(t)*.7); mv[i] += v['pull']*w*.5; worst = max(worst, abs(x)*w, abs(t)*w)
             for i, q in enumerate(S):      # 先端を地面に埋めない

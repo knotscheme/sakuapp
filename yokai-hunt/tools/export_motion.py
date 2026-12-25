@@ -24,7 +24,7 @@ def run(who):
             P = [P_[b] for b in R.names]+[a for a, _ in w]; M_ = [D[b] for b in R.names]+[b for _, b in w]
             Ps.append((A(P)-o) @ C.T*H); Qs.append(Ro.from_matrix(C @ A(M_) @ C.T).as_quat()); tip.append([(R.G+R.d*k-o)@C.T*H+C@A([*(r[i]-r0), 0])*H for k in REACH[who]])
         Ps, Qs, tip = A(Ps), A(Qs), A(tip); rt = (np.c_[r-r0, np.zeros(len(r))] @ C.T*H)[:, [0, 2]]; sp = np.r_[0, np.linalg.norm(np.diff(tip[:, 1], axis=0), axis=1)*FPS]
-        hot = np.flatnonzero(sp > FAST[who]) if n in ('slash1', 'slash2', 'slash3', 'heavy', 'sweep', 'backhand', 'slam') else []
+        hot = np.flatnonzero(sp > FAST[who]) if n in ('slash1', 'slash2', 'slash3', 'heavy', 'sweep', 'backhand', 'slam') or n[-1].isdigit() and '_' in n else []
         for i in range(1, len(Qs)): s = np.sign((Qs[i]*Qs[i-1]).sum(-1, keepdims=True)); Qs[i] *= np.where(s == 0, 1, s)
         assert np.abs(Ps).max() < 8, (n, np.abs(Ps).max()); a = np.concatenate([np.round(Ps*4000), np.round(Qs*32767)], -1).astype('<i2')
         b = base64.b64encode(a.tobytes()).decode(); assert len(b) < 195000, (n, len(b)); pk = int(sp.argmax())

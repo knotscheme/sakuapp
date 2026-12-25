@@ -1,0 +1,48 @@
+--!strict
+-- 刀ごとの見せ方。色・太刀の光・散り物・音・奥義の立ち回り（数字は shared/Config、動きは tools/styles.py）
+-- arc: { 傾き, 大きさ, 太さ, 右から左へ, 出る時刻 }  動きが右下から左上なら傾きは負
+local rgb = Color3.fromRGB
+local St = {}
+St.mumei = {
+	guard = "guard", color = rgb(255, 250, 236), ink = rgb(9, 8, 11), core = rgb(255, 255, 255), hot = rgb(255, 120, 64), deep = rgb(120, 10, 10), life = 0.16,
+	arc = { slash1 = { 38, 5.6, 1.7, true, 0.27 }, slash2 = { 24, 5.8, 1.8, false, 0.24 }, slash3 = { 82, 6.4, 2.6, true, 0.41 } }, heavy = { 14, 8.2, 2.6, false, 0.99 },
+	swing = { "swing", 0.7, 1 }, cut = { 1, 1 },
+	ougi = { turn = 2.4, near = 2.1, clips = { { "slash1", 0.2 }, { "slash2", 0.2 } }, speed = 2.6, last = { "heavy", 0.98, 0.95, 3.0 } },
+} :: any
+-- 細く白い筆。斬った跡から紙がほどける
+St.shiranagashi = {
+	guard = "shiranagashi_guard", color = rgb(232, 242, 250), ink = rgb(120, 132, 142), core = rgb(255, 255, 255), hot = rgb(196, 226, 255), deep = rgb(60, 84, 120), life = 0.26, motes = "paper",
+	arc = { shiranagashi_1 = { -34, 5.6, 0.7, true, 0.25 }, shiranagashi_2 = { -38, 5.7, 0.7, false, 0.25 }, shiranagashi_3 = { 8, 6.0, 0.7, true, 0.26 }, shiranagashi_4 = { 12, 7.6, 1.1, false, 0.42 } }, heavy = { 14, 8.4, 1.2, false, 0.99 },
+	swing = { "swing_shiranagashi", 0.7, 1.12 }, cut = { 0.85, 1.14 },
+	ougi = { turn = 2.9, near = 2.4, clips = { { "shiranagashi_1", 0.24 }, { "shiranagashi_2", 0.24 }, { "shiranagashi_3", 0.25 } }, speed = 2.4, last = { "shiranagashi_4", 0.32, 1.1, 2.6 } },
+}
+-- 煤けた太い筆。芯が赤く、斬り口から糸を吸う
+St.uemura = {
+	guard = "uemura_guard", color = rgb(158, 16, 26), ink = rgb(6, 4, 5), core = rgb(255, 110, 92), hot = rgb(214, 14, 28), deep = rgb(30, 0, 6), life = 0.22, motes = "soot", drain = true,
+	arc = { uemura_1 = { -40, 6.0, 2.4, true, 0.39 }, uemura_2 = { 40, 6.0, 2.4, false, 0.39 }, uemura_3 = { 84, 7.0, 3.0, false, 0.52 } }, heavy = { 14, 8.2, 3.0, false, 0.99 },
+	swing = { "swing_uemura", 0.75, 0.94 }, cut = { 1, 0.88 },
+	ougi = { turn = 2.1, near = 1.9, clips = { { "uemura_1", 0.40 }, { "uemura_2", 0.40 } }, speed = 2.3, last = { "uemura_3", 0.54, 0.9, 2.2 } },
+}
+-- 朱の太い一筆が、上から落ちる。破れた油紙と雨
+St.honeshigure = {
+	guard = "honeshigure_guard", color = rgb(226, 74, 30), ink = rgb(44, 14, 8), core = rgb(255, 232, 204), hot = rgb(255, 86, 30), deep = rgb(90, 18, 6), life = 0.18, motes = "rain",
+	arc = { honeshigure_1 = { 56, 6.4, 3.0, true, 0.34 }, honeshigure_2 = { -56, 6.4, 3.0, false, 0.38 }, honeshigure_3 = { 84, 7.6, 3.8, true, 0.57 } }, heavy = { 14, 8.2, 3.2, false, 0.99 },
+	swing = { "swing_honeshigure", 0.8, 0.92 }, cut = { 1.05, 0.9 }, stamp = 1.4,
+	ougi = { rain = true, turn = 0, near = 2.7, clips = { { "honeshigure_guard", 0 } }, speed = 1, last = { "honeshigure_3", 0.60, 0.95, 2.0 } },
+}
+-- 青白い、長く薄い弧。葉が巻き上がる
+St.tsujikaze = {
+	guard = "tsujikaze_guard", color = rgb(150, 214, 255), ink = rgb(14, 28, 40), core = rgb(244, 252, 255), hot = rgb(120, 208, 255), deep = rgb(20, 60, 110), life = 0.24, motes = "wind",
+	arc = { tsujikaze_1 = { 7, 7.0, 1.0, true, 0.31 }, tsujikaze_2 = { -7, 7.0, 1.0, false, 0.31 }, tsujikaze_3 = { 4, 8.8, 1.5, true, 0.60 } }, heavy = { 14, 9.0, 1.6, false, 0.99 },
+	swing = { "swing_tsujikaze", 0.75, 1.18 }, cut = { 0.9, 1.1 },
+	ougi = { pass = 3, turn = 2.6, near = 3.6, clips = { { "tsujikaze_3", 0.44 } }, speed = 2.2, last = { "sheathe", 1.68, 1.35, 3.6 } },
+}
+-- 赤黒い、分厚い一撃。火の粉と土くれ
+St.yakusoku = {
+	guard = "yakusoku_guard", color = rgb(186, 26, 14), ink = rgb(8, 4, 4), core = rgb(255, 198, 116), hot = rgb(255, 58, 18), deep = rgb(70, 4, 0), life = 0.2, motes = "ember",
+	arc = { yakusoku_1 = { -46, 7.4, 3.8, false, 0.52 }, yakusoku_2 = { 84, 8.4, 4.6, true, 0.64 } }, heavy = { 14, 9.0, 4.0, false, 0.99 },
+	swing = { "swing_yakusoku", 0.95, 0.8 }, cut = { 1.15, 0.78 }, stamp = 1.8, quake = true,
+	ougi = { slow = true, turn = 1.5, near = 2.2, clips = { { "yakusoku_1", 0.55 }, { "yakusoku_1", 0.55 } }, speed = 1.35, last = { "yakusoku_2", 0.68, 0.82, 2.3 } },
+}
+function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
+return St

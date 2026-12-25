@@ -64,6 +64,21 @@ function Puppet.new(who: string): any
 		table.insert(self.list, item)
 		at[b] = #self.list
 	end
+	-- 混ぜる時の骨のつながり：親を先に、武器は最後に
+	self.up, self.order = {}, {}
+	for _, b in all do
+		local i = self.index[b.Name]
+		if i and bones[b.Name] == b and b.Name ~= "Weapon" and b.Name ~= "Saya" then
+			local q = b.Parent
+			while q and q ~= model and not (self.index[q.Name] and bones[q.Name] == q) do q = q.Parent end
+			self.up[i] = q and q ~= model and self.index[q.Name] or nil
+			table.insert(self.order, i)
+		end
+	end
+	for _, n in { "Saya", "Weapon" } do if self.index[n] then table.insert(self.order, self.index[n]) end end
+	for i in info.names do if not table.find(self.order, i) then table.insert(self.order, 1, i) end end
+	self.up[self.index.Saya or 0] = self.index[P]
+	self.hand, self.mix = self.index[info.wrist or R], {}
 	self.err = 0 -- 休みの姿勢の骨と、書き出しの骨のずれ（stud）。検査で使う
 	for n, b in bones do if rest[n] and n ~= "Weapon" and n ~= "Saya" then self.err = math.max(self.err, (fit * b.WorldPosition - rest[n]).Magnitude) end end
 	return self
@@ -79,6 +94,40 @@ function Puppet.play(self: any, name: string, o: any?)
 	self.name, self.clip, self.time, self.speed = name, clipOf(self.who, name), o.from or 0, o.speed or 1
 end
 
+-- 二つの姿勢を混ぜる。関節の位置ではなく曲がりを混ぜるので、途中でも骨の長さが変わらず、手は柄を離れない
+local function mix(self: any, A: { CFrame }, B: { CFrame }, u: number)
+	local up, out = self.up, self.mix
+	local w, s, h = self.index.Weapon, self.index.Saya, self.hand
+	for _, i in self.order do
+		local p = up[i]
+		if i == w then
+			local near = 0.24 * M
+			if h and (A[i].Position - A[h].Position).Magnitude < near and (B[i].Position - B[h].Position).Magnitude < near then p = h
+			elseif s and (A[s]:ToObjectSpace(A[i]).Position - B[s]:ToObjectSpace(B[i]).Position).Magnitude < 0.12 * M then p = s end
+		end
+		out[i] = p and out[p] * A[p]:ToObjectSpace(A[i]):Lerp(B[p]:ToObjectSpace(B[i]), u) or A[i]:Lerp(B[i], u)
+	end
+	for i = 1, self.count do B[i] = out[i] end
+end
+
+-- 時刻 f コマ目の姿勢。コマとコマの間も、曲がりで補う（位置で補うと、速い振りで腕が縮む）
+local function sample(self: any, c: any, f: number, X: { CFrame }, key: string)
+	local q = self[key]
+	if not q then q = { a = {}, b = {} }; self[key] = q end
+	local f0 = math.floor(f)
+	if q.c ~= c or q.f ~= f0 then
+		q.c, q.f = c, f0
+		for i = 1, self.count do
+			local x, y, z, a, b, d, w = Lib.read(c.buf, self.count, c.n, c.loop, f0, i)
+			q.a[i] = CFrame.new(x * M, y * M, z * M, a, b, d, w)
+			x, y, z, a, b, d, w = Lib.read(c.buf, self.count, c.n, c.loop, f0 + 1, i)
+			q.b[i] = CFrame.new(x * M, y * M, z * M, a, b, d, w)
+		end
+	end
+	for i = 1, self.count do X[i] = q.b[i] end
+	mix(self, q.a, X, f - f0)
+end
+
 local LEGS = { ThighL = "L", ShinL = "L", FootL = "L", HkFL = "L", HkBL = "L", HkIL = "L", HkOL = "L", ThighR = "R", ShinR = "R", FootR = "R", HkFR = "R", HkBR = "R", HkIR = "R", HkOR = "R" }
 -- legs: 刀を構えたまま歩く時の足（動きの名前, 時刻, 向き, 強さ）
 function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
@@ -86,30 +135,27 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	local c = self.clip
 	self.time += dt * self.speed
 	local f = c.loop and self.time * 30 or math.min(self.time * 30, c.n - 1)
-	local X, read = self.X, Lib.read
-	for i = 1, self.count do
-		local x, y, z, a, b, d, w = read(c.buf, self.count, c.n, c.loop, f, i)
-		X[i] = CFrame.new(x * M, y * M, z * M, a, b, d, w)
-	end
+	local X = self.X
+	sample(self, c, f, X, "main")
 	if legs and legs.w > 0.01 then
 		local g = clipOf(self.who, legs.name)
-		local get = function(i: number): CFrame
-			local x, y, z, a, b, d, w = read(g.buf, self.count, g.n, true, legs.time * 30, i)
-			return CFrame.new(x * M, y * M, z * M, a, b, d, w)
-		end
+		self.gait = self.gait or {}
+		sample(self, g, legs.time * 30, self.gait, "legs")
+		local get = function(i: number): CFrame return self.gait[i] end
 		local hi = self.index.Hips
 		local shift = (get(hi).Position - X[hi].Position) * legs.w
 		local rot = CFrame.Angles(0, legs.yaw, 0)
 		local hipOf = { L = get(self.index.ThighL).Position, R = get(self.index.ThighR).Position }
+		local T, old, leg = {}, table.clone(X), {}
 		for i, n in self.names do
-			local s = LEGS[n]
-			if s then
-				local h = hipOf[s]
-				local q = get(i)
-				local t = CFrame.new(h) * rot * CFrame.new(-h) * q
-				X[i] = X[i]:Lerp(t, legs.w)
-			else
-				X[i] += shift
+			local q = LEGS[n]
+			if q then leg[i] = true; T[i] = CFrame.new(hipOf[q]) * rot * CFrame.new(-hipOf[q]) * get(i) else X[i] += shift end
+		end
+		for _, i in self.order do
+			local p = self.up[i]
+			if leg[i] then
+				if p and leg[p] then X[i] = X[p] * old[p]:ToObjectSpace(old[i]):Lerp(T[p]:ToObjectSpace(T[i]), legs.w)
+				else X[i] = old[i].Rotation:Lerp(T[i].Rotation, legs.w) + (old[i].Position + shift) end -- 脚の付け根は、腰から離れない
 			end
 		end
 	end
@@ -117,7 +163,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		self.fadeT += dt
 		local u = math.clamp(self.fadeT / self.fade, 0, 1)
 		u = u * u * (3 - 2 * u)
-		for i = 1, self.count do X[i] = self.snap[i]:Lerp(X[i], u) end
+		mix(self, self.snap, X, u)
 	end
 	self.root = root
 	self.model:PivotTo(root * self.pivot)

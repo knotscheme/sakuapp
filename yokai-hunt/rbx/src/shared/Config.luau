@@ -22,15 +22,46 @@ C.player = {
 -- 奥義の気：斬る・見切る・避ける・打たれると溜まり、満ちると無双に入れる
 C.musou = { need = 100, sec = 11, dmg = 1.35, speed = 1.3, guard = 0.4, parry = 14, dodge = 7, hurt = 0.35 }
 -- 無双の締めの技。at: 押してから各太刀が当たるまでの秒数。最後の一つが止めの一撃
-C.ougi = { at = { 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 2.02 }, dmg = 48, last = 330, reach = 9, free = 2.75 }
+C.ougi = { reach = 9, of = {
+	mumei = { name = "百夜断ち", at = { 0.32, 0.46, 0.60, 0.74, 0.88, 1.02, 1.16, 1.30, 2.02 }, dmg = 48, last = 330, free = 2.75 },
+	shiranagashi = { name = "千枚流し", at = { 0.30, 0.39, 0.48, 0.57, 0.66, 0.75, 0.84, 0.93, 1.02, 1.11, 1.20, 1.95 }, dmg = 30, last = 384, free = 2.7 },
+	uemura = { name = "喰い尽くし", at = { 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 2.05 }, dmg = 60, last = 354, free = 2.8, heal = 40 },
+	honeshigure = { name = "骨の雨", at = { 0.55, 0.66, 0.77, 0.88, 0.99, 1.10, 1.21, 1.32, 1.43, 2.15 }, dmg = 42, last = 336, free = 2.95 },
+	tsujikaze = { name = "薬忘れ", at = { 0.35, 0.65, 0.95, 1.85, 1.90, 1.95, 2.00, 2.05, 2.15 }, dmg = 49, last = 322, free = 2.8 },
+	yakusoku = { name = "遠い約束", at = { 0.55, 1.25, 2.25 }, dmg = 140, last = 360, free = 3.1 },
+} }
+-- 無双の間の、刀ごとの性質。heal: 斬るたびに戻る体力, rain: 遅れて降る骨の割合, wind: 太刀ごとの風の刃, quake: 締めの太刀の地割れ
+C.musou.of = {
+	mumei = { name = "無明", sec = 11, dmg = 1.35, speed = 1.3 },
+	shiranagashi = { name = "雛流し", sec = 12, dmg = 1.15, speed = 1.55 },
+	uemura = { name = "餓え", sec = 11, dmg = 1.3, speed = 1.25, heal = 2 },
+	honeshigure = { name = "本降り", sec = 11, dmg = 1.2, speed = 1.15, rain = 0.4 },
+	tsujikaze = { name = "三番風", sec = 11, dmg = 1.15, speed = 1.4, wind = 18 },
+	yakusoku = { name = "鬼の腕", sec = 10, dmg = 1.6, speed = 1.1, quake = 60 },
+} :: { [string]: any }
 
 -- from〜to: 刃が当たる時刻。cancel: 次の太刀へ。free: 動ける。jinki: 気の溜まり
 C.slash = {
 	slash1 = { dmg = 30, posture = 2, jinki = 1.6, from = 0.24, to = 0.47, cancel = 0.51, free = 0.70, speed = 1.70, next = "slash2" },
 	slash2 = { dmg = 32, posture = 2, jinki = 1.6, from = 0.21, to = 0.50, cancel = 0.54, free = 0.72, speed = 1.70, next = "slash3" },
 	slash3 = { dmg = 64, posture = 4, jinki = 3.2, from = 0.38, to = 0.62, cancel = 0.86, free = 0.96, speed = 1.60, next = "slash1" },
-	heavy = { dmg = 125, posture = 14, jinki = 6, from = 0.96, to = 1.16, cancel = 1.45, free = 1.50, speed = 1.95, next = "slash1" },
+	heavy = { dmg = 125, posture = 14, jinki = 6, from = 0.96, to = 1.16, cancel = 1.45, free = 1.50, speed = 1.95 },
 }
+for i = 1, 3 do local s: any = (C.slash :: any)["slash" .. i]; s.of, s.step, s.last, s.high = "mumei", i, i == 3, i == 3 end
+-- 刀ごとの型（動きは tools/styles.py）。{ 傷, 崩し, 気, from, to, cancel, free, speed, 角に届くか }
+C.first = { mumei = "slash1" } :: { [string]: string }
+for blade, list in {
+	shiranagashi = { { 28, 2, 1.4, 0.24, 0.39, 0.46, 0.62, 1.75 }, { 28, 2, 1.4, 0.24, 0.39, 0.48, 0.64, 1.75 }, { 30, 2, 1.4, 0.25, 0.39, 0.48, 0.64, 1.75 }, { 55, 3, 2.6, 0.33, 0.56, 0.72, 0.86, 1.75 } },
+	uemura = { { 33, 2, 1.6, 0.37, 0.52, 0.58, 0.78, 2.0 }, { 34, 2, 1.6, 0.37, 0.52, 0.60, 0.80, 2.0 }, { 62, 4, 3.0, 0.50, 0.64, 0.88, 1.00, 1.95, true } },
+	honeshigure = { { 38, 3, 1.8, 0.32, 0.46, 0.60, 0.80, 1.85 }, { 38, 3, 1.8, 0.35, 0.50, 0.64, 0.84, 1.85 }, { 69, 5, 3.4, 0.55, 0.71, 0.94, 1.08, 1.9, true } },
+	tsujikaze = { { 34, 2, 1.6, 0.29, 0.45, 0.56, 0.74, 1.8 }, { 34, 2, 1.6, 0.29, 0.45, 0.56, 0.74, 1.8 }, { 60, 3, 3.0, 0.38, 0.74, 0.92, 1.06, 1.8 } },
+	yakusoku = { { 48, 4, 2.6, 0.49, 0.66, 0.86, 1.06, 2.0 }, { 72, 7, 4.0, 0.62, 0.80, 1.06, 1.24, 2.0, true } },
+} do
+	C.first[blade] = blade .. "_1"
+	for i, v: any in list do
+		(C.slash :: any)[blade .. "_" .. i] = { dmg = v[1], posture = v[2], jinki = v[3], from = v[4], to = v[5], cancel = v[6], free = v[7], speed = v[8], high = v[9], of = blade, step = i, last = i == #list, next = blade .. "_" .. (i % #list + 1) }
+	end
+end
 
 -- 溜め斬り（居合）：鞘に納めて溜める。at: 段が上がる秒, reach: 刃の届きが伸びる(m), step: 踏み込み(m)。start: 離した時に、抜く動きを始める時刻
 C.charge = { at = { 0.35, 0.8, 1.35 }, dmg = { 105, 175, 300 }, posture = { 12, 20, 34 }, reach = { 0, 0.35, 0.9 }, step = { 0, 0.8, 1.8 }, start = 0.80 }

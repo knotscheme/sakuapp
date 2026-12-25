@@ -9,6 +9,7 @@ local holder = Instance.new("Folder")
 holder.Name = "Fx"
 holder.Parent = workspace
 local img = function(n: string): string return "rbxassetid://" .. tostring((Assets.img :: any)[n] or 0) end
+local PAPER = img("p_paper")
 local SMOKE, SPARK, LEAF, HIT, SLASH = img("p_smoke"), img("p_spark"), img("p_leaf"), img("fx_hit"), img("fx_slash")
 local Bank = require(script.Parent:WaitForChild("Sounds")) :: any
 -- 音はまとめて、竹林のわずかな響きと、頭を抑える処理を通す
@@ -225,7 +226,7 @@ function Fx.impact(p: Vector3, dir: Vector3, k: number, hot: Color3)
 end
 -- 斬撃：墨の筆跡の上を、刃の光が走り抜ける
 -- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 厚み, back: 右から左へ走る
-function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?)
+function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?, ink: Color3?, core: Color3?)
 	local g = board(cf.Position + cf.LookVector * 0.9, r * 2.1, sec + 0.5, 2.6)
 	local hold = Instance.new("Frame")
 	hold.BackgroundTransparency, hold.Size, hold.AnchorPoint, hold.Position, hold.Rotation = 1, UDim2.fromScale(1, 1), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), -tilt
@@ -241,7 +242,7 @@ function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3,
 		u.Parent = i
 		return u
 	end
-	local L = { { layer(512, Color3.fromRGB(9, 8, 11), 0.12, 1.0, 1), 1.7 }, { layer(0, color, 0.25, 1.05, 2), 1.15 }, { layer(0, Color3.new(1, 1, 1), 0, 1.0, 3), 0.85 } }
+	local L = { { layer(512, ink or Color3.fromRGB(9, 8, 11), 0.12, 1.0, 1), 1.7 }, { layer(0, color, 0.25, 1.05, 2), 1.15 }, { layer(0, core or Color3.new(1, 1, 1), 0, 1.0, 3), 0.85 } }
 	task.spawn(function()
 		local t = 0
 		while t < sec * 1.8 do
@@ -260,6 +261,52 @@ function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3,
 			end
 		end
 		g:Destroy()
+	end)
+end
+-- 刀ごとの散り物。paper=紙片 soot=煤 rain=油紙と雨粒 wind=葉と風 ember=火の粉と土
+function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
+	if kind == "paper" or kind == "rain" then
+		local oil = kind == "rain"
+		burst(p, 9 * k, { Texture = PAPER, Lifetime = NumberRange.new(0.7, 1.7), Speed = NumberRange.new(5, 19), SpreadAngle = Vector2.new(70, 70), Drag = 3.2, Acceleration = Vector3.new(0, oil and -13 or -3.5, 0) + dir * 9, Size = seq(0, oil and 0.7 or 0.55, 0.75, oil and 0.6 or 0.5, 1, 0), Transparency = seq(0, 0, 0.7, 0.1, 1, 1), LightInfluence = 0.7, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-520, 520), Color = ColorSequence.new(oil and Color3.fromRGB(196, 92, 40) or Color3.fromRGB(240, 236, 226), oil and Color3.fromRGB(84, 34, 18) or Color3.fromRGB(176, 180, 184)) })
+		if oil then burst(p + Vector3.new(0, 7, 0), 16 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.25, 0.5), Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -120, 0), Size = seq(0, 1.1, 1, 0.8), Transparency = seq(0, 0.35, 1, 1), LightInfluence = 0.3, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(176, 196, 206)) }) end
+	elseif kind == "soot" then
+		burst(p, 9 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(2, 9), SpreadAngle = Vector2.new(60, 60), Drag = 3, Acceleration = dir * 7, Size = seq(0, 0.8, 1, 3.4 * k), Transparency = seq(0, 0.25, 0.5, 0.45, 1, 1), LightInfluence = 0.4, Color = ColorSequence.new(Color3.fromRGB(20, 12, 13), Color3.fromRGB(58, 14, 14)) })
+	elseif kind == "wind" then
+		Fx.leaves(p, dir, 6 * k)
+		burst(p, 8 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.16, 0.34), Speed = NumberRange.new(24, 52), SpreadAngle = Vector2.new(46, 46), Drag = 2, Acceleration = dir * 40, Size = seq(0, 0.2, 0.4, 1.5, 1, 0), Transparency = seq(0, 0.5, 1, 1), LightEmission = 0.8, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(190, 230, 255)) })
+	elseif kind == "ember" then
+		Fx.sparks(p, 0.35 * k)
+		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), SpreadAngle = Vector2.new(180, 180), Drag = 1.6, Acceleration = Vector3.new(0, 7, 0), Size = seq(0, 0.6, 1, 0), LightEmission = 1, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 120, 40), Color3.fromRGB(120, 12, 8)) })
+	end
+end
+-- 赤い糸が、斬り口から刀へ吸い込まれる。to: いまの刀の位置を返す
+function Fx.drain(p: Vector3, to: () -> Vector3, n: number)
+	local h = Fx.spot(Vector3.zero, 0.8)
+	h.CFrame = CFrame.identity
+	local L = {}
+	for i = 1, n do
+		local a, b, m = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+		a.Parent, b.Parent = h, h
+		m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments, m.Width0, m.Width1 = a, b, true, 14, 0.14, 0.05
+		m.Color, m.LightInfluence, m.LightEmission, m.Transparency = ColorSequence.new(Color3.fromRGB(206, 18, 26), Color3.fromRGB(70, 4, 10)), 0, 0.4, NumberSequence.new(0.05)
+		m.CurveSize0, m.CurveSize1, m.Parent = rng:NextNumber(-7, 7), rng:NextNumber(-7, 7), h
+		a.CFrame = CFrame.new(p + rng:NextUnitVector() * 0.8) * CFrame.Angles(0, 0, rng:NextNumber(0, 6.28))
+		b.CFrame = a.CFrame
+		L[i] = { a, b, m, rng:NextNumber(0, 0.12) }
+	end
+	task.spawn(function()
+		local t = 0
+		while t < 0.62 and h.Parent do
+			t += task.wait()
+			local q = to()
+			for _, l in L do
+				local u, v = math.clamp((t - l[4]) / 0.2, 0, 1), math.clamp((t - l[4] - 0.16) / 0.3, 0, 1)
+				local o = l[1].CFrame.Rotation
+				l[2].CFrame = o + p:Lerp(q, u)
+				l[1].CFrame = o + p:Lerp(q, v * v)
+			end
+		end
+		h:Destroy()
 	end)
 end
 -- 溜め：光の粒が刀へ集まり、足元の葉が浮く。段が上がるほど明るく、音は高くなる
@@ -315,11 +362,11 @@ function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number
 	end
 end
 -- 無双の間、体から立ちのぼる気
-function Fx.aura(host: BasePart): ParticleEmitter
+function Fx.aura(host: BasePart, color: Color3?, deep: Color3?): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
 	e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = SMOKE, 26, NumberRange.new(0.4, 0.9), NumberRange.new(3, 9), Vector2.new(18, 18)
-	e.Color, e.LightEmission, e.LightInfluence = ColorSequence.new(Color3.fromRGB(255, 96, 60), Color3.fromRGB(120, 10, 10)), 0.9, 0
+	e.Color, e.LightEmission, e.LightInfluence = ColorSequence.new(color or Color3.fromRGB(255, 96, 60), deep or Color3.fromRGB(120, 10, 10)), 0.9, 0
 	e.Size, e.Transparency = seq(0, 2, 1, 4.5), seq(0, 1, 0.2, 0.6, 1, 0.9)
 	e.Parent = host
 	return e

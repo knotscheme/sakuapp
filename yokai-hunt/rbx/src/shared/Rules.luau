@@ -98,8 +98,8 @@ function Rules.guard(since: number, window: number, late: number): string
 	if since < 0 then return "none" end
 	return since <= window and "parry" or since <= late and "block" or "none"
 end
-function Rules.damage(C: any, base: number, musou: boolean, weak: boolean): number
-	return math.floor(base * (musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
+function Rules.damage(C: any, base: number, musou: any, weak: boolean): number -- musou: 無双の倍率。無ければ false
+	return math.floor(base * (tonumber(musou) or musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
 end
 -- 太刀の緩急：引いて、一拍こらえ、一気に走り、重さに引かれて残る。t は動きの中の時刻、返すのは速さの倍率
 function Rules.pace(s: any, t: number): number

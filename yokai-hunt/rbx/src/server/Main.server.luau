@@ -338,6 +338,16 @@ local function brain(id: number)
 	end
 end
 
+local function way(p: Player): any return C.musou.of[Forge.of(p).blade] end
+local function might(p: Player, h: any, name: string): any return (clock() < h.musou or name == "ougi") and way(p).dmg or false end
+-- 無双の間、太刀が当たるたびに起こる事。飢村は喰い、骨時雨は骨が降る
+local function echo(p: Player, h: any, name: string, again: (number) -> ())
+	local s = (C.slash :: any)[name]
+	if not s or clock() >= h.musou then return end
+	local w = way(p)
+	if w.heal and not h.down then h.hp = math.min(topOf(p), h.hp + w.heal) end
+	if w.rain then task.delay(0.24, function() if hunters[p] == h and not h.down then again(s.dmg * w.rain) end end) end
+end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string): number
 	if Forge.of(p).blade ~= "shiranagashi" or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return 1 end
@@ -348,9 +358,10 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
 	local s, g = C.slash[name], Forge.of(p)
-	local n = Rules.damage(C, g.atk * edge(p, h, name) * (amount or name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or s.dmg), clock() < h.musou or name == "ougi", weak)
+	local n = Rules.damage(C, g.atk * edge(p, h, name) * (amount or name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or s.dmg), might(p, h, name), weak)
 	boss.hp -= n
 	if s then gain(h, s.jinki, p) end
+	echo(p, h, name, function(d) if State:GetAttribute("Phase") == "fight" then local bx, bz = where(); bossDamage(p, "rain", "body", Vector3.new(bx, 2 * M, bz), d) end end)
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
@@ -421,14 +432,16 @@ local function count(kind: string) -- 祓った数と、素材
 		if Forge.of(p).blade == "uemura" and not h.down and kind ~= "oni" then h.hp = math.min(topOf(p), h.hp + (C.mobs[kind].big and 40 or 8)); show(p, h) end -- 飢村：祓うたびに満ちる
 	end
 end
-local function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
+local strike: (Player, string, number, number, Vector3) -> ()
+function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	local h, r = hunters[p], rootOf(p)
 	local m = Mobs.live[id]
 	if not m or not r then return end
 	local s = C.slash[name]
 	local g = Forge.of(p)
-	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name), clock() < h.musou or name == "ougi", false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil)
+	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil)
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
+	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, 1.0 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
@@ -452,11 +465,13 @@ local function sweep(p: Player, name: string, dmg: number, far: number, wide: nu
 	end
 end
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
-local CLIPS = { charge = 1, slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
+local CLIPS = { charge = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
 Act.OnServerEvent:Connect(function(p, name, t)
 	local h = hunters[p]
-	if not h or h.down or typeof(name) ~= "string" or not CLIPS[name] or not number(t) then return end
+	if not h or h.down or typeof(name) ~= "string" or not number(t) then return end
+	local move = (C.slash :: any)[name]
+	if not CLIPS[name] and not (move and move.of == Forge.of(p).blade) then return end -- 手にしている刀の型だけ
 	local now = clock()
 	t = math.clamp(t, now - 0.4, now + 0.05)
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end -- 斬った直後の受けや避けも、必ず認める
@@ -475,31 +490,33 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
 		if name == "musou" then
 			if h.jinki < C.musou.need or now < h.musou then return end
-			h.jinki, h.musou, h.safe = 0, now + C.musou.sec + Forge.of(p).musou, now + 1.0
+			h.jinki, h.musou, h.safe = 0, now + way(p).sec + Forge.of(p).musou, now + 1.3
 			show(p, h)
 			Fx:FireAllClients("musou", p)
 			if path then for _, m in Mobs.around(r.Position, 7) do Mobs.parried(m) end elseif far < 9 * M and plan.clip ~= "kneel" then interrupt = "parry" end
 		else
 			if now >= h.musou or far > (C.ougi.reach + 1.5) * M then return end
-			h.musou, h.safe = now, now + C.ougi.free + 0.3
+			local O = C.ougi.of[Forge.of(p).blade]
+			h.musou, h.safe = now, now + O.free + 0.3
 			p:SetAttribute("Musou", 0)
-			p:SetAttribute("Ougi", now + C.ougi.free)
+			p:SetAttribute("Ougi", now + O.free)
 			Fx:FireAllClients("ougi", p)
 			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m) end elseif plan.clip ~= "kneel" then interrupt = "break" end
 			local id = fightId
-			for i, at in C.ougi.at do
+			if O.heal then task.delay(O.at[#O.at], function() if hunters[p] == h and not h.down then h.hp = math.min(topOf(p), h.hp + O.heal); show(p, h) end end) end
+			for i, at in O.at do
 				task.delay(at, function()
 					if hunters[p] ~= h or h.down or fightId ~= id then return end
 					if path then
 						for _, m in Mobs.around(Vector3.new(x, 0, z), 6.5) do
 							local mx, mz = Mobs.where(m)
-							strike(p, "ougi", m.uid, i == #C.ougi.at and C.ougi.last or C.ougi.dmg, Vector3.new(mx, 1.1 * M, mz))
+							strike(p, "ougi", m.uid, i == #O.at and O.last or O.dmg, Vector3.new(mx, 1.1 * M, mz))
 						end
 						return
 					end
 					if State:GetAttribute("Phase") ~= "fight" then return end
 					local bx, bz = where()
-					bossDamage(p, "ougi", "body", Vector3.new(bx, 2 * M, bz), i == #C.ougi.at and C.ougi.last or C.ougi.dmg)
+					bossDamage(p, "ougi", "body", Vector3.new(bx, 2 * M, bz), i == #O.at and O.last or O.dmg)
 				end)
 			end
 		end
@@ -508,8 +525,11 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	h.act, h.actAt = name, now
 	h.used = {}
 	local blade = Forge.of(p).blade
-	if blade == "tsujikaze" and name == "slash3" then
-		task.delay(0.62, function() if hunters[p] == h and h.act == "slash3" and h.actAt == now then Fx:FireAllClients("wind", p); sweep(p, "wind", 46, 5.5, 0.55) end end)
+	local hot = now < h.musou and way(p) or {}
+	if blade == "tsujikaze" and move and (move.last or hot.wind) then
+		task.delay(move.last and 0.5 or 0.24, function() if hunters[p] == h and h.act == name and h.actAt == now then Fx:FireAllClients("wind", p, move.last and 3 or 1); sweep(p, "wind", move.last and 46 or hot.wind, 5.5, 0.55) end end)
+	elseif hot.quake and move and move.last then
+		task.delay(0.44, function() if hunters[p] == h and h.actAt == now then Fx:FireAllClients("crack", p); sweep(p, "crack", hot.quake, 8, 0.8) end end)
 	elseif blade == "yakusoku" and name == "heavy" and h.lv >= 3 then
 		task.delay(0.30, function() if hunters[p] == h and h.actAt == now then Fx:FireAllClients("crack", p); sweep(p, "crack", 90, 8, 0.8) end end)
 	end
@@ -534,7 +554,7 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 	local ph = State:GetAttribute("Phase")
 	local key = number(mob) and name .. mob or name
 	if h.act ~= name or h.used[key] then return end
-	local s, el = C.slash[name], clock() - h.actAt
+	local s: any, el = (C.slash :: any)[name], clock() - h.actAt
 	local quick = s.speed * Forge.of(p).speed
 	if el > (s.to / quick) + 0.6 or el < (s.from - (h.lv > 0 and C.charge.start or 0)) / quick - 0.35 then return end
 	if ph == "path" then
@@ -550,7 +570,7 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > (4.6 + (name == "heavy" and h.lv > 0 and C.charge.reach[h.lv] or 0)) * M or (pos - r.Position).Magnitude > 4 * M then return end
 	h.used[key] = true
 	if ph == "fight" then
-		if part == "horn" and plan.clip ~= "kneel" and name ~= "slash3" then part = "body" end
+		if part == "horn" and plan.clip ~= "kneel" and not s.high then part = "body" end
 		bossDamage(p, name, part, pos)
 	end
 end)

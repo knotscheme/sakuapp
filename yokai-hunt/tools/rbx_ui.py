@@ -29,7 +29,7 @@ def bake(name, font, size, cell, cs):
         if name in ('type_m', 'type_k'): save(f'type_{"p" if name == "type_m" else "q"}{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
-big = sorted(set('無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ0123456789'))
+big = sorted(set('雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ0123456789'))
 brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
 name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(set('形代餓鬼唐傘鎌鼬赤')))      # 名乗りの大きな字
 q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)
@@ -59,6 +59,21 @@ a = np.vstack([np.hstack([burst, ring]), np.hstack([splat, glint])]); save('fx_h
 # ---- 粒：火の粉の筋、竹の葉、墨の滴、もくもくと崩れる煙（16コマ）
 y, x = np.mgrid[0:256, 0:64].astype(np.float32); v = y/255; a = np.exp(-((x-31.5)/(2+7*st(1, .1, v)*st(0, .1, v)))**2)*st(1, .1, v)*st(0, .06, v); a = np.clip(a*1.3, 0, 1); f = np.zeros((256, 256), np.float32); f[:, 96:160] = a; save('p_spark', white(f), f)
 y, x = np.mgrid[0:256, 0:256].astype(np.float32); u = y/255; w = 24*np.clip(np.sin(np.pi*u**.7), 0, 1)**1.2+.3; c_ = 128+16*np.sin(u*2.4); f = st(1, -1, np.abs(x-c_)-w); save('p_leaf', np.dstack([.62+.1*(np.abs(x-c_) < 1.5), .66+0*x, .42+0*x]), f)
+# 破れた紙片：四角いが、縁が裂け、折り目で明るさが変わる
+y, x = np.mgrid[0:256, 0:256].astype(np.float32); e_ = noise(256, 256, 9, 9, 4, 61)-.5; q0 = (x-128)*.94+(y-128)*.34; q1 = (y-128)*.94-(x-128)*.34; d_ = np.maximum(np.abs(q0+18*e_)/74, np.abs(q1+30*e_)/104); f = st(1.0, .95, d_); g_ = .80+.20*(q1+q0*.35 > 6)-.10*np.exp(-((q1+q0*.35-6)/3)**2)+.12*(noise(256, 256, 30, 30, 3, 62)-.5); save('p_paper', np.dstack([g_, g_, g_]).clip(0, 1), f)
+# 無双の画面演出：上=かすれた太い一筆 中=筆の光る縁 下=画面の縁で揺れる墨の炎（1024×340 ずつ）
+def musou_sheet():
+    out = np.zeros((1024, 1024, 4), np.float32); out[..., :3] = 1; W, H = 1024, 340; y, x = np.mgrid[0:H, 0:W].astype(np.float32); u = x/W; rs = np.random.default_rng(5)
+    mid = H/2+16*np.sin(u*2.6+.3)-10*u; half = 118*np.clip(u/.05, 0, 1)**.45*(1-.42*np.clip((u-.45)/.55, 0, 1)**1.3)+1e-3; v = (y-mid)/half
+    hair = np.convolve(rs.random(H*2), np.ones(3)/3, 'same'); hv = np.interp(((v+1.2)/2.4*H*1.1).ravel(), np.arange(H*2), hair).reshape(v.shape); long = noise(H, W, 60, 5, 4, 71)      # 穂先の毛筋は横に長い
+    dry = np.clip((u-.30)/.70, 0, 1)**1.2*1.15+.25*np.clip(np.abs(v)-.55, 0, 1); rag = .10*(noise(H, W, 24, 30, 4, 72)-.5)+.16*(hv-.5)*(.3+u); body = st(1.02, .93, np.abs(v)+rag)*st(dry-.10, dry+.10, .62*hv+.55*long)*st(1.0, .955, u+.10*(hv-.5)); body[:, :3] = 0
+    out[:H, :, 3] = body
+    out[H:2*H, :, 3] = np.clip(np.exp(-((v+.86+rag)/.035)**2)*.95+np.exp(-((v+.70+rag)/.10)**2)*.35+st(.80, .92, hv)*st(1.0, .8, np.abs(v))*.5, 0, 1)*np.clip(u/.06, 0, 1)*st(1.0, .8, u)
+    n = np.zeros((H, W), np.float32); q = y/H      # q=1 が画面の縁
+    for i, (a, sx) in enumerate(((.5, 7), (.32, 15), (.18, 34))): n += a*noise(H, W, 3+3*i, sx*2, 3, 80+i)      # 炎の舌
+    side = np.clip(np.minimum(u, 1-u)/.22, 0, 1)**.7; h = .12+.78*np.clip((n-.28)*2.0, 0, 1); f = st(1-h*side, 1-h*side*.55, q); out[2*H:3*H, :, 3] = f
+    save('fx_musou', out[..., :3], out[..., 3].clip(0, 1))
+musou_sheet()
 fr = []; n0 = noise(256, 256, 4, 4, 5, 21); n2 = noise(256, 256, 7, 7, 4, 22); r2, t2, x2, y2 = polar(256)
 for i in range(16):
     q_ = i/15; m = np.roll(n0, int(i*5), 0)*.65+np.roll(n2, -int(i*4), 1)*.35; d = r2/(.52+.42*q_**.6); a = st(1., .25, d+.75*(m-.5)*(1+q_*.6))*st(.18+.55*q_, .62+.38*q_, m+.45*(1-q_)); fr.append((np.clip(a, 0, 1)*st(1, .86, r2), .55+.45*np.clip(m*1.2-.25*y2, 0, 1)))

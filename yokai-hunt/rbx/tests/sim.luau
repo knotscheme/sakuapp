@@ -36,7 +36,7 @@ local function new(class: string): any
 	if class == "Humanoid" then o.Health, o.MoveDirection, o.WalkSpeed = 100, V.zero, 16 end
 	if class == "Trail" or class == "ParticleEmitter" then o.Enabled = true end
 	if class == "Sound" then o.Volume = 0.5 end
-	if class == "ColorCorrectionEffect" then o.Saturation, o.TintColor = -0.2, rb.Color3.new(1, 1, 1) end
+	if class == "ColorCorrectionEffect" then o.Saturation, o.Contrast, o.TintColor = -0.2, 0.05, rb.Color3.new(1, 1, 1) end
 	if class == "Atmosphere" then o.Density = 0.5 end
 	if class == "Model" then o._scale, o._pivot = 1, CF.identity end
 	if class == "Camera" then o.CFrame, o.FieldOfView, o.ViewportSize = CF.identity, 66, rb.Vector2.new(1280, 720) end
@@ -280,6 +280,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
 		shots.kit = function() rich(); G.open("kit") end
+		shots.musou = function() -- 切り込み（AT=1）と、続いている間の縁
+			local X, Y = env.require(clientDir.Cut), env.require(clientDir.Styles)
+			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" })[tonumber(process.env.N) or 1]
+			if process.env.AT then X.play("無双", C.musou.of[n].name, Y[n].hot, 9) else for _ = 1, 90 do X.edge(true, Y[n].hot, 0.8, 1 / 30) end end
+			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
+		end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		local other
@@ -443,6 +449,7 @@ while T < start + LIMIT do
 		r.AssemblyLinearVelocity = dir_ * h.WalkSpeed
 		r.CFrame += dir_ * h.WalkSpeed / 60
 	end
+	if process.env.BLADE and player:GetAttribute("Loaded") and player:GetAttribute("Blade") ~= process.env.BLADE then player:SetAttribute("Blade", process.env.BLADE); player:SetAttribute("BladeLv", 1) end -- 刀を持ち替えて通す
 	for _, f in steps do run(coroutine.create(f), 1 / 60) end
 	Run.Heartbeat.fire(1 / 60); Run.RenderStepped.fire(1 / 60)
 	local cover = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"); if cover then log.cover = T - start end
@@ -509,6 +516,36 @@ for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 	for _, b in p.model:GetDescendants() do if b.ClassName == "Bone" and p.index[b.Name] then worst = math.max(worst, (tw(b).Position - p:at(b.Name).Position).Magnitude) end end
 	print(n, "骨のずれ(stud) 休み", string.format("%.4f", p.err), "動き", string.format("%.5f", worst), "頭の高さ(m)", string.format("%.2f", p:at(n == "karakasa" and "Eye" or "Head").Position.Y / 3.2))
 	maxErr = math.max(maxErr, worst)
+end
+-- 動きが切り替わる途中でも、腕と脚の長さが変わらず、右手が柄を離れないか（全ての構え × 全ての動き）
+do
+	local p, clips = Puppet.new("hero"), {}
+	for n in shared.Motion.hero do if type(n) == "string" and not string.find(n, "^_") and not string.find(n, "_blade$") and type(shared.Motion.hero[n]) == "table" and shared.Motion.hero[n]._path and n ~= "init" then table.insert(clips, n) end end
+	local LIMB = {}; for _, k in { "L", "R" } do for _, q in { { "UpperArm", "Forearm" }, { "Forearm", "Hand" }, { "Thigh", "Shin" }, { "Shin", "Foot" } } do table.insert(LIMB, { q[1] .. k, q[2] .. k }) end end
+	local function lens(X) local o = {}; for i, q in LIMB do o[i] = (X[p.index[q[1]]].Position - X[p.index[q[2]]].Position).Magnitude / 3.2 * 1000 end; return o end
+	local bad, old, grip, cnt, why = 0, 0, 0, 0, {}
+	for _, from in clips do
+		if not string.find(from, "guard$") and from ~= "idle" and from ~= "slash3" and from ~= "dodge" then continue end
+		for _, to in clips do
+			p:play(from, { restart = true }); p.time = 0.3; p.fade = 0; p:update(0, CF.identity)
+			local L0 = lens(p.X); local A = table.clone(p.X)
+			p:play(to, { fade = 0.1, restart = true })
+			for _ = 1, 5 do
+				p:update(0.02, CF.identity); local X = p.X; cnt += 1
+				for i, v in lens(X) do local e = math.abs(v - L0[i]); if e > 1 then why[from .. '>' .. to .. ' ' .. LIMB[i][1]] = math.floor(e) end; bad = math.max(bad, e) end
+				if string.find(from, "guard") and string.find(to, "_%d$") then grip = math.max(grip, math.abs((X[p.index.HandR].Position - X[p.index.Weapon].Position).Magnitude - (A[p.index.HandR].Position - A[p.index.Weapon].Position).Magnitude) / 3.2 * 1000) end
+			end
+			local B = table.clone(p.X); local H = {}; for i = 1, p.count do H[i] = A[i]:Lerp(B[i], 0.5) end
+			for i, v in lens(H) do old = math.max(old, math.abs(v - L0[i])) end
+		end
+	end
+	for _, n in clips do
+		p:play(n, { restart = true }); p.fade = 0
+		for k = 0, 150 do p.time = k / 150 * p.clip.len; p:update(0, CF.identity); if k == 0 then p.L = lens(p.X) end; for i, v in lens(p.X) do local e = math.abs(v - p.L[i]); if e > 1 then why[n .. " " .. LIMB[i][1]] = math.floor(e) end; bad = math.max(bad, e) end end
+	end
+	print("切り替え中の骨の伸び縮み(mm) 今", string.format("%.2f", bad), "前の方式", string.format("%.0f", old), "右手と柄のずれ", string.format("%.2f", grip), "調べたコマ", cnt)
+	if bad > 1 or grip > 2 or cnt < 1000 then errors += 1; local t = {}; for k, v in why do table.insert(t, k .. v) end; table.sort(t); print("✗ 関節が伸びる", #t, table.concat(t, " ", 1, math.min(#t, 12))) end
+	p:destroy()
 end
 local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. v) end; table.sort(o); return table.concat(o, " ") end
 print("道のり", table.concat(stepLog, " "), "倒れた", downs)

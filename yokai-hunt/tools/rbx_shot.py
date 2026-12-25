@@ -14,7 +14,7 @@ for d in json.load(open(sys.argv[1])):
         if d.get('fit', '').endswith('Fit'): f = min(w/c, h/e); x += (w-c*f)/2; y += (h-e*f)/2; w, h = max(1, round(c*f)), max(1, round(e*f))
         if d.get('fit', '').endswith('Crop'): f = max(w/c, h/e); a += (c-w/f)/2; b += (e-h/f)/2; c, e = w/f, h/f
         if d.get('tile') and 'fog' in n: im = Image.fromarray(np.tile(np.asarray(im), (1, 2, 1))); c, e = im.size
-        t = im.crop((int(a), int(b), int(a+c), int(b+e))).resize((w, h), Image.LANCZOS)
+        t = im.crop((int(min(a, a+c)), int(b), int(max(a, a+c)), int(b+e))).transpose(Image.FLIP_LEFT_RIGHT if c < 0 else Image.ROTATE_180).rotate(0 if c < 0 else 180).resize((w, h), Image.LANCZOS)
         ch = t.split(); t = Image.merge('RGBA', [ch[i].point(lambda v, k=d['c'][i]: int(v*k)) for i in range(3)]+[ch[3].point(lambda v: int(v*d['a']))])
     else: t = Image.new('RGBA', (w, h), tuple(int(v*255) for v in d['c'])+(int(d['a']*255),))
     if d.get('g'):      # 色と透け具合の移り変わり
