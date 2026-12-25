@@ -14,7 +14,7 @@ local G, W = game, workspace
 local RS = G:GetService("ReplicatedStorage")
 local function sig() local s = { l = {} } function s:Connect(f) s.l[f] = true return { Disconnect = function() s.l[f] = nil end } end function s.fire(...) for f in table.clone(s.l) do task.spawn(f, ...) end end return s end
 local function proxy(real, over) return setmetatable({}, { __index = function(_, k) if over[k] ~= nil or k == "Character" then return over[k] end local v = real[k] if type(v) == "function" then return function(_, ...) return v(real, ...) end end return v end, __newindex = function(_, k, v) if over[k] ~= nil or k == "Character" then over[k] = v if k == "Character" and v then task.defer(over.CharacterAdded.fire, v) end else real[k] = v end end }) end
-local folder = Instance.new("Folder") folder.Name = "bot"
+local folder = Instance.new("Folder") folder.Name = "bot" folder.Parent = game:GetService("ServerStorage")
 local pg = Instance.new("Folder") pg.Name = "PlayerGui" pg.Parent = folder
 local me = proxy(folder, { UserId = 1, CharacterAdded = sig(), Character = nil })
 local rems = {}
@@ -75,7 +75,7 @@ if TOWN then
 	for n, q in V.npc do run(1.2, { q[1] + 1.2, q[2] + 1 }) cache.Hud.press.look(true) run(1.2) cache.Hud.press.look(true) run(0.6) end
 	for _, k in Y.order do cache.Movie.play(k, cache.Book.stage()) run(5) say("映像", k, cache.Movie.on) cache.Movie.skip() end
 	me:SetAttribute("Seen", "gaki") cache.Book.open(true) run(0.5) cache.Book.open(false)
-	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) cache.Hud.pick(1) run(4) say("移動した回数", trips)
+	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party"))
 end
 while not TOWN and os.clock() - t0 < 75 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
