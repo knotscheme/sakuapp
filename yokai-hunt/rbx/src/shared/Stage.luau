@@ -20,7 +20,7 @@ Stage.steps = { {}, {
 		{ x = 0, y = -4.4, yaw = 0, on = { boss = true, purge = true }, ax = "y-", lim = -2.6, from = -12 },
 	},
 }, {
-	start = { 0, -158 }, loft = { 7, -117 }, inside = { -69, -118 }, wheel = { 4, -118 }, wade = { 4, -120 }, boat = { 0, -101 }, gama = { 0, -99 }, mud = { 0, -66 }, smithy = { 0, -58 }, low = { 2, -46 }, bells = { 0, -34 }, name = { 0, -23 }, last = { 0, -23 }, boss = { 0, 118 }, purge = { 0, 118 },
+	start = { 0, -158 }, loft = { 7, -117 }, inside = { -69, -118 }, wheel = { 4, -118 }, wade = { 4, -120 }, boat = { 0, -101 }, gama = { 0, -99 }, mud = { 0, -66 }, smithy = { 0, -58 }, low = { 2, -46 }, bells = { 0, -34 }, name = { 0, -23 }, last = { 0, -23 }, down = { 0, 118 }, boss = { 0, 118 }, purge = { 0, 118 },
 	gates = {
 		{ x = 0, y = -108, yaw = 0, on = { start = true, loft = true, inside = true, wheel = true, wade = true }, ax = "y+", lim = -109.2, side = 9 },
 		{ x = 0, y = -71.6, yaw = 0, on = { boat = true, gama = true }, ax = "y+", lim = -72.4 },

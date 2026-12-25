@@ -3,7 +3,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS.Shared
 local C, Path, Trace, Room = require(Shared.Config), require(Shared.Path), require(Shared.Trace), require(Shared.Room)
-local House = require(Shared.House)
+local House, Stage = require(Shared.House), require(Shared.Stage)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
@@ -45,7 +45,7 @@ local function waves(name: string, list: any, x: number, y: number, r: number, d
 			for k, kind in w do
 				local a = k / #w * 2 * math.pi + rng:NextNumber(-0.4, 0.4)
 				local d = #w == 1 and 0 or r * rng:NextNumber(0.55, 0.8)
-				cast("mob", Vector3.new(-(x + math.sin(a) * d) * M, 0, (y + math.cos(a) * d) * M), kind)
+				cast("mob", Stage.at(x + math.sin(a) * d, y + math.cos(a) * d), kind)
 				task.wait(0.25)
 				if Chapter.run ~= id then return end
 				Mobs.spawn(kind, x + math.sin(a) * d, y + math.cos(a) * d)
@@ -201,4 +201,5 @@ function Chapter.tick(spots: { { number } }, now: number): boolean
 	end
 	return false
 end
+Chapter.set, Chapter.waves, Chapter.clue = set, waves, clue
 return Chapter

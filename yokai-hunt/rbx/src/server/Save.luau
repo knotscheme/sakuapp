@@ -4,12 +4,12 @@ local Http = game:GetService("HttpService")
 local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai), require(game:GetService("ReplicatedStorage").Shared.Forge)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
-type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string } }
-local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {} } end
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean } }
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
-	for _, k in { "seen", "charm" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
+	for _, k in { "seen", "charm", "won" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
 	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
 	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
 	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
@@ -35,6 +35,10 @@ local function show(p: Player)
 	p:SetAttribute("BladeLv", gear[blade])
 	p:SetAttribute("Charm", d.use.charm and d.charm[d.use.charm] and d.use.charm or "")
 	p:SetAttribute("Blade", blade)
+	local w = {}
+	for k in d.won do table.insert(w, k) end
+	p:SetAttribute("Cleared", table.concat(w, ","))
+	p:SetAttribute("Admin", b.admin == true)
 	p:SetAttribute("Loaded", b.ok)
 end
 -- 管理者（このゲームの作成者）：図鑑・刀・守り・素材を、はじめから全部。書き残す記録（n）には混ぜない
@@ -96,6 +100,12 @@ function Save.see(p: Player, kind: string)
 	if Save.seen(p, kind) then return end
 	if books[p] and books[p].met then books[p].met[kind] = true end
 	add(p, { seen = { [kind] = true } })
+	task.spawn(Save.flush, p)
+end
+-- 章を終えた・里で伝えた事
+function Save.win(p: Player, id: string)
+	if books[p] and books[p].d.won[id] then return end
+	add(p, { won = { [id] = true } })
 	task.spawn(Save.flush, p)
 end
 function Save.kill(p: Player, kind: string) add(p, { kills = { [kind] = 1 } }) end
