@@ -1,0 +1,58 @@
+"""動きを質感付きで描いて動画にする。python tools/preview_anim.py hero|oni [名前...] [--sheet]"""
+import sys, os, cv2, subprocess
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sculpt import raster, normals, ndi
+from anim import *
+WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+who = sys.argv[1]; WP, HP = 640, 640
+R = Rig(who); d = np.load(f'{WK}/{who}_rig.npz'); P, F, U, Wt = d['P'].astype(float), d['F'], d['U'].astype(float), d['W']; assert list(d['names']) == R.names
+N0 = normals(P, F)
+key = np.unique(np.round(P, 1), axis=0, return_inverse=True)[1].ravel(); acc = np.zeros((key.max()+1, 3)); np.add.at(acc, key, N0); N0 = acc[key]; N0 /= np.linalg.norm(N0, axis=1, keepdims=True)+1e-9
+tex = cv2.imread(f'{ROOT}/art/tex/{who}_color.jpg').astype(np.float32); nmap = (cv2.imread(f'{ROOT}/art/tex/{who}_normal.png').astype(np.float32)/127.5-1)[..., ::-1]
+w = np.load(f'{WK}/{"katana" if who == "hero" else "kanabo"}_np.npz'); PX = 1/SK[who]['H']; WV, WF, WC = w['V']*PX, w['F'], w['C'][:, ::-1].copy()
+if who == 'hero': WV = WV+[0, 0, .066*PX]
+
+
+def pose_mesh(p):
+    D, Q = R.solve(p); V = np.zeros_like(P); N = np.zeros_like(P)
+    for i, n in enumerate(R.names):
+        k = Wt[:, i] > 0
+        if k.any(): V[k] += Wt[k, i, None]*((P[k]-R.j[n]) @ D[n].T+Q[n]); N[k] += Wt[k, i, None]*(N0[k] @ D[n].T)
+    H = 'HandR' if who == 'hero' else 'HandL'; M = D[H]; d = M @ A([0, -1., 0]); e = M @ A([0, 0, -1.]); sg = R.side; g = Q[H]+e*R.grip[0]+M @ A([-sg*R.grip[1], 0, 0])
+    B = np.stack([e, np.cross(d, e), d], 1); return V, N, WV @ B.T+g, normals(WV, WF) @ B.T
+
+
+def draw(p, az=35, W=WP, H=HP, trail=None):
+    V, N, WV2, WN = pose_mesh(p); a = np.radians(az); Rz = A([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]); el = np.radians(8); Rx = A([[1, 0, 0], [0, np.cos(el), -np.sin(el)], [0, np.sin(el), np.cos(el)]]); C = Rx @ Rz
+    s = H/(1180 if who == 'hero' else 1260); cz = 400 if who == 'hero' else 440; dist = 3600.
+    def cam(X): q = (X-[0, 0, cz]) @ C.T; f = dist/(dist+q[:, 1]); return np.stack([W/2+q[:, 0]*s*f, H*.52-q[:, 2]*s*f], 1), q[:, 1]
+    L = nz(A([-.45, -.65, .75])); y, x = np.mgrid[0:H, 0:W]; im = np.full((H, W, 3), (62, 60, 54), np.float32)*(1.15-.5*np.abs(y/H-.45))[..., None]
+    sh = V-np.outer(V[:, 2]/L[2], L); g, _ = cam(np.r_[sh, WV2-np.outer(WV2[:, 2]/L[2], L)]); _, _, f = raster(g, np.zeros(len(g)), np.r_[F, WF+len(V)].astype(np.int32), np.zeros((len(g), 1)), W, H); im *= (1-.55*cv2.GaussianBlur((f >= 0).astype(np.float32), (0, 0), 5))[..., None]
+    uv, z = cam(V); zb, o, f = raster(uv, z, F, np.c_[U, N], W, H); m = f >= 0
+    tc = [(1-o[..., 1])*2048-.5, o[..., 0]*2048-.5]; c = np.stack([ndi.map_coordinates(tex[..., i], tc, order=1, mode='nearest') for i in range(3)], 2); det = np.stack([ndi.map_coordinates(nmap[..., i], tc, order=1, mode='nearest') for i in range(2)], 2); n = o[..., 2:]; n = n/(np.linalg.norm(n, axis=2, keepdims=True)+1e-9)
+    u2, z2 = cam(WV2); zw, ow, fw = raster(u2, z2, WF, np.c_[WC, WN], W, H); k = (fw >= 0) & (zw < zb); c[k] = ow[k][:, :3]; n[k] = ow[k][:, 3:]; m |= k
+    cv = C.T @ A([0, -1., 0]); lam = np.clip(n @ L, 0, 1); rim = np.clip(n @ nz(C.T @ A([.8, .75, .5])), 0, 1)**2; amb = .34+.16*n[..., 2]; sp = np.clip(n @ nz(L+cv), 0, 1)**(30)*np.where(k, .9, .12); dt = 1+np.where(k, 0, (det[..., 0]*-.35+det[..., 1]*.45))
+    col = c*((amb+1.05*lam)*dt)[..., None]+(rim*70)[..., None]*A([1.05, 1, .85])+(sp*170)[..., None]
+    im[m] = col[m]; return np.clip(im, 0, 255).astype(np.uint8)
+
+
+def one(a): return draw(*a)
+
+
+if __name__ == '__main__':
+    st = ALL[who](); names = [a for a in sys.argv[2:] if a[0] != '-'] or list(st); ex = ProcessPoolExecutor(4)
+    if '--sheet' in sys.argv:
+        for n in names:
+            fr = st[n][0]; idx = np.linspace(0, len(fr)-1, 8).astype(int); ims = list(ex.map(one, [(fr[i], 35, 440, 440) for i in idx])); row = np.hstack(ims); cv2.putText(row, n, (8, 24), 0, .8, (255, 255, 255), 2); cv2.imwrite(f'{WK}/sheet_{who}_{n}.jpg', row)
+        cv2.imwrite(f'{WK}/sheet_{who}.jpg', np.vstack([cv2.imread(f'{WK}/sheet_{who}_{n}.jpg') for n in names]))
+    else:
+        jobs, lab = [], []
+        for n in names:
+            fr, lp = st[n]
+            for r in range(max(1, int(np.ceil(1.6/(len(fr)/30)))) if lp else 1): jobs += [(p, 35) for p in fr]; lab += [n]*len(fr)
+            if not lp: jobs += [(fr[-1], 35)]*6; lab += [n]*6
+        import imageio_ffmpeg; out = f'{ROOT}/art/preview/{who}_motion.mp4'
+        q = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{WP}x{HP}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+        for im, n in zip(ex.map(one, jobs, chunksize=6), lab): cv2.putText(im, n, (16, 34), 0, .9, (235, 235, 235), 2, cv2.LINE_AA); q.stdin.write(im.tobytes())
+        q.stdin.close(); q.wait(); print(out, len(jobs), 'frames')
