@@ -220,7 +220,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local function shown() local s = {}; local function w(o) for _, k in o._kids do if k.Visible ~= false and k.Enabled ~= false then if k.ClassName == "TextLabel" then table.insert(s, k.Text) end; w(k) end end end; w(Hud.gui); return s end
 	local looked, said, menus, pap = nil, {}, {}, nil
 	local l0, s0, m0, p0 = Hud.look, Hud.say, Hud.menu, Hud.paper
-	Hud.look = function(s) looked = s; return l0(s) end
+	Hud.look = function(s, w) looked = s; return l0(s, w) end
 	Hud.say = function(l, f) for _, x in l do table.insert(said, x) end; return s0(l, f) end
 	Hud.menu = function(a, b, l) if a then table.insert(menus, l) end; return m0(a, b, l) end
 	Hud.paper = function(a, b) pap = a or pap; return p0(a, b) end

@@ -71,7 +71,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local o = src:Clone() :: MeshPart
 			o.Size, o.Anchored, o.CanCollide, o.CanQuery, o.CanTouch = Vector3.new(b[5], b[7], b[6]) * M, true, false, false, false
 			o.Parent = workspace
-			table.insert(hammer, { o, CFrame.new(at(b[2], b[3], b[4])) * CFrame.Angles(0, math.pi, 0) })
+			table.insert(hammer, { o, CFrame.new(at(b[2], b[3], b[4])) })
 		end
 	end
 	local talking: string? = nil
@@ -114,8 +114,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 調べる
 	local LOOK: { any } = {
-		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4 },
-		{ V.board[1], V.board[2], "高札を読む", function() Hud.paper("寄合の知らせ", "仲間と素材を集める狩りは、ただいま支度中。\n鍛冶場の刀打ちも、まもなく始まる。") end, 2 },
+		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4, nil, "行く" },
+		{ V.board[1], V.board[2], "高札を読む", function() Hud.paper("寄合の知らせ", "仲間と素材を集める狩りは、ただいま支度中。\n鍛冶場の刀打ちも、まもなく始まる。") end, 2, nil, "読む" },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
@@ -226,7 +226,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local was = f.p.time
 			f.p:update(dt, CFrame.new(f.pos) * CFrame.Angles(0, f.yaw, 0))
 			if f.p.name == "talk" and f.p.time > f.p.clip.len - 0.4 and talking == n then f.p:play("idle", { fade = 0.4 }) end
-			f.flag.set(far < 9 and far > 2.4 and talking ~= n and NAME[n] or nil)
+			f.flag.set(far < 9 and talking ~= n and NAME[n] or nil)
 			if n == "rokurota" then
 				local w = f.p:at("HandR") * CFrame.new(0, -0.075 * M, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
 				for _, o in hammer do o[1].CFrame = w * o[2]; o[1].Transparency = f.p.name == "work" and 0 or 1 end
@@ -254,7 +254,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going")
-		Hud.look(best and not busy and (talking and best[6] == talking and "続きを聞く" or best[3]) or nil)
+		local on = best and talking and best[6] == talking
+		Hud.look(best and not busy and (on and "続きを聞く" or best[3]) or nil, best and (on and "次へ" or best[6] and "話す" or best[7] or "見る"))
 		local l, mine = party()
 		local left = math.max(0, math.ceil((State:GetAttribute("PartyAt") or 0) - workspace:GetServerTimeNow()))
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　" .. #l .. " / " .. C.village.party or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
@@ -272,6 +273,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local ray = workspace:Raycast(head, want - head, rayP)
 		if ray and ray.Instance.Name ~= "Block" then want = head + (ray.Position - head) * 0.92 end
 		if want.Y < 0.8 then want = Vector3.new(want.X, 0.8, want.Z) end
+		if ray and camPos and ((camPos :: Vector3) - head).Magnitude > (want - head).Magnitude + 0.5 then camPos = want end -- 壁の裏に取り残されない
 		camPos = camPos and (camPos :: Vector3).Magnitude < 1e5 and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 		cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 66
 		cam.CFrame = CFrame.lookAt(camPos :: Vector3, want + rot.LookVector * 20)

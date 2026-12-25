@@ -94,8 +94,7 @@ function World.build(mode: string)
 	map.Name = "Map"
 	local pair = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop", Jizo = "JizoBib", Logs = "LogsTop", Axe = "AxeHead" }
 	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
-	-- 読み込んだ模型は前後が逆（glTF は前=+Z）なので、半回転させて合わせる
-	local flip = CFrame.Angles(0, math.pi, 0)
+	-- 前後は Roblox が読み込む時に合わせている（部品の Position が (-x, z, y) と一致する）。ここで回すと裏返しになる
 	local list = town and V.list or table.clone(A.list) :: any
 	if not town then for _, l in Path.list do table.insert(list, l) end end
 	for _, l in list do
@@ -106,7 +105,7 @@ function World.build(mode: string)
 				local p = src:Clone()
 				p.Name = n
 				p.Size = Vector3.new(b[5], b[7], b[6]) * M * l[7]
-				p.CFrame = cf * CFrame.new(at(b[2], b[3], b[4]) * l[7]) * flip
+				p.CFrame = cf * CFrame.new(at(b[2], b[3], b[4]) * l[7])
 				p.Parent = map
 			end
 		end
@@ -163,7 +162,7 @@ function World.build(mode: string)
 			for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o:Destroy() end end
 			p.Name, p.Material, p.Color, p.Size, p.CastShadow = "Notch", Enum.Material.SmoothPlastic, Color3.fromRGB(232, 212, 164), Vector3.new(b[5], b[7], b[6]) * M, false
 			p.Parent = map
-			cuts[i] = { p, CFrame.new(at(q[1], q[2], 0)) * CFrame.Angles(0, math.rad(q[3]), 0) * CFrame.new(at(b[2], b[3], b[4])) * flip }
+			cuts[i] = { p, CFrame.new(at(q[1], q[2], 0)) * CFrame.Angles(0, math.rad(q[3]), 0) * CFrame.new(at(b[2], b[3], b[4])) }
 		end
 	end
 	function World.marks(f: (number) -> any)
