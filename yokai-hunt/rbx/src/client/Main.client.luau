@@ -8,7 +8,7 @@ game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
 local C, Rules, Forge = require(Shared.Config), require(Shared.Rules), require(Shared.Forge)
 local M, S = C.M, C.slash
-local Path = require(Shared.Path)
+local Path, House, Room = require(Shared.Path), require(Shared.House), require(Shared.Room)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
 local Mobs = require(script.Parent:WaitForChild("Mobs"))
 pcall(function() game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false); game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
@@ -41,6 +41,7 @@ local Gear, Name = require(script.Parent:WaitForChild("Gear")), require(script.P
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
 local Result = require(script.Parent:WaitForChild("Result")) :: any
+local Note, Spirit = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
@@ -119,7 +120,7 @@ local function newActor(p: Player): Actor
 end
 local function dropActor(p: Player)
 	local a = actors[p]
-	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); actors[p] = nil end
+	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); Spirit.drop(p); actors[p] = nil end
 end
 Players.PlayerRemoving:Connect(dropActor)
 
@@ -133,18 +134,18 @@ local SPEED = { draw = 1.9, sheathe = 2.2, parry = 1.1, dodge = 1, musou = 1, ch
 local FROM = { drink = 0.25, charge = 0.1 }
 local CLIP = { charge = "heavy", drink = "lift_cloth", ougi = "slash1" }
 -- 持っている刀の、構え・型・無双
-local function clipOf(p: Player, n: string): string return (n == "dodge" or n == "musou") and Style.of(p).guard or CLIP[n] or n end
+local function clipOf(p: Player, n: string): string return n == "musou" and Style.of(p).wake[1] or n == "dodge" and Style.of(p).guard or CLIP[n] or n end
 local function first(): string return C.first[Forge.of(me).blade] end
 local function way(): any return C.musou.of[Forge.of(me).blade] end
 local function art(): any return C.ougi.of[Forge.of(me).blade] end
 local function musou(): boolean return now() < (me:GetAttribute("Musou") or 0) end
-local function rate(n: string): number return S[n] and S[n].speed * Forge.of(me).speed * (musou() and way().speed or 1) or SPEED[n] or 1 end
+local function rate(n: string): number return S[n] and S[n].speed * Forge.of(me).speed * (musou() and way().speed or 1) or n == "musou" and Style.of(me).wake[3] or SPEED[n] or 1 end
 -- いまの瞬間の速さ。斬り込んだ直後は、刃が肉に食い込んで進みにくい
 local function pace(): number return rate(st.name) * (S[st.name] and Rules.pace(S[st.name], st.t) or 1) * (os.clock() < (st.drag or 0) and 0.3 or 1) end
 local FIRE = Color3.fromRGB(255, 120, 64)
 local function arcOf(p: Player, n: string): any local y = Style.of(p); return y.arc[n] or n == "heavy" and y.heavy or nil end
 local function wayOf(p: Player, n: string): number local a = arcOf(p, n); return a and a[4] and -1 or 1 end -- 刃の走る向き（右へなら +1）
-local FREE = { charge = 99, draw = 0.95, sheathe = 2.35, parry = 0.62, dodge = 0.42, musou = 0.72, ougi = 99, drink = 2.75, hurt = 0.55 }
+local FREE = { charge = 99, draw = 0.95, sheathe = 2.35, parry = 0.62, dodge = 0.42, musou = 0.95, ougi = 99, drink = 2.75, hurt = 0.55 }
 local function begin(name: string, from: number?)
 	FREE.ougi = art().free
 	if st.fx and name ~= "charge" then st.fx.stop(); st.fx = nil; Hud.charge(nil) end
@@ -157,8 +158,9 @@ local function begin(name: string, from: number?)
 	if name ~= "heavy" then st.lv = 0 end
 	st.arc = false
 	st.drawn = name ~= "sheathe" and name ~= "drink"
-	a.puppet:play(clipOf(me, name), { fade = name == "parry" and 0.04 or name == "hurt" and 0.05 or 0.1, speed = rate(name), from = from or FROM[name] or 0, restart = true })
+	a.puppet:play(clipOf(me, name), { fade = name == "parry" and 0.04 or name == "hurt" and 0.05 or 0.1, speed = rate(name), from = from or name == "musou" and Style.of(me).wake[2] or FROM[name] or 0, restart = true })
 	if name ~= "down" then Act:FireServer(name, now()) end
+	if s and s.step and musou() then Spirit.strike(me, s.step, s.last, name, rate(name)) end
 	if st.learn then st.learn(s and s.last and "last" or name) end
 	local r = root()
 	if r then
@@ -530,6 +532,15 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		Fx.streak(d + Vector3.new(math.random(-3, 3), 26, math.random(-3, 3)), d, 0.8, y.hot, 0.2); Fx.motes("rain", d, Vector3.zero, 0.8); Fx.impact(d, Vector3.yAxis, 0.7, y.hot); Fx.sound("cut", d, 0.6, 0.9)
 	elseif k == "cut" and (b == "wind" or b == "crack") then
 		Fx.ink(d, Vector3.zero, 1.2); Fx.impact(d, Vector3.xAxis, 1, b == "wind" and Color3.fromRGB(206, 232, 244) or FIRE); Fx.sound("cut", d, 0.8)
+	elseif k == "cut" and b == "hand" then -- 背後の妖怪の一撃
+		local y = Style.of(a)
+		local big = y == Style.yakusoku
+		Fx.impact(d, Vector3.xAxis, big and 1.6 or 0.9, y.hot); Fx.motes(y.motes, d, Vector3.yAxis, big and 1.4 or 0.8)
+		if big then Fx.card(d, "burst", 13, math.random(0, 360), y.hot, 0.25, 1.7, 3, true); Fx.card(d, "splat", 9, math.random(0, 360), y.ink, 0.45, 1.6, 1)
+		else Fx.slash(CFrame.new(d), math.random(-80, 80), 6, 1.6, y.hot, 0.24, math.random() < 0.5, y.ink, y.core) end
+		Fx.sound(big and "cut_heavy" or "cut", d, big and 0.9 or 0.55, big and 0.75 or 1.1)
+		if y.drain and actors[a] then local q = actors[a]; Fx.drain(d, function() return q.puppet:at("Chest").Position end, 4) end
+		if big then if phase() == "fight" then bossFreeze = math.max(bossFreeze, 0.09) else for _, m in Mobs.list do if (m.cf.Position - d).Magnitude < 1.5 * M then m.freeze = 0.12 end end end end
 	elseif k == "cut" and a ~= me and b == "ougi" then
 		Fx.slash(CFrame.new(d), math.random(-90, 90), 8, 2.4, Style.of(a).hot, 0.25); Fx.ink(d, Vector3.zero, 1); Fx.sound("cut", d, 0.6)
 	elseif k == "cut" and c == "guard" then
@@ -548,13 +559,15 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			local y, w = Style.of(a), C.musou.of[Forge.of(a).blade]
 			Fx.sound("draw", p, 0.6); Fx.sound("kin", p, 0.7, 0.8)
 			Fx.motes(y.motes or "ember", p, Vector3.yAxis, 1.4)
-			if a == me then Hud.flash(Color3.new(0, 0, 0), 0.25); Cut.play("無双", w.name, y.hot, 0.62) end
+			if a == me then Hud.flash(Color3.new(0, 0, 0), 0.25); Cut.play("無双", w.name, y.hot, 0.62, y.brush) end
+			if y == Style.yakusoku then Fx.sound("roar", p, 1, 0.92) elseif y ~= Style.mumei then Fx.sound("v_" .. ({ [Style.shiranagashi] = "katashiro", [Style.uemura] = "gaki", [Style.honeshigure] = "karakasa", [Style.tsujikaze] = "kamaitachi" })[y], p, 1, 0.8) end
 			task.delay(0.6, function() -- 溜めた気が、弾ける
 				local g = p - Vector3.new(0, 2.6, 0)
 				Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
 				Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)
 				Fx.motes(y.motes or "ember", p, Vector3.yAxis, 3); Fx.leaves(g, Vector3.yAxis, 24); Fx.ring(g, 14, 0.35); Fx.rocks(g, 5, 0.6)
 				for i = 0, 2 do Fx.slash(CFrame.new(p) * CFrame.Angles(0, i * 2.1, 0), i * 14, 10, 2.4, y.hot, 0.45, i == 1, y.ink, y.core) end
+				if y.quake then for i = 0, 4 do Fx.fissure(g, CFrame.Angles(0, i * 1.257, 0).LookVector, 5 * M, 30 * M) end; Fx.sound("slam", p, 1, 0.8) end -- 地が、放射に割れる
 				if a == me then Fx.hit(1.7); Hud.flash(y.hot, 0.45) end
 			end)
 		end
@@ -568,6 +581,22 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			camPos, camLook = nil, nil
 			Hud.tip("妖怪図鑑に「" .. require(Shared.Yokai).list[a].name .. "」を記した"); task.delay(4, function() Hud.tip("") end)
 		end)
+	elseif k == "count" then Note.count(a)
+	elseif k == "named" then
+		Note.close()
+		Fx.sound("bell", nil, 0.9, 0.8); Hud.flash(Color3.fromRGB(240, 238, 228), 0.35)
+		task.delay(0.5, function() Hud.title("弥助", "忘れられていた名を、取り戻した", 4.5) end)
+	elseif k == "seat" then st.seat(a, b)
+	elseif k == "axe" then
+		local q = Room.axes[a]
+		local p = Vector3.new(-q[1] * M, 0.7 * M, q[2] * M)
+		if b then
+			Fx.sound("draw", p, 0.9, 0.7); Fx.sound("bell", nil, 0.4, 0.9)
+			Hud.say({ "柄の減りに、左手が、ぴたりと収まった。", "左利きの男だ。……振るう時は、左から来る。" })
+		else
+			Fx.sound("drag", p, 0.6, 0.8)
+			Hud.say({ "切り株は、斧を離さない。", "柱の傷は、左側が深かった。……この柄では、合わない。" })
+		end
 	elseif k == "mob" then Fx.dust(a, 0.9); Fx.papers(a, 5); Fx.sound("v_" .. b, a, 0.5)
 	elseif k == "warp" then
 		local r = root()
@@ -653,7 +682,13 @@ end
 local STEP: { [string]: { string } } = {
 	trace = { "開けた場所に出た。誰かが、ここで休んでいた。" },
 	fork = { "奥で、鉄を引きずる音がした。", "……道の先に、誰か立っている。" },
-	last = { "獣が消えて、森が静かになった。", "奥の霧で、鉄を引きずる音がする。", "地面に、重い物を引きずった溝。奥へ、続いている。" },
+	hut = { "西の霧が、薄くなった。", "竹の間に、家が一軒。……囲炉裏の火が、見える。" },
+	out = { "一人を山へやり、残る五人が食べていく。", "この家の者は、それを知っていたのか。", "……外で、何かが鳴った。" },
+	rain = { "背後で、傘の骨が鳴った。" },
+	axe = { "竹に立てかけてあった傘が、消えている。", "切り株に、斧が三本。……家の柱を打ったのは、どれだろう。" },
+	wind = { "斧を抜くと、北の霧が、風に押されて流れた。" },
+	name = { "獣が消えて、森が静かになった。", "懐には、綴から預かった帳面がある。", "ここまでに見た物を、三つの欄に、寄せてみよう。" },
+	last = { "霧が、退いていく。", "奥で、鉄を引きずる音がする。", "……弥助。その名を、持っていこう。" },
 }
 State:GetAttributeChangedSignal("Step"):Connect(function()
 	local s = State:GetAttribute("Step") :: string
@@ -662,6 +697,8 @@ State:GetAttributeChangedSignal("Step"):Connect(function()
 	Hud.say(STEP[s])
 	if s == "fork" then watcher() end
 	if s == "last" then task.delay(3, function() Fx.sound("drag", Fx.spot(Vector3.new(0, 2, -28 * M), 9), 1, 0.9) end) end
+	if s == "rain" then Fx.sound("v_karakasa", Fx.spot(Vector3.new(6 * M, 3, -60 * M), 4), 0.9, 0.7) end
+	st.stepAt = os.clock()
 end)
 local lastPhase = ""
 local function onPhase()
@@ -672,6 +709,8 @@ local function onPhase()
 	if p == "path" then
 		judged = {}
 		st.purged, st.skipLesson = false, false
+		st.seen, st.note, st.hint = {}, false, false
+		Note.reset()
 		if before == "win" then restoreOni() end
 		Result.close()
 		Hud.haul, st.result = {}, nil
@@ -826,6 +865,7 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 		else
 			stand(ouYaw + n * o.turn, o.near)
 			swing(o.clips[(n - 1) % #o.clips + 1], lead, o.speed, 0.04)
+			Spirit.strike(me, n, false, o.clips[(n - 1) % #o.clips + 1][1], o.speed)
 			task.delay(math.max(0, lead - 0.07), function() Fx.slash(cf, n * 67 % 180 - 90, o.slow and 11 or 7.5, o.slow and 4.4 or 2.2, n % 2 == 0 and y.hot or y.color, o.slow and 0.4 or 0.26, n % 2 == 0, y.ink, y.core) end)
 			Fx.sound(y.swing[1], r, 0.7, y.swing[3] * 1.1)
 			task.delay(lead, function()
@@ -835,6 +875,7 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 		end
 	elseif n == #at and not st.swung and ouT >= at[n] - (o.pass and 0.95 or 0.58) then
 		st.swung = true
+		task.delay(o.pass and 0.6 or 0.2, function() Spirit.strike(me, n, true, o.last[1], o.last[3]) end)
 		if o.pass then stand(ouYaw + math.pi, o.last[4]); r.CFrame = r.CFrame * CFrame.Angles(0, math.pi, 0); a.puppet:play("sheathe", { from = 0.95, speed = o.last[3], fade = 0.1, restart = true }) -- 背を向けて、静かに納める
 			task.delay((o.last[2] - 0.95) / o.last[3], function() Fx.sound("kin", r, 1, 1.2); Fx.sound("sheathe", r, 0.9, 1.1); Fx.card(a.puppet:at("Saya").Position, "glint", 14, -12, y.core, 0.3, 1.3, 3, true) end)
 		else stand(ouYaw, o.last[4]); swing(o.last, at[n] - ouT, o.last[3], 0.1); Fx.sound("sheathe", r, 0.8, 0.8) end
@@ -1005,8 +1046,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		end
 		local x, y = -r.Position.X / M, r.Position.Z / M
 		local nx, ny = Rules.keep(Path, x, y, 0.35)
-		local gate = State:GetAttribute("Gate")
-		if gate then ny = math.min(ny, gate) end
+		nx, ny = Rules.gate(C.path, State:GetAttribute("Step"), nx, ny)
 		if nx ~= x or ny ~= y then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
 		return
 	end
@@ -1080,17 +1120,128 @@ end
 ---------------------------------------------------------------- 道端の物を調べる
 local explore: (BasePart) -> (), cull: (BasePart, number) -> ()
 local MARK = { low = "腰ほどの低い所に、小さななた目が三つ。子どもの手が、届く高さだ。", high = "大人の目の高さに、深いなた目が三つ。子どもの手は、届かない。", none = "印はない。竹の肌が、濡れているだけだ。" }
+local function spottedFar(p: Vector3): number local r = root(); return r and ((r.Position - p) * Vector3.new(1, 0, 1)).Magnitude / M or 1e9 end
 local LOOK: { any } = {
 	{ -1.9, -157.5, "近道の札を読む", function() Act:FireServer("look", "skip") end, "start" },
-	{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end },
+	{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Act:FireServer("look", "paper"); Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end },
 	{ -7.2, -109.6, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。", "傷と水が、元に戻った。" }) end },
 	{ 1.6, -137.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
-	{ 1.6, -48.3, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
-	{ -5.4, -55.2, "斧を調べる", function() Hud.say({ "刃こぼれのない、手入れされた斧。柄は、右手の形に減っている。" }) end },
-	{ 5.9, -60.6, "斧を調べる", function() Hud.say({ "ほかの二本より、柄が太い。左手の形に、深く減っている。", "柄の端に、小さな手で彫った線が、五本。" }) end },
-	{ -3.4, -69.6, "斧を調べる", function() Hud.say({ "柄に、村の焼き印。右手の形に減っている。" }) end },
-	{ -8.6, -61, "書き付けを読む", function() Act:FireServer("look", "memo"); Hud.paper("米 三俵\n残る家の者 四人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
+	{ 5.4, -35.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
+	{ -8.6, -61, "書き付けを読む", function() Act:FireServer("look", "memo"); Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
 }
+-- 木こりの家
+local HUT = CFrame.new(-Room.x * M, 0, Room.y * M) * CFrame.Angles(0, math.rad(Room.yaw), 0)
+local function hut(x: number, y: number, z: number): Vector3 return HUT * (Vector3.new(-x, z, y) * M) end
+local function inside(name: string, x: number, y: number, word: string, go: () -> (), when: (() -> boolean)?)
+	local a, b = Room.at(x, y)
+	table.insert(LOOK, { a, b, name, go, when, word })
+end
+local bowlP: MeshPart, boardP: BasePart?, boardAt: CFrame
+do
+	local src, q = (models :: any).Bits:FindFirstChild("Bowl"), House.mesh.Bowl
+	bowlP = src and src:Clone() or Instance.new("Part") :: any
+	bowlP.Anchored, bowlP.CanCollide, bowlP.CanQuery, bowlP.CanTouch = true, false, false, false
+	bowlP.Size = Vector3.new(q[5], q[7], q[6]) * M
+	bowlP.Parent = workspace
+	boardP = map:FindFirstChild("Board") :: BasePart?
+	boardAt = boardP and boardP.CFrame or CFrame.new()
+	local fire = Instance.new("PointLight")
+	fire.Color, fire.Range, fire.Brightness, fire.Shadows = Color3.fromRGB(255, 138, 62), 26, 2.2, true
+	fire.Parent = Fx.spot(hut(House.hearth[1], House.hearth[2], Room.floor + 0.62))
+	st.fire = fire
+	for _, l in { { 0, -3.3, 2.3, 18, 0.8 }, { 2.3, -2.5, 1.7, 9, 1.4 }, { 0, 0.4, 2.9, 26, 0.55 } } do -- 戸口から入る、青い外の光
+		local g = Instance.new("PointLight")
+		g.Color, g.Range, g.Brightness = Color3.fromRGB(150, 184, 200), l[4], l[5]
+		g.Parent = Fx.spot(hut(l[1], l[2], l[3]))
+	end
+end
+local deed: BasePart
+local function bowlTo(v: number)
+	bowlP.Transparency = v == 1 and 1 or 0
+	local t = House.tray[Room.seat]
+	bowlP.CFrame = v == 2 and CFrame.new(hut(t[1] - 0.09, t[2] + 0.02, Room.floor + 0.165 + 0.036)) or CFrame.new(hut(Room.bowl[1], Room.bowl[2], Room.floor + 0.036))
+	if boardP then boardP.CFrame = boardAt * CFrame.new(v == 2 and Vector3.new(0, 0.07, 0.95) * M or Vector3.zero) end
+	deed.Transparency = v == 2 and 0 or 1
+	local g = deed:FindFirstChildOfClass("PointLight")
+	if g then g.Enabled = v == 2 end
+end
+st.seat = function(i: number, ok: boolean)
+	local t = House.tray[i]
+	bowlP.Transparency, bowlP.CFrame = 0, CFrame.new(hut(t[1] - 0.09, t[2] + 0.02, Room.floor + 0.2))
+	Fx.sound("rustle", bowlP.Position, 0.8, 0.8)
+	st.seatBusy = os.clock() + 1.6
+	task.delay(1.5, function()
+		bowlTo(State:GetAttribute("Bowl") or 0)
+		if ok then
+			Fx.sound("crack", boardAt.Position, 0.8, 0.8); Fx.dust(boardAt.Position, 0.5)
+			Hud.say({ "家の主が座る、横座。", "六つ目の膳は、帰らない男のために、毎晩並べてあった。", "……床板が、浮いた。" })
+		else
+			Fx.sound("drag", nil, 0.35, 1.2)
+			Hud.say({ "瞬きをした間に、椀が消えた。……元の所に、落ちている。", "ここは、もう、誰かの席だ。" })
+		end
+	end)
+end
+inside("欠けた椀を拾う", Room.bowl[1], Room.bowl[2], "拾う", function()
+	Act:FireServer("look", "bowl"); Fx.sound("rustle", nil, 0.6)
+	Hud.say({ "縁の欠けた椀。欠けは、長く使って丸くなっている。", "膳が一つだけ、椀が足りない。……誰の席だろう。" })
+end, function() return State:GetAttribute("Bowl") == 0 and os.clock() > (st.seatBusy or 0) end)
+for i, s in House.seat do
+	inside(i == 1 and "奥の席を調べる" or "席を調べる", s[1], s[2], "調べる", function()
+		local t = Room.seats[i]
+		if State:GetAttribute("Bowl") ~= 1 then Hud.say(t) return end
+		Hud.menu("この席に、椀を置くか", t[2] or t[1], { { "椀を置く", function() Act:FireServer("look", "seat" .. i) end }, { "やめておく", function() end } })
+	end, function() return State:GetAttribute("Bowl") ~= 2 end)
+end
+inside("書き付けを読む", 4.0, 2.9, "読む", function()
+	Act:FireServer("look", "record")
+	Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。")
+end)
+inside("証文を読む", House.board[1], House.board[2], "読む", function()
+	Act:FireServer("look", "deed")
+	Hud.paper("一人を　山へ\n残る家族は　村が養う", "寄合の判が、十。\n受け取った者の名は、墨で消されている。\n紙の端に、力の入りすぎた、左手の跡。")
+end, function() return State:GetAttribute("Bowl") == 2 end)
+inside("柱の傷を調べる", 3.1, -2.1, "調べる", function()
+	Act:FireServer("look", "post")
+	Hud.say({ "大人の背丈の所に、斧の打ち傷。何度も、何度も、打ちつけてある。", "傷は、どれも左側が深い。", "……出ていく前の晩に、付けたのだろうか。" })
+end)
+inside("低い所の文字を読む", 1.9, -1.9, "読む", function()
+	Act:FireServer("look", "name")
+	Hud.paper("おとう　やすけ\nはつ　これだけ　のびた", "背比べの線の横に、子どもの字。\n大人たちは、漢字の名だけを、\n塗りつぶして回ったらしい。")
+end)
+local AXE = {
+	{ "刃こぼれのない、手入れされた斧。", "柄は、右手の形に減っている" },
+	{ "ほかの二本より、柄が太い。柄の端に、線が五本。", "柄は、左手の形に、深く減っている" },
+	{ "柄に、村の焼き印がある。", "柄は、右手の形に減っている" },
+}
+for i, q in Room.axes do
+	table.insert(LOOK, { q[1], q[2], "斧を調べる", function()
+		local t = AXE[i]
+		if State:GetAttribute("Step") ~= "axe" then Hud.say({ t[1], t[2] .. "。" }) return end
+		Hud.menu("この斧を、抜くか", t[2], { { "抜く", function() Act:FireServer("look", "axe" .. i) end }, { "ほかを見る", function() end } })
+	end })
+end
+local axeFlag = {}
+for i, q in Room.axes do axeFlag[i] = Hud.flag(Vector3.new(-q[1] * M, 1.6 * M, q[2] * M), "斧") end
+local hutFlag = Hud.flag(hut(0, -4.4, 2.0), "木こりの家")
+-- 段階ごとの道しるべ。手が止まっている時は、少しずつ詳しくする
+local function roomGuide(on: boolean)
+	local s = State:GetAttribute("Step")
+	local late = os.clock() - (st.stepAt or 0)
+	local bowl = State:GetAttribute("Bowl") or 0
+	hutFlag.set(on and s == "hut" and spottedFar(hut(0, 0, 0)) > 9 and "木こりの家" or nil)
+	for i, f in axeFlag do f.set(on and s == "axe" and "斧" or nil) end
+	if not on then return end
+	if s == "hut" then
+		if spottedFar(hut(0, 0, 0)) > 9 then Hud.guide("木こりの家", "西の道を、灯りの方へ")
+		elseif bowl == 0 then Hud.guide("余った膳", late > 60 and "上がり口に落ちている、欠けた椀を拾う" or "家の中を調べる")
+		elseif bowl == 1 then Hud.guide("余った膳", late > 150 and "囲炉裏の奥、土間を見渡す席に置く" or late > 80 and "持ち物の無い席が、一つだけある" or "欠けた椀を、持ち主の席に置く")
+		else Hud.guide("床の下", "浮いた床板の下を見る") end
+	elseif s == "out" then Hud.guide("木こりの家", "外へ出る")
+	elseif s == "axe" then Hud.guide("折れた斧", late > 90 and "左手の形に減った斧を、抜く" or string.find(State:GetAttribute("Clues") or "", "post") and "柱の傷は、左側が深い。合う斧を抜く" or "家の柱の傷に合う斧を、選ぶ")
+	elseif s == "wind" then Hud.guide("薪割り場の先", "風の来る方へ")
+	elseif s == "name" then Hud.guide("名寄せ", "帳面を開き、三つの欄を埋める")
+	elseif s == "last" then Hud.guide("切り株の広場へ", "引きずった溝をたどる") end
+end
 local TRACE = require(Shared.Trace).list
 local tflags = {}
 for i, q in TRACE do
@@ -1098,12 +1249,21 @@ for i, q in TRACE do
 	tflags[i] = Hud.flag(Vector3.new(-q.x * M, 1.5 * M, q.y * M), "")
 end
 for i, q in Path.marks do table.insert(LOOK, { q[1] * 0.93, -104 + (q[2] + 104) * 0.93, "竹の印を調べる", function() st.seen = st.seen or {}; st.seen[i] = true; Hud.say({ (MARK :: any)[State:GetAttribute("Mark" .. i) or "none"] }) end, "fork" }) end
-local function sheet(x: number, y: number, z: number) -- 落ちている紙。かすかに光る
+local function sheet(x: number, y: number, z: number): BasePart -- 落ちている紙。かすかに光る
 	local p = Fx.spot(Vector3.new(-x * M, z * M, y * M))
 	p.Size, p.Transparency, p.Color, p.CFrame = Vector3.new(1.0, 0.03, 1.4), 0, Color3.fromRGB(214, 203, 176), CFrame.new(-x * M, z * M, y * M) * CFrame.Angles(0.04, 0.6, 0.03)
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 236, 196), 9, 0.9
 	l.Parent = p
+	return p
+end
+do
+	local x, y = Room.at(4.0, 3.45)
+	sheet(x, y, Room.floor + 0.72)
+	x, y = Room.at(House.board[1], House.board[2])
+	deed = sheet(x, y, Room.floor - 0.2)
+	bowlTo(State:GetAttribute("Bowl") or 0)
+	State:GetAttributeChangedSignal("Bowl"):Connect(function() if os.clock() > (st.seatBusy or 0) then task.delay(0.15, function() if os.clock() > (st.seatBusy or 0) then bowlTo(State:GetAttribute("Bowl") or 0) end end) end end)
 end
 sheet(1.3, -114.2, 0.03)
 sheet(-8.6, -61, 0.03)
@@ -1130,6 +1290,7 @@ local function forkGuide()
 	local seen = State:GetAttribute("Traces") or ""
 	for i, f in tflags do f.set(phase() == "path" and State:GetAttribute("Step") == "trace" and not string.find(seen, tostring(i)) and "調べる" or nil) end
 	local on = phase() == "path" and State:GetAttribute("Step") == "fork" and not foe
+	roomGuide(phase() == "path" and not foe)
 	noteFlag.set(on and not st.note and "紙" or nil)
 	local n = 0
 	for i, f in flags do
@@ -1157,7 +1318,8 @@ for _, l in Path.list do -- 石灯籠に火を入れる。分かれ道の三つ�
 		i.BackgroundTransparency, i.Size, i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageColor3, i.ImageTransparency, i.Parent = 1, UDim2.fromScale(1, 1), "rbxassetid://" .. require(Shared.Assets).img.fx_hit, Vector2.new(512, 512), Vector2.new(512, 512), Color3.fromRGB(255, 176, 92), 0.25, b
 	end
 end
-Hud.press.look = function(d) if d then if Hud.reading() then Hud.paper(nil) elseif spotted then spotted[4]() end end end
+Hud.press.look = function(d) if d then if Hud.note then Note.close() elseif Hud.reading() then Hud.paper(nil) elseif spotted and not Hud.choosing() then spotted[4]() end end end
+Hud.notePick = Note.pick
 KEYS[Enum.KeyCode.Q] = "look"
 KEYS[Enum.KeyCode.H] = "home"
 Hud.press.home = function(d)
@@ -1166,22 +1328,26 @@ Hud.press.home = function(d)
 end
 me:GetAttributeChangedSignal("Going"):Connect(function() if me:GetAttribute("Going") then Hud.tip(""); Hud.veil(0, 1.2) else Hud.veil(1, 0.8) end end)
 KEYS[Enum.KeyCode.DPadDown] = "look"
+local NOTE: any = { 0, 0, "綴の帳面を開く", function() Note.open() end, nil, "開く" }
 function explore(r: BasePart)
 	local best, bd = nil, 2.1
+	local s = State:GetAttribute("Step")
 	if not foe and st.mode ~= "down" then
 		local x, y = -r.Position.X / M, r.Position.Z / M
 		for _, l in LOOK do
 			local d = math.sqrt((l[1] - x) ^ 2 + (l[2] - y) ^ 2)
-			if d < bd and (not l[5] or l[5] == State:GetAttribute("Step")) then best, bd = l, d end
+			if d < bd and (not l[5] or type(l[5]) == "function" and l[5]() or l[5] == s) then best, bd = l, d end
 		end
 	end
+	if not best and s == "name" and not foe and phase() == "path" then best = NOTE end
 	spotted = best
-	Hud.look(best and best[3] or nil, best and string.find(best[3], "読む") and "読む" or nil)
+	st.fire.Brightness = 2.2 + 0.5 * math.noise(os.clock() * 4, 3)
+	Hud.look(best and not Hud.choosing() and best[3] or nil, best and (best[6] or string.find(best[3], "読む") and "読む") or nil)
 end
 -- 遠くの竹や石は、霧で見えないので外しておく（スマホを軽くする）
 local rows: { [number]: { Instance } }, shown: { [number]: boolean }, cullT = {}, {}, 0
 for _, p in map:GetChildren() do
-	if p:IsA("MeshPart") and p.Name ~= "Ground" and p.Name ~= "PathG" and p.Name ~= "Notch" then
+	if p:IsA("MeshPart") and p.Name ~= "Ground" and p.Name ~= "PathG" and p.Name ~= "PathW" and p.Name ~= "Notch" then
 		local k = math.floor(p.Position.Z / M / 10)
 		rows[k] = rows[k] or {}
 		shown[k] = true
@@ -1262,8 +1428,10 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 				local n, t = string.match(s, "([^|]+)|(.+)")
 				if n then
 					if n == "dodge" then a.dash = os.clock() end
-					local sp = S[n] and S[n].speed or SPEED[n] or 1
-					local head = n == "heavy" and a.last == "charge" and C.charge.start or FROM[n] or 0
+					local wake = n == "musou" and Style.of(p).wake
+					local sp = wake and wake[3] or S[n] and S[n].speed or SPEED[n] or 1
+					if S[n] and S[n].step then Spirit.strike(p, S[n].step, S[n].last, n, sp * C.musou.of[Forge.of(p).blade].speed) end
+					local head = n == "heavy" and a.last == "charge" and C.charge.start or wake and wake[2] or FROM[n] or 0
 					a.last = n
 					a.arcAt = arcOf(p, n)
 					a.puppet:play(clipOf(p, n), { fade = 0.1, speed = sp, from = head + math.clamp(now() - tonumber(t) :: number, 0, 0.4) * sp, restart = true })
@@ -1290,6 +1458,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)
 		local y = Style.of(p)
+		Spirit.update(p, hot, p:GetAttribute("Blade") or "mumei", y, g, dt, p == me)
 		if hot ~= (a.hot or false) or a.look ~= y then
 			a.hot, a.look = hot, y
 			a.glow.Enabled, a.glow.FillColor, a.glow.OutlineColor = hot, y.deep, y.hot

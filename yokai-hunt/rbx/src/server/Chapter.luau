@@ -1,8 +1,9 @@
 --!strict
--- 一章の道の進み方：参道 → 木こりの跡（敵なし）→ 迷い竹（分かれ道三つ・敵なし）→ 形代の待ち伏せ → 薪割り場 → 切り株の広場
+-- 一章の道の進み方：参道 → 木こりの跡 → 迷い竹 → 形代の待ち伏せ → 薪割り場（餓鬼）→ 木こりの家（敵なし）→ 唐傘 → 折れた斧 → 鎌鼬 → 名寄せ → 切り株の広場
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS.Shared
-local C, Path, Trace = require(Shared.Config), require(Shared.Path), require(Shared.Trace)
+local C, Path, Trace, Room = require(Shared.Config), require(Shared.Path), require(Shared.Trace), require(Shared.Room)
+local House = require(Shared.House)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
@@ -12,12 +13,12 @@ local cast: (string, ...any) -> ()
 local heal: () -> ()
 local World: any
 local calm: number? = nil -- 薪割り場に着いた時刻。書き付けを読むか、しばらく経つと襲われる
+local leftAt: number? = nil -- 最初の一人が家を離れた時刻
 local hold = 0 -- 飛ばした直後は、位置が届くまで見ない
 function Chapter.init(state: Instance, fx: (string, ...any) -> (), h: () -> (), w: any) State, cast, heal, World = state, fx, h, w end
 local function set(step: string)
 	Chapter.step = step
 	State:SetAttribute("Step", step)
-	State:SetAttribute("Gate", (P.gates :: any)[step])
 	if World.gate then World.gate(step) end
 end
 local function marks()
@@ -53,18 +54,67 @@ local function waves(name: string, list: any, x: number, y: number, r: number, d
 		done()
 	end)
 end
-function Chapter.stop() Chapter.run += 1; Mobs.clear(); State:SetAttribute("Gate", nil) end
+function Chapter.stop() Chapter.run += 1; Mobs.clear(); end
 function Chapter.begin()
 	Chapter.stop()
 	State:SetAttribute("Fork", 0)
 	State:SetAttribute("Traces", "")
-	calm = nil
+	State:SetAttribute("Bowl", 0) -- 欠けた椀：0 落ちている 1 拾った 2 正しい席に置いた
+	State:SetAttribute("Deed", false)
+	State:SetAttribute("Clues", "")
+	calm, leftAt = nil, nil
 	set("start")
 end
 function Chapter.spot(): (number, number) local s = (P :: any)[Chapter.step] or P.start; return s[1], s[2] end
--- 跡を調べた（みんなで合わせて三つ）
+local function clue(id: string)
+	local got = string.split(State:GetAttribute("Clues") :: string, ",")
+	if table.find(got, id) then return end
+	table.insert(got, id)
+	State:SetAttribute("Clues", table.concat(got, ","))
+end
+local CLUE = {} :: { [string]: boolean }
+for _, q in Room.clues do CLUE[q[1]] = true end
+local function near(x: number, y: number, lx: number, ly: number): boolean
+	local a, b = Room.at(lx, ly)
+	return (a - x) ^ 2 + (b - y) ^ 2 < 20
+end
+-- 名寄せ：三つの欄のうち、いくつ合っているか。どれが違うかは教えない
+function Chapter.name(a: any): number
+	if Chapter.step ~= "name" or typeof(a) ~= "table" then return -1 end
+	local n = 0
+	for i, q in Room.note do if a[i] == q.ok then n += 1 end end
+	if n == #Room.note then set("last") end
+	return n
+end
+-- 調べた。みんなで合わせて進む
 function Chapter.look(what: string, x: number, y: number)
 	if what == "memo" and Chapter.step == "yard" and calm then calm = -1e9 end
+	if CLUE[what] then
+		if what == "deed" then
+			if State:GetAttribute("Bowl") ~= 2 then return end
+			clue(what)
+			if not State:GetAttribute("Deed") then State:SetAttribute("Deed", true); if Chapter.step == "hut" then set("out") end end
+			return
+		end
+		clue(what)
+		return
+	end
+	if what == "bowl" and State:GetAttribute("Bowl") == 0 and near(x, y, Room.bowl[1], Room.bowl[2]) then State:SetAttribute("Bowl", 1) return end
+	local seat = tonumber(string.match(what, "^seat(%d)$"))
+	if seat and House.seat[seat] then
+		if State:GetAttribute("Bowl") ~= 1 or not near(x, y, House.seat[seat][1], House.seat[seat][2]) then return end
+		if seat == Room.seat then State:SetAttribute("Bowl", 2) else State:SetAttribute("Bowl", 0) end
+		cast("seat", seat, seat == Room.seat)
+		return
+	end
+	local axe = tonumber(string.match(what, "^axe(%d)$"))
+	if axe and Room.axes[axe] then
+		local q = Room.axes[axe]
+		if Chapter.step ~= "axe" or (q[1] - x) ^ 2 + (q[2] - y) ^ 2 > 20 then return end
+		cast("axe", axe, axe == Room.axe)
+		if axe == Room.axe then State:SetAttribute("Wave", 0); set("wind") end
+		return
+	end
 	local i = tonumber(string.match(what, "^trace(%d)$"))
 	local q = i and Trace.list[i]
 	if not q or Chapter.step ~= "trace" or (q.x - x) ^ 2 + (q.y - y) ^ 2 > 16 then return end
@@ -124,9 +174,26 @@ function Chapter.tick(spots: { { number } }, now: number): boolean
 		calm = calm or now
 		if now - (calm :: number) < P.calm then return false end
 		State:SetAttribute("Wave", -1)
-		waves("yard", P.waves.yard, 0, -61, 11, function() heal(); set("last") end)
-	elseif s == "last" and far > -33.5 then
-		return true
+		waves("yard", P.waves.yard, 0, -61, 10, function() heal(); State:SetAttribute("Wave", 0); set("hut") end)
+	elseif s == "out" then -- 全員が家を出て、薪割り場へ戻ったら、傘が鳴る
+		local all, any = true, false
+		for _, q in spots do if q[1] < -11.4 then all = false else any = true end end
+		leftAt = any and (leftAt or now) or nil
+		if any and (all or now - (leftAt :: number) > 25) then
+			leftAt = nil
+			set("rain")
+			waves("rain", P.waves.rain, 0, -61, 9, function() heal(); State:SetAttribute("Wave", 0); set("axe") end)
+		end
+	elseif s == "wind" and State:GetAttribute("Wave") == 0 then
+		for _, q in spots do
+			if (q[1] - 12) ^ 2 + (q[2] + 40) ^ 2 < 36 then
+				State:SetAttribute("Wave", -1)
+				waves("wind", P.waves.wind, 12, -40, 5, function() heal(); State:SetAttribute("Wave", 0); set("name") end)
+				break
+			end
+		end
+	elseif s == "last" then
+		for _, q in spots do if (q[1] - P.door[1]) ^ 2 + (q[2] - P.door[2]) ^ 2 < 6 then return true end end
 	end
 	return false
 end

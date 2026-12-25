@@ -172,4 +172,13 @@ function Rules.keep(P: any, x: number, y: number, m: number): (number, number)
 	end
 	return x, y
 end
+-- 霧でふさがれた所の手前へ戻す
+function Rules.gate(P: any, step: string?, x: number, y: number): (number, number)
+	for _, g in P.gates do
+		if g.on[step] and (not g.from or y > g.from) then
+			if g.ax == "y+" then y = math.min(y, g.lim) else x = math.max(x, g.lim) end
+		end
+	end
+	return x, y
+end
 return Rules

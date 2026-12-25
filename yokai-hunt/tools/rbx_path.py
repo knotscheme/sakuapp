@@ -3,9 +3,10 @@
 import sys, os
 LOOK = '--look' in sys.argv; sys.argv = [a for a in sys.argv if a != '--look']
 from rbx_arena import *
-random.seed(21); base = set(K); FORK = (0, -104, 9.); YARD = (0, -62, 13.); GLADE = (0, -128, 9.)
-CLEAR = [GLADE, FORK, YARD]; ends = [(round(15*math.cos(math.radians(a)), 2), round(-104+15*math.sin(math.radians(a)), 2)) for a in (142, 90, 38)]
-CORR = [(0, -162, 0, -128, 2.6), (0, -128, 0, -104, 2.4), *[(0, -104, x, y, 1.8) for x, y in ends], (0, -81, 0, -62, 2.4), (0, -62, 0, -15, 2.4)]
+random.seed(21); base = set(K); FORK = (0, -104, 9.); YARD = (0, -62, 13.); WIND = (12, -40, 8.5); HUT = (-34, -62); FRONT = (-23.5, -62, 5.); GLADE = (0, -128, 9.)
+CLEAR = [GLADE, FORK, YARD, WIND, FRONT]; ends = [(round(15*math.cos(math.radians(a)), 2), round(-104+15*math.sin(math.radians(a)), 2)) for a in (142, 90, 38)]
+CORR = [(0, -162, 0, -128, 2.6), (0, -128, 0, -104, 2.4), *[(0, -104, x, y, 1.8) for x, y in ends], (0, -81, 0, -62, 2.4), (0, -62, 12, -40, 2.2), (12, -40, 0, -33, 2.2), (0, -33, 0, -15, 2.4),
+        (0, -62, -23.5, -62, 1.9), (-23.5, -62, -33, -62, .95), (-34, HUT[1]-1.35, -34, HUT[1]+1.35, 3.55)]      # 家の戸口と中
 def sd(x, y):
     d = min(math.hypot(x-a, y-b)-r for a, b, r in CLEAR)
     for a, b, c, e, h in CORR: t = max(0, min(1, ((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2))); d = min(d, math.hypot(x-a-t*(c-a), y-b-t*(e-b))-h)
@@ -13,6 +14,10 @@ def sd(x, y):
 # 地面：真ん中は平らで、両側だけ土手になる。奥行き50mごとに同じ形がつながる
 GX, GY = 48, 40; f = lambda x, y: .012*math.sin(x*1.7)*math.sin(y*2*math.pi/50*9)+(.75+.4*math.sin(y*2*math.pi/50*2+x*.4)+.25*math.sin(y*2*math.pi/50*5-x*.7))*max(0, min(1, (abs(x)-14)/10)); v = [((i/GX-.5)*64, (j/GY-.5)*50) for j in range(GY+1) for i in range(GX+1)]
 o = mesh('g', [(x, y, f(x, y)) for x, y in v], [(j*(GX+1)+i, j*(GX+1)+i+1, (j+1)*(GX+1)+i+1, (j+1)*(GX+1)+i) for j in range(GY) for i in range(GX)], mat=M('ground')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n: (c.x/2.7778, c.y/2.7778)); K['PathG'] = join([o], 'PathG__ground')
+GW = 64; bk = lambda x, y: (.35+.4*math.sin(y*.25+x*.4)**2+.35*math.sin(x*.31+1)**2)*max(0, min(1, (min(sd(x, y), math.hypot(max(0, abs(x+34)-5.4), max(0, abs(y+62)-6.4)))-2.2)/8))
+def wide(x, y):
+    e = max(0, min(1, (min(y+96, -46-y))/5)); return .012*math.sin(x*1.7)*math.sin(y*2*math.pi/50*9)+e*bk(x, y)+(1-e)*(f(x, y)-.012*math.sin(x*1.7)*math.sin(y*2*math.pi/50*9) if abs(x) < 32 else 1.)
+v = [(-58+i/GW*90, -96+j/GY*50) for j in range(GY+1) for i in range(GW+1)]; o = mesh('g', [(x, y+71, wide(x, y)) for x, y in v], [(j*(GW+1)+i, j*(GW+1)+i+1, (j+1)*(GW+1)+i+1, (j+1)*(GW+1)+i) for j in range(GY) for i in range(GW)], mat=M('ground')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n: (c.x/2.7778, c.y/2.7778)); K['PathW'] = join([o], 'PathW__ground')
 def lathe(prof, n, m, sx=1., sy=1., sc=1.): o = sweep('l', [[(a*sx, b*sy, z) for a, b, _ in ring(0, 0, 0, r, n)] for z, r in prof], M(m)); cube(o, sc); return o
 # 地蔵：欠けた石の肩、赤い前掛け
 bd = [box((0, 0, .10), (.52, .46, .22), 'stone', .03, sc=.8), lathe(((.20, .20), (.30, .215), (.55, .20), (.78, .165), (.86, .10), (.89, .07)), 18, 'stone', 1, .82, .8)]
@@ -38,11 +43,12 @@ new = [K[k] for k in K if k not in base]; print([(o.name, len(o.data.polygons)) 
 BP = {o.name: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for o in new}
 
 L2 = []; put = lambda n, x, y, z=0., yaw=0., tilt=0., s=1.: L2.append((n, round(x, 2), round(y, 2), round(z, 2), round(yaw % 360, 1), round(tilt, 1), round(s, 2)))
-for y in (-71, -121, -171): put('PathG', 0, y, -.015)
+put('PathW', 0, -71, -.015)
+for y in (-121, -171): put('PathG', 0, y, -.015)
 put('Torii', 0, -151, 0, 0, .8, 1.15); put('Torii', .1, -139.5, 0, 2, -2.2, .95)
 for i, y in enumerate((-157, -148, -143, -135)):
     for q in (-1, 1): (i, q) != (2, 1) and put('Toro', q*2.45, y, -.03, random.uniform(0, 60), random.gauss(0, 3), .92)
-for x, y, w in ((2.2, -137.2, -70), (-7.2, -110.2, 40), (-6.6, -111.1, 36), (-7.9, -109.2, 48), (2.1, -48.5, -80)): put('Jizo', x, y, -.02, w, random.gauss(0, 2), random.uniform(.85, 1.05))
+for x, y, w in ((2.2, -137.2, -70), (-7.2, -110.2, 40), (-6.6, -111.1, 36), (-7.9, -109.2, 48), (5.0, -34.6, 150)): put('Jizo', x, y, -.02, w, random.gauss(0, 2), random.uniform(.85, 1.05))
 y = -161.
 while y < -137:
     x = -1.0
@@ -51,25 +57,29 @@ while y < -137:
         if random.random() > .06: put(f'Slab{i}', x+w/2, y+random.uniform(-.06, .06), -.03+random.uniform(-.03, .02), random.gauss(0, 5), random.gauss(0, 1.8))
         x += w+.05
     y += .79
-for x, y, w in ((-9.6, -66, 12), (-10.2, -61, -8), (10.1, -57, 70), (8.2, -53.2, 40), (9.8, -67.5, -20), (3.8, -51.2, 85)): put('Logs', x, y, 0, w, 0, random.uniform(1., 1.2))
+for x, y, w in ((-9.6, -66, 12), (-10.2, -61, -8), (10.1, -57, 70), (8.2, -53.2, 40), (9.8, -67.5, -20), (3.2, -51.6, 85), (-26.2, -66.0, 10), (-20.2, -65.4, -30)): put('Logs', x, y, 0, w, 0, random.uniform(1., 1.2))
 AX = [(-5.4, -55.2, 25), (5.9, -60.6, -40), (-3.4, -69.6, 100)]
 for x, y, w in AX: put('StumpC', x, y, 0, w); put('Axe', x, y, .62, w+random.uniform(-20, 20))
-for x, y in ((6.6, -69.4), (-7.6, -58.6), (1.8, -53.8), (-6.1, -121.6), (5.8, -133.2)): put(random.choice(('StumpA', 'StumpB')), x, y, 0, random.uniform(0, 360), random.gauss(0, 3), random.uniform(.9, 1.2))
+for x, y in ((17.0, -36.0), (6.5, -44.0), (15.2, -46.0), (-20.5, -58.4), (6.6, -69.4), (-7.6, -58.6), (1.8, -53.8), (-6.1, -121.6), (5.8, -133.2)): put(random.choice(('StumpA', 'StumpB')), x, y, 0, random.uniform(0, 360), random.gauss(0, 3), random.uniform(.9, 1.2))
+for x, y in ((-14.6, -59.6), (-14.6, -64.4), (7.4, -53.4), (2.2, -35.6)): put('Toro', x, y, -.03, random.uniform(0, 60), random.gauss(0, 4), .85)
+for i in range(13): x = -13.6-i*.98; [put(f'Slab{random.randrange(3)}', x+random.uniform(-.1, .1), -62+q*.42, -.03, random.gauss(0, 8), random.gauss(0, 2)) for q in (-1, 1) if random.random() > .12]
 marks = []
 for x, y in ends:      # 分かれ道の口。道の右わきに印の竹が立つ
     d = math.hypot(x, y+104); ux, uy = x/d, (y+104)/d; px, py = ux*8.7+uy*1.72, -104+uy*8.7-ux*1.72; w = math.degrees(math.atan2(-px, py+104)); marks.append((round(px, 2), round(py, 2), round(w, 1))); put('Pole', px, py, -.1, w)
     for j in range(6):      # 口から奥へ、欠けた石畳
         for s_ in (-.42, .42): i = random.randrange(3); random.random() > .15 and put(f'Slab{i}', ux*(7.6+j*.95)+uy*s_*1.05+random.uniform(-.08, .08), -104+uy*(7.6+j*.95)-ux*s_*1.05, -.03, math.degrees(math.atan2(uy, ux))+90+random.gauss(0, 7), random.gauss(0, 2))
     put('Toro', ux*9.1-uy*1.75, -104+uy*9.1+ux*1.75, -.03, random.uniform(0, 60), random.gauss(0, 4), .8)
-pts = []; n_ = 0
-while len(pts) < 600 and n_ < 60000:
-    n_ += 1; x, y = random.uniform(-26, 26), random.uniform(-171, -31); d = sd(x, y)
+pts = []; n_ = 0; hut = lambda x, y, m: abs(x+34) < 4.0+m and abs(y+62) < 5.0+m
+while len(pts) < 760 and n_ < 90000:
+    n_ += 1; x, y = (random.uniform(-26, 26), random.uniform(-171, -31)) if random.random() < .72 else (random.uniform(-50, -13), random.uniform(-82, -42)); d = sd(x, y)
+    if hut(x, y, 1.6): continue
+    if hut(x, y, 7) and d > 1.5: d = 1.2
     if d < .45 or d > 7.5 or random.random() > (1-d/9) or any((x-p)**2+(y-q)**2 < (.62 if d < 1.7 else 1.0 if d < 3 else 2.1) for p, q in pts) or any(math.hypot(x-a, y-b) < .5 for a, b, _ in marks): continue
     pts.append((x, y)); put(f'Bamboo{random.randrange(3)}', x, y, -.05, random.uniform(0, 360), random.gauss(0, 2.8), random.uniform(.8, 1.2))
 k = 0
 while k < 34:
-    x, y = random.uniform(-15, 15), random.uniform(-165, -35); d = sd(x, y)
-    if -.35 < d < .8: k += 1; put(random.choice(('RockA', 'RockB', 'RockB')), x, y, .02, random.uniform(0, 360), random.gauss(0, 8), random.uniform(.5, 1.2))
+    x, y = random.uniform(-26, 18), random.uniform(-165, -35); d = sd(x, y)
+    if -.35 < d < .8 and not hut(x, y, 1.5) and x > -29: k += 1; put(random.choice(('RockA', 'RockB', 'RockB')), x, y, .02, random.uniform(0, 360), random.gauss(0, 8), random.uniform(.5, 1.2))
 q = lambda l: '{ '+', '.join('{ '+', '.join(map(str, r))+' }' for r in l)+' }'
 open(f'{ROOT}/rbx/src/shared/Path.luau', 'w').write('-- tools/rbx_path.py が作る。部品, x, y(奥), z(高さ), 向き, 傾き, 大きさ（m・度）\nreturn { clear = %s,\ncorr = %s,\nforks = %s,\nmarks = %s,\nmesh = {\n' % (q(CLEAR), q(CORR), q(ends), q(marks))+''.join('%s = { %s },\n' % (o.name.split('__')[0], ', '.join([repr(o.name.split('__')[1]).replace(chr(39), chr(34))]+['%.4f' % q for q in (*BP[o.name][0], *BP[o.name][1])])) for o in new)+'}, list = {\n'+'\n'.join('{ "%s", %s },' % (l[0], ', '.join(map(str, l[1:]))) for l in L2)+'\n} }\n'); print('置いた数', len(L2), '竹', len(pts))
 if LOOK:

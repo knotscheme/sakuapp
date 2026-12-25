@@ -433,7 +433,31 @@ while T < start + LIMIT do
 			elseif step == "fork" then
 				local low = State:GetAttribute("Low"); if fork ~= (State:GetAttribute("Fork") or 0) .. "" .. low then fork = State:GetAttribute("Fork") .. "" .. low; pickN = (process.args[4] == "wrong" and wrongs < 2 or math.random() < 0.25) and low % 3 + 1 or low; if pickN ~= low then wrongs += 1 end end
 				goal = Path.forks[pickN]; if y < -112 then goal = { 0, -108 } elseif math.abs(x) < 1 and y < -105 then goal = { 0, -103.5 } end
-			elseif step == "yard" then goal = { 0, -62 } elseif step == "last" then goal = { 0, y < -62 and x ~= 0 and -61 or -20 } if math.abs(x) > 1.5 and y < -50 then goal = { 0, y } end end
+			elseif step == "yard" or step == "rain" then goal = { 0, -62 }
+			else -- 木こりの家 → 斧 → 風の空き地 → 名寄せ → 広場
+				local Room, Act = env.require(shared.Room), RS:FindFirstChild("Net"):FindFirstChild("Act")
+				local function to(gx, gy, what) goal = { gx, gy }; if (x - gx) ^ 2 + (y - gy) ^ 2 < 1.6 and T > nextAct then nextAct = T + 1; if what == "Q" then key("Q") elseif what then Act:FireServer("look", what) end end end
+				if step == "hut" then
+					local b = State:GetAttribute("Bowl")
+					if x > -13 and math.abs(y + 62) > 1 then goal = { math.max(x, -6), -62 } elseif x > -29 then goal = { -30, -62 }
+					elseif b == 0 then local gx, gy = Room.at(-1.2, -0.9); to(gx, gy, "bowl")
+					elseif b == 1 then -- 一度は間違えてみる
+						local i = log.seat and 1 or 5; local q = env.require(shared.House).seat[i]; local gx, gy = Room.at(i == 1 and 1.7 or 2.6, i == 1 and 2.4 or q[2])
+						if i == 1 and x > -34.5 then gx, gy = Room.at(1.9, 0.6) end
+						if (x - gx) ^ 2 + (y - gy) ^ 2 < 1.6 and T > nextAct + 2 and State:GetAttribute("Bowl") == 1 and i == 5 then log.seat = true end
+						to(gx, gy, "seat" .. i)
+						if i == 1 and x > -34.5 and (x - gx) ^ 2 + (y - gy) ^ 2 < 1 then goal = { -36.4, y } end
+					else local gx, gy = Room.at(1.05, 2.4); to(gx, gy, "deed") end
+				elseif step == "out" then local ix, iy = -(-34 - x), 0; goal = x < -30.5 and math.abs(y + 62) > 0.8 and { x < -33.4 and x + 1 or -31.5, x < -32.4 and y or -62 } or { 0, -62 }
+				elseif step == "axe" then local i = log.axe and 2 or 1; local q = Room.axes[i]; if (x - q[1]) ^ 2 + (y - q[2]) ^ 2 < 3 and i == 1 and T > nextAct then Act:FireServer("look", "axe1"); log.axe = true; nextAct = T + 1 else to(q[1] - 1, q[2], "axe" .. i) end
+				elseif step == "wind" then goal = y < -53 and { 5, -52.8 } or { 12, -40 }
+				elseif step == "name" then goal = { 12, -41 }
+					local N = env.require(clientDir.Note)
+					if T > nextAct then nextAct = T + 1.2
+						if not log.name then log.name = 0; key("Q"); log.nopen = env.require(clientDir.Hud).note
+						elseif log.name == 0 then for _, v in { 1, 3, 1, 4 } do key(({ "One", "Two", "Three", "Four" })[v]) end; log.name = 1 -- 欄 1 → 正 → 欄 2 が自動で開く
+						else for i, q in env.require(shared.Room).note do local _ = i; _ = q end; Act:FireServer("name", log.name == 1 and { 3, 1, 4 } or { 3, 2, 4 }); log.name += 1 end end
+				elseif step == "last" then goal = y < -34 and x > 2 and { 1, -33.4 } or { 0, -20 } end end
 			if goal then local w = V.new(-goal[1] * C.M - r.Position.X, 0, goal[2] * C.M - r.Position.Z); if w.Magnitude > 0.5 then dir_ = w.Unit end end
 			if player:GetAttribute("Down") then dir_ = V.zero; if not wasDown then wasDown = true; downs += 1 end else wasDown = false end
 		elseif ph == "wait" or ph == "intro" then dir_ = r.Position.Z < -12 * C.M and V.new(0, 0, 1) or V.zero

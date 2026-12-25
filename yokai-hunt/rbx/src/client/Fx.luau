@@ -194,6 +194,11 @@ function Fx.trail(len: number, color: Color3, life: number): any
 	t.Parent = p
 	return { part = p, a = a, b = b, trail = t }
 end
+function Fx.edge(t: any, a: Vector3, b: Vector3, on: boolean) -- 軌跡を、刃の根元と先へ合わせる
+	t.part.CFrame = CFrame.new(a)
+	t.b.Position = b - a
+	t.trail.Enabled = on
+end
 -- 一枚の絵を、その場にかざす
 local QUAD = { burst = Vector2.new(0, 0), ring = Vector2.new(512, 0), splat = Vector2.new(0, 512), glint = Vector2.new(512, 512) }
 local function board(p: Vector3, size: number, life: number, bright: number, top: boolean?): BillboardGui
@@ -370,6 +375,15 @@ function Fx.aura(host: BasePart, color: Color3?, deep: Color3?): ParticleEmitter
 	e.Size, e.Transparency = seq(0, 2, 1, 4.5), seq(0, 1, 0.2, 0.6, 1, 0.9)
 	e.Parent = host
 	return e
+end
+-- 舞い上がる火の粉。host の広さから湧く
+function Fx.embers(host: BasePart, color: Color3, rate: number): ParticleEmitter
+	local s = Instance.new("ParticleEmitter")
+	s.Texture, s.Rate, s.Lifetime, s.Speed, s.SpreadAngle = SPARK, rate, NumberRange.new(0.8, 1.8), NumberRange.new(3, 9), Vector2.new(35, 35)
+	s.Color, s.LightEmission, s.LightInfluence, s.Brightness = ColorSequence.new(color), 1, 0, 3
+	s.Size, s.Acceleration, s.Drag, s.Orientation = seq(0, 0.45, 1, 0), Vector3.new(0, 5, 0), 1, Enum.ParticleOrientation.VelocityParallel
+	s.Parent = host
+	return s
 end
 -- 妖怪の最期：青い炎に包まれ、足元から燃えて消える。points: 炎の立つ所を返す
 function Fx.burn(model: Instance, points: () -> { Vector3 }, size: number, sec: number)

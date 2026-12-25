@@ -217,6 +217,15 @@
    }
   },
   {
+   "name": "straw",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139821270812339",
+    "NormalMap": "rbxassetid://79950192564097",
+    "RoughnessMap": "rbxassetid://96773906640316"
+   }
+  },
+  {
    "name": "sw_honeshigure",
    "className": "SurfaceAppearance",
    "properties": {

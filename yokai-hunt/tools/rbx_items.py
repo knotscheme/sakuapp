@@ -8,4 +8,4 @@ for i in range(15):
     if i == 7: k = cv2.morphologyEx(k, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))      # 暗い布は、穴を埋める
     m = cv2.GaussianBlur(k.astype(np.float32), (0, 0), 2.2); m = np.clip(m*2.2-.25, 0, 1); dark = cv2.GaussianBlur(np.clip((bg.mean()-a.mean(2))*7, 0, 1), (0, 0), 1.5); al = np.maximum(m, dark*.8)*edge; out[r*C:(r+1)*C, c*C:(c+1)*C, :3] = np.clip(a*1.12, 0, 1); out[r*C:(r+1)*C, c*C:(c+1)*C, 3] = al
 cv2.imwrite(f'{O}/items.png', (np.clip(out, 0, 1)*255).astype(np.uint8))
-for n in ('forge', 'room', 'shrine'): a = cv2.imread(f'{R}/art/raw/ui_{n}.jpg'); cv2.imwrite(f'{O}/bg_{n}.png', cv2.resize(a, (1024, 576), interpolation=cv2.INTER_AREA))
+for n in ('forge', 'room', 'shrine', 'note'): a = cv2.imread(f'{R}/art/raw/ui_{n}.jpg'); cv2.imwrite(f'{O}/bg_{n}.png', cv2.resize(a, (1024, 576), interpolation=cv2.INTER_AREA))

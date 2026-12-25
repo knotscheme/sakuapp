@@ -51,13 +51,14 @@ local brush = pic(SLASH, 0, 0, 1024, 340, { Position = UDim2.fromScale(0.5, 0.56
 local line = pic(SLASH, 0, 340, 1024, 340, { Position = UDim2.fromScale(0.5, 0.56), Size = UDim2.fromScale(1.35, 0.8), Rotation = -24, ImageTransparency = 1, ZIndex = 3 })
 local sweep = {}
 for i, o in { brush, line } do sweep[i] = make("UIGradient", { Transparency = NumberSequence.new(1) }, o) end
-function Cut.play(a: string, b: string, color: Color3, hold: number)
+function Cut.play(a: string, b: string, color: Color3, hold: number, turn: number?)
 	id += 1
 	local my = id
 	A:set(tall(a)); B:set(tall(b)); B:color(color)
 	A:show(0); B:show(0)
 	blot.Size, blot.ImageTransparency = UDim2.fromOffset(px(260), px(260)), 0.05
 	brush.ImageColor3, line.ImageColor3 = Color3.fromRGB(6, 5, 7), color
+	brush.Rotation, line.Rotation = turn or -24, turn or -24 -- 刀ごとの、振る向き
 	brush.ImageTransparency, line.ImageTransparency = 0.05, 0.1
 	Tween:Create(blot, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(px(640), px(640)) }):Play()
 	for _, f in bars do Tween:Create(f, TweenInfo.new(0.12), { Size = UDim2.fromScale(1, 0.1) }):Play() end

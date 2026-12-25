@@ -2,8 +2,9 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
+local Rules = require(Shared.Rules)
 local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
-local Swords = require(Shared.Swords)
+local Swords, House, Room = require(Shared.Swords), require(Shared.House), require(Shared.Room)
 local M = C.M
 local World = {}
 
@@ -84,8 +85,8 @@ function World.build(mode: string)
 	local kit: { [string]: MeshPart } = {}
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
-	if town then for k, v in V.mesh do mesh[k] = v end end
-	for _, name in town and { "arena", "path", "village" } or { "arena", "path" } do
+	if town then for k, v in V.mesh do mesh[k] = v end else for k, v in House.mesh do mesh[k] = v end end
+	for _, name in town and { "arena", "path", "village" } or { "arena", "path", "house" } do
 		local arena = load(Assets.models[name], name)
 		if not arena then continue end
 		for _, p in arena:GetDescendants() do
@@ -95,7 +96,7 @@ function World.build(mode: string)
 					skin(p, mesh[n][1])
 					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Lamp")
+					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
 					kit[n] = p
 				end
@@ -104,7 +105,7 @@ function World.build(mode: string)
 	end
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS
@@ -115,7 +116,11 @@ function World.build(mode: string)
 	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
 	-- 前後は Roblox が読み込む時に合わせている（部品の Position が (-x, z, y) と一致する）。ここで回すと裏返しになる
 	local list = town and V.list or table.clone(A.list) :: any
-	if not town then for _, l in Path.list do table.insert(list, l) end; for _, l in require(Shared.Trace).put do table.insert(list, l) end end
+	if not town then
+		for i = #list, 1, -1 do local l = list[i]; if string.find(l[1], "^Bamboo") and l[3] < -17 and Rules.edge(Path, l[2], l[3]) < 0.4 then table.remove(list, i) end end -- 広場の竹が、手前の空き地にかからないように
+		for _, n in House.set do table.insert(list, { n, Room.x, Room.y, 0, Room.yaw, 0, 1 }) end
+		for _, l in Path.list do table.insert(list, l) end; for _, l in require(Shared.Trace).put do table.insert(list, l) end
+	end
 	for _, l in list do
 		local cf = CFrame.new(at(l[2], l[3], l[4])) * CFrame.Angles(0, math.rad(l[5]), 0) * CFrame.Angles(-math.rad(l[6]), 0, 0)
 		for _, n in town and (V.set :: any)[l[1]] or { l[1], pair[l[1]] } do
@@ -146,6 +151,28 @@ function World.build(mode: string)
 		return
 	end
 	block(map, CFrame.new(at(0, -112, 0)) - Vector3.new(0, 2, 0), Vector3.new(230, 4, 130 * M), "Floor")
+	block(map, CFrame.new(at(-34, -62, 0)) - Vector3.new(0, 2.02, 0), Vector3.new(60 * M, 4, 50 * M), "Floor")
+	-- 木こりの家：壁・床・屋根。中を歩ける
+	do
+		local base = CFrame.new(at(Room.x, Room.y, 0)) * CFrame.Angles(0, math.rad(Room.yaw), 0)
+		local function b(x: number, y: number, z: number, sx: number, sy: number, sz: number, name: string, tilt: CFrame?)
+			block(map, base * CFrame.new(at(x, y, z)) * (tilt or CFrame.identity), Vector3.new(sx, sz, sy) * M, name)
+		end
+		local w, d, h, fl, e = House.w, House.d, House.h, House.floor, House.edge
+		b(0, d / 2, h / 2, w, 0.2, h, "House")
+		for _, q in { -1, 1 } do
+			b(q * w / 2, 0, h / 2 + 0.8, 0.2, d, h + 1.6, "House")
+			b(q * (w / 4 + 0.6), -d / 2, h / 2, w / 2 - 1.2, 0.2, h, "House")
+			b(0, q * 2.35, h / 2 + 3.2, w, 5.9, 0.15, "House", CFrame.Angles(q * 0.575, 0, 0))
+		end
+		b(0, -d / 2, 2.7, 2.6, 0.2, 0.7, "House")
+		b(0, (e + d / 2) / 2, fl / 2, w, d / 2 - e, fl, "Floor")
+		b(0, e - 0.35, fl / 2 - 0.06, w, 0.85, 0.1, "Floor", CFrame.Angles(math.atan(fl / 0.7), 0, 0)) -- 上がり口。見えない坂で、つまずかずに上がる
+		b(House.hearth[1], House.hearth[2], fl + 0.3, 1.5, 1.5, 0.6, "Block")
+		b(House.post[1], House.post[2], h / 2, 0.42, 0.42, h, "Block")
+		b(-3.7, -3.3, 0.5, 2.2, 1.1, 1, "Block")
+		b(3.9, -3.4, 0.5, 1.2, 0.9, 1, "Block")
+	end
 	local h, s = A.house, A.stump
 	block(map, CFrame.new(at(h[1], h[2], 0)) * CFrame.Angles(0, math.rad(h[3]), 0) * CFrame.new(0, 5, 0), Vector3.new(5.6, 0, 3.7) * M + Vector3.new(0, 14, 0), "House")
 	for i = 0, 5 do block(map, CFrame.new(at(s[1], s[2], 0)) * CFrame.Angles(0, i * math.pi / 6, 0) * CFrame.new(0, 0.9, 0), Vector3.new(3.1 * M, 1.9, 0.85 * M), "Stump") end
@@ -194,8 +221,8 @@ function World.build(mode: string)
 	World.marks(function() return "none" end)
 	-- 先へ進めない時に、道をふさぐ濃い霧
 	local mist: any = {}
-	for k, y in C.path.gates do
-		local p = block(map, CFrame.new(at(0, y + 0.8, 1.6)), Vector3.new(5.6, 3.2, 0.4) * M, "Mist")
+	for k, g in C.path.gates do
+		local p = block(map, CFrame.new(at(g.x, g.y, 1.6)) * CFrame.Angles(0, math.rad(g.yaw), 0), Vector3.new(5.6, 3.2, 0.4) * M, "Mist")
 		p.CanCollide, p.CanQuery = false, false
 		local e = Instance.new("ParticleEmitter")
 		e.Texture, e.Rate, e.Lifetime, e.Speed, e.Enabled = "rbxasset://textures/particles/smoke_main.dds", 16, NumberRange.new(2, 4), NumberRange.new(0.2, 1), false
@@ -204,7 +231,7 @@ function World.build(mode: string)
 		e.Parent = p
 		mist[k] = e
 	end
-	function World.gate(step: string) for k, e in mist do e.Enabled = k == step end end
+	function World.gate(step: string) for k, e in mist do e.Enabled = C.path.gates[k].on[step] == true end end
 	map:SetAttribute("N", #map:GetDescendants())
 	map.Parent = workspace
 end

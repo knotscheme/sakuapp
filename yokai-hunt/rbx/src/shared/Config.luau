@@ -5,9 +5,22 @@ C.M = 3.2 -- 1m = 3.2 stud
 C.entry = { x = 0, y = -24 } -- 主人公が現れる所（鳥居の手前）
 C.bossHome = { x = 0, y = 7 }
 C.path = {
-	start = { 0, -160 }, trace = { 0, -136 }, glade = { 0, -111 }, fork = { 0, -111 }, yard = { 0, -78 }, last = { 0, -47 }, -- 倒れた時に戻る所
-	waves = { glade = { { "katashiro", "katashiro", "katashiro" }, { "katashiro", "katashiro", "katashiro", "katashiro" } }, yard = { { "gaki", "gaki", "gaki" }, { "karakasa", "gaki", "karakasa", "gaki" }, { "kamaitachi" } } },
-	gates = { trace = -119.5, yard = -49.5 }, forks = 3, calm = 40,
+	-- 倒れた時に戻る所
+	start = { 0, -160 }, trace = { 0, -136 }, glade = { 0, -111 }, fork = { 0, -111 }, yard = { 0, -78 }, hut = { -16, -62 }, out = { -17, -62 }, rain = { 0, -71 }, axe = { 0, -71 }, wind = { 3.5, -54 }, name = { 12, -43 }, last = { 10, -39 },
+	waves = {
+		glade = { { "katashiro", "katashiro", "katashiro" }, { "katashiro", "katashiro", "katashiro", "katashiro" } },
+		yard = { { "gaki", "gaki", "gaki" }, { "gaki", "gaki", "gaki", "gaki" } },
+		rain = { { "karakasa", "karakasa" }, { "karakasa", "gaki", "karakasa" } },
+		wind = { { "kamaitachi" } },
+	},
+	-- 先へ進めない所。その段階の間、霧が道をふさぐ。ax の向きに lim を越えられない（from より奥にいる時だけ効く）
+	gates = {
+		{ x = 0, y = -118.7, yaw = 0, on = { trace = true }, ax = "y+", lim = -119.5 },
+		{ x = 6, y = -50.6, yaw = -29, on = { yard = true, hut = true, out = true, rain = true, axe = true }, ax = "y+", lim = -51 },
+		{ x = -13.4, y = -62, yaw = 90, on = { yard = true, rain = true }, ax = "x-", lim = -12.4 },
+		{ x = 3.4, y = -35, yaw = 60, on = { wind = true, name = true }, ax = "x-", lim = 4.6, from = -46 },
+	},
+	forks = 3, calm = 40, door = { 0, -33 },
 }
 C.gate = -14.5 -- ここを越えたら戦い開始
 C.radius = 16.0
@@ -30,14 +43,14 @@ C.ougi = { reach = 9, of = {
 	tsujikaze = { name = "薬忘れ", at = { 0.35, 0.65, 0.95, 1.85, 1.90, 1.95, 2.00, 2.05, 2.15 }, dmg = 49, last = 322, free = 2.8 },
 	yakusoku = { name = "遠い約束", at = { 0.55, 1.25, 2.25 }, dmg = 140, last = 360, free = 3.1 },
 } }
--- 無双の間の、刀ごとの性質。heal: 斬るたびに戻る体力, rain: 遅れて降る骨の割合, wind: 太刀ごとの風の刃, quake: 締めの太刀の地割れ
+-- 無双の間の、刀ごとの性質。hand: 一緒に戦う妖怪の一撃 { 傷, 届き(m), 太刀を出してから当たるまでの秒 }。heal: 斬るたびに戻る体力, rain: 遅れて降る骨の割合, wind: 太刀ごとの風の刃, quake: 締めの太刀の地割れ
 C.musou.of = {
-	mumei = { name = "無明", sec = 11, dmg = 1.35, speed = 1.3 },
-	shiranagashi = { name = "雛流し", sec = 12, dmg = 1.15, speed = 1.55 },
-	uemura = { name = "餓え", sec = 11, dmg = 1.3, speed = 1.25, heal = 2 },
+	mumei = { name = "無明", sec = 11, dmg = 1.2, speed = 1.3, hand = { 16, 3.6, 0.34 } },
+	shiranagashi = { name = "雛流し", sec = 12, dmg = 1.05, speed = 1.55, hand = { 13, 4.5, 0.30 } },
+	uemura = { name = "餓え", sec = 11, dmg = 1.15, speed = 1.25, heal = 2, hand = { 18, 4.8, 0.34 } },
 	honeshigure = { name = "本降り", sec = 11, dmg = 1.2, speed = 1.15, rain = 0.4 },
 	tsujikaze = { name = "三番風", sec = 11, dmg = 1.15, speed = 1.4, wind = 18 },
-	yakusoku = { name = "鬼の腕", sec = 10, dmg = 1.6, speed = 1.1, quake = 60 },
+	yakusoku = { name = "鬼の腕", sec = 10, dmg = 1.35, speed = 1.1, quake = 60, hand = { 48, 6, 0.40 } },
 } :: { [string]: any }
 
 -- from〜to: 刃が当たる時刻。cancel: 次の太刀へ。free: 動ける。jinki: 気の溜まり

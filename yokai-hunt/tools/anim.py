@@ -177,8 +177,13 @@ class Rig:
     def push(s, p):
         """手が胴に埋まらず、両手が届く所へ、柄を動かす"""
         C, U, H = s.base(p); G, d = A(p['grip'], float), nz(A(p['dir'], float)); two = p['two'] > .5; mk = 'L' if s.side > 0 else 'R'; ok = 'R' if mk == 'L' else 'L'; up = (C-H)/np.linalg.norm(C-H); F = p['Rc']
+        hc = C+p['Rc'] @ (s.j['Neck']-s.j['Chest'])+p['Rn'] @ (s.j['Head']-s.j['Neck'])+p['Rk'] @ (A([0, 0, 824.])-s.j['Head']) if mk == 'R' and p.get('pin', 0) < .5 else None; hr = A([75., 96., 106.]); ts = np.linspace(-s.gap-34, s.wlen, 44)      # 頭。刀の線がここを通らないように
         for it in range(6):
             G0 = G
+            for _ in range(12 if hc is not None else 0):
+                l = (G+d*ts[:, None]-hc) @ p['Rk']/hr; m = np.linalg.norm(l, axis=1); i = m.argmin()
+                if m[i] >= 1: break
+                o = l[i]*hr+A([0, -14., 10.]); o = p['Rk'] @ o; o = nz(o-d*(o@d)); G = G+o*max((1-m[i])*70, 2.)
             for _ in range(8):
                 mv = np.zeros(3)
                 for q in ([G, G-d*s.gap, G-d*(s.gap+30)] if two else [G]):

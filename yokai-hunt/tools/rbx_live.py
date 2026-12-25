@@ -6,7 +6,7 @@ if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).m
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
-src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Zoom', 'Zoom'), ('Movie', 'Movie'), ('Book', 'Book'), ('Gear', 'Gear'), ('Name', 'Name'), ('Styles', 'Styles'), ('Cut', 'Cut'), ('Result', 'Result')))+'local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Zoom', 'Zoom'), ('Movie', 'Movie'), ('Book', 'Book'), ('Gear', 'Gear'), ('Name', 'Name'), ('Styles', 'Styles'), ('Cut', 'Cut'), ('Result', 'Result'), ('Note', 'Note'), ('Spirit', 'Spirit')))+'local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -61,6 +61,7 @@ local C, Rules = require(RS.Shared.Config), require(RS.Shared.Rules)
 local State = RS:FindFirstChild("State")
 local phases, last, dt, cost, frames, worst, nextA, hits = {}, os.clock(), 1 / 60, 0, 0, 0, 0, 0
 local Js = G:GetService("HttpService")
+local nextR, wrongSeat, nameN = 0, true, 0
 local clips, acts, steps_, kinds, skipped, nextL = {}, {}, {}, {}, false, 0
 local function at(x, z, y) return Vector3.new(-x * C.M, y, z * C.M) end
 me:GetAttributeChangedSignal("Clip"):Connect(function() local k = string.match(me:GetAttribute("Clip") or "", "^[^|]+") if k then acts[k] = (acts[k] or 0) + 1 end end)
@@ -102,7 +103,18 @@ while not TOWN and os.clock() - t0 < 75 do
 				elseif step == "start" and not SKIP then goal = at(0, -130, y)
 				elseif step == "trace" then goal = at(0, -126, y) for i, q in require(RS.Shared.Trace).list do if not string.find(State:GetAttribute("Traces"), tostring(i)) then goal = at(q.x, q.y, y) if (goal - r.Position).Magnitude < 3 then cache.Hud.press.look(true) end break end end
 				elseif step == "fork" then local f = Path.forks[State:GetAttribute("Low")] goal = r.Position.Z < -106 * C.M and at(0, -104, y) or at(f[1], f[2], y)
-				elseif step == "yard" then goal = at(0, -62, y) elseif step == "last" then goal = math.abs(r.Position.X) > 5 and at(0, -60, y) or at(0, -25, y) end
+				elseif step == "yard" or step == "rain" then goal = at(0, -62, y)
+				else local Room, House = require(RS.Shared.Room), require(RS.Shared.House) local px, py = -r.Position.X / C.M, r.Position.Z / C.M
+					local function to(gx, gy, what) goal = at(gx, gy, y) if (goal - r.Position).Magnitude < 3 and n > nextR then nextR = n + 1.2 rems[1]:FireServer("look", what) end end
+					if step == "hut" then local b = State:GetAttribute("Bowl")
+						if px > -13 and math.abs(py + 62) > 1 then goal = at(math.max(px, -6), -62, y) elseif px > -31 then goal = at(-32, -62, y)
+						elseif b == 0 then local a, c = Room.at(-1.6, -0.9) to(a, c, "bowl") elseif b == 1 then local q = House.seat[wrongSeat and 5 or 1] local a, c = Room.at(q[1], q[2]) if (at(a, c, y) - r.Position).Magnitude < 3 and n > nextR then local w = wrongSeat to(a, c, w and "seat5" or "seat1") wrongSeat = false else goal = at(a, c, y) end
+						else local a, c = Room.at(1.05, 2.4) to(a, c, "deed") end
+					elseif step == "out" then goal = px < -30 and math.abs(py + 62) > 0.8 and at(-32, -62, y) or at(0, -62, y) if px < -30 and math.abs(py + 62) > 0.8 and math.abs(px + 32) < 0.5 then goal = at(-31.9, -62, y) end
+					elseif step == "axe" then local q = Room.axes[2] to(q[1] - 1, q[2], "axe2")
+					elseif step == "wind" then goal = py < -53.5 and at(5, -53, y) or at(12, -40, y)
+					elseif step == "name" then goal = at(12, -41, y) if n > nextR then nextR = n + 1.5 nameN += 1 if nameN == 1 then cache.Note.open() elseif nameN == 2 then cache.Note.pick(1) cache.Note.pick(3) cache.Note.pick(1) cache.Note.pick(4) say("帳面", cache.Hud.note) elseif nameN == 3 then cache.Note.send() elseif nameN == 4 then cache.Note.pick(2) cache.Note.pick(2) else cache.Note.send() end end
+					elseif step == "last" then goal = py < -34 and px > 2 and at(1, -33.4, y) or at(0, -25, y) end end
 				if not SKIP and n > nextL then nextL = n + 1 local h = cache.Hud if h and h.press.look then h.press.look(true) end end
 			end
 			if goal and (goal - r.Position).Magnitude > 0.1 then r.CFrame += (goal - r.Position).Unit * math.min((ph == "path" and 26 or 12) * dt, (goal - r.Position).Magnitude) end

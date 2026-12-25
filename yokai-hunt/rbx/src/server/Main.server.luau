@@ -536,6 +536,9 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	h.used = {}
 	local blade = Forge.of(p).blade
 	local hot = now < h.musou and way(p) or {}
+	if hot.hand and move then -- 背後の妖怪が、続けて打つ。避けや見切りに移っても、もう振り下ろしている
+		task.delay(hot.hand[3], function() if hunters[p] == h and not h.down then sweep(p, "hand", hot.hand[1], hot.hand[2], 0.35) end end)
+	end
 	if blade == "tsujikaze" and move and (move.last or hot.wind) then
 		task.delay(move.last and 0.5 or 0.24, function() if hunters[p] == h and h.act == name and h.actAt == now then Fx:FireAllClients("wind", p, move.last and 3 or 1); sweep(p, "wind", move.last and 46 or hot.wind, 5.5, 0.55) end end)
 	elseif hot.quake and move and move.last then
@@ -726,6 +729,16 @@ Act.OnServerEvent:Connect(function(p, name)
 	Travel.home({ p })
 end)
 
+-- 名寄せの答え合わせ。何か所合っているかだけを、答えた本人へ返す
+local asked: { [Player]: number } = {}
+Act.OnServerEvent:Connect(function(p, name, list)
+	if name ~= "name" or not hunters[p] or State:GetAttribute("Phase") ~= "path" or clock() - (asked[p] or 0) < 0.8 then return end
+	asked[p] = clock()
+	local n = Chapter.name(list)
+	if n >= 3 then Fx:FireAllClients("named", p) elseif n >= 0 then Fx:FireClient(p, "count", n) end
+end)
+Players.PlayerRemoving:Connect(function(p) asked[p] = nil end)
+
 -- 道端の物：地蔵で休む、道しるべで広場へ（試し遊び用の近道）
 Act.OnServerEvent:Connect(function(p, name, what)
 	local h, r = hunters[p], rootOf(p)
@@ -735,7 +748,7 @@ Act.OnServerEvent:Connect(function(p, name, what)
 		show(p, h)
 	elseif typeof(what) == "string" and what ~= "skip" and what ~= "jizo" then
 		Chapter.look(what, -r.Position.X / M, r.Position.Z / M)
-	elseif what == "skip" and Chapter.step == "start" then
+	elseif what == "skip" and Chapter.step == "start" then -- 名寄せは済んだ事にする
 		setPhase("wait")
 	end
 end)
