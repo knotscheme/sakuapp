@@ -50,7 +50,7 @@ function World.build()
 			for _, p in m:GetDescendants() do
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
-					skin(p, n .. (string.find(p.Name, "^Hand") and "_hand" or (string.find(p.Name, "^Weapon") or string.find(p.Name, "^Saya")) and "_weapon" or ""))
+					skin(p, n .. (string.find(p.Name, "^M_Hand") and "_hand" or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and "_weapon" or ""))
 				end
 			end
 			m.Parent = models

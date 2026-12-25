@@ -157,7 +157,7 @@ local function rig(n: string): any
 	part._cf = CF.new(3, 5, -2) * CF.Angles(0, n == "oni" and 0 or math.pi, 0)
 	local function add(b, parent) local o = new("Bone"); o.Name = b.name; o.CFrame = CF.new(b.p[1] * k, b.p[2] * k, b.p[3] * k, b.q[1], b.q[2], b.q[3], b.q[4]); o.Parent = parent; for _, c in b.c do add(c, o) end end
 	for _, b in serde.decode("json", fs.readFile("tests/bones_" .. n .. ".json")) do add(b, part) end
-	for _, q in { "Upper", "HornL" } do local p = new("MeshPart"); p.Name = q; p._cf = part._cf; p.Parent = m end
+	for _, q in { "M_Upper", "M_HornL" } do local p = new("MeshPart"); p.Name = q; p._cf = part._cf; p.Parent = m end
 	return m
 end
 local heroRig, oniRig = rig("hero"), rig("oni")

@@ -53,6 +53,9 @@ for o in body+ws:
 bpy.ops.object.select_all(action='DESELECT')
 for o in body+ws+[arm]: o.select_set(True)
 print(who, [(o.name, len(o.data.polygons)) for o in body+ws], cell)
+# 骨と同じ名前の形は、Roblox が読み込む時に骨と1つにまとめて壊すので、必ず名前を変える
+for o in list(bpy.data.objects):
+    if o.type == 'MESH': o.name = o.data.name = 'M_'+o.name
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/{who}.glb', use_selection=True, export_skins=True, export_animations=False)
 for k, s in (('color', 'jpg'), ('normal', 'png'), ('rough', 'jpg')):
     im = cv2.imread(f'{ROOT}/art/tex/{who}_{k}.{s}'); cv2.imwrite(f'{OUT}/{who}_{k}.png' if k != 'color' else f'{OUT}/{who}_{k}.jpg', cv2.resize(im, (1024, 1024) if k == 'rough' else im.shape[1::-1], interpolation=cv2.INTER_AREA))

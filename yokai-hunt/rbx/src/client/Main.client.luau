@@ -315,7 +315,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "horn" then
 		Fx.sound("break", a, 1, 0.8); Fx.sparks(a, 1.5); Fx.rocks(a, 3, 0.4); Fx.hit(1)
 		Hud.tip("角を断った")
-		for _, n2 in { "HornL" } do local h = oni.model:FindFirstChild(n2, true); if h then h.Transparency = 1; for _, o in h:GetChildren() do if o:IsA("SurfaceAppearance") then o:Destroy() end end end end
+		for _, n2 in { "M_HornL" } do local h = oni.model:FindFirstChild(n2, true); if h then h.Transparency = 1; for _, o in h:GetChildren() do if o:IsA("SurfaceAppearance") then o:Destroy() end end end end
 	elseif k == "crash" then Fx.sound("slam", a, 0.9, 1.15); Fx.dust(a, 1.6); Fx.rocks(a, 7, 0.8); Fx.hit(1.2); Hud.tip("切り株に激突した。いまだ")
 	elseif k == "purgeCut" then Fx.sound("cut_heavy", bossCF.Position, 0.7)
 	elseif k == "purged" then
