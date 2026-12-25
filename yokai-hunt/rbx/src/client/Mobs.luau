@@ -49,7 +49,6 @@ function Mobs.update(State: Instance, now: number, dt: number)
 	end
 	for o, m in Mobs.list do
 		if o.Parent ~= State then
-			if m.alive == false then Fx.papers(m.cf.Position, m.def.big and 40 or 7); Fx.dust(m.cf.Position, m.def.big and 1.4 or 0.6) end
 			drop(m)
 			continue
 		end
@@ -73,7 +72,11 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			m.fill.Size = UDim2.fromScale(math.clamp(hp / m.o:GetAttribute("Max"), 0, 1), 1)
 			m.bar.Enabled = not m.def.big and hp > 0
 		end
-		if m.alive and o:GetAttribute("Dead") then m.alive = false; m.bar.Enabled = false end
+		if m.alive and o:GetAttribute("Dead") then 
+			m.alive = false; m.bar.Enabled = false
+			local low = m.kind == "karakasa" and "Foot" or "Hips"
+			Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, m.def.big and 1.6 or 0.9, m.def.big and 3.3 or 2.2)
+		end
 		local a = m.plan.attack and m.def.attacks[m.plan.attack]
 		if a then for i, h in a.hits do if e > h.from - 0.05 and not m.cues[i] then m.cues[i] = true; Fx.sound(m.def.big and "swing_heavy" or "swing", m.spot, 0.55, m.def.big and 1.25 or 0.85) end end end
 	end

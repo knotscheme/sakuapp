@@ -18,7 +18,7 @@ def tile(a):
         a = np.moveaxis(a, ax, 0); t = np.linspace(0, 1, m)[:, None, None]; n = len(a)-m; o = a[:n].copy(); o[:m] = a[:m]*t+a[n:]*(1-t); a = np.moveaxis(o, 0, ax)
     return cv2.resize(a, (S, S))
 raw = lambda n: tile(cv2.imread(f'{RAW}/tex_{n}.jpg')); nz = lambda sx, sy=None: (lambda q: q/q.std())(sum(cv2.GaussianBlur(np.pad(rng.normal(0, 1, (S, S)).astype(np.float32), 128, mode='wrap'), (0, 0), sx, sigmaY=sy or sx)[128:-128, 128:-128] for _ in (0,)))
-save('ground', raw('ground')*.80, .72, 7); save('stone', raw('stone')*.85, .68, 7); save('torii', raw('torii')*.95, .8, 6); b = raw('bamboo'); save('bamboo', b*np.array([.62, .74, .66]), .5, 3)
+save('ground', raw('ground')*.80, .97, 6); save('stone', raw('stone')*.85, .88, 6); save('torii', raw('torii')*.95, .8, 6); b = raw('bamboo'); save('bamboo', b*np.array([.62, .74, .66]), .5, 3)
 wood = cv2.resize(cv2.cvtColor(cv2.cvtColor(np.clip(raw('torii'), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR), (S, S))*np.array([.55, .64, .70])*.8; save('plank', wood, .82, 8)
 st = nz(1.2, 40)*.6+nz(2.6, 90)*.5+nz(30)*.35; save('thatch', (np.array([66, 88, 102])*(1+.26*st)[..., None]), .92, 9)
 bk = nz(5, 44)+.7*nz(13, 90)+.35*nz(2, 6); ms = np.clip(nz(46)-.6, 0, 1)[..., None]; save('bark', np.clip(np.array([48, 60, 70])*(1+.38*bk)[..., None], 8, 255)*(1-ms*.7)+np.array([34, 78, 66])*(1+.3*nz(2))[..., None]*ms*.7, .9, 11)
@@ -27,7 +27,7 @@ c = np.array([92, 124, 148])*(.62+.30*rg**2+cut)[..., None]*(1-.75*ck)[..., None
 def alpha(n):
     im = cv2.imread(f'{RAW}/{n}.jpg').astype(np.float32); k = (np.minimum(im[..., 0], im[..., 2])-im[..., 1])/255; al = np.clip(1-(k-.10)/.22, 0, 1); im = np.where(k[..., None] > .06, np.minimum(im, im[..., 1:2]+26), im)
     ii = cv2.distanceTransformWithLabels((al < .9).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]; lut = np.zeros((ii.max()+1, 3), np.float32); lut[ii[al >= .9]] = im[al >= .9]; im = lut[ii]; return cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255
-c, al = alpha('cut_leaves'); save('leaves', c*.72, .6, 3, al); c, al = alpha('cut_hitogata'); save('hito', c*.85, .9, 3, al)
+c, al = alpha('cut_leaves'); save('leaves', c*.72, .82, 3, al); c, al = alpha('cut_hitogata'); save('hito', c*.85, .9, 3, al)
 
 mats = {}
 def M(n):

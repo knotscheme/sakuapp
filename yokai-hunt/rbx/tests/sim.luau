@@ -102,6 +102,9 @@ local game = { IsLoaded = function() return T > 1002 end, Loaded = { Wait = func
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
+local vault = {} -- 記録の代役
+rawset(game, "BindToClose", function() end)
+rawset(game:GetService("DataStoreService"), "GetDataStore", function() return { GetAsync = function(_, k) return vault[k] end, UpdateAsync = function(_, k, f) vault[k] = f(vault[k]) end } end)
 local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
 rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, t = T }) end)
 if not VILLAGE then block = 1e9 end
@@ -192,9 +195,9 @@ local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
-local function click(b) for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
+local function click(b) if process.args[5] == "touch" then local H = env.require(clientDir.Hud); local n = b == 1 and "attack" or "heavy"; H.press[n](true); H.press[n](false) return end; for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local holding = 0
-local function hold(sec) if T < holding then return end; holding = T + sec + 0.1; local i = { KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType.MouseButton1 }; uis.InputBegan.fire(i, false); task_.delay(sec, function() uis.InputEnded.fire(i, false) end) end
+local function hold(sec) if T < holding then return end; holding = T + sec + 0.1; local i = { KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType.MouseButton1 }; if process.args[5] == "touch" then local H = env.require(clientDir.Hud); H.press.attack(true); task_.delay(sec, function() H.press.attack(false) end) return end; uis.InputBegan.fire(i, false); task_.delay(sec, function() uis.InputEnded.fire(i, false) end) end
 local lvs = {}
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c, d, n) if k == "cut" and b == "heavy" and n then lvs[n] = (lvs[n] or 0) + 1 end end)
 local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, nil, nil, 0
@@ -268,8 +271,24 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local G = env.require(shared.Glyph).m.map; local miss = {}
 	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
 	ok("字がすべて焼いてある", next(miss) == nil, next(miss) or "")
+	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
+		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
+		key("B"); ok("図鑑が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2); key("Two"); key("B"); ok("図鑑が閉じる", not Hud.choosing())
+		local Y, good = env.require(shared.Yokai), true
+		for _, k in Y.order do local back = false; Movie.play(k, Book.stage(), function() back = true end); tick(3); good = good and Movie.on; tick(7); good = good and back and not Movie.on end
+		ok("五体の映像が最後まで流れる", good)
+		local sk; Movie.play("gaki", Book.stage(), function(s) sk = s end); tick(1); key("Space"); ok("飛ばせる", sk == true and not Movie.on and Hud.gui.Enabled)
+	end
 	if process.args[7] then Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end
 	print("エラー", errors, "だめ", bad); process.exit((errors + bad > 0) and 1 or 0)
+end
+local HUMAN = process.env.HUMAN ~= nil -- 合図を見てから、人の速さ（0.2〜0.45秒）で「見切」を押す
+local react = { seen = 0, won = 0, shown = false, movies = {} }
+do
+	local H, Mv = env.require(clientDir.Hud), nil
+	local c0 = H.cue
+	H.cue = function(k, u) c0(k, u); if HUMAN then if k == "parry" and not react.shown then react.seen += 1; react.cueAt = T; local was = T; task_.delay(0.2 + math.random() * 0.25, function() react.pressAt = T; H.press.parry(true) end) end; react.shown = k == "parry" end end
+	RS.Net.Fx.OnClientEvent:Connect(function(k, a, b, c) if HUMAN and k == "hurt" and (c == "arc" or c == "body" or c == "club") then print("打たれた", c, string.format("合図から%.2f 押してから%.2f", T - (react.cueAt or 0), T - (react.pressAt or 0))) end; if k == "movie" then table.insert(react.movies, a); if #react.movies % 2 == 0 then task_.delay(1.5, function() env.require(clientDir.Movie).skip() end) end end end)
 end
 while T < start + LIMIT do
 	T += 1 / 60; frame += 1
@@ -397,7 +416,7 @@ if process.args[5] == "touch" then
 	end
 	-- 使っている字が、すべて焼いてあるか
 	local G = env.require(shared.Glyph).m.map; local miss = {}
-	for _, f in { "Hud", "Main.client", "Village" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end end
+	for _, f in { "Hud", "Main.client", "Village", "Book", "Movie" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end end
 	local m = {}; for ch in miss do table.insert(m, ch) end; print("焼いていない字", #m, table.concat(m, "")); if #m > 0 then errors += 1 end
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査
@@ -423,5 +442,7 @@ print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
 print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
+print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
+if HUMAN then print("合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
 process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

@@ -56,6 +56,7 @@ local function pic(n: string, props: { [string]: any }, parent: Instance?): any
 	if Type.bad then sketch(o, n, true) end
 	return o
 end
+Hud.make, Hud.px, Hud.pic = make, px, pic
 table.insert(Type.onChange, function(bad: boolean) for o, n in plain do if o.Parent then sketch(o, n, bad) else plain[o], kept[o] = nil, nil end end end)
 local function text(o: any, parent: Instance?): any
 	o.size = px(o.size)
@@ -282,8 +283,8 @@ function Hud.menu(a: string?, b: string?, list: { any }?)
 		picks[i] = { o = o, go = go }
 	end
 end
-function Hud.choosing(): boolean return menuF.Visible end
-function Hud.pick(i: number): boolean if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+function Hud.choosing(): boolean return menuF.Visible or Hud.book == true end
+function Hud.pick(i: number): boolean if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
@@ -401,14 +402,20 @@ end
 -- 敵の攻撃の合図。金=見切れる、赤=避ける
 local cue = text({ size = 34, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.27) })
 local cued: string? = nil
-function Hud.cue(kind: string?)
+local cueRing = pic("glow", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.27), ImageTransparency = 0, Visible = false, ZIndex = 3 })
+Hud.novice = true -- 初めて見切るまでは、言葉でも教える
+-- u: 当たるまでの残り（1→0）。輪が文字へ縮み、閉じ切る前に押せば成功
+function Hud.cue(kind: string?, u: number?)
+	cueRing.Visible = kind ~= nil
+	if kind then local z = px(70 + 130 * (u or 0)); cueRing.Size = UDim2.fromOffset(z, z) end
 	if kind == cued then return end
 	if Hud.pad and cued and Hud.pad[cued] then local b = Hud.pad[cued]; b.glow.ImageTransparency, b.ring.ImageColor3, b.scale.Scale = 1, PAPER, 1 end
 	cued = kind
 	if not kind then cue:set(""); return end
 	local c = kind == "parry" and Color3.fromRGB(255, 206, 96) or Color3.fromRGB(255, 82, 60)
 	cue:color(c)
-	cue:set((kind == "parry" and "見切" or "避") .. (touch and "" or kind == "parry" and "　F" or "　Space"))
+	cueRing.ImageColor3 = c
+	cue:set((kind == "parry" and (Hud.novice and "いま「見切」" or "見切") or "避") .. (touch and "" or kind == "parry" and "　F" or "　Space"))
 	if Hud.pad and Hud.pad[kind] then local b = Hud.pad[kind]; b.glow.ImageColor3, b.glow.ImageTransparency, b.ring.ImageColor3, b.scale.Scale = c, 0, c, 1.2 end
 end
 -- 続けて当てた数

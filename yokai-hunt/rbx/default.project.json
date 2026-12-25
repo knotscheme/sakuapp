@@ -10,7 +10,7 @@
     "Workspace": { "$properties": { "StreamingEnabled": false, "Gravity": 196.2 } },
     "SoundService": { "$properties": { "RespectFilteringEnabled": true, "RolloffScale": 1 } },
     "Lighting": {
-      "$properties": { "ClockTime": 17.15, "GeographicLatitude": 35, "Brightness": 1.35, "Ambient": [0.20, 0.23, 0.24], "OutdoorAmbient": [0.34, 0.39, 0.40], "GlobalShadows": true, "ShadowSoftness": 0.5, "Technology": "Future", "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.6, "ExposureCompensation": 0.1, "FogColor": [0.45, 0.51, 0.51], "FogStart": 20, "FogEnd": 210 },
+      "$properties": { "ClockTime": 17.15, "GeographicLatitude": 35, "Brightness": 1.35, "Ambient": [0.20, 0.23, 0.24], "OutdoorAmbient": [0.34, 0.39, 0.40], "GlobalShadows": true, "ShadowSoftness": 0.5, "Technology": "Future", "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.2, "ExposureCompensation": 0.1, "FogColor": [0.45, 0.51, 0.51], "FogStart": 20, "FogEnd": 210 },
       "Sky": { "$path": "src/sky.model.json" },
       "Color": { "$className": "ColorCorrectionEffect", "$properties": { "Brightness": 0.0, "Contrast": 0.14, "Saturation": -0.22, "TintColor": [0.93, 1.0, 0.98] } },
       "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.35, "Size": 26, "Threshold": 1.4 } }

@@ -13,6 +13,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local camPos = nil :: Vector3?
 	local sprint, stick = false, Vector2.zero
 	Hud.town()
+	local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
+	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
+	Book.tab(true, 10)
 	local function root(): (BasePart?, Humanoid?)
 		local c = me.Character
 		return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?, c and c:FindFirstChildOfClass("Humanoid")
@@ -128,6 +131,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 入力
 	local USE = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.F] = true, [Enum.KeyCode.DPadDown] = true, [Enum.KeyCode.ButtonX] = true, [Enum.KeyCode.ButtonA] = true } :: { [any]: boolean }
 	UIS.InputBegan:Connect(function(i, used)
+		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
+		if i.KeyCode == Enum.KeyCode.B and not used then Book.key() return end
 		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 		if Hud.choosing() then
 			local pad = ({ [Enum.KeyCode.ButtonA] = 1, [Enum.KeyCode.ButtonX] = 2, [Enum.KeyCode.ButtonB] = 3 } :: any)[i.KeyCode]

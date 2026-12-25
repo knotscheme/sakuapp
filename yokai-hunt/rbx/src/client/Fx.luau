@@ -324,6 +324,52 @@ function Fx.aura(host: BasePart): ParticleEmitter
 	e.Parent = host
 	return e
 end
+-- 妖怪の最期：青い炎に包まれ、足元から燃えて消える。points: 炎の立つ所を返す
+function Fx.burn(model: Instance, points: () -> { Vector3 }, size: number, sec: number)
+	local blue, deep = Color3.fromRGB(120, 196, 255), Color3.fromRGB(28, 60, 214)
+	local g = Instance.new("Highlight")
+	g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency, g.DepthMode = Color3.fromRGB(70, 140, 255), 1, Color3.fromRGB(176, 226, 255), 1, Enum.HighlightDepthMode.Occluded
+	g.Parent = model
+	Tween:Create(g, TweenInfo.new(0.3), { FillTransparency = 0.25, OutlineTransparency = 0 }):Play()
+	local fires = {}
+	for i, q in points() do
+		local p = Fx.spot(q, sec + 2)
+		p.Size = Vector3.one * size
+		local e = Instance.new("ParticleEmitter")
+		e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
+		e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = SMOKE, 34, NumberRange.new(0.45, 0.95), NumberRange.new(3 * size, 7 * size), Vector2.new(14, 14)
+		e.Color, e.LightEmission, e.LightInfluence, e.Brightness = ColorSequence.new(blue, deep), 1, 0, 3
+		e.Size, e.Transparency = seq(0, 1.3 * size, 0.3, 1.9 * size, 1, 0.3), seq(0, 0.7, 0.2, 0.15, 1, 1)
+		e.Acceleration, e.Rotation, e.EmissionDirection = Vector3.new(0, 7, 0), NumberRange.new(-25, 25), Enum.NormalId.Top
+		e.Parent = p
+		local s = Instance.new("ParticleEmitter") -- 舞い上がる火の粉
+		s.Texture, s.Rate, s.Lifetime, s.Speed, s.SpreadAngle = SPARK, 12, NumberRange.new(0.8, 1.9), NumberRange.new(4, 11), Vector2.new(35, 35)
+		s.Color, s.LightEmission, s.LightInfluence, s.Brightness = ColorSequence.new(blue), 1, 0, 4
+		s.Size, s.Acceleration, s.Drag, s.Orientation = seq(0, 0.5, 1, 0), Vector3.new(0, 5, 0), 1, Enum.ParticleOrientation.VelocityParallel
+		s.Parent = p
+		fires[i] = { p, e, s }
+	end
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Parent = Color3.fromRGB(96, 160, 255), 13 + 7 * size, 0, fires[1][1]
+	Tween:Create(l, TweenInfo.new(0.3), { Brightness = 4 }):Play()
+	Fx.sound("soul", fires[1][1], 0.8, size > 1.5 and 0.75 or 1.1)
+	local bits: { any } = {}
+	for _, p in model:GetDescendants() do if p:IsA("BasePart") and p.Transparency < 1 then table.insert(bits, p) end end
+	task.spawn(function()
+		local t = 0
+		while t < sec and model.Parent do
+			t += task.wait()
+			local u = math.clamp((t / sec - 0.42) / 0.5, 0, 1)
+			for i, q in points() do if fires[i] then fires[i][1].Position = q end end
+			for _, p in bits do p.Transparency = u end
+			if u > 0 then g.FillTransparency, g.OutlineTransparency = 0.25 + 0.75 * u, u end
+		end
+		for _, p in bits do p.Transparency = 1; for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o.Parent = nil end end end
+		for _, f in fires do f[2].Enabled, f[3].Enabled = false, false end
+		Tween:Create(l, TweenInfo.new(0.6), { Brightness = 0 }):Play()
+		g:Destroy()
+	end)
+end
 Fx.zoom = 0
 -- 画面の重い傾き（度）。縦, 横, 回り。すぐに戻る
 Fx.tilt = Vector3.zero

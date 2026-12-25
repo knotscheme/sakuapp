@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, 
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
-src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client')))+'local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Movie', 'Movie'), ('Book', 'Book')))+'local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -34,15 +34,20 @@ svc.ReplicatedFirst = { WaitForChild = function(_, n) return G:GetService("Repli
 svc.StarterGui = { SetCoreGuiEnabled = function() end }
 svc.ContentProvider = { PreloadAsync = function() end }
 svc.ReplicatedStorage = proxy(RS, { WaitForChild = function(_, n, t) if n == "Net" then return net end return RS:WaitForChild(n, t) end })
+local vault, trips = {}, 0
+svc.DataStoreService = { GetDataStore = function() return { GetAsync = function(_, k) return vault[k] end, UpdateAsync = function(_, k, f) vault[k] = f(vault[k]) end } end }
+svc.TeleportService = { TeleportInitFailed = sig(), TeleportAsync = function(_, p, l, o) trips += 1 say("移動", #l, o.ShouldReserveServer) end }
 local g = { IsLoaded = function() return true end, GetService = function(_, n) return svc[n] or G:GetService(n) end }
-local gs = { GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
+local gs = { PlaceId = game.PlaceId, PrivateServerId = TOWN and "" or "x", PrivateServerOwnerId = 0, BindToClose = function() end, GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
 local cache = {}
-local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n == "Mobs" and "SMobs" or n end })
-local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = par }, (m == "World" or m == "SMobs" or m == "Chapter") and gs or g, W, req, Inst) end return cache[m] end return require(m) end
+local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n end })
+local ours = { World = 1, SMobs = 1, Chapter = 1, SVillage = 1, Body = 1, Travel = 1, Save = 1, Server = 1 }
+local spar = setmetatable({}, { __index = function(_, n) return n == "Mobs" and "SMobs" or n == "Village" and "SVillage" or n end })
+local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = ours[m] and spar or par }, ours[m] and gs or g, W, req, Inst) end return cache[m] end return require(m) end
 local cam = W.CurrentCamera
 if not cam then say("カメラなし→作る") cam = Instance.new("Camera") cam.Parent = W W.CurrentCamera = cam end
 local t0 = os.clock()
-local function go(n) task.spawn(function() xpcall(function() SRC[n]({ Parent = par }, n == "Server" and gs or g, W, req, Inst) say(n, "開始", string.format("%.1f", os.clock() - t0)) end, function(e) bad(n .. ": " .. tostring(e) .. "\n" .. debug.traceback()) end) end) end
+local function go(n) task.spawn(function() xpcall(function() SRC[n]({ Parent = n == "Server" and spar or par }, n == "Server" and gs or g, W, req, Inst) say(n, "開始", string.format("%.1f", os.clock() - t0)) end, function(e) bad(n .. ": " .. tostring(e) .. "\n" .. debug.traceback()) end) end) end
 go("Server")
 repeat task.wait(0.1) until RS:FindFirstChild("State") and RS:FindFirstChild("Models") and #rems >= 4 or os.clock() - t0 > 30
 if not RS:FindFirstChild("State") then return table.concat(out, "\n") end
@@ -58,7 +63,21 @@ local Js = G:GetService("HttpService")
 local clips, acts, steps_, kinds, skipped, nextL = {}, {}, {}, {}, false, 0
 local function at(x, z, y) return Vector3.new(-x * C.M, y, z * C.M) end
 me:GetAttributeChangedSignal("Clip"):Connect(function() local k = string.match(me:GetAttribute("Clip") or "", "^[^|]+") if k then acts[k] = (acts[k] or 0) + 1 end end)
-while os.clock() - t0 < 75 do
+if TOWN then
+	local V, Y = require(RS.Shared.Village), require(RS.Shared.Yokai)
+	local function run(sec, goal) local a = os.clock() while os.clock() - a < sec do task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
+		local r = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
+		if r and goal then r.CFrame = CFrame.new(-goal[1] * C.M, 2.9, goal[2] * C.M) end
+		local b = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end b = os.clock() - b
+		if #steps > 0 then cost += b frames += 1 worst = math.max(worst, b) end end end
+	run(20) say("里", State:GetAttribute("Mode"), State:GetAttribute("Phase"), "動ける", me.Character and not me.Character.HumanoidRootPart.Anchored, "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren())
+	local miss = {} for n in V.mesh do if not W.Map:FindFirstChild(n) and not (RS.Models:FindFirstChild("Bits") and RS.Models.Bits:FindFirstChild(n)) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
+	for n, q in V.npc do run(1.2, { q[1] + 1.2, q[2] + 1 }) cache.Hud.press.look(true) run(1.2) cache.Hud.press.look(true) run(0.6) end
+	for _, k in Y.order do cache.Movie.play(k, cache.Book.stage()) run(5) say("映像", k, cache.Movie.on) cache.Movie.skip() end
+	me:SetAttribute("Seen", "gaki") cache.Book.open(true) run(0.5) cache.Book.open(false)
+	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) cache.Hud.pick(1) run(4) say("移動した回数", trips)
+end
+while not TOWN and os.clock() - t0 < 75 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 	local ph = State:GetAttribute("Phase") if phases[#phases] ~= ph then table.insert(phases, ph) end
 	local ch = me.Character local r = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -90,7 +109,8 @@ while os.clock() - t0 < 75 do
 	if #steps > 0 then cost += a frames += 1 worst = math.max(worst, a) end
 	if ph == "lose" and #phases > 6 then break end
 end
-if State:GetAttribute("Phase") then say("流れ", table.concat(phases, " → "), "ボス体力", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP")) end
+say("記録", me:GetAttribute("Seen"), me:GetAttribute("Kills"))
+if not TOWN and State:GetAttribute("Phase") then say("流れ", table.concat(phases, " → "), "ボス体力", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP")) end
 local cl = {} for k in clips do table.insert(cl, k) end say("鬼の動き", table.concat(cl, " ")) local al = {} for k, v in acts do table.insert(al, k .. v) end local kl = {} for k in kinds do table.insert(kl, k) end table.sort(kl) say("道", table.concat(steps_, " → ")) say("小さな敵", table.concat(kl, " ")) say("自分の技", table.concat(al, " "))
 say("1コマの計算", string.format("平均 %.2fms 最悪 %.1fms コマ数 %d", cost / math.max(1, frames) * 1000, worst * 1000, frames))
 local gui = pg:FindFirstChild("Magagari") say("画面の部品", gui and #gui:GetDescendants())

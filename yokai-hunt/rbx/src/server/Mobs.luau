@@ -85,13 +85,13 @@ local function brain(m: any)
 			continue
 		end
 		local can, sum = {}, 0
-		if clock() > m.nextA and busy(m) < 2 then
+		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) then
 			for i, a in d.attacks do if dist >= a.range[1] and dist <= a.range[2] then sum += a.w; table.insert(can, { a, i, sum }) end end
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
 			for _, q in can do if roll <= q[3] then attack(m, q[1], q[2]); break end end
-			m.nextA = clock() + rng:NextNumber(0.7, 1.7) * (d.big and 0.55 or 1)
+			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * (d.big and 0.6 or 1)
 		elseif d.guard and dist < 3 and rng:NextNumber() < 0.5 then
 			start(m, "guard", { yaw1 = yaw, lock = 0.25 })
 			m.shield = clock() + 1.35
@@ -149,7 +149,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?): 
 		Mobs.count -= 1
 		m.o:SetAttribute("Dead", true)
 		start(m, "die", { yaw1 = m.plan.yaw1, s = m.def.big and 1 or 1.25 })
-		task.delay(m.def.big and 3.2 or 1.7, function() m.o:Destroy() end)
+		task.delay(m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
 		return dmg, false, true
 	end
 	if not blocked and not m.react then

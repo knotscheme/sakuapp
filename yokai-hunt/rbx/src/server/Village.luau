@@ -4,7 +4,7 @@ local Players, RS, Run = game:GetService("Players"), game:GetService("Replicated
 local Shared = RS.Shared
 local C, V = require(Shared.Config), require(Shared.Village)
 local M = C.M
-local Body, Travel = require(script.Parent.Body), require(script.Parent.Travel)
+local Body, Travel, Save = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local folk: { [Player]: { ready: boolean, at: number } } = {}
@@ -19,6 +19,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
 		if Travel.data(p).won == "yakusoku" then p:SetAttribute("Won", true) end -- 一章を終えて帰ってきた
+		Save.load(p)
 		Body(p, spot(), false)
 	end
 	local function toGate(p: Player): number
@@ -81,7 +82,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	end)
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do task.spawn(join, p) end
-	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p) end)
+	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p); Save.leave(p) end)
 	State:SetAttribute("Phase", "village")
 	show()
 	Run.Heartbeat:Connect(function()

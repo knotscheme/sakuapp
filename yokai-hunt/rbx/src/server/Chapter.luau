@@ -6,7 +6,7 @@ local C, Path = require(Shared.Config), require(Shared.Path)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
-local Chapter = { step = "start", run = 0 }
+local Chapter = { step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)? }
 local State: Instance
 local cast: (string, ...any) -> ()
 local heal: () -> ()
@@ -32,6 +32,11 @@ local function waves(name: string, list: any, x: number, y: number, r: number, d
 	task.spawn(function()
 		for i, w in list do
 			State:SetAttribute("Wave", i)
+			local met = {}
+			for _, kind in w do
+				if not met[kind] and Chapter.meet then met[kind] = true; Chapter.meet(kind, x, y) end
+				if Chapter.run ~= id then return end
+			end
 			for k, kind in w do
 				local a = k / #w * 2 * math.pi + rng:NextNumber(-0.4, 0.4)
 				local d = #w == 1 and 0 or r * rng:NextNumber(0.55, 0.8)

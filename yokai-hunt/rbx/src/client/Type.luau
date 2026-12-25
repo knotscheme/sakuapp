@@ -5,7 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local Glyph, Assets = require(Shared:WaitForChild("Glyph")), require(Shared:WaitForChild("Assets"))
 local Type = { bad = false, onChange = {} :: { (boolean) -> () } }
 local all: { any } = {}
-local PAGE = { m = "type_m", b = "type_b" }
+local PAGE = { m = "type_m", b = "type_b", k = "type_k" }
 local NOHEAD = "、。」』）！？…ーっゃゅょ"
 local T = {}
 T.__index = T
@@ -56,7 +56,7 @@ function T.draw(self: any)
 		return
 	end
 	local font = o.font or "m"
-	if font == "b" and not Type.has(s, "b") then font = "m" end
+	if font ~= "m" and not Type.has(s, font) then font = "m" end
 	local F = (Glyph :: any)[font]
 	-- 行に分ける
 	local lines: any, x = { { w = 0 } }, 0

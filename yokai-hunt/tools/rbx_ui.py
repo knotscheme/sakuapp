@@ -11,7 +11,7 @@ def noise(h, w, fy, fx, o=4, seed=0):
 st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 white = lambda a: np.ones(a.shape+(3,))
 # ---- 文字
-src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau'])
+src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau', f'{ROOT}/rbx/src/shared/Yokai.luau'])
 kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 0x30fc])
 chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
 def lacks(font, cs):      # 書体に無い字は「☒」になる。その形と同じ字を探す
@@ -31,9 +31,10 @@ def bake(name, font, size, cell, cs):
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
 big = sorted(set('禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち0123456789'))
 brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
+name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(set('形代餓鬼唐傘鎌鼬赤')))      # 名乗りの大きな字
 q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)
 tab = lambda d: '{ '+', '.join(f'["{q(c)}"] = {{ {p}, {x}, {y}, {a} }}' for c, (p, x, y, a) in d.items())+' }'
-open(f'{ROOT}/rbx/src/shared/Glyph.luau', 'w').write(f'-- tools/rbx_ui.py が書く。文字 = 枚, x, y, 送り幅\nreturn {{ m = {{ cell = 64, size = 52, map = {tab(body)} }}, b = {{ cell = 128, size = 104, map = {tab(brush)} }} }}\n'); print('明朝', len(chars), nb, '枚 筆', len(big), nr, '枚')
+open(f'{ROOT}/rbx/src/shared/Glyph.luau', 'w').write(f'-- tools/rbx_ui.py が書く。文字 = 枚, x, y, 送り幅\nreturn {{ m = {{ cell = 64, size = 52, map = {tab(body)} }}, b = {{ cell = 128, size = 104, map = {tab(brush)} }}, k = {{ cell = 340, size = 290, map = {tab(name_)} }} }}\n'); print('明朝', len(chars), nb, '枚 筆', len(big), nr, '枚')
 # ---- 斬撃：刃先側はくっきり、内側は筆のかすれ。手前が太く、走り終わりが細い
 def crescent(seed, ink):
     h, w = 512, 1024; y, x = np.mgrid[0:h*2, 0:w*2].astype(np.float32)/2; cx, cy = w/2, h*1.16; dx, dy = (x-cx)/(w*.475), (y-cy)/(h*1.06); r = np.hypot(dx, dy); u = (np.arctan2(-dx, -dy)/(np.pi*.5)*-.5+.5); u = np.clip(u, 0, 1) # 0=左 1=右

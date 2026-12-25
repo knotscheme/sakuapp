@@ -34,6 +34,7 @@ while got < #list and os.clock() - since < 12 do Hud.loading(0.5 + 0.45 * got / 
 Hud.loading(0.97, "霧の中へ……")
 require(script.Parent:WaitForChild("Type")).report = function(s: string) Act:FireServer("img", s) end
 Hud.speak = function(n) Fx.voice(n) end
+local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
@@ -184,10 +185,11 @@ local function can(name: string): boolean
 	local s = S[st.name]
 	if st.name == "ougi" or st.name == "musou" then return st.t > FREE[st.name] end
 	if name == "dodge" then return st.name ~= "hurt" and st.name ~= "dodge" and (not s or st.t < s.from * 0.8 or st.t > s.to) or st.t > (FREE[st.name] or 9) * 0.9 end
-	if name == "parry" then return (s ~= nil and (st.t < s.from * 0.6 or st.t > s.to + 0.04)) or st.name == "draw" or st.t > (FREE[st.name] or 9) * 0.8 end
+	if name == "parry" then return s ~= nil or st.name == "draw" or st.name == "sheathe" or (st.name == "dodge" or st.name == "parry") and st.t > 0.16 or st.name == "hurt" and st.t > 0.12 or st.t > (FREE[st.name] or 9) * 0.5 end -- 刀を振っている途中でも、すぐ受けに回れる
 	if S[name] then return s ~= nil and st.t >= s.cancel or not s and st.t > (FREE[st.name] or 9) * 0.92 end
 	return false
 end
+local aim: () -> () -- いま合図の出ている攻撃を、見切った事にする
 local function try(name: string)
 	if phase() == "purge" and (name == "attack" or name == "heavy") then
 		local r = root()
@@ -218,7 +220,7 @@ local function try(name: string)
 		if st.mode == "free" and (me:GetAttribute("Drinks") or 0) > 0 and (me:GetAttribute("HP") or 0) < 100 then begin("drink") end
 		return
 	elseif can(name) then
-		if name == "parry" then st.parryT = os.clock()
+		if name == "parry" then st.parryT = os.clock(); aim()
 		elseif name == "dodge" then
 			st.dodgeT = os.clock()
 			local d = moveDir()
@@ -246,6 +248,8 @@ Hud.press.lock = function(d) if d then lock = not lock end end
 local KEYS: { [any]: string } = { [Enum.KeyCode.F] = "parry", [Enum.KeyCode.E] = "musou", [Enum.KeyCode.ButtonB] = "musou", [Enum.KeyCode.Space] = "dodge", [Enum.KeyCode.R] = "drink", [Enum.KeyCode.ButtonX] = "attack", [Enum.KeyCode.ButtonY] = "heavy", [Enum.KeyCode.ButtonL1] = "parry", [Enum.KeyCode.ButtonA] = "dodge", [Enum.KeyCode.DPadUp] = "drink", [Enum.KeyCode.ButtonR3] = "lock", [Enum.KeyCode.T] = "lock" }
 UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA then used = false end
+	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
+	if i.KeyCode == Enum.KeyCode.B and not used then Book.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
@@ -318,6 +322,25 @@ local function parried(pos: Vector3)
 	if a then a.puppet.freeze = 0.13 end
 	bossFreeze = 0.13
 	st.t = math.max(st.t, 0.42) -- すぐ反撃へ移れる
+	st.safe = math.max(st.safe, os.clock() + 0.6) -- 続けて別の敵に打たれない
+	Hud.novice = false
+end
+-- ready: 合図の間に「見切」を押した攻撃。late: 触れた直後で、まだ見切りが間に合う攻撃
+local ready: { [string]: boolean }, late: { [string]: any } = {}, {}
+local function outcome(key: string, h: any, done: (string) -> ())
+	local c = os.clock()
+	if h.parry and (ready[key] or c - st.parryT <= PARRY) then ready[key] = nil; done("parry") return end
+	local dodge = st.name == "dodge" and c - st.dodgeT > C.player.dodgeFrom and c - st.dodgeT < C.player.dodgeTo
+	if c < st.safe or dodge then done("dodge")
+	elseif h.parry and c - st.parryT <= C.player.parryLate then done("block")
+	elseif h.parry then late[key] = { at = c, done = done }
+	else done("hit") end
+end
+local function settle()
+	for k, l in late do
+		if st.parryT > l.at then late[k] = nil; l.done("parry")
+		elseif os.clock() - l.at > C.player.grace then late[k] = nil; l.done("hit") end
+	end
 end
 local function judge(r: BasePart)
 	if not plan or not plan.attack or st.mode == "down" or phase() ~= "fight" then return end
@@ -347,14 +370,14 @@ local function judge(r: BasePart)
 			end
 			if hit then
 				judged[key] = true
-				local c = os.clock()
-				local dodge = st.name == "dodge" and c - st.dodgeT > C.player.dodgeFrom and c - st.dodgeT < C.player.dodgeTo
-				local g = h.parry and Rules.guard(c - st.parryT, PARRY, C.player.parryLate) or "none"
+				local id = plan.id
 				if h.kind == "push" then knocked(0, bossCF.Position, "push")
-				elseif c < st.safe or dodge then Struck:FireServer(plan.id, hi, "dodge")
-				elseif g == "parry" then Struck:FireServer(plan.id, hi, "parry"); parried(at)
-				elseif g == "block" then Struck:FireServer(plan.id, hi, "block"); Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, bossCF.Position, "block")
-				else Struck:FireServer(plan.id, hi, "hit"); knocked(h.dmg, bossCF.Position, h.kind) end
+				else outcome(key, h, function(g)
+					Struck:FireServer(id, hi, g)
+					if g == "parry" then parried(at)
+					elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, bossCF.Position, "block")
+					elseif g == "hit" then knocked(h.dmg, bossCF.Position, h.kind) end
+				end) end
 			end
 		end
 	end
@@ -370,32 +393,34 @@ local function judgeMobs(r: BasePart)
 			local key = m.plan.id .. ":" .. hi
 			if judged[key] or not Rules.areaHit(h, m.e, (r.Position.X - m.cf.X) / M, (r.Position.Z - m.cf.Z) / M, m.face) then continue end
 			judged[key] = true
-			local c = os.clock()
-			local dodge = st.name == "dodge" and c - st.dodgeT > C.player.dodgeFrom and c - st.dodgeT < C.player.dodgeTo
-			local g = h.parry and Rules.guard(c - st.parryT, PARRY, C.player.parryLate) or "none"
-			local src, at = m.cf.Position, r.Position:Lerp(m.chest, 0.4)
-			if c < st.safe or dodge then Struck:FireServer(m.plan.id, hi, "dodge")
-			elseif g == "parry" then Struck:FireServer(m.plan.id, hi, "parry"); parried(at); bossFreeze = 0; m.freeze = 0.14; m.slip -= m.cf.LookVector * 1.2
-			elseif g == "block" then Struck:FireServer(m.plan.id, hi, "block"); Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, src, "block")
-			else Struck:FireServer(m.plan.id, hi, "hit"); knocked(h.dmg, src, h.kind) end
+			local id, src, at = m.plan.id, m.cf.Position, r.Position:Lerp(m.chest, 0.4)
+			outcome(key, h, function(g)
+				Struck:FireServer(id, hi, g)
+				if g == "parry" then parried(at); bossFreeze = 0; m.freeze = 0.14; m.slip -= m.cf.LookVector * 1.2
+				elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, src, "block")
+				elseif g == "hit" then knocked(h.dmg, src, h.kind) end
+			end)
 		end
 	end
 end
--- 次に来る攻撃を、押すべき頃合いで知らせる
-local function mobCue(r: BasePart): string?
+-- 次に来る攻撃を、押すべき頃合いで知らせる。返り値: 種類, 攻撃の名札, 残りの割合（1→0）。mark: 見切れる物すべてに印を付ける
+local function mobCue(r: BasePart, mark: boolean?): (string?, number?)
 	for _, m in Mobs.list do
 		local a = m.alive and m.plan and m.plan.attack and m.def.attacks[m.plan.attack]
 		if a then
 			local d = Vector3.new(r.Position.X - m.cf.X, 0, r.Position.Z - m.cf.Z).Magnitude / M
 			for hi, h in a.hits do
 				local lead = (h.from - m.e) / m.plan.s
-				if not judged[m.plan.id .. ":" .. hi] and lead < 0.36 and m.e < h.to and d < (a.v and 4.5 or h.r + 0.8) then return h.parry and "parry" or "dodge" end
+				local key = m.plan.id .. ":" .. hi
+				if not judged[key] and lead < PARRY and m.e < h.to and d < (a.v and 4.8 or h.r + 0.9) then
+					if not mark then return h.parry and "parry" or "dodge", math.max(0, lead / PARRY) elseif h.parry then ready[key] = true end
+				end
 			end
 		end
 	end
 	return nil
 end
-local function nextCue(r: BasePart): string?
+local function nextCue(r: BasePart, mark: boolean?): (string?, number?)
 	if not plan or not plan.attack or phase() ~= "fight" or st.name == "ougi" then return nil end
 	local def = C.attacks[plan.attack]
 	local d = Vector3.new(r.Position.X - bossCF.X, 0, r.Position.Z - bossCF.Z).Magnitude / M
@@ -403,11 +428,18 @@ local function nextCue(r: BasePart): string?
 		if h.dmg > 0 and not judged[plan.id .. ":" .. hi] and not (h.rage and not plan.rage) then
 			local lead = (h.from - bossE) / plan.s
 			if def.v then lead = (math.max(h.from, h.from + (d - 1.6) / def.v) - bossE) / plan.s end
-			if lead < 0.42 and bossE < h.to and (def.v or d < 7.5) then return h.parry and "parry" or "dodge" end
-			if lead >= 0.42 then return nil end
+			if lead < PARRY and bossE < h.to and (def.v or d < 7.5) then
+				if not mark then return h.parry and "parry" or "dodge", math.max(0, lead / PARRY) elseif h.parry then ready[plan.id .. ":" .. hi] = true end
+			end
+			if lead >= PARRY then return nil end
 		end
 	end
 	return nil
+end
+
+aim = function()
+	local r = root()
+	if r then mobCue(r, true); nextCue(r, true) end
 end
 
 ---------------------------------------------------------------- 鬼の音と土煙（動きの時刻に合わせる）
@@ -479,6 +511,15 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			if a == me then Fx.hit(1.6); Hud.flash(Color3.fromRGB(255, 150, 90), 0.35); Hud.title("無双", "", 0.9) end
 		end
 	elseif k == "ougi" then return
+	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
+	elseif k == "movie" then -- 初めて出会う妖怪
+		Hud.menu(nil); Book.open(false)
+		Hud.press.attack(false); Hud.press.heavy(false); sprint = false -- 押したままの指を離した事にする
+		Movie.play(a, CFrame.new(-b * M, 0, c * M), function()
+			Act:FireServer("seen")
+			camPos, camLook = nil, nil
+			Hud.tip("妖怪図鑑に「" .. require(Shared.Yokai).list[a].name .. "」を記した"); task.delay(4, function() Hud.tip("") end)
+		end)
 	elseif k == "mob" then Fx.dust(a, 0.9); Fx.papers(a, 5); Fx.sound("v_" .. b, a, 0.5)
 	elseif k == "warp" then
 		local r = root()
@@ -499,8 +540,9 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "crash" then Fx.sound("slam", a, 0.9, 1.15); Fx.dust(a, 1.6); Fx.rocks(a, 7, 0.8); Fx.hit(1.2); Hud.tip("切り株に激突した。いまだ")
 	elseif k == "purgeCut" then Fx.sound("cut_heavy", bossCF.Position, 0.7)
 	elseif k == "purged" then
-		Fx.papers(a, 150); Fx.sound("bell", nil, 0.9); Hud.flash(Color3.fromRGB(240, 238, 228), 0.25)
-		for _, p in oni.model:GetDescendants() do if p:IsA("BasePart") then p.Transparency = 1; for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o.Parent = nil end end end end
+		task.delay(2.4, Fx.papers, a, 90); Fx.sound("bell", nil, 0.9); Hud.flash(Color3.fromRGB(240, 238, 228), 0.25)
+		local o = oni
+		Fx.burn(o.model, function() return { o:at("Hips").Position, o:at("Head").Position, o:at("Chest").Position, o:at("HandR").Position } end, 2.4, 4.5)
 		st.gone = true
 	end
 end)
@@ -517,7 +559,7 @@ local LESSON = {
 	{ "slash3", 1, Hud.touch and "「斬」を続けて3回押す" or "左クリックを続けて3回" },
 	{ "heavy", 1, Hud.touch and "「斬」を長押しで溜め、光ったら離す" or "左クリック長押しで溜め、光ったら離す" },
 	{ "dodge", 2, Hud.touch and "歩く方向へ「避」を2回" or "歩きながら Space で避ける（2回）" },
-	{ "parry", 1, "攻撃が来る瞬間に「見切」" .. (Hud.touch and "" or "（F）") },
+	{ "parry", 1, "敵が金色に光ったら「見切」" .. (Hud.touch and "" or "（F）") .. "。まず一度、押してみる" },
 }
 local lesson, lessonN, walked = 1, 0, 0
 local function learn(what: string)
@@ -527,6 +569,12 @@ local function learn(what: string)
 	if lessonN >= (l[2] :: number) then lesson += 1; lessonN = 0; Fx.sound("parry", nil, 0.35, 1.3) end
 end
 st.learn = learn
+Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
+	local o = { oni.model }
+	for _, a in actors do table.insert(o, a.puppet.model) end
+	return o
+end
+Book.stage = function() local r = root(); local p = r and r.Position or Vector3.zero; return CFrame.new(p.X, 0, p.Z) end
 Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7, 0) or nil) end
 local STEP: { [string]: { string } } = {
 	glade = { "紙の擦れる音がする。", "……人の形をした紙が、立っている。" },
@@ -566,7 +614,7 @@ local function onPhase()
 		Hud.tip(HELP)
 		task.delay(5, function() if phase() == "wait" then Hud.say({ "@yasuke1" }) end end)
 	elseif p == "intro" then Hud.tip(""); Hud.say({ "@yasuke2" })
-	elseif p == "fight" then Hud.title("赤鬼", "", 2.2); task.delay(3, function() if phase() == "fight" then Hud.tip("金棒が当たる寸前に「見切り」で受け流せる") end end); task.delay(10, function() if phase() == "fight" then Hud.tip("") end end)
+	elseif p == "fight" then Hud.title("赤鬼", "", 2.2); task.delay(3, function() if phase() == "fight" then Hud.tip("「見切」が金色に光っている間に押すと、受け流せる") end end); task.delay(10, function() if phase() == "fight" then Hud.tip("") end end)
 	elseif p == "purge" then
 		st.purged = false
 		task.delay(1.2, function() if phase() == "purge" then Hud.say({ "@yasuke4" }) end end)
@@ -1061,7 +1109,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		if not a then a = newActor(p); actors[p] = a end
 		local legs
 		if p == me and h then
-			if h.Health > 0 then control(q, h, dt); judge(q); judgeMobs(q) end
+			if h.Health > 0 then control(q, h, dt); settle(); judge(q); judgeMobs(q) end
 			legs = locomote(a, q, dt, st.drawn, st.mode == "free")
 			a.tilt = nil
 			if st.mode == "act" and st.name == "dodge" then legs = dash(a, q, st.dir, st.t) end
@@ -1119,7 +1167,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	end
 	if r then
 		camera(r, dt)
-		Hud.cue(phase() == "path" and mobCue(r) or nextCue(r))
+		if phase() == "path" then Hud.cue(mobCue(r)) else Hud.cue(nextCue(r)) end
 		local left = (me:GetAttribute("Musou") or 0) - now()
 		local ki = (me:GetAttribute("Jinki") or 0) / C.musou.need
 		Hud.gauge(left > 0 and left / C.musou.sec or ki, left > 0 and "on" or ki >= 1 and "ready" or "fill")
@@ -1138,6 +1186,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			explore(r)
 		else Hud.guide(nil); Hud.look(nil); forkGuide() end
 		Hud.peace(not (fighting() or phase() == "purge"))
+		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
 		cull(r, dt)
 	end

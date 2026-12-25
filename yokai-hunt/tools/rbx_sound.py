@@ -36,6 +36,7 @@ def crunch(s, n, a, b, d): x = np.zeros(int(s*SR)); [x.__setitem__(slice(i, i+k)
 for i in range(4): save(f'leaf{i+1}', mix(.42, (0, .55*lp(noise(.2), 240, 3)*np.exp(-t_(.2)*30)), (0, .5*thump(105, 58, .12, 34)), (.004, 1.5*crunch(.2, 60, 700, 6800, .045)), (.10+.02*i, .75*crunch(.22, 46, 1100, 7600, .05))), .6)
 # 溜め：低い唸りと、刀身の鳴り（輪）。速さを上げて使う / 段が上がる合図
 n = 3.2; t = t_(n); save('charge', looped(.9*np.sin(2*np.pi*55*t+1.2*np.sin(2*np.pi*3*t))+.5*np.sin(2*np.pi*110.4*t)*(.7+.3*np.sin(2*np.pi*5*t))+.30*bp(noise(n), 300, 900)*2+.10*np.sin(2*np.pi*1244*t)*(.6+.4*np.sin(2*np.pi*7*t))+.06*np.sin(2*np.pi*2489*t+2*np.sin(2*np.pi*4*t))), .7, True)
+n = 2.6; t = t_(n); e = np.clip(t/.10, 0, 1)*np.exp(-t*1.15); fl = .65+.35*np.clip(lp(noise(n), 11)*30, -1, 1); save('soul', room((lp(noise(n), 420)*2.0+bp(noise(n), 500, 1700)*.8)*e*fl+.10*crunch(n, 90, 1200, 6000, .9)*np.exp(-t*.6)+.10*np.sin(2*np.pi*(392+6*np.sin(2*np.pi*4*t))*t)*np.exp(-t*1.4)*np.clip(t/.4, 0, 1), 1.6, .35, 3000), .7)      # 青い炎
 save('kin', room(mix(1.5, (0, ring((2489, 3951, 5587, 7459, 9956), 1.4, 5)), (0, .5*hp(noise(.02), 5000)*np.exp(-t_(.02)*200))), 1.2, .35, 8000), .7)
 if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ

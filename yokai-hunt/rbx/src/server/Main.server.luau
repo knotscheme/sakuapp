@@ -21,7 +21,8 @@ net.Parent = RS
 -- 専用サーバー（村の門から開いた物）なら狩り、みんなのサーバーなら村
 local hunting = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 State:SetAttribute("Mode", hunting and "hunt" or "village")
-local World, Travel, Body = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body)
+local World, Travel, Body, Save = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body), require(script.Parent.Save)
+Save.start()
 World.build(hunting and "hunt" or "village")
 Travel.tell = function(p, s) Fx:FireClient(p, "tell", s) end
 Travel.watch()
@@ -62,6 +63,7 @@ end
 local function join(p: Player)
 	if hunters[p] then return end
 	hunters[p] = { hp = 100, jinki = 0, musou = 0, drinks = 3, act = "", actAt = 0, used = {}, lv = 0, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
+	Save.load(p)
 	refresh(p)
 	spawnAt(p)
 end
@@ -230,7 +232,7 @@ local function audit()
 				st.reports[key] = true
 				local id, hi = string.match(key, "(%d+):(%d+)")
 				local r = recent[tonumber(id) :: number]
-				if r and math.abs(t - st.lastDodge) > 0.6 and math.abs(t - st.lastParry) > 0.6 then hurt(p, r.def.hits[tonumber(hi) :: number].dmg, "late") end
+				if r and math.abs(t - st.lastDodge) > 0.6 and math.abs(t - st.lastParry) > 1.2 then hurt(p, r.def.hits[tonumber(hi) :: number].dmg, "late") end
 			end
 		end
 	end
@@ -322,7 +324,7 @@ local function brain(id: number)
 				if interrupt == nil and State:GetAttribute("Phase") == "fight" and not boss.rage then
 					local _, _, y = nearest()
 					face(y, 0.6)
-					task.wait(rng:NextNumber(0.25, 0.7))
+					task.wait(rng:NextNumber(0.6, 1.2))
 				end
 			end
 		end
@@ -369,6 +371,33 @@ Mobs.init(State, spots, cast)
 Chapter.init(State, cast, function() -- 切り抜けたら、水を満たして少し癒やす
 	for p, h in hunters do if not h.down then h.hp, h.drinks = math.min(C.player.hp, h.hp + 60), C.player.drinks; show(p, h) end end
 end, World)
+-- 初めて出会う妖怪：まだ見ていない人にだけ短い映像を流し、見終えるか飛ばすまで敵を出さない
+local watching: { [Player]: boolean } = {}
+local function meet(kind: string, x: number, y: number): boolean
+	local any = false
+	for p, h in hunters do
+		if h.ready and not Save.seen(p, kind) then
+			any = true
+			watching[p] = true
+			Save.see(p, kind)
+			Fx:FireClient(p, "movie", kind, x, y)
+		end
+	end
+	if not any then return false end
+	for p in hunters do if not watching[p] then Fx:FireClient(p, "tell", "仲間が、初めての妖怪と向き合っている") end end
+	local t = 0
+	while t < 15 do
+		local n = 0
+		for p in watching do if hunters[p] then n += 1 end end
+		if n == 0 then break end
+		t += task.wait(0.1)
+	end
+	table.clear(watching)
+	return true
+end
+Chapter.meet = meet
+Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
+local function count(kind: string) for p, h in hunters do if h.ready then Save.kill(p, kind) end end end
 local function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	local h, r = hunters[p], rootOf(p)
 	local m = Mobs.live[id]
@@ -376,7 +405,7 @@ local function strike(p: Player, name: string, id: number, dmg: number, pos: Vec
 	local s = C.slash[name]
 	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg, clock() < h.musou or not s, false), s and r.Position or nil, name == "heavy")
 	if s and not blocked then gain(h, s.jinki * 1.4) end
-	if dead then gain(h, m.def.gain) end
+	if dead then gain(h, m.def.gain); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
 end
@@ -388,8 +417,9 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	local h = hunters[p]
 	if not h or h.down or typeof(name) ~= "string" or not CLIPS[name] or not number(t) then return end
 	local now = clock()
-	if name ~= "hurt" and now - h.actAt < 0.16 then return end
 	t = math.clamp(t, now - 0.4, now + 0.05)
+	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end -- 斬った直後の受けや避けも、必ず認める
+	if name ~= "hurt" and name ~= "parry" and name ~= "dodge" and now - h.actAt < 0.16 then return end
 	if name == "musou" or name == "ougi" then
 		local r = rootOf(p)
 		local path = State:GetAttribute("Phase") == "path"
@@ -488,7 +518,8 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	local e = Rules.clipTime(rec.plan, now)
 	if e < hit.from - 0.3 or e > hit.to + 0.9 then return end
 	h.reports[key] = true
-	if result == "parry" and hit.parry and now - h.lastParry < 1.0 then
+	if result == "parry" and now - h.lastParry >= 1.7 then task.wait(0.2) end -- 受けの知らせが、結果より後に届く事がある
+	if result == "parry" and hit.parry and now - h.lastParry < 1.7 then
 		gain(h, C.musou.parry)
 		if rec.mob then
 			show(p, h)
@@ -533,6 +564,10 @@ function setPhase(ph: string)
 		boss.hp = boss.max
 		syncBoss()
 		task.spawn(function()
+			if meet("oni", C.bossHome.x, C.bossHome.y) then -- 映像の中で吼え終えている
+				if fightId == id then setPhase("fight"); brain(id) end
+				return
+			end
 			local _, _, yaw = nearest()
 			face(yaw, 1.6)
 			task.wait(1.9)
@@ -548,6 +583,7 @@ function setPhase(ph: string)
 		task.delay(20, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
 	elseif ph == "win" or ph == "lose" then
 		if ph == "win" then
+			count("oni")
 			local x, z = where()
 			Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 		end
@@ -609,7 +645,7 @@ Act.OnServerEvent:Connect(function(p, name)
 end)
 Players.PlayerAdded:Connect(join)
 for _, p in Players:GetPlayers() do task.spawn(join, p) end
-Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil end)
+Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil; Save.leave(p) end)
 setPhase("path")
 Run.Heartbeat:Connect(function(dt)
 	for p in hunters do -- 万一地面の下へ落ちたら、入口へ戻す

@@ -1,5 +1,6 @@
 --!strict
 -- 村と狩り場の行き来。どちらも同じ場所（プレース）で、狩り場は専用サーバーとして新しく開く
+local Save = require(script.Parent.Save)
 local Teleport = game:GetService("TeleportService")
 local Travel = {}
 Travel.tell = nil :: ((Player, string) -> ())? -- 失敗を本人の画面へ知らせる
@@ -26,6 +27,7 @@ local function go(list: { Player }, reserve: boolean, data: any): boolean
 	local id = trip
 	for _, p in list do last[p] = id end
 	task.delay(45, function() for _, p in list do if last[p] == id then mark({ p }, nil) end end end) -- 返事が来ないまま残った時も、また選べるように
+	for _, p in list do Save.flush(p) end -- 移る先で読めるように、先に書いておく
 	local options: any = Instance.new("TeleportOptions")
 	options.ShouldReserveServer = reserve
 	options:SetTeleportData(data)

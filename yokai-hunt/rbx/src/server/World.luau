@@ -45,7 +45,7 @@ function World.build(mode: string)
 	local town = mode == "village"
 	local models = Instance.new("Folder")
 	models.Name = "Models"
-	for _, n in town and { "hero", "tomori", "rokurota", "hatsu" } or { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
+	for _, n in town and { "hero", "tomori", "rokurota", "hatsu", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } or { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 		local m = load(Assets.models[n], n)
 		if m then
 			local extra = m:FindFirstChild("InitialPoses", true) -- 読み込みの控え。使わないので送らない

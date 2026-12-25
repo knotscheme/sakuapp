@@ -24,8 +24,8 @@
    "className": "SurfaceAppearance",
    "properties": {
     "ColorMap": "rbxassetid://108181817267828",
-    "NormalMap": "rbxassetid://118987131454338",
-    "RoughnessMap": "rbxassetid://97755855261232",
+    "NormalMap": "rbxassetid://120327360532690",
+    "RoughnessMap": "rbxassetid://90894341711695",
     "AlphaMode": "Transparency"
    }
   },
@@ -43,8 +43,8 @@
    "className": "SurfaceAppearance",
    "properties": {
     "ColorMap": "rbxassetid://130147389743925",
-    "NormalMap": "rbxassetid://123023715174866",
-    "RoughnessMap": "rbxassetid://117507635407652"
+    "NormalMap": "rbxassetid://80741899747927",
+    "RoughnessMap": "rbxassetid://128410377923521"
    }
   },
   {
@@ -142,7 +142,7 @@
    "properties": {
     "ColorMap": "rbxassetid://124536345106471",
     "NormalMap": "rbxassetid://71925693148939",
-    "RoughnessMap": "rbxassetid://77255207757084",
+    "RoughnessMap": "rbxassetid://122548666502168",
     "AlphaMode": "Transparency"
    }
   },
@@ -212,8 +212,8 @@
    "className": "SurfaceAppearance",
    "properties": {
     "ColorMap": "rbxassetid://138695984413177",
-    "NormalMap": "rbxassetid://114005841267985",
-    "RoughnessMap": "rbxassetid://132362046943169"
+    "NormalMap": "rbxassetid://124527532979930",
+    "RoughnessMap": "rbxassetid://82186307136164"
    }
   },
   {
