@@ -1,0 +1,181 @@
+"""二章・三章の舞台。python tools/rbx_stage.py 2|3 [--look] → art/rbx/stage2.glb と rbx/src/shared/Stage2.luau。
+見本は art/raw の temple_* / village_ch3 / kura_ch3 / well_ch3。単位 m、奥 = +y。地面の高さは y だけで決まる（H の折れ線）。"""
+import sys, os
+CH = int(sys.argv[1]); LOOK = '--look' in sys.argv; TEXONLY = '--tex' in sys.argv; sys.argv = sys.argv[:1]
+from rbx_arena import *
+import bmesh
+from mathutils import Matrix
+random.seed(200+CH); rng = np.random.default_rng(200+CH)
+if not os.path.exists(f'{OUT}/iron_color.jpg'): raise SystemExit('先に rbx_village.py')
+def nored(a, k=1.25):      # 赤い切れ端を、まわりの色へなじませる
+    m = ((a[..., 2] > a[..., 1]*k+18) & (a[..., 2] > a[..., 0]*k+18)).astype(np.uint8); m = cv2.dilate(m, np.ones((9, 9)))
+    return cv2.inpaint(np.clip(a, 0, 255).astype(np.uint8), m, 9, cv2.INPAINT_TELEA).astype(np.float32)
+def sat(a, s): g = a.mean(2, keepdims=True); return g+(a-g)*s
+if True:
+    def need(n): return not os.path.exists(f'{OUT}/{n}_color.jpg') and not os.path.exists(f'{OUT}/{n}_color.png')
+    T = lambda n: tile(cv2.imread(f'{RAW}/tex_{n}.jpg'))
+    for n, src, k, rough, bump in (('cedar', lambda: sat(tile(nored(cv2.imread(f'{RAW}/tex_cedar.jpg').astype(np.float32), 1.9)), .8), .95, .97, 7), ('kawara', lambda: T('kawara'), .85, .8, 9), ('iwa', lambda: sat(T('iwa'), .8), .82, .95, 7), ('sugi', lambda: sat(T('sugi'), .62), .78, .95, 10), ('bronze', lambda: T('bronze'), .95, .7, 5),
+                                   ('tatami', lambda: tile(nored(cv2.imread(f'{RAW}/tex_tatami.jpg').astype(np.float32))), .72, .95, 4), ('shoji', lambda: T('shoji'), .80, .95, 2), ('sutra', lambda: T('sutra'), .85, .95, 1.5), ('koke', lambda: T('stone'), .85, .95, 6),
+                                   ('kaya', lambda: T('kaya'), .95, .97, 9), ('ita', lambda: T('ita'), .75, .92, 7), ('doro', lambda: T('doro'), .80, .96, 7), ('ido', lambda: T('ido'), .85, .92, 10), ('zabu', lambda: sat(T('cloth'), .35), .42, .97, 4)):
+        if need(n): save(n, src()*k, rough, bump)
+    if need('frond'):      # 杉の枝：房になった短い針葉が重なって垂れる（2×2）
+        Q = S; im = np.zeros((Q*2, Q*2, 3), np.float32); al = np.zeros((Q*2, Q*2), np.float32); g = np.random.default_rng(5)
+        for q in range(4):
+            ox, oy = (q % 2)*Q, (q//2)*Q; a = np.zeros((Q, Q), np.float32); c = np.zeros((Q, Q, 3), np.float32)+np.array([34, 50, 42.]); tw = []
+            for i in range(19):      # 軸から左右へ出る小枝。先は下へ垂れ、間はすいている
+                u = .02+.86*(i+g.uniform(-.4, .4))/19; u = max(.01, u); s_ = g.choice((-1, 1)) if g.random() < .3 else (1 if i % 2 else -1); L_ = Q*.42*math.sin(math.pi*min(1, .22+u*.70))**.6*g.uniform(.40, 1.12); an = math.radians(g.uniform(34, 84)); x, y = Q/2+g.normal(0, 10), 14+u*(Q-190)
+                pts = [(x, y)]; n_ = 13
+                for k in range(n_): an2 = an*(1-.65*k/n_); x += s_*math.sin(an2)*L_/n_; y += math.cos(an2)*L_/n_*1.1; pts.append((x, y))
+                tw.append(pts)
+            tw.append([(Q/2+math.sin(k*.5)*5, 6+k*(Q-40)/24) for k in range(25)]); g.shuffle(tw)
+            for lay in range(3):
+                for pts in tw:
+                    for k in range(len(pts)-1):
+                        (x, y), (x2, y2) = pts[k], pts[k+1]; dx, dy = x2-x, y2-y; m_ = math.hypot(dx, dy)+1e-6; dx /= m_; dy /= m_
+                        for _ in range(5):
+                            t = g.random(); si = g.choice((-1, 1)); w = g.uniform(.25, .95); e = g.uniform(13, 30)*(1.15-.6*k/len(pts)); X, Y = x+(x2-x)*t, y+(y2-y)*t; p1 = (int(X), int(Y)); p2 = (int(X+(dx*w-si*dy*(1-w*.6))*e), int(Y+(dy*w+si*dx*(1-w*.6))*e)); v = (.50, .82, 1.22)[lay]*g.uniform(.8, 1.2); cv2.line(c, p1, p2, tuple(map(float, np.array([46, 68, 58])*v)), 4, cv2.LINE_AA); cv2.line(a, p1, p2, 1., 4, cv2.LINE_AA)
+            a[:4] = a[-6:] = 0; a[:, :6] = a[:, -6:] = 0; im[oy:oy+Q, ox:ox+Q] = c; al[oy:oy+Q, ox:ox+Q] = a
+        im = np.where(al[..., None] > .3, im, np.array([34, 58, 48.])); save('frond', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .92, 3, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
+    if need('shida'):      # しだ：左右に小さな葉が並ぶ一枚の葉（4枚）
+        im = np.zeros((S*2, S*2, 3), np.float32)+np.array([36, 62, 50.]); al = np.zeros((S*2, S*2), np.float32); g = np.random.default_rng(8); W2 = S//2
+        for q in range(4):
+            cx = q*W2+W2//2; bend = g.uniform(-30, 30)
+            for i in range(46):
+                u = i/46; y = 60+u*(S*2-120); x = cx+bend*math.sin(u*3); L_ = (W2*.47-8)*math.sin(math.pi*min(1, .10+u*.72+.0))**.8*(1-.92*max(0, u-.35)/.65)
+                for s_ in (-1, 1):
+                    d = np.array([s_*.93, .36]); d /= np.linalg.norm(d); nr = np.array([-d[1], d[0]]); v = g.uniform(.72, 1.2); n_ = max(3, int(L_/13))
+                    for k in range(n_):
+                        t = k/n_; c0 = np.array([x, y])+d*L_*t; w = 26*(1-t)**.7+4
+                        for z in (-1, 1): poly = np.array([c0, c0+d*7+nr*z*w, c0+d*15+nr*z*w*.45], np.int32); cv2.fillPoly(im, [poly], tuple(map(float, np.array([40, 84, 66])*v*(1.1 if z > 0 else .85))), cv2.LINE_AA); cv2.fillPoly(al, [poly], 1., cv2.LINE_AA)
+                    e = np.array([x, y])+d*L_; cv2.line(im, (int(x), int(y)), tuple(int(k) for k in e), (40., 74., 74.), 4, cv2.LINE_AA); cv2.line(al, (int(x), int(y)), tuple(int(k) for k in e), 1., 4, cv2.LINE_AA)
+            P2 = np.array([(cx+bend*math.sin(u*3), 60*u*0+u*(S*2-70)) for u in np.linspace(0, 1, 40)], np.int32); cv2.polylines(im, [P2], False, (38., 60., 78.), 8, cv2.LINE_AA); cv2.polylines(al, [P2], False, 1., 8, cv2.LINE_AA)
+        save('shida', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .9, 3, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
+    if need('yanagi'):      # 柳の枝：まっすぐ垂れる細い葉
+        im = np.zeros((S*2, S*2, 3), np.float32)+np.array([48, 84, 74.]); al = np.zeros((S*2, S*2), np.float32); g = np.random.default_rng(6)
+        for q in range(4):
+            ox = q*S//2
+            for t in range(9):
+                x = ox+S/4+g.normal(0, S*.075); L = S*2*g.uniform(.6, .97); px = x
+                for y in range(6, int(L), 15):
+                    x2 = px+g.normal(0, 1.5); cv2.line(al, (int(px), y), (int(x2), y+15), 1., 3, cv2.LINE_AA); cv2.line(im, (int(px), y), (int(x2), y+15), (50., 78., 84.), 3); px = np.clip(x2, ox+30, ox+S/2-30)
+                    s = g.choice((-1, 1)); e = (px+s*g.uniform(9, 17), y+g.uniform(28, 50)); col = np.array([50, 98, 88])*g.uniform(.6, 1.25); cv2.line(im, (int(px), y), tuple(map(int, e)), tuple(map(float, col)), 6, cv2.LINE_AA); cv2.line(al, (int(px), y), tuple(map(int, e)), 1., 6, cv2.LINE_AA)
+        save('yanagi', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .9, 2, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
+    if need('ashi'):      # 枯れた葦：細い葉と穂
+        im = np.zeros((S*2, S*2, 3), np.float32)+np.array([58, 92, 108.]); al = np.zeros((S*2, S*2), np.float32); g = np.random.default_rng(9)
+        for q in range(4):
+            ox = q*S//2
+            for t in range(30):
+                x0 = ox+S/4+g.normal(0, S*.05); L_ = S*2*g.uniform(.35, .94); ln = g.normal(0, .10); cv = g.normal(0, .16); v = g.uniform(.45, 1.25); col = np.array([58, 104, 124])*v*(np.array([.9, 1.1, .9]) if g.random() < .4 else 1); pts = [(np.clip(x0+L_*(ln*u+cv*u*u*u), ox+16, ox+S/2-16), S*2-4-L_*u) for u in np.linspace(0, 1, 20)]
+                for i in range(19): w = max(2, int(11*(1-i/19)**.6)); a_, b_ = [tuple(int(k) for k in p) for p in pts[i:i+2]]; cv2.line(im, a_, b_, tuple(map(float, col*(.6+.5*i/19))), w, cv2.LINE_AA); cv2.line(al, a_, b_, 1., w, cv2.LINE_AA)
+                if t % 6 == 0:
+                    for k in range(34): u = k/34; c = np.array(pts[-1])+np.array([g.normal(0, 7), u*150-40]); e = c+np.array([g.normal(0, 9), -26]); cv2.line(im, tuple(int(j) for j in c), tuple(int(j) for j in e), (90., 118., 136.), 4, cv2.LINE_AA); cv2.line(al, tuple(int(j) for j in c), tuple(int(j) for j in e), 1., 4, cv2.LINE_AA)
+        save('ashi', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .95, 2, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
+if TEXONLY: raise SystemExit
+for k in list(K): K[k].hide_render = True
+m = bpy.data.materials.new('glow'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .42, .12, 1); b.inputs['Emission Strength'].default_value = 3; mats['glow'] = m
+OLD = {o.name.split('__')[0]: o.name.split('__')[1] for o in objs}; K = {}; SETS = {}; L = []; SOLID = []; LIGHT = []; PT = {}
+P_ = lambda c, s, b=.0, rot=(0, 0, 0), along=2, m='plank', sc=1.2: box(c, s, m, b, rot, sc, along)
+def lathe(prof, n, m, sc=1., at=(0, 0), sm=True):
+    o = sweep('l', [ring(at[0], at[1], z, r, n) for z, r in prof], M(m), smooth=sm); R_ = max(r for _, r in prof); uvs(o, lambda u, v, c, q: (u*max(1, round(2*math.pi*R_/sc)), c.z/sc)); return o
+def tube(pts, r, m, n=8, sc=.6, cap=True):
+    rs = []; pts = [Vector(p) for p in pts]
+    for i, p in enumerate(pts):
+        d = (pts[min(i+1, len(pts)-1)]-pts[max(i-1, 0)]).normalized(); a = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((0, 1, 0))).normalized(); b = d.cross(a); q = r[i] if hasattr(r, '__len__') else r; rs.append([tuple(p+a*q*math.cos(2*math.pi*k/n)+b*q*math.sin(2*math.pi*k/n)) for k in range(n)])
+    o = sweep('t', rs, M(m), cap=cap); ln = [0]
+    for i in range(1, len(pts)): ln.append(ln[-1]+(pts[i]-pts[i-1]).length)
+    uvs(o, lambda u, v, c, q: (u*max(1, round(6.28*(max(r) if hasattr(r, '__len__') else r)/sc)), v*ln[-1]/sc)); return o
+def part(set_, m, ps, name=None):
+    """同じ質感をまとめて一つの部品にする"""
+    n = name or set_+m.capitalize(); K[n] = join(ps, f'{n}__{m}'); SETS.setdefault(set_, []).append(n); assert tris([K[n]]) < 19900, (n, tris([K[n]]))
+def build(set_, g):
+    for m, ps in g.items():
+        if ps: part(set_, m, ps)
+G_ = lambda *ks: {k: [] for k in ks}
+def fix(o): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
+def roof(W, D, z0, z1, RL, skin='kawara', th=.16, up=.35, pw=1.35, sc=2.6, nu=18, nt=7, under='plank', sagg=.0):
+    """四方へ流れる屋根。軒の四隅が反る"""
+    top, bot = [], []
+    def pt(side, u, t):
+        a, b = (W/2*(1-t)+RL/2*t, D/2*(1-t)) if side < 2 else (D/2*(1-t), W/2*(1-t)+RL/2*t); z = z0+(z1-z0)*t**pw+up*abs(u)**5*(1-t)**2-sagg*math.sin(t*3.1)*(1-u*u)
+        x, y = (u*a, -b) if side < 2 else (b, u*a)
+        return (x, y, z) if side in (0, 2) else (-x, -y, z)
+    for s in range(4):
+        n = nu if s < 2 else max(6, int(nu*D/W)); V = [pt(s, i/n*2-1, j/nt) for j in range(nt+1) for i in range(n+1)]; F = [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(nt) for i in range(n)]
+        o = mesh('r', V, F, mat=M(skin)); o.data.uv_layers.new(); dd = math.hypot((D/2 if s < 2 else (W-RL)/2), z1-z0); e = o.data.uv_layers.active.data
+        for p in o.data.polygons:
+            for li in p.loop_indices: v = o.data.loops[li].vertex_index; c = V[v]; e[li].uv = ((c[0] if s < 2 else c[1])/sc, (v//(n+1))/nt*dd/sc)
+        top.append(o); w = [(x, y, z-th*(.6+.4*(1-abs(0)))) for x, y, z in V]; q = mesh('u', w, [f[::-1] for f in F], mat=M(under)); q.data.uv_layers.new(); cube(q, 1.2); bot.append(q)
+        E_ = [(i, i+1) for i in range(n)]; k = len(V); f = mesh('e', [V[i] for i in range(n+1)]+[w[i] for i in range(n+1)], [(i+n+1, i+n+2, i+1, i) for i in range(n)], mat=M(skin)); f.data.uv_layers.new(); uvs(f, lambda u, v, c, q: ((c.x+c.y)/sc, c.z/sc)); top.append(f)
+    return top, bot, pt
+def ridges(g, W, D, z0, z1, RL, pt, r=.13, skin='kawara'):      # 棟と隅棟、鬼瓦
+    g.append(box((0, 0, z1+.10), (RL+.35, .30, .34), skin, .03, sc=2.6)); g.append(box((0, 0, z1+.31), (RL+.5, .20, .10), skin, .02, sc=2.6))
+    for q in (-1, 1): g.append(box((q*(RL/2+.2), 0, z1+.22), (.12, .44, .62), skin, .05, sc=2.6))
+    for s, u in ((0, -1), (0, 1), (1, -1), (1, 1)): p = [Vector(pt(s, u, t))+Vector((0, 0, .06)) for t in np.linspace(0, 1, 9)]; g.append(tube(p, r, skin, 6, 1.4)); g.append(box(tuple(p[0]+Vector((0, 0, .12))), (.26, .26, .30), skin, .04, sc=2.6))
+def rafters(g, W, D, z, H_, n, L_=.9, m='plank'):      # 軒下の垂木
+    for i in range(n):
+        x = -W/2+.3+(W-.6)*i/(n-1)
+        for s in (-1, 1): g.append(box((x, s*(D/2-L_/2-.05), z), (.09, L_, .10), m, 0, (s*-.12, 0, 0)))
+    k = int(n*D/W)
+    for i in range(k):
+        y = -D/2+.3+(D-.6)*i/(k-1)
+        for s in (-1, 1): g.append(box((s*(W/2-L_/2-.05), y, z), (L_, .09, .10), m, 0, (0, s*.12, 0)))
+def boards(a, b, at, side, z0, z1, gap=.03, w=.27, m='plank'):
+    n = int((b-a)/w); out = []
+    for i in range(n):
+        c = a+(i+.5)*(b-a)/n; k = random.uniform(-.012, .012)
+        if random.random() < gap: continue
+        out.append(box((at+k, c, (z0+z1)/2) if side else (c, at+k, (z0+z1)/2), (.045, (b-a)/n*.965, z1-z0) if side else ((b-a)/n*.965, .045, z1-z0), m, 0, (random.gauss(0, .004), 0, 0) if side else (0, random.gauss(0, .004), 0)))
+    return out
+def rock2(name, s, seed, m='iwa', sub=4, amp=.05, sc=2.2, hs=(.6, .95), k=11):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1); o = bpy.context.view_layer.objects.active; g = np.random.default_rng(seed); ds = g.normal(0, 1, (k, 3)); ds /= np.linalg.norm(ds, axis=1)[:, None]; h_ = g.uniform(*hs, k); fr = g.normal(0, 3, (5, 3)); ph = g.uniform(0, 6, 5)
+    for v in o.data.vertices: p = np.array(v.co); q = p/max(np.max(ds @ p/h_), 1.); v.co = q*(1+amp*float(np.sin(fr @ p+ph).mean()+.35*np.sin(p @ fr[0]*4+1)))*np.array(s)
+    o.data.materials.clear(); o.data.materials.append(M(m)); bpy.ops.object.shade_smooth_by_angle(angle=.6) if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else None; cube(o, sc); part(name, m, [o])
+def cards(cs, skin, cols=2, rows=2, two=True):
+    lv, lf, lu = [], [], []
+    for c, d, u, q in cs:
+        c, d, u = Vector(c), Vector(d), Vector(u)
+        for s in (1, -1) if two else (1,): i = len(lv); lv += [c-d*.5, c+d*.5, c+d*.5+u, c-d*.5+u]; lf.append((i, i+1, i+2, i+3) if s > 0 else (i+3, i+2, i+1, i)); a, b = q % cols, q//cols; w = [(a/cols, b/rows), ((a+1)/cols, b/rows), ((a+1)/cols, (b+1)/rows), (a/cols, (b+1)/rows)]; lu.append(w if s > 0 else w[::-1])
+    me = bpy.data.meshes.new('l'); me.from_pydata([tuple(v) for v in lv], [], lf); ul = me.uv_layers.new(); ul.data.foreach_set('uv', np.array(lu, np.float32).ravel()); me.materials.append(M(skin)); o = bpy.data.objects.new('l', me); bpy.context.collection.objects.link(o); return o
+def put(n, x, y, z=None, yaw=0., tilt=0., s=1.): L.append((n, round(x, 2), round(y, 2), round(land(x, y) if z is None else z, 2), round(yaw % 360, 1), round(tilt, 1), round(s, 2)))
+def rot2(x, y, yaw): a = math.radians(yaw); return x*math.cos(a)-y*math.sin(a), x*math.sin(a)+y*math.cos(a)
+def solid(base, c, s, name='Block', tilt=0.):      # base = (x, y, z, 向き)。c は部品の中の座標、箱の真ん中
+    x, y = rot2(c[0], c[1], base[3]); SOLID.append((round(base[0]+x, 2), round(base[1]+y, 2), round(base[2]+c[2], 2), base[3], round(tilt, 2), *s, name))
+def seg(x, y, a, b, c, e): t = max(0, min(1, ((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2))); return math.hypot(x-a-t*(c-a), y-b-t*(e-b))
+def sd(x, y): return min(min(math.hypot(x-a, y-b)-r for a, b, r in CLEAR), min(seg(x, y, *q[:4])-q[4] for q in CORR))
+hy = lambda y: float(np.interp(y, [q[0] for q in H], [q[1] for q in H]))
+def ground(name, x0, x1, y0, y1, m, step=.95, sc=2.8, fn=None):
+    nx, ny = int((x1-x0)/step), int((y1-y0)/step); V = [(x0+(x1-x0)*i/nx, y0+(y1-y0)*j/ny) for j in range(ny+1) for i in range(nx+1)]; o = mesh('g', [(x, y, (fn or land)(x, y)) for x, y in V], [(j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)], mat=M(m)); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n: (c.x/sc, c.y/sc)); part(name, m, [o], name); L.append((name, 0, 0, 0, 0, 0, 1))
+sm = lambda t: (lambda q: q*q*(3-2*q))(max(0., min(1., t)))
+wob = lambda x, y: math.sin(x*.21+1)*math.sin(y*.17)+.6*math.sin(x*.5+y*.33)+.3*math.sin(x*1.1-y*.9)
+exec(open(f'{ROOT}/tools/stage{CH}.py').read())
+objs = [K[k] for k in K]; print('部品', len(objs), '三角', tris(objs), '置いた数', len(L))
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/stage{CH}.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+BB = {k: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for k, o in K.items()}
+num = lambda v: '{ '+', '.join(f'"{q}"' if isinstance(q, str) else f'{q:.3f}'.rstrip('0').rstrip('.') for q in v)+' }'
+o = [f'-- tools/rbx_stage.py {CH} が作る（m・度）。list: 組, x, y(奥), z(高さ), 向き, 傾き, 大きさ／solid: x, y, z, 向き, 傾き, 幅, 奥行き, 高さ, 名前', 'return {', 'clear = { '+', '.join(map(num, CLEAR))+' },', 'corr = { '+', '.join(map(num, CORR))+' },', 'high = { '+', '.join(map(num, H))+' },', 'set = {']+[f'{k} = {num(v)},' for k, v in SETS.items()]+['},', 'mesh = {']+[f'{k} = {num([o_.name.split("__")[1].split(".")[0], *BB[k][0], *BB[k][1]])},' for k, o_ in K.items()]+['},', 'solid = {']+[num(q)+',' for q in SOLID]+['},', 'light = {']+[num(q)+',' for q in LIGHT]+['},', 'pt = {']+[f'{k} = {num(v)},' for k, v in PT.items()]+['},', 'list = {']+[num(q)+',' for q in L]+['} }']
+open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
+if LOOK:
+    for o in objs: o.location = (0, 0, -300)
+    with bpy.data.libraries.load(f'{os.environ["WORK"]}/hero.blend') as (a, b): b.objects = a.objects
+    bpy.ops.import_scene.gltf(filepath=f'{OUT}/path.glb')
+    for o in bpy.context.selected_objects:
+        if o.type == 'MESH' and '__' in o.name: n_, k_ = o.name.split('__'); k_ = k_.split('.')[0]; o.hide_render = True; o.location = (0, 0, -300); (os.path.exists(f'{OUT}/{k_}_color.jpg') or os.path.exists(f'{OUT}/{k_}_color.png')) and (o.data.materials.clear(), o.data.materials.append(M(k_))); OLD.setdefault(n_, k_)
+    hx = VIEWS[os.environ.get('VIEW', 'a')]; c, t, lens, he = hx
+    for o in b.objects:
+        if o and o.type == 'MESH': bpy.context.collection.objects.link(o); o.location, o.rotation_euler = he, (0, 0, math.pi)
+    far = float(os.environ.get('FAR', 62))
+    for n, x, y, z, yw, tl, s in L:
+        if n[:4] != 'Land' and math.hypot(x-c[0], y-c[1]) > far: continue
+        for k in SETS.get(n) or [n]:
+            if k not in K:
+                old = bpy.data.objects.get(f'{k}__{OLD.get(k)}')
+                if not old: continue
+                o = old.copy(); o.hide_render = False
+            else: o = K[k].copy()
+            bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(tl), 4, 'X') @ Matrix.Scale(s, 4)
+    if CH == 3 and WATER is not None:
+        w = mesh('w', [(-70, -190, WATER), (70, -190, WATER), (70, 14, WATER), (-70, 14, WATER)], [(0, 1, 2, 3)]); m = bpy.data.materials.new('w'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (.012, .018, .018, 1); q.inputs['Roughness'].default_value = .12; q.inputs['Alpha'].default_value = .9; w.data.materials.append(m)
+    for x, y, z, r, e, *cc in LIGHT:
+        if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (.6, .75, .85), .1)
+    light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
+    render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.20, .24, .24))
