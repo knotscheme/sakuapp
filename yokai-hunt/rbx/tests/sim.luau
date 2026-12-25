@@ -273,7 +273,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	tick(22)
 	if process.env.UI then -- 画面を絵にする（UI=book など）
-		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); Hud.pick(tonumber(process.env.N) or 2) end }
+		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); player:SetAttribute("Seen", "katashiro,gaki,karakasa,oni,kamaitachi"); Hud.bookPick(tonumber(process.env.N) or 2); tick(0.2) end }
 		local function rich() for k, v in { Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
 		local G = env.require(clientDir.Gear)
 		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
@@ -303,7 +303,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Hud.say({ "霧竹の森へ入った木こりが四人、まだ帰らない。門は開けてあるわ。支度ができたら、行きなさい" }); tick(1.5)
 		end
 		shots.menu = function() Hud.menu("この斧を、抜くか", "柄は、左手の形に、深く減っている", { { "抜く", function() end }, { "ほかを見る", function() end } }) end
-		shots.book = function() rich(); for _, k in { "gaki", "oni", "kamaitachi" } do player:SetAttribute("Saw_" .. k, true) end; env.require(clientDir.Book).open(true) end
+		shots.book = function() rich(); player:SetAttribute("Seen", table.concat(env.require(shared.Yokai).order, ",")); local B = env.require(clientDir.Book); B.open(true); B.pick(tonumber(process.env.N) or 2) end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		local other

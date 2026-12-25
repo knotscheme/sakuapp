@@ -15,14 +15,14 @@ local page = make("Frame", { Position = UDim2.fromOffset(px(176), 0), Size = UDi
 make("UIStroke", { Color = Color3.fromRGB(120, 98, 68), Transparency = 0.3, Thickness = 2 }, page)
 local names, big = {}, {}
 -- 姿絵：足元に薄い影を置き、紙の上に立たせる
-local ground = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px(156), px(274)), Size = UDim2.fromOffset(px(150), px(22)), ImageColor3 = DARK, ImageTransparency = 0.72, ZIndex = 41 }, page)
-local figure = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(px(156), px(280)), Size = UDim2.fromOffset(px(196), px(256)), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 42 }, page)
+local ground = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(px(163), px(274)), Size = UDim2.fromOffset(px(150), px(22)), ImageColor3 = DARK, ImageTransparency = 0.72, ZIndex = 41 }, page)
+local figure = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(px(163), px(280)), Size = UDim2.fromOffset(px(184), px(256)), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 42 }, page)
 local head = text({ size = 13, align = 1, ink = true, anchor = Vector2.new(1, 0), pos = UDim2.new(1, -px(16), 0, px(12)), color = RED, z = 42 }, page)
-for i = 1, 2 do big[i] = text({ size = 60, font = "k", ink = true, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(42), px(48 + (i - 1) * 64)), color = DARK, z = 43 }, page) end
-local yomi = text({ size = 15, align = 0, ink = true, pos = UDim2.fromOffset(px(262), px(34)), color = RED, z = 42 }, page)
-local line = text({ size = 18, align = 0, ink = true, wide = 190, pos = UDim2.fromOffset(px(262), px(54)), color = DARK, z = 42 }, page)
-local body = text({ size = 14, align = 0, lead = 1.6, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(88)), color = DARK, z = 42 }, page)
-local hint = text({ size = 14, align = 0, lead = 1.5, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(204)), color = RED, z = 42 }, page)
+for i = 1, 2 do big[i] = text({ ruby = false, size = 60, font = "k", ink = true, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromOffset(px(42), px(48 + (i - 1) * 64)), color = DARK, z = 43 }, page) end
+local yomi = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px(262), px(30)), color = RED, z = 42 }, page)
+local line = text({ size = 18, align = 0, ink = true, wide = 190, pos = UDim2.fromOffset(px(262), px(60)), color = DARK, z = 42 }, page)
+local body = text({ size = 14, align = 0, lead = 1.6, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(95)), color = DARK, z = 42 }, page)
+local hint = text({ size = 14, align = 0, lead = 1.5, ink = true, wide = 188, pos = UDim2.fromOffset(px(262), px(206)), color = RED, z = 42 }, page)
 local count = text({ size = 14, align = 0, ink = true, pos = UDim2.fromOffset(px(20), px(H - 38)), color = DARK, z = 42 }, page)
 local function button(s: string, x: number, y: number, w: number, parent: Instance, color: Color3, go: () -> ()): any
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(x), px(y)), Size = UDim2.fromOffset(px(w), px(42)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, parent)
