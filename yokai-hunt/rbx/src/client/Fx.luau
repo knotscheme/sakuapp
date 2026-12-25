@@ -7,25 +7,66 @@ local Fx = { shake = 0, kick = Vector3.zero }
 local holder = Instance.new("Folder")
 holder.Name = "Fx"
 holder.Parent = workspace
-local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
+local img = function(n: string): string return "rbxassetid://" .. tostring((Assets.img :: any)[n] or 0) end
+local SMOKE, SPARK, LEAF, HIT, SLASH = img("p_smoke"), img("p_spark"), img("p_leaf"), img("fx_hit"), img("fx_slash")
+local Bank = require(script.Parent:WaitForChild("Sounds")) :: any
+-- 音はまとめて、竹林のわずかな響きと、頭を抑える処理を通す
+local group = Instance.new("SoundGroup")
+group.Name, group.Volume, group.Parent = "World", 1, SoundService
+do
+	local v = Instance.new("ReverbSoundEffect")
+	v.DecayTime, v.Density, v.Diffusion, v.DryLevel, v.WetLevel, v.Parent = 1.5, 0.7, 0.9, 0, -19, group
+	local c = Instance.new("CompressorSoundEffect")
+	c.Threshold, c.Ratio, c.Attack, c.Release, c.GainMakeup, c.Parent = -14, 4, 0.004, 0.12, 2, group
+end
 local rng = Random.new()
 
-function Fx.sound(name: string, at: any?, vol: number?, pitch: number?, loop: boolean?): Sound
+local function one(id: any, host: Instance, vol: number, pitch: number, loop: boolean?): Sound
 	local s = Instance.new("Sound")
-	s.SoundId = "rbxassetid://" .. tostring(Assets.snd[name] or 0)
-	s.Volume, s.PlaybackSpeed, s.Looped = vol or 0.8, (pitch or 1) * (loop and 1 or rng:NextNumber(0.95, 1.05)), loop or false
+	s.SoundId = "rbxassetid://" .. tostring(type(id) == "number" and id or (Assets.snd :: any)[id] or 0)
+	s.Volume, s.PlaybackSpeed, s.Looped, s.SoundGroup = vol, pitch, loop or false, group
 	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 14, 190
-	local host: Instance = SoundService
-	if typeof(at) == "Vector3" then
-		local p = Fx.spot(at, 8)
-		host = p
-	elseif typeof(at) == "Instance" then
-		host = at
-	end
 	s.Parent = host
 	s:Play()
-	if not loop then Debris:AddItem(s, 9) end
 	return s
+end
+local lastPick: { [any]: number } = {}
+-- name は Sounds の重ね方。無ければ自作の音をそのまま鳴らす
+function Fx.sound(name: string, at: any?, vol: number?, pitch: number?, loop: boolean?): Sound
+	local host: Instance = SoundService
+	if typeof(at) == "Vector3" then host = Fx.spot(at, 9) elseif typeof(at) == "Instance" then host = at end
+	local v, k = vol or 0.8, pitch or 1
+	local bank = not loop and (Bank[name] or Bank[name .. "_"])
+	if not bank then
+		local s = one(name, host, v, k, loop)
+		if not loop then Debris:AddItem(s, 9) end
+		return s
+	end
+	local first: Sound
+	for i, l in bank do
+		local list = l[1]
+		local n = rng:NextInteger(1, #list)
+		if #list > 1 and lastPick[l] == n then n = n % #list + 1 end -- 同じ音を続けて鳴らさない
+		lastPick[l] = n
+		local function go()
+			local s = one(list[n], host, v * l[2], k * rng:NextNumber(l[3], l[4]))
+			Debris:AddItem(s, 9)
+			return s
+		end
+		if l[5] then task.delay(l[5], go) else local s = go(); first = first or s end
+	end
+	return first
+end
+-- 初めて鳴らす時に遅れないよう、先に取り寄せる
+function Fx.preload(): { Instance }
+	local seen, out = {}, {}
+	for _, bank in Bank do for _, l in bank do for _, id in l[1] do if not seen[id] then
+		seen[id] = true
+		local s = Instance.new("Sound")
+		s.SoundId = "rbxassetid://" .. tostring(type(id) == "number" and id or (Assets.snd :: any)[id] or 0)
+		table.insert(out, s)
+	end end end end
+	return out
 end
 function Fx.spot(p: Vector3, life: number?): Part
 	local o = Instance.new("Part")
@@ -44,12 +85,13 @@ local function burst(p: Vector3, n: number, o: { [string]: any })
 	local e = Instance.new("ParticleEmitter")
 	e.Rate, e.Enabled = 0, false
 	for k, v in o do (e :: any)[k] = v end
+	if o.Texture == SMOKE then e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot end
 	e.Parent = s
 	e:Emit(n)
 end
 function Fx.sparks(p: Vector3, k: number?)
 	k = k or 1
-	burst(p, 34 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.18, 0.55), Speed = NumberRange.new(14, 46), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -70, 0), Drag = 3, Size = seq(0, 0.55, 1, 0.05), Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(255, 120, 30)), LightEmission = 1, Brightness = 6, Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = seq(0, 1.6, 1, 1.6) })
+	burst(p, 34 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.18, 0.55), Speed = NumberRange.new(14, 46), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -70, 0), Drag = 3, Size = seq(0, 1.5, 0.4, 0.9, 1, 0.1), Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(255, 120, 30)), LightEmission = 1, Brightness = 6, Orientation = Enum.ParticleOrientation.VelocityParallel })
 	local s = Fx.spot(p, 0.4)
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 190, 110), 22, 7 * k
@@ -59,12 +101,12 @@ end
 -- 血は描かない。斬った所から墨と黒い霧、火の粉が散る
 function Fx.ink(p: Vector3, dir: Vector3, k: number?)
 	k = k or 1
-	burst(p, 16 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.35, 0.9), Speed = NumberRange.new(4, 20), SpreadAngle = Vector2.new(70, 70), Drag = 5, Acceleration = Vector3.new(0, 5, 0) + dir * 12, Size = seq(0, 0.5, 0.4, 1.5 * k, 1, 2.2 * k), Transparency = seq(0, 0.15, 0.5, 0.5, 1, 1), Color = ColorSequence.new(Color3.fromRGB(10, 9, 12)), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90) })
-	burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.4, 1.1), Speed = NumberRange.new(5, 16), SpreadAngle = Vector2.new(180, 180), Drag = 2, Acceleration = Vector3.new(0, 6, 0), Size = seq(0, 0.28, 1, 0), Color = ColorSequence.new(Color3.fromRGB(255, 110, 40)), LightEmission = 1, Brightness = 3 })
+	burst(p, 16 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.35, 0.9), Speed = NumberRange.new(4, 20), SpreadAngle = Vector2.new(70, 70), Drag = 5, Acceleration = Vector3.new(0, 5, 0) + dir * 12, Size = seq(0, 1.2, 0.4, 3 * k, 1, 4.6 * k), Transparency = seq(0, 0.1, 0.6, 0.35, 1, 0.8), Color = ColorSequence.new(Color3.fromRGB(10, 9, 12)), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90) })
+	burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.4, 1.1), Speed = NumberRange.new(5, 16), SpreadAngle = Vector2.new(180, 180), Drag = 2, Acceleration = Vector3.new(0, 6, 0), Size = seq(0, 0.7, 1, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 110, 40)), LightEmission = 1, Brightness = 3 })
 end
 function Fx.dust(p: Vector3, k: number?)
 	k = k or 1
-	burst(p + Vector3.new(0, 0.3, 0), 18 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.8, 2.0), Speed = NumberRange.new(6 * k, 20 * k), SpreadAngle = Vector2.new(82, 82), Drag = 4, Acceleration = Vector3.new(0, 1.5, 0), Size = seq(0, 1.4, 1, 6 * k), Transparency = seq(0, 0.45, 0.4, 0.7, 1, 1), Color = ColorSequence.new(Color3.fromRGB(96, 88, 76)), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40) })
+	burst(p + Vector3.new(0, 0.3, 0), 18 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.8, 2.0), Speed = NumberRange.new(6 * k, 20 * k), SpreadAngle = Vector2.new(82, 82), Drag = 4, Acceleration = Vector3.new(0, 1.5, 0), Size = seq(0, 2.2, 1, 9 * k), Transparency = seq(0, 0.35, 0.4, 0.6, 1, 0.9), Color = ColorSequence.new(Color3.fromRGB(96, 88, 76)), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40) })
 end
 local function bit(name: string): BasePart?
 	local m = RS:FindFirstChild("Models")
@@ -138,46 +180,111 @@ function Fx.trail(len: number, color: Color3, life: number): any
 	t.Parent = p
 	return { part = p, a = a, b = b, trail = t }
 end
--- 斬撃の光：三日月形の帯が、刀の走る向きに現れて消える
--- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 太さ, back: 逆向きに走る
+-- 一枚の絵を、その場にかざす
+local QUAD = { burst = Vector2.new(0, 0), ring = Vector2.new(512, 0), splat = Vector2.new(0, 512), glint = Vector2.new(512, 512) }
+local function board(p: Vector3, size: number, life: number, bright: number, top: boolean?): BillboardGui
+	local g = Instance.new("BillboardGui")
+	g.Size, g.LightInfluence, g.Brightness, g.ClipsDescendants, g.AlwaysOnTop = UDim2.fromScale(size, size), 0, bright, false, top or false
+	g.Parent = Fx.spot(p, life)
+	return g
+end
+function Fx.card(p: Vector3, what: string, size: number, rot: number, color: Color3, sec: number, grow: number?, bright: number?, top: boolean?)
+	local g = board(p, size * math.max(1, grow or 1), sec + 0.2, bright or 2.4, top)
+	local i = Instance.new("ImageLabel")
+	local k = 1 / math.max(1, grow or 1)
+	i.BackgroundTransparency, i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageColor3 = 1, HIT, (QUAD :: any)[what], Vector2.new(512, 512), color
+	i.AnchorPoint, i.Position, i.Rotation, i.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), rot, UDim2.fromScale(k, k)
+	i.Parent = g
+	Tween:Create(i, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(k * (grow or 1), k * (grow or 1)) }):Play()
+	Tween:Create(i, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+end
+function Fx.leaves(p: Vector3, dir: Vector3, n: number)
+	burst(p, n, { Texture = LEAF, Lifetime = NumberRange.new(0.6, 1.5), Speed = NumberRange.new(4, 17), SpreadAngle = Vector2.new(75, 75), Drag = 2.4, Acceleration = Vector3.new(0, -9, 0) + dir * 16, Size = seq(0, 0.75, 0.8, 0.7, 1, 0), LightInfluence = 1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-420, 420) })
+end
+-- 当たり：閃き、墨のしぶき、火の粉、輪
+function Fx.impact(p: Vector3, dir: Vector3, k: number, hot: Color3)
+	Fx.card(p, "burst", 4.6 * k, rng:NextNumber(0, 360), hot, 0.13 + 0.05 * k, 1.5, 4, true)
+	Fx.card(p, "glint", 9 * k, rng:NextNumber(-35, 35), Color3.new(1, 1, 1), 0.16, 1.2, 3, true)
+	Fx.card(p + dir * 0.6, "splat", 4.2 * k, math.deg(math.atan2(-dir.Y, dir.X)) + rng:NextNumber(-30, 30), Color3.fromRGB(8, 6, 8), 0.42, 1.7, 1)
+	if k > 1.15 then Fx.card(p, "ring", 5 * k, 0, hot, 0.3, 2.4, 1.6) end
+	Fx.sparks(p, 0.45 * k)
+	Fx.ink(p, dir, k)
+end
+-- 斬撃：墨の筆跡の上を、刃の光が走り抜ける
+-- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 厚み, back: 右から左へ走る
 function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?)
-	local p = Fx.spot(cf.Position, sec + 0.3)
-	p.CFrame = cf * CFrame.Angles(0, 0, math.rad(tilt))
-	local function at(pos: Vector3, x: Vector3): Attachment
-		local a = Instance.new("Attachment")
-		a.CFrame = CFrame.fromMatrix(pos, x, Vector3.yAxis)
-		a.Parent = p
-		return a
+	local g = board(cf.Position + cf.LookVector * 0.9, r * 2.1, sec + 0.5, 2.6)
+	local hold = Instance.new("Frame")
+	hold.BackgroundTransparency, hold.Size, hold.AnchorPoint, hold.Position, hold.Rotation = 1, UDim2.fromScale(1, 1), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), -tilt
+	hold.Parent = g
+	local tall = 0.5 * math.clamp(0.42 + w * 0.09, 0.45, 0.95)
+	local function layer(y: number, c: Color3, a: number, k: number, z: number): any
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency, i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageColor3, i.ImageTransparency, i.ZIndex = 1, SLASH, Vector2.new(back and 1024 or 0, y), Vector2.new(back and -1024 or 1024, 512), c, a, z
+		i.AnchorPoint, i.Position, i.Size = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.5 + tall * 0.35), UDim2.fromScale(k, tall * k)
+		i.Parent = hold
+		local u = Instance.new("UIGradient")
+		u.Transparency = NumberSequence.new(1)
+		u.Parent = i
+		return u
 	end
-	local k = back and -1 or 1
-	local a0, a1, a2 = at(Vector3.new(-r * k, 0, r * 0.25), Vector3.new(0, 0, -1)), at(Vector3.new(0, 0, -r), Vector3.new(k, 0, 0)), at(Vector3.new(r * k, 0, r * 0.25), Vector3.new(0, 0, 1))
-	local bs = {}
-	for i = 1, 2 do
-		local b = Instance.new("Beam")
-		b.Attachment0, b.Attachment1 = i == 1 and a0 or a1, i == 1 and a1 or a2
-		b.CurveSize0, b.CurveSize1, b.Segments, b.FaceCamera = r * 0.6, r * 0.6, 14, true
-		b.Width0, b.Width1 = i == 1 and 0.05 or w, i == 1 and w or 0.05
-		b.LightEmission, b.LightInfluence, b.Color, b.Transparency = 1, 0, ColorSequence.new(color), NumberSequence.new(1)
-		b.Parent = p
-		bs[i] = b
-	end
+	local L = { { layer(512, Color3.fromRGB(9, 8, 11), 0.12, 1.0, 1), 1.7 }, { layer(0, color, 0.25, 1.05, 2), 1.15 }, { layer(0, Color3.new(1, 1, 1), 0, 1.0, 3), 0.85 } }
 	task.spawn(function()
 		local t = 0
-		while t < sec do
+		while t < sec * 1.8 do
 			t += task.wait()
-			local head = math.min(1, t / (sec * 0.35)) * 1.15
-			local gone = math.max(0, (t - sec * 0.3) / (sec * 0.7))
-			for i, b in bs do
-				local f = function(u: number): number
-					local s = (i - 1 + u) / 2
-					if s > head then return 1 end
-					return math.clamp(0.05 + gone * (1.6 - s * 0.7), 0, 1)
+			local head = (t / (sec * 0.38)) * 1.25
+			for _, l in L do
+				local gone = math.max(0, (t - sec * 0.3 * l[2]) / (sec * 0.75 * l[2]))
+				local k = {}
+				for i = 0, 10 do
+					local u = i / 10
+					local s = back and 1 - u or u
+					local v = s > head and 1 or math.clamp((s - head + 0.12) / 0.12, 0, 1) * 0.4 + math.clamp(gone * 1.7 - s * 0.7, 0, 1)
+					k[i + 1] = NumberSequenceKeypoint.new(u, math.clamp(v, 0, 1))
 				end
-				b.Transparency = seq(0, f(0), 0.25, f(0.25), 0.5, f(0.5), 0.75, f(0.75), 1, f(1))
+				l[1].Transparency = NumberSequence.new(k)
 			end
 		end
-		p:Destroy()
+		g:Destroy()
 	end)
+end
+-- 溜め：光の粒が刀へ集まり、足元の葉が浮く。段が上がるほど明るく、音は高くなる
+local HEAT = { [0] = Color3.fromRGB(190, 205, 215), Color3.fromRGB(255, 246, 226), Color3.fromRGB(255, 196, 92), Color3.fromRGB(255, 96, 48) }
+Fx.heat = HEAT
+function Fx.charge(): any
+	local p = Fx.spot(Vector3.zero)
+	p.Size = Vector3.new(11, 7, 11)
+	local e, f = Instance.new("ParticleEmitter"), Instance.new("ParticleEmitter")
+	e.Texture, e.Rate, e.Lifetime, e.Speed, e.LightEmission, e.Brightness, e.LightInfluence = SPARK, 40, NumberRange.new(0.28, 0.4), NumberRange.new(13, 19), 1, 4, 0
+	e.Shape, e.ShapeInOut, e.ShapeStyle, e.Orientation = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeInOut.Inward, Enum.ParticleEmitterShapeStyle.Surface, Enum.ParticleOrientation.VelocityParallel
+	e.Size, e.Transparency = seq(0, 0.2, 0.7, 1.1, 1, 0), seq(0, 1, 0.3, 0.2, 1, 0)
+	f.Texture, f.Rate, f.Lifetime, f.Speed, f.Acceleration, f.LightInfluence, f.Rotation, f.RotSpeed = LEAF, 9, NumberRange.new(0.8, 1.4), NumberRange.new(0, 1), Vector3.new(0, 7, 0), 1, NumberRange.new(0, 360), NumberRange.new(-200, 200)
+	f.Size, f.Shape, f.ShapeStyle = seq(0, 0.6, 1, 0), Enum.ParticleEmitterShape.Cylinder, Enum.ParticleEmitterShapeStyle.Volume
+	e.Parent, f.Parent = p, p
+	local at = Instance.new("Attachment")
+	at.Parent = p
+	local l = Instance.new("PointLight")
+	l.Range, l.Brightness, l.Parent = 15, 0, at
+	local s = Fx.sound("charge", p, 0, 0.8, true)
+	local o = { part = p, alive = true }
+	function o.set(pos: Vector3, tip: Vector3, v: number, lv: number)
+		p.Position = pos
+		at.Position = tip - pos
+		e.Color, e.Rate = ColorSequence.new(HEAT[lv]), 35 + 55 * v + 25 * lv
+		f.Rate = 6 + 10 * lv
+		l.Color, l.Brightness = HEAT[lv], 0.6 + 1.6 * v + lv * 1.2
+		s.Volume, s.PlaybackSpeed = 0.18 + 0.4 * v, 0.75 + 0.75 * v
+	end
+	function o.stop()
+		if not o.alive then return end
+		o.alive = false
+		e.Enabled, f.Enabled = false, false
+		s:Stop()
+		Tween:Create(l, TweenInfo.new(0.12), { Brightness = 0 }):Play()
+		Debris:AddItem(p, 1.5)
+	end
+	return o
 end
 -- 斬り口に走る、まっすぐな光
 function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number)
@@ -197,9 +304,10 @@ end
 -- 無双の間、体から立ちのぼる気
 function Fx.aura(host: BasePart): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
+	e.FlipbookLayout, e.FlipbookMode = Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot
 	e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = SMOKE, 26, NumberRange.new(0.4, 0.9), NumberRange.new(3, 9), Vector2.new(18, 18)
 	e.Color, e.LightEmission, e.LightInfluence = ColorSequence.new(Color3.fromRGB(255, 96, 60), Color3.fromRGB(120, 10, 10)), 0.9, 0
-	e.Size, e.Transparency = seq(0, 1.1, 1, 2.6), seq(0, 1, 0.2, 0.72, 1, 1)
+	e.Size, e.Transparency = seq(0, 2, 1, 4.5), seq(0, 1, 0.2, 0.6, 1, 0.9)
 	e.Parent = host
 	return e
 end

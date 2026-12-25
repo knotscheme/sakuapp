@@ -7,7 +7,6 @@ local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Par
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
 local TOP = { karakasa = "Eye" }
-local VOICE = { katashiro = { "step", 1.6 }, gaki = { "grunt", 1.75 }, karakasa = { "swing", 0.7 }, kamaitachi = { "roar", 1.7 } }
 
 local function add(o: Instance): any
 	local kind = o:GetAttribute("Kind") :: string
@@ -42,7 +41,7 @@ local function read(m: any, now: number)
 	end
 	m.cues = {}
 	m.p:play(p.clip, { fade = (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
-	if p.attack then local c = (VOICE :: any)[m.kind]; Fx.sound(c[1], m.spot, m.kind == "katashiro" and 0.5 or 0.45, c[2]) end
+	if p.attack or p.clip == "die" then Fx.sound("v_" .. m.kind, m.spot, 0.6, p.clip == "die" and 0.8 or 1) end
 end
 function Mobs.update(State: Instance, now: number, dt: number)
 	for _, o in State:GetChildren() do

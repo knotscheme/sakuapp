@@ -27,7 +27,7 @@ local function enum(p: string): any return setmetatable({ _n = p }, { __index = 
 local Enum = enum("Enum")
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
-local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
+local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
 local counts = {}
 local function new(class: string): any
 	counts[class] = (counts[class] or 0) + 1
@@ -110,7 +110,7 @@ rawset(game:GetService("HttpService"), "JSONDecode", function(_, t) return serde
 rawset(game:GetService("TweenService"), "Create", function(_, o, _, p) return { Play = function() for k, v in p do o[k] = v end end } end)
 rawset(game:GetService("Debris"), "AddItem", function(_, o, t) task_.delay(t, function() o:Destroy() end) end)
 local uis = game:GetService("UserInputService")
-uis.TouchEnabled, uis.MouseEnabled = false, true
+uis.TouchEnabled, uis.MouseEnabled = process.args[5] == "touch", process.args[5] ~= "touch"
 local lit = game:GetService("Lighting")
 local cc = new("ColorCorrectionEffect"); cc.Name = "Color"; cc.Parent = lit
 local at = new("Atmosphere"); at.Parent = lit
@@ -147,7 +147,7 @@ local function load(p: string, self: any): any
 	local e = table.clone(env); e.script = self
 	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
 end
-env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
 	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
 local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
 local wfc = M_.WaitForChild
@@ -181,6 +181,10 @@ local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "musou" or k == "ougi" then log[k] = (log[k] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
 local function click(b) for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
+local holding = 0
+local function hold(sec) if T < holding then return end; holding = T + sec + 0.1; local i = { KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType.MouseButton1 }; uis.InputBegan.fire(i, false); task_.delay(sec, function() uis.InputEnded.fire(i, false) end) end
+local lvs = {}
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c, d, n) if k == "cut" and b == "heavy" and n then lvs[n] = (lvs[n] or 0) + 1 end end)
 local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, nil, nil, 0
 local jump, lastB, maxErr = 0, nil, 0
 local frame = 0
@@ -218,7 +222,7 @@ while T < start + LIMIT do
 				if (player:GetAttribute("Jinki") or 0) >= 100 or (player:GetAttribute("Musou") or 0) - T > 0 and player:GetAttribute("Musou") - T < 3 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				if d > 1.9 then dir_ = v.Unit end
-				if d < 3 and T > nextAct then click(math.random() < 0.06 and 2 or 1); nextAct = T + 0.12 end
+				if d < 3 and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
 			elseif step == "start" then goal = { 0, -130 } elseif step == "fork" then
 				local low = State:GetAttribute("Low"); if fork ~= (State:GetAttribute("Fork") or 0) .. "" .. low then fork = State:GetAttribute("Fork") .. "" .. low; pickN = (process.args[4] == "wrong" and wrongs < 2 or math.random() < 0.25) and low % 3 + 1 or low; if pickN ~= low then wrongs += 1 end end
 				goal = Path.forks[pickN]; if y < -112 then goal = { 0, -108 } elseif math.abs(x) < 1 and y < -105 then goal = { 0, -103.5 } end
@@ -250,6 +254,59 @@ while T < start + LIMIT do
 	local cover = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"); if cover then log.cover = T - start end
 	if finish and T > finish + 22 then break end
 end
+if process.args[5] == "touch" then
+	local Hud = env.require(clientDir.Hud)
+	local got, spun = {}, 0
+	for _, n in { "attack", "dodge", "parry", "musou", "drink" } do Hud.press[n] = function(d) table.insert(got, n .. (d and "+" or "-")) end end
+	Hud.turn = function(dx) spun += dx end
+	local state = Enum.UserInputState
+	local function finger(x, y) return { UserInputType = Enum.UserInputType.Touch, UserInputState = state.Begin, Position = V.new(x, y, 0) } end
+	local function on(n, i) local o = Hud.pad[n].o; o.AbsolutePosition, o.AbsoluteSize = rb.Vector2.new(1000, 500), rb.Vector2.new(70, 70); o.InputBegan.fire(i) end
+	local function step(sec) T += sec; table.sort(queue, function(a, b) return a[1] < b[1] end); while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end end
+	local function expect(what, list, turn) local a = table.concat(got, " "); print(a == list and (turn == (spun ~= 0)) and "○" or "✗ 指", what, "[" .. a .. "]", spun); if not (a == list and turn == (spun ~= 0)) then errors += 1 end; got, spun = {}, 0 end
+	local function move(i, x) i.UserInputState = state.Change; i.Position += V.new(x, 0, 0); uis.TouchMoved.fire(i, true) end
+	local i = finger(900, 520); uis.TouchStarted.fire(i, false); move(i, 130); on("dodge", i); move(i, 60); uis.TouchEnded.fire(i); expect("カメラの指が避けの上を通る", "", true)
+	Hud.peace(true)
+	i = finger(1035, 535); on("dodge", i); step(0.05); move(i, 40); uis.TouchEnded.fire(i); expect("平時、避けの上からなぞる", "", true)
+	i = finger(1035, 535); on("dodge", i); step(0.08); uis.TouchEnded.fire(i); expect("平時、避けを軽く押す", "dodge+ dodge-", false)
+	i = finger(1035, 535); on("attack", i); step(0.3); uis.TouchEnded.fire(i); expect("平時、斬るを長押し", "attack+ attack-", false)
+	i = finger(1035, 535); on("attack", i); step(0.05); move(i, 40); step(0.3); uis.TouchEnded.fire(i); expect("平時、斬るの上からなぞる", "", true)
+	Hud.peace(false)
+	i = finger(1035, 535); on("parry", i); expect("戦い、見切りは触れた瞬間", "parry+", false); uis.TouchEnded.fire(i); got = {}
+	i = finger(1035, 535); on("attack", i); step(0.4); move(i, 30); uis.TouchEnded.fire(i); expect("戦い、溜めながら見回す", "attack+ attack-", true)
+	i = finger(1035, 535); on("musou", i); move(i, 40); uis.TouchEnded.fire(i); expect("戦い、無双の上からなぞる", "", true)
+	i = finger(1068, 502); on("parry", i); uis.TouchEnded.fire(i); expect("丸の外の角", "", false)
+	-- 部品の位置を書き出す（tools/rbx_shot.py が絵にする）
+	if process.args[6] then
+		Hud.title("", "", 0); step(2)
+		if process.args[7] == "fight" then Hud.peace(false); Hud.guide(nil); Hud.look(nil); Hud.boss(true, 4200, 6400, 60, 2); Hud.gauge(1, "ready"); Hud.me(62, 2); Hud.combo(); Hud.combo(); Hud.combo(); Hud.cue("parry"); Hud.charge(1.0, C.charge.at, 2)
+		else Hud.peace(true); Hud.boss(false, 1, 1, 0, 1); Hud.me(90, 3); Hud.gauge(0.4, "fill"); Hud.guide("迷い竹　2 / 3", "三本の道の、杭の印を見比べる　1 / 3"); Hud.look("地蔵に手を合わせる"); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。" }) end
+		step(0.1)
+		local out, W, H = {}, 751, 390
+		local function walk(o, x, y, w, h, clip)
+			for _, k in o._kids do
+				if (k.Size or k.ClassName == "ImageLabel") and k.Visible ~= false then
+					local z, p, a = k.Size or rb.UDim2.new(), k.Position or rb.UDim2.new(), k.AnchorPoint or rb.Vector2.new()
+					if type(z) ~= "number" then
+						local kw, kh = z.X.Scale * w + z.X.Offset, z.Y.Scale * h + z.Y.Offset
+						local kx, ky = x + p.X.Scale * w + p.X.Offset - a.X * kw, y + p.Y.Scale * h + p.Y.Offset - a.Y * kh
+						local c = clip
+						if k.ClipsDescendants then c = { kx, ky, kx + kw, ky + kh } end
+						if k.ClassName == "ImageLabel" then local q, s_, i = k.ImageRectOffset, k.ImageRectSize, k.ImageColor3; table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = clip, z = k.ZIndex or 1 })
+						elseif (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, z = k.ZIndex or 1 }) end
+						walk(k, kx, ky, kw, kh, c)
+					end
+				end
+			end
+		end
+		walk(Hud.gui, 0, 0, W, H, nil)
+		fs.writeFile(process.args[6], serde.encode("json", out))
+	end
+	-- 使っている字が、すべて焼いてあるか
+	local G = env.require(shared.Glyph).m.map; local miss = {}
+	for _, f in { "Hud", "Main.client" } do for _, c in utf8.codes((string.gsub(fs.readFile("src/client/" .. f .. ".luau"), "%-%-[^\n]*", ""))) do local ch = utf8.char(c); if c > 0x3040 and not G[ch] then miss[ch] = true end end end
+	local m = {}; for ch in miss do table.insert(m, ch) end; print("焼いていない字", #m, table.concat(m, "")); if #m > 0 then errors += 1 end
+end
 ---------------------------------------------------------------- 骨の合わせ方の検査
 local Puppet = env.require(clientDir.Puppet)
 for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
@@ -270,6 +327,7 @@ print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - 
 print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
+do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
 print("無双", log.musou, "奥義", log.ougi)
 print("鬼の手", s(log.moves))
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)

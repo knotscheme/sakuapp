@@ -1,0 +1,68 @@
+"""画面の文字（明朝・筆）と、墨の斬撃・火花・煙・ボタンの絵を計算で描く。
+文字は Shippori Mincho と Yuji Syuku（どちらも SIL Open Font License 1.1）を絵に焼く。FONTS=書体の置き場 python tools/rbx_ui.py"""
+import glob, os, re, sys, numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O = f'{ROOT}/art/rbx/ui'; F = os.environ['FONTS']; os.makedirs(O, exist_ok=True); R = np.random.default_rng(11)
+def save(n, rgb, a): cv2.imwrite(f'{O}/{n}.png', np.dstack([np.clip(rgb, 0, 1)[..., ::-1]*255, np.clip(a, 0, 1)*255]).astype(np.uint8))
+def noise(h, w, fy, fx, o=4, seed=0):
+    r = np.random.default_rng(seed); z = np.zeros((h, w), np.float32); k = 1.
+    for i in range(o): z += k*cv2.resize(r.random((max(2, int(fy*2**i)), max(2, int(fx*2**i)))).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); k *= .5
+    z -= z.min(); return z/z.max()
+st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
+white = lambda a: np.ones(a.shape+(3,))
+# ---- 文字
+src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau'])
+kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 0x30fc])
+chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
+def bake(name, font, size, cell, cs):
+    ft = ImageFont.truetype(f'{F}/{font}', size); n = 1024//cell; out = {}; pages = []
+    for i, c in enumerate(cs):
+        p, k = divmod(i, n*n)
+        if p == len(pages): pages.append(Image.new('L', (1024, 1024)))
+        y, x = divmod(k, n); adv = ft.getlength(c); ImageDraw.Draw(pages[p]).text((x*cell+(cell-adv)/2, y*cell+cell*.5), c, font=ft, fill=255, anchor='lm'); out[c] = (p, x*cell, y*cell, round(adv/size, 3))
+    for p, im in enumerate(pages):
+        a = np.asarray(im).astype(np.float32)/255; sh = np.clip(cv2.GaussianBlur(a, (0, 0), size/22)*1.5, 0, 1)*.62; al = a+(1-a)*sh
+        save(f'{name}{p}', np.repeat((a/np.maximum(al, 1e-3))[..., None], 3, 2), al) # 白い字に、暗いにじみを一緒に焼く
+    return out, len(pages)
+body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
+big = sorted(set('禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち0123456789'))
+brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
+q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)
+tab = lambda d: '{ '+', '.join(f'["{q(c)}"] = {{ {p}, {x}, {y}, {a} }}' for c, (p, x, y, a) in d.items())+' }'
+open(f'{ROOT}/rbx/src/shared/Glyph.luau', 'w').write(f'-- tools/rbx_ui.py が書く。文字 = 枚, x, y, 送り幅\nreturn {{ m = {{ cell = 64, size = 52, map = {tab(body)} }}, b = {{ cell = 128, size = 104, map = {tab(brush)} }} }}\n'); print('明朝', len(chars), nb, '枚 筆', len(big), nr, '枚')
+# ---- 斬撃：刃先側はくっきり、内側は筆のかすれ。手前が太く、走り終わりが細い
+def crescent(seed, ink):
+    h, w = 512, 1024; y, x = np.mgrid[0:h*2, 0:w*2].astype(np.float32)/2; cx, cy = w/2, h*1.16; dx, dy = (x-cx)/(w*.475), (y-cy)/(h*1.06); r = np.hypot(dx, dy); u = (np.arctan2(-dx, -dy)/(np.pi*.5)*-.5+.5); u = np.clip(u, 0, 1) # 0=左 1=右
+    t = np.sin(np.pi*np.clip(u*1.04-.02, 0, 1))**.75*(.35+.65*st(0, .72, u)); W = (.21 if not ink else .30)*t; d = (1.0-r)/np.maximum(W, 1e-3) # 0=外の縁 1=内の縁
+    s = cv2.remap(noise(256, 1024, 46, 3, 3, seed), (u*1023).astype(np.float32), (np.clip(d, 0, 1)*255).astype(np.float32), cv2.INTER_LINEAR)
+    edge = st(-.03, .02, d)
+    if ink: a = edge*st(1.0, .75, d)*st(.18, .45, s+.55*(1-np.clip(d, 0, 1))*st(.0, .3, u)*st(1., .55, u)); a *= t > .02
+    else: a = edge*(np.exp(-np.clip(d, 0, 9)*13)*1.+.78*np.exp(-np.clip(d, 0, 9)*3.2)*st(.12, .85, s+.32)+.28*st(1, .2, d)*st(.45, .8, s))*st(0, .10, t)+np.exp(-np.abs(np.minimum(d, 0))*9*np.maximum(W, .02)*30/6)*(d < 0)*.35*st(0, .3, t)
+    return cv2.resize(np.clip(a, 0, 1), (w, h), interpolation=cv2.INTER_AREA)
+c, k = crescent(3, False), crescent(8, True); a = np.vstack([c, k]); save('fx_slash', white(a), a)
+# ---- 当たりの閃き・衝撃の輪・墨しぶき・刃のきらめき
+def polar(n): y, x = np.mgrid[0:n, 0:n].astype(np.float32); y, x = (y-n/2+.5)/(n/2), (x-n/2+.5)/(n/2); return np.hypot(x, y), np.arctan2(y, x), x, y
+r, th, x, y = polar(512); b = np.zeros((512, 512), np.float32)
+for i in range(46): t0 = R.uniform(-np.pi, np.pi); L = R.uniform(.35, .98)*(1 if i % 4 else 1.); w = R.uniform(.006, .022); d = np.abs(np.angle(np.exp(1j*(th-t0))))*r; b = np.maximum(b, np.exp(-(d/(w*np.clip(1-r/L, 0, 1)+1e-4))**2)*(r < L)*st(0, .12, r))
+burst = np.clip(b*.95+np.exp(-(r/.16)**2)*1.2+.25*np.exp(-(r/.42)**2), 0, 1)*st(1, .9, r)
+n1 = cv2.remap(noise(128, 512, 3, 18, 3, 5), (np.abs(th)/np.pi*511).astype(np.float32), (r*127).astype(np.float32), cv2.INTER_LINEAR); ring = (np.exp(-((r-.88)/.018)**2)+.55*np.clip(1-(.88-r)/.35, 0, 1)*(r < .88)*st(.35, .8, n1))*st(1, .96, r)
+s = np.zeros((1024, 1024), np.float32)
+for i in range(150): t0 = R.normal(-.3, .75) if i % 3 else R.uniform(-3.14, 3.14); q_ = min(.92, abs(R.normal(0, .42))); L = q_*512; p = (int(512+np.cos(t0)*L), int(512+np.sin(t0)*L)); z = max(2, R.gamma(1.4, 13)*(1.15-q_)); cv2.ellipse(s, p, (int(z*(1+2.2*q_)), int(z)), np.degrees(t0), 0, 360, 1, -1)
+splat = cv2.resize(st(.35, .6, cv2.GaussianBlur(s, (0, 0), 5)+.16*(noise(1024, 1024, 40, 40, 3, 9)-.5)), (512, 512), interpolation=cv2.INTER_AREA)
+glint = np.clip(np.exp(-np.abs(y)/.012*(1+np.abs(x)*3))*np.exp(-np.abs(x)*3.2)+.7*np.exp(-np.abs(x)/.010*(1+np.abs(y)*5))*np.exp(-np.abs(y)*6)+np.exp(-(r/.07)**2)+.3*np.exp(-(r/.22)**2), 0, 1)*st(1, .85, r)
+a = np.vstack([np.hstack([burst, ring]), np.hstack([splat, glint])]); save('fx_hit', white(a), a)
+# ---- 粒：火の粉の筋、竹の葉、墨の滴、もくもくと崩れる煙（16コマ）
+y, x = np.mgrid[0:256, 0:64].astype(np.float32); v = y/255; a = np.exp(-((x-31.5)/(2+7*st(1, .1, v)*st(0, .1, v)))**2)*st(1, .1, v)*st(0, .06, v); a = np.clip(a*1.3, 0, 1); f = np.zeros((256, 256), np.float32); f[:, 96:160] = a; save('p_spark', white(f), f)
+y, x = np.mgrid[0:256, 0:256].astype(np.float32); u = y/255; w = 24*np.clip(np.sin(np.pi*u**.7), 0, 1)**1.2+.3; c_ = 128+16*np.sin(u*2.4); f = st(1, -1, np.abs(x-c_)-w); save('p_leaf', np.dstack([.62+.1*(np.abs(x-c_) < 1.5), .66+0*x, .42+0*x]), f)
+fr = []; n0 = noise(256, 256, 4, 4, 5, 21); n2 = noise(256, 256, 7, 7, 4, 22); r2, t2, x2, y2 = polar(256)
+for i in range(16):
+    q_ = i/15; m = np.roll(n0, int(i*5), 0)*.65+np.roll(n2, -int(i*4), 1)*.35; d = r2/(.52+.42*q_**.6); a = st(1., .25, d+.75*(m-.5)*(1+q_*.6))*st(.18+.55*q_, .62+.38*q_, m+.45*(1-q_)); fr.append((np.clip(a, 0, 1)*st(1, .86, r2), .55+.45*np.clip(m*1.2-.25*y2, 0, 1)))
+A = np.vstack([np.hstack([fr[j*4+i][0] for i in range(4)]) for j in range(4)]); B = np.vstack([np.hstack([fr[j*4+i][1] for i in range(4)]) for j in range(4)]); save('p_smoke', np.repeat(B[..., None], 3, 2), A)
+# ---- 画面の部品：0,0 墨の丸 / 384,0 筆の輪 / 768,0 溜めの輪 / 0,400 墨の帯 / 0,600 体力の筆 / 0,720 細い筆
+U = np.zeros((1024, 1024), np.float32); r, th, x, y = polar(376); tn = lambda f, s_, k=3: cv2.remap(noise(64, 1024, 2, f, k, s_), ((th/np.pi*.5+.5)*1023).astype(np.float32), np.clip(r*63, 0, 63).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+e = .90+.05*(cv2.GaussianBlur(noise(376, 376, 14, 14, 4, 31), (0, 0), 1)-.5)*2; U[4:380, 4:380] = st(e+.02, e-.05, r)*(.80+.2*noise(376, 376, 5, 5, 4, 32))
+pr = (th/np.pi*.5+.5+.18) % 1; br = cv2.remap(noise(256, 1024, 40, 2, 3, 33), (pr*1023).astype(np.float32), np.clip((r-.80)/.16*255, 0, 255).astype(np.float32), cv2.INTER_LINEAR); wd = .062*(1-.62*pr)+.008; U[4:380, 388:764] = st(1, .75, np.abs(r-.885)/wd)*st(.12+.62*pr**2, .30+.62*pr**2, br+.15)*st(0, .015, pr)*st(1, .95, pr)
+r, th, x, y = polar(248); U[4:252, 772:1020] = np.exp(-((r-.90)/.03)**2)+.4*np.exp(-((r-.90)/.09)**2)*(r < 1)
+def stroke(w, h, seed, dry, mg=.06):
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); u, v = x/w, y/h*2-1; e1, e2 = noise(8, w, 2, 26, 4, seed)[3], noise(8, w, 2, 26, 4, seed+1)[3]; b = noise(h, w, 26, 3, 3, seed+2); a = st(-.98+.22*e1, -.86+.22*e1, v)*st(.98-.22*e2, .86-.22*e2, v); lf, rt = mg*.5*(.4+b), 1-mg*(.3+1.6*b); return a*st(lf, lf+.012, u)*st(rt, rt-.02, u)*st(dry*u**2.5-.25, dry*u**2.5+.12, b)
+U[400:592, :] = stroke(1024, 192, 41, .30, .10); U[604:700, :] = stroke(1024, 96, 51, .36, .03); U[712:760, :] = stroke(1024, 48, 61, .45, .04); save('ui', white(U), U)

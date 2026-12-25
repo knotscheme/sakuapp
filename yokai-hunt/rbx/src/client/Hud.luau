@@ -1,107 +1,146 @@
 --!strict
--- 画面の表示。余白を広く取り、数字はなるべく出さない
-local Players, Tween, UIS = game:GetService("Players"), game:GetService("TweenService"), game:GetService("UserInputService")
+-- 画面の表示：墨の筆跡と明朝。余白を広く取り、ボタンと文字を重ねない
+local Players, Tween, UIS, RS = game:GetService("Players"), game:GetService("TweenService"), game:GetService("UserInputService"), game:GetService("ReplicatedStorage")
+local Assets = require(RS:WaitForChild("Shared"):WaitForChild("Assets"))
+local Type = require(script.Parent:WaitForChild("Type"))
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.ZIndexBehavior = "Magagari", false, true, Enum.ZIndexBehavior.Sibling
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 local full = Instance.new("ScreenGui") -- 幕や縁の暗さは、画面の丸みや切り欠きまで覆う
 full.Name, full.ResetOnSpawn, full.ScreenInsets, full.DisplayOrder, full.ZIndexBehavior = "MagagariFull", false, Enum.ScreenInsets.None, -1, Enum.ZIndexBehavior.Sibling
 full.Parent = gui.Parent
-local Hud = { gui = gui, press = {} :: { [string]: (boolean) -> () } }
-local PAPER, INK, RED, GOLD = Color3.fromRGB(226, 221, 208), Color3.fromRGB(14, 14, 16), Color3.fromRGB(150, 34, 26), Color3.fromRGB(205, 164, 92)
-local FONT = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold)
+local Hud = { gui = gui, press = {} :: { [string]: (boolean) -> () }, turn = nil :: ((number, number) -> ())?, calm = true }
+local PAPER, INK, RED, GOLD, FLAME = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(172, 40, 30), Color3.fromRGB(214, 172, 96), Color3.fromRGB(255, 96, 48)
+local touch = UIS.TouchEnabled and not UIS.MouseEnabled
+Hud.touch = touch
+local cam = workspace.CurrentCamera
+local K = touch and 1 or math.clamp(cam.ViewportSize.Y / 760, 1, 1.7) -- 大きな画面では、字も大きく
+local function px(n: number): number return math.floor(n * K + 0.5) end
 local function make(class: string, props: { [string]: any }, parent: Instance?): any
 	local o = Instance.new(class) :: any
 	for k, v in props do o[k] = v end
 	o.Parent = parent or gui
 	return o
 end
-local function text(props: { [string]: any }, parent: Instance?): TextLabel
-	local o = make("TextLabel", { BackgroundTransparency = 1, FontFace = FONT, TextColor3 = PAPER, TextSize = 18, TextStrokeTransparency = 0.6, TextStrokeColor3 = INK }, parent)
+local SHEET: { [string]: { number } } = { disc = { 0, 0, 384, 384 }, enso = { 384, 0, 384, 384 }, glow = { 768, 0, 256, 256 }, band = { 0, 400, 1024, 192 }, bar = { 0, 604, 1024, 96 }, thin = { 0, 712, 1024, 48 } }
+local function pic(n: string, props: { [string]: any }, parent: Instance?): any
+	local q = SHEET[n]
+	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. Assets.img.ui, ImageRectOffset = Vector2.new(q[1], q[2]), ImageRectSize = Vector2.new(q[3], q[4]) }, parent)
 	for k, v in props do o[k] = v end
 	return o
 end
-local function bar(size: UDim2, pos: UDim2, anchor: Vector2, color: Color3, parent: Instance?): (Frame, Frame, Frame)
-	local b = make("Frame", { Size = size, Position = pos, AnchorPoint = anchor, BackgroundColor3 = INK, BackgroundTransparency = 0.35, BorderSizePixel = 0 }, parent)
-	make("UIStroke", { Color = PAPER, Transparency = 0.72, Thickness = 1 }, b)
-	local g = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(196, 176, 140), BackgroundTransparency = 0.3, BorderSizePixel = 0 }, b) -- 減った分が遅れて縮む
-	local f = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, b)
-	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150)) }, f)
-	return b, f, g
+local function text(o: any, parent: Instance?): any
+	o.size = px(o.size)
+	if o.wide then o.wide = px(o.wide) end
+	o.color = o.color or PAPER
+	return Type.new(parent or gui, o)
 end
-local function set(f: Frame, g: Frame, v: number)
+-- 筆で引いた棒。減った分は、遅れて消える
+local function bar(w: number, h: number, pos: UDim2, color: Color3, parent: Instance, kind: string?): any
+	local b = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(w, h), Position = pos }, parent)
+	pic(kind or "bar", { Size = UDim2.new(1, px(10), 1, px(6)), Position = UDim2.fromOffset(-px(5), -px(3)), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, b)
+	local function clip(c: Color3, z: number): (Frame, ImageLabel)
+		local f = make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), ZIndex = z }, b)
+		return f, pic(kind or "bar", { Size = UDim2.fromOffset(w, h), ImageColor3 = c, ZIndex = z }, f)
+	end
+	local g = clip(Color3.fromRGB(206, 188, 150), 2)
+	local f, i = clip(color, 3)
+	return { b = b, f = f, g = g, i = i, v = 1 }
+end
+local function set(q: any, v: number)
 	v = math.clamp(v, 0, 1)
-	Tween:Create(f, TweenInfo.new(0.10), { Size = UDim2.fromScale(v, 1) }):Play()
-	Tween:Create(g, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.35), { Size = UDim2.fromScale(v, 1) }):Play()
+	if math.abs(q.v - v) < 0.001 then return end
+	q.v = v
+	Tween:Create(q.f, TweenInfo.new(0.10), { Size = UDim2.fromScale(v, 1) }):Play()
+	Tween:Create(q.g, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.35), { Size = UDim2.fromScale(v, 1) }):Play()
 end
-local touch = UIS.TouchEnabled and not UIS.MouseEnabled
-Hud.touch = touch
 
--- 自分
-local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0.28, 40, 0, 60), Position = UDim2.new(0, 28, 0, touch and 70 or 66) })
-local _, hpF, hpG = bar(UDim2.new(1, 0, 0, 12), UDim2.new(), Vector2.zero, Color3.fromRGB(176, 58, 44), me)
--- 奥義の気
-local gb, gf = bar(UDim2.new(1, 0, 0, 9), UDim2.new(0, 0, 0, 18), Vector2.zero, GOLD, me)
-local gLabel = text({ Position = UDim2.new(0, 0, 0, 29), Size = UDim2.new(0.66, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 15 }, me)
-local drink = text({ Position = UDim2.new(0.6, 0, 0, 29), Size = UDim2.new(0.4, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 15 }, me)
-local lifeText = text({ Position = UDim2.new(0, 0, 0, 48), Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, TextTransparency = 0.25 }, me)
+-- 自分：左上（Roblox のボタンの下）
+local MW = touch and 176 or px(270)
+local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(MW, px(50)), Position = UDim2.fromOffset(px(26), touch and 64 or px(66)) })
+local hpB = bar(MW, px(11), UDim2.new(), Color3.fromRGB(190, 52, 40), me)
+local kiB = bar(MW * 0.8, px(5), UDim2.fromOffset(0, px(18)), GOLD, me, "thin")
+kiB.g.Visible = false
+local kiText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(26)), alpha = 0.9 }, me)
+local lifeText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(44)), alpha = 0.75 }, me)
+local drinkN: any = nil
 function Hud.me(hp: number, drinks: number)
-	set(hpF, hpG, hp / 100)
-	drink.Text = "水 " .. drinks
+	set(hpB, hp / 100)
+	if drinkN then drinkN:set(tostring(drinks)) else kiB.drinks = drinks end
 end
 -- v: 0〜1, mode: "fill"=溜め中 "ready"=満ちた "on"=無双中
 local gauge = ""
 function Hud.gauge(v: number, mode: string)
-	gf.Size = UDim2.fromScale(math.clamp(v, 0, 1), 1)
-	local blink = 0.5 + 0.5 * math.sin(os.clock() * 9)
-	gf.BackgroundColor3 = mode == "on" and Color3.fromRGB(255, 84, 50) or mode == "ready" and GOLD:Lerp(Color3.new(1, 1, 1), blink * 0.8) or GOLD
+	kiB.f.Size = UDim2.fromScale(math.clamp(v, 0, 1), 1)
+	local blink = 0.5 + 0.5 * math.sin(os.clock() * 7)
+	kiB.i.ImageColor3 = mode == "on" and FLAME or mode == "ready" and GOLD:Lerp(Color3.new(1, 1, 1), blink * 0.7) or GOLD
 	if gauge ~= mode then
 		gauge = mode
-		gLabel.Text = mode == "on" and "無双　もう一度押すと奥義" or mode == "ready" and (Hud.touch and "無双 解放できる！" or "E　無双 解放！") or "無双の気"
+		kiText:color(mode == "fill" and PAPER or GOLD)
 	end
-	if Hud.pad and Hud.pad.musou then
+	kiText:set((mode == "on" and "無双　もう一度押すと奥義" or mode == "ready" and (touch and "無双を放てる" or "E　無双を放てる") or touch and "" or "無双の気") .. (touch and "" or "　水 " .. (kiB.drinks or 0) .. "（R）"))
+	if Hud.pad then
 		local b = Hud.pad.musou
-		b.o.BackgroundColor3 = mode == "on" and Color3.fromRGB(190, 40, 20) or mode == "ready" and Color3.fromRGB(150, 100, 20) or INK
-		b.o.TextTransparency = mode == "fill" and 0.6 or 0
-		b.sub.Text = mode == "on" and "奥義" or mode == "ready" and "解放！" or math.floor(v * 100) .. "%"
-		b.ring.Thickness = mode == "fill" and 1.5 or 2.5 + blink * 3
-		b.ring.Color = mode == "fill" and PAPER or GOLD
-		b.ring.Transparency = mode == "fill" and 0.6 or 0
+		b.fill.Size = UDim2.fromScale(1, mode == "fill" and v or 1)
+		b.fillI.ImageColor3 = mode == "on" and Color3.fromRGB(196, 44, 22) or mode == "ready" and Color3.fromRGB(176, 118, 30) or Color3.fromRGB(104, 78, 34)
+		b.ring.ImageColor3 = mode == "fill" and PAPER or GOLD
+		b.glow.ImageTransparency = mode == "fill" and 1 or 0.15 + 0.5 * blink
+		b.word:set(mode == "on" and "奥義" or "無双")
+		b.live = mode ~= "fill"
 	end
 end
--- ボス
-local bf = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.new(0.52, 0, 0, 50), Position = UDim2.new(0.5, 0, 1, touch and -14 or -34), Visible = false })
-local bossName = text({ Text = "赤鬼", Size = UDim2.new(1, 0, 0, 24), TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left }, bf)
-local _, bhF, bhG = bar(UDim2.new(1, 0, 0, 10), UDim2.new(0, 0, 0, 27), Vector2.zero, RED, bf)
-local pb, ppF = bar(UDim2.new(1, 0, 0, 4), UDim2.new(0.5, 0, 0, 41), Vector2.new(0.5, 0), GOLD, bf)
-ppF.AnchorPoint, ppF.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
-pb.BackgroundTransparency = 0.6
+-- 強敵：スマホでは上、大きな画面では下
+local BW = touch and 330 or px(560)
+local bf = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(BW, px(44)), Position = touch and UDim2.new(0.55, 0, 0, 12) or UDim2.new(0.5, 0, 1, -px(84)), Visible = false })
+local bossName = text({ size = 19, font = "b", align = 0, pos = UDim2.fromOffset(px(2), 0) }, bf):set("赤鬼")
+local bhB = bar(BW, px(9), UDim2.fromOffset(0, px(27)), RED, bf)
+local pb = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(BW, px(4)), Position = UDim2.fromOffset(0, px(41)) }, bf)
+local ppF = pic("thin", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0, 1), ImageColor3 = GOLD }, pb)
 function Hud.boss(vis: boolean, hp: number, max: number, posture: number, lives: number, name: string?)
-	bossName.Text = name or "赤鬼"
+	bossName:set(name or "赤鬼")
 	pb.Visible = name == nil
 	bf.Visible = vis
-	set(bhF, bhG, hp / math.max(1, max))
+	set(bhB, hp / math.max(1, max))
 	ppF.Size = UDim2.fromScale(math.clamp(posture / 100, 0, 1), 1)
-	ppF.BackgroundColor3 = posture > 75 and Color3.fromRGB(240, 120, 50) or GOLD
-	lifeText.Text = lives > 1 and ("あと" .. (lives - 1) .. "回まで倒れてよい") or "次に倒れたら終わり"
-	lifeText.Visible = vis and name == nil
+	ppF.ImageColor3 = posture > 75 and FLAME or GOLD
+	lifeText:set(vis and name == nil and (lives > 1 and ("あと" .. (lives - 1) .. "回まで倒れてよい") or "次に倒れたら終わり") or "")
 end
--- 大きな文字と、下の案内
-local big = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.new(0.9, 0, 0, 90), TextSize = 58, TextTransparency = 1, TextStrokeTransparency = 1 })
-local sub = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.36, 54), Size = UDim2.new(0.9, 0, 0, 30), TextSize = 20, TextTransparency = 1, TextStrokeTransparency = 1 })
+-- 大きな題字：墨の一筆の上に、筆文字
+local bigF = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.34), Size = UDim2.fromOffset(px(560), px(110)) })
+local bigInk = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 1, ZIndex = 1 }, bigF)
+local bigG = make("UIGradient", { Transparency = NumberSequence.new(0) }, bigInk)
+local big = text({ size = 52, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), space = 1.12, alpha = 0, z = 3 }, bigF)
+local sub = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 1, px(4)), space = 1.12, alpha = 0, z = 3 }, bigF)
 local bigId = 0
 function Hud.title(a: string, b: string, sec: number)
 	bigId += 1
 	local id = bigId
-	big.Text, sub.Text = a, b
-	for _, o in { big, sub } do Tween:Create(o, TweenInfo.new(0.7), { TextTransparency = 0, TextStrokeTransparency = 0.7 }):Play() end
+	big.o.size = px((utf8.len(a) or 4) > 6 and 40 or 52)
+	big:show(0); sub:show(0)
+	big:set(a); sub:set(b)
+	bigF.Size = UDim2.fromOffset(math.max(px(300), big.w * 1.7), px(110))
+	bigInk.ImageTransparency = 0.18
+	bigG.Transparency = NumberSequence.new(0)
+	bigG.Offset = Vector2.zero
+	task.spawn(function() -- 筆が左から走る
+		local t = 0
+		while t < 0.32 and bigId == id do
+			t += task.wait()
+			local h = math.clamp(t / 0.32, 0.02, 0.97)
+			bigG.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(h, 0), NumberSequenceKeypoint.new(math.min(0.99, h + 0.02), 1), NumberSequenceKeypoint.new(1, 1) })
+		end
+		if bigId == id then bigG.Transparency = NumberSequence.new(0) end
+	end)
+	big:fade(1, 0.35, 0.05); sub:fade(1, 0.8, 0.03)
 	task.delay(sec, function()
 		if bigId ~= id then return end
-		for _, o in { big, sub } do Tween:Create(o, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end
+		big:fade(0, 0.9); sub:fade(0, 0.9)
+		Tween:Create(bigInk, TweenInfo.new(1), { ImageTransparency = 1 }):Play()
 	end)
 end
-local tip = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, touch and -84 or -104), Size = UDim2.new(0.9, 0, 0, 46), TextSize = 19, TextWrapped = true, Text = "" })
-function Hud.tip(s: string) tip.Text = s end
+-- 下の短い知らせ
+local tip = text({ size = 16, anchor = Vector2.new(0.5, 0), pos = UDim2.new(touch and 0.5 or 0.5, 0, 0, touch and 92 or px(120)), wide = touch and 330 or 620 })
+function Hud.tip(s: string) tip:set(s) end
 -- 幕と、縁の暗さ・赤み
 local veil = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, ZIndex = 50, BorderSizePixel = 0 }, full)
 -- 準備中の進み具合と誤りは、ロード画面（first/Loading）へ渡す
@@ -121,13 +160,14 @@ for i, r in { 0, 90, 180, 270 } do
 	make("UIGradient", { Rotation = r, Color = ColorSequence.new(Color3.new(0, 0, 0)), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.35, 0.8), NumberSequenceKeypoint.new(0.7, 0.95), NumberSequenceKeypoint.new(1, 1) }) }, f)
 	edges[i] = f
 end
+local dark = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 }, full)
 local flash = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = RED, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 }, full)
 function Hud.flash(c: Color3?, a: number)
 	flash.BackgroundColor3, flash.BackgroundTransparency = c or RED, a
 	Tween:Create(flash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 end
--- 語り：下に一行ずつ出す
-local line = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, touch and -34 or -60), Size = UDim2.new(touch and 0.5 or 0.7, 0, 0, 60), TextSize = 21, TextWrapped = true, TextTransparency = 1, TextStrokeTransparency = 1, TextYAlignment = Enum.TextYAlignment.Bottom })
+-- 語り：下に一行ずつ。スマホでは左の指とボタンの間に置く
+local line = text({ size = touch and 16 or 20, lead = 1.5, anchor = Vector2.new(0.5, 1), pos = touch and UDim2.new(0.43, 0, 1, -18) or UDim2.new(0.5, 0, 1, -px(104)), wide = touch and 300 or 640, alpha = 0 })
 local sayId = 0
 function Hud.say(list: { string })
 	sayId += 1
@@ -135,88 +175,197 @@ function Hud.say(list: { string })
 	task.spawn(function()
 		for _, s in list do
 			if sayId ~= id then return end
-			line.Text = s
-			Tween:Create(line, TweenInfo.new(0.5), { TextTransparency = 0, TextStrokeTransparency = 0.4 }):Play()
-			task.wait(1.8 + (utf8.len(s) or 20) * 0.11)
+			line:show(0)
+			line:set(s)
+			line:fade(1, 0.35, 0.022)
+			task.wait(1.9 + (utf8.len(s) or 20) * 0.12)
 			if sayId ~= id then return end
-			Tween:Create(line, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-			task.wait(0.5)
+			line:fade(0, 0.4)
+			task.wait(0.45)
 		end
 	end)
 end
 -- 拾った紙。どこかを押すと閉じる
-local paper = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.new(0, 420, 0, 230), BackgroundColor3 = Color3.fromRGB(214, 203, 176), BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20, Rotation = -1.2 })
-make("UIGradient", { Rotation = 100, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(196, 184, 160)) }, paper)
-local pBody = text({ Position = UDim2.fromScale(0.08, 0.08), Size = UDim2.fromScale(0.84, 0.56), TextSize = 27, TextWrapped = true, TextColor3 = Color3.fromRGB(38, 32, 28), TextStrokeTransparency = 1, ZIndex = 21 }, paper)
-local pNote = text({ Position = UDim2.fromScale(0.08, 0.66), Size = UDim2.fromScale(0.84, 0.26), TextSize = 15, TextWrapped = true, TextColor3 = Color3.fromRGB(92, 78, 64), TextStrokeTransparency = 1, ZIndex = 21 }, paper)
-paper.Activated:Connect(function() paper.Visible = false end)
-function Hud.paper(a: string?, b: string?) paper.Visible = a ~= nil; pBody.Text, pNote.Text = a or "", b or "" end
-function Hud.reading(): boolean return paper.Visible end
--- 近くの物を調べるボタン
-local act = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.64), Size = UDim2.fromOffset(190, 48), BackgroundColor3 = INK, BackgroundTransparency = 0.25, BorderSizePixel = 0, TextColor3 = PAPER, FontFace = FONT, TextSize = 20, AutoButtonColor = false, Visible = false })
-make("UICorner", { CornerRadius = UDim.new(0, 8) }, act)
-make("UIStroke", { Color = GOLD, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, act)
+local shade = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 20 })
+local paper = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(px(400), px(230)), BackgroundColor3 = Color3.fromRGB(216, 204, 174), BorderSizePixel = 0, ZIndex = 21, Rotation = -1.4 }, shade)
+make("UIGradient", { Rotation = 105, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(214, 206, 192)), ColorSequenceKeypoint.new(0.35, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, Color3.fromRGB(158, 142, 118)) }) }, paper)
+make("UIStroke", { Color = Color3.fromRGB(92, 74, 52), Transparency = 0.5, Thickness = 1 }, paper)
+local pBody = text({ size = 27, font = "m", lead = 1.6, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.38), wide = 340, color = Color3.fromRGB(36, 28, 24), z = 22 }, paper)
+local pNote = text({ size = 14, lead = 1.5, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(16)), wide = 340, color = Color3.fromRGB(96, 66, 44), z = 22 }, paper)
+text({ size = 13, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(16)), z = 22 }, shade):set(touch and "画面を押して閉じる" or "Q で閉じる")
+shade.Activated:Connect(function() shade.Visible = false end)
+function Hud.paper(a: string?, b: string?) shade.Visible = a ~= nil; pBody:set(a or ""); pNote:set(b or "") end
+function Hud.reading(): boolean return shade.Visible end
+-- 近くの物を調べる札：主人公の頭の上に出し、体もボタンも隠さない
+local act = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.31), Size = UDim2.fromOffset(px(150), px(40)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
+local actInk = pic("band", { Size = UDim2.new(1, px(24), 1, px(6)), Position = UDim2.fromOffset(-px(10), -px(3)), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 1 }, act)
+make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, px(14), 0.5, 0), Size = UDim2.fromOffset(px(7), px(7)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, act)
+local actText = text({ size = 16, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(26), 0.5, 0) }, act)
 act.Activated:Connect(function() if Hud.press.look then Hud.press.look(true) end end)
-function Hud.look(s: string?) act.Visible = s ~= nil and not paper.Visible; if s then act.Text = (touch and "" or "[ Q ]  ") .. s end end
+function Hud.look(s: string?)
+	act.Visible = s ~= nil and not shade.Visible
+	if s then actText:set((touch and "" or "Q　") .. s); act.Size = UDim2.fromOffset(actText.w + px(42), px(40)); actInk.ImageTransparency = 0.12 + 0.12 * math.sin(os.clock() * 4) end
+end
 -- 狙いの印
-local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(7, 7), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.25, BorderSizePixel = 0, Visible = false })
+local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false })
 make("UIStroke", { Color = INK, Thickness = 1.5, Transparency = 0.3 }, mark)
 function Hud.mark(p: Vector2?) mark.Visible = p ~= nil; if p then mark.Position = UDim2.fromOffset(p.X, p.Y) end end
--- スマホのボタン：主な四つ（斬る・避け・見切り・無双）と、水
+
+---------------------------------------------------------------- 指
+-- ボタンは「そこで触り始めた指」だけに反応する。滑って入った指はカメラのまま
 if touch then
 	Hud.pad = {}
-	for _, b in { { "attack", "斬る", "長押しで溜め斬り", 112, -84, -96 }, { "dodge", "避け", "赤く光ったら", 82, -200, -64 }, { "parry", "見切り", "金に光ったら", 86, -192, -164 }, { "musou", "無双", "0%", 82, -86, -214 }, { "drink", "水", "回復", 54, -290, -48 } } do
-		local size = b[4] :: number
-		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Position = UDim2.new(1, b[5] :: number, 1, b[6] :: number), BackgroundColor3 = INK, BackgroundTransparency = 0.4, Text = b[2], TextColor3 = PAPER, FontFace = FONT, TextSize = size > 100 and 28 or size > 60 and 21 or 16, AutoButtonColor = false })
-		make("UICorner", { CornerRadius = UDim.new(1, 0) }, o)
-		local ring = make("UIStroke", { Color = PAPER, Transparency = 0.5, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-		local scale = make("UIScale", { Scale = 1 }, o)
-		local sub = text({ Text = b[3], AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.66), Size = UDim2.new(1.3, 0, 0, 14), TextSize = size > 60 and 12 or 10, TextTransparency = 0.1 }, o)
-		Hud.pad[b[1] :: string] = { o = o, ring = ring, scale = scale, sub = sub }
-		o.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch then scale.Scale = 0.9; o.BackgroundTransparency = 0.1; Hud.press[b[1] :: string](true) end end)
-		o.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch then scale.Scale = 1; o.BackgroundTransparency = 0.4; Hud.press[b[1] :: string](false) end end)
+	local fingers: { [any]: any } = {}
+	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "無双", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 } } do
+		local name, size = b[1] :: string, b[3] :: number
+		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Position = UDim2.new(1, b[4] :: number, 1, b[5] :: number), BackgroundTransparency = 1, Text = "", AutoButtonColor = false })
+		local C5 = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
+		local function layer(n: string, k: number, c: Color3, a: number, z: number): any local i = pic(n, C5, o); i.Size, i.ImageColor3, i.ImageTransparency, i.ZIndex = UDim2.fromScale(k, k), c, a, z; return i end
+		local q: any = { o = o, name = name, live = true, scale = make("UIScale", { Scale = 1 }, o), glow = layer("glow", 1.3, GOLD, 1, 1), disc = layer("disc", 1, INK, 0.35, 1), ring = layer("enso", 1.06, PAPER, 0.15, 3) }
+		q.ring.Rotation = ({ attack = 0, dodge = 70, parry = 200, musou = 130, drink = 300 })[name]
+		if name == "musou" then
+			q.fill = make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 2 }, o)
+			q.fillI = pic("disc", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(size, size), ImageTransparency = 0.2, ZIndex = 2 }, q.fill)
+		end
+		q.word = text({ size = b[6], font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, o):set(b[2] :: string)
+		if name == "drink" then drinkN = text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.86, 0.86), z = 5, color = GOLD }, o):set("3") end
+		Hud.pad[name] = q
+		q.down = function(d: boolean)
+			q.held = d
+			Tween:Create(q.scale, TweenInfo.new(d and 0.04 or 0.12), { Scale = d and 0.88 or 1 }):Play()
+			q.disc.ImageTransparency = d and 0.05 or 0.35
+		end
+		o.InputBegan:Connect(function(i)
+			if i.UserInputType ~= Enum.UserInputType.Touch or i.UserInputState ~= Enum.UserInputState.Begin or fingers[i] then return end
+			local d = Vector2.new(i.Position.X, i.Position.Y) - (o.AbsolutePosition + o.AbsoluteSize / 2)
+			if d.Magnitude > size * 0.56 and d.Magnitude < size then return end -- 円の外の角は押していない
+			-- 戦いの間の 斬・避・見切 は、触れた瞬間に出す。それ以外は、指が動かなければ押したとみなす
+			local f = { b = q, at = os.clock(), p = i.Position, now = not Hud.calm and (name == "attack" or name == "dodge" or name == "parry") }
+			fingers[i] = f
+			q.down(true)
+			if f.now then f.sent = true; Hud.press[name](true)
+			elseif name == "attack" then task.delay(0.16, function() if fingers[i] == f and not f.look and not f.sent then f.sent = true; Hud.press.attack(true) end end) end
+		end)
+	end
+	UIS.TouchStarted:Connect(function(i, used)
+		if used or fingers[i] or i.Position.X < cam.ViewportSize.X * 0.4 then return end
+		fingers[i] = { look = true, p = i.Position }
+	end)
+	UIS.TouchMoved:Connect(function(i)
+		local f = fingers[i]
+		if not f then return end
+		if not f.look and not f.now and not (f.sent and f.b.name == "attack") and (i.Position - f.p).Magnitude > 11 then f.look = true; f.b.down(false) end
+		local d = i.Position - (f.last or f.p)
+		f.last = i.Position
+		if Hud.turn and (f.look or f.b.name == "attack" and f.sent) then Hud.turn(d.X, d.Y) end -- 溜めている指でも、見回せる
+	end)
+	local function lift(i: any, ok: boolean)
+		local f = fingers[i]
+		if not f then return end
+		fingers[i] = nil
+		if not f.b then return end
+		if f.b.held then f.b.down(false) end
+		if f.sent then Hud.press[f.b.name](false)
+		elseif ok and not f.look and os.clock() - f.at < 0.45 then Hud.press[f.b.name](true); Hud.press[f.b.name](false) end
+	end
+	UIS.TouchEnded:Connect(function(i) lift(i, true) end)
+	UIS.WindowFocusReleased:Connect(function() for i in table.clone(fingers) do lift(i, false) end end)
+	Hud.fingers = fingers
+end
+-- 戦いの外では、使わないボタンを薄くする
+local mood: boolean? = nil
+function Hud.peace(on: boolean)
+	Hud.calm = on
+	if mood == on or not Hud.pad then return end
+	mood = on
+	for n, q in Hud.pad do
+		local a = on and (n == "attack" and 0.3 or 0.6) or 0
+		Tween:Create(q.ring, TweenInfo.new(0.4), { ImageTransparency = 0.15 + a * 0.85 }):Play()
+		Tween:Create(q.disc, TweenInfo.new(0.4), { ImageTransparency = 0.35 + a * 0.6 }):Play()
+		q.word:fade(1 - a, 0.4)
+	end
+end
+-- 溜め：刀の下に三つの刻み。段が上がるたびに、色が変わる
+local cg = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.80 or 0.76), Size = UDim2.fromOffset(px(150), px(7)), Visible = false })
+local cgs = {}
+for i = 1, 3 do
+	local w = px(46)
+	local f = make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset((i - 1) * px(52), 0), Size = UDim2.fromOffset(w, px(7)) }, cg)
+	pic("thin", { Size = UDim2.new(1, px(4), 1, px(4)), Position = UDim2.fromOffset(-px(2), -px(2)), ImageColor3 = INK, ImageTransparency = 0.25 }, f)
+	local c = make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(0, 1), ZIndex = 2 }, f)
+	cgs[i] = { c, pic("thin", { Size = UDim2.fromOffset(w, px(7)), ZIndex = 2 }, c) }
+end
+local HEAT = { [0] = PAPER, PAPER, GOLD, FLAME }
+-- t: 溜めた秒, at: 段の秒, lv: いまの段。nil で消す
+function Hud.charge(t: number?, at: { number }?, lv: number?)
+	cg.Visible = t ~= nil
+	dark.BackgroundTransparency = t and 1 - math.min(0.24, t * 0.2) or 1
+	local b = Hud.pad and Hud.pad.attack
+	if b then b.glow.ImageTransparency = t and math.max(0, 0.85 - t * 0.7) or 1; b.glow.ImageColor3 = HEAT[lv or 0]; b.glow.Size = UDim2.fromScale(1.3 + 0.05 * math.sin(os.clock() * 24), 1.3) end
+	if not t or not at or not lv then return end
+	for i, q in cgs do
+		local a = i > 1 and at[i - 1] or 0
+		q[1].Size = UDim2.fromScale(math.clamp((t - a) / (at[i] - a), 0, 1), 1)
+		q[2].ImageColor3 = lv >= 1 and HEAT[lv] or PAPER
 	end
 end
 -- 敵の攻撃の合図。金=見切れる、赤=避ける
-local cue = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.24), Size = UDim2.new(0.8, 0, 0, 44), TextSize = 32, Visible = false, TextStrokeTransparency = 0.2 })
+local cue = text({ size = 34, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.27) })
 local cued: string? = nil
 function Hud.cue(kind: string?)
 	if kind == cued then return end
-	if Hud.pad and cued and Hud.pad[cued] then local b = Hud.pad[cued]; b.ring.Color, b.ring.Thickness, b.ring.Transparency, b.scale.Scale = PAPER, 1.5, 0.5, 1 end
+	if Hud.pad and cued and Hud.pad[cued] then local b = Hud.pad[cued]; b.glow.ImageTransparency, b.ring.ImageColor3, b.scale.Scale = 1, PAPER, 1 end
 	cued = kind
-	cue.Visible = kind ~= nil
-	if not kind then return end
+	if not kind then cue:set(""); return end
 	local c = kind == "parry" and Color3.fromRGB(255, 206, 96) or Color3.fromRGB(255, 82, 60)
-	cue.Text, cue.TextColor3 = (kind == "parry" and "見切れ！" or "避けろ！") .. (touch and "" or kind == "parry" and "  [ F ]" or "  [ Space ]"), c
-	if Hud.pad and Hud.pad[kind] then local b = Hud.pad[kind]; b.ring.Color, b.ring.Thickness, b.ring.Transparency, b.scale.Scale = c, 6, 0, 1.18 end
+	cue:color(c)
+	cue:set((kind == "parry" and "見切" or "避") .. (touch and "" or kind == "parry" and "　F" or "　Space"))
+	if Hud.pad and Hud.pad[kind] then local b = Hud.pad[kind]; b.glow.ImageColor3, b.glow.ImageTransparency, b.ring.ImageColor3, b.scale.Scale = c, 0, c, 1.2 end
 end
 -- 続けて当てた数
-local combo = text({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.24, 0), Size = UDim2.fromOffset(200, 60), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 40, TextTransparency = 1, TextStrokeTransparency = 1 })
-local comboScale = make("UIScale", { Scale = 1 }, combo)
+local comboF = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(48), 0.22, 0), Size = UDim2.fromOffset(px(120), px(56)) })
+local comboScale = make("UIScale", { Scale = 1 }, comboF)
+local comboInk = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 1, ZIndex = 1 }, comboF)
+local combo = text({ size = 38, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0 }, comboF)
 local comboN, comboT = 0, 0
-function Hud.combo(big: boolean?)
+function Hud.combo(big_: boolean?)
 	comboN = os.clock() - comboT > 2.6 and 1 or comboN + 1
 	comboT = os.clock()
 	if comboN < 2 then return end
-	combo.Text, combo.TextTransparency, combo.TextStrokeTransparency = comboN .. " 連", 0, 0.5
-	combo.TextColor3 = comboN >= 20 and Color3.fromRGB(255, 110, 70) or comboN >= 10 and GOLD or PAPER
-	comboScale.Scale = big and 1.6 or 1.3
+	combo:color(comboN >= 20 and FLAME or comboN >= 10 and GOLD or PAPER)
+	combo:set(comboN .. "連")
+	combo:fade(1, 0.02)
+	comboInk.ImageTransparency = 0.35
+	comboScale.Scale = big_ and 1.6 or 1.3
 	Tween:Create(comboScale, TweenInfo.new(0.16), { Scale = 1 }):Play()
 	local mine = comboT
-	task.delay(2.2, function() if mine == comboT then Tween:Create(combo, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end end)
+	task.delay(2.2, function() if mine == comboT then combo:fade(0, 0.4); Tween:Create(comboInk, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play() end end)
 end
--- 始まる前の稽古
-local guide = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.13, 0), Size = UDim2.new(0, 430, 0, 66), BackgroundColor3 = INK, BackgroundTransparency = 0.3, BorderSizePixel = 0, Visible = false })
-make("UICorner", { CornerRadius = UDim.new(0, 6) }, guide)
-local gHead = text({ Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, TextColor3 = GOLD }, guide)
-local gBody = text({ Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 32), TextSize = 22 }, guide)
-function Hud.guide(head: string?, body: string?) guide.Visible = head ~= nil; gHead.Text, gBody.Text = head or "", body or "" end
+-- 目当て・稽古：上の中央に、細い墨の帯
+local guide = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = touch and UDim2.new(0.56, 0, 0, 10) or UDim2.new(0.5, 0, 0, px(20)), Size = UDim2.fromOffset(px(300), px(50)), BackgroundTransparency = 1, Visible = false })
+pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, guide)
+local gHead = text({ size = 12, color = GOLD, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(5)) }, guide)
+local gBody = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(20)) }, guide)
+function Hud.guide(head: string?, body: string?)
+	guide.Visible = head ~= nil
+	gHead:set(head or ""); gBody:set(body or "")
+	guide.Size = UDim2.fromOffset(math.max(gHead.w, gBody.w) + px(96), px(50))
+end
+-- 世界に浮かぶ目印（調べる場所）
+function Hud.flag(p: Vector3, s: string): any
+	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)
+	local g = make("BillboardGui", { Size = UDim2.fromOffset(px(120), px(40)), LightInfluence = 0, AlwaysOnTop = true, Adornee = part, ResetOnSpawn = false }, part)
+	local ink = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.8), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, g)
+	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, g):set(s)
+	return { part = part, set = function(v: string?, c: Color3?) g.Enabled = v ~= nil; if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(36), 0.8, 0) end end }
+end
 -- 結果
-local res = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.new(0, 360, 0, 170), BackgroundTransparency = 1, Visible = false })
-make("UIListLayout", { Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }, res)
+local res = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.34, px(100)), Size = UDim2.fromOffset(px(360), px(170)), BackgroundTransparency = 1, Visible = false })
+local rows: { any } = {}
 function Hud.result(list: any?)
-	for _, o in res:GetChildren() do if o:IsA("TextLabel") then o:Destroy() end end
+	for _, t in rows do t:destroy() end
+	rows = {}
 	res.Visible = list ~= nil
-	if list then for _, d in list do text({ Text = d[1] .. "　×" .. d[2], Size = UDim2.new(1, 0, 0, 26), TextSize = 20 }, res) end end
+	if list then for i, d in list do table.insert(rows, text({ size = 18, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, (i - 1) * px(28)) }, res):set(d[1] .. "　×" .. d[2])) end end
 end
 return Hud

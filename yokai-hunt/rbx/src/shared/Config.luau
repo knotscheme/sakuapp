@@ -32,6 +32,9 @@ C.slash = {
 	heavy = { dmg = 125, posture = 14, jinki = 6, from = 0.96, to = 1.16, cancel = 1.45, free = 1.50, speed = 1.95, next = "slash1" },
 }
 
+-- 溜め斬り（居合）：鞘に納めて溜める。at: 段が上がる秒, reach: 刃の届きが伸びる(m), step: 踏み込み(m)。start: 離した時に、抜く動きを始める時刻
+C.charge = { at = { 0.35, 0.8, 1.35 }, dmg = { 105, 175, 300 }, posture = { 12, 20, 34 }, reach = { 0, 0.35, 0.9 }, step = { 0, 0.8, 1.8 }, start = 0.80 }
+
 C.boss = {
 	hp = 6400, perPlayer = 0.6, posture = 100, postureDecay = 1.6, rageAt = 0.5,
 	parryPosture = 24, weak = 1.5, kneelHold = 3.4, hornHp = 320, walk = 1.75, rageSpeed = 1.16, body = 1.15,

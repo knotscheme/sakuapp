@@ -31,6 +31,13 @@ s = 2.3; t = t_(s); f = 58+34*np.sin(np.pi*np.clip(t/1.9, 0, 1))**.7+5*np.sin(t*
 save('step', mix(.22, (0, .8*lp(noise(.2), 520)*np.exp(-t_(.2)*42)), (.012, .35*bp(noise(.18), 1800, 5200)*np.exp(-t_(.18)*30))), .5); save('oni_step', room(mix(.7, (0, 1.4*thump(95, 36, .6, 11)), (0, .6*lp(noise(.4), 300)*np.exp(-t_(.4)*18))), .7, .25, 900), .8)
 save('hurt', mix(.45, (0, 1.2*thump(190, 60, .4, 13)), (0, .9*lp(noise(.3), 900)*np.exp(-t_(.3)*20)))); save('draw', room(mix(1.1, (0, .5*wind(.36, 2400, 6200)), (.30, .55*ring((2349, 3520, 5274), .9, 5.5))), .8, .2, 6000), .6); save('sheathe', mix(.6, (0, .35*wind(.35, 1500, 3600)), (.36, .9*thump(900, 420, .12, 50)), (.36, .4*hp(noise(.04), 2500)*np.exp(-t_(.04)*120))), .55); save('dodge', wind(.34, 300, 1100), .5)
 save('drink', mix(.9, *[(i*.26, .8*thump(520-60*i, 230, .13, 24)) for i in range(3)]), .5); save('bell', room(ring((196, 392.6, 587, 931, 1318), 5., .9, [1, .7, .45, .3, .2]), 3., .4, 3000), .7); save('break', room(mix(1.3, (0, 1.2*bp(cr, 1200, 6000)), (0, .9*ring((830, 1410, 2230), 1., 8)), (0, 1.1*thump(200, 60, .5, 10))), 1., .3))
+# 落ち葉の道を踏む：踵の重み、葉の砕け、つま先の擦れ。四つを混ぜて使う
+def crunch(s, n, a, b, d): x = np.zeros(int(s*SR)); [x.__setitem__(slice(i, i+k), x[i:i+k]+R.uniform(.15, 1)**2*R.normal(0, 1, k)*np.exp(-np.arange(k)/(k*.22))) for i, k in ((int(min(s-.03, abs(R.normal(0, d)))*SR), int(R.uniform(.0015, .012)*SR)) for _ in range(n))]; return bp(x, a, b)
+for i in range(4): save(f'leaf{i+1}', mix(.42, (0, .55*lp(noise(.2), 240, 3)*np.exp(-t_(.2)*30)), (0, .5*thump(105, 58, .12, 34)), (.004, 1.5*crunch(.2, 60, 700, 6800, .045)), (.10+.02*i, .75*crunch(.22, 46, 1100, 7600, .05))), .6)
+# 溜め：低い唸りと、刀身の鳴り（輪）。速さを上げて使う / 段が上がる合図
+n = 3.2; t = t_(n); save('charge', looped(.9*np.sin(2*np.pi*55*t+1.2*np.sin(2*np.pi*3*t))+.5*np.sin(2*np.pi*110.4*t)*(.7+.3*np.sin(2*np.pi*5*t))+.30*bp(noise(n), 300, 900)*2+.10*np.sin(2*np.pi*1244*t)*(.6+.4*np.sin(2*np.pi*7*t))+.06*np.sin(2*np.pi*2489*t+2*np.sin(2*np.pi*4*t))), .7, True)
+save('kin', room(mix(1.5, (0, ring((2489, 3951, 5587, 7459, 9956), 1.4, 5)), (0, .5*hp(noise(.02), 5000)*np.exp(-t_(.02)*200))), 1.2, .35, 8000), .7)
+if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))

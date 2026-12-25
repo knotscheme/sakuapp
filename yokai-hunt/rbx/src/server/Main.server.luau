@@ -72,7 +72,7 @@ local function refresh(p: Player)
 end
 local function join(p: Player)
 	if hunters[p] then return end
-	hunters[p] = { hp = 100, jinki = 0, musou = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
+	hunters[p] = { hp = 100, jinki = 0, musou = 0, drinks = 3, act = "", actAt = 0, used = {}, lv = 0, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
 	refresh(p)
 	spawnAt(p)
 end
@@ -344,10 +344,10 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
 	local s = C.slash[name]
-	local n = Rules.damage(C, amount or s.dmg, clock() < h.musou or amount ~= nil, weak)
+	local n = Rules.damage(C, amount or name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or s.dmg, clock() < h.musou or amount ~= nil, weak)
 	boss.hp -= n
 	if s then gain(h, s.jinki) end
-	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + s.posture) end
+	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture)) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
 		if boss.horns.L >= C.boss.hornHp then
@@ -393,7 +393,7 @@ local function strike(p: Player, name: string, id: number, dmg: number, pos: Vec
 end
 
 ---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
-local CLIPS = { slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
+local CLIPS = { charge = 1, slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1, musou = 1, ougi = 1 }
 local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
 Act.OnServerEvent:Connect(function(p, name, t)
 	local h = hunters[p]
@@ -444,6 +444,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 			end
 		end
 	end
+	h.lv = name == "heavy" and h.act == "charge" and Rules.level(C, now - h.actAt + 0.1) or 0 -- 溜めの段はサーバーの時計で決める
 	h.act, h.actAt = name, now
 	h.used = {}
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end
@@ -468,18 +469,18 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 	local key = number(mob) and name .. mob or name
 	if h.act ~= name or h.used[key] then return end
 	local s, el = C.slash[name], clock() - h.actAt
-	if el > (s.to / s.speed) + 0.6 or el < s.from / s.speed - 0.35 then return end
+	if el > (s.to / s.speed) + 0.6 or el < (s.from - (h.lv > 0 and C.charge.start or 0)) / s.speed - 0.35 then return end
 	if ph == "path" then
 		local m = number(mob) and Mobs.live[mob]
 		if not m then return end
 		local mx, mz = Mobs.where(m)
 		if Vector3.new(r.Position.X - mx, 0, r.Position.Z - mz).Magnitude > 5 * M or (pos - r.Position).Magnitude > 5 * M then return end
 		h.used[key] = true
-		strike(p, name, mob, C.slash[name].dmg, pos)
+		strike(p, name, mob, name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or C.slash[name].dmg, pos)
 		return
 	end
 	local x, z = where()
-	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > 4.6 * M or (pos - r.Position).Magnitude > 4 * M then return end
+	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > (4.6 + (name == "heavy" and h.lv > 0 and C.charge.reach[h.lv] or 0)) * M or (pos - r.Position).Magnitude > 4 * M then return end
 	h.used[key] = true
 	if ph == "fight" then
 		if part == "horn" and plan.clip ~= "kneel" and name ~= "slash3" then part = "body" end

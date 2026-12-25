@@ -101,6 +101,12 @@ end
 function Rules.damage(C: any, base: number, musou: boolean, weak: boolean): number
 	return math.floor(base * (musou and C.musou.dmg or 1) * (weak and C.boss.weak or 1) + 0.5)
 end
+-- 溜めた秒数 → 段（0〜3）
+function Rules.level(C: any, t: number): number
+	local n = 0
+	for i, v in C.charge.at do if t >= v then n = i end end
+	return n
+end
 function Rules.bossHp(C: any, n: number): number
 	return math.floor(C.boss.hp * (1 + C.boss.perPlayer * (math.max(1, n) - 1)))
 end

@@ -5,7 +5,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, 
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
-src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client')))+'local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = 'local SRC={}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client')))+'local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -26,7 +26,7 @@ local Inst = { new = function(c, p) if c == "RemoteEvent" then return remote() e
 local net = {} function net:WaitForChild(n) for _, r in rems do if r.Name == n then return r end end error("remote " .. n) end
 local steps = {}
 local uis = { TouchEnabled = TOUCH, MouseEnabled = not TOUCH, MouseBehavior = Enum.MouseBehavior.Default, MouseIconEnabled = true }
-for _, n in { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased" } do uis[n] = sig() end
+for _, n in { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased" } do uis[n] = sig() end
 local players = proxy(G:GetService("Players"), { LocalPlayer = me, PlayerAdded = sig(), PlayerRemoving = sig(), GetPlayers = function() return { me } end })
 local svc = { Players = players, UserInputService = uis }
 svc.RunService = proxy(G:GetService("RunService"), { RenderStepped = G:GetService("RunService").Heartbeat, BindToRenderStep = function(_, _, _, f) table.insert(steps, f) end })
@@ -50,7 +50,7 @@ task.wait(0.5)
 go("Loading")
 go("Client")
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard, Position = Vector3.zero }, false) end
-local function click(b) uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b], Position = Vector3.zero }, false) end
+local function click(b) local i = { KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b], Position = Vector3.zero } uis.InputBegan.fire(i, false) task.delay(math.random() < 0.15 and 1.5 or 0.05, function() uis.InputEnded.fire(i, false) end) end
 local C, Rules = require(RS.Shared.Config), require(RS.Shared.Rules)
 local State = RS:FindFirstChild("State")
 local phases, last, dt, cost, frames, worst, nextA, hits = {}, os.clock(), 1 / 60, 0, 0, 0, 0, 0
