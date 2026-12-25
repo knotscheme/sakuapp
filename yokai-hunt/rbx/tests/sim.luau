@@ -160,7 +160,7 @@ local function load(p: string, self: any): any
 	local e = table.clone(env); e.script = self
 	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
 end
-env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "ScreenGui" then rawset(o, "AbsoluteSize", rb.Vector2.new(751, 390)) elseif c == "Frame" then rawset(o, "AbsoluteSize", rb.Vector2.new(330, 9)) end; if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
 	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
 local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
 local wfc = M_.WaitForChild
@@ -221,10 +221,14 @@ local function dump(path: string, gui: any)
 			local kx, ky = x + p.X.Scale * w + p.X.Offset * k0 - a.X * kw, y + p.Y.Scale * h + p.Y.Offset * k0 - a.Y * kh
 			local c = clip
 			if k.ClipsDescendants then c = { kx, ky, kx + kw, ky + kh }; if clip then c = { math.max(c[1], clip[1]), math.max(c[2], clip[2]), math.min(c[3], clip[3]), math.min(c[4], clip[4]) } end end
-			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, clip = c }) end
+			local ug, gr = M_.FindFirstChildOfClass(k, "UIGradient"), nil
+			if ug then gr = { rot = ug.Rotation or 0, c = {}, a = {} }
+				for _, q in ug.Color and ug.Color.Keypoints or {} do table.insert(gr.c, { q.Time, q.Value.R, q.Value.G, q.Value.B }) end
+				for _, q in ug.Transparency and ug.Transparency.Keypoints or {} do table.insert(gr.a, { q.Time, q.Value }) end end
+			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, clip = c, g = gr }) end
 			if (k.ClassName == "ImageLabel" or k.ClassName == "ImageButton") and k.Image and k.Image ~= "" then
 				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
-				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "" })
+				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
 			end
 			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
 			local st = M_.FindFirstChildOfClass(k, "UIStroke")
@@ -278,8 +282,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.kit = function() rich(); G.open("kit") end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
+		local other
+		shots.load = function()
+			services.TeleportService.GetLocalPlayerTeleportData = function() return ({ { }, { chapter = "yakusoku" }, { home = true } })[tonumber(process.env.N) or 1] end
+			M_.PreloadAsync = function() task_.wait(0.3) end
+			task_.spawn(load("src/first/Loading.client.luau", first)); local pg = player:FindFirstChild("PlayerGui")
+			for _, g in pg:GetChildren() do if g.Name == "Loading" then other = g end end
+			other.AbsoluteSize = rb.Vector2.new(751, 390); for _, o in M_.GetDescendants(other) do if o.ClassName == "Frame" then o.AbsoluteSize = rb.Vector2.new(330, 9) end end
+			other:SetAttribute("V", 0.6); for _ = 1, (tonumber(process.env.AT) or 6) * 60 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
+		end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
-		shots[process.env.UI](); tick(3); dump("/tmp/ui.json", Hud.gui); print("エラー", errors); process.exit(0)
+		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
 	local seenAll = true

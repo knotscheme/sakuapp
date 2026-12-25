@@ -1,8 +1,14 @@
 --!strict
 -- ロード画面。いちばん先に端末へ届き、ほかの準備が済むまで出しておく。進み具合は Hud がこの画面の属性に書く
-local First, Tween, Run, Content = game:GetService("ReplicatedFirst"), game:GetService("TweenService"), game:GetService("RunService"), game:GetService("ContentProvider")
+-- 開いた瞬間は、埋め込みの色だけで描いた、霧にぼけた場面（通信を待たない）。絵が届いたら、霧が晴れるように替わる
+local First, Tween, Run, Content, Teleport = game:GetService("ReplicatedFirst"), game:GetService("TweenService"), game:GetService("RunService"), game:GetService("ContentProvider"), game:GetService("TeleportService")
 local me = game:GetService("Players").LocalPlayer
-local PAPER, INK, RED = Color3.fromRGB(226, 221, 208), Color3.fromRGB(8, 9, 10), Color3.fromRGB(150, 34, 26)
+local PAPER, INK, RED = Color3.fromRGB(226, 221, 208), Color3.fromRGB(6, 7, 8), Color3.fromRGB(168, 40, 30)
+local Haze, Img = require(First:WaitForChild("Haze")) :: any, require(First:WaitForChild("Image")) :: any
+-- どこへ行く所か：はじめ＝竹林の鬼と題字、狩りへ＝鳥居と章の名、狩りから里へ＝社
+local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
+data = ok and typeof(data) == "table" and data or {}
+local scene = data.chapter and "torii" or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any
@@ -12,66 +18,96 @@ local function make(class: string, props: { [string]: any }, parent: Instance): 
 	return o
 end
 local function text(props: { [string]: any }): TextLabel
-	local o = make("TextLabel", { BackgroundTransparency = 1, TextColor3 = PAPER, FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold), ZIndex = 5 }, gui)
+	local o = make("TextLabel", { BackgroundTransparency = 1, TextColor3 = PAPER, TextTransparency = 1, FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold), ZIndex = 7 }, gui)
 	for k, v in props do o[k] = v end
 	return o
 end
 local back = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BorderSizePixel = 0, ZIndex = 1 }, gui)
-local art = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.06, 1.06), BackgroundTransparency = 1, ImageTransparency = 1, ImageColor3 = Color3.fromRGB(150, 156, 158), ScaleType = Enum.ScaleType.Crop, ZIndex = 2 }, gui)
-local shade = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 3 }, gui) -- 下ほど暗く
-make("UIGradient", { Rotation = 90, Color = ColorSequence.new(INK), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.45, 0.6), NumberSequenceKeypoint.new(1, 0.05) }) }, shade)
-local title = text({ Text = "禍　狩", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.40), Size = UDim2.fromScale(0.8, 0.2), TextScaled = true })
-local sub = text({ Text = "M A G A G A R I", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.51), Size = UDim2.fromScale(0.6, 0.04), TextScaled = true, TextTransparency = 0.25 })
-local tip = text({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.80), Size = UDim2.new(0.86, 0, 0, 52), TextSize = 19, TextWrapped = true })
-local credit = text({ Text = "声　VOICEVOX:東北イタコ　VOICEVOX:玄野武宏　VOICEVOX:雀松朱司", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(0.9, 0, 0, 16), TextSize = 12, TextTransparency = 0.4 })
-local bar = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.85), Size = UDim2.new(0.42, 0, 0, 3), BackgroundColor3 = PAPER, BackgroundTransparency = 0.8, BorderSizePixel = 0, ZIndex = 5 }, gui)
-local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 6 }, bar)
-local state = text({ Text = "霧の中へ……", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.85, 12), Size = UDim2.new(0.9, 0, 0, 20), TextSize = 15, TextTransparency = 0.3 })
+local view = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.1, 1.1), BackgroundTransparency = 1, ZIndex = 2 }, gui) -- 16:9 のまま、画面を覆う
+local rows: { any } = {}
+do
+	local hex, n = Haze[scene] :: string, 0
+	for y = 0, 63 do
+		local f = make("Frame", { Position = UDim2.fromScale(0, y / 64), Size = UDim2.new(1, 0, 1 / 64, 2), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 1 }, view)
+		local k = {}
+		for x = 0, 19 do table.insert(k, ColorSequenceKeypoint.new(x / 19, Color3.fromRGB(tonumber(string.sub(hex, n + 1, n + 2), 16) :: number, tonumber(string.sub(hex, n + 3, n + 4), 16) :: number, tonumber(string.sub(hex, n + 5, n + 6), 16) :: number))); n += 6 end
+		make("UIGradient", { Color = ColorSequence.new(k) }, f)
+		rows[y + 1] = f
+	end
+end
+local art = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, Image = Img[scene], ZIndex = 2 }, view)
+local fogs = {}
+for i = 1, 2 do -- 手前と奥、速さの違う霧。横二枚分の幅で、つなぎ目なく流す
+	fogs[i] = make("ImageLabel", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, i == 1 and 0.56 or 0.8), Size = UDim2.fromScale(i == 1 and 3 or 4.4, i == 1 and 0.8 or 0.9), BackgroundTransparency = 1, Image = Img.fog, ImageTransparency = 1, ImageColor3 = scene == "shrine" and Color3.fromRGB(104, 120, 124) or Color3.fromRGB(150, 164, 164), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(0.5, 1), ZIndex = 3 }, gui)
+end
+local shade = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 4 }, gui) -- 上下を沈める
+make("UIGradient", { Rotation = 90, Color = ColorSequence.new(INK), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.3, 1), NumberSequenceKeypoint.new(0.6, 0.85), NumberSequenceKeypoint.new(1, 0.08) }) }, shade)
+-- 筆と明朝の一枚から切り出す
+local function cut(x: number, y: number, w: number, h: number, props: { [string]: any }, parent: Instance?): any
+	local o = make("ImageLabel", { BackgroundTransparency = 1, Image = Img.text, ImageRectOffset = Vector2.new(x, y), ImageRectSize = Vector2.new(w, h), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 6 }, parent or gui)
+	for k, v in props do o[k] = v end
+	return o
+end
+local inks = {} -- 絵が届いてから、ふっと浮かぶ物
+local side = scene == "shrine" and 0.80 or scene == "oni" and 0.235 or 0.14
+local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 } } :: any)[scene]
+local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
+table.insert(inks, title)
+if scene == "torii" then table.insert(inks, cut(696, 24, 68, 140, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
+local tip = cut(120, 468, 784, 48, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
+local credit = cut(60, 872, 904, 36, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.fromScale(0.9, 0.034) })
+local barF = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.89), Size = UDim2.new(0.44, 0, 0, 9), BackgroundTransparency = 1, ZIndex = 6 }, gui)
+local base = cut(0, 932, 1024, 36, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Stretch, ImageColor3 = Color3.fromRGB(96, 100, 100) }, barF)
+local clip = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 7 }, barF)
+local fill = cut(0, 932, 1024, 36, { ScaleType = Enum.ScaleType.Stretch, ImageColor3 = RED }, clip)
+local state = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.new(0.86, 0, 0, 52), TextSize = 18, TextWrapped = true, Text = "" })
 gui.Parent = me:WaitForChild("PlayerGui")
 First:RemoveDefaultLoadingScreen()
 
-local fading = false
-task.spawn(function()
-	art.Image = require(First:WaitForChild("Image")) :: string
-	pcall(function() Content:PreloadAsync({ art }) end)
-	if not fading then Tween:Create(art, TweenInfo.new(1.4), { ImageTransparency = 0 }):Play() end
-end)
-Tween:Create(art, TweenInfo.new(40, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1.22, 1.22) }):Play() -- ゆっくり奥へ
-local TIPS = {
-	"金棒が当たる寸前に「見切り」。受け流せば、鬼の体勢が崩れる",
-	"突進は、大きな切り株に誘え",
-	"横振りは懐へ、叩きつけは横へ",
-	"頭を斬り続ければ、角を断てる",
-	"離れて息を整え、竹筒の水で傷を癒やせ",
-	"膝をついた鬼に、最後の一太刀を。それが祓い",
-}
-task.spawn(function()
-	local i = math.random(#TIPS)
+local start, fading = os.clock(), false
+local function show(o: any, to: number, sec: number) Tween:Create(o, TweenInfo.new(sec), { ImageTransparency = to }):Play() end
+local function arrive(list: { any }, go: () -> ()) -- 読み終えた合図が来なくても、八秒で見せ始める
+	local came = false
+	task.spawn(function() pcall(function() Content:PreloadAsync(list) end); came = true end)
+	task.spawn(function() while not came and not fading and os.clock() - start < 8 do task.wait(0.05) end; if not fading then go() end end)
+end
+arrive({ art }, function() show(art, 0, 1.8); task.wait(1.9); for _, f in rows do f.Visible = false end end)
+arrive({ fogs[1] }, function() show(fogs[1], 0.62, 2.5); show(fogs[2], 0.7, 2.5) end)
+arrive({ title }, function()
+	show(base, 0.45, 0.5); show(fill, 0, 0.5); show(credit, 0.45, 1)
+	for i, o in inks do task.delay((i - 1) * 0.5, function() if not fading then show(o, 0, 1.3) end end) end
+	local i = math.random(0, 7)
 	while gui.Parent and not fading do
-		if not gui:GetAttribute("Err") then
-			tip.Text, tip.TextTransparency = TIPS[i], 1
-			Tween:Create(tip, TweenInfo.new(0.5), { TextTransparency = 0.05 }):Play()
-			i = i % #TIPS + 1
-		end
-		task.wait(4)
+		if state.TextTransparency == 1 then tip.ImageRectOffset = Vector2.new(120, 468 + i * 48); show(tip, 0.05, 0.6) end
+		task.wait(3.6)
+		if fading then break end
+		show(tip, 1, 0.4); task.wait(0.45)
+		i = (i + 1) % 8
 	end
 end)
-local shown, since = 0, os.clock()
+local shown = 0
 while not gui:GetAttribute("Done") do
 	local dt = Run.RenderStepped:Wait()
-	local want = gui:GetAttribute("V") :: number? or math.min(0.15, (os.clock() - since) * 0.05)
+	local t = os.clock() - start
+	local want = gui:GetAttribute("V") :: number? or math.min(0.15, t * 0.05)
 	shown += (want - shown) * math.min(1, dt * 4)
-	fill.Size = UDim2.fromScale(shown, 1)
-	local e = gui:GetAttribute("Err") :: string?
-	if e then tip.Text, tip.TextTransparency, state.Text = e, 0, "準備中に問題が起きました"
-	elseif os.clock() - since > 25 then state.Text = "回線が混み合っています。もう少しお待ちください"
-	else state.Text = gui:GetAttribute("Text") :: string? or "霧の中へ……" end
+	clip.Size = UDim2.fromScale(shown, 1)
+	fill.Size = UDim2.new(0, barF.AbsoluteSize.X, 1, 0)
+	local s = gui.AbsoluteSize
+	local w = math.max(s.X, s.Y * 16 / 9) * (1.04 + 0.16 * (1 - math.exp(-t / 22))) -- ゆっくり奥へ
+	if s.X > 0 then view.Size = UDim2.fromOffset(w, w * 9 / 16) end
+	fogs[1].Position = UDim2.fromScale(-(t * 0.022) % 1.5 - 1.5, 0.56)
+	fogs[2].Position = UDim2.fromScale(-(t * 0.05) % 2.2 - 2.2, 0.82)
+	local e = gui:GetAttribute("Err") :: string? or t > 25 and "回線が混み合っています。もう少しお待ちください" or nil
+	if e and state.Text ~= e then state.Text, state.TextTransparency, tip.Visible = e, 0, false end
 end
 fading = true
-fill.Size = UDim2.fromScale(1, 1)
+clip.Size = UDim2.fromScale(1, 1)
 local t = TweenInfo.new(1.1)
-for _, o in { title, sub, tip, state, credit } do Tween:Create(o, t, { TextTransparency = 1 }):Play() end
-for _, o in { back, shade, bar, fill } do Tween:Create(o, t, { BackgroundTransparency = 1 }):Play() end
-Tween:Create(art, t, { ImageTransparency = 1 }):Play()
+for _, o in { art, tip, credit, base, fill, fogs[1], fogs[2] } do Tween:Create(o, t, { ImageTransparency = 1 }):Play() end
+for _, o in inks do Tween:Create(o, t, { ImageTransparency = 1 }):Play() end
+for _, f in rows do if f.Visible then Tween:Create(f, t, { BackgroundTransparency = 1 }):Play() end end
+for _, o in { back, shade } do Tween:Create(o, t, { BackgroundTransparency = 1 }):Play() end
+Tween:Create(state, t, { TextTransparency = 1 }):Play()
 task.wait(1.3)
 gui:Destroy()

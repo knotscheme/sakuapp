@@ -39,7 +39,7 @@ local function go(list: { Player }, reserve: boolean, data: any): boolean
 	return ok
 end
 function Travel.hunt(list: { Player }, chapter: string): boolean return go(list, true, { chapter = chapter, party = #list }) end
-function Travel.home(list: { Player }, won: string?): boolean return go(list, false, { won = won }) end
+function Travel.home(list: { Player }, won: string?): boolean return go(list, false, { won = won, home = true }) end
 -- 途中で失敗した人は、同じ行き先へもう一度送る
 function Travel.watch()
 	Teleport.TeleportInitFailed:Connect(function(p: Player, result: any, err: string, _place: number, options: any)

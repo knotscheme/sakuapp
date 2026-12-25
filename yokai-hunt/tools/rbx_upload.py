@@ -30,7 +30,7 @@ def up(p):
 
 
 if __name__ == '__main__':
-    fs = sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')+glob.glob(f'{A}/ui/*.png')); err = []
+    fs = sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')+glob.glob(f'{A}/ui/*.png')+glob.glob(f'{A}/ui/*.jpg')); err = []
     with ThreadPoolExecutor(5) as ex:
         for f in [ex.submit(up, p) for p in fs]:
             try: k, v = f.result(); ids[k] = v
@@ -40,7 +40,8 @@ if __name__ == '__main__':
     n = lambda k: os.path.splitext(os.path.basename(k))[0]; g = lambda e: ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.endswith(e))
     u = ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/'))
     open(f'{ROOT}/rbx/src/shared/Assets.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ models = {{ {g(".glb")} }}, snd = {{ {g(".ogg")} }}, img = {{ {u} }} }}\n')
-    open(f'{ROOT}/rbx/src/first/Image.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn "rbxassetid://{ids["load_bg.jpg"]["id"]}"\n')
+    q = ', '.join(f'{x} = "rbxassetid://{ids[f"ui/load_{x}.{e}"]["id"]}"' for x, e in (('oni', 'jpg'), ('torii', 'jpg'), ('shrine', 'jpg'), ('fog', 'png'), ('text', 'png')))
+    open(f'{ROOT}/rbx/src/first/Image.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ {q} }}\n')
     im = {n(k): f'rbxassetid://{v["id"]}' for k, v in ids.items() if k[-4:] in ('.png', '.jpg')}; ch = []
     for c in sorted(k[:-6] for k in im if k.endswith('_color')):
         p = {a: im[f'{c}_{b}'] for a, b in (('ColorMap', 'color'), ('NormalMap', 'normal'), ('RoughnessMap', 'rough'), ('MetalnessMap', 'metal')) if f'{c}_{b}' in im}

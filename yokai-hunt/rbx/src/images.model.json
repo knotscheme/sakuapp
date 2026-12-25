@@ -86,6 +86,41 @@
    }
   },
   {
+   "name": "load_fog",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106961790009191"
+   }
+  },
+  {
+   "name": "load_oni",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102018861918914"
+   }
+  },
+  {
+   "name": "load_shrine",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82581874264252"
+   }
+  },
+  {
+   "name": "load_text",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94917289336691"
+   }
+  },
+  {
+   "name": "load_torii",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133350136321450"
+   }
+  },
+  {
    "name": "p_leaf",
    "className": "Decal",
    "properties": {
