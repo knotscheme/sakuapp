@@ -109,7 +109,7 @@ local function rig(m)
 	for _, w in m:GetDescendants() do
 		local p0, p1
 		if w:IsA("WeldConstraint") or w:IsA("Weld") then p0, p1 = w.Part0, w.Part1 end
-		if p0 and p1 and w.Name ~= "WingWeld" then
+		if p0 and p1 and w.Name ~= "WingWeld" and w.Name ~= "ClothWeld" then
 			if not from[p1] and done[p0] then best[p1] = p0 elseif not from[p0] and done[p1] then best[p0] = p1 end
 		end
 	end
@@ -133,7 +133,7 @@ local function fk(m)
 		end
 	end
 	for _, j in rigs[m].order do j.b.CFrame = j.a.CFrame * j.c0 * j.j.Transform * j.c1:Inverse() end
-	for _, w in m:GetDescendants() do if w:IsA("Weld") and w.Name == "WingWeld" and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
+	for _, w in m:GetDescendants() do if w:IsA("Weld") and (w.Name == "WingWeld" or w.Name == "ClothWeld") and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
 end
 -- show,win / show,lose / show,sig … 勝ち・負け・専用の ポーズ
@@ -328,6 +328,11 @@ for _, atk in BOSS and SEQ or {} do
 	task.delay(T + 0.9, RaidFX.impact, info, A)
 	T += 1.8
 end
+-- run … 立つ → 走る → 止まる → もどる → とぶ（マント・マフラーの ゆれ）
+local RUN = SEQ[1] == "run"
+local RUNV, RUNJ = function(t) return t > 0.8 and t < 1.7 and 17 or t > 2.5 and t < 3.4 and -17 or t > 4.1 and t < 4.9 and 12 or 0 end, false
+workspace.CurrentCamera.CFrame = CFrame.new(O + Vector3.new(0, 4, 24))
+if RUN then V.HumanoidRootPart.CFrame = CFrame.new(0, V.HumanoidRootPart.Position.Y, -400) end
 -- shed … 奥義の あとの 変身が とける ところ
 if SEQ[1] == "shed" then
 	task.delay(0.3, function()
@@ -347,6 +352,8 @@ elseif HZ then
 elseif KO then
 	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
 	T = 2.3
+elseif RUN then
+	T = 5.4
 elseif SHOW then
 	T = tonumber(SEQ[3]) or 3.4
 elseif DN or SEQ[1] == "rain" then
@@ -354,7 +361,7 @@ elseif DN or SEQ[1] == "rain" then
 elseif SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" then
 	T = 0.3
 end
-for _, key in (PET or SHOW or ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
+for _, key in (RUN or PET or SHOW or ITEM or HZ or BOSS or KO or DN or SEQ[1] == "rain" or SEQ[1] == "stand" or WEAR or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "giant" then
 		T += 0.3
 		task.delay(T, function()
@@ -415,6 +422,12 @@ while true do
 		local ax, bx = A.HumanoidRootPart.Position.X, V.HumanoidRootPart.Position.X
 		if AIR == 0 and vel.X > 0 and bx > ax and bx - ax < 2.8 then vel = Vector3.new(0, vel.Y, 0) end
 		vvel = move(V, vvel, dt)
+		if RUN then
+			local v, rt = RUNV(t), A.HumanoidRootPart
+			vel = Vector3.new(if v ~= 0 then v else vel.X, vel.Y, 0)
+			if t > 4.2 and not RUNJ then RUNJ = true; vel = Vector3.new(v, 48, 0) end
+			if v ~= 0 then rt.CFrame = CFrame.lookAt(rt.Position, rt.Position + Vector3.new(v, 0, 0)) end
+		end
 		if PET then
 			workspace.CurrentCamera.CFrame = CFrame.new(A.HumanoidRootPart.Position + Vector3.new(0, 2, 14))
 			local v = PETV(t)
@@ -486,7 +499,7 @@ while true do
 	if JOB then
 		Pose.idle(A, BOSS and BOSS.Job or SB and SB.Float and "wind" or JOB)
 		local it = Pose._idlers[A]
-		if it and not cur and t > 0.6 then it.mv = PET and (PETV(t) ~= 0 and 1 or 0) or 1 end
+		if it and not cur and t > 0.6 then it.mv = RUN and (RUNV(t) ~= 0 and 1 or 0) or PET and (PETV(t) ~= 0 and 1 or 0) or 1 end
 	end
 	if DN then
 		Pose.dance({ [A] = DN, [V] = DN + 2 }, function() return (os.clock() - t00) * 128 / 60 end)

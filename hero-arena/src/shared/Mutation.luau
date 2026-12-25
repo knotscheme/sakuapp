@@ -1066,6 +1066,13 @@ local function wing(p: BasePart, att: BasePart, off: CFrame, hinge: Vector3)
 	weld(p, att, off, "WingWeld")
 end
 
+-- ゆれる 布の 1段：つけねと さきの いちを のこす（画面がわで うごかす：ClothFX）
+local function cloth(p: BasePart, att: BasePart, off: CFrame, hinge: Vector3, tip: Vector3)
+	p:SetAttribute("Hinge", hinge)
+	p:SetAttribute("Tip", tip)
+	weld(p, att, off, "ClothWeld")
+end
+
 local function extra(m: Model, x: Instance)
 	local tag = Instance.new("ObjectValue")
 	tag.Name = "HA_Extra"
@@ -1376,7 +1383,11 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 				local k = all1 * (if tune then tune[1] else 1)
 				local wide = if tune then tune[3] else Vector3.one
 				local at = off * all1
-				if slim and not orbit then -- つばさは 形を つぶさず、つけねの いちだけ あわせる
+				local sway = t:GetAttribute("Cloth")
+				if slim and sway then
+					wide = form(slim, bare(key))
+					at = off * wide * all1
+				elseif slim and not orbit then -- つばさは 形を つぶさず、つけねの いちだけ あわせる
 					local fm = form(slim, bare(key))
 					local h = t:GetAttribute("Hinge") :: Vector3?
 					at = (if h then h * fm + (off - h) * 0.9 else off * fm) * all1
@@ -1397,6 +1408,11 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 					p:SetAttribute("Phase", i * 2.1)
 					p:SetAttribute("H", h)
 					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2 * k, h * k, math.sin(i * 2.1) * 2.2 * k), "OrbitWeld")
+				elseif sway then
+					local function put(q: Vector3): Vector3
+						return (if tune then tune[2] + (q - tune[2]) * tune[1] * wide else q * wide) * all1
+					end
+					cloth(p, att, CFrame.new(at), put(hinge), put(t:GetAttribute("Tip")))
 				elseif hinge then
 					wing(p, att, CFrame.new(at), (if tune then tune[2] + (hinge - tune[2]) * tune[1] * wide elseif slim then hinge * form(slim, bare(key)) else hinge) * all1)
 				else
@@ -1584,7 +1600,8 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 					local ry = REF[bare(key)].Y
 					local y = edge * s.Y / 2 + (off.Y - edge * ry / 2) * k.Y
 					local sy = t.Size.Y * k.Y
-					local low, cut = sy / 2 - y, short[key]
+					local sway = t:GetAttribute("Cloth")
+					local low, cut = sy / 2 - y, if sway then nil else short[key]
 					if cut and cut < 0.97 and low > s.Y / 2 + 0.25 then
 						-- 体の 下の はしから 先だけ ちぢめた 長さに
 						local less = (low - s.Y / 2) * (1 - cut) + s.Y / 2 * (1 - cut) * 0.5
@@ -1596,7 +1613,18 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 					p.Parent = m
 					local at = CFrame.new(Vector3.new(off.X * k.X, y, off.Z * k.Z) * k0)
 					local hinge = t:GetAttribute("Hinge")
-					if hinge then
+					if sway then
+						-- 体の 下の はしから 先を、どの 段も おなじ わりあいで ちぢめる（段と 段は つながった まま）
+						local less = if string.sub(sway, 1, 1) == "s" then 1 else math.max(short[key] or 1, 0.4)
+						local top = -s.Y / 2
+						local function squeeze(q: Vector3): Vector3
+							return Vector3.new(q.X, if q.Y < top then top + (q.Y - top) * less else q.Y, q.Z)
+						end
+						if off.Y * k.Y < top then
+							p.Size *= Vector3.new(1, less, 1)
+						end
+						cloth(p, att, CFrame.new(squeeze(at.Position / k0) * k0), squeeze(hinge * k) * k0, squeeze(t:GetAttribute("Tip") * k) * k0)
+					elseif hinge then
 						wing(p, att, at, hinge * k * k0)
 					else
 						weld(p, att, at)

@@ -7269,16 +7269,16 @@
      "Name": "UpperTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://98740341749357",
+      "MeshId": "rbxassetid://98383358470434",
       "InitialSize": [
        1.795105218887329,
-       2.586656093597412,
-       3.229538917541504
+       2.2513978481292725,
+       1.091942310333252
       ],
       "Size": [
        1.795105218887329,
-       2.586656093597412,
-       3.229538917541504
+       2.2513978481292725,
+       1.091942310333252
       ],
       "Color": [
        1.0,
@@ -7303,8 +7303,8 @@
       "Off": {
        "Vector3": [
         -0.0022,
-        0.1788,
-        1.0478
+        0.0112,
+        -0.021
        ]
       }
      }
@@ -8460,6 +8460,774 @@
        ]
       }
      }
+    },
+    {
+     "Name": "Cloth_s0_0",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://93968674730489",
+      "InitialSize": [
+       0.3272254765033722,
+       0.5114031434059143,
+       0.3830988109111786
+      ],
+      "Size": [
+       0.3272254765033722,
+       0.5114031434059143,
+       0.3830988109111786
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.2243,
+        0.9042,
+        0.4896
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0902,
+        0.6666,
+        0.3025
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.2608,
+        0.9817,
+        0.6435
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 0
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_1",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://94236498995279",
+      "InitialSize": [
+       0.3651762902736664,
+       0.5706723928451538,
+       0.5491525530815125
+      ],
+      "Size": [
+       0.3651762902736664,
+       0.5706723928451538,
+       0.5491525530815125
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.2997,
+        1.0547,
+        0.7978
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.2608,
+        0.9817,
+        0.6435
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.3274,
+        1.1299,
+        1.028
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 1
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_2",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://117263462547083",
+      "InitialSize": [
+       0.36593174934387207,
+       0.5274735689163208,
+       0.6035834550857544
+      ],
+      "Size": [
+       0.36593174934387207,
+       0.5274735689163208,
+       0.6035834550857544
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.3023,
+        1.1077,
+        1.2024
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.3274,
+        1.1299,
+        1.028
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.2821,
+        1.1014,
+        1.4498
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 2
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_3",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://70673931726749",
+      "InitialSize": [
+       0.47685545682907104,
+       0.6319261193275452,
+       0.6400232315063477
+      ],
+      "Size": [
+       0.47685545682907104,
+       0.6319261193275452,
+       0.6400232315063477
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.2318,
+        1.0555,
+        1.622
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.2821,
+        1.1014,
+        1.4498
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.1335,
+        0.999,
+        1.8872
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 3
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_4",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://133916556648086",
+      "InitialSize": [
+       0.4458462595939636,
+       0.6040807366371155,
+       0.5978940725326538
+      ],
+      "Size": [
+       0.4458462595939636,
+       0.6040807366371155,
+       0.5978940725326538
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0893,
+        1.0263,
+        2.0356
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.1335,
+        0.999,
+        1.8872
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0071,
+        1.0889,
+        2.284
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 4
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_5",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://83498229963494",
+      "InitialSize": [
+       0.2938128113746643,
+       0.6643074750900269,
+       0.5184943675994873
+      ],
+      "Size": [
+       0.2938128113746643,
+       0.6643074750900269,
+       0.5184943675994873
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0008,
+        1.14,
+        2.4033
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.0071,
+        1.0889,
+        2.284
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.008,
+        1.2827,
+        2.6339
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 5
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_0",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://131621216670483",
+      "InitialSize": [
+       0.3797653913497925,
+       0.39080357551574707,
+       0.33745256066322327
+      ],
+      "Size": [
+       0.3797653913497925,
+       0.39080357551574707,
+       0.33745256066322327
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.059,
+        0.8511,
+        0.475
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.0798,
+        0.7839,
+        0.313
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0993,
+        0.8417,
+        0.6219
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 0
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_1",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://124908889746275",
+      "InitialSize": [
+       0.4683581590652466,
+       0.558362603187561,
+       0.4583377242088318
+      ],
+      "Size": [
+       0.4683581590652466,
+       0.558362603187561,
+       0.4583377242088318
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.1589,
+        0.7657,
+        0.7565
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.0993,
+        0.8417,
+        0.6219
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.2289,
+        0.6964,
+        0.9611
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 1
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_2",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://96246059203746",
+      "InitialSize": [
+       0.38267427682876587,
+       0.48283976316452026,
+       0.4495014548301697
+      ],
+      "Size": [
+       0.38267427682876587,
+       0.48283976316452026,
+       0.4495014548301697
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2308,
+        0.6915,
+        1.0873
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.2289,
+        0.6964,
+        0.9611
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.2702,
+        0.6529,
+        1.2883
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 2
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_3",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://128026956393766",
+      "InitialSize": [
+       0.2921539545059204,
+       0.5858050584793091,
+       0.42088842391967773
+      ],
+      "Size": [
+       0.2921539545059204,
+       0.5858050584793091,
+       0.42088842391967773
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2654,
+        0.7429,
+        1.403
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.2702,
+        0.6529,
+        1.2883
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.2435,
+        0.8315,
+        1.5896
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 3
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_4",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://97131705115397",
+      "InitialSize": [
+       0.33881455659866333,
+       0.7016249895095825,
+       0.4102287292480469
+      ],
+      "Size": [
+       0.33881455659866333,
+       0.7016249895095825,
+       0.4102287292480469
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2033,
+        0.9366,
+        1.7058
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.2435,
+        0.8315,
+        1.5896
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.1557,
+        1.0627,
+        1.8846
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 4
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_5",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://103272158527230",
+      "InitialSize": [
+       0.3298565447330475,
+       0.5467976331710815,
+       0.41072213649749756
+      ],
+      "Size": [
+       0.3298565447330475,
+       0.5467976331710815,
+       0.41072213649749756
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99949925454209",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.128,
+        1.089,
+        1.9978
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.1557,
+        1.0627,
+        1.8846
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0937,
+        1.1479,
+        2.1775
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 5
+      }
+     }
     }
    ]
   },
@@ -9605,16 +10373,16 @@
      "Name": "UpperTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://137464426062839",
+      "MeshId": "rbxassetid://116915514750584",
       "InitialSize": [
        1.7959908246994019,
-       2.6220321655273438,
-       3.5491652488708496
+       2.253045082092285,
+       1.1715227365493774
       ],
       "Size": [
        1.7959908246994019,
-       2.6220321655273438,
-       3.5491652488708496
+       2.253045082092285,
+       1.1715227365493774
       ],
       "Color": [
        1.0,
@@ -9639,8 +10407,8 @@
       "Off": {
        "Vector3": [
         -0.0056,
-        0.1964,
-        1.1708
+        0.0119,
+        -0.018
        ]
       }
      }
@@ -10804,6 +11572,774 @@
         0.1883,
         -0.1846
        ]
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_0",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://113933902943042",
+      "InitialSize": [
+       0.330268919467926,
+       0.5559715032577515,
+       0.42845389246940613
+      ],
+      "Size": [
+       0.330268919467926,
+       0.5559715032577515,
+       0.42845389246940613
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.2251,
+        0.9045,
+        0.5401
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0857,
+        0.6494,
+        0.3307
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.2621,
+        0.9825,
+        0.7163
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 0
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_1",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://114054016893199",
+      "InitialSize": [
+       0.3674250543117523,
+       0.6213812828063965,
+       0.5974346399307251
+      ],
+      "Size": [
+       0.3674250543117523,
+       0.6213812828063965,
+       0.5974346399307251
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.3026,
+        1.0621,
+        0.8929
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.2621,
+        0.9825,
+        0.7163
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.3304,
+        1.1326,
+        1.1459
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 1
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_2",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://124722315039987",
+      "InitialSize": [
+       0.3601587414741516,
+       0.5645610094070435,
+       0.6485168933868408
+      ],
+      "Size": [
+       0.3601587414741516,
+       0.5645610094070435,
+       0.6485168933868408
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.307,
+        1.1057,
+        1.3387
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.3304,
+        1.1326,
+        1.1459
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.2908,
+        1.1038,
+        1.6095
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 2
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_3",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://138719856581051",
+      "InitialSize": [
+       0.46061134338378906,
+       0.6725857853889465,
+       0.6773712635040283
+      ],
+      "Size": [
+       0.46061134338378906,
+       0.6725857853889465,
+       0.6773712635040283
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.2341,
+        1.0517,
+        1.803
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.2908,
+        1.1038,
+        1.6095
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.1409,
+        1.0036,
+        2.0868
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 3
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_4",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://115076688247675",
+      "InitialSize": [
+       0.41744354367256165,
+       0.6812989115715027,
+       0.6458295583724976
+      ],
+      "Size": [
+       0.41744354367256165,
+       0.6812989115715027,
+       0.6458295583724976
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.1046,
+        1.031,
+        2.2597
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.1409,
+        1.0036,
+        2.0868
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.0146,
+        1.0888,
+        2.5287
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 4
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s0_5",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://122370241941365",
+      "InitialSize": [
+       0.28727078437805176,
+       0.7318714261054993,
+       0.557966947555542
+      ],
+      "Size": [
+       0.28727078437805176,
+       0.7318714261054993,
+       0.557966947555542
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0174,
+        1.1414,
+        2.6664
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0146,
+        1.0888,
+        2.5287
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0001,
+        1.2913,
+        2.9209
+       ]
+      },
+      "Cloth": {
+       "String": "s0"
+      },
+      "Seg": {
+       "Float64": 5
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_0",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://100185096097812",
+      "InitialSize": [
+       0.3781881034374237,
+       0.42455393075942993,
+       0.37517860531806946
+      ],
+      "Size": [
+       0.3781881034374237,
+       0.42455393075942993,
+       0.37517860531806946
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0573,
+        0.8518,
+        0.5207
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.0761,
+        0.7773,
+        0.3409
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0972,
+        0.8443,
+        0.683
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 0
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_1",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://99850098053147",
+      "InitialSize": [
+       0.46640896797180176,
+       0.594410240650177,
+       0.5096338391304016
+      ],
+      "Size": [
+       0.46640896797180176,
+       0.594410240650177,
+       0.5096338391304016
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.1573,
+        0.7668,
+        0.832
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.0972,
+        0.8443,
+        0.683
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.225,
+        0.7014,
+        1.0581
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 1
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_2",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://85316980760179",
+      "InitialSize": [
+       0.3871648907661438,
+       0.5318331122398376,
+       0.5018937587738037
+      ],
+      "Size": [
+       0.3871648907661438,
+       0.5318331122398376,
+       0.5018937587738037
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2286,
+        0.6928,
+        1.1986
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.225,
+        0.7014,
+        1.0581
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.2685,
+        0.6535,
+        1.4215
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 2
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_3",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://94511253725174",
+      "InitialSize": [
+       0.2962028980255127,
+       0.6199033260345459,
+       0.47291243076324463
+      ],
+      "Size": [
+       0.2962028980255127,
+       0.6199033260345459,
+       0.47291243076324463
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2637,
+        0.7362,
+        1.5499
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.2685,
+        0.6535,
+        1.4215
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.2466,
+        0.82,
+        1.7584
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 3
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_4",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://112122055587302",
+      "InitialSize": [
+       0.3261892795562744,
+       0.7536762356758118,
+       0.4617934226989746
+      ],
+      "Size": [
+       0.3261892795562744,
+       0.7536762356758118,
+       0.4617934226989746
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.2112,
+        0.9305,
+        1.8879
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.2466,
+        0.82,
+        1.7584
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.163,
+        1.0515,
+        2.0872
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 4
+      }
+     }
+    },
+    {
+     "Name": "Cloth_s1_5",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://127468729266343",
+      "InitialSize": [
+       0.3202141523361206,
+       0.5915111303329468,
+       0.457744836807251
+      ],
+      "Size": [
+       0.3202141523361206,
+       0.5915111303329468,
+       0.457744836807251
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://87262969372288",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "UpperTorso"
+      },
+      "Off": {
+       "Vector3": [
+        -0.1229,
+        1.0842,
+        2.2111
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        -0.163,
+        1.0515,
+        2.0872
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        -0.0936,
+        1.1501,
+        2.411
+       ]
+      },
+      "Cloth": {
+       "String": "s1"
+      },
+      "Seg": {
+       "Float64": 5
       }
      }
     }
@@ -11991,16 +13527,16 @@
      "Name": "LowerTorso",
      "ClassName": "MeshPart",
      "Properties": {
-      "MeshId": "rbxassetid://75440182312038",
+      "MeshId": "rbxassetid://127168499909461",
       "InitialSize": [
        2.2780041694641113,
-       1.2996000051498413,
-       1.7229526042938232
+       1.0872776508331299,
+       1.6200084686279297
       ],
       "Size": [
        2.2780041694641113,
-       1.2996000051498413,
-       1.7229526042938232
+       1.0872776508331299,
+       1.6200084686279297
       ],
       "Color": [
        1.0,
@@ -12025,8 +13561,8 @@
       "Off": {
        "Vector3": [
         0.0019,
-        -0.3098,
-        -0.0161
+        -0.2036,
+        0.0354
        ]
       }
      }
@@ -12852,6 +14388,198 @@
         0.0765,
         -0.1735
        ]
+      }
+     }
+    },
+    {
+     "Name": "Cloth_f0_0",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://91642950356049",
+      "InitialSize": [
+       0.6634665131568909,
+       0.38443493843078613,
+       0.19255399703979492
+      ],
+      "Size": [
+       0.6634665131568909,
+       0.38443493843078613,
+       0.19255399703979492
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://105820007769137",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LowerTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0001,
+        -0.0478,
+        -0.6873
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0,
+        0.1353,
+        -0.7006
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.0,
+        -0.2293,
+        -0.7143
+       ]
+      },
+      "Cloth": {
+       "String": "f0"
+      },
+      "Seg": {
+       "Float64": 0
+      }
+     }
+    },
+    {
+     "Name": "Cloth_f0_1",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://125125473009452",
+      "InitialSize": [
+       0.7210327386856079,
+       0.46789342164993286,
+       0.2228108048439026
+      ],
+      "Size": [
+       0.7210327386856079,
+       0.46789342164993286,
+       0.2228108048439026
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://105820007769137",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LowerTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.3714,
+        -0.7439
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0,
+        -0.2293,
+        -0.7143
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.0,
+        -0.5934,
+        -0.7785
+       ]
+      },
+      "Cloth": {
+       "String": "f0"
+      },
+      "Seg": {
+       "Float64": 1
+      }
+     }
+    },
+    {
+     "Name": "Cloth_f0_2",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://94210505583326",
+      "InitialSize": [
+       0.7539547681808472,
+       0.45769524574279785,
+       0.18828129768371582
+      ],
+      "Size": [
+       0.7539547681808472,
+       0.45769524574279785,
+       0.18828129768371582
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://105820007769137",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "LowerTorso"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        -0.7308,
+        -0.7834
+       ]
+      },
+      "Hinge": {
+       "Vector3": [
+        0.0,
+        -0.5934,
+        -0.7785
+       ]
+      },
+      "Tip": {
+       "Vector3": [
+        0.0,
+        -0.9361,
+        -0.8369
+       ]
+      },
+      "Cloth": {
+       "String": "f0"
+      },
+      "Seg": {
+       "Float64": 2
       }
      }
     }

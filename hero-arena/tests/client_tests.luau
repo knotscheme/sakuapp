@@ -240,6 +240,49 @@ if ui then
 		end
 		r:Destroy()
 	end)
+	try("capes and scarves sway", function()
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local C = __req("ClothFX")
+		local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r.HumanoidRootPart.Anchored = true
+		r.Parent = workspace
+		for _, q in { { "shadow", true, true, { c0 = 7, s1 = 6, s2 = 6 } }, { "shadow", false, true, { c0 = 7, s1 = 6, s2 = 6 } }, { "wind", true, nil, { s0 = 6, s1 = 6 } }, { "chrono", true, true, { c0 = 7 } }, { "ice", true, true, { f1 = 3, b0 = 4 } }, { "shadow", true, "moon", { s0 = 6, s1 = 6, b0 = 4, f1 = 3 } } } do
+			local tag = q[1] .. tostring(q[3]) .. tostring(q[2])
+			Mutation.apply(r, q[1], q[2], nil, q[3])
+			for _, d in r:GetDescendants() do
+				C.track(d)
+				C.track(d)
+			end
+			local set = C.chains[r.Mutation]
+			assert(set, "no cloth " .. tag)
+			for id, n in q[4] do
+				local c = set[id]
+				assert(c and #c.segs == n, tag .. id .. " " .. (c and #c.segs or -1))
+				-- 段と 段が つながって いる（つけねと さき）
+				for _ = 1, 20 do
+					r:PivotTo(r:GetPivot() + r.HumanoidRootPart.CFrame.LookVector * 0.35)
+					C.step(1 / 60)
+				end
+				local at = nil
+				for _, s in c.segs do
+					local head = s.w.C0 * s.c0:PointToObjectSpace(s.h)
+					local tail = s.w.C0 * s.c0:PointToObjectSpace(s.tip)
+					assert((head - (at or s.h)).Magnitude < 0.02, tag .. id .. " gap " .. (head - (at or s.h)).Magnitude)
+					at = tail
+					assert((s.h - s.tip).Magnitude < 1.2, tag .. " long " .. (s.h - s.tip).Magnitude)
+				end
+				local last = c.segs[n]
+				assert((at - last.tip).Magnitude > 0.05, tag .. id .. " still")
+				if id ~= "f1" then
+					assert((at :: Vector3).Z > last.tip.Z - 0.6, tag .. id .. " streams back " .. (at :: Vector3).Z .. " " .. last.tip.Z)
+				end
+			end
+		end
+		local m = r.Mutation
+		r:Destroy()
+		task.wait()
+		assert(C.chains[m] == nil, "cloth left")
+	end)
 	try("idle stance", function()
 		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
 		local P = __req("Pose")

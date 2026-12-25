@@ -20,6 +20,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
+local ClothFX = require(script.Parent:WaitForChild("ClothFX"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX = require(script.Parent:WaitForChild("RichFX"))
 local LowFX: any = require(script.Parent:WaitForChild("LowFX"))
@@ -71,6 +72,7 @@ function FX.new()
 	-- ウィンドの つばさ（つけねを 中心に はばたく。はやく のぼる ほど 大きく）
 	self.wings = {} :: { [Weld]: any }
 	local function track(d: Instance)
+		ClothFX.track(d)
 		if d:IsA("Weld") and d.Name == "WingWeld" then
 			local p = d.Parent
 			local h = p and p:GetAttribute("Hinge")
@@ -109,6 +111,8 @@ function FX.new()
 	end)
 	RunService.Heartbeat:Connect(function(dt)
 		self:_stepWings(dt)
+		local cam = workspace.CurrentCamera
+		ClothFX.step(dt, cam and cam.CFrame.Position)
 	end)
 	return self
 end

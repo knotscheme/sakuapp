@@ -16,6 +16,6 @@ for d in sys.argv[2:]:
             me = bpy.data.objects[q['name']].data; me.calc_loop_triangles(); vs = [Qi @ v.co for v in me.vertices]; lo = V([min(v[i] for v in vs) for i in range(3)]); hi = V([max(v[i] for v in vs) for i in range(3)]); c, z = (lo + hi) / 2, hi - lo; uv = me.uv_layers.active; P, N, T = [], [], []; cn = me.corner_normals
             for t in me.loop_triangles:
                 for li, vi in zip(t.loops, t.vertices):
-                    P += [round((vs[vi][i] - c[i]) / z[i], 4) for i in range(3)]; N += [round(x, 2) for x in Qi.to_3x3() @ cn[li].vector]; T += [round(x, 4) for x in uv.data[li].uv] if uv else [0, 0]
+                    P += [round((vs[vi][i] - c[i]) / z[i], 4) for i in range(3)]; N += [round(x, 2) for x in Qi.to_3x3() @ (cn[li].vector if cn[li].vector.length > .5 else V((0, 0, 1)))]; T += [round(x, 4) for x in uv.data[li].uv] if uv else [0, 0]
             out[ids[(n, q['name'])]] = dict(p=P, n=N, t=T, s=n)
 open(sys.argv[1], 'w').write('window.MESH=' + json.dumps(out, separators=(',', ':')) + ';window.TEX=' + json.dumps(tex) + ';'); print(len(out), 'meshes')
