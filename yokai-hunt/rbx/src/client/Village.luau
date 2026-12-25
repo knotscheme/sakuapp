@@ -255,7 +255,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going")
 		local on = best and talking and best[6] == talking
-		Hud.look(best and not busy and (on and "続きを聞く" or best[3]) or nil, best and (on and "次へ" or best[6] and "話す" or best[7] or "見る"))
+		Hud.look(best and not busy and (on and "続きを聞く" or best[3]) or nil, best and (on and "次へ" or best[6] and "話す" or best[7] or "調べる"))
 		local l, mine = party()
 		local left = math.max(0, math.ceil((State:GetAttribute("PartyAt") or 0) - workspace:GetServerTimeNow()))
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　" .. #l .. " / " .. C.village.party or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)

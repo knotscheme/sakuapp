@@ -29,7 +29,7 @@ def bake(name, font, size, cell, cs):
         if name == 'type_m': save(f'type_p{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
-big = sorted(set('禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る0123456789'))
+big = sorted(set('禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ0123456789'))
 brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
 name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(set('形代餓鬼唐傘鎌鼬赤')))      # 名乗りの大きな字
 q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)

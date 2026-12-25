@@ -1036,7 +1036,7 @@ function explore(r: BasePart)
 		end
 	end
 	spotted = best
-	Hud.look(best and best[3] or nil)
+	Hud.look(best and best[3] or nil, best and string.find(best[3], "読む") and "読む" or nil)
 end
 -- 遠くの竹や石は、霧で見えないので外しておく（スマホを軽くする）
 local rows: { [number]: { Instance } }, shown: { [number]: boolean }, cullT = {}, {}, 0

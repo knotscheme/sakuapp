@@ -250,41 +250,30 @@ function Hud.paper(a: string?, b: string?) -- 中身の行数に合わせて、�
 	paper.Size = UDim2.fromOffset(px(480), y)
 end
 function Hud.reading(): boolean return shade.Visible end
--- 近くの物を調べる札：主人公の頭の上に出し、体もボタンも隠さない
-local act = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.31), Size = UDim2.fromOffset(px(150), px(40)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
-local actInk = pic("band", { Size = UDim2.new(1, px(24), 1, px(6)), Position = UDim2.fromOffset(-px(10), -px(3)), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 1 }, act)
-make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, px(14), 0.5, 0), Size = UDim2.fromOffset(px(7), px(7)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, act)
-local actText = text({ size = 16, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(26), 0.5, 0) }, act)
-act.Activated:Connect(function() if Hud.press.look then Hud.press.look(true) end end)
--- 村では右下の大きな丸いボタンで話す・調べる（親指が自然に届く所）
-local talkB = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -px(88), 1, -px(92)), Size = UDim2.fromOffset(px(112), px(112)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
+-- 話す・調べる：「斬」の場所が、そのまま切り替わる（親指が自然に届く所）
+local talkB = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -px(80), 1, -px(88)), Size = UDim2.fromOffset(px(112), px(112)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 local talkS = make("UIScale", { Scale = 1 }, talkB)
 local mid = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }
 local talkGlow = pic("glow", mid, talkB); talkGlow.Size, talkGlow.ImageColor3 = UDim2.fromScale(1.3, 1.3), GOLD
 local talkDisc = pic("disc", mid, talkB); talkDisc.ImageColor3, talkDisc.ImageTransparency = INK, 0.2
 local talkRing = pic("enso", mid, talkB); talkRing.ImageColor3, talkRing.ZIndex = GOLD, 3
-local talkW = text({ size = 36, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, talkB)
+local talkW = text({ size = 30, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, talkB)
 local capF = pic("band", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -px(6)), Size = UDim2.fromOffset(px(150), px(32)), ImageColor3 = INK, ImageTransparency = 0.15 }, talkB)
 local capT = text({ size = 15, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4 }, capF)
 talkB.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then talkS.Scale = 0.9 end end)
 talkB.InputEnded:Connect(function() talkS.Scale = 1 end)
 talkB.MouseLeave:Connect(function() talkS.Scale = 1 end)
 talkB.Activated:Connect(function() talkS.Scale = 1; if Hud.press.look then Hud.press.look(true) end end)
-Hud.corner = false
 function Hud.look(s: string?, word: string?)
-	if Hud.corner then
-		act.Visible = false
-		talkB.Visible = s ~= nil and not shade.Visible
-		if s then
-			talkW:set(word or "見る"); capT:set((touch and "" or "Q　") .. s)
-			capF.Size = UDim2.fromOffset(capT.w + px(40), px(32))
-			capF.Position = UDim2.new(0.5, math.min(0, px(88) - px(8) - math.floor((capT.w + px(40)) / 2)), 0, -px(6)) -- 長い言葉でも画面の外へ出さない
-			talkGlow.ImageTransparency = 0.45 + 0.25 * math.sin(os.clock() * 4)
-		end
-		return
-	end
-	act.Visible = s ~= nil and not shade.Visible
-	if s then actText:set((touch and "" or "Q　") .. s); act.Size = UDim2.fromOffset(actText.w + px(42), px(40)); actInk.ImageTransparency = 0.12 + 0.12 * math.sin(os.clock() * 4) end
+	local pad = Hud.pad
+	local on = s ~= nil and not shade.Visible and not (pad and pad.attack.held) -- 斬っている指の下では、すり替えない
+	talkB.Visible = on
+	if pad and not Hud.inTown then for _, n in { "attack", "parry", "musou" } do pad[n].o.Visible = not on end end
+	if not on then return end
+	talkW:set(word or "調べる"); capT:set((touch and "" or "Q　") .. s)
+	capF.Size = UDim2.fromOffset(capT.w + px(40), px(32))
+	capF.Position = UDim2.new(0.5, math.min(0, px(80) - px(8) - math.floor((capT.w + px(40)) / 2)), 0, -px(6)) -- 長い言葉でも画面の外へ出さない
+	talkGlow.ImageTransparency = 0.45 + 0.25 * math.sin(os.clock() * 4)
 end
 -- 選ぶ画面。list: { 文字, 選んだ時 }。大きな画面では数字キーでも選べる
 local menuF = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 })
@@ -398,7 +387,7 @@ function Hud.peace(on: boolean)
 end
 -- 村では、戦いの表示をしまう
 function Hud.town()
-	Hud.corner = true
+	Hud.inTown = true
 	me.Visible = false
 	for _, q in Hud.pad or {} do q.o.Visible = false end
 end
