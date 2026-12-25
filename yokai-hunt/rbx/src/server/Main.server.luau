@@ -1,0 +1,513 @@
+--!strict
+-- 赤鬼戦の進行。ボスの考えと位置、体力、報酬はサーバーが決める。
+-- 当たり・見切りは各自の画面で即座に判定し、ここで時刻と距離を確かめる（遅延で見切りが失敗しないように）
+local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
+local Shared = RS.Shared
+local C, Rules, A = require(Shared.Config), require(Shared.Rules), require(Shared.Arena)
+local M = C.M
+local rng = Random.new()
+local clock = function() return workspace:GetServerTimeNow() end
+
+local net = Instance.new("Folder")
+net.Name = "Net"
+local function remote(n: string): RemoteEvent local r = Instance.new("RemoteEvent"); r.Name = n; r.Parent = net; return r end
+local Act, Hit, Struck, Fx = remote("Act"), remote("Hit"), remote("Struck"), remote("Fx")
+local State = Instance.new("Folder")
+State.Name = "State"
+State:SetAttribute("Phase", "loading")
+State.Parent = RS
+net.Parent = RS
+
+local World = require(script.Parent.World)
+World.build()
+local motion = {}
+for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do motion[n] = require(Shared.Motion.oni[n]) end
+local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
+
+---------------------------------------------------------------- 狩人
+type Hunter = { hp: number, jinki: number, drinks: number, act: string, actAt: number, used: { [string]: boolean }, lastParry: number, lastDodge: number, safe: number, down: boolean, reports: { [string]: boolean }, sure: { [string]: number } }
+local hunters: { [Player]: Hunter } = {}
+local lives, fightId = C.player.lives, 0
+local setPhase, bossDamage
+
+local function show(p: Player, h: Hunter)
+	p:SetAttribute("HP", h.hp)
+	p:SetAttribute("Jinki", h.jinki)
+	p:SetAttribute("Drinks", h.drinks)
+	p:SetAttribute("Down", h.down)
+end
+local function rootOf(p: Player): BasePart?
+	local c = p.Character
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+local function spawnAt(p: Player)
+	if p.Character then p.Character:Destroy() end
+	local m = Instance.new("Model")
+	m.Name = p.Name
+	local r = Instance.new("Part")
+	r.Name, r.Size, r.Transparency, r.CanCollide, r.TopSurface = "HumanoidRootPart", Vector3.new(1.7, 2.8, 1.4), 1, true, Enum.SurfaceType.Smooth
+	r.CustomPhysicalProperties = PhysicalProperties.new(1.2, 0.2, 0, 100, 1)
+	local h = Instance.new("Humanoid")
+	h.RigType, h.HipHeight, h.RequiresNeck, h.BreakJointsOnDeath = Enum.HumanoidRigType.R15, 1.4, false, false
+	h.UseJumpPower, h.JumpPower, h.AutoJumpEnabled, h.DisplayDistanceType, h.WalkSpeed = true, 0, false, Enum.HumanoidDisplayDistanceType.None, C.player.walk * M
+	r.Parent, h.Parent = m, m
+	m.PrimaryPart = r
+	m:PivotTo(CFrame.new(World.at(C.entry.x + rng:NextNumber(-0.7, 0.7), C.entry.y + rng:NextNumber(-1.5, 0.5), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, math.pi, 0))
+	p:SetAttribute("Clip", nil)
+	p:SetAttribute("Drawn", false)
+	p.Character = m
+	m.Parent = workspace
+	pcall(function() r:SetNetworkOwner(p) end)
+end
+local function refresh(p: Player)
+	local h = hunters[p]
+	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used = C.player.hp, 0, C.player.drinks, false, 0, {}, {}, {}
+	show(p, h)
+end
+local function join(p: Player)
+	if hunters[p] then return end
+	hunters[p] = { hp = 100, jinki = 0, drinks = 3, act = "", actAt = 0, used = {}, lastParry = 0, lastDodge = 0, safe = 0, down = false, reports = {}, sure = {} }
+	refresh(p)
+	spawnAt(p)
+end
+
+---------------------------------------------------------------- ボス
+local home = World.at(C.bossHome.x, C.bossHome.y, 0)
+local plan: any = nil
+local boss = { hp = 0, max = 1, posture = 0, rage = false, horns = { L = 0, R = 0 }, broken = false, struck = false }
+local serial = 0
+local function put(p: any)
+	serial += 1
+	p.id, p.s, p.lock = serial, p.s or 1, p.lock or 0
+	p.yaw1 = p.yaw1 or p.yaw0
+	plan = p
+	State:SetAttribute("Plan", Http:JSONEncode(p))
+end
+local function where(): (number, number, number, number) return Rules.pose(plan, clock(), motion[plan.clip], M) end
+local function inside(x: number, z: number): (number, number) -- 広場の外へ出さない
+	local d, r = math.sqrt(x * x + z * z), (C.radius - 1.5) * M
+	if d > r then return x * r / d, z * r / d end
+	return x, z
+end
+local function start(clip: string, extra: any?)
+	local x, z, yaw = where()
+	x, z = inside(x, z)
+	local p = extra or {}
+	p.clip, p.t0, p.x, p.z, p.yaw0 = clip, clock(), x, z, yaw
+	p.s = (p.s or 1) * (boss.rage and clip ~= "kneel" and clip ~= "stagger" and clip ~= "idle" and C.boss.rageSpeed or 1)
+	p.rage = boss.rage
+	put(p)
+end
+local function syncBoss()
+	State:SetAttribute("HP", math.max(0, boss.hp))
+	State:SetAttribute("MaxHP", boss.max)
+	State:SetAttribute("Posture", boss.posture)
+	State:SetAttribute("Rage", boss.rage)
+	State:SetAttribute("Lives", lives)
+end
+local function living(): { Player }
+	local o = {}
+	for p, h in hunters do
+		local r = rootOf(p)
+		if r and not h.down and r.Position.Z > C.gate * M - 6 then table.insert(o, p) end
+	end
+	return o
+end
+local function nearest(): (Player?, number, number, number) -- 相手, 距離(m), 向き
+	local x, z = where()
+	local best, bd, by = nil, 1e9, 0
+	for _, p in living() do
+		local q = (rootOf(p) :: BasePart).Position
+		local d = math.sqrt((q.X - x) ^ 2 + (q.Z - z) ^ 2) / M
+		if d < bd then best, bd, by = p, d, Rules.yawTo(q.X - x, q.Z - z) end
+	end
+	return best, bd, by, 0
+end
+local function hurt(p: Player, dmg: number, kind: string)
+	local h = hunters[p]
+	if not h or h.down or clock() < h.safe or dmg <= 0 then return end
+	h.safe = clock() + C.player.safe
+	h.hp = math.max(0, h.hp - dmg)
+	h.jinki = math.max(0, h.jinki - 40)
+	if h.hp <= 0 then
+		h.down = true
+		lives -= 1
+		syncBoss()
+		p:SetAttribute("Clip", "down|" .. clock())
+		local id = fightId
+		task.delay(4.2, function()
+			if hunters[p] ~= h or fightId ~= id then return end
+			if lives > 0 and (State:GetAttribute("Phase") == "fight" or State:GetAttribute("Phase") == "intro") then
+				local drinks = h.drinks
+				refresh(p)
+				h.drinks = math.max(1, drinks)
+				show(p, h)
+				spawnAt(p)
+			end
+		end)
+	end
+	show(p, h)
+	Fx:FireAllClients("hurt", p, dmg, kind)
+end
+
+-- 中断（見切られた・体勢が崩れた・怒り）を待ちながら進む
+local interrupt: string? = nil
+local function waitClip(untilE: number): boolean
+	local id = plan.id
+	while interrupt == nil and plan.id == id and Rules.clipTime(plan, clock()) < untilE and State:GetAttribute("Phase") == "fight" do Run.Heartbeat:Wait() end
+	return interrupt == nil and State:GetAttribute("Phase") == "fight"
+end
+local current: any = nil -- いま出している攻撃（plan の番号と設定）
+local recent: { [number]: any } = {}
+local function attack(name: string): boolean
+	local a = C.attacks[name]
+	local _, d, yaw = nearest()
+	if name == "backhand" then yaw = plan.yaw1 + Rules.wrap(yaw - plan.yaw1) * 0.6 end
+	local s = (a.speed or 1)
+	local ex: any = { attack = name, yaw1 = yaw, lock = a.lock, s = s }
+	if a.v then
+		ex.v, ex.delay = a.v * (boss.rage and 1.12 or 1), 0.33
+		ex.dur = (a.hits[1].to / (s * (boss.rage and C.boss.rageSpeed or 1))) - 0.33
+		ex.dur = math.min(ex.dur, (d + 4.5) / ex.v)
+	end
+	start(a.clip, ex)
+	current = { plan = plan, def = a, t = clock() }
+	recent[plan.id] = current
+	recent[plan.id - 12] = nil
+	-- 狙い直し：振り出す直前に一度だけ、相手の動いた方へ
+	if not a.v then
+		if not waitClip(a.lock * 0.62) then return false end
+		local _, _, y2 = nearest()
+		local e = Rules.clipTime(plan, clock())
+		local now = Rules.yaw(plan, e)
+		local p2 = table.clone(plan)
+		-- 進んだ分の基準は向きで変わるので、いまの位置が続くように始点をずらす
+		local x0, z0 = where()
+		p2.yaw1 = now + math.clamp(Rules.wrap(y2 - now), -0.75, 0.75)
+		local u = math.clamp(e / a.lock, 0, 1)
+		u = u * u * (3 - 2 * u)
+		p2.yaw0 = p2.yaw1 - Rules.wrap(p2.yaw1 - now) / math.max(0.05, 1 - u)
+		local rx, rz = Rules.root(motion[p2.clip], e)
+		local c, sn = math.cos(p2.yaw1), math.sin(p2.yaw1)
+		p2.x, p2.z = x0 - (rx * c + rz * sn) * M, z0 - (-rx * sn + rz * c) * M
+		plan = p2
+		current.plan = p2
+		State:SetAttribute("Plan", Http:JSONEncode(p2))
+	end
+	return true
+end
+
+-- 当たりを報告しない相手には、確実に当たっている時だけサーバーが当てる
+local function audit()
+	local now = clock()
+	for id, r in recent do
+		local p, a = r.plan, r.def
+		local e = Rules.clipTime(p, now)
+		for hi, h in a.hits do
+			if h.dmg > 0 and e >= h.from and e <= h.to and plan.id == id and not (h.rage and not p.rage) then
+				local x, z, yaw = Rules.pose(p, now, motion[p.clip], M)
+				for _, q in living() do
+					local rt, key = rootOf(q) :: BasePart, id .. ":" .. hi
+					local st = hunters[q]
+					local hit = false
+					if h.kind == "club" then
+						local x1, y1, z1, x2, y2, z2 = Rules.blade(blades[p.clip], e)
+						local cf = CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, p.yaw1, 0)
+						local d = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * M), cf * (Vector3.new(x2, y2, z2) * M), rt.Position - Vector3.new(0, 1.4, 0), rt.Position + Vector3.new(0, 1.4, 0))
+						hit = d < 0.16 * M
+					else
+						local cx, cz = x, z
+						if h.kind == "circle" then local t = r.tip or Vector3.new(x, 0, z); cx, cz = t.X, t.Z end
+						hit = Rules.areaHit(h, e, (rt.Position.X - cx) / M * 1.25, (rt.Position.Z - cz) / M * 1.25, yaw)
+					end
+					if hit and not st.reports[key] and not st.sure[key] then st.sure[key] = now end
+				end
+			end
+		end
+	end
+	for p, st in hunters do
+		for key, t in st.sure do
+			if st.reports[key] then st.sure[key] = nil
+			elseif now - t > 0.55 then
+				st.sure[key] = nil
+				st.reports[key] = true
+				local id, hi = string.match(key, "(%d+):(%d+)")
+				local r = recent[tonumber(id) :: number]
+				if r and math.abs(t - st.lastDodge) > 0.6 and math.abs(t - st.lastParry) > 0.6 then hurt(p, r.def.hits[tonumber(hi) :: number].dmg, "late") end
+			end
+		end
+	end
+end
+
+local function nearHouse(p: Player): boolean
+	local q = (rootOf(p) :: BasePart).Position
+	return (q - World.at(A.house[1], A.house[2], 0)).Magnitude < 5.2 * M
+end
+local function face(yaw: number, sec: number) -- 大きく向き直る時は、足を運ぶ
+	local _, _, cur = where()
+	if math.abs(Rules.wrap(yaw - cur)) > 0.45 then start("walk", { yaw1 = yaw, lock = sec, v = 0.2, s = 0.9 }) else start("idle", { yaw1 = yaw, lock = sec }) end
+end
+
+local function brain(id: number)
+	local last, stare = nil, 0
+	while fightId == id and State:GetAttribute("Phase") == "fight" do
+		if interrupt then
+			local k = interrupt
+			interrupt = nil
+			current = nil
+			if k == "break" then
+				boss.posture = 0
+				syncBoss()
+				Fx:FireAllClients("break")
+				start("kneel", { hold = { 1.9, C.boss.kneelHold } })
+				waitClip(4.2)
+				if interrupt == "break" or interrupt == "parry" then interrupt = nil end
+			elseif k == "parry" then
+				start("stagger")
+				waitClip(1.2)
+			elseif k == "rage" then
+				boss.rage = true
+				syncBoss()
+				attack("roar")
+				waitClip(C.attacks.roar.stop)
+			end
+			continue
+		end
+		local target, d, yaw = nearest()
+		if not target then
+			if plan.clip ~= "idle" then start("idle") end
+			task.wait(0.3)
+			continue
+		end
+		local _, _, cur = where()
+		local pick = Rules.choose({ d = d, rage = boss.rage, nearHouse = nearHouse(target), stare = stare, last = last, roll = rng:NextNumber() })
+		if pick == "stare" then
+			stare += 0.4
+			if plan.clip ~= "idle" or math.abs(Rules.wrap(yaw - cur)) > 0.3 then face(yaw, 0.7) end
+			task.wait(0.4)
+		elseif pick == "approach" then
+			local v = C.boss.walk * (boss.rage and 1.25 or 1)
+			local step = math.min(0.5, math.max(0.15, (d - 2.6) / v))
+			local dy = Rules.wrap(yaw - cur)
+			start("walk", { yaw1 = cur + math.clamp(dy, -0.7, 0.7), lock = step * 1.4, v = v, s = v / motion.walk.speed / (boss.rage and C.boss.rageSpeed or 1) })
+			waitClip(step * plan.s)
+			last = nil
+		else
+			stare = 0
+			last = pick
+			if attack(pick) then
+				local a = C.attacks[pick]
+				local stop = a.stop
+				-- 薙ぎ払いは、二段目の返し振りにつながることがある
+				if pick == "sweep" and (boss.rage and rng:NextNumber() < 0.6 or boss.hp < boss.max * 0.8 and rng:NextNumber() < 0.35) then
+					if waitClip(1.60) and attack("backhand") then waitClip(C.attacks.backhand.stop) end
+				elseif pick == "charge" then
+					local s = plan
+					local ok = true
+					while ok and clock() < s.t0 + s.delay + s.dur do
+						ok = interrupt == nil and State:GetAttribute("Phase") == "fight"
+						local x, z = where()
+						local st = World.at(A.stump[1], A.stump[2], 0)
+						if ok and clock() > s.t0 + 0.7 and (Vector3.new(x, 0, z) - st).Magnitude < (A.stump[3] + 0.9) * M then -- 大きな切り株に突っ込むと、自分で体勢を崩す
+							Fx:FireAllClients("crash", Vector3.new(x, 0, z))
+							boss.posture = math.min(99, boss.posture + 45)
+							syncBoss()
+							interrupt = "parry"
+							break
+						end
+						if math.sqrt(x * x + z * z) > (C.radius - 1.6) * M then break end
+						Run.Heartbeat:Wait()
+					end
+					if not interrupt then start("idle"); task.wait(0.55) end
+				else
+					waitClip(stop)
+				end
+				if interrupt == nil and State:GetAttribute("Phase") == "fight" and not boss.rage then
+					local _, _, y = nearest()
+					face(y, 0.6)
+					task.wait(rng:NextNumber(0.25, 0.7))
+				end
+			end
+		end
+	end
+end
+
+function bossDamage(p: Player, name: string, part: string, pos: Vector3)
+	local h = hunters[p]
+	local weak = plan.clip == "kneel" or part == "horn"
+	local n = Rules.damage(C, name, h.jinki, weak)
+	boss.hp -= n
+	h.jinki = math.min(300, h.jinki + C.slash[name].jinki)
+	if plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + C.slash[name].posture) end
+	if part == "horn" and boss.horns.L >= 0 then
+		boss.horns.L += n
+		if boss.horns.L >= C.boss.hornHp then
+			boss.horns.L = -1
+			State:SetAttribute("HornBroken", true)
+			Fx:FireAllClients("horn", pos)
+			boss.posture = C.boss.posture
+		end
+	end
+	show(p, h)
+	syncBoss()
+	Fx:FireAllClients("cut", p, name, part, pos, n)
+	if boss.hp <= 0 then
+		setPhase("purge")
+	elseif not boss.rage and boss.hp < boss.max * C.boss.rageAt and plan.clip ~= "kneel" then
+		interrupt = "rage"
+		boss.rage = true
+	elseif boss.posture >= C.boss.posture and plan.clip ~= "kneel" then
+		interrupt = "break"
+	end
+end
+
+---------------------------------------------------------------- 通信（受け取った物は必ず確かめる）
+local CLIPS = { slash1 = 1, slash2 = 1, slash3 = 1, heavy = 1, parry = 1, dodge = 1, draw = 1, sheathe = 1, drink = 1, hurt = 1 }
+local function number(v: any): boolean return typeof(v) == "number" and v == v and math.abs(v) < 1e12 end
+Act.OnServerEvent:Connect(function(p, name, t)
+	local h = hunters[p]
+	if not h or h.down or typeof(name) ~= "string" or not CLIPS[name] or not number(t) then return end
+	local now = clock()
+	if name ~= "hurt" and now - h.actAt < 0.16 then return end
+	t = math.clamp(t, now - 0.4, now + 0.05)
+	h.act, h.actAt = name, now
+	h.used = {}
+	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t end
+	if name == "drink" then
+		if h.drinks <= 0 then return end
+		h.drinks -= 1
+		show(p, h)
+		task.delay(1.0, function()
+			if hunters[p] == h and not h.down and h.act == "drink" then
+				h.hp = math.min(C.player.hp, h.hp + C.player.heal)
+				show(p, h)
+			end
+		end)
+	end
+	p:SetAttribute("Drawn", name ~= "sheathe" and name ~= "drink")
+	p:SetAttribute("Clip", name .. "|" .. t)
+end)
+Hit.OnServerEvent:Connect(function(p, name, part, pos)
+	local h, r = hunters[p], rootOf(p)
+	if not h or h.down or not r or typeof(name) ~= "string" or not C.slash[name] or typeof(part) ~= "string" or typeof(pos) ~= "Vector3" or pos ~= pos then return end
+	local ph = State:GetAttribute("Phase")
+	if h.act ~= name or h.used[name] then return end
+	local s, el = C.slash[name], clock() - h.actAt
+	if el > (s.to / s.speed) + 0.6 or el < s.from / s.speed - 0.35 then return end
+	local x, z = where()
+	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > 4.6 * M or (pos - r.Position).Magnitude > 4 * M then return end
+	h.used[name] = true
+	if ph == "fight" then
+		if part == "horn" and plan.clip ~= "kneel" and name ~= "slash3" then part = "body" end
+		bossDamage(p, name, part, pos)
+	end
+end)
+Struck.OnServerEvent:Connect(function(p, id, hi, result)
+	local h, r = hunters[p], rootOf(p)
+	if not h or h.down or not r or not number(id) or not number(hi) then return end
+	local rec = recent[id]
+	local hit = rec and rec.def.hits[hi]
+	if not hit then return end
+	local key = id .. ":" .. hi
+	if h.reports[key] then return end
+	local now = clock()
+	local e = Rules.clipTime(rec.plan, now)
+	if e < hit.from - 0.3 or e > hit.to + 0.9 then return end
+	h.reports[key] = true
+	if result == "parry" and hit.parry and now - h.lastParry < 1.0 then
+		h.jinki = math.min(300, h.jinki + 30)
+		boss.posture = math.min(C.boss.posture, boss.posture + C.boss.parryPosture)
+		show(p, h)
+		syncBoss()
+		Fx:FireAllClients("parry", p)
+		if plan.id == id and State:GetAttribute("Phase") == "fight" then interrupt = boss.posture >= C.boss.posture and "break" or "parry" end
+	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
+		hurt(p, math.floor(hit.dmg * 0.35), "block")
+	elseif result == "dodge" and now - h.lastDodge < 1.4 then
+		h.jinki = math.min(300, h.jinki + 6)
+		show(p, h)
+	else
+		hurt(p, hit.dmg, hit.kind)
+	end
+end)
+
+---------------------------------------------------------------- 進行
+local purged: { [Player]: boolean } = {}
+function setPhase(ph: string)
+	State:SetAttribute("Phase", ph)
+	State:SetAttribute("PhaseAt", clock())
+	local id = fightId
+	if ph == "wait" then
+		fightId += 1
+		lives, interrupt, current, recent, purged = C.player.lives, nil, nil, {}, {}
+		boss.hp, boss.posture, boss.rage, boss.horns.L = C.boss.hp, 0, false, 0
+		boss.max = boss.hp
+		State:SetAttribute("HornBroken", false)
+		plan = { clip = "idle", t0 = clock(), x = home.X, z = home.Z, yaw0 = 0, s = 1 }
+		put(plan)
+		syncBoss()
+		for p in hunters do refresh(p); spawnAt(p) end
+	elseif ph == "intro" then -- 引きずる音が止まり、振り向いて吼える
+		boss.max = Rules.bossHp(C, #Players:GetPlayers())
+		boss.hp = boss.max
+		syncBoss()
+		task.spawn(function()
+			local _, _, yaw = nearest()
+			face(yaw, 1.6)
+			task.wait(1.9)
+			if fightId ~= id then return end
+			start("roar", { yaw1 = plan.yaw1 })
+			task.wait(2.9)
+			if fightId ~= id then return end
+			setPhase("fight")
+			brain(id)
+		end)
+	elseif ph == "purge" then
+		start("release", { hold = { 3.3, 25 } })
+		task.delay(20, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
+	elseif ph == "win" or ph == "lose" then
+		if ph == "win" then
+			local x, z = where()
+			Fx:FireAllClients("purged", Vector3.new(x, 0, z))
+		end
+		task.delay(ph == "win" and 16 or 7, function() if fightId == id then setPhase("wait") end end)
+	end
+end
+-- 祓い：全員が最後の一太刀を振る
+Act.OnServerEvent:Connect(function(p, name)
+	if name ~= "purge" or State:GetAttribute("Phase") ~= "purge" or not hunters[p] or hunters[p].down then return end
+	if clock() - (State:GetAttribute("PhaseAt") :: number) < 1.5 then return end
+	purged[p] = true
+	Fx:FireAllClients("purgeCut", p)
+	for q, h in hunters do if not h.down and not purged[q] then return end end
+	local id = fightId
+	task.delay(1.1, function() if fightId == id and State:GetAttribute("Phase") == "purge" then setPhase("win") end end)
+end)
+
+Players.PlayerAdded:Connect(join)
+for _, p in Players:GetPlayers() do task.spawn(join, p) end
+Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil end)
+setPhase("wait")
+Run.Heartbeat:Connect(function(dt)
+	local ph = State:GetAttribute("Phase")
+	if ph == "wait" then
+		for p in hunters do local r = rootOf(p); if r and r.Position.Z > C.gate * M then setPhase("intro") break end end
+	elseif ph == "fight" then
+		if current and current.plan.id == plan.id and plan.clip == "slam" then
+			local e = Rules.clipTime(plan, clock())
+			if e > 1.30 and not current.tip then
+				local _, _, _, x2, _, z2 = Rules.blade(blades.slam, 1.31)
+				current.tip = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * M, 0, z2 * M)
+			end
+		end
+		audit()
+		if plan.clip ~= "kneel" and boss.posture > 0 and boss.posture < C.boss.posture then
+			boss.posture = math.max(0, boss.posture - C.boss.postureDecay * dt)
+			State:SetAttribute("Posture", boss.posture)
+		end
+		local any = false
+		for _, h in hunters do if not h.down then any = true end end
+		if lives <= 0 and not any then setPhase("lose") end
+		if next(hunters) == nil then setPhase("wait") end
+	end
+end)

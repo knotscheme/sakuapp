@@ -1,0 +1,124 @@
+-- lune run tests/run.luau  （rbx フォルダで）
+local fs, luau, roblox, serde, process = require("@lune/fs"), require("@lune/luau"), require("@lune/roblox"), require("@lune/serde"), require("@lune/process")
+local V, CF = roblox.Vector3, roblox.CFrame
+local env = { Vector3 = V, CFrame = CF }
+local function load(p: string): any return luau.load(luau.compile(fs.readFile(p)), { debugName = p, environment = env, injectGlobals = true })() end
+local bad, n = 0, 0
+local function ok(v: boolean, msg: string) n += 1; if not v then bad += 1; print("  ✗", msg) end end
+-- 全部のファイルが文法どおりか
+local function walk(d: string) for _, f in fs.readDir(d) do local p = d .. "/" .. f; if fs.isDir(p) then if f ~= "Motion" then walk(p) end elseif string.find(f, "%.luau$") then local s, e = pcall(luau.compile, fs.readFile(p)); ok(s, p .. " " .. tostring(e)) end end end
+walk("src")
+local C, R, L = load("src/shared/Config.luau"), load("src/shared/Rules.luau"), load("src/shared/MotionLib.luau")
+local M = C.M
+local oni = {}
+for _, k in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do oni[k] = load("src/shared/Motion/oni/" .. k .. ".luau") end
+-- 動きの読み出し：四元数は長さ1、輪の動きは端がつながる
+for who, list in { hero = { "idle", "walk", "run", "guard", "slash1", "heavy", "dodge", "down" }, oni = { "idle", "walk", "slam", "charge" } } do
+	local names = #load("src/shared/Motion/" .. who .. "/init.luau").names
+	for _, k in list do
+		local m = load("src/shared/Motion/" .. who .. "/" .. k .. ".luau")
+		local b = L.decode(m.data)
+		ok(buffer.len(b) >= m.n * names * 14 and buffer.len(b) < m.n * names * 14 + 4, who .. k .. " 長さ")
+		for _, f in { 0, 0.5, m.n - 1, m.n - 0.5 } do for i = 1, names do local x, y, z, a, c, d, w = L.read(b, names, m.n, m.loop, f, i); ok(math.abs(a * a + c * c + d * d + w * w - 1) < 1e-6 and math.abs(x) < 8 and y > -1.2 and y < 6.2, who .. k .. i) end end
+	end
+end
+-- 刃の表と、骨の動きが同じ場所を指すか
+for _, k in { "sweep", "slam", "backhand" } do
+	local m, bl = oni[k], load("src/shared/Motion/oni/" .. k .. "_blade.luau")
+	local names = load("src/shared/Motion/oni/init.luau").names
+	local b = L.decode(m.data)
+	local wi = table.find(names, "Weapon")
+	local worst = 0
+	for _, e in { 0.2, 0.9, 1.0, 1.15, 1.3 } do
+		local f = math.floor(e * 30)
+		local x, y, z, a, c, d, w = L.read(b, #names, m.n, false, f, wi)
+		local rx, rz = R.root(m, f / 30)
+		local tip = CF.new(x + rx, y, z + rz, a, c, d, w) * V.new(0, (bl[f + 1][5] and 612 * 0.0040229885 * 0 or 0) + 1, 0)
+		local x1, y1, z1, x2, y2, z2 = R.blade(bl, f / 30)
+		local dir = (V.new(x2 - x1, y2 - y1, z2 - z1)).Unit
+		worst = math.max(worst, (tip - V.new(x + rx, y, z + rz) - dir).Magnitude)
+	end
+	ok(worst < 0.01, k .. " の刃の向き " .. worst)
+end
+-- 線分の距離：総当たりと比べる
+math.randomseed(5)
+local r = function() return math.random() * 4 - 2 end
+for _ = 1, 60 do
+	local a, b, c, d = V.new(r(), r(), r()), V.new(r(), r(), r()), V.new(r(), r(), r()), V.new(r(), r(), r())
+	local best = 1e9
+	for i = 0, 60 do for j = 0, 60 do best = math.min(best, (a + (b - a) * (i / 60) - (c + (d - c) * (j / 60))).Magnitude) end end
+	local got = R.segDist(a, b, c, d)
+	ok(got <= best + 1e-4 and got > best - 0.05, "線分 " .. got .. " " .. best)
+end
+-- 立ち位置ごとに、攻撃が見た目どおり当たるか（正面・背後・遠く）
+local function hits(clip: string, dist: number, ang: number, late: number?): boolean
+	local a = C.attacks[clip]
+	local p = { x = 0, z = 0, yaw0 = 0, yaw1 = 0, lock = a.lock, t0 = 0, s = 1, clip = a.clip, rage = false }
+	local px, pz = -math.sin(ang) * dist, -math.cos(ang) * dist
+	local bl = (clip == "sweep" or clip == "slam" or clip == "backhand") and load("src/shared/Motion/oni/" .. clip .. "_blade.luau")
+	for _, h in a.hits do
+		if h.rage then continue end
+		for e = 0, h.to, 0.008 do
+			-- 鬼の体に押されて下がる（ゲームの control と同じ）
+			local bx, bz = R.pose(p, e, oni[a.clip], 1)
+			local vx, vz = px - bx, pz - bz
+			local d = math.sqrt(vx * vx + vz * vz)
+			if d < C.boss.body and d > 0.01 then px, pz = bx + vx / d * C.boss.body, bz + vz / d * C.boss.body end
+			if e < h.from then continue end
+			if h.kind == "club" then
+				local x1, y1, z1, x2, y2, z2 = R.blade(bl, e)
+				if R.segDist(V.new(x1, y1, z1), V.new(x2, y2, z2), V.new(px, 0.25, pz), V.new(px, 1.45, pz)) < 0.40 then return true end
+			else
+				local x, z = R.pose(p, e, oni[a.clip], 1)
+				if h.kind == "circle" then local _, _, _, x2, _, z2 = R.blade(bl, 1.31); x, z = x2, z2 end
+				if R.areaHit(h, e, px - x, pz - z, 0) then return true end
+			end
+		end
+	end
+	return false
+end
+for _, k in { "sweep", "backhand", "slam", "stomp" } do
+	local s = {}
+	for _, d in { 1.3, 2, 3, 4, 5, 6.5, 8 } do local q = ""; for _, a in { 0, 45, -45, 90, -90, 180 } do q ..= hits(k, d, math.rad(a)) and "●" or "・" end; table.insert(s, d .. "m " .. q) end
+	print(k, "(正面,左45,右45,左90,右90,背後)", table.concat(s, "  "))
+end
+ok(hits("sweep", 3, 0) and hits("sweep", 2, math.rad(45)) and hits("sweep", 2, math.rad(-45)) and hits("backhand", 2, 0) and hits("slam", 1.3, 0) and hits("slam", 5, 0), "金棒が届く所に当たる")
+ok(not hits("sweep", 2, 0), "懐に入れば横振りは避けられる（その分、踏み鳴らしが来る）")
+ok(not hits("slam", 2.5, math.pi) and not hits("sweep", 8, 0) and not hits("stomp", 8, 0), "安全な所がある")
+-- 向き直しても、位置と向きが飛ばないか（Main.server の attack と同じ計算）
+for _, k in { "sweep", "slam", "stomp" } do
+	local a = C.attacks[k]
+	local p = { x = 3, z = -2, yaw0 = 0.4, yaw1 = 1.2, lock = a.lock, t0 = 0, s = 1.16, clip = a.clip }
+	local t = a.lock * 0.62 / p.s
+	local x0, z0, y0, e = R.pose(p, t, oni[a.clip], M)
+	local q = table.clone(p)
+	q.yaw1 = y0 + 0.75
+	local u = e / a.lock; u = u * u * (3 - 2 * u)
+	q.yaw0 = q.yaw1 - 0.75 / math.max(0.05, 1 - u)
+	local rx, rz = R.root(oni[a.clip], e)
+	local c, s = math.cos(q.yaw1), math.sin(q.yaw1)
+	q.x, q.z = x0 - (rx * c + rz * s) * M, z0 - (-rx * s + rz * c) * M
+	local x1, z1, y1 = R.pose(q, t, oni[a.clip], M)
+	ok(math.abs(x1 - x0) + math.abs(z1 - z0) + math.abs(R.wrap(y1 - y0)) < 1e-3, k .. " 向き直しの連続")
+	ok(math.abs(R.wrap(({ R.pose(q, a.lock / q.s, oni[a.clip], M) })[3] - q.yaw1)) < 1e-3, k .. " 振る時には向き終わる")
+end
+-- 見切りの受付
+ok(R.guard(0.05, 0.2, 0.45) == "parry" and R.guard(0.3, 0.2, 0.45) == "block" and R.guard(0.6, 0.2, 0.45) == "none" and R.guard(-1, 0.2, 0.45) == "none", "見切り")
+-- 選ぶ手：距離に合わない手を選ばない。家の近くでは金棒を振らない
+local seen = {}
+for i = 1, 4000 do
+	local d = math.random() * 14
+	local k = R.choose({ d = d, rage = i % 2 == 0, last = "sweep", roll = math.random(), stare = 0 })
+	seen[k] = (seen[k] or 0) + 1
+	local g = C.attacks[k] and C.attacks[k].range
+	ok(k == "approach" or (g ~= nil and d <= g[2] + 0.2), k .. " " .. d)
+	local h = R.choose({ d = d, nearHouse = true, stare = math.random() * 6, roll = math.random() })
+	ok(h ~= "sweep" and h ~= "slam" and h ~= "charge", "家")
+end
+ok(seen.sweep and seen.slam and seen.stomp and seen.charge and seen.approach, "全部の手が出る")
+-- 倒すまでの太刀数の目安
+local hp, cnt = R.bossHp(C, 1), 0
+while hp > 0 do for _, k in { "slash1", "slash2", "slash3" } do hp -= R.damage(C, k, 100, false); cnt += 1 end end
+print("一人で、三連の太刀", cnt, "振りぶん。四人の体力", R.bossHp(C, 4))
+print("検査", n, "不合格", bad)
+process.exit(bad > 0 and 1 or 0)

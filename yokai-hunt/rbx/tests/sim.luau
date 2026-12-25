@@ -1,0 +1,233 @@
+-- lune run tests/sim.luau [上手さ 0〜1] [秒]：Roblox の最小の代役の上で、本物のサーバーと画面側を動かし、ボットが赤鬼と戦う
+local fs, luau, rb, serde, process = require("@lune/fs"), require("@lune/luau"), require("@lune/roblox"), require("@lune/serde"), require("@lune/process")
+local skill, LIMIT = tonumber(process.args[1]) or 0.7, tonumber(process.args[2]) or 240
+local rnd = tonumber(process.args[3]) or 1
+math.randomseed(rnd)
+local V, CF = rb.Vector3, rb.CFrame
+---------------------------------------------------------------- 時間
+local T, queue = 1000, {}
+local errors = 0
+local function run(co: any, ...) local ok, e = coroutine.resume(co, ...); if not ok then errors += 1; if errors < 9 then print("エラー", e, debug.traceback(co)) end end end
+local task_ = {}
+local function wrap(f: any): any return type(f) == "thread" and f or coroutine.create(f) end
+function task_.spawn(f, ...) local c = wrap(f); run(c, ...); return c end
+function task_.defer(f, ...) return task_.delay(0, f, ...) end
+function task_.delay(t, f, ...) table.insert(queue, { T + t, wrap(f), table.pack(...) }) end
+function task_.wait(t) local c = coroutine.running(); local t0 = T; table.insert(queue, { T + math.max(t or 0, 1 / 60), c, table.pack() }); coroutine.yield(); return T - t0 end
+local function signal(): any
+	local s = { fs = {}, wait = {} }
+	function s.Connect(_, f) table.insert(s.fs, f); return { Disconnect = function() local i = table.find(s.fs, f); if i then table.remove(s.fs, i) end end } end
+	function s.Wait(_) table.insert(s.wait, coroutine.running()); return coroutine.yield() end
+	function s.fire(...) for _, f in table.clone(s.fs) do run(coroutine.create(f), ...) end; local w = s.wait; s.wait = {}; for _, c in w do run(c, ...) end end
+	return s
+end
+---------------------------------------------------------------- 物
+local anyMeta = {}
+local function enum(p: string): any return setmetatable({ _n = p }, { __index = function(t, k) local v = k == "Value" and 200 or k == "Name" and p or enum(p .. "." .. k); rawset(t, k, v); return v end, __tostring = function() return p end }) end
+local Enum = enum("Enum")
+local Obj = {}
+local PARTS = { Part = 1, MeshPart = 1 }
+local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "WindowFocusReleased", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent" }
+local counts = {}
+local function new(class: string): any
+	counts[class] = (counts[class] or 0) + 1
+	local o = { ClassName = class, Name = class, _kids = {}, _attr = {}, _sig = {}, _asig = {}, _v = V.zero }
+	if class == "Humanoid" then o.Health, o.MoveDirection, o.WalkSpeed = 100, V.zero, 16 end
+	if class == "Trail" or class == "ParticleEmitter" then o.Enabled = true end
+	if class == "Sound" then o.Volume = 0.5 end
+	if class == "ColorCorrectionEffect" then o.Saturation, o.TintColor = -0.2, rb.Color3.new(1, 1, 1) end
+	if class == "Atmosphere" then o.Density = 0.5 end
+	if class == "Model" then o._scale, o._pivot = 1, CF.identity end
+	if class == "Camera" then o.CFrame, o.FieldOfView, o.ViewportSize = CF.identity, 66, rb.Vector2.new(1280, 720) end
+	if PARTS[class] then o._cf, o.Size, o.Transparency, o.Anchored, o.AssemblyLinearVelocity = CF.identity, V.new(1, 1, 1), 0, false, V.zero end
+	if class == "Bone" then o.CFrame, o.Transform = CF.identity, CF.identity end
+	return setmetatable(o, Obj)
+end
+local M_ = {}
+local function parts(o, f) for _, k in o._kids do if PARTS[k.ClassName] then f(k) end; parts(k, f) end end
+function M_.GetChildren(s) return table.clone(s._kids) end
+function M_.GetDescendants(s) local r = {}; local function w(o) for _, k in o._kids do table.insert(r, k); w(k) end end; w(s); return r end
+function M_.FindFirstChild(s, n, deep) for _, k in s._kids do if k.Name == n then return k end end; if deep then for _, k in M_.GetDescendants(s) do if k.Name == n then return k end end end; return nil end
+function M_.WaitForChild(s, n) local k = M_.FindFirstChild(s, n); while not k do task_.wait(0.05); k = M_.FindFirstChild(s, n) end; return k end
+function M_.FindFirstChildOfClass(s, c) for _, k in s._kids do if k.ClassName == c then return k end end; return nil end
+function M_.FindFirstChildWhichIsA(s, c) for _, k in M_.GetDescendants(s) do if M_.IsA(k, c) then return k end end; return nil end
+function M_.IsA(s, c) return s.ClassName == c or c == "BasePart" and PARTS[s.ClassName] ~= nil end
+function M_.SetAttribute(s, k, v) if s._attr[k] == v then return end; s._attr[k] = v; if s._asig[k] then s._asig[k].fire() end end
+function M_.GetAttribute(s, k) return s._attr[k] end
+function M_.GetAttributeChangedSignal(s, k) s._asig[k] = s._asig[k] or signal(); return s._asig[k] end
+function M_.Destroy(s) s.Parent = nil; s._dead = true end
+function M_.Clone(s)
+	local c = new(s.ClassName)
+	for k, v in s do if k ~= "_kids" and k ~= "_parent" and k ~= "_sig" and k ~= "_asig" then rawset(c, k, v) end end
+	c._kids = {}
+	for _, k in s._kids do local q = M_.Clone(k); q.Parent = c end
+	return c
+end
+function M_.PivotTo(s, cf) parts(s, function(p) p._cf = cf * (s._pivot:Inverse() * p._cf) end); s._pivot = cf end
+function M_.GetPivot(s) return s._pivot end
+function M_.GetScale(s) return s._scale end
+function M_.ScaleTo(s, k) local r = k / s._scale; s._scale = k; for _, o in M_.GetDescendants(s) do if o.ClassName == "Bone" then o.CFrame = o.CFrame.Rotation + o.CFrame.Position * r elseif PARTS[o.ClassName] then local q = s._pivot:Inverse() * o._cf; o._cf = s._pivot * (q.Rotation + q.Position * r) end end end
+for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "PreloadAsync", "SetCoreGuiEnabled" } do M_[n] = function() end end
+function M_.WorldToViewportPoint() return V.new(600, 300, 10), true end
+function M_.Raycast() return nil end
+function M_.GetServerTimeNow() return T end
+local function world(b): any local p = b._parent; if p.ClassName == "Bone" then return world(p) * b.CFrame end; while not PARTS[p.ClassName] do p = p._parent end; return p._cf * b.CFrame end
+Obj.__index = function(o, k)
+	if M_[k] then return M_[k] end
+	if k == "Parent" then return rawget(o, "_parent") end
+	if k == "CFrame" and PARTS[o.ClassName] then return o._cf end
+	if k == "Position" and PARTS[o.ClassName] then return o._cf.Position end
+	if o.ClassName == "Bone" and (k == "WorldPosition" or k == "WorldCFrame") then local w = world(o); return k == "WorldCFrame" and w or w.Position end
+	if table.find(SIGNALS, k) then o._sig[k] = o._sig[k] or signal(); return o._sig[k] end
+	for _, c in rawget(o, "_kids") do if c.Name == k then return c end end
+	return nil
+end
+Obj.__newindex = function(o, k, v)
+	if k == "Parent" then
+		local p = rawget(o, "_parent")
+		if p then local i = table.find(p._kids, o); if i then table.remove(p._kids, i) end end
+		rawset(o, "_parent", v)
+		if v then table.insert(v._kids, o) end
+	elseif k == "CFrame" and PARTS[o.ClassName] then assert(v.Position == v.Position, "NaN の位置"); rawset(o, "_cf", v)
+	elseif k == "Position" and PARTS[o.ClassName] then rawset(o, "_cf", CF.new(v))
+	elseif k == "Character" then rawset(o, k, v); if o._sig.CharacterAdded then task_.defer(o._sig.CharacterAdded.fire, v) end
+	else rawset(o, k, v) end
+end
+---------------------------------------------------------------- 場
+local services = {}
+local game = { GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
+local workspace = game:GetService("Workspace")
+workspace.CurrentCamera = new("Camera")
+local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
+local steps = {}
+rawset(Run, "Heartbeat", signal())
+rawset(Run, "BindToRenderStep", function(_, _, _, f) table.insert(steps, f) end)
+rawset(game:GetService("HttpService"), "JSONEncode", function(_, t) return serde.encode("json", t) end)
+rawset(game:GetService("HttpService"), "JSONDecode", function(_, t) return serde.decode("json", t) end)
+rawset(game:GetService("TweenService"), "Create", function(_, o, _, p) return { Play = function() for k, v in p do o[k] = v end end } end)
+rawset(game:GetService("Debris"), "AddItem", function(_, o, t) task_.delay(t, function() o:Destroy() end) end)
+local uis = game:GetService("UserInputService")
+uis.TouchEnabled, uis.MouseEnabled = false, true
+local lit = game:GetService("Lighting")
+local cc = new("ColorCorrectionEffect"); cc.Name = "Color"; cc.Parent = lit
+local at = new("Atmosphere"); at.Parent = lit
+local player = new("Player"); player.Name = "bot"
+new("PlayerGui").Parent = player
+rawset(Players, "GetPlayers", function() return { player } end)
+Players.LocalPlayer = player
+local LAG = 0.06 -- 片道の遅れ
+local function event(n: string): any
+	local r = new("RemoteEvent")
+	rawset(r, "FireServer", function(_, ...) local a = table.pack(...); task_.delay(LAG, function() r.OnServerEvent.fire(player, table.unpack(a, 1, a.n)) end) end)
+	rawset(r, "FireAllClients", function(_, ...) local a = table.pack(...); task_.delay(LAG, function() r.OnClientEvent.fire(table.unpack(a, 1, a.n)) end) end)
+	return r
+end
+local Rand = {}
+Rand.new = function() return { NextNumber = function(_, a, b) a, b = a or 0, b or 1; return a + math.random() * (b - a) end, NextUnitVector = function() return V.new(0, 1, 0) end } end
+local fake = setmetatable({ new = function() return {} end }, { __index = function() return function() return {} end end })
+---------------------------------------------------------------- 読み込み
+local env: any
+local mods = {}
+local files = {}
+local function dir(p: string): any -- フォルダの中身を先に全部読んでおく
+	local t: any = { _dir = p, WaitForChild = function(s, n) return s[n] end, FindFirstChild = function(s, n) return s[n] end }
+	for _, f in fs.readDir(p) do
+		if fs.isDir(p .. "/" .. f) then t[f] = dir(p .. "/" .. f)
+		elseif string.find(f, "%.luau$") then
+			files[p .. "/" .. f] = fs.readFile(p .. "/" .. f)
+			if f == "init.luau" then t._path = p .. "/" .. f else t[string.match(f, "^[^.]+")] = { _path = p .. "/" .. f } end
+		end
+	end
+	return t
+end
+local function load(p: string, self: any): any
+	local e = table.clone(env); e.script = self
+	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
+end
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
+	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
+local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
+local wfc = M_.WaitForChild
+M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
+-- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
+local function rig(n: string): any
+	local m = new("Model"); m.Name = n
+	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
+	local k = n == "oni" and 1 or 3.571
+	part._cf = CF.new(3, 5, -2) * CF.Angles(0, n == "oni" and 0 or math.pi, 0)
+	local function add(b, parent) local o = new("Bone"); o.Name = b.name; o.CFrame = CF.new(b.p[1] * k, b.p[2] * k, b.p[3] * k, b.q[1], b.q[2], b.q[3], b.q[4]); o.Parent = parent; for _, c in b.c do add(c, o) end end
+	for _, b in serde.decode("json", fs.readFile("tests/bones_" .. n .. ".json")) do add(b, part) end
+	for _, q in { "Upper", "HornL" } do local p = new("MeshPart"); p.Name = q; p._cf = part._cf; p.Parent = m end
+	return m
+end
+local heroRig, oniRig = rig("hero"), rig("oni")
+local serverDir = dir("src/server"); local clientDir = dir("src/client")
+rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp.Parent = workspace end })
+task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
+task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
+---------------------------------------------------------------- 進める
+local C, Rules = env.require(shared.Config), env.require(shared.Rules)
+local State = RS:FindFirstChild("State")
+local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
+local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
+local function click(b) uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end
+local lastPlan, planned, seen, start, fight, finish, nextAct = nil, {}, {}, T, nil, nil, 0
+local jump, lastB, maxErr = 0, nil, 0
+local frame = 0
+while T < start + LIMIT do
+	T += 1 / 60; frame += 1
+	table.sort(queue, function(a, b) return a[1] < b[1] end)
+	while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end
+	local ph = State:GetAttribute("Phase")
+	local ch = player.Character
+	local r, h = ch and ch:FindFirstChild("HumanoidRootPart"), ch and ch:FindFirstChildOfClass("Humanoid")
+	if r then
+		if ph ~= seen[#seen] then table.insert(seen, ph); if ph == "fight" and not fight then fight = T end; if (ph == "win" or ph == "lose") and not finish then finish = T end end
+		-- ボット
+		local plan = serde.decode("json", State:GetAttribute("Plan"))
+		local x, z, _, e = Rules.pose(plan, T, env.require(shared.Motion.oni[plan.clip]), C.M)
+		local v = V.new(x - r.Position.X, 0, z - r.Position.Z); local d = v.Magnitude / C.M
+		local dir_ = V.zero
+		if ph == "wait" or ph == "intro" then dir_ = r.Position.Z < -12 * C.M and V.new(0, 0, 1) or V.zero
+		elseif ph == "fight" and player:GetAttribute("HP") > 0 then
+			if plan.id ~= lastPlan then lastPlan = plan.id; log.moves[plan.attack or plan.clip] = (log.moves[plan.attack or plan.clip] or 0) + 1 end
+			local a = plan.attack and C.attacks[plan.attack]
+			if a and not planned[plan.id] and a.hits[1].dmg > 0 then
+				local to = a.hits[1].from + (a.hits[1].kind == "club" and 0.15 or 0)
+				if a.v then to = math.max(0.5, (d - 1.5) / a.v * plan.s + 0.5) end
+				if e > to - 0.11 then planned[plan.id] = true; if math.random() < skill then if a.hits[1].parry and d < 5 then key("F") else key("Space") end; nextAct = T + 0.5 end end
+			end
+			local danger = a and e < (a.hits[1].to) and e > a.hits[1].from - 0.75
+			if player:GetAttribute("HP") < 45 and player:GetAttribute("Drinks") > 0 and d > 5 and T > nextAct then key("R"); nextAct = T + 2 end
+			if d > 2.2 then dir_ = v.Unit elseif not danger and T > nextAct then if plan.clip == "kneel" and math.random() < 0.02 then click(2) else click(1) end; nextAct = T + 0.12 end
+			if d < 2.6 and not danger and T > nextAct then click(1); nextAct = T + 0.15 end
+		elseif ph == "purge" then if d > 3 then dir_ = v.Unit else click(1) end end
+		h.MoveDirection = dir_
+		r.AssemblyLinearVelocity = dir_ * h.WalkSpeed
+		r.CFrame += dir_ * h.WalkSpeed / 60
+	end
+	for _, f in steps do run(coroutine.create(f), 1 / 60) end
+	Run.Heartbeat.fire(1 / 60)
+	if finish and T > finish + 22 then break end
+end
+---------------------------------------------------------------- 骨の合わせ方の検査
+local Puppet = env.require(clientDir.Puppet)
+for _, n in { "hero", "oni" } do
+	local p = Puppet.new(n); maxErr = math.max(maxErr, p.err)
+	p:play(n == "hero" and "slash1" or "slam"); p.time = 0.6
+	local root = CF.new(10, 0, -7) * CF.Angles(0, 1, 0)
+	p:update(0, root)
+	local worst = 0
+	local function tw(b) local q = b._parent; local up = q.ClassName == "Bone" and tw(q) or q._cf; return up * b.CFrame * b.Transform end
+	for _, b in p.model:GetDescendants() do if b.ClassName == "Bone" and p.index[b.Name] then worst = math.max(worst, (tw(b).Position - p:at(b.Name).Position).Magnitude) end end
+	print(n, "骨のずれ(stud) 休み", string.format("%.4f", p.err), "動き", string.format("%.5f", worst), "頭の高さ(m)", string.format("%.2f", p:at("Head").Position.Y / 3.2))
+	maxErr = math.max(maxErr, worst)
+end
+local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. v) end; table.sort(o); return table.concat(o, " ") end
+print("流れ", table.concat(seen, " → "))
+print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))
+print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
+print("鬼の手", s(log.moves))
+print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
+process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

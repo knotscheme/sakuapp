@@ -1,0 +1,47 @@
+"""模型・質感・音を Roblox に上げ、番号を rbx/src/shared/Assets.luau と rbx/src/skins.model.json に書く。
+変わっていない物は上げ直さない（tools/rbx_ids.json に中身の指紋を残す）。鍵は通信の途中で付くので、ここには無い。"""
+import glob, hashlib, json, os, sys, time, uuid, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = f'{ROOT}/art/rbx'; API = 'https://apis.roblox.com/assets/v1/'; USER = '11694137373'; DB = f'{ROOT}/tools/rbx_ids.json'
+ids = json.load(open(DB)) if os.path.exists(DB) else {}
+KIND = {'.glb': ('Model', 'model/gltf-binary'), '.jpg': ('Image', 'image/jpeg'), '.png': ('Image', 'image/png'), '.ogg': ('Audio', 'audio/ogg')}
+
+
+def req(m, url, body=None, ct=None):
+    for i in range(6):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body, method=m, headers={'x-api-key': 'set-by-proxy', **({'Content-Type': ct} if ct else {})}), timeout=180) as f: return json.loads(f.read() or b'{}')
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503) or i == 5: raise RuntimeError(f'{m} {url} {e.code} {e.read()[:300]!r}')
+            time.sleep(4+i*5)
+
+
+def up(p):
+    k = os.path.relpath(p, A); d = open(p, 'rb').read(); h = hashlib.sha256(d).hexdigest()[:16]
+    if ids.get(k, {}).get('h') == h: return k, ids[k]
+    t, ct = KIND[os.path.splitext(p)[1]]; b = uuid.uuid4().hex; meta = {'assetType': t, 'displayName': 'MG_'+os.path.splitext(os.path.basename(p))[0][:40], 'description': 'game asset', 'creationContext': {'creator': {'userId': USER}}}
+    body = f'--{b}\r\nContent-Disposition: form-data; name="request"\r\nContent-Type: application/json\r\n\r\n{json.dumps(meta)}\r\n--{b}\r\nContent-Disposition: form-data; name="fileContent"; filename="{os.path.basename(p)}"\r\nContent-Type: {ct}\r\n\r\n'.encode()+d+f'\r\n--{b}--\r\n'.encode()
+    op = req('POST', API+'assets', body, f'multipart/form-data; boundary={b}'); o = op.get('operationId') or op['path'].split('/')[-1]
+    for _ in range(100):
+        if op.get('done'): break
+        time.sleep(3); op = req('GET', API+'operations/'+o)
+    if 'response' not in op: raise RuntimeError(f'{k}: {op}')
+    print(k, op['response']['assetId'], flush=True); return k, {'h': h, 'id': int(op['response']['assetId'])}
+
+
+if __name__ == '__main__':
+    fs = sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')); err = []
+    with ThreadPoolExecutor(5) as ex:
+        for f in [ex.submit(up, p) for p in fs]:
+            try: k, v = f.result(); ids[k] = v
+            except Exception as e: err.append(str(e))
+    json.dump(ids, open(DB, 'w'), indent=0, sort_keys=True)
+    if err: sys.exit('\n'.join(err[:4])+f'\n失敗 {len(err)}')
+    n = lambda k: os.path.splitext(os.path.basename(k))[0]; g = lambda e: ', '.join(f'{n(k)} = {v["id"]}' for k, v in sorted(ids.items()) if k.endswith(e))
+    open(f'{ROOT}/rbx/src/shared/Assets.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ models = {{ {g(".glb")} }}, snd = {{ {g(".ogg")} }} }}\n')
+    im = {n(k): f'rbxassetid://{v["id"]}' for k, v in ids.items() if k[-4:] in ('.png', '.jpg')}; ch = []
+    for c in sorted(k[:-6] for k in im if k.endswith('_color')):
+        p = {a: im[f'{c}_{b}'] for a, b in (('ColorMap', 'color'), ('NormalMap', 'normal'), ('RoughnessMap', 'rough'), ('MetalnessMap', 'metal')) if f'{c}_{b}' in im}
+        if c in ('leaves', 'hito'): p['AlphaMode'] = 'Transparency'
+        ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
+    json.dump({'className': 'Folder', 'children': ch}, open(f'{ROOT}/rbx/src/skins.model.json', 'w'), indent=1); print('模型', g('.glb'), '質感', len(ch))

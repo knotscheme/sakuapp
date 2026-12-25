@@ -1,0 +1,45 @@
+--!strict
+-- 調整する数字はここに集める。長さは m、時間は秒（動きの中の時刻）
+local C = {}
+C.M = 3.2 -- 1m = 3.2 stud
+C.entry = { x = 0, y = -24 } -- 主人公が現れる所（鳥居の手前）
+C.bossHome = { x = 0, y = 7 }
+C.gate = -14.5 -- ここを越えたら戦い開始
+C.radius = 16.0
+
+C.player = {
+	hp = 100, drinks = 3, heal = 45, lives = 3,
+	parry = 0.20, parryTouch = 0.28, parryLate = 0.45, -- 受付
+	dodgeFrom = 0.04, dodgeTo = 0.44, dodgeDist = 3.2,
+	run = 4.9, drawn = 2.7, walk = 1.6, -- m/s
+	safe = 0.9, -- 打たれた後の無敵
+}
+C.jinki = { need = { 100, 200, 300 }, mult = { [0] = 1, 1.10, 1.22, 1.38 } }
+
+-- cancel: この時刻から次の太刀へ。free: この時刻から動ける
+C.slash = {
+	slash1 = { dmg = 34, posture = 2, jinki = 7, from = 0.26, to = 0.45, cancel = 0.56, free = 0.80, speed = 1.12, next = "slash2" },
+	slash2 = { dmg = 36, posture = 2, jinki = 7, from = 0.23, to = 0.50, cancel = 0.54, free = 0.80, speed = 1.12, next = "slash3" },
+	slash3 = { dmg = 62, posture = 4, jinki = 11, from = 0.40, to = 0.60, cancel = 1.00, free = 1.05, speed = 1.10, next = "slash1" },
+	heavy = { dmg = 130, posture = 14, jinki = 18, from = 0.98, to = 1.16, cancel = 1.62, free = 1.70, speed = 1.10, next = "slash1" },
+}
+
+C.boss = {
+	hp = 6400, perPlayer = 0.6, posture = 100, postureDecay = 1.6, rageAt = 0.5,
+	parryPosture = 24, weak = 1.5, kneelHold = 3.4, hornHp = 320, walk = 1.75, rageSpeed = 1.16, body = 1.15,
+}
+-- kind: club=金棒そのもの, circle=叩いた所の衝撃, ring=広がる輪, lines=地割れ, body=体当たり, push=押し返すだけ
+C.attacks = {
+	sweep = { clip = "sweep", lock = 0.85, stop = 4.4, range = { 1.2, 4.6 }, hits = { { kind = "club", from = 0.90, to = 1.40, dmg = 36, parry = true } } },
+	backhand = { clip = "backhand", lock = 0.45, stop = 3.1, hits = { { kind = "club", from = 0.50, to = 0.96, dmg = 32, parry = true } } },
+	slam = { clip = "slam", lock = 0.95, stop = 4.4, range = { 1.5, 4.4 }, hits = {
+		{ kind = "club", from = 0.97, to = 1.30, dmg = 52, parry = true },
+		{ kind = "circle", from = 1.31, to = 1.36, r = 2.3, dmg = 24 },
+		{ kind = "lines", from = 1.36, to = 2.20, n = 3, spread = 24, len = 13, speed = 17, width = 0.75, dmg = 28, rage = true },
+	} },
+	stomp = { clip = "stomp", lock = 0.7, stop = 2.1, range = { 0, 3.4 }, hits = { { kind = "ring", from = 1.05, to = 1.55, r = 6.0, speed = 13, dmg = 24 } } },
+	charge = { clip = "charge", lock = 0.5, stop = 3.5, range = { 5.5, 15 }, v = 6.6, speed = 1.5, hits = { { kind = "body", from = 0.5, to = 3.3, r = 1.45, dmg = 34, parry = true } } },
+	roar = { clip = "roar", lock = 0.3, stop = 2.7, hits = { { kind = "push", from = 1.0, to = 1.9, r = 7, dmg = 0 } } },
+}
+C.drops = { { "赤鬼の角", 1 }, { "鉄錆の鋲", 3 }, { "煤けた野良着の切れ端", 2 } }
+return C

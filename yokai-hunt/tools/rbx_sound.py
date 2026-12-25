@@ -1,0 +1,50 @@
+"""音を計算だけで作る（外から取ってこない）。python tools/rbx_sound.py → art/rbx/snd/*.ogg"""
+import os, sys, subprocess, numpy as np, imageio_ffmpeg, wave
+from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve
+SR = 44100; OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/rbx/snd'; os.makedirs(OUT, exist_ok=True); R = np.random.default_rng(3)
+t_ = lambda s: np.arange(int(s*SR))/SR; noise = lambda s: R.normal(0, 1, int(s*SR)); bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x); lp = lambda x, a, o=2: sosfilt(butter(o, a, fs=SR, output='sos'), x); hp = lambda x, a, o=2: sosfilt(butter(o, a, 'high', fs=SR, output='sos'), x)
+def mix(n, *p):
+    o = np.zeros(int(n*SR))
+    for at, x in p: i = int(at*SR); m = min(len(x), len(o)-i); o[i:i+m] += x[:m]
+    return o
+def room(x, s=1.2, w=.25, dark=2600): k = lp(noise(s), dark)*np.exp(-t_(s)*5.5/s); k /= np.sqrt((k**2).sum()); n = len(x)+len(k)-1; return np.pad(x, (0, n-len(x)))+w*fftconvolve(x, k)
+def save(n, x, pk=.85, loop=False):
+    x = x-x.mean(); x = np.tanh(x/np.abs(x).max()*1.3); x = x/np.abs(x).max()*pk
+    if not loop: f = int(.03*SR); x[-f:] *= np.linspace(1, 0, f)
+    p = f'{OUT}/{n}.wav'; w = wave.open(p, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes()); w.close()
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libvorbis', '-q:a', '5', p[:-3]+'ogg'], check=True); os.remove(p); print(n, round(len(x)/SR, 2))
+def ring(fs, s, d, a=None): t = t_(s); return sum((a[i] if a else 1/(i+1)**.5)*np.sin(2*np.pi*f*t+i)*np.exp(-t*d*(1+.35*i)) for i, f in enumerate(fs))
+def thump(f0, f1, s, d): t = t_(s); return np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-t*28))/SR)*np.exp(-t*d)
+def wind(s, f0, f1, k=1.): t = t_(s); e = np.sin(np.pi*np.clip(t/s, 0, 1))**2.2; x = noise(s); lo, hi = bp(x, f0, f0*2.2), bp(x, f1, f1*2.2); return (lo*(1-e)+hi*e*k)*e
+def taiko(v=1., f=62): t = t_(1.3); return v*(thump(f*2.3, f, 1.3, 5.5)+.35*lp(noise(1.3), 900)*np.exp(-t*60)+.18*np.sin(2*np.pi*f*1.59*t)*np.exp(-t*9))
+# 見切り：鋼が鳴り、低い一打が腹に響き、澄んだ余韻が残る
+save('parry', room(mix(2.2, (0, .9*ring((2093, 3140, 4460, 5870, 7900), 2., 5.5)), (.004, .55*ring((1046.5, 1568, 2637), 2.1, 2.6)), (0, 1.2*hp(noise(.05), 3000)*np.exp(-t_(.05)*90)), (0, 1.1*thump(210, 58, .6, 9))), 1.6, .4, 5000))
+save('swing', wind(.30, 700, 2100)); save('swing_heavy', wind(.42, 420, 1500)+.4*wind(.42, 2600, 5200)); save('club', wind(.75, 90, 420)*1.6+.3*wind(.75, 500, 900))
+save('cut', room(mix(.5, (0, hp(noise(.16), 1800)*np.exp(-t_(.16)*34)), (.008, 1.1*lp(noise(.3), 700)*np.exp(-t_(.3)*22)), (0, .8*thump(180, 70, .3, 18))), .5, .15)); save('cut_heavy', room(mix(.9, (0, 1.2*hp(noise(.22), 1500)*np.exp(-t_(.22)*22)), (.01, 1.5*lp(noise(.5), 600)*np.exp(-t_(.5)*12)), (0, 1.4*thump(170, 48, .6, 9))), .8, .25))
+cr = np.zeros(int(1.6*SR)); [cr.__setitem__(slice(i, i+400), cr[i:i+400]+R.uniform(.2, 1)*R.normal(0, 1, 400)*np.exp(-np.arange(400)/60)) for i in (np.abs(R.exponential(.22, 90))*SR).astype(int) if i+400 < len(cr)]
+save('slam', room(mix(2., (0, 1.8*thump(150, 34, 1.6, 4)), (0, 1.3*lp(noise(1.2), 420)*np.exp(-t_(1.2)*6)), (0, .8*bp(noise(.2), 800, 3000)*np.exp(-t_(.2)*30)), (.02, .5*bp(cr, 500, 4200)), (0, .35*ring((311, 523, 817), .8, 9))), 1.6, .4, 1500)); save('stomp', room(mix(1.6, (0, 1.8*thump(110, 30, 1.4, 5)), (0, 1.1*lp(noise(.9), 300)*np.exp(-t_(.9)*8)), (.02, .3*bp(cr, 400, 2600))), 1.4, .35, 1000)); save('crack', room(mix(1.5, (0, 1.2*bp(cr, 300, 3200)), (0, .9*thump(120, 36, 1., 6))), 1., .3))
+# 引きずり（輪）：石と鉄がこすれる
+def looped(x, m=.4): k = int(m*SR); w = np.linspace(0, 1, k); y = x[:-k].copy(); y[:k] = y[:k]*np.sqrt(w)+x[-k:]*np.sqrt(1-w); return y
+n = 3.4; g = noise(n); e = .55+.45*np.clip(lp(noise(n), 9)*22, -1, 1.4); save('drag', looped((lp(g, 260)*2.2+bp(g, 900, 2300)*.38*e+.10*bp(noise(n), 3300, 5200)*np.clip(e, 0, 2)**2)*e), .8, True)
+# 咆哮：低い声帯の列に、割れた息と、下の倍音
+s = 2.3; t = t_(s); f = 58+34*np.sin(np.pi*np.clip(t/1.9, 0, 1))**.7+5*np.sin(t*37)+3*lp(noise(s), 14)*12; ph = np.cumsum(f)/SR; src = (2*(ph % 1)-1)+.7*(2*((ph*.5) % 1)-1)+.35*noise(s)*(.5+.5*np.sin(2*np.pi*ph)); v = sum(a*bp(src, c*.82, c*1.22) for c, a in ((330, 1.6), (640, 1.3), (1150, .7), (2500, .35)))+.8*lp(src, 160); save('roar', room(np.tanh(v*1.6)*np.clip(t/.14, 0, 1)*np.clip((s-t)/.9, 0, 1), 2.2, .5, 1800)); s = .8; t = t_(s); ph = np.cumsum(74-26*t/s+5*np.sin(t*50))/SR; src = 2*(ph % 1)-1+.4*noise(s); save('grunt', room(np.tanh(1.5*(1.4*bp(src, 280, 460)+bp(src, 600, 900)+.6*lp(src, 170)))*np.clip(t/.03, 0, 1)*np.exp(-t*4), .9, .3))
+save('step', mix(.22, (0, .8*lp(noise(.2), 520)*np.exp(-t_(.2)*42)), (.012, .35*bp(noise(.18), 1800, 5200)*np.exp(-t_(.18)*30))), .5); save('oni_step', room(mix(.7, (0, 1.4*thump(95, 36, .6, 11)), (0, .6*lp(noise(.4), 300)*np.exp(-t_(.4)*18))), .7, .25, 900), .8)
+save('hurt', mix(.45, (0, 1.2*thump(190, 60, .4, 13)), (0, .9*lp(noise(.3), 900)*np.exp(-t_(.3)*20)))); save('draw', room(mix(1.1, (0, .5*wind(.36, 2400, 6200)), (.30, .55*ring((2349, 3520, 5274), .9, 5.5))), .8, .2, 6000), .6); save('sheathe', mix(.6, (0, .35*wind(.35, 1500, 3600)), (.36, .9*thump(900, 420, .12, 50)), (.36, .4*hp(noise(.04), 2500)*np.exp(-t_(.04)*120))), .55); save('dodge', wind(.34, 300, 1100), .5)
+save('drink', mix(.9, *[(i*.26, .8*thump(520-60*i, 230, .13, 24)) for i in range(3)]), .5); save('bell', room(ring((196, 392.6, 587, 931, 1318), 5., .9, [1, .7, .45, .3, .2]), 3., .4, 3000), .7); save('break', room(mix(1.3, (0, 1.2*bp(cr, 1200, 6000)), (0, .9*ring((830, 1410, 2230), 1., 8)), (0, 1.1*thump(200, 60, .5, 10))), 1., .3))
+# 竹林（輪）：葉ずれと、遠い竹のきしみ
+n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
+for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
+save('forest', looped(x, .8), .5, True)
+# 戦いの太鼓（輪）：100拍、4小節×2。歪んだ三味線が要所に入る
+bt = .6; bars = 8; T = bt*4*bars; ev = []; pat = ('X..x..x.X.x..xx.', 'X..x..x.X..xx.x.')
+for b in range(bars):
+    for i, c in enumerate(pat[b % 2]):
+        if c != '.': ev.append((b*4*bt+i*bt/4+R.normal(0, .004)+.01, taiko(1. if c == 'X' else .5, 58 if c == 'X' else 88)))
+    for i in range(16):
+        if (i % 4 == 2 or b % 4 == 3 and i > 9): ev.append((b*4*bt+i*bt/4+.01, .16*bp(noise(.09), 1700, 4600)*np.exp(-t_(.09)*55)))
+def sham(f, s=1.0):
+    N = int(SR/f); y = R.uniform(-1, 1, N); o = np.zeros(int(s*SR))
+    for i in range(0, len(o), N): m = min(N, len(o)-i); o[i:i+m] = y[:m]; y = .985*.5*(y+np.roll(y, 1))
+    return np.tanh(3*bp(o, 160, 4200))
+for b, i, f in ((0, 0, 146.8), (0, 6, 155.6), (1, 8, 146.8), (2, 0, 146.8), (2, 3, 196), (2, 6, 207.7), (3, 8, 196), (4, 0, 146.8), (4, 6, 155.6), (5, 4, 220), (5, 8, 207.7), (6, 0, 146.8), (6, 3, 196), (6, 6, 155.6), (7, 0, 138.6), (7, 8, 146.8)): ev.append((b*4*bt+i*bt/4+.01, .30*sham(f)))
+y = mix(T+3, *ev); y = y+.35*np.interp(np.arange(len(y)), np.arange(len(y)), room(y, 1.8, .5, 1600)[:len(y)]); dr = lp(noise(T+3), 90)*.5+.12*np.sin(2*np.pi*73.4*t_(T+3)); y = y+dr[:len(y)]; k = int(T*SR); z = y[:k].copy(); m = len(y)-k; z[:m] += y[k:]*np.linspace(1, 0, m); save('battle', z, .8, True)
