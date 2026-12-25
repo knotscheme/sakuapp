@@ -29,7 +29,7 @@ class Skull:
         p = np.array(prof, float); y = p[:, 0]; tt = np.linspace(0, len(p) - 1, 400); from scipy.interpolate import PchipInterpolator as I
         s.f = [I(range(len(p)), p[:, i])(tt) for i in range(5)]; d = np.hypot(np.diff(s.f[0]), np.hypot(np.diff(s.f[1]), np.diff(s.f[2]) * .7)); t = np.concatenate([[0], np.cumsum(d)]); s.t = t / t[-1]
         s.name = name; s.im = Image.new('RGB', (W, W), hx(base)); s.h = Image.new('F', (W, W), 0); s.H = None
-    def T(s, y): return np.interp(np.interp(y, *LOW) if s.name not in ('slime', 'magnet', 'galaxy') else y, s.f[0], s.t)
+    def T(s, y): return np.interp(np.interp(y, *LOW) if s.name.rstrip('2') not in ('slime', 'magnet', 'galaxy') else y, s.f[0], s.t)
     def xy(s, p): return p[0] / 180 * W, (1 - s.T(p[1])) * W
     def F(s, P):
         """正面から 見た 絵の 位置（x: 0 まんなか … 1 はし, f: 0 てっぺん … 1 あご）を 曲面の（角度, 高さ）に"""
@@ -340,11 +340,11 @@ def beast(K):
 
 def make(name, K):
     FACES[name](K)
-    if name == 'slime':   # くびを みじかく
-        for o in K.objs[HEAD]: o.data.transform(Matrix.Translation((0, -.3, .02)))
-    if name == 'rock':   # 肩の あいだに しずめる
+    if name.rstrip('2') == 'slime':   # くびを みじかく
+        for o in K.objs[HEAD] + K.neon.get(HEAD, []): o.data.transform(Matrix.Translation((0, -.3, .02)))
+    if name.rstrip('2') == 'rock':   # 肩の あいだに しずめる
         for o in K.objs[HEAD] + K.neon.get(HEAD, []): o.data.transform(Matrix.Translation((0, -.2, -.1)))
-    if name in ('slime', 'beast'): return
+    if name in ('slime', 'slime2', 'beast'): return
     for D in (K.objs, K.neon):
         for o in D[HEAD]:
             if not o.get('fix') and o['kind'][:4] != 'cyl:': o.data.transform(Matrix.Translation((0, -.13, 0)))

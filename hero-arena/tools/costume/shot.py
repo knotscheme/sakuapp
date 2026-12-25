@@ -13,7 +13,7 @@ P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0),
 RBX = os.environ.get('FIGHT')
 if RBX:
     import re
-    job = name[2:] if name.startswith('g_') else name; G = {}
+    job = (name[2:] if name.startswith('g_') else name).rstrip('2'); G = {}
     if job == 'beast':
         G = dict(stance=dict(RT=(-14, -12, 0), W=(-16, -10, 0), RS=(30, 0, 22), RE=(75, 0, 0), LS=(55, 0, -14), LE=(70, 0, 0), RH=(-18, 0, 0), RK=(-42, 0, 0), LH=(48, 0, 0), LK=(-62, 0, 0)),
             claw=dict(RT=(-26, 34, 0), W=(-28, 44, 8), RS=(58, 0, -16), RE=(4, 0, 0), LS=(-42, 0, -28), LE=(62, 0, 0), RH=(-46, 0, 0), RK=(-12, 0, 0), LH=(62, 0, 0), LK=(-74, 0, 0)),
@@ -61,7 +61,7 @@ for w_ in filter(None, os.environ.get('ARMS', '').split(',')):
     for o in B_.objects: bpy.context.collection.objects.link(o); o.data.materials[0] = gl_ if o.name.split('.')[0].endswith('_N') and name.endswith('2') else o.data.materials[0]; o.matrix_world = Q @ M_ @ Matrix.Scale(h, 4) @ Q.inverted()
 # 見本の アバター（手と 足は 装備に おきかわる）
 if name.startswith('g_'):
-    goo = name == 'g_slime'; m = {}
+    goo = name.rstrip('2') == 'g_slime'; m = {}
     def mt(h):
         x = bpy.data.materials.new(h); x.use_nodes = True; x.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(h), 1); return x
     sk, sh, pn, hr = mt('e8b896'), mt('d8dde6'), mt('3c4a66'), mt('4a2a1a')

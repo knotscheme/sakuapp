@@ -758,7 +758,17 @@ local FORMS: { [string]: { [string]: Vector3 } } = {
 	wind = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
 	galaxy = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(0.98, 0.82, 0.96), Vector3.new(0.9, 0.85, 0.94), Vector3.new(0.95, 0.96, 0.95), Vector3.new(0.97, 0.98, 0.97), Vector3.new(0.96, 1.32, 0.96), Vector3.new(0.96, 1.32, 0.96), 0.88, 1.4, 0.88),
 	shadow = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	magnet2 = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(1.23, 0.87, 1.14), Vector3.new(0.94, 0.86, 0.96), Vector3.new(0.98, 0.98, 0.98), Vector3.new(1, 1.02, 1), Vector3.new(0.98, 1.2, 0.98), Vector3.new(1, 1.2, 1), 1.07, 1.4, 1),
+	slime2 = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1.14, 0.86, 1.16), Vector3.new(1.1, 0.92, 1.14), Vector3.new(1.14, 0.96, 1.14), Vector3.new(1.14, 1, 1.14), Vector3.new(1.2, 1.08, 1.2), Vector3.new(1.18, 1.06, 1.18), 1.04, 1.36, 1.14),
+	rock2 = frame(Vector3.new(1, 1, 1), Vector3.new(1.26, 0.92, 1.18), Vector3.new(1.02, 0.86, 1.04), Vector3.new(1.08, 1.02, 1.08), Vector3.new(1.1, 1.08, 1.1), Vector3.new(1.04, 1.16, 1.04), Vector3.new(1.06, 1.14, 1.06), 1.1, 1.34, 1.08),
 }
+-- 作り直した 進化アバターは、初期キャラと おなじ 体の わりあい
+local function formed(job: string, evo: any): any
+	if not evo then
+		return FORMS[job]
+	end
+	return evo == true and FORMS[job .. "2"] or nil
+end
 local function form(slim: any, part: string): Vector3
 	return slim and slim[part] or Vector3.one
 end
@@ -1335,7 +1345,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 		return false
 	end
 	local big = if body then (if full then body.Full else body.Big) else BUILD[job] or 1
-	local slim = not body and not boss and (SLIMS[job] or not evo and FORMS[job])
+	local slim = not body and not boss and (SLIMS[job] or formed(job, evo))
 	shape(char, if body then evo else job, big, slim)
 	local all1 = modelScale(char) * big
 	local worn = 0
@@ -1593,7 +1603,7 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 	end
 	local swap = { "Hand", "Foot" }
 	-- 初期キャラの 作り直した 装備は うでも すねも まるごと いれかわる
-	for _, n in (if FORMS[job] and not evo then (if job == "slime" then { "UpperArm", "LowerArm", "LowerLeg" } else { "LowerArm", "LowerLeg" }) else SWAP[job] or {}) do
+	for _, n in (if formed(job, evo) then (if job == "slime" then { "UpperArm", "LowerArm", "LowerLeg" } else { "LowerArm", "LowerLeg" }) else SWAP[job] or {}) do
 		table.insert(swap, n)
 	end
 	for _, n in swap do
