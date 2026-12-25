@@ -53,7 +53,7 @@ local function mk(job: string, name: string, keys: { any }, contact: number?, st
 	if job == "ice" then
 		-- 槍は にぎった ゆびの 穴を とおる。手首を まげて、うでの さきへ まっすぐ つきだす
 		for _, k in keys do
-			k.p.RW = { -55, 0, 0 }
+			k.p.RW = { -72, 0, 0 }
 		end
 		local w = s[4]
 		rest.p.RW, rest.p.LW = { w[1], w[2], w[3] }, { w[4], w[5], w[6] }

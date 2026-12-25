@@ -18,7 +18,7 @@ for n in ids:
         col = (('4a9dff' if p['part'].startswith('Left') else 'ff5a5a' if p['part'].startswith('Right') else info['neon']) if n in ('magnet', 'g_magnet') else 'ffc21f' if n == 'kyubi' and p['part'] == 'Head' else info['neon']) if p['neon'] else 'ffffff'
         pr = {'MeshId': mesh, 'InitialSize': sz, 'Size': sz, 'Color': hexc(col), 'Material': 'Neon' if p['neon'] else 'SmoothPlastic', 'Anchored': False, 'CanCollide': False, 'CanQuery': False, 'CanTouch': False, 'Massless': True, 'CastShadow': not p['neon'], 'CollisionFidelity': 'Box'}
         if not p['neon']: pr['TextureID'] = f'rbxassetid://{dark[n]}' if n in dark else tex; pr['Reflectance'] = {'slime': .06, 'ice': .08, 'magnet': .08}.get(n.replace('g_', '').replace('2', ''), 0)
-        if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('52b828'), Reflectance=.06)   # のびる うでと おなじ 色
+        if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('3c9e42'), Reflectance=.06)   # のびる うでと おなじ 色
         at = {'Part': {'String': p['part']}, 'Off': {'Vector3': p['off']}}
         if p.get('hinge'): at.update(Hinge={'Vector3': p['hinge']}, Up={'String': p['up']})   # ペット：まわる 中心と 親
         if p['part'].endswith('Wing'):   # むねに つけて、つけねを 中心に はばたく

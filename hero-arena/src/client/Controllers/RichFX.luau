@@ -679,7 +679,7 @@ end
 -- のびる うで：かた から こぶしの 先まで、1本の ゴムに 見えるように する。
 -- 細長い たまを たくさん 重ねて（つぎめが 出ない）、太さは なめらかな 1本の 線で きめる。
 -- 先は バネで うごかす：いまの 手の いちから のびて、行きすぎて、ぷるんと もとの 手へ もどる
-local SKIN = rgb(82, 184, 40)
+local SKIN = rgb(60, 158, 66)
 local armsOf: { [Model]: { [string]: () -> () } } = setmetatable({}, { __mode = "k" }) :: any
 local GOOSET = FXM and FXM.Parent and FXM.Parent:FindFirstChild("GooFx")
 GOOSET = GOOSET and GOOSET:FindFirstChild("goofx")
