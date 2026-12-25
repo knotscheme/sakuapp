@@ -6,7 +6,7 @@ if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).m
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
-src = f'local BLADE="{blade}"\nlocal SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Zoom', 'Zoom'), ('Movie', 'Movie'), ('Book', 'Book'), ('Gear', 'Gear'), ('Name', 'Name'), ('Styles', 'Styles'), ('Cut', 'Cut'), ('Result', 'Result')))+'local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+''.join(mod(k, os.path.normpath(f'client/{f}.luau')) for k, f in (('Loading', '../first/Loading.client'), ('Fx', 'Fx'), ('Type', 'Type'), ('Sounds', 'Sounds'), ('Hud', 'Hud'), ('Puppet', 'Puppet'), ('Mobs', 'Mobs'), ('Client', 'Main.client'), ('Village', 'Village'), ('Zoom', 'Zoom'), ('Movie', 'Movie'), ('Book', 'Book'), ('Gear', 'Gear'), ('Name', 'Name'), ('Styles', 'Styles'), ('Cut', 'Cut'), ('Result', 'Result')))+'local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -17,7 +17,7 @@ local function sig() local s = { l = {} } function s:Connect(f) s.l[f] = true re
 local function proxy(real, over) return setmetatable({}, { __index = function(_, k) if over[k] ~= nil or k == "Character" then return over[k] end local v = real[k] if type(v) == "function" then return function(_, ...) return v(real, ...) end end return v end, __newindex = function(_, k, v) if over[k] ~= nil or k == "Character" then over[k] = v if k == "Character" and v then task.defer(over.CharacterAdded.fire, v) end else real[k] = v end end }) end
 local folder = Instance.new("Folder") folder.Name = "bot" folder.Parent = game:GetService("ServerStorage")
 local pg = Instance.new("Folder") pg.Name = "PlayerGui" pg.Parent = folder
-local me = proxy(folder, { UserId = 1, CharacterAdded = sig(), Character = nil })
+local me = proxy(folder, { UserId = 1, DisplayName = "bot", CharacterAdded = sig(), Character = nil })
 local rems = {}
 local function remote() local r = { Parent = false, OnServerEvent = sig(), OnClientEvent = sig() } table.insert(rems, r)
 	function r:FireServer(...) local a = table.pack(...) task.delay(0.05, function() r.OnServerEvent.fire(me, table.unpack(a, 1, a.n)) end) end
@@ -106,6 +106,7 @@ while not TOWN and os.clock() - t0 < 75 do
 				if not SKIP and n > nextL then nextL = n + 1 local h = cache.Hud if h and h.press.look then h.press.look(true) end end
 			end
 			if goal and (goal - r.Position).Magnitude > 0.1 then r.CFrame += (goal - r.Position).Unit * math.min((ph == "path" and 26 or 12) * dt, (goal - r.Position).Magnitude) end
+			if ph == "win" then local g = pg:FindFirstChild("Result") if g and g.Enabled then if not RES then RES = 0 say("結果の画面が開いた", math.floor(n - t0)) end local X = cache.Result if X and X.go then X.go() end if (State:GetAttribute("Leave") or 0) > 0 and RES == 0 then RES = 1 say("帰るを押せた", math.floor(n - t0), "部品", #g:GetDescendants()) end end end
 			if BLADE ~= "" and me:GetAttribute("Loaded") ~= nil and me:GetAttribute("Blade") ~= BLADE then me:SetAttribute("Blade", BLADE) me:SetAttribute("BladeLv", 1) end
 			if ph == "fight" and me:GetAttribute("HP") < 60 then me:SetAttribute("HP", 60) end
 			if n > nextA and ph ~= "wait" and ph ~= "intro" then nextA = n + 0.2 local q = math.random(12) if ph == "purge" then click(1) elseif q == 1 then key("F") elseif q == 2 then key("Space") elseif q == 3 then click(2) elseif q == 4 then key("R") elseif q == 5 then key("T") elseif q == 6 then key("LeftShift") elseif q == 7 then key("E") else click(1) end

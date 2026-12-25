@@ -134,9 +134,9 @@ function Result.open(r: any, haul: { [string]: number })
 	local goS = make("UIScale", { Scale = 1 }, go)
 	local goT = text({ size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 6 }, go):set("灯ノ里へ帰る")
 	local note = text({ size = 12, align = 0, anchor = Vector2.new(0, 1), pos = at(X, H - 12), color = DIM }, box)
-	local sent = false
+	local sent, ready = false, false
 	Result.go = function()
-		if not alive() or not go.Visible or sent then return end
+		if not alive() or not ready or sent then return end
 		sent = true
 		Fx.sound("bell", nil, 0.7); ink.ImageColor3 = INK
 		Act:FireServer("leave")
@@ -197,6 +197,7 @@ function Result.open(r: any, haul: { [string]: number })
 		for _, f in mates do f.Visible = true; if not rest(0.12) then return end end
 		if not rest(0.3) then return end
 		go.Visible = true
+		task.delay(0.7, function() ready = true end) -- 連打のまま、うっかり帰らないように
 		while alive() do
 			local left = math.max(0, math.ceil((State:GetAttribute("LeaveAt") or 0) - workspace:GetServerTimeNow()))
 			local n, of = State:GetAttribute("Leave") or 0, #Players:GetPlayers()
