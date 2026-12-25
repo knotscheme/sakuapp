@@ -110,6 +110,61 @@ C.mobs = {
 			{ clip = "whirl", speed = 0.95, lock = 0.5, stop = 2.0, range = { 2.2, 8 }, v = 8.6, delay = 0.56, dur = 0.62, w = 2, hits = { { kind = "body", from = 0.62, to = 1.24, r = 1.5, dmg = 12 } } },
 		} },
 }
+-- 二章・三章の妖怪。boss: 体勢の計りと祓いのある大物, mid: 章の途中の大物, react: 斬られた時・見切られた時の動き { 名, 秒, 速さ }
+-- hits の poison: 毒, bind: 足を取られる秒, at: 攻撃の中心を前へずらす(m)
+for k, v in {
+	mokugyo = { name = "木魚", hp = 110, body = 0.42, move = "walk", v = 0.95, near = 2.1, gain = 6, flinch = 1, low = "Hips",
+		attacks = {
+			{ clip = "bite", speed = 0.95, lock = 0.5, stop = 1.7, range = { 0, 2.8 }, w = 3, hits = { { kind = "arc", from = 0.70, to = 0.94, r = 1.7, ang = 70, dmg = 8, parry = true } } },
+			{ clip = "call", speed = 1, lock = 0.4, stop = 2.3, range = { 2.0, 9 }, w = 1, call = true, hits = { { kind = "ring", from = 1.60, to = 2.0, r = 3.4, speed = 9, dmg = 5 } } },
+		} },
+	karasu = { name = "烏天狗", hp = 210, body = 0.40, move = "run", v = 3.6, near = 2.9, gain = 9, flinch = 60,
+		attacks = {
+			{ clip = "stab", speed = 0.95, lock = 0.45, stop = 1.55, range = { 0, 3.0 }, w = 3, hits = { { kind = "arc", from = 0.56, to = 0.72, r = 2.4, ang = 55, dmg = 8, parry = true }, { kind = "arc", from = 0.90, to = 1.06, r = 2.6, ang = 55, dmg = 8, parry = true } } },
+			{ clip = "dive", speed = 1, lock = 0.40, stop = 2.3, range = { 2.4, 8 }, v = 4.4, delay = 0.62, dur = 1.0, w = 2, high = { 0.62, 1.60 }, hits = { { kind = "body", from = 1.58, to = 1.84, r = 1.35, dmg = 11, parry = true } } },
+		} },
+	datara = { name = "一本だたら", hp = 1500, body = 0.62, move = "hop", v = 1.35, near = 2.9, gain = 34, flinch = 330, big = true, mid = true, low = "FootL", react = { hit = { "hit", 0.95, 1 }, parry = { "kneel", 3.0, 1.1 } },
+		attacks = {
+			{ clip = "smash", speed = 1, lock = 0.85, stop = 2.45, range = { 0, 3.4 }, w = 3, cry = 0.4, hits = { { kind = "arc", from = 0.98, to = 1.12, r = 3.2, ang = 45, dmg = 14, parry = true }, { kind = "circle", at = 2.2, from = 1.12, to = 1.20, r = 1.9, dmg = 8, slam = 1.2 } } },
+			{ clip = "sweep", speed = 1, lock = 0.70, stop = 2.15, range = { 0, 3.4 }, w = 3, hits = { { kind = "arc", from = 0.84, to = 1.08, r = 3.2, ang = 95, dmg = 12, parry = true } } },
+			{ clip = "stomp", speed = 1, lock = 0.60, stop = 2.3, range = { 2.6, 7.5 }, v = 5.0, delay = 0.72, dur = 0.62, w = 2, hits = { { kind = "ring", from = 1.38, to = 1.86, r = 4.6, speed = 11, dmg = 12, slam = 1.5 } } },
+		} },
+	tengu = { name = "大天狗", hp = 4700, body = 0.72, move = "walk", v = 1.75, near = 3.1, gain = 60, flinch = 1e9, big = true, boss = true, area = { 0, 12, 13.6 }, react = { parry = { "hit", 1.1, 0.95 }, kneel = { "kneel", 3.2, 0.85 } },
+		attacks = {
+			{ clip = "claw", speed = 1, lock = 0.50, stop = 1.95, range = { 0, 3.7 }, w = 4, hits = { { kind = "arc", from = 0.60, to = 0.78, r = 3.3, ang = 75, dmg = 12, parry = true }, { kind = "arc", from = 0.96, to = 1.14, r = 3.5, ang = 75, dmg = 13, parry = true } } },
+			{ clip = "fan", speed = 1, lock = 0.62, stop = 1.85, range = { 2.4, 11 }, w = 3, wind = 0.84, hits = { { kind = "lines", from = 0.84, to = 1.60, n = 3, spread = 20, len = 12, speed = 17, width = 0.85, dmg = 12 } } },
+			{ clip = "dive", speed = 1, lock = 0.55, stop = 1.95, range = { 0, 99 }, w = 0, v = 9, delay = 0.56, dur = 0.42, high = { 0, 0.90 }, hits = { { kind = "body", from = 0.86, to = 1.08, r = 2.1, dmg = 18, parry = true }, { kind = "ring", from = 1.04, to = 1.5, r = 5.2, speed = 12, dmg = 9, slam = 1.6 } } },
+			{ clip = "storm", speed = 1, lock = 0.4, stop = 2.2, range = { 0, 99 }, w = 0, wind = 0.62, high = { 0, 9 }, hits = {
+				{ kind = "lines", from = 0.62, to = 1.12, n = 3, spread = 30, len = 14, speed = 24, width = 0.9, dmg = 10 }, { kind = "lines", from = 1.17, to = 1.67, n = 4, spread = 24, len = 14, speed = 24, width = 0.9, dmg = 10 }, { kind = "lines", from = 1.72, to = 2.2, n = 5, spread = 20, len = 14, speed = 24, width = 0.9, dmg = 10 } } },
+		} },
+	kappa = { name = "河童", hp = 230, body = 0.42, move = "run", v = 2.9, near = 2.4, gain = 9, flinch = 70, react = { parry = { "spill", 3.3, 1 } },
+		attacks = {
+			{ clip = "palm", speed = 1, lock = 0.42, stop = 1.8, range = { 0, 2.6 }, w = 3, hits = { { kind = "arc", from = 0.50, to = 0.64, r = 2.1, ang = 60, dmg = 6, parry = true }, { kind = "arc", from = 0.78, to = 0.92, r = 2.2, ang = 60, dmg = 6, parry = true }, { kind = "arc", from = 1.08, to = 1.22, r = 2.4, ang = 60, dmg = 8, parry = true } } },
+			{ clip = "ram", speed = 1, lock = 0.55, stop = 2.4, range = { 2.2, 5.5 }, w = 2, v = 5.4, delay = 1.05, dur = 0.55, hits = { { kind = "body", from = 1.08, to = 1.60, r = 1.05, dmg = 11, parry = true } } },
+		} },
+	dorotabo = { name = "泥田坊", hp = 260, body = 0.50, move = "walk", v = 0.85, near = 2.6, gain = 10, flinch = 90, born = "rise", low = "Hips",
+		attacks = {
+			{ clip = "slam", speed = 0.95, lock = 0.55, stop = 1.85, range = { 0, 3.0 }, w = 3, hits = { { kind = "arc", from = 0.72, to = 0.90, r = 2.7, ang = 55, dmg = 10, parry = true }, { kind = "circle", at = 1.9, from = 0.86, to = 0.94, r = 1.3, dmg = 6, slam = 0.8 } } },
+			{ clip = "grab", speed = 1, lock = 0.5, stop = 2.3, range = { 2.4, 8 }, w = 2, reach = 0.6, hits = { { kind = "spot", from = 1.05, to = 1.45, r = 1.2, dmg = 6, bind = 1.5 } } },
+		} },
+	gama = { name = "大蝦蟇", hp = 2100, body = 1.15, move = "hop", v = 2.0, near = 4.0, gain = 40, flinch = 480, big = true, mid = true, low = "Hips", area = { 0, -83, 11.4 }, react = { hit = { "hit", 0.85, 1 }, parry = { "kneel", 3.0, 1.05 } },
+		attacks = {
+			{ clip = "tongue", speed = 0.95, lock = 0.55, stop = 2.1, range = { 2.2, 5.6 }, w = 3, hits = { { kind = "lines", from = 0.72, to = 0.98, n = 1, spread = 0, len = 5.4, speed = 24, width = 0.75, dmg = 13, parry = true } } },
+			{ clip = "slam", speed = 1, lock = 0.70, stop = 2.5, range = { 0, 7 }, w = 3, hits = { { kind = "body", from = 1.40, to = 1.54, r = 2.2, dmg = 15 }, { kind = "ring", from = 1.46, to = 1.95, r = 5.0, speed = 11, dmg = 9, slam = 1.7 } } },
+			{ clip = "spit", speed = 1, lock = 0.6, stop = 2.1, range = { 3.0, 10 }, w = 2, spray = 0.92, hits = { { kind = "arc", from = 0.95, to = 1.45, r = 7.0, ang = 24, dmg = 7, poison = 5 } } },
+		} },
+	ushioni = { name = "牛鬼", hp = 5200, body = 1.05, move = "walk", v = 2.1, near = 3.9, gain = 70, flinch = 1e9, big = true, boss = true, area = { 0, 110, 12.2 }, react = { parry = { "hit", 1.1, 0.95 }, kneel = { "kneel", 3.4, 0.9 } },
+		attacks = {
+			{ clip = "gore", speed = 1, lock = 0.55, stop = 1.95, range = { 0, 5.0 }, w = 3, hits = { { kind = "arc", from = 0.72, to = 0.90, r = 4.2, ang = 55, dmg = 15, parry = true } } },
+			{ clip = "stab", speed = 1, lock = 0.45, stop = 1.95, range = { 0, 4.8 }, w = 3, hits = { { kind = "arc", from = 0.62, to = 0.76, r = 4.1, ang = 65, dmg = 11, parry = true }, { kind = "arc", from = 0.92, to = 1.06, r = 4.3, ang = 65, dmg = 12, parry = true } } },
+			{ clip = "spit", speed = 1, lock = 0.55, stop = 2.45, range = { 3.6, 12 }, w = 2, spray = 0.93, hits = { { kind = "arc", from = 0.98, to = 1.75, r = 8.0, ang = 26, dmg = 8, poison = 6 } } },
+			{ clip = "pounce", speed = 1, lock = 0.55, stop = 2.3, range = { 4.0, 9.5 }, w = 2, high = { 0.70, 1.18 }, hits = { { kind = "body", from = 1.14, to = 1.40, r = 2.3, dmg = 17, parry = true }, { kind = "ring", from = 1.30, to = 1.75, r = 5.4, speed = 12, dmg = 9, slam = 1.6 } } },
+		} },
+} :: { [string]: any } do
+	(C.mobs :: any)[k] = v
+end
+-- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
+C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 3.2, h = 3.4, fall = 6.4 }, poison = 2 }
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
 C.village = { party = 4, wait = 20, near = 13 }
 return C

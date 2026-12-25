@@ -1,0 +1,61 @@
+--!strict
+-- いま遊んでいる章。道の形・地面の高さ・霧の壁・段階ごとの戻り先を、章ごとにまとめる。
+-- サーバーは最初の一人の行き先から、画面は State の Chapter から決める
+local RS = game:GetService("ReplicatedStorage")
+local Shared = RS:WaitForChild("Shared")
+local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
+local M = C.M
+local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
+Stage.ids = { "yakusoku", "iginashi", "futarizen" }
+Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" } }
+Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ" }
+Stage.boss = { "oni", "tengu", "ushioni" }
+Stage.soul = { "弥助", "円慶", "小夜" }
+Stage.steps = { {}, {
+	-- 倒れた時に戻る所（m）
+	start = { 0, -162 }, yard = { 0, -112 }, forge = { 0, -103 }, hall = { 0, -56 }, brush = { 0, -56 }, chant = { 0, -56 }, bell = { 0, -36 }, crows = { 0, -36 }, seat = { -2, -44 }, name = { -4, -44 }, last = { 0, -34 }, boss = { 0, -1 }, purge = { 0, -1 },
+	gates = {
+		{ x = 0, y = -78.5, yaw = 0, on = { start = true, yard = true, forge = true }, ax = "y+", lim = -79.5 },
+		{ x = 0, y = -30, yaw = 0, on = { hall = true, brush = true, chant = true, bell = true, crows = true, seat = true, name = true }, ax = "y+", lim = -31.5, low = -34, side = 4 },
+		{ x = 0, y = -4.4, yaw = 0, on = { boss = true, purge = true }, ax = "y-", lim = -2.6, from = -12 },
+	},
+}, {
+	start = { 0, -158 }, loft = { 7, -117 }, inside = { -69, -118 }, wheel = { 4, -118 }, wade = { 4, -120 }, boat = { 0, -101 }, gama = { 0, -99 }, mud = { 0, -66 }, smithy = { 0, -58 }, low = { 2, -46 }, bells = { 0, -34 }, name = { 0, -23 }, last = { 0, -23 }, boss = { 0, 118 }, purge = { 0, 118 },
+	gates = {
+		{ x = 0, y = -108, yaw = 0, on = { start = true, loft = true, inside = true, wheel = true, wade = true }, ax = "y+", lim = -109.2, side = 9 },
+		{ x = 0, y = -71.6, yaw = 0, on = { boat = true, gama = true }, ax = "y+", lim = -72.4 },
+		{ x = 0, y = -38.6, yaw = 0, on = { mud = true, smithy = true, low = true }, ax = "y+", lim = -39.6, side = 5 },
+	},
+} } :: { any }
+-- 章を選ぶ。二度呼んでもよい
+function Stage.use(n: number)
+	n = Stage.steps[n] and n or 1
+	if Stage.n == n then return end
+	Stage.n = n
+	Stage.data = n > 1 and require(Shared["Stage" .. n]) or nil
+	Stage.path = Stage.data or require(Shared.Path)
+	Stage.P = n > 1 and Stage.steps[n] or C.path
+end
+function Stage.of(id: any): number return table.find(Stage.ids, id) or 1 end
+-- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
+function Stage.h(y: number): number
+	local d = Stage.data
+	if not d then return 0 end
+	local q = d.high
+	if y <= q[1][1] then return q[1][2] end
+	for i = 2, #q do
+		local a, b = q[i - 1], q[i]
+		if y <= b[1] then return a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]) end
+	end
+	return q[#q][2]
+end
+-- 世界の Z（stud）から、地面の Y（stud）
+function Stage.y(z: number): number return Stage.data and Stage.h(z / M) * M or 0 end
+function Stage.at(x: number, y: number, z: number?): Vector3 return Vector3.new(-x, Stage.h(y) + (z or 0), y) * M end
+-- 立てる所へ戻す（道の外・霧の壁）
+function Stage.keep(x: number, y: number, m: number, step: string?): (number, number)
+	x, y = Rules.keep(Stage.path, x, y, m)
+	if step then x, y = Rules.gate(Stage.P, step, x, y) end
+	return x, y
+end
+return Stage
