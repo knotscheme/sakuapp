@@ -2,7 +2,7 @@
 画面に出る言葉をすべて集め、読みの無い漢字と、辞書（unidic）の読みと違う所を知らせる"""
 import glob, json, os, re, subprocess, sys, tempfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/rbx'
-files = sorted(glob.glob(f'{R}/src/client/*.luau')+glob.glob(f'{R}/src/server/*.luau'))+[f'{R}/src/shared/{n}.luau' for n in ('Config', 'Voice', 'Yokai', 'Trace', 'Room', 'Forge')]
+files = sorted(glob.glob(f'{R}/src/client/*.luau')+glob.glob(f'{R}/src/server/*.luau'))+[f'{R}/src/shared/{n}.luau' for n in ('Config', 'Voice', 'Yokai', 'Trace', 'Room', 'Forge', 'Stage', 'Story')]
 Q = []
 for f in files:
     for q in re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r'--[^\n]*', '', open(f).read())):

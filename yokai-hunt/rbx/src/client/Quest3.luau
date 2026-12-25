@@ -236,7 +236,7 @@ return function(X: any): any
 				if m.up and (not st.onWall or st.song ~= v) then
 					if not st.onWall then st.walls = (st.walls or 0) + 1 end
 					st.song = v
-					Hud.tip("♪　" .. VERSE[v] .. (st.walls == 1 and "　（歌に出る場所の鈴を鳴らす）" or ""))
+					Hud.tip("「" .. VERSE[v] .. "」" .. (st.walls == 1 and "　（歌に出る場所の鈴を鳴らす）" or ""))
 					Fx.sound("suzu", m.spot, 0.9, ({ 1, 1.122, 1.335, 1.498 })[v])
 				elseif not m.up and st.onWall then st.song = nil; Hud.tip("") end
 				st.onWall = m.up

@@ -11,7 +11,7 @@ def noise(h, w, fy, fx, o=4, seed=0):
 st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 white = lambda a: np.ones(a.shape+(3,))
 # ---- 文字
-src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau', f'{ROOT}/rbx/src/shared/Yokai.luau', f'{ROOT}/rbx/src/shared/Trace.luau', f'{ROOT}/rbx/src/shared/Room.luau', f'{ROOT}/rbx/src/shared/Forge.luau'])
+src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau', f'{ROOT}/rbx/src/shared/Yokai.luau', f'{ROOT}/rbx/src/shared/Trace.luau', f'{ROOT}/rbx/src/shared/Room.luau', f'{ROOT}/rbx/src/shared/Forge.luau', f'{ROOT}/rbx/src/shared/Stage.luau', f'{ROOT}/rbx/src/shared/Story.luau'])
 kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 0x30fc])
 chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
 def lacks(font, cs):      # 書体に無い字は「☒」になる。その形と同じ字を探す
@@ -30,8 +30,11 @@ def bake(name, font, size, cell, cs):
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
 big = sorted(set('祓い了極秀良雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ名寄せ弥助拾置開選く0123456789'))
+rd = lambda n: re.sub(r'--.*', '', open(f'{ROOT}/rbx/src/{n}.luau').read()); J = lambda t: set(c for c in t if ord(c) > 0x2000 and c not in '　')
+for f_ in ('Main.client', 'Quest1', 'Quest2', 'Quest3', 'Village', 'Gear', 'Hud'): t_ = rd('client/'+f_); big += [c for m_ in re.findall(r'Hud\.(?:menu|title)\("([^"]*)"', t_)+re.findall(r'add\("[^"]*", "([^"]*)"', t_)+re.findall(r'nil, "([^"]{1,8})"', t_) for c in m_]
+big += [*rd('shared/Stage'), *''.join(re.findall(r'name = "([^"]*)"', rd('shared/Forge')+rd('shared/Yokai')+rd('shared/Config'))), '燈']; big = sorted(set(c for c in big if c.isalnum() and ord(c) < 128) & set('0123456789') | J(big))
 brush, nr = bake('type_b', 'yuji-syuku-japanese-400-normal.woff', 104, 128, big)
-name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(set('形代餓鬼唐傘鎌鼬赤')))      # 名乗りの大きな字
+name_, nk = bake('type_k', 'yuji-syuku-japanese-400-normal.woff', 290, 340, sorted(J(''.join(re.findall(r'name = "([^"]*)"', rd('shared/Yokai'))))))      # 名乗りの大きな字
 q = lambda c: {'"': '\\"', '\\': '\\\\'}.get(c, c)
 tab = lambda d: '{ '+', '.join(f'["{q(c)}"] = {{ {p}, {x}, {y}, {a} }}' for c, (p, x, y, a) in d.items())+' }'
 open(f'{ROOT}/rbx/src/shared/Glyph.luau', 'w').write(f'-- tools/rbx_ui.py が書く。文字 = 枚, x, y, 送り幅\nreturn {{ m = {{ cell = 64, size = 52, map = {tab(body)} }}, b = {{ cell = 128, size = 104, map = {tab(brush)} }}, k = {{ cell = 340, size = 290, map = {tab(name_)} }} }}\n'); print('明朝', len(chars), nb, '枚 筆', len(big), nr, '枚')

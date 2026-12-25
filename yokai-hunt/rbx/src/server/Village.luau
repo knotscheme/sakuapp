@@ -2,7 +2,7 @@
 -- 灯ノ里：みんなが集まる場所。戦いは無く、門から狩りへ送り出す
 local Players, RS, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local Shared = RS.Shared
-local C, V = require(Shared.Config), require(Shared.Village)
+local C, V, Stage = require(Shared.Config), require(Shared.Village), require(Shared.Stage)
 local M = C.M
 local Body, Travel, Save = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
@@ -18,7 +18,8 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local function join(p: Player)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
-		if Travel.data(p).won == "yakusoku" then p:SetAttribute("Won", true) end -- 一章を終えて帰ってきた
+		local w = Travel.data(p).won
+		if typeof(w) == "string" and table.find(Stage.ids, w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
 		Body(p, spot(), false)
 	end
@@ -28,12 +29,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	end
 
 	-- 門：一人で行くか、四人まで待って一緒に出る
-	local party: { list: { Player }, at: number }? = nil
+	local party: { list: { Player }, at: number, ch: string }? = nil
 	local function show()
 		local names = {}
 		if party then for _, p in party.list do table.insert(names, tostring(p.UserId)) end end
 		State:SetAttribute("Party", table.concat(names, ","))
 		State:SetAttribute("PartyAt", party and party.at or 0)
+		State:SetAttribute("PartyCh", party and party.ch or "")
 	end
 	local function drop(p: Player)
 		if not party then return end
@@ -43,9 +45,10 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		if #party.list == 0 then party = nil end
 		show()
 	end
-	local function leave(list: { Player })
+	local function open(p: Player, ch: string): boolean return Stage.open(Stage.of(ch), p:GetAttribute("Cleared"), p:GetAttribute("Admin")) end
+	local function leave(list: { Player }, ch: string)
 		for _, p in list do p:SetAttribute("Going", true) end
-		task.delay(1.6, function() Travel.hunt(list, "yakusoku") end) -- 見送りの声と、幕が下りる間
+		task.delay(1.6, function() Travel.hunt(list, ch) end) -- 見送りの声と、幕が下りる間
 	end
 	local function start()
 		local q = party
@@ -54,7 +57,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		if not q then return end
 		local list = {}
 		for _, p in q.list do if folk[p] and toGate(p) < C.village.near then table.insert(list, p) elseif folk[p] then Fx:FireClient(p, "tell", "門から離れていたので、出発を見送った") end end
-		if #list > 0 then leave(list) end
+		if #list > 0 then leave(list, q.ch) end
 	end
 	Act.OnServerEvent:Connect(function(p, name, what, id)
 		local f = folk[p]
@@ -70,6 +73,11 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			Fx:FireClient(p, "forged", got, lv)
 			return
 		end
+		if name == "tell" and (what == "sayo_told" or what == "sayo_kept") then -- 六郎太に、告げたか、黙っていたか
+			local l = string.split(p:GetAttribute("Cleared") or "", ",")
+			if table.find(l, Stage.ids[3]) and not table.find(l, "sayo_told") and not table.find(l, "sayo_kept") then Save.win(p, what) end
+			return
+		end
 		if name == "ready" then
 			if f.ready then return end
 			f.ready = true
@@ -80,9 +88,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not f.ready or now - f.at < 0.25 or p:GetAttribute("Going") or toGate(p) > C.village.near then return end
 			f.at = now
 			local mine = party ~= nil and table.find(party.list, p) ~= nil
-			if what == "solo" then drop(p); leave({ p })
+			local ch = typeof(id) == "string" and table.find(Stage.ids, id) and id or Stage.ids[1]
+			if what == "solo" then
+				if not open(p, ch) then return end
+				drop(p); leave({ p }, ch)
 			elseif what == "join" and not mine then
-				if not party then party = { list = {}, at = workspace:GetServerTimeNow() + C.village.wait } end
+				if party then ch = (party :: any).ch end
+				if not open(p, ch) then Fx:FireClient(p, "tell", "その章へは、前の章を終えてから") return end
+				if not party then party = { list = {}, at = workspace:GetServerTimeNow() + C.village.wait, ch = ch } end
 				local q = party :: any
 				table.insert(q.list, p)
 				show()

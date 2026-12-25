@@ -37,6 +37,17 @@ function Stage.use(n: number)
 	Stage.path = Stage.data or require(Shared.Path)
 	Stage.P = n > 1 and Stage.steps[n] or C.path
 end
+-- その章へ行けるか。cleared: 終えた章（, 区切り）
+function Stage.open(n: number, cleared: any, admin: any): boolean
+	if n == 1 or admin == true then return n <= #Stage.ids end
+	return n <= #Stage.ids and table.find(string.split(tostring(cleared or ""), ","), Stage.ids[n - 1]) ~= nil
+end
+-- いちばん先まで終えた章（0 = まだ）
+function Stage.done(cleared: any): number
+	local l, k = string.split(tostring(cleared or ""), ","), 0
+	for i, id in Stage.ids do if table.find(l, id) then k = i end end
+	return k
+end
 function Stage.of(id: any): number return table.find(Stage.ids, id) or 1 end
 -- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
 function Stage.h(y: number): number

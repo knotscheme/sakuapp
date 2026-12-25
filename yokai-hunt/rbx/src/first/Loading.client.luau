@@ -8,7 +8,7 @@ local Haze, Img = require(First:WaitForChild("Haze")) :: any, require(First:Wait
 -- どこへ行く所か：はじめ＝竹林の鬼と題字、狩りへ＝鳥居と章の名、狩りから里へ＝社
 local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
 data = ok and typeof(data) == "table" and data or {}
-local scene = data.chapter and "torii" or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
+local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any
@@ -48,14 +48,16 @@ local function cut(x: number, y: number, w: number, h: number, props: { [string]
 	for k, v in props do o[k] = v end
 	return o
 end
+local more = scene == "stair" or scene == "marsh" -- 二章からの題字と助言は、もう一枚の方
 local inks = {} -- 絵が届いてから、ふっと浮かぶ物
 local side = scene == "shrine" and 0.80 or scene == "oni" and 0.235 or 0.14
-local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 } } :: any)[scene]
+local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 } } :: any)[scene]
 local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
+if more then title.Image = Img.text2 end
 table.insert(inks, title)
-if scene == "torii" then table.insert(inks, cut(696, 24, 68, 140, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
-local tip = cut(120, 468, 784, 48, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
-local credit = cut(60, 872, 904, 36, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Size = UDim2.fromScale(0.9, 0.034) })
+if scene == "torii" or more then table.insert(inks, cut(scene == "stair" and 576 or scene == "marsh" and 706 or 696, 24, 68, 140, { Image = more and Img.text2 or Img.text, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
+local tip = cut(120, 468, 784, 48, { Image = more and Img.text2 or Img.text, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
+local credit = cut(40, 846, 944, 58, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromScale(0.9, 0.052) })
 local barF = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.89), Size = UDim2.new(0.44, 0, 0, 9), BackgroundTransparency = 1, ZIndex = 6 }, gui)
 local base = cut(0, 932, 1024, 36, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Stretch, ImageColor3 = Color3.fromRGB(96, 100, 100) }, barF)
 local clip = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 7 }, barF)
@@ -76,13 +78,14 @@ arrive({ fogs[1] }, function() show(fogs[1], 0.62, 2.5); show(fogs[2], 0.7, 2.5)
 arrive({ title }, function()
 	show(base, 0.45, 0.5); show(fill, 0, 0.5); show(credit, 0.45, 1)
 	for i, o in inks do task.delay((i - 1) * 0.5, function() if not fading then show(o, 0, 1.3) end end) end
-	local i = math.random(0, 7)
+	local from, many = scene == "marsh" and 4 or 0, more and 4 or 8
+	local i = math.random(0, many - 1)
 	while gui.Parent and not fading do
-		if state.TextTransparency == 1 then tip.ImageRectOffset = Vector2.new(120, 468 + i * 48); show(tip, 0.05, 0.6) end
+		if state.TextTransparency == 1 then tip.ImageRectOffset = Vector2.new(120, 468 + (from + i) * 48); show(tip, 0.05, 0.6) end
 		task.wait(3.6)
 		if fading then break end
 		show(tip, 1, 0.4); task.wait(0.45)
-		i = (i + 1) % 8
+		i = (i + 1) % many
 	end
 end)
 local shown = 0

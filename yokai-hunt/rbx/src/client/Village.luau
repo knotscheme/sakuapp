@@ -2,7 +2,7 @@
 -- 灯ノ里の画面：歩く・見回す・話す・門から出る。戦いの処理（Main）とは分けておく
 local Players, RS, UIS, Run, Lighting = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("UserInputService"), game:GetService("RunService"), game:GetService("Lighting")
 local Shared = RS:WaitForChild("Shared")
-local C, Rules, V = require(Shared.Config), require(Shared.Rules), require(Shared.Village)
+local C, Rules, V, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Village), require(Shared.Stage)
 local M = C.M
 local me = Players.LocalPlayer
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
@@ -51,15 +51,49 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Fx.sound("forest", nil, 0.22, 1, true)
 
 	---------------------------------------------------------------- 里の人
-	local won = me:GetAttribute("Won") == true
-	local LINES: { [string]: { { string } } } = won and {
-		tomori = { { "燈「……おかえり」", "燈「弥助。……そう。あの人は、そういう名だったのね」", "燈「忘れていたのは、私たちの方。あなたが、思い出させてくれた」" }, { "燈「霧は、まだ晴れない。けれど、門の灯は消さずにおくわ」" } },
-		rokurota = { { "六郎太「いい音で戻ってきたな。……刃のことだ」", "六郎太「鬼の角は、しまっておけ。じきに、それで打ってやる」" }, { "六郎太「……飯は食ったか。多く炊いた。持っていけ」" } },
-		hatsu = { { "ハツ「今日はね、団子の数が、合ったんだよ」", "ハツ「余らなかった。……腹いっぱい食べたら、なんだか、泣けてきてねえ」", "ハツ「変だろう。悲しくなんか、ないのにさ」" }, { "ハツ「また、おいで。あんたの分も、ちゃんと数えて作るから」" } },
-	} or {
+	local won = me:GetAttribute("Won") -- 帰ってきたばかりなら、終えた章の名
+	local function cleared(): { string } return string.split(me:GetAttribute("Cleared") or "", ",") end
+	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and Stage.of(won) or 0) end
+	-- 里の人の話。いちばん先まで終えた章で変わる
+	local LINES: { [number]: { [string]: { { string } } } } = {
+		[0] = {
 		tomori = { { "燈「起きていたのね、名無し」", "燈「霧竹の森へ入った木こりが四人、まだ帰らない」", "@tomori1", "@tomori2" }, { "燈「門は開けてあるわ。支度ができたら、行きなさい」", "@tomori3" } },
 		rokurota = { { "六郎太「……刃を見せろ」", "六郎太「欠けてはいない。だが、鬼を斬るには軽い」", "六郎太「角か、鉄を持ってこい。そうしたら、打つ」" }, { "六郎太「火のそばは熱いぞ。……離れてろ」" } },
 		hatsu = { { "ハツ「おや。また一つ、多く作っちまった」", "ハツ「昔からの癖でね。誰の分なのか、自分でも分からないのさ」", "ハツ「団子、持っておいき。森は冷えるよ」" }, { "ハツ「霧の中じゃ、名前を呼ばれても、返事をするんじゃないよ」" } },
+		},
+		{
+		tomori = { { "燈「……おかえり」", "燈「弥助。……そう。あの人は、そういう名だったのね」", "燈「忘れていたのは、私たちの方。あなたが、思い出させてくれた」" }, { "燈「霧は、まだ晴れない。けれど、門の灯は消さずにおくわ」" } },
+		rokurota = { { "六郎太「いい音で戻ってきたな。……刃のことだ」", "六郎太「鬼の角は、しまっておけ。じきに、それで打ってやる」" }, { "六郎太「……飯は食ったか。多く炊いた。持っていけ」" } },
+		hatsu = { { "ハツ「今日はね、団子の数が、合ったんだよ」", "ハツ「余らなかった。……腹いっぱい食べたら、なんだか、泣けてきてねえ」", "ハツ「変だろう。悲しくなんか、ないのにさ」" }, { "ハツ「また、おいで。あんたの分も、ちゃんと数えて作るから」" } },
+		},
+		{ -- 二章の後：寄合で、初めて反対する者が出た
+			tomori = {
+				{ "燈「……おかえり。鐘が、聞こえたわ。里の、端まで」", "燈「昨日の寄合でね。私の案に、反対した人がいたの」", "燈「初めてよ。……おかしいわね。反対されて、ほっとするなんて」" },
+				{ "燈「十三人いたのね。……十二人だと、教わったのに」", "燈「誰に、だったかしら」" },
+			},
+			rokurota = {
+				{ "六郎太「鐘を鳴らしたのは、お前か」", "六郎太「いい音だ。割れてるのに、まっすぐ届く」" },
+				{ "六郎太「天狗の羽は、しなる。使いようはある」", "六郎太「……沼の方へ行くのか。あそこは、水が冷たい」" },
+			},
+			hatsu = {
+				{ "ハツ「寄合でね、あたし、手を挙げたんだよ。反対、って」", "ハツ「膝が笑っちまったよ。……でも、言えるもんだねえ」", "ハツ「燈さまも、怒らなかった。怒らなかったんだよ」" },
+				{ "ハツ「弥助って子、知ってるかい。夢で、呼ばれた気がしてさ」", "ハツ「……変だねえ。あたしの、父ちゃんの名なんだよ」" },
+			},
+		},
+		{ -- 三章の後：六郎太の竈に、膳が二つ
+			tomori = {
+				{ "燈「……おかえり。水の、匂いがする」", "燈「子どもの声を、聞いたの？　……そう」", "燈は、目をそらした。" },
+				{ "燈「帳面に、何か書いてあった？」", "燈「……いえ。いいの。見せなくて、いい」" },
+			},
+			rokurota = {
+				{ "六郎太「飯なら、ある。……二人分、炊いた」", "六郎太「片方は、下げなくていい。そのまま、置いといてくれ」" },
+				{ "六郎太「鈴を、一つ拾ってな。……捨てられん」" },
+			},
+			hatsu = {
+				{ "ハツ「六郎太さんがね、団子を買いに来たんだよ。初めてさ」", "ハツ「二本くれ、って。……二本だよ」" },
+				{ "ハツ「夜になると、子守唄が聞こえるんだ。四つ目まで、ちゃんとね」" },
+			},
+		},
 	}
 	local NAME = { tomori = "燈", rokurota = "六郎太", hatsu = "ハツ" }
 	local folk: { [string]: any } = {}
@@ -84,6 +118,25 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	local talking: string? = nil
 	local talk: (string) -> ()
+	-- 三章の後、一度だけ：牛鬼の角を、六郎太に渡す
+	local function horn(f: any)
+		talking = "rokurota"
+		f.p:play("talk", { fade = 0.3, restart = true })
+		local function over()
+			if talking == "rokurota" then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end
+		end
+		Hud.say({ "六郎太が、角を手に取る。指が、欠けた所で、止まった。", "@rokurota2", "@nanashi7", "@rokurota3", "竈のそばに、膳が二つ、並んでいる。", "@rokurota4", "@rokurota5" }, function()
+			if talking ~= "rokurota" then return end
+			local function pick(what: string, list: { string })
+				Act:FireServer("tell", what)
+				Hud.say(list, over)
+			end
+			Hud.menu("六郎太に、伝えるか", "印の欠けた家。その娘の名を、知っている", {
+				{ "小夜のことを、伝える", function() pick("sayo_told", { "@nanashi8", "@rokurota7", "六郎太は、しばらく動かなかった。", "それから、二つ目の椀に、飯をよそった。", "@rokurota6" }) end },
+				{ "黙っている", function() pick("sayo_kept", { "六郎太は、角の欠けを、親指でなぞった。", "自分の打った印と、同じ所を。", "@rokurota6" }) end },
+			})
+		end)
+	end
 	function talk(n: string)
 		local f = folk[n]
 		if talking == n and Hud.next() then return end
@@ -93,7 +146,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			return
 		end
 		f.chat = nil
-		local lines = LINES[n]
+		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
+		local lines = LINES[far()][n]
+		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n
 		f.p:play("talk", { fade = 0.3, restart = true })
@@ -106,20 +161,32 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local l = s == "" and {} or string.split(s, ",")
 		return l, table.find(l, tostring(me.UserId)) ~= nil
 	end
-	local function send(what: string) Act:FireServer("gate", what) end
-	local function solo() send("solo") end
+	local function send(what: string, ch: string?) Act:FireServer("gate", what, ch) end
+	local function go(n: number)
+		Hud.menu(Stage.name[n][1], Stage.name[n][2], { { "一人で行く", function() send("solo", Stage.ids[n]) end }, { "仲間を待つ（四人まで）", function() send("join", Stage.ids[n]) end }, { "やめる", function() end } })
+	end
+	local function choose()
+		local list = {}
+		for n = #Stage.ids, 1, -1 do -- 新しい章を、上に
+			if Stage.open(n, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then table.insert(list, { Stage.name[n][1], function() go(n) end }) end
+		end
+		if #list == 1 then go(1) return end
+		table.insert(list, { "やめる", function() end })
+		Hud.menu("狩りへ出る", "どの霧へ、入るか", list)
+	end
 	local function gate()
 		local l, mine = party()
+		local n = Stage.of(State:GetAttribute("PartyCh"))
 		if mine then
-			Hud.menu("霧竹の森へ", "いま " .. #l .. " / " .. C.village.party .. " 人", { { "すぐに出発する", function() send("now") end }, { "もう少し待つ", function() end }, { "抜ける", function() send("leave") end } })
-		else
-			Hud.menu("狩りへ出る", "一章　約束　／　霧竹の森", { { "一人で行く", solo }, { #l > 0 and "仲間に加わる　" .. #l .. " / " .. C.village.party or "仲間を待つ（四人まで）", function() send("join") end }, { "やめる", function() end } })
-		end
+			Hud.menu(Stage.going[n], "いま " .. #l .. " / " .. C.village.party .. " 人", { { "すぐに出発する", function() send("now") end }, { "もう少し待つ", function() end }, { "抜ける", function() send("leave") end } })
+		elseif #l > 0 then
+			Hud.menu("仲間が、集まっている", Stage.name[n][1] .. "　" .. #l .. " / " .. C.village.party .. " 人", { { "仲間に加わる", function() send("join") end }, { "別の霧へ、一人で行く", choose }, { "やめる", function() end } })
+		else choose() end
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
 			Hud.menu(nil); Hud.guide(nil)
-			if not won then Hud.say({ "@tomori3" }) end
+			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
 	end)
@@ -131,12 +198,39 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 調べる
 	local LOOK: { any } = {
 		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4, nil, "行く" },
-		{ V.board[1], V.board[2], "高札を読む", function() Hud.paper("寄合の知らせ", "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
+		{ V.board[1], V.board[2], "高札を読む", function() local n = far(); Hud.paper("寄合の知らせ", n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
+		{ -8.6, -5.0, "二つの膳を見る", function() Hud.say({ "一つは、湯気が立っている。", "もう一つは、子どもの使う、小さな椀だ。" }) end, 1.2, nil, "見る", function() return far() >= 3 end },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
 	}
 	for n, q in V.npc :: any do table.insert(LOOK, { q[1], q[2], NAME[n] .. "と話す", function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }) end
+	-- 三章の後：竈のそばの、二つの膳
+	local trays: { BasePart } = {}
+	local function tray()
+		if #trays > 0 or far() < 3 then return end
+		for i = 0, 1 do
+			local c = CFrame.new(at(-9.05 + i * 0.62, -4.85, 0)) * CFrame.Angles(0, math.rad(4 - i * 9), 0)
+			local function part(size: Vector3, off: Vector3, color: Color3, round: boolean?)
+				local o = Fx.spot(c.Position) :: any
+				o.Shape = round and Enum.PartType.Cylinder or Enum.PartType.Block
+				o.Size, o.Transparency, o.Color, o.Material = size * M, 0, color, Enum.Material.Wood
+				o.CFrame = c * CFrame.new(off * M) * (round and CFrame.Angles(0, 0, math.pi / 2) or CFrame.identity)
+				table.insert(trays, o)
+			end
+			local lac, bowl, rice = Color3.fromRGB(58, 30, 24), Color3.fromRGB(74, 28, 22), Color3.fromRGB(214, 206, 188)
+			part(Vector3.new(0.40, 0.022, 0.34), Vector3.new(0, 0.17, 0), lac)
+			for q = -1, 1, 2 do part(Vector3.new(0.40, 0.045, 0.016), Vector3.new(0, 0.195, q * 0.166), lac); part(Vector3.new(0.016, 0.045, 0.34), Vector3.new(q * 0.196, 0.195, 0), lac); part(Vector3.new(0.03, 0.16, 0.30), Vector3.new(q * 0.15, 0.08, 0), lac) end
+			for q, b in { { -0.09, 0.05 }, { 0.09, 0.05 } } do
+				part(Vector3.new(0.065, 0.115, 0.115), Vector3.new(b[1], 0.215, b[2]), bowl, true)
+				part(Vector3.new(0.07, 0.095, 0.095), Vector3.new(b[1], 0.217, b[2]), q == 1 and rice or Color3.fromRGB(92, 62, 38), true)
+			end
+			for q = 0, 1 do part(Vector3.new(0.23, 0.007, 0.007), Vector3.new(0, 0.187, -0.10 - q * 0.02), Color3.fromRGB(120, 88, 56)) end
+			puff(Fx.spot((c * CFrame.new(-0.09 * M, 0.27 * M, 0.05 * M)).Position), i == 0 and 2.2 or 1.2, 0.9, Color3.fromRGB(220, 216, 208), 0.82, 1.6, 0.7) -- 湯気
+		end
+	end
+	tray()
+	me:GetAttributeChangedSignal("Cleared"):Connect(tray)
 	local gateFlag = Hud.flag(at(V.gate[1], V.gate[2], 2.2), "")
 	local spotted: any = nil
 	Hud.press.look = function(d)
@@ -260,7 +354,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local best, bd = nil, 1e9
 		for _, l in LOOK do
 			local d = math.sqrt((l[1] - x) ^ 2 + (l[2] - y) ^ 2)
-			if d < l[5] and d / l[5] < bd then best, bd = l, d / l[5] end
+			if d < l[5] and d / l[5] < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] end
 		end
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
 		spotted = best
@@ -273,7 +367,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if busy then Hud.guide(nil)
 		elseif mine then Hud.guide("仲間を待っている　" .. #l .. " / " .. C.village.party, "あと " .. left .. " 秒で出発")
 		elseif #l > 0 then Hud.guide("狩りの門", "仲間が集まっている　あと " .. left .. " 秒")
-		elseif not won and folk.tomori.n == 0 then Hud.guide("灯ノ里", "門のそばの、燈と話す")
+		elseif far() == 0 and folk.tomori.n == 0 then Hud.guide("灯ノ里", "門のそばの、燈と話す")
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
 		-- 視点
 		yaw -= stick.X * dt * 2.6

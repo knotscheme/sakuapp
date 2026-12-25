@@ -348,7 +348,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
 	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("近くの人は加われる", State:GetAttribute("Party") == "11,22")
 	key("Q"); key("Three"); ok("抜けられる", State:GetAttribute("Party") == "22")
-	key("Q"); key("Two"); ok("また加われる", State:GetAttribute("Party") == "22,11")
+	key("Q"); key("One"); ok("また加われる", State:GetAttribute("Party") == "22,11")
 	block = 3; tick(27); ok("時間で出発し、失敗なら知らせて里に残る", #trips == 0 and not player:GetAttribute("Going")); tick(6)
 	key("Q"); ok("もう一度選べる", Hud.choosing()); key("One"); tick(3)
 	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
@@ -423,7 +423,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("妖怪が足で歩く " .. id, slip[math.floor(#slip * 0.5)] < 0.35, string.format("支える足の滑り/体の速さ 中央 %.2f 九割 %.2f コマ %d 離れた最大 %.1fm", slip[math.floor(#slip * 0.5)], slip[math.floor(#slip * 0.9)], #slip, far))
 		end
 	end
-	do -- 試し斬り：六振りとも、通しで最後まで進み、藁人形が割れ、閉じると鍛冶場へ戻る
+	if process.env.ONLY == nil then -- 試し斬り：六振りとも、通しで最後まで進み、藁人形が割れ、閉じると鍛冶場へ戻る
 		local Tr, G, Forge = env.require(clientDir.Trial), env.require(clientDir.Gear), env.require(shared.Forge)
 		player:SetAttribute("Gear", '{"mumei":0}'); player:SetAttribute("Loaded", true)
 		G.open("forge")
@@ -444,13 +444,38 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		G.try(); key("D"); ok("次の刀へ", Tr.now().id == "mumei"); key("Three"); ok("溜め斬りだけ", Tr.now().tab == "heavy"); tick(1); key("C"); G.open(nil)
 	end
-	do -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
+	if process.env.ONLY == nil then -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
 		key("B"); ok("図鑑が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2); key("Two"); key("B"); ok("図鑑が閉じる", not Hud.choosing())
 		local Y, good = env.require(shared.Yokai), true
 		for _, k in Y.order do local back = false; Movie.play(k, Book.stage(), function() back = true end); tick(3); good = good and Movie.on; tick(7); good = good and back and not Movie.on end
 		ok("五体の映像が最後まで流れる", good)
 		local sk; Movie.play("gaki", Book.stage(), function(s) sk = s end); tick(1); key("Space"); ok("飛ばせる", sk == true and not Movie.on and Hud.gui.Enabled)
+	end
+	do -- 章が進むと、行き先と里の人の話が変わる
+		local St, Sv = env.require(shared.Stage), env.require(serverDir.Save)
+		player:SetAttribute("Going", nil); player:SetAttribute("Admin", false)
+		Hud.menu(nil); tick(1)
+		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
+		local was = {}
+		for n = 0, 3 do
+			if n > 0 then Sv.win(player, St.ids[n]); tick(0.3) end
+			ok("記録 " .. n, St.done(player:GetAttribute("Cleared")) >= n, player:GetAttribute("Cleared"))
+			go(0, -6, 1); go(V_.npc.hatsu[1], V_.npc.hatsu[2], 1.7); tick(0.2)
+			local k = #said; key("Q"); tick(1); local w = said[k + 1] or ""
+			ok("ハツの話 " .. n, w ~= "" and (not was[w] or won and n == 1), w); was[w] = true
+			for _ = 1, 8 do key("Q") end
+			go(0, -6, 1); go(0, -20.5, 0.6); tick(0.2); k = #menus; key("Q")
+			local l = menus[#menus] or {}
+			ok("行き先 " .. n, #menus > k and #l == (n == 0 and 3 or math.min(n + 1, 3) + 1), (l[1] or {})[1])
+			Hud.menu(nil); tick(0.4)
+		end
+		go(0, -6, 1); go(-5, -4.8, 0.3); go(V_.npc.rokurota[1] + 1.4, V_.npc.rokurota[2] + 0.6, 0.6); tick(0.3)
+		local k = #said; key("Q"); key("Two"); tick(0.5)
+		ok("角を渡す", said[k + 1] ~= nil and string.find(said[k + 1], "角を手に取る") ~= nil, said[k + 1])
+		for _ = 1, 40 do key("Q"); if string.find((menus[#menus][1] or {})[1] or "", "小夜") then break end end
+		key("One"); tick(0.5); for _ = 1, 12 do key("Q") end
+		ok("告げた事が残る", string.find(player:GetAttribute("Cleared"), "sayo_told") ~= nil, player:GetAttribute("Cleared"))
 	end
 	if process.args[7] then Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end
 	print("エラー", errors, "だめ", bad); process.exit((errors + bad > 0) and 1 or 0)
@@ -588,9 +613,10 @@ while T < start + LIMIT do
 		local g = player:FindFirstChild("PlayerGui"):FindFirstChild("Result")
 		if g and g.Enabled and not log.res then log.res = T - finish end
 		if X.go then X.go() end
+		local Af = env.require(clientDir.After); if Af.on then log.after = math.max(log.after or 0, T - finish) end
 		if (State:GetAttribute("Leave") or 0) > 0 and not log.left then log.left = T - finish end
 	end
-	if finish and T > finish + 36 then break end
+	if finish and T > finish + (CH and 75 or 66) then break end
 end
 if process.args[5] == "touch" then
 	local Hud = env.require(clientDir.Hud)
@@ -693,7 +719,7 @@ print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry,
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
-print("結果の画面が出るまで", log.res, "帰るまで", log.left)
+print("続きの場面", log.after); print("結果の画面が出るまで", log.res, "帰るまで", log.left)
 print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
