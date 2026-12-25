@@ -7,7 +7,12 @@ import chars, gear, boss, evo, evo2, sboss, chrono, oni, moon, duck, onigiri, gi
 evo.EVO.update(evo2.EVO2)
 chars.ALL.update(boss.BOSS); chars.ALL.update(evo.EVO); chars.ALL.update(sboss.SBOSS); chars.ALL.update(chrono.CHRONO); chars.ALL.update(oni.ONI); chars.ALL.update(moon.MOON); chars.ALL.update(duck.DUCK); chars.ALL.update(onigiri.ONIGIRI); chars.ALL.update(girls.GIRLS); import girls2; girls.GIRLS.update(girls2.GIRLS2); import girls3, sboss2; chars.ALL.update(sboss2.SBOSS2); sboss.SBOSS.update(sboss2.SBOSS2); girls.GIRLS.update(girls3.GIRLS3); import girls4; girls.GIRLS.update(girls4.G4); chars.ALL.update(girls.GIRLS); import base2; chars.ALL.update(base2.BASE2); import base3; chars.ALL.update(base3.BASE3)
 out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
-fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
+fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K)
+import face3
+if name in face3.FACES:   # 3代目の 顔に とりかえる
+    for o_ in K.objs.pop(HEAD, []) + K.neon.pop(HEAD, []): bpy.data.objects.remove(o_)
+    face3.make(name, K)
+print(name, 'model', round(time.time() - T0, 1))
 sc = bpy.context.scene
 
 
@@ -28,7 +33,8 @@ def facemat(kind):
 def inkmat(kind):
     '''コミックの インク：すきまの 黒い 線・うえからの ひかり（段の ある 明るさ）・かげの ふちの 細い 斜線'''
     # dark かげの こさ, hi ひかりの 色と つよさ, lo ひかりの はじまり, ink 黒い 線の つよさ, tex ざらつき, hat 斜線
-    P = dict(ink=dict(hi=(.5, .54, .64), a=.6, lo=.73), inkfur=dict(hi=(.42, .5, .62), a=.42, lo=.74, fur=1), inkrock=dict(hi=(.86, .76, .6), a=.3, lo=.7, rock=1), inkgoo=dict(hi=(.8, 1, .62), a=.95, lo=.86, goo=1), inkm=dict(hi=(.86, .9, 1), a=.62, lo=.78, metal=1), inkice=dict(hi=(1, 1, 1), a=.5, lo=.62, ice=1), inkstar=dict(hi=(.45, .72, 1), a=.5, lo=.78, star=1), inkw=dict(hi=(1, 1, 1), a=.5, lo=.6), inkcl=dict(hi=(.7, .7, .8), a=.18, lo=.7), inkgem=dict(hi=(1, .96, .7), a=.8, lo=.6, ice=1))[kind]
+    P = dict(ink=dict(hi=(.26, .28, .36), a=.55, lo=.8), inky=dict(hi=(1, .9, .45), a=.5, lo=.76), inkfur=dict(hi=(.2, .24, .31), a=.4, lo=.74, fur=1), inkrock=dict(hi=(.86, .76, .6), a=.3, lo=.7, rock=1), inkgoo=dict(hi=(.62, 1, .42), a=.6, lo=.9, goo=1), inkm=dict(hi=(.74, .79, .9), a=.5, lo=.88, metal=1), inkice=dict(hi=(1, 1, 1), a=.5, lo=.62, ice=1), inkstar=dict(hi=(.4, .6, 1), a=.28, lo=.82, star=1), inkw=dict(hi=(1, 1, 1), a=.5, lo=.6), inkb=dict(hi=(0, 0, 0), a=0, lo=.9), inkcl=dict(hi=(.7, .7, .8), a=.18, lo=.7), inkgem=dict(hi=(1, .93, .55), a=.5, lo=.78, ice=1), inkfur2=dict(hi=(.5, .54, .64), a=.22, lo=.78, paint=1), inkp=dict(hi=(.45, .49, .58), a=.3, lo=.84, paint=1), inkgoo2=dict(hi=(.62, 1, .42), a=.15, lo=.9, paint=1))[kind.split(':')[-1]]; cyl = kind[:4] == 'cyl:'
+    if cyl: P = dict(hi=P['hi'], a=.16, lo=.8, paint=1)   # 絵を まきつける 顔
     m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     def n(t, **k):
         x = N.new(t)
@@ -50,10 +56,11 @@ def inkmat(kind):
         mp = n('ShaderNodeMapping'); mp.inputs[3].default_value = st; L.new(tc, mp.inputs[0]); x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = sc_; x.inputs['Detail'].default_value = det; x.inputs['Roughness'].default_value = ro; L.new(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
     def dot(v, nn): x = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(nn, x.inputs[0]); x.inputs[1].default_value = V(v).normalized(); return x.outputs['Value']
     col = n('ShaderNodeAttribute', attribute_name='Col').outputs[0]; nn = geo.outputs['Normal']
+    if cyl: t = n('ShaderNodeTexImage', interpolation='Cubic', extension='EXTEND'); t.image = bpy.data.images.load(f'{out}/cyl_{kind.split(":")[1]}.png'); L.new(col, t.inputs[0]); col = t.outputs[0]
     if P.get('ice'): nn = geo.outputs['True Normal']
     lit = M('MAXIMUM', dot((0, .62, -.78), nn), M('SUBTRACT', dot((0, .6, .8), nn), .06))      # まえ・うしろ どちらも 左右 おなじ
     # 斜線：ひかりと かげの さかいに ペンの 線
-    wv = n('ShaderNodeTexWave', bands_direction='DIAGONAL'); wv.inputs['Scale'].default_value = 9 if not P.get('fur') else 6; wv.inputs['Distortion'].default_value = 1.6; wv.inputs['Detail'].default_value = 1; L.new(tc, wv.inputs[0]); hatch = M('MULTIPLY', M('SUBTRACT', wv.outputs['Fac'], .5), 0 if P.get('goo') or P.get('ice') else .13)
+    wv = n('ShaderNodeTexWave', bands_direction='DIAGONAL'); wv.inputs['Scale'].default_value = 13 if not P.get('fur') else 8; wv.inputs['Distortion'].default_value = 1.6; wv.inputs['Detail'].default_value = 1; L.new(tc, wv.inputs[0]); hatch = M('MULTIPLY', M('SUBTRACT', wv.outputs['Fac'], .5), 0 if P.get('goo') or P.get('ice') or P.get('paint') else .035 if P.get('metal') else .13)
     v = M('ADD', lit, hatch)
     if P.get('fur'):
         fr = noise(7, 3, (2.4, .3, 2.4), .7); v = M('ADD', v, M('MULTIPLY', M('SUBTRACT', fr, .5), .9)); col = mul(col, M('ADD', M('MULTIPLY', step(fr, .4, .22), .75), .42))
@@ -67,10 +74,11 @@ def inkmat(kind):
     if P.get('ice'):
         fac = M('ADD', M('MULTIPLY', dot((.2, .7, -.68), nn), .3), .8); col = mul(col, fac); col = mul(col, M('ADD', M('MULTIPLY', noise(2.2, 2), .5), .76)); vo = n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value = 2.6; L.new(tc, vo.inputs['Vector']); col = mix(col, (1, 1, 1), M('MULTIPLY', M('SUBTRACT', 1, step(vo.outputs['Distance'], .004, .022)), .5))
     # 段の ある かげ → ひかり
-    sh = step(v, -.12, .2); col = mul(col, M('ADD', M('MULTIPLY', sh, .42 if not P.get('ice') else .16), .58 if not P.get('ice') else .84)); col = mix(col, P['hi'], M('MULTIPLY', step(v, P['lo'], .07), P['a']))
+    sh = step(v, -.02, .16); col = mul(col, M('ADD', M('MULTIPLY', sh, .2 if P.get('ice') else .72 if P.get('metal') else .56), .8 if P.get('ice') else .28 if P.get('metal') else .44)); col = mix(col, P['hi'], M('MULTIPLY', step(v, P['lo'], .07), P['a']))
+    if P.get('goo'): col = mix(col, rgb('5fdf3e'), M('MULTIPLY', step(dot((0, .2, -1), nn), .55, .4), .6)); col = mix(col, rgb('0f4a17'), M('MULTIPLY', step(dot((0, -1, .1), nn), .02, .55), .85))
     if P.get('goo'):   # みずみずしい つや・ふちの 明るい はんしゃ
         rim = M('SUBTRACT', 1, M('ABSOLUTE', dot((0, .25, -1), nn))); col = mix(col, rgb('9ff26a'), M('MULTIPLY', step(rim, .72, .2), .35)); col = mix(col, (1, 1, 1), M('MULTIPLY', step(M('MAXIMUM', dot((.34, .72, -.6), nn), dot((.2, .8, .55), nn)), .955, .02), .75))
-        vo = n('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 2.3; L.new(tc, vo.inputs['Vector']); d_ = vo.outputs['Distance']; col = mul(col, M('SUBTRACT', 1, M('MULTIPLY', M('MULTIPLY', step(d_, .1, .02), M('SUBTRACT', 1, step(d_, .135, .02))), .55))); col = mix(col, rgb('b8ff8a'), M('MULTIPLY', M('SUBTRACT', 1, step(d_, .03, .06)), .55))
+        pass   # （あわの もようは なし）
     ao = n('ShaderNodeAmbientOcclusion', samples=6, only_local=True); ao.inputs['Distance'].default_value = .5; col = mul(col, M('ADD', M('MULTIPLY', M('POWER', ao.outputs['AO'], 1.2), .8), .2))
     a2 = n('ShaderNodeAmbientOcclusion', samples=8, only_local=True); a2.inputs['Distance'].default_value = .11; ln = step(a2.outputs['AO'], .34 if not P.get('rock') else .42, .16); col = mul(col, M('ADD', M('MULTIPLY', ln, .93), .07))   # 黒い 線
     bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .025; e = M('MULTIPLY', M('SUBTRACT', .985, dot_(n, L, bv.outputs[0], geo.outputs['Normal']), True), 3 if P.get('metal') or P.get('ice') or P.get('rock') else 1, True); col = mix(col, P['hi'], M('MULTIPLY', M('MULTIPLY', e, a2.outputs['AO']), .7))
@@ -81,7 +89,7 @@ def dot_(n, L, a, b): x = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.
 
 
 def material(kind):
-    if kind[:3] == 'ink': return inkmat(kind)
+    if kind[:3] == 'ink' or kind[:4] == 'cyl:': return inkmat(kind)
     if kind[:5] in ('face:', 'wing:'): return facemat(kind)
     pic = None
     if kind[:4] == 'pic:': _, pic, kind = kind.split(':')   # 絵を はる（頂点の 色 = UV）。しつかんは うしろの なまえ
@@ -164,6 +172,26 @@ def group(D):
     return R
 
 
+if 'HANDONLY' in os.environ:   # 手だけ すばやく 見る：HEAD の かわりに HAND を 頭の 高さへ
+    M_ = Matrix.Translation((0, 1.68, 0)) @ Matrix.Scale(.72, 4) @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-1.5, 1.75, 0))
+    for D_ in (K.objs, K.neon):
+        D_[HEAD] = D_.pop(base3.HAND, [])
+        for o in D_[HEAD]: o.data.transform(M_)
+if 'HEADONLY' in os.environ:   # 顔だけ すばやく 見る（やきこむ 絵と おなじ 色）
+    glow_ = bpy.data.materials.new('g'); glow_.use_nodes = True; b_ = glow_.node_tree.nodes['Principled BSDF']; b_.inputs['Base Color'].default_value = (0, 0, 0, 1); b_.inputs['Emission Color'].default_value = (*rgb(neoncol), 1); b_.inputs['Emission Strength'].default_value = 1
+    for D_, neon_ in ((K.objs, 0), (K.neon, 1)):
+        for p, L_ in D_.items():
+            for o in L_:
+                if p != HEAD: o.hide_render = True; continue
+                k = o['kind']; o.data.materials.clear(); o.data.materials.append(glow_ if neon_ else MATS.setdefault(k, material(k)) if k not in MATS else MATS[k])
+    Q_ = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    for o in K.objs[HEAD] + K.neon.get(HEAD, []): o.matrix_world = Q_ @ o.matrix_world
+    cam = bpy.data.cameras.new('c'); cam.lens = 70; co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co; sc.render.resolution_x = sc.render.resolution_y = 500; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.render.engine = 'CYCLES'; sc.cycles.samples = 16; sc.cycles.use_denoising = False; sc.render.threads_mode = 'FIXED'; sc.render.threads = 1
+    for i, (a, e) in enumerate(((0, 0), (42, 6), (90, 2))):
+        a, e = math.radians(a), math.radians(e); d_ = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); t_ = V((0, .1, 1.68)); co.location = t_ + d_ * 3.5; co.rotation_euler = (-d_).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{out}/{name}_h_{i}.png'; bpy.ops.render.render(write_still=True)
+    print('HEAD ok'); os._exit(0)
+
+
 LIGHT = dict(plant=29000, g_plant=20000, melody=30000, melody2=34000, papillon=30000, papillon2=30000, mirror=28000, mirror2=28000, noiseking=28000, jester=25000, g_melody=17000, g_melody2=22000, g_papillon=17000, g_papillon2=17000, melodyfx=14000, papillonfx=9000, mirrorfx=11000, bee=32000, glass=32000, diva=36000, g_bee=20000, g_glass=20000, g_diva=22000, beefx=9000, glassfx=11000, divafx=11000)
 if name in LIGHT:   # スマホでも 重く ならない よう、面を へらす（顔・羽は そのまま）
     A_ = [(o, len(o.data.polygons)) for L in K.objs.values() for o in L]; tr_ = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons); mir = lambda p: 2 if p.startswith('Right') and name[-2:] != 'fx' else 1
@@ -180,9 +208,9 @@ if name in base3.B3:   # こまかい もと → かるい 形。もとは や�
     for p, L in low.items():
         for o in L:
             o.data = o.data.copy(); bpy.context.collection.objects.link(o); t = tr_(o)
-            if t > 48: big.append((o, p, t))
+            if t > 48 and not o.get('keep'): big.append((o, p, t))
             else: small += t * mir(p)
-    W_ = {HEAD: 1.5, HAND: 1.15, FOOT: .8, HIP: .7}; tot = sum(o['area'] if 0 else t ** .62 * W_.get(p, 1) * mir(p) for o, p, t in big)   # 大きい 部品ほど 多く、でも 小さい 部品も のこす
+    W_ = {HEAD: 1.9 if name in face3.FACES else 1.5, HAND: 1.15, FOOT: .8, HIP: .7}; tot = sum(o['area'] if 0 else t ** .62 * W_.get(p, 1) * mir(p) for o, p, t in big)   # 大きい 部品ほど 多く、でも 小さい 部品も のこす
     for o, p, t in big:
         g = max(24, (want - small) * t ** .62 * W_.get(p, 1) / tot)
         if g < t: q = o.modifiers.new('d', 'DECIMATE'); q.ratio = g / t; q.use_symmetry = p in (HEAD, CHEST, HIP) and bool(o.get('done')); q.symmetry_axis = 'X'; K.apply(o)
@@ -191,13 +219,18 @@ if name in base3.B3:   # こまかい もと → かるい 形。もとは や�
     HI = group(K.objs)
     for o in HI.values(): o.name = 'HI' + o.name
     body = {p: K.join(L) for p, L in low.items()}; neon = K.neon; print(name, 'hi', sum(tr_(o) for o in HI.values()), 'low', sum(tr_(o) * mir(p) for p, o in body.items()))
-    for p, o in body.items(): o.name = '_' + p
+    for p, o in body.items(): o.name = '_' + p; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
 else: body, neon = group(K.objs), K.neon
 neon = {p: K.join(L) for p, L in neon.items()}
 order = list(body); tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons)
 # ---------------------------------------------------------------- UV と やきこみ（部品どうしの かげが うつらない よう 間を あける）
 def bigface(k=2.4):
     '''顔の 面の UV だけ k ばい（頂点の 色の 青 = 正面）'''
+    if name in face3.FACES:   # 3代目：頭の 絵を こまかく
+        bm = bmesh.from_edit_mesh(body[HEAD].data); uv = bm.loops.layers.uv.active
+        for f in bm.faces:
+            for l in f.loops: l[uv].uv *= 1.7
+        bmesh.update_edit_mesh(body[HEAD].data)
     for p, o in body.items():   # はった もよう（pic:）も こまかく
         KS = {i: (k if m.name.startswith('face:') else 1.25 if m.name.endswith(':flame') else 2.0) for i, m in enumerate(o.data.materials) if m and m.name[:4] in ('face', 'pic:')}
         if not KS: continue
@@ -253,7 +286,7 @@ else:
 print(name, 'baked', round(time.time() - T0, 1))
 if name.startswith('g_') or name in boss.BOSS or name in evo.EVO or name in sboss.SBOSS or name in chrono.CHRONO or name in oni.ONI or name in moon.MOON or name in duck.DUCK or name in onigiri.ONIGIRI or name in girls.GIRLS or name in base2.BASE2 or name in base3.B3:   # ゲームの ライトは 明るいので、その ぶん こく しておく（darken.py と おなじ）
     import numpy as np
-    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * {'plant': .84, 'g_plant': .84, 'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'noiseking': .88, 'mantis': .8, 'jester': .95, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, base3.DARK.get(name, .84) if name in base3.B3 else .95 if name in girls.GIRLS else .7); img.pixels.foreach_set(a); img.update()
+    a = np.empty(TEX * TEX * 4, 'f4'); img.pixels.foreach_get(a); c = a.reshape(-1, 4)[:, :3]; g = c.mean(1, keepdims=True); c[:] = np.clip(g + (c - g) * 1.12, 0, 1) ** 1.12 * (base3.DARK.get(name, .84) if name in base3.B3 else {'plant': .84, 'g_plant': .84, 'g_rock': .6, 'g_shadow': .78, 'g_beast': .76, 'g_galaxy': .74, 'g_beast2': .84, 'beast2': .84, 'flame2': .8, 'shadow2': .84, 'evofx': .85, 'g_flame2': .8, 'g_shadow2': .84, 'gigarock': .85, 'gigaice': 1.0, 'nullmech': .9, 'bastion': .95, 'tempest': .9, 'rotwood': 1.0, 'scrapking': .9, 'meltdown': .9, 'rapidzero': .85, 'mistral': .85, 'astral': 1.0, 'eclipse': 1.0, 'nullomega': .85, 'kyubi': 1.05, 'magnet2': .9, 'g_magnet2': .9, 'plant2': 1.15, 'g_plant2': 1.15, 'rock2': .95, 'g_rock2': .95, 'ice2': 1.05, 'g_ice2': 1.05, 'volt2': .95, 'g_volt2': .95, 'slime2': 1.0, 'g_slime2': 1.0, 'wind2': 1.0, 'g_wind2': 1.0, 'galaxy2': 1.05, 'g_galaxy2': 1.05, 'chrono': .92, 'g_chrono': .92, 'chrono2': .95, 'g_chrono2': .95, 'clockfx': .95, 'oni': .95, 'g_oni': .95, 'oni2': .95, 'g_oni2': .95, 'onifx': .95, 'moon': 1.0, 'g_moon': 1.0, 'moonfx': 1.05, 'moong': 1.0, 'g_moong': 1.0, 'moongfx': 1.05, 'g_duck': .74, 'duck': .77, 'noiseking': .88, 'mantis': .8, 'jester': .95, 'duckfx': 1.05, 'duckwave': 1.05, 'g_onigiri': .77, 'onigiri': .88, 'onigirifx': .88}.get(name, .95 if name in girls.GIRLS else .7)); img.pixels.foreach_set(a); img.update()
 img.filepath_raw = f'{out}/{name}.png'; img.file_format = 'PNG'; img.save()
 for o in body.values(): o.location.x = 0
 # ---------------------------------------------------------------- 書き出し

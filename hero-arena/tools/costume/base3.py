@@ -25,10 +25,10 @@ def sculpt(K, part, vox=.024, smooth=2, kind=None, keep=()):
 
 def mus(K, part, a, b, r, col, kind, flat=1, n=7, fat=1, bend=(0, 0, 0)):
     """つむの 形の 筋肉（a から b へ、まんなかが ふくらむ）"""
-    a, b, m = V(a), V(b), V(bend); P = [a.lerp(b, i / n) + m * (4 * (i / n) * (1 - i / n)) for i in range(n + 1)]; return K.tube(part, P, [r * (.18 + .82 * math.sin(math.pi * (.06 + .88 * i / n)) ** (.75 / fat)) for i in range(n + 1)], col, kind, seg=12, flatz=flat)
+    a, b, m = V(a), V(b), V(bend); P = [a.lerp(b, i / n) + m * (4 * (i / n) * (1 - i / n)) for i in range(n + 1)]; return K.tube(part, P, [r * (.4 + .6 * math.sin(math.pi * (.06 + .88 * i / n)) ** (.75 / fat)) for i in range(n + 1)], col, kind, seg=12, flatz=flat)
 
 
-def bod(K, col, kind, w=1, d=1, pec=1, waist=1, vox=.024):
+def bod(K, col, kind, w=1, d=1, pec=1, waist=1, vox=.024, sj=None):
     """ひきしまった むね・せなか"""
     P = CHEST; b = lambda c, r, rot=None: K.ball(P, c, r, col, kind, rot=rot, u=20, v=14)
     K.loft(P, [(-.88, .46 * w * waist, .33 * d), (-.6, .52 * w * waist, .37 * d), (-.2, .62 * w, .4 * d), (.25, .78 * w, .43 * d), (.6, .86 * w, .42 * d), (.86, .6 * w, .34 * d), (1.02, .3, .3), (1.18, .25, .27)], col, kind, seg=24)
@@ -41,6 +41,8 @@ def bod(K, col, kind, w=1, d=1, pec=1, waist=1, vox=.024):
         for i in range(4): mus(K, P, (x * (.84 - .05 * i) * w, .24 - .17 * i, -.02), (x * (.5 - .02 * i) * w, .08 - .17 * i, -.37 * d), .085, col, kind)   # わきの ぎざぎざ
         for i, y in enumerate((.12, -.13, -.38, -.66)): K.box(P, (x * .165 * w, y, (-.4 + .02 * i) * d), (.3 * w, .22 if i < 3 else .34, .2), col, kind, bevel=.075, seg=3)   # 腹筋
         mus(K, P, (x * .52 * w * waist, -.28, -.2 * d), (x * .34 * w * waist, -.9, -.26 * d), .14, col, kind)
+    if sj:   # かたの つけね：うでと すきまなく つながる
+        for x in (1, -1): b((x * sj * .86, .72, 0), (.26, .27, .32 * d)); mus(K, P, (x * .42 * w, .6, -.32 * d), (x * sj * 1.04, .68, -.1), .15, col, kind); mus(K, P, (x * .5 * w, .5, .32 * d), (x * sj * 1.04, .68, .1), .16, col, kind)
     sculpt(K, P, vox)
 
 
@@ -51,14 +53,15 @@ def hip2(K, col, kind, w=1, d=1, vox=.026):
 
 
 def uarm(K, col, kind, s=1, cx=1.46, vox=.022):
-    U = UA; X = lambda dx: cx + dx * s
+    U = UA; X = lambda dx: cx + dx * s; K.ball(U, (1.34, .74, 0), (.27 * s, .28 * s, .3 * s), col, kind, u=18, v=14)
     K.loft(U, [(.9, .16 * s, .17 * s, cx - .06, 0), (.5, .22 * s, .22 * s, cx + .01, 0), (.05, .18 * s, .19 * s, 1.49, 0), (-.2, .15 * s, .16 * s, 1.5, 0)], col, kind)
     mus(K, U, (X(-.16), .96, -.12 * s), (X(.12), .3, -.2 * s), .2 * s, col, kind); mus(K, U, (X(-.02), 1.02, 0), (X(.2), .28, 0), .24 * s, col, kind, bend=(.1 * s, 0, 0)); mus(K, U, (X(-.16), .94, .14 * s), (X(.12), .3, .2 * s), .2 * s, col, kind)   # さんかく筋 3つ
     mus(K, U, (X(-.02), .52, -.13 * s), (1.5, -.16, -.12 * s), .185 * s, col, kind, fat=1.4); mus(K, U, (X(-.14), .5, -.02 * s), (1.45, -.16, -.06 * s), .14 * s, col, kind)
-    mus(K, U, (X(.04), .5, .16 * s), (1.5, -.14, .14 * s), .19 * s, col, kind, fat=1.2); mus(K, U, (X(.14), .4, .04 * s), (1.56, -.12, .06 * s), .15 * s, col, kind); K.ball(U, (1.5, -.16, .1 * s), .12 * s, col, kind); sculpt(K, U, vox)
+    mus(K, U, (X(.04), .5, .16 * s), (1.5, -.14, .14 * s), .19 * s, col, kind, fat=1.2); mus(K, U, (X(.14), .4, .04 * s), (1.56, -.12, .06 * s), .15 * s, col, kind); K.ball(U, (1.5, -.13, .02 * s), (.215 * s, .2, .235 * s), col, kind); sculpt(K, U, vox)
 
 
 def farm(K, col, kind, s=1, vox=.022, done=True):
+    K.ball(LA, (1.5, .02, .02 * s), (.22 * s, .2, .24 * s), col, kind)
     K.loft(LA, [(.18, .15 * s, .16 * s, 1.5, 0), (-.2, .22 * s, .24 * s, 1.5, 0), (-.6, .17 * s, .19 * s, 1.5, 0), (-.88, .15 * s, .18 * s, 1.5, 0)], col, kind)
     for a, r, y in ((-70, .16, .12), (-15, .17, .2), (40, .15, .14), (95, .15, .08), (150, .14, .08), (215, .15, .1)): a = D_(a); mus(K, LA, (1.5 + math.cos(a) * .13 * s, y, math.sin(a) * .14 * s), (1.5 + math.cos(a + .5) * .13 * s, -.8, math.sin(a + .5) * .15 * s), r * s, col, kind, bend=(math.cos(a) * .07 * s, .0, math.sin(a) * .07 * s), fat=.8)
     if done: sculpt(K, LA, vox)
@@ -68,12 +71,13 @@ def thigh(K, col, kind, s=1, vox=.024):
     K.loft(UL, [(-.82, .2 * s, .22 * s, .47, 0), (-1.2, .28 * s, .3 * s, .48, 0), (-1.7, .22 * s, .24 * s, .5, 0), (-1.98, .17 * s, .19 * s, .5, 0)], col, kind)
     for a, b, r in (((.5, -.86, -.16), (.5, -1.84, -.14), .2), ((.68, -.92, -.08), (.62, -1.8, -.12), .2), ((.34, -1.15, -.12), (.4, -1.88, -.13), .18), ((.72, -1.0, .12), (.6, -1.86, .1), .18), ((.3, -.92, .04), (.4, -1.5, .06), .2), ((.42, -.95, .18), (.42, -1.9, .14), .2), ((.6, -.95, .2), (.58, -1.9, .13), .18)):
         q = lambda p: ((p[0] - .5) * s + .5, p[1], p[2] * s); mus(K, UL, q(a), q(b), r * s, col, kind, fat=1.1)
+    K.ball(UL, (.5, -1.86, 0), (.23 * s, .2, .25 * s), col, kind)
     mus(K, UL, (.7 * s + .15 * (1 - s), -.84, -.2 * s), (.32, -1.8, -.1 * s), .07 * s, col, kind); sculpt(K, UL, vox)
 
 
 def calf(K, col, kind, s=1, vox=.024, done=True):
     K.loft(LL, [(-1.72, .17 * s, .19 * s, .5, 0), (-2.1, .2 * s, .22 * s, .5, .02), (-2.6, .15 * s, .17 * s, .5, .02), (-2.92, .15 * s, .18 * s, .5, .01)], col, kind)
-    q = lambda x, y, z: ((x - .5) * s + .5, y, z * s)
+    q = lambda x, y, z: ((x - .5) * s + .5, y, z * s); K.ball(LL, (.5, -1.84, .02), (.22 * s, .2, .235 * s), col, kind)
     for a, b, r in (((.6, -1.78, .1), (.54, -2.62, .1), .17), ((.4, -1.78, .1), (.46, -2.55, .1), .165), ((.52, -1.9, -.14), (.5, -2.84, -.12), .11), ((.64, -1.9, -.02), (.58, -2.84, -.02), .13), ((.38, -2.0, -.04), (.42, -2.84, -.02), .11)): mus(K, LL, q(*a), q(*b), r * s, col, kind)
     K.box(LL, q(.5, -1.88, -.18), (.24 * s, .27, .16 * s), col, kind, bevel=.07); K.tube(LL, [q(.5, -2.5, .16), q(.5, -2.95, .13)], .06 * s, col, kind)
     if done: sculpt(K, LL, vox)
@@ -120,20 +124,22 @@ def glowpaint(K, col, r=.07, k=.6, kinds=None):
         if not Q or p not in K.objs: continue
         kd = KDTree(len(Q)); [kd.insert(q, i) for i, q in enumerate(Q)]; kd.balance()
         for o in K.objs[p]:
+            if o['kind'][:4] == 'cyl:': continue
             me = o.data; a = me.color_attributes['Col'].data; T = [math.exp(-(kd.find(v.co)[2] / r) ** 2) * k for v in me.vertices]
             for l in me.loops:
                 t = T[l.vertex_index]
                 if t > .02: a[l.index].color = (*lerp(a[l.index].color[:3], col, t), 1)
 
 
-def slash(K, part, pts, w, bvh=None, lift=.012, seg=5):
+def slash(K, part, pts, w, bvh=None, lift=.012, seg=5, n=12):
     """筆の いきおいの ある 光る しま（まんなかが 太く、先が ほそい）"""
-    b = bvh or K.surf(part); C = [V(p) for p in pts]; n = 14; Q = []
+    b = bvh or K.surf(part); C = [V(p) for p in pts]; Q = []
     for i in range(n + 1):
-        t = i / n * (len(C) - 1); j = min(len(C) - 2, int(t)); p = C[j].lerp(C[j + 1], t - j); c, nn, _, _ = b.find_nearest(p); Q.append((c + nn * lift, nn))
+        t = i / n * (len(C) - 1); j = min(len(C) - 2, int(t)); u = t - j; a0, a1, a2, a3 = C[max(0, j - 1)], C[j], C[j + 1], C[min(len(C) - 1, j + 2)]; p = .5 * (2 * a1 + (a2 - a0) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u * u + (3 * a1 - a0 - 3 * a2 + a3) * u ** 3); c, nn, _, _ = b.find_nearest(p); Q.append((c + nn * lift, nn))
+    for _ in range(2): Q = [Q[0]] + [((Q[i - 1][0] + 2 * Q[i][0] + Q[i + 1][0]) / 4, (Q[i - 1][1] + 2 * Q[i][1] + Q[i + 1][1]).normalized()) for i in range(1, n)] + [Q[n]]
     bm = bmesh.new(); R = []
     for i, (p, nn) in enumerate(Q):
-        d = (Q[min(n, i + 1)][0] - Q[max(0, i - 1)][0]).normalized(); x = nn.cross(d).normalized(); t = i / n; h = max(.004, w * math.sin(math.pi * t ** .7) ** .9 * (.82 + .3 * (i % 3 == 1)))
+        d = (Q[min(n, i + 1)][0] - Q[max(0, i - 1)][0]).normalized(); x = nn.cross(d).normalized(); t = i / n; h = max(.004, w * math.sin(math.pi * t ** .7) ** .9 * (.9 + .2 * (i % 4 == 1)))
         R.append([bm.verts.new(q) for q in (p + x * h - nn * .03, p + nn * .012, p - x * h - nn * .03, p - nn * .05)])
     for a, c in zip(R, R[1:]):
         for j in range(4): bm.faces.new((a[j], a[(j + 1) % 4], c[(j + 1) % 4], c[j]))
@@ -156,9 +162,12 @@ def face(c, out, up=(0, 1, 0)):
 
 # 体の わりあい（Mutation.FORMS と おなじ）：（部品の のびちぢみ, かたの はば, 足の つけねの はば）
 def form_(h, ut, lt, ua, la, ul, ll, sh, hp): return ({'Head': (h, h, h), 'UpperTorso': ut, 'LowerTorso': lt, 'UpperArm': ua, 'LowerArm': la, 'UpperLeg': ul, 'LowerLeg': ll}, sh, hp)
-SLIMF = form_(.9, (.94, .9, 1), (.96, .92, 1), (1, .98, 1), (1, .98, 1), (1, 1.22, 1), (1, 1.22, 1), .8, .92)
-BULK = form_(.8, (1.08, .98, 1.06), (1, .94, 1), (1.02, 1.04, 1.02), (1.04, 1.08, 1.04), (1, 1.06, 1), (1.02, 1.04, 1.02), 1.0, 1.04)
-FORM = dict(flame=SLIMF, ice=SLIMF, volt=SLIMF, wind=SLIMF, shadow=SLIMF, galaxy=form_(.88, (1.0, .92, 1.04), (.98, .92, 1), (1, 1, 1), (1, 1, 1), (1, 1.2, 1), (1, 1.2, 1), .88, .96), beast=form_(.9, (1.04, .95, 1.06), (.98, .92, 1), (1, 1.06, 1), (1.02, 1.1, 1.02), (1, 1.1, 1), (1, 1.1, 1), .94, 1.0), magnet=BULK, rock=form_(.76, (1.14, 1.0, 1.1), (1.04, .94, 1), (1.06, 1.06, 1.06), (1.08, 1.12, 1.08), (1.02, 1.04, 1.02), (1.04, 1.02, 1.04), 1.06, 1.08), slime=form_(.86, (1.04, .96, 1.06), (1, .94, 1), (1, 1, 1), (1.02, 1.04, 1.02), (1, 1, 1), (1, 1, 1), .98, 1.04))
+# sh = (むねの がわの 関節, うでの がわの 関節)：うでの がわは さんかく筋の まんなか。ここが 外に はなれると かたが はずれて 見える
+SLIMF = form_(1.12, (.86, .8, .9), (.88, .84, .92), (.93, .96, .93), (.95, .98, .95), (.94, 1.34, .94), (.94, 1.34, .94), (.84, 1.42), .84)
+BULK = form_(1.08, (1.23, .87, 1.14), (.94, .86, .96), (.98, .98, .98), (1.0, 1.02, 1.0), (.98, 1.2, .98), (1.0, 1.2, 1.0), (1.07, 1.4), 1.0)
+FORM = dict(flame=SLIMF, ice=SLIMF, volt=SLIMF, wind=SLIMF, shadow=SLIMF, galaxy=form_(1.08, (.98, .82, .96), (.9, .85, .94), (.95, .96, .95), (.97, .98, .97), (.96, 1.32, .96), (.96, 1.32, .96), (.88, 1.4), .88),
+            beast=form_(1.1, (.97, .82, .94), (.88, .86, .92), (.93, 1.02, .93), (.95, 1.08, .95), (.94, 1.32, .94), (.94, 1.32, .94), (.82, 1.42), .84), magnet=BULK,
+            rock=form_(1.0, (1.17, .89, 1.08), (.98, .86, .98), (1.0, 1.0, 1.0), (1.03, 1.06, 1.03), (.98, 1.18, .98), (1.0, 1.16, 1.0), (1.04, 1.34), 1.04), slime=form_(1.06, (1.14, .86, 1.16), (1.1, .92, 1.14), (1.14, .96, 1.14), (1.14, 1.0, 1.14), (1.2, 1.08, 1.2), (1.18, 1.06, 1.18), (1.04, 1.36), 1.14))
 B3 = {}
 DARK = {}
 def reg(name, col, tris):

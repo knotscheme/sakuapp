@@ -9,13 +9,29 @@ for s in ('Right', 'Left'): PAR.update({s + 'UpperArm': 'UpperTorso', s + 'Lower
 for s in ('Right', 'Left'): PAR[s + 'Wing'] = 'UpperTorso'
 # かまえの かくど（X, Y, Z 度）
 P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {'RightUpperArm': (4, 0, 14), 'LeftUpperArm': (4, 0, -14)} if name.rstrip('2') in ('melody', 'papillon', 'mirror', 'bee', 'glass', 'diva') else {}
+# 試合の ポーズ（ゲームの 角度そのまま）：FIGHT=stance / claw / claw2。あしは 地面から 見た 角度
+RBX = os.environ.get('FIGHT')
+if RBX:
+    import re
+    job = name[2:] if name.startswith('g_') else name; G = {}
+    if job == 'beast':
+        G = dict(stance=dict(RT=(-14, -12, 0), W=(-16, -10, 0), RS=(30, 0, 22), RE=(75, 0, 0), LS=(55, 0, -14), LE=(70, 0, 0), RH=(-18, 0, 0), RK=(-42, 0, 0), LH=(48, 0, 0), LK=(-62, 0, 0)),
+            claw=dict(RT=(-26, 34, 0), W=(-28, 44, 8), RS=(58, 0, -16), RE=(4, 0, 0), LS=(-42, 0, -28), LE=(62, 0, 0), RH=(-46, 0, 0), RK=(-12, 0, 0), LH=(62, 0, 0), LK=(-74, 0, 0)),
+            claw2=dict(RT=(4, -54, 6), W=(22, -52, -16), RS=(172, 0, 44), RE=(104, 0, 0), LS=(96, 0, -4), LE=(10, 0, 0), RH=(-26, 0, 0), RK=(-92, 0, 0), LH=(62, 0, 0), LK=(-58, 0, 0)))[RBX]
+    else:
+        T_ = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/client/Controllers/PoseTypes.luau')).read(); n_ = [float(x) for x in re.findall(r'-?[\d.]+', re.search(r'\n\t%s = (.*)' % job, T_[T_.index('local STANCE'):]).group(1))]; b_, a_, l_ = n_[:7], n_[7:13], n_[13:17]
+        G = dict(RT=(b_[2], b_[3], 0), W=(b_[4], b_[5], b_[6]), RS=(a_[0], 0, a_[1]), RE=(a_[2], 0, 0), LS=(a_[3], 0, a_[4]), LE=(a_[5], 0, 0), RH=(l_[0], 0, 0), RK=(l_[1], 0, 0), LH=(l_[2], 0, 0), LK=(l_[3], 0, 0))
+    lean = G['RT'][0] + G['W'][0]; P = {'LowerTorso': G['RT'], 'UpperTorso': G['W'], 'Head': (-lean * .85, -(G['RT'][1] + G['W'][1]) * .8, 0)}
+    for s_, w_ in (('R', 'Right'), ('L', 'Left')): h_, k_ = G[s_ + 'H'][0], G[s_ + 'K'][0]; P.update({w_ + 'UpperArm': G[s_ + 'S'], w_ + 'LowerArm': G[s_ + 'E'], w_ + 'UpperLeg': (h_ - G['RT'][0], 0, 7 if s_ == 'R' else -7), w_ + 'LowerLeg': (k_, 0, 0), w_ + 'Foot': (max(-50, min(40, -(h_ + k_))), 0, 0)})
+if not RBX and not name.startswith('g_'): P = dict(P, RightUpperArm=(6, 0, 9), LeftUpperArm=(6, 0, -9), RightLowerArm=(14, 0, 0), LeftLowerArm=(14, 0, 0)) if __import__('base3').FORM.get(name) and not pose else P
+EO = 'ZYX' if RBX else 'YXZ'
 # ほそい 体の 女の子：おやがわの 関節・この がわの 関節（Mutation.SLIM と おなじ）
 SLIM = {'RightUpperArm': ((.62, .86, 0), (1.46, .82, 0)), 'RightUpperLeg': ((.31, -.95, 0), (.5, -.95, 0))} if name.rstrip('2') in ('melody', 'papillon', 'mirror', 'bee', 'glass', 'diva') else {}
 def mat(p):
     if not p: return Matrix()
     j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1
     q = SLIM.get(p.replace('Left', 'Right')); sg = -1 if p.startswith('Left') else 1; j0 = V((q[0][0] * sg, q[0][1], q[0][2])) if q else j; j = V((q[1][0] * sg, q[1][1], q[1][2])) if q else j
-    return mat(PAR[p]) @ Matrix.Translation(j0) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-j)
+    return mat(PAR[p]) @ Matrix.Translation(j0) @ Euler([math.radians(a) for a in P.get(p, (0, 0, 0))], EO).to_matrix().to_4x4() @ Matrix.Translation(-j)
 import json
 # Mutation.TALL と おなじ 体の わりあい
 TALL = {'Head': (.92, .92, .92), 'UpperTorso': (.9, .87, 1.02), 'LowerTorso': (.96, .9, 1), 'UpperArm': (1, .96, 1), 'UpperLeg': (1, 1.22, 1), 'LowerLeg': (1, 1.22, 1)} if name in ('plant',) else {}
@@ -26,8 +42,10 @@ if TALL:
     bare = lambda p: p.replace('Right', '').replace('Left', ''); fm = lambda p: V(TALL.get(bare(p), (1, 1, 1))) if p else V((1, 1, 1)); cen = lambda p: V([(-c if p.startswith('Left') and i == 0 else c) for i, c in enumerate(CENTER[p.replace('Left', 'Right')])]); vm = lambda a, b: V([x * y for x, y in zip(a, b)])
     def mat(p):
         if not p: return Matrix()
-        j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1; q = PAR[p]; ja = j.copy(); ja.x *= SHJ if 'UpperArm' in p else HPJ if 'UpperLeg' in p else 1; a = vm(ja - cen(q), fm(q)) + cen(q) if q else j + V((0, .42, 0)); b = vm(j - cen(p), fm(p)) + cen(p)
-        return mat(q) @ Matrix.Translation(a) @ Euler([math.radians(x) for x in P.get(p, (0, 0, 0))], 'YXZ').to_matrix().to_4x4() @ Matrix.Translation(-b)
+        j = V(JOINT.get(p.replace('Left', 'Right'), (0, -.8, 0))); j.x *= -1 if p.startswith('Left') else 1; q = PAR[p]; ja = j.copy(); sg = -1 if p.startswith('Left') else 1; SJ_ = SHJ if isinstance(SHJ, tuple) else (SHJ, 1); ja.x *= SJ_[0] if 'UpperArm' in p else HPJ if 'UpperLeg' in p else 1;
+        if 'UpperArm' in p: j.x = sg * SJ_[1]
+        a = vm(ja - cen(q), fm(q)) + cen(q) if q else j + V((0, .42, 0)); b = vm(j - cen(p), fm(p)) + cen(p)
+        return mat(q) @ Matrix.Translation(a) @ Euler([math.radians(x) for x in P.get(p, (0, 0, 0))], EO).to_matrix().to_4x4() @ Matrix.Translation(-b)
     mat0 = mat; mat = lambda p: mat0(p)
 for q in json.load(open(f'{d}/{name}.json'))['pieces']:
     o = bpy.data.objects[q['name']]
@@ -66,4 +84,4 @@ sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True
 views = [(28, 8), (90, 4), (205, 10)] if not pose else [(38, 7)]; views = eval(os.environ['VIEWS']) if 'VIEWS' in os.environ else views; R = int(os.environ.get('RES', 520))
 cam = bpy.data.cameras.new('c'); cam.lens = 70; co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co; sc.render.resolution_x = R; sc.render.resolution_y = int(R * 1.12); fs = []
 for i, (a, e) in enumerate(views):
-    a, e = math.radians(a), math.radians(e); t = V((0, 0, -.25 if not pose else -.1)); dv = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); co.location = t + dv * float(os.environ.get('DIST', 14.6)); co.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler(); f = f'{png[:-4]}_{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)
+    a, e = math.radians(a), math.radians(e); t = V((0, 0, -.25 if not pose else -.1)); t = (Q @ mat('Head') @ V((0, 1.62, 0))) if 'FACE' in os.environ else t; dv = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); co.location = t + dv * float(os.environ.get('DIST', 14.6)); co.rotation_euler = (-dv).to_track_quat('-Z', 'Y').to_euler(); f = f'{png[:-4]}_{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)

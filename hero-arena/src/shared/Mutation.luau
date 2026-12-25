@@ -706,7 +706,7 @@ Mutation.IDLE = {
 local BODY: { [string]: { Big: number, Full: number } } = { duck = { Big = 0.96, Full = 1.24 }, onigiri = { Big = 0.98, Full = 1.26 } }
 Mutation.BODY = BODY
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
-local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.18, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3, melody = 1.13, papillon = 1.12, mirror = 1.13 }
+local BUILD: { [string]: number } = { beast = 1.17, flame = 1.14, magnet = 1.3, plant = 1.18, rock = 1.38, ice = 1.15, volt = 1.11, slime = 1.24, wind = 1.11, galaxy = 1.16, shadow = 1.12, chrono = 1.19, oni = 1.3, melody = 1.13, papillon = 1.12, mirror = 1.13 }
 -- ほそい 体の ヒロイン：かたと 足の つけねが 内がわ（おやがわの いち・この がわの いち）。のびちぢみは しない
 -- tools/costume/shot.py の SLIM と おなじ
 local SLIM: { [string]: { Vector3 } } = {
@@ -736,6 +736,29 @@ local TALL: { [string]: Vector3 } = {
 -- かたを 内がわへ よせて、かたはばを せまく
 local TALLJ: { [string]: { Vector3 } } = { Shoulder = { Vector3.new(0.76, 0.79, 0), Vector3.new(1, 0.79, 0) }, Hip = { Vector3.new(0.46, -0.95, 0), Vector3.new(0.5, -0.95, 0) } }
 local SLIMS: { [string]: { [string]: Vector3 } } = { melody = THIN, papillon = THIN, mirror = THIN, plant = TALL }
+-- 初期キャラ 10体の 体つき（tools/costume/base3.py の FORM と おなじ）：イラストに あわせて、細身の 狼・大きな 岩 など。
+-- 部品ごとの のびちぢみ と、かた・足の つけねの はば（1 = もとの 骨ぐみ）
+local JOIN: { [any]: { [string]: { Vector3 } } } = { [THIN] = SLIM, [TALL] = TALLJ }
+local function frame(head: Vector3, ut: Vector3, lt: Vector3, ua: Vector3, la: Vector3, ul: Vector3, ll: Vector3, sh: number, arm: number, hp: number): { [string]: Vector3 }
+	local f = { Head = head, UpperTorso = ut, LowerTorso = lt, UpperArm = ua, LowerArm = la, UpperLeg = ul, LowerLeg = ll }
+	JOIN[f] = {
+		Shoulder = { Vector3.new(sh, 0.79, 0), Vector3.new(arm, 0.79, 0) }, -- うでの がわは さんかく筋の まんなか
+		Hip = { Vector3.new(0.5 * hp, -0.95, 0), Vector3.new(0.5, -0.95, 0) },
+	}
+	return f
+end
+local FORMS: { [string]: { [string]: Vector3 } } = {
+	beast = frame(Vector3.new(1.1, 1.1, 1.1), Vector3.new(0.97, 0.82, 0.94), Vector3.new(0.88, 0.86, 0.92), Vector3.new(0.93, 1.02, 0.93), Vector3.new(0.95, 1.08, 0.95), Vector3.new(0.94, 1.32, 0.94), Vector3.new(0.94, 1.32, 0.94), 0.82, 1.42, 0.84),
+	flame = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	magnet = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(1.23, 0.87, 1.14), Vector3.new(0.94, 0.86, 0.96), Vector3.new(0.98, 0.98, 0.98), Vector3.new(1, 1.02, 1), Vector3.new(0.98, 1.2, 0.98), Vector3.new(1, 1.2, 1), 1.07, 1.4, 1),
+	rock = frame(Vector3.new(1, 1, 1), Vector3.new(1.17, 0.89, 1.08), Vector3.new(0.98, 0.86, 0.98), Vector3.new(1, 1, 1), Vector3.new(1.03, 1.06, 1.03), Vector3.new(0.98, 1.18, 0.98), Vector3.new(1, 1.16, 1), 1.04, 1.34, 1.04),
+	ice = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	volt = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	slime = frame(Vector3.new(1.06, 1.06, 1.06), Vector3.new(1.14, 0.86, 1.16), Vector3.new(1.1, 0.92, 1.14), Vector3.new(1.14, 0.96, 1.14), Vector3.new(1.14, 1, 1.14), Vector3.new(1.2, 1.08, 1.2), Vector3.new(1.18, 1.06, 1.18), 1.04, 1.36, 1.14),
+	wind = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+	galaxy = frame(Vector3.new(1.08, 1.08, 1.08), Vector3.new(0.98, 0.82, 0.96), Vector3.new(0.9, 0.85, 0.94), Vector3.new(0.95, 0.96, 0.95), Vector3.new(0.97, 0.98, 0.97), Vector3.new(0.96, 1.32, 0.96), Vector3.new(0.96, 1.32, 0.96), 0.88, 1.4, 0.88),
+	shadow = frame(Vector3.new(1.12, 1.12, 1.12), Vector3.new(0.86, 0.8, 0.9), Vector3.new(0.88, 0.84, 0.92), Vector3.new(0.93, 0.96, 0.93), Vector3.new(0.95, 0.98, 0.95), Vector3.new(0.94, 1.34, 0.94), Vector3.new(0.94, 1.34, 0.94), 0.84, 1.42, 0.84),
+}
 local function form(slim: any, part: string): Vector3
 	return slim and slim[part] or Vector3.one
 end
@@ -832,7 +855,7 @@ local function shape(char: Model, job: string, big0: number?, slim: any)
 			local a = char:FindFirstChild(j[2]) or char:FindFirstChild(side .. j[2])
 			local b = char:FindFirstChild(side .. j[3])
 			if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
-				local sl = slim and (if slim == THIN then SLIM else TALLJ)[j[1]]
+				local sl = slim and (JOIN[slim] or TALLJ)[j[1]]
 				local p0, p1 = (if sl then sl[1] else j[4]) - CENTER[j[2]], (if sl then sl[2] else j[4]) - CENTER[j[3]]
 				if slim then
 					p0, p1 = p0 * form(slim, j[2]), p1 * form(slim, j[3])
@@ -1295,7 +1318,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: a
 		return false
 	end
 	local big = if body then (if full then body.Full else body.Big) else BUILD[job] or 1
-	local slim = not body and not boss and SLIMS[job]
+	local slim = not body and not boss and (SLIMS[job] or not evo and FORMS[job])
 	shape(char, if body then evo else job, big, slim)
 	local all1 = modelScale(char) * big
 	local worn = 0
@@ -1552,7 +1575,8 @@ local function gear(m: Model, char: Model, job: string, evo: any): boolean
 		return false
 	end
 	local swap = { "Hand", "Foot" }
-	for _, n in SWAP[job] or {} do
+	-- 初期キャラの 作り直した 装備は うでも すねも まるごと いれかわる
+	for _, n in (if FORMS[job] and not evo then (if job == "slime" then { "UpperArm", "LowerArm", "LowerLeg" } else { "LowerArm", "LowerLeg" }) else SWAP[job] or {}) do
 		table.insert(swap, n)
 	end
 	for _, n in swap do
