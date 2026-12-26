@@ -244,6 +244,7 @@ function Hud.say(list: { string }, done: (() -> ())?)
 	sayId += 1
 	local id = sayId
 	saying, skip = true, false
+	if #list == 0 then line:fade(0, 0.25) end -- 話の途中で離れた時、出ていた行を残さない
 	local function hold(sec: number)
 		local t = 0
 		while t < sec and not skip and sayId == id do t += task.wait() end
@@ -320,6 +321,13 @@ function Hud.look(s: string?, word: string?)
 	capF.Size = UDim2.fromOffset(capT.w + px(40), px(32))
 	capF.Position = UDim2.new(0.5, math.min(0, px(80) - px(8) - math.floor((capT.w + px(40)) / 2)), 0, -px(6)) -- 長い言葉でも画面の外へ出さない
 	talkGlow.ImageTransparency = 0.45 + 0.25 * math.sin(os.clock() * 4)
+end
+-- 右下の大きなボタンと、その見出しに重なる所か。重なる名札は、しまう
+function Hud.under(p: Vector3): boolean
+	local cam = workspace.CurrentCamera
+	if not talkB.Visible or not cam then return false end
+	local v = cam:WorldToViewportPoint(p)
+	return v.Z > 0 and v.X > cam.ViewportSize.X - px(300) and v.Y > cam.ViewportSize.Y - px(260)
 end
 -- 選ぶ画面。list: { 文字, 選んだ時 }。大きな画面では数字キーでも選べる
 local menuF = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 })

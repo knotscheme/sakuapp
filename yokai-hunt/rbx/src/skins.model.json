@@ -502,9 +502,9 @@
    "name": "shiro",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://118059455154581",
-    "NormalMap": "rbxassetid://79484637379025",
-    "RoughnessMap": "rbxassetid://112874261632747"
+    "ColorMap": "rbxassetid://115931079727586",
+    "NormalMap": "rbxassetid://130182824772798",
+    "RoughnessMap": "rbxassetid://100572547936778"
    }
   },
   {

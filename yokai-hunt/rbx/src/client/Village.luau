@@ -63,6 +63,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Fx.sound("forest", nil, 0.18, 1, true)
 	-- 篝火・釜の湯気・遠い稽古の音
 	local torch: { any } = {}
+	local lamps: { any } = {} -- 提灯の部品。カメラのすぐ前に来た物だけ透かす
+	for _, q in workspace:WaitForChild("Map"):GetDescendants() do if q.Name == "LampGlow" or q.Name == "LampPlank" then table.insert(lamps, q) end end
 	for i, f in V.fires do
 		local p = Fx.spot(at(f[1], f[2], f[3]))
 		local e = Instance.new("ParticleEmitter")
@@ -490,7 +492,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local was = f.p.time
 			f.p:update(dt, CFrame.new(f.pos) * CFrame.Angles(0, f.yaw, 0))
 			if f.p.name == "talk" and f.p.time > f.p.clip.len - 0.4 and talking == n then f.p:play("idle", { fade = 0.4 }) end
-			f.flag.set(far < 9 and talking ~= n and NAME[n] or nil)
+			f.flag.set(far < 9 and talking ~= n and not Hud.under(f.flag.part.Position) and NAME[n] or nil)
 			if n == "rokurota" then
 				local w = f.p:at("HandR") * CFrame.new(0, -0.075 * M, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
 				for _, o in hammer do o[1].CFrame = w * o[2]; o[1].Transparency = f.p.name == "work" and 0 or 1 end
@@ -505,6 +507,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 					end
 				end
 			end
+		end
+		-- 目の前に来た提灯は透かす。視界をふさがない
+		for _, l in lamps do
+			local d = cam and (l.Position - cam.CFrame.Position).Magnitude / M or 99
+			l.LocalTransparencyModifier = math.clamp((5.2 - d) / 2.4, 0, 0.88)
 		end
 		fireL.Brightness = 2.2 + 0.6 * math.noise(os.clock() * 5, 1) + 0.4 * math.noise(os.clock() * 13, 2)
 		for i, g in torch do g.Brightness = 1.1 + 0.5 * math.noise(os.clock() * 4.5, i * 7) + 0.35 * math.noise(os.clock() * 11, i * 3) end

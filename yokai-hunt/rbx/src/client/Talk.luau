@@ -7,7 +7,7 @@ local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local Net = RS:WaitForChild("Net")
 local Act, FxR, me = Net:WaitForChild("Act"), Net:WaitForChild("Fx"), Players.LocalPlayer
-local Talk = { heard = {} :: { (number, string) -> () } }
+local Talk = { heard = {} :: { (number, string) -> () }, tab = nil :: any }
 local channel: any = nil
 pcall(function() (Chat :: any).BubbleChatConfiguration.Enabled = false end) -- 吹き出しは、こちらの墨の物にそろえる
 
@@ -23,19 +23,61 @@ end
 ---------------------------------------------------------------- 頭の上の吹き出し
 local up: { [number]: any } = {}
 local seen: { [string]: number } = {}
+-- ほかの人の札の置き場所。自分の体・右下のボタンと重ならない側を、画面の座標で選ぶ
+local LEFT: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+function Talk.aside()
+	local cam = workspace.CurrentCamera
+	local r0 = me.Character and me.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not cam then return end
+	local view = cam.ViewportSize
+	local function span(r: BasePart): (number, number, number) -- 画面での真ん中と、体の幅の半分
+		local v = cam:WorldToViewportPoint(r.Position)
+		return v.X, v.Z > 0 and view.Y / (2 * math.tan(math.rad(cam.FieldOfView) / 2)) / v.Z * 1.7 or 0, v.Z
+	end
+	for id, g in up do
+		local r = g:GetAttribute("Far") and g.Adornee
+		if not r or not r.Parent then continue end
+		local x, w, z = span(r)
+		if z <= 0 then continue end
+		local W = g.Size.X.Offset
+		local function cost(c: number): number
+			local e = 0
+			if r0 then local a, b = span(r0); e += math.max(0, b + W / 2 + 6 - math.abs(c - a)) * 3 end
+			e += math.max(0, W / 2 + 8 - c) * 4 + math.max(0, c + W / 2 + 8 - view.X) * 4
+			if Hud.touch then e += math.max(0, c + W / 2 - (view.X - 250)) end
+			return e
+		end
+		local gap = w + W / 2 + 4
+		local a, b = cost(x + gap), cost(x - gap)
+		local left = LEFT[g]
+		if left == nil or math.abs(a - b) > 24 then left = b < a - 1 end -- 左右へ、ちらちら動かさない
+		LEFT[g] = left
+		local c = x + (left and -gap or gap)
+		if r0 then -- どちらでも掛かるなら、自分の体の外まで押し出す
+			local a0, b0 = span(r0)
+			local need = b0 + W / 2 + 6
+			if math.abs(c - a0) < need then c = a0 + (c < a0 and -need or need) end
+		end
+		g.SizeOffset = Vector2.new((math.clamp(c, W / 2 + 8, view.X - W / 2 - 8) - x) / W, 0)
+	end
+end
 local function bubble(p: Player, s: string)
 	local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not r then return end
 	if up[p.UserId] then up[p.UserId]:Destroy() end
 	local n = Words.stamp(s)
-	-- 頭の上は、名前や行き先と重なって読みづらい。体の右どなり、肩の高さに一枚だけ出す
-	local W, H = 56, 118
-	local g = make("BillboardGui", { Name = "Say", Size = UDim2.fromOffset(px(W), px(H)), StudsOffset = Vector3.new(1.9, 0.3, 0), SizeOffset = Vector2.new(0.5, 0), LightInfluence = 0, AlwaysOnTop = true, MaxDistance = 400, ResetOnSpawn = false, Adornee = r }, me:WaitForChild("PlayerGui"))
+	-- 頭の上は、名前や行き先と重なって読みづらい。体の横、肩の高さに一枚だけ出す。
+	-- ほかの人の札は少し小さく、自分から遠い側へ。自分の体に掛かる時は、画面の端の方へ逃がす（Talk.step）
+	local mine = p == me
+	local W, H = mine and 56 or 46, mine and 118 or 97
+	local g = make("BillboardGui", { Name = "Say", Size = UDim2.fromOffset(px(W), px(H)), StudsOffset = Vector3.new(mine and 1.9 or 0, 0.3, 0), SizeOffset = Vector2.new(mine and 0.5 or 0, 0), LightInfluence = 0, AlwaysOnTop = true, MaxDistance = 400, ResetOnSpawn = false, Adornee = r }, me:WaitForChild("PlayerGui"))
 	up[p.UserId] = g
+	g:SetAttribute("Far", not mine)
+	if not mine then Talk.aside() end
 	local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, g)
 	local z = make("UIScale", { Scale = 0.8 }, c)
 	local put = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 2 }
-	if n then Ink.fuda(n, 112, put, c) else Ink.word(s, 112, put, c) end
+	if n then Ink.fuda(n, H - 6, put, c) else Ink.word(s, H - 6, put, c) end
 	Tween:Create(c, TweenInfo.new(0.12), { GroupTransparency = 0 }):Play()
 	Tween:Create(z, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(n and 3.4 or 3.2 + (utf8.len(s) or 0) * 0.06, function()
@@ -98,6 +140,7 @@ function Talk.key(k: any): boolean local i = DIGIT[k]; if not i then return fals
 
 ---------------------------------------------------------------- 指：「声」を押すと、四つが開く
 local fan, btn: any, chips: { any } = nil :: any, nil, {}
+local townTab: any = nil
 if Hud.touch then
 	btn = make("TextButton", { Name = "Koe", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -212, 1, -196), Size = UDim2.fromOffset(46, 46), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 	pic("disc", { Size = UDim2.fromScale(1, 1), ImageColor3 = Ink.INK, ImageTransparency = 0.35, ZIndex = 1 }, btn)
@@ -105,7 +148,7 @@ if Hud.touch then
 	Ink.text({ ruby = false, size = 19, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 3 }, btn):set("声")
 	fan = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -244, 1, -196), Size = UDim2.fromOffset(4 * 50, 104), BackgroundTransparency = 1, Visible = false, ZIndex = 5 })
 	local opened = 0
-	btn.Activated:Connect(function()
+	local function open()
 		fan.Visible = not fan.Visible
 		if not fan.Visible then return end
 		opened += 1
@@ -123,12 +166,21 @@ if Hud.touch then
 			chips[i] = o
 		end
 		task.delay(5, function() if opened == my then fan.Visible = false end end)
-	end)
+	end
+	btn.Activated:Connect(open)
+	-- 里では斬るボタンが無いので、右上の札（書き物・身支度・設定）の下にそろえる
+	townTab = Ink.tab("声", open)
+	Talk.tab = townTab
+	townTab.Position = UDim2.new(1, -px(10), 0, px(130))
 end
 -- 毎コマ：話し相手がいる時だけ出す
 function Talk.step(on: boolean)
+	if next(up) then Talk.aside() end
 	if not btn then return end
-	btn.Visible = on and #Players:GetPlayers() > 1
-	if not btn.Visible then fan.Visible = false end
+	local show, town = on and #Players:GetPlayers() > 1, Hud.inTown == true
+	btn.Visible, townTab.Visible = show and not town, show and town and not Hud.hush
+	fan.AnchorPoint = town and Vector2.new(1, 0) or Vector2.new(1, 0.5)
+	fan.Position = town and UDim2.new(1, -px(130), 0, px(96)) or UDim2.new(1, -244, 1, -196)
+	if not show then fan.Visible = false end
 end
 return Talk

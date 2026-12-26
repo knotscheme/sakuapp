@@ -99,7 +99,7 @@ local function dress(got: any, kits: { string }, mesh: any, town: boolean): { [s
 				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
 				if n and mesh[n] then
 					skin(p, mesh[n][1])
-					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(240, 126, 58) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
+					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(212, 100, 42) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
