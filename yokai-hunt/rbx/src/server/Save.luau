@@ -6,14 +6,15 @@ local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
 local Letters = require(game:GetService("ReplicatedStorage").Shared.Letters)
 local Outfit = require(game:GetService("ReplicatedStorage").Shared.Outfit)
 local Market = game:GetService("MarketplaceService")
+local Codes = require(script.Parent.Codes)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
-type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean }, read: { [string]: boolean } }
-local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {} } end
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, read: { [string]: boolean } }
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, pass: { [string]: boolean }?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
-	for _, k in { "seen", "charm", "won", "read" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
+	for _, k in { "seen", "charm", "won", "read", "code" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
 	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
 	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
 	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
@@ -25,7 +26,7 @@ pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magag
 function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
-	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.pass ~= nil and b.pass[id] == true)
+	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.pass ~= nil and b.pass[id] == true)
 end
 local function passes(p: Player): { [string]: boolean }
 	local t = {}
@@ -196,6 +197,17 @@ function Save.swap(a: Player, b: Player, x: { [string]: number }, y: { [string]:
 	end
 	task.spawn(Save.flush, a); task.spawn(Save.flush, b) -- 片方だけが残らないように、すぐ書く
 	return true
+end
+-- コードを使う。返す物は、画面に出す言葉
+function Save.code(p: Player, s: string): (string, boolean)
+	local b = books[p]
+	if not b or not b.ok then return "いまは使えない。少し待ってから、もう一度", false end
+	local c = Codes.find(s)
+	if not c then return "そのコードは使えない", false end
+	if b.d.code[c.id] then return "そのコードは、もう使ってある", true end
+	add(p, { code = { [c.id] = true } })
+	task.spawn(Save.flush, p)
+	return c.say, true
 end
 -- 設定：合いの手の四つと、視点の速さ、音の大きさ
 function Save.option(p: Player, k: string, v: string)

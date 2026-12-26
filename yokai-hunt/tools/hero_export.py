@@ -5,12 +5,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import cv2, body_base as B
 A = np.array; WORK = os.environ['WORK']; H = SK_H = 1.70/905; OUT = f'{ROOT}/art/rbx'; name = sys.argv[1] if len(sys.argv) > 1 else 'hero'; src = sys.argv[2] if len(sys.argv) > 2 else 'nanashi'
-k = np.load(f'{WORK}/{src}_parts.npz'); r = np.load(f'{WORK}/{src}_rig.npz'); V, F, N, uv, W, names = k['V'], k['F'], k['N'], k['uv'], r['W'], [str(x) for x in r['names']]; pn = [str(x) for x in k['names']]; tex = [str(x) for x in k['tex']]
+k = np.load(f'{WORK}/{src}_parts.npz'); r = np.load(f'{WORK}/{src}_rig.npz'); V, F, N, uv, W, names = (r if 'V' in r else k)['V'], k['F'], (r if 'N' in r else k)['N'], k['uv'], r['W'], [str(x) for x in r['names']]; pn = [str(x) for x in k['names']]; tex = [str(x) for x in k['tex']]
 HB = {'Thumb': 5, 'Index': 4}; G = json.load(open(f'{ROOT}/art/base/grips.json')); H5 = B.rig()[5]; sk = B.Skin(V, W, H5, G)
 PAR = {**{f'{n}1{q}': 'Hand'+q for n in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for q in 'LR'}, **{f'{n}{i}{q}': f'{n}{i-1}{q}' for n in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for i in (2, 3) for q in 'LR'}, **{f'{a}{q}': b+(q if b not in ('Chest', 'Hips') else '') for a, b in (('Sh', 'Chest'), ('Hip', 'Hips'), ('Knee', 'Thigh'), ('Wrist', 'Forearm'), ('Hiza', 'Shin')) for q in 'LR'}}
 if src == 'kyubi':
     import kyubi_rig
     TB = kyubi_rig.table(r); PAR.update({n: t[0] for n, t in TB.items()}); B.J.update({n: A(t[1], float) for n, t in TB.items()})
+for n in ('HandL', 'HandR', 'Index3L', 'Index3R', 'FootL', 'FootR'):      # 腕を開いた形のまま書き出すと、手が伸びて崩れる。骨から離れていたら止める
+    m = W[:, names.index(n)] > .6; d = np.linalg.norm(V[m]-sk.rest(n), axis=1).max()*H; assert d < (.25 if 'Foot' in n else .13), (n, '骨から離れている', round(float(d), 3))
 new = [n for n in names if n in PAR]; base = f'{OUT}/../src/hero_blade.glb'      # 刀と鞘だけの控え
 if not os.path.exists(base): import shutil; shutil.copy(f'{OUT}/hero.glb', base)
 reset(); bpy.ops.import_scene.gltf(filepath=base); arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]

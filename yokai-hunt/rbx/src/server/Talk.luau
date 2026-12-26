@@ -6,6 +6,7 @@ local Words = require(Shared.Words)
 local Save = require(script.Parent.Save)
 local EVERY = 10 -- 決まった言葉を、だれにでも送れる間隔
 return function(Act: RemoteEvent, Fx: RemoteEvent)
+	local tries: { [Player]: { at: number, n: number } } = {}
 	local last: { [Player]: number }, set: { [Player]: number } = {}, {}
 	Act.OnServerEvent:Connect(function(p, name, a, b)
 		local now = os.clock()
@@ -19,7 +20,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent)
 			if now - (set[p] or -99) < 0.08 then return end
 			set[p] = now
 			Save.option(p, a, b)
+		elseif name == "code" and typeof(a) == "string" and #a <= 40 then
+			local t = tries[p] or { at = -99, n = 0 }
+			tries[p] = t
+			if now - t.at < (t.n >= 5 and 30 or 1) then Fx:FireClient(p, "code", t.n >= 5 and "続けて間違えたので、少し待ってから" or "少し待ってから、もう一度") return end
+			local s, good = Save.code(p, a)
+			t.at, t.n = now, good and 0 or t.n + 1
+			Fx:FireClient(p, "code", s, good)
 		end
 	end)
-	game:GetService("Players").PlayerRemoving:Connect(function(p) last[p], set[p] = nil, nil end)
+	game:GetService("Players").PlayerRemoving:Connect(function(p) last[p], set[p], tries[p] = nil, nil, nil end)
 end

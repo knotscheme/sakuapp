@@ -378,7 +378,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); key("Q"); tick(0.4); key(process.env.N == "2" and "One" or "Two"); tick(0.3); if process.env.N == "3" then player:SetAttribute("Back", 3); Hud.menu(nil); key("Q"); tick(0.3) end end
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
-		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); env.require(clientDir.Option).open(true) end
+		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
@@ -434,6 +434,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	from2("trade", "ok", true); ok("両方の承諾で入れ替わる", not Hud.deal and mat(player, "kami") == k0 - 3 and mat(player, "tsume") == t0 + 3 and mat(p2, "kami") == k2 + 3 and mat(p2, "tsume") == 0, mat(player, "tsume"))
 	tick(4); from2("trade", "ask", 11); key("Two"); tick(0.3); ok("断れる", not Hud.deal and not Hud.choosing())
 	-- 合いの手の登録
+	do -- コードと着せ替え
+		local Codes, Sv = env.require(serverDir.Codes), env.require(serverDir.Save)
+		ok("混ぜ方が標準の SHA-256 と同じ", (string.gsub(Codes.sha("abc"), ".", function(c) return string.format("%02x", string.byte(c)) end)) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+		ok("買っていない衣は着られない", (function() Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(0.5); return (player:GetAttribute("Skin") or "") == "" end)())
+		Act.OnServerEvent.fire(player, "code", "WRONG-CODE-1"); tick(1.5); ok("違うコードでは開かない", player:GetAttribute("Skins") == "")
+		local h = next(Codes.of); local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
+		Act.OnServerEvent.fire(player, "code", "TEST"); tick(1.5); Codes.find = real
+		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "kyubi", player:GetAttribute("Skins"))
+		Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(1); ok("九尾に着替えられる", player:GetAttribute("Skin") == "kyubi")
+		Act.OnServerEvent.fire(player, "equip", "skin", ""); tick(1); ok("元の衣へ戻せる", player:GetAttribute("Skin") == "")
+	end
 	heard = {}; Act.OnServerEvent.fire(player, "option", "s1", "こっちこっち"); tick(0.2); Act.OnServerEvent.fire(player, "option", "s2", string.rep("長", 17)); tick(0.2)
 	ok("言葉を登録できる。長すぎる物は断る", Talk.slots()[1] == "こっちこっち" and Talk.slots()[2] == "#6"); tick(8)
 	key("One"); tick(0.4); key("Two"); tick(1.6); key("Two"); tick(0.5); ok("数字キーで、すぐに出る", table.concat(heard, " ") == "11こっちこっち 11#6", table.concat(heard, " "))

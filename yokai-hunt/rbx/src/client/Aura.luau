@@ -10,7 +10,7 @@ Aura.__index = Aura
 local HOT, DEEP = Color3.fromRGB(150, 236, 240), Color3.fromRGB(70, 150, 214)
 local id = function(n: string): string return "rbxassetid://" .. tostring(img[n] or 0) end
 -- 尾の開く向き（真上から左右へ、度）と長さ
-local FAN = { { 0, 1.0 }, { 27, 1.02 }, { -27, 1.02 }, { 54, 1.05 }, { -54, 1.05 }, { 82, 1.05 }, { -82, 1.05 }, { 109, 0.94 }, { -109, 0.94 } }
+local FAN = { { 0, 1.0 }, { 30, 1.04 }, { -30, 1.04 }, { 58, 1.08 }, { -58, 1.08 }, { 86, 1.06 }, { -86, 1.06 }, { 116, 0.92 }, { -116, 0.92 } }
 local LEN = 1.24 * M
 local STILL = { idle = true, walk = true, run = true, sit = true }
 local function unit(v: Vector3, or_: Vector3): Vector3 return v.Magnitude > 1e-4 and v.Unit or or_ end
@@ -24,7 +24,7 @@ function Aura.new(p: any, skin: string): any
 	for i, f in FAN do
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Parent, a1.Parent = host, host
-		local q: any = { a0 = a0, a1 = a1, ang = math.rad(f[1]), len = f[2] * LEN, side = f[1] == 0 and 1 or math.sign(f[1]), seed = i * 1.7 }
+		local q: any = { a0 = a0, a1 = a1, ang = math.rad(f[1]), len = f[2] * LEN, side = f[1] == 0 and 0.35 or math.sign(f[1]), seed = i * 1.7 }
 		local function beam(tex: string, w0: number, w1: number, light: number, z: number): Beam
 			local b = Instance.new("Beam")
 			b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = id(tex), Enum.TextureMode.Stretch, 1, 0
@@ -33,7 +33,7 @@ function Aura.new(p: any, skin: string): any
 			b.Parent = host
 			return b
 		end
-		q.glow, q.fur = beam("fx_tailglow", 0.46, 0.34, 1, -0.05), beam("fx_tail", 0.42, 0.29, 0.25, 0)
+		q.glow, q.fur = beam("fx_tailglow", 0.36, 0.26, 1, -0.05), beam("fx_tail", 0.33, 0.21, 0.25, 0)
 		q.fur.Brightness, q.glow.Brightness = 1.25, 1.4
 		self.tails[i] = q
 	end
@@ -97,14 +97,14 @@ function Aura.step(self: any, dt: number, root: CFrame)
 		q.glow.Enabled, q.fur.Enabled = on and rich, on
 		if not on then continue end
 		-- ゆっくりした大きなうねりと、先だけの細かい揺れ
-		local sway = math.sin(t * 1.15 + q.seed) * 0.15 + math.sin(t * 0.63 + q.seed * 2.3) * 0.10
+		local sway = math.sin(t * 1.15 + q.seed) * 0.085 + math.sin(t * 0.63 + q.seed * 2.3) * 0.05
 		local a = q.ang * (1 - 0.42 * self.fold) + sway
 		local fan = right * math.sin(a) + up * math.cos(a)
 		local bow = back * (0.34 + 0.12 * math.sin(t * 0.9 + q.seed * 1.4))
 		local d = unit(unit(fan + bow, up):Lerp(back * 0.9 + up * (0.12 + 0.30 * math.cos(q.ang)) + right * math.sin(q.ang) * 0.45, self.fold * 0.85), up)
 		local len = q.len * self.k * (1 + 0.04 * math.sin(t * 1.7 + q.seed))
 		local side = unit(right * math.cos(a) - up * math.sin(a), right) * q.side -- 尾の反る向き
-		local goal = base + d * len - side * len * (0.10 + 0.13 * math.sin(t * 1.4 + q.seed * 1.9))
+		local goal = base + d * len - side * len * (0.10 + 0.09 * math.sin(t * 1.4 + q.seed * 1.9))
 		if jump or not q.x then q.x, q.m, q.v, q.w = goal, base + d * len * 0.5, Vector3.zero, Vector3.zero end
 		-- 中ほどはすぐ、先は遅れて付いてくる
 		q.w = (q.w + ((base + d * len * 0.5) - q.m) * 95 * dt) * math.exp(-dt * 11); q.m += q.w * dt
@@ -116,13 +116,13 @@ function Aura.step(self: any, dt: number, root: CFrame)
 		if q.x.Y < floor then q.x = Vector3.new(q.x.X, floor, q.x.Z) end
 		local reach = (q.x - base).Magnitude
 		local t0 = unit((q.m - base).Unit + side * (0.62 + 0.18 * math.sin(t * 1.2 + q.seed)) + back * 0.25, d)
-		local curl = math.sin(t * 2.1 + q.seed * 2.7) * 0.40 + math.sin(t * 3.7 + q.seed) * 0.14
+		local curl = math.sin(t * 2.1 + q.seed * 2.7) * 0.34 + math.sin(t * 3.7 + q.seed) * 0.14
 		local t1 = unit((q.x - q.m).Unit * 0.55 - side * (0.95 + curl) + up * 0.12, d)
 		q.a0.WorldCFrame = CFrame.lookAt(base, base + t0) * CFrame.Angles(0, math.pi / 2, 0)
 		q.a1.WorldCFrame = CFrame.lookAt(q.x, q.x + t1) * CFrame.Angles(0, math.pi / 2, 0)
 		for _, b in { q.glow, q.fur } do b.CurveSize0, b.CurveSize1 = reach * 0.46, reach * 0.42 end
 		local w = q.len * (0.55 + 0.45 * self.k)
-		q.fur.Width0, q.fur.Width1, q.glow.Width0, q.glow.Width1 = w * 0.42, w * 0.29, w * 0.46, w * 0.34
+		q.fur.Width0, q.fur.Width1, q.glow.Width0, q.glow.Width1 = w * 0.33, w * 0.21, w * 0.36, w * 0.26
 		local pulse = 0.05 * math.sin(t * 2.3 + q.seed)
 		if math.abs((q.see or 9) - see) > 0.01 or rich then q.see = see; q.fur.Transparency, q.glow.Transparency = NumberSequence.new(0.06 + 0.50 * see), NumberSequence.new(math.clamp(0.50 + 0.38 * see + pulse, 0, 1)) end
 	end

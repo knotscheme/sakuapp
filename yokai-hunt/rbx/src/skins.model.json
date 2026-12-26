@@ -410,6 +410,24 @@
    }
   },
   {
+   "name": "kyubi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127743368509824",
+    "NormalMap": "rbxassetid://115705042911688",
+    "RoughnessMap": "rbxassetid://122002273213065"
+   }
+  },
+  {
+   "name": "kyubi_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://95558232988261",
+    "NormalMap": "rbxassetid://136709453958819",
+    "RoughnessMap": "rbxassetid://134451278981859"
+   }
+  },
+  {
    "name": "leaves",
    "className": "SurfaceAppearance",
    "properties": {

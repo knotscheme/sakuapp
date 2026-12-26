@@ -51,6 +51,7 @@ local function dress()
 	cur.p = Puppet.new("hero", nil, cur.id ~= "" and cur.id or nil)
 	local b = me:GetAttribute("Blade") or "mumei"
 	cur.p:wield(b)
+	for _, l in cur.lights do (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id ~= "" and 0.42 or 1) end -- 白い衣は、強い灯で模様が飛ぶ
 	cur.p:play(cur.out and Style[b].guard or "idle", { fade = 0, restart = true })
 end
 function Wardrobe.step(n: number)
@@ -81,6 +82,7 @@ function Wardrobe.close()
 	c.p:destroy()
 	for _, l in c.lights do l:Destroy() end
 	gui.Enabled, Hud.gui.Enabled, Trial.on = false, true, false
+	Hud.film(false)
 	c.done()
 end
 function Wardrobe.open(done: () -> ())
@@ -91,10 +93,12 @@ function Wardrobe.open(done: () -> ())
 		local s = Fx.spot(base * (Vector3.new(l[1], l[2], -l[3]) * M))
 		local g = Instance.new("PointLight")
 		g.Color, g.Brightness, g.Range, g.Shadows, g.Parent = l[4], l[5], l[6], false, s
+		s:SetAttribute("B", l[5])
 		table.insert(cur.lights, s)
 	end
 	Trial.on = true
 	Hud.gui.Enabled, gui.Enabled = false, true
+	Hud.film(true)
 	sword.t:set("刀を抜く")
 	Fx.sound("rustle", nil, 0.7)
 	dress(); face()
@@ -127,11 +131,11 @@ Run:BindToRenderStep("Wardrobe", Enum.RenderPriority.Camera.Value + 6, function(
 	cur.idle += dt
 	if not hold then cur.v += ((cur.idle > 2.5 and 0.35 or 0) - cur.v) * math.min(1, dt * 3); cur.yaw += cur.v * dt end -- 手を離して少し経つと、ゆっくり回る
 	if cur.next and cur.p:done() then cur.p:play(cur.next, { fade = 0.25 }); cur.next = nil end
-	-- 床ごと回すと布が振り回されるので、体の向きだけを回す
-	cur.p:update(dt, cur.base * CFrame.Angles(0, math.pi + cur.yaw, 0))
+	-- カメラを先に決める。後だと、尾や狐火が「遠くにいる」と見て消える。床ごと回すと布が振り回されるので、体の向きだけを回す
 	local far = cur.base * (Vector3.new(0.35, 1.15, -4.1) * M)
 	local cam = workspace.CurrentCamera
 	cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 36
 	cam.CFrame = CFrame.lookAt(far, cur.base * (Vector3.new(0, 0.93, 0) * M))
+	cur.p:update(dt, cur.base * CFrame.Angles(0, math.pi + cur.yaw, 0))
 end)
 return Wardrobe
