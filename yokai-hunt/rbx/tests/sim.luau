@@ -315,7 +315,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
-		shots.kit = function() rich(); G.open("kit"); local b, c = process.env.BLADE, process.env.N; if b and b ~= "" then player:SetAttribute("Gear", `\{"mumei":2,"{b}":1}`); player:SetAttribute("Blade", b) end; if c and c ~= "" then player:SetAttribute("Charms", c); player:SetAttribute("Charm", c) end; tick(0.3) end
+		shots.kit = function() rich(); G.open("kit"); if process.env.SKIN then player:SetAttribute("Skin", process.env.SKIN) end; local b, c = process.env.BLADE, process.env.N; if b and b ~= "" then player:SetAttribute("Gear", `\{"mumei":2,"{b}":1}`); player:SetAttribute("Blade", b) end; if c and c ~= "" then player:SetAttribute("Charms", c); player:SetAttribute("Charm", c) end; tick(0.3) end
 		shots.result = function()
 			local X = env.require(clientDir.Result); local party = process.env.N == "2"
 			X.open({ sec = 107, list = party and { { id = 11, name = "bot", parry = 9, hurt = 3, fell = 0, rank = "秀" }, { id = 2, name = "Taro_2010", parry = 4, hurt = 8, rank = "良" }, { id = 3, name = "さくら", parry = 12, hurt = 1, rank = "極" } } or { { id = 11, name = "bot", parry = 9, hurt = 1, fell = 0, rank = "極" } } }, party and { kami = 9, tsume = 5, hone = 2, abura = 1, ke = 2, kama = 1, byo = 3, nuno = 2, tsuno = 2, tama = 9 } or { byo = 3, nuno = 2, tsuno = 1, tama = 5 })
@@ -399,6 +399,14 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
+	do -- 反物屋：二章を終えると店が出て、着せ替えが開く
+		local Wd, old = env.require(clientDir.Wardrobe), player:GetAttribute("Cleared")
+		go(0, 9, 1); go(-3.4, 19.4, 0.6); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
+		player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); local seen = looked ~= nil and string.find(looked, "着物") ~= nil
+		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.close(); tick(1.5)
+		ok("反物屋で、着物を見られる", seen and open and Wd.now() == nil and (won ~= nil or not early), `{seen} {open} {early} {looked}`)
+		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
+	end
 	tick(16)
 	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
 	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Four"); ok("やめられる", not Hud.choosing() and #trips == 0)

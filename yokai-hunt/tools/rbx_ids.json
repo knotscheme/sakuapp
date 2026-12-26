@@ -1580,8 +1580,8 @@
 "id": 106625893742249
 },
 "stage4.glb": {
-"h": "3a74183da5cec4cf",
-"id": 104580715070004
+"h": "3ad389e438f945b3",
+"id": 112734688435476
 },
 "stone_color.jpg": {
 "h": "5233c1f51d15880e",
@@ -2068,44 +2068,92 @@
 "id": 105688348450809
 },
 "ui/hero_honeshigure.png": {
-"h": "e891d0a77cc96557",
-"id": 95845449335596
+"h": "a6080a8d0cb2cc65",
+"id": 139498489822638
+},
+"ui/hero_honeshigure_kyubi.png": {
+"h": "b2576421228a7ea7",
+"id": 138143110768711
+},
+"ui/hero_kyubi.png": {
+"h": "4d7a75509c60d83e",
+"id": 116935136489083
+},
+"ui/hero_kyubi_kyubi.png": {
+"h": "94ac39ffeb6eba6a",
+"id": 94764053216830
 },
 "ui/hero_mizukagami.png": {
-"h": "f2cdc31a006bf0d0",
-"id": 113303455178526
+"h": "8c8e083faba0a3dc",
+"id": 86502700819024
+},
+"ui/hero_mizukagami_kyubi.png": {
+"h": "1a7f24ee6eab2895",
+"id": 127503542213097
 },
 "ui/hero_mumei.png": {
-"h": "bc044902f8c9db10",
-"id": 89913543048197
+"h": "84f650bef81f2f98",
+"id": 108933843726213
+},
+"ui/hero_mumei_kyubi.png": {
+"h": "0c05aaf2fc8a303a",
+"id": 106099246953588
 },
 "ui/hero_nureba.png": {
-"h": "e2acf05a4544cc28",
-"id": 124519434538684
+"h": "3ab67ed8f9b10c29",
+"id": 109392008916412
+},
+"ui/hero_nureba_kyubi.png": {
+"h": "42b9d7b58e727969",
+"id": 113457881970201
 },
 "ui/hero_shiranagashi.png": {
-"h": "00473d540e561bee",
-"id": 92739176845801
+"h": "8b56c1e3d88e6153",
+"id": 84856823462347
+},
+"ui/hero_shiranagashi_kyubi.png": {
+"h": "2bef28aa7a0b5703",
+"id": 99816573187226
 },
 "ui/hero_tsujikaze.png": {
-"h": "fe965c0c4670d4a8",
-"id": 102302415654922
+"h": "409bee8e68a477db",
+"id": 97034044764931
+},
+"ui/hero_tsujikaze_kyubi.png": {
+"h": "7b6637dad9942cf7",
+"id": 82494260815214
 },
 "ui/hero_uemura.png": {
-"h": "3e9a1d0c1d73c0e5",
-"id": 78313978608929
+"h": "ba52788a7c697373",
+"id": 115528563300130
+},
+"ui/hero_uemura_kyubi.png": {
+"h": "cd737c60f9c702b7",
+"id": 122302099658107
 },
 "ui/hero_yakusoku.png": {
-"h": "b53a05727495fdaf",
-"id": 99720207187980
+"h": "284bdaa0da215fbc",
+"id": 87364388130593
+},
+"ui/hero_yakusoku_kyubi.png": {
+"h": "9039ab515fad0bef",
+"id": 111479538521043
 },
 "ui/hero_yamaoroshi.png": {
-"h": "00704c6157f5277b",
-"id": 125060824203118
+"h": "41b0b200a214c49d",
+"id": 110499879084729
+},
+"ui/hero_yamaoroshi_kyubi.png": {
+"h": "27bcfc8764505ce6",
+"id": 89877536431753
 },
 "ui/hero_yonaki.png": {
-"h": "a8a03129099f7f7b",
-"id": 121663674642265
+"h": "6d94890d6b7d4279",
+"id": 101179898937962
+},
+"ui/hero_yonaki_kyubi.png": {
+"h": "cb2e8e81ae65bba2",
+"id": 71281582375658
 },
 "ui/items.png": {
 "h": "b279f8d79a8ab14c",

@@ -3,7 +3,7 @@ import os, cv2, numpy as np
 from scipy import ndimage as ndi
 import wings
 A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); ROOT = wings.ROOT
-RIG2 = ('karasu', 'mokugyo', 'datara', 'tengu'); EXTRA = dict(karasu='wing', tengu='wing', datara='hammer')      # 二枚目の絵
+RIG2 = ('karasu', 'mokugyo', 'datara', 'tengu'); EXTRA = dict(kitsune='tailfox', karasu='wing', tengu='wing', datara='hammer')      # 二枚目の絵
 FAN = (-232., -92., 350.); HAM = (-298., -2., 332.)
 
 
@@ -117,6 +117,7 @@ def extra(n):
     """[(部品名, 頂点px, 面, 絵の座標, {骨: 重み})]"""
     from ch2_shape import CH2
     o = []
+    if n == 'kitsune': import fox; return fox.extra()
     if 'wing' in CH2[n]:
         r, z = CH2[n]['wing']
         for k, s in LR: V, F, U, W = wings.wing(s, (s*r[0], r[1], r[2]), z); o.append(('Wing'+k, V, F, U, {b+k: W[:, i] for i, b in enumerate(wings.BN)}))

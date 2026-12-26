@@ -229,70 +229,154 @@
    "name": "hero_honeshigure",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://95845449335596"
+    "Texture": "rbxassetid://139498489822638"
+   }
+  },
+  {
+   "name": "hero_honeshigure_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138143110768711"
+   }
+  },
+  {
+   "name": "hero_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116935136489083"
+   }
+  },
+  {
+   "name": "hero_kyubi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94764053216830"
    }
   },
   {
    "name": "hero_mizukagami",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://113303455178526"
+    "Texture": "rbxassetid://86502700819024"
+   }
+  },
+  {
+   "name": "hero_mizukagami_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127503542213097"
    }
   },
   {
    "name": "hero_mumei",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://89913543048197"
+    "Texture": "rbxassetid://108933843726213"
+   }
+  },
+  {
+   "name": "hero_mumei_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106099246953588"
    }
   },
   {
    "name": "hero_nureba",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://124519434538684"
+    "Texture": "rbxassetid://109392008916412"
+   }
+  },
+  {
+   "name": "hero_nureba_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113457881970201"
    }
   },
   {
    "name": "hero_shiranagashi",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://92739176845801"
+    "Texture": "rbxassetid://84856823462347"
+   }
+  },
+  {
+   "name": "hero_shiranagashi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99816573187226"
    }
   },
   {
    "name": "hero_tsujikaze",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://102302415654922"
+    "Texture": "rbxassetid://97034044764931"
+   }
+  },
+  {
+   "name": "hero_tsujikaze_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82494260815214"
    }
   },
   {
    "name": "hero_uemura",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://78313978608929"
+    "Texture": "rbxassetid://115528563300130"
+   }
+  },
+  {
+   "name": "hero_uemura_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122302099658107"
    }
   },
   {
    "name": "hero_yakusoku",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://99720207187980"
+    "Texture": "rbxassetid://87364388130593"
+   }
+  },
+  {
+   "name": "hero_yakusoku_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111479538521043"
    }
   },
   {
    "name": "hero_yamaoroshi",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://125060824203118"
+    "Texture": "rbxassetid://110499879084729"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89877536431753"
    }
   },
   {
    "name": "hero_yonaki",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://121663674642265"
+    "Texture": "rbxassetid://101179898937962"
+   }
+  },
+  {
+   "name": "hero_yonaki_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71281582375658"
    }
   },
   {
