@@ -195,8 +195,17 @@ RELAX = dict(Thumb=(0, 0, 8, 10, 0), Index=(-3, 8, 14, 7), Middle=(0, 14, 18, 10
 FLAT = {n: (0,)*(5 if n == 'Thumb' else 4) for n in ('Thumb',)+FN}
 
 
+def head(V):
+    """頭を設定画に合わせる：前後を詰め、顎の角を上げて細くし、顎の線をはっきりさせる"""
+    ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); V = V.copy(); x, y, z = V.T; k = ss(z, 750, 782)
+    y2 = -15+(y+15)*(1-.13*k); s = np.sign(x); ax = np.abs(x); f = ss(-y2, 14, 24)      # 耳より前
+    zj = np.interp(y2, [-72, -58, -40, -28, -18], [768, 770, 775, 780, 786]); d = zj-z      # 今の顎の線からの深さ
+    raise_ = np.interp(y2, [-70, -55, -38, -24], [1., 3.5, 8, 9])*f*ss(z, 756, 774)*(1-ss(z, 790, 818)); nar = .11*f*ss(z, 758, 776)*(1-ss(z, 786, 824))
+    under = 4.2*f*ss(d, 0, 7)*(1-ss(d, 12, 30))*ss(ax, 8, 22); V[:, 0] = s*np.maximum(ax*(1-nar)-under, 0); V[:, 1] = y2; V[:, 2] = z+raise_; return V
+
+
 def rig():
-    V, F, uv, UV, W0, n0, jf = fit(); W = weights(V, W0, n0, F); return V, F, uv, UV, W, Hand5(jf)
+    V, F, uv, UV, W0, n0, jf = fit(); V = head(V); W = weights(V, W0, n0, F); return V, F, uv, UV, W, Hand5(jf)
 
 
 class Skin:
