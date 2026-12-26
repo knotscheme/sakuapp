@@ -7,7 +7,7 @@ return function(X: any): any
 	local B: any = { far = {}, stuck = nil }
 	local open: { [number]: boolean } = {}
 	local function firm(x: number, y: number): boolean -- 四章の巣：葉の付いていない縦糸の上だけ
-		if y > -88.4 or y < -118 then return true end
+		if y > -89.6 or y < -118 then return true end
 		local w = pt.web
 		if (x - w[1]) ^ 2 + (y - w[2]) ^ 2 < 1.5 ^ 2 then return true end
 		for i = 1, 12 do
@@ -15,7 +15,8 @@ return function(X: any): any
 			if s[3] == 1 then
 				local dx, dy = s[1] - w[1], s[2] - w[2]; local l = math.sqrt(dx * dx + dy * dy)
 				local a = ((x - w[1]) * dx + (y - w[2]) * dy) / l
-				if a > 0 and math.abs((x - w[1]) * dy - (y - w[2]) * dx) / l < 0.5 then return true end
+				if a > 0 and math.abs((x - w[1]) * dy - (y - w[2]) * dx) / l < 0.7 then return true end
+				if (x - s[1]) ^ 2 + (y - s[2]) ^ 2 < 1.6 ^ 2 then return true end
 			end
 		end
 		return false
@@ -159,6 +160,7 @@ return function(X: any): any
 	function B.high(x: number, y: number): { number }?
 		B.x, B.y, B.near = x, y, true
 		if Stage.n == 2 then return use((x - pt.bangi1[1]) ^ 2 + (y - pt.bangi1[2]) ^ 2 < (x - pt.bangi2[1]) ^ 2 + (y - pt.bangi2[2]) ^ 2 and "bangi1" or "bangi2") end
+		if Stage.n == 4 then local c = y < 60 and 40 or 150; local r = y < 60 and 5.5 or 8; local k = math.atan2(y - c, x) + 0.7; return { math.cos(k) * r, c + math.sin(k) * r } end -- 足を止めず、回り込む
 		return use("pit_" .. ({ "yanagi", "hashi", "ido", "yashiro" })[get("Verse")])
 	end
 	return B

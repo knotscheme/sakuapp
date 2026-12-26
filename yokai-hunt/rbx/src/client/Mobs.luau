@@ -50,7 +50,7 @@ end
 
 local function add(o: Instance): any
 	local kind = o:GetAttribute("Kind") :: string
-	local m = { o = o, id = o:GetAttribute("Uid"), kind = kind, def = C.mobs[kind], p = Puppet.new(kind, C.mobs[kind].size), cf = CFrame.identity, slip = Vector3.zero, e = 0, freeze = 0, stamp = "", alive = true, cues = {}, born = os.clock(), hp = o:GetAttribute("Max") }
+	local m = { o = o, id = o:GetAttribute("Uid"), kind = kind, def = C.mobs[kind], p = Puppet.new(C.mobs[kind].like or kind, C.mobs[kind].size), cf = CFrame.identity, slip = Vector3.zero, e = 0, freeze = 0, stamp = "", alive = true, cues = {}, born = os.clock(), hp = o:GetAttribute("Max") }
 	local b = Instance.new("BillboardGui") -- 斬ると出る、細い体力
 	b.Size, b.StudsOffsetWorldSpace, b.AlwaysOnTop, b.Enabled, b.LightInfluence = UDim2.fromOffset(54, 5), Vector3.new(0, 0, 0), true, false, 0
 	local back, fill = Instance.new("Frame"), Instance.new("Frame")
@@ -98,7 +98,7 @@ local function read(m: any, now: number)
 	m.stamp = s
 	local old, p = m.plan, Http:JSONDecode(s :: string)
 	m.plan = p
-	m.root = Puppet.load(m.kind, p.clip)
+	m.root = Puppet.load(m.def.like or m.kind, p.clip)
 	if old then
 		local x, z = Rules.pose(p, now, m.root, M)
 		local v = Vector3.new(m.cf.X - x, 0, m.cf.Z - z)

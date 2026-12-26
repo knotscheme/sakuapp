@@ -619,14 +619,14 @@ while T < start + LIMIT do
 			if process.args[4] == "skip" and not skipped and T > start + 18 then skipped = true; RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("look", "skip") end
 			local m, md, plan_ = nil, 1e9, nil
 			for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then
-				local q = serde.decode("json", o:GetAttribute("Plan")); local mx, mz, _, me_ = Rules.pose(q, T, env.require(shared.Motion[o:GetAttribute("Kind")][q.clip]), C.M)
+				local q = serde.decode("json", o:GetAttribute("Plan")); local mx, mz, _, me_ = Rules.pose(q, T, env.require(shared.Motion[C.mobs[o:GetAttribute("Kind")].like or o:GetAttribute("Kind")][q.clip]), C.M)
 				if Rules.edge(Path, -mx / C.M, mz / C.M) > 1.5 and not q.wall and not o:GetAttribute("Air") then log.out = log.out or {}; log.out[o:GetAttribute("Kind") .. ":" .. q.clip] = math.floor(Rules.edge(Path, -mx / C.M, mz / C.M) * 10) / 10 end; if not CH then assert(Rules.edge(Path, -mx / C.M, mz / C.M) < 1.5, "敵が道の外 " .. o:GetAttribute("Kind")) end
 				local w = V.new(mx - r.Position.X, 0, mz - r.Position.Z); if w.Magnitude < md then m, md, plan_ = o, w.Magnitude, q; v = w; e = me_ end
 			end end
 			if m and log.memo and not log.memoAt then log.memoAt = T - log.memo; print(log.memoAt > 9.5 and log.memoAt < 40 and "○" or "だめ", "手紙を閉じてから敵が出る", string.format("開いてから %.1f 秒（閉じたのは約9秒）", log.memoAt)) end
 			local goal
 			if CH and not bot then bot = require("./bot")({ debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
-			if CH and process.env.FROM and step == "start" and T > start + 16.5 and not log.from then -- 途中の段から
+			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
 				local CH = tonumber(process.env.CH)
 				local Ch = env.require(serverDir.Chapter); local W, F = Ch.waves, process.env.FROM
