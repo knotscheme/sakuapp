@@ -393,7 +393,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			end
 			local re = #said > n or pap ~= b4; if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
-			for _ = 1, 8 do key("Q") end; if Hud.choosing() then Hud.menu(nil) end
+			for _ = 1, 16 do if not Hud.talking() then break end key("Q") end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
@@ -545,6 +545,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	if process.env.ONLY == nil then -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
 		do -- 行き先の矢印：絵の上（部品の -X）が、並ぶ先を向く
+			root().CFrame = CF.new(0, root().Position.Y, 4 * 3.2); tick(0.5) -- 門の前だと、行き先に着いている
 			env.require(clientDir.Way).ask(); tick(2)
 			local q = {}
 			for _, o in workspace:GetChildren() do if o.Name == "Way" then table.insert(q, o) end end
