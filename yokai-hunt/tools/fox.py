@@ -146,14 +146,14 @@ def build():
     F_ = dog.field(); im = art('kitsune_sheet'); I = ink(im); s = F_((-150, -470, -4), (150, 330, 896), 2.4); X, Y, Z = [s.lo[i]+s.h*np.arange(s.n[i]) for i in range(3)]; o = []; one = lambda c: lambda u, v: np.full_like(u, c)
     claw = []; f = solid(s, soft(poly(TRUNK) & I, 3.4), lambda x, y: np.minimum(ip(x, (360, 38), (400, 42), (432, 45), (480, 37), (530, 41), (560, 40), (588, 32)), ip(y, (300, 20), (340, 25), (358, 29), (380, 37), (420, 47))), one(0.), 61)
     for g in (1, -1):
-        a = solid(s, soft(poly(FLEG) & I, 1.1), lambda x, y: ip(y, (440, 17), (470, 14), (490, 12), (510, 10), (530, 8.4), (560, 8.4), (574, 9), (592, 9)), lambda x, y: g*ip(y, (440, 23), (480, 20), (560, 20), (585, 21.5)), 17)
-        b = solid(s, soft(poly(HLEG) & I, 1.3), lambda x, y: ip(y, (420, 17), (460, 17), (490, 13), (512, 9.5), (530, 8), (560, 8.4), (574, 9), (590, 9)), lambda x, y: g*ip(y, (420, 24), (470, 27), (525, 29), (560, 34), (585, 36)), 21)
+        a = solid(s, soft(poly(FLEG) & I, 1.1), lambda x, y: ip(y, (440, 17), (470, 14), (490, 12), (510, 10), (530, 8.4), (560, 9), (574, 10), (592, 10)), lambda x, y: g*ip(y, (440, 23), (480, 20), (560, 20), (585, 21.5)), 17)
+        b = solid(s, soft(poly(HLEG) & I, 1.3), lambda x, y: ip(y, (420, 17), (460, 17), (490, 13), (512, 9.5), (530, 8), (560, 9), (574, 10), (590, 10)), lambda x, y: g*ip(y, (420, 24), (470, 27), (525, 29), (560, 34), (585, 36)), 21)
         for q, X0, x0, y0 in ((0, 21.5, 0, 0), (1, 36, 153, -5)):      # 足先：丸い甲に、四本の指
             E = lambda X_, x, py, rx, ry, rz: (np.sqrt(((X[:, None, None]/K-X_)/rx)**2+((Y[None, :, None]/K+CX-x-x0)/ry)**2+((GY-Z[None, None, :]/K-py-y0)/rz)**2)-1)*min(rx, rz)*K
-            w = E(g*X0, 431, 585, 10.5, 12, 11); cut = np.where(GY-Z[None, None, :]/K > 576+y0, (422+x0-(Y[None, :, None]/K+CX))*K, -99)
+            w = E(g*X0, 430, 586, 10.5, 13, 10); cut = np.where(GY-Z[None, None, :]/K > 576+y0, (422+x0-(Y[None, :, None]/K+CX))*K, -99)
             for i, (dx, x, r) in enumerate(((-9.9, 419, 3.9), (-3.4, 413.5, 4.2), (3.4, 413.5, 4.2), (9.9, 419, 3.9))): w = smin(w, E(g*X0+dx, x, 591.5, r, 11.5, 8), 1.5); X_ = g*X0+dx; claw.append(sweep([U3(x+x0+o_, p_+y0, X_) for o_, p_ in ((-7, 590), (-12.5, 591), (-16, 595), (-17.5, 599.3))], [6, 5.4, 3.8, .6], 7))
-            if q: b = smin(np.maximum(b, cut), w, 5)
-            else: a = smin(np.maximum(a, cut), w, 5)
+            if q: b = smin(np.maximum(b, cut), w, 12)
+            else: a = smin(np.maximum(a, cut), w, 12)
         f = smin(smin(f, a, 26), b, 26)
     lw = lambda x: ip(x, (309, 3.5), (313, 5.5), (320, 7.5), (328, 9), (336, 10.5), (343, 12.5), (350, 15), (357, 18), (365, 23), (374, 31), (384, 39), (395, 42), (410, 35))
     hd = skull(s)
@@ -174,7 +174,7 @@ def build():
             for a in (.0, .5, 1.0): tf(g*24, 556, py, (g*np.sin(a), np.cos(a), 0), (g*.1, .30, -1), r.uniform(34, 50), r.uniform(5, 8), 14, .05)      # 腿の後ろ
         for x in range(466, 526, 8): tf(g*10, x, 440, (g*.35, 0, -1), (0, .9, -.35), r.uniform(30, 44), r.uniform(5, 7), 12, .06)      # 腹
         for py in range(476, 516, 9): tf(g*20, 440, py, (g*.2, 1, 0), (0, .35, -1), 30, 7, 9, .12)      # 肘
-    for i in range(24): x = 404+i*6.; tf(((-7, 7, 0)[i % 3]), x, 400 if x > 440 else 372, (0, .35*(x < 440), 1), (0, 1, .02-.5*(x < 440)), r.uniform(32, 46), r.uniform(6, 9), 14, .05)      # 首すじから背
+    for i in range(24): x = 404+i*6.; tf(((-7, 7, 0)[i % 3]), x, 400 if x > 440 else 372, (0, .35*(x < 440), 1), (0, 1, .02-.5*(x < 440)), r.uniform(32, 46)*(1-.6*st((i-15)/5)), r.uniform(6, 9)*(1-.4*st((i-15)/5)), 14, .05)      # 首すじから背
     f = np.maximum(s.f, .7-zz); s.f = f.astype(np.float32); j = F_.__new__(F_); j.lo, j.h, j.n = s.lo, s.h, s.n; j.f = jf.astype(np.float32); s.f = ndi.gaussian_filter(s.f, .5); j.f = ndi.gaussian_filter(j.f, .5)-.7
     o += [('Body', s, .70), ('Jaw', j, .06)]; up_, lo_ = [], []      # 牙：閉じている時は、口の中へ寝かせておく
     for g in (1, -1):
@@ -299,7 +299,15 @@ def weights(part, V, B, chain):
     if part == 'TeethLow': return {'FangD': one}
     if part == 'Jaw': return {'Jaw': one}
     if part in ('Rope', 'Bells', 'Paper', 'Straw'): h = .35+.25*st((z-470)/160); g = (part != 'Rope')*st((U3(400, 0)[1]-y)/12); return {'Neck': h*(1-g), 'Chest': (1-h)*(1-g), 'Suzu': g}
-    dog.FPATH, dog.HPATH = FPATH, HPATH; W = dog.weights('Body', V, {**B, 'Tail2': B['Tail1']}, chain); t = W.pop('Tail2')+W.pop('Tail1'); W['Hips'] = W.get('Hips', 0)+t; W['Neck'] = W.get('Neck', 0)+W.pop('Head')
+    W, lf = {}, one.copy()
+    for s, g in LR:      # 腿と上腕は、肉を丸ごと骨に付ける（半分だけ付けると、脚を振った時に伸びて薄くなる）
+        for C_, r_, on, near, far, back in (([('FUpper'+s, 'FElbow'+s), ('FLower'+s, None), ('FPaw'+s, None)], (34, 16), (46, 58), 62, 112, 1.), ([('HUpper'+s, 'HKnee'+s), ('HLower'+s, None), ('HMeta'+s, None), ('HPaw'+s, None)], (50, 26, 16), (62, 58), 78, 150, .45)):
+            a, b = A(B[C_[0][0]][1], float), A(B[C_[1][0]][1], float); L = np.linalg.norm((b-a)[1:]); ax = (b-a)[1:]/L; t = (V[:, 1:]-a[1:]) @ ax; c = np.clip(t, 0, L); e = V[:, 1:]-a[1:]-c[:, None]*ax; d = np.hypot(e[:, 0]*np.where(e[:, 0] > 0, back, 1.), e[:, 1]*(t > L)); hind = C_[0][0][0] == 'H'
+            m = st((t+on[0])/(on[0]+on[1]))*st((far-d)/(far-near))*st((g*x-(4 if hind else 0))/30); m = np.where((z < 285) & (g*x > 0) & ((y < 40) == (not hind)), 1, m); m = np.minimum(m, lf)
+            for k_, v in chain(V, None, C_, B, r_).items(): W[k_] = W.get(k_, 0)+v*m
+            lf = lf-m
+    for b, q in (('Neck', st((-190-y+(z-540)*.75)/110)), ('Chest', st((-10-y)/150)), ('Spine', st((160-y)/150))): W[b] = W.get(b, 0)+lf*q; lf = lf*(1-q)
+    W['Hips'] = W.get('Hips', 0)+lf
     m = poly(HEAD); d = (ndi.distance_transform_edt(~m)-ndi.distance_transform_edt(m))/Q3; px, py = y/K+CX, GY-z/K; q = st((9-ndi.map_coordinates(d, [(py+.5)*Q3, (px+.5)*Q3], order=1, mode='nearest'))/20); q = np.where((px < 372) & (py < 362) | (py < 318) & (px < 408), 1, q)*(py < 385); W = {k: v*(1-q) for k, v in W.items()}; er = np.load(f'{os.environ["WORK"]}/fox_pts.npz'); d = ndi.map_coordinates(er['ear'].astype(np.float32), ((V-er['lo'])/float(er['h'])).T, order=1, mode='nearest'); g = st((9-d)/8)*st((z-714)/46); W['Head'] = q*(1-g); W['EarL'], W['EarR'] = q*g*(x > 0), q*g*(x <= 0); return W
 
 
@@ -319,8 +327,8 @@ def motion(step, sin):
         """狐の駆け足。後ろ足で蹴って一直線に伸び（p=.22 ごろ）、前足で受けて背を丸め、後ろ足が前足を追い越す（p=.72 ごろ）。頭の高さは変えない"""
         q = {}; c = np.cos(pi2*(p-.72)); m = np.cos(pi2*(p-.74)); up = .5+.5*np.cos(2*pi2*(p-.22))      # c: 1=縮む, -1=伸びる
         for k, o in dict(bL=0., bR=-.07, fL=-.42, fR=-.50).items():
-            f = k[0] == 'f'; y, z, a = step(p+o, 640, .22, 104 if f else 92, (-14, 34, 52 if f else 40)); q[k] = ((-24 if k[1] == 'L' else 24)*(1 if f else .7), y+(40 if f else -38), z, a)
-        q.update({'move': (0, 0, -62+30*up+10*c), 'Hips': (-18*c-3, 0, 3*sin(p)), 'Spine': (22*c+3, 0, 0), 'Chest': (24*c+4, 3*sin(p, .1), -3*sin(p)), 'Neck': (37-13*m, 0, 0), 'Head': (-31-9*m, 0, 0), 'Jaw': (5+3*c, 0, 0), 'EarL': (30+5*c, 0, 0), 'EarR': (30+5*c, 0, 0), 'Suzu': (-14+12*np.cos(pi2*(p-.85)), 6*sin(p, .3), 0), 'Tail1': (14*np.cos(pi2*(p-.84)), 0, 0), **fan(lambda i, j: pi2*(p+i*.05-j*.16), lambda i, j: 58+12*np.cos(pi2*(p-.88-j*.14)), 7.)}); return q
+            f = k[0] == 'f'; y, z, a = step(p+o, 590, .22, 96 if f else 46, (-14, 34, 52 if f else 40)); q[k] = ((-24 if k[1] == 'L' else 24)*(1 if f else .7), y+(40 if f else -14), z, a)
+        q.update({'move': (0, 0, -24+24*up+14*c), 'Hips': (-18*c-3, 0, 3*sin(p)), 'Spine': (22*c+3, 0, 0), 'Chest': (24*c+4, 3*sin(p, .1), -3*sin(p)), 'Neck': (37-13*m, 0, 0), 'Head': (-31-9*m, 0, 0), 'Jaw': (5+3*c, 0, 0), 'EarL': (30+5*c, 0, 0), 'EarR': (30+5*c, 0, 0), 'Suzu': (-14+12*np.cos(pi2*(p-.85)), 6*sin(p, .3), 0), 'Tail1': (14*np.cos(pi2*(p-.84)), 0, 0), **fan(lambda i, j: pi2*(p+i*.05-j*.16), lambda i, j: 58+12*np.cos(pi2*(p-.88-j*.14)), 7.)}); return q
     T, H = 2.8, 1.36      # 長さ, 噛む時刻
     def bite(p):
         t = p*T; o = t-.56; e = lambda a, b, x=None: st(((o if x is None else x)-a)/(b-a)); E = lambda a, b: st((t-a)/(b-a))
@@ -334,7 +342,7 @@ def motion(step, sin):
         def fold(i, j):      # 畳んだ束から、一本ずつ、行き過ぎて戻りながら開く。跳ぶ間は後ろへ流れ、着くと前へあおられる
             x = max(t-.06-.045*i-.05*j, 0); shut = 82*(1-(1-np.exp(-7.5*x)*np.cos(10*x))); y = o-.07*(j+1)-.012*i; f = e(.36, .50, y)*(1-e(.86, 1.02, y)); k = max(y-.92, 0); return shut+58*f-46*np.exp(-5*k)*np.sin(9*k)*(k > 0)
         q.update(fan(lambda i, j: pi2*(t*1.15+i*.27-j*.15), fold, 5.5+4*fly)); return q
-    n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.40, run, 640/.22/.40), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}))
+    n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.40, run, 590/.22/.40), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}))
 
 
 if __name__ == '__main__':
