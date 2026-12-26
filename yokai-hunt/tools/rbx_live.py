@@ -75,7 +75,9 @@ if TOWN then
 		if r and goal then r.CFrame = CFrame.new(-goal[1] * C.M, 2.9, goal[2] * C.M) end
 		local b = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end b = os.clock() - b
 		if #steps > 0 then cost += b frames += 1 worst = math.max(worst, b) end end end
-	run(20) say("里", State:GetAttribute("Mode"), State:GetAttribute("Phase"), "動ける", me.Character and not me.Character.HumanoidRootPart.Anchored, "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren())
+	run(14) say("スタート画面", cache.Title.want, cache.Title.on, "歩けない", cache.Hud.choosing())
+	if cache.Title.on then cache.Title.go() run(4) say("始まりの映像", cache.After.on) run(26) local n_ = 0 for _, m in W:GetDescendants() do if m:IsA("Model") and m:FindFirstChild("Hips", true) then n_ += 1 end end run(18) say("映像の後", cache.After.on, me:GetAttribute("Start")) cache.After.skip() run(2) end
+	run(4) say("里", State:GetAttribute("Mode"), State:GetAttribute("Phase"), "動ける", me.Character and not me.Character.HumanoidRootPart.Anchored, "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren())
 	local miss = {} for n in V.mesh do if not W.Map:FindFirstChild(n) and not (RS.Models:FindFirstChild("Bits") and RS.Models.Bits:FindFirstChild(n)) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
 	if TRIAL then -- 試し斬りだけを見る（BLADE の刀で、通し）
 		me:SetAttribute("Loaded", true) local Tr = cache.Trial local seen = {} cache.Gear.open("forge") cache.Gear.pick(table.find(require(RS.Shared.Forge).swordOrder, BLADE) or 1) cache.Gear.try()

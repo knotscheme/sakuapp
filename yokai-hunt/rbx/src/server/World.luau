@@ -130,7 +130,7 @@ function World.build(mode: string, chapter: number?)
 				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
 				if n and mesh[n] then
 					skin(p, mesh[n][1])
-					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
+					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(240, 126, 58) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
@@ -193,9 +193,18 @@ function World.build(mode: string, chapter: number?)
 	if town then
 		for _, b in V.solid do block(map, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, b[6] > 2.5 and "House" or "Block") end
 		local air = Instance.new("Atmosphere") -- 里の霧。森より少し薄く、灯りが遠くまで見える
-		air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = 0.44, 0.0, Color3.fromRGB(150, 162, 164), Color3.fromRGB(84, 92, 98), 0, 2.8
+		air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = 0.36, 0.0, Color3.fromRGB(172, 168, 162), Color3.fromRGB(116, 100, 92), 0, 2.2
 		air.Parent = Lighting
-		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 17.75, 0.7, Color3.fromRGB(40, 46, 52), Color3.fromRGB(62, 72, 80)
+		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 17.5, 1.25, Color3.fromRGB(74, 74, 78), Color3.fromRGB(112, 112, 118)
+		-- 通りの上に渡した、提灯の綱と、両端の柱
+		local function bar(a: Vector3, b: Vector3, w: number, color: Color3, m: Enum.Material)
+			local p = block(map, CFrame.lookAt((a + b) / 2, b, math.abs((b - a).Unit.Y) > 0.9 and Vector3.xAxis or Vector3.yAxis), Vector3.new(w, w, (b - a).Magnitude), "Rope")
+			p.Transparency, p.Color, p.Material, p.CanCollide, p.CanQuery = 0, color, m, false, false
+		end
+		for _, r in V.ropes do
+			for i = 2, #r do bar(at(r[i - 1][1], r[i - 1][2], r[i - 1][3]), at(r[i][1], r[i][2], r[i][3]), 0.09, Color3.fromRGB(92, 74, 50), Enum.Material.Fabric) end
+			for _, e in { r[1], r[#r] } do bar(at(e[1], e[2], 0), at(e[1], e[2], e[3] + 0.18), 0.36, Color3.fromRGB(74, 52, 36), Enum.Material.Wood) end
+		end
 		map:SetAttribute("N", #map:GetDescendants())
 		map.Parent = workspace
 		return

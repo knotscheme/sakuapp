@@ -533,16 +533,22 @@ end
 function Hud.quiet(on: boolean) Hud.hush = on; if on then guide.Visible, exit.Visible = false, false; tip:set("") end end
 -- 世界に浮かぶ目印（調べる場所）
 Hud.flags = {} :: { any }
+-- 映像の間は、名札も、指のスティックも出さない
+function Hud.film(on: boolean)
+	Hud.filming = on
+	for _, q in Hud.flags do q.g.Enabled = q.on and not on end
+	pcall(function() game:GetService("GuiService").TouchControlsEnabled = not on end)
+end
 function Hud.flag(p: Vector3, s: string): any
 	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)
 	local g = make("BillboardGui", { Size = UDim2.fromOffset(px(120), px(40)), LightInfluence = 0, AlwaysOnTop = true, Adornee = part, ResetOnSpawn = false }, part)
 	local ink = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.8), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, g)
 	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, px(7), 0.5, 0) }, g):set(s)
 	local dot = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, g)
-	local q: any = { part = part, on = false }
+	local q: any = { part = part, on = false, g = g }
 	table.insert(Hud.flags, q)
 	function q.set(v: string?, c: Color3?)
-		g.Enabled, q.on = v ~= nil, v ~= nil
+		g.Enabled, q.on = v ~= nil and not Hud.filming, v ~= nil
 		if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
 	end
 	return q

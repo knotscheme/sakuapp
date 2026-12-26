@@ -193,7 +193,7 @@ After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
 	local p, l
 	if t < 6.8 then p, l = view(0, { 1.3, 27.9, 1.15 }, { 0, 32.0, 0.85 }, { 0.6, 29.6, 1.0 }, t / 6.8); return p, l, 42 end
-	if t < 12.2 then local u = (t - 6.8) / 5.4; p, l = view(0, { -1.8, -13, 4.6 }, { 0.4, 12, 1.6 }, { -1.4, -8.5, 3.6 }, u); return p, l, 50 end
+	if t < 12.2 then local u = (t - 6.8) / 5.4; p, l = view(0, { 0.9, -11, 4.3 }, { 0.1, 14, 1.4 }, { 0.6, -6, 3.3 }, u); return p, l, 50 end
 	if t < 19.0 then local u = (t - 12.2) / 6.8; p, l = view(0, { 0.9, -17.6, 1.5 }, { 0, -31, 1.9 }, { 0.5, -19.4, 1.55 }, u); return p, l, 40 end
 	if t < 25.2 then local u = (t - 19.0) / 6.2; p, l = view(0, { 1.1, 23.6, 0.55 }, { 0.0, 28.4, 0.85 }, { 0.7, 24.9, 0.7 }, u); return p, l, 40 end
 	if t < 31.9 then p, l = view(0, { 0.95, 29.35, 1.35 }, { -0.65, 26.25, 1.42 }, { 0.75, 29.1, 1.36 }, (t - 25.2) / 6.7); return p, l, 36 end
@@ -266,6 +266,7 @@ local function finish(c: any)
 	for _, h in c.hidden do h[1].Parent = h[2] end
 	if c.s.stay then -- その場へ戻る
 		skipB.Visible, After.on, Hud.gui.Enabled = false, false, true
+		Hud.film(false)
 		black.BackgroundTransparency = 0
 		for _, b in bars do b.Visible = false end
 		ease(black, 0.9, { BackgroundTransparency = 1 })
@@ -296,6 +297,7 @@ function After.close()
 	if c then c.done = nil; finish(c) end
 	run += 1
 	if After.card then After.card:Destroy(); After.card = nil end
+	if After.on then Hud.film(false) end
 	gui.Enabled, After.on = false, false
 	Hud.gui.Enabled = true
 end
@@ -306,6 +308,7 @@ function After.play(done: () -> (), key: number?)
 	run += 1
 	local id = run
 	After.on = true
+	Hud.film(true)
 	local c: any = { t = 0, s = s, hidden = {}, done = done, job = {}, folk = {} }
 	for _, b in bars do b.Visible = true end
 	function c.cast(who: string, x: number, y: number, fx: number, fy: number)

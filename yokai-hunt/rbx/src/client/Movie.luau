@@ -61,6 +61,7 @@ local function close()
 	gui.Enabled = false
 	Hud.gui.Enabled = true
 	Movie.on = false
+	Hud.film(false)
 	black.BackgroundTransparency = 1
 	if c.done then c.done(c.skipped) end
 end
@@ -74,6 +75,7 @@ function Movie.play(kind: string, base: CFrame, done: ((boolean?) -> ())?)
 	local q = Yokai.list[kind]
 	run += 1
 	Movie.on = true
+	Hud.film(true)
 	Hud.gui.Enabled = false
 	gui.Enabled = true
 	local hidden = {}
