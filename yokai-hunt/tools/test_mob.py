@@ -16,7 +16,7 @@ def test(n):
         for i in range(m): V, _ = posed(n, c, i); lo.append(V[EX[n], 2].min()); L = np.linalg.norm(V[ed_[:, 0]]-V[ed_[:, 1]], axis=1); st_.append(np.percentile((L-L0), 99.9))
         lo = A(lo); e = lambda k, a, lim: bad.append(f'{c}: {k} {a:.1f} (上限 {lim})') if a > lim else None
         e('めり込みcm', -lo.min()*cm, 1.2*big if n != 'dorotabo' else 999); e('面の伸びcm', max(st_)*cm, (7. if n not in ('dorotabo', 'gama') else 28.)*big)
-        if GR[n].get(c): e('浮きcm', lo.max()*cm, 1.5)
+        if GR.get(n, {}).get(c): e('浮きcm', lo.max()*cm, 1.5)
         sp = np.linalg.norm(np.diff(T, axis=0), axis=2).max(1)*cm; ac = np.linalg.norm(np.diff(T, 2, axis=0), axis=2).max()*cm; an_ = np.degrees(np.arccos(np.clip((np.einsum('tbij,tbij->tb', R[1:], R[:-1])-1)/2, -1, 1))).max(); e('1コマの回転(度)', an_, 75)
         if lp: k = np.linalg.norm(T[0]-T[-1], axis=1).max()*cm; e('つなぎ目cm', k, max(sp.max()*1.35, .8))
         for f, q in FEET.get(n, []):      # 地面に着いている足は、床と同じ速さで後ろへ動く（その場の動きは止まる）

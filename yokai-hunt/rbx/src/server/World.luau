@@ -117,7 +117,7 @@ function World.build(mode: string, chapter: number?)
 	local models = Instance.new("Folder")
 	models.Name = "Models"
 	local who = { "hero" }
-	if town then for _, n in { "tomori", "rokurota", "hatsu" } do table.insert(who, n) end end
+	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
@@ -176,10 +176,17 @@ function World.build(mode: string, chapter: number?)
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
 	if town then
 		for _, b in V.solid do block(map, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, b[6] > 2.5 and "House" or "Block") end
+		for k, g in V.grow :: any do -- 章を終えるごとに増える露店や灯り。見せるかどうかは、画面が決める
+			local f = Instance.new("Folder")
+			f.Name = "Grow" .. k
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = g.list, sets = V.set }, nil, function() end)
+			for _, b in g.solid do block(f, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, "Block") end
+			f.Parent = map
+		end
 		local air = Instance.new("Atmosphere") -- 里の霧。森より少し薄く、灯りが遠くまで見える
 		air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = 0.36, 0.0, Color3.fromRGB(172, 168, 162), Color3.fromRGB(116, 100, 92), 0, 2.2
 		air.Parent = Lighting
-		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 17.5, 1.25, Color3.fromRGB(74, 74, 78), Color3.fromRGB(112, 112, 118)
+		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = 17.5, 1.55, Color3.fromRGB(96, 90, 88), Color3.fromRGB(134, 128, 128)
 		-- 通りの上に渡した、提灯の綱と、両端の柱
 		local function bar(a: Vector3, b: Vector3, w: number, color: Color3, m: Enum.Material)
 			local p = block(map, CFrame.lookAt((a + b) / 2, b, math.abs((b - a).Unit.Y) > 0.9 and Vector3.xAxis or Vector3.yAxis), Vector3.new(w, w, (b - a).Magnitude), "Rope")

@@ -12,6 +12,12 @@ gr = raw('ground'); ea = cv2.GaussianBlur(np.pad(gr.astype(np.float32), ((64, 64
 yy = np.arange(S)/S*2*math.pi; ex = np.abs(np.arange(S)/S-.5)*2; wv = lambda k: sum(np.sin(yy*n+k*n)/n for n in (2, 3, 5, 7))*.05; al = np.where(np.arange(S)[None] < S/2, 1, 0); lim = .80+np.where(al, wv(1.)[:, None], wv(4.)[:, None]); al = np.clip((lim-ex[None]+nz(5)*.05)/.13, 0, 1)*255; save('earth', ea, .97, 6, cv2.GaussianBlur(al.astype(np.float32), (0, 0), 1.5))      # 踏み固めた土。両端は落ち葉に溶ける
 save('indigo', cv2.cvtColor(cv2.cvtColor(np.clip(raw('cloth'), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)*np.array([.62, .42, .30])*.8, .92, 5)
 save('iron', np.array([62, 60, 60])*(1+.22*nz(3)+.15*nz(30))[..., None]+np.clip(nz(16)-1.1, 0, 1)[..., None]*np.array([10, 40, 70]), .55, 5)
+# 露店の日除け（褪せた柿色と生成りの縞）と、売り物の色をまとめた一枚（4×4 のます）
+cl = cv2.cvtColor(np.clip(raw('cloth'), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)[..., None]/110.; bn = ((np.arange(S)*8//S) % 2 == 0)[None, :, None]; save('shima', np.clip(cl, .8, 1.15)*np.where(bn, np.array([52, 84, 148.]), np.array([146, 172, 186.]))*(1+.10*nz(30))[..., None], .92, 5)
+WARE = dict(shiro=(196, 208, 212), nin=(40, 104, 206), ha=(52, 104, 66), kaki=(34, 92, 196), ai=(104, 66, 40), beni=(52, 50, 158), kami=(168, 194, 206), urushi=(28, 30, 78), kome=(178, 202, 210), kin=(70, 138, 176), nasu=(66, 36, 48), kago=(74, 118, 150), miso=(48, 78, 116), mizu=(120, 124, 92), sumi=(34, 34, 36), sakura=(168, 160, 208))
+at = np.zeros((S, S, 3)); q4 = S//4
+for i, c in enumerate(WARE.values()): v, u = divmod(i, 4); at[v*q4:(v+1)*q4, u*q4:(u+1)*q4] = c
+save('mono', at*(1+.10*nz(9)+.07*nz(1.6))[..., None], .8, 3)
 m = bpy.data.materials.new('glow'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .42, .12, 1); b.inputs['Emission Strength'].default_value = 2.2; b.inputs['Base Color'].default_value = (.8, .4, .2, 1); mats['glow'] = m
 G = {}      # まとめて置く部品の組
 def kit(name, **parts):
@@ -90,6 +96,101 @@ brl = lambda x, y, s=1.: sweep('b', [ring(x, y, z*s, r*s, 14) for z, r in ((0, .
 tw = lambda x, y, z: (lambda o: (setattr(o, 'location', (x, y, z)), o)[1])(sweep('t', [[(q, r*math.cos(a), r*math.sin(a)) for a in np.arange(12)*math.pi/6] for q, r in ((-.42, .20), (-.36, .25), (-.12, .25), (-.1, .235), (-.08, .25), (.1, .25), (.12, .235), (.14, .25), (.36, .25), (.42, .20))], M('thatch'))); kit('Tawara', thatch=[tw(0, y, .25) for y in (-.5, 0, .5)]+[tw(0, y, .68) for y in (-.25, .25)]+[tw(0, 0, 1.1)])
 kit('Saku', bamboo=[sweep('s', [ring(-1.5+i*.19, random.uniform(-.02, .02), z, .036, 7) for z in (-.1, 1.25+random.uniform(-.06, .06))], M('bamboo')) for i in range(17)], plank=[P_((0, .05, z), (3.2, .05, .06), 0, along=0) for z in (.35, .95)])
 st_ = [mesh('s', [(x, y, .015) for y in np.linspace(-5, 5, 11) for x in np.linspace(-3.4, 3.4, 7)], [(j*7+i, j*7+i+1, j*7+i+8, j*7+i+7) for j in range(10) for i in range(6)], mat=M('earth'))]; st_[0].data.uv_layers.new(); uvs(st_[0], lambda u, v, c, n: (c.x/6.8+.5, c.y/10)); kit('Street', earth=st_)
+# ---- 露店と、暮らしの道具
+def ware(o, c, k=.5):      # 売り物の色を塗る。ますの中だけに収める
+    o = o if isinstance(o, list) else [o]; i = list(WARE).index(c); u0, v0 = (i % 4)/4+.03, 1-(i//4+1)/4+.03
+    for p in o:
+        p.data.materials.clear(); p.data.materials.append(M('mono'))
+        if not p.data.uv_layers: p.data.uv_layers.new()
+        uvs(p, lambda u, v, q, n: (u0+.19*(.5+.5*math.sin(q.x*9*k+q.y*5*k)), v0+.19*(.5+.5*math.sin(q.z*9*k+q.y*4*k))))
+    return o
+def rod_(a, b, r0, r1, n=8, m='mono'):      # a から b への先細り
+    a, b = np.array(a, float), np.array(b, float); d = (b-a)/np.linalg.norm(b-a); u = np.cross(d, [0, 0, 1] if abs(d[2]) < .9 else [1, 0, 0]); u /= np.linalg.norm(u); v = np.cross(d, u)
+    return sweep('rd', [[tuple(p+q*(u*math.cos(t)+v*math.sin(t))) for t in np.arange(n)*2*math.pi/n] for p, q in ((a, r0*.7), (a+(b-a)*.08, r0), (a+(b-a)*.55, (r0+r1)/2*1.04), (b, r1))], M(m))
+def pot(x, y, z, pr_, c, n=14): return ware(sweep('pt', [ring(x, y, z+h, q, n) for h, q in pr_], M('mono')), c)
+def bask(x, y, z, r_, h=.14): return pot(x, y, z, [(0, r_*.8), (h*.6, r_*.96), (h, r_), (h, r_*.9), (h*.45, r_*.82)], 'kago')
+def stall(name, goods, extra=(), glow=()):
+    wd = [P_((x, y, 1.08+(.14 if y > 0 else 0)), (.08, .08, 2.16+(.28 if y > 0 else 0)), .008) for x in (-1.25, 1.25) for y in (-.5, .5)]+[P_((0, y, 2.11+(.3 if y > 0 else 0)), (2.75, .05, .05), 0, along=0) for y in (-.5, .5)]
+    wd += [P_((0, -.05+i*.2-.3, .80), (2.5, .19, .045), .006, along=0) for i in range(4)]+[P_((0, -.42, .62), (2.46, .035, .30), .004, along=0), P_((0, .32, 1.42), (2.4, .26, .035), .004, along=0)]+[P_((x, -.42, .4), (.07, .06, .78), 0) for x in (-1.18, 0, 1.18)]+[P_((x, .2, .4), (.06, .06, .78), 0) for x in (-1.18, 1.18)]
+    aw = []
+    for sy, y0, z0, y1, z1 in ((1, .62, 2.56, -.95, 2.12),): V = [(-1.42+2.84*i/14, y0+(y1-y0)*j/6, z0+(z1-z0)*j/6-.05*math.sin(math.pi*j/6)-.02*math.sin(i*math.pi/3.5)**2) for j in range(7) for i in range(15)]; V += [(-1.42+2.84*i/14, y1-.02, z1-.20-.03*math.sin(i*1.9)) for i in range(15)]; F = [(j*15+i, j*15+i+1, (j+1)*15+i+1, (j+1)*15+i) for j in range(7) for i in range(14)]; o = mesh('aw', V, F+[f[::-1] for f in F], mat=M('shima')); o.data.uv_layers.new(); uvs(o, lambda u, v, q, n: (q.x/2.84+.5, q.y*.5)); aw.append(o)
+    kit(name, plank=wd+list(extra), shima=aw, mono=goods, glow=list(glow))
+gd = []      # 畑の物
+for x, y in ((-.95, -.12), (-.42, -.12), (.12, -.12), (.64, -.12), (1.02, .16), (-.7, .32)): gd += bask(x, y, .825 if y < .3 else 1.44, .23)
+for i in range(7): gd += ware(rod_((-1.08+i*.045, -.30+.02*(i % 2), .95+.05*(i % 3)), (-.98+i*.03, .02, 1.02+.03*(i % 3)), .034, .012), 'shiro')+ware(rod_((-1.08+i*.045, -.30, .95+.05*(i % 3)), (-1.12+i*.05, -.42, 1.04+.05*(i % 3)), .014, .03, 6), 'ha')
+for i in range(9): a = i*.7; gd += ware(rod_((-.42+.12*math.cos(a), -.12+.12*math.sin(a), .94+.012*i), (-.42-.05*math.cos(a), -.12-.05*math.sin(a), .97+.012*i), .026, .006, 7), 'nin')
+sph = lambda x, y, z, r_, c, sq=.88: ware(sweep('s', [ring(x, y, z+r_*sq*math.sin(t), r_*max(.05, math.cos(t)), 9) for t in np.linspace(-1.5, 1.5, 7)], M('mono')), c)
+for i in range(10): a = i*2.4; q = .13*math.sqrt(i/10); gd += sph(.12+q*math.cos(a)*1.2, -.12+q*math.sin(a)*1.2, .99+.05*(i < 4)+.012*(i % 3), .055, 'kaki')
+for i in range(6): a = i*1.1; gd += ware(rod_((.64+.1*math.cos(a), -.12+.1*math.sin(a), .95+.014*i), (.64-.09*math.cos(a), -.12-.09*math.sin(a), .97+.014*i), .038, .02, 8), 'nasu')
+for i in range(9): gd += ware(rod_((1.02+(i-4)*.03, .02, .95+.02*(i % 3)), (1.0+(i-4)*.034, .34, 1.02+.02*(i % 3)), .014, .012, 6), 'shiro' if i % 2 else 'ha')
+for i in range(5): a = i*1.26; gd += sph(-.7+.1*math.cos(a), .32+.1*math.sin(a), 1.60, .075, 'miso', .8)
+stall('Yao', gd, [P_((.55, .32, 1.52), (.5, .22, .16), .01)])
+gd = []; bmb = []      # 蒸し物と団子：積んだ蒸籠、釜、皿
+for x, n_ in ((-.85, 3), (-.32, 4)):
+    for i in range(n_): bmb += pot(x, -.05, .83+i*.115, [(0, .215), (.012, .225), (.10, .225), (.112, .215)], 'kago', 18)
+    gd += pot(x, -.05, .83+n_*.115, [(0, .225), (.03, .20), (.055, .05), (.085, .035), (.09, .01)], 'kago', 18)
+gd += pot(.35, -.02, .825, [(0, .17), (.08, .24), (.18, .25), (.27, .20), (.275, .23), (.29, .23), (.29, .19), (.24, .18)], 'sumi', 18)+pot(.35, -.02, 1.05, [(0, .17), (.015, .01)], 'miso', 14)
+for k_ in range(2):
+    gd += ware([box((.86+k_*.02, -.22+k_*.30, .84), (.44, .22, .02), 'plank', .004)], 'urushi')
+    for i in range(5):
+        x = .70+k_*.02+i*.08; gd += ware(rod_((x, -.36+k_*.30, .868), (x, -.08+k_*.30, .868), .005, .005, 5), 'kago')
+        for j, c in enumerate(('shiro', 'shiro', 'shiro') if k_ else ('sakura', 'shiro', 'ha')): gd += sph(x, -.14+k_*.30-j*.062, .876, .032, c, 1.)
+for i in range(5): gd += pot(-.9+i*.17, .32, 1.44, [(0, .03), (.01, .035), (.06, .062), (.075, .064), (.075, .056), (.03, .04)], 'ai' if i % 2 else 'kome', 12)
+stall('Mushi', gd+bmb)
+gd = []      # 子どもの喜ぶ物：風車、傘、紙風船
+def pinw(x, y, z, r_, c, a0): 
+    o = []
+    for i in range(6):
+        a = a0+i*math.pi/3; u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a)); V = [(x, y-.004, z), (x+u[0]*r_, y-.004, z+u[1]*r_), (x+u[0]*r_*.62+v[0]*r_*.5, y-.05, z+u[1]*r_*.62+v[1]*r_*.5)]; o.append(mesh('pw', V, [(0, 1, 2), (2, 1, 0)], mat=M('mono'), smooth=False))
+    return ware(o, c)+ware(rod_((x, y+.01, z), (x, y+.03, z-.52), .006, .006, 5), 'kago')
+for i in range(9): gd += pinw(-1.02+i*.255, .22-.05*(i % 2), 1.92+.10*(i % 2), .105, ('beni', 'kami', 'ai', 'kin', 'sakura')[i % 5], i*.4)
+for i in range(4):
+    x = -.9+i*.30; gd += ware(sweep('ks', [ring(x, -.06, .84+z, q, 12) for z, q in ((0, .02), (.05, .035), (.5, .03), (.56, .012))], M('mono')), ('beni', 'ai', 'kaki', 'nasu')[i])
+for i in range(6): gd += sph(.35+(i % 3)*.24, -.28+(i//3)*.26, .92, .09, ('kami', 'beni', 'sakura', 'kin', 'ai', 'kami')[i])
+for i in range(4): gd += pot(-.8+i*.4, .32, 1.44, [(0, .05), (.03, .07), (.09, .06), (.11, .03), (.16, .045), (.20, .02)], ('beni', 'kin', 'kome', 'ai')[i], 10)      # こけし
+stall('Omocha', gd)
+gd = []      # 反物と糸
+for i in range(8): gd += ware(rod_((-1.05+i*.17, -.36, .885), (-1.05+i*.17, .14, .885), .062, .062, 12), ('ai', 'beni', 'kin', 'nasu', 'kome', 'ha', 'sakura', 'miso')[i])
+for i in range(5): gd += ware(rod_((-.97+i*.2, -.34, .995), (-.97+i*.2, .12, .995), .058, .058, 12), ('kome', 'ai', 'ha', 'beni', 'kin')[i])
+for i in range(10): gd += pot(.48+(i % 4)*.17, -.3+(i//4)*.17, .825, [(0, .045), (.01, .05), (.012, .03), (.11, .03), (.112, .05), (.125, .045)], ('beni', 'ai', 'kin', 'shiro', 'ha')[i % 5], 9)
+for i in range(3): V = [(-.9+i*.62+a*.25, .47+.03*math.sin(a*6+i), 2.42-b*.85) for b in np.linspace(0, 1, 6) for a in np.linspace(-1, 1, 7)]; F = [(j*7+k_, j*7+k_+1, j*7+k_+8, j*7+k_+7) for j in range(5) for k_ in range(6)]; gd += ware(mesh('tn', V, F+[f[::-1] for f in F], mat=M('mono')), ('ai', 'kaki', 'nasu')[i])
+stall('Tanmono', gd)
+# 綴の文机：敷いた板の上に、帳面・硯・筆・巻物
+gd = ware([box((x, y, z), (.30, .21, .035), 'plank', .003, (0, 0, a)) for x, y, z, a in ((-.42, .02, .50, .1), (-.41, .02, .537, -.05), (-.43, .03, .574, .18), (-.42, .02, .611, .02))], 'kami')+ware([box((.05, -.03, .492), (.44, .30, .012), 'plank', 0, (0, 0, -.04))], 'kami')+ware([box((.42, -.02, .50), (.11, .17, .03), 'plank', .006)], 'sumi')+ware(rod_((.30, -.14, .50), (.34, .08, .505), .006, .010, 6), 'kago')+ware(rod_((.48, -.14, .53), (.50, .06, .54), .004, .012, 6), 'sumi')
+for i in range(9): gd += ware(rod_((-1.0, -.25+(i % 5)*.10, .30+(i//5)*.09), (-.72, -.25+(i % 5)*.10, .30+(i//5)*.09), .042, .042, 9), ('kami', 'kin', 'kome')[i % 3])
+kit('Fude', plank=[P_((0, i*.22-.55, .12), (2.4, .21, .06), .006, along=0) for i in range(6)]+[P_((x, y, .05), (.1, .1, .12), 0) for x in (-1.1, 1.1) for y in (-.5, .5)]+[P_((0, 0, .46), (1.25, .46, .045), .008, along=0)]+[P_((x, 0, .30), (.05, .42, .30), .004) for x in (-.55, .55)]+[P_((-.86, -.05, .22), (.46, .66, .10), .006)]+[P_((.95+a*.13, .28+b*.13, .48), (.025, .025, .68), 0) for a in (-1, 1) for b in (-1, 1)]+[P_((.95, .28, z), (.31, .31, .025), .003) for z in (.17, .42, .82)], mono=gd, glow=[box((.95, .28, .62), (.24, .24, .37), 'glow', 0)])
+# 篝火：鉄の籠に薪
+ir = [rod_((.30*math.cos(a), .30*math.sin(a), 0), (.05*math.cos(a+3.1), .05*math.sin(a+3.1), .98), .018, .016, 6, 'iron') for a in (.3, 2.4, 4.5)]+[rod_((.10*math.cos(a), .10*math.sin(a), .92), (.25*math.cos(a), .25*math.sin(a), 1.22), .012, .012, 5, 'iron') for a in np.arange(10)*math.pi/5]+[sweep('rg', [ring(0, 0, z+d, q+e, 16) for d, e in ((-.01, -.01), (0, .008), (.01, -.01))], M('iron'), cap=False) for z, q in ((.94, .11), (1.08, .185), (1.22, .25))]
+[cube(o, .5) for o in ir if o.data.uv_layers or o.data.uv_layers.new()]; lg = [rod_((.17*math.cos(a), .17*math.sin(a), 1.02+.03*(i % 2)), (-.10*math.cos(a+.4), -.10*math.sin(a+.4), 1.30+.05*(i % 3)), .036, .030, 7, 'bark') for i, a in enumerate(np.arange(6)*1.05)]; [cube(o, .6) for o in lg if o.data.uv_layers or o.data.uv_layers.new()]
+kit('Kagari', iron=ir, bark=lg, glow=[box((random.uniform(-.09, .09), random.uniform(-.09, .09), 1.05+random.uniform(0, .10)), (.10, .08, .07), 'glow', .02, (random.random(), 0, random.random()*3)) for _ in range(9)])
+# のぼり・軒の干し物・荷車・物干し・鉢植え・的
+def flag_(mt, z0=.75, z1=3.35, w=.52, n=14):
+    V = [(.05+w*i/5, .05*math.sin(j*.75+i*.5)*(i/5), z1+(z0-z1)*j/n) for j in range(n+1) for i in range(6)]; F = [(j*6+i, j*6+i+1, (j+1)*6+i+1, (j+1)*6+i) for j in range(n) for i in range(5)]; o = mesh('fl', V, F+[f[::-1] for f in F], mat=M(mt)); o.data.uv_layers.new(); uvs(o, (lambda u, v, q, n_: (q.x/2.1+.02, q.z/2)) if mt == 'shima' else (lambda u, v, q, n_: (q.x/1.4, q.z/1.4))); return o
+for nm, mt in (('NoboriA', 'indigo'), ('NoboriB', 'shima')): kit(nm, **{mt: [flag_(mt)], 'bamboo': [rod_((0, 0, -.1), (0, 0, 3.55), .026, .017, 7, 'bamboo'), rod_((-.04, 0, 3.38), (.62, 0, 3.38), .012, .010, 6, 'bamboo')]})
+for o in [K[k] for k in ('NoboriABamboo', 'NoboriBBamboo')]: cube(o, 1.)
+gd = []
+for i in range(9):
+    x = -1.6+i*.4; gd += ware(rod_((x, 0, 0), (x, 0, -.82), .005, .005, 4), 'kago')
+    for j in range(6): gd += sph(x+random.uniform(-.012, .012), 0, -.12-j*.13, .045, 'kaki')
+kit('Hoshi', mono=gd); gd = []
+for i in range(12): x = -1.6+i*.29; gd += ware(rod_((x, 0, -.02), (x+random.uniform(-.02, .02), 0, -.52), .044, .012, 8), 'shiro')+ware(rod_((x, 0, -.02), (x, 0, .06), .02, .03, 6), 'ha')
+kit('Daikon', mono=gd, bamboo=[rod_((-1.8, 0, .05), (1.8, 0, .05), .02, .018, 6, 'bamboo')]); cube(K['DaikonBamboo'], 1.)
+whl = lambda x: [sweep('w', [ring(0, 0, d, q, 24) for d, q in ((-.035, .50), (.035, .50), (.035, .42), (-.035, .42), (-.035, .50))], M('plank'), cap=False)]
+def wheel(x):
+    o = []
+    for i in range(16): a = i*math.pi/8; o.append(P_((x, .46*math.cos(a), .52+.46*math.sin(a)), (.07, .20, .09), .004, (a+math.pi/2, 0, 0), along=1))
+    return o+[P_((x, .22*math.cos(a), .52+.22*math.sin(a)), (.035, .44, .045), 0, (a, 0, 0), along=1) for a in np.arange(8)*math.pi/4]+[P_((x, 0, .52), (.14, .13, .13), .01)]
+kit('Kuruma', plank=wheel(-.62)+wheel(.62)+[P_((0, 0, .52), (1.3, .06, .06), 0, along=0)]+[P_((q, .35, .66), (.07, 3.3, .08), .006, along=1) for q in (-.42, .42)]+[P_((0, -1.0+i*.24, .72), (1.0, .22, .035), .004, along=0) for i in range(9)]+[P_((0, 1.95, .66), (.95, .07, .07), .006, along=0)]+[P_((0, -1.05, .34), (.06, .06, .66), 0)], thatch=[tw(0, y, z) for y, z in ((-.62, .99), (-.08, .99), (.46, .99), (-.35, 1.42), (.19, 1.42))])
+def hung(x0, x1, z1, L_, c, w=.05): V = [(x0+(x1-x0)*i/6, w*math.sin(i*1.3+j*.5+x0)*(j/6), z1-L_*j/6) for j in range(7) for i in range(7)]; F = [(j*7+i, j*7+i+1, (j+1)*7+i+1, (j+1)*7+i) for j in range(6) for i in range(6)]; return ware(mesh('hg', V, F+[f[::-1] for f in F], mat=M('mono')), c)
+kit('Monohoshi', bamboo=[rod_((x, q*.35, 0), (x, -q*.04, 2.05), .025, .02, 6, 'bamboo') for x in (-1.5, 1.5) for q in (-1, 1)]+[rod_((-1.75, 0, 1.98), (1.75, 0, 1.98), .022, .018, 7, 'bamboo')], mono=hung(-1.3, -.5, 1.98, 1.15, 'ai')+hung(-.38, .02, 1.98, .55, 'kome')+hung(.14, .54, 1.98, .62, 'sakura')+hung(.66, 1.36, 1.98, 1.05, 'kaki')); cube(K['MonohoshiBamboo'], 1.)
+gd = []
+for x, y, q, c in ((0, 0, .17, 'beni'), (.42, .1, .14, 'sakura'), (.2, -.3, .12, 'kin')):
+    gd += pot(x, y, 0, [(0, q*.7), (q*1.1, q), (q*1.25, q*1.06), (q*1.25, q*.9), (q*1.0, q*.85)], 'miso' if c != 'kin' else 'ai', 12)+pot(x, y, q*1.0, [(0, q*.86), (.004, .01)], 'sumi', 10)
+    for i in range(9): a, e = i*2.4, q*(.6+.55*random.random()); t = (x+e*math.cos(a), y+e*math.sin(a), q*1.2+.12+random.uniform(0, .16)); gd += ware(rod_((x, y, q), t, .008, .006, 4), 'ha')+ware([mesh('lf', [(t[0]+(.09*math.cos(b)*(.45 if j % 2 else 1)), t[1]+.05*math.sin(b*1.3), t[2]+.07*math.sin(b)) for j, b in enumerate(np.arange(6)*1.047)], [(0, 1, 2, 3, 4, 5), (5, 4, 3, 2, 1, 0)], mat=M('mono'), smooth=False)], 'ha')+(sph(t[0], t[1], t[2]+.03, .036, c, .7) if i % 2 else [])
+kit('Hachi', mono=gd)
+rr = lambda q0, q1, c, y: ware(sweep('mt', [[(q*math.cos(a), y, 1.25+q*math.sin(a)) for a in np.arange(28)*math.pi/14] for q in (q1, max(q0, .004))], M('mono'), cap=False), c)
+kit('Mato', thatch=[(lambda o: (setattr(o, 'location', (0, .16, 1.25)), setattr(o, 'rotation_euler', (0, 0, math.pi/2)), o)[-1])(sweep('b', [[(q, r_*math.cos(a), r_*math.sin(a)) for a in np.arange(24)*math.pi/12] for q, r_ in ((-.13, .44), (-.11, .47), (.11, .47), (.13, .44))], M('thatch')))], plank=[P_((q*.42, .20, .75), (.08, .08, 1.6), .006, (0, -q*.12, 0)) for q in (-1, 1)]+[P_((0, .30, .62), (1.05, .06, .08), .004, along=0)],
+    mono=rr(.33, .44, 'kami', .02)+rr(.22, .33, 'sumi', .02)+rr(.11, .22, 'kami', .02)+rr(0, .11, 'sumi', .02)+[o for x, z, a in ((.05, 1.31, .05), (-.12, 1.20, -.04), (.21, 1.42, .10)) for o in ware(rod_((x, .02, z), (x+a, -.62, z+.06), .006, .006, 5), 'kago')+ware([box((x+a*.93, -.56, z+.056), (.004, .14, .05), 'plank', 0), box((x+a*.93, -.56, z+.056), (.05, .14, .004), 'plank', 0)], 'kome')])
 # 六郎太の槌（手に持たせる。握りが原点、頭は前=-y…画面側で合わせる）
 kit('Hammer', plank=[P_((0, 0, .12), (.03, .035, .46), .004)], iron=[box((0, 0, .36), (.075, .20, .085), 'iron', .008, sc=.4)])
 new = [K[k] for k in K if k not in base]; print([(o.name, len(o.data.polygons)) for o in new]); assert tris(new) and max(tris([o]) for o in new) < 19900
@@ -125,9 +226,32 @@ while y < 33:      # 通りの真ん中に、すり減った敷石
     while x < .7: i = random.randrange(3); w = (.62, .85, .74)[i]; random.random() > (.10 if y > 24 else .24) and put(f'Slab{i}', x+w/2, y+random.uniform(-.06, .06), -.05+random.uniform(-.02, .015), random.gauss(0, 5), random.gauss(0, 1)); x += w+.05
     y += .8
 for x, y, w in ((-5.2, -11.4, 10), (5.0, 10.6, 0), (-5.6, 16.0, 80), (11.4, -21.4, 30)): put('Oke', x, y, 0, w); solid(x+.3, y+.2, 0, 1.2, 1.1, .8)
-for x, y, w in ((-5.0, -1.2, 80), (5.6, -12.0, 95), (6.0, 20.4, 20)): put('Tawara', x, y, 0, w); solid(x, y, w, 1., 1.6, 1.2)
+for x, y, w in ((5.6, -12.0, 95), (6.0, 20.4, 20)): put('Tawara', x, y, 0, w); solid(x, y, w, 1., 1.6, 1.2)
 for x, y, w in ((-5.3, -20.2, 85), (5.2, 3.0, 88)): put('Logs', x, y, 0, w, 0, .95); solid(x, y, w, 1.6, 1.5, 1.)
 for x, y, w in ((-6.4, -11.2, 90), (6.4, -8.0, 90), (6.5, 2.6, 90), (-6.5, 7.9, 90), (6.6, 19.4, 90), (-6.4, 24.5, 90), (6.5, 24.0, 90), (-5.2, 27.4, 60), (5.2, 27.4, -60)): put('Saku', x, y, 0, w); solid(x, y, w, 3.2, .3, 1.3)
+# ---- 露店・篝火・のぼり。GROW は、章を終えるごとに増える物（番号は、終えた章の数）
+FIRES, STEAM, GROW = [], [], {1: [], 2: [], 3: []}
+class grow:      # この中で put / solid / lamp した物は、その章まで出ない
+    def __init__(s, k): s.k = k
+    def __enter__(s): s.a, s.b, s.c = len(L3), len(SOL), len(LIT)
+    def __exit__(s, *_): GROW[s.k].append((L3[s.a:], SOL[s.b:], LIT[s.c:])); del L3[s.a:], SOL[s.b:], LIT[s.c:]
+def shop(n, x, y, yaw):
+    put(n, x, y, 0, yaw); solid(x, y, yaw, 2.6, 1.05, 1.3)
+    for a in (-1.0, 1.0): X, Y = loc(x, y, yaw, a, -.98); lamp(X, Y, 2.12, 0, 1, .62)
+    X, Y = loc(x, y, yaw, 0, -.7); LIT.append((round(X, 2), round(Y, 2), 1.75, 13, 1.5))
+def kagari(x, y): put('Kagari', x, y, 0, random.uniform(0, 90)); solid(x, y, 0, .6, .6, 1.3); LIT.append((x, y, 1.75, 20, 1.5)); FIRES.append((x, y, 1.16))
+def eaves(n, x, y, yaw, what, a): X, Y = loc(x, y, yaw, a, -(4.8 if n == 'Minka' else 4.4)/2-.62); put(what, X, Y, 2.34, yaw)
+shop('Yao', 5.35, -8.3, -90); shop('Mushi', -5.35, -.4, 90); STEAM += [(*[round(v, 2) for v in loc(-5.35, -.4, 90, a, -.05)], z) for a, z in ((-.85, 1.28), (-.32, 1.4), (.35, 1.15))]
+put('Fude', 4.95, -16.4, 0, -90); solid(4.95, -16.4, -90, 2.4, 1.2, .8); LIT.append((4.7, -15.5, .75, 10, 1.3))
+put('Mato', -5.7, -13.0, 0, 58); solid(-5.7, -13.0, 58, 1.0, .5, 1.6)
+for x, y in ((-4.5, -21.9), (6.0, -21.2), (-4.5, 10.3), (4.7, 18.3), (-3.9, 25.2)): kagari(x, y)
+for n, x, y, w in (('A', -4.75, -9.2, 0), ('B', 4.85, -13.0, 180), ('B', -4.8, 2.0, 0), ('A', 4.8, 9.0, 180)): put('Nobori'+n, x, y, 0, w)
+eaves('Minka', -9.0, 3.4, 88, 'Hoshi', -.9); eaves('Minka', 9.2, 14.8, -90, 'Daikon', .9); eaves('Minka', -9.4, 20.0, 84, 'Hoshi', .8); eaves('Minka', 9.0, -16.6, -86, 'Daikon', 1.0)
+put('Monohoshi', 6.9, 10.8, 0, 84); solid(6.9, 10.8, 84, 3.4, .5, 2); put('Kuruma', -5.6, 22.2, 0, 4); solid(-5.6, 22.2, 4, 1.4, 2.6, 1.4)
+for x, y, w in ((6.3, 4.9, 0), (-6.1, 13.4, 60), (-6.2, -17.4, 20), (6.4, 16.4, 200)): put('Hachi', x, y, 0, w)
+with grow(1): shop('Omocha', 5.35, 13.4, -90); put('NoboriB', -4.8, 14.6, 0, 0); put('Hachi', 3.0, 26.6, 0, 40)
+with grow(2): shop('Tanmono', -5.35, 6.0, 90) if False else shop('Tanmono', -5.35, 18.6, 90); kagari(-4.5, -6.6) if False else kagari(3.9, 25.2)
+with grow(3): put('NoboriA', 4.8, -4.6, 0, 180); put('NoboriB', 4.8, 17.0, 0, 180); put('Hachi', 6.3, -14.0, 0, 90); put('Hachi', -3.0, 26.6, 0, 10); put('NoboriA', -4.8, 20.4, 0, 0); [lamp(x, 24.3, 3.0, 0, 1, .74) for x in (-1.2, -.6, 0, .6, 1.2)]
 WALK = dict(clear=[(-6.6, -6.5, 3.4), (5.2, -1.5, 1.8), (0, 30, 4.6), (-3.4, 7.6, 2.6), (3.4, -19.4, 2.2)], corr=[(0, -23.6, 0, 28, 4.6)])
 pts = []; n_ = 0
 while len(pts) < 250 and n_ < 30000:
@@ -142,23 +266,24 @@ for y, x0 in ((-13.4, 5.3), (-4.6, 4.7), (4.6, 4.9), (13.4, 5.3), (21.6, 4.9)):
         u = i/8*2-1; x = u*x0; z = 3.15+.5*u*u; r.append((round(x, 2), y, round(z, 2)))
         if 0 < i < 8: lamp(x, y, z-.03, 0, 1, .74)
     ROPES.append(r); LIT.append((0, y, 2.5, 26, 1.7))
-NPC = dict(tomori=(-2.2, -20.6, 0, -16), rokurota=(*[round(v, 2) for v in loc(*SMITH, .28, .66)], *[round(v, 2) for v in SMITH[:2]]), hatsu=(5.0, -.4, 0, .2))
+NPC = dict(tomori=(-2.2, -20.6, 0, -16), rokurota=(*[round(v, 2) for v in loc(*SMITH, .28, .66)], *[round(v, 2) for v in SMITH[:2]]), hatsu=(5.0, -.4, 0, .2), ibuki=(-3.6, -17.4, 0, -15.5), tsuzuri=(5.95, -16.4, 0, -16.4))
 q = lambda l: '{ '+', '.join('{ '+', '.join(map(str, r))+' }' for r in l)+' }'
-open(f'{ROOT}/rbx/src/shared/Village.luau', 'w').write('-- tools/rbx_village.py が作る。部品, x, y(奥), z(高さ), 向き, 傾き, 大きさ（m・度）\nreturn { spawn = { 0, 3 }, gate = { 0, -23 }, board = { 3.5, -18.8 }, lamps = 31, forge = { %.2f, %.2f }, anvil = { %.2f, %.2f },\nclear = %s,\ncorr = %s,\n-- x, y, 向き, 幅, 奥行き, 高さ\nsolid = %s,\n-- x, y, z, 届く距離(stud), 明るさ\nlights = %s,\n-- 提灯の綱\nropes = { %s },\n-- 立つ所, 見ている所\nnpc = { %s },\nset = { %s },\nmesh = {\n' % (*FIRE, *SMITH[:2], q(WALK['clear']), q(WALK['corr']), q(SOL), q(LIT), ', '.join(q(r) for r in ROPES), ', '.join('%s = { %s }' % (k, ', '.join(map(str, v))) for k, v in NPC.items()), ', '.join('%s = { %s }' % (k, ', '.join(f'"{p}"' for p in v)) for k, v in G.items()))+''.join('%s = { %s },\n' % (o.name.split('__')[0], ', '.join([repr(o.name.split('__')[1]).replace(chr(39), chr(34))]+['%.4f' % z for z in (*BV[o.name][0], *BV[o.name][1])])) for o in new)+'}, list = {\n'+'\n'.join('{ "%s", %s },' % (l[0], ', '.join(map(str, l[1:]))) for l in L3)+'\n} }\n'); print('置いた数', len(L3), '部品', sum(len(G.get(l[0], (1,))) for l in L3), '竹', len(pts), '灯り', len(LIT))
+open(f'{ROOT}/rbx/src/shared/Village.luau', 'w').write('-- tools/rbx_village.py が作る。部品, x, y(奥), z(高さ), 向き, 傾き, 大きさ（m・度）\nreturn { spawn = { 0, 3 }, gate = { 0, -23 }, board = { 3.5, -18.8 }, lamps = 31, forge = { %.2f, %.2f }, anvil = { %.2f, %.2f },\nclear = %s,\ncorr = %s,\n-- x, y, 向き, 幅, 奥行き, 高さ\nsolid = %s,\n-- x, y, z, 届く距離(stud), 明るさ\nlights = %s,\n-- 提灯の綱\nropes = { %s },\n-- 立つ所, 見ている所\nnpc = { %s },\nset = { %s },\nmesh = {\n' % (*FIRE, *SMITH[:2], q(WALK['clear']), q(WALK['corr']), q(SOL), q(LIT), ', '.join(q(r) for r in ROPES), ', '.join('%s = { %s }' % (k, ', '.join(map(str, v))) for k, v in NPC.items()), ', '.join('%s = { %s }' % (k, ', '.join(f'"{p}"' for p in v)) for k, v in G.items()))+''.join('%s = { %s },\n' % (o.name.split('__')[0], ', '.join([repr(o.name.split('__')[1]).replace(chr(39), chr(34))]+['%.4f' % z for z in (*BV[o.name][0], *BV[o.name][1])])) for o in new)+'}, list = {\n'+'\n'.join('{ "%s", %s },' % (l[0], ', '.join(map(str, l[1:]))) for l in L3)+'\n},\n-- 篝火の火、湯気、章を終えるごとに増える物\nfires = %s,\nsteam = %s,\ngrow = {\n%s\n} }\n' % (q(FIRES), q(STEAM), '\n'.join('{ list = { %s }, solid = %s, lights = %s },' % (', '.join('{ "%s", %s }' % (l[0], ', '.join(map(str, l[1:]))) for g in GROW[k] for l in g[0]), q([v for g in GROW[k] for v in g[1]]), q([v for g in GROW[k] for v in g[2]])) for k in sorted(GROW)))); print('置いた数', len(L3), '部品', sum(len(G.get(l[0], (1,))) for l in L3), '竹', len(pts), '灯り', len(LIT))
 if DRAW:
     from mathutils import Matrix
     for o in list(K.values()): o.location = (0, 0, -100)
     pair = {'Torii': ('ToriiD',), **{f'Bamboo{k}': (f'Leaves{k}',) for k in range(3)}, 'Jizo': ('JizoB',), 'Logs': ('LogsT',)}
-    for n, x, y, z, yw, t, s in L3:
+    gl = [l for k in GROW for g in GROW[k] for l in g[0]] if os.environ.get('GROW') else []
+    for n, x, y, z, yw, t, s in L3+gl:
         for k in (G.get(n) or (n, *pair.get(n, ()))): o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
     v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24)).get(v, ((0, 0, 2), (0, 9, 2), 24))
     if os.environ.get('CAM'): c, t, lens = json.loads(os.environ['CAM'])
     for n, (x, y, a, b_) in NPC.items():
         a0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb')
         for o in set(bpy.data.objects)-a0:
-            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
+            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
             if o.type == 'EMPTY' or o.name.startswith('Icosphere'): o.hide_render = True
     for x, y, z, r_, br in LIT:
         if math.hypot(x-c[0], y-c[1]) < 34: l = bpy.data.lights.new('p', 'POINT'); l.energy = br*r_*3.2; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (x, y, z); bpy.context.collection.objects.link(o)
     light('AREA', (c[0]-8, c[1]+4, 26), (t[0], t[1], 0), 5200, (.70, .85, .95), 18); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
-    render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (900, 510), 10, (.13, .16, .17))
+    render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (900, 510), int(os.environ.get("SPP", 10)), (.13, .16, .17))

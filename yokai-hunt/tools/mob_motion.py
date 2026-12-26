@@ -190,23 +190,41 @@ def kamaitachi():
 
 
 # ---------- 灯ノ里の人々：立ち姿、話す時の身ぶり、六郎太の槌打ち ----------
+FREE = {'ibuki': {'UpperArmL': (3, 12, 0), 'UpperArmR': (3, -12, 0), 'ForearmL': (-13, 5, 0), 'ForearmR': (-13, -5, 0)}}      # 腕を脇に下ろして立つ人
+GAIT = dict(ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
+
+
+def stroll(n):
+    sec, S, up, sw = GAIT[n]; duty = .62
+    def walk(p):
+        q = {'move': (9*sw*sin(p, .02), 0, -7+5*sin(2*p, .14)), 'Hips': (2, 2*sw*sin(p, .02), -7*sw*sin(p, .25)), 'Spine': (1.5, 0, 3*sw*sin(p, .25)), 'Chest': (1.2*sin(2*p, .2), -1.5*sw*sin(p), 9*sw*sin(p, .25)), 'Head': (-2-1.*sin(2*p, .25), 0, -4*sw*sin(p, .25))}
+        for s, o in (('L', 0), ('R', .5)): y, z, a = step(p+o, S, duty, up, (-16 if S > 200 else -8, 26, 20)); q['f'+s] = (0, y, z, a)
+        if n in FREE: a = sin(p, .25); q.update({'UpperArmL': (18*sw*a, 0, 0), 'UpperArmR': (-18*sw*a, 0, 0), 'ForearmL': (-3-6*sw*max(0, -a), 0, 0), 'ForearmR': (-3-6*sw*max(0, a), 0, 0)})
+        else: q.update({'hL': (3*sin(p), 2*sin(2*p), 4*sin(2*p, .2), 0), 'hR': (3*sin(p), 2*sin(2*p), 4*sin(2*p, .2), 0)})
+        return q
+    return (sec, walk, S/duty/sec)
+
+
 def folk(n):
     """手を体の前で重ねて立つ。hL/hR は休みの手首からのずれ"""
     J = {k: v[1] for k, v in skel(n)[0].items()}; L_ = J['HandL']; to = lambda x, y, z: (x-L_[0], y-L_[1], z-L_[2]); rt = lambda t: (-t[0], t[1], t[2], 0)
-    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0}[n]
+    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512), 'ibuki': (0, 0, 0), 'tsuzuri': (34, -138, 560), 'itono': (30, -138, 560), 'okinu': (30, -138, 556)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0, 'ibuki': 0, 'tsuzuri': 3, 'itono': 3, 'okinu': 4}[n]
     b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
-    if n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
+    if n in FREE: b.update(FREE[n])
+    elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
     else: a = to(*f); b.update({'hL': (*a, 0), 'hR': rt((a[0]-6, a[1]-9, a[2]+9)), 'hLw': 1, 'hRw': 1, 'HandL': (-24, 10, 34), 'HandR': (-24, -10, -34)})
     def idle(p):
         br = sin(2*p); lk = st((p-.30)/.05)*(1-st((p-.52)/.06)); l2 = st((p-.70)/.05)*(1-st((p-.88)/.06)); q = {'move': (3.2*sin(p, .1), 0, 0), 'Hips': (0, .5*sin(p, .1), .8*sin(p, .3)), 'Spine': (.5*br, 0, 0), 'Chest': (-1.*br, -.4*sin(p, .1), 0), 'Head': (.7*br+2*lk, 1.5*l2, 15*lk-11*l2)}
-        if n != 'rokurota': q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})
+        if n != 'rokurota' and n not in FREE: q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})
         return q
     def talk(p):
         nod = max(0, np.sin(2*np.pi*3*p))*st(p/.1)*(1-st((p-.85)/.1)); g = st((p-.12)/.12)*(1-st((p-.62)/.16)); q = idle(p*0); q['Head'] = (3.4*nod, 2*g, 3*sin(p)); q['Chest'] = (1.2*nod, 0, 2.5*g)
-        if n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
+        if n in FREE: q.update({'UpperArmR': (-10*g, 6*g, 0), 'ForearmR': (-62*g+7*nod, 0, 16*g), 'HandR': (0, 0, 30*g)})
+        elif n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
         else: q['hR'] = (-52*g, -16*g, 44*g+5*nod, 0); q['HandR'] = (-20*g, 0, 10*g)
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
+    if n in GAIT: C['walk'] = stroll(n)
     if n in ('enkei', 'ryonen', 'otaki', 'sayo'):      # 深く頭を下げ、しばらく上げない
         def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
         def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
@@ -221,7 +239,8 @@ def folk(n):
 
 from functools import partial
 from npc_shape import NPC
-SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo')}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
+from npc4_shape import LEG as LEG4
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
 
 
 def ribs(q):

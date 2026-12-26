@@ -10,6 +10,8 @@ NPC = dict(tomori=dict(CX=378, SY=265, BX=388, H=1.56/1017, tris=11000, rough=.8
            ryonen=dict(CX=434, SY=230, BX=356, H=1.68/1040, tris=12000, rough=.84, face=(886, 1040, -73, 55, 52), eye=(22, 960), nose=(934, -79, 8), mouth=911, eyew=15),
            otaki=dict(CX=398, SY=240, BX=389, H=1.52/1038, tris=12000, rough=.86, face=(875, 1038, -72, 58, 62), eye=(24, 954), nose=(920, -80, 8), mouth=901, eyew=16),
            sayo=dict(CX=399, SY=225, BX=402, H=1.16/990, tris=13000, rough=.86, face=(799, 984, -76, 66, 60), eye=(27, 875), nose=(843, -82, 7), mouth=821, eyew=17))
+from npc4_shape import NPC4, EAR, ARM, hair4, body4, extra_arm
+NPC.update(NPC4)
 T_ = A([0, .04, .12, .2, .3, .4, .5, .65, .8, .92, 1.]); HW = A([.14, .40, .62, .73, .81, .87, .94, 1., .92, .66, .2]); FR = A([24, 11, 4, 3, 4, 5, 3, 3, 14, 38, 66]); BK = A([-78, -62, -48, -36, -22, -10, 0, 0, -9, -34, -62])
 
 
@@ -25,12 +27,12 @@ def head(n, d, trim):
     ex, ez = c['eye']; nz, ny, nr = c['nose']; mz = c['mouth']; f = yf+4
     E((ex, f-3, ez), (15, 9, 8), 6, sub=True); E((ex-.5, f+8, ez-1), (12.5, 9.5, 7.5), 2)      # 目のくぼみと、まぶた越しの丸み
     if n == 'sayo': E((24, f+30, mz+14), (30, 30, 30), 20); E((0, f+22, mz-2), (24, 22, 20), 16, mir=False)      # 子どもの、丸い頬
-    else: s.path([(ex-13, f+1, ez+13), (ex, f-1, ez+16), (ex+15, f+7, ez+12)], (3, 3.6, 2.5) if n not in ('ryonen', 'otaki') else (2, 2.4, 1.6), 7, mir=True); E((ex+7, f+17, nz+6), (17, 12, 15), 14)      # 眉、頬骨
+    else: s.path([(ex-13, f+1, ez+13), (ex, f-1, ez+16), (ex+15, f+7, ez+12)], (3, 3.6, 2.5) if n not in ('ryonen', 'otaki', 'itono', 'okinu') else (2, 2.4, 1.6), 7, mir=True); E((ex+7, f+17, nz+6), (17, 12, 15), 14)      # 眉、頬骨
     s.path([(0, f+3, ez+7), (0, (f+ny)/2+1, (ez+nz)/2+2), (0, ny+nr, nz+2)], (4.5, 6, nr), 8); E((nr*.95, ny+nr*1.7, nz-1), (nr*.62, nr*.8, nr*.6), 4); E((nr*.5, ny+nr*1.15, nz-nr*.85), (2.4, 3.2, 1.6), 2, sub=True)
     s.path([(-17, f+7, mz-1), (-8, f, mz+2.5), (0, f-1.2, mz+2.), (8, f, mz+2.5), (17, f+7, mz-1)], (1.5, 3.2, 3.4, 3.2, 1.5), 4); s.path([(-13, f+4, mz-4.5), (0, f-.5, mz-6.5), (13, f+4, mz-4.5)], (1.8, 3.8, 1.8), 4); s.path([(-19, f+5, mz-1), (0, f-6, mz-1.2), (19, f+5, mz-1)], 1.1, 1.5) if 0 else None
     s.path([(-19, f+5.5, mz-1.4), (-8, f-2.6, mz-1.), (0, f-4.2, mz-1.2), (8, f-2.6, mz-1.), (19, f+5.5, mz-1.4)], 1.15, 1.) if 0 else None
     E((0, f+4, z0+12), (17, 10, 11), 9, mir=False)                                       # 顎
-    er = dict(tomori=(56, -14, 915), rokurota=(57, -6, 950), hatsu=(62, -20, 925), enkei=(54, 2, 905), ryonen=(56, 6, 950), otaki=(58, 0, 935), sayo=(58, 0, 872))[n]; E(er, (6, 12, 17), 3, R=rot('z', -18)); E((er[0]+5, er[1]-3, er[2]+2), (3, 7, 10), 2, sub=True)
+    er = dict(tomori=(56, -14, 915), rokurota=(57, -6, 950), hatsu=(62, -20, 925), enkei=(54, 2, 905), ryonen=(56, 6, 950), otaki=(58, 0, 935), sayo=(58, 0, 872), **EAR)[n]; E(er, (6, 12, 17), 3, R=rot('z', -18)); E((er[0]+5, er[1]-3, er[2]+2), (3, 7, 10), 2, sub=True)
     if n == 'tomori':
         E((0, 52, 916), (31, 30, 31), 5, mir=False); s.path([(24*np.cos(t), 74, 916+22*np.sin(t)) for t in np.linspace(0, 5.6, 14)], 6, 5)      # 髷
         s.path([(4, -62, 1000), (34, -76, 975), (57, -58, 940), (60, -30, 915)], (9, 10, 9, 6), 8, mir=True)      # 前髪の流れ
@@ -41,13 +43,15 @@ def head(n, d, trim):
         s.path([(76*np.sin(t), -14-(82 if np.cos(t) > 0 else 88)*np.cos(t), 985+30*np.cos(t)-(1-np.cos(t))*14) for t in np.linspace(0, 2*np.pi, 34)], 6, 7)      # 手拭いの縁
         E((0, 66, 925), (16, 13, 12), 5, mir=False); s.path([(6, 70, 922), (34, 66, 906), (58, 50, 886)], (7, 11, 4), 4, mir=True)
     if n == 'enkei': s.path([(15, f+3, nz-4), (24, f+9, mz-2), (24, f+15, mz-14)], (2, 2.4, 1.6), 6, mir=True); E((40, f+24, mz), (9, 10, 16), 10, sub=True)      # こけた頬
+    if n == 'tsuzuri': [s.path([(sg*23+15.5*np.cos(t), f-9+(6 if np.cos(t)*sg > .6 else 0), 955+15*np.sin(t)) for t in np.linspace(0, 2*np.pi, 26)], 1.9, 1) for sg in (1, -1)]; s.path([(-8, f-10, 958), (8, f-10, 958)], 1.8, 1); s.path([(38, f-3, 957), (56, f+40, 954), (58, f+72, 950)], 1.8, 1, mir=True)      # 眼鏡
+    if n == 'ibuki': s.path([(-19, f+5, mz+3), (-24, f+9, mz+7)], 1.6, 3, mir=True)      # 口の端が上がる
     if n == 'sayo': s.cap((0, 6, 745), (0, 0, 815), 33, 35, 8, mir=False)
     return trim(s, n, d, ('front', 'side'), 3.)
 
 
 def hair(n, d, trim):
     """髪は顔と別の部品にする（絵の肌色と髪の色が混ざらないように）"""
-    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-75), (100, yb+62, z1+12), 1.7); E, L = s.ell, s.loft
+    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+62, z1+12), 1.7); E, L = s.ell, s.loft
     if n == 'otaki':
         shell(s, lambda: L([(0, 22, 905, 50, 44), (0, 14, 940, 65, 60), (0, 4, 980, 69, 74), (0, 0, 1012, 58, 68), (0, 4, 1034, 28, 36)], 6, fold=2.2, nf=15, seed=3), lambda x, y, z: np.maximum((-y-8)-np.maximum(z-958, 0)*1.7+np.maximum(np.abs(x)-52, 0)*-1.2, 904-z))
         E((0, 78, 946), (33, 28, 34), 5, mir=False); s.path([(26*np.cos(t), 98, 946+24*np.sin(t)) for t in np.linspace(0, 5.7, 16)], 6, 4)      # 髷
@@ -56,6 +60,7 @@ def hair(n, d, trim):
         shell(s, lambda: L([(0, 48, 738, 70, 40), (0, 40, 790, 82, 58), (0, 28, 850, 82, 72), (0, 12, 900, 79, 84), (0, 4, 945, 70, 84), (0, 6, 975, 48, 60), (0, 8, 988, 22, 30)], 5, fold=2.6, nf=17, seed=6, jag=10), lambda x, y, z: np.where(z < 906+np.abs(x)*-.35, np.maximum(-y-12-np.maximum(np.abs(x)-55, 0)*2.2, -40.), np.where(y < 30, 893-np.abs(x)*.25-z+np.maximum(34-np.abs(x)*2.2, 0), -40.)))
         for sg in (1, -1): s.path([(sg*56, -46, 905), (sg*66, -34, 860), (sg*72, -14, 800), (sg*72, 6, 748)], (12, 15, 14, 5), 12)      # 頬にかかる髪
         E((0, 96, 898), (11, 8, 9), 3, mir=False); s.path([(4, 99, 898), (26, 100, 878), (20, 102, 858), (4, 100, 890)], 3.4, 2, mir=True); s.path([(3, 100, 894), (18, 106, 826)], (3.6, 3), 2, mir=True)      # 結い紐
+    if n in NPC4: hair4(n, s, shell)
     return trim(s, n, d, ('front', 'side'), 3.)
 
 
@@ -71,6 +76,7 @@ def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
         p([(X, Y, Z), (X_(24)+3, Y-6, Z-24), (X_(36)+3, Y-9, Z-36)], (15*w, 18*w, 17*w), 7)
         for i, (y, l) in enumerate(((-17, 4), (-6, 0), (6, 3), (17, 11))): p([(X_(34)+4, Y+y*.7*w-6, Z-34), (X_(58)+6, Y+y*w-8, Z-58+l*.4), (X_(77)-1, Y+y*w-11, Z-77+l), (X_(91)-9, Y+y*w-13, Z-91+l)], (9*w, 7.4*w, 6.2*w, 4.6*w), 3)
         p([(X-9, Y-12, Z-10), (X_(20)-20, Y-22, Z-34), (X_(30)-24, Y-26, Z-56)], (10*w, 7.6*w, 5.4*w), 4)
+        if n in NPC4: extra_arm(n, s, sg)
         out.append((nm, trim(s, n, d, ('front',), 3.), .15))
     return out
 
@@ -82,6 +88,7 @@ def feet(s, x, y, toe, r, turn=.28):
 
 
 def body(n):
+    if n in NPC4: return body4(n, shell, feet)
     s = Field((-178, -140, -4), (178, 130 if n in ('tomori', 'rokurota', 'hatsu') else 150, 905), 2.7); L, E = s.loft, s.ell
     if n == 'tomori':
         L([(0, -4, 72, 112, 82), (0, -4, 200, 113, 83), (0, -2, 340, 112, 80), (0, -6, 480, 104, 82), (0, -8, 590, 88, 82), (0, -6, 690, 88, 84), (0, 4, 770, 84, 72), (0, 14, 825, 60, 46), (0, 18, 858, 40, 34)], 4, fold=3, nf=5)
@@ -139,7 +146,8 @@ def body(n):
 def build(n, d):
     from mob_shape import trim
     o = [('Body', trim(body(n), n, d, ('front', 'side'), 3.), .44), ('Head', head(n, d, trim), .26)]
-    if n in ('otaki', 'sayo'): o.append(('Hair', hair(n, d, trim), .16))
+    if n in ('otaki', 'sayo', *NPC4): o.append(('Hair', hair(n, d, trim), .16))
+    if n in NPC4: o += arms(n, d, trim, *ARM[n])
     if n == 'tomori': o += arms(n, d, trim, [(428, 156, 14), (470, 158, 34), (520, 182, 64), (556, 186, 62), (640, 158, 48), (700, 138, 41), (760, 114, 36), (812, 86, 24)], [(212, 6, 600), (226, -8, 540)], (229, -14, 512), [(18, 22), (16, 36), (12, 46), (10, 47), (12, 48), (14, 50), (15, 48), (16, 32)], 5)
     if n == 'enkei': o += arms(n, d, trim, [(441, 181, 12), (490, 166, 46), (537, 174, 66), (574, 184, 80), (640, 164, 62), (700, 146, 46), (760, 126, 38), (800, 100, 32)], [(240, 10, 572), (268, -4, 534)], (282, -12, 516), [(70, 10), (48, 48), (50, 56), (56, 57), (60, 53), (62, 47), (58, 38), (52, 24)], 6, None, .08)
     if n == 'ryonen': o += arms(n, d, trim, [(475, 135, 12), (520, 150, 40), (555, 163, 60), (576, 164, 66), (640, 150, 54), (700, 140, 46), (760, 124, 40), (815, 98, 32)], [(188, 4, 575), (184, -4, 535)], (182, -10, 506), [(48, 10), (30, 38), (22, 48), (24, 50), (38, 58), (42, 54), (44, 46), (44, 28)], 5)

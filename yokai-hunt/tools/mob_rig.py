@@ -9,6 +9,7 @@ from ch2_rig import RIG2, EXTRA
 import ch3_rig
 from ch3_rig import RIG3
 import ch4_rig
+from npc4_shape import HAND as HAND4, LEG as LEG4
 from ch4_rig import RIG4
 LR = (('L', 1), ('R', -1))
 
@@ -33,9 +34,13 @@ def skel(n):
     if n in NPC:      # 灯ノ里の人々。裾の中の足は動かさない
         k = {'tomori': (0, 0, 0), 'rokurota': (22, 8, 25), 'hatsu': (4, 4, 6)}.get(n); c = NPC[n]['face'][0]
         for a, b, p in zip(('Hips', 'Spine', 'Chest', 'Neck', 'Head'), ('Root', 'Hips', 'Spine', 'Chest', 'Neck'), ((0, 5, 500), (0, 6, 590), (0, 10, 690), (0, 8, c-15), (0, -14, c+24))): B[a] = (b, p)
-        hd = {'tomori': ((92, 16, 800), (172, 14, 655), (226, -8, 535)), 'rokurota': ((118, 22, 820), (184, 34, 665), (221, 2, 545)), 'hatsu': ((98, 10, 805), (176, 8, 660), (228, -14, 545)), 'enkei': ((110, 45, 788), (194, 45, 662), (268, -4, 534)), 'ryonen': ((102, 34, 813), (158, 30, 670), (184, -4, 536)), 'otaki': ((96, 20, 808), (176, 6, 670), (240, -46, 547)), 'sayo': ((90, 38, 733), (170, 34, 622), (248, 4, 510))}[n]
+        hd = {'tomori': ((92, 16, 800), (172, 14, 655), (226, -8, 535)), 'rokurota': ((118, 22, 820), (184, 34, 665), (221, 2, 545)), 'hatsu': ((98, 10, 805), (176, 8, 660), (228, -14, 545)), 'enkei': ((110, 45, 788), (194, 45, 662), (268, -4, 534)), 'ryonen': ((102, 34, 813), (158, 30, 670), (184, -4, 536)), 'otaki': ((96, 20, 808), (176, 6, 670), (240, -46, 547)), 'sayo': ((90, 38, 733), (170, 34, 622), (248, 4, 510)), **HAND4}[n]
         for a, b, p in zip(('UpperArm', 'Forearm', 'Hand'), ('Chest', 'UpperArm', 'Forearm'), hd): lr(B, a, b, p)
         for s, _ in LR: LIMB['h'+s] = ('UpperArm'+s, 'Forearm'+s, 'Hand'+s, 'Elbow'+s, (.75 if s == 'L' else -.75, .5, -.45), None)
+        if n in LEG4:      # 歩く人
+            l = LEG4[n]
+            for a, b, p in zip(('Thigh', 'Shin', 'Foot'), ('Hips', 'Thigh', 'Shin'), l[:3]): lr(B, a, b, p)
+            for s, g in LR: LIMB['f'+s] = ('Thigh'+s, 'Shin'+s, 'Foot'+s, 'Knee'+s, (0, -1, 0), [(g*l[3][0], *l[3][1:]), (g*l[4][0], *l[4][1:])])
     if n == 'karakasa':
         B.update(Hips=('Root', (0, 8, 500)), Core=('Hips', (0, 6, 520)), Thigh=('Hips', (0, 8, 500)), Shin=('Thigh', (-2, 10, 285)), Foot=('Shin', (0, 16, 92)), Lid=('Core', (0, -2, 958)), Eye=('Lid', (0, -92, 706)))
         LIMB['f'] = ('Thigh', 'Shin', 'Foot', 'Knee', (0, -1, 0), [(0, -122, -92), (0, 38, -92)])
@@ -89,7 +94,11 @@ def weights(n, part, V, E=None):
         else:
             lf = np.ones(len(V))
             for b, s in (('Neck', st((z-c+6)/40)*.6), ('Chest', st((z-600)/130)), ('Spine', st((z-500)/130))): W[b] = lf*s; lf = lf*(1-s)
-            W['Hips'] = lf
+            if n in LEG4:
+                l = LEG4[n]; hz = l[0][2]; th = st((hz+30-z)/170)*(1-st((np.abs(x)-l[5]*1.6-70)/40)*(z > 330)*(l[5] > 60)); wx = l[5]*(.35+.65*st((z-60)/260)) if l[5] > 40 else l[5]*(.2+.8*st((z-300)/160)); rs = st((x+wx)/(2*wx))
+                for s, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+s, 'Knee'+s), ('Shin'+s, None), ('Foot'+s, None)], B, (60, 20)), lf*th*m)
+                lf = lf*(1-th)
+            W['Hips'] = W.get('Hips', 0)+lf
     elif n in ('katashiro', 'gaki'):
         if part == 'Bowl': W['Bowl'] = np.ones(len(V))
         else:
