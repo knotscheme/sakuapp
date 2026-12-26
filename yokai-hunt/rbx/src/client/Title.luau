@@ -16,12 +16,12 @@ local function fetch()
 		local k = (o:IsA("MeshPart") or o:IsA("SurfaceAppearance")) and o.ClassName .. ((o.Parent :: Instance):IsA("MeshPart") and (o.Parent :: Instance).Name or o.Name) or nil -- 絵の番号は、画面側からは読めない。部品の名で数える
 		if k and not seen[k] then seen[k] = true; table.insert(list, o) end
 	end
-	local got, n = 0, math.max(1, #list)
+	local got, n = 0, #list
 	for k = 1, 6 do task.spawn(function() for i = k, #list, 6 do pcall(function() Content:PreloadAsync({ list[i] }) end); got += 1 end end) end
 	repeat
 		task.wait(0.05)
 		local t = os.clock() - t0
-		cover:SetAttribute("V", math.min(got / n, t / 3.2, 1)) -- 一瞬で済む時も、ひと息は見せる
+		cover:SetAttribute("V", math.min(n > 0 and got / n or 1, t / 3.2, 1)) -- 一瞬で済む時も、ひと息は見せる
 	until t > 3.2 and got >= #list and Players.LocalPlayer:GetAttribute("Loaded") or t > 12
 	cover:SetAttribute("V", 1)
 end

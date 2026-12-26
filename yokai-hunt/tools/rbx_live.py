@@ -76,7 +76,7 @@ if TOWN then
 		local b = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end b = os.clock() - b
 		if #steps > 0 then cost += b frames += 1 worst = math.max(worst, b) end end end
 	run(14) say("スタート画面", cache.Title.want, cache.Title.on, "歩けない", cache.Hud.choosing())
-	if cache.Title.on then cache.Title.go() run(2) say("ロード画面", not cache.After.on) for _ = 1, 24 do if not cache.After.on then run(0.5) end end run(1) say("始まりの映像", cache.After.on) run(26) local n_ = 0 for _, m in W:GetDescendants() do if m:IsA("Model") and m:FindFirstChild("Hips", true) then n_ += 1 end end run(18) say("映像の後", cache.After.on, me:GetAttribute("Start")) cache.After.skip() run(2) end
+	if cache.Title.on then cache.Title.go() local g0 = os.clock() run(2) say("ロード画面", not cache.After.on) for _ = 1, 24 do if not cache.After.on then run(0.5) end end say("ロード画面の長さ", os.clock() - g0) run(1) say("始まりの映像", cache.After.on) run(26) local n_ = 0 for _, m in W:GetDescendants() do if m:IsA("Model") and m:FindFirstChild("Hips", true) then n_ += 1 end end run(18) say("映像の後", cache.After.on, me:GetAttribute("Start")) cache.After.skip() run(2) end
 	run(4) say("里", State:GetAttribute("Mode"), State:GetAttribute("Phase"), "動ける", me.Character and not me.Character.HumanoidRootPart.Anchored, "模型", #RS.Models:GetChildren(), "置いた物", #W.Map:GetChildren())
 	local miss = {} for n in V.mesh do if not W.Map:FindFirstChild(n) and not (RS.Models:FindFirstChild("Bits") and RS.Models.Bits:FindFirstChild(n)) then table.insert(miss, n) end end say("届いていない部品", table.concat(miss, " "))
 	if FILM > 0 then -- 書き物から、章の映像を見直す
