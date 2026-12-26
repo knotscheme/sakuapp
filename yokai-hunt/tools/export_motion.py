@@ -13,23 +13,39 @@ TWO = ('slash', 'heavy')
 def weapon(R, p): d, e = R.d, R.f; return R.G, np.stack([e, np.cross(d, e), d], 1)
 
 
+WIDE = ('nureba', 'yamaoroshi', 'mizukagami', 'yonaki')      # 刃の幅が広く、向きが見える刀
+
+
+def lead(G, D_, E):
+    """太刀の間だけ、手の中で刀を返して、刃を進む向きへ立てる。返り値: 柄の軸まわりの角（rad）"""
+    T = G+D_*330; v = np.gradient(T, axis=0)*FPS*1.; sp = np.linalg.norm(v, axis=1); n = min(len(T), int(.95*FPS)); a0 = int(.17*FPS); pk = a0+int(sp[a0:n].argmax()); a = b = pk
+    while a > a0 and sp[a-1] > sp[pk]*.42: a -= 1
+    while b < n-1 and sp[b+1] > sp[pk]*.42: b += 1
+    u = v-D_*(v*D_).sum(1, keepdims=True); ph = np.arctan2((np.cross(E, u)*D_).sum(1), (E*u).sum(1)); q = np.unwrap(ph[a:b+1]); q -= 2*np.pi*np.round(q[len(q)//2]/(2*np.pi)); q = np.clip(q, -np.pi*1.1, np.pi*1.1); o = np.zeros(len(T)); o[a:b+1] = q; o[:a], o[b+1:] = q[0], q[-1]; t = np.arange(len(T)); f = lambda x: np.clip(x, 0, 1)**2*(3-2*np.clip(x, 0, 1))
+    return gs(o, 1.2, mode='nearest')*f((t-(a-6))/5.)*(1-f((t-b-3)/12.))
+
+
 def run(who):
     R = Rig(who); H = SK[who]['H']; out = f'{ROOT}/rbx/src/shared/Motion/{who}'; os.makedirs(out, exist_ok=True); only = [a for a in sys.argv[2:]]; names = R.names+['Weapon']+(['Saya'] if who == 'hero' else []); info = []
     for n, (S, lp, v) in ALL[who]().items():
         if only and n not in only: continue
         hip = np.array([q['hip'] for q in S]); r = gs(hip[:, :2], 1. if lp else 4., axis=0, mode='wrap' if lp else 'nearest'); r = np.zeros_like(r)+r.mean(0) if lp else r; r0 = r[0] if not lp else r[0]
-        Ps, Qs, tip = [], [], []
+        Ps, Qs, tip, wp = [], [], [], []
         for i, q in enumerate(S):
             D, P_ = R.solve(q); w = [weapon(R, q)]+([R.saya(q)] if who == 'hero' else []); o = A([*r[i], 0])
             P = [P_[b] for b in R.names]+[a for a, _ in w]; M_ = [D[b] for b in R.names]+[b for _, b in w]
+            if who == 'hero' and n[-1].isdigit() and n.split('_')[0] in WIDE: wp.append((R.G+A([*(r[i]-r0), 0])*0, R.d.copy(), R.f.copy()))
             Ps.append((A(P)-o) @ C.T*H); Qs.append(Ro.from_matrix(C @ A(M_) @ C.T).as_quat()); tip.append([(R.G+R.d*k-o)@C.T*H+C@A([*(r[i]-r0), 0])*H for k in REACH[who]])
+        if wp:
+            G, D_, E = (A(x) for x in zip(*wp)); k = names.index('Weapon'); th = lead(G, D_, E)
+            for i in range(len(S)): e = E[i]*np.cos(th[i])+np.cross(D_[i], E[i])*np.sin(th[i]); Qs[i][k] = Ro.from_matrix(C @ np.stack([e, np.cross(D_[i], e), D_[i]], 1) @ C.T).as_quat()
         Ps, Qs, tip = A(Ps), A(Qs), A(tip); rt = (np.c_[r-r0, np.zeros(len(r))] @ C.T*H)[:, [0, 2]]; sp = np.r_[0, np.linalg.norm(np.diff(tip[:, 1], axis=0), axis=1)*FPS]
         hot = np.flatnonzero(sp > FAST[who]) if n in ('slash1', 'slash2', 'slash3', 'heavy', 'sweep', 'backhand', 'slam') or n[-1].isdigit() and '_' in n else []
         for i in range(1, len(Qs)): s = np.sign((Qs[i]*Qs[i-1]).sum(-1, keepdims=True)); Qs[i] *= np.where(s == 0, 1, s)
         assert np.abs(Ps).max() < 8, (n, np.abs(Ps).max()); a = np.concatenate([np.round(Ps*4000), np.round(Qs*32767)], -1).astype('<i2')
         b = base64.b64encode(a.tobytes()).decode(); assert len(b) < 195000, (n, len(b)); pk = int(sp.argmax())
         open(f'{out}/{n}.luau', 'w').write(f'return {{ n = {len(S)}, loop = {str(bool(lp)).lower()}, speed = {v*H:.3f}, root = {{'+','.join(f'{x:.3f}' for x in rt.ravel())+f'}}, data = "{b}" }}\n')
-        if len(hot): json_t = [[round(float(x), 3) for x in t.ravel()] for t in tip]; open(f'{out}/{n}_blade.luau', 'w').write('return {'+','.join('{'+','.join(map(str, t))+'}' for t in json_t)+'}\n')
+        if len(hot) or who == 'hero' and '_' in n and n[-1].isdigit(): json_t = [[round(float(x), 3) for x in t.ravel()] for t in tip]; open(f'{out}/{n}_blade.luau', 'w').write('return {'+','.join('{'+','.join(map(str, t))+'}' for t in json_t)+'}\n')
         info.append(f'{who:5}{n:11}{len(S)/FPS:5.2f}s 進み{-rt[-1][1]:.2f}m 速さ{v*H:.2f}m/s 振り {[(round(float(x[0])/FPS, 2), round(float(x[-1])/FPS, 2)) for x in np.split(hot, np.flatnonzero(np.diff(hot) > 2)+1)] if len(hot) else "-"} 最速{pk/FPS:.2f}s {sp.max():.0f}m/s')
     rest = {b: (C @ R.j[b]*H).round(4).tolist() for b in R.names}; par = R.par
     rest.update(Weapon=[0, 0, 0], Saya=[0, 0, 0]) if who == 'hero' else rest.update(Weapon=[0, 0, 0])

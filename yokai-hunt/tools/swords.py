@@ -21,9 +21,9 @@ def t_rope(h, w, c): y, x = yx(h, w); s = np.abs(np.sin((x/w*9+y/h*2)*PI)); f = 
 def t_bone(h, w, c='d8cbab', d='5a452e'): n = noise(h, w, 3, 18, 5); q = np.clip((n-.52)*3, 0, 1)*.7; return mix(C(c)*(.9+.2*n[..., None]), C(d)[None, None], q), n*.7, .48+.2*n, np.zeros((h, w))
 def t_fur(h, w, c='ece6da', d='8f877a'): n = noise(h, w, 90, 5, 3); return mix(C(d)[None, None]*np.ones((h, w, 1), np.float32), C(c)[None, None], st(.2, .75, n)), n, np.full((h, w), .9), np.zeros((h, w))
 def t_wood(h, w, c='6b4e33', d='2b1c11'): n = noise(h, w, 14, 1.6, 4); y, x = yx(h, w); g = .5+.5*np.sin(n*38+y*.05); k = np.clip((noise(h, w, 50, 2, 3)-.68)*7, 0, 1); return mix(mix(C(d)[None, None], C(c)[None, None], .35+.65*g*n+.1), C('120b07')[None, None], k), g*.4-k, .8-.1*g, np.zeros((h, w))
-def t_cloth(h, w, c='26344c', d='6a7078'):
+def t_cloth(h, w, c='26344c', d='6a7078', patch=True):
     y, x = yx(h, w); wv = .5+.25*np.sin(x*1.3)+.25*np.sin(y*1.3); n = noise(h, w, 5, 5); col = mix(C(c)[None, None], C(d)[None, None], np.clip((n-.55)*2.2, 0, .8))*(.75+.4*wv[..., None]); H = wv*.3
-    for a, b, k in ((.05, .5, '32425e'), (.55, .95, '1e273a'), (.3, .8, '4a4138')):
+    for a, b, k in ((.05, .5, '32425e'), (.55, .95, '1e273a'), (.3, .8, '4a4138')) if patch else ():
         s = (y/h > a) & (y/h < a+.38) & (x/w > b-.4) & (x/w < b); col[s] = (C(k)*(.75+.4*wv[..., None]))[s]; H[s] += .5; e = s & ((np.abs(y/h-a) < .02) | (np.abs(y/h-a-.38) < .02) | (np.abs(x/w-b) < .02) | (np.abs(x/w-b+.4) < .02)) & ((x+y) % 14 < 8); col[e] = C('c9bfa8')
     return col, H, np.full((h, w), .92), np.zeros((h, w))
 def t_blade(h, w, hi='eef2f5', lo='8d9498', mune='5e6468', amp=.10, per=60, straight=0., skin=0., glow=None, etch=None):
@@ -211,32 +211,173 @@ def yakusoku():
     P = []; [P.append(((s.sa(.12)*1.04+.0058)*math.cos(2*PI*i/20), (s.sb(.12)*1.04+.0058)*math.sin(2*PI*i/20), .105+.0125*i/20)) for i in range(61)]; s.tube(P, .0062, 'rope', 9)
     for y in (.026, -.026): shide(s, (.012, .128), (.9, .42), .022, .085, 'paper', y); shide(s, (-.006, .135), (.55, .83), .020, .080, 'paper', y)
     return s
+# ---- 二章・三章の刀。影だけで見分けられるよう、刃の形から変える
+def strip(s, xa, xb, th, z0, z1, cell, sec=((0, 0, 0), (.35, .7, .3), (.7, 1, .62), (1, .6, 1)), N=60, y=0, bend=True, tap=(0, 0), v=None, cap=True):
+    """xa(z)=刃の側, xb(z)=反対側。sec: (幅の中の位置, 厚み, 絵の縦)。tap: 両端で薄くなる長さ"""
+    f = lambda q, z: q(z) if callable(q) else q; q = list(sec); n0 = len(q); rr, UV, F = [], [], []; two = q[-1][1] == 0; ids = [(a, b, c) for a, b, c in q]+[(a, -b, c) for a, b, c in (q[-2:0:-1] if two else q[-1:0:-1])]; n = len(ids); v = v or (z0/s.L, z1/s.L)
+    for j in range(N+1):
+        z = z0+(z1-z0)*j/N; a, b = f(xa, z), f(xb, z); k = f(th, z)
+        if tap[0]: k *= min(1, (z-z0)/tap[0]+.08)
+        if tap[1]: k *= min(1, (z1-z)/tap[1]+.08)
+        rr += [(a+(b-a)*u, f(y, z)+t*k/2, z) for u, t, _ in ids]
+    for j in range(N):
+        for i in range(n): k = (i+1) % n; F.append((j*n+i, j*n+k, (j+1)*n+k, (j+1)*n+i)); V = lambda e: min(1, max(0, v[0]+(v[1]-v[0])*(j+e)/N)); UV.append([(ids[i][2], V(0)), (ids[k][2], V(0)), (ids[k][2], V(1)), (ids[i][2], V(1))])
+    if cap: F += [tuple(reversed(range(n))), tuple(N*n+i for i in range(n))]; UV += [[(.5, v[0])]*n, [(.5, v[1])]*n]
+    return s.add(rr, F, UV, cell, bend)
+def vane(s, base, d, ln, w, cell, y=0, th=.0016, bow=.18, m=14, cut=0, N=(0, 1, 0)):      # 一枚の羽。base: 付け根, d: 伸びる向き
+    base, d, N = np.array(base, float), np.array(d, float), np.array(N, float); d /= np.linalg.norm(d); c = np.cross(N, d); V, F, UV = [], [], []; pro = lambda q: (min(1, q*5+.35)*max(0, 1-q**3.2)**.6)
+    for i in range(m+1):
+        q = i/m; p = base+d*ln*q+c*bow*ln*q*q+N*y; h = w*pro(q)/2; g = 1-cut*(.5+.5*math.sin(q*23))*st(.45, .8, q)
+        for x, e in ((-h*.62, 0), (0, th), (h*g, 0)): V += [tuple(p+c*x+N*e), tuple(p+c*x-N*e)]
+    for i in range(m):
+        a, b = i*6, i*6+6
+        for k in (0, 2): F += [(a+k, a+k+2, b+k+2, b+k), (a+k+1, b+k+1, b+k+3, a+k+3)]; u = (k/4, k/4+.5); UV += [[(u[0], i/m), (u[1], i/m), (u[1], (i+1)/m), (u[0], (i+1)/m)], [(u[0], i/m), (u[0], (i+1)/m), (u[1], (i+1)/m), (u[1], i/m)]]
+        for k in (0, 4): F.append((a+k, a+k+1, b+k+1, b+k)); UV.append([(k/4, i/m)]*2+[(k/4, (i+1)/m)]*2)
+    s.add(V, F, UV, cell, False, True)
+def ball(s, p, r, cell, n=12, sq=(1, 1, 1)):
+    s.sweep([[(p[0]+r*sq[0]*math.sin(b)*math.cos(2*PI*i/n), p[1]+r*sq[1]*math.sin(b)*math.sin(2*PI*i/n), p[2]-r*sq[2]*math.cos(b)) for i in range(n)] for b in np.linspace(.12, PI-.12, max(5, n//2+1))], cell, bend=False)
+def t_feather(h, w, c='0d1118', sheen=('1d4468', '34286a', '125052'), quill='7d8794'):      # 縦=羽の幅、横=根元から先。濡れた黒に、青と紫が浮く
+    y, x = yx(h, w); v = y/h-.42; b = .5+.5*np.sin((x/w*46-np.abs(v)*30)*2*PI/1.6); n = noise(h, w, 4, 5, 3); m = noise(h, w, 3, 3, 3); col = C(c)*(.75+.5*b[..., None]); sh = mix(mix(C(sheen[0])[None, None], C(sheen[1])[None, None], st(.35, .6, n)), C(sheen[2])[None, None], st(.62, .85, n)); col = mix(col, sh*(.7+.5*b[..., None]), .75*st(.3, .75, m)); q = np.exp(-(v/.022)**2); return mix(col, C(quill)[None, None], q), .5*b+1.2*q, .30+.12*b, np.full((h, w), .25)
+def t_shell(h, w, c='4a4c30', d='1c1f16', nx=4, ny=2):      # 甲羅
+    y, x = yx(h, w); r = np.random.default_rng(5); P = np.array([((i+.5+.5*(j % 2)+r.uniform(-.1, .1))*w/nx, (j+.5+r.uniform(-.1, .1))*h/ny) for j in range(-1, ny+1) for i in range(-1, nx+1)]); D = np.sort(np.array([np.hypot((x-a), (y-b)*nx/ny*h/w) for a, b in P]), 0); e = (D[1]-D[0])/(w/nx); q = st(.0, .16, e); g = .5+.5*np.sin(D[0]/(w/nx)*62); n = noise(h, w, 9, 9); ms = np.clip((noise(h, w, 5, 9, 4)-.58)*5, 0, .85)
+    c_ = mix(C(d)[None, None], C(c)*(.7+.35*g[..., None]+.4*(n[..., None]-.5)), q); return mix(c_, C('4d5a2a')*(.6+.8*noise(h, w, 50, 50, 2)[..., None]), ms), q*.9+.18*g*q+.3*ms, .42+.35*ms+.2*(1-q), np.zeros((h, w))
+def t_chitin(h, w, c='20262e', hi='4a5866', seg=1):
+    y, x = yx(h, w); n = noise(h, w, 6, 26, 4); p = noise(h, w, 40, 40, 2); g = .5+.5*np.sin(x/w*2*PI*seg*3+n*6); k = np.clip((p-.70)*7, 0, 1); return mix(mix(C(c)[None, None], C(hi)[None, None], .55*g*n+.12), C('0b0d10')[None, None], k), .5*g*n-.7*k, .28+.25*n, np.full((h, w), .35)
+def t_verdigris(h, w, c='7a5a34', p='4f8a78', a=.40): n = noise(h, w, 5, 9, 5); q = np.clip((n-1+a+.10)*5, 0, 1); return mix(C(c)*(.7+.6*noise(h, w, 9, 9)[..., None]), C(p)*(.65+.6*noise(h, w, 40, 40, 2)[..., None]), q), .6*n+.2*q, .34+.45*q, .92-.8*q
+
+def nureba():      # 刃が、一枚の濡れた風切羽
+    s = Sword(.012, .78); s.tex('feather', 0, t_feather(256, 256)); s.tex('shaft', 1, flat(256, 256, '2b3340', .22, .8, .2)); s.tex('band', 2, t_silk(256, 256, '1c2430')); s.tex('dark', 3, flat(256, 256, '17191d', .32, .7, .3)); s.tex('beak', 4, t_bone(256, 256, '3b3a3c', '17181b')); s.tex('cord', 5, t_rope(256, 256, '3c4c66')); s.tex('silver', 6, flat(256, 256, '8f9aa4', .28, 1., .2))
+    y, x = yx(256, 1024); v = y/256; bl = t_blade(256, 1024, 'e8f2fa', '232a34', '14181f', .07, 70, skin=.15, glow='6fa6d8'); f = t_feather(256, 1024); k = st(.30, .42, v); s.tex('blade', 'blade', (mix(bl[0], f[0], k*.8), bl[1]*(1-k)+f[1]*k*.6, bl[2]*(1-k)+f[2]*k, bl[3]*(1-k*.4))); s.tex('saya', 'saya', t_lac(256, 1024, '12151a', '3a4150', .2, .14))
+    w = lambda z: .027+.017*math.sin(PI*min(1, max(0, z/s.L))**.8); tipk = lambda z: max(0, (z-.60)/.14); ed = lambda z: .013+.013*st(0, .30, z)-(.040*tipk(z)**2.0 if z > .60 else 0); bk = lambda z: -.013-.004*st(0, .3, z)-(.010*tipk(z)**1.6 if z > .60 else 0)
+    s.sweep([s.oval(.0150, .0055, z) for z in (-.002, 0, .022, .024)], 'silver'); strip(s, ed, lambda z: min(bk(z), ed(z)-.0012), .0070, .004, s.L, 'blade', N=110, tap=(0, .10))
+    s.tube([(-.0105-.004*st(0, .3, z)-(.010*tipk(z)**1.6 if z > .60 else 0), 0, z) for z in np.linspace(-.004, .725, 40)], lambda q: .0046*(1-q)**.6+.0008, 'shaft', 9)      # 羽軸が、峰になる
+    for i in range(11):      # 峰から、風切羽が片翼のように開く。先へいくほど長く、指のように分かれる
+        q = i/10; z = .030+.590*q; l = .135+.115*q; a = math.radians(58-36*q); x0 = s.curve(z)+bk(z)+.006
+        vane(s, (x0, 0, z), (-math.sin(a), 0, math.cos(a)), l, .050-.012*q, 'feather', (i % 2-.5)*.0030, .0022, -.16, 18, cut=.5 if i in (3, 7) else .05)
+        if i < 10: vane(s, (x0+.002, 0, z+.030), (-math.sin(a*.8), 0, math.cos(a*.8)), l*.50, .036, 'feather', (1 if i % 2 else -1)*.0040, .0014, -.10)
+    for sg in (1, -1):      # 鍔：畳んだ二枚の翼
+        for k in range(6): a = .30+k*.20; vane(s, (sg*.010, 0, -.006), (sg*math.cos(a)*1.0, 0, -math.sin(a)*.55+.62-.10*k), .066-.0052*k, .020, 'feather', .0024*(k-2.5), .0014, -sg*.22)
+    s.sweep([s.oval(.0185*k, .0135*k, z) for k, z in ((.8, -.014), (1, -.010), (1.02, -.003), (.85, .001))], 'dark'); s.grip('dark', .262, .0150, .0112); spiral(s, .0052, 'band', -.250, -.018, 24); s.sweep([s.oval(.0165*k, .0125*k, z) for k, z in ((.9, -.268), (1.05, -.262), (1.05, -.252), (.9, -.248))], 'silver')
+    s.tube([(0, 0, -.255), (.001, 0, -.278), (.006, 0, -.298), (.018, 0, -.318), (.032, 0, -.326)], lambda q: .0150*(1-q)**.75+.0008, 'beak', 12, .85); ball(s, (.001, .0118, -.272), .0032, 'silver', 8); ball(s, (.001, -.0118, -.272), .0032, 'silver', 8)      # 柄頭は、鴉の嘴
+    s.tube([(-.008, 0, -.258), (-.020, .003, -.272), (-.026, .002, -.296), (-.024, 0, -.318)], .0020, 'cord', 6)
+    for k in range(3): vane(s, (-.024, 0, -.314+.004*k), (-.25+.28*k, .0, -1), .080-.012*k, .018, 'feather', .002*(k-1), .0013, .2)
+    s.saya('saya', .0225, .0128, .0165, .0092, prof=lambda t, q: 1+.45*st(.02, .25, q)*st(1.0, .55, q)*max(0, -math.cos(t))); s.band(.018, .007, 'silver')
+    for r_ in range(9):      # 鞘：羽が瓦のように重なる
+        z = .055+r_*.066
+        for k in range(8): a = 2*PI*(k+.5*(r_ % 2))/8; q = z/s.E; px = 1+.45*st(.02, .25, q)*st(1.0, .55, q)*max(0, -math.cos(a)); n_ = np.array([math.cos(a), math.sin(a)*1.4, 0]); n_ /= np.linalg.norm(n_); p = (s.curve(z)+s.sa(z)*px*math.cos(a)*1.01-.001, s.sb(z)*px*math.sin(a)*1.02, z); vane(s, p, (-.10-.10*q+.10*n_[0], .10*n_[1], 1), .098, .030-.006*q, 'feather', .001, .0011, .02, 9, N=tuple(n_))
+    s.coil(.040, 3, .0030, 'cord', 1.12); return s
+def yamaoroshi():      # 先へ広がる羽団扇。鐘の青銅でできた大刀
+    s = Sword(0., .80); s.tex('bronze', 0, t_verdigris(256, 256, '5b4a32', '4d8374', .34)); s.tex('bead', 1, t_wood(256, 256, '6e3f22', '2c150b')); s.tex('ochre', 2, t_cloth(256, 256, '9a7430', '6e5426', False)); s.tex('straw', 3, t_rope(256, 256, 'b39a63')); s.tex('wood', 4, t_wood(256, 256, '4d3a28', '1d130b')); s.tex('red', 5, t_rope(256, 256, '7a231b')); s.tex('edge', 6, flat(256, 256, 'd9d3c0', .22, 1., .16)); s.tex('wrap', 7, t_cloth(256, 256, 'a89a78', 'c9bd9c', False))
+    y, x = yx(256, 1024); v, u = y/256, x/1024; b = t_verdigris(256, 1024, '3c3529', '3f7466', .24); wob = .012*np.sin(x/19)+.008*np.sin(x/7); ha = np.maximum(1/(1+np.exp((v-.15-wob)*60)), st(.915, .945, u+wob*.6-.05*np.abs(v-.55))); ni = np.exp(-((v-.19-wob)/.016)**2); b0 = b[0]*(.80+.5*np.abs(np.sin(v*31+u*3))[..., None]*.4); s.tex('blade', 'blade', (mix(b0, C('f0e9d6')[None, None], ha)+ni[..., None]*.10, b[1]*(1-ha), b[2]*(1-ha)+.16*ha, np.maximum(b[3], ha)))
+    w8 = np.abs(np.mod(u*21+v*1.3, 1)-.5)*2; n = noise(256, 1024, 6, 14, 4); s.tex('saya', 'saya', (C('857a63')*(.30+.70*st(.02, .22, 1-w8))[..., None]*(.75+.5*n[..., None])*(.9+.1*np.sin(x*1.4)*np.sin(y*1.4))[..., None], st(.0, .35, 1-w8)*1.1+n*.3, np.full((256, 1024), .92, np.float32), np.zeros((256, 1024))))
+    # 七枚の羽の刃を、少しずつずらして重ねる。前の一枚が一番長く、背へいくほど短い
+    n = 7; TOP = [.800, .775, .735, .690, .640, .585, .525]
+    for k in range(n):
+        a = math.radians(-6.0+3.1*k); d = np.array([-math.sin(a), 0, math.cos(a)]); L = TOP[k]-.02; O = np.array([.008-.0045*k, 0, .02]); c = np.array([d[2], 0, -d[0]]); yy = (k-(n-1)/2)*-.0017; m = 44; V, F, UV = [], [], []; bw = .034 if k == 0 else .026
+        hw = lambda q: (.0125+(bw-.0125)*st(0, .75, q))*(1 if q < .82 else max(.02, 1-((q-.82)/.18)**1.7)); lead = lambda q: hw(q)*.55*st(.80, 1, q); sec = [(1, 0, 0), (.62, .75, .17), (.10, 1., .45), (-.10, 1.7, .5), (-.24, 1., .56), (-1, .45, .95)]; ids = sec+[(p, -t, u) for p, t, u in sec[::-1]]; nn = len(ids)
+        for j in range(m+1):
+            q = j/m; h = hw(q); p = O+d*L*q+c*(.050*st(.70, 1, q)*(-1)*(.35 if k == 0 else .6)*q); V += [tuple(p+c*u*h+np.array([0, yy+t*.0028*(1-.35*q), 0])) for u, t, _ in ids]
+        for j in range(m):
+            for i in range(nn): e = (i+1) % nn; F.append((j*nn+i, j*nn+e, (j+1)*nn+e, (j+1)*nn+i)); g = lambda i, q: (ids[i][2]*(1 if k == 0 else .84)+(0 if k == 0 else .16), .04+.96*q); UV.append([(g(i, j/m)), g(e, j/m), g(e, (j+1)/m), g(i, (j+1)/m)])
+        F += [tuple(reversed(range(nn))), tuple(m*nn+i for i in range(nn))]; UV += [[(.6, .1)]*nn, [(.1, 1)]*nn]; s.add(V, F, UV, 'blade', False)
+    for z, w, x0 in ((.070, .031, -.009), (.105, .034, -.010), (.300, .058, -.024)): s.sweep([[(x0+w*(1+e)*math.copysign(abs(math.cos(a))**.6, math.cos(a)), (.0125+e*.002)*math.copysign(abs(math.sin(a))**.6, math.sin(a)), z+dz+(x0-w*math.cos(a))*.25) for a in (2*PI*i/24 for i in range(24))] for e, dz in ((-.04, -.008), (0, -.006), (0, .006), (-.04, .008))], 'bronze', bend=False)      # 羽をまとめる、鐘の帯
+    [ball(s, (-.024+x, sg*.0128, .300+(-.024-x)*.25), .0052, 'bronze', 10, (1, .8, 1)) for x in np.linspace(-.042, .042, 5) for sg in (1, -1)]      # 鐘の乳
+    s.sweep([[(q*.030*math.cos(a), q*.0165*math.sin(a), z) for a in (2*PI*i/6 for i in range(6))] for q, z in ((.55, -.018), (1, -.012), (1.08, .004), (.85, .022), (.75, .052))], 'bronze', smooth=False)
+    for i in range(15): a = 2*PI*i/15; ball(s, (.0385*math.cos(a), .0290*math.sin(a), .004+.006*math.cos(a)), .0084, 'bead', 10)      # 鍔のかわりに、大きな数珠
+    s.grip('wood', .345, .0165, .0135); s.ito('ochre', 10, .0140, both=False, flat=True, lift=1.3, z0=-.030, z1=-.270); [s.sweep([s.oval(.0190*k, .0160*k, z+d) for k, d in ((.9, -.006), (1.03, -.003), (1.03, .003), (.9, .006))], 'bronze') for z in (-.026, -.276, -.338)]
+    rg = [(.0*i+.026*math.cos(a), 0, -.374+.030*math.sin(a)) for i, a in enumerate(np.linspace(-PI, PI, 29))]; s.tube(rg, .0045, 'bronze', 8); s.sweep([s.oval(.012*k, .010*k, z) for k, z in ((.7, -.352), (1.2, -.348), (1.3, -.342), (1, -.338))], 'bronze')      # 錫杖の輪
+    for a in (-2.2, -1.57, -.94): c_ = (.026*math.cos(a), 0, -.374+.030*math.sin(a)); s.tube([(c_[0], .011*math.cos(b), c_[2]-.009+.011*math.sin(b)) for b in np.linspace(0, 2*PI, 17)], .0018, 'edge', 6)
+    q = np.linspace(0, 1, 12); ribbon(s, np.c_[.016+.050*q, .016+.006*np.sin(q*6), -.024-.105*q+.02*np.sin(q*5)], .020, 'ochre', (.2, 1, .1)); ribbon(s, np.c_[.014+.026*q, .018+.008*np.sin(q*5), -.026-.135*q], .015, 'red', (.1, 1, -.1))
+    s.to = 'Sheath'; W = lambda z: .034+.032*st(.05, .60, z)-.010*st(.62, .80, z); s.E = .830; mx = lambda z: -.004-.030*st(0, .5, z)      # 鞘：晒で巻いた、扇なりの袋
+    s.sweep([[(mx(z)+(W(z)+.004)*(1+.018*math.sin(z*70))*math.copysign(abs(math.cos(a))**.62, math.cos(a)), (.0165+.0015*math.sin(z*70+1))*math.copysign(abs(math.sin(a))**.7, math.sin(a)), z) for a in (2*PI*i/28 for i in range(28))] for z in np.linspace(.058, .800, 60)]+[[(mx(.8)+W(.8)*k*math.copysign(abs(math.cos(a))**.7, math.cos(a)), .0150*k*math.sin(a), z) for a in (2*PI*i/28 for i in range(28))] for k, z in ((.86, .822), (.55, .836), (.15, .842))], 'saya', bend=False)
+    for z in (.090, .30, .56): s.tube([(mx(z)+(W(z)+.010)*math.copysign(abs(math.cos(a))**.6, math.cos(a)), .0225*math.copysign(abs(math.sin(a))**.7, math.sin(a)), z+.012*a/(2*PI)) for a in np.linspace(0, 6*PI, 85)], .0044, 'straw', 7)
+    for i in range(9): a = PI*(.05+.9*i/8); ball(s, (mx(.3)+W(.30)*1.1*math.cos(a), .0265+.004*math.sin(a), .305+.060*math.sin(a)), .0074, 'bead', 9)
+    for k, dx in enumerate((.0, .018, -.02)): ribbon(s, np.c_[.005+dx+.03*q, np.full(12, .028-.002*k), .575+.115*q+.012*np.sin(q*6+k)], .016, 'wrap', (.1, 1, .1))
+    return s
+def mizukagami():      # まっすぐな両刃。芯が抜け、水が張っている
+    s = Sword(0., .76); y, x = yx(256, 1024); v = y/256; rp = sum(np.sin(np.hypot(x-a*1024, (y-128)*2.4)/b) for a, b in ((.18, 9), (.47, 12), (.80, 8)))/3; n = noise(256, 1024, 4, 12, 3); c = mix(C('8fb9c2')[None, None], C('f2fbfb')[None, None], np.clip(.45+.40*rp+.3*(n-.5), 0, 1)); ha = st(.24, .16, v+.02*np.sin(x/40)); s.tex('blade', 'blade', (mix(c, C('ffffff')[None, None], ha), rp*.12, .10+.10*n, np.full((256, 1024), .95, np.float32))); s.tex('saya', 'saya', t_shell(256, 1024, '4c5034', '171b14', 10, 3))
+    s.tex('shell', 0, t_shell(256, 256)); d = np.hypot(*(a-128 for a in yx(256, 256)))/128; w0 = .5+.5*np.sin(d*30); s.tex('water', 1, (mix(C('0e3a44')[None, None], C('9fe0e2')[None, None], .25+.55*w0*st(.1, .9, d)), w0*.2, np.full((256, 256), .05), np.full((256, 256), .30))); s.tex('jade', 2, flat(256, 256, '4d7a6c', .22, .1, .3)); s.tex('net', 3, t_rope(256, 256, '6f7a5a')); s.tex('pearl', 4, flat(256, 256, 'e8ece4', .12, .1, .10)); s.tex('silver', 5, flat(256, 256, 'b9ced2', .18, 1., .12)); s.tex('moss', 6, t_fur(256, 256, '6d7f3a', '2c3a1a'))
+    L = s.L; wv = lambda z: (.0250+.0050*math.sin(z*2*PI/.19-.6)*st(.04, .12, z)*st(.70, .5, z))*(1 if z < .58 else math.sqrt(max(0, 1-((z-.58)/(L-.58))**1.7))*.97+.03)      # さざ波の輪郭
+    Z0, Z1 = .10, .56; hole = lambda z: .0098*math.sqrt(max(0, 1-(2*(z-Z0)/(Z1-Z0)-1)**6))*(1+.18*math.sin(z*2*PI/.19-.6)); half = ((0, 0, 0), (.35, .75, .20), (.75, 1, .5), (1, .95, .62)); full = ((0, 0, 0), (.175, .75, .20), (.375, 1, .5), (.5, .95, .62), (.625, 1, .5), (.825, .75, .20), (1, 0, 0))
+    strip(s, lambda z: wv(z), lambda z: -wv(z), .0095, .004, Z0, 'blade', full, 14, bend=False, cap=False); strip(s, lambda z: wv(z), lambda z: -wv(z), .0095, Z1, L, 'blade', full, 44, bend=False, tap=(0, .08), cap=False)
+    for sg in (1, -1): strip(s, lambda z: sg*wv(z), lambda z: sg*hole(z) if Z0 < z < Z1 else 0., .0095, Z0, Z1, 'blade', half, 90, bend=False, cap=False)
+    zz = np.linspace(Z0+.002, Z1-.002, 40); s.sweep([[(hole(z)*u, (.0012+.0006*math.sin(z*90))*w, z) for u, w in ((1, 1), (0, 1.8), (-1, 1), (-1, -1), (0, -1.8), (1, -1))] for z in zz], 'water', bend=False)
+    for z, r in ((.205, .0060), (.335, .0082), (.462, .0056)): ball(s, (0, 0, z), r, 'pearl', 14)      # 水の芯に浮く、三つの玉
+    pr = [(.012, -.012), (.026, -.010), (.043, -.002), (.0560, .010), (.0590, .019), (.0560, .0185), (.0500, .0100), (.030, .0040), (.012, .0030)]; m = 40; wob = lambda a: 1+.035*math.sin(a*5+.6)+.02*math.sin(a*9)      # 鍔は、河童の皿
+    s.sweep([[(r*math.cos(a)*(wob(a) if r > .04 else 1), r*math.sin(a)*(wob(a) if r > .04 else 1)*.80, z+(.004*math.sin(a*7) if z > .015 else 0)) for a in (2*PI*i/m for i in range(m))] for r, z in pr], 'shell', cap=False, bend=False)
+    V = [(0, 0, .0115)]+[(.050*math.cos(a), .050*math.sin(a)*.80, .0115) for a in (2*PI*i/36 for i in range(36))]; s.add(V, [(0, 1+i, 1+(i+1) % 36) for i in range(36)], [[(.5, .5)]+[(.5+.48*math.cos(2*PI*(i+e)/36), .5+.48*math.sin(2*PI*(i+e)/36)) for e in (0, 1)] for i in range(36)], 'water', False)
+    s.fur(lambda q: ((.057*math.cos(2*PI*q), .046*math.sin(2*PI*q), .014), (.5*math.cos(2*PI*q), .5*math.sin(2*PI*q), -1)), 'moss', 70, .015, .002, .35)
+    s.sweep([s.oval(.0190, .0072, z) for z in (.002, .004, .030, .034)], 'silver'); s.grip('jade', .245, .0148, .0128)
+    for sg in (1, -1):
+        for k in range(4): s.tube([((s.ha(z)+.0012)*math.cos(a), (s.hb(z)+.0012)*math.sin(a), z) for a, z in ((sg*2*PI*(2.6*q)+k*PI/2, -.016-.212*q) for q in np.linspace(0, 1, 44))], .0013, 'net', 5)      # 魚の網で巻いた柄
+    s.sweep([s.oval(.0175*k, .0155*k, z) for k, z in ((.8, -.232), (1, -.236), (1.1, -.244), (.9, -.250))], 'silver'); ball(s, (0, 0, -.268), .0215, 'pearl', 20)      # 蝦蟇の白玉
+    for a in (0, PI/2, PI, 3*PI/2): s.tube([(.0165*math.cos(a), .0150*math.sin(a), -.244), (.0225*math.cos(a), .0215*math.sin(a), -.262), (.0150*math.cos(a), .0145*math.sin(a), -.284)], lambda q: .0028*(1-q*.8), 'silver', 7)
+    s.to = 'Sheath'; s.E = .775; s.sa = lambda z: .0345-.004*z; s.sb = lambda z: .0150-.002*z      # 鞘は、甲羅の板をつないだ物
+    s.sweep([[(s.sa(z)*k*math.cos(a), s.sb(z)*k*math.sin(a)*(1+.18*abs(math.cos(a*1.5))), z) for a in (2*PI*i/28 for i in range(28))] for z, k in [(z, 1.) for z in np.linspace(.026, .72, 40)]+[(.745, .86), (.765, .55), (.775, .15)]], 'saya', bend=False)
+    for i in range(8):
+        z = .075+i*.082; h = .045
+        for sg in (1, -1): s.sweep([[(s.sa(z)*k*(.98 if abs(e) < .9 else .8)*math.cos(a), sg*(s.sb(z)*.70+q), z+e*h*(1-.35*abs(math.cos(a))**3)*0+h*k*math.sin(a)) for a in (2*PI*j/6+PI/6 for j in range(6))] for k, q, e in ((1.02, 0, 0), (.98, .0060, 0), (.66, .0105, 0), (.20, .0125, 0))], 'shell', bend=False, smooth=False)
+    s.band(.030, .010, 'silver', 1.10); s.fur(lambda q: ((.030*math.cos(2*PI*q), .013*math.sin(2*PI*q), .055), (.4*math.cos(2*PI*q), .4*math.sin(2*PI*q), 1)), 'moss', 60, .022, .003, .4)
+    for k in range(4): s.tube([(s.sa(z)*1.14*math.cos(a), s.sb(z)*1.95*math.sin(a), z) for a, z in ((2*PI*(1.5*q)+k*PI/2, .10+.30*q) for q in np.linspace(0, 1, 40))], .0016, 'net', 5, bend=False)
+    return s
+def yonaki():      # 逆に反る、節のある蜘蛛の脚。先は鉤爪
+    s = Sword(-.020, .74); s.tex('chitin', 0, t_chitin(256, 256)); s.tex('horn', 1, t_bone(256, 256, '8d8068', '2e261c')); s.tex('claw', 2, t_bone(256, 256, 'd8d2bc', '4b463c')); s.tex('hair', 3, t_rope(256, 256, '14161a')); s.tex('bell', 4, flat(256, 256, 'a98a4a', .28, 1., .3)); s.tex('rag', 5, t_cloth(256, 256, '4b4238', '6d6252', False)); y, x = yx(256, 256); s.tex('venom', 6, (C('7f9a3c')*(.6+.7*noise(256, 256, 6, 6)[..., None]), noise(256, 256, 5, 5)*.5, np.full((256, 256), .14), np.zeros((256, 256)))); s.tex('dark', 7, flat(256, 256, '15181c', .4, .3, .4))
+    ch = t_chitin(256, 1024, '1b2129', '54667a', 5); y, x = yx(256, 1024); v = y/256; ha = st(.30, .20, v+.03*np.sin(x/23)+.02*np.sin(x/9)); ve = np.exp(-((v-.31-.03*np.sin(x/23))/.030)**2); s.tex('blade', 'blade', (mix(mix(ch[0], C('e4e0cf')[None, None], ha), C('8fae42')[None, None], ve*.85), ch[1]*(1-ha), ch[2]*(1-ha)+.22*ha, ch[3]*(1-ha)+.7*ha)); s.tex('saya', 'saya', t_chitin(256, 1024, '1d232a', '46535f', 8))
+    J = [.012, .155, .300, .435, .560]      # 節
+    cx = lambda z: .030*math.sin(PI*min(1, z/.62))*-1 if z < .62 else 0      # 背へ張り出してから、刃の側へ巻き込む
+    for i in range(4):
+        a, b = J[i], J[i+1]; f = lambda z, a=a, b=b: (z-a)/(b-a); wd = lambda z, i=i, f=f: (.0230-.0022*i)*(1+.38*math.sin(PI*f(z)**.75)-.20*st(.8, 1, f(z))); strip(s, lambda z, wd=wd: cx(z)+wd(z)*1.05, lambda z, wd=wd: cx(z)-wd(z)*.75, lambda z, f=f, i=i: (.0150-.0018*i)*(1-.35*f(z)), a, b, 'blade', ((0, 0, 0), (.24, .34, .28), (.55, .9, .55), (.82, 1, .8), (1, .45, 1)), 26)
+        zc = b-.004; ball(s, (s.curve(zc)+cx(zc)-.004, 0, zc), .0145-.0014*i, 'chitin', 14, (1.15, .72, .9)); z = a+(b-a)*.70; x0 = s.curve(z)+cx(z)-wd(z)*.55      # 関節の玉と、背の棘
+        s.tube([(x0, 0, z), (x0-.020, 0, z+.010), (x0-.036+.004*i, 0, z+.034), (x0-.040+.004*i, 0, z+.060)], lambda q, i=i: (.0074-.0008*i)*(1-q)**.85+.0005, 'chitin', 9, .75, bend=False)
+        for sg in (1, -1): s.tube([(s.curve(zc)+cx(zc)+.0125-.001*i, sg*.0050, zc-.012), (s.curve(zc)+cx(zc)+.0150, sg*.0056, zc), (s.curve(zc)+cx(zc)+.0125-.001*i, sg*.0050, zc+.012)], .0022, 'venom', 6, bend=False)
+    X = s.curve(.556)+cx(.556); sickle(s, [(X-.002, 0, .548), (X-.040, 0, .655), (X-.010, 0, .800), (X+.085, 0, .775), (X+.128, 0, .665)], lambda q: .044*(1-q)**.62*min(1, .55+q*3)+.0007, .0105, 'claw', (0, 1, 0), 40, bend=False); s.tube([(X-.010, 0, .560), (X-.028, 0, .640), (X-.014, 0, .705)], lambda q: .0088*(1-q)**.7+.0006, 'chitin', 10, .8, bend=False)      # 先の鉤爪
+    for sg, l, k in ((-1, .125, 1.), (1, .100, .85)):      # 鍔：牛の角
+        P = [(sg*.010, 0, -.004), (sg*.045*k, 0, -.012), (sg*.080*k, 0, .010), (sg*.092*k, 0, .050), (sg*.074*k, 0, l*.80)]; q = np.linspace(0, 1, 20); B = np.array([[math.comb(4, i)*(1-a)**(4-i)*a**i for i in range(5)] for a in q]) @ np.array(P); s.tube(B, lambda t: .0125*(1-t)**.75*(1+.05*math.sin(t*70))+.0006, 'horn', 11, bend=False); p = B[7]; s.tube([(p[0]+.0125*math.cos(a)*.3, .0125*math.sin(a), p[2]+.0125*math.cos(a)) for a in np.linspace(0, 4*PI, 40)], .0022, 'rag', 6, bend=False)
+        u = np.linspace(0, 1, 9); ribbon(s, np.c_[p[0]+sg*.008*u, .012+.004*np.sin(u*5), p[2]-.050*u], .013, 'rag', (.1, 1, .1))
+    s.sweep([s.oval(.0205*k, .0155*k, z) for k, z in ((.75, -.020), (1.05, -.014), (1.10, .000), (.85, .012), (.6, .020))], 'chitin'); s.grip('dark', .262, .0152, .0125); spiral(s, .0021, 'hair', -.252, -.020, 56)      # 黒髪で巻いた柄
+    s.sweep([s.oval(.0170*k, .0145*k, z) for k, z in ((.4, -.276), (.9, -.270), (1.08, -.260), (.95, -.250))], 'chitin')
+    s.fur(lambda q: ((.004*math.cos(6.28*q), .004*math.sin(6.28*q), -.270), (-.35, .05, -1)), 'hair', 46, .100, .003, .10, .0009)
+    s.tube([(.004, 0, -.272), (.016, .002, -.286), (.020, .001, -.304)], .0016, 'rag', 6); bz = -.320; s.sweep([[(.020+.0160*k*math.cos(a), .0160*k*math.sin(a), bz+h) for a in (2*PI*i/18 for i in range(18))] for k, h in ((.18, .017), (.62, .013), (.95, .004), (1.0, -.002), (1.07, -.003), (1.07, -.005), (.95, -.007), (.62, -.014), (.15, -.017))], 'bell', bend=False); s.sweep([[(.020+.0168*math.cos(a), .0168*math.sin(a)*.18, bz-.0145+h) for a in (2*PI*i/12 for i in range(12))] for h in (-.001, .001)], 'dark', bend=False)      # 夜に鳴く鈴
+    s.to = 'Sheath'; s.E = .70; s.sa = lambda z: .036-.010*z; s.sb = lambda z: .0165-.004*z; n = 11      # 鞘：腹のように、殻が重なる
+    for i in range(n):
+        a, b = .022+i*.060, .022+(i+1)*.060+.014; k = 1-.018*i; s.sweep([[(cx((a+b)/2)*.7+s.sa(z)*k*e*math.cos(t)-.002, s.sb(z)*k*e*math.sin(t)*(1.25 if abs(math.sin(t)) > .97 else 1), z) for t in (2*PI*j/26 for j in range(26))] for z, e in ((a, .80), (a+.008, .94), (a+.035, 1.0), (b-.012, 1.10), (b-.003, 1.12), (b, 1.02))], 'saya')
+        if 0 < i < n-1 and i % 2: zq = b-.008; x0 = s.curve(zq)+cx(zq)*.7-s.sa(zq)*k*1.02; s.tube([(x0, 0, zq), (x0-.012, 0, zq+.010), (x0-.018, 0, zq+.032)], lambda q: .0056*(1-q)**.8+.0005, 'horn', 8, .8, bend=False)
+    s.sweep([s.oval(s.sa(.7)*k, s.sb(.7)*k, z, cx=-.002+cx(.68)*.7) for k, z in ((.9, .690), (.7, .712), (.3, .728), (.05, .732))], 'chitin'); P = [((s.sa(.1)*1.12+.003)*math.cos(2*PI*i/18)-.016, (s.sb(.1)*1.2+.003)*math.sin(2*PI*i/18), .088+.007*i/18) for i in range(73)]; s.tube(P, .0032, 'hair', 7)
+    q = np.linspace(0, 1, 10); [ribbon(s, np.c_[.020+.026*q, .023+.004*np.sin(q*6+k), .10+(.09-.02*k)*q], .016, 'rag', (.1, 1, .1)) for k in (0, 1)]; return s
 # ---- 書き出しと絵
+CLEAN = dict(shiranagashi=.55, nureba=.1, mizukagami=.35)      # 汚しを控える刀
 def out(n):
     reset(); s = globals()[n](); M = {k: np.zeros((T, T, 3) if k in 'cn' else (T, T), np.float32) for k in 'cnrm'}; M['n'][:] = (.5, .5, 1)
     for k, (c, h, r, m) in s.atlas.items():
         x, y, w, hh = s.cells[k]; gy, gx = np.gradient(np.asarray(h, np.float32)); nn = np.dstack([-gx*3.2, gy*3.2, np.ones_like(gx)]); nn /= np.linalg.norm(nn, axis=2, keepdims=True); sl = np.s_[y:y+hh, x:x+w]
         if k != 'eye':
             c = np.clip(c, 0, 1); me = np.clip(np.asarray(m, np.float32), 0, 1)[..., None]*np.ones((hh, w, 1), np.float32); l = (c @ np.array([.3, .59, .11]))[..., None]; g = noise(hh, w, 3, 3*w/hh, 5); H = np.asarray(h, np.float32); cav = np.clip((cv2.GaussianBlur(H, (0, 0), 5)-H)*2.2, 0, 1)[..., None]; dirt = np.clip((g-.40)*2.4, 0, 1)[..., None]
-            c = (l+(c-l)*(.72 if n != 'shiranagashi' else .9))*(.80+.12*me); c = c*(1-dirt*(.50-.30*me)*(.55 if n == 'shiranagashi' else 1))*(1-.55*cav); c = c+C('2a1f16')*dirt*.10*(1-me); r = np.clip(r, 0, 1)+.16*dirt[..., 0]
+            c = (l+(c-l)*(.9 if n in CLEAN else .72))*(.80+.12*me); c = c*(1-dirt*(.50-.30*me)*(CLEAN.get(n, 1)))*(1-.55*cav); c = c+C('2a1f16')*dirt*.10*(1-me)*CLEAN.get(n, 1); r = np.clip(r, 0, 1)+.16*dirt[..., 0]
         M['c'][sl] = np.clip(c, 0, 1); M['n'][sl] = nn*.5+.5; M['r'][sl] = np.clip(r, .05, 1); M['m'][sl] = np.clip(m, 0, 1)
     for k, f in (('c', 'color'), ('n', 'normal'), ('r', 'rough'), ('m', 'metal')): a = (np.clip(M[k], 0, 1)*255+.5).astype(np.uint8); cv2.imwrite(f'{A}/sw_{n}_{f}.png', a[..., ::-1] if a.ndim == 3 else a)
+    if n in FIT:      # 鞘より幅の広い刃は、納めると隠す。柄と鍔だけの写しを作っておく
+        s.parts['Hilt'] = []
+        for o in s.parts['Blade']:
+            z = [v.co.z for v in o.data.vertices]
+            if max(z) < (.13 if min(z) < -.015 else .035): c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); s.parts['Hilt'].append(c)
     O = {}
     for k, ps in s.parts.items():
         bpy.ops.object.select_all(action='DESELECT'); [p.select_set(True) for p in ps]; bpy.context.view_layer.objects.active = ps[0]; bpy.ops.object.join(); o = ps[0]; o.name = o.data.name = k; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); o.data.calc_loop_triangles(); V = np.array([v.co for v in o.data.vertices]); print(n, k, 'tris', len(o.data.loop_triangles), V.min(0).round(3), V.max(0).round(3), flush=True); O[k] = o
-    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=f'{A}/sw_{n}.glb', use_selection=True, export_materials='NONE', export_tangents=False); return O
-YAW = 24
+    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=f'{A}/sw_{n}.glb', use_selection=True, export_materials='NONE', export_tangents=False)
+    if 'Hilt' in O: bpy.data.objects.remove(O.pop('Hilt'))
+    return O
+YAW = 24; FIT = dict(nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20))      # 絵の幅、刀と鞘の高さ
 def draw(n, O, w=1000, h=400, scale=1.30, at=(0, 0), f=None, spp=40):
     m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
     for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), *((('normal', None),) if n != 'mumei' else ())):
         q = t.nodes.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(f'{A}/{"hero_weapon" if n == "mumei" else "sw_"+n}_{k}.png'); q.image.colorspace_settings.name = 'sRGB' if k == 'color' else 'Non-Color'
         if i: t.links.new(q.outputs[0], b.inputs[i])
         else: nm = t.nodes.new('ShaderNodeNormalMap'); t.links.new(q.outputs[0], nm.inputs['Color']); t.links.new(nm.outputs[0], b.inputs['Normal'])
-    for k, o in O.items(): o.data.materials.clear(); o.data.materials.append(m); o.rotation_euler = (PI, math.radians(-94), math.radians(YAW)); o.location = (-.22, 0, .10) if k == 'Blade' else (-.30, -.1, -.125)
+    for k, o in O.items(): o.data.materials.clear(); o.data.materials.append(m); o.rotation_euler = (PI, math.radians(-94), math.radians(YAW)); o.location = (-.22, 0, FIT.get(n, (0, .10, 0))[1]) if k == 'Blade' else (-.30, -.1, FIT.get(n, (0, 0, -.125))[2])
     light('AREA', (0, -1.0, 1.4), (0, 0, 0), 17, (1, .95, .88), 1.4); light('AREA', (-.9, -.9, -.3), (-.2, 0, 0), 5, (1, .62, .36), .6); light('AREA', (.2, -2.4, -.5), (0, 0, 0), 15, (.86, .93, 1), 1.6); light('AREA', (.8, .9, .8), (0, 0, 0), 34, (.7, .85, 1), .8)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_denoising = True; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; w_ = bpy.data.worlds.new('w'); s.world = w_; w_.use_nodes = True; w_.node_tree.nodes['Background'].inputs[0].default_value = (.10, .11, .12, 1)
     c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(c); s.camera = c; c.data.type = 'ORTHO'; c.rotation_euler = (PI/2, 0, 0)
-    for (ww, hh, sc, x, z, fn) in ((w, h, scale, .02, 0, f'{A}/ui/sword_{n}.png'), (800, 640, .30, -.20, .10, f'{os.environ["WORK"]}/sw_{n}_z.png')): [setattr(o, 'rotation_euler', (PI, math.radians(-94), math.radians(YAW if sc > 1 else -52))) for o in O.values()]; O['Sheath'].hide_render = sc < 1; s.render.resolution_x, s.render.resolution_y = ww, hh; c.data.ortho_scale = sc; c.location = (x, -2, z); s.render.filepath = fn; bpy.ops.render.render(write_still=True); lift(fn)
+    for (ww, hh, sc, x, z, fn) in ((w, h, FIT.get(n, (scale,))[0], .02, 0, f'{A}/ui/sword_{n}.png'), (800, 640, .30, -.20, FIT.get(n, (0, .10))[1], f'{os.environ["WORK"]}/sw_{n}_z.png')): [setattr(o, 'rotation_euler', (PI, math.radians(-94), math.radians(YAW if sc > 1 else -52))) for o in O.values()]; O['Sheath'].hide_render = sc < 1; s.render.resolution_x, s.render.resolution_y = ww, hh; c.data.ortho_scale = sc; c.location = (x, -2, z); s.render.filepath = fn; bpy.ops.render.render(write_still=True); lift(fn)
 def mumei():      # 無銘は主人公の模型の刀。絵だけを描く
     reset(); bpy.ops.import_scene.gltf(filepath=f'{A}/hero.glb'); O = {}
     for o in list(bpy.data.objects):
