@@ -135,7 +135,7 @@ def skin(p):
         d = q-pt; r = np.linalg.norm(d, axis=1); t = d @ ax_; k = np.exp(-(r/7.5)**2); c *= 1+A([-.13, -.09, .02])*k[:, None]; c *= 1-(.20*np.exp(-(r/6.5)**2)*np.clip(np.cos(t*2.4), 0, 1)**6)[:, None]
     ch = np.exp(-((Z-785)/14)**2)*(Y < -30); c *= 1-A([.02, .07, .12])*ch[:, None]      # 剃り跡
     import body_base as BB      # 顎の下の影、首の筋の陰影
-    jd = BB.jawline(Y)-Z; ju = np.clip((-Y-27)/7, 0, 1)*np.clip((X-4)/8, 0, 1); sh = np.clip((jd-.5)/3.5, 0, 1)*np.exp(-np.maximum(jd-4, 0)/19)*ju; nk = BB.neckline(Y, Z); nw = np.clip((Z-738)/10, 0, 1)*np.clip((803-Z)/14, 0, 1)*(X > 6)*(X < 46); c = c*(1-A([.60, .56, .47])*sh[:, None])*(1+.10*np.exp(-((jd+3)/2.6)**2)*ju)[:, None]*(1+(.13*np.exp(-(nk/3.6)**2)-.24*np.exp(-((nk+8)/4.5)**2)-.15*np.exp(-((nk-8)/4.)**2))*nw)[:, None]
+    jd = BB.jawline(Y)-Z; ju = np.clip((-Y-25)/5, 0, 1)*np.clip((X-4)/8, 0, 1); sh = np.clip((jd-.5)/3.5, 0, 1)*np.exp(-(np.maximum(jd-4, 0)/26)**1.5)*ju; nk = BB.neckline(Y, Z); nw = np.clip((Z-738)/10, 0, 1)*np.clip((803-Z)/14, 0, 1)*(X > 6)*(X < 46); c = c*(1-A([.60, .56, .47])*sh[:, None])*(1+.10*np.exp(-((jd+3)/2.6)**2)*ju)[:, None]*(1+(.13*np.exp(-(nk/3.6)**2)-.24*np.exp(-((nk+8)/4.5)**2)-.15*np.exp(-((nk-8)/4.)**2))*nw)[:, None]
     # 生え際：毛の根元の濃淡が、肌へ向かって消えていく
     hd = M.hair_depth(pos); st = .5+.5*np.sin(Y*2.3+X*2.9+3*np.sin(Z*.21)); st2 = .5+.5*np.sin(X*5.1-Y*4.3+Z*.35); k = np.clip((hd+.05+.05*st)/.13, 0, 1)**1.2*(.80+.20*st2)*(Z > 770)
     sb_ = np.clip((Y+59)/8, 0, 1)*np.clip((-30-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2)); fc = np.clip((-Y-54)/7, 0, 1)*np.clip((Z-764)/8, 0, 1)*np.clip((868-Z)/10, 0, 1); c = c*(1-.93*fc)[:, None]      # 布の奥：影だけ。顔は描かない
