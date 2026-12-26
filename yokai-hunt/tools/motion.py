@@ -209,14 +209,14 @@ def simulate(B, S, loop=False, wind=(0, 0, 0)):
     for t, (R, p) in enumerate(heads):
         R0, p0 = heads[max(0, t-1)]
         for s_ in range(sub):
-            u = (s_+1)/sub; Rh = mix(R0, R, u); ph = p0*(1-u)+p*u; top = None
+            u = (s_+1)/sub; Rh = mix(R0, R, u); ph = p0*(1-u)+p*u; top = None; sp = np.linalg.norm(p-p0)*FPS*2.2/532; ph_ = 2*np.pi*(t+u)/len(S); m1, m2 = [max(1, round(f*len(S)/FPS)) for f in (3.3, 5.1)]; fl = .07+.93*min(1, sp/4.5)      # 速く動くほど、布が細かくはためく
             for n in ('Cloth', 'Cloth2', 'Hair'):
                 an = ph+Rh @ (j[n]-j['Head']) if n != 'Cloth2' else x['Cloth']; l = np.linalg.norm(L[n])
                 if n not in x: x[n] = an+Rh @ L[n]; v[n] = np.zeros(3)
-                v[n] = (v[n]+(g+A(wind, float))*dt)*np.exp(-drag[n]*dt); y = x[n]+v[n]*dt; y = an+nz(y-an)*l; q = Rh.T @ (y-an); d0 = nz(L[n])
+                v[n] = (v[n]+(g+A(wind, float)+(Rh @ A([np.sin(ph_*m1+(n == 'Cloth2')*1.4), -.55-.75*np.sin(ph_*m2+(n == 'Cloth2')*1.9), 0.])*fl*(1500 if n == 'Cloth' else 2600) if n != 'Hair' else 0))*dt)*np.exp(-drag[n]*dt); y = x[n]+v[n]*dt; y = an+nz(y-an)*l; q = Rh.T @ (y-an); d0 = nz(L[n])
                 if n == 'Hair': q[1] = max(q[1], 8.); lim = 1.15
-                else: q[1] = min(q[1], 0. if n == 'Cloth' else 3.); lim = .62      # 顔にはめり込まない
-                q[0] *= .55; q = nz(q); a = np.arccos(np.clip(q@d0, -1, 1))
+                else: q[1] = min(q[1], 0. if n == 'Cloth' else 3.); lim = .24 if n == 'Cloth' else .42      # 顔にはめり込まない。めくれ上がって顔が見えることもない
+                q[0] *= .55 if n == 'Hair' else .8; q = nz(q); a = np.arccos(np.clip(q@d0, -1, 1))
                 if a > lim: q = nz(d0*np.sin(a-lim)+q*np.sin(lim))
                 y2 = an+Rh @ (q*l); v[n] = (y2-x[n])/dt if t+s_ else v[n]; x[n] = y2
         for n in ('Cloth', 'Cloth2', 'Hair'):
@@ -341,7 +341,7 @@ def hero():
         B.R.bake(S, lp); simulate(B, S, lp, (0, v*2.2, 0) if v else (0, 0, 0)); drape(B, S, lp, v)
         if n == 'lift_cloth':
             for c in S:
-                Rk = c['Rk']; f = Rk @ eul((-78*c.pop('up'), 0, 0)); u = min(1, max(0, (np.degrees(np.linalg.norm(rv(Rk.T @ f)))/78))); c['Cloth'] = mix(c['Cloth'], f, u); c['Cloth2'] = mix(c['Cloth2'], f @ eul((-14, 0, 0)), u)
+                Rk, u = c['Rk'], c.pop('up'); k = min(1, max(0, u)); c['Cloth'] = mix(c['Cloth'], Rk @ eul((-20*u, 0, 0)), k); c['Cloth2'] = mix(c['Cloth2'], Rk @ eul((-62*u, 0, 0)), k)      # 布は裾だけをつまみ上げて飲む。顔は見せない
     return C
 
 
