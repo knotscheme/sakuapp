@@ -25,7 +25,7 @@ local function sheet(x: number, w: number): any
 	make("UIStroke", { Color = Color3.fromRGB(120, 98, 68), Transparency = 0.3, Thickness = 2 }, f)
 	return f
 end
-local function done(): number return me:GetAttribute("Admin") == true and #Stage.ids or Stage.done(me:GetAttribute("Cleared")) end
+local function done(): number return me:GetAttribute("Admin") == true and Stage.last or Stage.done(me:GetAttribute("Cleared")) end
 local function img(n: string): string return "rbxassetid://" .. (Assets.img[n] or 0) end
 local tabs, pages, now = {}, {}, "tale"
 local show: (string) -> ()

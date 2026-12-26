@@ -165,6 +165,8 @@ if n == 'gaki':      # 腰の椀の後ろの布は、反対側の布を写す
     b_ = nmz == 'Body'; k = b_ & (pos[:, 0] > 66) & (pos[:, 2] > 318) & (pos[:, 2] < 474); gi = np.flatnonzero(b_ & (pos[:, 0] < -40) & (pos[:, 2] > 300) & (pos[:, 2] < 490)); dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[k]*[-1, 1, 1], nor[k]*[-14, 14, 14]], k=1, workers=1); col[k] = col[gi][ii]
 if n == 'katashiro':      # 顔の円盤は正面の絵だけ
     k = (nmz == 'Body') & (pos[:, 1] < -36) & (pos[:, 2] > 858) & (np.hypot(pos[:, 0], pos[:, 2]-945) < 86) & (nor[:, 1] < -.05); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); col[k] = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)
+if n == 'enkei':      # 脇の黒い染みを、まわりの衣の色で埋める
+    b_ = (nmz_ == 'Body') & (np.abs(pos[:, 0]) > 52) & (pos[:, 2] > 585) & (pos[:, 2] < 790) & (pos[:, 1] < 60); k = b_ & (ndi.uniform_filter1d(col.mean(1), 1) < 44); gi = np.flatnonzero(b_ & (col.mean(1) > 58))[::2]; dd, ii = cKDTree(np.c_[pos[gi]*[1, 1, .5], nor[gi]*8]).query(np.c_[pos[k]*[1, 1, .5], nor[k]*8], k=6, workers=1); col[k] = np.median(col[gi][ii], 1); print('染み', int(k.sum()))
 if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色だけを取り、手の形に合わせて塗る
     k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65; print('手の肌', base.round())
     from npc_shape import cuff_end; h_ = d['hands'].item()['a']; e_, a_, b_ = [np.array(q, float) for q in h_[0]]; w_ = (b_+np.array(h_[1], float))/2; q_ = cuff_end(n, a_, w_)
@@ -172,6 +174,9 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
         ax = (q_-a_)/np.linalg.norm(q_-a_)
         for nm_, sg in (('ArmL', 1), ('ArmR', -1)):
             k0 = np.flatnonzero(nmz_ == nm_); p = pos[k0]*[sg, 1, 1]; N_ = nor[k0]*[sg, 1, 1]; u = (p-q_) @ ax; r = p-q_-u[:, None]*ax; rr = np.linalg.norm(r, axis=1); cu = (rr < 29) & (u > -58) & (u < 30); src = k0[~((np.linalg.norm(p-a_-((p-a_) @ ax)[:, None]*ax, axis=1) < 34) & (u > -70)) & (p[:, 2] > a_[2]-20)]
+            q_n = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-6); sk_ = ((q_n(col[k0]) @ q_n(base)) > .9965) & (col[k0].mean(1) > base.mean()*.62) & (u > -75) & (rr < 75) & ~cu      # 袖に写り込んだ、三面図の手の肌
+            src = np.setdiff1d(src, k0[sk_])
+            if sk_.sum() and len(src): dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[pos[k0[sk_]], nor[k0[sk_]]*12], k=5, workers=1); col[k0[sk_]] = np.median(col[src][::2][ii], 1)
             if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8
     for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]

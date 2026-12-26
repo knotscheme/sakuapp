@@ -225,7 +225,7 @@ def folk(n):
         nod = max(0, np.sin(2*np.pi*3*p))*st(p/.1)*(1-st((p-.85)/.1)); g = st((p-.12)/.12)*(1-st((p-.62)/.16)); q = idle(p*0); q['Head'] = (3.4*nod, 2*g, 3*sin(p)); q['Chest'] = (1.2*nod, 0, 2.5*g)
         if n in FREE: q.update({'UpperArmR': (-10*g, 6*g, 0), 'ForearmR': (-62*g+7*nod, 0, 16*g), 'HandR': (0, 0, 30*g)})
         elif n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
-        else: q['hR'] = (-34*g, -8*g, 24*g+5*nod, 0); q['hRo'] = (-.43*g, -.60*g, .52*g, .85*g, -.50*g, .62*g)      # 話す手は、指を前へ、手のひらは内へ向けて少し開く
+        else: q['hR'] = (-15*g, -26*g, 9*g+4*nod, 0); q['hRo'] = (-.10*g, -.42*g, .20*g, .30*g, -.12*g, .28*g)      # 話す手は、指を前へ、手のひらは内へ向けて少し開く
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
     if n in GAIT: C['walk'] = stroll(n)

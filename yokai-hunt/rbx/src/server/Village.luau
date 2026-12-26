@@ -87,7 +87,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if table.find(l, Stage.ids[4]) and not table.find(l, "kinu_told") and not table.find(l, "kinu_kept") then Save.win(p, what) end
 			return
 		end
-		if name == "film" then if typeof(what) == "number" and what % 1 == 0 and what >= 1 and what <= #Stage.ids then task.spawn(World.film, what) end return end
+		if name == "film" then if typeof(what) == "number" and what % 1 == 0 and what >= 1 and what <= Stage.last then task.spawn(World.film, what) end return end
 		if name == "ready" then
 			if f.ready then return end
 			f.ready = true

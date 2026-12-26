@@ -6,6 +6,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
 local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
+Stage.last = 3 -- ここまでの章を、遊べるようにしてある
 Stage.ids = { "yakusoku", "iginashi", "futarizen", "itonoie" }
 Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
 Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" } }
@@ -44,8 +45,8 @@ function Stage.use(n: number)
 end
 -- その章へ行けるか。cleared: 終えた章（, 区切り）
 function Stage.open(n: number, cleared: any, admin: any): boolean
-	if n == 1 or admin == true then return n <= #Stage.ids end
-	return n <= #Stage.ids and table.find(string.split(tostring(cleared or ""), ","), Stage.ids[n - 1]) ~= nil
+	if n == 1 or admin == true then return n <= Stage.last end
+	return n <= Stage.last and table.find(string.split(tostring(cleared or ""), ","), Stage.ids[n - 1]) ~= nil
 end
 -- いちばん先まで終えた章（0 = まだ）
 function Stage.done(cleared: any): number

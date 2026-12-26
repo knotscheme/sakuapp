@@ -4,7 +4,7 @@ A = np.array
 NPC5 = dict(chiyo=dict(CX=378, SY=258, BX=388, H=1.57/1040, tris=13000, rough=.86, face=(862, 1026, -71, 60, 60), eye=(26, 943), nose=(912, -80, 8.5), mouth=891, eyew=16),
             kotaro=dict(CX=378, SY=258, BX=388.5, H=1.16/1030, tris=13000, rough=.86, face=(838, 1018, -74, 66, 64), eye=(28, 921), nose=(890, -80, 7), mouth=869, eyew=16),
             gensai=dict(CX=378, SY=258, BX=389.5, H=1.64/1032, tris=13000, rough=.86, face=(862, 1031, -72, 62, 60), eye=(26, 940), nose=(908, -83, 9), mouth=886, eyew=15),
-            zenimaru=dict(CX=378, SY=258, BX=318.5, H=1.55/1034, tris=16000, rough=.86, face=(856, 1022, -74, 62, 67), eye=(26, 941), nose=(911, -84, 11), mouth=890, eyew=15),
+            zenimaru=dict(CX=378, SY=258, BX=318.5, H=1.55/1034, tris=15200, rough=.86, face=(856, 1022, -74, 62, 67), eye=(26, 941), nose=(911, -84, 11), mouth=890, eyew=15),
             sumi=dict(CX=378, SY=258, BX=387.5, H=1.66/1034, tris=14000, rough=.84, face=(862, 1026, -72, 60, 57), eye=(24, 939), nose=(912, -80, 7.5), mouth=889, eyew=16))
 EAR = dict(chiyo=(60, 8, 926), kotaro=(66, 16, 912), gensai=(61, 14, 930), zenimaru=(66, 14, 926), sumi=(57, 12, 930))
 HAND = {n: ((106, 34, 806), (176, 26, 668), (230, -14, 520)) for n in NPC5}; HAND['kotaro'] = ((94, 22, 784), (170, 18, 652), (228, -14, 520)); HAND['chiyo'] = ((102, 34, 806), (186, 30, 640), (230, -14, 520))
