@@ -21,7 +21,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
 	Gear.town = true
-	local Trial = require(script.Parent:WaitForChild("Trial")) :: any
+	local Trial, Wardrobe = require(script.Parent:WaitForChild("Trial")) :: any, require(script.Parent:WaitForChild("Wardrobe")) :: any
 	Trial.stage = function() return CFrame.new(at(4.5, -52, 0)) end -- 竹が、回り込む視点を横切らない空き地
 	Gear.tab(true, 50)
 	local Option, Talk = require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
@@ -436,7 +436,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	UIS.InputBegan:Connect(function(i, used)
 		if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 		if not began then return end
-		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then Trial.key(i.KeyCode) end return end
+		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then if not Wardrobe.key(i.KeyCode) then Trial.key(i.KeyCode) end end return end
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
 		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end

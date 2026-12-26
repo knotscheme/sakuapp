@@ -4,7 +4,7 @@ local Dangles = require(game:GetService("ReplicatedStorage"):WaitForChild("Share
 local Dangle = {}
 Dangle.__index = Dangle
 local G = Vector3.new(0, -9.8 * 3.2, 0)
-local AIR = 0.88 -- 走る速さのうち、周りの空気も一緒に動く割合。小さいほど後ろへなびく
+local WIND = 0.9 -- 走る速さに応じて、後ろへ流す強さ
 local function unit(v: Vector3): Vector3 local m = v.Magnitude; return m > 1e-6 and v / m or Vector3.new(0, -1, 0) end
 local function between(a: Vector3, b: Vector3): CFrame
 	local c = a:Cross(b)
@@ -34,7 +34,8 @@ function Dangle.step(self: any, dt: number, root: CFrame, get: (string) -> CFram
 	local jump = not self.root or moved.Magnitude > 6
 	self.root = root.Position
 	if dt > 0 and not jump then self.vel = self.vel:Lerp(moved / dt, math.min(1, dt * 12)) elseif jump then self.vel = Vector3.zero end
-	local air, sub = self.vel * AIR, 3
+	local run, sub = self.vel, 3
+	local pull = G - run * WIND
 	local h = math.min(dt, 0.05) / sub
 	local W: { [string]: CFrame } = {}
 	local function world(n: string): CFrame local w = W[n]; if not w then w = root * get(n); W[n] = w end; return w end
@@ -46,9 +47,10 @@ function Dangle.step(self: any, dt: number, root: CFrame, get: (string) -> CFram
 		if jump or not o.x then o.x, o.v, o.p = piv + r * o.l, Vector3.zero, piv end
 		local out = o.out and world(o.chest and "Chest" or "Hips"):VectorToWorldSpace(o.out)
 		local x, v, l = o.x, o.v, o.l
+		local air = o.soft and dt > 0 and (piv - o.p) / math.max(dt, 1 / 240) or run -- 袖は腕に引かれて一緒に動く
 		for i = 1, sub do
 			local p = o.p:Lerp(piv, i / sub)
-			v = air + (v - air + (G * o.g + (p + r * l - x) * o.k) * h) * math.exp(-o.c * h)
+			v = air + (v - air + (pull * o.g + (p + r * l - x) * o.k) * h) * math.exp(-o.c * h)
 			local d = unit(x + v * h - p)
 			local q = d:Dot(r)
 			if q < o.lim then d = r * o.lim + unit(d - r * q) * o.sin end

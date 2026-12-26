@@ -255,8 +255,9 @@ def build_feet():
 def legs():
     """袴の中のすねと膝。足を高く上げた時に、裾から見える"""
     import body_base as B
-    V, F, *_ = B.rig(); f = np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]; q = V[f]; f = f[(q[..., 0].min(1) > 2) & (q[..., 0].max(1) < 126) & (q[..., 2].min(1) > 82) & (q[..., 2].max(1) < 400)]; u, i = np.unique(f, return_inverse=True); V = V[u]; f = i.reshape(-1, 3); c = B.J['ShinL']
-    a = np.arctan2(V[:, 0]-np.interp(V[:, 2], [60, c[2]], [86, c[0]]), -(V[:, 1]-np.interp(V[:, 2], [60, c[2]], [10, c[1]+10]))); put('ashi', V, f, np.c_[np.abs(a)/np.pi, 1-(V[:, 2]-80)/325], (110, 260), mat='leg', w='leg', mir=True, share='ashi', dec=2200)
+    V, F, *_ = B.rig(); f = np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]; q = V[f]; f = f[(q[..., 0].min(1) > 2) & (q[..., 0].max(1) < 126) & (q[..., 2].min(1) > 82) & (q[..., 2].max(1) < 322)]; u, i = np.unique(f, return_inverse=True); V = V[u]; f = i.reshape(-1, 3); c = B.J['ShinL']
+    V[:, :2] = c[:2]+(V[:, :2]-c[:2])*(1-.42*ss(V[:, 2], 262, 318))[:, None]      # 膝から上は細くして、袴の外へ出さない
+    a = np.arctan2(V[:, 0]-np.interp(V[:, 2], [60, c[2]], [86, c[0]]), -(V[:, 1]-np.interp(V[:, 2], [60, c[2]], [10, c[1]+10]))); put('ashi', V, f, np.c_[np.abs(a)/np.pi, 1-(V[:, 2]-80)/245], (110, 260), mat='leg', w='leg', mir=True, share='ashi', dec=2200)
     # 袖の中の前腕。手首の肌の少し先から、肘の上まで
     V, F, *_ = B.rig(); f = np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]; q = V[f]; e, h = B.J['ForearmL'], B.J['HandL']; ax = nz(h-e); s = (q-e) @ ax; f = f[(q[..., 0].min(1) > 90) & (s.min(1) > -34) & (q[..., 2].min(1) > 478)]; u, i = np.unique(f, return_inverse=True); V = V[u]; f = i.reshape(-1, 3); s = (V-e) @ ax; r = V-e-s[:, None]*ax; V = V-nz(r)*(1.*ss(V[:, 2], 520, 505))[:, None]
     a = np.arctan2(r[:, 0], -r[:, 1]); put('ude', sheet(V, 1), f, np.c_[np.abs(a)/np.pi, (s+36)/130], (90, 130), mat='arm', w='leg', mir=True, share='ude', dec=1100)

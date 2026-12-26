@@ -113,6 +113,7 @@ rawset(game:GetService("MemoryStoreService"), "GetHashMap", function() return { 
 local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
 rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, code = o.ReservedServerAccessCode, t = T }); return { PrivateServerId = "sid" .. #trips, ReservedServerAccessCode = "code" .. #trips } end)
 if not VILLAGE then block = 1e9 end
+do local mk = game:GetService("MarketplaceService"); rawset(mk, "UserOwnsGamePassAsync", function() return false end); rawset(mk, "PromptGamePassPurchase", function() end); rawset(mk, "PromptGamePassPurchaseFinished", signal and signal() or { Connect = function() end }) end
 rawset(game:GetService("TextService"), "FilterStringAsync", function(_, t) return { GetNonChatStringForBroadcastAsync = function() return t end } end)
 workspace.CurrentCamera = new("Camera")
 local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
@@ -331,6 +332,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
 			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
+		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.paper = function() if process.env.N == "2" then Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。") else Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end end
 		shots.hud = function()

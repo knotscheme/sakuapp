@@ -11,7 +11,7 @@ def noise(h, w, fy, fx, o=4, seed=0):
 st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 white = lambda a: np.ones(a.shape+(3,))
 # ---- 文字
-src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau', f'{ROOT}/rbx/src/shared/Yokai.luau', f'{ROOT}/rbx/src/shared/Trace.luau', f'{ROOT}/rbx/src/shared/Room.luau', f'{ROOT}/rbx/src/shared/Forge.luau', f'{ROOT}/rbx/src/shared/Stage.luau', f'{ROOT}/rbx/src/shared/Story.luau', f'{ROOT}/rbx/src/shared/Tale.luau', f'{ROOT}/rbx/src/shared/Letters.luau'])
+src = ''.join(re.sub(r'--.*', '', open(p).read()) for p in glob.glob(f'{ROOT}/rbx/src/client/*.luau')+[f'{ROOT}/rbx/src/shared/Config.luau', f'{ROOT}/rbx/src/shared/Voice.luau', f'{ROOT}/rbx/src/shared/Yokai.luau', f'{ROOT}/rbx/src/shared/Outfit.luau', f'{ROOT}/rbx/src/shared/Trace.luau', f'{ROOT}/rbx/src/shared/Room.luau', f'{ROOT}/rbx/src/shared/Forge.luau', f'{ROOT}/rbx/src/shared/Stage.luau', f'{ROOT}/rbx/src/shared/Story.luau', f'{ROOT}/rbx/src/shared/Tale.luau', f'{ROOT}/rbx/src/shared/Letters.luau'])
 kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 0x30fc])
 chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
 def lacks(font, cs):      # 書体に無い字は「☒」になる。その形と同じ字を探す

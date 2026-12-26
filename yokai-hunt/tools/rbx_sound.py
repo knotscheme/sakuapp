@@ -147,3 +147,8 @@ def sham(f, s=1.0):
     return np.tanh(3*bp(o, 160, 4200))
 for b, i, f in ((0, 0, 146.8), (0, 6, 155.6), (1, 8, 146.8), (2, 0, 146.8), (2, 3, 196), (2, 6, 207.7), (3, 8, 196), (4, 0, 146.8), (4, 6, 155.6), (5, 4, 220), (5, 8, 207.7), (6, 0, 146.8), (6, 3, 196), (6, 6, 155.6), (7, 0, 138.6), (7, 8, 146.8)): ev.append((b*4*bt+i*bt/4+.01, .30*sham(f)))
 y = mix(T+3, *ev); y = y+.35*np.interp(np.arange(len(y)), np.arange(len(y)), room(y, 1.8, .5, 1600)[:len(y)]); dr = lp(noise(T+3), 90)*.5+.12*np.sin(2*np.pi*73.4*t_(T+3)); y = y+dr[:len(y)]; k = int(T*SR); z = y[:k].copy(); m = len(y)-k; z[:m] += y[k:]*np.linspace(1, 0, m); save('battle', z, .8, True)
+
+# 九尾の首の鈴。小さな玉が中で二、三度当たる
+for k in range(1, 4):
+    r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
+    save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)

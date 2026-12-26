@@ -5,7 +5,8 @@ local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
 local Swords = require(Shared.Swords)
 local Hands = require(Shared.Hands)
-local Outfit, Dangle = require(Shared.Outfit), require(script.Parent.Dangle)
+local Outfit, Dangle = require(Shared.Outfit), require(script.Parent:WaitForChild("Dangle")) :: any
+local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local M = C.M
 local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
@@ -38,7 +39,7 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 		rest[n] = Vector3.new(info.rest[i][1], info.rest[i][2], info.rest[i][3]) * self.m
 		self.X[i], self.snap[i] = CFrame.identity, CFrame.identity
 	end
-	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m) end
+	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m); self.aura = Aura.new(self, skin) end
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
 	for _, b in model:GetDescendants() do if b:IsA("Bone") and not bones[b.Name] then bones[b.Name] = b end end
@@ -220,6 +221,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		end
 	end
 	if self.extra then between(self) end
+	if self.aura then self.aura:step(dt, root) end
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame return X[self.index[n]] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
@@ -260,5 +262,5 @@ end
 -- 骨の関節の、いまの位置（世界）
 function Puppet.at(self: any, n: string): CFrame return self.root * self.X[self.index[n]] end
 function Puppet.done(self: any): boolean return not self.clip.loop and self.time >= self.clip.len end
-function Puppet.destroy(self: any) self.model:Destroy() end
+function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; self.model:Destroy() end
 return Puppet

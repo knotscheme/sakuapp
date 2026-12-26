@@ -2,9 +2,10 @@
 -- 鍛冶場（打つ・鍛える・守りを作る）と、身支度（装備・力・持ち物）
 local RS, Players, Http, Tween = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
+local Outfit = require(Shared.Outfit)
 local Forge, Assets, C = require(Shared.Forge), require(Shared.Assets), require(Shared.Config)
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
-local Trial = require(script.Parent:WaitForChild("Trial")) :: any
+local Trial, Wardrobe = require(script.Parent:WaitForChild("Trial")) :: any, require(script.Parent:WaitForChild("Wardrobe")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
 local Act = RS:WaitForChild("Net"):WaitForChild("Act")
@@ -190,15 +191,15 @@ text({ size = 32, font = "b", align = 0, pos = at(204, -2), z = 43 }, kitP):set(
 local rank = text({ size = 13, align = 0, pos = at(312, 16), color = DIM, z = 43 }, kitP)
 rule(202, 40, 226, kitP)
 local function slot(y: number, h: string, r: string): any
-	local o = make("TextButton", { Position = at(200, y), Size = at(230, 58), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, kitP)
+	local o = make("TextButton", { Position = at(200, y), Size = at(230, 43), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 42 }, kitP)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.15, ZIndex = 42 }, o)
-	text({ size = 12, align = 0, pos = at(20, 5), color = DIM, z = 44 }, o):set(h)
-	local t = text({ ruby = false, size = 18, align = 0, pos = at(20, 29), z = 44 }, o)
-	local im = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(14), 0.5, 0), Size = r == "blade" and at(112, 45) or at(46, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 43 }, o)
-	o.Activated:Connect(function() room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
+	text({ size = 12, align = 0, pos = at(16, 13), color = DIM, z = 44 }, o):set(h)
+	local t = text({ ruby = false, size = 17, align = 0, pos = at(58, 11), z = 44 }, o)
+	local im = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(14), 0.5, 0), Size = r == "blade" and at(92, 37) or at(37, 37), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 43 }, o)
+	o.Activated:Connect(function() if r == "skin" then Gear.dress() return end room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
 	return { o = o, ink = ink, t = t, im = im }
 end
-local slotB, slotC = slot(48, "刀", "blade"), slot(108, "守り", "charm")
+local slotB, slotC, slotS = slot(45, "刀", "blade"), slot(88, "守り", "charm"), slot(131, "装い", "skin")
 local power = { meter(206, 176, 112, "体力", kitP), meter(206, 202, 112, "攻め", kitP), meter(206, 228, 112, "崩し", kitP), meter(206, 254, 112, "気", kitP), meter(206, 280, 112, "速さ", kitP) }
 local traits = text({ size = 12, align = 0, wide = 241, lead = 1.5, pos = at(206, 304), color = GOLD, z = 43 }, kitP)
 local rHead = text({ size = 16, align = 0, pos = at(452, 6), color = GOLD, z = 43 }, kitP)
@@ -232,7 +233,9 @@ function drawKit()
 	slotB.t:set(def.name .. (w.lv > 0 and " +" .. w.lv or "")); slotB.im.Image = "rbxassetid://" .. img["sword_" .. w.blade]
 	slotC.t:set(w.charm ~= "" and Forge.charms[w.charm].name or "なし")
 	slotC.im.Visible = w.charm ~= ""
-	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade] or img.book_hero)
+	local skin = me:GetAttribute("Skin") or ""
+	slotS.t:set((Outfit.of[skin] or Outfit.plain).name)
+	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_" .. w.blade] or img.book_hero)
 	if figure.Image ~= pose then
 		if figure.Image ~= "" then figure.ImageTransparency = 0.7; game:GetService("TweenService"):Create(figure, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play() end
 		figure.Image = pose
@@ -304,6 +307,11 @@ function Gear.pick(i: number)
 	end
 end
 Hud.gearPick = Gear.pick
+function Gear.dress()
+	if playing then return end
+	if not Gear.town then Hud.tip("身支度を替えられるのは、灯ノ里だけ"); task.delay(3, function() Hud.tip("") end); return end
+	Wardrobe.open(function() if shade.Visible then drawKit() end end)
+end
 function Gear.try()
 	if playing or view ~= "forge" or tab ~= "sword" then return end
 	local gear = read("Gear")
@@ -311,7 +319,7 @@ function Gear.try()
 end
 function Gear.tabTo(k: string) tab, pick = k, 1; draw() end
 function Gear.slot(k: string) room = k; draw() end
-for _, k in { "Mat", "Gear", "Charms", "Blade", "BladeLv", "Charm", "Loaded" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not playing then draw() end end) end
+for _, k in { "Mat", "Gear", "Charms", "Blade", "BladeLv", "Charm", "Skin", "Loaded" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not playing then draw() end end) end
 
 ---------------------------------------------------------------- 打ち上がり：三度の槌、火花、名乗り
 local stage = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, shade)

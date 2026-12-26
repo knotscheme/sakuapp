@@ -8,8 +8,13 @@ A = np.array; WORK = os.environ['WORK']; N = list(B.NAMES)+list(DG.KYUBI); I = {
 ARM = [n+q for n in ('UTwA', 'UTwB', 'UpperArm', 'Elbow', 'Forearm', 'FTwA', 'FTwB', 'FTwist', 'Wrist', 'Hand', *DG.SODE) for q in 'LR']+[n+q for n in B.FING for q in 'LR']
 
 
+def dn_(X, a, b, c, s, e, tot, sg):
+    """腕の線から、下へどれだけ離れた布か"""
+    r = X-np.where((s < e)[:, None], a+(b-a)*np.clip(s/max(e, 1), 0, 1)[:, None], b+(c-b)*np.clip((s-e)/(tot-e), 0, 1.4)[:, None]); return -r[:, 2]*.8-r[:, 0]*sg*.6
+
+
 def build():
-    k = np.load(f'{WORK}/kyubi_parts.npz'); BV, BF, _, _, BW, H = B.rig(); nb = len(B.NAMES); BW = np.c_[BW, np.zeros((len(BV), len(N)-nb))]; V, F, part, kind = k['V'], k['F'], k['part'], k['w']; names = k['names']; W = np.zeros((len(V), len(N))); K = kind[part]; z = V[:, 2]
+    k = dict(np.load(f'{WORK}/kyubi_parts.npz')); BV, BF, _, _, BW, H = B.rig(); nb = len(B.NAMES); BW = np.c_[BW, np.zeros((len(BV), len(N)-nb))]; V, F, part, kind = k['V'], k['F'], k['part'], k['w']; names = k['names']; NM = k['N'].copy(); W = np.zeros((len(V), len(N))); K = kind[part]; z = V[:, 2]
     arm = np.zeros(len(N), bool); arm[[I[n] for n in ARM if n in I]] = 1; sh = np.zeros(len(N), bool); sh[[I['ShL'], I['ShR']]] = 1; leg = np.zeros(len(N), bool); leg[[I[n+q] for n in ('Thigh', 'Shin', 'Knee', 'Hip', 'Foot') for q in 'LR']] = 1
     def mats(W):      # 設定画の腕の開き：骨の休みの形 → 絵の形
         fa, fs = W[:, arm].sum(1), W[:, sh].sum(1); sg = np.sign(W[:, [i for i in np.flatnonzero(arm | sh) if N[i][-1] == 'L']].sum(1)-W[:, [i for i in np.flatnonzero(arm | sh) if N[i][-1] == 'R']].sum(1)); M = np.zeros((len(W), 3, 3)); t = np.zeros((len(W), 3)); M += np.eye(3)*(1-fa-fs)[:, None, None]
@@ -19,10 +24,11 @@ def build():
     fa, fl = BW[:, arm].sum(1), BW[:, leg].sum(1); hh = np.zeros(len(N)); hh[I['Hips']] = 1
     def sm(m, w, it):
         ix = np.full(len(V), -1); ix[m] = np.arange(m.sum()); return smooth(V[m], ix[F[m[F].all(1)]], w, it)
-    m = np.isin(K, ('body', 'leg')); bi = k['bi'] if 'bi' in k.files else None; W[m] = near(V[m], BS, BW, k=4, r=1.5)
+    m = np.isin(K, ('body', 'leg')); W[m] = near(V[m], BS, BW, k=4, r=1.5)
     # 袖：腕の線に沿った位置で上腕・肘・前腕を渡し、下の袋は揺れる骨へ
     for q, sg in (('L', 1), ('R', -1)):
         a, b, c = [KS.sheet(A([J[n+q]*[sg, 1, 1]]), 1)[0]*[sg, 1, 1] for n in ('UpperArm', 'Forearm', 'Hand')]; m = np.isin(K, ('sleeve', 'cuff')) & (V[:, 0]*sg > 0); X = V[m]; u1, u2 = b-a, c-b; l1, l2 = np.linalg.norm(u1), np.linalg.norm(u2); ax = B.nz(c-a); s = (X-a) @ ax; e = (b-a) @ ax; tot = (c-a) @ ax
+        fq = .45*ss(dn_(X, a, b, c, s, e, tot, sg), 25, 110); mid = np.interp(X[:, 2], [344, 420, 560], [62, 42, 24]); X = X.copy(); X[:, 1] = mid+(X[:, 1]-mid)*(1-fq); V[m] = X; NM[m, 1] /= 1-fq      # 袋は薄く。前と後ろの布が寄り添って垂れる
         base = np.stack([np.interp(s, [0, e], [0, 1]), ], 1)[:, 0]; w = np.zeros((m.sum(), len(N))); lo = ss(s, e-50, e+45)
         w[:, I['UTwA'+q]] = (1-lo)*(1-base); w[:, I['UTwB'+q]] = (1-lo)*base; w[:, I['Elbow'+q]] = lo*(1-ss(s, e, e+60)); w[:, I['Sode'+q]] = lo*ss(s, e, e+60)
         pc = np.where((s < e)[:, None], a+u1*np.clip(s/max(e, 1), 0, 1)[:, None], b+u2*np.clip((s-e)/(tot-e), 0, 1.4)[:, None]); r_ = X-pc; dn = -(r_[:, 2])*.8+r_[:, 0]*-sg*.6; bag = ss(dn, 18, 105)*ss(s, 20, 110)      # 腕の線から下へ離れた分だけ、袋の骨に預ける
@@ -47,11 +53,12 @@ def build():
     for q in ('', '_R'):      # 袖の裏と二枚目は、表と同じ重みにして、曲がっても層が入れ替わらないように
         o = names[part] == 'sleeve'+q
         for n in ('sleeve_in', 'sleeve_rim', 'sleeve2', 'sleeve2_in', 'sleeve2_rim'): m = names[part] == n+q; W[m] = near(V[m], V[o], W[o], k=6, r=5)
-    W[W.sum(1) == 0, 0] = 1; W[~np.isfinite(W).all(1)] = hh; W = limit(W); M, t = mats(W); Mi = np.linalg.inv(M); VR = np.einsum('nij,nj->ni', Mi, V-t); NN = np.einsum('nji,nj->ni', M, k['N']); NN /= np.linalg.norm(NN, axis=1, keepdims=True)+1e-9
+    m = np.isin(names[part], ('waL', 'waR')); d_ = V[m]*[1, 1, 0]; V[m] += d_/(np.linalg.norm(d_, axis=1, keepdims=True)+1e-6)*(9*ss(z[m], 480, 450))[:, None]      # 腰の横の縄は、袴の外へ
+    W[W.sum(1) == 0, 0] = 1; W[~np.isfinite(W).all(1)] = hh; W = limit(W); M, t = mats(W); Mi = np.linalg.inv(M); VR = np.einsum('nij,nj->ni', Mi, V-t); NN = np.einsum('nji,nj->ni', M, NM); NN /= np.linalg.norm(NN, axis=1, keepdims=True)+1e-9
     piv = {n+q: A([KS.sheet(A([p], float), 1, True)[0]*[sg, 1, 1] for p in t]) for n, t in ((n_, v_[1:3]) for n_, v_ in DG.SODE.items()) for q, sg in (('L', 1), ('R', -1))}
     for q, sg in (('L', 1), ('R', -1)):      # 袖は、回っても前腕に当たらない太さを保つ
         e = J['Forearm'+q]; ax = B.nz(J['Hand'+q]-e)
-        for nm, R0 in (('sleeve2_in', 21.5), ('sleeve2_rim', 22.5), ('sleeve2', 23.5), ('sleeve_in', 25.5), ('sleeve_rim', 26.5), ('sleeve', 27.5)):
+        for nm, R0 in (('sleeve2_in', 24.), ('sleeve2_rim', 25.), ('sleeve2', 26.), ('sleeve_in', 28.5), ('sleeve_rim', 29.5), ('sleeve', 31.)):
             m = np.isin(names[part], (nm, nm+'_R')) & (V[:, 0]*sg > 0); s_ = (VR[m]-e) @ ax; r_ = VR[m]-e-s_[:, None]*ax; d = np.linalg.norm(r_, axis=1)+1e-6; R_ = R0*ss(s_, -70, -20); VR[m] += r_/d[:, None]*((d**6+R_**6)**(1/6)-d)[:, None]
     for q in 'LR': c = (J['Forearm'+q]+J['Hand'+q])/2; piv['Sode'+q] = A([c, c+piv['Sode'+q][1]-piv['Sode'+q][0]])      # 筒の回る中心は、前腕の芯
     np.savez(f'{WORK}/kyubi_rig.npz', V=VR, N=NN, W=W, names=A(N), **{'p_'+n: v for n, v in piv.items()}); u = np.unique(F); print('重み', W.shape, '空', int((W.sum(1) < .99).sum()), VR[u].min(0).round(), VR[u].max(0).round())

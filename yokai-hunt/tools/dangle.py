@@ -9,11 +9,12 @@ KYUBI = {
     'Suzu': ('Chest', (0, -50, 742), (0, -90, 656), 90., 6., .7, 22, (0, -1, 0)),
     'ObiT': ('Hips', (0, -86, 496), (4, -92, 402), 60., 6., 1., 50, (0, -1, 0)),
 }
+# 布は軽いのに空気を抱くので、振り子より早く落ち着く。重力の効きを強めにして、いつも下へ垂れる流れを保つ
 # 袖（設定画の腕の開きで、左の座標）。Sode は腕に通した筒：腕の軸まわりにだけ回って、袋がいつも下へ来る。
 # SodeW→SodeT は袖口側の袋の上と下、SodeE は肘側の袋、Fusa は先の房
 SODE = {
-    'Sode': ('FTwA', (184, 28, 545), (172, 52, 420), 3., 5., 1., 178, 'roll'), 'SodeW': ('Sode', (214, 30, 462), (200, 48, 402), 8., 8., 1., 100, None), 'SodeT': ('SodeW', (200, 48, 402), (181, 66, 344), 8., 9., 1., 70, None),
-    'SodeE': ('Sode', (160, 26, 545), (146, 48, 440), 9., 9., 1., 80, None), 'Fusa': ('SodeT', (179, 66, 344), (177, 66, 262), 12., 8., 1., 110, None),
+    'Sode': ('FTwA', (184, 28, 545), (172, 52, 420), 2., 15., 4., 178, 'roll'), 'SodeW': ('Sode', (214, 30, 462), (200, 48, 402), 5., 15., 4.5, 95, None), 'SodeT': ('SodeW', (200, 48, 402), (181, 66, 344), 5., 15., 4.5, 60, None),
+    'SodeE': ('Sode', (160, 26, 545), (146, 48, 440), 5., 15., 4.5, 95, None), 'Fusa': ('SodeT', (179, 66, 344), (177, 66, 262), 12., 13., 4., 110, None),
 }
 FUSA_ = SODE['Fusa'][1]
 KYUBI.update({n+q: (t[0]+q, None, None)+t[3:] for n, t in SODE.items() for q in 'LR'})
@@ -31,17 +32,21 @@ def between(a, b):
     k = c/s; K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+s*K+(1-d)*(K @ K)
 
 
+WIND = .9      # 走る速さに応じて、後ろへ流す強さ
+DRAG = 1.      # 袖は腕に引かれて一緒に動く割合。小さいほど、振りに遅れて取り残される
+
+
 class Dangle:
     def __init__(s, table, rest): s.t, s.J, s.x, s.v = table, rest, {}, {}; s.ax = {n: nz(A(rest['Hand'+n[-1]], float)-A(rest['Forearm'+n[-1]], float)) for n in ('SodeL', 'SodeR')}
 
-    def step(s, D, P, dt, sub=4):
+    def step(s, D, P, dt, sub=4, vel=(0, 0, 0)):
         """D, P: 体の骨の向きと位置。揺れる骨の分を足す"""
         for n, (par, a, b, k, c, g, lim, out) in s.t.items():
             out_ = out; out = None if out == 'roll' else out; R = D[par]; piv = P[par]+R @ (A(a, float)-s.J[par]); L = A(b, float)-A(a, float); l = np.linalg.norm(L); r = nz(R @ L); goal = piv+r*l
             if n not in s.x: s.x[n] = goal.copy(); s.v[n] = np.zeros(3); s.v[n+'p'] = piv.copy()
-            p0 = s.v[n+'p']; x, v = s.x[n], s.v[n]; h = dt/sub
+            G_ = (G-A(vel, float)*WIND)*g; own = ((piv-s.v[n+'p'])/dt)*(DRAG if n[:4] in ('Sode', 'Fusa') else 0); p0 = s.v[n+'p']; x, v = s.x[n], s.v[n]; h = dt/sub
             for i in range(sub):
-                p = p0+(piv-p0)*(i+1)/sub; v = (v+(G*g+(p+r*l-x)*k-G*g*0)*h)*np.exp(-c*h); y = p+nz(x+v*h-p)*l
+                p = p0+(piv-p0)*(i+1)/sub; v = own+(v-own+(G_+(p+r*l-x)*k)*h)*np.exp(-c*h); y = p+nz(x+v*h-p)*l
                 d = (y-p)/l; ca = np.cos(np.radians(lim)); q = d @ r
                 if q < ca: e = nz(d-r*q); d = r*ca+e*np.sqrt(1-ca*ca)
                 if out is not None:

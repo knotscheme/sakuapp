@@ -4,11 +4,13 @@ local Http = game:GetService("HttpService")
 local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai), require(game:GetService("ReplicatedStorage").Shared.Forge)
 local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
 local Letters = require(game:GetService("ReplicatedStorage").Shared.Letters)
+local Outfit = require(game:GetService("ReplicatedStorage").Shared.Outfit)
+local Market = game:GetService("MarketplaceService")
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean }, read: { [string]: boolean } }
 local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {} } end
-local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, met: { [string]: boolean }? } } = {}
+local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, pass: { [string]: boolean }?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
 	for _, k in { "seen", "charm", "won", "read" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
@@ -19,6 +21,23 @@ end
 local function empty(n: any): boolean for _, t in n do if next(t) ~= nil then return false end end return true end
 local store: any = nil
 pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magagari1") end)
+-- 着せ替え：ゲームパスで持つ。その人物を持っていない人には売らず、着せもしない
+function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
+function Save.own(p: Player, id: string): boolean
+	local b, o = books[p], Outfit.of[id]
+	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.pass ~= nil and b.pass[id] == true)
+end
+local function passes(p: Player): { [string]: boolean }
+	local t = {}
+	for id, o in Outfit.of do
+		for i = 1, o.pass > 0 and 4 or 0 do -- 繋がりにくい時は、少し待って聞き直す
+			local ok, has = pcall(function() return Market:UserOwnsGamePassAsync(p.UserId, o.pass) end)
+			if ok then t[id] = has == true; break end
+			task.wait(i * 2)
+		end
+	end
+	return t
+end
 local function show(p: Player)
 	local b = books[p]
 	if not b then return end
@@ -37,6 +56,10 @@ local function show(p: Player)
 	p:SetAttribute("BladeLv", gear[blade])
 	p:SetAttribute("Charm", d.use.charm and d.charm[d.use.charm] and d.use.charm or "")
 	p:SetAttribute("Blade", blade)
+	local o = {}
+	for _, k in Outfit.order do if Save.own(p, k) then table.insert(o, k) end end
+	p:SetAttribute("Skins", table.concat(o, ","))
+	p:SetAttribute("Skin", d.use.skin and table.find(o, d.use.skin) and d.use.skin or "")
 	local w = {}
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
@@ -78,6 +101,8 @@ function Save.load(p: Player)
 			task.wait(math.min(30, 2 * i))
 		end
 		show(p)
+		local has = passes(p)
+		if books[p] == b then for id, v in b.pass or {} do has[id] = has[id] or v end; b.pass = has; show(p) end
 	end)
 end
 -- まだ書いていない分だけを、いまの記録に足す
@@ -154,7 +179,9 @@ function Save.equip(p: Player, slot: string, id: string)
 	local b = books[p]
 	if not b or not b.ok then return end
 	if slot == "blade" and (id == "mumei" or b.d.gear[id]) then add(p, { use = { blade = id } })
-	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } }) end
+	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } })
+	elseif slot == "skin" and (id == "" or Save.own(p, id)) then add(p, { use = { skin = id } }); task.spawn(Save.flush, p)
+	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end
@@ -183,6 +210,11 @@ function Save.leave(p: Player)
 	books[p] = nil
 end
 function Save.start()
+	Market.PromptGamePassPurchaseFinished:Connect(function(p, pass, bought) -- 求めた物は、その場で着る
+		local b = books[p]
+		if not b or not bought then return end
+		for id, o in Outfit.of do if o.pass == pass then b.pass = b.pass or {}; (b.pass :: any)[id] = true; Save.equip(p, "skin", id) end end
+	end)
 	task.spawn(function() while true do task.wait(90); for p in table.clone(books) do Save.flush(p) end end end)
 	game:BindToClose(function()
 		local n = 0
