@@ -21,9 +21,12 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in xs]; bpy.context.view_layer.objects.active = xs[0]
         if len(xs) > 1: bpy.ops.object.join()
         x_ = bpy.context.view_layer.objects.active; x_.name = x_.data.name = 'M_Extra'; m2 = bpy.data.materials.new('extra'); x_.data.materials.clear(); x_.data.materials.append(m2)
+    two = [o for o in ms if o.name in ('Rope', 'Bells', 'Claws', 'Straw')] if n == 'kitsune' else []      # 面が多い時は、体に付ける物を別の網に分ける
+    if two:
+        ms = [o for o in ms if o not in two]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in two]; bpy.context.view_layer.objects.active = two[0]; bpy.ops.object.join(); two = [bpy.context.view_layer.objects.active]; two[0].name = two[0].data.name = 'M_Body2'
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]
     if len(ms) > 1: bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
+    o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; [t_.select_set(True) for t_ in two]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{n}.glb', use_selection=True, export_skins=True, export_animations=False, export_image_format='NONE')
     T_ = f'{ROOT}/art/tex/{n}_'; c = cv2.imread(T_+'color.jpg'); s = 1024; cv2.imwrite(f'{OUT}/{n}_color.jpg', cv2.resize(c, (s, s), interpolation=cv2.INTER_AREA), [1, 94]); cv2.imwrite(f'{OUT}/{n}_normal.png', cv2.resize(cv2.imread(T_+'normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/{n}_rough.png', cv2.resize(cv2.imread(T_+'rough.jpg'), (512, 512), interpolation=cv2.INTER_AREA))
     a = np.load(f'{os.environ["WORK"]}/{n}_anim.npz'); H = CFG[n]['H']; names = [str(x) for x in a['names']]; J = A([v[1] for v in skel(n)[0].values()], float); assert names == list(skel(n)[0]); d = f'{ROOT}/rbx/src/shared/Motion/{n}'; os.makedirs(d, exist_ok=True); hi = names.index('Hips')

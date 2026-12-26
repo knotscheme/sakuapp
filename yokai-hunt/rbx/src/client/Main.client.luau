@@ -552,6 +552,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		local p, f = r.Position, r.CFrame.LookVector
 		if k == "wind" then Swing.wind(p, f, b or 3, a == me) else Swing.crack(p, f, a == me) end
 	elseif k == "pile" then Swing.pile(d, b, Style.nureba)
+	elseif k == "nine" then local q = actors[a]; if q then local at = q.puppet:at("Chest").Position; Swing.nine(CFrame.new(at) * q.puppet.root.Rotation, at, d, a == me) end
 	elseif k == "burst" then Swing.burst(d, a == me)
 	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end
 	elseif k == "shadow" then Swing.shadow(b, c, C.arts.shadow[2], a == me)
@@ -1009,7 +1010,7 @@ local function camera(r: BasePart, dt: number)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
 		head = st.ouC + Vector3.new(0, (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
-		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * grown() + Vector3.new(0, 1.5, 0)
+		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * (art().wide or 1) * grown() + Vector3.new(0, 1.5, 0)
 	end
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
@@ -1187,6 +1188,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)
 		local y = Style.of(p)
 		Spirit.update(p, hot, p:GetAttribute("Blade") or "mumei", y, g, dt, p == me, a.puppet:at("HandR").Position)
+		Swing.lit(p, g, a.puppet:at("Chest").Position, p:GetAttribute("Blade") == "kyubi" and p:GetAttribute("Fires") or 0, dt)
 		if hot ~= (a.hot or false) or a.look ~= y then
 			a.hot, a.look = hot, y
 			a.glow.Enabled, a.glow.FillColor, a.glow.OutlineColor = hot, y.deep, y.hot

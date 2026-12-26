@@ -28,6 +28,8 @@ function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
 	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.pass ~= nil and b.pass[id] == true)
 end
+-- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
+local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or Save.own(p, s.outfit)) end
 local function passes(p: Player): { [string]: boolean }
 	local t = {}
 	for id, o in Outfit.of do
@@ -47,7 +49,8 @@ local function show(p: Player)
 	for _, k in Yokai.order do if d.seen[k] then table.insert(l, k) end end
 	for _, k in Forge.charmOrder do if d.charm[k] then table.insert(c, k) end end
 	local gear = { mumei = 0 }
-	for k, v in d.gear do gear[k] = v end
+	for k, v in d.gear do if may(p, k) then gear[k] = v end end
+	for _, k in Forge.swordOrder do if Forge.swords[k].outfit and may(p, k) then gear[k] = gear[k] or 0 end end
 	local blade = d.use.blade and gear[d.use.blade] and d.use.blade or "mumei"
 	p:SetAttribute("Seen", table.concat(l, ","))
 	p:SetAttribute("Kills", Http:JSONEncode(d.kills))
@@ -157,8 +160,8 @@ function Save.forge(p: Player, what: string, id: string): (string?, number?)
 	local d = b.d
 	local cost, n: any = nil, {}
 	local lv = 0
-	if what == "sword" and Forge.swords[id] then
-		local now = d.gear[id] or id == "mumei" and 0 or nil
+	if what == "sword" and may(p, id) then
+		local now = d.gear[id] or (id == "mumei" or Forge.swords[id].outfit) and 0 or nil
 		if now == nil then cost = Forge.swords[id].cost else lv = now + 1; if lv > Forge.top then return nil end; cost = Forge.up(id, now) end
 		n.gear = { [id] = lv }
 		if now == nil then n.use = { blade = id } end -- 打ったばかりの刀は、そのまま腰へ
@@ -179,7 +182,7 @@ end
 function Save.equip(p: Player, slot: string, id: string)
 	local b = books[p]
 	if not b or not b.ok then return end
-	if slot == "blade" and (id == "mumei" or b.d.gear[id]) then add(p, { use = { blade = id } })
+	if slot == "blade" and (id == "mumei" or may(p, id) and (b.d.gear[id] or Forge.swords[id].outfit)) then add(p, { use = { blade = id } })
 	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } })
 	elseif slot == "skin" and (id == "" or Save.own(p, id)) then add(p, { use = { skin = id } }); task.spawn(Save.flush, p)
 	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end

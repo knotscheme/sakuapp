@@ -7,7 +7,9 @@ local M = C.M
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Swing = {}
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni" } :: { [string]: string }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni" }
+local Fires = require(script.Parent:WaitForChild("Fires")) :: any
+Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
 function Swing.wayOf(y: any, n: string): number local a = Swing.arcOf(y, n); return a and a[4] and -1 or 1 end -- 刃の走る向き（右へなら +1）
 
@@ -75,7 +77,7 @@ end
 function Swing.enter(p: Vector3, y: any, blade: string, flash: ((Color3, number) -> ())?)
 	Fx.sound("draw", p, 0.6); Fx.sound("kin", p, 0.7, 0.8)
 	Fx.motes(y.motes or "ember", p, Vector3.yAxis, 1.4)
-	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
+	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif blade == "kyubi" then Fx.sound("roar_kitsune", p, 0.8, 1.1) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
 	local g = p - Vector3.new(0, 2.6, 0)
 	Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
 	Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)
@@ -141,6 +143,19 @@ function Swing.burst(d: Vector3, mine: boolean)
 		if mine then Fx.hit(1.5) end
 	end)
 end
+-- 九つ火：そろった狐火が、続けて飛び込み、最後に青く燃え上がる。from: 使い手の向き, d: 相手の胸
+function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
+	local y = Style.kyubi
+	Fx.sound("swing_tsujikaze", from.Position, 0.8, 0.9)
+	Fires.fly(from, chest, d, 9, 0.24, function(i, q)
+		Fx.motes("foxfire", q, Vector3.yAxis, 0.45); Fx.sound("cut", q, 0.3, 1.2 + i * 0.04)
+		if i < 9 then return end
+		Fx.card(q, "burst", 13, math.random(0, 360), y.hot, 0.28, 1.8, 3.2, true); Fx.card(q, "ring", 7, 0, y.core, 0.36, 2.8, 2)
+		Fx.motes("foxfire", q, Vector3.yAxis, 3); Fx.impact(q, Vector3.yAxis, 1.5, y.hot); Fx.geyser(q - Vector3.new(0, 1.0 * M, 0), 0.8, y.hot, y.deep)
+		Fx.sound("cut_heavy", q, 0.95, 0.95); Fx.sound("soul", q, 0.6, 1.2)
+		if mine then Fx.hit(1.4) end
+	end)
+end
 function Swing.hand(d: Vector3, y: any, chest: (() -> Vector3)?): boolean
 	local big = y == Style.yakusoku
 	Fx.impact(d, Vector3.xAxis, big and 1.6 or 0.9, y.hot); Fx.motes(y.motes, d, Vector3.yAxis, big and 1.4 or 0.8)
@@ -178,7 +193,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 	local n = q.i + 1
 	if n == #at then
 		local left = at[n] - q.t
-		if left < 0.78 and q.big and not q.rose then q.rose = true; Spirit.hide(q.key); q.big.rise(low, q.yaw, math.max(0.3, left)); if q.fox then q.fox.rise(low, q.yaw, math.max(0.3, left)) end end
+		if left < (o.rise or 0.78) and q.big and not q.rose then q.rose = true; Spirit.hide(q.key, left + 1.2); q.big.rise(low, q.yaw, math.max(0.3, left)) end
 		if left > 0 then Grand.hush(q, left, tip()) end
 	end
 	local lead = o.slow and 0.34 or 0.07
@@ -199,6 +214,11 @@ function Swing.ougi(q: any, r: any, dt: number)
 			Fx.leg(mid + Vector3.new(0, 15, 0) + out * 1.5, mid + out * 1.2, 1.3, y.hot, y.ink, 0.5)
 			Fx.sound(y.swing[1], mid, 0.7, 0.9 + n * 0.05); Fx.sound("stamp", mid, 0.6, 1.1)
 			task.delay(lead, function() hurt(n, 1.15); Fx.dust(low, 0.7) end)
+		elseif o.fires and n > o.fires then -- 九つ火：大狐の前に立ち、狐火を飛ばす
+			if n == o.fires + 1 then stand(q.yaw, o.last[4]); p:play(y.guard, { fade = 0.18 }) end
+			Fires.fly(r.CFrame, r.Position + Vector3.new(0, 1.2, 0), mid, 3, math.max(0.12, lead + 0.12), function(_, d) Fx.motes("foxfire", d, Vector3.yAxis, 0.5) end)
+			Fx.sound(y.swing[1], r, 0.4, 1.1 + n * 0.03)
+			task.delay(lead + 0.06, hurt, n, 1.1)
 		elseif o.every and (n - 1) % o.every > 0 then -- 山颪：扇の風が、二度三度と裂く
 			Fx.slash(cf + Vector3.new(0, n % 3 * 1.6 - 1.6, 0), n * 23 % 40 - 20, 12, 4.2, n % 2 == 0 and y.hot or y.color, 0.36, n % 2 == 0, y.ink, y.core, y.tex)
 			Fx.gust(mid, r.CFrame.LookVector, 8 * M, 80)
@@ -244,7 +264,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 		if o.rain then for i = 1, 10 do task.delay(i * 0.03, function() local d = Vector3.new(math.random(-12, 12), 0, math.random(-12, 12)); Fx.streak(mid + d + Vector3.new(0, 30, 0), mid + d - Vector3.new(0, 4, 0), 0.7, y.hot, 0.3) end) end end
 		Fx.hit(1.7)
 		Grand.boom(q, low, r.CFrame.LookVector)
-		p.freeze = 0.26
+		if not o.fires then p.freeze = 0.26 end -- 九つ火は、止めずに振り抜く。止まるのは相手と大狐だけ
 		q.final(r.CFrame.LookVector)
 	end
 end

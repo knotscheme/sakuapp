@@ -75,7 +75,7 @@ end
 local function refresh(p: Player)
 	local h = hunters[p]
 	h.poison, h.bind = 0, 0
-	p:SetAttribute("Buffs", "")
+	p:SetAttribute("Buffs", ""); p:SetAttribute("Fires", 0)
 	h.saved = false
 	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks + Forge.of(p).water, false, 0, {}, {}, {}, 0
 	show(p, h)
@@ -420,6 +420,17 @@ local function venom(p: Player, h: any, name: string, who: any, pos: Vector3, ag
 	Fx:FireAllClients("burst", p, nil, nil, pos)
 	task.delay(0.12, function() if hunters[p] == h then again(C.arts.venom[2]) end end)
 end
+-- 九つ火：太刀ごとに狐火が灯り（見切れば三つ）、九つそろうと、斬った相手へ飛ぶ
+local function kindle(p: Player, h: any, n: number, pos: Vector3, again: (number) -> ())
+	if Forge.of(p).blade ~= "kyubi" then return end
+	h.fires = (h.fires or 0) + n * (clock() < h.musou and way(p).fires or 1)
+	local full = h.fires >= C.arts.fires[1]
+	if full then h.fires = 0 end
+	p:SetAttribute("Fires", h.fires)
+	if not full then return end
+	Fx:FireAllClients("nine", p, nil, nil, pos)
+	task.delay(0.48, function() if hunters[p] == h then again(C.arts.fires[2]) end end)
+end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
@@ -429,7 +440,8 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	if s then gain(h, s.jinki, p) end
 	echo(p, h, name, function(d) if State:GetAttribute("Phase") == "fight" then local bx, bz = where(); bossDamage(p, "rain", "body", Vector3.new(bx, 2 * M, bz), d) end end)
 	venom(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "venom", "body", pos, d) end end)
-	if (name == "venom" or name == "gale") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
+	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
+	if (name == "venom" or name == "gale" or name == "nine") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
@@ -532,6 +544,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
+	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
@@ -728,6 +741,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 			Fx:FireAllClients("parry", p)
 			Mobs.parried(rec.mob)
 			if Forge.of(p).blade == "yamaoroshi" then gale(p, rec.mob) end
+			do local x, z = Mobs.where(rec.mob); kindle(p, h, C.arts.fires[3], Vector3.new(x, Stage.y(z) + 1.0 * M, z), function(d) local q = Mobs.live[rec.mob.uid]; if q then local u, v = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(u, Stage.y(v) + 1.0 * M, v)) end end) end
 			return
 		end
 		mark(p, "parry")
@@ -737,6 +751,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 		Fx:FireAllClients("parry", p)
 		if plan.id == id and State:GetAttribute("Phase") == "fight" then interrupt = boss.posture >= C.boss.posture and "break" or "parry" end
 		if Forge.of(p).blade == "yamaoroshi" then gale(p) end
+		do local x, z = where(); kindle(p, h, C.arts.fires[3], Vector3.new(x, 1.6 * M, z), function(d) if State:GetAttribute("Phase") == "fight" then local u, v = where(); bossDamage(p, "nine", "body", Vector3.new(u, 1.6 * M, v), d) end end) end
 	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
 		hurt(p, math.floor(hit.dmg * 0.35), "block")
 	elseif result == "dodge" and now - h.lastDodge < 1.4 then

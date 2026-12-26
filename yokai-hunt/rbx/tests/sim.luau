@@ -192,7 +192,7 @@ local function rig(n: string): any
 	return m
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
-local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -203,7 +203,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 end
 rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "kyubi" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -213,7 +213,7 @@ local C, Rules = env.require(shared.Config), env.require(shared.Rules)
 if process.args[4] == "wrong" then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
-RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "ougi" then log[k] = (log[k] or 0) + 1; log.musou = math.max(log.musou or 0, a:GetAttribute("Musou") - T) elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
+RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "nine" or k == "buff" then log[k] = (log[k] or 0) + 1; if k == "buff" then log.gift = player:GetAttribute("Buffs") end end; if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "ougi" then log[k] = (log[k] or 0) + 1; log.musou = math.max(log.musou or 0, a:GetAttribute("Musou") - T) elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
 local function click(b) if process.args[5] == "touch" then local H = env.require(clientDir.Hud); local n = b == 1 and "attack" or "heavy"; H.press[n](true); H.press[n](false) return end; for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local holding = 0
@@ -325,7 +325,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.musou = function() -- 切り込み（AT=1）と、続いている間の縁
 			local X, Y = env.require(clientDir.Cut), env.require(clientDir.Styles)
-			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" })[tonumber(process.env.N) or 1]
+			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "kyubi" })[tonumber(process.env.N) or 1]
 			if process.env.AT then X.play("無双", C.musou.of[n].name, Y[n].hot, 9) else for _ = 1, 90 do X.edge(true, Y[n].hot, 0.8, 1 / 30) end end
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end
@@ -409,7 +409,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local Wd, old = env.require(clientDir.Wardrobe), player:GetAttribute("Cleared")
 		go(0, 9, 1); go(-3.4, 19.4, 0.6); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
 		player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); local seen = looked ~= nil and string.find(looked, "着物") ~= nil
-		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.pick("kyubi"); tick(0.3); open = open and Wd.now().id == "kyubi" and Wd.now().room ~= nil; Wd.pick(""); tick(0.3); open = open and Wd.now().id == ""; Wd.close(); tick(1.5)
+		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.pick("kyubi"); tick(0.3); open = open and Wd.now().id == "kyubi" and Wd.now().room ~= nil; do local Tr = env.require(clientDir.Trial); Wd.ougi(); tick(1.5); ok("着せ替えから、奥義を見て戻れる", Wd.now() == nil and Tr.now() ~= nil and Tr.now().id == "kyubi" and Tr.now().tab == "ougi" and (function() key("C"); tick(0.5); return Tr.now() == nil and Wd.now() ~= nil and Wd.now().id == "kyubi" end)()) end; Wd.pick(""); tick(0.3); open = open and Wd.now().id == ""; Wd.close(); tick(1.5)
 		ok("反物屋で、着物を見られる", seen and open and Wd.now() == nil and (won ~= nil or not early), `{seen} {open} {early} {looked}`)
 		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
 	end
@@ -868,7 +868,7 @@ print("ロード画面が消えた時刻(秒)", log.cover, "動けるように�
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
 print("続きの場面", log.after); print("結果の画面が出るまで", log.res, "帰るまで", log.left)
-print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
+print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end

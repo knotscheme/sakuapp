@@ -4,6 +4,7 @@ local Lighting = game:GetService("Lighting")
 local RS, Run, UIS, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Outfit, Assets, Dress = require(Shared.Config), require(Shared.Outfit), require(Shared.Assets), require(Shared.Dress)
+local Forge = require(Shared.Forge)
 local M = C.M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Hud, Type, Fx, Puppet, Trial, Style = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Trial"), part("Styles")
@@ -38,6 +39,7 @@ table.insert(LIST, 1, "")
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
 local wear = button("", UDim2.new(0.5, 0, 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
 local sword = button("刀を抜く", UDim2.new(0.5, px(150), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
+button("奥義を見る", UDim2.new(0.5, -px(160), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
 
 -- 衣の札。その衣を着た姿の絵と名
@@ -82,10 +84,15 @@ local function face()
 	end
 	state:set(sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
 end
+-- その衣に付いてくる刀。無ければ、いま差している刀
+local function bladeOf(id: string): string
+	for k, s in Forge.swords do if id ~= "" and s.outfit == id then return k end end
+	return (me:GetAttribute("Blade") or "mumei") :: string
+end
 local function dress()
 	if cur.p then cur.p:destroy() end
 	cur.p = Puppet.new("hero", nil, cur.id ~= "" and cur.id or nil)
-	local b = me:GetAttribute("Blade") or "mumei"
+	local b = bladeOf(cur.id)
 	cur.p:wield(b)
 	for _, l in cur.lights do if l:GetAttribute("B") then (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id ~= "" and 0.42 or 1) end end -- 白い衣は、強い灯で模様が飛ぶ
 	cur.p:play(cur.out and Style[b].guard or "idle", { fade = 0, restart = true })
@@ -115,7 +122,14 @@ function Wardrobe.go()
 	if owned(id) then if (me:GetAttribute("Skin") or "") ~= id then Fx.sound("rustle", nil, 0.9); Act:FireServer("equip", "skin", id) end
 	elseif Outfit.of[id].pass > 0 then Act:FireServer("equip", "buy", id) end
 end
-function Wardrobe.close()
+-- 奥義を見る：稽古場へ移り、終わって戻ると、同じ衣の前に立っている
+function Wardrobe.ougi()
+	if not cur then return end
+	local id, done = cur.id, cur.done
+	Wardrobe.close(true)
+	Trial.open(bladeOf(id), function(b: string): boolean return Forge.swords[b].outfit == nil or owned(Forge.swords[b].outfit) end, function() Wardrobe.open(done, id) end, id, "ougi")
+end
+function Wardrobe.close(quiet: boolean?)
 	local c = cur
 	if not c then return end
 	cur = nil
@@ -126,16 +140,16 @@ function Wardrobe.close()
 	if c.room then c.room.Parent = RS end
 	for k, v in c.sky do (Lighting :: any)[k] = v end
 	if c.air then c.air.Density = c.thick end
-	c.done()
+	if not quiet then c.done() end
 end
-function Wardrobe.open(done: () -> ())
+function Wardrobe.open(done: () -> (), id: string?)
 	if cur or Trial.on or not Trial.stage then return end
 	-- 座敷は、開いている間だけ世界に置く。里からは見えない遠くにある
 	local room = RS:FindFirstChild("Dress")
 	local base = room and CFrame.new(-Dress.at[1] * M, Dress.at[3] * M, Dress.at[2] * M) or Trial.stage()
 	if room then room.Parent = workspace end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: Atmosphere?
-	cur = { id = me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.3, v = 0, lights = {}, out = false, idle = 0, room = room, air = air, thick = air and air.Density or 0, sky = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient } }
+	cur = { id = id or me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.3, v = 0, lights = {}, out = false, idle = 0, room = room, air = air, thick = air and air.Density or 0, sky = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient } }
 	if room then
 		Lighting.Ambient, Lighting.OutdoorAmbient = Color3.fromRGB(84, 74, 66), Color3.fromRGB(84, 74, 66)
 		if air then air.Density = 0 end
@@ -168,6 +182,7 @@ function Wardrobe.key(k: any): boolean
 	elseif k == Enum.KeyCode.A or k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonL1 then Wardrobe.step(-1)
 	elseif k == Enum.KeyCode.D or k == Enum.KeyCode.Right or k == Enum.KeyCode.ButtonR1 then Wardrobe.step(1)
 	elseif k == Enum.KeyCode.F or k == Enum.KeyCode.ButtonY then Wardrobe.draw()
+	elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonX then Wardrobe.ougi()
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.ButtonA then Wardrobe.go() end
 	return true
 end

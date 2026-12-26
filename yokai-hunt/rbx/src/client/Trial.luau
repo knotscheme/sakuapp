@@ -21,7 +21,7 @@ local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
 	nureba = "二羽の烏天狗が、空から交互に襲いかかる", yamaoroshi = "大天狗が宙に立ち、扇で嵐を起こす",
-	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る",
+	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる",
 } :: { [string]: string }
 local COUNT = { "一", "二", "三", "四", "五" }
 
@@ -126,7 +126,7 @@ local function play(k: string) -- 一つの見せ場の手順
 		repeat c += 1; table.insert(L, { "slash", n }); n = S[n].next until n == C.first[id]
 		return c
 	end
-	if k == "slash" then local c = chain(); if id == "yonaki" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
+	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
 	elseif k == "heavy" then L = { { "charge" }, { "heavy", "heavy" } }; caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
 		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
@@ -140,7 +140,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
 	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
 	Spirit.drop(KEY)
-	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile = false, nil, nil, {}, 0, nil, nil
+	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire = false, nil, nil, {}, 0, nil, nil, 0
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
 	cur.p:wield(cur.id)
@@ -222,6 +222,10 @@ local function tick(dt: number)
 			if s.step then -- 刀の技：重なる羽と、回る毒
 				cur.pile = (cur.pile or -1) + 1
 				if cur.id == "nureba" then Swing.pile(at, math.min(8, cur.pile), y) end
+				if cur.id == "kyubi" then
+					cur.fire = (cur.fire or 0) + (cur.hot and 2 or 1)
+					if cur.fire >= 9 then cur.fire = 0; local c = p:at("Chest").Position; Swing.nine(CFrame.new(c) * r.CFrame.Rotation, c, at, true); later(0.5, function() knock(110, w); chaff(mid(), 2) end) end
+				end
 				if cur.id == "yonaki" and (cur.pile + 1) % (cur.hot and 4 or 8) == 0 then Swing.burst(at, true); later(0.12, function() knock(110, w); chaff(mid(), 2) end) end
 			end
 			if cur.hot and C.musou.of[cur.id].rain then later(0.24, function() Swing.rain(mid()); knock(24, -w) end) end
@@ -256,7 +260,7 @@ end
 local function face(id: string)
 	local def = Forge.swords[id]
 	name:set(def.name); line:set(def.line)
-	state:set(cur.owned(id) and def.trait or "まだ打っていない刀　／　" .. def.trait)
+	state:set(cur.owned(id) and def.trait or (def.outfit and "九尾の衣に付いてくる刀　／　" or "まだ打っていない刀　／　") .. def.trait)
 end
 local function mark(k: string) for n, q in tabs do local on = n == k; q.ink.ImageColor3 = on and WINE or INK; q.t:color(on and GOLD or PAPER) end end
 -- 幕を一瞬おろして、次の見せ場へ
@@ -291,12 +295,12 @@ function Trial.close()
 	Trial.on = false
 	c.done(c.id)
 end
--- owned: 持っている刀か, done: 閉じた時（最後に見ていた刀）
-function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> ())
+-- owned: 持っている刀か, done: 閉じた時（最後に見ていた刀）, skin: 着せる衣（無ければ今の衣）, tab: 始めに見せる場面
+function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> (), skin: string?, tab: string?)
 	if cur or not Trial.stage then return end
 	local base = Trial.stage()
 	local q = build(base)
-	local p = Puppet.new("hero", nil, game:GetService("Players").LocalPlayer:GetAttribute("Skin"))
+	local p = Puppet.new("hero", nil, skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin"))
 	local r = Fx.spot(base.Position)
 	cur = { id = id, base = base, p = p, r = r, folder = q.folder, dummy = q.dummy, doll = q.doll, lights = q.lights, owned = owned, done = done, wait = {}, drag = 0, spin = 0, dark = 1, n = 0, tab = "all",
 		trail = Fx.trail(1, PAPER, 0.16), idle = 0 }
@@ -308,7 +312,7 @@ function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> ()
 	dip.BackgroundTransparency = 0
 	reset()
 	face(id)
-	Trial.show("all")
+	Trial.show(tab or "all")
 	cur.dip = 0.18 -- はじめから暗い所で
 end
 function Trial.key(k: any)
@@ -350,6 +354,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	local feet = r.CFrame * CFrame.new(0, -UP, 0)
 	p:update(dt, feet)
 	Spirit.update(KEY, cur.hot, cur.id, y, feet, dt, true, p:at("HandR").Position)
+	Swing.lit(KEY, feet, p:at("Chest").Position, cur.id == "kyubi" and cur.fire or 0, dt)
 	if cur.glow.Enabled ~= cur.hot then cur.glow.Enabled = cur.hot; if cur.aura then cur.aura:Destroy(); cur.aura = nil end; if cur.hot then cur.aura = Fx.aura(r, y.hot, y.deep) end end
 	cur.glow.FillColor, cur.glow.OutlineColor = y.deep, y.hot
 	cur.trail.trail.Color, cur.trail.trail.Lifetime = ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)
@@ -369,7 +374,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if ou then
 		local t = cur.ou.t
 		local h = b.Position + Vector3.new(0, 1.5 * M, 0)
-		from, at, fov = h + CFrame.Angles(0, 0.6 + t * 0.26, 0) * cur.view * (t < cur.ou.w.at[#cur.ou.w.at] - 0.5 and 14.5 or 17) + Vector3.new(0, 1.2, 0), h - Vector3.new(0, 1.6, 0), 60
+		from, at, fov = h + CFrame.Angles(0, 0.6 + t * 0.26, 0) * cur.view * (t < cur.ou.w.at[#cur.ou.w.at] - 0.5 and 14.5 or 17) * (cur.ou.w.wide or 1) + Vector3.new(0, 1.2, 0), h - Vector3.new(0, 1.6, 0), 60
 	else
 		local s = 0.75 + 0.10 * math.sin(cur.spin * 0.35)
 		local back = cur.hot and 4.7 or 4.0

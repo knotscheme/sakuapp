@@ -3,7 +3,7 @@
 import numpy as np
 from sculpt import *
 A = np.array; nz = lambda v: v/(np.linalg.norm(v)+1e-9); ss = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1))
-SIZE = dict(rokurota=1.13, zenimaru=1.05, tomori=.95, hatsu=.93, okinu=.94, itono=.94, chiyo=.95, otaki=.92, sayo=.90, kotaro=.93, sumi=.95)
+SIZE = dict(rokurota=1.13, zenimaru=1.05, tomori=.95, hatsu=.93, okinu=.94, itono=.94, chiyo=.95, otaki=.92, sayo=.90, kotaro=.93, sumi=.95, tanmonoya=.94)
 TRIS = 820; H = .85
 # 付け根 (u, v, w), 長さ, 太さ, 付け根・中・先の曲がり（度）, 横への開き（度）
 FING = [((50, 17.5, -1), 38, 6.0, (12, 22, 14), 5), ((53, 6, -2.4), 43, 6.2, (15, 25, 15), 1), ((50.5, -5.6, -1.8), 40, 5.9, (19, 28, 16), -3), ((45, -16.2, .4), 31, 5.2, (24, 30, 17), -8)]

@@ -371,7 +371,7 @@ def kyubi():      # 九尾の衣の刀。設計図 art/raw/kyubi_sword.jpg, kyub
     s.tex('saya', 'saya', (mix(mix(base, C('c8a868')*(.80+.40*nn[..., None]), m*.72), C('8a6830')[None, None], ln*.85), m*.3+ln*.4, .16+.16*m, .75*m)); cv2.imwrite(f'{os.environ["WORK"]}/kyubi_saya.png', (s.atlas['saya'][0][..., ::-1]*255).clip(0, 255))
     s.blade(.0325, .0250, .0062, hi=0, kiss=.062); s.habaki('gold', .0188, .0082, .030); s.seppa('gold')
     # 鍔：四つに膨らんだ輪、九つの尾、両脇の小さな輪
-    mk = lambda a: .0405+.0024*abs(math.cos(2*a))**.5*1.0; s.ringplate(mk, lambda a: mk(a)-.0032, -.0075, -.0015, 'gold', 96)
+    mk = lambda a: .0405+.0024*abs(math.cos(2*a))**.5*1.0; s.ringplate(mk, lambda a: mk(a)-.0032, -.0075, -.0015, 'gold', 72)
     s.sweep([[(a*math.cos(t), b*math.sin(t), z) for t in (2*PI*i/40 for i in range(40))] for a, b, z in ((.0170, .0105, -.0078), (.0182, .0117, -.0070), (.0182, .0117, -.0020), (.0170, .0105, -.0012))], 'gold')
     for q in (1, -1): s.tube([(.0062*math.cos(a), q*(.0146+.0062*math.sin(a)), -.0045) for a in np.linspace(0, 2*PI, 25)], .0013, 'gold', 6)
     for i in range(9):
@@ -399,7 +399,7 @@ def kyubi():      # 九尾の衣の刀。設計図 art/raw/kyubi_sword.jpg, kyub
     s.tube([(.008, .001, e-.043), (.013, .002, e-.060), (.0155, .002, e-.075)], .0017, 'ito', 6); s.tube([(.008, -.001, e-.043), (.003, -.003, e-.062), (-.001, -.004, e-.084)], .0017, 'ito', 6)
     bz = e-.085; O = lambda k, h: [(.016+.0112*k*math.cos(2*PI*i/20), .002+.0112*k*math.sin(2*PI*i/20), bz+h) for i in range(20)]
     s.sweep([O(k, h) for k, h in ((.16, .0135), (.22, .0112), (.60, .0092), (.88, .0055), (1, .0012), (1.09, .0010), (1.09, -.0010), (1, -.0012), (.88, -.0055), (.60, -.0092), (.15, -.0112))], 'gold'); s.plate([(.016+a, .002+b) for a, b in ((-.0008, -.0082), (.0008, -.0082), (.0008, .0082), (-.0008, .0082))], bz-.0122, bz-.0070, 'dark')
-    s.sweep([[(-.001+.0036*k*math.cos(2*PI*i/10), -.004+.0036*k*math.sin(2*PI*i/10), e-.083-h) for i in range(10)] for k, h in ((.5, 0), (1, .002), (1, .008), (.7, .010))], 'ito'); s.fur(lambda q: ((-.001, -.004, e-.092), (-.06, 0, -1)), 'ito', 60, .034, .0032, .13, .0008)
+    s.sweep([[(-.001+.0036*k*math.cos(2*PI*i/10), -.004+.0036*k*math.sin(2*PI*i/10), e-.083-h) for i in range(10)] for k, h in ((.5, 0), (1, .002), (1, .008), (.7, .010))], 'ito'); s.fur(lambda q: ((-.001, -.004, e-.092), (-.06, 0, -1)), 'ito', 30, .034, .0032, .13, .0008)
     # 鞘
     s.saya('saya', .0222, .0140, .0184, .0112, 36); s.band(.018, .0075, 'gold', 1.08); s.sweep([s.oval(.0222, .0140, z, cx=-.001) for z in (.0100, .0118)], 'dark')
     E = s.E; ze = E-.070; n = 48; nt = lambda t: .034*math.exp(-(math.cos(t)/.42)**4)-.010*math.exp(-((abs(math.cos(t))-.62)/.16)**2)      # 先の金具：両脇は丸くえぐれて、鞘の青がのぞく

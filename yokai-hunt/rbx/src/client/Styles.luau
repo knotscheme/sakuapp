@@ -72,7 +72,14 @@ St.yonaki = {
 	swing = { "swing_yonaki", 0.85, 0.96 }, cut = { 1, 0.94 },
 	ougi = { legs = true, turn = 0, near = 2.8, clips = { { "yonaki_guard", 0 } }, speed = 1, last = { "yonaki_4", 0.54, 0.88, 2.4 } },
 }
+-- 九つの尾を引く筆。斬り口に狐火が残る
+St.kyubi = {
+	guard = "kyubi_guard", color = rgb(214, 246, 250), ink = rgb(20, 44, 70), core = rgb(240, 254, 255), hot = rgb(120, 226, 240), deep = rgb(36, 96, 176), life = 0.26, motes = "foxfire", tex = "fx_sl_kyubi",
+	arc = { kyubi_1 = { -55, 6.4, 2.8, false, 0.24 }, kyubi_2 = { -46, 6.4, 2.8, true, 0.24 }, kyubi_3 = { -19, 6.8, 2.8, false, 0.16 }, kyubi_4 = { 80, 8.4, 3.8, true, 0.45 } }, heavy = { 14, 9.0, 3.4, false, 0.99 },
+	swing = { "swing_kyubi", 0.8, 1.04 }, cut = { 0.95, 1.05 },
+	ougi = { fires = 4, rise = 2.0, turn = 2.3, near = 2.3, clips = { { "kyubi_1", 0.32 }, { "kyubi_2", 0.33 }, { "kyubi_3", 0.22 } }, speed = 2.4, last = { "kyubi_4", 0.52, 0.88, 2.6 } },
+}
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, kyubi = -34 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

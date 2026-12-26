@@ -133,7 +133,7 @@ function drawForge()
 		local has = tab == "sword" and gear[id] ~= nil or tab == "charm" and owns(id)
 		q.a:set(def.name); q.a:color(i == pick and GOLD or has and PAPER or DIM)
 		local worn = me:GetAttribute(tab == "sword" and "Blade" or "Charm") == id
-		local cost = has and (tab == "sword" and gear[id] < Forge.top and Forge.up(id, gear[id])) or not has and def.cost
+		local cost = has and (tab == "sword" and gear[id] < Forge.top and Forge.up(id, gear[id])) or not has and not def.outfit and def.cost
 		local can = cost and Forge.enough(mat, cost)
 		q.b:set(worn and "装備中" or has and (tab == "sword" and gear[id] > 0 and "+" .. gear[id] or "") or can and (tab == "sword" and "打てる" or "作れる") or "")
 		q.b:color(worn and PAPER or GOLD)
@@ -150,7 +150,7 @@ function drawForge()
 	else charm = Hud.icon(id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(436, 108), Size = at(170, 170), ZIndex = 42 }, forgeP) end
 	name:set(def.name)
 	plus:set(lv and lv > 0 and "+" .. lv or ""); plus.f.Position = UDim2.fromOffset(px(200) + name.w, px(14))
-	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
+	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.outfit and "九尾の衣に付いてくる" or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
 	line:set(isS and def.line or ""); trait:set(def.trait)
 	power_.Visible, try.o.Visible = isS, isS
 	for i, q in gifts do
@@ -167,7 +167,7 @@ function drawForge()
 		stats[1](def.atk + 5 * L + next_, now.atk + 5 * w.lv, 60, 155)
 		stats[2](def.post, now.post, 60, 155); stats[3](def.gain, now.gain, 60, 155); stats[4](def.speed, now.speed, 60, 155)
 	end
-	local cost = isS and (lv == nil and def.cost or lv < Forge.top and Forge.up(id, lv)) or not isS and not has and def.cost or nil
+	local cost = isS and (lv == nil and not def.outfit and def.cost or lv and lv < Forge.top and Forge.up(id, lv)) or not isS and not has and def.cost or nil
 	local n = 0
 	for _, k in Forge.itemOrder do
 		local want = cost and cost[k]
@@ -183,7 +183,7 @@ function drawForge()
 	end
 	for i = n + 1, 4 do needs[i].f.Visible = false end
 	local can = cost ~= nil and Forge.enough(mat, cost) and me:GetAttribute("Loaded") == true
-	needHead:set(cost and (lv and "鍛えるのに要る素材　+" .. (lv + 1) or "要る素材") or isS and "これ以上は、鍛えられない" or "もう身に付けられる")
+	needHead:set(cost and (lv and "鍛えるのに要る素材　+" .. (lv + 1) or "要る素材") or isS and not lv and "九尾の衣を求めると使える" or isS and "これ以上は、鍛えられない" or "もう身に付けられる")
 	go.o.Visible = cost ~= nil
 	go.t:set(not can and "素材が足りない" or lv and "鍛える" or isS and "打つ" or "作る")
 	go.t:color(can and PAPER or DIM); go.ink.ImageColor3 = can and RED or INK

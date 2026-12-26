@@ -394,9 +394,9 @@
    "name": "kitsune",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://88891726605329",
-    "NormalMap": "rbxassetid://74243787000059",
-    "RoughnessMap": "rbxassetid://92981294646631"
+    "ColorMap": "rbxassetid://72161738189501",
+    "NormalMap": "rbxassetid://107201398419527",
+    "RoughnessMap": "rbxassetid://128229257601917"
    }
   },
   {
@@ -431,17 +431,17 @@
    "name": "kyubi",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://127743368509824",
-    "NormalMap": "rbxassetid://115705042911688",
-    "RoughnessMap": "rbxassetid://122002273213065"
+    "ColorMap": "rbxassetid://109571190898016",
+    "NormalMap": "rbxassetid://102207087749450",
+    "RoughnessMap": "rbxassetid://127249482303576"
    }
   },
   {
    "name": "kyubi_extra",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://95558232988261",
-    "NormalMap": "rbxassetid://136709453958819",
+    "ColorMap": "rbxassetid://90969733495548",
+    "NormalMap": "rbxassetid://119225515875040",
     "RoughnessMap": "rbxassetid://134451278981859"
    }
   },
@@ -690,6 +690,16 @@
    }
   },
   {
+   "name": "sw_kyubi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://129082852423448",
+    "NormalMap": "rbxassetid://138298778435041",
+    "RoughnessMap": "rbxassetid://136533628305278",
+    "MetalnessMap": "rbxassetid://123912452627354"
+   }
+  },
+  {
    "name": "sw_mizukagami",
    "className": "SurfaceAppearance",
    "properties": {
@@ -767,6 +777,15 @@
     "NormalMap": "rbxassetid://138433551563461",
     "RoughnessMap": "rbxassetid://125627046590639",
     "MetalnessMap": "rbxassetid://104033579444079"
+   }
+  },
+  {
+   "name": "tailfox",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76255788037593",
+    "NormalMap": "rbxassetid://125542506868019",
+    "RoughnessMap": "rbxassetid://136003716556824"
    }
   },
   {

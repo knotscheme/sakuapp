@@ -29,7 +29,6 @@ function Grand.clear(q: any?)
 	tone.Enabled, bloom.Enabled = false, false
 	if q then
 		if q.big then q.big.stop(); q.big = nil end
-		if q.fox then q.fox.stop(); q.fox = nil end
 		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
 	end
 end
@@ -40,7 +39,6 @@ function Grand.start(q: any)
 	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
 	Fx.sound("musou", nil, 0.9, 1.12)
 	q.big = Spirit.giant(q.blade, y) -- 出番までは見えない
-	if q.p and q.p.skin == "kyubi" then q.fox = Spirit.giant("kyubi", y) end
 end
 -- 斬った跡が、細い光になって宙に残る
 function Grand.scar(q: any, n: number)
@@ -146,6 +144,20 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		Fx.web(low, 26, q.y.hot, 0.9); Fx.sound("suzu", nil, 0.9, 0.5)
 		around(8, 17, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.leg(q.mid + Vector3.new(0, 17, 0), low + d, 2.2, q.y.hot, q.y.ink, 0.62) end end) end)
 		task.delay(0.2, function() if q.off then return end; around(8, 7, function(d) Fx.geyser(low + d, 0.9, q.y.hot, q.y.deep) end); Fx.motes("venom", q.mid, Vector3.yAxis, 6); Fx.venom(low, 10, 1.2) end)
+	end,
+	kyubi = function(q, low, f) -- 九つの尾が扇に開き、狐火の柱が輪になって立つ
+		local side = f:Cross(Vector3.yAxis)
+		for i = -4, 4 do task.delay(math.abs(i) * 0.022, function()
+			if q.off then return end
+			local a = i * 0.36
+			local d = (side * math.sin(a) + Vector3.yAxis * math.cos(a)) * (30 - math.abs(i) * 1.6)
+			local was = low
+			for k = 1, 5 do local u = k / 5; local p = low + d * u + side * math.sin(u * 3.1) * (i == 0 and 1 or math.sign(i)) * 3.2; Fx.streak(was, p, 2.3 * (1 - u * 0.65), k % 2 == 0 and q.y.hot or q.y.core, 0.5 + 0.03 * k); was = p end
+			Fx.motes("foxfire", was, Vector3.yAxis, 1.1)
+		end) end
+		for i = 0, 2 do Fx.slash(CFrame.lookAt(q.mid, q.mid + f), i * 62 - 60, 15 - i * 2, 5, i == 1 and q.y.core or q.y.hot, 0.5, i == 1, q.y.ink, q.y.core, q.y.tex) end
+		around(9, 7.5, function(d, i) task.delay(0.10 + i * 0.03, function() if not q.off then Fx.geyser(low + d, 1.05, q.y.hot, q.y.deep); Fx.motes("foxfire", low + d, Vector3.yAxis, 1.2) end end) end)
+		Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 30, 0.8, 1.2, q.y.hot); Fx.motes("foxfire", q.mid, Vector3.yAxis, 6)
 	end,
 }
 function Grand.boom(q: any, low: Vector3, f: Vector3)
