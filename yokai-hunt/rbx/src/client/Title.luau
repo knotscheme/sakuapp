@@ -13,7 +13,7 @@ local function fetch()
 	local seen, list, t0 = {}, {}, os.clock()
 	local map = workspace:FindFirstChild("Map")
 	for _, o in map and map:GetDescendants() or {} do
-		local k = o:IsA("MeshPart") and o.MeshId .. o.TextureID or o:IsA("SurfaceAppearance") and o.ColorMap or nil
+		local k = (o:IsA("MeshPart") or o:IsA("SurfaceAppearance")) and o.ClassName .. ((o.Parent :: Instance):IsA("MeshPart") and (o.Parent :: Instance).Name or o.Name) or nil -- 絵の番号は、画面側からは読めない。部品の名で数える
 		if k and not seen[k] then seen[k] = true; table.insert(list, o) end
 	end
 	local got, n = 0, math.max(1, #list)
@@ -57,7 +57,8 @@ function Title.show(done: () -> ())
 			Option.home()
 			cover:SetAttribute("V", 0)
 			cover:SetAttribute("Go", true)
-			fetch()
+			local ok_, e = pcall(fetch) -- 何があっても、ここで止めない
+			if not ok_ then warn(e) end
 			cover:SetAttribute("In", true)
 			Hud.front = false
 			done()
