@@ -17,7 +17,7 @@ SODE = {
 }
 FUSA_ = SODE['Fusa'][1]
 KYUBI.update({n+q: (t[0]+q, None, None)+t[3:] for n, t in SODE.items() for q in 'LR'})
-CAP = [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 84., 66.), ('ThighR', 'ShinR', 84., 66.)]      # 袖が体へめり込まないように避ける太さ（つけ根, 先）
+CAP = [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 78., 62.), ('ThighR', 'ShinR', 78., 62.)]      # 袖が体へめり込まないように避ける太さ（つけ根, 先）
 
 
 def rot(k, t):
@@ -50,11 +50,15 @@ class Dangle:
                 y = p+d*l
                 if n[:4] in ('Sode', 'Fusa'):
                     for a_, b_, r0, r1 in CAP:
-                        A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u
+                        A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u; up = np.clip((p-A0) @ e/(e @ e), 0, 1); rr = min(rr, np.linalg.norm(p-A0-e*up)*.96)      # つけ根が体の近くなら、その分だけ許す
                         if q < rr: y = p+nz(c_+w/(q+1e-6)*rr-p)*l
-                v = (y-x)/h; x = y
+                nv = (y-x)/h; sp, sm = np.linalg.norm(nv), np.linalg.norm(v)+1e-6; v = nv*min(1, sm/(sp+1e-6)); x = y      # 押し戻しで勢いを付けない
             s.x[n], s.v[n], s.v[n+'p'] = x, v, piv.copy(); P[n] = piv
             if out_ == 'roll':      # 腕の軸まわりにだけ回す。腕が真下を向くほど回さない
                 ax = nz(R @ s.ax[n]); d = nz(x-piv); a0 = r-ax*(r @ ax); d0 = d-ax*(d @ ax); th = np.arctan2(np.cross(a0, d0) @ ax, a0 @ d0+.06); D[n] = rot(ax, th) @ R
             else: D[n] = between(r, nz(x-piv)) @ R
+        for n in ('SodeW', 'SodeT'):      # 両手で握ると左右の袖が重なるので、互いに押しのける
+            if n+'L' in s.x:
+                a, b = s.x[n+'L'], s.x[n+'R']; e = a-b+D['Chest'][:, 0]*30; q = np.linalg.norm(a-b); m = max(0, 95-q)*.5
+                if m > 0: e = nz(e); s.x[n+'L'] = a+e*m; s.x[n+'R'] = b-e*m
         return D, P

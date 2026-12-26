@@ -44,8 +44,16 @@ def build():
     m = K == 'cloth'; a = ss(z, 858, 806); b = ss(z, 806, 754); W[m, I['Head']] = (1-a)[m]; W[m, I['Cloth']] = (a*(1-b))[m]; W[m, I['Cloth2']] = (a*b)[m]
     m = K == 'hair'; a = ss(z, 858, 818)*.8; W[m, I['Head']] = (1-a)[m]; W[m, I['Hair']] = a[m]
     m = K == 'loose'; a = .62*ss(z, 812, 735)*ss(V[:, 1], -40, 20); W[m, I['Head']] = (1-a)[m]; W[m, I['Hair']] = a[m]
+    for q in ('', '_R'):      # 袖の裏と二枚目は、表と同じ重みにして、曲がっても層が入れ替わらないように
+        o = names[part] == 'sleeve'+q
+        for n in ('sleeve_in', 'sleeve_rim', 'sleeve2', 'sleeve2_in', 'sleeve2_rim'): m = names[part] == n+q; W[m] = near(V[m], V[o], W[o], k=6, r=5)
     W[W.sum(1) == 0, 0] = 1; W[~np.isfinite(W).all(1)] = hh; W = limit(W); M, t = mats(W); Mi = np.linalg.inv(M); VR = np.einsum('nij,nj->ni', Mi, V-t); NN = np.einsum('nji,nj->ni', M, k['N']); NN /= np.linalg.norm(NN, axis=1, keepdims=True)+1e-9
     piv = {n+q: A([KS.sheet(A([p], float), 1, True)[0]*[sg, 1, 1] for p in t]) for n, t in ((n_, v_[1:3]) for n_, v_ in DG.SODE.items()) for q, sg in (('L', 1), ('R', -1))}
+    for q, sg in (('L', 1), ('R', -1)):      # 袖は、回っても前腕に当たらない太さを保つ
+        e = J['Forearm'+q]; ax = B.nz(J['Hand'+q]-e)
+        for nm, R0 in (('sleeve2_in', 21.5), ('sleeve2_rim', 22.5), ('sleeve2', 23.5), ('sleeve_in', 25.5), ('sleeve_rim', 26.5), ('sleeve', 27.5)):
+            m = np.isin(names[part], (nm, nm+'_R')) & (V[:, 0]*sg > 0); s_ = (VR[m]-e) @ ax; r_ = VR[m]-e-s_[:, None]*ax; d = np.linalg.norm(r_, axis=1)+1e-6; R_ = R0*ss(s_, -70, -20); VR[m] += r_/d[:, None]*((d**6+R_**6)**(1/6)-d)[:, None]
+    for q in 'LR': c = (J['Forearm'+q]+J['Hand'+q])/2; piv['Sode'+q] = A([c, c+piv['Sode'+q][1]-piv['Sode'+q][0]])      # 筒の回る中心は、前腕の芯
     np.savez(f'{WORK}/kyubi_rig.npz', V=VR, N=NN, W=W, names=A(N), **{'p_'+n: v for n, v in piv.items()}); u = np.unique(F); print('重み', W.shape, '空', int((W.sum(1) < .99).sum()), VR[u].min(0).round(), VR[u].max(0).round())
 
 

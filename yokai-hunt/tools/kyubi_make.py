@@ -129,6 +129,7 @@ NEX = cv2.imread(f'{ROOT}/art/tex/nanashi_extra_color.jpg')
 def tile(k, mt, w, h, p):
     """描き起こす絵。(色, 粗さ, 金属, 凹凸)"""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx/w, yy/h; f = lambda c: np.ones((h, w, 1))*A(c, float)
+    if mt == 'arm': return f((97, 117, 151))*(1+.03*noise(h, w, 1)+.04*noise(h, w, 9, 16))[..., None], .72, 0, None
     if mt == 'leg': return f((104, 134, 178))*(1+.035*noise(h, w, 1)+.05*noise(h, w, 9, 16)-.10*np.clip(1-np.abs(v-.42)/.12, 0, 1)*np.clip(1-u*2, 0, 1))[..., None], .72, 0, None      # すねと膝の肌
     if mt == 'inner': return f((122, 128, 134))*(1+.03*weave(h, w))[..., None], .92, 0, None
     if mt == 'sash': fo = np.sin(v*7*np.pi+1.2*np.sin(u*9)+2*noise(h, w, 12, 3)*.25); return f((196, 206, 211))*(1+.07*fo+.02*weave(h, w))[..., None], .88, 0, fo*.5
