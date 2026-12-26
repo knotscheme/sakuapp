@@ -7,16 +7,22 @@ return function(X: any): any
 	local B: any = { far = {}, stuck = nil }
 	local open: { [number]: boolean } = {}
 	local function firm(x: number, y: number): boolean -- 四章の巣：葉の付いていない縦糸の上だけ
-		if y > -89.9 or y < -118 then return true end
-		local w = pt.web
-		if (x - w[1]) ^ 2 + (y - w[2]) ^ 2 < 1.5 ^ 2 then return true end
+		if y > -84 or y < -125 then return true end
+		local w = pt.web -- 遊びの側（Quest4 の firm）と同じ決まり。少し内側を歩く
+		local c, k = false, 12
+		for i = 1, 12 do
+			local a, b = pt["spoke" .. i], pt["spoke" .. k]
+			if (a[2] > y) ~= (b[2] > y) and x < (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2]) + a[1] then c = not c end
+			k = i
+		end
+		if not c or (x - w[1]) ^ 2 + (y - w[2]) ^ 2 < 1.5 ^ 2 then return true end
 		for i = 1, 12 do
 			local s = pt["spoke" .. i]
 			if s[3] == 1 then
 				local dx, dy = s[1] - w[1], s[2] - w[2]; local l = math.sqrt(dx * dx + dy * dy)
 				local a = ((x - w[1]) * dx + (y - w[2]) * dy) / l
-				if a > 0 and math.abs((x - w[1]) * dy - (y - w[2]) * dx) / l < 0.7 then return true end
-				if (x - s[1]) ^ 2 + (y - s[2]) ^ 2 < 1.6 ^ 2 then return true end
+				if a > 0 and math.abs((x - w[1]) * dy - (y - w[2]) * dx) / l < 0.62 then return true end
+				if a > l - 1.3 and (x - s[1]) ^ 2 + (y - s[2]) ^ 2 < 1.4 ^ 2 then return true end
 			end
 		end
 		return false
@@ -26,7 +32,7 @@ return function(X: any): any
 		local k = id(i, j)
 		if open[k] ~= nil then return open[k] end
 		local x, y = i * G, j * G
-		local ok = Rules.edge(Stage.path, x, y) < -0.3 and (Stage.n ~= 4 or firm(x, y))
+		local ok = Rules.edge(Stage.path, x, y) < -0.36 and (Stage.n ~= 4 or firm(x, y))
 		if ok then
 			local lo = Stage.h(y) + 0.7
 			for _, b in Stage.data.solid do
@@ -68,7 +74,9 @@ return function(X: any): any
 		end
 		local i, j = math.round(x / G), math.round(y / G)
 		local best, bi, bj = 1e9, i, j
-		for a = -2, 2 do for b = -2, 2 do local d = field[id(i + a, j + b)]; if d then local s = d + 0.7 * math.sqrt((((i + a) * G - x) ^ 2 + ((j + b) * G - y) ^ 2)) / G; if s < best and (a ~= 0 or b ~= 0 or d == 0) then best, bi, bj = s, i + a, j + b end end end end
+		for a = -2, 2 do for b = -2, 2 do local d = field[id(i + a, j + b)]; if d and (math.abs(a) < 2 and math.abs(b) < 2 or free(i + math.round(a / 2 + 0.01), j + math.round(b / 2 + 0.01)) and free(i + math.round(a / 2 - 0.01), j + math.round(b / 2 - 0.01))) then local s = d + 0.7 * math.sqrt((((i + a) * G - x) ^ 2 + ((j + b) * G - y) ^ 2)) / G; if s < best and (a ~= 0 or b ~= 0 or d == 0) then best, bi, bj = s, i + a, j + b end end end end
+		if best <= 1e8 then B.lost = nil else B.lost = B.lost or now() end
+		if best > 1e8 and now() - B.lost < 2 then return 0, 0 end -- 場面が移る間は、待つ
 		if best > 1e8 then B.stuck = string.format("道が無い %.1f %.1f → %.1f %.1f (%s)", x, y, gx, gy, step); return 0, 0 end
 		local dx, dy = bi * G - x, bj * G - y
 		local l = math.sqrt(dx * dx + dy * dy)
@@ -98,7 +106,7 @@ return function(X: any): any
 		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end
 		if s == "name" then
 			local c = Stage.P.name -- 調べる物の無い所まで離れてから、帳面を開く
-			if not Hud.note and (x - c[1]) ^ 2 + (y - c[2]) ^ 2 > 2.2 then return { c[1], c[2] } end
+			if not Hud.note and (x - c[1]) ^ 2 + (y - c[2]) ^ 2 > 0.5 then return { c[1], c[2] } end
 			if now() > at then
 				at = now() + 1.6
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")

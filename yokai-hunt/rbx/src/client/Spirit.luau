@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local M, Rules = require(Shared.Config).M, require(Shared.Rules)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
+local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Spirit = {}
 local TAU = math.pi * 2
 -- at: 打つ動き { 名前, 当たる時刻, 速さ, 前へ出る m, 横へ出る m }。hit: 太刀を出してから当たるまでの秒（サーバーの hand.at と同じ）
@@ -36,8 +37,8 @@ local KIND: { [string]: any } = {
 		home = function(i, _) return Vector3.new(i == 1 and -1.45 or 1.45, 0, -0.35) end, rise = Vector3.new(0, -1.5, 0), at = { { "ram", 1.30, 2.0, 1.4, 0.5 } } },
 	yonaki = { who = "ushioni", n = 1, size = 0.60, idle = "idle", wake = { "roar", 0.4, 1.1 }, fill = { 20, 14, 30, 0.22 }, smoke = 5, hit = 0.38, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 },
 		home = function(_, _) return Vector3.new(-1.95, 0, 0.35) end, rise = Vector3.new(0, 0, 1.5), at = { { "gore", 0.81, 1.5, 1.0, 0.5 }, { "stab", 0.69, 1.4, 0.8, 0.5 }, { "pounce", 1.25, 1.9, 2.0, 0.9 } } },
-	kyubi = { who = "kitsune", n = 1, size = 2.6, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 2.4, alpha = 0.92, hit = 0.38, tips = 0.55, foot = { "run", "run", 0, 8, 6.5, 3.2, fly = true },
-		home = function(_, _) return Vector3.new(-1.9, 0, 0.5) end, rise = Vector3.new(0, 0, 1.2), at = { { "bite", 1.36, 1.9, 1.6, 0.8 } } },
+	kyubi = { who = "kitsune", n = 1, size = 6.0, beast = true, aim = 0.75, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
+		home = function(_, _) return Vector3.new(-3.1, 0, 0.6) end, rise = Vector3.new(0, 0, 2.2), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
 }
 local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 } } :: { [string]: any }
 local live: { [any]: any } = {}
@@ -208,6 +209,52 @@ function Spirit.strike(key: any, step: number, last: boolean, clip: string?, spe
 	end
 	if d.heavy then a.boom = { t = d.hit, last = last } end
 end
+-- 九尾の一撃：爪は三筋の裂け目、牙は噛み砕く火花、尾は九つの狐火と天気雨（狐の嫁入り）
+local function maul(s: any, c: any, cf: CFrame, y: any, mine: boolean)
+	local k, z = c.m[1], s.def.size
+	local to = cf * (Vector3.new(0, 1.1, -2.6) * M)
+	local low = Vector3.new(to.X, cf.Y + 0.1, to.Z)
+	local face = CFrame.lookAt(to, to + cf.LookVector)
+	if not c.cry and c.t > c.hit - 0.30 then
+		c.cry = true
+		Fx.sound("swing_heavy", s.spot, 0.9, k == "tail" and 0.62 or 0.74)
+		if k == "tail" or math.random() < 0.4 then Fx.sound("roar_kitsune", s.spot, 0.4, 1.35) end
+	end
+	if k == "tail" and not c.shot and c.t > c.hit - 0.17 then -- 尾の先から、火が放たれる
+		c.shot = true
+		local l = {}
+		for i = 0, 8 do l[i + 1] = s.p:at("Q" .. i .. "c").Position end
+		Fires.shoot(l, to, 0.17, 0.62 * z, function(i, p)
+			Fx.motes("foxfire", p, Vector3.yAxis, 0.7)
+			if i % 3 == 0 then Fx.card(p, "burst", 9, math.random(0, 360), y.hot, 0.22, 1.7, 2.6, true); Fx.sound("cut", p, 0.4, 0.8 + i * 0.05) end
+			if i == 9 then Fx.geyser(low, 1.25, y.hot, y.deep); Fx.card(to, "ring", 11, 0, y.core, 0.4, 2.6, 2.2); Fx.sound("soul", to, 0.7, 0.9); if mine then Fx.hit(1.5) end end
+		end)
+		for i = 1, 12 do task.delay(i * 0.035, function() -- 晴れた空から降る雨
+			local d = Vector3.new(math.random(-90, 90) / 10, 0, math.random(-90, 90) / 10)
+			Fx.streak(low + d + Vector3.new(1.5, 30, 0), low + d, 0.22, y.core, 0.28)
+		end) end
+	end
+	if c.arc or c.t < c.hit - 0.07 then return end
+	c.arc = true
+	if k == "claw" then
+		for i = -1, 1 do -- 平行に走る、三筋の爪
+			local at = face * CFrame.Angles(0, 0, math.rad(-38)) * CFrame.new(0, i * 1.35, i * 0.25)
+			Fx.slash(CFrame.new(at.Position) * face.Rotation, -128, 11.5 - math.abs(i) * 1.2, 1.7, i == 0 and y.core or y.hot, 0.36 + i * 0.03, false, y.ink, y.core, y.tex)
+		end
+		Fx.impact(to, face.RightVector, 1.7, y.hot); Fx.dust(low, 1.9); Fx.rocks(low, 5, 0.8); Fx.fissure(low, cf.LookVector, 3 * M, 34 * M)
+		Fx.motes("foxfire", to, -face.RightVector, 1.8)
+		Fx.sound("cut_heavy", to, 1, 0.78); Fx.sound("slam", to, 0.6, 1.1)
+		if mine then Fx.hit(1.3) end
+	elseif k == "snap" then
+		local j = s.p:at("Jaw").Position
+		local m_ = j:Lerp(to, 0.5)
+		Fx.slash(CFrame.new(m_) * face.Rotation, 84, 9, 2.6, y.hot, 0.28, false, y.ink, y.core, y.tex); Fx.slash(CFrame.new(m_) * face.Rotation, -84, 9, 2.6, y.core, 0.28, true, y.ink, y.core, y.tex) -- 上と下から閉じる
+		Fx.card(m_, "burst", 13, math.random(0, 360), y.hot, 0.26, 1.7, 3, true); Fx.card(m_, "splat", 9, math.random(0, 360), y.ink, 0.4, 1.6, 1)
+		Fx.impact(m_, cf.LookVector, 1.6, y.hot); Fx.motes("foxfire", m_, Vector3.yAxis, 2.2); Fx.dust(low, 1.2)
+		Fx.sound("break", m_, 0.8, 0.8); Fx.sound("cut_heavy", m_, 0.9, 0.7)
+		if mine then Fx.hit(1.4) end
+	end
+end
 -- 毎コマ。on: 無双か奥義の間, cf: 足元, wake: 目覚めてからの秒
 function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame, dt: number, mine: boolean, grip: Vector3?)
 	local a = live[key]
@@ -257,7 +304,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 					local _, yaw = cf:ToOrientation()
 					local to = cf * (h * M)
 					if flat(to - s.pos).Magnitude / M > d.foot[6] then melt(s, to, yaw) end
-					s.turn = yaw
+					s.turn = yaw - (d.aim or 0) -- 横に控える大きな狐は、相手の方へ体を振る
 				end
 				s.p:play(c.m[1], { from = d.same and 0 or math.max(0, c.m[2] - c.hit * c.m[3]), speed = c.m[3], fade = 0.07, restart = true })
 			end
@@ -311,6 +358,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 			task.delay(0.05, function() Fx.slash(at, tilt, down and 13 or 14, 2.2, y.core, 0.26, c.m[1] ~= "sweep", y.deep, y.hot) end) -- 二重の弧：墨のあとを、火が追う
 			Fx.sound("swing_heavy", s.spot, 1, 0.66)
 		end
+		if d.beast and c and c.go then maul(s, c, cf, y, mine) end
 		if s.club then
 			s.club.CFrame = CFrame.new(s.p:at("Weapon") * Vector3.new(0, 1.2 * M, 0))
 			s.fire.Enabled = c ~= nil and c.go and c.t < c.hit + 0.3 and not a.off
@@ -346,8 +394,8 @@ local GIANT = {
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
 local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "foxfire" }
-local KITSUNE = { who = "kitsune", idle = "idle", wake = { "idle", 0, 1 }, fill = { 120, 214, 236, 0.86 }, smoke = 3, alpha = 0.94, tips = 2.2 }
-GIANT.kyubi = { "bite", 1.36, 7.0, "Jaw", 0, 0 }
+local KITSUNE = { who = "kitsune", idle = "idle", wake = { "idle", 0, 1 }, fill = { 120, 214, 236, 0.86 }, smoke = 6, alpha = 0.95, tips = 4.2 }
+GIANT.kyubi = { "bite", 1.36, 14.0, "Jaw", 0, 0 }
 function Spirit.giant(blade: string, y: any): any
 	if blade == "kyubi" then
 		if not RS.Models:FindFirstChild("kitsune") then return nil end
@@ -415,12 +463,12 @@ function Spirit.leap(o: any, low: Vector3, yaw: number, left: number)
 	s.p:play("bite", { from = hit, restart = true, fade = 0 }); s.p:update(0, CFrame.identity)
 	local x, d = Rules.root(s.p.clip, hit)
 	local goal = low - face:VectorToWorldSpace(flat(s.p:at("Jaw").Position) + Vector3.new(x, 0, d) * M * z)
-	local start = low + face:VectorToWorldSpace(Vector3.new(0, 0, (2.6 + 2.9) * M))
+	local start = low + face:VectorToWorldSpace(Vector3.new(0, 0, (2.6 + 5.6) * M))
 	if (goal - low):Dot(start - low) > (start - low).Magnitude ^ 2 * 0.8 then goal = start end
 	s.p:play("howl", { from = 0.95, speed = 1.35, restart = true, fade = 0 })
-	s.lamp.Range = 40
+	s.lamp.Range = 56
 	Fx.sound("roar_kitsune", start, 1.2, 0.92)
-	Fx.hoop(start + Vector3.new(0, 0.3, 0), 2, 22, 0.9, 1.0, y.hot); Fx.motes("foxfire", start + Vector3.new(0, 3, 0), Vector3.yAxis, 5)
+	Fx.hoop(start + Vector3.new(0, 0.3, 0), 3, 34, 0.9, 1.0, y.hot); Fx.motes("foxfire", start + Vector3.new(0, 3, 0), Vector3.yAxis, 5)
 	task.spawn(function()
 		local bit, sprung, landed = false, false, false
 		while o.alive and o.t < left + 1.85 do
@@ -433,9 +481,9 @@ function Spirit.leap(o: any, low: Vector3, yaw: number, left: number)
 				bit = true
 				s.p.freeze = 0.20
 				local j = s.p:at("Jaw").Position
-				Fx.card(j, "burst", 17, math.random(0, 360), y.hot, 0.26, 1.6, 3.4, true); Fx.motes("foxfire", j, Vector3.yAxis, 4)
+				Fx.card(j, "burst", 27, math.random(0, 360), y.hot, 0.28, 1.6, 3.4, true); Fx.motes("foxfire", j, Vector3.yAxis, 5); Fx.ring(low, 26, 0.5); Fx.rocks(low, 10, 1.2)
 			end
-			if s.p.name == "bite" and s.p.time > 1.52 and not landed then landed = true; Fx.dust(goal, 2); Fx.sound("stamp", goal, 1, 0.6) end
+			if s.p.name == "bite" and s.p.time > 1.52 and not landed then landed = true; Fx.dust(goal, 3.4); Fx.rocks(goal, 8, 1.1); Fx.sound("slam", goal, 0.9, 0.7); Fx.sound("stamp", goal, 1, 0.5); Fx.hit(1.2) end
 			local u = sprung and math.clamp((s.p.time - 0.87) / (hit - 0.87), 0, 1) or 0
 			local rx, rz = 0, 0
 			if sprung then rx, rz = Rules.root(s.p.clip, s.p.time) end

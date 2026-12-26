@@ -78,6 +78,28 @@ function Fires.fly(from: CFrame, chest: Vector3, to: Vector3, n: number, sec: nu
 		end)
 	end
 end
+-- 狐が尾の先から放つ火。from: それぞれの出どころ, z: 火の大きさ
+function Fires.shoot(from: { Vector3 }, to: Vector3, sec: number, z: number, each: ((number, Vector3) -> ())?)
+	for i, a in from do
+		local f = make()
+		draw(f, a, z, 0)
+		local spread = Vector3.new(math.random(-10, 10) / 10, math.random(-6, 10) / 10, math.random(-10, 10) / 10) * z * 0.35
+		task.delay((i - 1) * 0.022, function()
+			local t, was = 0, a
+			while t < sec do
+				local dt = math.min(0.05, task.wait())
+				t += dt; f.t += dt
+				local u = math.min(1, t / sec)
+				local p = a:Lerp(to + spread, u * u) + Vector3.new(0, math.sin(u * math.pi) * z * 1.1, 0)
+				draw(f, p, z, 0.95)
+				if (p - was).Magnitude > 0.4 then Fx.streak(was, p, 0.3 * z, HOT, 0.2) end
+				was = p
+			end
+			f.o:Destroy()
+			if each then each(i, to + spread) end
+		end)
+	end
+end
 function Fires.drop(key: any) local a = live[key]; if a then for _, f in a.list do f.o:Destroy() end; live[key] = nil end end
 function Fires.count(key: any): number return live[key] and #live[key].list or 0 end -- 検査用
 return Fires

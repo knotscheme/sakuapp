@@ -109,9 +109,17 @@ if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写っ
     k2 |= (nmz == 'Head') & (np.abs(pos[:, 0]) > ey[0]+8) & (pos[:, 1] > NPC_[n]['face'][2]+16) & ((lu < 140) | (sk < 36)) & (pos[:, 2] > NPC_[n]['face'][0]-12) & (pos[:, 2] < ey[1]-14)
     if n in NPC5: k2 |= (nmz == 'Head') & (pos[:, 2] < NPC_[n]['face'][0]+20) & (pos[:, 1] > -40) & (lu < 105)
     if n == 'gensai': k2 &= pos[:, 1] < 60
+    if n == 'sayo': k1 |= hr & ~red & ((np.abs(pos[:, 0]) > 56) & (np.abs(pos[:, 1]-15) < 27) & (pos[:, 2] > 832) & (pos[:, 2] < 893) | (pos[:, 2] < 805) & ((sk < -3) | (lu > 78)))      # 耳の回りの黒ずみと、髪先に写った着物の色
+    if n in ('sayo', 'okinu'):      # 輪郭の線と髪は、頬・顎の下・首の横へ写さない。前髪の下の額と、耳は残す
+        from npc_shape import FACE, CL_; fz, fw, ch_, er_ = FACE[n]; hd = nmz == 'Head'; ax_ = np.abs(pos[:, 0]); ear = (ax_ > er_) & (pos[:, 1] > -2) & (pos[:, 2] > ch_+43); jaw = pos[:, 2] > ch_; top_ = 893 if n == 'sayo' else 962
+        k2 = hd & ~ear & jaw & (pos[:, 2] < top_) & ((ax_ > np.interp(pos[:, 2], fz, fw)-5) | (pos[:, 1] > -34) | (pos[:, 2] < ch_+7) | (nor[:, 2] < -.55) & (pos[:, 2] < ch_+15)) | hd & ~jaw & ((lu < 138) | (sk < 44)) | hd & ear & (sk < 30)
+        if n == 'okinu':
+            cl = hr & (pos[:, 2] > np.interp(pos[:, 1], *CL_)-1); m_ = cl & (lu > 140); k = cl & ~m_; gi = np.flatnonzero(m_)[::3]; ii = cKDTree(np.c_[pos[gi], nor[gi]*6]).query(np.c_[pos[k], nor[k]*6], k=8, workers=1)[1]; col[k] = np.median(col[gi][ii], 1)*.93
+            hr = hr & ~cl; k1 = hr & ((sk > 14) | (lu > 84))
     if n == 'tanmonoya': k2 |= (nmz == 'Head') & (np.abs(pos[:, 0]) > 30) & (pos[:, 2] > 862) & (pos[:, 2] < 916) & (lu < 138); k2 |= (nmz == 'Head') & (pos[:, 2] < 870) & (pos[:, 1] > -30) & (lu < 130)
     for k, m in ((k1, hr & ~k1 & ~red), (k2, (nmz == 'Head') & ~k2 & (sk > 34) & (lu > 110))):
         gi = np.flatnonzero(m)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*6]).query(np.c_[pos[k], nor[k]*6], k=8, workers=1); col[k] = np.median(col[gi][ii], 1); print('髪と肌', int(k.sum()))
+if n == 'sayo': k = (nmz == 'Hair') & ~red; g_ = col[k].mean(1, keepdims=True); col[k] = g_*.8+np.minimum(col[k], g_*1.12)*.2      # 髪に残った肌の赤みを抜く
 if n == 'tanmonoya':      # 首の後ろを回る巻き尺
     q_ = [np.array(v, float) for v in ((62, -40, 800), (56, -8, 830), (46, 40, 852), (24, 70, 846), (0, 78, 842))]; ap = pos*[0, 1, 1]+np.abs(pos)*[1, 0, 0]; dq = np.min([np.linalg.norm(ap-a_-np.clip((ap-a_)@(b_-a_)/np.sum((b_-a_)**2), 0, 1)[:, None]*(b_-a_), axis=1) for a_, b_ in zip(q_, q_[1:])], 0); k = (nmz == 'Body') & (dq < 8.5); col[k] = np.array([176, 200, 212])*(1-.55*np.clip((dq[k]-6.3)/2.2, 0, 1))[:, None]
 if n == 'tanmonoya': k = (nmz == 'Body') & (pos[:, 2] < 12); lu = col[k].mean(1, keepdims=True); col[k] = np.array([84, 128, 168])*(.75+.25*np.clip(lu/170, 0, 1))      # 草履の木の台

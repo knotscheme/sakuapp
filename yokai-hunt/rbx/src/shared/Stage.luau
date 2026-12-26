@@ -6,7 +6,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
 local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
-Stage.last = 3 -- ここまでの章を、遊べるようにしてある
+Stage.last = 4 -- ここまでの章を、遊べるようにしてある
 Stage.ids = { "yakusoku", "iginashi", "futarizen", "itonoie" }
 Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
 Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" } }

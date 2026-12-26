@@ -20,4 +20,33 @@ def c3():      # 井戸の底。光の中の小夜と、背後の暗がりに牛
 def c4():      # 手前に二つの膳。その向こうで、うつむく六郎太
     kit('arena'); kit('path'); kit('house'); lay2(); Z = .36; X = 3.3; man('rokurota', (X-.16, .98, Z), (.16, -1), {'Hips': (10, 0, 0), 'Spine': (18, 0, 0), 'Chest': (16, 0, 0), 'Neck': (12, 0, 0), 'Head': (15, 0, 4)}); bowls((X-.42, -.10, Z), .10, True, 1.25); bowls((X+.34, .02, Z), -.14, False, 1.25)
     lamp((X-1.0, .5, Z+.9), WARM, 90, .10); lamp((X+1.2, -1.2, 2.5), COLD, 60, .6); shoot((X+.10, -1.75, Z+1.10), (X-.05, .50, Z+.72), 64, (.02, .024, .03), ex=.6)
-SCENE = dict(op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4)
+def silk():
+    kit('arena'); kit('path'); kit('stage4')
+def paper(t, at, yaw, w, h, tone=1., tilt=0):      # 筆で名を書いた紙
+    from PIL import Image, ImageDraw, ImageFont; f = f'{W_}/_kami_{t}.png'; r = np.random.default_rng(len(t)+ord(t[-1])); H_, L_ = 900, int(900*w/h); g = cv2.GaussianBlur(r.normal(0, 1, (H_, L_)).astype(np.float32), (0, 0), 1.2)*9+cv2.GaussianBlur(r.normal(0, 1, (H_, L_)).astype(np.float32), (0, 0), 60)*160
+    im = Image.fromarray(np.uint8(np.clip(np.stack([208*tone+g, 194*tone+g, 164*tone+g], 2), 0, 255))); d = ImageDraw.Draw(im); ft = ImageFont.truetype(os.environ['BRUSH'], int(H_*.30))
+    for i, c in enumerate(t): d.text((L_/2, H_*(.27+.36*i)), c, font=ft, fill=(16, 13, 12), anchor='mm')
+    im.save(f); prim('cube', mat('kami'+t, f), at, (w/2, h/2, .0012), (math.radians(tilt), 0, yaw)); o = bpy.context.view_layer.objects.active; u = o.data.uv_layers.active.data
+    for p in o.data.polygons:
+        for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v.x*.5+.5, v.y*.5+.5)
+def d1():      # 谷。蜘蛛の巣の橋の手前に立つ、小さな名無し。向こう岸に、灯りの漏れる家
+    silk(); lay('Stage4', (0, -98, 46), ('LandKura', 'LandLoom', 'LandAttic')); [place(k, 0, 0, 0) for k in ('Web4A', 'Web4B', 'Web4R', 'Web4L', 'Web4H')]; hero((.55, -121.0, floor(.55, -121.0, 4)), (-.05, 1), 'walk', .2)
+    lamp((-14, -60, 26), COLD, 60000, 9, 'AREA', (0, -100, 0)); lamp((9, -118, 7), COLD, 2600, 2, 'AREA', (0, -119, 1)); lamp((0, -68, 2.0), WARM, 1500, .4); shoot((-1.0, -126.4, 3.5), (.25, -100, .1), 50, (.05, .062, .072), ex=.45)
+def d2():      # 機の間。床に長く伸びた反物の、柄の途切れた端に立つ
+    silk(); lay('Stage4', (0, 82, 12), ('LandAttic',)); hero((1.0, 82.9, floor(1.0, 82.9, .4)), (-.12, 1), 'idle', 1.)
+    lamp((1.2, 83.4, .5), WARM, 260, .15); lamp((5.2, 82.6, 2.2), WARM, 160, .15); lamp((-5, 80, 3.4), COLD, 420, .8, 'AREA', (0, 85.6, 2.4)); shoot((2.5, 80.5, .55), (-.55, 85.7, 2.05), 66, (.03, .034, .04), ex=.7)
+def d3():      # 夜更けの机。重ねた二枚の紙を、見下ろすお絹
+    silk(); lay('Stage4', (3, 82, 9), ('LandAttic', 'Nega', 'Hashigo')); X, Y = 2.9, 83.15; Z = floor(X-.35, Y, 1.5); print('机', Z); man('okinu', (X+.02, Y+.62, Z-.80), (-.05, -1), {'Hips': (4, 0, 0), 'Spine': (8, 0, 0), 'Chest': (8, 0, 0), 'Neck': (12, 0, 0), 'Head': (8, 0, 6)})
+    paper('お糸', (X-.10, Y-.10, Z+.004), .16, .22, .33, .74); paper('お絹', (X+.05, Y-.15, Z+.010), -.12, .22, .33, .95)
+    lamp((X-.60, Y+.02, Z+.42), WARM, 26, .07); lamp((X+1.6, Y+1.6, Z+1.5), COLD, 60, .5); shoot((X+.30, Y-1.02, Z+.62), (X+.0, Y+.20, Z+.24), 58, (.018, .022, .03), ex=.6)
+def sode(at, yaw):      # 床に広がった、鶴の柄の袖。端は、抱える手の下で持ち上がる
+    a, b = 60, 44; u, v = np.meshgrid(np.linspace(0, 1, a), np.linspace(0, 1, b)); X = (u-.5)*2.3+np.sin(v*7)*.03; Y = (v-.35)*1.5+np.sin(u*6)*.05; r_ = np.random.default_rng(3); Z = .035+.05*np.abs(np.sin(u*13+v*4))*(.4+v)+.75*np.clip((v-.55)/.45, 0, 1)**1.6*np.exp(-((u-.5)/.30)**2)
+    c, q = math.cos(yaw), math.sin(yaw); V = np.stack([at[0]+X*c-Y*q, at[1]+X*q+Y*c, at[2]+Z], -1).reshape(-1, 3); F = [(j*a+i, j*a+i+1, (j+1)*a+i+1, (j+1)*a+i) for j in range(b-1) for i in range(a-1)]; o = KIT['CraneClothTan']; uv = A([l.uv[:] for l in o.uv_layers.active.data]); print('柄', uv.min(0), uv.max(0)); lo, hi = uv.min(0), uv.max(0)
+    me = bpy.data.meshes.new('sode'); me.from_pydata(V.tolist(), [], F); L = me.uv_layers.new(); W2 = np.stack([lo[0]+(hi[0]-lo[0])*u, lo[1]+(hi[1]-lo[1])*v], -1).reshape(-1, 2)
+    for p in me.polygons:
+        for l in p.loop_indices: L.data[l].uv = W2[me.loops[l].vertex_index]
+    me.materials.append(o.materials[0]); me.shade_smooth(); link(bpy.data.objects.new('sode', me))
+def d4():      # 屋根裏。膝をつき、鶴の袖を抱えこむ絡新婦。刀を納めたまま、見つめる名無し
+    silk(); lay('Stage4', (0, 154, 22), ('LandKura', 'LandLoom')); G = floor(-2, 152, 2.2); man('jorogumo', (.2, 153.4, G), (-.30, -1), None, 'kneel', .6); sode((-.35, 151.75, G), -.35); hero((-2.6, 149.6, G), (.55, 1), 'idle', 1.)
+    lamp((5, 158, 6.5), COLD, 7000, 1.2, 'AREA', (0, 153, 1)); lamp((-2.2, 149.8, 2.8), WARM, 300, .3); shoot((-3.4, 146.6, G+1.5), (-.35, 153, G+1.25), 56, (.05, .06, .07), ex=.4)
+SCENE = dict(op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4)

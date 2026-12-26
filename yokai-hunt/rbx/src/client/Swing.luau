@@ -237,8 +237,8 @@ function Swing.ougi(q: any, r: any, dt: number)
 			Fx.sound(y.swing[1], r, 0.7, y.swing[3] * 1.1)
 			task.delay(lead, function()
 				hurt(n, o.slow and 1.8 or 1.1)
-				if o.gust and not q.off then Fx.twister(low, 2.4 * M, 3 * M, y.color, 0.34); Fx.gust(mid, r.CFrame.LookVector, 9 * M, 80); Fx.dust(low, 2); Fx.sound("slam", mid, 0.7, 1.1); Fx.hit(1.3); p.freeze = 0.08
-				elseif o.slow and not q.off then Fx.fissure(low, r.CFrame.LookVector, 6 * M, 30 * M); Fx.rocks(low, 7, 0.9); Fx.dust(low, 1.8); Fx.sound("slam", mid, 0.9); Fx.hit(1.4); p.freeze = 0.12 end
+				if o.gust and not q.off then Fx.twister(low, 2.4 * M, 3 * M, y.color, 0.34); Fx.gust(mid, r.CFrame.LookVector, 9 * M, 80); Fx.dust(low, 2); Fx.sound("slam", mid, 0.7, 1.1); Fx.hit(1.3)
+				elseif o.slow and not q.off then Fx.fissure(low, r.CFrame.LookVector, 6 * M, 30 * M); Fx.rocks(low, 7, 0.9); Fx.dust(low, 1.8); Fx.sound("slam", mid, 0.9); Fx.hit(1.4) end
 			end)
 		end
 	elseif n == #at and not q.swung and q.t >= at[n] - (o.pass and 0.95 or 0.58) then
@@ -264,7 +264,6 @@ function Swing.ougi(q: any, r: any, dt: number)
 		if o.rain then for i = 1, 10 do task.delay(i * 0.03, function() local d = Vector3.new(math.random(-12, 12), 0, math.random(-12, 12)); Fx.streak(mid + d + Vector3.new(0, 30, 0), mid + d - Vector3.new(0, 4, 0), 0.7, y.hot, 0.3) end) end end
 		Fx.hit(1.7)
 		Grand.boom(q, low, r.CFrame.LookVector)
-		if not o.fires then p.freeze = 0.26 end -- 九つ火は、止めずに振り抜く。止まるのは相手と大狐だけ
 		q.final(r.CFrame.LookVector)
 	end
 end

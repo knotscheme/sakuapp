@@ -4,7 +4,7 @@ local Lighting = game:GetService("Lighting")
 local RS, Run, UIS, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Outfit, Assets, Dress = require(Shared.Config), require(Shared.Outfit), require(Shared.Assets), require(Shared.Dress)
-local Forge = require(Shared.Forge)
+local Forge, Buff = require(Shared.Forge), require(Shared.Buff)
 local M = C.M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Hud, Type, Fx, Puppet, Trial, Style = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Trial"), part("Styles")
@@ -25,6 +25,23 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(reach)
 local function text(o: any): any o.size = px(o.size); o.color = o.color or PAPER; return Type.new(gui, o) end
 local name = text({ size = 40, font = "b", align = 0, pos = UDim2.fromOffset(px(26), px(64)), z = 4 })
 local line = text({ size = 14, align = 0, wide = px(206), lead = 1.5, pos = UDim2.fromOffset(px(30), px(120)), z = 4 })
+-- 説明の下：付いてくる刀・奥義・無双の名と、奥義の恵み（絵・名・効き目）
+local set = make("Frame", { Size = UDim2.fromOffset(px(230), px(200)), BackgroundTransparency = 1, ZIndex = 4 }, gui)
+local function word(size: number, x: number, y: number, color: Color3, s: string?): any
+	local t = Type.new(set, { ruby = false, size = px(size), align = 0, pos = UDim2.fromOffset(px(x), px(y)), color = color, z = 4 })
+	return s and t:set(s) or t
+end
+local DIM = Color3.fromRGB(176, 166, 148)
+local rows = {}
+for i = 1, 3 do rows[i] = { a = word(12, 0, (i - 1) * 18, DIM), b = word(14, 64, (i - 1) * 18 - 1, PAPER) } end
+make("Frame", { Position = UDim2.fromOffset(0, px(57)), Size = UDim2.fromOffset(px(196), 1), BackgroundColor3 = GOLD, BackgroundTransparency = 0.55, BorderSizePixel = 0, ZIndex = 4 }, set)
+word(12, 0, 61, GOLD, "奥義のバフ　仲間全員に " .. Buff.sec .. "秒")
+local gifts = {}
+for i = 1, Buff.max do
+	local y = 79 + (i - 1) * 30
+	local icon = make("ImageLabel", { Position = UDim2.fromOffset(0, px(y)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring((Assets.img :: any).buffs or 0), ImageRectSize = Vector2.new(192, 192), ZIndex = 4 }, set)
+	gifts[i] = { icon = icon, a = word(13, 35, y - 1, PAPER), b = word(12, 35, y + 14, DIM) }
+end
 local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(62)), color = GOLD, z = 4 })
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
 	local o = make("TextButton", { AnchorPoint = anchor, Position = at, Size = UDim2.fromOffset(px(w), px(h)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3 }, gui)
@@ -60,11 +77,21 @@ for i, id in LIST do
 	o.Activated:Connect(function() Wardrobe.pick(id) end)
 	cards[i] = { id = id, o = o, edge = edge, see = see, t = t, mark = mark }
 end
+local bladeOf: (string) -> string
 local function face()
 	local id = cur.id
 	local def = Outfit.of[id] or Outfit.plain
 	local on = (me:GetAttribute("Skin") or "") == id
 	name:set(def.name); line:set(def.line)
+	local b = bladeOf(id)
+	set.Position = UDim2.fromOffset(px(30), px(120) + line.h + px(9))
+	for i, q in { { id ~= "" and "付く刀" or "差す刀", Forge.swords[b].name }, { "奥義", C.ougi.of[b].name }, { "無双", C.musou.of[b].name } } do rows[i].a:set(q[1]); rows[i].b:set(q[2]) end
+	for i, q in gifts do
+		local g = (Buff.blade[b] or {})[i]
+		q.icon.Visible = g ~= nil
+		q.a:set(g and Buff.of[g].name or ""); q.b:set(g and Buff.of[g].short or "")
+		if g then local x, y = Buff.pic(g); q.icon.ImageRectOffset = Vector2.new(x, y) end
+	end
 	local sell = not owned(id)
 	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
@@ -85,9 +112,10 @@ local function face()
 	state:set(sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
-local function bladeOf(id: string): string
+function bladeOf(id: string): string
 	for k, s in Forge.swords do if id ~= "" and s.outfit == id then return k end end
-	return (me:GetAttribute("Blade") or "mumei") :: string
+	local b = (me:GetAttribute("Blade") or "mumei") :: string
+	return Forge.swords[b] and not Forge.swords[b].outfit and b or "mumei" -- ほかの衣に付く刀は、旅の衣には持たせない
 end
 local function dress()
 	if cur.p then cur.p:destroy() end

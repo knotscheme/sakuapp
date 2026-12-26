@@ -88,7 +88,7 @@ return function(X: any): any
 			{ "先に「いと」、後から「きぬ」", function() look("wish2") end },
 			{ "もう一度、読む", function() Hud.letter("wish") end },
 		})
-	end, step("wish", "name", "last"))
+	end, step("wish", "last")) -- 名寄せの間は、机のそばでも帳面が開く
 	add("はしごを上る", "上る", pt.ladder, function() Fx.sound("creak", nil, 0.8, 1); look("ladder") end, step("last"))
 	flag("door", pt.door, 2.2); flag("hi2", pt.hi2, 1.2); flag("kuraOut", pt.kuraOut, 2.0); flag("hi1", pt.hi1, 1.3); flag("hi3", pt.hi3, 1.2)
 	flag("cloth", pt.cloth, 2.3); flag("peg", pt.peg, 2.3); flag("andon", pt.andon, 1.3); flag("desk", pt.desk, 1.2); flag("ladder", pt.ladder, 2.1)

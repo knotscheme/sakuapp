@@ -7,19 +7,19 @@ B.max = 3 -- 一人に同時に効く数。刀が持つのは、四章までの�
 -- icon: 絵（ui/buffs.png、横5・縦4）の並び。1〜15 は使い回し、16 からは課金の刀だけの絵。課金の刀は、効き目も一段高い
 -- atk 攻撃 / post 崩し / gain 奥義の気 / speed 太刀の速さ / foot 足の速さ / guard 受ける傷 / regen 毎秒の回復 / wide 見切れる間 / crit 会心の率 / steady ひるまない / full その場で全回復
 B.of = {
-	atk = { name = "攻撃アップ", icon = 1, say = "攻撃力が 15% 上がる", atk = 1.15 },
-	guard = { name = "防御アップ", icon = 2, say = "受けるダメージが 20% 減る", guard = 0.8 },
-	heal = { name = "回復", icon = 3, say = "体力が、毎秒少しずつ戻る", regen = 1.5 },
-	speed = { name = "攻撃スピード", icon = 4, say = "刀を振る速さが 10% 上がる", speed = 1.1 },
-	foot = { name = "移動スピード", icon = 5, say = "走る速さが 10% 上がる", foot = 1.1 },
-	crit = { name = "会心", icon = 6, say = "5回に1回ほど、ダメージが 1.5倍になる", crit = 0.2 },
-	parry = { name = "見切り", icon = 7, say = "見切りが、成功しやすくなる", wide = 0.08 },
-	gain = { name = "奥義チャージ", icon = 8, say = "奥義のゲージが 30% 早くたまる", gain = 1.3 },
-	post = { name = "崩し", icon = 9, say = "敵の体勢を 25% 崩しやすくなる", post = 1.25 },
-	steady = { name = "ひるまない", icon = 10, say = "軽い攻撃を受けても、のけぞらない", steady = true },
-	kyubi_atk = { name = "妖狐の牙", icon = 16, say = "攻撃力が 30% 上がる", atk = 1.3 },
-	kyubi_speed = { name = "妖狐の疾駆", icon = 17, say = "刀を振る速さと走る速さが 20% 上がる", speed = 1.2, foot = 1.2 },
-	kyubi_heal = { name = "妖狐の癒やし", icon = 18, say = "体力が全回復し、そのあとも少しずつ戻る", full = true, regen = 2 },
+	atk = { name = "攻撃アップ", icon = 1, short = "攻撃力 +15%", say = "攻撃力が 15% 上がる", atk = 1.15 },
+	guard = { name = "防御アップ", icon = 2, short = "受けるダメージ -20%", say = "受けるダメージが 20% 減る", guard = 0.8 },
+	heal = { name = "回復", icon = 3, short = "体力が毎秒もどる", say = "体力が、毎秒少しずつ戻る", regen = 1.5 },
+	speed = { name = "攻撃スピード", icon = 4, short = "刀の速さ +10%", say = "刀を振る速さが 10% 上がる", speed = 1.1 },
+	foot = { name = "移動スピード", icon = 5, short = "走る速さ +10%", say = "走る速さが 10% 上がる", foot = 1.1 },
+	crit = { name = "会心", icon = 6, short = "ときどき 1.5倍ダメージ", say = "5回に1回ほど、ダメージが 1.5倍になる", crit = 0.2 },
+	parry = { name = "見切り", icon = 7, short = "見切りやすくなる", say = "見切りが、成功しやすくなる", wide = 0.08 },
+	gain = { name = "奥義チャージ", icon = 8, short = "奥義のたまり +30%", say = "奥義のゲージが 30% 早くたまる", gain = 1.3 },
+	post = { name = "崩し", icon = 9, short = "敵を崩す力 +25%", say = "敵の体勢を 25% 崩しやすくなる", post = 1.25 },
+	steady = { name = "ひるまない", icon = 10, short = "軽い攻撃でのけぞらない", say = "軽い攻撃を受けても、のけぞらない", steady = true },
+	kyubi_atk = { name = "妖狐の牙", icon = 16, short = "攻撃力 +30%", say = "攻撃力が 30% 上がる", atk = 1.3 },
+	kyubi_speed = { name = "妖狐の疾駆", icon = 17, short = "刀と走りの速さ +20%", say = "刀を振る速さと走る速さが 20% 上がる", speed = 1.2, foot = 1.2 },
+	kyubi_heal = { name = "妖狐の癒やし", icon = 18, short = "全回復＋持続回復", say = "体力が全回復し、そのあとも少しずつ戻る", full = true, regen = 2 },
 } :: { [string]: any }
 B.blade = {
 	mumei = { "atk" }, shiranagashi = { "foot" }, uemura = { "heal" }, honeshigure = { "post" }, tsujikaze = { "speed" }, yakusoku = { "atk", "steady" },

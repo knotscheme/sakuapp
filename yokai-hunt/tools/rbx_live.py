@@ -6,7 +6,7 @@ if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).m
 rd = lambda p: open(R+p).read().replace('--!strict', '')
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
-if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
+if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni", "jorogumo" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
 src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+mod('Codes', 'server/Codes.luau')+mod('Back', 'server/Back.luau')+mod('STalk', 'server/Talk.luau')+mod('STrade', 'server/Trade.luau')+mod('Quest', 'server/Quest.luau')+mod('Loading', 'first/Loading.client.luau')+mod('Client', 'client/Main.client.luau')+''.join(mod(f[:-5], 'client/'+f) for f in sorted(os.listdir(R+'client')) if f != 'Main.client.luau')+'local BOT=(function()\n'+re.sub(r'^--.*\n', '', open(R+'../tests/bot.luau').read())+'\nend)()\nlocal CH='+ch+' '+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local FILM='+next((a[5:] for a in sys.argv if a.startswith('film=')), '0')+' local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local PLACED = {} local out, errs, seen = {}, 0, {}
@@ -19,7 +19,7 @@ local function sig() local s = { l = {} } function s:Connect(f) s.l[f] = true re
 local function proxy(real, over) return setmetatable({}, { __index = function(_, k) if over[k] ~= nil or k == "Character" then return over[k] end local v = real[k] if type(v) == "function" then return function(_, ...) return v(real, ...) end end return v end, __newindex = function(_, k, v) if over[k] ~= nil or k == "Character" then over[k] = v if k == "Character" and v then task.defer(over.CharacterAdded.fire, v) end else real[k] = v end end }) end
 local folder = Instance.new("Folder") folder.Name = "bot" folder.Parent = game:GetService("ServerStorage")
 local pg = Instance.new("Folder") pg.Name = "PlayerGui" pg.Parent = folder
-local me = proxy(folder, { UserId = 1, DisplayName = "bot", LocaleId = "ja-jp", CharacterAdded = sig(), Character = nil, GetJoinData = function() return { SourcePlaceId = game.PlaceId, TeleportData = CH > 1 and { chapter = ({ "yakusoku", "iginashi", "futarizen" })[CH], party = 1 } or nil } end })
+local me = proxy(folder, { UserId = 1, DisplayName = "bot", LocaleId = "ja-jp", CharacterAdded = sig(), Character = nil, GetJoinData = function() return { SourcePlaceId = game.PlaceId, TeleportData = CH > 1 and { chapter = ({ "yakusoku", "iginashi", "futarizen", "itonoie" })[CH], party = 1 } or nil } end })
 local rems = {}
 local function remote() local r = { Parent = false, OnServerEvent = sig(), OnClientEvent = sig() } table.insert(rems, r)
 	function r:FireServer(...) local a = table.pack(...) task.delay(0.05, function() r.OnServerEvent.fire(me, table.unpack(a, 1, a.n)) end) end

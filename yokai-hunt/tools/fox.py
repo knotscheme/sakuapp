@@ -479,10 +479,30 @@ def motion(step, sin):
         q['fL'] = (13+12*go, -46*(1-go)-118*go, 74*step_, -30*step_); q['fR'] = (-15-10*go, 26+4*go, 0, 0); q['bL'] = (9+7*go, 30+10*go, 0, 0); q['bR'] = (-10-7*go, -34, 0, 0)
         def fold(i, j): y = t-.05*j-.022*i; a = st((y-.05)/.4)*(1-st((y-.50)/.16)); b = st((y-.50)/.20)*(1-st((y-1.85)/.6)); z = max(y-.70, 0); return 5+30*a-34*b-20*b*np.exp(-4.5*z)*np.sin(13*z)
         q.update(fan(lambda i, j: pi2*(t*(1.1+.9*env)+i*.27-j*.15), fold, 4.6+3.2*go)); return q
+    TC, TS, TW = 1.6, 1.5, 1.7      # 爪・踏み込んで噛む・尾の狐火（当たる時刻は .64 / .60 / .74）
+    def claw(p):      # 後ろ足で立ち上がり、右の前足を振りかぶって、斜めに叩き裂く。跳ばない
+        t = p*TC; E = lambda a, b: st((t-a)/(b-a)); up = E(.02, .40)*(1-E(.50, .66)); cut = E(.50, .66); low = cut*(1-E(1.0, 1.5)); bk = E(1.0, 1.5); k = max(t-.66, 0); o = np.exp(-7*k)*np.sin(16*k)*(k > 0); sg = E(.30, .50)*(1-E(.62, .70))
+        q = {'move': (-14*up+30*low, 44*up-170*low-14*o, 104*up-52*low-24*(1-up)*(1-low)-10*o), 'Hips': (-39*up+9*low+3*o, -4*up+5*low, 5*up-9*low), 'Spine': (-9*up+6*low, 0, 5*up-8*low), 'Chest': (-10*up+8*low+4*o, 10*up-13*low, 8*up-14*low), 'Neck': (12+17*up+10*low, 0, 6*up+4*low), 'Head': (-15-2*up-12*low, 5*up-7*low, -8*up+13*low), 'Jaw': (20*up+38*E(.44, .60)*(1-E(.86, 1.2)), 0, 0), 'EarL': (-8-20*(up+low), 8, 10), 'EarR': (-8-20*(up+low), -8, -10), 'Suzu': (22*up-26*low+14*o, 9*o, 0), 'Tail1': (-10*up+14*low, 0, -8*up+10*low)}
+        q['fR'] = (-15-70*sg+120*cut*(1-bk), 26*(1-cut)-90*up-110*sg-(380*cut)*(1-bk), 430*up+230*sg+16*cut*(1-E(.66, .72)), 40*up-20*sg)      # 振りかぶって、外から内へ
+        q['fL'] = (13+10*low, -46-50*up-140*low, 250*up, 34*up); q['bL'] = (9+14*(up+low), 30-24*up+30*low, 0, 0); q['bR'] = (-10-14*(up+low), -34+34*up+26*low, 0, 0)
+        def fold(i, j): y = t-.045*j-.014*i; a = st((y-.05)/.34)*(1-st((y-.50)/.15)); z = max(y-.66, 0); return 8+34*a-38*np.exp(-3.4*z)*np.cos(7*z)*(z > 0)*st(z/.08)
+        q.update(fan(lambda i, j: pi2*(t*1.2+i*.27-j*.15), fold, 5.)); return q
+    def snap(p):      # 首を引いて身を沈め、前足を大きく踏み出しながら、首ごと突き出して噛み、振り回す
+        t = p*TS; E = lambda a, b: st((t-a)/(b-a)); pull = E(.02, .34)*(1-E(.38, .56)); go = E(.40, .58)*(1-E(1.0, 1.42)); op = E(.36, .52)*(1-E(.57, .61)); hold = E(.58, .62)*(1-E(.98, 1.12)); W = lambda lag=0.: hold*np.sin(pi2*(t-.60-lag)/.25); stp = E(.36, .46)*(1-E(.50, .59)); s2 = E(1.02, 1.14)*(1-E(1.26, 1.40))
+        q = {'move': (12*W(.05), 78*pull-250*go, -24-46*pull-34*go), 'Hips': (7*pull+6*go, 0, -5*W(.10)), 'Spine': (-3*pull+3*go, 0, 4*W(.07)), 'Chest': (-4*pull+4*go, 6*W(.04), 8*W(.04)), 'Neck': (14-22*pull+34*go+6*hold, 7*W(.02), 15*W(.02)), 'Head': (-16+22*pull-34*go-12*op+8*hold, 22*W(), 14*W()), 'Jaw': (6*pull+50*op, 0, 0), 'EarL': (-8-20*(pull+go), 8+6*W(-.03), 11), 'EarR': (-8-20*(pull+go), -8+6*W(-.03), -11), 'Suzu': (12*pull-30*go+8*W(.1), 24*W(.09), 0), 'Tail1': (-6*pull+8*go, 0, 5*W(.12))}
+        q['fL'] = (13+14*go, -46-250*go, 110*stp+60*s2, -34*stp); q['fR'] = (-15-12*go, 26-150*go, 70*E(.44, .50)*(1-E(.52, .60))+50*s2, -20*stp); q['bL'] = (9+8*go, 30-110*go, 60*stp+40*s2, 20*stp); q['bR'] = (-10-8*go, -34-150*go, 40*E(.46, .52)*(1-E(.54, .62))+40*s2, 0)
+        def fold(i, j): y = t-.05*j-.018*i; a = st((y-.04)/.30)*(1-st((y-.44)/.16)); b = st((y-.40)/.16)*(1-st((y-.66)/.3)); return 6+22*a+50*b
+        q.update(fan(lambda i, j: pi2*(t*1.3+i*.27-j*.15), fold, 5.5)); return q
+    def tail(p):      # 前足を突いて伏せ、九つの尾を頭上から前へ振り抜いて、狐火を放つ
+        t = p*TW; E = lambda a, b: st((t-a)/(b-a)); low = E(.02, .36)*(1-E(1.12, 1.62)); kick = E(.50, .72)*(1-E(.90, 1.25)); op = E(.52, .70)*(1-E(1.0, 1.3)); k = max(t-.74, 0); o = np.exp(-6*k)*np.sin(15*k)*(k > 0)
+        q = {'move': (0, 40*low-90*kick, -24-58*low+26*kick), 'Hips': (12*low+8*kick, 0, 0), 'Spine': (4*low+6*kick+2*o, 0, 0), 'Chest': (5*low-3*kick, 0, 0), 'Neck': (12+4*low, 0, 0), 'Head': (-17-20*low-10*kick, 0, 0), 'Jaw': (34*op, 0, 0), 'EarL': (-10-20*low, 8, 11), 'EarR': (-10-20*low, -8, -11), 'Suzu': (-10*low-10*kick+12*o, 0, 0), 'Tail1': (-16*E(.05, .45)*(1-E(.50, .68))+26*kick, 0, 0)}
+        q['fL'] = (13+26*low, -46-70*low, 0, 0); q['fR'] = (-15-26*low, 26-140*low, 0, 0); q['bL'] = (9+18*low, 30, 0, 0); q['bR'] = (-10-18*low, -34+40*low, 0, 0)
+        def fold(i, j): y = t-.055*j-.010*abs(i-4); a = st((y-.05)/.36)*(1-st((y-.48)/.18)); b = st((y-.48)/.20)*(1-st((y-.98)/.5)); z = max(y-.68, 0); return 6+40*a-78*b-26*np.exp(-5*z)*np.sin(13*z)
+        q.update(fan(lambda i, j: pi2*(t*1.2+i*.27-j*.15), fold, 4.5)); return q
     def fang(g):      # 口が開くと、寝ていた牙が立つ
         def h(p): q = g(p); o = st((q['Jaw'][0]-4)/12); q['FangU'] = (-58*o, 0, 0); q['FangD'] = (66*o, 0, 0); q['Snout'] = (-9*o, 0, 0); q['ShiwaL'] = (-4.2*o, 0, 4.0*o); q['ShiwaR'] = (-4.2*o, 0, -4.0*o); q['Miken'] = (-7.0*o, 0, 0); return q
         return h
-    idle, run, bite, howl = fang(idle), fang(run), fang(bite), fang(howl); m = int(round(TH*30)); n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.40, run, 590/.22/.40), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}), howl=(TH, {k: [(i/30, howl(i/m)[k]) for i in range(m+1)] for k in howl(0)}))
+    idle, run, bite, howl = fang(idle), fang(run), fang(bite), fang(howl); more = {k: (L, {b: [(i/30, fang(g)(i/round(L*30))[b]) for i in range(round(L*30)+1)] for b in fang(g)(0)}) for k, L, g in (('claw', TC, claw), ('snap', TS, snap), ('tail', TW, tail))}; m = int(round(TH*30)); n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.40, run, 590/.22/.40), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}), howl=(TH, {k: [(i/30, howl(i/m)[k]) for i in range(m+1)] for k in howl(0)}), **more)
 
 
 if __name__ == '__main__':
