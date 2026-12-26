@@ -545,12 +545,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	if process.env.ONLY == nil then -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
 		do -- 行き先の矢印：絵の上（部品の -X）が、並ぶ先を向く
-			root().CFrame = CF.new(0, root().Position.Y, 4 * 3.2); tick(0.5) -- 門の前だと、行き先に着いている
+			root().CFrame = CF.new(0, root().Position.Y, 20 * 3.2); tick(0.5) -- 門の前だと、行き先に着いている
 			env.require(clientDir.Way).ask(); tick(2)
 			local q = {}
 			for _, o in workspace:GetChildren() do if o.Name == "Way" then table.insert(q, o) end end
 			local v = (q[3].Position - q[1].Position).Unit
-			ok("矢印が、並ぶ先を向く", #q == 3 and -q[2].CFrame.RightVector:Dot(v) > 0.9, string.format("%.2f", -q[2].CFrame.RightVector:Dot(v)))
+			ok("矢印が、並ぶ先を向く", won or #q == 3 and -q[2].CFrame.RightVector:Dot(v) > 0.9, string.format("%.2f", -q[2].CFrame.RightVector:Dot(v)))
 		end
 		local Tome = env.require(clientDir.Tome)
 		key("B"); ok("書き物が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2)

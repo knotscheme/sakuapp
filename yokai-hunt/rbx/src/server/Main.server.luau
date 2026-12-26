@@ -502,7 +502,7 @@ function Chapter.quiet(): boolean
 end
 Act.OnServerEvent:Connect(function(p, name, what)
 	if not hunters[p] then return end
-	if name == "read" then reading[p] = { on = what == true, at = clock() }
+	if name == "read" and typeof(what) == "boolean" then reading[p] = { on = what == true, at = clock() }
 	elseif name == "look" and not (reading[p] and reading[p].on) then reading[p] = { on = false, at = clock() } end -- 調べた知らせが先に届いても、待つ
 end)
 Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
