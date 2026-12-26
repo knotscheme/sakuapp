@@ -195,18 +195,23 @@ RELAX = dict(Thumb=(0, 0, 8, 10, 0), Index=(-3, 8, 14, 7), Middle=(0, 14, 18, 10
 FLAT = {n: (0,)*(5 if n == 'Thumb' else 4) for n in ('Thumb',)+FN}
 
 
-def head(V):
+def head(V, F):
     """頭を設定画に合わせる：前後を詰め、顎の角を上げて細くし、顎の線をはっきりさせる"""
     ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); V = V.copy(); x, y, z = V.T; k = ss(z, 750, 782)
     y2 = -15+(y+15)*(1-.13*k); s = np.sign(x); ax = np.abs(x); f = ss(-y2, 14, 24)      # 耳より前
     zj = np.interp(y2, [-72, -58, -40, -28, -18], [768, 770, 775, 780, 786]); d = zj-z      # 今の顎の線からの深さ
     raise_ = np.interp(y2, [-70, -55, -38, -24], [9., 12, 16.5, 14])*f*ss(z, 752, 774)*(1-ss(z, 786, 842)); nar = .11*f*ss(z, 758, 776)*(1-ss(z, 786, 824))
     under = 4.2*f*ss(d, 0, 7)*(1-ss(d, 12, 30))*ss(ax, 8, 22); V[:, 0] = s*np.maximum(ax*(1-nar)-under, 0); V[:, 1] = y2; V[:, 2] = z+raise_
-    w = (ss(ax, 37.6, 40.5)*ss(z, 794, 800)*(1-ss(z, 846, 852))*ss(y2, -30, -26)*(1-ss(y2, 2, 6)))[:, None]; c = A([39., -19., 819.]); q = np.c_[ax, V[:, 1], V[:, 2]]; q = q+w*((q-c)*(A([1.12, 1.36, 1.20])-1)); q = q+w*A([0, 3., 11.]); on = w[:, 0] > 0; V[on] = np.c_[s*q[:, 0], q[:, 1:]][on]; V[:, 1] -= 9.5*k; return V      # 耳。頭は首より前に出る
+    # 耳：外へ出た所を種にして、奥のくぼみまで網目づたいに広げ、耳ごと一つの塊として動かす（中が裂けない）
+    n = len(ax); w = ((ax > 40.3) & (z > 794) & (z < 848) & (y > -34) & (y < 6)).astype(float); q4 = F[(np.abs(V[F].mean(1)-[0, -15, 820]) < [70, 45, 50]).all(1)]; E = np.concatenate([q4[:, [i, (i+1) % 4]] for i in range(4)]); E = np.r_[E, E[:, ::-1]]
+    for _ in range(3): m = w.copy(); np.maximum.at(m, E[:, 0], w[E[:, 1]]); w = m
+    cnt = np.maximum(np.bincount(E[:, 0], minlength=n), 1); core = w > .5
+    for _ in range(22): w = np.where(core, 1, np.maximum(w, 0)*.35+.65*np.bincount(E[:, 0], w[E[:, 1]], n)/cnt)
+    c = A([39., -17., 819.]); q = (np.c_[ax, y2, z]-c)*A([1.10, 1.30, 1.18])+c+A([0, 2., 11.]); q = np.c_[s*q[:, 0], q[:, 1:]]; V = V*(1-w[:, None])+q*w[:, None]; V[:, 1] -= 9.5*k; return V      # 頭は首より前に出る
 
 
 def rig():
-    V, F, uv, UV, W0, n0, jf = fit(); V = head(V); W = weights(V, W0, n0, F); return V, F, uv, UV, W, Hand5(jf)
+    V, F, uv, UV, W0, n0, jf = fit(); V = head(V, F); W = weights(V, W0, n0, F); return V, F, uv, UV, W, Hand5(jf)
 
 
 class Skin:
