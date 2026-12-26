@@ -25,7 +25,7 @@ end
 local anyMeta = {}
 local function enum(p: string): any return setmetatable({ _n = p }, { __index = function(t, k) local v = k == "Value" and 200 or k == "Name" and p or enum(p .. "." .. k); rawset(t, k, v); return v end, __tostring = function() return p end }) end
 local Enum = enum("Enum")
-for i, n in { "One", "Two", "Three" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
+for i, n in { "One", "Two", "Three", "Four" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
 local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "FocusLost", "Focused", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent", "TeleportInitFailed", "MouseEnter", "MouseLeave" }
@@ -399,7 +399,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
 	tick(16)
 	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
-	key("Q"); ok("出発の画面が出る", Hud.choosing()); key(won and "Three" or "Four"); ok("やめられる", not Hud.choosing() and #trips == 0)
+	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Four"); ok("やめられる", not Hud.choosing() and #trips == 0)
 	-- 待ち合わせ：もう一人が加わり、二人で出る
 	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
@@ -407,7 +407,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local Meet, Talk, Trade, Opt = env.require(clientDir.Meet), env.require(clientDir.Talk), env.require(clientDir.Trade), env.require(clientDir.Option)
 	local function room() local q = Meet.rooms()[1]; if not q then return "" end; local t = {}; for i, id in q.list do t[i] = id .. (q.ok[i] and "o" or "") end; return table.concat(t, ",") end
 	local function from2(...) Act.OnServerEvent.fire(p2, ...); tick(0.3) end
-	key("Q"); key("Two"); tick(0.4); ok("部屋を作ると、部屋の画面が開く", room() == "11" and Hud.meet == true)
+	key("Q"); key("One"); key("Two"); tick(0.4); ok("部屋を作ると、部屋の画面が開く", room() == "11" and Hud.meet == true)
 	from2("gate", "join", 1); ok("遠い人は入れない", room() == "11")
 	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
 	from2("gate", "join", 1); ok("近くの人は入れる", room() == "11,22")
@@ -448,7 +448,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		memo_.u11 = nil; player:SetAttribute("Going", nil); tick(1); key("Q"); key("One"); tick(3); ok("終わった狩りへは、戻さない", #trips == 1 and not player:GetAttribute("Back") and not player:GetAttribute("Going"))
 	end
 	trips = {}; for _, q in { player, p2 } do q:SetAttribute("Going", nil) end; tick(1)
-	key("Q"); ok("もう一度選べる", Hud.choosing()); if won then key("One") end; key("Three"); key("One"); tick(3); ok("選んだ難しさが届く", trips[1] and trips[1].data.level == 3)
+	key("Q"); ok("もう一度選べる", Hud.choosing()); key("Three"); key("One"); tick(3); ok("選んだ難しさが届く", trips[1] and trips[1].data.level == 3)
 	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
 	Act.OnServerEvent.fire(player, "gate", "solo"); tick(3); ok("二重に出発しない", #trips == 1)
 	game:GetService("TeleportService").TeleportInitFailed.fire(player, "Flooded", "x", 7, { ShouldReserveServer = true, data = trips[1].data }); tick(4); ok("途中で失敗しても、送り直す", #trips == 2)
@@ -576,7 +576,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			for _ = 1, 8 do key("Q") end
 			go(0, -6, 1); go(0, -20.5, 0.6); tick(0.2); k = #menus; key("Q")
 			local l = menus[#menus] or {}
-			ok("行き先 " .. n, #menus > k and #l == (n == 0 and 3 or math.min(n + 1, 3) + 1), (l[1] or {})[1])
+			ok("行き先 " .. n, #menus > k and #l == (n == 0 and 4 or math.min(n + 1, 3) + 1), (l[1] or {})[1])
 			Hud.menu(nil); tick(0.4)
 		end
 		go(0, -6, 1); go(-5, -4.8, 0.3); go(V_.npc.rokurota[1] + 1.4, V_.npc.rokurota[2] + 0.6, 0.6); tick(0.3)
@@ -604,7 +604,7 @@ while T < start + LIMIT do
 	local ph = State:GetAttribute("Phase")
 	local ch = player.Character
 	local r, h = ch and ch:FindFirstChild("HumanoidRootPart"), ch and ch:FindFirstChildOfClass("Humanoid")
-	if r then
+	if r and State:GetAttribute("Plan") then
 		if ph ~= seen[#seen] then table.insert(seen, ph); if ph == "fight" and not fight then fight = T end; if (ph == "win" or ph == "lose") and not finish then finish = T end end
 		-- ボット
 		local plan = serde.decode("json", State:GetAttribute("Plan"))
