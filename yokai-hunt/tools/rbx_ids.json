@@ -75,6 +75,22 @@
 "h": "ea19a5b822e79e4a",
 "id": 105460045135332
 },
+"chiyo.glb": {
+"h": "3ec975bb89a2a1f5",
+"id": 120028291685819
+},
+"chiyo_color.jpg": {
+"h": "62de64b06f576152",
+"id": 136110349080086
+},
+"chiyo_normal.png": {
+"h": "205d57815595cd87",
+"id": 113669188137695
+},
+"chiyo_rough.png": {
+"h": "b6b7a24aff369218",
+"id": 137609228006814
+},
 "datara.glb": {
 "h": "fd948c9b95a34798",
 "id": 96715060391214
@@ -194,6 +210,22 @@
 "gama_rough.png": {
 "h": "71128b7e563ac3ca",
 "id": 77450796518977
+},
+"gensai.glb": {
+"h": "4a7eb17584d0e157",
+"id": 130220152021879
+},
+"gensai_color.jpg": {
+"h": "43c5456d66c7a4ec",
+"id": 132387763592222
+},
+"gensai_normal.png": {
+"h": "eaaa157b3a394325",
+"id": 101152905431841
+},
+"gensai_rough.png": {
+"h": "35a41ae78be9b409",
+"id": 75796925562707
 },
 "ground_color.jpg": {
 "h": "4b02bcf115f07dc0",
@@ -347,6 +379,22 @@
 "h": "a0dca0fd2956cc7c",
 "id": 122988204741409
 },
+"itono.glb": {
+"h": "233a570b8a066bc3",
+"id": 97863461059665
+},
+"itono_color.jpg": {
+"h": "de989222d7fb6db0",
+"id": 133640692523273
+},
+"itono_normal.png": {
+"h": "6f5278081f6265c4",
+"id": 81469915472359
+},
+"itono_rough.png": {
+"h": "80fc753d681447a1",
+"id": 95110577658168
+},
 "iwa_color.jpg": {
 "h": "8d10bae531b50827",
 "id": 134565405573512
@@ -475,6 +523,22 @@
 "h": "ce932dc44228974d",
 "id": 80262660435103
 },
+"kotaro.glb": {
+"h": "308b3b9ff98c12de",
+"id": 102090943771649
+},
+"kotaro_color.jpg": {
+"h": "7b5aeebace034dcc",
+"id": 99402741949467
+},
+"kotaro_normal.png": {
+"h": "37668767287c9a90",
+"id": 116400568597882
+},
+"kotaro_rough.png": {
+"h": "da9c9d00fa2313bb",
+"id": 109212801987678
+},
 "leaves_color.png": {
 "h": "ada6ef78b91d4efd",
 "id": 124536345106471
@@ -518,6 +582,22 @@
 "mono_rough.png": {
 "h": "088b63a36876bb59",
 "id": 132799614133502
+},
+"okinu.glb": {
+"h": "1dc5f846b60c5d4b",
+"id": 123571284105653
+},
+"okinu_color.jpg": {
+"h": "0a8ef5383e9d981f",
+"id": 134992124546187
+},
+"okinu_normal.png": {
+"h": "0825895ca8df2b6a",
+"id": 118623330356595
+},
+"okinu_rough.png": {
+"h": "2da58160d9d3eadd",
+"id": 122881231641760
 },
 "oni.glb": {
 "h": "44bdd212d173021c",
@@ -678,6 +758,22 @@
 "shima_rough.png": {
 "h": "a49971d4356aaf4f",
 "id": 86259667549860
+},
+"shiro.glb": {
+"h": "43b09db37ea6284d",
+"id": 131046753926953
+},
+"shiro_color.jpg": {
+"h": "7d73dd26011d41fb",
+"id": 118059455154581
+},
+"shiro_normal.png": {
+"h": "a2a39efb6d78a232",
+"id": 79484637379025
+},
+"shiro_rough.png": {
+"h": "9586f8e70b219c13",
+"id": 112874261632747
 },
 "shoji_color.jpg": {
 "h": "928c652fcee41872",
@@ -1246,6 +1342,22 @@
 "sugi_rough.png": {
 "h": "0e158629c4852ec4",
 "id": 94775529201238
+},
+"sumi.glb": {
+"h": "27d73a6dc2da87a5",
+"id": 102098617922717
+},
+"sumi_color.jpg": {
+"h": "5fb9947e12d10d1b",
+"id": 112548654238624
+},
+"sumi_normal.png": {
+"h": "90a0f3bd7182bfb5",
+"id": 136258660730565
+},
+"sumi_rough.png": {
+"h": "f40a3f50a5e9d871",
+"id": 111679919253139
 },
 "sutra_color.jpg": {
 "h": "f428e8f483902cff",
@@ -1916,32 +2028,32 @@
 "id": 99287531237381
 },
 "ui/type_m1.png": {
-"h": "eba03de7f0feed41",
-"id": 101780659199343
+"h": "51f876caeb97eb7c",
+"id": 127245619959537
 },
 "ui/type_m2.png": {
-"h": "f1a48f501679b38b",
-"id": 132225742428511
+"h": "4ccb0e5767f1e6d2",
+"id": 88361573794288
 },
 "ui/type_m3.png": {
-"h": "e259bc5f7b3edea2",
-"id": 115328654786107
+"h": "22598bb893fd85e2",
+"id": 85714500810246
 },
 "ui/type_p0.png": {
 "h": "72d3c472112ca7eb",
 "id": 119817474543787
 },
 "ui/type_p1.png": {
-"h": "ee0c4b372c826e5d",
-"id": 91054038267863
+"h": "c73890a4fa8cbda8",
+"id": 103391957438936
 },
 "ui/type_p2.png": {
-"h": "3cdd49d74e1b0e4f",
-"id": 116138728775095
+"h": "12e91b465a778f0d",
+"id": 77631682916686
 },
 "ui/type_p3.png": {
-"h": "36e7bb8f80844606",
-"id": 99374424478097
+"h": "808aeb0a64cf0cbe",
+"id": 94036635984659
 },
 "ui/type_q0.png": {
 "h": "5a5b70fed1e65ad5",
@@ -2004,8 +2116,8 @@
 "id": 79350454891429
 },
 "village.glb": {
-"h": "87410aec1b654caa",
-"id": 91332431255444
+"h": "48e46e32eeb46043",
+"id": 100728817074339
 },
 "wing_color.jpg": {
 "h": "1e361c0aeb9434a9",
@@ -2042,5 +2154,21 @@
 "zabu_rough.png": {
 "h": "31c76904b3aa241a",
 "id": 131084281519625
+},
+"zenimaru.glb": {
+"h": "c8721bdffb9cb51d",
+"id": 102236465490499
+},
+"zenimaru_color.jpg": {
+"h": "86f0d2545c4ad01c",
+"id": 107914996254817
+},
+"zenimaru_normal.png": {
+"h": "a000234a6722dc21",
+"id": 107633887707412
+},
+"zenimaru_rough.png": {
+"h": "6c0b25306dbc9f3a",
+"id": 103399957719710
 }
 }

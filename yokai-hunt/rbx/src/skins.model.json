@@ -57,6 +57,15 @@
    }
   },
   {
+   "name": "chiyo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://136110349080086",
+    "NormalMap": "rbxassetid://113669188137695",
+    "RoughnessMap": "rbxassetid://137609228006814"
+   }
+  },
+  {
    "name": "datara",
    "className": "SurfaceAppearance",
    "properties": {
@@ -128,6 +137,15 @@
     "ColorMap": "rbxassetid://88386551487333",
     "NormalMap": "rbxassetid://97633137141763",
     "RoughnessMap": "rbxassetid://77450796518977"
+   }
+  },
+  {
+   "name": "gensai",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132387763592222",
+    "NormalMap": "rbxassetid://101152905431841",
+    "RoughnessMap": "rbxassetid://75796925562707"
    }
   },
   {
@@ -238,6 +256,15 @@
    }
   },
   {
+   "name": "itono",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133640692523273",
+    "NormalMap": "rbxassetid://81469915472359",
+    "RoughnessMap": "rbxassetid://95110577658168"
+   }
+  },
+  {
    "name": "iwa",
    "className": "SurfaceAppearance",
    "properties": {
@@ -319,6 +346,15 @@
    }
   },
   {
+   "name": "kotaro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99402741949467",
+    "NormalMap": "rbxassetid://116400568597882",
+    "RoughnessMap": "rbxassetid://109212801987678"
+   }
+  },
+  {
    "name": "leaves",
    "className": "SurfaceAppearance",
    "properties": {
@@ -344,6 +380,15 @@
     "ColorMap": "rbxassetid://121386141328044",
     "NormalMap": "rbxassetid://119651201483502",
     "RoughnessMap": "rbxassetid://132799614133502"
+   }
+  },
+  {
+   "name": "okinu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://134992124546187",
+    "NormalMap": "rbxassetid://118623330356595",
+    "RoughnessMap": "rbxassetid://122881231641760"
    }
   },
   {
@@ -454,6 +499,15 @@
    }
   },
   {
+   "name": "shiro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118059455154581",
+    "NormalMap": "rbxassetid://79484637379025",
+    "RoughnessMap": "rbxassetid://112874261632747"
+   }
+  },
+  {
    "name": "shoji",
    "className": "SurfaceAppearance",
    "properties": {
@@ -487,6 +541,15 @@
     "ColorMap": "rbxassetid://87566268268521",
     "NormalMap": "rbxassetid://87370245649997",
     "RoughnessMap": "rbxassetid://94775529201238"
+   }
+  },
+  {
+   "name": "sumi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112548654238624",
+    "NormalMap": "rbxassetid://136258660730565",
+    "RoughnessMap": "rbxassetid://111679919253139"
    }
   },
   {
@@ -677,6 +740,15 @@
     "ColorMap": "rbxassetid://79861055991899",
     "NormalMap": "rbxassetid://127097177209879",
     "RoughnessMap": "rbxassetid://131084281519625"
+   }
+  },
+  {
+   "name": "zenimaru",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://107914996254817",
+    "NormalMap": "rbxassetid://107633887707412",
+    "RoughnessMap": "rbxassetid://103399957719710"
    }
   }
  ]

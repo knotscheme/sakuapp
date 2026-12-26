@@ -691,21 +691,21 @@
    "name": "type_m1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://101780659199343"
+    "Texture": "rbxassetid://127245619959537"
    }
   },
   {
    "name": "type_m2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://132225742428511"
+    "Texture": "rbxassetid://88361573794288"
    }
   },
   {
    "name": "type_m3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://115328654786107"
+    "Texture": "rbxassetid://85714500810246"
    }
   },
   {
@@ -719,21 +719,21 @@
    "name": "type_p1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://91054038267863"
+    "Texture": "rbxassetid://103391957438936"
    }
   },
   {
    "name": "type_p2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://116138728775095"
+    "Texture": "rbxassetid://77631682916686"
    }
   },
   {
    "name": "type_p3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://99374424478097"
+    "Texture": "rbxassetid://94036635984659"
    }
   },
   {
