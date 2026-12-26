@@ -86,7 +86,7 @@ if TOWN then
 	for _, k in Y.order do cache.Movie.play(k, cache.Book.stage()) run(5) say("映像", k, cache.Movie.on) cache.Movie.skip() end
 	me:SetAttribute("Seen", "gaki") cache.Book.open(true) run(0.5) cache.Book.open(false)
 	local swN = 0 for _, q in RS.Models.Swords:GetChildren() do swN += 1 if not q:FindFirstChildOfClass("SurfaceAppearance") then bad("質感が無い " .. q.Name) end end say("刀の部品", swN)
-	me:SetAttribute("Mat", '{"kami":40,"tama":60,"ke":9,"kama":4}') me:SetAttribute("Loaded", true) cache.Gear.open("forge") run(0.5) for i = 1, 6 do cache.Gear.pick(i) run(0.1) end cache.Gear.forged("tsujikaze", 0) run(3.5) cache.Gear.key() cache.Gear.open(nil) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil)
+	me:SetAttribute("Mat", '{"kami":40,"tama":60,"ke":9,"kama":4}') me:SetAttribute("Loaded", true) cache.Gear.open("forge") run(0.5) for i = 1, 10 do cache.Gear.pick(i) run(0.1) end cache.Gear.forged("tsujikaze", 0) run(3.5) cache.Gear.key() cache.Gear.open(nil) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil)
 	for _, k in require(RS.Shared.Forge).swordOrder do me:SetAttribute("Blade", k) run(0.4) end me:SetAttribute("Blade", "mumei")
 	cache.Hud.menu(nil) cache.Gear.open(nil) run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
 end
