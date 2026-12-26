@@ -247,7 +247,7 @@ def body():
 def build_feet():
     """足の形はナナシと同じ。足袋は白、鼻緒は黒、紐は茶"""
     for p in borrow(lambda N: N.build_feet):
-        if p['name'] == 'tabi': p['dec'] = 950
+        if p['name'] in ('tabi', 'tabi_R'): p['dec'] = 950
         if p['name'] == 'hanao': p.update(mat='black', share='black')
         PARTS.append(p)
 
