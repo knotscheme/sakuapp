@@ -51,7 +51,7 @@ function Replay.play(film: { number }, done: () -> ())
 	local ch, i = film[1], 1
 	local back: { () -> () } = {}
 	local function stop()
-		for _, f in back do f() end
+		for _, f in back do local ok, e = pcall(f); if not ok then warn(e) end end -- 何があっても、里へ戻す
 		Replay.on = false
 		gui.Enabled = false
 		done()
@@ -89,7 +89,7 @@ function Replay.play(film: { number }, done: () -> ())
 		local ok, set = pcall(build, ch)
 		local gone: { any } = {}
 		table.insert(back, function()
-			for _, g in gone do g[1].Parent = g[2] end
+			for _, g in gone do pcall(function() g[1].Parent = g[2] end) end -- その間に消えた火の粉などは、戻せなくてよい
 			if ok then set:Destroy() end
 			Stage.use(1)
 			if map then map.Parent = workspace end
