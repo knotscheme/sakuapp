@@ -44,7 +44,7 @@ q = skin_part(); hi = dict(q); simplify(q, DEC['skin']); k = cKDTree(np.c_[hi['U
 
 def pack(ps, W):
     keys = {}
-    for p in ps: k = p.get('share') or p['name'].replace('_R', '') if p.get('right') else p.get('share') or p['name']; p['key'] = k; keys.setdefault(k, p['wh'])
+    for p in ps: k = p.get('share') or p['name'].replace('_R', '') if p.get('right') else p.get('share') or p['name']; k = 'himo_t' if p['name'].startswith('himo_t') else k; p['key'] = k; keys.setdefault(k, p['wh'])
     ks = sorted(keys, key=lambda k: -keys[k][1])
     def tr(s):
         x = y = h = 0; at = {}
@@ -98,7 +98,7 @@ def like(c, mt, wrap=0):
     hs = cv2.cvtColor(np.clip(c, 0, 255).astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); H, S, V = hs.T; red = ((H < 8) | (H > 168)) & (S > 95); skin = (H < 16) & (S > 62) & (V > 118) & ~red
     if mt == 'cloth': return (V > 84) & (S < 105) & ~red & ~skin
     if mt == 'red': return red & (V > 35)
-    if wrap: return (V < 112) & ~red & ~((H < 20) & (S > 62) & (V > (74 if wrap == 2 else 130)))
+    if wrap: return (V < 112) & ~red & ~((H < 20) & (S > 62) & (V > (52 if wrap == 2 else 130)))
     if mt == 'dark': return (V < 116) & ~red & ~skin & ~((S > 62) & (V > 70) & (H < 30))
     return np.ones(len(c), bool)
 def project(p):
@@ -122,13 +122,14 @@ def tile(k, mt, w, h, p):
     if mt == 'black': return f((56, 76, 94))*(1+.25*np.sin(u*2*np.pi)+.15*np.sin(v*40+u*6)+.08*noise(h, w, 1))[..., None], .85, 0, None
     if mt == 'hair': q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.5; hi = np.exp(-((v-.30)/.13)**2)*.7+np.exp(-((v-.70)/.10)**2)*.3; g = np.clip((27+12*q+hi*(17+13*np.clip(q, -.5, 2)))*(1-.35*np.clip(v-.75, 0, 1)*2), 9, 110); return np.stack([g*.98, g*.98, g*1.0], -1), .52, 0, q*.5
     if mt == 'rope': g = np.abs(np.cos(3*u*np.pi)); fib = noise(h, w, .8, 7); return f((62, 88, 108))*(.36+.74*g**.7+.09*fib)[..., None], .8, 0, fib*.35+g
+    if p['name'].startswith('himo_t'): return f((40, 50, 60))*(1+.2*noise(h, w, .8, 3))[..., None], .9, 0, None
     if mt == 'cord': fib = np.sin((u*2+v*9)*2*np.pi)*.5+.4*noise(h, w, .8, 3); return f((47, 62, 76))*(1+.22*fib)[..., None], .85, 0, fib*.5
     if mt == 'tassel': fib = noise(h, w, .8, 30)*.6+noise(h, w, 2, 40)*.4; return f((58, 82, 102))*(1.06-.3*v+.17*fib)[..., None], .8, 0, fib
     if mt == 'zori': st = np.sin(u*2*np.pi*46)*.4+.4*np.sin(v*30)+.3*noise(h, w, 1.2); return f((52, 68, 84))*(1+.2*st)[..., None], .9, 0, st
     raise KeyError(mt)
 SK = cv2.imread(f'{ROOT}/art/base/skin.png').astype(np.float32)
 def skin(p):
-    on, pos, nor, ou = paint(p); X, Y, Z = np.abs(pos[:, 0]), pos[:, 1], pos[:, 2]; s = cv2.bilateralFilter(cv2.resize(SK, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC), 7, 14, 4); c = np.stack([ndi.map_coordinates(s[..., i], [(1-ou[:, 1])*1536-.5, ou[:, 0]*1536-.5], order=1, mode='nearest') for i in range(3)], 1); m = A([150, 178, 214.]); c = A([122, 148, 178.])*(c/m)
+    on, pos, nor, ou = paint(p); X, Y, Z = np.abs(pos[:, 0]), pos[:, 1], pos[:, 2]; s = cv2.bilateralFilter(cv2.resize(SK, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC), 7, 14, 4); c = np.stack([ndi.map_coordinates(s[..., i], [(1-ou[:, 1])*1536-.5, ou[:, 0]*1536-.5], order=1, mode='nearest') for i in range(3)], 1); m = A([150, 178, 214.]); c = A([126, 148, 173.])*(c/m)
     j = M._joints(); q = pos*np.sign(pos[:, :1])**A([1, 0, 0]) if False else np.c_[X, Y, Z]      # 指の関節：赤みと横じわ
     for n, (pt, ax_) in j.items():
         d = q-pt; r = np.linalg.norm(d, axis=1); t = d @ ax_; k = np.exp(-(r/7.5)**2); c *= 1+A([-.13, -.09, .02])*k[:, None]; c *= 1-(.20*np.exp(-(r/6.5)**2)*np.clip(np.cos(t*2.4), 0, 1)**6)[:, None]
