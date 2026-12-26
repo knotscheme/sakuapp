@@ -10,6 +10,7 @@ NPC = dict(tomori=dict(CX=378, SY=265, BX=388, H=1.56/1017, tris=11000, rough=.8
            ryonen=dict(CX=434, SY=230, BX=356, H=1.68/1040, tris=12000, rough=.84, face=(886, 1040, -73, 55, 52), eye=(22, 960), nose=(934, -79, 8), mouth=911, eyew=15),
            otaki=dict(CX=398, SY=240, BX=389, H=1.52/1038, tris=12000, rough=.86, face=(875, 1038, -72, 58, 62), eye=(24, 954), nose=(920, -80, 8), mouth=901, eyew=16),
            sayo=dict(CX=399, SY=225, BX=402, H=1.16/990, tris=13000, rough=.86, face=(799, 984, -76, 66, 60), eye=(27, 875), nose=(843, -82, 7), mouth=821, eyew=17))
+from npc5_shape import NPC5, fit
 from npc4_shape import NPC4, EAR, ARM, hair4, body4, extra_arm
 NPC.update(NPC4)
 T_ = A([0, .04, .12, .2, .3, .4, .5, .65, .8, .92, 1.]); HW = A([.14, .40, .62, .73, .81, .87, .94, 1., .92, .66, .2]); FR = A([24, 11, 4, 3, 4, 5, 3, 3, 14, 38, 66]); BK = A([-78, -62, -48, -36, -22, -10, 0, 0, -9, -34, -62])
@@ -51,7 +52,7 @@ def head(n, d, trim):
 
 def hair(n, d, trim):
     """髪は顔と別の部品にする（絵の肌色と髪の色が混ざらないように）"""
-    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+62, z1+12), 1.7); E, L = s.ell, s.loft
+    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+(84 if n in ('sumi', 'kotaro', 'zenimaru') else 62), z1+(44 if n in ('sumi', 'kotaro', 'zenimaru') else 24 if n in ('chiyo', 'gensai') else 12)), 1.7); E, L = s.ell, s.loft
     if n == 'otaki':
         shell(s, lambda: L([(0, 22, 905, 50, 44), (0, 14, 940, 65, 60), (0, 4, 980, 69, 74), (0, 0, 1012, 58, 68), (0, 4, 1034, 28, 36)], 6, fold=2.2, nf=15, seed=3), lambda x, y, z: np.maximum((-y-8)-np.maximum(z-958, 0)*1.7+np.maximum(np.abs(x)-52, 0)*-1.2, 904-z))
         E((0, 78, 946), (33, 28, 34), 5, mir=False); s.path([(26*np.cos(t), 98, 946+24*np.sin(t)) for t in np.linspace(0, 5.7, 16)], 6, 4)      # 髷
@@ -61,6 +62,7 @@ def hair(n, d, trim):
         for sg in (1, -1): s.path([(sg*56, -46, 905), (sg*66, -34, 860), (sg*72, -14, 800), (sg*72, 6, 748)], (12, 15, 14, 5), 12)      # 頬にかかる髪
         E((0, 96, 898), (11, 8, 9), 3, mir=False); s.path([(4, 99, 898), (26, 100, 878), (20, 102, 858), (4, 100, 890)], 3.4, 2, mir=True); s.path([(3, 100, 894), (18, 106, 826)], (3.6, 3), 2, mir=True)      # 結い紐
     if n in NPC4: hair4(n, s, shell)
+    if n in NPC5: s = fit(s, n, d, True)
     return trim(s, n, d, ('front', 'side'), 3.)
 
 
@@ -72,7 +74,7 @@ def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
         s.loft([(sg*cx, cy, z, rx, r) for (z, cx, rx), (cy, r) in zip(sleeve, ry)], 4, mir=False, p=2.5, fold=fold, nf=6, seed=4)
         z_, (cx_, _), (cy_, r_) = sleeve[-1][0], sleeve[-1][1:], ry[-1]; s.ell((sg*(cx_-4), cy_, z_-6), (sleeve[-1][2]+16, r_+4, 30), 10, R=rot('y', sg*32), mir=False); s.ell((sg*(cx_-34), cy_, z_+18), (34, r_*.8, 22), 12, R=rot('y', sg*24), mir=False)      # 肩の丸み
         if cuff: s.loft([(sg*cuff[0], cuff[1], z, r*cuff[2]/46, r) for z, r in ((622, 45), (634, 51), (662, 52), (676, 45))], 5, mir=False, p=2.4, fold=3)
-        a, b = wrist; p([a, b, (X, Y, Z+8)], (24 if n == 'rokurota' else 16, 20 if n == 'rokurota' else 13, 15 if n == 'rokurota' else 11.5), 7); w = 1.18 if n == 'rokurota' else bw; X_ = lambda dz: X+sl*dz
+        a, b = wrist; p([a, b, (X, Y, Z+8)], (24 if n == 'rokurota' else 21 if n in NPC5 else 16, 20 if n == 'rokurota' else 15 if n in NPC5 else 13, 15 if n == 'rokurota' else 11.5), 7); w = 1.18 if n == 'rokurota' else bw; X_ = lambda dz: X+sl*dz
         p([(X, Y, Z), (X_(24)+3, Y-6, Z-24), (X_(36)+3, Y-9, Z-36)], (15*w, 18*w, 17*w), 7)
         for i, (y, l) in enumerate(((-17, 4), (-6, 0), (6, 3), (17, 11))): p([(X_(34)+4, Y+y*.7*w-6, Z-34), (X_(58)+6, Y+y*w-8, Z-58+l*.4), (X_(77)-1, Y+y*w-11, Z-77+l), (X_(91)-9, Y+y*w-13, Z-91+l)], (9*w, 7.4*w, 6.2*w, 4.6*w), 3)
         p([(X-9, Y-12, Z-10), (X_(20)-20, Y-22, Z-34), (X_(30)-24, Y-26, Z-56)], (10*w, 7.6*w, 5.4*w), 4)
@@ -145,7 +147,7 @@ def body(n):
 
 def build(n, d):
     from mob_shape import trim
-    o = [('Body', trim(body(n), n, d, ('front', 'side'), 3.), .44), ('Head', head(n, d, trim), .26)]
+    o = [('Body', trim(fit(body(n), n, d) if n in NPC5 else body(n), n, d, ('front', 'side'), 5. if n in NPC5 else 3.), .44), ('Head', head(n, d, trim), .26)]
     if n in ('otaki', 'sayo', *NPC4): o.append(('Hair', hair(n, d, trim), .16))
     if n in NPC4: o += arms(n, d, trim, *ARM[n])
     if n == 'tomori': o += arms(n, d, trim, [(428, 156, 14), (470, 158, 34), (520, 182, 64), (556, 186, 62), (640, 158, 48), (700, 138, 41), (760, 114, 36), (812, 86, 24)], [(212, 6, 600), (226, -8, 540)], (229, -14, 512), [(18, 22), (16, 36), (12, 46), (10, 47), (12, 48), (14, 50), (15, 48), (16, 32)], 5)

@@ -193,6 +193,15 @@
    }
   },
   {
+   "name": "ibuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121360944998291",
+    "NormalMap": "rbxassetid://115360488044313",
+    "RoughnessMap": "rbxassetid://103328251652031"
+   }
+  },
+  {
    "name": "ido",
    "className": "SurfaceAppearance",
    "properties": {
@@ -329,6 +338,15 @@
    }
   },
   {
+   "name": "mono",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121386141328044",
+    "NormalMap": "rbxassetid://119651201483502",
+    "RoughnessMap": "rbxassetid://132799614133502"
+   }
+  },
+  {
    "name": "oni",
    "className": "SurfaceAppearance",
    "properties": {
@@ -424,6 +442,15 @@
     "NormalMap": "rbxassetid://129995087432586",
     "RoughnessMap": "rbxassetid://102865078900290",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "shima",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125690328536236",
+    "NormalMap": "rbxassetid://102187543205690",
+    "RoughnessMap": "rbxassetid://86259667549860"
    }
   },
   {
@@ -604,6 +631,15 @@
     "ColorMap": "rbxassetid://121332509554252",
     "NormalMap": "rbxassetid://117086679087077",
     "RoughnessMap": "rbxassetid://104704210768178"
+   }
+  },
+  {
+   "name": "tsuzuri",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123278535511245",
+    "NormalMap": "rbxassetid://83924792685200",
+    "RoughnessMap": "rbxassetid://126312803659306"
    }
   },
   {

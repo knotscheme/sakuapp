@@ -60,22 +60,80 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	puff(Fx.spot(at(V.forge[1] - 0.4, V.forge[2], 4.3)), 3, 9, Color3.fromRGB(120, 122, 124), 0.72, 7, 3)
 	for i = 0, 6 do puff(Fx.spot(at(i % 2 * 9 - 4.5, -20 + i * 8, 0.5)), 0.7, 17, Color3.fromRGB(168, 180, 180), 0.92, 13, 0.6) end -- 低く流れる霧
 	for _, x in { -1.8, 0, 1.8 } do puff(Fx.spot(at(x, V.gate[2] - 5, 1.2)), 4, 12, Color3.fromRGB(88, 96, 100), 0.45, 6, 0.8) end -- 門の外は、濃い霧
-	Fx.sound("forest", nil, 0.22, 1, true)
+	Fx.sound("forest", nil, 0.18, 1, true)
+	-- 篝火・釜の湯気・遠い稽古の音
+	local torch: { any } = {}
+	for i, f in V.fires do
+		local p = Fx.spot(at(f[1], f[2], f[3]))
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Rate, e.Lifetime, e.Speed, e.EmissionDirection = "rbxasset://textures/particles/fire_main.dds", 26, NumberRange.new(0.35, 0.75), NumberRange.new(2.2, 4.2), Enum.NormalId.Top
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(0.35, 1.3), NumberSequenceKeypoint.new(1, 0.2) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.3, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		e.Color, e.LightEmission, e.LightInfluence, e.SpreadAngle, e.Rotation, e.RotSpeed = ColorSequence.new(Color3.fromRGB(255, 196, 120), Color3.fromRGB(236, 84, 28)), 0.8, 0, Vector2.new(12, 12), NumberRange.new(-25, 25), NumberRange.new(-40, 40)
+		e.Parent = p
+		local s = Instance.new("ParticleEmitter") -- 舞い上がる火の粉
+		s.Texture, s.Rate, s.Lifetime, s.Speed, s.EmissionDirection = "rbxasset://textures/particles/sparkles_main.dds", 3, NumberRange.new(1.2, 2.6), NumberRange.new(3, 6), Enum.NormalId.Top
+		s.Size, s.Transparency = NumberSequence.new(0.12, 0.03), NumberSequence.new(0.1, 1)
+		s.Color, s.LightEmission, s.LightInfluence, s.SpreadAngle, s.Drag, s.Acceleration = ColorSequence.new(Color3.fromRGB(255, 176, 90)), 1, 0, Vector2.new(24, 24), 0.8, Vector3.new(0.5, 1, 0)
+		s.Parent = p
+		local g = Instance.new("PointLight")
+		g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(255, 134, 58), 18, 1, false, p
+		local q = Fx.sound("fire", p, 0.5, 0.94 + i * 0.03, true)
+		q.RollOffMode, q.RollOffMinDistance, q.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 6, 42
+		torch[i] = g
+	end
+	for i, f in V.steam do puff(Fx.spot(at(f[1], f[2], f[3])), 5, 2.6, Color3.fromRGB(226, 222, 214), 0.72, 2.2, 1.6); if i == #V.steam then local q = Fx.sound("pot", Fx.spot(at(f[1], f[2], f[3])), 0.5, 1, true); q.RollOffMinDistance, q.RollOffMaxDistance = 4, 30 end end
+	do
+		local q = Fx.sound("fue", Fx.spot(at(9.2, 14.8, 2)), 0.42, 1, true) -- 奥の家で、誰かが笛をさらっている
+		q.RollOffMode, q.RollOffMinDistance, q.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 14, 150
+	end
+	local chime = 4
 
 	---------------------------------------------------------------- 里の人
 	local won = me:GetAttribute("Won") -- 帰ってきたばかりなら、終えた章の名
 	local function cleared(): { string } return string.split(me:GetAttribute("Cleared") or "", ",") end
 	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and Stage.of(won) or 0) end
+	-- 章を終えるごとに、露店や灯りが増える。まだの物は、置かない
+	local more: { any } = {}
+	for k = 1, #V.grow do
+		local f = (workspace:FindFirstChild("Map") :: Instance):FindFirstChild("Grow" .. k)
+		if f then more[k] = { f = f, on = true, lights = {} } end
+	end
+	local function grow()
+		for k, g in more do
+			local on = far() >= k
+			if on == g.on then continue end
+			g.on = on
+			pcall(function() g.f.Parent = on and workspace.Map or nil end)
+			for _, p in g.lights do p:Destroy() end
+			g.lights = {}
+		end
+		for k, g in more do
+			if not g.on or #g.lights > 0 then continue end
+			for _, l in V.grow[k].lights :: any do
+				local p = Fx.spot(at(l[1], l[2], l[3]))
+				local i = Instance.new("PointLight")
+				i.Color, i.Range, i.Brightness, i.Shadows, i.Parent = Color3.fromRGB(255, 162, 84), l[4], l[5], false, p
+				table.insert(g.lights, p)
+			end
+		end
+	end
+	grow()
+	me:GetAttributeChangedSignal("Cleared"):Connect(grow)
 	-- 里の人の話。いちばん先まで終えた章で変わる
 	local LINES: { [number]: { [string]: { { string } } } } = {
 		[0] = {
 		tomori = { { "燈「起きていたのね、名無し」", "燈「霧竹の森へ入った木こりが四人、まだ帰らない」", "@tomori1", "@tomori2" }, { "燈「門は開けてあるわ。支度ができたら、行きなさい」", "@tomori3" } },
 		rokurota = { { "六郎太「……刃を見せろ」", "六郎太「欠けてはいない。だが、鬼を斬るには軽い」", "六郎太「角か、鉄を持ってこい。そうしたら、打つ」" }, { "六郎太「火のそばは熱いぞ。……離れてろ」" } },
+		ibuki = { { "伊吹「よう、名無し。起きたか」", "伊吹「おれは伊吹。弓で食ってる。……食えてない日もあるけどな」", "伊吹「門の外は霧がひどい。鈴の音がしたら、足を止めろよ」" }, { "伊吹「的に三本、当てたら飯がうまい。外したら、薄い」" } },
+		tsuzuri = { { "綴「足もとに気をつけて。墨が、まだ乾いていないんです」", "綴「私は綴。寄合の話を、書き留める役です」", "綴「あなたの欄は、空けてあります。……名が、戻った時のために」" }, { "綴「書いた事だけが、残ります。だから、書かなかった事も、覚えておかないと」" } },
 		hatsu = { { "ハツ「おや。また一つ、多く作っちまった」", "ハツ「昔からの癖でね。誰の分なのか、自分でも分からないのさ」", "ハツ「団子、持っておいき。森は冷えるよ」" }, { "ハツ「霧の中じゃ、名前を呼ばれても、返事をするんじゃないよ」" } },
 		},
 		{
 		tomori = { { "燈「……おかえり」", "燈「弥助。……そう。あの人は、そういう名だったのね」", "燈「忘れていたのは、私たちの方。あなたが、思い出させてくれた」" }, { "燈「霧は、まだ晴れない。けれど、門の灯は消さずにおくわ」" } },
 		rokurota = { { "六郎太「いい音で戻ってきたな。……刃のことだ」", "六郎太「鬼の角は、しまっておけ。じきに、それで打ってやる」" }, { "六郎太「……飯は食ったか。多く炊いた。持っていけ」" } },
+		ibuki = { { "伊吹「聞いたぜ。鬼を、斬ったんじゃなくて、帰したんだって？」", "伊吹「……いいな、それ。矢じゃ、できない仕事だ」" }, { "伊吹「森の霧、少し薄くなったろ。露店も一軒、戻ってきた」" } },
+		tsuzuri = { { "綴「弥助、と書きました。……はい。確かに、人の名です」", "綴「驚いた顔をしないんですね。……いえ、独り言です」" }, { "綴「帳面の古い所に、墨で塗った跡があるんです。誰の手かは、分かりません」" } },
 		hatsu = { { "ハツ「今日はね、団子の数が、合ったんだよ」", "ハツ「余らなかった。……腹いっぱい食べたら、なんだか、泣けてきてねえ」", "ハツ「変だろう。悲しくなんか、ないのにさ」" }, { "ハツ「また、おいで。あんたの分も、ちゃんと数えて作るから」" } },
 		},
 		{ -- 二章の後：寄合で、初めて反対する者が出た
@@ -86,6 +144,14 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			rokurota = {
 				{ "六郎太「鐘を鳴らしたのは、お前か」", "六郎太「いい音だ。割れてるのに、まっすぐ届く」" },
 				{ "六郎太「天狗の羽は、しなる。使いようはある」", "六郎太「……沼の方へ行くのか。あそこは、水が冷たい」" },
+			},
+			ibuki = {
+				{ "伊吹「山の鐘が鳴って、うちの矢羽が、全部ふるえたよ」", "伊吹「反物屋が店を出してる。里に、人が戻るもんだな」" },
+				{ "伊吹「次は沼か。……泳げるか、お前」", "伊吹「おれは泳げない。だから、誘うなよ」" },
+			},
+			tsuzuri = {
+				{ "綴「反対、一。……寄合の帳面に、初めて書いた字です」", "綴「手が、少し震えました。見ますか。ほら、線が」" },
+				{ "綴「十三人目の名は、どの帳面にも、ありませんでした」", "綴「無いのではなく、消したんでしょう。……誰かが」" },
 			},
 			hatsu = {
 				{ "ハツ「寄合でね、あたし、手を挙げたんだよ。反対、って」", "ハツ「膝が笑っちまったよ。……でも、言えるもんだねえ」", "ハツ「燈さまも、怒らなかった。怒らなかったんだよ」" },
@@ -101,13 +167,21 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				{ "六郎太「飯なら、ある。……二人分、炊いた」", "六郎太「片方は、下げなくていい。そのまま、置いといてくれ」" },
 				{ "六郎太「鈴を、一つ拾ってな。……捨てられん」" },
 			},
+			ibuki = {
+				{ "伊吹「……六郎太の親父さん、今朝、笑ったんだ。口の端だけ」", "伊吹「見たの、おれだけだぜ。たぶん」" },
+				{ "伊吹「のぼりが増えただろ。祭りでもないのに、みんな、灯りを出したがる」", "伊吹「待ってる誰かに、見えるように、ってさ」" },
+			},
+			tsuzuri = {
+				{ "綴「沈んだ村の名を、帳面に戻しました。綴りは、これで合っていますか」", "綴「あなたが読めるなら、合っています」" },
+				{ "綴「妖怪が、どこから来るのか。……聞かないんですね、あなたは」", "綴「聞かれたら、答えるつもりでした。……次は、聞いてください」" },
+			},
 			hatsu = {
 				{ "ハツ「六郎太さんがね、団子を買いに来たんだよ。初めてさ」", "ハツ「二本くれ、って。……二本だよ」" },
 				{ "ハツ「夜になると、子守唄が聞こえるんだ。四つ目まで、ちゃんとね」" },
 			},
 		},
 	}
-	local NAME = { tomori = "燈", rokurota = "六郎太", hatsu = "ハツ" }
+	local NAME = { tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴" }
 	local folk: { [string]: any } = {}
 	for n, q in V.npc :: any do
 		local a, b = at(q[1], q[2], 0), at(q[3], q[4], 0)
@@ -115,6 +189,29 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local p = Puppet.new(n)
 		p:play(n == "rokurota" and "work" or "idle")
 		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (n == "rokurota" and 2.05 or 1.9) * M, 0), "") }
+	end
+	local talking: string? = nil
+	-- 伊吹は、門と的のあたりを見回る。立ち止まる所と、そこで見る方
+	local BEAT = { { -3.6, -17.4, 0, -15.5, 9 }, { -3.7, -12.6, -5.7, -13.0, 7 }, { -3.5, -8.4, 5.3, -8.3, 6 }, { 2.9, -9.4, 5.3, -8.3, 7 }, { 2.4, -14.2, 4.5, -14.75, 6 }, { 0.9, -20.2, 0, -25, 8 } }
+	folk.ibuki.beat = { i = 1, wait = 6 }
+	local function stroll(f: any, dt: number, near: boolean): number?
+		local b = f.beat
+		if near or talking == "ibuki" then if f.p.name == "walk" then f.p:play("idle", { fade = 0.35 }) end return nil end
+		local q = BEAT[b.i]
+		if b.wait > 0 then
+			b.wait -= dt
+			if f.p.name == "walk" then f.p:play("idle", { fade = 0.4 }) end
+			return Rules.yawTo(-(q[3] - q[1]), q[4] - q[2])
+		end
+		local n = BEAT[b.i % #BEAT + 1]
+		local to = at(n[1], n[2], 0) - f.pos
+		local d = to.Magnitude
+		if d < 0.06 * M then b.i = b.i % #BEAT + 1; b.wait = BEAT[b.i][5]; return nil end
+		local yw = Rules.yawTo(to.X, to.Z)
+		if math.abs(Rules.wrap(yw - f.yaw)) > 0.9 then return yw end -- 向きを変えてから、歩き出す
+		if f.p.name ~= "walk" then f.p:play("walk", { fade = 0.35 }) end
+		f.pos += to.Unit * math.min(d, 0.77 * M * dt)
+		return yw
 	end
 	-- 六郎太の槌。右手に握らせる
 	local hammer = {}
@@ -128,7 +225,6 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			table.insert(hammer, { o, CFrame.new(at(b[2], b[3], b[4])) })
 		end
 	end
-	local talking: string? = nil
 	local talk: (string) -> ()
 	-- 三章の後、一度だけ：牛鬼の角を、六郎太に渡す
 	local function horn(f: any)
@@ -206,7 +302,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
 	}
-	for n, q in V.npc :: any do table.insert(LOOK, { q[1], q[2], NAME[n] .. "と話す", function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }) end
+	for n, q in V.npc :: any do table.insert(LOOK, { q[1], q[2], NAME[n] .. "と話す", function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }); folk[n].look = LOOK[#LOOK] end
 	-- 三章の後：竈のそばの、二つの膳
 	local trays: { BasePart } = {}
 	local function tray()
@@ -352,7 +448,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		for n, f in folk do
 			local d = r and (Vector3.new(r.Position.X, f.pos.Y, r.Position.Z) - f.pos) or Vector3.new(1e4, 0, 0)
 			local far = d.Magnitude / M
-			local want = (talking == n or n ~= "rokurota" and far < 3.4) and Rules.yawTo(d.X, d.Z) or f.home
+			local way = f.beat and stroll(f, dt, far < 2.6)
+			if f.beat then f.flag.part.Position = f.pos + Vector3.new(0, 2.05 * M, 0); f.look[1], f.look[2] = -f.pos.X / M, f.pos.Z / M end
+			local want = way or (talking == n or n ~= "rokurota" and far < 3.4) and Rules.yawTo(d.X, d.Z) or f.home
 			f.yaw += Rules.wrap(want - f.yaw) * math.min(1, dt * 3.5)
 			local was = f.p.time
 			f.p:update(dt, CFrame.new(f.pos) * CFrame.Angles(0, f.yaw, 0))
@@ -374,6 +472,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			end
 		end
 		fireL.Brightness = 2.2 + 0.6 * math.noise(os.clock() * 5, 1) + 0.4 * math.noise(os.clock() * 13, 2)
+		for i, g in torch do g.Brightness = 1.1 + 0.5 * math.noise(os.clock() * 4.5, i * 7) + 0.35 * math.noise(os.clock() * 11, i * 3) end
+		chime -= dt
+		if chime < 0 then chime = 9 + math.random() * 14; Fx.sound("furin", at(6.2, -1.5, 2.3), 0.4, 0.96 + math.random() * 0.1) end
 		if not r then return end
 		-- 近くの物
 		local x, y = -r.Position.X / M, r.Position.Z / M
@@ -421,7 +522,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local on = Hud.choosing()
 			UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on
 		end
-		if air and not Replay.on then air.Density += (0.44 - air.Density) * math.min(1, dt) end
+		if air and not Replay.on then air.Density += (0.36 - air.Density) * math.min(1, dt) end
 	end)
 	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
 	After.hide = function()

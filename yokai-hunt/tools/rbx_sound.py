@@ -91,6 +91,27 @@ save('roar_datara', room(mix(3., (0, np.tanh(2.4*nm(v*e))*.8), (0, .5*nm(bp(nois
 # 鎌鼬：風の笛に、刃をこすり合わせる甲高い鳴き声
 s = 2.; t = t_(s); f = pt(t, (0, 900), (.12, 1500), (.5, 1250), (.62, 1700), (1.1, 1350), (2., 700))*(1+.05*np.sin(2*np.pi*31*t)); e = pt(t, (0, 0), (.04, 1), (.45, .7), (.58, .2), (.64, 1), (1.2, .6), (2, 0)); v, _ = voice(f, ((1500, 1.), (2900, 1.2), (4600, .7)), .8, .5, .03)
 save('roar_kamaitachi', room(.8*nm(v*e)+.5*nm(wind(s, 500, 2600))+.35*nm(voice(f*.25, ((420, 1.), (900, .8)), .4, .8, .05, 6)[0]*e), 1.8, .35, 3600), .88)
+# 里の音：篝火（輪）、鉄釜の煮える音（輪）、風鈴、遠い篠笛と三味線（輪）
+def ks(f, s_, d=.996, a=900):
+    N = int(SR/f); y = lp(np.r_[R.uniform(-1, 1, N), np.zeros(N)], a*3)[:N]; o = np.zeros(int(s_*SR))
+    for i in range(0, len(o), N): m_ = min(N, len(o)-i); o[i:i+m_] = y[:m_]; y = d*.5*(y+np.roll(y, 1))
+    return o/np.abs(o).max()
+if not sys.argv[1:] or set(sys.argv[1:]) & {'fire', 'pot', 'furin', 'fue'}:
+    n = 9.4; e = lp(noise(n), 1.2); e = .7+.3*e/np.abs(e).max(); x = lp(noise(n), 420)*.55*e+bp(noise(n), 700, 2600)*.05*e
+    for _ in range(95): L_ = R.uniform(.004, .03); x += mix(n, (R.uniform(0, n-.1), R.uniform(.1, 1)**2.2*3.2*bp(noise(L_+.02), R.uniform(900, 2200), R.uniform(3500, 7000))*np.exp(-t_(L_+.02)/L_*3)))
+    save('fire', looped(x, .6), .55, True)
+    n = 7.4; x = lp(noise(n), 300)*.10
+    for _ in range(170): f = R.uniform(170, 420); L_ = R.uniform(.03, .08); q = t_(L_); x += mix(n, (R.uniform(0, n-.1), R.uniform(.2, 1)*np.sin(2*np.pi*np.cumsum(f*(1+1.2*q/L_))/SR)*np.sin(np.pi*q/L_)**2))
+    save('pot', looped(x, .6), .4, True)
+    x = ring((2790, 5480, 7930), 2.8, 1.9, [1, .34, .12]); save('furin', room(mix(3., (0, x), (.23, .55*x[:int(2.6*SR)]), (.61, .3*x[:int(2.2*SR)])), 1.6, .25, 5200), .5)
+    # 都節の、ゆっくりした節。遠くの稽古のように、薄く響かせる
+    B = .62; N_ = dict(D=293.7, Eb=311.1, G=392., A=440., Bb=466.2, d=587.3, eb=622.3, g=784.); T = 48*B
+    def fue(f, L_, f0=None):
+        q = t_(L_); vib = 1+.010*np.sin(2*np.pi*5.1*q)*np.clip((q-.35)/.5, 0, 1); g = np.full_like(q, f) if f0 is None else f+(f0-f)*np.exp(-q*22); ph = 2*np.pi*np.cumsum(g*vib)/SR; env = np.clip(q/.09, 0, 1)*np.clip((L_-q)/.22, 0, 1)*(.8+.2*np.sin(np.pi*q/L_)); return (np.sin(ph)+.32*np.sin(2*ph+.4)+.10*np.sin(3*ph)+.05*bp(noise(L_), f*.9, f*3.)[:len(q)])*env
+    mel = ((0, 'A', 3), (3, 'Bb', 1), (4, 'A', 2), (6, 'G', 1), (7, 'A', 4), (12, 'd', 3), (15, 'Bb', 1), (16, 'A', 2), (18, 'G', 1), (19, 'Eb', 1), (20, 'D', 4), (26, 'D', 1), (27, 'Eb', 1), (28, 'G', 3), (31, 'A', 1), (32, 'Bb', 2), (34, 'A', 1), (35, 'G', 1), (36, 'A', 5), (43, 'G', 1), (44, 'Eb', 1), (45, 'D', 3)); ev = []; last = None
+    for b, k, L_ in mel: ev.append((b*B, .5*fue(N_[k]*2, L_*B*.97, last))); last = N_[k]*2
+    for b, k in ((0, 'D'), (2, 'A'), (4, 'D'), (8, 'G'), (10, 'A'), (12, 'D'), (16, 'A'), (18, 'G'), (20, 'D'), (22, 'A'), (24, 'D'), (28, 'G'), (32, 'Bb'), (34, 'A'), (36, 'D'), (38, 'A'), (40, 'D'), (44, 'Eb'), (45, 'D')): ev.append((b*B+.01, .5*ks(N_[k]/2, 1.6, .994)))
+    x = mix(T+4, *ev); x = room(lp(x, 2600), 2.4, .8, 2200)[:len(x)]; k = int(T*SR); z = x[:k].copy(); z[:len(x)-k] += x[k:]; save('fue', z, .5, True)
 if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9

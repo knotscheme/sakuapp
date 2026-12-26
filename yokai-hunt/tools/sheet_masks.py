@@ -4,10 +4,10 @@ import os, sys, cv2, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy import ndimage as ndi
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.environ['WORK']+'/sheets'; os.makedirs(OUT, exist_ok=True)
-NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko karasu mokugyo datara tengu butsu kappa dorotabo gama ushioni momen ningyo tsuchigumo jorogumo okinu itono enkei ryonen otaki sayo'.split()
-SPLIT = dict(enkei=(400, 620), ryonen=(400, 630), otaki=(400, 632), sayo=(400, 628), kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640), karasu=(376, 660), mokugyo=(388, 645), datara=(385, 645), tengu=(441, 905), kappa=(355, 670), dorotabo=(353, 673), gama=(348, 675), ushioni=(340, 681), momen=(385, 650), ningyo=(392, 640), tsuchigumo=(350, 676), jorogumo=(344, 681), okinu=(385, 640), itono=(385, 640))
+NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko karasu mokugyo datara tengu butsu kappa dorotabo gama ushioni momen ningyo tsuchigumo jorogumo okinu itono enkei ryonen otaki sayo chiyo kotaro gensai zenimaru sumi shiro'.split()
+SPLIT = dict(shiro=(280, 740), zenimaru=(385, 675), enkei=(400, 620), ryonen=(400, 630), otaki=(400, 632), sayo=(400, 628), kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640), karasu=(376, 660), mokugyo=(388, 645), datara=(385, 645), tengu=(441, 905), kappa=(355, 670), dorotabo=(353, 673), gama=(348, 675), ushioni=(340, 681), momen=(385, 650), ningyo=(392, 640), tsuchigumo=(350, 676), jorogumo=(344, 681), okinu=(385, 640), itono=(385, 640))
 FX = dict(tengu=1.5)      # 大きな絵は 1.5 倍
-GROUND = dict(enkei=539, ryonen=553, otaki=553, sayo=549, katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555, karasu=541, mokugyo=507, datara=538, tengu=718, kappa=540, dorotabo=510, gama=446, ushioni=454, momen=547, ningyo=552, tsuchigumo=440, jorogumo=434, okinu=553, itono=553)
+GROUND = dict(chiyo=555, kotaro=555, gensai=555, zenimaru=555, sumi=555, shiro=527, enkei=539, ryonen=553, otaki=553, sayo=549, katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555, karasu=541, mokugyo=507, datara=538, tengu=718, kappa=540, dorotabo=510, gama=446, ushioni=454, momen=547, ningyo=552, tsuchigumo=440, jorogumo=434, okinu=553, itono=553)
 
 
 def cut(n):
@@ -19,6 +19,10 @@ def cut(n):
     cv2.grabCut(im, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK); m = ((m == 1) | (m == 3)).astype(np.uint8)
     if n == 'ushioni': m[395:][im[395:].min(2) > 128] = 0; m = m.copy(); m[425:, 520:] &= (im[425:, 520:].min(2) < 110)      # 落ち影
     k, l, s, _ = cv2.connectedComponentsWithStats(m); m = np.isin(l, [i for i in range(1, k) if s[i, 4] > 160])
+    if n in ('chiyo', 'kotaro', 'gensai', 'zenimaru', 'sumi', 'shiro'):      # 白い布と足袋が地の色に近い。囲まれた抜けと、足元の抜けを埋める
+        z = np.zeros_like(m); z[g-42:] = True; m = m | (ndi.binary_closing(np.pad(m, 9), np.ones((3, 15)))[9:-9, 9:-9] & z); h = ndi.binary_fill_holes(m) & ~m; k, l, s, c = cv2.connectedComponentsWithStats(h.astype(np.uint8))
+        for i in range(1, k):
+            if not (n == 'shiro' and c[i][1] < g-290 and c[i][0] > 600): m = m | (l == i)      # 巻いた尾の穴だけ残す
     a, b = SPLIT.get(n, (385, 640)); fx = FX.get(n, 2); W1 = im.shape[1]; o = {'ground': fx*g}
     if n == 'tengu': m = m.copy(); fr = m.copy(); m[300:, 441:470] = False; fr[:, 441:470] &= np.arange(m.shape[0])[:, None] > 300; a = 441      # 前の絵の翼の先が、横の絵の嘴の列まで来ている
     for v, (x0, x1) in dict(front=(0, a), side=(a, b), back=(b, W1)).items():

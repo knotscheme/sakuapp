@@ -190,8 +190,8 @@ def kamaitachi():
 
 
 # ---------- 灯ノ里の人々：立ち姿、話す時の身ぶり、六郎太の槌打ち ----------
-FREE = {'ibuki': {'UpperArmL': (3, 12, 0), 'UpperArmR': (3, -12, 0), 'ForearmL': (-13, 5, 0), 'ForearmR': (-13, -5, 0)}}      # 腕を脇に下ろして立つ人
-GAIT = dict(ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
+FREE = {'ibuki': {'UpperArmL': (3, 12, 0), 'UpperArmR': (3, -12, 0), 'ForearmL': (-13, 5, 0), 'ForearmR': (-13, -5, 0)}}; FREE.update(kotaro=FREE['ibuki'], sumi=FREE['ibuki'])      # 腕を脇に下ろして立つ人
+GAIT = dict(ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4), chiyo=(1.12, 235, 22, .6), kotaro=(.84, 262, 40, 1.2), gensai=(1.42, 172, 14, .4), zenimaru=(1.06, 268, 30, .9), sumi=(1.04, 296, 32, .9))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
 
 
 def stroll(n):
@@ -208,7 +208,7 @@ def stroll(n):
 def folk(n):
     """手を体の前で重ねて立つ。hL/hR は休みの手首からのずれ"""
     J = {k: v[1] for k, v in skel(n)[0].items()}; L_ = J['HandL']; to = lambda x, y, z: (x-L_[0], y-L_[1], z-L_[2]); rt = lambda t: (-t[0], t[1], t[2], 0)
-    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512), 'ibuki': (0, 0, 0), 'tsuzuri': (34, -138, 560), 'itono': (30, -138, 560), 'okinu': (30, -138, 556)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0, 'ibuki': 0, 'tsuzuri': 3, 'itono': 3, 'okinu': 4}[n]
+    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512), 'ibuki': (0, 0, 0), 'tsuzuri': (34, -138, 560), 'itono': (30, -138, 560), 'okinu': (30, -138, 556), 'chiyo': (30, -146, 566), 'kotaro': (0, 0, 0), 'gensai': (32, -148, 548), 'zenimaru': (36, -172, 612), 'sumi': (0, 0, 0)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0, 'ibuki': 0, 'tsuzuri': 3, 'itono': 3, 'okinu': 4, 'chiyo': 2, 'kotaro': 0, 'gensai': 7, 'zenimaru': 3, 'sumi': 0}[n]
     b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
     if n in FREE: b.update(FREE[n])
     elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
@@ -240,7 +240,7 @@ def folk(n):
 from functools import partial
 from npc_shape import NPC
 from npc4_shape import LEG as LEG4
-SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi, shiro=lambda: __import__('dog').motion(step, sin))
 
 
 def ribs(q):

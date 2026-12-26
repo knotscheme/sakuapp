@@ -98,3 +98,11 @@ def extra_arm(n, s, sg):
         for (z, x, r), k in zip(((800, 124, 0), (762, 146, 0), (724, 158, 0), (690, 168, 0)), range(4)): s.ell((sg*(x+20-k*2), 14, z+2), (15, 60, 27), 2, R=rot('y', sg*(-34+k*4)), mir=False)
         s.path([(sg*200, 2, 612), (sg*216, -4, 540)], (33, 26), 3); [s.path([(sg*(x+r*np.sin(t)), y-r*np.cos(t), z-sg*0+6*np.sin(t)) for t in np.linspace(0, 6.283, 16)], 3, 2) for x, y, z, r in ((203, 0, 598, 33), (213, -3, 556, 28))]
     if n == 'itono' and sg > 0: s.ell((272, -58, 548), (17, 15, 17), 2, mir=False); [s.path([(272, -62, 552), (272+a, -62, 582-abs(a)*.4)], 1.8, 1) for a in (-16, -5, 8, 18)]      # 手首の針山
+
+
+# ---- 里の人たち（千代・小太郎・玄斎・銭丸・澄）は npc5_shape.py
+import npc5_shape as N5
+NPC4.update(N5.NPC5); EAR.update(N5.EAR); HAND.update(N5.HAND); LEG.update(N5.LEG); ARM.update(N5.ARM); h4_, b4_, e4_ = hair4, body4, extra_arm
+def hair4(n, s, shell): return (N5.hair5 if n in N5.NPC5 else h4_)(n, s, shell)
+def body4(n, shell, feet): return (N5.body5 if n in N5.NPC5 else b4_)(n, shell, feet)
+def extra_arm(n, s, sg): return None if n in N5.NPC5 else e4_(n, s, sg)
