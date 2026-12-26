@@ -1,7 +1,7 @@
 """着せ替え「九尾」：部品をまとめ、設定画の色と刺繍を写し、$WORK/kyubi_parts.npz と art/tex/kyubi_*.png を作る。"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import cv2, kyubi_shape as M
+import cv2, kyubi_shape as M, head_shape as HS
 from sculpt import raster, normals, ndi, RAW
 from scipy.spatial import cKDTree
 WORK = os.environ['WORK']; A = np.array; T = 2048
@@ -93,7 +93,7 @@ def project(p):
         c = np.stack([ndi.map_coordinates(im[..., i], [ys, xs], order=1, mode='nearest') for i in range(3)], 1)
         if hak and v == 'left': w = w*ss_((350-q[:, 2])/95)      # 手と袖が写っている所
         g = c.max(1)-c.min(1); dk = (c.mean(1) < 88) & (g < 40)      # 髪などの写り込み
-        if n == 'cloth': dk &= np.abs(pos[:, 0]) > 15
+        if n == 'cloth': dk = (dk & (np.abs(pos[:, 0]) > 15)) | ((np.abs(pos[:, 0]) > 23) & (pos[:, 2] > 796) & (c.mean(1) < 186))
         if p['mat'] != 'skin' and not hak: w = w*~dk
         acc += c*w[:, None]; wt += w
     sh = (.80+.24*np.clip(.55+nor[:, 2]*.9, 0, 1))[:, None]; base = grad(pos[:, 2])*(.80+.2*np.clip(np.abs(nor[:, 0])*.6+.5, 0, 1))[:, None] if hak else np.tile(A(BASE.get(p['mat'], (200, 205, 210)), float), (len(pos), 1))*sh; a = np.clip(wt/.10, 0, 1)[:, None]
@@ -115,7 +115,7 @@ def tile(k, mt, w, h, p):
     if mt == 'hem': return f((178, 188, 194))*(1+.03*noise(h, w, 1))[..., None], .9, 0, None
     if mt == 'black': g = 1+.35*np.sin(u*2*np.pi)+.08*noise(h, w, 1); return f((44, 43, 44))*g[..., None], .8, 0, None
     if mt == 'hair':
-        q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.5; e = (u*4) % 1; hi = np.exp(-((v-.33)/.13)**2)*.8+np.exp(-((v-.72)/.10)**2)*.35; g = 30+13*q+hi*(20+15*np.clip(q, -.5, 2))+7*np.sin(e*2*np.pi*.5); g = np.clip(g*(1-.35*np.clip(v-.75, 0, 1)*2), 10, 120); return np.stack([g*1.04, g*1.0, g*.98], -1), .5, 0, q*.5
+        q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.5; e = (u*4) % 1; hi = np.exp(-((v-.33)/.13)**2)*.8+np.exp(-((v-.72)/.10)**2)*.35; g = 30+13*q+hi*(20+15*np.clip(q, -.5, 2))+7*np.sin(e*2*np.pi*.5); g = np.clip(g*(1-.35*np.clip(v-.75, 0, 1)*2), 10, 120); return np.stack([g*.95, g*.99, g*1.04], -1), .5, 0, q*.5
     if mt in ('rope', 'cord', 'gold2', 'tassel'):
         if mt == 'rope': lob = 3 if k == 'rope' else 6; g = np.abs(np.cos(lob*u*np.pi)); fib = noise(h, w, .8, 7); b = A([84, 128, 160.]) if k == 'rope' else A([78, 118, 148.]); c = f(b)*(.36+.74*g**.7+.09*fib)[..., None]; return c, .55, .25, fib*.35+g
         if mt == 'cord': fib = np.sin((u*2+v*9)*2*np.pi)*.5+.4*noise(h, w, .8, 3); return f((64, 92, 116))*(1+.16*fib)[..., None], .75, 0, fib*.5
@@ -138,6 +138,15 @@ for tex in ('body', 'extra'):
         if mt in ('cloth', 'cloth2', 'skin', 'tabi'):
             if mt == 'tabi':
                 on, pos, nor = paint(p, 0, 0); col = np.tile(A([222, 229, 232.]), (len(pos), 1))*(.80+.2*np.clip(nor[:, 2]*.6+.5-nor[:, 1]*.3, 0, 1))[:, None]; col *= (1-.35*np.exp(-((pos[:, 0]-(109.5-(pos[:, 1]+52)*.10))/1.6)**2)*(pos[:, 1] < -30))[:, None]; col *= (1-.18*np.clip((26-pos[:, 2])/18, 0, 1))[:, None]; seam = np.exp(-((pos[:, 0]-(90+(-pos[:, 1])*.33))/.9)**2)*(pos[:, 1] < 0)*(nor[:, 2] > .1); col *= (1-.25*seam)[:, None]
+            elif p['name'] in ('head', 'ear'):      # 肌は描き起こす：骨の出た所は明るく、くぼみは赤く沈む
+                on, pos, nor = paint(p, 0, 0); b = np.tile(A([124, 158, 200.]), (len(pos), 1)); X, Y, Z = np.abs(pos[:, 0]), pos[:, 1], pos[:, 2]; g = lambda c, s: np.exp(-(((np.c_[X, Y, Z]-c)/s)**2).sum(1))
+                if p['name'] == 'ear':
+                    q = HS.ear_local(pos); dep = np.clip((3.6-q[:, 2])/4.2, 0, 1)*(np.abs(q[:, 1]-1) < 14)*(nor @ HS.frame()[0][2]*0+1); hole = np.exp(-(((q[:, :2]-[-4.4, -2.8])/[2.2, 2.6])**2).sum(1)); rimr = np.clip((np.hypot(q[:, 0]/10, (q[:, 1])/17)-.72)/.3, 0, 1); col = b*(1.04-.42*dep*(1-rimr*.6)-.5*hole)[:, None]*(1+A([-.10, -.07, .03])*(.4+.6*rimr)[:, None]); col *= (1-.35*np.clip((-1.-q[:, 2])/4, 0, 1))[:, None]
+                else:
+                    under = np.clip(-nor[:, 2], 0, 1)*(Z > 740); col = b*(1.0-.34*under)[:, None]; col *= (1+.07*g([27, -44, 826], [12, 14, 9])-.10*g([24, -50, 805], [10, 14, 11])-.16*g([39, -15, 806], [6, 9, 13])-.22*g([0, -30, 768], [34, 30, 9]))[:, None]; beard = (g([22, -44, 780], [22, 30, 11])+g([0, -64, 780], [14, 10, 14])).clip(0, 1); col *= 1-(A([.03, .08, .13])*beard[:, None]); red = g([24, -52, 814], [12, 12, 8])+g([0, -72, 813], [8, 8, 8]); col *= 1+A([-.05, -.03, .02])*red[:, None]
+                    # 生え際ともみあげ：細い毛の根元を描く
+                    n1 = np.sin(Y*3.1+Z*.7)*.5+np.sin(Y*5.3-Z*.5+X)*.5; line = np.where(Y < -33, 866-(X-20)*.0, np.where(Y < -20, 822+np.clip(-26-Y, 0, 9)*4.6, np.where(Y < 2, 838, 838-(Y-2)*3.4))); hh = np.clip((Z-line+3*n1)/9, 0, 1)*((Y > -46) | (Z > 872)); hh = np.where((Y > 2), np.clip((Z-np.maximum(line, 762)+3*n1)/9, 0, 1), hh); col = col*(1-.80*hh[:, None])+A([34, 35, 37.])*.80*hh[:, None]
+                col *= (1+.018*np.sin(pos[:, 0]*7.1+pos[:, 2]*5.7)*np.sin(pos[:, 1]*6.3-pos[:, 2]*4.1))[:, None]
             else:
                 on, pos, nor, col = project(p); col = ink(col, 0)
                 if mt == 'skin':      # 髪の映り込みと影の筋を消し、肌の明暗だけ残す

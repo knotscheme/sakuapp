@@ -2,6 +2,7 @@
 単位は主人公と同じ（1 = 1.70/905 m, x=本人の左, y=奥, z=上）。k=絵の1画素の長さ"""
 import numpy as np
 from sculpt import Field, clean, pchip, normals
+import head_shape as HS
 K = .9457; CX, GY, SX, BX = 383, 997, 235, 726       # 正面の中心・地面・横の中心・背中の中心
 A = np.array; nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9)
 ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)-a)/(b-a), 0, 1))
@@ -137,7 +138,7 @@ def build_sleeves():
     ce = Q.mean(0)[None]; Q2 = Q+(ce-Q)*.035; V, F, U = grid(Q2, flip=True); put('sleeve2_in', V, F, U, (100, 60), mat='inner', w='sleeve', mir=True)
     e_ = np.stack([Q[:, -1], Q2[:, -1]], 1); V, F, U = grid(e_); put('sleeve2_rim', V, F, U, (200, 8), mat='hem', w='sleeve', mir=True)
     # 肩：上着の下の、内側の袖
-    a, b = A([84, 9, 706.]), A([140, 24, 622.]); t = np.linspace(0, 1, 6); C = a+(b-a)*t[:, None]; d = nz(b-a); y = A([0, 1., 0]); x = np.cross(y, d); th2 = np.linspace(0, 2*np.pi, 21); r = np.interp(t, [0, .3, 1], [31, 34, 24])
+    a, b = A([84, 9, 709.]), A([140, 24, 622.]); t = np.linspace(0, 1, 6); C = a+(b-a)*t[:, None]; d = nz(b-a); y = A([0, 1., 0]); x = np.cross(y, d); th2 = np.linspace(0, 2*np.pi, 21); r = np.interp(t, [0, .3, 1], [33, 35, 24])
     R = np.stack([C+(x*np.cos(q)+y*np.sin(q)*1.12)*r[:, None] for q in th2]); V, F, U = grid(R); put('shoulder', V, F, U, (220, 120), mat='cloth2', w='shoulder', mir=True)
     # 腕（袖の中）
     P_, _ = spline([(134, 24, 640), (178, 28, 580), (212, 12, 535), (241, -9, 492)], 8); V, F, U, _ = tube(P_, np.linspace(21, 14, 8), 10); put('arm', V, F, U, (60, 60), mat='skin', w='arm', mir=True)
@@ -188,9 +189,8 @@ def build_hakama():
 
 # ---------------------------------------------------------------- 頭
 def build_head():
-    s = Field((-62, -80, 690), (62, 62, 912), 2.); s.ell((0, -22, 838), (40, 48, 52), 8, mir=False); s.ell((0, -36, 800), (31, 33, 36), 10, mir=False); s.cap((0, -14, 800), (0, 0, 720), 27, 32, 10, mir=False); s.ell((43, -14, 822), (6, 12, 18), 4); s.ell((47, -11, 823), (3, 8, 12), 2, sub=True); s.cap((0, 0, 740), (0, -4, 700), 33, 46, 8, mir=False)
-    s.ell((0, -68, 822), (7, 8, 12), 7, mir=False)
-    v, f = clean(*s.mesh(.4), 300); put('head', v, f, np.zeros((len(v), 2)), (330, 330), mat='skin', w='head', dec=1100, smart=True)
+    v, f = HS.skull(); put('head', v, f, np.zeros((len(v), 2)), (520, 520), mat='skin', w='head', dec=2000, smart=True)
+    v, f = HS.ear(); put('ear', v, f, np.zeros((len(v), 2)), (300, 300), mat='skin', w='head', dec=900, smart=True, mir=True)
     # 顔布：顔の丸みに沿って、横まで回る
     n, m = 27, 19; u = np.linspace(-1, 1, n); t = np.linspace(0, 1, m); UU, T = np.meshgrid(u, t, indexing='ij'); hw = 39.5+2.2*T; X = UU*hw-1
     Y = -79-6*T+15*np.abs(UU)**2.4*(1-.45*T)-3.4*np.sin(X*.09+T*1.5)*T**.7-1.3*np.sin(X*.23+1)*T; Z = 853-T*(112+3*(1-np.abs(UU)**2))+2.4*np.sin(X*.11)*T; P = np.stack([X, Y, Z], -1)
@@ -230,10 +230,10 @@ def build_hair():
             f = i/14
             if i < 8:      # 分け目から額の上を通り、耳の後ろへ
                 e = i/7; P = [(sg*1., -47+e*9, 899+e*3), (sg*(11+e*3), -60+e*14, 893+e*5), (sg*(27+e*3), -60+e*22, 879+e*9), (sg*(41+e*2), -42+e*26, 862+e*12), (sg*(47+e), -14+e*22, 848+e*6), (sg*46, 6+e*20, 836+e*4)]
-            else: g = (i-8)/6; y = -38+g*42; b1 = .75+g*1.1; rt = A([sg*1.5, y, 852+52*np.sqrt(1-((y+13)/55)**2)]); P = [rt, dirs(sg*b1*.9, .45, 1.05), dirs(sg*b1, .85, 1.07), dirs(sg*(b1+.12), 1.36, 1.045)]
-            lock(P, rg.uniform(6.5, 8.5), .30, None, 'head', 9, .85, True)
+            else: g = (i-8)/6; y = -38+g*42; b1 = .75+g*1.1; rt = A([sg*1.5, y, 852+52*np.sqrt(1-((y+13)/55)**2)]); P = [rt, dirs(sg*b1*.9, .45, 1.05), dirs(sg*b1, .85, 1.065), dirs(sg*(b1+.12), 1.38, 1.03), dirs(sg*(b1+.2), 1.72, .98)]
+            lock(P, rg.uniform(6.5, 8.5), .30, None, 'head', 9, .95, True)
     for b in np.linspace(1.75, 2*np.pi-1.75, 19):      # 頭頂 → 鉢巻き
-        P = [dirs(b*.3+np.pi*.7, .10, 1.0), dirs(b, .50, 1.045), dirs(b, .98, 1.065), dirs(b, 1.44, 1.03)]; lock(P, rg.uniform(8.5, 11), .28, None, 'head', 7, .85, True)
+        P = [dirs(b*.3+np.pi*.7, .10, 1.0), dirs(b, .50, 1.045), dirs(b, .98, 1.06), dirs(b, 1.42, 1.03), dirs(b, 1.74, .98)]; lock(P, rg.uniform(8.5, 11), .28, None, 'head', 8, .97, True)
     # 鉢巻きの下から。太い束、中くらい、細い束を重ね、後ろの真ん中がいちばん長い
     for lay, n, r0, k0, k1, fl, w0, w1 in ((0, 13, .97, .92, 1.04, 1, 10, 13), (1, 17, 1.01, .78, 1.02, 4, 7, 10), (2, 17, 1.05, .52, .88, 9, 5, 7.5), (3, 14, 1.07, .40, 1.0, 14, 1.6, 2.8)):
         for b in np.linspace(1.86, 2*np.pi-1.86, n)+rg.uniform(-.08, .08, n):
@@ -245,6 +245,12 @@ def build_hair():
             P = [p0, p0+o*7+tn*h-A([0, 0, L*.22]), p0+o*7.5-tn*h-A([0, 0, L*.52]), p0+o*(5+f*.2)+tn*g*.6-A([0, 0, L*.8]), p0+o*(4+f)+tn*g*1.7-A([0, 0, L])]; lock(P, w, .40, tn, 'hairs', 9, rg.uniform(.45, .62), wave=1.8)
         for x, y, L, w, dx in ((13, -50, 52, 1.7, 13), (20, -48, 76, 2.8, 12), (25, -45, 100, 3.4, 11), (28, -40, 64, 3.8, 11)):      # 分け目から、顔布の両脇へかかる毛
             P = [(sg*x*.35, y, 901), (sg*(x+2), -62, 888), (sg*(x+dx*.8), -67, 868), (sg*(x+dx+1), -67+x*.35, 868-L*.45), (sg*(x+dx-2+rg.uniform(-3, 5)), -65+x*.4, 874-L)]; lock(P, w, .5, A([1., .35*sg, 0]), 'hairs', 9, .5)
+    for sg in (1, -1):      # こめかみから、耳の上を通って後ろへ
+        for i in range(8):
+            e = i/7; P = [(sg*(33+e*5), -50+e*24, 866-e*5), (sg*(41+e*3), -34+e*22, 858-e*8), (sg*(45.5+e*1.5), -14+e*16, 848-e*7), (sg*(47+e), 6+e*8, 838-e*6), (sg*(43-e*2), 26+e*3, 826-e*5), (sg*36, 40, 812-e*6)]
+            if sg > 0: P = [(min(a, 42.5), b, c) for a, b, c in P]
+            lock(P, rg.uniform(4.2, 5.6), .30, None, 'head', 9, .8, True)
+        for y, z, L, w in ((-31, 838, 26, 1.8), (-28, 838, 32, 2.2), (-25, 836, 24, 1.8)): P = [(sg*38.5, y, z+6), (sg*40, y-.5, z-L*.4), (sg*38.5, y-1.5, z-L)]; lock(P, w, .4, A([0, 1., 0]), 'head', 5, .5)      # もみあげ
     for x0, x1, L in ((4, 13, 30), (-3, -10, 26), (7, 24, 44), (-6, -23, 40), (1.5, 6, 20)):      # 額にかかる細い毛
         P = [(x0*.4, -50, 899), (x0, -62, 888), ((x0+x1)/2, -69, 875), (x1, -73, 890-L)]; lock(P, 1.5, .5, A([1., 0, 0]), 'head', 7, .5)
     for _ in range(18):      # はね毛
