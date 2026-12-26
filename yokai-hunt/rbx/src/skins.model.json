@@ -197,9 +197,18 @@
    "name": "hero",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://130778249273900",
-    "NormalMap": "rbxassetid://72757703105671",
-    "RoughnessMap": "rbxassetid://126738387785177"
+    "ColorMap": "rbxassetid://73612780913465",
+    "NormalMap": "rbxassetid://97318941644303",
+    "RoughnessMap": "rbxassetid://98444428522229"
+   }
+  },
+  {
+   "name": "hero_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70817921665653",
+    "NormalMap": "rbxassetid://138787653082201",
+    "RoughnessMap": "rbxassetid://129637036715447"
    }
   },
   {

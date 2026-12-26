@@ -292,24 +292,36 @@
 "id": 77168483312150
 },
 "hero.glb": {
-"h": "fdaa81f73ea3cd4e",
-"id": 106245877143022
+"h": "e141577c2366294c",
+"id": 127246800701787
 },
 "hero_color.jpg": {
-"h": "468069e724508e40",
-"id": 130778249273900
+"h": "068ae213fa88af28",
+"id": 73612780913465
+},
+"hero_extra_color.jpg": {
+"h": "2464ed96c4955619",
+"id": 70817921665653
+},
+"hero_extra_normal.png": {
+"h": "af6d3e1f36c76bb0",
+"id": 138787653082201
+},
+"hero_extra_rough.png": {
+"h": "fdf27fd744f7046d",
+"id": 129637036715447
 },
 "hero_hand_color.jpg": {
 "h": "e874bc727dc465b6",
 "id": 126495548966834
 },
 "hero_normal.png": {
-"h": "ccb62ef0fa757f5e",
-"id": 72757703105671
+"h": "ae8464648abb232a",
+"id": 97318941644303
 },
 "hero_rough.png": {
-"h": "5b60c6a9923014ce",
-"id": 126738387785177
+"h": "a0c0fbe73e56bf4a",
+"id": 98444428522229
 },
 "hero_weapon_color.png": {
 "h": "220bcdca554dc18f",
