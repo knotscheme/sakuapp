@@ -11,7 +11,7 @@ FOX = dict(kitsune=dict(CX=369, SY=520, BX=215, H=.50/600, tex=2048, tris=19000,
 U3 = lambda x, py, X=0: (X*K, (x-CX)*K, (GY-py)*K)      # 絵の点 → 立体の点（X は左右の px）
 ip = lambda q, *P: np.interp(q, [a for a, _ in P], [b for _, b in P])
 # ---- 横の絵の輪郭。毛先は絵の濃淡から取り、尾・首飾り・奥の足との境だけを線で切る
-TRUNK = [(355, 352), (360, 380), (362, 400), (367, 420), (373, 436), (385, 448), (388, 458), (396, 468), (406, 476), (430, 480), (455, 476), (472, 476), (490, 470), (500, 462), (514, 455), (526, 452), (545, 468), (575, 468), (586, 455), (588, 440), (584, 426), (577, 410), (566, 396), (556, 386), (546, 377), (520, 372), (480, 374), (462, 366), (452, 361), (440, 357), (433, 349), (430, 335), (424, 318), (412, 300), (400, 293), (380, 300), (362, 330)]
+TRUNK = [(355, 352), (360, 380), (362, 400), (367, 420), (375, 430), (387, 444), (397, 454), (408, 463), (420, 469), (436, 473), (455, 472), (472, 469), (490, 463), (502, 456), (514, 451), (526, 452), (545, 468), (575, 468), (586, 455), (588, 440), (584, 426), (577, 410), (566, 396), (556, 386), (546, 377), (520, 372), (480, 374), (462, 366), (452, 361), (440, 357), (433, 349), (430, 335), (424, 318), (412, 300), (400, 293), (380, 300), (362, 330)]
 # ---- 頭は、顔の拡大図から（u, v = 横顔の拡大図の px, 正面の拡大図は x 180 が中心）
 MZ = 1.08; UK = lambda y: (y+332)/np.where(y < -332, MZ, 1.24)+452      # 横顔の px ← 前後の位置。鼻先は三面図の長さに合わせる
 UV = lambda u, v: (357.2+(u-452)*(MZ/K if u < 452 else .4662), 326.2+(v-210)*.3985)
@@ -39,6 +39,7 @@ def ears(s):
     dy = Y[None, :, None]-yc[:, None]; f = np.where(o[:, None] > .4, np.hypot(o[:, None], np.maximum(np.abs(dy)-3, 0)), (np.abs(dy)-th[:, None])*.85); dig = np.clip((d-3.5)/9, 0, 1); dig = dig*dig*(3-2*dig)*ip(v, (50, .7), (90, 1.05), (140, 1.15), (165, .5)); f = np.maximum(f, np.where(d[:, None] > 3.5, (yc-th+dig*th*1.45)[:, None]-Y[None, :, None], -99)*.8); f = np.maximum(f, lowz); return f.astype(np.float32)
 
 
+FDX = 15      # 横の絵では、左右の前足が前後にずれて描かれている（手前 442, 奥 415）。立つ所は、その間
 FLEG = [(424, 440), (464, 436), (468, 476), (462, 492), (456, 520), (451, 545), (452, 564), (447, 578), (444, 594), (424, 600), (404, 598), (406, 584), (418, 577), (426, 572), (430, 560), (429, 530), (429, 500), (428, 482), (424, 466)]
 HLEG = [(524, 430), (527, 452), (530, 470), (534, 488), (544, 504), (560, 517), (571, 530), (576, 545), (575, 568), (562, 575), (556, 586), (557, 594), (592, 594), (595, 575), (597, 550), (599, 524), (588, 508), (581, 494), (582, 480), (588, 455), (587, 438), (580, 416), (560, 404), (540, 408)]
 EAR = [(126, 300), (125, 280), (126, 266), (130, 260), (136, 262), (147, 276), (157, 288), (162, 292), (154, 304), (143, 313), (136, 320), (130, 313)]
@@ -144,11 +145,11 @@ def dress(s):
 
 def build():
     F_ = dog.field(); im = art('kitsune_sheet'); I = ink(im); s = F_((-150, -470, -4), (150, 330, 896), 2.4); X, Y, Z = [s.lo[i]+s.h*np.arange(s.n[i]) for i in range(3)]; o = []; one = lambda c: lambda u, v: np.full_like(u, c)
-    claw = []; f = solid(s, soft(poly(TRUNK) & I, 3.4), lambda x, y: np.minimum(ip(x, (360, 38), (400, 42), (432, 45), (480, 37), (530, 41), (560, 40), (588, 32)), ip(y, (300, 20), (340, 25), (358, 29), (380, 37), (420, 47))), one(0.), 61)
+    claw = []; f = solid(s, soft(poly(TRUNK) & I, 3.4), lambda x, y: np.minimum(ip(x, (360, 38), (400, 42), (432, 45), (480, 37), (530, 41), (560, 40), (588, 32)), ip(y, (300, 20), (340, 25), (358, 29), (380, 37), (415, 45), (445, 40), (475, 31))), one(0.), 61)
     for g in (1, -1):
-        a = solid(s, soft(poly(FLEG) & I, 1.1), lambda x, y: ip(y, (440, 17), (470, 14), (490, 12), (510, 10), (530, 8.4), (560, 9), (574, 10), (592, 10)), lambda x, y: g*ip(y, (440, 23), (480, 20), (560, 20), (585, 21.5)), 17)
+        a = solid(s, soft(np.roll(poly(FLEG) & I, -FDX*Q3, 1), 1.1), lambda x, y: ip(y, (440, 17), (470, 14), (490, 12), (510, 10), (530, 8.4), (560, 9), (574, 10), (592, 10)), lambda x, y: g*ip(y, (440, 23), (480, 20), (560, 20), (585, 21.5)), 17)
         b = solid(s, soft(poly(HLEG) & I, 1.3), lambda x, y: ip(y, (420, 17), (460, 17), (490, 13), (512, 9.5), (530, 8), (560, 9), (574, 10), (590, 10)), lambda x, y: g*ip(y, (420, 24), (470, 27), (525, 29), (560, 34), (585, 36)), 21)
-        for q, X0, x0, y0 in ((0, 21.5, 0, 0), (1, 36, 153, -5)):      # 足先：丸い甲に、四本の指
+        for q, X0, x0, y0 in ((0, 21.5, -FDX, 0), (1, 36, 153, -5)):      # 足先：丸い甲に、四本の指
             E = lambda X_, x, py, rx, ry, rz: (np.sqrt(((X[:, None, None]/K-X_)/rx)**2+((Y[None, :, None]/K+CX-x-x0)/ry)**2+((GY-Z[None, None, :]/K-py-y0)/rz)**2)-1)*min(rx, rz)*K
             w = E(g*X0, 430, 586, 10.5, 13, 10); cut = np.where(GY-Z[None, None, :]/K > 576+y0, (422+x0-(Y[None, :, None]/K+CX))*K, -99)
             for i, (dx, x, r) in enumerate(((-9.9, 419, 3.9), (-3.4, 413.5, 4.2), (3.4, 413.5, 4.2), (9.9, 419, 3.9))): w = smin(w, E(g*X0+dx, x, 591.5, r, 11.5, 8), 1.5); X_ = g*X0+dx; claw.append(sweep([U3(x+x0+o_, p_+y0, X_) for o_, p_ in ((-7, 590), (-12.5, 591), (-16, 595), (-17.5, 599.3))], [6, 5.4, 3.8, .6], 7))
@@ -173,7 +174,7 @@ def build():
         for py in range(424, 500, 9):
             for a in (.0, .5, 1.0): tf(g*24, 556, py, (g*np.sin(a), np.cos(a), 0), (g*.1, .30, -1), r.uniform(34, 50), r.uniform(5, 8), 14, .05)      # 腿の後ろ
         for x in range(466, 526, 8): tf(g*10, x, 440, (g*.35, 0, -1), (0, .9, -.35), r.uniform(30, 44), r.uniform(5, 7), 12, .06)      # 腹
-        for py in range(476, 516, 9): tf(g*20, 440, py, (g*.2, 1, 0), (0, .35, -1), 30, 7, 9, .12)      # 肘
+        for py in range(476, 516, 9): tf(g*20, 440-FDX, py, (g*.2, 1, 0), (0, .35, -1), 30, 7, 9, .12)      # 肘
     for i in range(24): x = 404+i*6.; tf(((-7, 7, 0)[i % 3]), x, 400 if x > 440 else 372, (0, .35*(x < 440), 1), (0, 1, .02-.5*(x < 440)), r.uniform(32, 46)*(1-.6*st((i-15)/5)), r.uniform(6, 9)*(1-.4*st((i-15)/5)), 14, .05)      # 首すじから背
     f = np.maximum(s.f, .7-zz); s.f = f.astype(np.float32); j = F_.__new__(F_); j.lo, j.h, j.n = s.lo, s.h, s.n; j.f = jf.astype(np.float32); s.f = ndi.gaussian_filter(s.f, .5); j.f = ndi.gaussian_filter(j.f, .5)-.7
     o += [('Body', s, .70), ('Jaw', j, .06)]; up_, lo_ = [], []      # 牙：閉じている時は、口の中へ寝かせておく
@@ -246,7 +247,7 @@ def paint(nm, pos, nor):
     k_ = low(poly([(545, 420), (600, 420), (600, 500), (545, 500)]) | poly([(470, 420), (530, 420), (530, 480), (470, 480)])) & (im.max(2) < 120); im = cv2.inpaint(im.astype(np.uint8), ndi.binary_dilation(k_, iterations=2).astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32)      # 墨の濃い影は、毛の色に戻す
     def view(m, e=2, im=im):
         m = ndi.binary_erosion(low(m), iterations=e); i = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); q = im[tuple(i)]; q = cv2.resize(q, None, fx=G, fy=G, interpolation=cv2.INTER_CUBIC); return np.clip(q+.15*(q-cv2.GaussianBlur(q, (0, 0), 3.2)), 0, 255)
-    smp = lambda q, u, v: np.stack([ndi.map_coordinates(q[..., c], [(v+.5)*G-.5, (u+.5)*G-.5], order=1, mode='nearest') for c in range(3)], 1); px, py = y/K+CX, GY-z/K
+    smp = lambda q, u, v: np.stack([ndi.map_coordinates(q[..., c], [(v+.5)*G-.5, (u+.5)*G-.5], order=1, mode='nearest') for c in range(3)], 1); px, py = y/K+CX, GY-z/K; px = px+FDX*sm(455, 482, py)*(y < 40)
     sm_ = low(side); D = ndi.distance_transform_edt(sm_).astype(np.float32); R_ = ndi.gaussian_filter(ndi.maximum_filter(D, size=19), 3); Do = ndi.distance_transform_edt(~sm_).astype(np.float32); Ds = ndi.gaussian_filter(D-Do, 2.); gy, gx = np.gradient(Ds); gl = np.hypot(gx, gy)+1e-3; at = lambda q: ndi.map_coordinates(q, [py, px], order=1, mode='nearest')      # 縁を回り込む面は、絵を内側へ巻き取って写す（引き伸ばした縞にしない）
     t = (1-np.clip(np.abs(nor[:, 0]), 0, 1))*np.minimum(17, at(R_)*1.15)*np.clip(1.5-at(D)/np.maximum(at(R_), 1), 0, 1)*(1-sm(352, 340, px)*sm(366, 360, py)*.7); t = t+(at(Do)+5)*sm(0, 2, at(Do)); sx_, sy_ = px+at(gx/gl)*t, py+at(gy/gl)*t; Sd = smp(view(side, 3), sx_, sy_); Fr = smp(view(fr), FX-x/K, py)
     body, jaw = nm == 'Body', nm == 'Jaw'; k1 = sm(.42, .75, -nor[:, 1])*sm(404, 392, px)*sm(466, 450, py)*(1-(px > 335)*(py < 362)*1.); col = Sd*(1-k1[:, None])+Fr*k1[:, None]
@@ -280,12 +281,12 @@ def paint(nm, pos, nor):
     col[k] = (A([[58, 122, 158.]])*(q*(.86+.40*nor[:, 2]))[:, None]*(1+.05*b)[:, None])[k]; k = nm == 'Claws'; col[k] = A([44, 46, 50.]); k = (nm == 'Teeth') | (nm == 'TeethLow'); col[k] = A([200, 222, 234.]); return col
 
 
-FPATH = [U3(442, 442, 22), U3(442, 480, 20), U3(440, 510, 20), U3(440, 545, 20), U3(432, 582, 21)]; HPATH = [U3(552, 430, 24), U3(548, 478, 27), U3(568, 506, 28), U3(587, 528, 30), U3(582, 582, 36)]
+FPATH = [U3(442-FDX, 442, 22), U3(442-FDX, 480, 20), U3(440-FDX, 510, 20), U3(440-FDX, 545, 20), U3(432-FDX, 582, 21)]; HPATH = [U3(552, 430, 24), U3(548, 478, 27), U3(568, 506, 28), U3(587, 528, 30), U3(582, 582, 36)]
 
 
 def skel(B, LIMB, SOFT):
     dog.skel(B, LIMB, SOFT); del B['Tail2']
-    J = dict(Hips=U3(556, 414), Spine=U3(506, 408), Chest=U3(446, 408), Neck=U3(412, 382), Head=U3(390, 344), Tail1=(0, 226, 496), **{k+s: (g*q[0], q[1], q[2]) for s, g in LR for k, q in dict(FUpper=U3(438, 440, 22), FLower=U3(448, 482, 20), FPaw=U3(440, 560, 20), HUpper=U3(548, 434, 25), HLower=U3(540, 484, 28), HMeta=U3(588, 527, 30), HPaw=U3(585, 572, 35)).items()})
+    J = dict(Hips=U3(556, 414), Spine=U3(506, 408), Chest=U3(446, 408), Neck=U3(412, 382), Head=U3(390, 344), Tail1=(0, 226, 496), **{k+s: (g*q[0], q[1], q[2]) for s, g in LR for k, q in dict(FUpper=U3(438-FDX*.6, 438, 22), FLower=U3(448-FDX, 482, 20), FPaw=U3(440-FDX, 560, 20), HUpper=U3(548, 434, 25), HLower=U3(540, 484, 28), HMeta=U3(588, 527, 30), HPaw=U3(585, 572, 35)).items()})
     for k, q in J.items(): B[k] = (B[k][0], tuple(q))
     B['Jaw'] = ('Head', HINGE); B['FangU'] = ('Head', U3(330, 354)); B['FangD'] = ('Jaw', U3(332, 358)); C = dog.curve([(*p, 0, 1) for p in TA], 12)[:, :2]
     B['EarL'] = ('Head', (46., -218., 716.)); B['EarR'] = ('Head', (-46., -218., 716.)); B['Suzu'] = ('Chest', U3(376, 410))      # 耳, 胸の大鈴（体に遅れて揺れる）
