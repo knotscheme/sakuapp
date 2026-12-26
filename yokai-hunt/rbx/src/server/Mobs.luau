@@ -42,7 +42,7 @@ local function start(m: any, name: string, extra: any?)
 	if not p.wall then ax, ay = keep(m, ax, ay) end
 	serial += 1
 	p.id, p.clip, p.t0, p.x, p.z, p.yaw0, p.s, p.lock = serial, name, clock(), -ax * M, ay * M, p.yaw0 or yaw, p.s or 1, p.lock or 0
-	p.yaw1 = p.yaw1 or yaw
+	p.yaw1, p.k = p.yaw1 or yaw, m.def.size
 	m.plan = p
 	m.o:SetAttribute("Plan", Http:JSONEncode(p))
 end
@@ -134,8 +134,8 @@ local function sky(m: any)
 		local gx, gy = r[1] + math.cos(a) * 8.6, r[2] + math.sin(a) * 8.6
 		local dx, dz = -gx * M - x, gy * M - z
 		local far = math.sqrt(dx * dx + dz * dz) / M
-		start(m, "fly", { yaw1 = Rules.yawTo(dx, dz), lock = 0.4, v = 6.2, dur = far / 6.2 })
-		ok = wait(m, far / 6.2)
+		start(m, "fly", { yaw1 = Rules.yawTo(dx, dz), lock = 0.4, v = 8.5, dur = far / 8.5 })
+		ok = wait(m, far / 8.5)
 		if not ok then break end
 		local _, _, yaw = nearest(m)
 		start(m, "fly", { yaw1 = yaw, lock = 0.45 })
@@ -181,8 +181,8 @@ local function wall(m: any)
 	local dx, dz = -gx * M - x, gy * M - z
 	local far = math.sqrt(dx * dx + dz * dz) / M
 	if far > 0.6 then
-		start(m, "run", { yaw1 = Rules.yawTo(dx, dz), lock = 0.3, v = 5, dur = far / 5, s = 1.1 })
-		if not wait(m, far / 5) then return end
+		start(m, "run", { yaw1 = Rules.yawTo(dx, dz), lock = 0.3, v = 7.5, dur = far / 7.5, s = 1.0 })
+		if not wait(m, far / 7.5) then return end
 	end
 	m.up, m.air = true, clock()
 	m.o:SetAttribute("Air", true)
@@ -263,7 +263,7 @@ local function brain(m: any)
 		elseif dist > d.near + 0.3 then
 			-- 固まらないように、少しずつ回り込む
 			local off = dist > d.near + 1.5 and not d.big and math.sin(m.uid * 2.1) * 0.5 or 0
-			local cs = clip(m.kind, d.move).speed or d.v
+			local cs = (clip(m.kind, d.move).speed or d.v / (d.size or 1)) * (d.size or 1)
 			start(m, d.move, { yaw1 = yaw + off, lock = d.big and 0.4 or 0.2, v = d.v, dur = math.min(0.55, (dist - d.near) / d.v), s = d.v / cs * (d.big and 1 or d.move == "hop" and 0.8 or d.v > 2 and 0.8 or 0.7) })
 			wait(m, 0.45)
 		else
@@ -412,7 +412,7 @@ function Mobs.around(p: Vector3, r: number): { any }
 	local o = {}
 	for _, m in Mobs.live do
 		local x, z = where(m)
-		if (Vector3.new(x - p.X, 0, z - p.Z)).Magnitude < r * M then table.insert(o, m) end
+		if (Vector3.new(x - p.X, 0, z - p.Z)).Magnitude < (r + (m.def.size and m.def.body * 0.7 or 0)) * M then table.insert(o, m) end
 	end
 	return o
 end

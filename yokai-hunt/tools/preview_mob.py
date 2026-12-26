@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import raster, normals, ndi
 from mob_rig import *
-WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, ushioni=1200); C_ = {}
+WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, ushioni=1200, enkei=1300, ryonen=1350, otaki=1350, sayo=1300); C_ = {}
 
 
 def load(n):
@@ -18,6 +18,9 @@ def load(n):
             im = [np.hstack([q, cv2.resize(cv2.imread(f'{ROOT}/art/tex/{EXTRA[n]}_{k}'), q.shape[:2], interpolation=cv2.INTER_AREA)]) for q, k in zip(im, ('color.jpg', 'normal.png'))]; U[:, 0] = (U[:, 0]+(d['X'] > 0))*.5
         C_[n] = P, N, d['F'], U, d['W'], im[0].astype(np.float32), (im[1].astype(np.float32)/127.5-1)[..., ::-1], dict(np.load(f'{WK}/{n}_anim.npz')), A([v[1] for v in skel(n)[0].values()])
     return C_[n]
+
+
+def CFG_H(n): from mob_shape import CFG; return CFG[n]['H']
 
 
 def posed(n, c, i):

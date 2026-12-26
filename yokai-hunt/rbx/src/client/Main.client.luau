@@ -52,7 +52,9 @@ local phase = function(): string return State:GetAttribute("Phase") end
 local camPos, camLook = nil :: Vector3?, nil :: Vector3?
 local yaw, pitch = math.pi, math.rad(-8)
 ---------------------------------------------------------------- 赤鬼
-local oni = Puppet.new("oni")
+local BIG = C.boss.size -- 鬼の大きさ。金棒の位置も、体に合わせる
+local BM = M * BIG
+local oni = Puppet.new("oni", BIG)
 local ROOTS = {}
 for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do ROOTS[n] = Puppet.load("oni", n) end
 local BLADES = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
@@ -91,9 +93,14 @@ local function touchBoss(a: Vector3, b: Vector3): (string?, Vector3?)
 	local best, part, pos = 1e9, nil, nil
 	for _, q in BODY do
 		local p1, p2 = oni:at(q[1]).Position, oni:at(q[2]).Position
-		if q[4] == "horn" then p1 += Vector3.new(0, 0.35 * M, 0); p2 = p1 + Vector3.new(0, 0.5 * M, 0) end
+		if q[4] == "horn" then -- 頭が下がった時だけ、高い太刀が角へ届く
+			p2 = p1 + Vector3.new(0, 0.85 * BM, 0)
+			local down = p1.Y < 4.2 * M
+			p1 = Vector3.new(p1.X, down and math.min(p1.Y, 2.1 * M) or p1.Y + 0.35 * BM, p1.Z)
+			if down then local to = Vector3.new(bossCF.X - p1.X, 0, bossCF.Z - p1.Z); p1 -= to.Unit * math.min(0.5 * M, to.Magnitude) end
+		end
 		local d, at = Rules.segDist(a, b, p1, p2)
-		d -= q[3] * M
+		d -= q[3] * BM
 		if d < 0.12 * M and d < best then best, part, pos = d, q[4], at end
 	end
 	return part, pos
@@ -112,7 +119,12 @@ local function closing(): Vector3?
 	end
 	return nil
 end
-local function near(): number return foe and foe.def.body + 0.95 or 1.8 end
+-- 向き合う相手の大きさに合わせて、画面を引く割合
+local function grown(): number
+	local k = foe and (foe.def.size or 1) or phase() ~= "path" and BIG or 1
+	return 1 + (k - 1) * 0.42
+end
+local function near(): number return foe and foe.def.body + 0.95 or C.boss.body + 0.75 end
 
 ---------------------------------------------------------------- 狩人（自分と仲間）
 type Actor = any
@@ -357,7 +369,7 @@ local function settle()
 		elseif os.clock() - l.at > C.player.grace then late[k] = nil; l.done("hit") end
 	end
 end
-local REACH = 5.0 -- 金棒の届く距離(m)。この内側だけ、見切りの合図を出す
+local REACH = 5.0 * BIG -- 金棒の届く距離(m)。この内側だけ、見切りの合図を出す
 local function judge(r: BasePart)
 	if not plan or not plan.attack or st.mode == "down" or phase() ~= "fight" then return end
 	local def = C.attacks[plan.attack]
@@ -371,14 +383,14 @@ local function judge(r: BasePart)
 				local cf = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0)
 				for k = 0, 2 do -- 1コマの間も飛ばさない
 					local x1, y1, z1, x2, y2, z2 = Rules.blade(BLADES[plan.clip], math.max(h.from, e - k * 0.011))
-					local d, p = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * M), cf * (Vector3.new(x2, y2, z2) * M), r.Position - Vector3.new(0, 1.7, 0), r.Position + Vector3.new(0, 1.7, 0))
-					if d < 0.40 * M then hit, at = true, p break end
+					local d, p = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * BM), cf * (Vector3.new(x2, y2, z2) * BM), r.Position - Vector3.new(0, 1.7, 0), r.Position + Vector3.new(0, 1.7, 0))
+					if d < 0.24 * M + 0.16 * BM then hit, at = true, p break end
 				end
 			else
 				local cx, cz = x, z
 				if h.kind == "circle" then
 					local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31)
-					local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * M, 0, z2 * M)
+					local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
 					cx, cz = q.X, q.Z
 				end
 				hit = Rules.areaHit(h, e, (r.Position.X - cx) / M, (r.Position.Z - cz) / M, y)
@@ -434,7 +446,7 @@ local function mobCue(r: BasePart, mark: boolean?): (string?, number?)
 				local cx, cz = Rules.center(h, m.plan, m.cf.X, m.cf.Z, m.face, M)
 				local dc = h.kind == "spot" and math.sqrt((r.Position.X - cx) ^ 2 + (r.Position.Z - cz) ^ 2) / M or d
 				local reach = h.kind == "lines" and h.len or h.kind == "spot" and h.r + 0.6 or (h.r or 1) + (h.at or 0) + 0.9
-				if a.v and h.kind == "body" then reach = math.max(4.8, (a.leap or 0) > 0 and 9 or 0) end
+				if a.v and h.kind == "body" then reach = math.max(4.8 * (m.def.size or 1), (a.leap or 0) > 0 and 9 * (m.def.size or 1) or 0) end
 				local far = (h.kind == "lines" or h.kind == "ring") and math.max(0, d - 1.4) / h.speed or 0
 				local lead = (math.min(h.from + far, h.to) - m.e) / m.plan.s
 				local key = m.plan.id .. ":" .. hi
@@ -453,8 +465,8 @@ local function nextCue(r: BasePart, mark: boolean?): (string?, number?)
 	for hi, h in def.hits do
 		if h.dmg > 0 and not judged[plan.id .. ":" .. hi] and not (h.rage and not plan.rage) then
 			local lead = (h.from - bossE) / plan.s
-			if def.v then lead = (math.max(h.from, h.from + (d - 1.6) / def.v) - bossE) / plan.s end
-			if lead < PARRY and bossE < h.to and (def.v or d < (h.kind == "club" and REACH or 7.5)) then
+			if def.v then lead = (math.max(h.from, h.from + (d - 1.6 * BIG) / def.v) - bossE) / plan.s end
+			if lead < PARRY and bossE < h.to and (def.v or d < (h.kind == "club" and REACH or 7.5 * BIG)) then
 				if not mark then return h.parry and "parry" or "dodge", math.max(0, lead / PARRY) elseif h.parry then ready[plan.id .. ":" .. hi] = true end
 			end
 			if lead >= PARRY then return nil end
@@ -486,8 +498,8 @@ local function oniCues(e: number, x: number, z: number, y: number)
 		if once("w", e, 0.98) then Fx.sound("club", pos, 0.9, 0.9) end
 		if once("i", e, 1.31) then
 			local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31)
-			local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * M, 0, z2 * M)
-			Fx.sound("slam", q, 1); Fx.dust(q, 1.6); Fx.rocks(q, 9, 1); Fx.hit(near(1.7))
+			local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
+			Fx.sound("slam", q, 1); Fx.dust(q, 2.4); Fx.rocks(q, 14, 1.5); Fx.ring(q, 5 * M, 0.35); Fx.hit(near(2.1))
 			if plan.rage then
 				Fx.sound("crack", q, 0.9)
 				local h = C.attacks.slam.hits[3]
@@ -496,12 +508,12 @@ local function oniCues(e: number, x: number, z: number, y: number)
 		end
 	elseif clip == "stomp" then
 		if once("g", e, 0.35) then Fx.sound("grunt", pos, 0.6, 0.95) end
-		if once("i", e, 1.04) then Fx.sound("stomp", pos, 1); Fx.ring(pos, 6 * M, 0.42); Fx.rocks(pos, 5, 0.7); Fx.hit(near(1.3)) end
+		if once("i", e, 1.04) then Fx.sound("stomp", pos, 1); Fx.ring(pos, C.attacks.stomp.hits[1].r * M, 0.46); Fx.rocks(pos, 9, 1.2); Fx.dust(pos, 1.6); Fx.hit(near(1.7)) end
 	elseif clip == "roar" then
-		if once("r", e, 0.85) then Fx.sound("roar", pos, 1); Fx.dust(pos, 1.4) end
+		if once("r", e, 0.85) then Fx.sound("roar", pos, 1); Fx.dust(pos, 2.2) end
 		if e > 0.9 and e < 1.95 then Fx.hit(near(0.7)) end
 	elseif clip == "kneel" then
-		if once("k", e, 0.75) then Fx.sound("stomp", pos, 0.7, 1.2); Fx.dust(pos, 1); Fx.hit(near(0.7)) end
+		if once("k", e, 0.75) then Fx.sound("stomp", pos, 0.9, 0.95); Fx.dust(pos, 1.9); Fx.hit(near(1.1)) end
 	elseif clip == "release" then
 		if once("k", e, 0.8) then Fx.sound("stomp", pos, 0.6, 1); Fx.dust(pos, 1) end
 	end
@@ -595,7 +607,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		task.delay(2.4, Fx.papers, a, 90); Fx.sound("bell", nil, 0.9); Hud.flash(Color3.fromRGB(240, 238, 228), 0.25)
 		if Stage.n > 1 then return end
 		local o = oni
-		Fx.burn(o.model, function() return { o:at("Hips").Position, o:at("Head").Position, o:at("Chest").Position, o:at("HandR").Position } end, 2.4, 4.5)
+		Fx.burn(o.model, function() return { o:at("Hips").Position, o:at("Head").Position, o:at("Chest").Position, o:at("HandR").Position, o:at("FootL").Position } end, 2.4 * BIG, 4.5)
 		st.gone = true
 	elseif k == "kneel" then
 		Fx.sound("break", foeCF.Position, 0.9); Fx.hit(0.8)
@@ -605,7 +617,7 @@ end)
 local function restoreOni()
 	if Stage.n > 1 then return end
 	oni:destroy()
-	oni = Puppet.new("oni")
+	oni = Puppet.new("oni", BIG)
 	dragSnd = Fx.sound("drag", oni.model:FindFirstChildWhichIsA("BasePart"), 0, 1, true)
 	if plan then oni:play(plan.clip, { speed = plan.s }) end
 	st.gone = false
@@ -633,7 +645,7 @@ Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
 end
 After.hide = Movie.hide
 Book.stage = function() local r = root(); local p = r and r.Position or Vector3.zero; return CFrame.new(p.X, 0, p.Z) end
-Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7, 0) or nil) end
+Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7 * BIG, 0) or nil) end
 State:GetAttributeChangedSignal("Step"):Connect(function()
 	local s = State:GetAttribute("Step") :: string
 	st.stepAt = os.clock()
@@ -790,7 +802,7 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 			if phase() ~= "path" then slip += f * 2.4 end
 		end
 	end
-	q.c, q.mid = Vector3.new(st.ouC.X, r.Position.Y, st.ouC.Z), Vector3.new(st.ouC.X, (foe and not foe.def.big and 1.1 or 2) * M + Stage.y(st.ouC.Z), st.ouC.Z)
+	q.c, q.mid = Vector3.new(st.ouC.X, r.Position.Y, st.ouC.Z), Vector3.new(st.ouC.X, (foe and not foe.def.big and 1.1 or 2 * grown()) * M + Stage.y(st.ouC.Z), st.ouC.Z)
 	Swing.ougi(q, r, dt)
 	ouT = q.t
 end
@@ -906,6 +918,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		h.WalkSpeed = 0
 	end
 	if now() < (me:GetAttribute("Bind") or 0) then h.WalkSpeed *= 0.12 end -- 泥に足を取られている
+	if After.on then h.WalkSpeed = 0 end
 	-- 押し続けたら溜めに入る。振り始めた直後なら、振らずにそのまま構えへ移る
 	if st.hold and st.hk == "attack" and not closing() and st.name ~= "charge" and st.mode ~= "down" then
 		local s = st.mode == "act" and S[st.name]
@@ -954,18 +967,18 @@ local function camera(r: BasePart, dt: number)
 		local v = chest - r.Position
 		local want = Rules.yawTo(v.X, v.Z)
 		yaw += Rules.wrap(want - yaw) * math.min(1, dt * (foe and not foe.def.big and 3 or foe and foe.up and 2.4 or 5))
-		pitch += (math.rad(-7) - pitch) * math.min(1, dt * 3)
+		pitch += (math.rad(-7 + 5 * (grown() - 1) / 0.35) - pitch) * math.min(1, dt * 3)
 	end
 	local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	local show = st.mode == "act" and st.name == "ougi"
 	local head = r.Position + Vector3.new(0, 2.1, 0)
-	local back = aim and (foe and foe.def.boss and 17.5 or foe and foe.def.mid and 15 or 13.5) or 11
+	local back = aim and (foe and foe.def.boss and 17.5 or foe and foe.def.mid and 15 or 13.5) * grown() or 11 -- 大物は、全身が入るまで引く
 	local z = Zoom.step(dt, show or ph == "intro" or ph == "win" or st.mode == "down")
 	local side = math.min(1, z)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
-		head = st.ouC + Vector3.new(0, (foe and not foe.def.big and 1.4 or 2.2) * M, 0)
-		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) + Vector3.new(0, 1.5, 0)
+		head = st.ouC + Vector3.new(0, (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
+		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * grown() + Vector3.new(0, 1.5, 0)
 	end
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
@@ -1066,7 +1079,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		-- 金棒の跡と、引きずる音
 		local w = oni:at("Weapon")
 		local L = CLUB
-		local tip, base = w * Vector3.new(0, L * M, 0), w * Vector3.new(0, 0.9 * M, 0)
+		local tip, base = w * Vector3.new(0, L * BM, 0), w * Vector3.new(0, 0.9 * BM, 0)
 		local prev = oni.prevTip or tip
 		local speed = (tip - prev).Magnitude / M / math.max(dt, 0.004)
 		oni.prevTip = tip
@@ -1075,12 +1088,12 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		local dragging = low and speed > 0.25 and speed < 14 and not st.gone
 		local side = w.UpVector:Cross(Vector3.yAxis)
 		side = side.Magnitude > 0.05 and side.Unit or Vector3.xAxis
-		setTrail(groove, Vector3.new(tip.X, 0.12, tip.Z) - side * 0.45, Vector3.new(tip.X, 0.12, tip.Z) + side * 0.45, dragging)
+		setTrail(groove, Vector3.new(tip.X, 0.12, tip.Z) - side * 0.75, Vector3.new(tip.X, 0.12, tip.Z) + side * 0.75, dragging)
 		local far = phase() == "wait" and 0.35 or 0
 		dragSnd.Volume += ((dragging and math.clamp(speed * 0.35, 0.25, 0.9) or far) - dragSnd.Volume) * math.min(1, dt * 8)
 		if plan.clip == "walk" or plan.clip == "charge" then
 			oni.step = (oni.step or 0) + dt * (plan.v or 0)
-			if oni.step > (plan.clip == "charge" and 1.9 or 1.15) then oni.step = 0; Fx.sound("oni_step", bossCF.Position, plan.clip == "charge" and 1 or 0.6); Fx.hit(plan.clip == "charge" and 0.55 or 0.28); if plan.clip == "charge" then Fx.dust(bossCF.Position, 0.8) end end
+			if oni.step > (plan.clip == "charge" and 1.9 or 1.15) * BIG then oni.step = 0; Fx.sound("oni_step", bossCF.Position, plan.clip == "charge" and 1 or 0.6); Fx.hit(plan.clip == "charge" and 0.55 or 0.28); if plan.clip == "charge" then Fx.dust(bossCF.Position, 0.8) end end
 		end
 	end
 	Mobs.update(State, now(), dt)
@@ -1171,7 +1184,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	if r then
 		camera(r, dt)
 		-- 読んでいる・選んでいる間だと知らせる（閉じるまで、敵は現れない）
-		local busy = Hud.reading() or Hud.choosing() or Hud.talking()
+		local busy = Hud.reading() or Hud.choosing() or Hud.talking() or After.on
 		if busy ~= readOn then readOn = busy; Act:FireServer("read", busy) end
 		if phase() == "path" then Hud.cue(mobCue(r)) else Hud.cue(nextCue(r)) end
 		local left = (me:GetAttribute("Musou") or 0) - now()

@@ -87,13 +87,15 @@ end
 
 ---------------------------------------------------------------- ボス
 local home = World.at(C.bossHome.x, C.bossHome.y, 0)
+local BIG = C.boss.size
+local BM = M * BIG -- 金棒の位置は、体の大きさに合わせる
 local plan: any = nil
 local boss = { hp = 0, max = 1, posture = 0, rage = false, horns = { L = 0, R = 0 }, broken = false, struck = false }
 local serial = 0
 local function put(p: any)
 	serial += 1
 	p.id, p.s, p.lock = serial, p.s or 1, p.lock or 0
-	p.yaw1 = p.yaw1 or p.yaw0
+	p.yaw1, p.k = p.yaw1 or p.yaw0, BIG
 	plan = p
 	State:SetAttribute("Plan", Http:JSONEncode(p))
 end
@@ -217,7 +219,7 @@ local function attack(name: string): boolean
 		p2.yaw0 = p2.yaw1 - Rules.wrap(p2.yaw1 - now) / math.max(0.05, 1 - u)
 		local rx, rz = Rules.root(motion[p2.clip], e)
 		local c, sn = math.cos(p2.yaw1), math.sin(p2.yaw1)
-		p2.x, p2.z = x0 - (rx * c + rz * sn) * M, z0 - (-rx * sn + rz * c) * M
+		p2.x, p2.z = x0 - (rx * c + rz * sn) * BM, z0 - (-rx * sn + rz * c) * BM
 		plan = p2
 		current.plan = p2
 		State:SetAttribute("Plan", Http:JSONEncode(p2))
@@ -241,8 +243,8 @@ local function audit()
 					if h.kind == "club" then
 						local x1, y1, z1, x2, y2, z2 = Rules.blade(blades[p.clip], e)
 						local cf = CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, p.yaw1, 0)
-						local d = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * M), cf * (Vector3.new(x2, y2, z2) * M), rt.Position - Vector3.new(0, 1.4, 0), rt.Position + Vector3.new(0, 1.4, 0))
-						hit = d < 0.16 * M
+						local d = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * BM), cf * (Vector3.new(x2, y2, z2) * BM), rt.Position - Vector3.new(0, 1.4, 0), rt.Position + Vector3.new(0, 1.4, 0))
+						hit = d < 0.16 * BM
 					else
 						local cx, cz = x, z
 						if h.kind == "circle" then local t = r.tip or Vector3.new(x, 0, z); cx, cz = t.X, t.Z end
@@ -269,7 +271,7 @@ end
 
 local function nearHouse(p: Player): boolean
 	local q = (rootOf(p) :: BasePart).Position
-	return (q - World.at(A.house[1], A.house[2], 0)).Magnitude < 5.2 * M
+	return (q - World.at(A.house[1], A.house[2], 0)).Magnitude < 6.0 * M
 end
 local function face(yaw: number, sec: number) -- 大きく向き直る時は、足を運ぶ
 	local _, _, cur = where()
@@ -308,16 +310,16 @@ local function brain(id: number)
 			continue
 		end
 		local _, _, cur = where()
-		local pick = Rules.choose({ d = d, rage = boss.rage, nearHouse = nearHouse(target), stare = stare, last = last, roll = rng:NextNumber() })
+		local pick = Rules.choose({ d = d / BIG, rage = boss.rage, nearHouse = nearHouse(target), stare = stare, last = last, roll = rng:NextNumber() })
 		if pick == "stare" then
 			stare += 0.4
 			if plan.clip ~= "idle" or math.abs(Rules.wrap(yaw - cur)) > 0.3 then face(yaw, 0.7) end
 			task.wait(0.4)
 		elseif pick == "approach" then
 			local v = C.boss.walk * (boss.rage and 1.25 or 1)
-			local step = math.min(0.5, math.max(0.15, (d - 2.6) / v))
+			local step = math.min(0.5, math.max(0.15, (d - 2.6 * BIG * 0.85) / v))
 			local dy = Rules.wrap(yaw - cur)
-			start("walk", { yaw1 = cur + math.clamp(dy, -0.7, 0.7), lock = step * 1.4, v = v, s = v / motion.walk.speed / (boss.rage and C.boss.rageSpeed or 1) })
+			start("walk", { yaw1 = cur + math.clamp(dy, -0.7, 0.7), lock = step * 1.4, v = v, s = v / (motion.walk.speed * BIG) / (boss.rage and C.boss.rageSpeed or 1) })
 			waitClip(step * plan.s)
 			last = nil
 		else
@@ -336,7 +338,7 @@ local function brain(id: number)
 						ok = interrupt == nil and State:GetAttribute("Phase") == "fight"
 						local x, z = where()
 						local st = World.at(A.stump[1], A.stump[2], 0)
-						if ok and clock() > s.t0 + 0.7 and (Vector3.new(x, 0, z) - st).Magnitude < (A.stump[3] + 0.9) * M then -- 大きな切り株に突っ込むと、自分で体勢を崩す
+						if ok and clock() > s.t0 + 0.7 and (Vector3.new(x, 0, z) - st).Magnitude < (A.stump[3] + 0.9 * BIG) * M then -- 大きな切り株に突っ込むと、自分で体勢を崩す
 							Fx:FireAllClients("crash", Vector3.new(x, 0, z))
 							boss.posture = math.min(99, boss.posture + 45)
 							syncBoss()
@@ -520,7 +522,7 @@ local function sweep(p: Player, name: string, dmg: number, far: number, wide: nu
 	end
 	local ph = State:GetAttribute("Phase")
 	if ph == "path" then
-		for _, m in Mobs.around(r.Position, far) do local x, z = Mobs.where(m); if inside(x, z, m.def.big and 1 or 0) then strike(p, name, m.uid, dmg, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end
+		for _, m in Mobs.around(r.Position, far) do local x, z = Mobs.where(m); if inside(x, z, m.def.big and math.max(1, m.def.body) or 0) then strike(p, name, m.uid, dmg, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end
 	elseif ph == "fight" then
 		local x, z = where()
 		if inside(x, z, 1) then bossDamage(p, name, "body", Vector3.new(x, 1.6 * M, z), dmg) end
@@ -662,7 +664,7 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 		return
 	end
 	local x, z = where()
-	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > (4.6 + (name == "heavy" and h.lv > 0 and C.charge.reach[h.lv] or 0)) * M or (pos - r.Position).Magnitude > 4 * M then return end
+	if (Vector3.new(r.Position.X - x, 0, r.Position.Z - z)).Magnitude > (4.6 + (BIG - 1) * 2.6 + (name == "heavy" and h.lv > 0 and C.charge.reach[h.lv] or 0)) * M or (pos - r.Position).Magnitude > 4 * M then return end
 	h.used[key] = true
 	if ph == "fight" then
 		if part == "horn" and plan.clip ~= "kneel" and not s.high then part = "body" end
@@ -897,7 +899,7 @@ Run.Heartbeat:Connect(function(dt)
 			local e = Rules.clipTime(plan, clock())
 			if e > 1.30 and not current.tip then
 				local _, _, _, x2, _, z2 = Rules.blade(blades.slam, 1.31)
-				current.tip = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * M, 0, z2 * M)
+				current.tip = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
 			end
 		end
 		audit()

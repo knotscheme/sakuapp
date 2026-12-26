@@ -51,9 +51,10 @@ for _ = 1, 60 do
 	ok(got <= best + 1e-4 and got > best - 0.05, "線分 " .. got .. " " .. best)
 end
 -- 立ち位置ごとに、攻撃が見た目どおり当たるか（正面・背後・遠く）
+local BIG = C.boss.size
 local function hits(clip: string, dist: number, ang: number, late: number?): boolean
 	local a = C.attacks[clip]
-	local p = { x = 0, z = 0, yaw0 = 0, yaw1 = 0, lock = a.lock, t0 = 0, s = 1, clip = a.clip, rage = false }
+	local p = { x = 0, z = 0, yaw0 = 0, yaw1 = 0, lock = a.lock, t0 = 0, s = 1, clip = a.clip, rage = false, k = BIG }
 	local px, pz = -math.sin(ang) * dist, -math.cos(ang) * dist
 	local bl = (clip == "sweep" or clip == "slam" or clip == "backhand") and load("src/shared/Motion/oni/" .. clip .. "_blade.luau")
 	for _, h in a.hits do
@@ -67,10 +68,10 @@ local function hits(clip: string, dist: number, ang: number, late: number?): boo
 			if e < h.from then continue end
 			if h.kind == "club" then
 				local x1, y1, z1, x2, y2, z2 = R.blade(bl, e)
-				if R.segDist(V.new(x1, y1, z1), V.new(x2, y2, z2), V.new(px, 0.25, pz), V.new(px, 1.45, pz)) < 0.40 then return true end
+				if R.segDist(V.new(x1, y1, z1) * BIG, V.new(x2, y2, z2) * BIG, V.new(px, 0.25, pz), V.new(px, 1.45, pz)) < 0.24 + 0.16 * BIG then return true end
 			else
 				local x, z = R.pose(p, e, oni[a.clip], 1)
-				if h.kind == "circle" then local _, _, _, x2, _, z2 = R.blade(bl, 1.31); x, z = x2, z2 end
+				if h.kind == "circle" then local _, _, _, x2, _, z2 = R.blade(bl, 1.31); x, z = x2 * BIG, z2 * BIG end
 				if R.areaHit(h, e, px - x, pz - z, 0) then return true end
 			end
 		end
@@ -79,12 +80,12 @@ local function hits(clip: string, dist: number, ang: number, late: number?): boo
 end
 for _, k in { "sweep", "backhand", "slam", "stomp" } do
 	local s = {}
-	for _, d in { 1.3, 2, 3, 4, 5, 6.5, 8 } do local q = ""; for _, a in { 0, 45, -45, 90, -90, 180 } do q ..= hits(k, d, math.rad(a)) and "●" or "・" end; table.insert(s, d .. "m " .. q) end
+	for _, d in { 1.8, 2.5, 3.5, 5, 6.5, 8, 10, 12 } do local q = ""; for _, a in { 0, 45, -45, 90, -90, 180 } do q ..= hits(k, d, math.rad(a)) and "●" or "・" end; table.insert(s, d .. "m " .. q) end
 	print(k, "(正面,左45,右45,左90,右90,背後)", table.concat(s, "  "))
 end
-ok(hits("sweep", 3, 0) and hits("sweep", 2, math.rad(45)) and hits("sweep", 2, math.rad(-45)) and hits("backhand", 2, 0) and hits("slam", 1.3, 0) and hits("slam", 5, 0), "金棒が届く所に当たる")
-ok(not hits("sweep", 2, 0), "懐に入れば横振りは避けられる（その分、踏み鳴らしが来る）")
-ok(not hits("slam", 2.5, math.pi) and not hits("sweep", 8, 0) and not hits("stomp", 8, 0), "安全な所がある")
+ok(hits("sweep", 5, 0) and hits("sweep", 5, math.rad(45)) and hits("sweep", 5, math.rad(-45)) and hits("backhand", 4, 0) and hits("slam", 2, 0) and hits("slam", 7, 0), "金棒が届く所に当たる")
+ok(not hits("sweep", 1.9, 0), "懐に入れば横振りは避けられる（その分、踏み鳴らしが来る）")
+ok(not hits("slam", 4, math.pi) and not hits("sweep", 11, 0) and not hits("stomp", 9.5, 0), "安全な所がある")
 -- 向き直しても、位置と向きが飛ばないか（Main.server の attack と同じ計算）
 for _, k in { "sweep", "slam", "stomp" } do
 	local a = C.attacks[k]

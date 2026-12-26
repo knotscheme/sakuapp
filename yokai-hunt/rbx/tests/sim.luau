@@ -546,7 +546,7 @@ while T < start + LIMIT do
 		-- ボット
 		local plan = serde.decode("json", State:GetAttribute("Plan"))
 		local x, z, _, e = Rules.pose(plan, T, env.require(shared.Motion.oni[plan.clip]), C.M)
-		local v = V.new(x - r.Position.X, 0, z - r.Position.Z); local d = v.Magnitude / C.M
+		local v = V.new(x - r.Position.X, 0, z - r.Position.Z); local d = v.Magnitude / C.M - (C.boss.body - 1.15)
 		local dir_ = V.zero
 		if ph == "path" then
 			local Path, step, x, y = env.require(shared.Stage).path, State:GetAttribute("Step"), -r.Position.X / C.M, r.Position.Z / C.M
@@ -578,12 +578,12 @@ while T < start + LIMIT do
 			elseif m then
 				d = md / C.M
 				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
-				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 4 then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
+				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 3 + C.mobs[m:GetAttribute("Kind")].body then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
 				if CH and a and a.hits[1].kind == "spot" and not planned[plan_.id] and e > a.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space"); nextAct = T + 0.5 end end
 				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
-				if d > (CH and C.mobs[m:GetAttribute("Kind")].big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
-				if d < 3.2 and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
+				local kb = C.mobs[m:GetAttribute("Kind")]; if d > (kb.size and kb.body + 1.0 or CH and kb.big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
+				if d < (kb.size and kb.body + 1.8 or 3.2) and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
 			elseif CH then goal = bot.go(x, y)
 			elseif step == "start" then goal = { 0, -130 }
 			elseif step == "trace" then

@@ -309,6 +309,8 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 	elseif kind == "wind" then
 		Fx.leaves(p, dir, 6 * k)
 		burst(p, 8 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.16, 0.34), Speed = NumberRange.new(24, 52), SpreadAngle = Vector2.new(46, 46), Drag = 2, Acceleration = dir * 40, Size = seq(0, 0.2, 0.4, 1.5, 1, 0), Transparency = seq(0, 0.5, 1, 1), LightEmission = 0.8, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(190, 230, 255)) })
+	elseif kind == "ash" then -- 燃え残りの灰。青白く、ゆっくり昇って消える
+		burst(p, 7 * k, { Texture = PAPER, Lifetime = NumberRange.new(1.0, 2.2), Speed = NumberRange.new(0.6, 2.6), SpreadAngle = Vector2.new(180, 180), Drag = 1.2, Acceleration = Vector3.new(0, 2.2, 0), Size = seq(0, 0.05, 0.3, 0.16, 1, 0), Transparency = seq(0, 0.2, 0.7, 0.4, 1, 1), LightEmission = 0.5, LightInfluence = 0.2, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Color = ColorSequence.new(Color3.fromRGB(214, 232, 240), Color3.fromRGB(110, 128, 138)) })
 	elseif kind == "ember" then
 		Fx.sparks(p, 0.35 * k)
 		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), SpreadAngle = Vector2.new(180, 180), Drag = 1.6, Acceleration = Vector3.new(0, 7, 0), Size = seq(0, 0.6, 1, 0), LightEmission = 1, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 120, 40), Color3.fromRGB(120, 12, 8)) })

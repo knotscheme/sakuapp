@@ -135,6 +135,22 @@
 "h": "61b402fb94ca9f09",
 "id": 90894341711695
 },
+"enkei.glb": {
+"h": "fff605f9116104a0",
+"id": 100676303795943
+},
+"enkei_color.jpg": {
+"h": "584c30c8ff6e2412",
+"id": 97577551114027
+},
+"enkei_normal.png": {
+"h": "f6744496d3ae7045",
+"id": 107739636370915
+},
+"enkei_rough.png": {
+"h": "72fd22c54d35babb",
+"id": 73160219740915
+},
 "frond_color.png": {
 "h": "7aa1d87d7a9bc3da",
 "id": 82644526554730
@@ -507,6 +523,22 @@
 "h": "75950b8d26600321",
 "id": 76445309742255
 },
+"otaki.glb": {
+"h": "7dc929c458053053",
+"id": 122504633393154
+},
+"otaki_color.jpg": {
+"h": "1304e3b871e152d0",
+"id": 90476196238866
+},
+"otaki_normal.png": {
+"h": "77691f38e5605873",
+"id": 116423136184063
+},
+"otaki_rough.png": {
+"h": "381eae9a436c2f35",
+"id": 72820853168580
+},
 "path.glb": {
 "h": "4b8f5be0542a71be",
 "id": 109001396693712
@@ -562,6 +594,38 @@
 "rokurota_rough.png": {
 "h": "58f00266263e56b5",
 "id": 79280084219148
+},
+"ryonen.glb": {
+"h": "d6e3b2f5da3bedc3",
+"id": 119334097252357
+},
+"ryonen_color.jpg": {
+"h": "50cb3a7bfead5bef",
+"id": 135625991756363
+},
+"ryonen_normal.png": {
+"h": "ed72cedd24f17bc7",
+"id": 74169256646735
+},
+"ryonen_rough.png": {
+"h": "349c50853362da91",
+"id": 74685432037191
+},
+"sayo.glb": {
+"h": "9a905ecdd3b65b91",
+"id": 74187410205909
+},
+"sayo_color.jpg": {
+"h": "f3f6604bc36ce8ec",
+"id": 134068245259473
+},
+"sayo_normal.png": {
+"h": "073a3b620152a2e9",
+"id": 78640980086336
+},
+"sayo_rough.png": {
+"h": "ac299f1fd93562ca",
+"id": 93047768819192
 },
 "shida_color.png": {
 "h": "f1deb708ccbb967a",

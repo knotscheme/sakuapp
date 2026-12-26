@@ -49,6 +49,8 @@ function Rules.pose(p: any, now: number, m: any, M: number): (number, number, nu
 		return p.x + dx * p.v * t * M, p.z + dz * p.v * t * M, yaw, e
 	end
 	local rx, rz = Rules.root(m, e)
+	local k = p.k or 1 -- 大きな体は、足の運びも大きい
+	rx, rz = rx * k, rz * k
 	local c, s = math.cos(p.yaw1), math.sin(p.yaw1)
 	return p.x + (rx * c + rz * s) * M, p.z + (-rx * s + rz * c) * M, yaw, e
 end

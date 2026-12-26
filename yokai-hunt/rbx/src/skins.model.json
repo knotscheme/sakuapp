@@ -94,6 +94,15 @@
    }
   },
   {
+   "name": "enkei",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://97577551114027",
+    "NormalMap": "rbxassetid://107739636370915",
+    "RoughnessMap": "rbxassetid://73160219740915"
+   }
+  },
+  {
    "name": "frond",
    "className": "SurfaceAppearance",
    "properties": {
@@ -345,6 +354,15 @@
    }
   },
   {
+   "name": "otaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://90476196238866",
+    "NormalMap": "rbxassetid://116423136184063",
+    "RoughnessMap": "rbxassetid://72820853168580"
+   }
+  },
+  {
    "name": "plank",
    "className": "SurfaceAppearance",
    "properties": {
@@ -378,6 +396,24 @@
     "ColorMap": "rbxassetid://82828484062217",
     "NormalMap": "rbxassetid://117282756929434",
     "RoughnessMap": "rbxassetid://79280084219148"
+   }
+  },
+  {
+   "name": "ryonen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://135625991756363",
+    "NormalMap": "rbxassetid://74169256646735",
+    "RoughnessMap": "rbxassetid://74685432037191"
+   }
+  },
+  {
+   "name": "sayo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://134068245259473",
+    "NormalMap": "rbxassetid://78640980086336",
+    "RoughnessMap": "rbxassetid://93047768819192"
    }
   },
   {

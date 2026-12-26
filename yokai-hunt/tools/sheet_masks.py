@@ -4,10 +4,10 @@ import os, sys, cv2, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy import ndimage as ndi
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.environ['WORK']+'/sheets'; os.makedirs(OUT, exist_ok=True)
-NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko karasu mokugyo datara tengu butsu kappa dorotabo gama ushioni momen ningyo tsuchigumo jorogumo okinu itono'.split()
-SPLIT = dict(kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640), karasu=(376, 660), mokugyo=(388, 645), datara=(385, 645), tengu=(441, 905), kappa=(355, 670), dorotabo=(353, 673), gama=(348, 675), ushioni=(340, 681), momen=(385, 650), ningyo=(392, 640), tsuchigumo=(350, 676), jorogumo=(344, 681), okinu=(385, 640), itono=(385, 640))
+NAMES = 'katashiro gaki karakasa kamaitachi tomori rokurota tsuzuri hatsu ibuki miko karasu mokugyo datara tengu butsu kappa dorotabo gama ushioni momen ningyo tsuchigumo jorogumo okinu itono enkei ryonen otaki sayo'.split()
+SPLIT = dict(enkei=(400, 620), ryonen=(400, 630), otaki=(400, 632), sayo=(400, 628), kamaitachi=(236, 795), katashiro=(400, 620), karakasa=(388, 640), karasu=(376, 660), mokugyo=(388, 645), datara=(385, 645), tengu=(441, 905), kappa=(355, 670), dorotabo=(353, 673), gama=(348, 675), ushioni=(340, 681), momen=(385, 650), ningyo=(392, 640), tsuchigumo=(350, 676), jorogumo=(344, 681), okinu=(385, 640), itono=(385, 640))
 FX = dict(tengu=1.5)      # 大きな絵は 1.5 倍
-GROUND = dict(katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555, karasu=541, mokugyo=507, datara=538, tengu=718, kappa=540, dorotabo=510, gama=446, ushioni=454, momen=547, ningyo=552, tsuchigumo=440, jorogumo=434, okinu=553, itono=553)
+GROUND = dict(enkei=539, ryonen=553, otaki=553, sayo=549, katashiro=548, gaki=547, karakasa=547, kamaitachi=452, tomori=547, rokurota=555, tsuzuri=555, hatsu=555, ibuki=555, miko=555, karasu=541, mokugyo=507, datara=538, tengu=718, kappa=540, dorotabo=510, gama=446, ushioni=454, momen=547, ningyo=552, tsuchigumo=440, jorogumo=434, okinu=553, itono=553)
 
 
 def cut(n):

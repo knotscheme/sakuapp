@@ -9,7 +9,8 @@ local make, px, pic = Hud.make, Hud.px, Hud.pic
 local After = { on = false, hide = nil :: (() -> { Instance })? }
 local PAPER = Color3.fromRGB(232, 226, 212)
 local gui = make("ScreenGui", { Name = "After", ResetOnSpawn = false, DisplayOrder = 7, Enabled = false, ScreenInsets = Enum.ScreenInsets.None, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
-for i = 0, 1 do make("Frame", { AnchorPoint = Vector2.new(0, i), Position = UDim2.fromScale(0, i), Size = UDim2.fromScale(1, 0.12), BackgroundColor3 = Color3.new(), BorderSizePixel = 0, ZIndex = 8 }, gui) end
+local bars = {}
+for i = 0, 1 do bars[i + 1] = make("Frame", { AnchorPoint = Vector2.new(0, i), Position = UDim2.fromScale(0, i), Size = UDim2.fromScale(1, 0.12), BackgroundColor3 = Color3.new(), BorderSizePixel = 0, ZIndex = 8 }, gui) end
 local black = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(5, 5, 7), BorderSizePixel = 0, ZIndex = 6 }, gui)
 local line = Type.new(gui, { size = px(20), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.80), color = PAPER, z = 12, alpha = 0 })
 local skipB = make("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -px(52), 1, -px(8)), Size = UDim2.fromOffset(px(120), px(38)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 21 }, gui)
@@ -137,6 +138,56 @@ end, open = function(c: any)
 	end)
 end, shut = function(c: any) if c.book then c.book:Destroy() end end }
 
+-- 昔の姿。名を寄せる前に、その場所に立って、語る。c.cast(人, x, y, 向く先 x, y) で立たせる
+local function at(b: number, x: number, y: number, z: number): Vector3 return Vector3.new(-x, b + z, y) * M end
+local function view(b: number, p: { number }, l: { number }, q: { number }?, u: number?): (Vector3, Vector3)
+	local a, t = at(b, p[1], p[2], p[3]), at(b, l[1], l[2], l[3])
+	if q then a = a:Lerp(at(b, q[1], q[2], q[3]), u or 0) end
+	return a, t
+end
+local HALL, WELL = 16.21, -2.6 -- 本堂の畳と、井戸のまわりの地面の高さ
+S[12] = { sec = 33.4, stay = true, base = HALL, cam = function(t: number)
+	local p, l
+	if t < 4.6 then p, l = view(HALL, { -20.6, -44.9, 1.35 }, { -29, -43.8, 1.0 }, { -21.7, -44.8, 1.35 }, t / 4.6); return p, l, 46 end
+	if t < 10.9 then p, l = view(HALL, { -23.7, -45.1, 1.46 }, { -26.2, -43.9, 1.22 }, { -24.1, -44.95, 1.44 }, (t - 4.6) / 6.3); return p, l, 38 end
+	if t < 17.6 then p, l = view(HALL, { -24.85, -42.85, 1.10 }, { -26.2, -44.1, 1.38 }, { -25.05, -43.05, 1.14 }, (t - 10.9) / 6.7); return p, l, 36 end
+	if t < 24.9 then p, l = view(HALL, { -28.4, -45.6, 2.0 }, { -23.8, -43.9, 0.85 }, { -27.4, -45.1, 1.7 }, (t - 17.6) / 7.3); return p, l, 44 end
+	p, l = view(HALL, { -26.2, -42.3, 1.1 }, { -24.75, -44, 1.05 }, { -25.9, -42.6, 0.95 }, (t - 24.9) / 8.5)
+	return p, l, 42
+end, open = function(c: any)
+	c.cast("enkei", -26.2, -44, -30, -44)
+	c.at(0.3, function() Fx.sound("bell", nil, 0.45, 0.5) end)
+	c.at(4.6, function() c.turn("enkei", -20, -44.6, "talk") end)
+	c.at(5.0, function() c.say("enkei4") end)
+	c.at(10.9, function() c.pose("enkei", "look") end)
+	c.at(11.2, function() c.say("enkei5") end)
+	c.at(16.5, function() c.leave("enkei") end)
+	c.at(17.4, function() c.cast("ryonen", -24.6, -44, -30, -44) end)
+	c.at(18.0, function() c.say("ryonen1") end)
+	c.at(24.9, function() c.pose("ryonen", "bow", 0.62); c.say("ryonen2") end)
+	c.at(31.4, function() c.leave("ryonen") end)
+end }
+S[13] = { sec = 25.2, stay = true, base = WELL, cam = function(t: number)
+	local p, l
+	if t < 4.0 then p, l = view(WELL, { -4.2, -22.6, 1.7 }, { 1.4, -15.8, 1.0 }, { -3.3, -21.8, 1.6 }, t / 4); return p, l, 46 end
+	if t < 9.8 then p, l = view(WELL, { 0.25, -19.5, 1.42 }, { 1.7, -17.3, 1.2 }, { 0.5, -19.15, 1.38 }, (t - 4) / 5.8); return p, l, 40 end
+	if t < 17.6 then p, l = view(WELL, { 3.3, -18.9, 1.15 }, { 1.75, -17.35, 1.25 }, { 3.1, -18.65, 1.18 }, (t - 9.8) / 7.8); return p, l, 34 end
+	if t < 20.2 then p, l = view(WELL, { 0.5, -21.8, 0.7 }, { -1.5, -16.6, 0.75 }, { 0.2, -21.2, 0.7 }, (t - 17.6) / 2.6); return p, l, 46 end
+	p, l = view(WELL, { -0.95, -19.1, 0.86 }, { -1.85, -17.25, 0.84 }, { -1.1, -18.8, 0.86 }, (t - 20.2) / 5)
+	return p, l, 36
+end, open = function(c: any)
+	c.cast("otaki", 1.75, -17.4, -0.4, -15.4)
+	c.at(0.4, function() Fx.sound("rustle", nil, 0.7, 0.7) end)
+	c.at(4.0, function() c.turn("otaki", 0.2, -19.8, "talk") end)
+	c.at(4.3, function() c.say("otaki1") end)
+	c.at(9.8, function() c.turn("otaki", 1.4, -19, "look") end)
+	c.at(10.1, function() c.say("otaki2") end)
+	c.at(16.6, function() c.leave("otaki") end)
+	c.at(17.5, function() Fx.sound("suzu", nil, 0.5, 0.9); c.cast("sayo", -1.9, -17.2, -1.3, -19.2) end)
+	c.at(20.2, function() c.pose("sayo", "look"); c.say("sayo5") end)
+	c.at(23.9, function() c.leave("sayo") end)
+end }
+
 local function finish(c: any)
 	if cur ~= c then return end
 	cur = nil
@@ -144,7 +195,18 @@ local function finish(c: any)
 	line:show(0)
 	if c.s.shut then c.s.shut(c) end
 	if c.man then c.man.done() end
+	for _, a in c.folk do a.drop() end
 	for _, h in c.hidden do h[1].Parent = h[2] end
+	if c.s.stay then -- その場へ戻る
+		skipB.Visible, After.on, Hud.gui.Enabled = false, false, true
+		black.BackgroundTransparency = 0
+		for _, b in bars do b.Visible = false end
+		ease(black, 0.9, { BackgroundTransparency = 1 })
+		local my = run
+		task.delay(1, function() if run == my then gui.Enabled = false end end)
+		if c.done then c.done() end
+		return
+	end
 	skipB.Visible = false
 	black.BackgroundTransparency = 0
 	-- 次の章の名を残して、帰る
@@ -170,14 +232,42 @@ function After.close()
 	gui.Enabled, After.on = false, false
 	Hud.gui.Enabled = true
 end
-function After.play(done: () -> ())
+function After.play(done: () -> (), key: number?)
 	After.close()
-	local s = S[Stage.n]
+	local s = S[key or Stage.n]
 	if not s then done() return end
 	run += 1
 	local id = run
 	After.on = true
-	local c: any = { t = 0, s = s, hidden = {}, done = done, job = {} }
+	local c: any = { t = 0, s = s, hidden = {}, done = done, job = {}, folk = {} }
+	for _, b in bars do b.Visible = true end
+	function c.cast(who: string, x: number, y: number, fx: number, fy: number)
+		if not RS.Models:FindFirstChild(who) then return end -- 模型がまだ届いていなければ、声だけで続ける
+		local p = Puppet.new(who)
+		p:play("idle")
+		local a = { p = p, cf = CFrame.identity, v = 1, to = 0, skin = {}, lamp = {} }
+		for _, o in p.model:GetDescendants() do if o:IsA("MeshPart") then table.insert(a.skin, o); o.Transparency = 1 end end
+		function a.face(q: number, r: number) a.cf = CFrame.lookAt(at(s.base, x, y, 0), at(s.base, q, r, 0)) end
+		a.face(fx, fy)
+		-- 灯りは、顔の斜め前に暖かく、背の縁に冷たく。床へは落とし過ぎない
+		for _, l in { { Vector3.new(-0.95, 1.9, -1.35), Color3.fromRGB(255, 208, 160), 1.5 }, { Vector3.new(1.1, 2.0, 1.15), Color3.fromRGB(142, 190, 228), 2.4 } } do
+			local g = Instance.new("PointLight")
+			g.Color, g.Range, g.Brightness, g.Shadows = l[2], 3.4 * M, 0, false
+			local o = Fx.spot(a.cf.Position); g.Parent = o
+			table.insert(a.lamp, { o, g, l[1], l[3] })
+		end
+		function a.drop() p:destroy(); for _, l in a.lamp do l[1]:Destroy() end end
+		c.folk[who] = a
+		Fx.motes("ash", a.cf.Position + Vector3.new(0, 0.5 * M, 0), Vector3.yAxis, 1)
+	end
+	function c.pose(who: string, clip: string, speed: number?) local a = c.folk[who]; if a then a.p:play(clip, { restart = true, fade = 0, speed = speed or 1 }) end end
+	function c.turn(who: string, x: number, y: number, clip: string) local a = c.folk[who]; if a then a.face(x, y); c.pose(who, clip) end end
+	function c.leave(who: string) -- 燃え残りの灰のように、薄れて消える
+		local a = c.folk[who]
+		if not a then return end
+		a.to = 1
+		for i = 0, 5 do c.at(i * 0.16, function() Fx.motes("ash", a.cf.Position + Vector3.new(math.random(-6, 6) / 20, 0.3 + i * 0.26, math.random(-6, 6) / 20) * M, Vector3.yAxis, 1) end) end
+	end
 	function c.at(sec: number, f: () -> ()) table.insert(c.job, { c.t + sec, f }) end
 	function c.text(w: string, sec: number)
 		line:show(0); line:set(w); line:fade(1, 0.5, 0.03)
@@ -204,6 +294,12 @@ Run:BindToRenderStep("After", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	c.t += dt
 	for i = #c.job, 1, -1 do local j = c.job[i]; if c.t >= j[1] then table.remove(c.job, i); j[2]() end end
 	if cur ~= c then return end
+	for _, a in c.folk do
+		a.p:update(dt, a.cf)
+		local v = a.to > a.v and math.min(a.to, a.v + dt / 1.1) or math.max(a.to, a.v - dt / 0.9)
+		if v ~= a.v then a.v = v; for _, o in a.skin do o.Transparency = v end end
+		for _, l in a.lamp do l[1].CFrame = a.cf * CFrame.new(l[3] * M); l[2].Brightness = l[4] * (1 - v) end
+	end
 	if c.s.frame then c.s.frame(c, dt) end
 	local p, l, fov = c.s.cam(c.t)
 	local n = os.clock() * 0.5
@@ -213,4 +309,6 @@ Run:BindToRenderStep("After", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if c.t > c.s.sec - 1 and not c.out then c.out = true; ease(black, 0.9, { BackgroundTransparency = 0 }) end
 	if c.t >= c.s.sec then finish(c) end
 end)
+-- 昔の姿の場面を、その場で流す。見終えるか飛ばすと done
+function After.memory(done: () -> ()) After.play(done, Stage.n + 10) end
 return After

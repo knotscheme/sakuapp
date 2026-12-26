@@ -104,9 +104,9 @@ local function mix(self: any, A: { CFrame }, B: { CFrame }, u: number)
 	for _, i in self.order do
 		local p = up[i]
 		if i == w then
-			local near = 0.24 * M
+			local near = 0.24 * self.m
 			if h and (A[i].Position - A[h].Position).Magnitude < near and (B[i].Position - B[h].Position).Magnitude < near then p = h
-			elseif s and (A[s]:ToObjectSpace(A[i]).Position - B[s]:ToObjectSpace(B[i]).Position).Magnitude < 0.12 * M then p = s end
+			elseif s and (A[s]:ToObjectSpace(A[i]).Position - B[s]:ToObjectSpace(B[i]).Position).Magnitude < 0.12 * self.m then p = s end
 		end
 		out[i] = p and out[p] * A[p]:ToObjectSpace(A[i]):Lerp(B[p]:ToObjectSpace(B[i]), u) or A[i]:Lerp(B[i], u)
 	end
@@ -174,7 +174,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		for _, q in self.arms do q[1].CFrame = root * X[q[2]] * q[3] end
 		if self.hilt then -- 幅の広い刃は、鞘に納まっている間は隠す
 			local w, s = X[self.index.Weapon], X[self.index.Saya]
-			local tucked = (w.Position - s.Position).Magnitude < 0.10 * M and w.UpVector:Dot(s.UpVector) > 0.985
+			local tucked = (w.Position - s.Position).Magnitude < 0.10 * self.m and w.UpVector:Dot(s.UpVector) > 0.985
 			self.tucked = tucked
 			self.hilt.CFrame, self.edge.CFrame = tucked and self.hilt.CFrame or FAR, tucked and FAR or self.edge.CFrame
 		end

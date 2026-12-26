@@ -179,7 +179,34 @@ for k, v in {
 	(C.mobs :: any)[k] = v
 end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
-C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 3.2, h = 3.4, fall = 6.4 }, poison = 2 }
+C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, poison = 2 }
+-- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
+-- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
+C.size = { oni = 1.7, tengu = 1.85, ushioni = 1.9, gama = 1.7, datara = 1.7, kamaitachi = 1.55 } :: { [string]: number }
+do
+	local function grow(k: number, a: any)
+		local soft = 1 + (k - 1) * 0.6
+		if a.range then a.range = { a.range[1] * k * 0.9, a.range[2] > 50 and a.range[2] or math.max(a.range[2], math.min(a.range[2] * k * 0.92, a.range[2] + 4)) } end
+		if a.v then a.v *= soft end
+		if a.leap then a.leap *= k end
+		a.speed = (a.speed or 1) * 0.93
+		for _, h in a.hits do
+			if h.at then h.at *= k end
+			if h.width then h.width *= soft end
+			if h.n == 1 then h.len *= k; h.speed *= k end
+			if h.r then h.r *= (h.kind == "body" or h.kind == "arc" and h.r < 6) and k * 0.96 or h.kind == "spot" and 1.35 or soft end
+			if h.kind == "ring" then h.speed *= soft end
+			if h.slam then h.slam *= soft end
+		end
+	end
+	for kind, k in C.size do
+		local d: any = kind == "oni" and C.boss or (C.mobs :: any)[kind]
+		d.size = k
+		d.body *= k * 0.88
+		if d.near then d.near *= k * 0.74; d.v *= k * 0.72 else d.walk *= k * 0.72 end
+		for _, a in (kind == "oni" and C.attacks or d.attacks) :: any do grow(k, a) end
+	end
+end
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
 C.village = { party = 4, near = 13 }
 return C

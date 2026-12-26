@@ -8,7 +8,7 @@ mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)
 ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
 if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す
-src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+mod('Quest', 'server/Quest.luau')+mod('Loading', 'first/Loading.client.luau')+mod('Client', 'client/Main.client.luau')+''.join(mod(f[:-5], 'client/'+f) for f in sorted(os.listdir(R+'client')) if f != 'Main.client.luau')+'local BOT=(function()\n'+re.sub(r'^--.*\n', '', open(R+'../tests/bot.luau').read())+'\nend)()\nlocal CH='+ch+' '+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
+src = f'local BLADE="{blade}"\nlocal RES=nil local SRC={{}}\n'+mod('World', 'server/World.luau')+mod('SMobs', 'server/Mobs.luau')+mod('Chapter', 'server/Chapter.luau')+mod('Server', 'server/Main.server.luau')+mod('SVillage', 'server/Village.luau')+mod('Body', 'server/Body.luau')+mod('Travel', 'server/Travel.luau')+mod('Save', 'server/Save.luau')+mod('STalk', 'server/Talk.luau')+mod('STrade', 'server/Trade.luau')+mod('Quest', 'server/Quest.luau')+mod('Loading', 'first/Loading.client.luau')+mod('Client', 'client/Main.client.luau')+''.join(mod(f[:-5], 'client/'+f) for f in sorted(os.listdir(R+'client')) if f != 'Main.client.luau')+'local BOT=(function()\n'+re.sub(r'^--.*\n', '', open(R+'../tests/bot.luau').read())+'\nend)()\nlocal CH='+ch+' '+'local FROM="'+next((a[5:] for a in sys.argv if a.startswith('from=')), '')+'" '+'local TRIAL='+('true' if 'trial' in sys.argv else 'false')+' local TOWN='+('true' if 'town' in sys.argv else 'false')+' local TOUCH='+touch+' local SKIP='+('true' if 'skip' in sys.argv else 'false')+'\n'+weak+r'''
 local PLACED = {} local out, errs, seen = {}, 0, {}
 local function say(...) local t = {} for _, v in { ... } do t[#t + 1] = tostring(v) end out[#out + 1] = table.concat(t, " ") end
 local function bad(e) errs += 1 e = tostring(e) if not seen[e] and errs < 400 then seen[e] = true say("✗", string.sub(e, 1, 700)) end end
@@ -19,7 +19,7 @@ local function sig() local s = { l = {} } function s:Connect(f) s.l[f] = true re
 local function proxy(real, over) return setmetatable({}, { __index = function(_, k) if over[k] ~= nil or k == "Character" then return over[k] end local v = real[k] if type(v) == "function" then return function(_, ...) return v(real, ...) end end return v end, __newindex = function(_, k, v) if over[k] ~= nil or k == "Character" then over[k] = v if k == "Character" and v then task.defer(over.CharacterAdded.fire, v) end else real[k] = v end end }) end
 local folder = Instance.new("Folder") folder.Name = "bot" folder.Parent = game:GetService("ServerStorage")
 local pg = Instance.new("Folder") pg.Name = "PlayerGui" pg.Parent = folder
-local me = proxy(folder, { UserId = 1, DisplayName = "bot", CharacterAdded = sig(), Character = nil, GetJoinData = function() return { SourcePlaceId = game.PlaceId, TeleportData = CH > 1 and { chapter = ({ "yakusoku", "iginashi", "futarizen" })[CH], party = 1 } or nil } end })
+local me = proxy(folder, { UserId = 1, DisplayName = "bot", LocaleId = "ja-jp", CharacterAdded = sig(), Character = nil, GetJoinData = function() return { SourcePlaceId = game.PlaceId, TeleportData = CH > 1 and { chapter = ({ "yakusoku", "iginashi", "futarizen" })[CH], party = 1 } or nil } end })
 local rems = {}
 local function remote() local r = { Parent = false, OnServerEvent = sig(), OnClientEvent = sig() } table.insert(rems, r)
 	function r:FireServer(...) local a = table.pack(...) task.delay(0.05, function() r.OnServerEvent.fire(me, table.unpack(a, 1, a.n)) end) end
@@ -44,8 +44,8 @@ local g = { IsLoaded = function() return true end, GetService = function(_, n) r
 local gs = { PlaceId = game.PlaceId, PrivateServerId = TOWN and "" or "x", PrivateServerOwnerId = 0, BindToClose = function() end, GetService = function(_, n) return n ~= "ReplicatedStorage" and svc[n] or G:GetService(n) end } -- サーバー側
 local cache = {}
 local par = setmetatable({ WaitForChild = function(_, n) return n end }, { __index = function(_, n) return n end })
-local ours = { World = 1, SMobs = 1, Chapter = 1, SVillage = 1, Body = 1, Travel = 1, Save = 1, Server = 1, Quest = 1 }
-local spar = setmetatable({}, { __index = function(_, n) return n == "Mobs" and "SMobs" or n == "Village" and "SVillage" or n end })
+local ours = { World = 1, SMobs = 1, Chapter = 1, SVillage = 1, Body = 1, Travel = 1, Save = 1, STalk = 1, STrade = 1, Server = 1, Quest = 1 }
+local spar = setmetatable({}, { __index = function(_, n) return n == "Mobs" and "SMobs" or n == "Village" and "SVillage" or (n == "Talk" or n == "Trade") and "S" .. n or n end })
 local function req(m) if type(m) == "string" then if cache[m] == nil then cache[m] = SRC[m]({ Parent = ours[m] and spar or par }, ours[m] and gs or g, W, req, Inst) end return cache[m] end return require(m) end
 local cam = W.CurrentCamera
 if not cam then say("カメラなし→作る") cam = Instance.new("Camera") cam.Parent = W W.CurrentCamera = cam end
@@ -88,7 +88,7 @@ if TOWN then
 	local swN = 0 for _, q in RS.Models.Swords:GetChildren() do swN += 1 if not q:FindFirstChildOfClass("SurfaceAppearance") then bad("質感が無い " .. q.Name) end end say("刀の部品", swN)
 	me:SetAttribute("Mat", '{"kami":40,"tama":60,"ke":9,"kama":4}') me:SetAttribute("Loaded", true) cache.Gear.open("forge") run(0.5) for i = 1, 10 do cache.Gear.pick(i) run(0.1) end cache.Gear.forged("tsujikaze", 0) run(3.5) cache.Gear.key() cache.Gear.open(nil) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil)
 	for _, k in require(RS.Shared.Forge).swordOrder do me:SetAttribute("Blade", k) run(0.4) end me:SetAttribute("Blade", "mumei")
-	cache.Hud.menu(nil) cache.Gear.open(nil) run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "部屋", State:GetAttribute("Rooms")) end
+	xpcall(function() cache.Hud.menu(nil) cache.Gear.open(nil) run(1, V.gate) local act = net:WaitForChild("Act") act:FireServer("gate", "make", "yakusoku") run(1, V.gate) say("部屋", State:GetAttribute("Rooms"), "画面", cache.Hud.meet) act:FireServer("stamp", 1) act:FireServer("option", "s1", "こっちだぞ") run(1, V.gate) say("言葉", me:GetAttribute("Say")) act:FireServer("gate", "leave") run(1, V.gate) cache.Option.open(true) run(0.5) cache.Option.open(false) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil) run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) cache.Hud.menu(nil) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "部屋", State:GetAttribute("Rooms")) end, function(e) bad(tostring(e) .. debug.traceback()) end) end
 end
 if CH > 1 then
 	local Stage = require(RS.Shared.Stage) local M = C.M
@@ -200,6 +200,7 @@ def req(m, url, body=None):
 
 
 A = 'https://apis.roblox.com/cloud/v2/'
+if os.environ.get('DUMP'): open(os.environ['DUMP'], 'w').write(src); sys.exit()
 t = req('POST', f'{A}universes/{U}/places/{P}/luau-execution-session-tasks', json.dumps({'script': src, 'timeout': '240s'}).encode()); path = t['path']
 while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'): time.sleep(3); t = req('GET', f'{A}{path}?view=BASIC')
 print(t['state'], t.get('error', '')); [print(v) for v in (t.get('output') or {}).get('results', [])]

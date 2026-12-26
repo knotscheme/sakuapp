@@ -76,6 +76,7 @@ function World.build(mode: string, chapter: number?)
 	models.Name = "Models"
 	local who = { "hero" }
 	if town then for _, n in { "tomori", "rokurota", "hatsu" } do table.insert(who, n) end end
+	for _, n in stage and ({ [2] = { "enkei", "ryonen" }, [3] = { "otaki", "sayo" } } :: any)[chapter] or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
 	for id in Swords do table.insert(need, "sw_" .. id) end

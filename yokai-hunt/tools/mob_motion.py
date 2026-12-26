@@ -193,7 +193,7 @@ def kamaitachi():
 def folk(n):
     """手を体の前で重ねて立つ。hL/hR は休みの手首からのずれ"""
     J = {k: v[1] for k, v in skel(n)[0].items()}; L_ = J['HandL']; to = lambda x, y, z: (x-L_[0], y-L_[1], z-L_[2]); rt = lambda t: (-t[0], t[1], t[2], 0)
-    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2}[n]
+    f = {'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512)}[n]; bow = {'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0}[n]
     b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
     if n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
     else: a = to(*f); b.update({'hL': (*a, 0), 'hR': rt((a[0]-6, a[1]-9, a[2]+9)), 'hLw': 1, 'hRw': 1, 'HandL': (-24, 10, 34), 'HandR': (-24, -10, -34)})
@@ -207,6 +207,10 @@ def folk(n):
         else: q['hR'] = (-52*g, -16*g, 44*g+5*nod, 0); q['HandR'] = (-20*g, 0, 10*g)
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
+    if n in ('enkei', 'ryonen', 'otaki', 'sayo'):      # 深く頭を下げ、しばらく上げない
+        def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
+        def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
+        C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
     if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む
         def work(p):
             q4 = p*4; i, u = int(q4), q4 % 1; up = st(u/.42)*(1-st((u-.42)/.13)) if i < 3 else .10*np.sin(np.pi*u); hit = np.exp(-((u-.57)/.05)**2)*(i < 3)
@@ -217,7 +221,7 @@ def folk(n):
 
 from functools import partial
 from npc_shape import NPC
-SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo')}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi)
 
 
 def ribs(q):

@@ -1,6 +1,6 @@
 """二章・三章の舞台。python tools/rbx_stage.py 2|3 [--look] → art/rbx/stage2.glb と rbx/src/shared/Stage2.luau。
 見本は art/raw の temple_* / village_ch3 / kura_ch3 / well_ch3。単位 m、奥 = +y。地面の高さは y だけで決まる（H の折れ線）。"""
-import sys, os
+import json, sys, os
 CH = int(sys.argv[1]); LOOK = '--look' in sys.argv; TEXONLY = '--tex' in sys.argv; sys.argv = sys.argv[:1]
 from rbx_arena import *
 import bmesh
@@ -149,11 +149,12 @@ sm = lambda t: (lambda q: q*q*(3-2*q))(max(0., min(1., t)))
 wob = lambda x, y: math.sin(x*.21+1)*math.sin(y*.17)+.6*math.sin(x*.5+y*.33)+.3*math.sin(x*1.1-y*.9)
 exec(open(f'{ROOT}/tools/stage{CH}.py').read())
 objs = [K[k] for k in K]; print('部品', len(objs), '三角', tris(objs), '置いた数', len(L))
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/stage{CH}.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; SHOTS = json.loads(os.environ.get('SHOTS', 'null'))      # 場面のカメラ割りを確かめる時は、舞台を書き出さない
+if not SHOTS: bpy.ops.export_scene.gltf(filepath=f'{OUT}/stage{CH}.glb', use_selection=True, export_image_format='NONE', export_animations=False)
 BB = {k: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for k, o in K.items()}
 num = lambda v: '{ '+', '.join(f'"{q}"' if isinstance(q, str) else f'{q:.3f}'.rstrip('0').rstrip('.') for q in v)+' }'
 o = [f'-- tools/rbx_stage.py {CH} が作る（m・度）。list: 組, x, y(奥), z(高さ), 向き, 傾き, 大きさ／solid: x, y, z, 向き, 傾き, 幅, 奥行き, 高さ, 名前', 'return {', 'clear = { '+', '.join(map(num, CLEAR))+' },', 'corr = { '+', '.join(map(num, CORR))+' },', 'high = { '+', '.join(map(num, H))+' },', 'set = {']+[f'{k} = {num(v)},' for k, v in SETS.items()]+['},', 'mesh = {']+[f'{k} = {num([o_.name.split("__")[1].split(".")[0], *BB[k][0], *BB[k][1]])},' for k, o_ in K.items()]+['},', 'solid = {']+[num(q)+',' for q in SOLID]+['},', 'light = {']+[num(q)+',' for q in LIGHT]+['},', 'pt = {']+[f'{k} = {num(v)},' for k, v in PT.items()]+['},', 'list = {']+[num(q)+',' for q in L]+['} }']
-open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
+if not SHOTS: open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
 if LOOK:
     for o in objs: o.location = (0, 0, -300)
     with bpy.data.libraries.load(f'{os.environ["WORK"]}/hero.blend') as (a, b): b.objects = a.objects
@@ -161,6 +162,7 @@ if LOOK:
     for o in bpy.context.selected_objects:
         if o.type == 'MESH' and '__' in o.name: n_, k_ = o.name.split('__'); k_ = k_.split('.')[0]; o.hide_render = True; o.location = (0, 0, -300); (os.path.exists(f'{OUT}/{k_}_color.jpg') or os.path.exists(f'{OUT}/{k_}_color.png')) and (o.data.materials.clear(), o.data.materials.append(M(k_))); OLD.setdefault(n_, k_)
     hx = VIEWS[os.environ.get('VIEW', 'a')]; c, t, lens, he = hx
+    if SHOTS: c, t, he = SHOTS[0]['cam'], SHOTS[0]['at'], (0, 0, -300)
     for o in b.objects:
         if o and o.type == 'MESH': bpy.context.collection.objects.link(o); o.location, o.rotation_euler = he, (0, 0, math.pi)
     far = float(os.environ.get('FAR', 62))
@@ -178,4 +180,17 @@ if LOOK:
     for x, y, z, r, e, *cc in LIGHT:
         if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (.6, .75, .85), .1)
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
+    if SHOTS:
+        B_ = float(os.environ.get('BASE', 0)); sys.path.insert(0, f'{ROOT}/tools'); import preview_mob as pm; hold = []
+        for q in SHOTS:
+            for o_ in hold: bpy.data.objects.remove(o_)
+            hold = []
+            for n, clip, u, x, y, dx, dy in q.get('folk', ()):
+                P_v, _, F_v, U_v, *_ = pm.load(n); im = f'{ROOT}/art/tex/{n}_color.jpg'; H_ = pm.CFG_H(n); fr = int(u*(len(pm.load(n)[7][clip+'_R'])-1)); V_ = pm.posed(n, clip, fr)[0]*H_; me = bpy.data.meshes.new('f'); me.from_pydata(V_.tolist(), [], F_v.tolist()); ul = me.uv_layers.new(); ul.data.foreach_set('uv', U_v[F_v.ravel()].ravel().astype('float32')); o_ = bpy.data.objects.new('f', me); bpy.context.collection.objects.link(o_); [setattr(z_, 'use_smooth', True) for z_ in me.polygons]
+                m = bpy.data.materials.new('f'); m.use_nodes = True; nt = m.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(im); nt.links.new(ti.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value = .85; me.materials.append(m)
+                o_.location = (x, y, B_); o_.rotation_euler = (0, 0, math.atan2(dx, -dy)); hold.append(o_)
+                for a_, h_, e_, c_ in ((.9, 2.0, 60, (1, .8, .6)), (-1.2, 2.1, 70, (.6, .8, 1))):
+                    l_ = bpy.data.lights.new('l', 'POINT'); l_.energy = e_; l_.color = c_; l_.shadow_soft_size = .3; ol = bpy.data.objects.new('l', l_); bpy.context.collection.objects.link(ol); ol.location = (x+dx*1.4*(1 if a_ > 0 else -.9)-dy*a_, y+dy*1.4*(1 if a_ > 0 else -.9)+dx*a_, B_+h_); hold.append(ol)
+            render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
+        sys.exit()
     render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.20, .24, .24))

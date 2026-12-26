@@ -5,6 +5,7 @@ from sculpt import *
 from kit import *
 from mob_shape import CFG, sheet
 from ch3_shape import CH3, LEGS
+from npc_shape import NPC as NPC_
 from scipy.spatial import cKDTree
 n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz'); S = sheet(n); g = S['ground']
 reset(); objs = []
@@ -41,7 +42,7 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
     if n == 'gaki' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; b_ = np.array(names)[ido] == 'Body'; arm = b_ & (pos[:, 2] > 300) & (pos[:, 2] < 720) & (q > 215) & (q < 435) | b_ & (pos[:, 2] > 430) & (pos[:, 2] < 640) & (pos[:, 0] > 25); w = np.where(arm, w*.0005, w)
     if 'face' in c:      # 村人：横の絵の腕は、胴には写さない。腕には、胴の絵を写さない。顔は正面を強く
         nm_ = np.array(names)[ido]; q = pos[:, 1]+c['SY']; hx = q-c['SY']
-        if v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 2] > 405) & (pos[:, 2] < 850) & (hx > -62) & (hx < 95), w*.0005, w); w = np.where((nm_ == 'Head') & (pos[:, 1] < c['face'][2]+34), w*.25, w)
+        if v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 2] > 405) & (pos[:, 2] < 850) & (hx > -62) & (hx < 95), w*.0005, w); w = np.where((nm_ == 'Head') & (pos[:, 1] < c['face'][2]+34), w*.25, w); w = np.where((nm_ == 'Head') & ('Hair' in names) & (pos[:, 1] < c['face'][3]-40), w*.05, w)
         else: w = np.where((nm_ == 'Body') & (pos[:, 2] > 420) & (pos[:, 2] < 830) & (np.abs(nor[:, 1]) < .5), 0, w)
         if v == 'front': w = np.where(np.char.startswith(nm_, 'Arm') & (np.abs(pos[:, 0]) < 118), w*.001, w)
     if n == 'karakasa' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; arm = np.isin(np.array(names)[ido], ('Shade', 'Ribs')) & (pos[:, 2] < 760) & (q > 150) & (q < 330); w = np.where(arm, w*.0005, w)
@@ -74,6 +75,12 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
     if len(gi) < 50: gi = np.flatnonzero(good)
     gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
+if 'Hair' in names:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
+    lu = col.mean(1); sk = col[:, 2]-col[:, 0]; red = (n == 'sayo') & (pos[:, 1] > 84) & (np.abs(pos[:, 0]) < 32); hr = nmz == 'Hair'; k1 = hr & ~red & (sk > 16); ey = NPC_[n]['eye']; k2 = (nmz == 'Head') & (sk < 24) & (lu < 118) & (np.abs(pos[:, 0]) > ey[0]+(20 if n == 'sayo' else 24)) & (pos[:, 2] > NPC_[n]['face'][0]+4)
+    k2 |= (nmz == 'Head') & (pos[:, 1] > -22) & (lu < 70) & (pos[:, 2] > NPC_[n]['face'][0]+4)
+    k2 |= (nmz == 'Head') & (np.abs(pos[:, 0]) > ey[0]+8) & (pos[:, 1] > NPC_[n]['face'][2]+16) & ((lu < 140) | (sk < 36)) & (pos[:, 2] > NPC_[n]['face'][0]-12) & (pos[:, 2] < ey[1]-14)
+    for k, m in ((k1, hr & ~k1 & ~red), (k2, (nmz == 'Head') & ~k2 & (sk > 34) & (lu > 110))):
+        gi = np.flatnonzero(m)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*6]).query(np.c_[pos[k], nor[k]*6], k=8, workers=1); col[k] = np.median(col[gi][ii], 1); print('髪と肌', int(k.sum()))
 if n in CH3:      # 三章：写真っぽい艶を抑え、筆で描いた沈んだ色へ。細かい部品は、素材の絵や色で塗る
     lu = col.mean(1, keepdims=True); lo = ndi.gaussian_filter1d(lu, 1, axis=0); cap = {'kappa': 118, 'dorotabo': 104, 'gama': 200, 'ushioni': 150}[n]; col = col*np.minimum(1, (cap+(lu-cap)*.35)/np.maximum(lu, 1)); col = lu*.0+col.mean(1, keepdims=True)*.16+col*.84
     tri = lambda f, s, k: sum(ndi.map_coordinates(q[..., 0], [0], order=0)*0 for q in ()) if 0 else _tri(f, s, k)
