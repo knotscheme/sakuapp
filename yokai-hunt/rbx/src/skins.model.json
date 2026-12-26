@@ -798,6 +798,15 @@
    }
   },
   {
+   "name": "tanmonoya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76295548497027",
+    "NormalMap": "rbxassetid://109431357310446",
+    "RoughnessMap": "rbxassetid://115311521197792"
+   }
+  },
+  {
    "name": "tatami",
    "className": "SurfaceAppearance",
    "properties": {

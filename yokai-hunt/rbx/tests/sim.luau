@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "hero", "kyubi", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "hero", "kyubi", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -407,10 +407,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
 	do -- 反物屋：二章を終えると店が出て、着せ替えが開く
 		local Wd, old = env.require(clientDir.Wardrobe), player:GetAttribute("Cleared")
-		go(0, 9, 1); go(-3.4, 19.4, 0.6); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
+		go(0, 9, 1); go(-3.6, 18.2, 0.5); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
 		player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); local seen = looked ~= nil and string.find(looked, "着物") ~= nil
 		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.pick("kyubi"); tick(0.3); open = open and Wd.now().id == "kyubi" and Wd.now().room ~= nil; do local Tr = env.require(clientDir.Trial); Wd.ougi(); tick(1.5); ok("着せ替えから、奥義を見て戻れる", Wd.now() == nil and Tr.now() ~= nil and Tr.now().id == "kyubi" and Tr.now().tab == "ougi" and (function() key("C"); tick(0.5); return Tr.now() == nil and Wd.now() ~= nil and Wd.now().id == "kyubi" end)()) end; Wd.pick(""); tick(0.3); open = open and Wd.now().id == ""; Wd.close(); tick(1.5)
 		ok("反物屋で、着物を見られる", seen and open and Wd.now() == nil and (won ~= nil or not early), `{seen} {open} {early} {looked}`)
+		if won ~= nil then player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); go(-3.0, 20.6, 0.5); tick(0.3); local at_ = looked; key("Q"); tick(0.4); local m = Hud.choosing(); key("Two"); tick(0.4); local said_ = not Hud.choosing(); for _ = 1, 4 do key("Q"); tick(3) end; key("Q"); tick(0.4); key("One"); tick(0.5); local op = Wd.now() ~= nil; Wd.close(); tick(0.5); ok("女主人と話し、着物を見せてもらえる", at_ ~= nil and string.find(at_, "反物屋") ~= nil and m and said_ and op, `{at_} {m} {said_} {op}`) end
 		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
 	end
 	tick(16)

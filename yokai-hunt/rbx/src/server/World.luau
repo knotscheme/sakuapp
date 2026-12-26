@@ -121,7 +121,7 @@ function World.build(mode: string, chapter: number?)
 	models.Name = "Models"
 	local who = { "hero" }
 	for n in Wear do table.insert(who, n) end
-	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono" } do table.insert(who, n) end end
+	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)

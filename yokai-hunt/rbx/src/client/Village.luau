@@ -221,7 +221,13 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			itono = { { "糸乃「袖、見せてください。……ああ、また、裂いてる」", "糸乃「急がないでいいです。繕うのは、待つのと、似てますから」" }, { "糸乃「麻の葉、鱗、鶴。……四つ目の柄は、まだ、決めていません」" }, { "糸乃「この里、三十軒ですよね。提灯の注文が、三十一枚あって」", "糸乃「……どなたの、でしょう」" } },
 		},
 	}
-	local NAME = { itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	-- 反物屋の女主人。二章を終えると、店を出す
+	local CLOTH = {
+		[2] = { { "女主人「いらっしゃい。鐘が鳴って、やっと店を出せたよ」", "女主人「霧の間は、布が湿って、売り物にならなくてね」" }, { "女主人「あんたの衣、遠い所の織りだね」", "女主人「……どこの糸か、わたしにも分からないよ」" } },
+		[3] = { { "女主人「子どもの着物を一枚、縫ったことがある。六郎太さんに頼まれてね」", "女主人「……取りに、来なかったよ」" }, { "女主人「水を吸った布は、重い。悲しい話も、同じだね」" } },
+		[4] = { { "女主人「糸乃ちゃんが来てくれて、店先が明るくなった」", "女主人「あの子の針は、いい針だ」" }, { "女主人「古い布に、里の提灯の柄があってね」", "女主人「数えたら、三十一。……家は、三十軒しかないのにね」" } },
+	}
+	local NAME = { tanmonoya = "反物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	local function live(n: string)
@@ -232,7 +238,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		p:play(n == "rokurota" and "work" or "idle")
 		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
-	for n in V.npc :: any do if n ~= "itono" then live(n) end end
+	for n in V.npc :: any do if n ~= "itono" and n ~= "tanmonoya" then live(n) end end
 	local talking: string? = nil
 	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
 	local BEATS: { [string]: { any } } = {
@@ -326,10 +332,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return
 		end
+		if n == "tanmonoya" and not f.chat then
+			f.p:play("talk", { fade = 0.3, restart = true })
+			local function rest() f.p:play(f.rest, { fade = 0.4 }) end
+			Hud.menu("反物屋", "女主人「奥で、袖を通してごらん。着るだけなら、お代はいらないよ」", { { "着物を見る", function() rest(); Fx.sound("rustle", nil, 0.5); Gear.dress() end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", rest } })
+			return
+		end
 		f.chat = nil
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
-		local lines = LINES[far()][n]
+		local lines = n == "tanmonoya" and CLOTH[math.clamp(far(), 2, 4)] or LINES[far()][n]
 		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n
@@ -387,7 +399,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -5.9, 4.8, "空き家の戸を見る", function() Hud.say({ "あなたが、借りている空き家だ。", "戸の上に、釘が一本。……何かを、掛けていた跡がある。" }) end, 1.5, nil, "見る" },
-		{ -4.5, 19.1, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る", function() return far() >= 2 end }, -- 反物屋：着せ替えの間へ
+		{ -4.4, 18.3, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る", function() return far() >= 2 end }, -- 反物屋：着せ替えの間へ
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
 	}
 	local function meet(n: string)
@@ -396,7 +408,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	for n in folk do meet(n) end
 	-- 四章を終えると、糸乃が里へ来る
-	local function come() if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
+	local function come() if not folk.tanmonoya and far() >= 2 then live("tanmonoya"); meet("tanmonoya") end; if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
 	come()
 	me:GetAttributeChangedSignal("Cleared"):Connect(come)
 	-- 三章の後：竈のそばの、二つの膳
