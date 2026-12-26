@@ -13,23 +13,27 @@ class Pic(np.ndarray):
 def new(n):      # 描き起こした絵 art/raw/tale_<名前>.jpg があれば、それを使う
     return bg('tale_'+n).view(Pic) if os.path.exists(f'{RAW}tale_{n}.jpg') else None
 def mist(im, y0, y1, k, seed=1): n = noise(H, W, 5, 3, 4, seed); yy = np.arange(H)[:, None]/H; a = (k*st(y0, (y0+y1)/2, yy)*(1-.35*st((y0+y1)/2, y1, yy))*(.35+.9*n))[..., None].clip(0, 1); return im*(1-a)+np.float32((.70, .72, .70))*a
-def paint(im, seed, warm=.0):      # 筆で描いた絵にそろえる：面をならし、墨の線を起こし、色を枯らす
+def sky(im, back, dim=1., tint=(1, 1, 1)):      # 撮った一枚の、何も無い空に、霧の景色を入れる
+    c = np.median(im[int(H*.02):int(H*.10), int(W*.02):int(W*.12)].reshape(-1, 3), 0); m = (np.abs(im-c).max(2) < .035).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3))); n, l = cv2.connectedComponents(m); k = [i for i in range(1, n) if (l == i).sum() > W*H*.002]
+    a = cv2.GaussianBlur(np.isin(l, k).astype(np.float32), (0, 0), 1.2)[..., None]; q = cv2.GaussianBlur(np.asarray(back, np.float32), (0, 0), 2.2)*dim*np.float32(tint); return im*(1-a)+q*a
+def paint(im, seed, warm=.0, soft=False):      # 筆で描いた絵にそろえる：面をならし、墨の線を起こし、色を枯らす
     u = (np.clip(im, 0, 1)*255).astype(np.uint8)
     for _ in range(2): u = cv2.bilateralFilter(u, 9, 34, 7)
     a = u.astype(np.float32)/255; g = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY); d = cv2.GaussianBlur(g, (0, 0), 1.1)-.975*cv2.GaussianBlur(g, (0, 0), 2.6); ln = 1-np.clip((-d+.0015)*34, 0, 1)*.72
-    g = g[..., None]; a = g+(a-g)*.62; lo, hi = np.percentile(g, 1.5), np.percentile(g, 99); a = np.clip((a-lo)/(hi-lo), 0, 1)**.86; paper = np.float32((.745, .845, .895)); inkc = np.float32((.085, .075, .075)); g2 = a.mean(2, keepdims=True); col = a/np.maximum(g2, 1e-3)
+    g = g[..., None]; a = g+(a-g)*.62; lo, hi = (np.percentile(g, .6), np.percentile(g, 99.3)+.03) if soft else (np.percentile(g, 1.5), np.percentile(g, 99)); a = np.clip((a-lo)/(hi-lo), 0, 1)**.86; paper = np.float32((.745, .845, .895)); inkc = np.float32((.085, .075, .075)); g2 = a.mean(2, keepdims=True); col = a/np.maximum(g2, 1e-3)
     gr = noise(H, W, 260, 200, 2, seed)[..., None]; g2 = np.clip(g2+(gr-.5)*.10, 0, 1); out = (inkc+(paper-inkc)*g2)*np.clip(col, .55, 1.6)**.8*ln[..., None]; out = out*(1+(noise(H, W, 6, 5, 4, seed+3)[..., None]-.5)*.14)
     y, x = np.mgrid[0:H, 0:W].astype(np.float32); e = np.minimum(np.minimum(x, W-1-x)/W, np.minimum(y, H-1-y)/H*.8); n = noise(H, W, 9, 7, 5, seed+7); s = cv2.GaussianBlur(noise(H, W, 14, 240, 2, seed+9), (0, 0), .8); al = st(.0, .05, e-.075*n+.012*(s-.5)-.004); return np.clip(out, 0, 1), al
 def tray(im, x, y, s):
     c = cv2.imread(RAW+'ch3_props.jpg').astype(np.float32)/255; h, w = c.shape[:2]; c = c[int(h*.52):int(h*.99), int(w*.03):int(w*.30)]; d = np.abs(c-c[:6, :6].mean((0, 1))).max(2); m = (d > .10).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15))); m = cv2.erode(m, np.ones((3, 3))).astype(np.float32)
     k = s*W/c.shape[1]; c = cv2.resize(c, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC); m = cv2.GaussianBlur(cv2.resize(m, (c.shape[1], c.shape[0])), (0, 0), 1.2); x0, y0 = int(x*W-c.shape[1]/2), int(y*H-c.shape[0]); a = np.zeros((H, W), np.float32); q = np.zeros((H, W, 3), np.float32); a[y0:y0+len(c), x0:x0+c.shape[1]] = m; q[y0:y0+len(c), x0:x0+c.shape[1]] = c*.62; return im*(1-a[..., None])+q*a[..., None]
 P = dict(
- op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: new('op3') or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
+ op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: (lambda q: q and mist(sky(q, bg('key_thumb', .08, .3, 1.7), .80, (1.10, 1.0, .92)), .72, 1.1, .14))(new('op3')) or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),
- b1=lambda: bg('key_ch2', .55, .55, 1.0), b2=lambda: new('b2') or bg('temple_hall', .5, .5, 1.0), b3=lambda: bg('temple_pond', .38, .5, 1.0), b4=lambda: new('b4') or mist(bg('temple_summit', .55, .5, 1.0), .7, 1.1, .4, 8),
+ b1=lambda: bg('key_ch2', .55, .55, 1.0), b2=lambda: new('b2') or bg('temple_hall', .5, .5, 1.0), b3=lambda: bg('temple_pond', .38, .5, 1.0), b4=lambda: (lambda q: q and mist(sky(q, bg('temple_summit', .8, .0, 1.5), .95), .66, 1.1, .28, 8))(new('b4')) or mist(bg('temple_summit', .55, .5, 1.0), .7, 1.1, .4, 8),
  c1=lambda: bg('village_ch3', .62, .5, 1.0), c2=lambda: bg('kura_ch3', .55, .5, 1.0), c3=lambda: new('c3') or bg('well_ch3', .52, .5, 1.0), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20))
+NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)
     for i, n in enumerate(P):
         if sys.argv[1:] and n not in sys.argv[1:]: continue
-        o, a = paint(P[n](), 20+i); f = np.float32((.72, .83, .88)); o = o*(a[..., None] > .003)+f*(a[..., None] <= .003); cv2.imwrite(f'{R}/art/rbx/ui/tale_{n}.png', (np.dstack([o, a])*255+.5).astype(np.uint8)); print(n)
+        o, a = paint(P[n](), 20+i, soft=n in NEW and os.path.exists(f'{RAW}tale_{n}.jpg')); f = np.float32((.72, .83, .88)); o = o*(a[..., None] > .003)+f*(a[..., None] <= .003); cv2.imwrite(f'{R}/art/rbx/ui/tale_{n}.png', (np.dstack([o, a])*255+.5).astype(np.uint8)); print(n)

@@ -150,7 +150,7 @@ function Way.step(dt: number, x: number, y: number, goal: { number }?, key: stri
 			local v = Vector3.new(-(p[1] - a[1]), hgt(p[2]) - hgt(a[2]), p[2] - a[2])
 			q.v = q.v and v.Magnitude > 0.01 and ((q.v :: Vector3):Lerp(v.Unit, e)) or v.Magnitude > 0.01 and v.Unit or q.v or Vector3.zAxis
 			local o = Vector3.new(-q.x, hgt(q.y) + 0.07, q.y) * M
-			q.p.CFrame = CFrame.lookAt(o, o + q.v)
+			q.p.CFrame = CFrame.lookAt(o, o + q.v) * CFrame.Angles(0, -math.pi / 2, 0) -- 上の面に貼った絵は、部品の左(-X)が絵の上になる
 		end
 		local w = math.clamp(1.25 - math.abs((t * 1.5 - (n - 1) * 0.42) % 2.2 - 0.5) * 1.3, 0.28, 1) -- 手前から奥へ、順に灯る
 		q.lit.ImageTransparency = 1 - q.a * w * 0.95
