@@ -6,12 +6,26 @@ return function(X: any): any
 	local pt = Stage.data.pt
 	local B: any = { far = {}, stuck = nil }
 	local open: { [number]: boolean } = {}
+	local function firm(x: number, y: number): boolean -- 四章の巣：葉の付いていない縦糸の上だけ
+		if y > -88.4 or y < -118 then return true end
+		local w = pt.web
+		if (x - w[1]) ^ 2 + (y - w[2]) ^ 2 < 1.5 ^ 2 then return true end
+		for i = 1, 12 do
+			local s = pt["spoke" .. i]
+			if s[3] == 1 then
+				local dx, dy = s[1] - w[1], s[2] - w[2]; local l = math.sqrt(dx * dx + dy * dy)
+				local a = ((x - w[1]) * dx + (y - w[2]) * dy) / l
+				if a > 0 and math.abs((x - w[1]) * dy - (y - w[2]) * dx) / l < 0.5 then return true end
+			end
+		end
+		return false
+	end
 	local function id(i: number, j: number): number return (i + 500) * 2000 + j + 1000 end
 	local function free(i: number, j: number): boolean
 		local k = id(i, j)
 		if open[k] ~= nil then return open[k] end
 		local x, y = i * G, j * G
-		local ok = Rules.edge(Stage.path, x, y) < -0.3
+		local ok = Rules.edge(Stage.path, x, y) < -0.3 and (Stage.n ~= 4 or firm(x, y))
 		if ok then
 			local lo = Stage.h(y) + 0.7
 			for _, b in Stage.data.solid do
@@ -88,7 +102,7 @@ return function(X: any): any
 				at = now() + 1.6
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
-				else X.name(Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+				else X.name(Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
 			end
 			return nil
 		end
@@ -104,6 +118,25 @@ return function(X: any): any
 				return use("winch")
 			elseif s == "seat" then return use(has("bell") and "seat" or "bell")
 			elseif s == "last" then return { 0, 2 } end
+			return nil
+		end
+		if Stage.n == 4 then
+			if s == "start" then return { 0, -148 }
+			elseif s == "field" then for _, k in { "soba", "haha", "kinu" } do if not has(k) then return use(k) end end return nil
+			elseif s == "web" then return { 0, -84 }
+			elseif s == "house" then return use("door")
+			elseif s == "kura" then return { 0, 37 }
+			elseif s == "stair" then return use(has("hi2") and "kuraOut" or "hi2")
+			elseif s == "loom" then
+				if get("Wave") ~= 0 or get("Crane") > 0 then return nil end
+				for _, k in { "cloth", "hi1", "hi3" } do if not has(k) then return use(k) end end
+				if not tries.peg then if Hud.choosing() and now() > at then tries.peg = true end; return use("peg", "One") end -- 一度は、間違える
+				return use("peg", "Two")
+			elseif s == "wish" then
+				if not get("Lamp") then return use("andon") end
+				if Hud.choosing() and now() > at then tries.wish = (tries.wish or 0) + 1 end
+				return use("desk", (tries.wish or 0) > 1 and "Two" or "One")
+			elseif s == "last" then return use("ladder") end
 			return nil
 		end
 		if s == "start" then return { 0, -122 }

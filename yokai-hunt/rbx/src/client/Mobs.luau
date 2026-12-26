@@ -7,6 +7,7 @@ local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Par
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
 local TOP = { karakasa = "Eye", mokugyo = "Crown" }
+local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
 local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage.y(z), z) end
@@ -22,6 +23,17 @@ local function show(m: any, h: any)
 		Fx.hit(0.45 * h.slam)
 		if h.kind == "ring" then Fx.ring(p, h.r * M, (h.to - h.from) / m.plan.s) end
 		if Stage.n == 3 and m.kind ~= "ushioni" then Fx.splash(p, h.slam) end
+		if m.kind == "tsuchigumo" and m.plan.clip == "erupt" then Fx.rocks(p, 9, 1.2); Fx.hit(1) end
+	elseif h.kind == "lines" and h.pull then -- 指先から放つ、三筋の絹糸。張って、手元へ引き戻す
+		local hand = m.p:at("HandR").Position
+		for i = 1, h.n do
+			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+			local tip = ground(at.X, at.Z) + Vector3.new(lx, 0, lz) * h.len * M + Vector3.new(0, 1.2, 0)
+			local sec = h.len / h.speed / m.plan.s
+			for k = 1, 3 do task.delay(sec * (k - 1) / 3, function() Fx.streak(hand:Lerp(tip, (k - 1) / 3), hand:Lerp(tip, k / 3), 0.42, SILK, 0.9 - 0.15 * k) end) end
+			task.delay(sec, function() Fx.streak(hand, tip, 0.2, SILK, 0.55); Fx.motes("ash", tip, Vector3.yAxis, 1) end)
+		end
+		Fx.sound("rustle", at, 1, 1.5)
 	elseif h.kind == "lines" and m.def.attacks[m.plan.attack].wind then
 		for i = 1, h.n do
 			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
@@ -31,7 +43,7 @@ local function show(m: any, h: any)
 		Fx.wave(ground(at.X, at.Z), h.r * M, (h.to - h.from) / m.plan.s)
 	elseif h.kind == "spot" and m.plan.tx then
 		local p = ground(m.plan.tx, m.plan.tz)
-		if h.poison then Fx.venom(p, h.r * M, 1.6) else Fx.mudhand(p, h.r * M) end
+		if m.kind == "tsuchigumo" then Fx.web(p, h.r * M, SILK, h.to - h.from + 0.9); Fx.sound("rustle", p, 1, 0.8) elseif h.poison then Fx.venom(p, h.r * M, 1.6) else Fx.mudhand(p, h.r * M) end
 	end
 	local _ = dx + dz
 end
@@ -50,7 +62,32 @@ local function add(o: Instance): any
 	m.bar, m.fill, m.spot = b, fill, spot
 	return m
 end
+-- 天井から吊る糸。from: 骨の名 / 上の端は、真上へ h
+local function strings(m: any, bones: { string }, h: number, w: number, alpha: number)
+	if not m.lines then
+		local p = Fx.spot(Vector3.zero)
+		p.CFrame = CFrame.identity
+		m.lines = { p = p }
+		for _, n in bones do
+			local a, b, l = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+			a.Parent, b.Parent = p, p
+			l.Attachment0, l.Attachment1, l.FaceCamera, l.Segments, l.LightEmission, l.LightInfluence, l.Color = a, b, true, 4, 0.7, 0.25, ColorSequence.new(SILK)
+			l.CurveSize0, l.CurveSize1 = 0, 0
+			l.Parent = p
+			table.insert(m.lines, { n, a, b, l })
+		end
+	end
+	for i, q in m.lines do
+		if type(i) == "number" then
+			local from = m.p:at(q[1]).Position
+			local sway = Vector3.new(math.noise(os.clock() * 0.6, i, m.id), 0, math.noise(os.clock() * 0.5, m.id, i)) * 1.1
+			q[2].Position, q[3].Position = from, Vector3.new(m.cf.X + (from.X - m.cf.X) * 0.35, m.cf.Y + h, m.cf.Z + (from.Z - m.cf.Z) * 0.35) + sway
+			q[4].Width0, q[4].Width1, q[4].Transparency = w, w * 0.6, NumberSequence.new(alpha, math.min(1, alpha + 0.35))
+		end
+	end
+end
 local function drop(m: any)
+	if m.lines then m.lines.p:Destroy() end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -114,7 +151,34 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		else
 			local hold = m.plan.hold -- 膝をついたまま、待つ
 			m.p.speed = hold and m.p.time >= hold[1] and m.e <= hold[1] + 0.02 and 0 or m.plan.s
-			m.p:update(dt, m.cf)
+			if m.def.fake then -- 影は、糸に引かれて、かくかくと動く
+				m.jerk = (m.jerk or 0) + dt
+				if m.jerk >= 0.085 then m.p:update(m.jerk, m.cf); m.jerk = 0 end
+			else m.p:update(dt, m.cf) end
+		end
+		if m.kind == "ningyo" and m.alive then -- 倒れている間、残った糸が光る。もう一度斬る印
+			local low = o:GetAttribute("Down") == true
+			m.glow = (m.glow or 0) + ((low and 1 or 0) - (m.glow or 0)) * math.min(1, dt * 6)
+			strings(m, { "HandL", "HandR", "Head" }, 7 * M, 0.05 + 0.14 * m.glow, 0.45 - 0.4 * m.glow)
+		elseif m.def.fake and m.alive then strings(m, { "HandL", "HandR", "Head", "Hips" }, 8.5 * M, 0.13, 0.12)
+		elseif m.lines and not m.alive then m.lines.p:Destroy(); m.lines = nil end
+		if m.kind == "tsuchigumo" then -- 地にもぐっている間：盛り上がる土と、ひびが走る
+			if m.up and not m.under then Fx.dust(m.cf.Position, 1.8); Fx.rocks(m.cf.Position, 7, 0.9); Fx.sound("slam", m.cf.Position, 0.6, 0.8) end
+			m.under = m.up
+			m.trail = (m.trail or 0) - dt
+			if m.up and m.trail <= 0 then
+				m.trail = 0.11
+				local q = ground(m.cf.X, m.cf.Z)
+				Fx.dust(q, m.plan.v and 0.7 or 0.45); Fx.rocks(q, 2, 0.42); Fx.hit(0.16)
+				if math.random() < 0.4 then Fx.sound("oni_step", q, 0.4, 0.7) end
+			end
+		end
+		local ta = m.plan.attack and m.def.attacks[m.plan.attack] -- 糸を吐く前：口や手元へ、白い糸が集まる
+		if ta and ta.thread and m.kind == "tsuchigumo" and e > ta.thread and m.thrown ~= m.stamp and m.alive and m.plan.tx then
+			m.thrown = m.stamp
+			local j, q = m.p:at("Head").Position, ground(m.plan.tx, m.plan.tz)
+			for i = -2, 2 do local side = Vector3.new(math.cos(i), 0, math.sin(i)) * i * 0.7; Fx.streak(j, q + side, 0.3, SILK, 0.7) end
+			Fx.sound("rustle", m.spot, 1, 1.2)
 		end
 		m.top = m.p:at((TOP :: any)[m.kind] or "Head").Position
 		m.chest = m.top:Lerp(m.p:at("Hips").Position, 0.45)

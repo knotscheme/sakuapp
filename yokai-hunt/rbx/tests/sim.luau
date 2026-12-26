@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -179,7 +179,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -191,7 +191,7 @@ local function rig(n: string): any
 	return m
 end
 local heroRig, oniRig = rig("hero"), rig("oni")
-local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni" }
+local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -627,12 +627,19 @@ while T < start + LIMIT do
 			if CH and not bot then bot = require("./bot")({ debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and step == "start" and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
+				local CH = tonumber(process.env.CH)
 				local Ch = env.require(serverDir.Chapter); local W, F = Ch.waves, process.env.FROM
 				local all = CH == 2 and "form,diary,diary2,brush" or "form,anvil,drawing"
 				if CH == 2 and (F == "name" or F == "last" or F == "crows" or F == "seat") then State:SetAttribute("Pond", true); State:SetAttribute("PondAt", T - 60); State:SetAttribute("Bell", 2); State:SetAttribute("BellAt", T - 60) end
 				if CH == 2 and (F == "name" or F == "last") then all ..= ",bell,voice" end
 				if CH == 3 and (F == "bells" or F == "name" or F == "last") then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "low") elseif CH == 3 and F ~= "loft" then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "mid") end
 				if CH == 3 and (F == "name" or F == "last") then all ..= ",song" end
+				if CH == 4 then
+					all = "soba,haha,kinu"
+					if F ~= "web" and F ~= "house" and F ~= "kura" and F ~= "stair" then all ..= ",hi2" end
+					if F == "wish" or F == "name" or F == "last" then all ..= ",cloth,hi1,hi3,crane"; State:SetAttribute("Crane", 1); State:SetAttribute("CraneAt", T - 60) end
+					if F == "name" or F == "last" then State:SetAttribute("Lamp", true) end
+				end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)

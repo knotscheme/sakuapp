@@ -121,6 +121,14 @@ if not sys.argv[1:] or set(sys.argv[1:]) & {'fire', 'pot', 'furin', 'fue'}:
     for b, k, L_ in mel: ev.append((b*B, .5*fue(N_[k]*2, L_*B*.97, last))); last = N_[k]*2
     for b, k in ((0, 'D'), (2, 'A'), (4, 'D'), (8, 'G'), (10, 'A'), (12, 'D'), (16, 'A'), (18, 'G'), (20, 'D'), (22, 'A'), (24, 'D'), (28, 'G'), (32, 'Bb'), (34, 'A'), (36, 'D'), (38, 'A'), (40, 'D'), (44, 'Eb'), (45, 'D')): ev.append((b*B+.01, .5*ks(N_[k]/2, 1.6, .994)))
     x = mix(T+4, *ev); x = room(lp(x, 2600), 2.4, .8, 2200)[:len(x)]; k = int(T*SR); z = x[:k].copy(); z[:len(x)-k] += x[k:]; save('fue', z, .5, True)
+# 木のきしみ：梁や機が、こすれては滑る。細かい打が、木の胴で鳴る
+_s = 1.15; _n = int(_s*SR); _x = np.zeros(_n); _p = .05
+while _p < .92:
+    _i = int(_p*SR); _k = np.sin(np.pi*_p/.95); _x[_i:_i+90] += R.uniform(.5, 1)*(.25+_k)*R.normal(0, 1, 90)*np.exp(-np.arange(90)/22); _p += 1/(34+74*_k+R.uniform(-7, 7))
+save('creak', room(sum(a*bp(_x, c*.93, c*1.07) for c, a in ((330, 1.2), (610, 1.4), (1130, 1.), (1870, .55)))+.12*lp(_x, 260), .9, .3, 2200), .6)
+# 低い風（輪）：谷と、屋根裏を抜ける
+_s = 9.; _t = t_(_s); _g = noise(_s); _e = .55+.45*np.clip(lp(noise(_s), .5)*90, -1, 1.2)
+save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 640, 720)*.35*np.clip(_e, 0, 2)**2)*(.6+.4*_e), 1.2), .5, True)
 if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
