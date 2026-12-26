@@ -11,15 +11,19 @@ local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
 local Act = RS:WaitForChild("Net"):WaitForChild("Act")
 local Wardrobe = {}
-local PAPER, INK, GOLD, DIM, WINE = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 162, 150), Color3.fromRGB(70, 22, 18)
+local PAPER, INK, GOLD, WINE = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(70, 22, 18)
 local UP = 2.8 -- 地面から体の中心まで（stud）
 local gui = make("ScreenGui", { Name = "Wardrobe", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 2, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local pad = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 1 }, gui) -- なぞると回る
-local dark = make("Frame", { Position = UDim2.fromOffset(-px(120), 0), Size = UDim2.new(0, px(440), 1, 0), BackgroundColor3 = INK, BorderSizePixel = 0, ZIndex = 2 }, gui) -- 明るい座敷でも、左の字が読めるように
-make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.65, 0.42), NumberSequenceKeypoint.new(1, 1) }) }, dark)
+-- 明るい座敷でも左の字が読めるように、暗い帯を敷く。切り欠きのある画面でも、端まで届く別の幕に置く
+local back = make("ScreenGui", { Name = "WardrobeDark", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 1, Enabled = false }, Hud.gui.Parent)
+local dark = make("Frame", { Size = UDim2.new(0, px(330), 1, 0), BackgroundColor3 = INK, BorderSizePixel = 0 }, back)
+make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.16), NumberSequenceKeypoint.new(0.72, 0.26), NumberSequenceKeypoint.new(1, 1) }) }, dark)
+local function reach() dark.Size = UDim2.new(0, px(330) + math.max(0, (back.AbsoluteSize.X - gui.AbsoluteSize.X) / 2), 1, 0) end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(reach)
 local function text(o: any): any o.size = px(o.size); o.color = o.color or PAPER; return Type.new(gui, o) end
 local name = text({ size = 40, font = "b", align = 0, pos = UDim2.fromOffset(px(26), px(64)), z = 4 })
-local line = text({ size = 14, align = 0, wide = px(250), lead = 1.5, pos = UDim2.fromOffset(px(30), px(120)), color = DIM, z = 4 })
+local line = text({ size = 14, align = 0, wide = px(206), lead = 1.5, pos = UDim2.fromOffset(px(30), px(120)), z = 4 })
 local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(62)), color = GOLD, z = 4 })
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
 	local o = make("TextButton", { AnchorPoint = anchor, Position = at, Size = UDim2.fromOffset(px(w), px(h)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3 }, gui)
@@ -117,7 +121,7 @@ function Wardrobe.close()
 	cur = nil
 	c.p:destroy()
 	for _, l in c.lights do l:Destroy() end
-	gui.Enabled, Hud.gui.Enabled, Trial.on = false, true, false
+	gui.Enabled, back.Enabled, Hud.gui.Enabled, Trial.on = false, false, true, false
 	Hud.film(false)
 	if c.room then c.room.Parent = RS end
 	for k, v in c.sky do (Lighting :: any)[k] = v end
@@ -150,7 +154,8 @@ function Wardrobe.open(done: () -> ())
 		table.insert(cur.lights, s)
 	end
 	Trial.on = true
-	Hud.gui.Enabled, gui.Enabled = false, true
+	Hud.gui.Enabled, gui.Enabled, back.Enabled = false, true, true
+	reach()
 	Hud.film(true)
 	sword.t:set("刀を抜く")
 	Fx.sound("rustle", nil, 0.7)

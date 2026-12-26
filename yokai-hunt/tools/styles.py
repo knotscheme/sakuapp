@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50)
+CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, kyubi_1=.48, kyubi_2=.44, kyubi_3=.62)
 
 
 def loose(S, sig=2.6):
@@ -120,4 +120,7 @@ def styles(B, g0):
     # 夜泣き：身を低くし、頭の上から鉤爪を垂らす。掛けては引き、最後は跳んで突き立てる
     g = guard('yonaki', stance(B, g0, (-66, -108, 104), (.08, -.90, .42), 0, 52, 1.30, 14, 0, -14), 2.8, 2.0, 1.5)
     chain('yonaki', g, [(cast(False, .20, .74, HOOK, 16, 0, 10, 1.30, 40, 30, (4, 18)), .18), (cast(True, .20, .74, KESA2, -20, 0, 10, 1.28, 38, 30, (4, 16)), .18), (cast(False, .20, .72, RAKE2, -20, 0, 12, 1.30, 52, 32, (18, 2)), .18), (cast(False, .42, 1.24, FALL, 8, 1, 14, 1.36, 58, 60, (-16, 38), kind=1, by=UP), .22)], 1.2)
+    # 九つ火：右肩に立てた八相。狐のように軽く、三つ目で舞い、四つ目は跳んで回って落とす
+    g = guard('kyubi', stance(B, g0, (-84, -74, 40), (-.16, .20, .97), 1, 10, 1.16, 1, 0, -20), 3.4, 1.6, 1.1)
+    chain('kyubi', g, [(cast(True, .18, .62, KESA2, -22, 1, 4, 1.18, 12, 30, (-6, 10)), .15), (cast(False, .15, .58, RAKE2, -20, 0, 4, 1.18, 24, 30, (10, -4)), .14), (cast(True, .24, .86, SIDE2, -18, 1, 4, 1.22, 26, 44, (2, 8), turn=(.04, .50)), .16), (cast(False, .40, 1.22, FALL, 6, 1, 12, 1.32, 30, 62, (-18, 34), kind=1, by=UP, turn=(.06, .46)), .2)], 1.15)
     return C

@@ -83,9 +83,19 @@ def build_torso():
             P[i] = np.stack([x, y, z], 1)
         V, F, U = grid(P, flip=sg > 0); put('torso_'+nm, V, F, U, (560, 470), w='torso')
         # 脇の開きの縁：布の厚みと裏地
-        Q = P.copy(); Q[..., 1] -= sg*2.6*np.clip((m-1-np.arange(m))/4, 0, 1); k = np.zeros((n-1, m-1), bool); k[:4] = k[-4:] = True; k[:, :9] = False; V, F, U = grid(Q, flip=sg < 0, keep=k); put('torso_in_'+nm, V, F, U, (60, 60), mat='inner', w='torso')
+        Q = P.copy(); Q[..., 1] -= sg*2.6*np.clip((m-1-np.arange(m))/4, 0, 1); Q[..., 0] -= np.sign(Q[..., 0])*3.4*np.clip((np.abs(u)-.6)/.2, 0, 1)[:, None]; k = np.zeros((n-1, m-1), bool); k[:4] = k[-4:] = True; k[:, :9] = False; V, F, U = grid(Q, flip=sg < 0, keep=k); put('torso_in_'+nm, V, F, U, (60, 60), mat='inner', w='torso')
         for s_ in (0, n-1):
             e = np.stack([P[s_, 9:], Q[s_, 9:]], 0); V, F, U = grid(e, flip=(s_ == 0) != (sg > 0)); put(f'torso_rim_{nm}{s_}', V, F, U, (12, 90), mat='hem', w='torso')
+
+
+def build_under():
+    """脇の開きと肩の合わせ目の下に見える、白い着物。腕を上げても、中が空に見えないように"""
+    z = np.linspace(596, 739, 16); t = np.linspace(-1, 1, 9); P = np.zeros((9, 16, 3))
+    for j, h in enumerate(z):
+        w, yc, d, e = (float(_c(h, q)) for q in (HW, YC, DP, ED)); w = min(w, 42+(767-h-3)/.53) if h > 700 else w
+        b = e+15; y = t*b; q = np.clip((np.abs(y)-e)/(d-e), 0, 1); P[:, j] = np.stack([w*(1-q**2.2)**(1/2.5)-3.2, yc+y*.97, np.full(9, h)], 1)
+    V, F, U = grid(P); put('torso_under', V, out(V, F, 1), U, (90, 170), mat='cloth2', w='torso', mir=True)
+    x = np.linspace(38, 117, 14); t = np.linspace(-1, 1, 7); P = np.stack([np.stack([np.full(7, a), 10+t*15, np.full(7, float(ridge(a))-2.6)-np.abs(t)**2*7.5], 1) for a in x]); V, F, U = grid(P); n = np.cross(V[F[0, 1]]-V[F[0, 0]], V[F[0, 2]]-V[F[0, 0]]); put('torso_ridge', V, F if n[2] > 0 else F[:, ::-1], U, (120, 40), mat='cloth2', w='torso', mir=True)
 
 
 def band(name, a, b, wh, mat='cloth', off=0., thick=2.2, n=40, w='torso', across=4, mir=False, bulge=1.2, **o):
@@ -240,7 +250,7 @@ def build_hair():
 
 
 def body():
-    PARTS.clear(); build_torso(); build_collar(); build_sleeves(); build_obi(); build_hakama(); common(); build_head(); build_hair(); return PARTS
+    PARTS.clear(); build_torso(); build_under(); build_collar(); build_sleeves(); build_obi(); build_hakama(); common(); build_head(); build_hair(); return PARTS
 
 
 # ---------------------------------------------------------------- 足元
