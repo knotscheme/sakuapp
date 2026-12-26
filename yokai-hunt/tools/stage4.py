@@ -185,6 +185,7 @@ part('Web4', 'ito', ps, 'Web4R'); part('Web4', 'kuwaba', [cards(leafs, 'kuwaba',
 for i, a in enumerate(SPOKE): R_ = dict(SP)[a]; PT[f'spoke{i+1}'] = (*[round(q, 2) for q in ringpt(R_, a)], 0 if a in CUT else 1)
 PT['web'] = (*WC, 1.5); PT['webin'] = (0, -122.4); PT['webout'] = (0, -87.6)
 CORR += [(-13, -121.6, 14, -121.6, 2.4), (-12, -87.4, 13.5, -87.4, 2.4)]
+for i in (1, 4, 7, 10): x_, y_ = PT[f'spoke{i}'][:2]; l_ = float(np.hypot(x_-WC[0], y_-WC[1])); CORR.append((WC[0], WC[1], round(x_+(x_-WC[0])/l_*1.6, 2), round(y_+(y_-WC[1])/l_*1.6, 2), 1.7))      # 縦糸の端と、岸をつなぐ
 # 糸の家（外）：大きな茅葺き。屋根裏に、明かり取りの窓が三段
 def thatch4(W, D, z0, z1, RL, skin='kaya'):
     t, b, pt = roof(W, D, z0, z1, RL, skin, .7, .05, 1.02, 2.4, 24, 9, skin); g_ = t+b

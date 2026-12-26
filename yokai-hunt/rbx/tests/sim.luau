@@ -636,8 +636,8 @@ while T < start + LIMIT do
 				if CH == 3 and (F == "bells" or F == "name" or F == "last") then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "low") elseif CH == 3 and F ~= "loft" then State:SetAttribute("Crank", 2); State:SetAttribute("WaterAt", T - 60); State:SetAttribute("Water", "mid") end
 				if CH == 3 and (F == "name" or F == "last") then all ..= ",song" end
 				if CH == 4 then
-					all = "soba,haha,kinu"
-					if F ~= "web" and F ~= "house" and F ~= "kura" and F ~= "stair" then all ..= ",hi2" end
+					all = F == "field" and "" or "soba,haha,kinu"
+					if F ~= "field" and F ~= "web" and F ~= "house" and F ~= "kura" and F ~= "stair" then all ..= ",hi2" end
 					if F == "wish" or F == "name" or F == "last" then all ..= ",cloth,hi1,hi3,crane"; State:SetAttribute("Crane", 1); State:SetAttribute("CraneAt", T - 60) end
 					if F == "name" or F == "last" then State:SetAttribute("Lamp", true) end
 				end

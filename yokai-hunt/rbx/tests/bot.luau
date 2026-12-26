@@ -7,7 +7,7 @@ return function(X: any): any
 	local B: any = { far = {}, stuck = nil }
 	local open: { [number]: boolean } = {}
 	local function firm(x: number, y: number): boolean -- 四章の巣：葉の付いていない縦糸の上だけ
-		if y > -89.6 or y < -118 then return true end
+		if y > -89.9 or y < -118 then return true end
 		local w = pt.web
 		if (x - w[1]) ^ 2 + (y - w[2]) ^ 2 < 1.5 ^ 2 then return true end
 		for i = 1, 12 do
