@@ -26,6 +26,6 @@ for q, spans in zip(Q, json.load(open(d+'/o.json'))):
     want = ''.join(hira(w.feature.kana or w.surface) if re.search('[一-龥々]', w.surface) and w.feature.kana else w.surface for w in tag(''.join(t)))
     if 'all' in sys.argv: print(''.join(show))
     elif want.replace(' ', '') != ''.join(read).replace(' ', ''): diff.append(''.join(show))
-print('言葉', len(Q), '読みの無い所', len(bad), bad[:60])
+print('言葉', len(Q), '読みの無い所', len(bad), ' '.join(sorted({b[0] for b in bad})))
 if diff: print('辞書と違う', len(diff)); print('\n'.join(diff))
 sys.exit(bool(bad))

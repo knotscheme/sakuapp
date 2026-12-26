@@ -35,7 +35,8 @@ def load(im, m, e=4):
 
 fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n in ('kamaitachi', 'tengu') else 1000
 for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
-    im = load(S[k], S['m_'+k], 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
+    if n == 'shiro': from dog import clean as dog_clean, paint as dog_paint, dark as dog_dark; S['raw_'+k] = S[k]; S[k] = dog_clean(k, S[k])
+    im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
     if n == 'kamaitachi':      # 体の長い獣：胴は横の絵、顔の正面だけ前の絵。刃と尾も横から
         y = pos[:, 1]; w *= {'front': np.where(np.abs(nor[:, 0]) < .8, np.clip((-110-y)/60, .003, 1), .003), 'back': np.clip((y-190)/60, .003, 1)*(pos[:, 2] > 205)}.get(v, 1.)
@@ -49,7 +50,7 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
         if v == 'front': w = np.where(np.char.startswith(nm_, 'Arm') & (np.abs(pos[:, 0]) < 118), w*.001, w)
     if n == 'karakasa' and v in ('left', 'right'): q = pos[:, 1]+c['SY']; arm = np.isin(np.array(names)[ido], ('Shade', 'Ribs')) & (pos[:, 2] < 760) & (q > 150) & (q < 330); w = np.where(arm, w*.0005, w)
     x, y = fn(pos); im_ = im
-    if n == 'shiro': from dog import tint; w = tint(n, v, nmz_, pos, nor, w); up_ = np.clip((nor[:, 2]-.3)/.4, 0, 1)*np.isin(nmz_, ('Body', 'Head'))*(v in ('left', 'right')); y = y+up_*np.maximum(70-np.abs(pos[:, 0]), 0)*.7; w = np.where((up_ > 0) & ((pos[:, 0] >= 0) == (v == 'left')), np.maximum(w, up_*.5), w)
+    if n == 'shiro': from dog import tint; w = tint(n, v, nmz_, pos, nor, w); up_ = np.clip((nor[:, 2]-.3)/.4, 0, 1)*(nmz_ == 'Body')*(pos[:, 2] > 480)*(v in ('left', 'right')); y = y+up_*np.maximum(70-np.abs(pos[:, 0]), 0)*.7; w = np.where((up_ > 0) & ((pos[:, 0] >= 0) == (v == 'left')), np.maximum(w, up_*.5), w)
     if 'arm' in c:      # 二章から：横の絵で、腕が隠している胴には写さない
         nm_ = nmz_; is_arm = np.char.startswith(nm_, 'Arm')
         if v in ('left', 'right'): ya = np.interp(pos[:, 2], *zip(*c['arm'])); hid = ~is_arm & (nm_ != 'Tongue') & ((n != 'dorotabo') | (pos[:, 0] < 150)) & (np.abs(pos[:, 1]-ya) < c['aw']) & (pos[:, 2] > c['arm'][0][0]) & (pos[:, 2] < c['arm'][-1][0]); w = np.where(hid & ((nm_ != 'Head') | (pos[:, 2] < 800)), w*.0005, w)
@@ -82,6 +83,8 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
         up = np.clip((nor[:, 2]-.35)/.3, 0, 1)*(nmz_ == 'Body')*(pos[:, 1] > -300)*(pos[:, 2] > 330); mine = (pos[:, 0] >= 0) == (v == 'left'); y = y+up*np.maximum(62-np.abs(pos[:, 0]), 0)*.9; w = np.where(up > 0, np.where(mine, np.maximum(w, up*.6), w*(1-up)), w)
     acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
 col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .012
+SHIRO = lambda col: dog_paint(nmz_, pos, nor, col, np.stack([ndi.map_coordinates(S['raw_front'][..., i].astype(np.float32), [g-pos[:, 2], pos[:, 0]+c['CX']], order=1, mode='nearest') for i in range(3)], 1))
+if n == 'shiro': col = SHIRO(col); good = good & ~dog_dark(nmz_, pos, col) | (nmz_ == 'Collar')
 for q in range(len(names)):      # 見えない所は、同じ部品の近い面から借りる
     k = ido == q; gi = np.flatnonzero(k & good); bad = np.flatnonzero(k & ~good)
     if len(bad) == 0: continue

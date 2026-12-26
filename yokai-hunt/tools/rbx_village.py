@@ -266,7 +266,8 @@ for y, x0 in ((-13.4, 5.3), (-4.6, 4.7), (4.6, 4.9), (13.4, 5.3), (21.6, 4.9)):
         u = i/8*2-1; x = u*x0; z = 3.15+.5*u*u; r.append((round(x, 2), y, round(z, 2)))
         if 0 < i < 8: lamp(x, y, z-.03, 0, 1, .74)
     ROPES.append(r); LIT.append((0, y, 2.5, 26, 1.7))
-NPC = dict(tomori=(-2.2, -20.6, 0, -16), rokurota=(*[round(v, 2) for v in loc(*SMITH, .28, .66)], *[round(v, 2) for v in SMITH[:2]]), hatsu=(5.0, -.4, 0, .2), ibuki=(-3.6, -17.4, 0, -15.5), tsuzuri=(4.5, -14.75, 0, -16.6))
+NPC = dict(tomori=(-2.2, -20.6, 0, -16), rokurota=(*[round(v, 2) for v in loc(*SMITH, .28, .66)], *[round(v, 2) for v in SMITH[:2]]), hatsu=(5.0, -.4, 0, .2), ibuki=(-3.6, -17.4, 0, -15.5), tsuzuri=(4.5, -14.75, 0, -16.6),
+           chiyo=(4.0, -5.9, 0, -5.2), kotaro=(3.5, 12.4, 5.3, 13.4), gensai=(1.9, 22.4, 0, 19), zenimaru=(3.9, 4.5, 0, 3.6), sumi=(2.8, -22.2, 0, -19), shiro=(-4.7, 3.1, 0, 2.6))
 q = lambda l: '{ '+', '.join('{ '+', '.join(map(str, r))+' }' for r in l)+' }'
 open(f'{ROOT}/rbx/src/shared/Village.luau', 'w').write('-- tools/rbx_village.py が作る。部品, x, y(奥), z(高さ), 向き, 傾き, 大きさ（m・度）\nreturn { spawn = { 0, 3 }, gate = { 0, -23 }, board = { 3.5, -18.8 }, lamps = 31, forge = { %.2f, %.2f }, anvil = { %.2f, %.2f },\nclear = %s,\ncorr = %s,\n-- x, y, 向き, 幅, 奥行き, 高さ\nsolid = %s,\n-- x, y, z, 届く距離(stud), 明るさ\nlights = %s,\n-- 提灯の綱\nropes = { %s },\n-- 立つ所, 見ている所\nnpc = { %s },\nset = { %s },\nmesh = {\n' % (*FIRE, *SMITH[:2], q(WALK['clear']), q(WALK['corr']), q(SOL), q(LIT), ', '.join(q(r) for r in ROPES), ', '.join('%s = { %s }' % (k, ', '.join(map(str, v))) for k, v in NPC.items()), ', '.join('%s = { %s }' % (k, ', '.join(f'"{p}"' for p in v)) for k, v in G.items()))+''.join('%s = { %s },\n' % (o.name.split('__')[0], ', '.join([repr(o.name.split('__')[1]).replace(chr(39), chr(34))]+['%.4f' % z for z in (*BV[o.name][0], *BV[o.name][1])])) for o in new)+'}, list = {\n'+'\n'.join('{ "%s", %s },' % (l[0], ', '.join(map(str, l[1:]))) for l in L3)+'\n},\n-- 篝火の火、湯気、章を終えるごとに増える物\nfires = %s,\nsteam = %s,\ngrow = {\n%s\n} }\n' % (q(FIRES), q(STEAM), '\n'.join('{ list = { %s }, solid = %s, lights = %s },' % (', '.join('{ "%s", %s }' % (l[0], ', '.join(map(str, l[1:]))) for g in GROW[k] for l in g[0]), q([v for g in GROW[k] for v in g[1]]), q([v for g in GROW[k] for v in g[2]])) for k in sorted(GROW)))); print('置いた数', len(L3), '部品', sum(len(G.get(l[0], (1,))) for l in L3), '竹', len(pts), '灯り', len(LIT))
 if DRAW:
@@ -281,7 +282,7 @@ if DRAW:
     for n, (x, y, a, b_) in NPC.items():
         a0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb')
         for o in set(bpy.data.objects)-a0:
-            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
+            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74, chiyo=1.57, kotaro=1.16, gensai=1.64, zenimaru=1.55, sumi=1.66, shiro=.69)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
             if o.type == 'EMPTY' or o.name.startswith('Icosphere'): o.hide_render = True
     for x, y, z, r_, br in LIT:
         if math.hypot(x-c[0], y-c[1]) < 34: l = bpy.data.lights.new('p', 'POINT'); l.energy = br*r_*3.2; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (x, y, z); bpy.context.collection.objects.link(o)

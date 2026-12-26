@@ -127,6 +127,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		rokurota = { { "六郎太「……刃を見せろ」", "六郎太「欠けてはいない。だが、鬼を斬るには軽い」", "六郎太「角か、鉄を持ってこい。そうしたら、打つ」" }, { "六郎太「火のそばは熱いぞ。……離れてろ」" } },
 		ibuki = { { "伊吹「よう、名無し。起きたか」", "伊吹「おれは伊吹。弓で食ってる。……食えてない日もあるけどな」", "伊吹「門の外は霧がひどい。鈴の音がしたら、足を止めろよ」" }, { "伊吹「的に三本、当てたら飯がうまい。外したら、薄い」" } },
 		tsuzuri = { { "綴「足もとに気をつけて。墨が、まだ乾いていないんです」", "綴「私は綴。寄合の話を、書き留める役です」", "綴「あなたの欄は、空けてあります。……名が、戻った時のために」" }, { "綴「書いた事だけが、残ります。だから、書かなかった事も、覚えておかないと」" } },
+		chiyo = { { "千代「傷は？　……ないなら、いいの。見せて」", "千代「薬は、切らさないようにしてる。あなたの分も、もう包んであるわ」" }, { "千代「この頃ね。自分の家を、間違える人がいるの」", "千代「疲れているだけ、ならいいんだけれど」" } },
+		kotaro = { { "小太郎「あっ、顔のない人だ！」", "小太郎「ねえ、なんで自分ちの前で、つっ立ってるの？」", "小太郎「……え？　そこ、あんたの家だよ」", "奥で、大人が小太郎を呼んだ。きつい声だった。" }, { "小太郎「さっきの、言っちゃだめなんだって」", "小太郎「なんで、だめなのかなあ」" } },
+		gensai = { { "玄斎「客人。里には、里の守り方がある」", "玄斎「長く暮らすつもりなら、古い話を、掘り返さぬことだ」" }, { "玄斎「百年、火も戦も、この里を避けて通った」", "玄斎「……ただで、とは言うておらんよ」" } },
+		zenimaru = { { "銭丸「へい、いらっしゃい！　……と言いてえが、霧で荷が来ねえ」", "銭丸「旦那の刀は、いい匂いがするねえ。竹と、鉄と、あと、少し寂しい匂いだ」" }, { "銭丸「あたしの尻が、どうかしましたかい」", "銭丸「毛？　気のせい、気のせい。上着の裏地ですよ」" } },
+		sumi = { { "澄「門番の澄だ。日が落ちたら、灯を入れる」", "澄「三十一。……毎晩、それだけ灯す。そう、手が覚えている」" }, { "澄「戻る時は、灯を目印にしろ。消さずにおく」" } },
+		shiro = { { "白い犬が、尾を振っている。", "初めて会うはずなのに、あなたの手の匂いを、よく知っているようだ。" }, { "シロは、この空き家の前から、離れようとしない。" } },
 		hatsu = { { "ハツ「おや。また一つ、多く作っちまった」", "ハツ「昔からの癖でね。誰の分なのか、自分でも分からないのさ」", "ハツ「団子、持っておいき。森は冷えるよ」" }, { "ハツ「霧の中じゃ、名前を呼ばれても、返事をするんじゃないよ」" } },
 		},
 		{
@@ -134,6 +140,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		rokurota = { { "六郎太「いい音で戻ってきたな。……刃のことだ」", "六郎太「鬼の角は、しまっておけ。じきに、それで打ってやる」" }, { "六郎太「……飯は食ったか。多く炊いた。持っていけ」" } },
 		ibuki = { { "伊吹「聞いたぜ。鬼を、斬ったんじゃなくて、帰したんだって？」", "伊吹「……いいな、それ。矢じゃ、できない仕事だ」" }, { "伊吹「森の霧、少し薄くなったろ。露店も一軒、戻ってきた」" } },
 		tsuzuri = { { "綴「弥助、と書きました。……はい。確かに、人の名です」", "綴「驚いた顔をしないんですね。……いえ、独り言です」" }, { "綴「帳面の古い所に、墨で塗った跡があるんです。誰の手かは、分かりません」" } },
+		chiyo = { { "千代「弥助さんの名を聞いて、三人、泣いたの。理由は、言えないって」", "千代「涙に効く薬は、ないのよ。……止めない方が、いい時もある」" }, { "千代「ハツさん、よく眠れるようになったって。あなたの、おかげね」" } },
+		kotaro = { { "小太郎「鬼って、こわかった？　泣いてた？」", "小太郎「泣いてたなら、こわくないや」" }, { "小太郎「シロってさ、前は、あんたの後ろばっかり歩いてたよ」", "小太郎「……前って、いつだっけ」" } },
+		gensai = { { "玄斎「名を、呼び戻したそうだな」", "玄斎「一つ戻れば、また一つ、ほころびる。……覚えておきなさい」" }, { "玄斎「弥助。……いや。知らぬ名だ」", "玄斎の手が、胸の木札を、強く握った。" } },
+		zenimaru = { { "銭丸「鬼の角！　……いや、買い取りませんよ。そいつは、売り物じゃねえ」", "銭丸「持ってる人が、持ってなきゃ、いけねえ物ってのが、あるんでさ」" }, { "銭丸「霧が薄くなりゃ、荷も来る。旦那は、里の福の神だ」" } },
+		sumi = { { "澄「おかえり。灯は、見えたか」", "澄「木こりの家にも、一つ灯した。……一つ、足りない気がしていたんだ」" }, { "澄「数えると、三十一ある。家は、三十なのに」", "澄「一つ減らそうとすると、手が、止まるんだ」" } },
+		shiro = { { "シロが、駆けてきそうな顔で、こちらを見ている。", "頭をなでると、鈴が、小さく鳴った。" }, { "シロは、空き家の戸口に鼻を寄せて、すんと鳴いた。" } },
 		hatsu = { { "ハツ「今日はね、団子の数が、合ったんだよ」", "ハツ「余らなかった。……腹いっぱい食べたら、なんだか、泣けてきてねえ」", "ハツ「変だろう。悲しくなんか、ないのにさ」" }, { "ハツ「また、おいで。あんたの分も、ちゃんと数えて作るから」" } },
 		},
 		{ -- 二章の後：寄合で、初めて反対する者が出た
@@ -153,6 +165,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				{ "綴「反対、一。……寄合の帳面に、初めて書いた字です」", "綴「手が、少し震えました。見ますか。ほら、線が」" },
 				{ "綴「十三人目の名は、どの帳面にも、ありませんでした」", "綴「無いのではなく、消したんでしょう。……誰かが」" },
 			},
+			chiyo = { { "千代「寄合で、手を挙げられなかった。……見ていたのに、下を向いたの」", "千代「次は、挙げるわ。薬師は、嘘をつくのが下手だから」" }, { "千代「十二人と、十三人。……数を間違える病なんて、聞いたことがない」" } },
+			kotaro = { { "小太郎「天狗、飛んだ？　うちわ、持ってた？」", "小太郎「おれも、鐘、聞こえたよ。布団の中で、はんぶん起きた」" }, { "小太郎「大人がね、反対って言うの、初めて見た」", "小太郎「言っても、よかったんだ」" } },
+			gensai = { { "玄斎「反対が一つ出た。……里が割れる音だ」", "玄斎「わしは、皆を生かしたい。それだけだ。お前さんも、そうだろう」" }, { "玄斎「十三枚目の座布団か。……片付けておけば、よかったのだ」" } },
+			zenimaru = { { "銭丸「山の上まで、団扇を売りに行ったら、先客がいましてね」", "銭丸「あんな立派な団扇の持ち主に、商売ができるかってんだ」" }, { "銭丸「狸の話？　……よしましょう。今夜は、鼻がむずむずする」" } },
+			sumi = { { "澄「門を早く閉めろ、と言われた。閉めるさ。……お前が、戻ってからな」" }, { "澄「昨夜、門の外に、灯りが見えた。動かずに、こちらを見ていた」", "澄「追うなよ。あれは、お前を待っている灯りじゃない」" } },
+			shiro = { { "シロが、足もとに体を寄せてきた。山の、冷たい匂いを嗅いでいる。" }, { "シロは、門の外の霧へ向かって、低く、一度だけうなった。" } },
 			hatsu = {
 				{ "ハツ「寄合でね、あたし、手を挙げたんだよ。反対、って」", "ハツ「膝が笑っちまったよ。……でも、言えるもんだねえ」", "ハツ「燈さまも、怒らなかった。怒らなかったんだよ」" },
 				{ "ハツ「弥助って子、知ってるかい。夢で、呼ばれた気がしてさ」", "ハツ「……変だねえ。あたしの、父ちゃんの名なんだよ」" },
@@ -175,42 +193,57 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				{ "綴「沈んだ村の名を、帳面に戻しました。綴りは、これで合っていますか」", "綴「あなたが読めるなら、合っています」" },
 				{ "綴「妖怪が、どこから来るのか。……聞かないんですね、あなたは」", "綴「聞かれたら、答えるつもりでした。……次は、聞いてください」" },
 			},
+			chiyo = { { "千代「六郎太さんの、火傷の跡。……昔は、もう一人、手当てをしていた気がするの」", "千代「小さな手の、火傷。……おかしいわね。どの帳面にも、ないのに」" }, { "千代「忘れるのは、病じゃない。……誰かが、忘れさせている」", "千代「まだ、誰にも言わないで」" } },
+			kotaro = { { "小太郎「六郎太のじいちゃんに、飯、もらった！　二つ目の茶わんのやつ」", "小太郎「食べていいのかなって聞いたら、食え、って。ちょっと、笑った」" }, { "小太郎「おれのことも、みんな、忘れる？」", "小太郎「シロは、忘れないよね。……よし」" } },
+			gensai = { { "玄斎「石が砕けて、名が戻り、里は、揺れておる」", "玄斎「……もう一度、と言う者もいる。わしは、止めぬ。止められぬよ」" }, { "玄斎「お前さんの家の戸は、よく閉まるか。……いや。借り物の家であったな」" } },
+			zenimaru = { { "銭丸「東の谷へ、糸を仕入れに行くんですがね。帰ってきた商人が、いねえんで」", "銭丸「旦那、もし行くなら、上を見なせえ。糸は、上から来る」" }, { "銭丸「忘れっぽい客は、いい客だ。……なんて、昔は言ってたんですがね」", "銭丸「この里のは、ちいと、忘れすぎだ」" } },
+			sumi = { { "澄「三十一個目は、どの家の灯だと思う」", "澄「夢で、礼を言われた。灯りが見えた、と。……お前に、声が似ていた」" }, { "澄「谷の方の霧が、白い。糸のようだ。……足もとに気をつけろ」" } },
+			shiro = { { "シロは、あなたの袖をくわえて、空き家の戸の方へ、一歩だけ引いた。", "それから、あきらめたように、また座った。" }, { "シロの首の鈴。……裏に、小さな字が彫ってある。", "すり減っていて、読めない。" } },
 			hatsu = {
 				{ "ハツ「六郎太さんがね、団子を買いに来たんだよ。初めてさ」", "ハツ「二本くれ、って。……二本だよ」" },
 				{ "ハツ「夜になると、子守唄が聞こえるんだ。四つ目まで、ちゃんとね」" },
 			},
 		},
 	}
-	local NAME = { tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴" }
+	local NAME = { tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	for n, q in V.npc :: any do
 		local a, b = at(q[1], q[2], 0), at(q[3], q[4], 0)
 		local home = Rules.yawTo(b.X - a.X, b.Z - a.Z)
 		local p = Puppet.new(n)
 		p:play(n == "rokurota" and "work" or "idle")
-		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (n == "rokurota" and 2.05 or 1.9) * M, 0), "") }
+		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
 	local talking: string? = nil
-	-- 伊吹は、門と的のあたりを見回る。立ち止まる所と、そこで見る方
-	local BEAT = { { -3.6, -17.4, 0, -15.5, 9 }, { -3.7, -12.6, -5.7, -13.0, 7 }, { -3.5, -8.4, 5.3, -8.3, 6 }, { 2.9, -9.4, 5.3, -8.3, 7 }, { 2.4, -14.2, 4.5, -14.75, 6 }, { 0.9, -20.2, 0, -25, 8 } }
-	folk.ibuki.beat = { i = 1, wait = 6 }
-	local function stroll(f: any, dt: number, near: boolean): number?
-		local b = f.beat
-		if near or talking == "ibuki" then if f.p.name == "walk" then f.p:play("idle", { fade = 0.35 }) end return nil end
+	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
+	local BEATS: { [string]: { any } } = {
+		ibuki = { { -3.6, -17.4, 0, -15.5, 9 }, { -3.7, -12.6, -5.7, -13.0, 7 }, { -3.5, -8.4, 5.3, -8.3, 6 }, { 2.9, -9.4, 5.3, -8.3, 7 }, { 2.4, -14.2, 4.5, -14.75, 6 }, { -1.4, -16.2, 0, -25, 8 } }, -- 門と的のあたりを見回る
+		kotaro = { { 3.5, 12.4, 5.3, 13.4, 5 }, { 1.2, 17.6, 0, 25, 2.5 }, { -2.4, 13.6, 3.5, 12.4, 2 }, { -1.4, 9.4, -3.9, 7.6, 5 }, { 2.4, 8.6, 3.9, 4.5, 4 } }, -- 露店と井戸のあいだを、駆け回る
+		gensai = { { 1.9, 22.4, 0, 19, 16 }, { 0.3, 27.8, 0, 33.5, 14 } }, -- 祠へ通う
+		sumi = { { 2.8, -22.2, 0, -19, 14 }, { 4.0, -22.5, 6.4, -24.3, 7 }, { 3.4, -21.2, 0, -25, 9 } }, -- 門の灯りを、数えて回る（門の前には立たない）
+		shiro = { { -4.7, 3.1, 0, 2.6, 34, "sit" }, { -2.4, 5.6, -3.9, 7.6, 5 }, { 2.6, 0.6, 5, -0.4, 8, "sit" }, { -1.6, 0.9, 0, -8, 4 } }, -- いつも、同じ空き家の前へ戻る
+	}
+	for n in BEATS do folk[n].beat = { i = 1, wait = 5 }; folk[n].v = Puppet.load(n, "walk").speed * M end
+	folk.shiro.rest = "sit"
+	folk.shiro.p:play("sit")
+	local function stroll(n: string, f: any, dt: number, near: boolean): number?
+		local b, BEAT = f.beat, BEATS[n]
+		if near and n ~= "shiro" or talking == n then if f.p.name == "walk" then f.p:play("idle", { fade = 0.35 }) end return nil end
 		local q = BEAT[b.i]
 		if b.wait > 0 then
 			b.wait -= dt
-			if f.p.name == "walk" then f.p:play("idle", { fade = 0.4 }) end
+			if f.p.name ~= f.rest and f.p.name ~= "talk" then f.p:play(f.rest, { fade = 0.4 }) end
 			return Rules.yawTo(-(q[3] - q[1]), q[4] - q[2])
 		end
-		local n = BEAT[b.i % #BEAT + 1]
-		local to = at(n[1], n[2], 0) - f.pos
+		local g = BEAT[b.i % #BEAT + 1]
+		local to = at(g[1], g[2], 0) - f.pos
 		local d = to.Magnitude
-		if d < 0.06 * M then b.i = b.i % #BEAT + 1; b.wait = BEAT[b.i][5]; return nil end
+		if d < 0.06 * M then b.i = b.i % #BEAT + 1; b.wait = BEAT[b.i][5]; f.rest = BEAT[b.i][6] or "idle"; return nil end
 		local yw = Rules.yawTo(to.X, to.Z)
 		if math.abs(Rules.wrap(yw - f.yaw)) > 0.9 then return yw end -- 向きを変えてから、歩き出す
 		if f.p.name ~= "walk" then f.p:play("walk", { fade = 0.35 }) end
-		f.pos += to.Unit * math.min(d, 0.77 * M * dt)
+		f.pos += to.Unit * math.min(d, f.v * dt)
 		return yw
 	end
 	-- 六郎太の槌。右手に握らせる
@@ -261,6 +294,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		f.n = f.n % #lines + 1
 		talking = n
 		f.p:play("talk", { fade = 0.3, restart = true })
+		if n == "shiro" then Fx.sound("suzu", f.pos, 0.35, 1.25) end
 		Hud.say(lines[f.n], function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end)
 	end
 
@@ -300,9 +334,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ -8.6, -5.0, "二つの膳を見る", function() Hud.say({ "一つは、湯気が立っている。", "もう一つは、子どもの使う、小さな椀だ。" }) end, 1.2, nil, "見る", function() return far() >= 3 end },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
+		{ -5.9, 4.8, "空き家の戸を見る", function() Hud.say({ "あなたが、借りている空き家だ。", "戸の上に、釘が一本。……何かを、掛けていた跡がある。" }) end, 1.5, nil, "見る" },
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
 	}
-	for n, q in V.npc :: any do table.insert(LOOK, { q[1], q[2], NAME[n] .. "と話す", function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }); folk[n].look = LOOK[#LOOK] end
+	for n, q in V.npc :: any do table.insert(LOOK, { q[1], q[2], NAME[n] .. (n == "shiro" and "をなでる" or "と話す"), function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }); folk[n].look = LOOK[#LOOK] end
 	-- 三章の後：竈のそばの、二つの膳
 	local trays: { BasePart } = {}
 	local function tray()
@@ -448,9 +483,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		for n, f in folk do
 			local d = r and (Vector3.new(r.Position.X, f.pos.Y, r.Position.Z) - f.pos) or Vector3.new(1e4, 0, 0)
 			local far = d.Magnitude / M
-			local way = f.beat and stroll(f, dt, far < 2.6)
-			if f.beat then f.flag.part.Position = f.pos + Vector3.new(0, 2.05 * M, 0); f.look[1], f.look[2] = -f.pos.X / M, f.pos.Z / M end
-			local want = way or (talking == n or n ~= "rokurota" and far < 3.4) and Rules.yawTo(d.X, d.Z) or f.home
+			local way = f.beat and stroll(n, f, dt, far < 2.6)
+			if f.beat then f.flag.part.Position = f.pos + Vector3.new(0, (TALL[n] or 1.9) * M, 0); f.look[1], f.look[2] = -f.pos.X / M, f.pos.Z / M end
+			local want = way or (talking == n or n ~= "rokurota" and n ~= "shiro" and far < 3.4) and Rules.yawTo(d.X, d.Z) or f.home
 			f.yaw += Rules.wrap(want - f.yaw) * math.min(1, dt * 3.5)
 			local was = f.p.time
 			f.p:update(dt, CFrame.new(f.pos) * CFrame.Angles(0, f.yaw, 0))
@@ -489,7 +524,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on
 		local on = best and talking and best[6] == talking
-		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and "話す" or best[7] or "調べる"))
+		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
 		Meet.step(); Trade.step(r, busy)
