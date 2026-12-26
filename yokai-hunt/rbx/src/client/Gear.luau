@@ -2,7 +2,7 @@
 -- 鍛冶場（打つ・鍛える・守りを作る）と、身支度（装備・力・持ち物）
 local RS, Players, Http, Tween = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
-local Outfit = require(Shared.Outfit)
+local Outfit, Buff = require(Shared.Outfit), require(Shared.Buff)
 local Forge, Assets, C = require(Shared.Forge), require(Shared.Assets), require(Shared.Config)
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
 local Trial, Wardrobe = require(script.Parent:WaitForChild("Trial")) :: any, require(script.Parent:WaitForChild("Wardrobe")) :: any
@@ -87,6 +87,14 @@ local from = text({ size = 12, align = 0, pos = at(196, 48), color = DIM, z = 44
 local line = text({ size = 14, align = 0, pos = at(196, 176), color = PAPER, z = 44 }, forgeP)
 local trait = text({ size = 14, align = 0, pos = at(196, 199), color = GOLD, z = 44 }, forgeP)
 local power_ = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 41 }, forgeP)
+-- 奥義を放つと付くバフ。絵に触れると、効き目を下の行に出す
+local gifts: { any } = {}
+text({ ruby = false, size = 12, align = 1, anchor = Vector2.new(1, 0), pos = at(690, 34), color = DIM, z = 44 }, power_):set("奥義のバフ")
+for i = 1, Buff.max do
+	local b = make("ImageButton", { Position = at(652, 52 + (i - 1) * 36), Size = at(31, 31), BackgroundTransparency = 1, AutoButtonColor = false, Image = "rbxassetid://" .. (img.buffs or 0), ImageRectSize = Vector2.new(192, 192), ZIndex = 44 }, power_)
+	gifts[i] = { b = b, id = "" }
+	b.Activated:Connect(function() local d = Buff.of[gifts[i].id]; if d then Fx.sound("paper", nil, 0.3); trait:set(d.name .. "：" .. d.say) end end)
+end
 rule(194, 222, 226, power_)
 local stats = { meter(196, 230, 104, "攻め", power_), meter(196, 256, 104, "崩し", power_), meter(196, 282, 104, "気", power_), meter(196, 308, 104, "速さ", power_) }
 local needHead = text({ size = 13, align = 0, pos = at(446, 214), color = DIM, z = 43 }, forgeP)
@@ -145,6 +153,11 @@ function drawForge()
 	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
 	line:set(isS and def.line or ""); trait:set(def.trait)
 	power_.Visible, try.o.Visible = isS, isS
+	for i, q in gifts do
+		local b = isS and Buff.blade[id] and Buff.blade[id][i]
+		q.b.Visible, q.id = b ~= nil and b ~= false, b or ""
+		if b then local x, y = Buff.pic(b); q.b.ImageRectOffset = Vector2.new(x, y) end
+	end
 	if isS then
 		local w = Forge.of(me)
 		local now = Forge.swords[w.blade]
@@ -201,7 +214,7 @@ local function slot(y: number, h: string, r: string): any
 end
 local slotB, slotC, slotS = slot(45, "刀", "blade"), slot(88, "守り", "charm"), slot(131, "装い", "skin")
 local power = { meter(206, 176, 112, "体力", kitP), meter(206, 202, 112, "攻め", kitP), meter(206, 228, 112, "崩し", kitP), meter(206, 254, 112, "気", kitP), meter(206, 280, 112, "速さ", kitP) }
-local traits = text({ size = 12, align = 0, wide = 241, lead = 1.5, pos = at(206, 304), color = GOLD, z = 43 }, kitP)
+local traits = text({ size = 12, align = 0, wide = 241, lead = 1.5, pos = at(206, 300), color = GOLD, z = 43 }, kitP)
 local rHead = text({ size = 16, align = 0, pos = at(452, 6), color = GOLD, z = 43 }, kitP)
 rule(450, 30, 236, kitP)
 local cells: { any } = {}
@@ -244,7 +257,7 @@ function drawKit()
 	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
 	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
-	traits:set(def.trait .. (w.charm ~= "" and "\n" .. Forge.charms[w.charm].trait or ""))
+	traits:set(def.trait .. (w.charm ~= "" and "\n" .. Forge.charms[w.charm].trait or "") .. "\n奥義のバフ：" .. Buff.line(w.blade))
 	local n = 0
 	for _, v in read("Kills") do n += v end
 	rank:set("祓った数　" .. n)

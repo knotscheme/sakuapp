@@ -3,7 +3,7 @@
 -- 当たり・見切りは各自の画面で即座に判定し、ここで時刻と距離を確かめる（遅延で見切りが失敗しないように）
 local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
 local Shared = RS.Shared
-local C, Rules, A, Forge = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge)
+local C, Rules, A, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge), require(Shared.Buff)
 local M = C.M
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
@@ -75,6 +75,7 @@ end
 local function refresh(p: Player)
 	local h = hunters[p]
 	h.poison, h.bind = 0, 0
+	p:SetAttribute("Buffs", "")
 	h.saved = false
 	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks + Forge.of(p).water, false, 0, {}, {}, {}, 0
 	show(p, h)
@@ -179,6 +180,7 @@ local function hurt(p: Player, dmg: number, kind: string)
 	gain(h, dmg * C.musou.hurt, p)
 	if h.hp <= 0 then
 		h.down = true
+		p:SetAttribute("Buffs", "") -- 倒れると、恵みは消える
 		local ph = State:GetAttribute("Phase")
 		mark(p, "fell")
 		if ph ~= "path" then lives -= 1 end
@@ -395,6 +397,7 @@ end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): number
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
+	if name ~= "ougi" and rng:NextNumber() < Forge.of(p).crit then base *= 1.5 end -- 会心
 	if name == "heavy" then base *= Forge.of(p).deep end
 	if who == "boss" and plan.clip == "kneel" or Mobs.live[who] and clock() < (Mobs.live[who].open or 0) then base *= Forge.of(p).split end
 	if Forge.of(p).blade == "nureba" and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く
@@ -613,6 +616,16 @@ Act.OnServerEvent:Connect(function(p, name, t)
 			Fx:FireAllClients("ougi", p)
 			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m, true) end elseif plan.clip ~= "kneel" then interrupt = "break" end
 			local id = fightId
+			local own = Forge.of(p).blade
+			task.delay(O.at[#O.at], function() -- 奥義の恵み：止めと同時に、その場の全員へ
+				for q, k in hunters do
+					if not k.ready or k.down then continue end
+					Buff.give(q, own)
+					for _, b in Buff.blade[own] or {} do if Buff.of[b].full then k.hp, k.poison = topOf(q), 0 end end
+					show(q, k)
+				end
+				Fx:FireAllClients("buff", p)
+			end)
 			if O.heal then task.delay(O.at[#O.at], function() if hunters[p] == h and not h.down then h.hp = math.min(topOf(p), h.hp + O.heal); show(p, h) end end) end
 			for i, at in O.at do
 				task.delay(at, function()

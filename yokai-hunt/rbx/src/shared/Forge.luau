@@ -1,6 +1,7 @@
 --!strict
 -- 刀・守り・素材。数字と言葉はここに集める
 local F = {}
+local Buff = require(script.Parent.Buff)
 -- icon: 素材の絵の並び（横5・縦3、左上から）。16 からは二章の絵（items2）、31 からは三章（items3）、46 からは四章（items4）
 F.items = {
 	kami = { name = "煤けた形代", from = "形代", icon = 1 }, tsume = { name = "餓鬼の爪", from = "餓鬼", icon = 2 }, hone = { name = "傘の骨", from = "唐傘", icon = 3 },
@@ -70,13 +71,22 @@ function F.enough(mat: { [string]: number }, cost: { [string]: number }): boolea
 	for k, n in cost do if (mat[k] or 0) < n then return false end end
 	return true
 end
-export type Stats = { blade: string, lv: number, charm: string, atk: number, post: number, gain: number, speed: number, hp: number, guard: number, heal: number, start: number, musou: number, len: number, parry: number, dodge: number, water: number, last: boolean, regen: number, wide: number, edge: number, free: number, deep: number, split: number }
+export type Stats = { blade: string, lv: number, charm: string, atk: number, post: number, gain: number, speed: number, hp: number, guard: number, heal: number, start: number, musou: number, len: number, parry: number, dodge: number, water: number, last: boolean, regen: number, wide: number, edge: number, free: number, deep: number, split: number, foot: number, crit: number, steady: boolean }
 function F.stats(id: string?, lv: number?, charm: string?): Stats
 	local b = id and F.swords[id] and id or "mumei"
 	local s, l, c = F.swords[b], lv or 0, charm or ""
 	return { blade = b, lv = l, charm = c, atk = (s.atk + 5 * l) / 100 * (c == "kozuchi" and 1.08 or 1), post = s.post / 100 * (c == "tsurigane" and 1.12 or 1), gain = s.gain / 100 * (c == "juzu" and 1.15 or 1), speed = s.speed / 100 * (c == "tsuge" and 1.06 or 1), len = s.len,
 		hp = c == "byowa" and 25 or 0, guard = c == "migawari" and 0.88 or 1, heal = c == "kakewan" and 1.3 or 1, start = c == "aburabukuro" and 30 or c == "kumihimo" and 20 or 0, musou = c == "kebusa" and 3 or c == "kumihimo" and 2 or 0,
-		parry = c == "kodaiko" and 1.5 or 1, dodge = c == "hanekazari" and 2 or 1, water = c == "hisago" and 1 or 0, last = c == "fumi", regen = c == "kamihimo" and 1.2 or 0, wide = c == "mizusuzu" and 0.06 or 0, edge = c == "yanagi" and 1.2 or 1, free = c == "mayu" and 0.5 or 1, deep = c == "hariyama" and 1.2 or 1, split = c == "hasami" and 1.15 or 1 }
+		parry = c == "kodaiko" and 1.5 or 1, dodge = c == "hanekazari" and 2 or 1, water = c == "hisago" and 1 or 0, last = c == "fumi", regen = c == "kamihimo" and 1.2 or 0, wide = c == "mizusuzu" and 0.06 or 0, edge = c == "yanagi" and 1.2 or 1, free = c == "mayu" and 0.5 or 1, deep = c == "hariyama" and 1.2 or 1, split = c == "hasami" and 1.15 or 1, foot = 1, crit = 0, steady = false }
 end
-function F.of(p: Player): Stats return F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?) end
+function F.of(p: Player): Stats
+	local s: any = F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?)
+	local b = Buff.sum(p) -- 奥義の恵み
+	if b then
+		for _, k in { "atk", "post", "gain", "speed", "foot", "guard" } do s[k] *= b[k] end
+		for _, k in { "regen", "wide", "crit" } do s[k] += b[k] end
+		s.steady = b.steady
+	end
+	return s
+end
 return F

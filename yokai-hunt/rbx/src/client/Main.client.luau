@@ -6,7 +6,7 @@ local me = Players.LocalPlayer
 local Hud = require(script.Parent:WaitForChild("Hud"))
 game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(m, 1, 220)) end)
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
-local C, Rules, Forge = require(Shared.Config), require(Shared.Rules), require(Shared.Forge)
+local C, Rules, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Forge), require(Shared.Buff)
 local M, S = C.M, C.slash
 local Stage = require(Shared.Stage)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
@@ -332,6 +332,7 @@ local function knocked(dmg: number, from: Vector3, kind: string)
 	v = Vector3.new(v.X, 0, v.Z)
 	st.kick = (v.Magnitude > 0.1 and v.Unit or -r.CFrame.LookVector) * (kind == "push" and 26 or kind == "block" and 12 or dmg > 45 and 44 or 27)
 	st.safe = os.clock() + C.player.safe
+	if kind ~= "push" and kind ~= "block" and dmg <= 30 and Forge.of(me).steady then Fx.sound("hurt", r, 0.6); Hud.flash(nil, 0.7); Fx.hit(0.5) return end -- 恵み：のけぞらない
 	if kind ~= "push" and kind ~= "block" then
 		st.buffer = nil
 		begin("hurt")
@@ -343,7 +344,7 @@ local function knocked(dmg: number, from: Vector3, kind: string)
 	end
 end
 local PARRY = 0
-do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide end; fit(); me:GetAttributeChangedSignal("Charm"):Connect(fit) end -- 井戸の鈴を付けると、少し長い
+do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide end; fit(); for _, k in { "Charm", "Buffs" } do me:GetAttributeChangedSignal(k):Connect(fit) end; task.spawn(function() while task.wait(0.5) do fit() end end) end -- 井戸の鈴を付けると、少し長い
 local function parried(pos: Vector3)
 	Fx.sound("parry", nil, 1)
 	Fx.sparks(pos, 1.6); Fx.card(pos, "burst", 9, math.random(0, 360), Color3.fromRGB(255, 226, 170), 0.2, 1.5, 4, true); Fx.card(pos, "ring", 6, 0, Color3.fromRGB(255, 214, 140), 0.32, 2.6, 2, true); Fx.card(pos, "glint", 22, -8, Color3.new(1, 1, 1), 0.22, 1.2, 3, true)
@@ -538,6 +539,13 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		if r then Fx.sound("hurt", r, 0.6); local q = actors[a]; if q and c ~= "block" then q.puppet:play("hurt", { fade = 0.05, restart = true }) end end
 	elseif k == "result" then st.result = a
 	elseif k == "got" then Hud.got(a)
+	elseif k == "buff" then -- 奥義の恵み：全員の足元から、使った刀の色の光が昇る
+		local y = Style.of(a)
+		for _, p in Players:GetPlayers() do
+			local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: any
+			if r and (p:GetAttribute("Buffs") or "") ~= "" then local g = r.Position - Vector3.new(0, 2.8, 0); Fx.hoop(g + Vector3.new(0, 0.2, 0), 1, 9, 0.55, 0.5, y.hot); Fx.motes(y.motes or "ember", g + Vector3.new(0, 2, 0), Vector3.yAxis, 2.2) end
+		end
+		Fx.sound("musou", nil, 0.45, 1.5)
 	elseif k == "wind" or k == "crack" then -- 刀の技：遅れて走る風の刃、前へ裂ける地面
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if not r then return end
@@ -742,6 +750,7 @@ for _, k in { "HP", "MaxHP", "Posture", "Lives", "Phase" } do State:GetAttribute
 local function hudMe() Hud.me(me:GetAttribute("HP") or 100, me:GetAttribute("Drinks") or 0, me:GetAttribute("Top")) end
 for _, k in { "HP", "Drinks", "Top" } do me:GetAttributeChangedSignal(k):Connect(hudMe) end
 hudMe(); hudBoss()
+task.spawn(function() while true do Hud.buffs(Buff.live(me)); task.wait(0.1) end end)
 task.spawn(function() -- 仲間の体力
 	while true do
 		local l = {}
@@ -933,7 +942,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		-- 走る時・離れた時は刀を納める
 		local want = sprint or dist > 9 or phase() == "wait" or phase() == "win" or (phase() == "path" and not foe and os.clock() - st.lastFight > 6)
 		if st.drawn and want and os.clock() - st.lastFight > (sprint and 0.1 or 2.2) then begin("sheathe"); return end
-		h.WalkSpeed = (st.drawn and C.player.drawn or (sprint or Hud.touch or dir.Magnitude > 0.1 and fighting()) and C.player.run or C.player.walk * 1.5) * M
+		h.WalkSpeed = (st.drawn and C.player.drawn or (sprint or Hud.touch or dir.Magnitude > 0.1 and fighting()) and C.player.run or C.player.walk * 1.5) * M * Forge.of(me).foot
 		if st.drawn and lock and fighting() then face = Rules.yawTo(foeCF.X - r.Position.X, foeCF.Z - r.Position.Z) elseif dir.Magnitude > 0.1 then face = Rules.yawTo(dir.X, dir.Z) end
 	else
 		h.WalkSpeed = 0

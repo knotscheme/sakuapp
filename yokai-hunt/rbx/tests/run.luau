@@ -124,5 +124,29 @@ print("一人で、三連の太刀", cnt, "振りぶん。四人の体力", R.bo
 -- 画面側の部品は端末に少しずつ届く。待たずに使うと、実機だけで止まる
 for _, f in fs.readDir("src/client") do ok(not string.find(fs.readFile("src/client/" .. f), "script%.Parent%.%a"), f .. " は隣の部品を WaitForChild で待つ") end
 
+-- 奥義の恵み：どの刀にもあり、四章までの刀は二つまで。課金の刀だけの物は、同じ能力のふつうの物より強い
+do
+	local src = string.gsub(fs.readFile("src/shared/Buff.luau"), "%-%-!strict", "")
+	local B = require("@lune/luau").load(src, { environment = { workspace = { GetServerTimeNow = function() return 100 end } } })()
+	local swords = fs.readFile("src/shared/Forge.luau")
+	for id in string.gmatch(string.match(swords, "F%.swordOrder = (%b{})") :: string, "\"(%w+)\"") do
+		local l = B.blade[id]
+		ok(l ~= nil and #l >= 1 and #l <= (id == "kyubi" and 3 or 2), id .. " のバフの数")
+		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi"), id .. " のバフ " .. k) end
+	end
+	for _, k in { "atk", "speed", "foot", "regen" } do
+		local free, paid = 0, 0
+		for _, d in B.of do if d[k] then if d.icon > 15 then paid = math.max(paid, d[k]) else free = math.max(free, d[k]) end end end
+		ok(paid > free, "課金の刀のバフが強い " .. k)
+	end
+	local at = {}
+	local p = { GetAttribute = function(_, k) return at[k] end, SetAttribute = function(_, k, v) at[k] = v end }
+	B.give(p, "kyubi"); B.give(p, "yakusoku")
+	local q = B.sum(p)
+	ok(#B.live(p) == 3 and q.atk == 1.3 and q.speed == 1.2 and q.steady == false, "重なっても三つまで。課金の物が残る")
+	at.Buffs = "atk:99,guard:130"; ok(#B.live(p) == 1 and B.sum(p).guard == 0.8 and B.sum(p).atk == 1, "時間が過ぎた物は効かない")
+	at.Buffs = nil; ok(B.sum(p) == nil, "何も無い時")
+end
+
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

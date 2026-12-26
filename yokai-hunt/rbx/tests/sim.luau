@@ -339,6 +339,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Hud.guide("家の中を調べる", "席の持ち物を見て、持ち主のいない席に椀を置く"); Hud.look("地蔵に手を合わせる"); Hud.gauge(1, "ready"); Hud.me(62, 2)
 			Hud.say({ "霧竹の森へ入った木こりが四人、まだ帰らない。門は開けてあるわ。支度ができたら、行きなさい" }); tick(1.5)
 		end
+		shots.buff = function() -- N=1: 九尾, 2: ふつうの刀を重ねて
+			local B = env.require(shared.Buff)
+			B.give(player, process.env.N == "2" and "mizukagami" or "kyubi"); if process.env.N == "2" then B.give(player, "yakusoku") end
+			Hud.me(62, 2); Hud.gauge(1, "on"); Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 } }); Hud.buffs(B.live(player)); ok("三つまで", #B.live(player) == 3)
+			Hud.buffCard(B.live(player)[1].id); tick(0.5); Hud.body.Visible = true
+		end
 		shots.menu = function() Hud.menu("この斧を、抜くか", "柄は、左手の形に、深く減っている", { { "抜く", function() end }, { "ほかを見る", function() end } }) end
 		shots.book = function() rich(); player:SetAttribute("Seen", table.concat(env.require(shared.Yokai).order, ",")); local B = env.require(clientDir.Book); B.open(true); B.pick(tonumber(process.env.N) or 2) end
 		shots.film = function() -- 書き物から、章の映像を見直す（UI=film N=1〜4）

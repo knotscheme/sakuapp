@@ -5,6 +5,7 @@ local Voice = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"
 local Assets = require(RS:WaitForChild("Shared"):WaitForChild("Assets"))
 local Type = require(script.Parent:WaitForChild("Type"))
 local Words = require(RS.Shared:WaitForChild("Words"))
+local Buff = require(RS.Shared:WaitForChild("Buff"))
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.ZIndexBehavior = "Magagari", false, true, Enum.ZIndexBehavior.Sibling
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -88,6 +89,7 @@ end
 -- 自分：左上（Roblox のボタンの下）
 local MW = touch and 176 or px(270)
 local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(MW, px(50)), Position = UDim2.fromOffset(px(26), touch and 64 or px(66)) })
+Hud.body = me
 local hpB = bar(MW, px(11), UDim2.new(), Color3.fromRGB(190, 52, 40), me)
 local kiB = bar(MW * 0.8, px(5), UDim2.fromOffset(0, px(18)), GOLD, me, "thin")
 kiB.g.Visible = false
@@ -97,6 +99,50 @@ local drinkN: any = nil
 function Hud.me(hp: number, drinks: number, top: number?)
 	set(hpB, hp / (top or 100))
 	if drinkN then drinkN:set(tostring(drinks)) else kiB.drinks = drinks end
+end
+-- 奥義の恵み：体力の右に、丸い絵と残りの秒。触れると、効き目の説明が下に出る。list: Buff.live の並び
+do
+	local cells: { [string]: any } = {}
+	local D = touch and 34 or px(38)
+	local X0 = MW + px(14)
+	local card = make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(X0 - px(6), D + px(18)), Size = UDim2.fromOffset(px(236), px(58)), Visible = false, ZIndex = 12 }, me)
+	local back = make("Frame", { BackgroundColor3 = INK, BackgroundTransparency = 0.12, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 12 }, card)
+	make("UICorner", { CornerRadius = UDim.new(0, px(4)) }, back)
+	make("UIStroke", { Color = GOLD, Transparency = 0.5, Thickness = 1 }, back)
+	local head = text({ size = 14, align = 0, pos = UDim2.fromOffset(px(12), px(8)), color = GOLD, z = 13 }, card)
+	local body = text({ size = 12, align = 0, pos = UDim2.fromOffset(px(12), px(30)), wide = 214, z = 13 }, card)
+	local shown: string?, till = nil, 0
+	local function open(id: string)
+		if shown == id then shown = nil; card.Visible = false return end
+		local d = Buff.of[id]
+		shown, till = id, os.clock() + 6
+		head:set(d.name); body:set(d.say)
+		card.Size = UDim2.fromOffset(px(236), px(40) + body.h)
+		card.Visible = true
+	end
+	Hud.buffCard = open
+	function Hud.buffs(list: { { id: string, at: number } })
+		local now, on = workspace:GetServerTimeNow(), {}
+		for i, v in list do
+			on[v.id] = true
+			local q = cells[v.id]
+			if not q then
+				local x, y = Buff.pic(v.id)
+				local b = make("ImageButton", { BackgroundTransparency = 1, AutoButtonColor = false, Size = UDim2.fromOffset(D, D), AnchorPoint = Vector2.new(0.5, 0.5), Image = "rbxassetid://" .. ((Assets.img :: any).buffs or 0), ImageRectOffset = Vector2.new(x, y), ImageRectSize = Vector2.new(192, 192), ZIndex = 5 }, me)
+				local pop = make("UIScale", { Scale = 1.7 }, b)
+				Tween:Create(pop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				q = { b = b, n = text({ size = 12, align = 0.5, pos = UDim2.new(0.5, 0, 1, px(1)), z = 6 }, b) }
+				b.Activated:Connect(function() open(v.id) end)
+				cells[v.id] = q
+			end
+			q.b.Position = UDim2.fromOffset(X0 + D * 0.5 + (i - 1) * (D + px(9)), D * 0.5 - px(8))
+			local left = v.at - now
+			q.n:set(tostring(math.clamp(math.ceil(left), 1, Buff.sec)))
+			q.b.ImageTransparency = left < 5 and 0.35 - 0.35 * math.cos(left * math.pi * 2) or 0 -- 切れる前は、明滅する
+		end
+		for id, q in cells do if not on[id] then q.b:Destroy(); cells[id] = nil; if shown == id then shown = nil; card.Visible = false end end end
+		if shown and os.clock() > till then shown = nil; card.Visible = false end
+	end
 end
 -- 仲間：自分の下に、アイコン・名前・体力を小さく並べる。list: { { id, name, hp, top, down } }
 local mates: { any } = {}
