@@ -60,7 +60,9 @@ function World.fog(map: Instance, gates: any)
 end
 -- 奥義で呼ぶ妖怪は、どの刀を持つ人が来ても出せるように、どこでも全員ぶん読み込む
 local YOKAI = { "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
-local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra" } :: { [string]: string } -- 体とは別の質感の部品
+local Wear: { [string]: boolean } = {}
+for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
+local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra" } :: { [string]: string } -- 体とは別の質感の部品
 -- まとめて読み込む。順に待つと、模型の数だけ遅くなる
 local function fetch(names: { string }): { [string]: Instance }
 	local got, left = {}, #names
@@ -81,7 +83,8 @@ local function people(got: any, who: { string }, models: Instance)
 				end
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
-					skin(p, string.find(p.Name, "^M_Extra") and PART[n] or n .. (string.find(p.Name, "^M_Hand") and "_hand" or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and "_weapon" or ""))
+					local own = Wear[n] and "hero" or n -- 着せ替えの刀は、主人公の刀と同じ
+					skin(p, string.find(p.Name, "^M_Extra") and PART[n] or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and own .. "_weapon" or n .. (string.find(p.Name, "^M_Hand") and "_hand" or ""))
 				end
 			end
 			m.Parent = models
@@ -117,6 +120,7 @@ function World.build(mode: string, chapter: number?)
 	local models = Instance.new("Folder")
 	models.Name = "Models"
 	local who = { "hero" }
+	for n in Wear do table.insert(who, n) end
 	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end

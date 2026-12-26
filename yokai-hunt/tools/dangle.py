@@ -12,8 +12,8 @@ KYUBI = {
 # 袖（設定画の腕の開きで、左の座標）。Sode は腕に通した筒：腕の軸まわりにだけ回って、袋がいつも下へ来る。
 # SodeW→SodeT は袖口側の袋の上と下、SodeE は肘側の袋、Fusa は先の房
 SODE = {
-    'Sode': ('FTwA', (184, 28, 545), (172, 52, 420), 3., 5., 1., 178, 'roll'), 'SodeW': ('Sode', (214, 30, 462), (200, 48, 402), 7., 6., 1., 100, None), 'SodeT': ('SodeW', (200, 48, 402), (181, 66, 344), 6., 5., 1., 85, None),
-    'SodeE': ('Sode', (160, 26, 545), (146, 48, 440), 9., 7., 1., 80, None), 'Fusa': ('SodeT', (179, 66, 344), (177, 66, 262), 12., 5., 1., 110, None),
+    'Sode': ('FTwA', (184, 28, 545), (172, 52, 420), 3., 5., 1., 178, 'roll'), 'SodeW': ('Sode', (214, 30, 462), (200, 48, 402), 8., 8., 1., 100, None), 'SodeT': ('SodeW', (200, 48, 402), (181, 66, 344), 8., 9., 1., 70, None),
+    'SodeE': ('Sode', (160, 26, 545), (146, 48, 440), 9., 9., 1., 80, None), 'Fusa': ('SodeT', (179, 66, 344), (177, 66, 262), 12., 8., 1., 110, None),
 }
 FUSA_ = SODE['Fusa'][1]
 KYUBI.update({n+q: (t[0]+q, None, None)+t[3:] for n, t in SODE.items() for q in 'LR'})
@@ -51,7 +51,7 @@ class Dangle:
                 if n[:4] in ('Sode', 'Fusa'):
                     for a_, b_, r0, r1 in CAP:
                         A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u; up = np.clip((p-A0) @ e/(e @ e), 0, 1); rr = min(rr, np.linalg.norm(p-A0-e*up)*.96)      # つけ根が体の近くなら、その分だけ許す
-                        if q < rr: y = p+nz(c_+w/(q+1e-6)*rr-p)*l
+                        if q < rr: y = p+nz(y+w/(q+1e-6)*(rr-q)*.35-p)*l
                 nv = (y-x)/h; sp, sm = np.linalg.norm(nv), np.linalg.norm(v)+1e-6; v = nv*min(1, sm/(sp+1e-6)); x = y      # 押し戻しで勢いを付けない
             s.x[n], s.v[n], s.v[n+'p'] = x, v, piv.copy(); P[n] = piv
             if out_ == 'roll':      # 腕の軸まわりにだけ回す。腕が真下を向くほど回さない
@@ -59,6 +59,6 @@ class Dangle:
             else: D[n] = between(r, nz(x-piv)) @ R
         for n in ('SodeW', 'SodeT'):      # 両手で握ると左右の袖が重なるので、互いに押しのける
             if n+'L' in s.x:
-                a, b = s.x[n+'L'], s.x[n+'R']; e = a-b+D['Chest'][:, 0]*30; q = np.linalg.norm(a-b); m = max(0, 95-q)*.5
+                a, b = s.x[n+'L'], s.x[n+'R']; e = a-b+D['Chest'][:, 0]*30; q = np.linalg.norm(a-b); m = max(0, 95-q)*.2
                 if m > 0: e = nz(e); s.x[n+'L'] = a+e*m; s.x[n+'R'] = b-e*m
         return D, P

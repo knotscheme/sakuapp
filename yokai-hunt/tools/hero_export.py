@@ -8,6 +8,9 @@ A = np.array; WORK = os.environ['WORK']; H = SK_H = 1.70/905; OUT = f'{ROOT}/art
 k = np.load(f'{WORK}/{src}_parts.npz'); r = np.load(f'{WORK}/{src}_rig.npz'); V, F, N, uv, W, names = k['V'], k['F'], k['N'], k['uv'], r['W'], [str(x) for x in r['names']]; pn = [str(x) for x in k['names']]; tex = [str(x) for x in k['tex']]
 HB = {'Thumb': 5, 'Index': 4}; G = json.load(open(f'{ROOT}/art/base/grips.json')); H5 = B.rig()[5]; sk = B.Skin(V, W, H5, G)
 PAR = {**{f'{n}1{q}': 'Hand'+q for n in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for q in 'LR'}, **{f'{n}{i}{q}': f'{n}{i-1}{q}' for n in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for i in (2, 3) for q in 'LR'}, **{f'{a}{q}': b+(q if b not in ('Chest', 'Hips') else '') for a, b in (('Sh', 'Chest'), ('Hip', 'Hips'), ('Knee', 'Thigh'), ('Wrist', 'Forearm'), ('Hiza', 'Shin')) for q in 'LR'}}
+if src == 'kyubi':
+    import kyubi_rig
+    TB = kyubi_rig.table(r); PAR.update({n: t[0] for n, t in TB.items()}); B.J.update({n: A(t[1], float) for n, t in TB.items()})
 new = [n for n in names if n in PAR]; base = f'{OUT}/../src/hero_blade.glb'      # 刀と鞘だけの控え
 if not os.path.exists(base): import shutil; shutil.copy(f'{OUT}/hero.glb', base)
 reset(); bpy.ops.import_scene.gltf(filepath=base); arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
@@ -46,7 +49,7 @@ for t, s in (('body', ''), ('extra', '_extra')):
             for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(m, np.round(uv[F[f]]*[w, h]+[0, 0]).astype(np.int32), 255)
             m = cv2.dilate(m, np.ones((25, 25), np.uint8)); im[m == 0] = (70, 72, 74)
             if t == 'extra':
-                for x0, x1, y0, y1 in ((.59, .715, .405, .515), (.157, .257, .712, .782)): im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
+                for x0, x1, y0, y1 in {'nanashi': ((.59, .715, .405, .515), (.157, .257, .712, .782)), 'kyubi': ((.511, .618, .352, .440), (.134, .225, .618, .676), (.1, .7, .6755, .6805))}[src]: im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
         cv2.imwrite(f'{OUT}/{name}{s}_{a}.{e}', im, [1, 95] if e == 'jpg' else [])
 if name == 'hero':
     C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)
@@ -57,3 +60,10 @@ if name == 'hero':
                 for i in (1, 2, 3): b = f'{n}{i}{q}'; p = PAR[b]; R = C @ (D[p].T @ D[b]) @ C.T; t = C @ (D[p].T @ (P[b]-P[p]))*H; row.append('CFrame.new('+', '.join(f'{x:.5f}' for x in [*t, *R.ravel()])+')')
             L.append(f'\t{g}{q} = {{ '+', '.join(row)+' },')
     open(f'{ROOT}/rbx/src/shared/Hands.luau', 'w').write('-- tools/hero_export.py が書く。指の節ごとの、親から見た位置と曲がり（m）。親指・人差し・中・薬・小の順に三節ずつ\nreturn {\n'+'\n'.join(L)+f'\n\tgrip = {.1}, knee = {B.KNEE*H:.5f}, hiza = {B.HIZA*H:.5f},\n}}\n')
+if src == 'kyubi':      # 揺れる骨の表（m）。向きは Roblox に合わせて (-x, z, y)
+    import dangle as DG
+    v = lambda p, q=H: '{ '+', '.join(f'{x:.5f}' for x in (-p[0]*q, p[2]*q, p[1]*q))+' }'; L = []
+    for n, (up, a, b, kk, c, g, lim, out) in TB.items():
+        L.append(f'\t\t{{ name = "{n}", up = "{up}", a = {v(a)}, b = {v(b)}, k = {kk}, c = {c}, g = {g}, lim = {lim}'+(', roll = true' if out == 'roll' else f', out = {v(out, 1)}' if out is not None else '')+(', soft = true' if n[:4] in ('Sode', 'Fusa') else '')+' },')
+    cap = ', '.join(f'{{ "{a}", "{b}", {r0*H:.4f}, {r1*H:.4f} }}' for a, b, r0, r1 in DG.CAP)
+    open(f'{ROOT}/rbx/src/shared/Dangles.luau', 'w').write('-- tools/hero_export.py が書く。着せ替えごとの、揺れる骨\nreturn {\n\tkyubi = { cap = { '+cap+' }, bones = {\n'+'\n'.join(L)+'\n\t} },\n}\n')

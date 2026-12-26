@@ -467,7 +467,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	Players.PlayerRemoving:Connect(drop)
 	local function add(p: Player, r: BasePart): any
-		local a: any = { p = Puppet.new("hero"), foot = { FootL = { 0, false }, FootR = { 0, false } } }
+		local a: any = { p = Puppet.new("hero", nil, p:GetAttribute("Skin")), skin = p:GetAttribute("Skin"), foot = { FootL = { 0, false }, FootR = { 0, false } } }
 		a.p:play("idle")
 		actors[p] = a
 		return a
@@ -521,7 +521,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local q = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if not q then if actors[p] then drop(p) end continue end
 			local a = actors[p]
-			if a and a.root ~= q then drop(p); a = nil end
+			if a and (a.root ~= q or a.skin ~= p:GetAttribute("Skin")) then drop(p); a = nil end
 			if not a then a = add(p, q); a.root = q end
 			a.p:wield(p:GetAttribute("Blade") or "mumei")
 			Name.follow(a, p, q, false)

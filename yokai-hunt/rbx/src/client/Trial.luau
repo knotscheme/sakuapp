@@ -296,7 +296,7 @@ function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> ()
 	if cur or not Trial.stage then return end
 	local base = Trial.stage()
 	local q = build(base)
-	local p = Puppet.new("hero")
+	local p = Puppet.new("hero", nil, game:GetService("Players").LocalPlayer:GetAttribute("Skin"))
 	local r = Fx.spot(base.Position)
 	cur = { id = id, base = base, p = p, r = r, folder = q.folder, dummy = q.dummy, doll = q.doll, lights = q.lights, owned = owned, done = done, wait = {}, drag = 0, spin = 0, dark = 1, n = 0, tab = "all",
 		trail = Fx.trail(1, PAPER, 0.16), idle = 0 }

@@ -136,7 +136,7 @@ local actors: { [Player]: Actor } = {}
 local BLADE0 = 0.207
 local function edgeOf(): number return Forge.of(me).len - 0.06 end -- 刃の届き。長い刀ほど遠くへ
 local function newActor(p: Player): Actor
-	local a = { puppet = Puppet.new("hero"), player = p, legW = 0, legT = 0, legYaw = 0, stamp = "", step = 0, trail = Fx.trail(1, Color3.fromRGB(255, 246, 232), Style.of(p).life), drawn = false, busy = false }
+	local a = { puppet = Puppet.new("hero", nil, p:GetAttribute("Skin")), skin = p:GetAttribute("Skin"), player = p, legW = 0, legT = 0, legYaw = 0, stamp = "", step = 0, trail = Fx.trail(1, Color3.fromRGB(255, 246, 232), Style.of(p).life), drawn = false, busy = false }
 	a.puppet:play("idle")
 	local g = Instance.new("Highlight")
 	g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency, g.DepthMode, g.Enabled = Color3.fromRGB(255, 60, 30), 0.78, Color3.fromRGB(255, 170, 90), 0.1, Enum.HighlightDepthMode.Occluded, false
@@ -1129,6 +1129,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		local q = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not q then if actors[p] then dropActor(p) end continue end
 		local a = actors[p]
+		if a and a.skin ~= p:GetAttribute("Skin") and not a.busy and (p ~= me or st.mode == "free") then dropActor(p); a = nil end -- 着せ替えた
 		if not a then a = newActor(p); actors[p] = a end
 		Name.follow(a, p, q, true)
 			if a.tag and p ~= me then table.insert(tags, q.Position + Vector3.new(0, 4, 0)) end

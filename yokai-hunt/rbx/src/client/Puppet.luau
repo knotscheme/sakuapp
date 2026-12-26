@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
 local Swords = require(Shared.Swords)
 local Hands = require(Shared.Hands)
+local Outfit, Dangle = require(Shared.Outfit), require(script.Parent.Dangle)
 local M = C.M
 local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
@@ -24,9 +25,11 @@ end
 Puppet.load = clipOf
 
 -- size: 大きさ（奥義の巨きな妖怪）
-function Puppet.new(who: string, size: number?): any
+-- skin: 着せ替え（shared/Outfit）。骨組みと動きは同じで、模型だけが替わる
+function Puppet.new(who: string, size: number?, skin: string?): any
 	local info = require(Shared.Motion[who])
-	local model = RS:WaitForChild("Models"):WaitForChild(who):Clone() :: Model
+	local wear = skin and skin ~= "" and Outfit.of[skin] and RS:WaitForChild("Models"):FindFirstChild(Outfit.of[skin].model)
+	local model = (wear or RS:WaitForChild("Models"):WaitForChild(who)):Clone() :: Model
 	local self = setmetatable({ who = who, names = info.names, count = #info.names, index = {}, X = {}, snap = {}, fade = 0, fadeT = 0, clip = nil, time = 0, speed = 1, model = model, list = {}, world = {}, freeze = 0, root = CFrame.identity }, Puppet)
 	self.m = M * (size or 1)
 	local rest: { [string]: Vector3 } = {}
@@ -35,6 +38,7 @@ function Puppet.new(who: string, size: number?): any
 		rest[n] = Vector3.new(info.rest[i][1], info.rest[i][2], info.rest[i][3]) * self.m
 		self.X[i], self.snap[i] = CFrame.identity, CFrame.identity
 	end
+	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m) end
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
 	for _, b in model:GetDescendants() do if b:IsA("Bone") and not bones[b.Name] then bones[b.Name] = b end end
@@ -216,6 +220,9 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		end
 	end
 	if self.extra then between(self) end
+	if self.dangle then
+		self.dangle:step(dt, root, function(n: string): CFrame return X[self.index[n]] end, function(n: string, w: CFrame) self.extra[n] = w end)
+	end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
 		local rested = up * it.cf
