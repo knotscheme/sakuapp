@@ -350,7 +350,7 @@ def build_hair():
     def sweep(sg, s0, dr, r, end, wv):
         f0 = np.radians(37+75*s0); x0 = .035+.05*dr; f1 = np.radians(25+82*s0+12*dr); l1 = np.radians(66-14*s0); f2 = np.radians(58+100*s0+14*dr); l2 = np.radians(80-22*s0); f3 = np.radians(150+32*s0); l3 = np.radians(70-34*s0)
         g = lambda l, f: A([np.sin(l), -np.cos(l)*np.cos(f), np.cos(l)*np.sin(f)]); K = [g(x0, f0), g(.36, f0-.02), g(np.radians(44-8*s0), f0*.55+f1*.45), g(l1, f1*.75+f2*.25), g(l2, f2), g((l2+l3)/2+.05, (f2+f3)/2), g(l3, f3)]
-        C, _ = spline(np.stack(K), 11); C = nz(C); t = np.linspace(0, 1, 11); C = C[:]; rr = np.interp(t, [0, .10, .24, .5, .8, 1], [1.0, r+.035, r+.055, r+.02, r, .99])+wv*np.sin(t*8+s0*20)*t*(1-t)
+        C, _ = spline(np.stack(K), 11); C = nz(C); t = np.linspace(0, 1, 11); C = C[:]; rr = np.interp(t, [0, .10, .24, .5, .8, 1], [1.0, r+.035, r+.055, r+.02, r, .99])+wv*np.sin(t*8+s0*20)*t*(1-t)+.15*np.clip(-C[:, 1], 0, 1)**1.5*np.interp(t, [0, .06, .16, 1], [0, .5, 1, 1])*np.clip(C[:, 2]*2.2, 0, 1)
         P = c0+C*A([sg*49., 57., 67.5])*rr[:, None]; n = max(5, int(round(11*end))); return P[:n]
     for sg in (1, -1):
         for ci in range(9):
@@ -369,11 +369,19 @@ def build_hair():
         for i in range(nb):
             t = 2*np.pi*(i+rg.random()*.5)/nb; f = (.55, 1., 1.35)[lay]*rg.uniform(.8, 1.2); x, y = np.cos(t)*f, np.sin(t)*f; L = rg.uniform(66, 88) if lay < 2 else rg.uniform(54, 96); o = A([x, y*.8, 0]); o = A([x, 0, 0])+TU*y; q_ = A([x, y*.8, 0]); lock([TIE-TD*7+o*4.5, TIE+o*6.2, TIE+TD*11+o*8.6, TIE+A([0, 27, -20])+(o+q_)*6.6, TIE+A([0, 40, -L*.56])+q_*((13, 19, 19)[lay]), TIE+q_*((9, 14, 21)[lay])+[rg.uniform(-7, 7), 48+rg.uniform(-10, 18), -L*.97]], rg.uniform(w0, w1), .42, nz(A([-y, x, 0.])), 'hair', 12, .42, wave=2.4)
     for sg in (1, -1):      # 生え際から、顔布の両脇へ落ちる長い毛
-        for x0, L, dx, nn in ((4, 52, 22, 4), (10, 78, 25, 6), (20, 112, 23, 7), (31, 98, 15, 6)):      # 束ごとに、太い毛と細い毛を寄せる。根元は肌から
+        def fy(x, z, off):      # 前から見た位置 → 頭と布の外側の奥行き
+            a_ = 1.08+off/60; q = 1-(x/(49*a_))**2-(max(z-838, 0)/(67.5*a_))**2; y = -26-57*a_*np.sqrt(max(q, .02)); c = -86.5+33*min(1, abs(x)/39)**2.6-3-off*.5; return min(y, c) if z < 872 else y
+        # 設定画の正面で測った線（x, z）。分け目から額の上を越え、こめかみの脇へ落ちる
+        FR = [([(2, 881), (9, 885), (17, 879), (22, 866), (24, 850), (22.5, 829)], 3.4, 4, 2.5),
+              ([(3, 885), (14, 889), (25, 880), (31, 864), (35, 845), (39, 822)], 7.5, 7, 3.5),
+              ([(3, 890), (18, 893), (32, 882), (39, 864), (43, 842), (50, 812)], 8., 7, 4.),
+              ([(4, 896), (22, 897), (38, 884), (46, 864), (49, 838), (57, 803)], 7., 6, 5.),
+              ([(36, 872), (43, 862), (45, 842), (44, 818), (45, 795), (50, 766)], 5.5, 6, 1.)]
+        for Pt, w0, nn, sp in FR:
+            Pt = A(Pt, float); Pt = Pt+rg.uniform(-1.2, 1.2, Pt.shape)*[[0, 0], [1, 1], [1, 1], [1, 1], [1, 1], [2, 3]]
             for i in range(nn):
-                cur = rg.uniform(-3, 7)
-                w = (2.5, 1.9, 1.4, 1.1, .8, .65, .55)[i]*rg.uniform(.9, 1.1); a_ = x0+rg.uniform(-3.5, 3.5); l = L*(1. if i == 0 else rg.uniform(.62, 1.05)); f = rg.uniform(-2, 5); b_ = np.arcsin(min(.95, a_/49/np.sin(hairline(.3)))); p0 = shell_(sg*b_, float(hairline(b_))-.04, .99); X = a_+dx+rg.uniform(-2.5, 2.5); y0 = p0[1]; z0 = p0[2]
-                P = [p0, p0+A([sg*dx*.30, -7, 7]), A([sg*(X-3), y0-9+x0*.15, z0-4]), A([sg*(X+1), y0-8+x0*.30, z0-l*.35]), A([sg*(X+f*.4-cur*.5), y0-5+x0*.35, z0-l*.68]), A([sg*(X+f*1.6+6+cur+(8*rg.random() if i > 1 else 0)), y0-2+x0*.35, z0-l*.97])]; lock(P, w, .45, A([1., .35*sg, 0]), 'hairs', 13, .45, wave=1.6, root=.12)
+                o = rg.uniform(-1, 1)*(i > 0); k = np.linspace(0, 1, 6); Q = Pt+np.c_[o*w0*.62*np.interp(k, [0, .3, .7, 1], [.3, 1, .8, 1.3]), -o*w0*.5*np.interp(k, [0, .3, .6, 1], [.5, 1, .3, 0])]; cut = 1. if i < 2 else rg.uniform(.72, 1.05); e = Q[-1]*cut+Q[-2]*(1-cut) if cut < 1 else Q[-1]+(Q[-1]-Q[-2])*(cut-1); Q[-1] = e+[rg.uniform(-1, 5)*(i > 1), 0]
+                P = [(sg*x, fy(x, z, (sp+.5*i)*np.interp(m_, [0, 1, 2, 5], [.0, .7, 1, 1.])), z) for m_, (x, z) in enumerate(Q)]; P[0] = tuple(snap(A([P[0]]), .3)[0]); lock(P, (w0*.62, w0*.42, w0*.30, w0*.22, 1.1, .75, .5)[i], .40, A([1., .3*sg, -.25]), 'hairs', 14, .50, wave=.6+.25*i, tip=.02, root=.35)
         # もみあげ：耳の前の肌から生え、顎へ向かって細くなる
         def onskin(pts, lift):
             Q, px = [], None
