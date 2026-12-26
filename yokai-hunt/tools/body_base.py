@@ -131,9 +131,12 @@ def weights(V, W0, n0, F):
         for i, nm in enumerate(('Thumb',)+FN):
             for j in (1, 2, 3): W[:, N_(f'{nm}{j}{q}')] = q0(q, f'finger{i+1}-{j}')
         # 脚
-        th, sh, ft = q0(q, 'upperleg'), q0(q, 'lowerleg'), q0(q, 'foot', 'toe'); t_, k_, f_ = J['Thigh'+q], J['Shin'+q], J['Foot'+q]; tot = th+sh; n = nz(nz(k_-t_)+nz(f_-k_)); tn = sm(((V-k_-[0, 4, 0]) @ n)/62+.5); W[:, N_('Thigh'+q)] = tot*(1-tn); W[:, N_('Shin'+q)] = tot*tn; half(W, N_('Thigh'+q), N_('Knee'+q), N_('Shin'+q), tn); W[:, N_('Foot'+q)] = ft
+        th, sh, ft = q0(q, 'upperleg'), q0(q, 'lowerleg'), q0(q, 'foot', 'toe'); t_, k_, f_ = J['Thigh'+q], J['Shin'+q], J['Foot'+q]; tot = th+sh; n = nz(nz(k_-t_)+nz(f_-k_)); tn = sm(((V-k_-[0, 4, 0]) @ n)/72+.5); W[:, N_('Thigh'+q)] = tot*(1-tn); W[:, N_('Shin'+q)] = tot*tn; half(W, N_('Thigh'+q), N_('Knee'+q), N_('Shin'+q), tn); W[:, N_('Foot'+q)] = ft
         hp, ti = N_('Hips'), N_('Thigh'+q); s_ = (V[:, 0] > 0) == (q == 'L'); t = np.where(s_, W[:, ti]/(W[:, ti]+W[:, hp]+1e-9), 0); t0 = W[:, [hp, ti]].copy(); half(W, hp, N_('Hip'+q), ti, t); W[np.ix_(~s_, [hp, ti])] = t0[~s_]
-    hx = [N_(n+q) for n in FING+['Hand'] for q in 'LR']; f = W[:, hx].sum(1) > .95; W[:, hx] = soft(W[:, hx], ADJ, f, 3)
+    hx = [N_(n+q) for n in FING+['Hand'] for q in 'LR']; f = W[:, hx].sum(1) > .95; tt = W[:, hx].sum(1); W[:, hx] = soft(W[:, hx], ADJ, f, 3); W[f] *= (tt[f]/W[np.ix_(f, hx)].sum(1))[:, None]
+    for q, sg in (('L', 1), ('R', -1)):      # 肩・股・肘・膝の境をならす
+        for a, rd in (('UpperArm', 78), ('Thigh', 70), ('Forearm', 34), ('Shin', 40)):
+            k = np.linalg.norm(V-J[a+q], axis=1) < rd; W[:] = soft(W, ADJ, k, 5 if a in ('UpperArm', 'Thigh') else 2)
     W[:, N_('Head')] = np.clip(1-W.sum(1), 0, 1); W[W < np.sort(W, 1)[:, -4][:, None]] = 0; return W/W.sum(1, keepdims=True)
 
 
@@ -227,7 +230,7 @@ class Skin:
         q = n[-1]; b = n[:-1]
         if b in HALF: return J[dict(Sh='UpperArm', Hip='Thigh', Knee='Shin', Wrist='Hand')[b]+q]
         p = s.H.J[b[:-1]][int(b[-1])-1]; return p if q == 'L' else s.mir @ p
-KNEE = 5.
+KNEE = 1.5
 
 
 def lerpg(a, b, t): return {n: tuple(np.array(a[n], float)*(1-t)+np.array(b[n], float)*t) for n in a}
