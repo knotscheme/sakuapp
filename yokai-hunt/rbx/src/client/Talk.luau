@@ -28,19 +28,14 @@ local function bubble(p: Player, s: string)
 	if not r then return end
 	if up[p.UserId] then up[p.UserId]:Destroy() end
 	local n = Words.stamp(s)
-	local W, H = n and 60 or 240, n and 100 or 78
-	local g = make("BillboardGui", { Name = "Say", Size = UDim2.fromOffset(px(W), px(H)), StudsOffsetWorldSpace = Vector3.new(0, 4.7, 0), SizeOffset = Vector2.new(0, 0.5), LightInfluence = 0, AlwaysOnTop = true, MaxDistance = 400, ResetOnSpawn = false, Adornee = r }, r)
+	-- 頭の上は、名前や行き先と重なって読みづらい。体の右どなり、肩の高さに一枚だけ出す
+	local W, H = 56, 118
+	local g = make("BillboardGui", { Name = "Say", Size = UDim2.fromOffset(px(W), px(H)), StudsOffset = Vector3.new(1.9, 0.3, 0), SizeOffset = Vector2.new(0.5, 0), LightInfluence = 0, AlwaysOnTop = true, MaxDistance = 400, ResetOnSpawn = false, Adornee = r }, me:WaitForChild("PlayerGui"))
 	up[p.UserId] = g
-	local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, g)
+	local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, g)
 	local z = make("UIScale", { Scale = 0.8 }, c)
-	if n then
-		Ink.fuda(n, 94, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -px(2)), Rotation = -3 }, c)
-	else
-		pic("band", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.new(1, 0, 0, px(56)), ImageColor3 = Ink.INK, ImageTransparency = 0.08, ZIndex = 1 }, c).Name = "Band"
-		local t = Ink.plain(s, 17, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -px(5)), Size = UDim2.new(1, -px(52), 0, px(46)), TextWrapped = true, ZIndex = 2 }, c)
-		local long = utf8.len(s) or 1
-		if long <= 9 then g.Size = UDim2.fromOffset(px(76 + long * 17), px(H)); t.Size = UDim2.new(1, -px(20), 0, px(46)) end
-	end
+	local put = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 2 }
+	if n then Ink.fuda(n, 112, put, c) else Ink.word(s, 112, put, c) end
 	Tween:Create(c, TweenInfo.new(0.12), { GroupTransparency = 0 }):Play()
 	Tween:Create(z, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	task.delay(n and 3.4 or 3.2 + (utf8.len(s) or 0) * 0.06, function()
@@ -122,8 +117,7 @@ if Hud.touch then
 			local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, (i - 0.5) * 50, 0.5, 0), Size = UDim2.fromOffset(49, 104), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 5 }, fan)
 			if n then Ink.fuda(n, 98, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }, o)
 			else -- 自分で書いた言葉は、字の無い札に
-				local f = Ink.fuda(Words.blank, 98, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }, o)
-				Ink.plain(s, 14, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.new(1, -6, 0, 66), TextWrapped = true, TextColor3 = Color3.fromRGB(24, 19, 18), TextStrokeTransparency = 1, ZIndex = 7 }, f)
+				Ink.word(s, 98, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }, o)
 			end
 			o.Activated:Connect(function() if Talk.send(i) then fan.Visible = false end end)
 			chips[i] = o

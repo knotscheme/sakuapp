@@ -151,11 +151,8 @@ table.insert(Talk.heard, function(id: number, s: string)
 		local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, px(84)), Size = at(143, 170), BackgroundTransparency = 1, GroupTransparency = 0, ZIndex = 9 }, k.f)
 		pops[i] = c
 		local z = make("UIScale", { Scale = 0.6 }, c)
-		if n then Ink.fuda(n, 158, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = -4 }, c)
-		else
-			pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(143, 84), ImageColor3 = Ink.INK, ImageTransparency = 0.02, ZIndex = 1 }, c)
-			Ink.plain(s, 16, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(118, 64), TextWrapped = true, ZIndex = 2 }, c)
-		end
+		local put = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = -4 }
+		if n then Ink.fuda(n, 158, put, c) else Ink.word(s, 158, put, c) end
 		Tween:Create(z, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 		task.delay(2.4, function() Tween:Create(c, TweenInfo.new(0.4), { GroupTransparency = 1 }):Play(); task.wait(0.45); if pops[i] == c then pops[i] = nil end; c:Destroy() end)
 	end

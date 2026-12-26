@@ -4,6 +4,7 @@ local RS, Tween, Debris, SoundService = game:GetService("ReplicatedStorage"), ga
 local Shared = RS:WaitForChild("Shared")
 local Assets = require(Shared.Assets)
 local Voice = require(Shared.Voice)
+local Stage = require(Shared.Stage)
 local Fx = { shake = 0, kick = Vector3.zero }
 local holder = Instance.new("Folder")
 holder.Name = "Fx"
@@ -33,6 +34,13 @@ local function one(id: any, host: Instance, vol: number, pitch: number, loop: bo
 	s.Parent = host
 	s:Play()
 	return s
+end
+-- 足元の音：里は土、杉寺のお堂と木こりの家は板、ほかは落ち葉と濡れた土
+function Fx.floor(p: Vector3): string
+	local x, y = -p.X / 3.2, p.Z / 3.2
+	if Stage.n == 1 then return x < -30.6 and y < -56 and y > -68 and "step_wood" or "step" end
+	if Stage.n == 2 then return y > -62 and "step_wood" or "step" end
+	return "step_dirt"
 end
 local lastPick: { [any]: number } = {}
 -- name は Sounds の重ね方。無ければ自作の音をそのまま鳴らす

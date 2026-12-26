@@ -74,8 +74,8 @@ function draw()
 	for i, q in slots do
 		if q.pic then q.pic:Destroy() end
 		local n = Words.stamp(l[i])
-		q.pic = Ink.fuda(n or Words.blank, 118, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) }, q.o)
-		if not n then Ink.plain(l[i], 16, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.new(1, -px(4), 0, px(84)), TextWrapped = true, TextColor3 = Color3.fromRGB(24, 19, 18), TextStrokeTransparency = 1, ZIndex = 7 }, q.pic) end
+		local put = { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) }
+		q.pic = n and Ink.fuda(n, 118, put, q.o) or Ink.word(l[i], 118, put, q.o)
 		q.glow.ImageTransparency = i == pick and 0.72 or 1
 		q.n:color(i == pick and Ink.GOLD or Ink.DIM)
 	end

@@ -304,7 +304,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			a.p:wield(p:GetAttribute("Blade") or "mumei")
 			Name.follow(a, p, q, false)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
-			if sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 3.94 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
+			if sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
 			a.p:update(dt, g)
 			for n, f in a.foot do
@@ -313,7 +313,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				f[1] = y
 				if v < -0.45 then f[2] = true elseif f[2] and v > -0.12 then
 					f[2] = false
-					if sp > 0.3 then Fx.sound("step", q, p == me and (sp > 2.4 and 0.42 or 0.25) or 0.2, n == "FootL" and 1 or 0.95) end
+					if sp > 0.3 then Fx.sound("step_dirt", q, p == me and (sp > 2.4 and 0.42 or 0.25) or 0.2, n == "FootL" and 1 or 0.95) end
 				end
 			end
 		end

@@ -70,7 +70,10 @@ local function read(m: any, now: number)
 	m.cues = {}
 	m.p:play(p.clip, { fade = (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
 	m.sprayed = false
-	if p.attack or p.clip == "die" or p.clip == "roar" or p.clip == "rise" or p.clip == "fall" then Fx.sound("v_" .. m.kind, m.spot, m.def.boss and 0.9 or 0.6, p.clip == "die" and 0.8 or p.clip == "fall" and 1.12 or 1) end
+	if m.def.size and (p.clip == "roar" or not m.cried and p.clip ~= "idle") then -- 大物は、姿を見せた時と怒った時に、腹に響く声で吠える
+		m.cried = true
+		Fx.sound("roar_" .. m.kind, m.spot, 1); Fx.hit(m.def.boss and 1.1 or 0.6)
+	elseif p.attack or p.clip == "die" or p.clip == "roar" or p.clip == "rise" or p.clip == "fall" then Fx.sound("v_" .. m.kind, m.spot, m.def.boss and 0.9 or 0.6, p.clip == "die" and 0.8 or p.clip == "fall" and 1.12 or 1) end
 end
 function Mobs.update(State: Instance, now: number, dt: number)
 	for _, o in State:GetChildren() do

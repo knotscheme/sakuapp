@@ -46,6 +46,51 @@ def drops(s, n, f0, f1): return mix(s, *[(R.uniform(0, s-.12), R.uniform(.2, 1)*
 save('splash', mix(1.1, (0, 1.1*bp(noise(.7), 300, 2600)*np.exp(-t_(.7)*8)*np.clip(t_(.7)/.02, 0, 1)), (0, .9*thump(140, 60, .3, 14)), (.08, .5*drops(1., 34, 420, 1300)*np.exp(-t_(1.)*2.5))))
 n = 6.4; save('water', looped(lp(noise(n), 420)*1.1+bp(noise(n), 500, 2200)*.35*(.7+.3*np.clip(lp(noise(n), 2)*30, -1, 1))+.5*drops(n, 210, 260, 900), .6), .6, True)
 s = 1.5; t = t_(s); g = np.clip(np.sin(2*np.pi*11.5*t), 0, 1)**.6*np.sin(np.pi*np.clip(t/1.3, 0, 1))**.5; f = 62+16*np.sin(np.pi*t/s); src = 2*(np.cumsum(f)/SR % 1)-1+.25*noise(s); save('croak', room(sum(a*bp(src, c*.8, c*1.25) for c, a in ((190, 1.), (420, .8), (860, .35)))*g, 1.2, .3, 1400), .85)
+# 斬る音。風を裂く高い擦れ → 刃が布と骨を断つ「ザシュッ」（中心の高さが落ちていく、ざらついた裂け）→ 刀身の細い余韻。殴る音に聞こえる低い打撃は入れない
+def sweepn(s, f0, f1, k, w=1.7):      # 中心の周波数が f0→f1 へ落ちる雑音
+    x = noise(s); n = 96; X = np.zeros(len(x)+2048); h = np.hanning(1024)
+    for a in range(0, len(x)-1024, 256):
+        t = a/SR; f = f1+(f0-f1)*np.exp(-t*k); F = np.fft.rfft(x[a:a+1024]*h); q = np.fft.rfftfreq(1024, 1/SR); F *= np.exp(-.5*(np.log(np.maximum(q, 1)/f)/np.log(w))**2); X[a:a+1024] += np.fft.irfft(F)*h
+    return X[:len(x)]
+def tear(s, f0, f1, k, d, gr=300):      # 裂け：細かい粒が続けて切れていく
+    t = t_(s); x = sweepn(s, f0, f1, k); g = np.zeros(len(t)); p = 0.
+    while p < s-.01: i = int(p*SR); m = min(len(g)-i, int(.012*SR)); g[i:i+m] = np.maximum(g[i:i+m], R.uniform(.35, 1)*np.exp(-np.arange(m)/(SR*.0032))); p += R.uniform(.5, 1.6)/gr
+    return x/np.abs(x).max()*(.35+.65*g)*np.exp(-t*d)*np.clip(t/.0015, 0, 1)
+def steelring(s, f, d, k=1.): t = t_(s); return k*sum(a*np.sin(2*np.pi*f*r*t*(1+.002*np.sin(2*np.pi*5*t))+i)*np.exp(-t*d*(1+.4*i)) for i, (r, a) in enumerate(((1, 1), (1.47, .6), (2.09, .5), (2.76, .35), (3.6, .2))))
+for i, (f, d) in enumerate(((7600, 17), (6600, 15), (8600, 19), (7100, 16))):
+    hs = sweepn(.12, 9500, 5200, 20)*np.exp(-t_(.12)*26)
+    save(f'zan{i+1}', room(mix(.62, (0, .55*hs/np.abs(hs).max()), (.018, 1.0*tear(.34, f, 1500+90*i, 13, d)), (.022, .85*tear(.26, 1900, 520, 14, 17, 150)), (.02, .30*lp(noise(.2), 240)*np.exp(-t_(.2)*24)*np.clip(t_(.2)/.012, 0, 1)), (.012, steelring(.5, 2850+170*i, 13, .10))), .7, .16, 5200), .82)
+for i, f in enumerate((6400, 5600)):
+    hs = sweepn(.16, 9000, 3800, 16)*np.exp(-t_(.16)*18)
+    save(f'zanb{i+1}', room(mix(1.15, (0, .6*hs/np.abs(hs).max()), (.02, 1.1*tear(.62, f, 900, 7.5, 7.5, 240)), (.03, 1.0*tear(.5, 1700, 380, 9, 9, 120)), (.085, .7*tear(.42, 4200, 700, 9, 11, 150)), (.03, .42*lp(noise(.3), 260)*np.exp(-t_(.3)*14)), (.015, steelring(1., 2090+120*i, 6.5, .15))), 1.2, .24, 4600), .86)
+save('block', room(mix(.9, (0, steelring(.8, 1480, 8, .8)), (0, .8*hp(noise(.03), 2600)*np.exp(-t_(.03)*140)), (0, .5*thump(260, 120, .2, 22))), .9, .22, 4200), .8)
+# 大物の雄叫び。妖怪ごとに、喉の形・息・響きを変える
+def voice(f, F, br=.35, sub=.6, jit=.05, seed=1):      # f: 声帯の高さ（列）, F: 喉の響き [(Hz, 強さ)]（列でもよい）
+    g = np.random.default_rng(seed); n = len(f); w = np.interp(np.arange(n), np.arange(0, n+900, 900), g.normal(0, jit, len(np.arange(0, n+900, 900)))); ph = np.cumsum(f*(1+w))/SR
+    src = (2*(ph % 1)-1)+sub*(2*((ph*.5) % 1)-1)+br*g.normal(0, 1, n)*(.4+.6*np.clip(np.sin(2*np.pi*ph), 0, 1)); return sum(a*bp(src, c*.8, c*1.25) for c, a in F), src
+pt = lambda t, *q: np.interp(t, *zip(*q))
+nm = lambda x: x/np.abs(x).max()
+# 赤鬼：腹の底から、割れるまで張り上げる
+s = 3.; t = t_(s); f = pt(t, (0, 46), (.35, 60), (.9, 104), (1.7, 98), (2.4, 66), (3, 44)); e = pt(t, (0, 0), (.12, .55), (.7, 1), (1.8, .95), (2.7, .25), (3, 0)); v, q = voice(f, ((290, 1.5), (610, 2.2), (1150, 2.4), (2600, 2.2)), .55, .9, .07)
+save('roar_oni', room(np.tanh(2.6*nm(v*e))*.8+.8*nm(lp(q, 130)*e)+.25*bp(noise(s), 700, 2600)*e**3*.5, 2.6, .36, 2600), .92)
+# 大天狗：山にこだまする、鋭い一声と、低い哄笑
+s = 3.4; t = t_(s); f = pt(t, (0, 330), (.10, 620), (.35, 880), (.9, 790), (1.25, 420), (1.3, 420), (3.4, 300)); e = pt(t, (0, 0), (.04, .8), (.3, 1), (.95, .8), (1.3, 0), (3.4, 0)); v, _ = voice(f, ((900, 1.), (1750, 1.3), (3100, .8)), .7, .5, .035)
+la = np.zeros(len(t))
+for i in range(6): a = 1.35+.23*i+.012*i*i; u = t-a; la += np.where((u > 0) & (u < .19), np.sin(np.pi*np.clip(u/.19, 0, 1))**.6*(1-.11*i), 0)
+v2, q2 = voice(pt(t, (0, 150), (1.35, 168), (3., 104), (3.4, 90))*(1+.12*la), ((520, 1.4), (1050, 1.2), (2500, .5)), .3, .7, .03, 4); x = .75*nm(v*e)+.9*nm(np.tanh(2*nm(v2*la)))+.5*nm(lp(q2, 170)*la)
+r1 = np.zeros(int(5.*SR)); r1[:len(x)] += x; [r1.__setitem__(slice(int(d*SR), int(d*SR)+len(x)), r1[int(d*SR):int(d*SR)+len(x)]+k*lp(x, c)) for d, k, c in ((.42, .34, 2200), (.93, .18, 1300))]; save('roar_tengu', room(r1, 2.8, .4, 2400), .9)
+# 牛鬼：井戸の底で鳴るような、長い牛の声。二つの喉がわずかにずれて唸り、末で裏返る
+s = 3.8; t = t_(s); f = pt(t, (0, 58), (.5, 72), (1.4, 84), (2.4, 80), (2.9, 118), (3.15, 96), (3.8, 50)); e = pt(t, (0, 0), (.35, .7), (1.2, 1), (2.6, .9), (3., .75), (3.8, 0)); v, q = voice(f, ((210, 1.6), (430, 2.2), (820, 2.0), (1900, 1.5)), .22, .5, .02); v2, _ = voice(f*1.035, ((190, 1.5), (390, 1.2), (2500, .15)), .4, .8, .03, 9)
+save('roar_ushioni', room(np.tanh(1.7*nm(v*e))+.6*nm(v2*e)+.55*nm(lp(q, 110)*e)+.2*nm(bp(noise(s), 250, 900)*e), 3.4, .55, 1500), .92)
+# 大蝦蟇：腹を膨らませ、泡の連なりのように太く鳴く
+s = 2.8; t = t_(s); rt = pt(t, (0, 7), (.6, 15), (1.6, 19), (2.8, 9)); g = np.clip(np.sin(2*np.pi*np.cumsum(rt)/SR), 0, 1)**.45; e = pt(t, (0, 0), (.25, .6), (1.1, 1), (2., .9), (2.8, 0)); v, q = voice(pt(t, (0, 40), (1.2, 58), (2.8, 36)), ((150, 1.4), (360, 2.2), (760, 2.2), (1700, 1.4)), .3, 1., .04)
+save('roar_gama', room(np.tanh(2*nm(v*e*g))+.6*nm(lp(q, 100)*e*g)+.16*nm(drops(s, 60, 180, 520)*e), 2., .32, 2000), .9)
+# 一本だたら：ふいごの息と、焼けた鉄を打つ響きが混じる、しゃがれ声
+s = 2.6; t = t_(s); f = pt(t, (0, 70), (.3, 96), (1., 88), (1.9, 70), (2.6, 52)); e = pt(t, (0, 0), (.08, .9), (.9, 1), (1.7, .7), (2.6, 0)); v, q = voice(f*(1+.10*np.sin(2*np.pi*27*t)), ((400, 1.), (830, 1.4), (1500, 1.1), (3300, .5)), 1.1, 1., .08)
+save('roar_datara', room(mix(3., (0, np.tanh(2.4*nm(v*e))*.8), (0, .5*nm(bp(noise(s), 300, 1400)*e*(.6+.4*np.sin(2*np.pi*3.1*t)))), (.10, steelring(1.6, 640, 3.2, .16)), (1.12, steelring(1.4, 590, 3.6, .12))), 2., .4, 1900), .9)
+# 鎌鼬：風の笛に、刃をこすり合わせる甲高い鳴き声
+s = 2.; t = t_(s); f = pt(t, (0, 900), (.12, 1500), (.5, 1250), (.62, 1700), (1.1, 1350), (2., 700))*(1+.05*np.sin(2*np.pi*31*t)); e = pt(t, (0, 0), (.04, 1), (.45, .7), (.58, .2), (.64, 1), (1.2, .6), (2, 0)); v, _ = voice(f, ((1500, 1.), (2900, 1.2), (4600, .7)), .8, .5, .03)
+save('roar_kamaitachi', room(.8*nm(v*e)+.5*nm(wind(s, 500, 2600))+.35*nm(voice(f*.25, ((420, 1.), (900, .8)), .4, .8, .05, 6)[0]*e), 1.8, .35, 3600), .88)
 if len(sys.argv) > 1: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9

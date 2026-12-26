@@ -108,7 +108,7 @@ Run:BindToRenderStep("Movie", Enum.RenderPriority.Camera.Value + 5, function(dt)
 		c.p:play(s.clip, { restart = true, fade = 0, speed = 1 })
 		c.look = nil
 		if s.sound then Fx.sound(s.sound, c.base.Position + Vector3.new(0, 3, 0), s.vol or 0.8) end
-		if s.voice then task.delay(0.35, function() if cur == c then Fx.sound("v_" .. c.p.who, c.base.Position + Vector3.new(0, 3, 0), 0.9) end end) end
+		if s.voice then task.delay(0.35, function() if cur == c then Fx.sound(((C.size :: any)[c.p.who] and s.name and "roar_" or "v_") .. c.p.who, c.base.Position + Vector3.new(0, 3, 0), 0.9) end end) end
 		if s.name then title(c.q, c.id) end
 	end
 	local u = math.clamp(c.e / s.sec, 0, 1)

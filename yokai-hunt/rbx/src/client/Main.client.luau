@@ -384,7 +384,7 @@ local function judge(r: BasePart)
 				for k = 0, 2 do -- 1コマの間も飛ばさない
 					local x1, y1, z1, x2, y2, z2 = Rules.blade(BLADES[plan.clip], math.max(h.from, e - k * 0.011))
 					local d, p = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * BM), cf * (Vector3.new(x2, y2, z2) * BM), r.Position - Vector3.new(0, 1.7, 0), r.Position + Vector3.new(0, 1.7, 0))
-					if d < 0.24 * M + 0.16 * BM then hit, at = true, p break end
+					if d < 0.28 * M + 0.2 * BM then hit, at = true, p break end
 				end
 			else
 				local cx, cz = x, z
@@ -407,7 +407,7 @@ local function judge(r: BasePart)
 				else outcome(key, h, function(g)
 					Struck:FireServer(id, hi, g)
 					if g == "parry" then parried(at)
-					elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, bossCF.Position, "block")
+					elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("block", at, 0.8); knocked(5, bossCF.Position, "block")
 					elseif g == "hit" then knocked(h.dmg, bossCF.Position, h.kind) end
 				end) end
 			end
@@ -430,7 +430,7 @@ local function judgeMobs(r: BasePart)
 			outcome(key, h, function(g)
 				Struck:FireServer(id, hi, g)
 				if g == "parry" then parried(at); bossFreeze = 0; m.freeze = 0.14; m.slip -= m.cf.LookVector * (m.def.big and 0.5 or 1.2)
-				elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("cut", at, 0.6, 0.7); knocked(5, src, "block")
+				elseif g == "block" then Fx.sparks(at, 0.6); Fx.sound("block", at, 0.8); knocked(5, src, "block")
 				elseif g == "hit" then knocked(h.dmg, src, h.kind) end
 			end)
 		end
@@ -761,11 +761,11 @@ local function locomote(a: Actor, r: BasePart, dt: number, drawn: boolean, free:
 			if back then y = Rules.wrap(y + math.pi) end
 			a.legYaw += Rules.wrap(math.clamp(y, -1.2, 1.2) - a.legYaw) * math.min(1, dt * 12)
 			a.legN = (sp > 2.6 or a.legN == "run" and sp > 2.2) and "run" or "walk" -- 速い時は走る足に替える
-			a.legT = (a.legT + dt * sp / (a.legN == "run" and 3.94 or 1.28) * (back and -1 or 1)) % ((a.legN == "run" and 19 or 31) / 30)
+			a.legT = (a.legT + dt * sp / (a.legN == "run" and 4.79 or 1.28) * (back and -1 or 1)) % ((a.legN == "run" and 19 or 31) / 30)
 		end
 	else
 		a.legW = 0
-		if sp > 2.4 then p:play("run", { fade = 0.2, speed = sp / 3.94 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
+		if sp > 2.4 then p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
 	end
 	return a.legW > 0.01 and { name = a.legN or "walk", time = a.legT, yaw = a.legYaw, w = a.legW } or nil
 end
@@ -1170,8 +1170,8 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			elseif f[2] and v > -0.12 then
 				f[2] = false
 				if fast > 0.3 and not q.Anchored then
-					Fx.sound("step", q, fast > 2.4 and 0.5 or 0.28, n == "FootL" and 1 or 0.95)
-					if fast > 2.4 then Fx.leaves(a.puppet:at(n).Position, q.CFrame.LookVector * -0.3, 2); if n == "FootL" then Fx.sound("rustle", q, 0.22) end end
+					Fx.sound(Fx.floor(g.Position), q, fast > 2.4 and 0.5 or 0.28, n == "FootL" and 1 or 0.95)
+					if fast > 2.4 and n == "FootL" then Fx.sound("rustle", q, 0.22) end
 				end
 			end
 		end

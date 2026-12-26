@@ -522,6 +522,7 @@ end
 local guide = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = touch and UDim2.new(0.56, 0, 0, 10) or UDim2.new(0.5, 0, 0, px(20)), Size = UDim2.fromOffset(px(300), px(50)), BackgroundTransparency = 1, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, guide)
 local gHead = text({ ruby = false, size = 12, color = GOLD, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(4)) }, guide) -- 下の行のふりがなと重なるので、見出しには振らない
+guide.InputBegan:Connect(function(i) if (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1) and Hud.lost then Hud.lost() end end) -- 帯を押すと、行き先の矢印が出る
 local gBody = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(27)) }, guide)
 function Hud.guide(head: string?, body: string?)
 	guide.Visible = head ~= nil and not Hud.hush -- 昔の姿が見えている間は、顔に重ねない
@@ -531,16 +532,20 @@ end
 -- 昔の姿など、画面に人が大きく出る間は、上の帯と右上の札をしまう
 function Hud.quiet(on: boolean) Hud.hush = on; if on then guide.Visible, exit.Visible = false, false; tip:set("") end end
 -- 世界に浮かぶ目印（調べる場所）
+Hud.flags = {} :: { any }
 function Hud.flag(p: Vector3, s: string): any
 	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)
 	local g = make("BillboardGui", { Size = UDim2.fromOffset(px(120), px(40)), LightInfluence = 0, AlwaysOnTop = true, Adornee = part, ResetOnSpawn = false }, part)
 	local ink = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.8), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, g)
 	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, px(7), 0.5, 0) }, g):set(s)
 	local dot = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, g)
-	return { part = part, set = function(v: string?, c: Color3?)
-		g.Enabled = v ~= nil
+	local q: any = { part = part, on = false }
+	table.insert(Hud.flags, q)
+	function q.set(v: string?, c: Color3?)
+		g.Enabled, q.on = v ~= nil, v ~= nil
 		if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
-	end }
+	end
+	return q
 end
 -- 手に入れた物：左の中ほどに、絵と名前が一つずつ流れる
 local Forge = require(RS.Shared:WaitForChild("Forge"))

@@ -35,6 +35,29 @@ function Ink.fuda(i: number, h: number, props: any, parent: Instance): any
 	end
 	return o
 end
+-- 自分で書いた言葉。字の無い札に、右の行から縦に書く。英字だけの言葉は、札ごと寝かせて読ませる
+local SIDE = "ー〜～…（）()「」-ｰ" -- 縦に書く時は、寝かせる字
+function Ink.word(s: string, h: number, props: any, parent: Instance): any
+	local f = Ink.fuda(Words.blank, h, props, parent)
+	local z = (props.ZIndex or 5) + 2
+	local BLACK = Color3.fromRGB(24, 19, 18)
+	local l: { string } = {}
+	local wide = false
+	for _, c in utf8.codes(s) do local ch = utf8.char(c); if c > 0x2000 then wide = true end; if ch ~= " " and ch ~= "　" or #l > 0 then table.insert(l, ch) end end
+	if not wide then
+		Ink.plain(s, 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = Ink.at(h * 0.76, h * 0.36), Rotation = 90, TextWrapped = true, TextScaled = true, TextColor3 = BLACK, TextStrokeTransparency = 1, ZIndex = z }, f)
+		return f
+	end
+	local cols = #l <= 6 and 1 or 2
+	local rows = math.ceil(#l / cols)
+	local size = math.min(h * 0.76 / rows, h * (cols == 1 and 0.2 or 0.165))
+	for i, ch in l do
+		local c, r = (i - 1) // rows, (i - 1) % rows
+		local x = cols == 1 and 0 or (0.5 - c) * h * 0.18
+		make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, px(x), 0.45, px((r - (rows - 1) / 2) * size)), Size = Ink.at(size * 1.3, size * 1.3), BackgroundTransparency = 1, Text = ch, Rotation = string.find(SIDE, ch, 1, true) and 90 or 0, TextSize = px(size * 0.94), TextColor3 = BLACK, TextStrokeColor3 = BLACK, TextStrokeTransparency = 0.75, Font = Enum.Font.SourceSansSemibold, ZIndex = z }, f)
+	end
+	return f
+end
 -- 人の顔の丸い窓
 function Ink.face(id: number, size: number, props: any, parent: Instance): any
 	local i = make("ImageLabel", { Size = Ink.at(size, size), BackgroundColor3 = Ink.INK, BackgroundTransparency = 0.2, BorderSizePixel = 0, Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, id) .. "&w=150&h=150", ZIndex = 5 }, parent)
