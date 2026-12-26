@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = np.array; nz = lambda v: v/(np.linalg.norm(v)+1e-9); B = SK['hero']['bones']; J = {n: A(b[1], float) for n, b in B.items()}; J['HeadTop'] = A([0, -14., 893])
 M, CEN = OH.rest('hero', B); DM = OH.dims('hero'); FN = ('Index', 'Middle', 'Ring', 'Pinky')
 FING = [f'{n}{i}' for n in ('Thumb',)+FN for i in (1, 2, 3)]      # 指の骨。1=付け根
-HALF = ('Sh', 'Hip', 'Knee', 'Wrist')      # 関節の間で半分だけ曲がる骨（肘は前からある Elbow）
+HALF = ('Sh', 'Hip', 'Knee', 'Wrist', 'Hiza')      # 関節の間で半分だけ曲がる骨（肘は前からある Elbow）
 sm = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1))
 
 
@@ -210,7 +210,9 @@ def head(V, F):
     c = A([39., -17., 819.]); q = (np.c_[ax, y2, z]-c)*A([1.10, 1.30, 1.18])+c+A([0, 2., 11.]); q = np.c_[s*q[:, 0], q[:, 1:]]; V = V*(1-w[:, None])+q*w[:, None]; V[:, 1] -= 9.5*k      # 頭は首より前に出る
     # 顎の線：耳たぶの下の角から顎先へ。線のすぐ下で首へ引っ込める。首には、耳の後ろから鎖骨へ下りる筋
     ax, y, z = np.abs(V[:, 0]), V[:, 1], V[:, 2]; d = jawline(y)-z; on = ss(-y, 24, 32)*ss(ax, 6, 16); side = 1-w; V[:, 0] -= np.sign(V[:, 0])*np.minimum(9.5*on*ss(d, .5, 7)*(1-ss(d, 22, 48))*side, ax*.5); V[:, 0] += np.sign(V[:, 0])*1.6*on*np.exp(-((d+3)/4.5)**2)*side
-    m = np.exp(-(neckline(y, z)/5.5)**2)*ss(z, 742, 752)*(1-ss(z, 792, 806))*(ax > 8); V[:, 0] += np.sign(V[:, 0])*2.6*m; return V
+    m = np.exp(-(neckline(y, z)/5.5)**2)*ss(z, 742, 752)*(1-ss(z, 792, 806))*(ax > 8); V[:, 0] += np.sign(V[:, 0])*2.6*m
+    # 頭蓋：額を生え際まで立て、頭の上まで丸く張る（髪に頼らず、頭だけで人の形にする）
+    c = A([0, -26, 838.]); d = V-c; r = np.linalg.norm(d, axis=1)+1e-6; u = d/r[:, None]; p = 2.35; t = ((np.abs(u)/[46., 52, 66])**p).sum(1)**(-1/p); k = ss(V[:, 2], 838, 862)*(1-w); return c+u*(r+np.maximum(t-r, 0)*k)[:, None]
 
 
 def jawline(y): return np.interp(y, [-100, -80, -62, -48, -38, -33, -29], [768, 772, 779, 785.5, 792, 799, 810])
@@ -237,7 +239,7 @@ class Skin:
         for q, g in (('L', gl), ('R', gr)):
             mid = lambda a, b, w=.5: D[a] @ rod(w, D[a].T @ D[b])
             D['Sh'+q] = mid('Chest', 'UTwA'+q); P['Sh'+q] = P['UpperArm'+q]; D['Hip'+q] = mid('Hips', 'Thigh'+q); P['Hip'+q] = P['Thigh'+q]
-            a, b = nz(P['Shin'+q]-P['Thigh'+q]), nz(P['Foot'+q]-P['Shin'+q]); D['Knee'+q] = mid('Thigh'+q, 'Shin'+q); P['Knee'+q] = P['Shin'+q]+(a-b)*KNEE; D['Wrist'+q] = mid('FTwist'+q, 'Hand'+q); P['Wrist'+q] = P['Hand'+q]; s.fingers(D, P, q, g)
+            a, b = nz(P['Shin'+q]-P['Thigh'+q]), nz(P['Foot'+q]-P['Shin'+q]); D['Knee'+q] = mid('Thigh'+q, 'Shin'+q); P['Knee'+q] = P['Shin'+q]+(a-b)*KNEE; D['Hiza'+q] = D['Knee'+q]; P['Hiza'+q] = P['Shin'+q]-(a-b)*HIZA; D['Wrist'+q] = mid('FTwist'+q, 'Hand'+q); P['Wrist'+q] = P['Hand'+q]; s.fingers(D, P, q, g)
         return D, P
 
     def skin(s, D, P, V=None, W=None, rest=None):
@@ -250,17 +252,20 @@ class Skin:
     def rest(s, n):
         if n in J: return J[n]
         q = n[-1]; b = n[:-1]
-        if b in HALF: return J[dict(Sh='UpperArm', Hip='Thigh', Knee='Shin', Wrist='Hand')[b]+q]
+        if b in HALF: return J[dict(Sh='UpperArm', Hip='Thigh', Knee='Shin', Wrist='Hand', Hiza='Shin')[b]+q]
         p = s.H.J[b[:-1]][int(b[-1])-1]; return p if q == 'L' else s.mir @ p
-KNEE = 1.5
+KNEE = 1.5; HIZA = 16.      # 膝は少し前へ出し、袴の膝前の布は、曲げるほど脚へ寄せる
 
 
 def lerpg(a, b, t): return {n: tuple(np.array(a[n], float)*(1-t)+np.array(b[n], float)*t) for n in a}
 
 
+def grab(q): return float(sm((q.get('lw', 0)-.7)/.28))      # 鞘を握る指は、手が届いてから閉じ、離れる前に開く
+
+
 def hands_for(q, G):
     """動きの1コマ → 左右の指の形"""
-    lw = q.get('lw', 0); t = q.get('two', 0); h = q.get('hold', 1.); return lerpg(lerpg(G['relax'], G['sup'], t), G['saya'], lw), lerpg(G['relax'], G['main'], h)
+    lw = grab(q); t = q.get('two', 0); h = q.get('hold', 1.); return lerpg(lerpg(G['relax'], G['sup'], t), G['saya'], lw), lerpg(G['relax'], G['main'], h)
 
 
 if __name__ == '__main__':

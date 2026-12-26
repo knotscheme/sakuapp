@@ -25,16 +25,18 @@ def smooth(V, F, W, it):
 def limit(W, k=4): W = W.copy(); W[W < np.sort(W, 1)[:, -k][:, None]] = 0; W[W < .01] = 0; return W/W.sum(1, keepdims=True)
 
 
-def hakama(V):
-    x, y, z = V.T; W = np.zeros((len(V), len(N))); sL = ss(x, -10, 10)      # 股の真ん中は両脚で半分ずつ
+def hakama(V, F=None, crotch=318, it=5):
+    """袴。股から上は左右の脚の間をゆるやかに渡し、股から下は脚ごとに分ける。膝の前のふくらみは、曲げると縮む骨へ預ける"""
+    x, y, z = V.T; W = np.zeros((len(V), len(N))); wd = np.interp(z, [crotch, crotch+50, 450], [14, 44, 70]); up = ss(x, -wd, wd); lo = .5+.5*np.sign(x)*np.clip((crotch-z)/60+np.abs(x)/16, 0, 1); sL = np.where(z >= crotch, up, np.where(np.abs(x) < 1e-3, .5, lo))
     hip = ss(z, 415, 492)      # 腰にのる割合
     for q, sg, side in (('L', 1, sL), ('R', -1, 1-sL)):
         t_, k_, f_ = J['Thigh'+q], J['Shin'+q], J['Foot'+q]; n = B.nz(B.nz(k_-t_)+B.nz(f_-k_)); kn = B.sm(((V-k_) @ n)/80+.5); a = side*(1-hip)
-        half = a*(1-np.abs(2*hip-1))*0; W[:, I['Thigh'+q]] += a*np.clip(1-2*kn, 0, 1); W[:, I['Knee'+q]] += a*(1-np.abs(1-2*kn)); W[:, I['Shin'+q]] += a*np.clip(2*kn-1, 0, 1)
-        W[:, I['Hip'+q]] += side*hip*(1-hip)*1.6
-        u, t = x*sg-66, y+8; r = np.hypot(u, t)+1e-6; c, s = u/r, t/r; g = .85*ss(z, 232, 300)*(1-ss(z, 350, 440)); m = a*g; W[:, [I[p+q] for p in ('Thigh', 'Knee', 'Shin')]] *= (1-g)[:, None]
+        W[:, I['Thigh'+q]] += a*np.clip(1-2*kn, 0, 1); W[:, I['Knee'+q]] += a*(1-np.abs(1-2*kn)); W[:, I['Shin'+q]] += a*np.clip(2*kn-1, 0, 1); W[:, I['Hip'+q]] += side*hip*(1-hip)*1.6
+        u, t = x*sg-66, y+8; r = np.hypot(u, t)+1e-6; c, s = u/r, t/r
+        zf = .92*np.exp(-((z-258)/46)**2)*np.clip(-s*1.3+.1, 0, 1)*ss(r, 26, 52); W[:, I['Hiza'+q]] = a*zf; W[:, [I[p+q] for p in ('Thigh', 'Knee', 'Shin')]] *= (1-zf)[:, None]
+        g = .80*ss(z, 262, 325)*(1-ss(z, 350, 440))*(1-zf)*ss(np.abs(x), 4, 40); m = a*g; W[:, [I[p+q] for p in ('Thigh', 'Knee', 'Shin')]] *= (1-ss(z, 262, 325)*.80*(1-ss(z, 350, 440))*ss(np.abs(x), 4, 40))[:, None]
         for nm, v in (('F', np.maximum(-s, 0)**2), ('B', np.maximum(s, 0)**2), ('O', np.maximum(c, 0)**2), ('I', np.maximum(-c, 0)**2)): W[:, I[f'Hk{nm}{q}']] += m*v
-    W[:, I['Hips']] += hip; return W/W.sum(1, keepdims=True)
+    W[:, I['Hips']] += hip; W /= W.sum(1, keepdims=True); return smooth(V, F, W, it) if F is not None else W
 
 
 def build():
@@ -54,10 +56,11 @@ def build():
     # 肩の布は、胴と袖の両方へなじませる
     s = (K == 'sleeve') | t; fm = s[F].all(1); ix = np.full(len(V), -1); ix[s] = np.arange(s.sum()); W[s] = smooth(V[s], ix[F[fm]], W[s], 4); T = cKDTree(V[s]); Ws = W[s]
     To = V[t]; Wt = W[t].copy(); Wt[:, arm] *= .35; Wt /= Wt.sum(1, keepdims=True); up = ss(z, 700, 748)[:, None]      # 襷：脇から下は胴だけに付き、肩の上だけ肩に付く
+    m = K == 'sleeve'; dt = cKDTree(To).query(V[m])[0]; k_ = (1-ss(dt, 5, 38))[:, None]; W[m] = W[m]*(1-k_)+near(V[m], To, W[t], k=24, r=14)*k_; fm = m[F].all(1); ix = np.full(len(V), -1); ix[m] = np.arange(m.sum()); W[m] = smooth(V[m], ix[F[fm]], W[m], 4)      # 袖の付け根は胴に縫い付いたまま
     for nm in ('tasuki', 'bow'): m = K == nm; W[m] = near(V[m], To, Wt, k=24, r=16)*(1-up[m])+near(V[m], V[s], Ws, k=16, r=10)*up[m]
     m = K == 'tasuki'; ix = np.full(len(V), -1); ix[m] = np.arange(m.sum()); W[m] = smooth(V[m], ix[F[m[F].all(1)]], W[m], 12)
     for i in np.flatnonzero(kind == 'bow'): m = part == i; W[m] = W[m].mean(0) if 0 else W[(K == 'bow')].mean(0)      # 結びは形を保つ
-    m = K == 'hips'; W[m, I['Hips']] = 1; m = K == 'hakama'; W[m] = hakama(V[m])
+    m = K == 'hips'; W[m, I['Hips']] = 1; m = K == 'hakama'; fm = m[F].all(1); ix = np.full(len(V), -1); ix[m] = np.arange(m.sum()); W[m] = hakama(V[m], ix[F[fm]])
     m = K == 'obif'; a = ss(z, 486, 430)[:, None]*.9; wh = near(V[m], V[K == 'hakama'], W[K == 'hakama'], k=24, r=22); W[m] = wh*a[m]+hh*(1-a[m])
     for q, sg in (('L', 1), ('R', -1)):
         o = V[:, 0]*sg > 0; m = (K == 'shin') & o; f = ss(z, 92, 58)*.9; W[m, I['Shin'+q]] = 1-f[m]; W[m, I['Foot'+q]] = f[m]; m = (K == 'foot') & o; f = ss(z, 66, 100)*.85; W[m, I['Foot'+q]] = 1-f[m]; W[m, I['Shin'+q]] = f[m]

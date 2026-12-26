@@ -4,6 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
 local Swords = require(Shared.Swords)
+local Hands = require(Shared.Hands)
 local M = C.M
 local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
@@ -64,6 +65,7 @@ function Puppet.new(who: string, size: number?): any
 			while q and not q:IsA("BasePart") do q = q.Parent :: Instance end
 			item.base = fit * (q :: BasePart).CFrame
 		end
+		if not item.i and b.Name == "Index1L" then self.extra = {} end
 		table.insert(self.list, item)
 		at[b] = #self.list
 	end
@@ -131,6 +133,40 @@ local function sample(self: any, c: any, f: number, X: { CFrame }, key: string)
 	mix(self, q.a, X, f - f0)
 end
 
+-- 書き出しに無い、間をつなぐ骨。毎コマ、前後の骨から作る：付け根と手首は半分だけ回し、膝は少し前へ、膝前の布は曲げるほど脚へ寄せる
+local JOINT = { { "Sh", "Chest", "UTwA", "UpperArm" }, { "Hip", "Hips", "Thigh", "Thigh" }, { "Wrist", "FTwist", "Hand", "Hand" } }
+local DIGIT = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
+local function between(self: any)
+	local X, ix, Y, m = self.X, self.index, self.extra, self.m
+	for _, k in { "L", "R" } do
+		for _, j in JOINT do
+			local a = X[ix[j[2] .. k] or ix[j[2]]]
+			Y[j[1] .. k] = a.Rotation:Lerp(X[ix[j[3] .. k]].Rotation, 0.5) + X[ix[j[4] .. k]].Position
+		end
+		local t, s, f = X[ix["Thigh" .. k]], X[ix["Shin" .. k]], X[ix["Foot" .. k]]
+		local bend = (s.Position - t.Position).Unit - (f.Position - s.Position).Unit
+		local rot = t.Rotation:Lerp(s.Rotation, 0.5)
+		Y["Knee" .. k] = rot + (s.Position + bend * Hands.knee * m)
+		Y["Hiza" .. k] = rot + (s.Position - bend * Hands.hiza * m)
+	end
+	-- 指：鞘を握る(x)・柄に添える(-)・柄を握る(-) の度合いは、使わない骨の位置に入っている
+	local g = X[ix.FingersL]:PointToObjectSpace(X[ix.Fingers2L].Position) / (Hands.grip * m)
+	local lw, two, hold = math.clamp(-g.X, 0, 1), math.clamp(g.Z, 0, 1), math.clamp(g.Y, 0, 1)
+	for _, k in { "L", "R" } do
+		local hand, n = X[ix["Hand" .. k]], 0
+		for _, d in DIGIT do
+			local at = hand
+			for i = 1, 3 do
+				n += 1
+				local q = Hands["relax" .. k][n]
+				q = k == "L" and q:Lerp(Hands.supL[n], two):Lerp(Hands.sayaL[n], lw) or q:Lerp(Hands.mainR[n], hold)
+				at = at * (q.Rotation + q.Position * m)
+				Y[d .. i .. k] = at
+			end
+		end
+	end
+end
+
 local LEGS = { ThighL = "L", ShinL = "L", FootL = "L", HkFL = "L", HkBL = "L", HkIL = "L", HkOL = "L", ThighR = "R", ShinR = "R", FootR = "R", HkFR = "R", HkBR = "R", HkIR = "R", HkOR = "R" }
 -- legs: 刀を構えたまま歩く時の足（動きの名前, 時刻, 向き, 強さ）
 function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
@@ -179,11 +215,13 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 			self.hilt.CFrame, self.edge.CFrame = tucked and self.hilt.CFrame or FAR, tucked and FAR or self.edge.CFrame
 		end
 	end
+	if self.extra then between(self) end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
 		local rested = up * it.cf
-		if it.i then
-			local w = X[it.i] * it.rot
+		local at = it.i and X[it.i] or self.extra and self.extra[it.bone.Name]
+		if at then
+			local w = at * it.rot
 			it.bone.Transform = rested:ToObjectSpace(w)
 			it.now = w
 		else
