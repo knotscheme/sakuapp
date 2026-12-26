@@ -5,7 +5,7 @@ import cv2, nanashi_shape as M
 from sculpt import raster, normals, ndi, RAW
 from scipy.spatial import cKDTree
 WORK = os.environ['WORK']; A = np.array; T = 2048; UPS = 3; rng = np.random.default_rng(5)
-DEC = dict(tabi=900, knot=260, knot_b=300, hakama=4300, sleeve=1900, torso_front=1500, torso_back=1300, kyahan=1000, tekko=800, skin=9000, uchisode=420, obi=1100, tasukiL=620, tasukiR=620)
+DEC = dict(tabi=1300, knot=260, knot_b=300, hakama=4300, sleeve=1900, torso_front=1500, torso_back=1300, kyahan=1000, tekko=800, skin=9000, uchisode=420, obi=1100, tasukiL=620, tasukiR=620)
 
 
 def simplify(p, n):
@@ -93,21 +93,22 @@ def fill(img, on): return img[tuple(ndi.distance_transform_edt(~on, return_dista
 BASE = dict(cloth=(178, 194, 203), dark=(58, 60, 61), darkhem=(40, 42, 43), red=(44, 38, 98), hem=(150, 166, 176), inner=(96, 106, 114))
 def noise(h, w, a, b=None): q = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), a, sigmaY=b or a); return (q-q.mean())/q.std()
 def weave(h, w): yy, xx = np.mgrid[0:h, 0:w]; return .5*np.sin(xx*2.1)*np.sin(yy*2.1)+.35*noise(h, w, .7)+.3*noise(h, w, 5, .7)+.3*noise(h, w, .7, 5)
-def like(c, mt):
+def like(c, mt, wrap=False):
     """この布の色らしい画素か（ほかの部品の写り込みをはじく）"""
     hs = cv2.cvtColor(np.clip(c, 0, 255).astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); H, S, V = hs.T; red = ((H < 8) | (H > 168)) & (S > 95); skin = (H < 16) & (S > 62) & (V > 118) & ~red
     if mt == 'cloth': return (V > 84) & (S < 105) & ~red & ~skin
     if mt == 'red': return red & (V > 35)
+    if wrap: return (V < 150) & ~red & ~((H < 16) & (S > 62) & (V > 122))
     if mt == 'dark': return (V < 116) & ~red & ~skin & ~((S > 62) & (V > 70) & (H < 30))
     return np.ones(len(c), bool)
 def project(p):
     on, pos, nor, _ = paint(p); mt = p['mat']; acc = np.zeros((len(pos), 3)); wt = np.zeros(len(pos)); flat = mt in ('cloth', 'dark', 'red')
-    pair = any(q is not p and q['key'] == p['key'] for q in P); hak = p['name'].startswith('hakama')      # 左右で同じ絵を使う部品は、隠れた所を反対側の絵で補う
+    cut = .30 if p['name'].startswith(('kyahan', 'tekko')) else .18; pair = any(q is not p and q['key'] == p['key'] for q in P); hak = p['name'].startswith('hakama')      # 左右で同じ絵を使う部品は、隠れた所を反対側の絵で補う
     src = [(v, 1, 1.) for v in SRC]+([('left', -1, 1.)] if not p['name'].startswith(('bow', 'musubi')) else [])+([('front', -1, .12), ('back', -1, .12)] if pair else [])
     for v, sg, kw in src:
-        im, fn, ax = SRC[v]; q, n = pos*[sg, 1, 1], nor*[sg, 1, 1]; face = n @ ax; x, y = fn(q); xs, ys = x*UPS, y*UPS; z = ndi.map_coordinates(ndi.minimum_filter(ZB[v], 27 if hak else 9), [ys, xs], order=0, mode='nearest'); vis = np.clip(1-((-(q @ ax))-z-7)/5, 0, 1); w = np.clip((face-.18)/.82, 0, 1)**(4 if v != 'left' else 5)*vis*kw*dict(front=1.2, left=.8, back=1.)[v]
+        im, fn, ax = SRC[v]; q, n = pos*[sg, 1, 1], nor*[sg, 1, 1]; face = n @ ax; x, y = fn(q); x = x+(np.interp(q[:, 2], [440, 528], [-60, -44])/1.332 if v == 'left' and p['name'].startswith(('tekko', 'uchisode')) else 0); xs, ys = x*UPS, y*UPS; z = ndi.map_coordinates(ndi.minimum_filter(ZB[v], 27 if hak else 9), [ys, xs], order=0, mode='nearest'); vis = np.clip(1-((-(q @ ax))-z-7)/5, 0, 1); w = np.clip((face-cut)/(1-cut), 0, 1)**(4 if v != 'left' else 5)*vis*kw*dict(front=1.2, left=.8, back=1.)[v]
         if v == 'left' and p['name'].startswith('hakama'): w = w*M.ss(pos[:, 2], 372, 330)
-        c = np.stack([ndi.map_coordinates(im[..., i], [ys, xs], order=1, mode='nearest') for i in range(3)], 1); lk = like(c, mt) if p['name'] != 'cloth' else (np.abs(pos[:, 0]) < 14) | (c.mean(1) > 118); w = w*lk*((c[:, 2]-c[:, 0] < 16) | (pos[:, 2] < 385) if hak else 1); acc += c*w[:, None]; wt += w
+        c = np.stack([ndi.map_coordinates(im[..., i], [ys, xs], order=1, mode='nearest') for i in range(3)], 1); lk = like(c, mt, p['name'].startswith(('kyahan', 'tekko'))) if p['name'] != 'cloth' else (np.abs(pos[:, 0]) < 14) | (c.mean(1) > 118); w = w*lk*((c[:, 2]-c[:, 0] < 16) | (pos[:, 2] < 385) if hak else 1); acc += c*w[:, None]; wt += w
     col = acc/np.maximum(wt, 1e-6)[:, None]; good = wt > .06; base = np.tile(A(BASE.get(mt, BASE['cloth']), float), (len(pos), 1)); miss = np.flatnonzero(~good)
     if good.sum() > 80 and len(miss):      # 絵に写らない所は、近くの色をぼかして続ける
         gi = np.flatnonzero(good); gi = gi[::max(1, len(gi)//60000)]; dd, ii = cKDTree(pos[gi]).query(pos[miss], k=12, workers=-1); w = 1/(dd+3)**1.5; nb = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]; f = np.exp(-dd[:, 0]/40)[:, None]; base[miss] = nb*f+base[miss]*(1-f)
@@ -121,9 +122,9 @@ def tile(k, mt, w, h, p):
     if mt == 'black': return f((56, 76, 94))*(1+.25*np.sin(u*2*np.pi)+.15*np.sin(v*40+u*6)+.08*noise(h, w, 1))[..., None], .85, 0, None
     if mt == 'hair': q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.5; hi = np.exp(-((v-.30)/.13)**2)*.7+np.exp(-((v-.70)/.10)**2)*.3; g = np.clip((27+12*q+hi*(17+13*np.clip(q, -.5, 2)))*(1-.35*np.clip(v-.75, 0, 1)*2), 9, 110); return np.stack([g*.98, g*.98, g*1.0], -1), .52, 0, q*.5
     if mt == 'rope': g = np.abs(np.cos(3*u*np.pi)); fib = noise(h, w, .8, 7); return f((62, 88, 108))*(.36+.74*g**.7+.09*fib)[..., None], .8, 0, fib*.35+g
-    if mt == 'cord': fib = np.sin((u*2+v*9)*2*np.pi)*.5+.4*noise(h, w, .8, 3); return f((52, 72, 90))*(1+.20*fib)[..., None], .85, 0, fib*.5
+    if mt == 'cord': fib = np.sin((u*2+v*9)*2*np.pi)*.5+.4*noise(h, w, .8, 3); return f((47, 62, 76))*(1+.22*fib)[..., None], .85, 0, fib*.5
     if mt == 'tassel': fib = noise(h, w, .8, 30)*.6+noise(h, w, 2, 40)*.4; return f((58, 82, 102))*(1.06-.3*v+.17*fib)[..., None], .8, 0, fib
-    if mt == 'zori': st = np.sin(u*2*np.pi*46)*.4+.4*np.sin(v*30)+.3*noise(h, w, 1.2); return f((56, 76, 94))*(1+.2*st)[..., None], .9, 0, st
+    if mt == 'zori': st = np.sin(u*2*np.pi*46)*.4+.4*np.sin(v*30)+.3*noise(h, w, 1.2); return f((52, 68, 84))*(1+.2*st)[..., None], .9, 0, st
     raise KeyError(mt)
 SK = cv2.imread(f'{ROOT}/art/base/skin.png').astype(np.float32)
 def skin(p):
@@ -136,6 +137,10 @@ def skin(p):
     hd = M.hair_depth(pos); st = .5+.5*np.sin(Y*2.3+X*2.9+3*np.sin(Z*.21)); st2 = .5+.5*np.sin(X*5.1-Y*4.3+Z*.35); k = np.clip((hd+.05+.05*st)/.13, 0, 1)**1.2*(.80+.20*st2)*(Z > 770)
     sb_ = np.clip((Y+54)/8, 0, 1)*np.clip((-23-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2))
     c = c*(1-.88*k[:, None])+A([31, 32, 34.])*.88*k[:, None]; return on, pos, nor, c
+def tabi_col(pos, col, du):
+    d_ = pos-M.FO; q_ = d_ @ M.FD; t_ = d_ @ M.FT; pt = sum(np.sin(pos @ A(k_)+f_) for k_, f_ in (((.11, .07, .05), 0), ((-.06, .13, .09), 2), ((.21, -.17, .12), 4), ((.35, .28, -.3), 1)))/4; mud = np.clip(du*.55+.35*np.clip((q_-95)/40, 0, 1)+.30*pt, 0, .8); col = col*(1+.16*pt)[:, None]; col += (A([58, 74, 88])-col)*mud[:, None]
+    col *= (1-.6*np.exp(-((t_+7+.05*(q_-110))/1.5)**2)*(q_ > 104)-.28*np.exp(-((t_-1.5)/.7)**2)*(q_ > 62)*(q_ < 104))[:, None]
+    return col
 for tex in ('body', 'extra'):
     ps, at = out[tex]; C, R_, Me, Hg, On = np.zeros((T, T, 3)), np.full((T, T), .85), np.zeros((T, T)), np.zeros((T, T)), np.zeros((T, T), bool); done = set()
     for p in ps:
@@ -143,7 +148,7 @@ for tex in ('body', 'extra'):
         done.add(p['key']); x, y, w, h = at[p['key']]; mt = p['mat']; sl = np.s_[y-2:y+h+2, x-2:x+w+2]; pad = lambda q: np.pad(q, ((2, 2), (2, 2))+((0, 0),)*(q.ndim-2), mode='edge'); nm = p['name']
         if mt in ('cloth', 'dark', 'red', 'tabi', 'skin'):
             if mt == 'skin': on, pos, nor, col = skin(p); sh = ao(pos, nor)
-            elif mt == 'tabi': on, pos, nor, _ = paint(p); col = np.tile(A([50, 53, 55.]), (len(pos), 1)); du = np.clip((40-pos[:, 2])/40, 0, 1); col += (A([64, 78, 90])-col)*(du*.5)[:, None]; col *= (1-.4*np.exp(-((pos[:, 0]-(109.5-(pos[:, 1]+52)*.10))/1.6)**2)*(pos[:, 1] < -30))[:, None]; sh = ao(pos, nor)
+            elif mt == 'tabi': on, pos, nor, _ = paint(p); col = np.tile(A([50, 53, 55.]), (len(pos), 1)); du = np.clip((40-pos[:, 2])/40, 0, 1); col = tabi_col(pos, col, du); sh = ao(pos, nor)
             else: on, pos, nor, col, a = project(p); sh = ao(pos, nor); sh = 1-(1-sh)*(1-.45*a)
             if nm == 'cloth': e = np.exp(-((pos[:, 0]+1+1.5*np.sin(pos[:, 2]*.2))/(6.5-3.6*np.clip((835-pos[:, 2])/55, 0, 1)))**2)*0; sh = np.maximum(sh, .8)
             col = col*sh[:, None]; im = np.zeros((h, w, 3)); im[on] = col; im = fill(im, on); we = weave(h, w); k = dict(skin=.012, cloth=.035, dark=.05, red=.05, tabi=.05)[mt]; im = im*(1+k*we)[..., None]; l = cv2.GaussianBlur(im.mean(2).astype(np.float32), (0, 0), 1.2)/255; hg = (l-cv2.GaussianBlur(l, (0, 0), 16))*(1.8 if mt != 'skin' else .8)+(.045 if mt != 'skin' else .01)*we; c, r, me = im, .62 if mt == 'skin' else .88, 0
