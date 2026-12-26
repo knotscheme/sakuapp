@@ -315,10 +315,12 @@ def motion(step, sin):
     def idle(p):      # 頭を低く、にらんだまま、左右の肩を代わる代わる沈める
         br, sw = sin(2*p, .05), sin(p); return {'move': (9*sw, 0, -24+3.5*sin(2*p)), 'Hips': (2, 1.5*sin(p, .12), -2.5*sin(p, .1)), 'Spine': (1.5+.8*br, 0, 2*sin(p, .06)), 'Chest': (3-1.2*br, 4.5*sw, 2.5*sin(p, .04)), 'Neck': (15+1.5*br, -3*sin(p, .05), -4*sin(p, .1)), 'Head': (-3-br, -2.5*sin(p, .08), 3*sin(p, .16)), 'Jaw': (1.5+1.5*max(sin(p, .3), 0), 0, 0), 'EarL': (-9*tick(p, .22)+3*sin(p, .2), 14*tick(p, .22), 0), 'EarR': (-9*tick(p, .61)-9*tick(p, .67), -14*tick(p, .61)-12*tick(p, .67), 0), 'Suzu': (2.*sin(2*p, .2), 5*sin(p, .16), 0),
                 'fL': (13, -46, 0, 0), 'fR': (-15, 26, 0, 0), 'bL': (9, 30, 0, 0), 'bR': (-10, -34, 0, 0), 'Tail1': (2*sin(p, .15), 0, 3*sin(p, .2)), **fan(lambda i, j: pi2*(p*(1+(i % 3 == 2))+i*.27-j*.13), lambda i, j: 5*sin(p, i*.11), 4.6)}
-    def run(p):      # 前足二本と後ろ足二本を、少しずらして送る駆け足。背がしなり、尾は波になって後ろへ
-        q = {}; fx = sin(p, .02)
-        for k, o in dict(bL=0., bR=.09, fL=.50, fR=.60).items(): y, z, a = step(p+o, 560, .28, 126 if k[0] == 'f' else 100, (-10, 30, 48 if k[0] == 'f' else 24)); q[k] = ((-20 if k[1] == 'L' else 20), y-14, z, a)
-        q.update({'move': (0, 0, 8+28*sin(p, .30)), 'Hips': (15*fx, 0, 0), 'Spine': (-12*fx, 0, 0), 'Chest': (-12*fx, 2*sin(p, .1), 0), 'Neck': (18+8*sin(p, .1), 0, 0), 'Head': (-15-6*sin(p, .1), 0, 0), 'Jaw': (6, 0, 0), 'EarL': (24+6*sin(p, .1), 0, 0), 'EarR': (24+6*sin(p, .05), 0, 0), 'Suzu': (-22+16*sin(p, .15), 6*sin(p, .3), 0), 'Tail1': (-6+7*sin(p, -.2), 0, 0), **fan(lambda i, j: pi2*(p+i*.05-j*.16), lambda i, j: 46+13*sin(p, -.15-j*.15), 8.)}); return q
+    def run(p):
+        """狐の駆け足。後ろ足で蹴って一直線に伸び（p=.22 ごろ）、前足で受けて背を丸め、後ろ足が前足を追い越す（p=.72 ごろ）。頭の高さは変えない"""
+        q = {}; c = np.cos(pi2*(p-.72)); m = np.cos(pi2*(p-.74)); up = .5+.5*np.cos(2*pi2*(p-.22))      # c: 1=縮む, -1=伸びる
+        for k, o in dict(bL=0., bR=-.07, fL=-.42, fR=-.50).items():
+            f = k[0] == 'f'; y, z, a = step(p+o, 640, .22, 104 if f else 92, (-14, 34, 52 if f else 40)); q[k] = ((-24 if k[1] == 'L' else 24)*(1 if f else .7), y+(40 if f else -38), z, a)
+        q.update({'move': (0, 0, -62+30*up+10*c), 'Hips': (-18*c-3, 0, 3*sin(p)), 'Spine': (22*c+3, 0, 0), 'Chest': (24*c+4, 3*sin(p, .1), -3*sin(p)), 'Neck': (37-13*m, 0, 0), 'Head': (-31-9*m, 0, 0), 'Jaw': (5+3*c, 0, 0), 'EarL': (30+5*c, 0, 0), 'EarR': (30+5*c, 0, 0), 'Suzu': (-14+12*np.cos(pi2*(p-.85)), 6*sin(p, .3), 0), 'Tail1': (14*np.cos(pi2*(p-.84)), 0, 0), **fan(lambda i, j: pi2*(p+i*.05-j*.16), lambda i, j: 58+12*np.cos(pi2*(p-.88-j*.14)), 7.)}); return q
     T, H = 2.8, 1.36      # 長さ, 噛む時刻
     def bite(p):
         t = p*T; o = t-.56; e = lambda a, b, x=None: st(((o if x is None else x)-a)/(b-a)); E = lambda a, b: st((t-a)/(b-a))
@@ -332,7 +334,7 @@ def motion(step, sin):
         def fold(i, j):      # 畳んだ束から、一本ずつ、行き過ぎて戻りながら開く。跳ぶ間は後ろへ流れ、着くと前へあおられる
             x = max(t-.06-.045*i-.05*j, 0); shut = 82*(1-(1-np.exp(-7.5*x)*np.cos(10*x))); y = o-.07*(j+1)-.012*i; f = e(.36, .50, y)*(1-e(.86, 1.02, y)); k = max(y-.92, 0); return shut+58*f-46*np.exp(-5*k)*np.sin(9*k)*(k > 0)
         q.update(fan(lambda i, j: pi2*(t*1.15+i*.27-j*.15), fold, 5.5+4*fly)); return q
-    n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.44, run, 560/.28/.44), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}))
+    n = int(round(T*30)); return {'move': (0, 0, -4)}, dict(idle=(5., idle, 0), run=(.40, run, 640/.22/.40), bite=(T, {k: [(i/30, bite(i/n)[k]) for i in range(n+1)] for k in bite(0)}))
 
 
 if __name__ == '__main__':
