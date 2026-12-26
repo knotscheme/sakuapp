@@ -147,6 +147,10 @@
 "h": "1ad79c0fe2a8edfa",
 "id": 106728375209433
 },
+"dress.glb": {
+"h": "49da8d3ab84d3b63",
+"id": 119397029431196
+},
 "dummy.glb": {
 "h": "9bf72b096be696eb",
 "id": 77988157904898
@@ -574,6 +578,18 @@
 "kaya_rough.png": {
 "h": "63ff71cf5f8031b7",
 "id": 109841228971232
+},
+"kinp_color.jpg": {
+"h": "6b1f5eefa90b0fb4",
+"id": 100284557551166
+},
+"kinp_normal.png": {
+"h": "1626fd7140a7bf48",
+"id": 103307109812704
+},
+"kinp_rough.png": {
+"h": "c71271960b132d5e",
+"id": 78724309131286
 },
 "kitsune.glb": {
 "h": "1967d9ab0e229f8c",
@@ -1851,6 +1867,18 @@
 "h": "995e39025dfbb0bd",
 "id": 130043156893203
 },
+"tatamiw_color.jpg": {
+"h": "9ba121be7f12b6ec",
+"id": 80622062350880
+},
+"tatamiw_normal.png": {
+"h": "7fb9927b218c727b",
+"id": 136049059828885
+},
+"tatamiw_rough.png": {
+"h": "7fab15170275dfba",
+"id": 136286625918421
+},
 "tengu.glb": {
 "h": "0cc3e956acda21ff",
 "id": 70676933024567
@@ -1938,6 +1966,18 @@
 "tsuzuri_rough.png": {
 "h": "5e106b4ed75b27ec",
 "id": 139306859941368
+},
+"uchi_color.jpg": {
+"h": "bc60fb36e3a7ed48",
+"id": 73390974064138
+},
+"uchi_normal.png": {
+"h": "fb60856f7002c6cb",
+"id": 96195043543412
+},
+"uchi_rough.png": {
+"h": "f8fdf0aa34fc316f",
+"id": 98264715407073
 },
 "ui/bg_forge.png": {
 "h": "3dfae2422063052f",

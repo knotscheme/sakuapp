@@ -201,7 +201,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -403,7 +403,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local Wd, old = env.require(clientDir.Wardrobe), player:GetAttribute("Cleared")
 		go(0, 9, 1); go(-3.4, 19.4, 0.6); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
 		player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); local seen = looked ~= nil and string.find(looked, "着物") ~= nil
-		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.close(); tick(1.5)
+		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.pick("kyubi"); tick(0.3); open = open and Wd.now().id == "kyubi" and Wd.now().room ~= nil; Wd.pick(""); tick(0.3); open = open and Wd.now().id == ""; Wd.close(); tick(1.5)
 		ok("反物屋で、着物を見られる", seen and open and Wd.now() == nil and (won ~= nil or not early), `{seen} {open} {early} {looked}`)
 		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
 	end

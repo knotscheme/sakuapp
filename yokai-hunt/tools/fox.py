@@ -176,6 +176,8 @@ def build():
         for x in range(466, 526, 8): tf(g*10, x, 440, (g*.35, 0, -1), (0, .9, -.35), r.uniform(30, 44), r.uniform(5, 7), 12, .06)      # 腹
         for py in range(476, 516, 9): tf(g*20, 440-FDX, py, (g*.2, 1, 0), (0, .35, -1), 30, 7, 9, .12)      # 肘
     for i in range(24): x = 404+i*6.; tf(((-7, 7, 0)[i % 3]), x, 400 if x > 440 else 372, (0, .35*(x < 440), 1), (0, 1, .02-.5*(x < 440)), r.uniform(32, 46)*(1-.6*st((i-15)/5)), r.uniform(6, 9)*(1-.4*st((i-15)/5)), 14, .05)      # 首すじから背
+    g = np.argwhere(np.abs(s.f) < 9); p = s.lo+g*s.h; sf = ndi.gaussian_filter(s.f, 2.); n = np.stack([np.gradient(sf, axis=a_)[tuple(g.T)] for a_ in range(3)], 1); n /= np.linalg.norm(n, axis=1)[:, None]+1e-6; fl = flow(p, n); vol = ndi.gaussian_filter(r.standard_normal((96,)*3).astype(np.float32), .9, mode='wrap'); fl = fl+.22*np.sin(p @ A([.031, .043, .021]))[:, None]*np.cross(n, fl); ups = [sum(ndi.map_coordinates(vol, ((p+fl*t)/q_).T % 95, order=1, mode='wrap')*(1.25-.5*(t/l_+.5)) for t in np.linspace(-l_/2, l_/2, 8)) for q_, l_ in ((5.2, 58), (9.5, 96))]; bump = 1.15*ups[0]/ups[0].std()+1.7*ups[1]/ups[1].std()      # 流れに沿った毛束の凹凸
+    py_ = GY-p[:, 2]/K; px_ = p[:, 1]/K+CX; am = (1-.62*st((py_-478)/40)-.25*st((py_-540)/30))*(1-.88*st((400-px_)/14)*st((372-py_)/14))*(1-.9*(ndi.map_coordinates(er, g.T, order=0) < 6)); s.f[tuple(g.T)] -= (bump*am).astype(np.float32)
     f = np.maximum(s.f, .7-zz); s.f = f.astype(np.float32); j = F_.__new__(F_); j.lo, j.h, j.n = s.lo, s.h, s.n; j.f = jf.astype(np.float32); s.f = ndi.gaussian_filter(s.f, .5); j.f = ndi.gaussian_filter(j.f, .5)-.7
     o += [('Body', s, .70), ('Jaw', j, .06)]; up_, lo_ = [], []      # 牙：閉じている時は、口の中へ寝かせておく
     for g in (1, -1):
@@ -189,12 +191,12 @@ def build():
 # ---- 尾：拡大図の一本を、そのまま膨らませる
 ANG = [np.radians(q) for q in (0, 29, -29, 53, -53, 87, -87, 115, -115)]; BOX = (60, 412, 676, 724); TA = [(66, 560), (130, 555), (200, 560), (270, 580), (340, 605), (410, 612), (470, 595), (520, 555), (565, 515), (610, 470), (662, 425)]
 BACK = [np.radians(q) for q in (27, 35, 35, 41, 41, 44, 44, 44, 44)]; TLEN = 610.
-PROF = ((0, 15), (.06, 20), (.16, 31), (.30, 45), (.44, 54), (.54, 53), (.66, 41), (.76, 28), (.86, 17), (.94, 8), (1, 1))      # 太さ（半幅）
+PROF = ((0, 15), (.06, 21), (.16, 34), (.30, 49), (.44, 57), (.54, 56), (.64, 46), (.74, 31), (.84, 18), (.93, 8), (1, 1))      # 太さ（半幅）
 
 
 def path(i, n=121):
     """i 番目の尾の芯：付け根では外へ垂れ、先ほど上へ反る。点, 向き, 反る向き, 厚みの向き"""
-    t = np.linspace(0, 1, n); a = ANG[i]; g = np.sign(a) if i else 1.; o = np.radians(np.where(i == 0, 30*np.sin(2*np.pi*(t*.98+.04)), 46-150*t**1.55+78*st((t-.80)/.20))); th = a+g*o; b = BACK[i]*(1.12-.35*t); e = np.c_[np.sin(th), 0*t, np.cos(th)]; T = e*np.cos(b)[:, None]+np.outer(np.sin(b), [0, 1., 0]); P = np.array([0, 222, 492.])+np.vstack([[0, 0, 0], np.cumsum((T[1:]+T[:-1])/2, 0)*TLEN/(n-1)]); N = np.c_[-np.cos(th), 0*t, np.sin(th)]*(g if i else 1.); N = N-T*(N*T).sum(1)[:, None]; N /= np.linalg.norm(N, axis=1)[:, None]; return P, T, N, np.cross(T, N)
+    t = np.linspace(0, 1, n); a = ANG[i]; g = np.sign(a) if i else 1.; o = np.radians(np.where(i == 0, 30*np.sin(2*np.pi*(t*.98+.04)), 44-150*t**1.5+138*st((t-.70)/.30))); th = a+g*o; b = BACK[i]*(1.12-.35*t); e = np.c_[np.sin(th), 0*t, np.cos(th)]; T = e*np.cos(b)[:, None]+np.outer(np.sin(b), [0, 1., 0]); P = np.array([0, 222, 492.])+np.vstack([[0, 0, 0], np.cumsum((T[1:]+T[:-1])/2, 0)*TLEN/(n-1)]); N = np.c_[-np.cos(th), 0*t, np.sin(th)]*(g if i else 1.); N = N-T*(N*T).sum(1)[:, None]; N /= np.linalg.norm(N, axis=1)[:, None]; return P, T, N, np.cross(T, N)
 
 
 def tail_mesh():
@@ -204,35 +206,84 @@ def tail_mesh():
     m = ndi.binary_fill_holes(ndi.binary_opening(m, iterations=1)); l, n = ndi.label(m); m = l == 1+np.argmax(ndi.sum(m, l, range(1, n+1))); y, x = np.mgrid[0:m.shape[0], 0:m.shape[1]]; o = ndi.binary_opening(np.pad(m, 20, mode='edge'), ndi.generate_binary_structure(2, 1), iterations=9)[20:-20, 20:-20]; tip = poly([(560, 520), (590, 440), (640, 405), (676, 405), (676, 445), (640, 480), (600, 520)], k=1)[y0:y1, x0:x1]; m = m & (ndi.binary_dilation(o, iterations=4) | tip); l, n = ndi.label(m); m = l == 1+np.argmax(ndi.sum(m, l, range(1, n+1))); return m, a      # 細かなとげは落とし、大きな炎の流れだけを残す
 
 
+def lock(P, V, N, L, w, lift, bend, pt=3, th=.40):
+    """先の尖った毛束。P 付け根, V 流れ, N 面の向き → 点, 三角形, 先への割合, 幅の割合"""
+    V = V/np.linalg.norm(V); s_ = np.cross(V, N); s_ /= np.linalg.norm(s_); o, u = [], []; T = (0, .42, 1) if pt == 3 else (0, .3, .65, 1)
+    for t in T:
+        c = P+V*L*t+N*(L*(lift*t-.30*lift*t*t)-w*.35*(t == 0))+bend*L*t*t; r = w*(.72, 1., .02)[T.index(t)] if pt == 3 else w*(.7, 1., .6, .02)[T.index(t)]
+        for a in (-1, 0, 1): o.append(c+s_*r*a+N*r*th*(a == 0)); u.append((t, a))
+    f = [q for j in range(len(T)-1) for k in range(3) for q in ((j*3+k, j*3+(k+1) % 3, (j+1)*3+(k+1) % 3), (j*3+k, (j+1)*3+(k+1) % 3, (j+1)*3+k))]
+    o, f = A(o), A(f); c = o.mean(0); q = np.einsum('ij,ij->i', o[f[:, 0]]-c, np.cross(o[f[:, 1]]-o[f[:, 0]], o[f[:, 2]]-o[f[:, 0]])).sum(); return o, f if q > 0 else f[:, ::-1], A(u, float)
+
+
 def extra():
-    """九本の尾。絵は一枚を共に使う"""
-    m, k = 48, 14; o = []; r = np.random.default_rng(8)
+    """九本の尾と、体の輪郭に立つ毛束。絵は一枚を共に使う"""
+    m, k = 42, 12; o = []; r = np.random.default_rng(8)
     for i in range(9):
-        P, T, N, B = path(i); t = np.linspace(0, 1, m+1); at = lambda q: np.stack([np.interp(t, np.linspace(0, 1, len(q)), q[:, c]) for c in range(3)], 1); P, N, B = at(P), at(N), at(B); w = np.interp(t, [a for a, _ in PROF], [b for _, b in PROF]); w = ndi.gaussian_filter1d(w, 1.2, mode='nearest'); w[-1] = .6; V, U = [], []
-        ph = r.uniform(0, 1, k)
+        P, T, N, B = path(i); t = np.linspace(0, 1, m+1); at = lambda q: np.stack([np.interp(t, np.linspace(0, 1, len(q)), q[:, c]) for c in range(3)], 1); P, N, B = at(P), at(N), at(B); w = np.interp(t, [a for a, _ in PROF], [b for _, b in PROF]); w = ndi.gaussian_filter1d(w, 1.2, mode='nearest'); w[-1] = .6; V, U = [], []; ph = r.uniform(0, 1, k)
         for j in range(m+1):
             for q in range(k+1):
-                f = 2*np.pi*q/k; c, z = np.cos(f), np.sin(f); u = t[j]; saw = (u*8.5+ph[q % k]*.8) % 1; h = w[j]*(1+(.15*saw**1.5-.03)*st(u/.15)*(1-st((u-.86)/.12)))*(1+.10*(c < 0)*np.sin(np.pi*u)); V.append(P[j]+N[j]*c*h+B[j]*z*h*.74); U.append((.004+.992*u, .5+.485*c))
-        F = [q for j in range(m) for a in range(k) for q in ((j*(k+1)+a, j*(k+1)+a+1, (j+1)*(k+1)+a+1), (j*(k+1)+a, (j+1)*(k+1)+a+1, (j+1)*(k+1)+a))]; V, U, F = A(V), A(U), A(F); u = np.repeat(t, k+1); a, b, c = st((u-.02)/.18), st((u-.26)/.24), st((u-.52)/.26)
-        VW = {'Tail1': 1-a, f'Q{i}a': a*(1-b), f'Q{i}b': a*b*(1-c), f'Q{i}c': a*b*c}
-        for u0, g, L in ((.66, 1, 92), (.72, -1, 96), (.80, 1, 70), (.86, -1, 54)):      # 先へ流れる、炎の舌
-            j = int(u0*m); q = P[j]+N[j]*g*w[j]*.45; T = P[min(j+3, m)]-P[j]; T /= np.linalg.norm(T); d = np.linspace(0, 1, 6)[:, None]; v_, f_ = sweep(q+T*L*d+N[j]*g*L*(.62*d-.95*d**2+.55*d**3), [w[j]*.46, w[j]*.44, w[j]*.34, w[j]*.22, w[j]*.10, .5], 6); F = np.vstack([F, f_+len(V)]); V = np.vstack([V, v_]); d = np.repeat(np.linspace(0, 1, 6), 6); U = np.vstack([U, np.c_[np.clip(u0+.02+d*(.97-u0), 0, 1), .5+.2*np.cos(np.tile(np.arange(6), 6)*np.pi/3)]]); VW = {k_: np.r_[v2, np.full(36, v2[j*(k+1)])] for k_, v2 in VW.items()}
-        n0 = m*k*2; lick = F[n0:]; F = F[:n0]
+                f = 2*np.pi*q/k; c, z = np.cos(f), np.sin(f); u = t[j]; saw = (u*8.5+ph[q % k]*.8) % 1; h = w[j]*(1+(.13*saw**1.5-.03)*st(u/.15)*(1-st((u-.86)/.12))); V.append(P[j]+N[j]*c*h+B[j]*z*h*.78); U.append((.004+.992*u, q/k*2 if q <= k/2 else 2-q/k*2))      # 絵は、左右で折り返す
+        F = [q for j in range(m) for a in range(k) for q in ((j*(k+1)+a, j*(k+1)+a+1, (j+1)*(k+1)+a+1), (j*(k+1)+a, (j+1)*(k+1)+a+1, (j+1)*(k+1)+a))]; V, U, F = A(V), A(U), A(F); u = np.repeat(t, k+1)
         if np.einsum('ij,ij->i', V[F[:, 0]]-V.mean(0), np.cross(V[F[:, 1]]-V.mean(0), V[F[:, 2]]-V.mean(0))).sum() < 0: F = F[:, ::-1]
-        o.append((f'Tail{i}', V, np.vstack([F, lick]), U, VW))
-    return o
+        def add(v_, f_, u_, j):
+            nonlocal V, F, U, u
+            F = np.vstack([F, f_+len(V)]); V = np.vstack([V, v_]); U = np.vstack([U, u_]); u = np.r_[u, np.full(len(v_), t[j])]
+        for u0, g, L in ((.60, 1, 96), (.66, -1, 104), (.74, 1, 84), (.80, -1, 66)):      # 先へ流れる、炎の舌
+            j = int(u0*m); q = P[j]+N[j]*g*w[j]*.45; T_ = P[min(j+3, m)]-P[j]; T_ /= np.linalg.norm(T_); d = np.linspace(0, 1, 6)[:, None]; v_, f_ = sweep(q+T_*L*d+N[j]*g*L*(.62*d-.95*d**2+.60*d**3), [w[j]*.46, w[j]*.44, w[j]*.34, w[j]*.22, w[j]*.10, .5], 5); d = np.repeat(np.linspace(0, 1, 6), 5); add(v_, f_, np.c_[np.clip(u0+.02+d*(.97-u0), 0, 1), .5+.2*np.cos(np.tile(np.arange(5), 6)*np.pi*.4)], j)
+        for n in range(15):      # 縁の毛束
+            u0 = .10+.50*(n+r.uniform(0, .8))/15; j = int(u0*m); a = (0, np.pi)[n % 2]+r.uniform(-.55, .55)+(np.pi/2*r.choice((-1, 1)) if n % 5 == 4 else 0); nn = N[j]*np.cos(a)+B[j]*np.sin(a); T_ = P[min(j+3, m)]-P[j]; T_ /= np.linalg.norm(T_); L = r.uniform(50, 78)*(.6+.9*u0); v_, f_, q_ = lock(P[j]+(N[j]*np.cos(a)+B[j]*np.sin(a)*.78)*w[j]*.93, T_, nn, L, r.uniform(9, 14), .17, 0*nn, th=.12); add(v_, f_, np.c_[np.clip(u0+q_[:, 0]*L/TLEN, 0, .98), np.clip((a/np.pi) % 1, .08, .92)+q_[:, 1]*.03], j)
+        a, b, c = st((u-.02)/.18), st((u-.26)/.24), st((u-.52)/.26); o.append((f'Tail{i}', V, F, U, {'Tail1': 1-a, f'Q{i}a': a*(1-b), f'Q{i}b': a*b*(1-c), f'Q{i}c': a*b*c}))
+    o.append(coat(19700-sum(len(q[2]) for q in o))); return o
+
+
+def flow(pos, nor):
+    """毛の流れ：背は後ろへ、首と胸は下へ、腿は斜め後ろへ"""
+    y, z = pos[:, 1], pos[:, 2]; px, py = y/K+CX, GY-z/K; w = lambda a, b, v: st((v-a)/(b-a))[:, None]; mix = lambda a, b, w: a*(1-w)+b*w
+    fl = np.zeros_like(pos)+[0, .92, -.38]; fl = mix(fl, A([[0, .38, -.92]]), w(455, 415, px)*w(490, 440, py)); fl = mix(fl, A([[0, .35, -.93]]), w(505, 535, px)*w(405, 440, py)); fl = mix(fl, A([[0, .1, -.99]]), w(470, 505, py)); fl = fl-nor*(fl*nor).sum(1)[:, None]; return fl/(np.linalg.norm(fl, axis=1)[:, None]+1e-6)
+
+
+def coat(tris):
+    """体の毛束。付け根の骨に丸ごと従う（伸びない）"""
+    from mob_rig import chain
+    Z = np.load(f'{os.environ["WORK"]}/fox_pts.npz'); f = Z['f'].astype(np.float32); lo, h = Z['lo'], float(Z['h']); r = np.random.default_rng(12); g = np.argwhere(np.abs(f) < .9); p = lo+g[r.permutation(len(g))[:60000]]*h; gr = lambda p_: np.stack([ndi.map_coordinates(f, ((p_+e-lo)/h).T, order=1, mode='nearest')-ndi.map_coordinates(f, ((p_-e-lo)/h).T, order=1, mode='nearest') for e in np.eye(3)*7], 1); n = gr(p); n /= np.linalg.norm(n, axis=1)[:, None]+1e-6
+    px, py = p[:, 1]/K+CX, GY-p[:, 2]/K; x = np.abs(p[:, 0]); d = np.zeros(len(p))      # どこに、どれだけ生やすか
+    d += 1.6*(px > 362)*(px < 425)*(py > 372)*(py < 474)*(n[:, 1] < .2)      # 首と胸
+    d += 1.1*(px > 408)*(px < 440)*(py > 318)*(py < 380)*(n[:, 2] > -.3)      # うなじ
+    d += .5*(px >= 432)*(px < 556)*(py > 360)*(py < 392)*(n[:, 2] > .75)      # 背の峰
+    d += 1.3*(px > 440)*(px < 525)*(py > 445)*(py < 482)*(n[:, 2] < -.2)      # 腹
+    d += 1.7*(px > 556)*(px < 600)*(py > 415)*(py < 505)*(n[:, 1] > .1)      # 腿の後ろ
+    d += 1.2*(px > 430)*(px < 460)*(py > 470)*(py < 515)*(n[:, 1] > .3)      # 肘
+    q = np.flatnonzero(r.uniform(0, 1.7, len(p)) < d); keep = []; from_ = np.zeros((0, 3))
+    for i in q:
+        if len(keep)*12 >= tris-12: break
+        if len(keep) and (np.linalg.norm(from_-p[i], axis=1) < 15).any(): continue
+        keep.append(i); from_ = np.vstack([from_, p[i]])
+    i = A(keep); p, n = p[i], n[i]; fl = flow(p, n); B = {'Root': (None, (0, 0, 0))}; skel(B, {}, {}); B = {k: (a_, A(b_, float)) for k, (a_, b_) in B.items()}; W = weights('Body', p, B, chain); V, F, U, I = [], [], [], []
+    for j in range(len(p)): L = r.uniform(46, 82); v_, f_, u_ = lock(p[j]-n[j]*1.6, fl[j]+r.normal(0, .05, 3), n[j], L, r.uniform(6, 9.5), .055, A([0, 0, -.03]), th=.05); F.append(f_+9*j); V.append(v_); U.append(np.c_[.24+.14*r.uniform()+u_[:, 0]*.09, r.uniform(.12, .88)+u_[:, 1]*.035]); I += [j]*9
+    print('毛束', len(p)); return 'Coat', np.vstack(V), np.vstack(F), np.vstack(U), {b: q[I] for b, q in W.items() if q.max() > .01}
 
 
 def tail_paint(out):
-    """尾の絵 → art/tex/tailfox_*。輪郭の墨の線の外を、内側の色で埋める"""
+    """尾の絵：設計図の描き方で、毛束を付け根側から重ねて描く。先は、澄んだ狐火へ移る。横=付け根→先, 縦=縁から縁"""
     import cv2
-    m, a = tail_mesh(); x0, y0, x1, y1 = BOX; im = art('kitsune_parts')[y0:y1, x0:x1].astype(np.float32); e = ndi.binary_erosion(m, iterations=3); i = ndi.distance_transform_edt(~e, return_distances=False, return_indices=True); im = im[tuple(i)]
-    C = dog.curve([(*p, 0, 1) for p in TA], 24)[:, :2]; C = ndi.gaussian_filter1d(C, 8, axis=0, mode='nearest'); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, d[-1], 1024); C = np.c_[np.interp(t, d, C[:, 0]), np.interp(t, d, C[:, 1])]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.c_[T[:, 1], -T[:, 0]]      # N：絵の上（反る側）
-    q = np.arange(0, 110, .5); W = []
-    for g in (1, -1): v = ndi.map_coordinates(m.astype(np.float32), [C[:, 1, None]+g*N[:, 1, None]*q-y0, C[:, 0, None]+g*N[:, 0, None]*q-x0], order=1) > .5; W.append(ndi.gaussian_filter1d(np.maximum(v.sum(1)*.5*.93, 6), 30))
-    v = np.linspace(1, -1, 512)[:, None]; r = np.where(v > 0, v*W[0], v*W[1]); im = np.stack([ndi.map_coordinates(im[..., c], [C[:, 1]+N[:, 1]*r-y0, C[:, 0]+N[:, 0]*r-x0], order=1, mode='nearest') for c in range(3)], 2); im = np.clip(im+.5*(im-cv2.GaussianBlur(im, (0, 0), 3)), 0, 255)
-    u = np.linspace(0, 1, 1024)[None, :, None]; f = st((u-.60)/.16)*.45; ice = A([232, 196, 128.])+(A([250, 232, 186.])-A([232, 196, 128.]))*np.exp(-(v[..., None]/.45)**2); im = im*(1-f)+ice*f; w = (1-st((u-.52)/.12))*.35; im = im*(1-w)+A([224, 232, 236.])*w      # 先は澄んだ狐火の色へ
-    im = im.astype(np.float32); g = cv2.GaussianBlur(im.mean(2), (0, 0), 1.); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0)/255, cv2.Sobel(g, cv2.CV_32F, 0, 1)/255; n = np.dstack([-gx*.35, gy*.35, np.ones_like(g)]); n /= np.linalg.norm(n, axis=2, keepdims=True); cv2.imwrite(out+'color.jpg', im, [1, 95]); cv2.imwrite(out+'normal.png', ((n*.5+.5)*255).astype(np.uint8)[..., ::-1]); cv2.imwrite(out+'rough.jpg', np.full((512, 1024), 235, np.uint8))
+    H_, W_, Q = 512, 1024, 2; r = np.random.default_rng(6); im = np.zeros((H_*Q, W_*Q, 3), np.float32); ht = np.zeros((H_*Q, W_*Q), np.float32)
+    tg = r.uniform(-.075, .075, 23)
+    def base(u, v):      # 三面図から拾った色（BGR）
+        u = np.clip(u+np.interp(v % 1, np.linspace(0, 1, 23), tg)*np.exp(-((u-.60)/.16)**2), 0, 1); a = 1.13*np.stack([np.interp(u, (0, .07, .20, .42, .56, .63, .72, .84, 1), c) for c in ((132, 168, 210, 216, 214, 226, 234, 240, 250), (138, 176, 220, 226, 214, 208, 206, 214, 236), (142, 182, 226, 232, 212, 184, 160, 158, 196))], -1); e = np.abs(v-.5)*2; return a*(1-.17*e**2.2)[..., None]
+    u, v = np.meshgrid(np.linspace(0, 1, W_*Q), np.linspace(0, 1, H_*Q)); im[:] = base(u, v)
+    L_ = [(a, b) for a in np.arange(-.04, .74, .0115) for b in (np.arange(0, 1, .062)+r.uniform(0, .062))]; L_ = sorted(L_, key=lambda q: -q[0]+r.uniform(0, .02))      # 先の側から描き、付け根の毛が上に重なる
+    for a, b in L_:
+        a += r.uniform(-.01, .01); fire = float(st((a-.50)/.16)); L = r.uniform(.07, .13)*(1+.6*fire); w = r.uniform(.022, .040); sw = (b-.5)*.10*(1-a)+r.normal(0, .012)+fire*.035*np.sin(a*46+b*9); t = np.linspace(0, 1, 12); cu = a+L*t; cv_ = b+sw*t+.02*np.sin(t*3+b*20)*fire; hw = w*np.sin(np.pi*np.clip(t*.86+.14, 0, 1))**.8*(1-t**3); up = np.c_[cu, cv_-hw]; dn = np.c_[cu, cv_+hw]; P = np.vstack([up, dn[::-1]])*[W_*Q, H_*Q]
+        x0, y0 = np.maximum(np.floor(P.min(0)).astype(int)-2, 0); x1, y1 = np.minimum(np.ceil(P.max(0)).astype(int)+2, [W_*Q, H_*Q])
+        if x1-x0 < 3 or y1-y0 < 3: continue
+        m = np.zeros((y1-y0, x1-x0), np.uint8); cv2.fillPoly(m, [np.round((P-[x0, y0])*8).astype(np.int32)], 255, cv2.LINE_AA, 3); m = m.astype(np.float32)/255; uu, vv = u[y0:y1, x0:x1], v[y0:y1, x0:x1]; q = np.clip((uu-a)/L, 0, 1); side = np.clip((vv-(b+sw*q))/w, -1, 1)
+        c = base(uu, vv)*(1+r.normal(0, .035)); c = c*(.90+.13*q-.05*side*(1-fire))[..., None]; c = c*(1-.07*(np.sin(side*9+q*2) > .75)*(1-fire))[..., None]; hot = fire*np.exp(-(side/.42)**2)*np.sin(np.pi*q)**.7*r.uniform(0, 1)**.7; c = c*(1-.8*hot[..., None])+A([255, 252, 238.])*.8*hot[..., None]; al = (m*(1-.45*fire))[..., None]; Z = im[y0:y1, x0:x1]; Z[:] = Z*(1-al)+c*al; hh = ht[y0:y1, x0:x1]; hh[:] = hh*(1-m)+(1-side**2+.8*q)*m
+        if r.uniform() < .42*(1-.75*fire):      # 毛先の墨の線
+            k = np.round((np.vstack([up[6:], dn[:8:-1]])*[W_*Q, H_*Q]-[x0, y0])*8).astype(np.int32); ln = np.zeros(m.shape, np.uint8); cv2.polylines(ln, [k], False, 255, 2, cv2.LINE_AA, 3); ln = (ln/255.*r.uniform(.25, .6))[..., None]; Z[:] = Z*(1-ln)+(A([112, 118, 122.])*(1-fire)+A([196, 160, 96.])*fire)*ln
+    for n_ in range(70):      # 狐火の筋：毛の中から立ち、うねりながら先へ集まる
+        a = r.uniform(.46, .78); L = r.uniform(.16, .34); b = r.uniform(0, 1); t = np.linspace(0, 1, 40); cu = a+L*t; cv_ = b+(.5-b)*.30*t+.030*np.sin(t*r.uniform(5, 9)+r.uniform(0, 6))*(.3+t); w = r.uniform(.006, .017)*np.sin(np.pi*t)**.8; P = np.vstack([np.c_[cu, cv_-w], np.c_[cu, cv_+w][::-1]])*[W_*Q, H_*Q]; m = np.zeros((H_*Q, W_*Q), np.uint8); cv2.fillPoly(m, [np.round(P*8).astype(np.int32)], 255, cv2.LINE_AA, 3); al = (cv2.GaussianBlur(m, (0, 0), 2.2).astype(np.float32)/255*r.uniform(.45, .9))[..., None]; c = A([255, 253, 240.]) if n_ % 3 else A([226, 178, 104.]); im[:] = im*(1-al)+c*al
+    n = ndi.gaussian_filter(r.standard_normal((H_*Q, W_*Q)).astype(np.float32), (1.3, 38)); im *= (1+.030*n/n.std())[..., None]; im = cv2.resize(np.clip(im, 0, 255), (W_, H_), interpolation=cv2.INTER_AREA); g = cv2.resize(cv2.GaussianBlur(ht, (0, 0), 2.), (W_, H_), interpolation=cv2.INTER_AREA); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1); fa = 1-.7*st((np.linspace(0, 1, W_)-.55)/.15)[None]; n = np.dstack([-gx*.30*fa, gy*.30*fa, np.ones_like(g)]); n /= np.linalg.norm(n, axis=2, keepdims=True); cv2.imwrite(out+'color.jpg', im, [1, 95]); cv2.imwrite(out+'normal.png', ((n*.5+.5)*255).astype(np.uint8)[..., ::-1]); cv2.imwrite(out+'rough.jpg', np.full((512, 1024), 235, np.uint8))
 
 
 def paint(nm, pos, nor):
@@ -258,9 +309,10 @@ def paint(nm, pos, nor):
         for o in holes: q = cv2.inpaint(q, poly(o, k=1).astype(np.uint8), 4, cv2.INPAINT_TELEA)
         q = q.astype(np.float32); m = ndi.binary_erosion(m, iterations=e); i = ndi.distance_transform_edt(~m, return_distances=False, return_indices=True); q = q[tuple(i)]; q = cv2.resize(q, None, fx=G, fy=G, interpolation=cv2.INTER_CUBIC); return np.clip(q+.4*(q-cv2.GaussianBlur(q, (0, 0), 3.)), 0, 255)
     sd = smp(pick(SKULL, [[(478, 152), (484, 126), (500, 84), (520, 44), (556, 44), (574, 126), (572, 180), (548, 190), (520, 172), (498, 164)]], 0, 0), u, v)
-    FP = [(180, 108), (150, 108), (120, 128), (100, 160), (84, 188), (72, 210), (66, 221), (80, 236), (90, 250), (108, 262), (128, 268), (146, 282), (152, 300), (162, 316), (180, 323)]; FP = FP+[(360-a, b) for a, b in FP[::-1]]; fu, fv = 180-x/1.02, F2(v); sk = [(84, 40), (70, 90), (78, 160), (112, 168), (142, 160), (156, 122), (148, 104)]
+    FP = [(180, 120), (150, 121), (122, 134), (100, 160), (84, 188), (72, 210), (66, 221), (80, 236), (90, 250), (108, 262), (128, 268), (146, 282), (152, 300), (162, 316), (180, 323)]; FP = FP+[(360-a, b) for a, b in FP[::-1]]; fu, fv = 180-x/1.02, F2(v); sk = [(84, 40), (70, 90), (78, 160), (112, 168), (142, 160), (156, 122), (148, 104)]
     ff = smp(pick(FP, [sk, [(360-a, b) for a, b in sk]], 0, 0, 2), fu, fv); fe = smp(pick([(80, 45), (77, 60), (76, 90), (79, 125), (86, 150), (100, 172), (128, 164), (146, 142), (152, 118), (138, 104), (118, 86), (100, 62)], [], 0, 0, 1), 180-np.abs(x)/1.02, (706-z)/1.03+215)
     kf = sm(74, 60, np.abs(x)/1.02)*sm(252, 238, v)*sm(505, 485, u)*sm(.12, .30, -nor[:, 1]); kf = np.maximum(kf, sm(.55, .80, -nor[:, 1])*sm(520, 490, u)); kf = kf*(1-sm(246, 256, v)*sm(27, 34, np.abs(x)/1.02)); kf = np.where(jaw, 0, kf); hc = sd*(1-kf[:, None])+ff*kf[:, None]; col = col*(1-ha[:, None])+hc*ha[:, None]
+    tp = body*(1-ear)*ha*sm(.35, .75, nor[:, 2])*sm(172, 142, v)*.85; col = col*(1-tp[:, None])+A([[206, 214, 218.]])*tp[:, None]      # 頭の天辺：絵の縁の線を写さず、地の毛へつなぐ
     bk = A([[208, 216, 220.]])*(1-sm(800, 862, z)[:, None])+A([[52, 50, 52.]])*sm(800, 862, z)[:, None]; kk = sm(-.05, .25, -nor[:, 1])[:, None]; col = col*(1-ear[:, None])+(fe*kk+bk*(1-kk))*ear[:, None]
     jg = jaw*sm(.2, .5, -nor[:, 1])*sm(330, 318, px); col = col*(1-jg[:, None])+A([[176, 184, 188.]])*jg[:, None]
     fr_ = sm(.25, .6, -nor[:, 1])*body*(1-ear); ck = np.maximum(fr_*sm(244, 254, v)*sm(292, 280, v)*sm(24, 32, np.abs(x)/1.02), fr_*sm(276, 286, v)*sm(345, 318, v)*(px > 345)*sm(400, 385, px)); col = col*(1-ck[:, None])+A([[196, 203, 206.]])*(1-.30*sm(262, 290, v)*sm(350, 305, v))[:, None]*(1+.03*np.sin(x*.9+z*.13))[:, None]*ck[:, None]      # 口角の横と喉元は、絵の線が伸びるので毛の色だけにする
@@ -272,7 +324,7 @@ def paint(nm, pos, nor):
     fl = mix(fl, A([[0, .38, -.92]]), neck); fl = mix(fl, A([[0, .1, -.99]]), leg); fl = mix(fl, away, head); fl -= nor*(fl*nor).sum(1)[:, None]; fl /= np.linalg.norm(fl, axis=1)[:, None]+1e-6; fl = fl+.24*np.sin(pos @ A([.031, .043, .021])*1.7)[:, None]*np.cross(nor, fl)
     lic = lambda p, L, m=11: sum(ndi.map_coordinates(vol, ((pos+fl*t)/p).T % 127, order=1, mode='wrap') for t in np.linspace(-L/2, L/2, m))/m**.5; a, b = [q/q.std() for q in (lic(2.0, 34), lic(5., 64))]; ao = np.zeros(len(pos))
     for t, w in ((7, .30), (18, .35), (44, .35)): ao += w*np.clip(ndi.map_coordinates(f, ((pos+nor*t-lo)/h).T, order=1, mode='nearest')/t, 0, 1)
-    q = 1-.55*head; dk = np.clip((-b-1.15)/.8, 0, 1)*.09*q; col = col*((1+.040*a*q+.035*b*q)*(1-dk)*(.80+.24*np.clip(ao*1.25, 0, 1)))[:, None]*A([[1.07, 1.10, 1.12]])
+    q = 1-.55*head; dk = np.clip((-b-.95)/.8, 0, 1)*.10*q; ik = np.clip((-a-1.15)/.7, 0, 1)*np.clip(b+.9, 0, 1)*.30*(1-head)*(1-.5*leg); col = mix(col, A([[138, 142, 144.]]), ik); col = col*((1+.040*a*q+.035*b*q)*(1-dk)*(.80+.24*np.clip(ao*1.25, 0, 1)))[:, None]*A([[1.07, 1.10, 1.12]])
     # 口の中：切り口は、暗い赤茶
     lip = ip(px, *LIP)
     ln = (body | jaw)*sm(1.0, .35, np.abs(py-lip-.2))*(px > 319)*sm(362, 359, px)*(np.abs(nor[:, 2]) < .8); col = mix(col, A([[30, 28, 30.]]), ln*.55); mo = (body & (nor[:, 2] < -.35) & (py > lip-3.2) & (py < lip+8) | jaw & (nor[:, 2] > .35) & (py > lip-3) & (py < lip+7))*(px < 356)*(px > 317)*1.; mi = np.abs(x)/K < ip(px, (317, 2), (330, 5), (345, 7), (356, 7)); col = mix(col, A([[84, 66, 118.]])*(1+.05*a)[:, None]*np.where(mi, 1, .34)[:, None], mo*.92)

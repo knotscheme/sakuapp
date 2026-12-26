@@ -382,6 +382,15 @@
    }
   },
   {
+   "name": "kinp",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://100284557551166",
+    "NormalMap": "rbxassetid://103307109812704",
+    "RoughnessMap": "rbxassetid://78724309131286"
+   }
+  },
+  {
    "name": "kitsune",
    "className": "SurfaceAppearance",
    "properties": {
@@ -779,6 +788,15 @@
    }
   },
   {
+   "name": "tatamiw",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://80622062350880",
+    "NormalMap": "rbxassetid://136049059828885",
+    "RoughnessMap": "rbxassetid://136286625918421"
+   }
+  },
+  {
    "name": "tengu",
    "className": "SurfaceAppearance",
    "properties": {
@@ -830,6 +848,15 @@
     "ColorMap": "rbxassetid://98901674684161",
     "NormalMap": "rbxassetid://123674845811789",
     "RoughnessMap": "rbxassetid://139306859941368"
+   }
+  },
+  {
+   "name": "uchi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://73390974064138",
+    "NormalMap": "rbxassetid://96195043543412",
+    "RoughnessMap": "rbxassetid://98264715407073"
    }
   },
   {

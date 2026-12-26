@@ -1,8 +1,9 @@
 --!strict
--- 着せ替え：竹の空き地に立たせて、回して眺める。刀を抜いた姿も見られる。求める・着る
+-- 着せ替え：反物屋の奥の座敷に立たせて、回して眺める。右に並んだ衣の札を押すと、その場で着替わる。求める・着る
+local Lighting = game:GetService("Lighting")
 local RS, Run, UIS, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
-local C, Outfit = require(Shared.Config), require(Shared.Outfit)
+local C, Outfit, Assets, Dress = require(Shared.Config), require(Shared.Outfit), require(Shared.Assets), require(Shared.Dress)
 local M = C.M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Hud, Type, Fx, Puppet, Trial, Style = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Trial"), part("Styles")
@@ -14,6 +15,8 @@ local PAPER, INK, GOLD, DIM, WINE = Color3.fromRGB(232, 226, 212), Color3.fromRG
 local UP = 2.8 -- 地面から体の中心まで（stud）
 local gui = make("ScreenGui", { Name = "Wardrobe", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 2, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local pad = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 1 }, gui) -- なぞると回る
+local dark = make("Frame", { Position = UDim2.fromOffset(-px(120), 0), Size = UDim2.new(0, px(440), 1, 0), BackgroundColor3 = INK, BorderSizePixel = 0, ZIndex = 2 }, gui) -- 明るい座敷でも、左の字が読めるように
+make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.65, 0.42), NumberSequenceKeypoint.new(1, 1) }) }, dark)
 local function text(o: any): any o.size = px(o.size); o.color = o.color or PAPER; return Type.new(gui, o) end
 local name = text({ size = 40, font = "b", align = 0, pos = UDim2.fromOffset(px(26), px(64)), z = 4 })
 local line = text({ size = 14, align = 0, wide = px(250), lead = 1.5, pos = UDim2.fromOffset(px(30), px(120)), color = DIM, z = 4 })
@@ -31,10 +34,26 @@ table.insert(LIST, 1, "")
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
 local wear = button("", UDim2.new(0.5, 0, 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
 local sword = button("刀を抜く", UDim2.new(0.5, px(150), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
-button("前の衣", UDim2.new(0, px(12), 1, -px(14)), Vector2.new(0, 1), 92, 40, function() Wardrobe.step(-1) end)
-button("次の衣", UDim2.new(1, -px(12), 1, -px(14)), Vector2.new(1, 1), 92, 40, function() Wardrobe.step(1) end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
 
+-- 衣の札。その衣を着た姿の絵と名
+local CW, CH = 92, 116
+local rack = make("ScrollingFrame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(58)), Size = UDim2.new(0, px(CW + 6), 1, -px(72)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, #LIST * px(CH + 8)), ZIndex = 3 }, gui) :: ScrollingFrame
+local cards: { any } = {}
+local seen = 0
+rack:GetPropertyChangedSignal("CanvasPosition"):Connect(function() seen = rack.CanvasPosition.Y end)
+for i, id in LIST do
+	local o = make("TextButton", { Name = "Card", Position = UDim2.fromOffset(0, (i - 1) * px(CH + 8)), Size = UDim2.fromOffset(px(CW), px(CH)), BackgroundColor3 = INK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, rack)
+	local edge = make("UIStroke", { Color = GOLD, Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(24)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_mumei" .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
+	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(24)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
+	local t = Type.new(band, { ruby = false, size = px(14), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 }):set((Outfit.of[id] or Outfit.plain).name)
+	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(5), 0, px(5)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
+	Type.new(mark, { ruby = false, size = px(14), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("着")
+	o.Activated:Connect(function() Wardrobe.pick(id) end)
+	cards[i] = { id = id, o = o, edge = edge, see = see, t = t, mark = mark }
+end
 local function face()
 	local id = cur.id
 	local def = Outfit.of[id] or Outfit.plain
@@ -44,6 +63,19 @@ local function face()
 	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
+	for i, c in cards do
+		local here = c.id == id
+		c.edge.Thickness, c.edge.Transparency = here and 2 or 1, here and 0 or 0.65
+		c.t:color(here and GOLD or PAPER)
+		c.see.ImageColor3 = here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
+		c.mark.Visible = c.id == (me:GetAttribute("Skin") or "")
+		local high = workspace.CurrentCamera.ViewportSize.Y - px(72)
+		if here and high > 0 then -- 選んだ札が、いつも見える所に
+			local top = (i - 1) * px(CH + 8)
+			seen = math.clamp(seen, math.max(0, top + px(CH) - high), top)
+			rack.CanvasPosition = Vector2.new(0, seen)
+		end
+	end
 	state:set(sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
 end
 local function dress()
@@ -51,15 +83,19 @@ local function dress()
 	cur.p = Puppet.new("hero", nil, cur.id ~= "" and cur.id or nil)
 	local b = me:GetAttribute("Blade") or "mumei"
 	cur.p:wield(b)
-	for _, l in cur.lights do (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id ~= "" and 0.42 or 1) end -- 白い衣は、強い灯で模様が飛ぶ
+	for _, l in cur.lights do if l:GetAttribute("B") then (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id ~= "" and 0.42 or 1) end end -- 白い衣は、強い灯で模様が飛ぶ
 	cur.p:play(cur.out and Style[b].guard or "idle", { fade = 0, restart = true })
+end
+function Wardrobe.pick(id: string)
+	if not cur or cur.id == id then return end
+	cur.id = id
+	cur.yaw, cur.v, cur.idle = 0.3, 0, 0 -- 着替えたら、正面から見せる
+	Fx.sound("rustle", nil, 0.7)
+	dress(); face()
 end
 function Wardrobe.step(n: number)
 	if not cur then return end
-	local i = table.find(LIST, cur.id) or 1
-	cur.id = LIST[(i - 1 + n) % #LIST + 1]
-	Fx.sound("rustle", nil, 0.7)
-	dress(); face()
+	Wardrobe.pick(LIST[((table.find(LIST, cur.id) or 1) - 1 + n) % #LIST + 1])
 end
 function Wardrobe.draw()
 	if not cur then return end
@@ -83,13 +119,30 @@ function Wardrobe.close()
 	for _, l in c.lights do l:Destroy() end
 	gui.Enabled, Hud.gui.Enabled, Trial.on = false, true, false
 	Hud.film(false)
+	if c.room then c.room.Parent = RS end
+	for k, v in c.sky do (Lighting :: any)[k] = v end
+	if c.air then c.air.Density = c.thick end
 	c.done()
 end
 function Wardrobe.open(done: () -> ())
 	if cur or Trial.on or not Trial.stage then return end
-	local base = Trial.stage()
-	cur = { id = me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.35, v = 0, lights = {}, out = false, idle = 0 }
-	for _, l in { { -2.6, 2.4, 2.6, Color3.fromRGB(255, 214, 170), 1.7, 20 }, { 2.8, 1.6, 2.2, Color3.fromRGB(255, 176, 108), 1.3, 18 }, { 0.6, 2.8, -2.8, Color3.fromRGB(150, 196, 226), 2.2, 20 } } do
+	-- 座敷は、開いている間だけ世界に置く。里からは見えない遠くにある
+	local room = RS:FindFirstChild("Dress")
+	local base = room and CFrame.new(-Dress.at[1] * M, Dress.at[3] * M, Dress.at[2] * M) or Trial.stage()
+	if room then room.Parent = workspace end
+	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: Atmosphere?
+	cur = { id = me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.3, v = 0, lights = {}, out = false, idle = 0, room = room, air = air, thick = air and air.Density or 0, sky = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient } }
+	if room then
+		Lighting.Ambient, Lighting.OutdoorAmbient = Color3.fromRGB(84, 74, 66), Color3.fromRGB(84, 74, 66)
+		if air then air.Density = 0 end
+		for _, a in Dress.andon do
+			local s = Fx.spot(base * (Vector3.new(-a[1], a[3], a[2] - 0.2) * M))
+			local g = Instance.new("PointLight")
+			g.Color, g.Brightness, g.Range, g.Shadows, g.Parent = Color3.fromRGB(255, 160, 86), 1.5, 15, false, s
+			table.insert(cur.lights, s)
+		end
+	end
+	for _, l in { { -1.8, 2.3, 2.6, Color3.fromRGB(255, 214, 170), 1.7, 20 }, { 2.8, 1.6, 2.2, Color3.fromRGB(255, 176, 108), 1.3, 18 }, { 0.6, 2.6, -1.7, Color3.fromRGB(150, 196, 226), 2.2, 20 } } do
 		local s = Fx.spot(base * (Vector3.new(l[1], l[2], -l[3]) * M))
 		local g = Instance.new("PointLight")
 		g.Color, g.Brightness, g.Range, g.Shadows, g.Parent = l[4], l[5], l[6], false, s
@@ -136,6 +189,6 @@ Run:BindToRenderStep("Wardrobe", Enum.RenderPriority.Camera.Value + 6, function(
 	local cam = workspace.CurrentCamera
 	cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 36
 	cam.CFrame = CFrame.lookAt(far, cur.base * (Vector3.new(0, 0.93, 0) * M))
-	cur.p:update(dt, cur.base * CFrame.Angles(0, math.pi + cur.yaw, 0))
+	cur.p:update(dt, cur.base * CFrame.Angles(0, cur.yaw, 0))
 end)
 return Wardrobe

@@ -126,7 +126,7 @@ function World.build(mode: string, chapter: number?)
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
 	for id in Swords do table.insert(need, "sw_" .. id) end
-	local kits = town and { "arena", "path", "village", "dummy" } or Set.kits(chapter or 1)
+	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
 	people(got, who, models)
@@ -149,7 +149,7 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
-	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy) }), list = V.list, sets = V.set } or Set.of(chapter or 1)
+	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress) }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
@@ -180,6 +180,13 @@ function World.build(mode: string, chapter: number?)
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
 	if town then
 		for _, b in V.solid do block(map, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, b[6] > 2.5 and "House" or "Block") end
+		do -- 着物を見る座敷。選ぶ時だけ、その人の画面に置く
+			local D = require(Shared.Dress) :: any
+			local f = Instance.new("Folder")
+			f.Name = "Dress"
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = { { "Dress", D.at[1], D.at[2], D.at[3], 0, 0, 1 } }, sets = D.set }, nil, function() end)
+			f.Parent = RS
+		end
 		for k, g in V.grow :: any do -- 章を終えるごとに増える露店や灯り。見せるかどうかは、画面が決める
 			local f = Instance.new("Folder")
 			f.Name = "Grow" .. k
