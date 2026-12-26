@@ -297,7 +297,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ "手ほどき　5 / 5", "門から、霧竹の森へ出る" },
 	}
 	function teach(r: BasePart, dt: number): boolean
-		if won or far() > 0 or (me:GetAttribute("Start") or 0) > 1 then lesson = 6 return false end
+		if lesson > 5 or won or far() > 0 or (me:GetAttribute("Start") or 0) > 1 then lesson = 6 return false end
 		if lesson == 1 then walked += (r.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude * dt / M; if walked > 3 then lesson = 2 end
 		elseif lesson == 2 then looked += math.abs(yaw - yaw0); if looked > 0.9 then lesson = 3 end end
 		yaw0 = yaw

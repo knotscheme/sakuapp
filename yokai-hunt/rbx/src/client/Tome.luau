@@ -88,6 +88,7 @@ local function speak()
 	end)
 	if Fx.under then Fx.under() end
 	s:Play()
+	task.delay(6, function() if voice == s and s.TimeLength == 0 then hush(); vB.t:set("声は支度中") end end) -- 届かない時は、黙ったままにしない
 end
 function turn(n: number)
 	local c = Tale.list[cur]

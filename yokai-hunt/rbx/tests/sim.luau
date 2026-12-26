@@ -124,7 +124,7 @@ rawset(game:GetService("TweenService"), "Create", function(_, o, _, p) return { 
 rawset(game:GetService("Debris"), "AddItem", function(_, o, t) task_.delay(t, function() o:Destroy() end) end)
 local uis = game:GetService("UserInputService")
 uis.TouchEnabled, uis.MouseEnabled = process.args[5] == "touch", process.args[5] ~= "touch"
-local lit = game:GetService("Lighting")
+local lit = game:GetService("Lighting"); lit.ClockTime = 17.5
 local cc = new("ColorCorrectionEffect"); cc.Name = "Color"; cc.Parent = lit
 local at = new("Atmosphere"); at.Parent = lit
 local player = new("Player"); player.Name = "bot"
@@ -183,7 +183,7 @@ local function rig(n: string): any
 	local k = n == "oni" and 1 or 3.571
 	part._cf = CF.new(3, 5, -2) * CF.Angles(0, n == "oni" and 0 or math.pi, 0)
 	local function add(b, parent) local o = new("Bone"); o.Name = b.name; o.CFrame = CF.new(b.p[1] * k, b.p[2] * k, b.p[3] * k, b.q[1], b.q[2], b.q[3], b.q[4]); o.Parent = parent; for _, c in b.c do add(c, o) end end
-	for _, b in serde.decode("json", BONES[n]) do add(b, part) end
+	for _, b in serde.decode("json", BONES[n] or BONES.tomori) do add(b, part) end
 	for _, q in { "M_Upper", "M_HornL" } do local p = new("MeshPart"); p.Name = q; p._cf = part._cf; p.Parent = m end
 	return m
 end
@@ -336,6 +336,23 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.menu = function() Hud.menu("この斧を、抜くか", "柄は、左手の形に、深く減っている", { { "抜く", function() end }, { "ほかを見る", function() end } }) end
 		shots.book = function() rich(); player:SetAttribute("Seen", table.concat(env.require(shared.Yokai).order, ",")); local B = env.require(clientDir.Book); B.open(true); B.pick(tonumber(process.env.N) or 2) end
+		shots.film = function() -- 書き物から、章の映像を見直す（UI=film N=1〜4）
+		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
+		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
+		player:SetAttribute("Cleared", table.concat(St_.ids, ",")); tick(0.2)
+		for n, q in env.require(shared.Tale).list do
+			if n ~= tonumber(process.env.N) then continue end
+			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
+			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
+			Tome.watch(); local t0 = T
+			while not Af.on and T - t0 < 60 do tick(0.5) end
+			ok("映像が始まる " .. q.name, Af.on and St_.n == math.max(1, q.film[1]) and (q.film[1] == 0 or workspace:FindFirstChild("Scene") ~= nil and map.Parent == nil and root().Anchored), string.format("%.1f秒 部品%d", T - t0, workspace:FindFirstChild("Scene") and #workspace:FindFirstChild("Scene"):GetChildren() or 0))
+			while Replay.on and T - t0 < 160 do tick(1) end
+			ok("見終えて、頁へ戻る " .. q.name, not Replay.on and Tome.at() == n and map.Parent == workspace and St_.n == 1 and not root().Anchored and lit.ClockTime == L0 and workspace:FindFirstChild("Scene") == nil, string.format("%.1f秒 %s", T - t0, table.concat({ tostring(Replay.on), Tome.at(), tostring(map.Parent == workspace), St_.n, tostring(root().Anchored), tostring(lit.ClockTime), tostring(L0), tostring(workspace:FindFirstChild("Scene")) }, " ")))
+			key("B"); key("B")
+		end
+		player:SetAttribute("Cleared", was); tick(0.2)
+		end
 		shots.tome = function() rich(); player:SetAttribute("Read", "paper,record"); player:SetAttribute("Cleared", process.env.BLADE == "0" and "" or "yakusoku,iginashi,futarizen"); tick(0.2); local Tm = env.require(clientDir.Tome); Tm.open(true); local k = tonumber(process.env.N) or 1; if k <= 4 then Hud.bookPick(k) else Tm.read((k - 5) // 4 + 1, (k - 5) % 4 + 1) end end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
@@ -522,24 +539,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local v = (q[3].Position - q[1].Position).Unit
 			ok("矢印が、並ぶ先を向く", #q == 3 and -q[2].CFrame.RightVector:Dot(v) > 0.9, string.format("%.2f", -q[2].CFrame.RightVector:Dot(v)))
 		end
-		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
+		local Tome = env.require(clientDir.Tome)
 		key("B"); ok("書き物が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2)
 		key("Two"); ok("図鑑へ移る", Book.on()); key("Two"); key("B"); ok("図鑑から、書き物へ戻る", not Book.on() and Hud.choosing())
 		key("Three"); key("Four"); key("One"); key("B"); ok("書き物が閉じる", not Hud.choosing())
 		RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("read", "deed"); tick(0.3); ok("読んだ紙が残る", string.find(player:GetAttribute("Read") or "", "deed") ~= nil, player:GetAttribute("Read"))
-		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
-		player:SetAttribute("Cleared", table.concat(St_.ids, ",")); tick(0.2)
-		for n, q in env.require(shared.Tale).list do
-			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
-			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
-			Tome.watch(); local t0 = T
-			while not Af.on and T - t0 < 60 do tick(0.5) end
-			ok("映像が始まる " .. q.name, Af.on and St_.n == math.max(1, q.film[1]) and (q.film[1] == 0 or workspace:FindFirstChild("Scene") ~= nil and map.Parent == nil and root().Anchored), string.format("%.1f秒 部品%d", T - t0, workspace:FindFirstChild("Scene") and #workspace:FindFirstChild("Scene"):GetChildren() or 0))
-			while Replay.on and T - t0 < 160 do tick(1) end
-			ok("見終えて、頁へ戻る " .. q.name, not Replay.on and Tome.at() == n and map.Parent == workspace and St_.n == 1 and not root().Anchored and lit.ClockTime == L0 and workspace:FindFirstChild("Scene") == nil, string.format("%.1f秒", T - t0))
-			key("B"); key("B")
-		end
-		player:SetAttribute("Cleared", was); tick(0.2)
 		local Y, good = env.require(shared.Yokai), true
 		for _, k in Y.order do local back = false; Movie.play(k, Book.stage(), function() back = true end); tick(3); good = good and Movie.on; tick(7); good = good and back and not Movie.on end
 		ok("五体の映像が最後まで流れる", good)
