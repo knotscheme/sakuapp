@@ -83,13 +83,19 @@ end, open = function(c: any)
 	local b = Stage.data.pt.bell
 	local o = Vector3.new(-b[1], b[3], b[2]) * M
 	c.cut = {}
-	for i, q in { { 1.02, 0.055, Color3.fromRGB(14, 16, 15) }, { 0.98, 0.017, Color3.fromRGB(214, 190, 142) } } do -- 青錆の下から、地金が光る
-		local p = Fx.spot(o)
-		p.Shape, p.Transparency, p.Color, p.Material = Enum.PartType.Ball, 0, q[3], i == 2 and Enum.Material.Neon or Enum.Material.SmoothPlastic
-		local m = Instance.new("SpecialMesh"); m.MeshType, m.Scale, m.Parent = Enum.MeshType.Sphere, Vector3.new(q[1], q[2], 0.05) * M, p
-		p.Size = Vector3.one
-		p.CFrame = CFrame.lookAt(o + Vector3.new(0.21, 0.82, 0.42).Unit * 0 + Vector3.new(0.22, 0.82, 0.47) * M, o + Vector3.new(0.44, 0.86, 0.94) * M) * CFrame.Angles(0, 0, 0.62)
-		table.insert(c.cut, p)
+	for i, q in { { 0.040, 0.012, Color3.fromRGB(14, 16, 15) }, { 0.013, 0.017, Color3.fromRGB(214, 190, 142) } } do -- 青錆の下から、地金が光る
+		for k = -5, 5 do -- 鐘の丸みに沿って、短い傷をつなぐ。両端は細く
+			local z, thin = 0.79 + k * 0.021, math.sqrt(1 - (math.abs(k) / 5.6) ^ 2)
+			local a, r = 0.44 + k * 0.135, 0.50 + (z - 0.6) * 0.15
+			local out = Vector3.new(math.sin(a), 0, math.cos(a))
+			local p = Fx.spot(o)
+			p.Shape, p.Transparency, p.Color, p.Material = Enum.PartType.Ball, 0, q[3], i == 2 and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			local m = Instance.new("SpecialMesh"); m.MeshType, m.Scale, m.Parent = Enum.MeshType.Sphere, Vector3.new(0.125, q[1] * thin, q[2]) * M, p
+			p.Size = Vector3.one
+			local at = o + (out * r + Vector3.new(0, z, 0)) * M
+			p.CFrame = CFrame.lookAt(at, at + out) * CFrame.Angles(0, 0, -math.atan(0.021 / (0.135 * r)))
+			table.insert(c.cut, p)
+		end
 	end
 	c.at(0.5, function() Fx.sound("bell", nil, 0.9, 0.42) end)
 	c.at(3.0, function() c.say("nanashi10") end)
