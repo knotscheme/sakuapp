@@ -235,7 +235,7 @@ local function brain(m: any)
 		if m.react then
 			local r = m.react
 			m.react = nil
-			start(m, r[1], { yaw1 = m.plan.yaw1, s = r[3] })
+			start(m, r[1], { yaw1 = r.yaw or m.plan.yaw1, s = r[3], v = r.v, dur = r.dur, lock = r.v and 0.12 or nil })
 			wait(m, r[2])
 			continue
 		end
@@ -372,6 +372,27 @@ function Mobs.parried(m: any, ougi: boolean?)
 	m.react = k or { m.kind == "karakasa" and "broken" or "hit", long, m.kind == "karakasa" and 1 or m.def.big and 0.42 or 0.55 }
 	m.open = clock() + long
 	m.nextA = clock() + long + (m.def.boss and 0.25 or 0.6)
+end
+-- 突風に煽られて、後ろへ飛ばされる。大物は、よろめくだけ
+function Mobs.blow(m: any, from: Vector3)
+	if m.dead or m.over or m.up or m.def.boss then return end
+	if m.def.big then m.hurt = math.max(m.hurt, m.def.flinch * 0.6) return end
+	local x, z = where(m)
+	local yaw = Rules.yawTo(from.X - x, from.Z - z)
+	local dx, dz = Rules.dir(yaw)
+	local far = 2.4
+	while far > 0.2 do -- 道の外へは出さない
+		local gx, gy = -(x - dx * far * M) / M, (z - dz * far * M) / M
+		local kx, ky = keep(m, gx, gy)
+		if (kx - gx) ^ 2 + (ky - gy) ^ 2 < 0.04 then break end
+		far -= 0.4
+	end
+	m.cut += 1
+	m.attacking = false
+	local k = m.kind == "karakasa" and { "broken", 1.8, 1 } or { "hit", 1.2, 0.6 }
+	m.react = { k[1], k[2], k[3], yaw = yaw, v = -math.max(far, 0) / 0.34, dur = 0.34 } :: any
+	m.open = clock() + k[2]
+	m.nextA = clock() + k[2] + 0.5
 end
 -- 祓い終えた
 function Mobs.finish(m: any)

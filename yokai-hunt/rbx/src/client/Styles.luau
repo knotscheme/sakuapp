@@ -44,7 +44,35 @@ St.yakusoku = {
 	swing = { "swing_yakusoku", 0.95, 0.8 }, cut = { 1.15, 0.78 }, stamp = 1.8, quake = true,
 	ougi = { slow = true, turn = 1.5, near = 2.2, clips = { { "yakusoku_1", 0.55 }, { "yakusoku_1", 0.55 } }, speed = 1.35, last = { "yakusoku_2", 0.68, 0.82, 2.3 } },
 }
+-- 斬るたびに黒い羽が逆立ち、鴉が飛び立つ
+St.nureba = {
+	guard = "nureba_guard", color = rgb(138, 116, 206), ink = rgb(10, 8, 18), core = rgb(236, 228, 255), hot = rgb(150, 98, 255), deep = rgb(34, 14, 84), life = 0.24, motes = "feather", tex = "fx_sl_nureba", crows = true,
+	arc = { nureba_1 = { -28, 5.8, 1.9, true, 0.22 }, nureba_2 = { 30, 5.8, 1.9, false, 0.20 }, nureba_3 = { -44, 6.0, 2.0, true, 0.25 }, nureba_4 = { 20, 6.0, 2.0, false, 0.25 }, nureba_5 = { 5, 8.6, 2.8, true, 0.40 } }, heavy = { 14, 9.0, 2.8, false, 0.99 },
+	swing = { "swing_nureba", 0.75, 1.1 }, cut = { 0.85, 1.12 },
+	ougi = { crows = true, turn = 2.2, near = 2.3, clips = { { "nureba_1", 0.27 }, { "nureba_2", 0.27 }, { "nureba_3", 0.30 }, { "nureba_4", 0.30 } }, speed = 2.8, last = { "nureba_5", 0.48, 0.80, 2.5 } },
+}
+-- 七枚の刃が、扇のように空を薙ぐ。土煙と突風
+St.yamaoroshi = {
+	guard = "yamaoroshi_guard", color = rgb(232, 206, 150), ink = rgb(38, 30, 18), core = rgb(255, 246, 222), hot = rgb(255, 198, 88), deep = rgb(104, 62, 14), life = 0.24, motes = "gale", tex = "fx_sl_yamaoroshi", gust = true,
+	arc = { yamaoroshi_1 = { -52, 7.6, 4.0, true, 0.45 }, yamaoroshi_2 = { 6, 8.2, 4.0, false, 0.30 }, yamaoroshi_3 = { 84, 9.0, 4.6, true, 0.60 } }, heavy = { 14, 9.4, 4.4, false, 0.99 },
+	swing = { "swing_yamaoroshi", 0.95, 0.95 }, cut = { 1.08, 0.86 }, stamp = 1.6,
+	ougi = { every = 3, slow = true, gust = true, turn = 1.05, near = 2.4, clips = { { "yamaoroshi_2", 0.36 }, { "yamaoroshi_1", 0.52 } }, speed = 1.25, last = { "yamaoroshi_3", 0.65, 0.85, 2.6 } },
+}
+-- 水の筋。突きは波紋を貫き、斬れば波が砕ける
+St.mizukagami = {
+	guard = "mizukagami_guard", color = rgb(142, 226, 214), ink = rgb(8, 52, 56), core = rgb(248, 255, 254), hot = rgb(64, 232, 206), deep = rgb(4, 62, 70), life = 0.26, motes = "water", tex = "fx_sl_mizukagami", ripple = true,
+	arc = { mizukagami_1 = { 0, 6.2, 1.1, true, 0.17, thrust = 2.5 }, mizukagami_2 = { -24, 6.4, 2.6, true, 0.29 }, mizukagami_3 = { 26, 6.4, 2.6, false, 0.23 }, mizukagami_4 = { 0, 8.4, 1.6, true, 0.34, thrust = 3.4 } }, heavy = { 14, 9.0, 3.2, false, 0.99 },
+	swing = { "swing_mizukagami", 0.85, 1.05 }, cut = { 0.92, 1.08 },
+	ougi = { twin = true, turn = 1.9, near = 2.6, clips = { { "mizukagami_1", 0.24 }, { "mizukagami_3", 0.30 } }, speed = 2.2, last = { "mizukagami_4", 0.40, 0.64, 3.0 } },
+}
+-- 四筋の鉤爪が、裂いて毒を残す
+St.yonaki = {
+	guard = "yonaki_guard", color = rgb(178, 206, 92), ink = rgb(18, 14, 26), core = rgb(244, 255, 200), hot = rgb(174, 240, 48), deep = rgb(44, 58, 8), life = 0.22, motes = "venom", tex = "fx_sl_yonaki",
+	arc = { yonaki_1 = { -12, 6.4, 3.2, false, 0.24 }, yonaki_2 = { 42, 6.4, 3.2, false, 0.28 }, yonaki_3 = { -46, 6.4, 3.2, true, 0.29 }, yonaki_4 = { 80, 8.0, 4.2, true, 0.47 } }, heavy = { 14, 8.6, 3.8, false, 0.99 },
+	swing = { "swing_yonaki", 0.85, 0.96 }, cut = { 1, 0.94 },
+	ougi = { legs = true, turn = 0, near = 2.8, clips = { { "yonaki_guard", 0 } }, speed = 1, last = { "yonaki_4", 0.54, 0.88, 2.4 } },
+}
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

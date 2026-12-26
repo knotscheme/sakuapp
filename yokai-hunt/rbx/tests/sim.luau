@@ -184,7 +184,7 @@ local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" } do for _, b in { "Blade", "Sheath" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -292,7 +292,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.musou = function() -- 切り込み（AT=1）と、続いている間の縁
 			local X, Y = env.require(clientDir.Cut), env.require(clientDir.Styles)
-			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" })[tonumber(process.env.N) or 1]
+			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" })[tonumber(process.env.N) or 1]
 			if process.env.AT then X.play("無双", C.musou.of[n].name, Y[n].hot, 9) else for _ = 1, 90 do X.edge(true, Y[n].hot, 0.8, 1 / 30) end end
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end

@@ -21,6 +21,7 @@ do
 	local c = Instance.new("CompressorSoundEffect")
 	c.Threshold, c.Ratio, c.Attack, c.Release, c.GainMakeup, c.Parent = -14, 4, 0.004, 0.12, 2, group
 end
+local FEATHER, CROW = img("p_feather"), img("fx_crow")
 local rng = Random.new()
 
 local function one(id: any, host: Instance, vol: number, pitch: number, loop: boolean?): Sound
@@ -258,7 +259,8 @@ function Fx.impact(p: Vector3, dir: Vector3, k: number, hot: Color3)
 end
 -- 斬撃：墨の筆跡の上を、刃の光が走り抜ける
 -- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 厚み, back: 右から左へ走る
-function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?, ink: Color3?, core: Color3?)
+function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?, ink: Color3?, core: Color3?, tex: string?)
+	local pic = tex and img(tex) or SLASH
 	local g = board(cf.Position + cf.LookVector * 0.9, r * 2.1, sec + 0.5, 2.6)
 	local hold = Instance.new("Frame")
 	hold.BackgroundTransparency, hold.Size, hold.AnchorPoint, hold.Position, hold.Rotation = 1, UDim2.fromScale(1, 1), Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), -tilt
@@ -266,7 +268,7 @@ function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3,
 	local tall = 0.5 * math.clamp(0.42 + w * 0.09, 0.45, 0.95)
 	local function layer(y: number, c: Color3, a: number, k: number, z: number): any
 		local i = Instance.new("ImageLabel")
-		i.BackgroundTransparency, i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageColor3, i.ImageTransparency, i.ZIndex = 1, SLASH, Vector2.new(back and 1024 or 0, y), Vector2.new(back and -1024 or 1024, 512), c, a, z
+		i.BackgroundTransparency, i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageColor3, i.ImageTransparency, i.ZIndex = 1, pic, Vector2.new(back and 1024 or 0, y), Vector2.new(back and -1024 or 1024, 512), c, a, z
 		i.AnchorPoint, i.Position, i.Size = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 0.5 + tall * 0.35), UDim2.fromScale(k, tall * k)
 		i.Parent = hold
 		local u = Instance.new("UIGradient")
@@ -274,7 +276,7 @@ function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3,
 		u.Parent = i
 		return u
 	end
-	local L = { { layer(512, ink or Color3.fromRGB(9, 8, 11), 0.12, 1.0, 1), 1.7 }, { layer(0, color, 0.25, 1.05, 2), 1.15 }, { layer(0, core or Color3.new(1, 1, 1), 0, 1.0, 3), 0.85 } }
+	local L = { { layer(512, ink or Color3.fromRGB(9, 8, 11), 0.12, 1.0, 1), 1.7 }, { layer(0, color, 0.25, 1.05, 2), 1.15 }, { layer(0, core or Color3.new(1, 1, 1), tex and 0.35 or 0, 1.0, 3), 0.85 } }
 	task.spawn(function()
 		local t = 0
 		while t < sec * 1.8 do
@@ -309,7 +311,115 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 	elseif kind == "ember" then
 		Fx.sparks(p, 0.35 * k)
 		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.2), Speed = NumberRange.new(4, 15), SpreadAngle = Vector2.new(180, 180), Drag = 1.6, Acceleration = Vector3.new(0, 7, 0), Size = seq(0, 0.6, 1, 0), LightEmission = 1, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 120, 40), Color3.fromRGB(120, 12, 8)) })
+	elseif kind == "feather" then -- 黒い羽。大きく散って、揺れながら落ちる
+		burst(p, 7 * k, { Texture = FEATHER, Lifetime = NumberRange.new(0.9, 2.3), Speed = NumberRange.new(5, 20), SpreadAngle = Vector2.new(75, 75), Drag = 3.4, Acceleration = Vector3.new(0, -5, 0) + dir * 9, Size = seq(0, 1.5, 0.75, 1.3, 1, 0.9), Transparency = seq(0, 0, 0.7, 0.05, 1, 1), LightInfluence = 0.5, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-210, 210), Color = ColorSequence.new(Color3.fromRGB(64, 54, 92), Color3.fromRGB(22, 19, 34)) })
+		burst(p, 5 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.2, 0.45), Speed = NumberRange.new(14, 34), SpreadAngle = Vector2.new(60, 60), Drag = 3, Acceleration = dir * 20, Size = seq(0, 0.2, 0.4, 0.9, 1, 0), LightEmission = 0.9, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(172, 136, 255)) })
+	elseif kind == "gale" then -- 山の風。土煙と落ち葉と、白い筋
+		Fx.leaves(p, dir, 5 * k)
+		burst(p, 5 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.4, 0.95), Speed = NumberRange.new(9, 26), SpreadAngle = Vector2.new(50, 50), Drag = 3, Acceleration = dir * 30 + Vector3.new(0, 5, 0), Size = seq(0, 0.8, 1, 4.6), Transparency = seq(0, 0.5, 0.5, 0.7, 1, 1), LightInfluence = 0.7, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-180, 180), Color = ColorSequence.new(Color3.fromRGB(190, 172, 134), Color3.fromRGB(92, 82, 64)) })
+		burst(p, 6 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.18, 0.36), Speed = NumberRange.new(26, 60), SpreadAngle = Vector2.new(40, 40), Drag = 2, Acceleration = dir * 46, Size = seq(0, 0.3, 0.4, 1.8, 1, 0), Transparency = seq(0, 0.4, 1, 1), LightEmission = 0.6, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 232, 186)) })
+	elseif kind == "water" then -- 飛沫。弧を描いて落ちる
+		burst(p, 20 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.35, 0.85), Speed = NumberRange.new(8, 30), SpreadAngle = Vector2.new(62, 62), Drag = 0.8, Acceleration = Vector3.new(0, -62, 0) + dir * 16, Size = seq(0, 0.6, 1, 0.12), Transparency = seq(0, 0.1, 0.8, 0.35, 1, 1), LightEmission = 0.45, LightInfluence = 0.35, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(222, 255, 248), Color3.fromRGB(96, 196, 186)) })
+		burst(p, 4 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.4, 0.9), Speed = NumberRange.new(3, 12), SpreadAngle = Vector2.new(70, 70), Drag = 3, Size = seq(0, 0.9, 1, 3.8), Transparency = seq(0, 0.55, 1, 1), LightInfluence = 0.6, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(Color3.fromRGB(190, 228, 222)) })
+	elseif kind == "venom" then -- 糸を引いて滴る毒
+		burst(p, 12 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.15), Speed = NumberRange.new(5, 19), SpreadAngle = Vector2.new(80, 80), Drag = 1.2, Acceleration = Vector3.new(0, -30, 0) + dir * 8, Size = seq(0, 0.85, 0.6, 0.6, 1, 0.1), Transparency = seq(0, 0, 0.8, 0.2, 1, 1), LightEmission = 0.8, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(214, 255, 96), Color3.fromRGB(84, 132, 24)) })
+		burst(p, 4 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(2, 8), SpreadAngle = Vector2.new(180, 180), Drag = 2, Size = seq(0, 0.8, 1, 3.6), Transparency = seq(0, 0.35, 0.5, 0.55, 1, 1), LightInfluence = 0.5, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Color = ColorSequence.new(Color3.fromRGB(124, 158, 46), Color3.fromRGB(30, 26, 38)) })
 	end
+end
+-- 広がる輪。水の波紋・風の輪・蜘蛛の糸。turn: 傾き（無ければ水平）
+function Fx.hoop(p: Vector3, r0: number, r1: number, sec: number, w: number, color: Color3, turn: CFrame?, dark: boolean?)
+	local h = Fx.spot(p, sec + 0.2)
+	h.CFrame = CFrame.new(p) * (turn or CFrame.identity)
+	local side = CFrame.Angles(0, -math.pi / 2, 0)
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.CFrame, b.CFrame = CFrame.new(r0, 0, 0) * side, CFrame.new(-r0, 0, 0) * side
+	a.Parent, b.Parent = h, h
+	local t = TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	for s = -1, 1, 2 do
+		local m = Instance.new("Beam")
+		m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments, m.Width0, m.Width1 = a, b, true, 26, w, w
+		m.CurveSize0, m.CurveSize1 = s * r0 * 4 / 3, -s * r0 * 4 / 3
+		m.LightEmission, m.LightInfluence, m.Color, m.Transparency, m.Parent = dark and 0 or 0.9, 0, ColorSequence.new(color), NumberSequence.new(0.1), h
+		Tween:Create(m, t, { CurveSize0 = s * r1 * 4 / 3, CurveSize1 = -s * r1 * 4 / 3, Width0 = 0, Width1 = 0 }):Play()
+	end
+	Tween:Create(a, t, { Position = Vector3.new(r1, 0, 0) }):Play()
+	Tween:Create(b, t, { Position = Vector3.new(-r1, 0, 0) }):Play()
+end
+-- 突き：一直線に伸びる水の筋と、突き抜けた波紋
+function Fx.thrust(a: Vector3, dir: Vector3, len: number, w: number, hot: Color3, core: Color3, ink: Color3)
+	local b = a + dir * len
+	Fx.streak(a - dir * 1.5, b + dir * 1.5, w * 1.9, ink, 0.3, true)
+	Fx.streak(a - dir, b + dir * 2.5, w * 1.2, hot, 0.26); Fx.streak(a, b + dir * 3.5, w * 0.45, core, 0.2)
+	for i = 1, 3 do task.delay(i * 0.035, function() local p = a + dir * len * (0.25 + i * 0.27); Fx.hoop(p, 0.25, 1.0 + i * 0.55, 0.3, 0.16, i == 3 and core or hot, CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(math.pi / 2, 0, 0)) end) end
+end
+-- 鴉：一羽ずつ羽ばたいて飛び去る影
+local birds: { any } = {}
+local function fly(p: Vector3, v: Vector3, size: number, life: number)
+	if #birds > 46 then return end
+	local g = board(p, size, life + 0.1, 1)
+	g.LightInfluence = 0.25
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency, i.Image, i.ImageColor3, i.Size, i.ImageTransparency = 1, CROW, Color3.fromRGB(15, 12, 22), UDim2.fromScale(1, 1), 1
+	i.Parent = g
+	table.insert(birds, { host = g.Parent, i = i, p = p, v = v, t = 0, life = life, off = rng:NextNumber(0, 16), rate = rng:NextNumber(26, 36), sway = rng:NextNumber(-1, 1) })
+	if #birds > 1 then return end
+	task.spawn(function()
+		while #birds > 0 do
+			local dt = math.min(task.wait(), 0.1)
+			local right = workspace.CurrentCamera.CFrame.RightVector
+			for n = #birds, 1, -1 do
+				local b = birds[n]
+				b.t += dt
+				if b.t > b.life or not b.i.Parent then table.remove(birds, n) continue end
+				b.v += (Vector3.new(0, 7, 0) + b.v:Cross(Vector3.yAxis) * b.sway) * dt
+				b.p += b.v * dt
+				b.host.Position = b.p
+				local f = math.floor(b.off + b.t * b.rate) % 16
+				local left = b.v:Dot(right) < 0
+				b.i.ImageRectOffset, b.i.ImageRectSize = Vector2.new(f % 4 * 256 + (left and 256 or 0), f // 4 * 256), Vector2.new(left and -256 or 256, 256)
+				b.i.Rotation = math.clamp(b.v.Y / math.max(6, b.v.Magnitude) * 40, -35, 35) * (left and 1 or -1)
+				b.i.ImageTransparency = math.max(1 - b.t / 0.08, (b.t - b.life * 0.6) / (b.life * 0.4), 0)
+			end
+		end
+	end)
+end
+-- dir があればその向きへ、無ければ四方へ
+function Fx.crows(p: Vector3, n: number, dir: Vector3?, k: number?)
+	for i = 1, n do
+		local a = i / n * 6.283 + rng:NextNumber(-0.4, 0.4)
+		local out = Vector3.new(math.cos(a), rng:NextNumber(0.1, 0.7), math.sin(a))
+		fly(p + out * rng:NextNumber(0.3, 1.6), (dir and dir * 1.6 + out * 0.6 or out) * rng:NextNumber(16, 30) * (k or 1), rng:NextNumber(3.0, 4.8), rng:NextNumber(0.7, 1.25))
+	end
+end
+-- 節のある脚：腰から膝へ、膝から地へ突き立つ
+function Fx.leg(hub: Vector3, foot: Vector3, w: number, hot: Color3, ink: Color3, sec: number)
+	local out = (foot - hub) * Vector3.new(1, 0, 1)
+	local knee = hub + out * 0.62 + Vector3.new(0, math.max(2.5, (hub.Y - foot.Y) * 0.45), 0)
+	Fx.streak(hub, knee, w * 1.5, ink, sec, true); Fx.streak(knee, foot, w * 1.3, ink, sec, true)
+	Fx.streak(hub, knee, w * 0.35, hot, sec * 0.9); Fx.streak(knee, foot, w * 0.45, hot, sec * 0.9)
+	Fx.motes("venom", foot, Vector3.yAxis, 0.35)
+end
+-- 地に張る蜘蛛の巣
+function Fx.web(p: Vector3, r: number, hot: Color3, sec: number)
+	local at = function(i: number, d: number): Vector3 local a = i / 8 * 6.283 + 0.2; return p + Vector3.new(math.cos(a) * d, 0.25, math.sin(a) * d) end
+	for i = 1, 8 do Fx.streak(p + Vector3.new(0, 0.25, 0), at(i, r * 1.1), 0.22, hot, sec) end
+	for k = 1, 4 do task.delay(k * 0.04, function() for i = 1, 8 do local d = r * k / 4; local a, b = at(i, d), at(i + 1, d); local m = (a + b) / 2 + (p - (a + b) / 2) * 0.14; Fx.streak(a, m, 0.13, hot, sec); Fx.streak(m, b, 0.13, hot, sec) end end) end
+end
+-- 竜巻：土煙と葉が、渦を巻いて昇る
+function Fx.twister(p: Vector3, r: number, h: number, color: Color3, sec: number)
+	task.spawn(function()
+		for i = 0, 26 do
+			local u = i / 26
+			for s = 0, 1 do
+				local a, b = i * 0.8 + s * math.pi, i * 0.8 + s * math.pi + 1.1
+				local d = r * (0.35 + 0.75 * u)
+				local q, z = p + Vector3.new(math.cos(a) * d, h * u, math.sin(a) * d), p + Vector3.new(math.cos(b) * d, h * u + 0.8, math.sin(b) * d)
+				Fx.streak(q, z, 0.5 + 0.5 * u, color, 0.34)
+				if i % 2 == s then Fx.motes("gale", q, (z - q).Unit, 0.5) end
+			end
+			task.wait(sec / 26)
+		end
+	end)
 end
 -- 地割れから噴き上がる火。根元は明るく、上へいくほど墨になる
 function Fx.geyser(p: Vector3, k: number, hot: Color3, deep: Color3)
@@ -438,7 +548,7 @@ function Fx.charge(): any
 	return o
 end
 -- 斬り口に走る、まっすぐな光
-function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number)
+function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number, dark: boolean?)
 	local p = Fx.spot(Vector3.zero, sec + 0.2)
 	p.CFrame = CFrame.identity
 	local at = {}
@@ -446,7 +556,7 @@ function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number
 	for i = 1, 2 do
 		local m = Instance.new("Beam")
 		m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments = at[i], at[i + 1], true, 1
-		m.LightEmission, m.LightInfluence, m.Color, m.Transparency = 1, 0, ColorSequence.new(color), NumberSequence.new(0.05)
+		m.LightEmission, m.LightInfluence, m.Color, m.Transparency = dark and 0 or 1, 0, ColorSequence.new(color), NumberSequence.new(0.05)
 		m.Width0, m.Width1 = i == 1 and 0 or w, i == 1 and w or 0
 		m.Parent = p
 		Tween:Create(m, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Width0 = 0, Width1 = 0 }):Play()

@@ -128,6 +128,13 @@
    }
   },
   {
+   "name": "fx_crow",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103801697831003"
+   }
+  },
+  {
    "name": "fx_hit",
    "className": "Decal",
    "properties": {
@@ -139,6 +146,34 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://107509268133734"
+   }
+  },
+  {
+   "name": "fx_sl_mizukagami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116081007487430"
+   }
+  },
+  {
+   "name": "fx_sl_nureba",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://130706865180035"
+   }
+  },
+  {
+   "name": "fx_sl_yamaoroshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://91908665135100"
+   }
+  },
+  {
+   "name": "fx_sl_yonaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120801514089053"
    }
   },
   {
@@ -254,6 +289,13 @@
    }
   },
   {
+   "name": "p_feather",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140178079633554"
+   }
+  },
+  {
    "name": "p_leaf",
    "className": "Decal",
    "properties": {
@@ -296,10 +338,24 @@
    }
   },
   {
+   "name": "sword_mizukagami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119502460280189"
+   }
+  },
+  {
    "name": "sword_mumei",
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://134162668474103"
+   }
+  },
+  {
+   "name": "sword_nureba",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124571441908072"
    }
   },
   {
@@ -331,38 +387,52 @@
    }
   },
   {
+   "name": "sword_yamaoroshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83829160346308"
+   }
+  },
+  {
+   "name": "sword_yonaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125109854174234"
+   }
+  },
+  {
    "name": "type_b0",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://93540713048942"
+    "Texture": "rbxassetid://138455715925164"
    }
   },
   {
    "name": "type_b1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://128290142455505"
+    "Texture": "rbxassetid://74480435665400"
    }
   },
   {
    "name": "type_b2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://92152510203513"
+    "Texture": "rbxassetid://134437017428376"
    }
   },
   {
    "name": "type_b3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://114003641048799"
+    "Texture": "rbxassetid://131806725757232"
    }
   },
   {
    "name": "type_b4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://134921376993254"
+    "Texture": "rbxassetid://119624804171719"
    }
   },
   {
@@ -404,21 +474,21 @@
    "name": "type_m1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://108558860975673"
+    "Texture": "rbxassetid://85679380328995"
    }
   },
   {
    "name": "type_m2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://76811373238676"
+    "Texture": "rbxassetid://116228082629035"
    }
   },
   {
    "name": "type_m3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://97448807315520"
+    "Texture": "rbxassetid://83495328998141"
    }
   },
   {
@@ -432,21 +502,21 @@
    "name": "type_p1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://121874157542433"
+    "Texture": "rbxassetid://96572387881488"
    }
   },
   {
    "name": "type_p2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://94234469059023"
+    "Texture": "rbxassetid://137191259080384"
    }
   },
   {
    "name": "type_p3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://104293331536822"
+    "Texture": "rbxassetid://120493892879938"
    }
   },
   {
@@ -481,35 +551,35 @@
    "name": "type_r0",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://132753025854211"
+    "Texture": "rbxassetid://101705825833122"
    }
   },
   {
    "name": "type_r1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://124424609499313"
+    "Texture": "rbxassetid://114261259890802"
    }
   },
   {
    "name": "type_r2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://139734209343584"
+    "Texture": "rbxassetid://86921884957729"
    }
   },
   {
    "name": "type_r3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://119360909301576"
+    "Texture": "rbxassetid://95060117347664"
    }
   },
   {
    "name": "type_r4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://132714040629569"
+    "Texture": "rbxassetid://80775358893636"
    }
   },
   {

@@ -1011,6 +1011,46 @@
 "h": "77313962e8146250",
 "id": 99396172650548
 },
+"sw_mizukagami.glb": {
+"h": "44d160899ed6b485",
+"id": 95787276141489
+},
+"sw_mizukagami_color.png": {
+"h": "d270524c65e571e5",
+"id": 102402643841153
+},
+"sw_mizukagami_metal.png": {
+"h": "45b7271c1d6d1cca",
+"id": 130463050529178
+},
+"sw_mizukagami_normal.png": {
+"h": "3f8a0b58af082545",
+"id": 110282451772396
+},
+"sw_mizukagami_rough.png": {
+"h": "f689ecd438dbc423",
+"id": 120433340180214
+},
+"sw_nureba.glb": {
+"h": "c83b51ab682f4068",
+"id": 101737783908291
+},
+"sw_nureba_color.png": {
+"h": "1380f2bc8a6f2ad9",
+"id": 104540001889694
+},
+"sw_nureba_metal.png": {
+"h": "46bcb8eaca691654",
+"id": 105757357150021
+},
+"sw_nureba_normal.png": {
+"h": "537c636ca0c0f6d1",
+"id": 102583651242214
+},
+"sw_nureba_rough.png": {
+"h": "8f6ee86a015d4a81",
+"id": 107022862459990
+},
 "sw_shiranagashi.glb": {
 "h": "4b287a8be0e0617e",
 "id": 105644753294327
@@ -1090,6 +1130,46 @@
 "sw_yakusoku_rough.png": {
 "h": "300ed413e3d60614",
 "id": 80724825339741
+},
+"sw_yamaoroshi.glb": {
+"h": "aedf15ab8f840307",
+"id": 98165467260528
+},
+"sw_yamaoroshi_color.png": {
+"h": "f71760ef3e22e726",
+"id": 132496393048397
+},
+"sw_yamaoroshi_metal.png": {
+"h": "d5f57a1b0bf1c93a",
+"id": 126465073694981
+},
+"sw_yamaoroshi_normal.png": {
+"h": "96994377334103e2",
+"id": 125898763459806
+},
+"sw_yamaoroshi_rough.png": {
+"h": "33674e0903e65aaa",
+"id": 132013019664961
+},
+"sw_yonaki.glb": {
+"h": "84c0437ec2c8767f",
+"id": 71254870066659
+},
+"sw_yonaki_color.png": {
+"h": "27cc54c726296a90",
+"id": 77774913710019
+},
+"sw_yonaki_metal.png": {
+"h": "919089db540df050",
+"id": 104033579444079
+},
+"sw_yonaki_normal.png": {
+"h": "d6f91368c4f9c677",
+"id": 138433551563461
+},
+"sw_yonaki_rough.png": {
+"h": "03d78cd1ebb33375",
+"id": 125627046590639
 },
 "tatami_color.jpg": {
 "h": "76a60756b7dd80a4",
@@ -1231,6 +1311,10 @@
 "h": "479fad6eddfd84a9",
 "id": 100411364677835
 },
+"ui/fx_crow.png": {
+"h": "c950dc20b917d036",
+"id": 103801697831003
+},
 "ui/fx_hit.png": {
 "h": "e57c436312e7bfd2",
 "id": 88673782127753
@@ -1238,6 +1322,22 @@
 "ui/fx_musou.png": {
 "h": "0de318d83ee2cbb5",
 "id": 107509268133734
+},
+"ui/fx_sl_mizukagami.png": {
+"h": "fa510493cf9de669",
+"id": 116081007487430
+},
+"ui/fx_sl_nureba.png": {
+"h": "34ca39d0c3561353",
+"id": 130706865180035
+},
+"ui/fx_sl_yamaoroshi.png": {
+"h": "12f41b723f1c0a60",
+"id": 91908665135100
+},
+"ui/fx_sl_yonaki.png": {
+"h": "27b269fa643d9411",
+"id": 120801514089053
 },
 "ui/fx_slash.png": {
 "h": "962f9575a863903d",
@@ -1303,6 +1403,10 @@
 "h": "66812c6d919a984d",
 "id": 73332205036589
 },
+"ui/p_feather.png": {
+"h": "4fb28cf19f22aaad",
+"id": 140178079633554
+},
 "ui/p_leaf.png": {
 "h": "572c1950ecd64b70",
 "id": 115105981858492
@@ -1327,9 +1431,17 @@
 "h": "c5c6326f663396f0",
 "id": 129362830267305
 },
+"ui/sword_mizukagami.png": {
+"h": "51bc2987d4e87d61",
+"id": 119502460280189
+},
 "ui/sword_mumei.png": {
 "h": "0d58e2a1f20d7c19",
 "id": 134162668474103
+},
+"ui/sword_nureba.png": {
+"h": "8cb28edcd0e7e31c",
+"id": 124571441908072
 },
 "ui/sword_shiranagashi.png": {
 "h": "b7693e89b4a67f96",
@@ -1347,25 +1459,33 @@
 "h": "11bc3959ddf69d5a",
 "id": 79090645129111
 },
+"ui/sword_yamaoroshi.png": {
+"h": "5a66dbafb568ed51",
+"id": 83829160346308
+},
+"ui/sword_yonaki.png": {
+"h": "7597276a03bf807d",
+"id": 125109854174234
+},
 "ui/type_b0.png": {
-"h": "7e8f377c9a74aa6d",
-"id": 93540713048942
+"h": "0e51a7f7571adabf",
+"id": 138455715925164
 },
 "ui/type_b1.png": {
-"h": "5ba06c53d590e1a7",
-"id": 128290142455505
+"h": "02ad5860a69b97fa",
+"id": 74480435665400
 },
 "ui/type_b2.png": {
-"h": "7063956f9fad2b9c",
-"id": 92152510203513
+"h": "aaddcf52285995f6",
+"id": 134437017428376
 },
 "ui/type_b3.png": {
-"h": "ade9cbec96af7028",
-"id": 114003641048799
+"h": "f4bdfff86927bcab",
+"id": 131806725757232
 },
 "ui/type_b4.png": {
-"h": "01518c1775309dca",
-"id": 134921376993254
+"h": "d9a072cfbed4f489",
+"id": 119624804171719
 },
 "ui/type_k0.png": {
 "h": "47b3482677524c13",
@@ -1388,32 +1508,32 @@
 "id": 99287531237381
 },
 "ui/type_m1.png": {
-"h": "3988a05d2cfad339",
-"id": 108558860975673
+"h": "5623a0791d08a1a3",
+"id": 85679380328995
 },
 "ui/type_m2.png": {
-"h": "bd3f8789130ee035",
-"id": 76811373238676
+"h": "659296532ff7d073",
+"id": 116228082629035
 },
 "ui/type_m3.png": {
-"h": "d1c700b3592c8389",
-"id": 97448807315520
+"h": "7c355d125ff656c1",
+"id": 83495328998141
 },
 "ui/type_p0.png": {
 "h": "72d3c472112ca7eb",
 "id": 119817474543787
 },
 "ui/type_p1.png": {
-"h": "c9715795645640c6",
-"id": 121874157542433
+"h": "c77df3446569db7d",
+"id": 96572387881488
 },
 "ui/type_p2.png": {
-"h": "b2b1a59c78d2ee2a",
-"id": 94234469059023
+"h": "6fd71df5162e0d6a",
+"id": 137191259080384
 },
 "ui/type_p3.png": {
-"h": "99e52b7d814b057f",
-"id": 104293331536822
+"h": "9ce691afc9fb41ab",
+"id": 120493892879938
 },
 "ui/type_q0.png": {
 "h": "5a5b70fed1e65ad5",
@@ -1432,24 +1552,24 @@
 "id": 118865166335132
 },
 "ui/type_r0.png": {
-"h": "3c412068d6778bc4",
-"id": 132753025854211
+"h": "82d37eab5b2d31e7",
+"id": 101705825833122
 },
 "ui/type_r1.png": {
-"h": "1fce26e3e08b61ff",
-"id": 124424609499313
+"h": "b661bdc1d0c82dcb",
+"id": 114261259890802
 },
 "ui/type_r2.png": {
-"h": "2d203789c996506f",
-"id": 139734209343584
+"h": "c606085de00c7851",
+"id": 86921884957729
 },
 "ui/type_r3.png": {
-"h": "8be94e16e30fd766",
-"id": 119360909301576
+"h": "c067eccd5352be5e",
+"id": 95060117347664
 },
 "ui/type_r4.png": {
-"h": "3568c1a33a0c660f",
-"id": 132714040629569
+"h": "8a8f60de4e2fbf95",
+"id": 80775358893636
 },
 "ui/ui.png": {
 "h": "d6abf6dee0a48d66",

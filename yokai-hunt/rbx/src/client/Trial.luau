@@ -20,8 +20,10 @@ local HOW = Hud.touch and { slash = "「斬る」を続けて押す", heavy = "�
 local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
+	nureba = "二羽の烏天狗が、空から交互に襲いかかる", yamaoroshi = "大天狗が宙に立ち、扇で嵐を起こす",
+	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る",
 } :: { [string]: string }
-local COUNT = { "一", "二", "三", "四" }
+local COUNT = { "一", "二", "三", "四", "五" }
 
 ---------------------------------------------------------------- 画面
 local gui = make("ScreenGui", { Name = "Trial", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 2, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
@@ -124,7 +126,7 @@ local function play(k: string) -- 一つの見せ場の手順
 		repeat c += 1; table.insert(L, { "slash", n }); n = S[n].next until n == C.first[id]
 		return c
 	end
-	if k == "slash" then local c = chain(); caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
+	if k == "slash" then local c = chain(); if id == "yonaki" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
 	elseif k == "heavy" then L = { { "charge" }, { "heavy", "heavy" } }; caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
 		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
@@ -138,7 +140,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
 	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
 	Spirit.drop(KEY)
-	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view = false, nil, nil, {}, 0, nil
+	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile = false, nil, nil, {}, 0, nil, nil
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
 	cur.p:wield(cur.id)
@@ -163,6 +165,11 @@ local function start(q: any)
 			if w.quake and s.last then later(0.44, function() Swing.crack(r.Position, r.CFrame.LookVector, true); knock(90, -1) end) end
 		end
 		if cur.id == "tsujikaze" and (s.last or cur.hot and s.step) then later(s.last and 0.5 or 0.24, function() Swing.wind(r.Position, r.CFrame.LookVector, s.last and 3 or 1, true); later(0.08, function() knock(50, 1); chaff(mid(), 0.7) end) end) end
+		if cur.id == "yamaoroshi" and s.last and (cur.hot or cur.k == "slash") then later(0.62, function() Swing.gale(r.Position, true, cur.hot and 1 or 0.85); knock(80, 1); chaff(mid(), 1.6) end) end
+		if cur.id == "mizukagami" and s.last and (cur.hot or cur.k == "slash") then
+			local g = r.Position - Vector3.new(0, UP, 0)
+			later(0.45, function() Swing.shadow(g + r.CFrame.RightVector * 6, cur.base.Position, C.arts.shadow[2], true); later(C.arts.shadow[2], function() knock(70, -1); chaff(mid(), 1.2) end) end)
+		end
 		if cur.id == "yakusoku" and a.k == "heavy" then later(0.30, function() Swing.crack(r.Position, r.CFrame.LookVector, true) end) end
 	elseif a.k == "charge" then
 		p:play("heavy", { from = 0.1, speed = 2.2, fade = 0.1, restart = true })
@@ -212,6 +219,11 @@ local function tick(dt: number)
 			local big, stop = Swing.bite(r, y, n, s, a.lv, cur.hot, at, false, function() return (p:at("Weapon") * CFrame.new(0, 0.45 * M, 0)).Position end, Hud.flash)
 			p.freeze, cur.drag = stop, stop + (big and 0.11 or 0.06)
 			knock(big and 70 + a.lv * 14 or 42, w); chaff(at, big and 1.5 or 0.8)
+			if s.step then -- 刀の技：重なる羽と、回る毒
+				cur.pile = (cur.pile or -1) + 1
+				if cur.id == "nureba" then Swing.pile(at, math.min(8, cur.pile), y) end
+				if cur.id == "yonaki" and (cur.pile + 1) % (cur.hot and 4 or 8) == 0 then Swing.burst(at, true); later(0.12, function() knock(110, w); chaff(mid(), 2) end) end
+			end
 			if cur.hot and C.musou.of[cur.id].rain then later(0.24, function() Swing.rain(mid()); knock(24, -w) end) end
 		end
 		if a.t >= s.cancel then

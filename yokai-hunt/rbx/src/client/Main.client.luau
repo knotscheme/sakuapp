@@ -525,6 +525,10 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		if not r then return end
 		local p, f = r.Position, r.CFrame.LookVector
 		if k == "wind" then Swing.wind(p, f, b or 3, a == me) else Swing.crack(p, f, a == me) end
+	elseif k == "pile" then Swing.pile(d, b, Style.nureba)
+	elseif k == "burst" then Swing.burst(d, a == me)
+	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end
+	elseif k == "shadow" then Swing.shadow(b, c, C.arts.shadow[2], a == me)
 	elseif k == "cut" and b == "rain" then -- 遅れて降る、骨の一太刀
 		Swing.rain(d)
 	elseif k == "cut" and (b == "wind" or b == "crack") then
@@ -1117,7 +1121,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			if a.arcAt and a.puppet.name == a.last and a.puppet.time >= a.arcAt[5] then
 				local c, y = a.arcAt, Style.of(p)
 				a.arcAt = nil
-				Fx.slash(q.CFrame * CFrame.new(0, 0.5, 0.4), c[1], c[2], c[3], a.hot and y.hot or y.color, y.life + 0.05, c[4], y.ink, y.core)
+				Swing.stroke(q, c, 1, 1, a.hot and y.hot or y.color, y.life + 0.05, y)
 				Fx.motes(y.motes, q.Position + q.CFrame.LookVector * 4, q.CFrame.LookVector, 0.6)
 				Fx.sound(y.swing[1], q, y.swing[2] * 0.6, y.swing[3])
 			end

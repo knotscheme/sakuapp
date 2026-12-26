@@ -4,9 +4,9 @@ import bpy, numpy as np
 from scipy.spatial.transform import Rotation as Ro
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = f'{R}/art/rbx'; blade, scene, out = sys.argv[1:4]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-HOT = dict(mumei=(255, 120, 64), shiranagashi=(196, 226, 255), uemura=(214, 14, 28), honeshigure=(255, 86, 30), tsujikaze=(120, 208, 255), yakusoku=(255, 58, 18)); DEEP = dict(mumei=(120, 10, 10), shiranagashi=(60, 84, 120), uemura=(30, 0, 6), honeshigure=(90, 18, 6), tsujikaze=(20, 60, 110), yakusoku=(70, 4, 0))
+HOT = dict(mumei=(255, 120, 64), shiranagashi=(196, 226, 255), uemura=(214, 14, 28), honeshigure=(255, 86, 30), tsujikaze=(120, 208, 255), yakusoku=(255, 58, 18), nureba=(150, 98, 255), yamaoroshi=(255, 198, 88), mizukagami=(64, 232, 206), yonaki=(174, 240, 48)); DEEP = dict(mumei=(120, 10, 10), shiranagashi=(60, 84, 120), uemura=(30, 0, 6), honeshigure=(90, 18, 6), tsujikaze=(20, 60, 110), yakusoku=(70, 4, 0), nureba=(34, 14, 84), yamaoroshi=(104, 62, 14), mizukagami=(4, 62, 70), yonaki=(44, 58, 8))
 lin = lambda c: tuple((v/255)**2.2 for v in c); hot, deep = lin(HOT[blade]), lin(DEEP[blade])
-FILL = dict(yakusoku=(16, 4, 5, .22), mumei=(5, 4, 7, .04), shiranagashi=(214, 234, 255, .72), uemura=(20, 2, 5, .25), honeshigure=(16, 4, 5, .3), tsujikaze=(10, 26, 42, .3))[blade]
+FILL = dict(yakusoku=(16, 4, 5, .22), mumei=(5, 4, 7, .04), shiranagashi=(214, 234, 255, .72), uemura=(20, 2, 5, .25), honeshigure=(16, 4, 5, .3), tsujikaze=(10, 26, 42, .3), nureba=(14, 9, 28, .28), yamaoroshi=(26, 18, 8, .24), mizukagami=(8, 46, 48, .3), yonaki=(20, 14, 30, .22))[blade]
 def clip(who, n):
     d = f'{R}/rbx/src/shared/Motion/{who}/'; t = open(d+'init.luau').read(); N = re.findall(r'"(\w+)"', t.split('rest')[0]); rest = np.array([[float(x) for x in v.split(',')] for v in re.findall(r'\{(-?[\d.e-]+,-?[\d.e-]+,-?[\d.e-]+)\}', t)][:len(N)])
     s = open(d+n+'.luau').read(); m = int(re.search(r'n = (\d+)', s)[1]); a = np.frombuffer(base64.b64decode(re.search(r'data = "([^"]+)"', s)[1]), '<i2').reshape(m, -1, 7).astype(float); return N, rest, a[..., :3]/4000, a[..., 3:]/32767

@@ -27,6 +27,14 @@ local KIND: { [string]: any } = {
 	tsujikaze = { who = "kamaitachi", n = 3, idle = "run", wake = { "run", 0, 1 }, fill = { 10, 26, 42, 0.3 }, hit = 0.30, one = true, pass = 6.5, ring = true,
 		home = function(i, t) local a = -t * 3.4 + i * TAU / 3; return Vector3.new(math.cos(a) * 2.4, 0, math.sin(a) * 1.0 - 1.5) end, rise = Vector3.new(0, 0, 3),
 		at = { { "slash", 0.70, 1.6, 2.6, 0 } } },
+	nureba = { who = "karasu", n = 2, idle = "idle", wake = { "dive", 0.9, 1 }, fill = { 14, 9, 28, 0.28 }, smoke = 2.2, hit = 0.32, one = true, foot = { "run", "run", 0, 7, 6, 4, fly = true }, flock = true,
+		home = function(i, _) return Vector3.new(i == 1 and -1.7 or 1.7, 0, 0.1) end, rise = Vector3.new(0, 3, 1), at = { { "dive", 1.71, 1.9, 2.5, 0.6 } } },
+	yamaoroshi = { who = "tengu", n = 1, size = 0.82, idle = "fly", wake = { "fly", 0, 1 }, fill = { 26, 18, 8, 0.24 }, smoke = 5, hit = 0.40, -- 宙に立ち、扇で煽ぐ
+		home = function(_, t) return Vector3.new(-1.9, -1.05 + 0.10 * math.sin(t * 1.7), 0.1) end, air = true, rise = Vector3.new(0, 3.5, 1.5), at = { { "storm", 0.66, 1.4, 0.5, 0.3 }, { "storm", 1.21, 1.4, 0.5, 0.3 }, { "storm", 1.76, 1.4, 0.8, 0.5 } } },
+	mizukagami = { who = "kappa", n = 2, idle = "idle", wake = { "idle", 0, 1 }, fill = { 8, 46, 48, 0.30 }, smoke = 2.2, hit = 0.34, one = true, foot = { "run", "run", 0, 6.8, 6, 2.2 },
+		home = function(i, _) return Vector3.new(i == 1 and -1.45 or 1.45, 0, -0.35) end, rise = Vector3.new(0, -1.5, 0), at = { { "ram", 1.30, 2.0, 1.4, 0.5 } } },
+	yonaki = { who = "ushioni", n = 1, size = 0.60, idle = "idle", wake = { "roar", 0.4, 1.1 }, fill = { 20, 14, 30, 0.22 }, smoke = 5, hit = 0.38, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 },
+		home = function(_, _) return Vector3.new(-1.95, 0, 0.35) end, rise = Vector3.new(0, 0, 1.5), at = { { "gore", 0.81, 1.5, 1.0, 0.5 }, { "stab", 0.69, 1.4, 0.8, 0.5 }, { "pounce", 1.25, 1.9, 2.0, 0.9 } } },
 }
 local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 } } :: { [string]: any }
 local live: { [any]: any } = {}
@@ -40,6 +48,7 @@ local function shade(s: any, a: number)
 	for _, e in s.eyes do e.part.Transparency = 1 - a; e.trail.Enabled = a > 0.9 end
 end
 local function make(d: any, i: number, y: any, blade: string, size: number?): any
+	size = size or d.size
 	local p = Puppet.new(d.who, size)
 	if d.who == "hero" then p:wield(blade) end
 	local s = { p = p, def = d, i = i, parts = {}, smoke = {}, eyes = {}, act = nil, pos = nil :: Vector3?, yaw = 0 }
@@ -138,7 +147,7 @@ local function tread(s: any, want: Vector3, yaw: number, dt: number, mine: boole
 	if s.v > 0 or turn then
 		s.fast = s.v > f[3] + (s.fast and -0.35 or 0.35)
 		local n = s.fast and f[2] or f[1]
-		local pace = math.max(s.v, turn and 0.6 or 0) / Puppet.load(s.def.who, n).speed
+		local pace = math.max(s.v, turn and 0.6 or 0) / Puppet.load(s.def.who, n).speed / (s.def.size or 1)
 		if p.name == n then p.speed = pace else p:play(n, { speed = pace, fade = 0.2 }) end
 		if s.def.heavy then -- 重い足音
 			s.foot = (s.foot or 0) + s.v * dt
@@ -148,17 +157,17 @@ local function tread(s: any, want: Vector3, yaw: number, dt: number, mine: boole
 end
 -- 太刀の間は、動きに入っている踏み込みの分だけ進む。跳ぶ物は、宙にいる間に間合いを詰める
 local function stride(s: any, c: any, goal: Vector3)
-	local clip = Puppet.load(s.def.who, c.m[1])
+	local clip, big = Puppet.load(s.def.who, c.m[1]), M * (s.def.size or 1)
 	local x, z = Rules.root(clip, s.p.time)
 	if not c.x then
 		c.x, c.z = x, z
 		if s.def.foot.fly then
 			local ex, ez = Rules.root(clip, c.m[2])
 			c.path = math.max(0.05, z - ez)
-			c.more = flat(goal - s.pos) - CFrame.Angles(0, s.yaw, 0) * Vector3.new(ex - x, 0, ez - z) * M
+			c.more = flat(goal - s.pos) - CFrame.Angles(0, s.yaw, 0) * Vector3.new(ex - x, 0, ez - z) * big
 		end
 	end
-	s.pos += CFrame.Angles(0, s.yaw, 0) * Vector3.new(x - c.x, 0, z - c.z) * M
+	s.pos += CFrame.Angles(0, s.yaw, 0) * Vector3.new(x - c.x, 0, z - c.z) * big
 	if c.more and s.p.time <= c.m[2] then s.pos += c.more * (c.z - z) / c.path end
 	c.x, c.z = x, z
 end
@@ -172,7 +181,7 @@ function Spirit.strike(key: any, step: number, last: boolean, clip: string?, spe
 		if d.same then
 			if clip then s.act = { m = { clip, 0, speed or 1, 1.0, 0 }, t = -0.09 * s.i, hit = d.hit, go = false } end
 		else
-			local m = d.at[d.heavy and (last and 2 or (step - 1) % 2 == 0 and 1 or 3) or 1]
+			local m = d.at[d.heavy and (last and 2 or (step - 1) % 2 == 0 and 1 or 3) or #d.at > 1 and (last and 3 or (step - 1) % 2 + 1) or 1]
 			s.act = { m = m, t = d.one and last and -0.07 * (s.i - 1) or 0, hit = d.hit, go = false, wide = last }
 		end
 	end
@@ -202,6 +211,14 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 	local see = a.off and 1 - ease(a.off / OUT) or ease((a.t - 0.18) / 0.4)
 	if a.hide then see *= 1 - ease(math.min((1.5 - a.hide) / 0.2, a.hide / 0.4)) end -- 巨きな姿になっている間
 	local born = ease((a.t - 0.15) / 0.5)
+	if d.flock and on then -- 頭の上を、鴉が渡っていく
+		a.birds = (a.birds or 0) - dt
+		if a.birds <= 0 then
+			a.birds = 0.42
+			local w = a.t * 2.1
+			Fx.crows(cf.Position + Vector3.new(math.cos(w) * 2.2 * M, 2.1 * M, math.sin(w) * 2.2 * M), 1, Vector3.new(-math.sin(w), 0.05, math.cos(w)), 0.55)
+		end
+	end
 	for _, s in a.list do
 		local h = d.home(s.i, a.t)
 		local face = a.t < 0.75 -- 目覚めの間は、真後ろに立ち上がる
@@ -252,7 +269,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 		if not d.foot or face then s.yaw += wrap(yaw - s.yaw) * math.min(1, dt * 16) end
 		s.p:update(dt, CFrame.new(s.pos + Vector3.new(0, d.foot and not face and (up - h.Y) * M or 0, 0)) * CFrame.Angles(0, s.yaw, 0))
 		s.spot.CFrame = CFrame.new(s.p:at("Hips").Position)
-		s.low.CFrame = CFrame.new(s.pos + Vector3.new(0, 0.3, 0))
+		s.low.CFrame = CFrame.new(d.air and s.spot.Position - Vector3.new(0, 1.0 * M, 0) or s.pos + Vector3.new(0, 0.3, 0))
 		for i, e in s.eyes do
 			local q, h_ = d.eyes, s.p:at("Head")
 			local v = h_ * (Vector3.new(i == 1 and -q[1] or q[1], q[2], q[3]) * M)
@@ -268,7 +285,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 		if c and c.go and not c.arc and d.heavy and c.t > c.hit - 0.10 then -- 金棒が風を割る、墨の大きな弧
 			c.arc = true
 			local down = c.m[1] == "slam"
-			Fx.slash(CFrame.new(s.pos + Vector3.new(0, 1.35 * M, 0)) * CFrame.Angles(0, s.yaw, 0), down and 86 or c.m[1] == "sweep" and 6 or -8, down and 11 or 12, down and 4 or 3.4, y.hot, 0.34, c.m[1] ~= "sweep", y.ink, y.core)
+			Fx.slash(CFrame.new(s.pos + Vector3.new(0, 1.35 * M, 0)) * CFrame.Angles(0, s.yaw, 0), down and 86 or c.m[1] == "sweep" and 6 or -8, down and 11 or 12, down and 4 or 3.4, y.hot, 0.34, c.m[1] ~= "sweep", y.ink, y.core, y.tex)
 			local at, tilt = CFrame.new(s.pos + Vector3.new(0, 1.35 * M, 0)) * CFrame.Angles(0, s.yaw, 0), down and 80 or c.m[1] == "sweep" and 12 or -14
 			task.delay(0.05, function() Fx.slash(at, tilt, down and 13 or 14, 2.2, y.core, 0.26, c.m[1] ~= "sweep", y.deep, y.hot) end) -- 二重の弧：墨のあとを、火が追う
 			Fx.sound("swing_heavy", s.spot, 1, 0.66)
@@ -303,10 +320,12 @@ end
 local GIANT = {
 	yakusoku = { "slam", 1.36, 2.3, "Weapon", 2.25, 180 }, mumei = { "slash3", 0.58, 3.3, "Weapon", 0.6, 180 }, shiranagashi = { "attack", 0.65, 3.0, "HandR", 0, 180 },
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
+	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 },
 } :: { [string]: any }
 function Spirit.giant(blade: string, y: any): any
 	local g = GIANT[blade] or GIANT.mumei
 	local d = KIND[blade] or KIND.mumei
+	if g.who then d = { who = g.who, idle = "idle", wake = { "idle", 0, 1 }, fill = d.fill, smoke = 6 } end
 	local s = make(d, 1, y, blade, g[3])
 	local o = { alive = true, s = s, t = 0 }
 	s.lamp.Range = 34
@@ -353,6 +372,31 @@ function Spirit.giant(blade: string, y: any): any
 		end)
 	end
 	return o
+end
+-- 水の影：もう一人の自分が水から立ち、sec 秒後に q を突いて、水へ戻る
+function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string, hot: number, sec: number)
+	local v = flat(q - p)
+	if v.Magnitude < 0.5 then v = Vector3.new(0, 0, -1) end
+	local yaw = math.atan2(-v.X, -v.Z)
+	local far = math.max(0, v.Magnitude - 1.9 * M)
+	local s = make({ who = "hero", idle = "guard", wake = { clip, 0, 1 }, fill = { 70, 196, 184, 0.22 }, smoke = 1.6 }, 1, y, blade)
+	local speed = math.max(0.4, hot / sec)
+	s.p:play(clip, { from = 0, speed = speed, restart = true, fade = 0 })
+	Fx.splash(p, 0.9); Fx.hoop(p + Vector3.new(0, 0.3, 0), 0.6, 6, 0.5, 0.3, y.hot)
+	task.spawn(function()
+		local t, out = 0, false
+		while t < sec + 0.34 do
+			local dt = math.min(0.05, task.wait())
+			t += dt
+			local u = ease((t - sec * 0.35) / (sec * 0.6))
+			local at = p + v.Unit * far * u - Vector3.new(0, (1 - ease(t / 0.16)) * 0.7 * M, 0)
+			s.p:update(dt, CFrame.new(at) * CFrame.Angles(0, yaw, 0))
+			s.spot.CFrame, s.low.CFrame = CFrame.new(s.p:at("Hips").Position), CFrame.new(at + Vector3.new(0, 0.3, 0))
+			if t > sec and not out then out = true; s.gone = true; Fx.splash(at, 1.1); Fx.motes("water", at + Vector3.new(0, 3, 0), v.Unit, 1.4) end
+			shade(s, 0.9 * ease(t / 0.12) * (1 - ease((t - sec - 0.08) / 0.24)))
+		end
+		drop({ list = { s } })
+	end)
 end
 -- 巨きな姿の間、控えの妖怪は溶けている
 function Spirit.hide(key: any) if live[key] then live[key].hide = 1.5 end end

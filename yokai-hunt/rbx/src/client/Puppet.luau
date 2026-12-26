@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
 local Swords = require(Shared.Swords)
 local M = C.M
+local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
 Puppet.__index = Puppet
 
@@ -169,7 +170,15 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	end
 	self.root = root
 	self.model:PivotTo(root * self.pivot)
-	if self.arms then for _, q in self.arms do q[1].CFrame = root * X[q[2]] * q[3] end end
+	if self.arms then
+		for _, q in self.arms do q[1].CFrame = root * X[q[2]] * q[3] end
+		if self.hilt then -- 幅の広い刃は、鞘に納まっている間は隠す
+			local w, s = X[self.index.Weapon], X[self.index.Saya]
+			local tucked = (w.Position - s.Position).Magnitude < 0.10 * M and w.UpVector:Dot(s.UpVector) > 0.985
+			self.tucked = tucked
+			self.hilt.CFrame, self.edge.CFrame = tucked and self.hilt.CFrame or FAR, tucked and FAR or self.edge.CFrame
+		end
+	end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
 		local rested = up * it.cf
@@ -194,10 +203,13 @@ function Puppet.wield(self: any, id: string)
 	for _, p in self.model:GetDescendants() do if p:IsA("BasePart") and (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) then p.Transparency = id == "mumei" and 0 or 1 end end
 	if id == "mumei" then return end
 	self.arms = {}
-	for n, bone in { Blade = "Weapon", Sheath = "Saya" } do
+	self.hilt, self.tucked = nil, nil
+	for n, bone in { Blade = "Weapon", Sheath = "Saya", Hilt = "Weapon" } do
+		if not (Swords[id][n] and rack:FindFirstChild(id .. "_" .. n)) then continue end
 		local p, b = rack[id .. "_" .. n]:Clone(), Swords[id][n]
 		p.Parent = self.model
 		table.insert(self.arms, { p, self.index[bone], CFrame.new(Vector3.new(-b[1], b[3], b[2]) * M) })
+		if n == "Hilt" then self.hilt = p elseif n == "Blade" then self.edge = p end
 	end
 end
 -- 骨の関節の、いまの位置（世界）

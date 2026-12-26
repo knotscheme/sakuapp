@@ -446,6 +446,26 @@
    }
   },
   {
+   "name": "sw_mizukagami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102402643841153",
+    "NormalMap": "rbxassetid://110282451772396",
+    "RoughnessMap": "rbxassetid://120433340180214",
+    "MetalnessMap": "rbxassetid://130463050529178"
+   }
+  },
+  {
+   "name": "sw_nureba",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104540001889694",
+    "NormalMap": "rbxassetid://102583651242214",
+    "RoughnessMap": "rbxassetid://107022862459990",
+    "MetalnessMap": "rbxassetid://105757357150021"
+   }
+  },
+  {
    "name": "sw_shiranagashi",
    "className": "SurfaceAppearance",
    "properties": {
@@ -483,6 +503,26 @@
     "NormalMap": "rbxassetid://78653345559609",
     "RoughnessMap": "rbxassetid://80724825339741",
     "MetalnessMap": "rbxassetid://136924901239290"
+   }
+  },
+  {
+   "name": "sw_yamaoroshi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132496393048397",
+    "NormalMap": "rbxassetid://125898763459806",
+    "RoughnessMap": "rbxassetid://132013019664961",
+    "MetalnessMap": "rbxassetid://126465073694981"
+   }
+  },
+  {
+   "name": "sw_yonaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77774913710019",
+    "NormalMap": "rbxassetid://138433551563461",
+    "RoughnessMap": "rbxassetid://125627046590639",
+    "MetalnessMap": "rbxassetid://104033579444079"
    }
   },
   {

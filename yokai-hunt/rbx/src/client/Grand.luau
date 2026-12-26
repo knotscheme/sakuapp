@@ -84,7 +84,7 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 	end,
 	uemura = function(q, low, f) -- 上と下から、顎が閉じる
 		local cf = CFrame.lookAt(q.mid, q.mid + f)
-		Fx.slash(cf + Vector3.new(0, 3.4, 0), 4, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core); Fx.slash(cf - Vector3.new(0, 2.2, 0), 184, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core)
+		Fx.slash(cf + Vector3.new(0, 3.4, 0), 4, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core, q.y.tex); Fx.slash(cf - Vector3.new(0, 2.2, 0), 184, 17, 6, q.y.hot, 0.55, false, q.y.ink, q.y.core, q.y.tex)
 		around(9, 6.5, function(d, i) task.delay(0.02 * i, function() Fx.motes("soot", low + d, Vector3.yAxis, 2.2); Fx.geyser(low + d, 0.6, q.y.hot, q.y.ink) end) end)
 	end,
 	honeshigure = function(q, low, _) -- 骨の柱と、土砂降り
@@ -101,7 +101,7 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for i = 0, 6 do task.delay(i * 0.05, function()
 			if q.off then return end
 			local p = low + Vector3.new(0, 0.8 + i * 1.9, 0)
-			Fx.slash(CFrame.lookAt(p, p + workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)), i % 2 == 0 and 9 or -9, 8 + i * 1.5, 2.2, i % 2 == 0 and q.y.hot or q.y.color, 0.42, i % 2 == 0, q.y.ink, q.y.core)
+			Fx.slash(CFrame.lookAt(p, p + workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)), i % 2 == 0 and 9 or -9, 8 + i * 1.5, 2.2, i % 2 == 0 and q.y.hot or q.y.color, 0.42, i % 2 == 0, q.y.ink, q.y.core, q.y.tex)
 			Fx.leaves(p, Vector3.yAxis * 2, 22); Fx.motes("wind", p, Vector3.yAxis, 2)
 		end) end
 	end,
@@ -112,6 +112,38 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		end
 		around(8, 6, function(d, i) task.delay(0.24 + i * 0.02, function() if not q.off then Fx.geyser(low + d, 1, q.y.hot, q.y.deep) end end) end)
 		Fx.rocks(low, 12, 1.3)
+	end,
+	nureba = function(q, low, _) -- 百羽の鴉が、天へ噴き上がる
+		for i = 0, 5 do task.delay(i * 0.05, function()
+			if q.off then return end
+			local p = low + Vector3.new(0, 1.5 + i * 2.0, 0)
+			Fx.crows(p, 7, Vector3.yAxis, 1.1); Fx.motes("feather", p, Vector3.yAxis, 4)
+			Fx.slash(CFrame.new(p), i * 33 - 80, 13 - i, 3.4, i % 2 == 0 and q.y.hot or q.y.color, 0.42, i % 2 == 0, q.y.ink, q.y.core, q.y.tex)
+		end) end
+		around(10, 5, function(d, i) task.delay(i * 0.02, function() if not q.off then Fx.streak(low + d, low + d * 2.6 + Vector3.new(0, 26, 0), 0.8, i % 2 == 0 and q.y.hot or q.y.core, 0.4) end end) end)
+	end,
+	yamaoroshi = function(q, low, f) -- 山が崩れ、土石と風が押し寄せる
+		Fx.twister(low, 3.4 * M, 7 * M, q.y.color, 0.7); Fx.rocks(low, 18, 1.5)
+		for i = 0, 3 do task.delay(i * 0.08, function() if not q.off then Fx.hoop(low + Vector3.new(0, 0.5 + i, 0), 2, 30 - i * 4, 0.7, 1.6 - i * 0.3, i % 2 == 0 and q.y.color or q.y.hot); Fx.dust(low, 3) end end) end
+		for i = -3, 3 do local d = CFrame.Angles(0, i * 0.42, 0):VectorToWorldSpace(f); Fx.gust(low + Vector3.new(0, 3, 0), d, 11 * M, 84); if i % 2 == 0 then Fx.fissure(low, d, 9 * M, 46 * M) end end
+		for i = 1, 16 do task.delay(0.10 + i * 0.03, function() -- 空から降る岩
+			if q.off then return end
+			local d = Vector3.new(math.random(-16, 16), 0, math.random(-16, 16))
+			Fx.streak(low + d + Vector3.new(math.random(-6, 6), 30, 0), low + d, 1.1, q.y.ink, 0.22, true); Fx.dust(low + d, 1); Fx.rocks(low + d, 1, 1.1)
+			if i % 4 == 0 then Fx.sound("slam", low + d, 0.5, 0.9 + i * 0.01) end
+		end) end
+	end,
+	mizukagami = function(q, low, _) -- 水柱が立ち、鏡になった水面が割れて、雨になる
+		for i = 0, 3 do Fx.hoop(low + Vector3.new(0, 0.3, 0), 1 + i, 32 - i * 6, 0.9 - i * 0.1, 0.9 - i * 0.18, i % 2 == 0 and q.y.hot or q.y.core) end
+		Fx.streak(low, low + Vector3.new(0, 46, 0), 8, q.y.hot, 0.5); Fx.streak(low, low + Vector3.new(0, 46, 0), 3.4, q.y.core, 0.42)
+		Fx.splash(low, 3); Fx.sound("splash", low, 1, 0.6)
+		around(12, 8, function(d, i) task.delay(i * 0.018, function() if not q.off then Fx.splash(low + d, 1.5); Fx.streak(low + d * 0.3 + Vector3.new(0, 0.3, 0), low + d * 3 + Vector3.new(0, 0.3, 0), 0.5, q.y.core, 0.34) end end) end)
+		for i = 1, 30 do task.delay(0.35 + i * 0.03, function() if not q.off then local d = Vector3.new(math.random(-18, 18), 0, math.random(-18, 18)); Fx.streak(low + d + Vector3.new(0, 22, 0), low + d, 0.22, q.y.color, 0.2); if i % 3 == 0 then Fx.hoop(low + d + Vector3.new(0, 0.2, 0), 0.2, 2.4, 0.5, 0.14, q.y.core) end end end) end
+	end,
+	yonaki = function(q, low, _) -- 巣が張り、八つの脚が一度に閉じる
+		Fx.web(low, 26, q.y.hot, 0.9); Fx.sound("suzu", nil, 0.9, 0.5)
+		around(8, 17, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.leg(q.mid + Vector3.new(0, 17, 0), low + d, 2.2, q.y.hot, q.y.ink, 0.62) end end) end)
+		task.delay(0.2, function() if q.off then return end; around(8, 7, function(d) Fx.geyser(low + d, 0.9, q.y.hot, q.y.deep) end); Fx.motes("venom", q.mid, Vector3.yAxis, 6); Fx.venom(low, 10, 1.2) end)
 	end,
 }
 function Grand.boom(q: any, low: Vector3, f: Vector3)

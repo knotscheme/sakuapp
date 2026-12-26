@@ -24,8 +24,12 @@ F.swords = {
 	honeshigure = { name = "骨時雨", from = "唐傘", atk = 104, post = 140, gain = 90, speed = 94, len = 0.70, main = "hone", line = "降りやまない、骨の雨。", trait = "溜めなくても、敵の守りを割る", cost = { hone = 6, abura = 2, tama = 4 } },
 	tsujikaze = { name = "辻風", from = "鎌鼬", atk = 112, post = 90, gain = 120, speed = 110, len = 0.68, main = "ke", line = "三番目の風が、薬を忘れた。", trait = "三太刀目のあと、遅れて風が斬る", cost = { ke = 4, kama = 2, tama = 6 } },
 	yakusoku = { name = "約束", from = "赤鬼", atk = 128, post = 130, gain = 100, speed = 88, len = 0.80, main = "byo", line = "帰ると言った、その重さ。", trait = "溜め切ると、地割れが前へ走る", cost = { tsuno = 3, byo = 8, nuno = 4, tama = 10 } },
+	nureba = { name = "濡羽", from = "烏天狗", atk = 96, post = 80, gain = 115, speed = 118, len = 0.78, main = "kuroba", line = "一太刀ごとに、羽が一枚ずつ濡れる。", trait = "同じ相手を斬り続けるほど、傷が深くなる", cost = { kuroba = 8, kuchi = 3, tama = 6 } },
+	yamaoroshi = { name = "山颪", from = "大天狗", atk = 122, post = 150, gain = 90, speed = 86, len = 0.80, main = "hane", line = "山から下りる風に、道をあけよ。", trait = "見切ると、突風がまわりの敵を吹き飛ばす", cost = { hane = 6, hashi = 2, kane = 4, tama = 10 } },
+	mizukagami = { name = "水鏡", from = "河童と大蝦蟇", atk = 110, post = 95, gain = 125, speed = 106, len = 0.76, main = "sara", line = "覗いた顔が、先に斬る。", trait = "攻撃をかわすと、水の影が斬り返す", cost = { sara = 5, kora = 3, shiro = 2, tama = 8 } },
+	yonaki = { name = "夜泣き", from = "牛鬼", atk = 118, post = 110, gain = 100, speed = 102, len = 0.74, main = "kagi", line = "泣きやまぬ夜が、八つの脚で来る。", trait = "毒が回り、八太刀目で弾ける", cost = { kagi = 8, ore = 2, tama = 12 } },
 } :: { [string]: any }
-F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku" }
+F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" }
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },
