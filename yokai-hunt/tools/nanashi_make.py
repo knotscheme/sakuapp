@@ -120,7 +120,7 @@ def tile(k, mt, w, h, p):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx/w, yy/h; f = lambda c: np.ones((h, w, 1))*A(c, float)
     if mt in ('inner', 'hem', 'darkhem'): return f(BASE[mt])*(1+.05*weave(h, w)+.06*noise(h, w, 6))[..., None], .92, 0, None
     if mt == 'black': return f((56, 76, 94))*(1+.25*np.sin(u*2*np.pi)+.15*np.sin(v*40+u*6)+.08*noise(h, w, 1))[..., None], .85, 0, None
-    if mt == 'hair': q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.5; hi = np.exp(-((v-.30)/.13)**2)*.7+np.exp(-((v-.70)/.10)**2)*.3; g = np.clip((27+12*q+hi*(17+13*np.clip(q, -.5, 2)))*(1-.35*np.clip(v-.75, 0, 1)*2), 9, 110); return np.stack([g*.98, g*.98, g*1.0], -1), .52, 0, q*.5
+    if mt == 'hair': q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.6; tone = np.array([.72, 1.0, 1.35, .9])[np.minimum((u*4).astype(int), 3)]; hi = np.exp(-((v-.30)/.13)**2)*.7+np.exp(-((v-.70)/.10)**2)*.3; g = np.clip((27+15*q+hi*(22+20*np.clip(q, -.5, 2)))*tone*(1-.35*np.clip(v-.75, 0, 1)*2), 7, 125); return np.stack([g*.98, g*.98, g*1.0], -1), .52, 0, q*.5
     if mt == 'rope': g = np.abs(np.cos(3*u*np.pi)); fib = noise(h, w, .8, 7); return f((62, 88, 108))*(.36+.74*g**.7+.09*fib)[..., None], .8, 0, fib*.35+g
     if p['name'].startswith('himo_t'): return f((40, 50, 60))*(1+.2*noise(h, w, .8, 3))[..., None], .9, 0, None
     if mt == 'cord': fib = np.sin((u*2+v*9)*2*np.pi)*.5+.4*noise(h, w, .8, 3); return f((47, 62, 76))*(1+.22*fib)[..., None], .85, 0, fib*.5
@@ -136,7 +136,7 @@ def skin(p):
     ch = np.exp(-((Z-785)/14)**2)*(Y < -30); c *= 1-A([.02, .07, .12])*ch[:, None]      # 剃り跡
     # 生え際：毛の根元の濃淡が、肌へ向かって消えていく
     hd = M.hair_depth(pos); st = .5+.5*np.sin(Y*2.3+X*2.9+3*np.sin(Z*.21)); st2 = .5+.5*np.sin(X*5.1-Y*4.3+Z*.35); k = np.clip((hd+.05+.05*st)/.13, 0, 1)**1.2*(.80+.20*st2)*(Z > 770)
-    sb_ = np.clip((Y+54)/8, 0, 1)*np.clip((-23-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2))
+    sb_ = np.clip((Y+54)/8, 0, 1)*np.clip((-23-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2)); k = np.maximum(k, np.clip((Z-840)/5, 0, 1)*np.clip((Y+50)/8, 0, 1)*((X < 40.5) | (Z > 846))*(X > 18))
     c = c*(1-.88*k[:, None])+A([31, 32, 34.])*.88*k[:, None]; return on, pos, nor, c
 def tabi_col(pos, col, du):
     d_ = pos-M.FO; q_ = d_ @ M.FD; t_ = d_ @ M.FT; pt = sum(np.sin(pos @ A(k_)+f_) for k_, f_ in (((.11, .07, .05), 0), ((-.06, .13, .09), 2), ((.21, -.17, .12), 4), ((.35, .28, -.3), 1)))/4; mud = np.clip(du*.38+.28*np.clip((q_-95)/40, 0, 1)+.30*pt, 0, .8); col = col*(1+.16*pt)[:, None]; col += (A([58, 74, 88])-col)*mud[:, None]
