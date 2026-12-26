@@ -83,7 +83,7 @@ for _, k in { "sweep", "backhand", "slam", "stomp" } do
 	for _, d in { 1.8, 2.5, 3.5, 5, 6.5, 8, 10, 12 } do local q = ""; for _, a in { 0, 45, -45, 90, -90, 180 } do q ..= hits(k, d, math.rad(a)) and "●" or "・" end; table.insert(s, d .. "m " .. q) end
 	print(k, "(正面,左45,右45,左90,右90,背後)", table.concat(s, "  "))
 end
-ok(hits("sweep", 6.5, 0) and hits("sweep", 6.5, math.rad(45)) and hits("backhand", 5, 0) and hits("slam", 2, 0) and hits("slam", 7, 0), "金棒が届く所に当たる")
+ok(hits("sweep", 6.5, 0) and hits("sweep", 6.5, math.rad(45)) and hits("backhand", 5, 0) and hits("slam", 5, 0) and hits("slam", 8, 0) and hits("stomp", 2, 0), "金棒が届く所に当たる")
 ok(not hits("sweep", 1.9, 0), "懐に入れば横振りは避けられる（その分、踏み鳴らしが来る）")
 ok(not hits("slam", 4, math.pi) and not hits("sweep", 11, 0) and not hits("stomp", 9.5, 0), "安全な所がある")
 -- 向き直しても、位置と向きが飛ばないか（Main.server の attack と同じ計算）

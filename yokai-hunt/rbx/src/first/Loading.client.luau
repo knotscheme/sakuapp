@@ -89,20 +89,32 @@ arrive({ title }, function()
 	end
 end)
 local shown = 0
-while not gui:GetAttribute("Done") do
+local function step()
 	local dt = Run.RenderStepped:Wait()
 	local t = os.clock() - start
 	local want = gui:GetAttribute("V") :: number? or math.min(0.15, t * 0.05)
 	shown += (want - shown) * math.min(1, dt * 4)
 	clip.Size = UDim2.fromScale(shown, 1)
 	fill.Size = UDim2.new(0, barF.AbsoluteSize.X, 1, 0)
-	local s = gui.AbsoluteSize
+	-- 絵は 16:9 のまま、画面の端の端まで覆う（横に長い電話でも、左右に切れ目を出さない）
+	local s, cam = gui.AbsoluteSize, workspace.CurrentCamera
+	if cam then s = Vector2.new(math.max(s.X, cam.ViewportSize.X), math.max(s.Y, cam.ViewportSize.Y)) end
 	local w = math.max(s.X, s.Y * 16 / 9) * (1.04 + 0.16 * (1 - math.exp(-t / 22))) -- ゆっくり奥へ
 	if s.X > 0 then view.Size = UDim2.fromOffset(w, w * 9 / 16) end
 	fogs[1].Position = UDim2.fromScale(-(t * 0.022) % 1.5 - 1.5, 0.56)
 	fogs[2].Position = UDim2.fromScale(-(t * 0.05) % 2.2 - 2.2, 0.82)
-	local e = gui:GetAttribute("Err") :: string? or t > 25 and "回線が混み合っています。もう少しお待ちください" or nil
+	local e = gui:GetAttribute("Err") :: string? or t > 25 and not gui:GetAttribute("Done") and "回線が混み合っています。もう少しお待ちください" or nil
 	if e and state.Text ~= e then state.Text, state.TextTransparency, tip.Visible = e, 0, false end
+end
+while not gui:GetAttribute("Done") do step() end
+gui:SetAttribute("Err", nil)
+if gui:GetAttribute("Front") then -- スタート画面：景色と題字を残して、待つ
+	fading = true
+	state.Visible = false
+	for _, o in { tip, credit, base, fill } do show(o, 1, 0.5) end
+	if art.ImageTransparency > 0.5 then show(art, 0, 1.2) end
+	for _, o in inks do if o.ImageTransparency > 0.5 then show(o, 0, 1.0) end end
+	while not gui:GetAttribute("Go") do step() end
 end
 fading = true
 clip.Size = UDim2.fromScale(1, 1)

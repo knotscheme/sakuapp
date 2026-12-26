@@ -23,9 +23,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Trial.stage = function() return CFrame.new(at(4.5, -52, 0)) end -- 竹が、回り込む視点を横切らない空き地
 	Gear.tab(true, 50)
 	local Option, Talk = require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
+	local After, Title = require(script.Parent:WaitForChild("After")) :: any, require(script.Parent:WaitForChild("Title")) :: any
+	local teach: any, smith = nil, false
+	local began = false -- スタート画面と始まりの映像を終えて、里を歩けるようになったか
 	local Meet, Trade = require(script.Parent:WaitForChild("Meet")) :: any, require(script.Parent:WaitForChild("Trade")) :: any
 	Option.tab(true, 90)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
+	local Way = require(script.Parent:WaitForChild("Way")) :: any
+	local walls = {}
+	for _, b in V.solid :: any do table.insert(walls, { b[1], b[2], b[6] / 2, b[3], 0, b[4], b[5], b[6], "" }) end
+	Way.use(V, walls, function() return 0 end)
 	Hud.zoom = Zoom.add
 	local function root(): (BasePart?, Humanoid?)
 		local c = me.Character
@@ -145,6 +152,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if talking == n and Hud.next() then return end
 		if n == "rokurota" and not f.chat then -- いつでも、すぐ鍛冶場を開ける。話は、選んだ時だけ
 			Fx.sound("anvil", nil, 0.35)
+			smith = true
 			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return
 		end
@@ -159,7 +167,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 
 	---------------------------------------------------------------- 門
-	local function send(what: string, ch: string?) Act:FireServer("gate", what, ch) end
+	local function send(what: string, ch: string?) if what ~= "list" and me:GetAttribute("Start") ~= 2 then Act:FireServer("option", "start", "2") end; Act:FireServer("gate", what, ch) end -- 手ほどきは、門から出たら終わり
 	local function go(n: number)
 		Hud.menu(Stage.name[n][1], Stage.name[n][2], { { "一人で行く", function() send("solo", Stage.ids[n]) end }, { "部屋を作って、仲間を待つ", function() send("make", Stage.ids[n]) end }, { "やめる", function() end } })
 	end
@@ -233,6 +241,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 入力
 	local USE = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.F] = true, [Enum.KeyCode.DPadDown] = true, [Enum.KeyCode.ButtonX] = true, [Enum.KeyCode.ButtonA] = true } :: { [any]: boolean }
 	UIS.InputBegan:Connect(function(i, used)
+		if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
+		if not began then return end
 		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then Trial.key(i.KeyCode) end return end
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
@@ -275,13 +285,32 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local tone, air = Lighting:WaitForChild("Color") :: ColorCorrectionEffect, Lighting:WaitForChild("Atmosphere", 60) :: Atmosphere
 	tone.TintColor, tone.Saturation = Color3.fromRGB(255, 246, 236), -0.1
+	-- 初めての人への手ほどき：歩く → 見回す → 燈と話す → 鍛冶場を見る → 門へ。先に進んでしまえば、その分は飛ばす
+	local lesson, walked, looked, yaw0 = 1, 0, 0, yaw
+	local TEACH = {
+		{ "手ほどき　1 / 5", Hud.touch and "左の指で、歩いてみる" or "W A S D で、歩いてみる" },
+		{ "手ほどき　2 / 5", Hud.touch and "右側をなぞって、あたりを見回す" or "マウスで、あたりを見回す" },
+		{ "手ほどき　3 / 5", "門のそばの、燈と話す" },
+		{ "手ほどき　4 / 5", "六郎太の鍛冶場を、のぞく" },
+		{ "手ほどき　5 / 5", "門から、霧竹の森へ出る" },
+	}
+	function teach(r: BasePart, dt: number): boolean
+		if won or far() > 0 or (me:GetAttribute("Start") or 0) > 1 then lesson = 6 return false end
+		if lesson == 1 then walked += (r.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude * dt / M; if walked > 3 then lesson = 2 end
+		elseif lesson == 2 then looked += math.abs(yaw - yaw0); if looked > 0.9 then lesson = 3 end end
+		yaw0 = yaw
+		if lesson < 4 and folk.tomori.n > 0 then lesson = 4 end
+		if lesson < 5 and (folk.rokurota.n > 0 or smith) then lesson = 5 end
+		Hud.guide(TEACH[lesson][1], TEACH[lesson][2])
+		return true
+	end
 	Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		dt = math.min(dt, 0.1)
 		local r, h = root()
 		-- 自分：里の道の内側だけを歩く
 		if r and h then
 			local dir = h.MoveDirection
-			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going")
+			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on
 			h.AutoRotate = false
 			h.WalkSpeed = busy and 0 or (sprint or Hud.touch) and C.player.run * M or C.player.walk * 1.6 * M
 			local face = dir.Magnitude > 0.1 and not busy and Rules.yawTo(dir.X, dir.Z) or talking and Rules.yawTo(folk[talking].pos.X - r.Position.X, folk[talking].pos.Z - r.Position.Z) or nil
@@ -355,7 +384,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local mate = not best and Trade.near(r)
 		if mate then best = { 0, 0, "取引を申し込む", function() Trade.ask(mate) end, 1, nil, "取引" } end
 		spotted = best
-		local busy = Hud.choosing() or me:GetAttribute("Going")
+		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and "話す" or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
@@ -365,8 +394,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if busy then Hud.guide(nil)
 		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. C.village.party, "支度ができたら、門へ戻る")
 		elseif #l > 0 then Hud.guide("狩りの門", "仲間が、部屋で待っている")
-		elseif far() == 0 and folk.tomori.n == 0 then Hud.guide("灯ノ里", "門のそばの、燈と話す")
+		elseif teach(r, dt) then
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
+		local ask = mine == nil and (lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and V.gate) or nil -- 初めは燈へ、あとは門へ
+		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.reading() and not won)
 		-- 視点
 		yaw -= stick.X * dt * 2.6 * Option.turn()
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
@@ -390,9 +421,29 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		end
 		if air then air.Density += (0.44 - air.Density) * math.min(1, dt) end
 	end)
-	Hud.veil(1, 1.8)
-	if not won then Fx.wail(0.75) end -- 初めて霧を抜ける、その一声
-	task.delay(0.6, function() Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end)
+	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
+	After.hide = function()
+		local o = { folk.tomori.p.model }
+		for _, a in actors do table.insert(o, a.p.model) end
+		return o
+	end
+	local function arrive()
+		began = true
+		task.delay(0.6, function() Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end)
+	end
+	if Title.want then
+		Hud.veil(1, 0)
+		Title.show(function()
+			local t = 0
+			while not me:GetAttribute("Loaded") and t < 4 do t += task.wait(0.1) end
+			if (me:GetAttribute("Start") or 0) > 0 then arrive() return end
+			After.play(function() Act:FireServer("option", "start", "1"); arrive() end, After.START)
+		end)
+	else
+		Hud.veil(1, 1.8)
+		if not won then Fx.wail(0.75) end
+		arrive()
+	end
 	while true do -- 動けるようになるまで知らせる
 		local r = root()
 		if r and not r.Anchored then break end

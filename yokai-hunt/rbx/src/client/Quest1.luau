@@ -230,7 +230,7 @@ return function(X: any): any
 		local n = 0
 		for i, f in flags do
 			local k = TAG[State:GetAttribute("Mark" .. i) or "none"] or TAG.none
-			if st.seen and st.seen[i] then n += 1; f.set(on and k[1] or nil, k[2]) else f.set(on and "調べる" or nil) end
+			if st.seen and st.seen[i] then n += 1; f.set(on and k[1] or nil, k[2]); f.skip = not (st.hint and State:GetAttribute("Mark" .. i) == "low") else f.skip = false; f.set(on and "調べる" or nil) end
 		end
 		if not on then return end
 		local head = "迷い竹　" .. (State:GetAttribute("Fork") or 1) .. " / 3"

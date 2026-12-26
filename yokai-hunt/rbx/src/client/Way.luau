@@ -29,7 +29,7 @@ end
 
 ---------------------------------------------------------------- 道のり
 local free: { [number]: boolean } = {}
-local path: any, solid: { any }, hgt: (number) -> number = nil, {}, function() return 0 end
+local path: any, solid: { any }, hgt: (number) -> number = nil, {}, function(_: number): number return 0 end
 local field: { [number]: number }, fkey, run = {}, "", 0
 local function id(i: number, j: number): number return (i + 1000) * 4000 + j + 2000 end
 function Way.use(p: any, s: { any }?, h: (number) -> number) path, solid, hgt, free, fkey = p, s or {}, h, {}, "" end
@@ -156,5 +156,29 @@ function Way.step(dt: number, x: number, y: number, goal: { number }?, key: stri
 		q.lit.ImageTransparency = 1 - q.a * w * 0.95
 		q.dark.ImageTransparency = 1 - q.a * 0.55
 	end
+end
+---------------------------------------------------------------- 狩り場の行き先
+-- 目印が出ていれば、いちばん近い物へ。無ければ、段階ごとに決めた場所へ
+local GOAL: { any } = {
+	{ start = { 0, -130 }, trace = { 0, -126 }, yard = { 0, -62 }, rain = { 0, -62 }, hut = { -30, -62 }, out = { 0, -62 }, wind = { 12, -40 }, name = { 12, -41 }, last = { 0, -20 } },
+	{ start = { 0, -112 }, chant = { 0, -44 }, last = { 0, 0 } },
+	{ start = { 0, -120 }, boat = { 0, -92 }, mud = { 0, -54 }, wheel = "wheel1", smithy = "anvil", low = "wheel2", last = "well" },
+}
+function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean)
+	local x, y = -r.Position.X / M, r.Position.Z / M
+	local goal, best, key = nil :: any, 1e9, step
+	for _, f in flags do
+		if f.on and not f.skip then
+			local fx, fy = -f.part.Position.X / M, f.part.Position.Z / M
+			local d = (fx - x) ^ 2 + (fy - y) ^ 2
+			if d < best then goal, best, key = { fx, fy }, d, step .. "f" end
+		end
+	end
+	if not goal then
+		goal = GOAL[Stage.n] and GOAL[Stage.n][step]
+		if typeof(goal) == "string" then goal = Stage.data.pt[goal] end
+		if not goal and step == "name" and Stage.P.name then goal = Stage.P.name end
+	end
+	Way.step(dt, x, y, goal, key, on)
 end
 return Way

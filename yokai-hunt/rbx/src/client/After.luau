@@ -188,6 +188,73 @@ end, open = function(c: any)
 	c.at(23.9, function() c.leave("sayo") end)
 end }
 
+-- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
+After.START = 20
+S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
+	local p, l
+	if t < 6.8 then p, l = view(0, { 1.3, 27.9, 1.15 }, { 0, 32.0, 0.85 }, { 0.6, 29.6, 1.0 }, t / 6.8); return p, l, 42 end
+	if t < 12.2 then local u = (t - 6.8) / 5.4; p, l = view(0, { -1.8, -13, 4.6 }, { 0.4, 12, 1.6 }, { -1.4, -8.5, 3.6 }, u); return p, l, 50 end
+	if t < 19.0 then local u = (t - 12.2) / 6.8; p, l = view(0, { 0.9, -17.6, 1.5 }, { 0, -31, 1.9 }, { 0.5, -19.4, 1.55 }, u); return p, l, 40 end
+	if t < 25.2 then local u = (t - 19.0) / 6.2; p, l = view(0, { 1.1, 23.6, 0.55 }, { 0.0, 28.4, 0.85 }, { 0.7, 24.9, 0.7 }, u); return p, l, 40 end
+	if t < 31.9 then p, l = view(0, { 0.95, 29.35, 1.35 }, { -0.65, 26.25, 1.42 }, { 0.75, 29.1, 1.36 }, (t - 25.2) / 6.7); return p, l, 36 end
+	if t < 37.4 then p, l = view(0, { -1.75, 26.9, 1.3 }, { -0.75, 26.3, 1.40 }, { -1.65, 27.0, 1.32 }, (t - 31.9) / 5.5); return p, l, 40 end
+	local u = (t - 37.4) / 7.6
+	p, l = view(0, { -0.9, 30.6, 1.6 }, { 0, 10, 1.5 }, { -0.9, 31.4, 1.95 }, u)
+	return p, l, 44
+end, open = function(c: any)
+	local o = at(0, 0, 31.75, 0.66)
+	-- 祠の要石：注連縄を掛けた、四角い石
+	c.stone = {}
+	local function block(size: Vector3, off: Vector3, color: Color3, m: any, rot: CFrame?)
+		local p = Fx.spot(o)
+		p.Shape, p.Size, p.Color, p.Material, p.Transparency = Enum.PartType.Block, size * M, color, m, 0
+		p.CFrame = CFrame.new(o + off * M) * (rot or CFrame.identity)
+		table.insert(c.stone, p)
+	end
+	block(Vector3.new(0.46, 0.62, 0.34), Vector3.new(0, 0.05, 0), Color3.fromRGB(92, 96, 94), Enum.Material.Slate)
+	block(Vector3.new(0.40, 0.10, 0.28), Vector3.new(0, 0.40, 0), Color3.fromRGB(84, 88, 86), Enum.Material.Slate)
+	block(Vector3.new(0.50, 0.055, 0.38), Vector3.new(0, 0.16, 0), Color3.fromRGB(186, 168, 124), Enum.Material.Fabric)
+	for i = -1, 1, 2 do block(Vector3.new(0.07, 0.17, 0.006), Vector3.new(i * 0.12, 0.05, -0.196), Color3.fromRGB(226, 222, 208), Enum.Material.Fabric) end
+	c.at(1.0, function() c.say("kata1") end)
+	c.at(3.2, function() Fx.sound("kin", nil, 0.5, 0.5) end)
+	c.at(4.7, function()
+		Fx.sound("slam", nil, 0.8, 0.7); Fx.sound("bell", nil, 0.6, 0.4)
+		for _, p in c.stone do p.Transparency = 1 end
+		Fx.rocks(o, 9, 0.35)
+		Fx.motes("ash", o, Vector3.yAxis, 3)
+		c.jolt = c.t
+	end)
+	c.at(7.0, function() c.say("kata2") end)
+	c.at(7.0, function() -- 霧が、通りを呑む
+		for i = 0, 5 do
+			local p = Fx.spot(at(0, i % 2 * 5 - 2.5, 26 - i * 6, 0.8), 14)
+			local e = Instance.new("ParticleEmitter")
+			e.Texture, e.Rate, e.Lifetime, e.Speed, e.EmissionDirection = "rbxasset://textures/particles/smoke_main.dds", 1.6, NumberRange.new(4, 6), NumberRange.new(5, 8), Enum.NormalId.Front
+			e.Size, e.Transparency = NumberSequence.new(9, 24), NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.55), NumberSequenceKeypoint.new(1, 1) })
+			e.Color, e.LightInfluence, e.RotSpeed, e.Rotation = ColorSequence.new(Color3.fromRGB(150, 160, 162)), 0.5, NumberRange.new(-8, 8), NumberRange.new(0, 360)
+			e.Parent = p
+			task.delay(5, function() e.Enabled = false end)
+		end
+		Fx.wail(0.5, true)
+	end)
+	c.man = shade(CFrame.lookAt(at(0, 0.3, -31.5, 0), at(0, 0, -20, 0)))
+	c.at(12.8, function() c.say("kata3") end)
+	c.at(18.2, function() c.gone = true; Fx.papers(c.man.cf.Position + Vector3.new(0, 3, 0), 4) end)
+	c.at(18.6, function() c.cast("hero", 0.1, 28.5, 0, 20); local a = c.folk.hero; if a then a.p:play("down", { fade = 0, from = 2.4 }) end end)
+	for i = 0, 4 do c.at(19.6 + i * 0.62, function() Fx.sound("step", nil, 0.14 + i * 0.05, 0.9) end) end -- 近づく足音
+	c.at(22.0, function() c.cast("tomori", -0.65, 26.2, 0.1, 28.5) end)
+	c.at(22.6, function() c.say("tomori5") end)
+	c.at(25.4, function() c.pose("tomori", "talk"); c.say("tomori6") end)
+	c.at(28.6, function() c.say("nanashi11") end)
+	c.at(32.0, function() c.turn("tomori", -3.4, 25.4, "idle"); c.say("tomori7") end) -- 目をそらす
+	c.at(33.9, function() c.turn("tomori", 0.1, 28.5, "talk"); c.say("tomori8") end)
+	c.at(37.3, function() c.pose("hero", "idle"); local t_ = c.folk.tomori; if t_ then t_.cf = CFrame.lookAt(at(0, -1.7, 24.2, 0), at(0, -1.2, 10, 0)); t_.p:play("idle") end end)
+	c.at(38.4, function() c.say("kata4") end)
+end, frame = function(c: any, dt: number)
+	c.man.fade(c.gone and 1 or 1 - 0.95 * math.clamp((c.t - 13.4) / 3.0, 0, 1))
+	c.man.step(dt)
+end, shut = function(c: any) for _, p in c.stone do p:Destroy() end end }
+
 local function finish(c: any)
 	if cur ~= c then return end
 	cur = nil

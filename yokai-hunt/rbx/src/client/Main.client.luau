@@ -38,12 +38,15 @@ Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
 local Movie, Book, After = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book")), require(script.Parent:WaitForChild("After")) :: any
+local Way = require(script.Parent:WaitForChild("Way")) :: any
 local Gear, Name, Option, Talk = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name")), require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
 local Result = require(script.Parent:WaitForChild("Result")) :: any
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
+Hud.lost = Way.ask
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
+Way.use(Stage.path, Stage.data and Stage.data.solid or {}, Stage.h)
 local cam = workspace.CurrentCamera
 local now = function() return workspace:GetServerTimeNow() end
 local ground = function(r: BasePart): CFrame return r.CFrame * CFrame.new(0, -2.8, 0) end
@@ -662,6 +665,7 @@ local function onPhase()
 	lastPhase = p
 	if p == "path" then
 		judged = {}
+		Result.first = not table.find(string.split(me:GetAttribute("Cleared") or "", ","), Stage.ids[Stage.n]) -- 終わりの短い場面は、初めての時だけ
 		st.purged, st.skipLesson = false, false
 		st.seen, st.note, st.hint = {}, false, false
 		Note.reset()
@@ -1204,7 +1208,8 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			if Quest.frame then Quest.frame() end
 			explore(r)
 			Quest.tick(r, dt)
-		else Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
+			Way.track(dt, Stage, r, Hud.flags, step or "", not foe and not big and not busy and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going"))
+		else Way.step(dt, 0, 0, nil, "", false); Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Gear.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90)

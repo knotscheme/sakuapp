@@ -8,7 +8,7 @@ local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")
 local me, img = Players.LocalPlayer, Assets.img :: any
 local After = require(script.Parent:WaitForChild("After")) :: any
-local Result = { go = nil :: (() -> ())? }
+local Result = { go = nil :: (() -> ())?, again = nil :: (() -> ())?, first = true }
 local PAPER, INK, GOLD, RED, DIM = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(214, 172, 96), Color3.fromRGB(168, 34, 26), Color3.fromRGB(158, 152, 140)
 local W, H = 690, 344
 local RARE = { tama = true, tsuno = true, kama = true, kane = true, hashi = true, shiro = true, ore = true, obi = true }
@@ -120,28 +120,48 @@ function Result.open(r: any, haul: { [string]: number })
 	local mates = {}
 	for _, q in r.list do
 		if q.id == mine.id or #mates >= 3 then continue end
-		local f = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = at(0, H - #mates * 30), Size = at(190, 26), BackgroundTransparency = 1, Visible = false, ZIndex = 4 }, box)
+		local f = make("CanvasGroup", { AnchorPoint = Vector2.new(0, 1), Position = at(0, H - #mates * 30), Size = at(190, 26), BackgroundTransparency = 1, Visible = false, ZIndex = 4 }, box)
 		pic("band", { Size = UDim2.fromScale(1, 1), Position = at(-14, 0), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 4 }, f)
 		local face = make("ImageLabel", { Position = at(6, 2), Size = at(22, 22), BackgroundColor3 = INK, BorderSizePixel = 0, Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, q.id) .. "&w=48&h=48", ZIndex = 5 }, f)
 		make("UICorner", { CornerRadius = UDim.new(1, 0) }, face)
 		make("TextLabel", { Position = at(34, 0), Size = at(100, 26), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = px(13), TextColor3 = PAPER, Text = q.name, FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.SemiBold), ZIndex = 5 }, f)
 		text({ size = 20, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0, px(150), 0.5, 0), color = Color3.fromRGB(214, 84, 62) }, f):set(q.rank)
-		table.insert(mates, f)
+		local tick = make("ImageLabel", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, px(168), 0.5, 0), Size = at(24, 24), Rotation = -6, BackgroundTransparency = 1, Image = "rbxassetid://" .. img.res, ImageRectSize = Vector2.new(256, 256), ImageColor3 = RED, ImageTransparency = 1, ZIndex = 5 }, f)
+		table.insert(mates, { f = f, id = q.id, tick = tick })
 	end
 
+	local wasGoing: any = nil
 	-- 帰る
-	local go = make("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = at(X + 352, H + 4), Size = at(196, 48), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 5 }, box)
+	local go = make("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = at(X + 352, H + 4), Size = at(170, 48), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 5 }, box)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.fromRGB(116, 28, 20), ImageTransparency = 0.05, ZIndex = 5 }, go)
 	local goS = make("UIScale", { Scale = 1 }, go)
 	local goT = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 6 }, go):set("灯ノ里へ帰る")
-	local note = text({ size = 12, align = 0, anchor = Vector2.new(0, 1), pos = at(X, H - 12), color = DIM }, box)
-	local sent, ready = false, false
+	-- もう一度：仲間がいる時は、全員の印がそろうと、道の始めから
+	local re = make("TextButton", { AnchorPoint = Vector2.new(1, 1), Position = at(X + 178, H + 4), Size = at(178, 48), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 5 }, box)
+	local reI = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.05, ZIndex = 5 }, re)
+	local reS = make("UIScale", { Scale = 1 }, re)
+	local reT = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = GOLD, z = 6 }, re):set("もう一度")
+	local note = text({ size = 12, align = 1, anchor = Vector2.new(1, 0), pos = at(X + 346, H + 8), color = DIM }, box)
+	local sent, ready, told = false, false, not Result.first
+	local function tell(stay: boolean, f: () -> ()) -- 続きが気になる短い場面は、初めて終えた時だけ、選んだ後に一度
+		if told then f() return end
+		told = true
+		gui.Enabled = false
+		After.play(function() if stay and alive() then gui.Enabled = true; After.close() end; f() end) -- 帰る時は、黒い幕のまま見送る
+	end
+	Result.again = function()
+		if not alive() or not ready or sent then return end
+		Fx.sound("stamp", nil, 0.7)
+		tell(true, function() Act:FireServer("again") end)
+	end
+	re.Activated:Connect(function() (Result.again :: any)() end)
+	re.MouseEnter:Connect(function() reS.Scale = 1.04 end)
+	re.MouseLeave:Connect(function() reS.Scale = 1 end)
 	Result.go = function()
 		if not alive() or not ready or sent then return end
 		sent = true
 		Fx.sound("bell", nil, 0.7); ink.ImageColor3 = INK
-		Result.close()
-		After.play(function() Act:FireServer("leave") end) -- 続きが気になる短い場面を見てから、帰る
+		tell(false, function() Act:FireServer("leave") end)
 	end
 	go.Activated:Connect(function() (Result.go :: any)() end)
 	go.MouseEnter:Connect(function() goS.Scale = 1.04 end)
@@ -196,15 +216,21 @@ function Result.open(r: any, haul: { [string]: number })
 			if not quick then Fx.sound(RARE[c.k] and "kin" or "paper", nil, RARE[c.k] and 0.5 or 0.6, RARE[c.k] and 0.9 or 0.92 + i * 0.03) end
 			if not rest(RARE[c.k] and 0.55 or 0.3) then return end
 		end
-		for _, f in mates do f.Visible = true; if not rest(0.12) then return end end
+		for _, q in mates do q.f.Visible = true; if not rest(0.12) then return end end
 		if not rest(0.3) then return end
-		go.Visible = true
+		go.Visible, re.Visible = true, true
 		task.delay(0.7, function() ready = true end) -- 連打のまま、うっかり帰らないように
 		while alive() do
 			local left = math.max(0, math.ceil((State:GetAttribute("LeaveAt") or 0) - workspace:GetServerTimeNow()))
-			local n, of = State:GetAttribute("Leave") or 0, #Players:GetPlayers()
-			if sent then goT:set(n >= of and "霧の中を、帰る" or "仲間を待つ　" .. n .. "/" .. of) end
-			note:set((left > 0 and left <= 30) and "あと" .. left .. "秒で帰る" or "")
+			local n, of, on = 0, 0, me:GetAttribute("Again") == true
+			for _, p in Players:GetPlayers() do if not p:GetAttribute("Going") then of += 1; if p:GetAttribute("Again") then n += 1 end end end
+			if sent and me:GetAttribute("Going") == nil and wasGoing then sent = false; ink.ImageColor3 = Color3.fromRGB(116, 28, 20) end -- 出発できなかった
+			wasGoing = me:GetAttribute("Going")
+			goT:set(sent and "霧の中を、帰る" or "灯ノ里へ帰る")
+			reT:set(of > 1 and (on and "もう一度　" .. n .. "/" .. of or "もう一度？　" .. n .. "/" .. of) or "もう一度")
+			reI.ImageColor3 = on and Color3.fromRGB(116, 28, 20) or INK
+			for _, q in mates do local p = Players:GetPlayerByUserId(q.id); q.tick.ImageTransparency = p and p:GetAttribute("Again") and 0 or 1; q.f.GroupTransparency = p and not p:GetAttribute("Going") and 0 or 0.55 end
+			note:set(on and n < of and "全員の印がそろうと、始まる" .. (left <= 30 and "　あと" .. left .. "秒" or "") or left > 0 and left <= 30 and "あと" .. left .. "秒で帰る" or "")
 			task.wait(0.25)
 		end
 	end)

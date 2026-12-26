@@ -735,7 +735,7 @@ function setPhase(ph: string)
 		plan = { clip = "idle", t0 = clock(), x = home.X, z = home.Z, yaw0 = 0, s = 1 }
 		put(plan)
 		syncBoss()
-		for p in hunters do refresh(p); spawnAt(p) end
+		for p in hunters do p:SetAttribute("Again", nil); refresh(p); spawnAt(p) end
 	elseif ph == "intro" then -- 引きずる音が止まり、振り向いて吼える
 		boss.max = Rules.bossHp(C, #Players:GetPlayers())
 		boss.hp = boss.max
@@ -779,28 +779,47 @@ function setPhase(ph: string)
 			leaving = {}
 			State:SetAttribute("Leave", 0)
 			State:SetAttribute("LeaveAt", clock() + 150)
+			for p in hunters do p:SetAttribute("Again", nil) end
 		end
 		task.spawn(function()
-			if ph == "lose" then task.wait(7) else -- 皆が「帰る」を押すか、時間が来るまで待つ
-				while fightId == id and clock() < (State:GetAttribute("LeaveAt") :: number) do task.wait(0.2) end
+			if ph == "lose" then
+				task.wait(7)
+				if fightId == id then setPhase("wait") end
+				return
 			end
-			if fightId ~= id then return end
-			if ph == "lose" then setPhase("wait") return end
-			local list = {}
-			for p in hunters do table.insert(list, p) end
-			if #list > 0 and Travel.home(list, Stage.ids[Stage.n]) then task.wait(45) end -- 灯ノ里へ帰る。残ってしまった時だけ、道の始めへ
-			if fightId == id then setPhase("path") end
+			-- 残る全員が「もう一度」に印を付けたら、その人数で道の始めから。帰る人は、そろい次第、先に帰る
+			local since = nil :: number?
+			while fightId == id do
+				task.wait(0.2)
+				if fightId ~= id then return end
+				local over, back, again, open = clock() >= (State:GetAttribute("LeaveAt") :: number), {}, 0, 0
+				for p, h in hunters do
+					if p:GetAttribute("Going") then continue end
+					if leaving[p] or over and not p:GetAttribute("Again") then table.insert(back, p) elseif p:GetAttribute("Again") then again += 1 elseif h.ready then open += 1 end
+				end
+				if #back > 0 then
+					since = since or clock()
+					if open == 0 or over or clock() - (since :: number) > 5 then
+						since = nil
+						task.spawn(function()
+							if Travel.home(back, Stage.ids[Stage.n]) then return end
+							for _, p in back do leaving[p] = nil end -- 出発できなかった。選び直せるように
+							State:SetAttribute("LeaveAt", clock() + 60)
+						end)
+					end
+				elseif again > 0 and open == 0 then setPhase("path") return end
+			end
 		end)
 	end
 end
--- 結果を見終えて、帰る。最初の一人が押してから、待つのは二十秒まで
+-- 結果を見終えて、帰るか、もう一度か。最初の一人が選んでから、ほかの人を待つのは一分まで
 Act.OnServerEvent:Connect(function(p, name)
-	if name ~= "leave" or State:GetAttribute("Phase") ~= "win" or not hunters[p] or leaving[p] or clock() - (State:GetAttribute("PhaseAt") :: number) < 8 then return end
-	leaving[p] = true
+	if name ~= "leave" and name ~= "again" or State:GetAttribute("Phase") ~= "win" or not hunters[p] or leaving[p] or clock() - (State:GetAttribute("PhaseAt") :: number) < 8 then return end
+	if name == "leave" then leaving[p] = true; p:SetAttribute("Again", nil) else p:SetAttribute("Again", not p:GetAttribute("Again") or nil) end
 	local n, of = 0, 0
 	for q, h in hunters do if h.ready then of += 1; if leaving[q] then n += 1 end end end
 	State:SetAttribute("Leave", n)
-	State:SetAttribute("LeaveAt", math.min(State:GetAttribute("LeaveAt") :: number, clock() + (n >= of and 0.8 or 20)))
+	State:SetAttribute("LeaveAt", math.min(State:GetAttribute("LeaveAt") :: number, clock() + 60))
 end)
 -- 祓い：全員が最後の一太刀を振る
 Act.OnServerEvent:Connect(function(p, name)

@@ -130,6 +130,7 @@ local at = new("Atmosphere"); at.Parent = lit
 local player = new("Player"); player.Name = "bot"
 new("PlayerGui").Parent = player
 local crowd = { player }; player.Parent = Players
+if process.args[6] == "won" then rawset(game:GetService("TeleportService"), "GetLocalPlayerTeleportData", function() return { won = "yakusoku", home = true } end) end
 rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH } or { won = "yakusoku" } } end)
 rawset(Players, "GetPlayers", function() return table.clone(crowd) end)
 Players.LocalPlayer = player
@@ -246,7 +247,7 @@ local function dump(path: string, gui: any)
 			walk(k, kx, ky, kw, kh, c, sc)
 		end
 	end
-	walk(gui, 0, 0, W, H, nil, 1)
+	if gui.ScreenInsets == Enum.ScreenInsets.None then walk(gui, -46.5, 0, 844, H, nil, 1) else walk(gui, 0, 0, W, H, nil, 1) end -- 端まで使う画面は、切り欠きの下にも描く
 	fs.writeFile(path, serde.encode("json", out))
 end
 if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発・失敗してからのやり直し
@@ -282,6 +283,19 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		return false
 	end
 	tick(22)
+	do -- スタート画面 → 始める → 始まりの映像 → 里（帰ってきた人には、出ない）
+		local Ti, Af = env.require(clientDir.Title), env.require(clientDir.After)
+		if won then ok("帰った時は、スタート画面が出ない", not Ti.on) else
+			ok("スタート画面が出て、歩けない", Ti.on and Hud.choosing() and not Af.on)
+			if process.env.UI == "title" then local cv = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading")
+				cv.AbsoluteSize = rb.Vector2.new(844, 390); for _ = 1, 300 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
+				if process.env.N == "2" then env.require(clientDir.Option).open(true); tick(0.5) end
+				dump("/tmp/ui.json", cv); print("エラー", errors); process.exit(0) end
+			Ti.go(); tick(3); ok("始めると、始まりの映像が流れる", Af.on and not Hud.choosing())
+			if process.env.UI then Af.skip() else tick(20); ok("二人が立つ", RS.Models ~= nil and Af.on); tick(26) end
+			tick(1); ok("映像の後、里を歩ける", not Af.on and player:GetAttribute("Start") == 1, player:GetAttribute("Start"))
+		end
+	end
 	if process.env.UI then -- 画面を絵にする（UI=book など）
 		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); player:SetAttribute("Seen", "katashiro,gaki,karakasa,oni,kamaitachi"); Hud.bookPick(tonumber(process.env.N) or 2); tick(0.2) end }
 		local function rich() for k, v in { Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
@@ -322,7 +336,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			M_.PreloadAsync = function() task_.wait(0.3) end
 			task_.spawn(load("src/first/Loading.client.luau", first)); local pg = player:FindFirstChild("PlayerGui")
 			for _, g in pg:GetChildren() do if g.Name == "Loading" then other = g end end
-			other.AbsoluteSize = rb.Vector2.new(751, 390); for _, o in M_.GetDescendants(other) do if o.ClassName == "Frame" then o.AbsoluteSize = rb.Vector2.new(330, 9) end end
+			other.AbsoluteSize = rb.Vector2.new(844, 390); for _, o in M_.GetDescendants(other) do if o.ClassName == "Frame" then o.AbsoluteSize = rb.Vector2.new(330, 9) end end
 			other:SetAttribute("V", 0.6); for _ = 1, (tonumber(process.env.AT) or 6) * 60 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
 		end
 		local function guests() for i, n in { "さくら", "Taro_2010", "けんじ" } do local q = new("Player"); rawset(q, "UserId", 20 + i); rawset(q, "DisplayName", n); q.Name = n; rawset(q, "GetJoinData", function() return {} end); q:SetAttribute("Blade", ({ "yonaki", "nureba", "mumei" })[i]); table.insert(crowd, q) end end
@@ -658,11 +672,14 @@ while T < start + LIMIT do
 		local X = env.require(clientDir.Result)
 		local g = player:FindFirstChild("PlayerGui"):FindFirstChild("Result")
 		if g and g.Enabled and not log.res then log.res = T - finish end
-		if X.go then X.go() end
+		if process.env.AGAIN then
+			if X.again and not player:GetAttribute("Again") and (log.pushed or 0) < T - 6 then log.pushed = T; X.again() end
+			if State:GetAttribute("Phase") == "path" then print("もう一度", "段", State:GetAttribute("Step"), "結果から", T - finish, "画面が残る", g.Enabled, "移動", #trips, "体力", player:GetAttribute("HP"), "手がかり", State:GetAttribute("Clues") or "", State:GetAttribute("Traces") or "", "エラー", errors); process.exit(0) end
+		elseif X.go then X.go() end
 		local Af = env.require(clientDir.After); if Af.on then log.after = math.max(log.after or 0, T - finish) end
 		if (State:GetAttribute("Leave") or 0) > 0 and not log.left then log.left = T - finish end
 	end
-	if finish and T > finish + (CH and 75 or 66) then break end
+	if finish and T > finish + (process.env.AGAIN and 110 or CH and 85 or 76) then break end
 end
 if process.args[5] == "touch" then
 	local Hud = env.require(clientDir.Hud)

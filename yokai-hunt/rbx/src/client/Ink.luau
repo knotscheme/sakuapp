@@ -36,7 +36,7 @@ function Ink.fuda(i: number, h: number, props: any, parent: Instance): any
 	return o
 end
 -- 自分で書いた言葉。字の無い札に、右の行から縦に書く。英字だけの言葉は、札ごと寝かせて読ませる
-local SIDE = "ー〜～…（）()「」-ｰ" -- 縦に書く時は、寝かせる字
+local SIDE = "ー〜…（）()「」-" -- 縦に書く時は、寝かせる字
 function Ink.word(s: string, h: number, props: any, parent: Instance): any
 	local f = Ink.fuda(Words.blank, h, props, parent)
 	local z = (props.ZIndex or 5) + 2

@@ -43,6 +43,7 @@ local function show(p: Player)
 	p:SetAttribute("Say", Http:JSONEncode({ d.use.s1 or "#5", d.use.s2 or "#6", d.use.s3 or "#7", d.use.s4 or "#8" })) -- 合いの手。#番号 は御札
 	p:SetAttribute("Cam", tonumber(d.use.cam) or 3)
 	p:SetAttribute("Vol", tonumber(d.use.vol) or 5)
+	p:SetAttribute("Start", tonumber(d.use.start) or 0) -- 1: 始まりの映像を見た 2: 稽古も済んだ
 	p:SetAttribute("Loaded", b.ok)
 end
 -- 管理者（このゲームの作成者）：図鑑・刀・守り・素材を、はじめから全部。書き残す記録（n）には混ぜない
@@ -165,7 +166,7 @@ function Save.option(p: Player, k: string, v: string)
 	local b = books[p]
 	if not b or not b.ok then return end
 	local n = tonumber(v)
-	local good = table.find({ "s1", "s2", "s3", "s4" }, k) and Words.fit(v) or k == "cam" and n and n % 1 == 0 and n >= 1 and n <= 5 or k == "vol" and n and n % 1 == 0 and n >= 0 and n <= 5
+	local good = table.find({ "s1", "s2", "s3", "s4" }, k) and Words.fit(v) or k == "cam" and n and n % 1 == 0 and n >= 1 and n <= 5 or k == "start" and (v == "1" or v == "2") or k == "vol" and n and n % 1 == 0 and n >= 0 and n <= 5
 	if good and b.d.use[k] ~= v then add(p, { use = { [k] = v } }) end
 end
 function Save.leave(p: Player)

@@ -1,5 +1,6 @@
 """灯ノ里の部品 art/rbx/village.glb と、置き場所 rbx/src/shared/Village.luau。広場と道の部品・質感をそのまま使う。
 奥（社）= +y、門（狩りへの出口）= -y。--look で絵にする（VIEW=a,b,c,d）。"""
+import json
 import sys, os
 DRAW = '--look' in sys.argv; sys.argv = [a for a in sys.argv if a != '--look']
 from rbx_path import *
@@ -143,7 +144,8 @@ if DRAW:
     pair = {'Torii': ('ToriiD',), **{f'Bamboo{k}': (f'Leaves{k}',) for k in range(3)}, 'Jizo': ('JizoB',), 'Logs': ('LogsT',)}
     for n, x, y, z, yw, t, s in L3:
         for k in (G.get(n) or (n, *pair.get(n, ()))): o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
-    v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24))[v]
+    v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24)).get(v, ((0, 0, 2), (0, 9, 2), 24))
+    if os.environ.get('CAM'): c, t, lens = json.loads(os.environ['CAM'])
     for n, (x, y, a, b_) in NPC.items():
         a0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb')
         for o in set(bpy.data.objects)-a0:

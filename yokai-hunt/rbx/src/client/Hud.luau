@@ -351,8 +351,8 @@ function Hud.menu(a: string?, b: string?, list: { any }?, who: string?)
 		picks[i] = { o = o, go = go }
 	end
 end
-function Hud.choosing(): boolean return Hud.res == true or Hud.meet == true or Hud.opt == true or Hud.deal == true or Hud.note == true or menuF.Visible or Hud.book == true or Hud.gear == true end
-function Hud.pick(i: number): boolean if Hud.res then return true end; if Hud.note then Hud.notePick(i); return true end; if Hud.opt then Hud.optPick(i); return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.meet then Hud.meetPick(i); return true end; if Hud.deal then return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+function Hud.choosing(): boolean return Hud.front == true or Hud.res == true or Hud.meet == true or Hud.opt == true or Hud.deal == true or Hud.note == true or menuF.Visible or Hud.book == true or Hud.gear == true end
+function Hud.pick(i: number): boolean if Hud.front and not Hud.opt then return true end; if Hud.res then return true end; if Hud.note then Hud.notePick(i); return true end; if Hud.opt then Hud.optPick(i); return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.meet then Hud.meetPick(i); return true end; if Hud.deal then return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)

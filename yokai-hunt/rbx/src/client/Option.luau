@@ -7,7 +7,7 @@ local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
 local Act, me = RS:WaitForChild("Net"):WaitForChild("Act"), Players.LocalPlayer
 local Option = {}
 local W, H = 690, 344
-local shade = make("TextButton", { Name = "Option", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(7, 8, 9), BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 44 })
+local shade = make("TextButton", { Name = "Option", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(7, 8, 9), BackgroundTransparency = 0.05, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 44 })
 local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, ZIndex = 1 }, shade)
 Ink.text({ ruby = false, size = 30, font = "b", align = 0, pos = at(150, -6), z = 5 }, box):set("設定")
 local function rule(x: number, y: number, w: number) pic("thin", { Position = at(x, y), Size = at(w, 4), ImageColor3 = Ink.GOLD, ImageTransparency = 0.45, ZIndex = 4 }, box) end
@@ -88,6 +88,8 @@ for _, k in { "Say", "Cam", "Vol" } do me:GetAttributeChangedSignal(k):Connect(f
 local function volume() Fx.volume((me:GetAttribute("Vol") or 5) / 5) end
 me:GetAttributeChangedSignal("Vol"):Connect(volume); volume()
 function Option.turn(): number return ({ 0.5, 0.75, 1, 1.35, 1.8 })[me:GetAttribute("Cam") or 3] or 1 end -- 視点の速さの倍率
+-- スタート画面では、その上に開く。渡さなければ、元の画面へ戻す
+function Option.home(parent: Instance?) shade.Parent = parent or Hud.gui end
 function Option.open(on: boolean)
 	shade.Visible = on
 	Hud.opt = on
