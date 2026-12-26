@@ -293,15 +293,15 @@ def clothes():
 # ================================================================ 顔布・紐・髪
 def build_head():
     n, m = 27, 25; u = np.linspace(-1, 1, n); t = np.r_[np.linspace(0, .13, 6), np.linspace(.13, 1, 20)[1:]]; UU, T = np.meshgrid(u, t, indexing='ij'); X = UU*(38.5+1.5*T)-.5
-    Y = -86.5-2.5*T+33*np.abs(UU)**2.6*(1-.30*T)-2.6*np.sin(X*.09+T*1.5)*T**.7-1.1*np.sin(X*.23+1)*T; top = np.clip((.10-T)/.10, 0, 1); Y = Y-3.2*top**1.4-(1.2+.8*np.sin(X*.55))*top*(1-top)*2; Z = 866+5.*np.abs(UU)**2*(1-T)+1.0*np.sin(X*.09+1)*top-T*(120+1.3*np.sin(X*.13+1)+.7*np.sin(X*.37)-3.2*np.exp(-((X-24)/1.8)**2)); P = np.stack([X, Y, Z], -1)
+    Y = -86.5-2.5*T+33*np.abs(UU)**2.6*(1-.30*T)-2.6*np.sin(X*.09+T*1.5)*T**.7-1.1*np.sin(X*.23+1)*T; top = np.clip((.10-T)/.10, 0, 1); Y = Y-3.2*top**1.4-(1.2+.8*np.sin(X*.55))*top*(1-top)*2; Z = 864+4.*np.abs(UU)**2*(1-T)+1.0*np.sin(X*.09+1)*top-T*(120+1.3*np.sin(X*.13+1)+.7*np.sin(X*.37)-3.2*np.exp(-((X-24)/1.8)**2)); P = np.stack([X, Y, Z], -1)
     V, F, U = grid(P, flip=True); put('cloth', V, F, U, (340, 505), w='cloth'); Q = P+A([0, 2., 0]); V, F, U = grid(Q[::2, ::2]); put('cloth_b', V, F, U, (60, 80), mat='inner', w='cloth')
     for i in (0, -1): V, F, U = grid(np.stack([P[i], Q[i]]), flip=i == -1); put(f'cloth_e{i}', V, F, U, (8, 60), mat='hem', w='cloth')
     V, F, U = grid(np.stack([P[:, -1], Q[:, -1]], 1), flip=True); put('cloth_e2', V, F, U, (60, 8), mat='hem', w='cloth')
     from scipy.spatial import ConvexHull
-    a = np.linspace(0, 2*np.pi, 90, False); hp = np.c_[np.sin(a)*52.5, -26-62*np.cos(a)*np.where(np.cos(a) > 0, .90, 1)]; xc = np.linspace(-39, 39, 25); hp = np.r_[hp, np.c_[xc-.5, -88.5+33*np.abs(xc/39)**2.6]]; h = hp[ConvexHull(hp).vertices]; h = np.roll(h, -np.argmax(h[:, 1]), 0); h = np.r_[h, h[:1]]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(h, axis=0), axis=1))]; t = np.linspace(0, l[-1], 57); x, y = [np.interp(t, l, h[:, i]) for i in (0, 1)]; x[1:-1], y[1:-1] = [(q[:-2]+2*q[1:-1]+q[2:])/4 for q in (x, y)]; z = 856.5+14*(y+88)/124+1.2*np.sin(t/l[-1]*4*np.pi)
+    a = np.linspace(0, 2*np.pi, 90, False); hp = np.c_[np.sin(a)*52.5, -26-62*np.cos(a)*np.where(np.cos(a) > 0, .90, 1)]; xc = np.linspace(-39, 39, 25); hp = np.r_[hp, np.c_[xc-.5, -88.5+33*np.abs(xc/39)**2.6]]; h = hp[ConvexHull(hp).vertices]; h = np.roll(h, -np.argmax(h[:, 1]), 0); h = np.r_[h, h[:1]]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(h, axis=0), axis=1))]; t = np.linspace(0, l[-1], 57); x, y = [np.interp(t, l, h[:, i]) for i in (0, 1)]; x[1:-1], y[1:-1] = [(q[:-2]+2*q[1:-1]+q[2:])/4 for q in (x, y)]; z = 856+10.5*(y+88)/124+1.2*np.sin(t/l[-1]*4*np.pi)
     for dz, r_ in ((0, 2.0), (3.6, 1.7)): V, F, U, L = tube(np.stack([x, y, z+dz], 1), r_, 6, cap=False); put('kao_h', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='cord', rep=L/60)
     V, F, U = lathe([(.1, -4.5), (4, -3.6), (5, 0), (4, 3.6), (.1, 4.5)], 8, (0, 37, 872), (1, 0, .1)); put('kao_k', V, F, U, (24, 24), mat='cord', tex='extra', w='head', share='cord', rep=.3)
-    for q in ([(0, 37.5, 872), (-9, 41.5, 879), (-15, 39.5, 872), (-9, 38.5, 866), (0, 36.5, 871)], [(0, 37.5, 872), (9, 41.5, 880), (14, 39.5, 873), (9, 38.5, 867), (0, 36.5, 871)], [(-1, 38.5, 870), (-5, 41.5, 856), (-6, 43.5, 841), (-9, 43.5, 827)], [(1, 38.5, 870), (6, 41.5, 858), (8, 43.5, 843), (8, 43.5, 832)]): V, F, U, L = tube(spline(q, 9)[0], 1.7, 5); put('kao_t', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='cord', rep=L/60)
+    for q in ([(0, 37.5, 868.5), (-9, 41.5, 875.5), (-15, 39.5, 868.5), (-9, 38.5, 862.5), (0, 36.5, 867.5)], [(0, 37.5, 868.5), (9, 41.5, 876.5), (14, 39.5, 869.5), (9, 38.5, 863.5), (0, 36.5, 867.5)], [(-1, 38.5, 866.5), (-5, 41.5, 852.5), (-6, 43.5, 837.5), (-9, 43.5, 823.5)], [(1, 38.5, 866.5), (6, 41.5, 854.5), (8, 43.5, 839.5), (8, 43.5, 828.5)]): V, F, U, L = tube(spline(q, 9)[0], 1.7, 5); put('kao_t', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='cord', rep=L/60)
 
 
 def hairline(k):
@@ -339,27 +339,41 @@ def build_hair():
     def comb(lm, r1, start=0., lc=None, end=1., lift=0., part=.13, wv=0.):
         """前の生え際から、頭の上を櫛で梳いたように後ろの結び目へ。lm: 真ん中からの横の角度"""
         ph = np.radians(np.arange(0, 150, 1.)); g = lambda l, f: c0+np.stack([np.sin(l), -np.cos(l)*np.cos(f), np.cos(l)*np.sin(f)], -1)*A([49., 57., 67.5]); q = g(np.full(len(ph), lm), ph); k = np.flatnonzero(hair_depth(q) > start); f0 = ph[k[0]] if len(k) else 1.2
-        t = np.linspace(0, end, 9); f = f0+(np.radians(207)-f0)*t; sd_ = np.sign(lm) if abs(lm) > .02 else 1.; l = lm*np.interp(t, [0, .3, .55, .8, 1], [1, 1.04, .96, .55, .07])+sd_*part*np.exp(-(lm/.45)**2)*np.interp(t, [0, .12, .35, .6, .85, 1], [0, .55, 1, .8, .2, 0]); puff = .026*np.exp(-((abs(lm)-.75)/.6)**2)*np.interp(t, [0, .15, .4, .7, 1], [0, .8, 1, .4, 0]); l = l+((lc-lm)*.75*np.exp(-((t-.5)/.26)**2) if lc is not None else 0)+wv*np.sin(t*7+lm*9)*t*(1-t)*4; rr = np.interp(t, [0, .12, .3, .8, 1], [.975, .5+.5*r1, r1, r1*.995, .985])+puff+.12*np.interp(t, [0, .05, .12, .22, .42], [0, .65, 1, .7, 0])*np.exp(-(lm/.95)**4)+lift*np.clip((t/end-.55)/.45, 0, 1)**1.6; P = c0+(g(l, f)-c0)*rr[:, None]; Sk = snap(P, .6); P = P+(Sk-P)*np.array([1, .4, .06, 0, 0, 0, 0, 0, 0])[:, None]; return P if end < 1 else gather(P, A([np.sin(lm), 0, .25+.75*np.cos(lm)]))
+        t = np.linspace(0, end, 9); f = f0+(np.radians(207)-f0)*t; sd_ = np.sign(lm) if abs(lm) > .02 else 1.; l = lm*np.interp(t, [0, .3, .55, .8, 1], [1, 1.04, .96, .55, .07])+sd_*part*np.exp(-(lm/.45)**2)*np.interp(t, [0, .12, .35, .6, .85, 1], [0, .55, 1, .8, .2, 0]); puff = .026*np.exp(-((abs(lm)-.75)/.6)**2)*np.interp(t, [0, .15, .4, .7, 1], [0, .8, 1, .4, 0]); l = l+((lc-lm)*.75*np.exp(-((t-.5)/.26)**2) if lc is not None else 0)+wv*np.sin(t*7+lm*9)*t*(1-t)*4; rr = np.interp(t, [0, .12, .3, .8, 1], [.975 if start < .06 else 1.01, .5+.5*r1, r1, r1*.995, .985])+puff+.05*np.interp(t, [0, .05, .12, .22, .42], [0, .65, 1, .7, 0])*np.exp(-(lm/.95)**4)+lift*np.clip((t/end-.55)/.45, 0, 1)**1.6; P = c0+(g(l, f)-c0)*rr[:, None]; Sk = snap(P, .6); P = P+(Sk-P)*np.array([1, .4, .06, 0, 0, 0, 0, 0, 0])[:, None]*(start < .06); return P if end < 1 else gather(P, A([np.sin(lm), 0, .25+.75*np.cos(lm)]))
     for lm in np.linspace(-1.41, 1.41, 29): lock(comb(lm, 1.012+rg.uniform(-.006, .006), part=0), rg.uniform(6.2, 7.4), .30, None, 'head', 11, .72, True, tip=.45, root=.12)      # 地になる毛
     cl = np.r_[np.linspace(-1.36, -.12, 8), np.linspace(.12, 1.36, 8)]+rg.uniform(-.035, .035, 16)
     for ci, lc in enumerate(cl):      # 太い束。束の真ん中が高く、束と束の間は溝になる
         h = 1.045+rg.uniform(-.010, .012); wv = rg.uniform(-.035, .035)
-        for i in range(8):
+        for i in (0, 1, 3, 5, 6):
             d = rg.uniform(-.085, .085) if i else 0.; w = (5.6, 4.4, 3.6, 2.8, 2., 1.4, .9, .7)[i]*rg.uniform(.85, 1.15); cut = i in (2, 4, 5) or rg.random() < .2; e = rg.uniform(.50, .88) if cut else 1.; lock(comb(lc+d, h-.20*abs(d)+(.012 if i > 3 else 0), rg.uniform(-.02, .05+.05*i), lc, e, rg.uniform(.0, .028) if cut else 0., wv=wv+rg.uniform(-.012, .012)), w, .32, None, 'head', 12, .5 if cut else .72, True, tip=.03 if cut else .4, root=.10, wave=.8+.2*i)
-    for i in range(16):      # 輪郭から浮く細い毛
-        lm = rg.uniform(-1.3, 1.3); lock(comb(lm, 1.075+rg.uniform(0, .09), rg.uniform(0, .4), None, rg.uniform(.45, .95), rg.uniform(.02, .07), wv=rg.uniform(-.12, .12)), rg.uniform(.45, .85), .6, None, 'head', 11, .5, True, tip=.1, root=.2, wave=2.)
+    # 分け目から左右へ弧を描いて、こめかみの上を通り、縄の下を後ろへ流れる毛
+    def sweep(sg, s0, dr, r, end, wv):
+        f0 = np.radians(37+75*s0); x0 = .035+.05*dr; f1 = np.radians(25+82*s0+12*dr); l1 = np.radians(66-14*s0); f2 = np.radians(58+100*s0+14*dr); l2 = np.radians(80-22*s0); f3 = np.radians(150+32*s0); l3 = np.radians(70-34*s0)
+        g = lambda l, f: A([np.sin(l), -np.cos(l)*np.cos(f), np.cos(l)*np.sin(f)]); K = [g(x0, f0), g(.36, f0-.02), g(np.radians(44-8*s0), f0*.55+f1*.45), g(l1, f1*.75+f2*.25), g(l2, f2), g((l2+l3)/2+.05, (f2+f3)/2), g(l3, f3)]
+        C, _ = spline(np.stack(K), 11); C = nz(C); t = np.linspace(0, 1, 11); C = C[:]; rr = np.interp(t, [0, .10, .24, .5, .8, 1], [1.0, r+.035, r+.055, r+.02, r, .99])+wv*np.sin(t*8+s0*20)*t*(1-t)
+        P = c0+C*A([sg*49., 57., 67.5])*rr[:, None]; n = max(5, int(round(11*end))); return P[:n]
+    for sg in (1, -1):
+        for ci in range(9):
+            s0 = (ci+rg.uniform(.3, .7))/9; r = 1.045+rg.uniform(-.006, .010)
+            for i in range(7):
+                dr = rg.uniform(-1, 1)*.55 if i else 0.; end = rg.uniform(.55, .85) if i in (2, 4, 6) else 1.; lock(sweep(sg, min(1, max(0, s0+dr*.05)), dr, r-.018*abs(dr)+(.012 if i > 3 else 0), end, rg.uniform(-.03, .03)), (6.4, 5., 4., 3., 2., 1.3, .8)[i]*rg.uniform(.85, 1.15), .34, None, 'head', 13, .6, True, tip=.05 if end < 1 else .3, root=.12, wave=.8+.15*i)
+    for i in range(18):      # うなじ：結び目の下と両脇から、襟へ落ちる毛
+        for lay, w in ((0, 5.2), (1, 2.6), (2, 1.2)):
+            b = np.radians(-74+148*(i+rg.uniform(.1, .9))/18); D = A([np.sin(b), np.cos(b)*.95, 0]); z0, z1 = 822-6*np.cos(b)+rg.uniform(-3, 3), 783-9*abs(np.sin(b))+rg.uniform(-6, 7); Q = np.stack([A([0, -8, z])+D*27 for z in np.linspace(z0, z1, 5)]); Q = snap(Q, 1.); Q = Q+D*(np.array([1.6, 3.4, 4.6, 5., 5.4+rg.uniform(-.5, 2.5)])+1.1*lay)[:, None]; lock(Q, w*rg.uniform(.85, 1.15), .3, A([np.cos(b), -np.sin(b), 0]), 'head', 7, .55, False, wave=1., tip=.03, root=.35)
+    for i in range(12):      # 輪郭から浮く細い毛
+        lm = rg.uniform(-1.3, 1.3); lock(comb(lm, 1.075+rg.uniform(0, .09), rg.uniform(.07, .4), None, rg.uniform(.45, .95), rg.uniform(.02, .07), wv=rg.uniform(-.12, .12)), rg.uniform(.45, .85), .6, None, 'head', 11, .5, True, tip=.1, root=.2, wave=2.)
     for lay, nb, w0, w1, r1 in ((0, 9, 7, 8.5, 1.03), (1, 11, 3.5, 5.5, 1.05), (2, 8, 1.2, 2.2, 1.065)):      # うなじから結び目へ
         for b in np.concatenate([np.linspace(1.84, 2.95, nb), -np.linspace(1.84, 2.95, nb)])+rg.uniform(-.04, .04, 2*nb)*(lay > 0): k = abs(b); lock(back(b, min(hairline(k)*(1-.02*lay)-(.08*rg.random() if lay else 0), 1.30 if 1.3 < k < 1.85 else 9), .97, r1+rg.uniform(-.008, .01)), rg.uniform(w0, w1), .30, None, 'head', 8, .72, True, tip=.35, root=.12)
     for dz in (-3.2, 0, 3.2): t = np.linspace(0, 2*np.pi, 17); V, F, U, L = tube(TIE+TD*(dz+.7*np.sin(t+dz))[:, None]+A([1, 0, 0])*(9.4*np.cos(t))[:, None]+TU*(9.*np.sin(t))[:, None], 1.9, 6, cap=False); put('yui', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='cord', rep=L/60)
     for lay, nb, w0, w1 in ((0, 9, 7.5, 9.5), (1, 11, 4.5, 6.5), (2, 9, 1.6, 2.6)):      # 尻尾
         for i in range(nb):
-            t = 2*np.pi*(i+rg.random()*.5)/nb; f = (.55, 1., 1.35)[lay]*rg.uniform(.8, 1.2); x, y = np.cos(t)*f, np.sin(t)*f; L = rg.uniform(66, 88) if lay < 2 else rg.uniform(54, 96); o = A([x, y*.8, 0]); o = A([x, 0, 0])+TU*y; q_ = A([x, y*.8, 0]); lock([TIE-TD*7+o*4.5, TIE+o*6.2, TIE+TD*11+o*8.6, TIE+A([0, 27, -20])+(o+q_)*6.6, TIE+A([0, 40, -L*.56])+q_*(14+4*lay), TIE+q_*(13+9*lay)+[rg.uniform(-7, 7), 48+rg.uniform(-10, 18), -L*.97]], rg.uniform(w0, w1), .42, nz(A([-y, x, 0.])), 'hair', 12, .42, wave=2.4)
+            t = 2*np.pi*(i+rg.random()*.5)/nb; f = (.55, 1., 1.35)[lay]*rg.uniform(.8, 1.2); x, y = np.cos(t)*f, np.sin(t)*f; L = rg.uniform(66, 88) if lay < 2 else rg.uniform(54, 96); o = A([x, y*.8, 0]); o = A([x, 0, 0])+TU*y; q_ = A([x, y*.8, 0]); lock([TIE-TD*7+o*4.5, TIE+o*6.2, TIE+TD*11+o*8.6, TIE+A([0, 27, -20])+(o+q_)*6.6, TIE+A([0, 40, -L*.56])+q_*((13, 19, 19)[lay]), TIE+q_*((9, 14, 21)[lay])+[rg.uniform(-7, 7), 48+rg.uniform(-10, 18), -L*.97]], rg.uniform(w0, w1), .42, nz(A([-y, x, 0.])), 'hair', 12, .42, wave=2.4)
     for sg in (1, -1):      # 生え際から、顔布の両脇へ落ちる長い毛
-        for x0, L, dx, nn in ((4, 74, 25, 5), (11, 108, 28, 7), (22, 116, 25, 7), (33, 92, 20, 5)):      # 束ごとに、太い毛と細い毛を寄せる。根元は肌から
+        for x0, L, dx, nn in ((4, 52, 22, 4), (10, 78, 25, 6), (20, 112, 23, 7), (31, 98, 15, 6)):      # 束ごとに、太い毛と細い毛を寄せる。根元は肌から
             for i in range(nn):
                 cur = rg.uniform(-3, 7)
                 w = (2.5, 1.9, 1.4, 1.1, .8, .65, .55)[i]*rg.uniform(.9, 1.1); a_ = x0+rg.uniform(-3.5, 3.5); l = L*(1. if i == 0 else rg.uniform(.62, 1.05)); f = rg.uniform(-2, 5); b_ = np.arcsin(min(.95, a_/49/np.sin(hairline(.3)))); p0 = shell_(sg*b_, float(hairline(b_))-.04, .99); X = a_+dx+rg.uniform(-2.5, 2.5); y0 = p0[1]; z0 = p0[2]
-                P = [p0, p0+A([sg*dx*.30, -7, 7]), A([sg*(X-3), y0-9+x0*.15, z0-4]), A([sg*(X+1), y0-8+x0*.30, z0-l*.35]), A([sg*(X+f*.4-cur*.5), y0-5+x0*.35, z0-l*.68]), A([sg*(X+f*1.6+6+cur), y0-2+x0*.35, z0-l*.97])]; lock(P, w, .45, A([1., .35*sg, 0]), 'hairs', 13, .45, wave=1.6, root=.12)
+                P = [p0, p0+A([sg*dx*.30, -7, 7]), A([sg*(X-3), y0-9+x0*.15, z0-4]), A([sg*(X+1), y0-8+x0*.30, z0-l*.35]), A([sg*(X+f*.4-cur*.5), y0-5+x0*.35, z0-l*.68]), A([sg*(X+f*1.6+6+cur+(8*rg.random() if i > 1 else 0)), y0-2+x0*.35, z0-l*.97])]; lock(P, w, .45, A([1., .35*sg, 0]), 'hairs', 13, .45, wave=1.6, root=.12)
         # もみあげ：耳の前の肌から生え、顎へ向かって細くなる
         def onskin(pts, lift):
             Q, px = [], None
