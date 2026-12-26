@@ -64,7 +64,7 @@ def build():
     m = np.isin(K, ('head', 'hairs')); W[m, I['Head']] = 1
     m = K == 'cloth'; a = ss(z, 858, 806); b = ss(z, 806, 754); W[m, I['Head']] = (1-a)[m]; W[m, I['Cloth']] = (a*(1-b))[m]; W[m, I['Cloth2']] = (a*b)[m]
     m = K == 'hair'; d = np.linalg.norm(V-[0, 32, 798], axis=1); a = ss(d, 10, 46)*(V[:, 1] > 30); W[m, I['Head']] = (1-a)[m]; W[m, I['Hair']] = a[m]
-    for u in sorted({str(q) for q in K if str(q).startswith('ura_')}): m, o = K == u, K == u[4:]; W[m] = near(V[m], V[o], W[o], k=6, r=4)
+    for u in sorted({str(q) for q in K if str(q).startswith('ura_')}): m, o = K == u, K == u[4:]; W[m] = near(k['src'][m], V[o], W[o], k=4, r=2)
     W = limit(W); np.savez(f'{WORK}/nanashi_rig.npz', W=W, names=A(N)); print('重み', W.shape, '空', int((W.sum(1) < .99).sum()), sorted({str(x) for x in K})); return W
 
 

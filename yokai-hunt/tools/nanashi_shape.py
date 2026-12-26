@@ -163,11 +163,11 @@ def build_collar():
     b = [(0, 20, 779), (20, 14, 780), (34, -8, 777), (37.5, -30, 763), (32, -45, 747), on(21, 705, 2), on(9, 682, 2), on(-1, 667, 3), on(-26, 623, 3), on(-46, 585, 3), on(-58, 556, 3), on(-62, 528, 3)]
     band('eri_L', a, b, (90, 640), n=52)
     a = [(0, 39, 750), (-29, 32, 755), (-49, 6, 755), (-56, -20, 747), on(-54, 728, 1.6), on(-48, 700, 1.6), on(-35, 672, 1.6), on(-16, 640, 1.2)]; b = [(0, 20, 779), (-20, 14, 780), (-34, -8, 777), (-37.5, -30, 763), (-32, -45, 747), on(-21, 705, 1.2), on(-9, 682, 1.2), on(6, 652, .6)]; band('eri_R', A(b), A(a), (90, 420), n=38)
-    for sg, d in ((1, -1.4), (-1, 0.)):
-        a = A([(0, 21, 776), (21, 15, 777), (34.5, -7, 774), (37.5, -30, 759), (32, -45, 743), on(20, 702, -3), on(2, 676, -3)]); b = A([(0, 16, 783), (17, 10, 784), (31.5, -10, 779), (33.5, -33, 765), (26.5, -47, 749), on(6, 706, -4), on(-12, 684, -4)]); a[:, 1] += d; b[:, 1] += d; a, b = a*[sg, 1, 1], b*[sg, 1, 1]; band('uchi_'+('L' if sg > 0 else 'R'), *((a, b) if sg > 0 else (b, a)), (60, 320), mat='dark', n=30, across=3)
+    for sg, d in ((1, 0.), (-1, 1.6)):
+        a = A([(0, 21, 776), (21, 15, 777), (34.5, -7, 774), (36.5, -28, 759), (31.5, -41.5, 743), on(20, 702, -3), on(2, 676, -3)]); b = A([(0, 16, 783), (17, 10, 784), (31.5, -10, 779), (32.5, -31, 765), (26, -43, 749), on(6, 706, -4), on(-12, 684, -4)]); a[:, 1] += d; b[:, 1] += d; a, b = a*[sg, 1, 1], b*[sg, 1, 1]; band('uchi_'+('L' if sg > 0 else 'R'), *((a, b) if sg > 0 else (b, a)), (60, 320), mat='dark', n=30, across=3)
 
     for p in [p for p in PARTS if p['name'] in ('eri_L', 'eri_R', 'uchi_L', 'uchi_R')]:      # 襟の裏側
-        N = normals(p['V'], p['F'].astype(np.int32)); put(p['name']+'_u', p['V']-N*1.8, p['F'][:, ::-1], p['UV'], (40, 100), mat='inner' if p['name'][0] == 'e' else 'darkhem', w='torso')
+        N = normals(p['V'], p['F'].astype(np.int32)); put(p['name']+'_u', p['V']-N*.7, p['F'][:, ::-1], p['UV'], (40, 100), mat='inner' if p['name'][0] == 'e' else 'darkhem', w='torso')
 
 
 # ---------------------------------------------------------------- 襷
@@ -293,12 +293,16 @@ def clothes():
 # ================================================================ 顔布・紐・髪
 def build_head():
     n, m = 27, 25; u = np.linspace(-1, 1, n); t = np.r_[np.linspace(0, .13, 6), np.linspace(.13, 1, 20)[1:]]; UU, T = np.meshgrid(u, t, indexing='ij'); X = UU*(38.5+1.5*T)-.5
-    Y = -86.5-2.5*T+37*np.abs(UU)**3.4*(1-.14*T)-2.6*np.sin(X*.09+T*1.5)*T**.7-1.1*np.sin(X*.23+1)*T; top = np.clip((.10-T)/.10, 0, 1); Y = Y-3.2*top**1.4-(1.2+.8*np.sin(X*.55))*top*(1-top)*2; Z = 864+4.*np.abs(UU)**2*(1-T)+1.0*np.sin(X*.09+1)*top-T*(120+1.3*np.sin(X*.13+1)+.7*np.sin(X*.37)-3.2*np.exp(-((X-24)/1.8)**2)); P = np.stack([X, Y, Z], -1)
+    Y = -86.5-2.5*T+37*np.abs(UU)**3.4*(1-.14*T)-2.6*np.sin(X*.09+T*1.5)*T**.7-1.1*np.sin(X*.23+1)*T; top = np.clip((.10-T)/.10, 0, 1); Y = Y-3.2*top**1.4-(1.2+.8*np.sin(X*.55))*top*(1-top)*2+5.5*ss(T, .24, .03)*(1-np.abs(UU)**3); Z = 864+4.*np.abs(UU)**2*(1-T)+1.0*np.sin(X*.09+1)*top-T*(120+1.3*np.sin(X*.13+1)+.7*np.sin(X*.37)-3.2*np.exp(-((X-24)/1.8)**2)); P = np.stack([X, Y, Z], -1)
     V, F, U = grid(P, flip=True); V = push(V, 3., 8); P = V.reshape(P.shape); put('cloth', V, F, U, (340, 505), w='cloth'); Q = P+A([0, 2., 0]); V, F, U = grid(Q[::2, ::2]); put('cloth_b', V, F, U, (60, 80), mat='inner', w='cloth')
     for i in (0, -1): V, F, U = grid(np.stack([P[i], Q[i]]), flip=i == -1); put(f'cloth_e{i}', V, F, U, (8, 60), mat='hem', w='cloth')
+    # 布の上の端は折り返して、額にぴったり付ける。上から顔をのぞけない
+    e = P[:, 0]; Lp = [e, e+[0, 1.2, 1.6]]; f = np.stack([np.where(np.abs(e[:, 0]) > 34, e[:, 0]*.93, e[:, 0]), np.full(n, -30.), e[:, 2]+4.], 1); yy = np.arange(-95, -25, .5)
+    for i in range(n): d_ = _sd.at(np.c_[np.full(len(yy), f[i, 0]), yy, np.full(len(yy), f[i, 2])]); j_ = np.flatnonzero(d_ < -1.5); f[i, 1] = yy[j_[0]] if len(j_) else -34
+    Lp += [Lp[1]*(1-q)+f*q+[0, 0, 1.6*np.sin(q*np.pi)] for q in (.35, .7, 1.)]; V, F, U = grid(np.stack(Lp, 1)); F = F if np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])[:, 2].sum() > 0 else F[:, ::-1]; put('cloth_t', V, F, U, (200, 30), w='cloth')
     V, F, U = grid(np.stack([P[:, -1], Q[:, -1]], 1), flip=True); put('cloth_e2', V, F, U, (60, 8), mat='hem', w='cloth')
     from scipy.spatial import ConvexHull
-    a = np.linspace(0, 2*np.pi, 90, False); hp = np.c_[np.sin(a)*52.5, -26-62*np.cos(a)*np.where(np.cos(a) > 0, .90, 1)]; xc = np.linspace(-39, 39, 25); hp = np.r_[hp, np.c_[xc-.5, -88.5+37*np.abs(xc/39)**3.4]]; h = hp[ConvexHull(hp).vertices]; h = np.roll(h, -np.argmax(h[:, 1]), 0); h = np.r_[h, h[:1]]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(h, axis=0), axis=1))]; t = np.linspace(0, l[-1], 57); x, y = [np.interp(t, l, h[:, i]) for i in (0, 1)]; x[1:-1], y[1:-1] = [(q[:-2]+2*q[1:-1]+q[2:])/4 for q in (x, y)]; z = 856+10.5*(y+88)/124+1.2*np.sin(t/l[-1]*4*np.pi)
+    a = np.linspace(0, 2*np.pi, 90, False); hp = np.c_[np.sin(a)*(51.6+1.6*np.cos(a)), -26-62*np.cos(a)*np.where(np.cos(a) > 0, .92, .89)]; xc = np.linspace(-39, 39, 25); hp = np.r_[hp, np.c_[xc-.5, -84.5+33*np.abs(xc/39)**3.4]]; h = hp[ConvexHull(hp).vertices]; h = np.roll(h, -np.argmax(h[:, 1]), 0); h = np.r_[h, h[:1]]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(h, axis=0), axis=1))]; t = np.linspace(0, l[-1], 57); x, y = [np.interp(t, l, h[:, i]) for i in (0, 1)]; x[1:-1], y[1:-1] = [(q[:-2]+2*q[1:-1]+q[2:])/4 for q in (x, y)]; z = 856+10.5*(y+88)/124+1.2*np.sin(t/l[-1]*4*np.pi)
     for dz, r_ in ((0, 2.0), (3.6, 1.7)): V, F, U, L = tube(np.stack([x, y, z+dz], 1), r_, 6, cap=False); put('kao_h', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='kaocord', rep=L/60)
     V, F, U = lathe([(.1, -4.5), (4, -3.6), (5, 0), (4, 3.6), (.1, 4.5)], 8, (0, 37, 872), (1, 0, .1)); put('kao_k', V, F, U, (24, 24), mat='cord', tex='extra', w='head', share='cord', rep=.3)
     for q in ([(0, 37.5, 868.5), (-3, 43, 875), (0, 47, 877), (3, 43, 873), (0, 36.5, 867.5)], [(-1, 38.5, 866.5), (-7, 42, 855), (-12, 43.5, 843), (-14, 43.5, 836)], [(1, 38.5, 866.5), (7, 42, 856), (12, 43.5, 844), (14, 43.5, 837)], [(-1, 39.5, 866.5), (-5, 43, 852), (-8, 45, 837), (-11, 45, 824)], [(1, 39.5, 866.5), (5, 43, 851), (8, 45, 836), (10, 45, 822)]): V, F, U, L = tube(spline(q, 9)[0], 1.7, 5); put('kao_t', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='kaocord', rep=L/60)

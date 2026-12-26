@@ -51,7 +51,10 @@ for w_ in sorted({p['w'] for p in P if p['name'] == 'lock'}):      # 毛束は�
 for nm, n_, d_ in (('hakama', 700, 8.5), ('sleeve', 420, 4), ('torso_front', 260, 4), ('torso_back', 260, 4), ('kyahan', 160, 1.6)):      # 裏地：口や合わせ目が開いても、向こうが透けないように
     for p in [p for p in P if p['name'].replace('_R', '') == nm or p['name'] == nm]:
         q = dict(p); q.update(rep=None, V=p['V'].copy(), UV=p['UV'].copy(), F=p['F'].copy()); simplify(q, n_); N_ = normals(q['V'], q['F'].astype(np.int32)); _, iv = np.unique(np.round(q['V'], 2), axis=0, return_inverse=True); iv = iv.ravel(); S_ = np.zeros((iv.max()+1, 3)); np.add.at(S_, iv, N_); S_ /= np.linalg.norm(S_, axis=1, keepdims=True)+1e-9
-        q.update(V=q['V']-S_[iv]*d_, F=q['F'][:, ::-1], name='ura_'+p['name'], mat='inner', tex='extra', wh=(48, 48), share='ura', w='ura_'+p['w'], right=False); P.insert(len(P)-1, q)
+        q.update(src=q['V'].copy(), V=q['V']-S_[iv]*d_, F=q['F'][:, ::-1], name='ura_'+p['name'], mat='inner', tex='extra', wh=(48, 48), share='ura', w='ura_'+p['w'], right=False); P.insert(len(P)-1, q)
+
+for p in P:      # 薄い部品は表裏の両方に面を張る
+    if p['name'].startswith(('kyahan_e', 'tamoto', 'sleeve_cap', 'uchisode_e', 'cloth_b')) or p['name'].endswith('_u'): n_ = len(p['V']); p.update(V=np.r_[p['V'], p['V']], UV=np.r_[p['UV'], p['UV']], F=np.r_[p['F'], p['F'][:, ::-1]+n_])
 
 
 def pack(ps, W):
@@ -102,7 +105,7 @@ def ao(p, n): f = lambda g, d: ndi.map_coordinates(g, ((p+n*d-_lo)/_h).T, order=
 def paint(p):
     x, y, w, h = out[p['tex']][1][p['key']]; ex = p['old'] if 'old' in p else np.zeros((len(p['V']), 2)); _, at, fid = raster((p['px']-[x, y]).astype(float), np.zeros(len(p['V'])), p['F'].astype(np.int32), np.c_[p['V'], p['N'], ex].astype(float), w, h); on = fid >= 0; n = at[..., 3:6][on]; return on, at[..., :3][on], n/(np.linalg.norm(n, axis=1, keepdims=True)+1e-9), at[..., 6:][on]
 def fill(img, on): return img[tuple(ndi.distance_transform_edt(~on, return_distances=False, return_indices=True))]
-BASE = dict(cloth=(178, 194, 203), dark=(58, 60, 61), darkhem=(40, 42, 43), red=(44, 38, 98), hem=(150, 166, 176), inner=(96, 106, 114))
+BASE = dict(cloth=(178, 194, 203), dark=(58, 60, 61), darkhem=(40, 42, 43), red=(44, 38, 98), hem=(150, 166, 176), inner=(96, 106, 114), ura=(40, 42, 43))
 def noise(h, w, a, b=None): q = cv2.GaussianBlur(rng.normal(0, 1, (h, w)).astype(np.float32), (0, 0), a, sigmaY=b or a); return (q-q.mean())/q.std()
 def weave(h, w): yy, xx = np.mgrid[0:h, 0:w]; return .5*np.sin(xx*2.1)*np.sin(yy*2.1)+.35*noise(h, w, .7)+.3*noise(h, w, 5, .7)+.3*noise(h, w, .7, 5)
 def like(c, mt, wrap=0):
@@ -113,6 +116,17 @@ def like(c, mt, wrap=0):
     if wrap: return (V < 112) & ~red & ~((H < 20) & (S > 62) & (V > (52 if wrap == 2 else 130)))
     if mt == 'dark': return (V < 116) & ~red & ~skin & ~((S > 62) & (V > 70) & (H < 30))
     return np.ones(len(c), bool)
+_CL = {}
+def cloth_paint(pos):
+    """顔布：設定画の布から、かかった髪と縄と輪郭線を消し、布の丸みに沿って貼る"""
+    if not _CL:
+        im = fr[100:245, 330:440].copy(); g = im.mean(2); yy, xx = np.mgrid[100:245, 330:440]; bot = np.interp(xx, [345, 365, 372, 385, 400, 410, 422], [228, 228, 231, 234, 232, 228, 228]); ink = (xx > 374) & (xx < 395) & (yy > 130) & (yy < 229); out_ = (xx < 347) | (xx > 420) | (yy < 113) | (yy > bot-1.5)
+        dk = (g < 150) & ~ink; dk = cv2.dilate(dk.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; dk |= (yy > 115) & (yy < 125) | out_; dk &= ~(ink & (yy > 131)); f = cv2.inpaint(im, dk.astype(np.uint8), 4, cv2.INPAINT_TELEA); k_ = cv2.GaussianBlur(dk.astype(np.float32), (0, 0), 1.5)[..., None]; f = f*(1-k_)+cv2.GaussianBlur(f, (0, 0), 2.5)*k_; _CL['im'] = up(np.clip(f, 0, 255).astype(np.uint8)).astype(np.float32)
+        x = np.linspace(0, 42, 400); y = 37*np.minimum(x/39, 1.05)**3.4; _CL['s'] = (x, np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))])
+    x, s_ = _CL['s']; ax = np.abs(pos[:, 0]); q = np.interp(ax, x, s_); e = np.interp(39, x, s_); t = np.where(q < 14, q, 14+(37.6-14)*np.clip((q-14)/(e-14), 0, 1)); px = 383.8+np.sign(pos[:, 0])*t; bot = np.interp(px, [345, 365, 372, 385, 400, 410, 422], [226, 226, 229, 232, 230, 226, 226]); py = np.clip(975-pos[:, 2], 114, bot)
+    return np.stack([ndi.map_coordinates(_CL['im'][..., i], [(py-100+.5)*UPS-.5, (px-330+.5)*UPS-.5], order=1, mode='nearest') for i in range(3)], 1)*1.02
+
+
 def project(p):
     on, pos, nor, _ = paint(p); mt = p['mat']; acc = np.zeros((len(pos), 3)); wt = np.zeros(len(pos)); flat = mt in ('cloth', 'dark', 'red')
     cut = .30 if p['name'].startswith(('kyahan', 'tekko')) else .18; pair = any(q is not p and q['key'] == p['key'] for q in P); hak = p['name'].startswith('hakama')      # 左右で同じ絵を使う部品は、隠れた所を反対側の絵で補う
@@ -128,10 +142,11 @@ def project(p):
     if hak:      # 脇の開き：下の白い着物が見える
         hw = np.interp(pos[:, 2], [436, 450, 506], [0, 4, 17]); d = hw-np.abs(pos[:, 1]-6+.06*(500-pos[:, 2]))*1.0; k = np.clip(d/1.6, 0, 1)*(pos[:, 0] > 60); wh = A([152, 172, 184.])*(.82+.16*np.sin(pos[:, 1]*.55+pos[:, 2]*.02)+.08*np.sin(pos[:, 1]*1.3))[:, None]*np.clip(.62+d/12, 0, 1)[:, None]; col = col*(1-k[:, None])+wh*k[:, None]; col *= (1-.55*np.exp(-(d/1.7)**2)*(pos[:, 0] > 60)*(pos[:, 2] > 434))[:, None]
     if p['name'].startswith('tamoto'): col = A([168, 186, 196.])*(.93+.05*np.sin(pos[:, 2]*.11+pos[:, 0]*.3)+.03*np.sin(pos[:, 2]*.29))[:, None]; a = a*0+1      # 脇の布：腕を上げた時だけ見える所なので、白い布の色で塗る
+    if p['name'] in ('cloth', 'cloth_t'): col = cloth_paint(pos); a = a*0+1
     return on, pos, nor, col, a[:, 0]
 def tile(k, mt, w, h, p):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx/w, yy/h; f = lambda c: np.ones((h, w, 1))*A(c, float)
-    if mt in ('inner', 'hem', 'darkhem'): return f(BASE[mt])*(1+.05*weave(h, w)+.06*noise(h, w, 6))[..., None], .92, 0, None
+    if mt in ('inner', 'hem', 'darkhem'): return f(BASE['ura' if k.startswith('ura') else mt])*(1+.05*weave(h, w)+.06*noise(h, w, 6))[..., None], .92, 0, None
     if mt == 'black': return f((56, 76, 94))*(1+.25*np.sin(u*2*np.pi)+.15*np.sin(v*40+u*6)+.08*noise(h, w, 1))[..., None], .85, 0, None
     if mt == 'hair': q = noise(h, w, .8, 40)*.5+noise(h, w, 2.2, 60)*.6; tone = np.array([.88, 1.0, 1.12, .95])[np.minimum((u*4).astype(int), 3)]; hi = np.exp(-((v-.30)/.13)**2)*.7+np.exp(-((v-.70)/.10)**2)*.3; g = np.clip((27+10*q+hi*(22+20*np.clip(q, -.5, 2)))*tone*(1-.35*np.clip(v-.75, 0, 1)*2), 7, 125); return np.stack([g*.98, g*.98, g*1.0], -1), .52, 0, q*.5
     if mt == 'rope': g = np.abs(np.cos(3*u*np.pi)); fib = noise(h, w, .8, 7); return f((62, 88, 108))*(.36+.74*g**.7+.09*fib)[..., None], .8, 0, fib*.35+g
@@ -146,12 +161,11 @@ def skin(p):
     j = M._joints(); q = pos*np.sign(pos[:, :1])**A([1, 0, 0]) if False else np.c_[X, Y, Z]      # 指の関節：赤みと横じわ
     for n, (pt, ax_) in j.items():
         d = q-pt; r = np.linalg.norm(d, axis=1); t = d @ ax_; k = np.exp(-(r/7.5)**2); c *= 1+A([-.13, -.09, .02])*k[:, None]; c *= 1-(.20*np.exp(-(r/6.5)**2)*np.clip(np.cos(t*2.4), 0, 1)**6)[:, None]
-    ch = np.exp(-((Z-785)/14)**2)*(Y < -30); c *= 1-A([.02, .07, .12])*ch[:, None]      # 剃り跡
     import body_base as BB      # 顎の下の影、首の筋の陰影
-    jd = BB.jawline(Y)-Z; ju = np.clip((-Y-25)/5, 0, 1)*np.clip((X-4)/8, 0, 1); sh = np.clip((jd-.5)/3.5, 0, 1)*np.exp(-(np.maximum(jd-4, 0)/26)**1.5)*ju; nk = BB.neckline(Y, Z); nw = np.clip((Z-738)/10, 0, 1)*np.clip((803-Z)/14, 0, 1)*(X > 6)*(X < 46); c = c*(1-A([.60, .56, .47])*sh[:, None])*(1+.10*np.exp(-((jd+3)/2.6)**2)*ju)[:, None]*(1+(.13*np.exp(-(nk/3.6)**2)-.24*np.exp(-((nk+8)/4.5)**2)-.15*np.exp(-((nk-8)/4.)**2))*nw)[:, None]
+    jd = BB.jawline(Y)-Z; ju = np.clip((-Y-25)/5, 0, 1)*np.clip((X-4)/8, 0, 1); sh = np.clip((jd-.5)/3.5, 0, 1)*np.exp(-(np.maximum(jd-4, 0)/26)**1.5)*ju; nk = BB.neckline(Y, Z); nw = np.clip((Z-738)/10, 0, 1)*np.clip((803-Z)/14, 0, 1)*(X > 6)*(X < 46); c = c*(1-A([.26, .23, .17])*sh[:, None])*(1+.10*np.exp(-((jd+3)/2.6)**2)*ju)[:, None]*(1+(.13*np.exp(-(nk/3.6)**2)-.24*np.exp(-((nk+8)/4.5)**2)-.15*np.exp(-((nk-8)/4.)**2))*nw)[:, None]
     # 生え際：毛の根元の濃淡が、肌へ向かって消えていく
     hd = M.hair_depth(pos); st = .5+.5*np.sin(Y*2.3+X*2.9+3*np.sin(Z*.21)); st2 = .5+.5*np.sin(X*5.1-Y*4.3+Z*.35); k = np.clip((hd+.05+.05*st)/.13, 0, 1)**1.2*(.80+.20*st2)*(Z > 770)
-    sb_ = np.clip((Y+59)/8, 0, 1)*np.clip((-30-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2)); fc = np.clip((-Y-54)/7, 0, 1)*np.clip((Z-764)/8, 0, 1)*np.clip((868-Z)/10, 0, 1); c = c*(1-.93*fc)[:, None]      # 布の奥：影だけ。顔は描かない
+    sb_ = np.clip((Y+59)/8, 0, 1)*np.clip((-30-Y)/4, 0, 1)*np.clip((Z-797)/26, 0, 1)*np.clip((872-Z)/4, 0, 1)*(X > 20); k = np.maximum(k, sb_*(.50+.35*st*st2)); fc = np.clip((-Y-60)/10, 0, 1)*np.clip((Z-778)/12, 0, 1)*np.clip((868-Z)/10, 0, 1); c = c*(1-.93*fc)[:, None]      # 布の奥：影だけ。顔は描かない
     k = np.maximum(k, np.clip((Z-849)/5, 0, 1)*np.clip((Y+60)/8, 0, 1)*((X < 40.5) | (Z > 856))*(X > 18))
     c = c*(1-.88*k[:, None])+A([31, 32, 34.])*.88*k[:, None]; return on, pos, nor, c
 def tabi_col(pos, col, du):
@@ -164,17 +178,17 @@ for tex in ('body', 'extra'):
         if p['key'] in done: continue
         done.add(p['key']); x, y, w, h = at[p['key']]; mt = p['mat']; sl = np.s_[y-2:y+h+2, x-2:x+w+2]; pad = lambda q: np.pad(q, ((2, 2), (2, 2))+((0, 0),)*(q.ndim-2), mode='edge'); nm = p['name']
         if mt in ('cloth', 'dark', 'red', 'tabi', 'skin'):
-            if mt == 'skin': on, pos, nor, col = skin(p); sh = ao(pos, nor)
+            if mt == 'skin': on, pos, nor, col = skin(p); sh = ao(pos, nor); sh = np.where(pos[:, 2] > 745, np.maximum(sh, .80), sh)
             elif mt == 'tabi': on, pos, nor, _ = paint(p); col = np.tile(A([50, 53, 55.]), (len(pos), 1)); du = np.clip((40-pos[:, 2])/40, 0, 1); col = tabi_col(pos, col, du); sh = ao(pos, nor)
             else: on, pos, nor, col, a = project(p); sh = ao(pos, nor); sh = 1-(1-sh)*(1-.45*a)
             if nm.startswith('tamoto'): sh = np.maximum(sh, .9)
-            if nm == 'cloth': e = np.exp(-((pos[:, 0]+1+1.5*np.sin(pos[:, 2]*.2))/(6.5-3.6*np.clip((835-pos[:, 2])/55, 0, 1)))**2)*0; sh = np.maximum(sh, .8)
+            if nm.startswith('cloth'): e = np.exp(-((pos[:, 0]+1+1.5*np.sin(pos[:, 2]*.2))/(6.5-3.6*np.clip((835-pos[:, 2])/55, 0, 1)))**2)*0; sh = np.maximum(sh, .8)
             col = col*sh[:, None]; im = np.zeros((h, w, 3)); im[on] = col; im = fill(im, on); we = weave(h, w); k = dict(skin=.012, cloth=.035, dark=.05, red=.05, tabi=.05)[mt]; im = im*(1+k*we)[..., None]; l = cv2.GaussianBlur(im.mean(2).astype(np.float32), (0, 0), 1.2)/255; hg = (l-cv2.GaussianBlur(l, (0, 0), 16))*(1.8 if mt != 'skin' else .8)+(.045 if mt != 'skin' else .01)*we; c, r, me = im, .62 if mt == 'skin' else .88, 0
         else: c, r, me, hg = tile(p['key'], mt, w, h, p); hg = np.zeros((h, w)) if hg is None else hg*.10
         full = lambda q: np.broadcast_to(np.asarray(q, float), (h, w)); C[sl] = pad(np.clip(c, 0, 255)); R_[sl] = pad(full(r)); Me[sl] = pad(full(me)); Hg[sl] = pad(full(hg)); On[sl] = True
     C = fill(C, On); gx, gy = cv2.Sobel(Hg.astype(np.float32), cv2.CV_32F, 1, 0)/8, cv2.Sobel(Hg.astype(np.float32), cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(On, iterations=2); gx[~e] = gy[~e] = 0; nm = np.stack([-gx*9, gy*9, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5
     t = f'{ROOT}/art/tex/nanashi_{tex}_'; cv2.imwrite(t+'color.jpg', C.astype(np.uint8), [1, 95]); cv2.imwrite(t+'normal.png', (nm[..., ::-1]*255).astype(np.uint8)); cv2.imwrite(t+'rough.png', (np.clip(R_, 0, 1)*255).astype(np.uint8)); print(tex, sum(len(p['F']) for p in ps))
-np.savez(f'{WORK}/nanashi_parts.npz', V=VV, F=FF, N=np.concatenate([p['N'] for p in P]), uv=np.concatenate([p['px']/T for p in P]), part=np.concatenate([np.full(len(p['V']), i) for i, p in enumerate(P)]), fpart=own, names=[p['name'] for p in P], w=[p['w'] for p in P], tex=[p['tex'] for p in P], mat=[p['mat'] for p in P], right=[bool(p.get('right')) for p in P], bi=P[-1]['bi'])
+np.savez(f'{WORK}/nanashi_parts.npz', src=np.concatenate([p.get('src', p['V']) for p in P]), V=VV, F=FF, N=np.concatenate([p['N'] for p in P]), uv=np.concatenate([p['px']/T for p in P]), part=np.concatenate([np.full(len(p['V']), i) for i, p in enumerate(P)]), fpart=own, names=[p['name'] for p in P], w=[p['w'] for p in P], tex=[p['tex'] for p in P], mat=[p['mat'] for p in P], right=[bool(p.get('right')) for p in P], bi=P[-1]['bi'])
 
 from collections import Counter
 cn = Counter(); [cn.update({(p.get('share') or p['name'])+':'+p['name']: len(p['F'])}) for p in P]; print(len(FF), cn.most_common(24))
