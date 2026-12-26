@@ -38,6 +38,7 @@ Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
 local Movie, Book, After = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book")), require(script.Parent:WaitForChild("After")) :: any
+local Tome = require(script.Parent:WaitForChild("Tome")) :: any
 local Way = require(script.Parent:WaitForChild("Way")) :: any
 local Gear, Name, Option, Talk = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name")), require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
@@ -289,7 +290,7 @@ UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA then used = false end
 	if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
-	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
+	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
 	if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 	if i.KeyCode == Enum.KeyCode.P and not used then Option.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
@@ -574,7 +575,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "ougi" then return
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
 	elseif k == "movie" then -- 初めて出会う妖怪
-		Hud.menu(nil); Book.open(false); Gear.open(nil)
+		Hud.menu(nil); Tome.shut(); Gear.open(nil)
 		Hud.press.attack(false); Hud.press.heavy(false); sprint = false -- 押したままの指を離した事にする
 		Movie.play(a, CFrame.new(Stage.at(b, c)), function()
 			Act:FireServer("seen")
@@ -647,6 +648,7 @@ Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
 	return o
 end
 After.hide = Movie.hide
+Tome.keep = function(id: string) Act:FireServer("read", id) end
 Book.stage = function() local r = root(); local p = r and r.Position or Vector3.zero; return CFrame.new(p.X, 0, p.Z) end
 Hud.speak = function(n) Fx.voice(n, string.sub(n, 1, 6) == "yasuke" and bossCF.Position + Vector3.new(0, 7 * BIG, 0) or nil) end
 State:GetAttributeChangedSignal("Step"):Connect(function()
@@ -1211,7 +1213,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			Way.track(dt, Stage, r, Hud.flags, step or "", not foe and not big and not busy and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going"))
 		else Way.step(dt, 0, 0, nil, "", false); Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
 		Hud.peace(not (fighting() or phase() == "purge"))
-		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
+		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Gear.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90)
 		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 130)
 		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)

@@ -40,15 +40,15 @@ return function(X: any): any
 			return
 		end
 		look("form")
-		Hud.paper("鐘を　下ろすこと\n僧十二人　異議なし", "里の寄合へ送った、寺の書き付け。\n十二の名が、きれいに並んでいる。\nどの名も、最後の「はね」が、右へ長く流れている。")
+		Hud.letter("form2")
 	end, function() return get("Step") ~= "start" and get("Step") ~= "yard" and get("Step") ~= "forge" end)
 	add("僧たちの日記を読む", "読む", pt.diary, function()
 		look("diary")
-		Hud.paper("今日も　鐘を撞いた\n里の者が　泣いて帰った", "鐘の音は、忘れた名を、思い出させるという。\n十二冊の日記。字の癖は、十二通り。\n「はね」を長く流す者は、一人もいない。")
+		Hud.letter("diary")
 	end)
 	add("住職の日記を読む", "読む", pt.diary2, function()
 		look("diary2")
-		Hud.paper("皆　納得したことに\nわしが　書くしかない", "住職の日記。\nどの字も、「はね」が、右へ長く流れている。")
+		Hud.letter("diary2")
 	end)
 	flag("form", pt.form, 1.5); flag("diary", pt.diary, 1.5); flag("diary2", pt.diary2, 1.5)
 	Props.glint(pt.form[1], pt.form[2], Stage.h(pt.form[2]) + 1.62) -- 紙は、机の上の物がそのまま照らされる
@@ -91,7 +91,7 @@ return function(X: any): any
 	add("空の鐘楼を調べる", "調べる", pt.bell, function() Hud.say({ "鐘を吊るす縄が、切られずに、ほどいてある。", "盗まれたのではない。誰かが、下ろしたのだ。" }) end, function() return get("Step") == "bell" and get("Bell") == 0 end)
 	add("鐘の内側をのぞく", "のぞく", pt.bell, function()
 		look("bell")
-		Hud.paper("円慶\nここに　異を唱う", "鐘の内側の、下からしか見えない所。\nのみで、深く彫ってある。\n名簿の十二人の中に、円慶という名は、ない。")
+		Hud.letter("bell")
 	end, step("seat", "name", "last"))
 	flag("rut", pt.rut, 1.0); flag("winch", pt.winch, 1.6); flag("sluice", pt.sluice, 1.6); flag("bell", pt.bell, 1.7)
 	State:GetAttributeChangedSignal("Pond"):Connect(function()

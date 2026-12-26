@@ -15,7 +15,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Hud.town()
 	local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
-	Book.tab(true, 10)
+	local Tome, Replay = require(script.Parent:WaitForChild("Tome")) :: any, require(script.Parent:WaitForChild("Replay")) :: any
+	Tome.tab(true, 10)
+	Tome.film, Replay.ask = Replay.play, function(ch: number) Act:FireServer("film", ch) end
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
 	Gear.town = true
@@ -245,7 +247,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if not began then return end
 		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then Trial.key(i.KeyCode) end return end
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
-		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
+		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
 		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 		if i.KeyCode == Enum.KeyCode.P and not used and not Hud.meet then Option.key() return end
@@ -310,7 +312,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		-- 自分：里の道の内側だけを歩く
 		if r and h then
 			local dir = h.MoveDirection
-			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on
+			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on or Replay.on
 			h.AutoRotate = false
 			h.WalkSpeed = busy and 0 or (sprint or Hud.touch) and C.player.run * M or C.player.walk * 1.6 * M
 			local face = dir.Magnitude > 0.1 and not busy and Rules.yawTo(dir.X, dir.Z) or talking and Rules.yawTo(folk[talking].pos.X - r.Position.X, folk[talking].pos.Z - r.Position.Z) or nil
@@ -384,7 +386,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local mate = not best and Trade.near(r)
 		if mate then best = { 0, 0, "取引を申し込む", function() Trade.ask(mate) end, 1, nil, "取引" } end
 		spotted = best
-		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on
+		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and "話す" or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
@@ -419,11 +421,17 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local on = Hud.choosing()
 			UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on
 		end
-		if air then air.Density += (0.44 - air.Density) * math.min(1, dt) end
+		if air and not Replay.on then air.Density += (0.44 - air.Density) * math.min(1, dt) end
 	end)
 	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
 	After.hide = function()
 		local o = { folk.tomori.p.model }
+		for _, a in actors do table.insert(o, a.p.model) end
+		return o
+	end
+	Replay.hide = function() -- 映像の間は、里の人も隠す
+		local o = {}
+		for _, f in folk do table.insert(o, f.p.model) end
 		for _, a in actors do table.insert(o, a.p.model) end
 		return o
 	end

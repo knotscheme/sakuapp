@@ -190,7 +190,14 @@ end
 local heroRig, oniRig = rig("hero"), rig("oni")
 local MOBS = { "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
-rawset(mods, "src/server/World.luau", { at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
+local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
+	local f, n = new("Folder"), 0
+	f.Name = "Kit" .. ch
+	for k in env.require(shared.Set).of(ch).mesh do local b = new("MeshPart"); b.Name = k; b.Parent = f; n += 1 end
+	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
+	f:SetAttribute("N", n); f.Parent = RS
+end
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -328,6 +335,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.menu = function() Hud.menu("この斧を、抜くか", "柄は、左手の形に、深く減っている", { { "抜く", function() end }, { "ほかを見る", function() end } }) end
 		shots.book = function() rich(); player:SetAttribute("Seen", table.concat(env.require(shared.Yokai).order, ",")); local B = env.require(clientDir.Book); B.open(true); B.pick(tonumber(process.env.N) or 2) end
+		shots.tome = function() rich(); player:SetAttribute("Read", "paper,record"); player:SetAttribute("Cleared", process.env.BLADE == "0" and "" or "yakusoku,iginashi,futarizen"); tick(0.2); local Tm = env.require(clientDir.Tome); Tm.open(true); local k = tonumber(process.env.N) or 1; if k <= 4 then Hud.bookPick(k) else Tm.read((k - 5) // 4 + 1, (k - 5) % 4 + 1) end end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		local other
@@ -506,7 +514,24 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	if process.env.ONLY == nil then -- 図鑑：未登録は伏せ、登録後は読めて、映像を見て戻る
 		local Movie, Book = env.require(clientDir.Movie), env.require(clientDir.Book)
-		key("B"); ok("図鑑が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2); key("Two"); key("B"); ok("図鑑が閉じる", not Hud.choosing())
+		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
+		key("B"); ok("書き物が開く", Hud.choosing()); player:SetAttribute("Seen", "gaki,oni"); tick(0.2)
+		key("Two"); ok("図鑑へ移る", Book.on()); key("Two"); key("B"); ok("図鑑から、書き物へ戻る", not Book.on() and Hud.choosing())
+		key("Three"); key("Four"); key("One"); key("B"); ok("書き物が閉じる", not Hud.choosing())
+		RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("read", "deed"); tick(0.3); ok("読んだ紙が残る", string.find(player:GetAttribute("Read") or "", "deed") ~= nil, player:GetAttribute("Read"))
+		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
+		player:SetAttribute("Cleared", table.concat(St_.ids, ",")); tick(0.2)
+		for n, q in env.require(shared.Tale).list do
+			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
+			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
+			Tome.watch(); local t0 = T
+			while not Af.on and T - t0 < 60 do tick(0.5) end
+			ok("映像が始まる " .. q.name, Af.on and St_.n == math.max(1, q.film[1]) and (q.film[1] == 0 or workspace:FindFirstChild("Scene") ~= nil and map.Parent == nil and root().Anchored), string.format("%.1f秒 部品%d", T - t0, workspace:FindFirstChild("Scene") and #workspace:FindFirstChild("Scene"):GetChildren() or 0))
+			while Replay.on and T - t0 < 160 do tick(1) end
+			ok("見終えて、頁へ戻る " .. q.name, not Replay.on and Tome.at() == n and map.Parent == workspace and St_.n == 1 and not root().Anchored and lit.ClockTime == L0 and workspace:FindFirstChild("Scene") == nil, string.format("%.1f秒", T - t0))
+			key("B"); key("B")
+		end
+		player:SetAttribute("Cleared", was); tick(0.2)
 		local Y, good = env.require(shared.Yokai), true
 		for _, k in Y.order do local back = false; Movie.play(k, Book.stage(), function() back = true end); tick(3); good = good and Movie.on; tick(7); good = good and back and not Movie.on end
 		ok("五体の映像が最後まで流れる", good)

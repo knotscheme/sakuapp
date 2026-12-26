@@ -3,14 +3,15 @@
 local Http = game:GetService("HttpService")
 local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai), require(game:GetService("ReplicatedStorage").Shared.Forge)
 local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
+local Letters = require(game:GetService("ReplicatedStorage").Shared.Letters)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
-type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean } }
-local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {} } end
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean }, read: { [string]: boolean } }
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
-	for _, k in { "seen", "charm", "won" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
+	for _, k in { "seen", "charm", "won", "read" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
 	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
 	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
 	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
@@ -39,6 +40,9 @@ local function show(p: Player)
 	local w = {}
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
+	local r = {}
+	for _, k in Letters.order do if d.read[k] then table.insert(r, k) end end
+	p:SetAttribute("Read", table.concat(r, ","))
 	p:SetAttribute("Admin", b.admin == true)
 	p:SetAttribute("Say", Http:JSONEncode({ d.use.s1 or "#5", d.use.s2 or "#6", d.use.s3 or "#7", d.use.s4 or "#8" })) -- 合いの手。#番号 は御札
 	p:SetAttribute("Cam", tonumber(d.use.cam) or 3)
@@ -112,6 +116,11 @@ function Save.win(p: Player, id: string)
 	if books[p] and books[p].d.won[id] then return end
 	add(p, { won = { [id] = true } })
 	task.spawn(Save.flush, p)
+end
+-- 拾って読んだ紙
+function Save.read(p: Player, id: string)
+	local b = books[p]
+	if b and Letters.list[id] and not b.d.read[id] then add(p, { read = { [id] = true } }) end
 end
 function Save.kill(p: Player, kind: string) add(p, { kills = { [kind] = 1 } }) end
 function Save.give(p: Player, list: { [string]: number }) add(p, { mat = list }) end

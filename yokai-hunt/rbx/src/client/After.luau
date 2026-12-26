@@ -6,7 +6,7 @@ local C, Stage, Assets, Voice = require(Shared.Config), require(Shared.Stage), r
 local M = C.M
 local Hud, Fx, Puppet, Type = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any, require(script.Parent:WaitForChild("Type")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
-local After = { on = false, hide = nil :: (() -> { Instance })? }
+local After = { on = false, hide = nil :: (() -> { Instance })?, flat = false }
 local PAPER = Color3.fromRGB(232, 226, 212)
 local gui = make("ScreenGui", { Name = "After", ResetOnSpawn = false, DisplayOrder = 7, Enabled = false, ScreenInsets = Enum.ScreenInsets.None, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local bars = {}
@@ -240,7 +240,7 @@ end, open = function(c: any)
 	c.man = shade(CFrame.lookAt(at(0, 0.3, -31.5, 0), at(0, 0, -20, 0)))
 	c.at(12.8, function() c.say("kata3") end)
 	c.at(18.2, function() c.gone = true; Fx.papers(c.man.cf.Position + Vector3.new(0, 3, 0), 4) end)
-	c.at(18.6, function() c.cast("hero", 0.1, 28.5, 0, 20); local a = c.folk.hero; if a then a.p:play("down", { fade = 0, from = 2.4 }) end end)
+	c.at(18.6, function() c.cast("hero", 0.1, 28.5, 0, 20); local a = c.folk.hero; if a then a.p:play("fallen", { fade = 0 }) end end)
 	for i = 0, 4 do c.at(19.6 + i * 0.62, function() Fx.sound("step", nil, 0.14 + i * 0.05, 0.9) end) end -- 近づく足音
 	c.at(22.0, function() c.cast("tomori", -0.65, 26.2, 0.1, 28.5) end)
 	c.at(22.6, function() c.say("tomori5") end)
@@ -264,7 +264,7 @@ local function finish(c: any)
 	if c.man then c.man.done() end
 	for _, a in c.folk do a.drop() end
 	for _, h in c.hidden do h[1].Parent = h[2] end
-	if c.s.stay then -- その場へ戻る
+	if c.s.stay or After.flat then -- その場へ戻る
 		skipB.Visible, After.on, Hud.gui.Enabled = false, false, true
 		Hud.film(false)
 		black.BackgroundTransparency = 0

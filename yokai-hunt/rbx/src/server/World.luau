@@ -2,7 +2,7 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
-local Rules = require(Shared.Rules)
+local Set = require(Shared.Set)
 local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
 local Swords, House, Room, Stage = require(Shared.Swords), require(Shared.House), require(Shared.Room), require(Shared.Stage)
 local M = C.M
@@ -68,21 +68,8 @@ local function fetch(names: { string }): { [string]: Instance }
 	while left > 0 do task.wait(0.05) end
 	return got
 end
-function World.build(mode: string, chapter: number?)
-	local town = mode == "village"
-	local stage = not town and (chapter or 1) > 1 and "stage" .. (chapter :: number) or nil
-	local SD: any = stage and Stage.data
-	local models = Instance.new("Folder")
-	models.Name = "Models"
-	local who = { "hero" }
-	if town then for _, n in { "tomori", "rokurota", "hatsu" } do table.insert(who, n) end end
-	for _, n in stage and ({ [2] = { "enkei", "ryonen" }, [3] = { "otaki", "sayo" } } :: any)[chapter] or {} do table.insert(who, n) end
-	for _, n in YOKAI do table.insert(who, n) end
-	local need = table.clone(who)
-	for id in Swords do table.insert(need, "sw_" .. id) end
-	local kits = town and { "arena", "path", "village", "dummy" } or stage and { "arena", "path", stage } or { "arena", "path", "house" }
-	for _, n in kits do table.insert(need, n) end
-	local got = fetch(need)
+-- 人と妖怪の模型を、画面から使えるようにする
+local function people(got: any, who: { string }, models: Instance)
 	for _, n in who do
 		local m = got[n]
 		if m then
@@ -100,6 +87,45 @@ function World.build(mode: string, chapter: number?)
 			m.Parent = models
 		end
 	end
+end
+-- 舞台の部品に質感を付け、名前で引けるようにする
+local function dress(got: any, kits: { string }, mesh: any, town: boolean): { [string]: MeshPart }
+	local kit: { [string]: MeshPart } = {}
+	for _, name in kits do
+		local arena = got[name]
+		if not arena then continue end
+		for _, p in arena:GetDescendants() do
+			if p:IsA("MeshPart") then
+				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
+				if n and mesh[n] then
+					skin(p, mesh[n][1])
+					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(240, 126, 58) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
+					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
+					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
+					kit[n] = p
+				end
+			end
+		end
+	end
+	return kit
+end
+function World.build(mode: string, chapter: number?)
+	local town = mode == "village"
+	local stage = not town and (chapter or 1) > 1 and "stage" .. (chapter :: number) or nil
+	local SD: any = stage and Stage.data
+	local models = Instance.new("Folder")
+	models.Name = "Models"
+	local who = { "hero" }
+	if town then for _, n in { "tomori", "rokurota", "hatsu" } do table.insert(who, n) end end
+	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
+	for _, n in YOKAI do table.insert(who, n) end
+	local need = table.clone(who)
+	for id in Swords do table.insert(need, "sw_" .. id) end
+	local kits = town and { "arena", "path", "village", "dummy" } or Set.kits(chapter or 1)
+	for _, n in kits do table.insert(need, n) end
+	local got = fetch(need)
+	people(got, who, models)
 	-- 打った刀：形の違う五本。寸法は表のとおりに合わせ、主人公の刀の骨に乗せる
 	local rack = Instance.new("Folder")
 	rack.Name = "Swords"
@@ -118,27 +144,10 @@ function World.build(mode: string, chapter: number?)
 		end
 	end
 	rack.Parent = models
-	local kit: { [string]: MeshPart } = {}
-	local mesh = table.clone(A.mesh) :: any
-	for k, v in Path.mesh do mesh[k] = v end
-	if town then for k, v in V.mesh do mesh[k] = v end; for k, v in require(Shared.Dummy).mesh do mesh[k] = v end elseif SD then for k, v in SD.mesh do mesh[k] = v end else for k, v in House.mesh do mesh[k] = v end end
-	for _, name in kits do
-		local arena = got[name]
-		if not arena then continue end
-		for _, p in arena:GetDescendants() do
-			if p:IsA("MeshPart") then
-				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
-				if n and mesh[n] then
-					skin(p, mesh[n][1])
-					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(240, 126, 58) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
-					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
-					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
-					kit[n] = p
-				end
-			end
-		end
-	end
+	local kit: { [string]: MeshPart }
+	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy) }), list = V.list, sets = V.set } or Set.of(chapter or 1)
+	local mesh = q.mesh
+	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
 	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
@@ -148,42 +157,17 @@ function World.build(mode: string, chapter: number?)
 
 	local map = Instance.new("Folder")
 	map.Name = "Map"
-	local pair = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop", Jizo = "JizoBib", Logs = "LogsTop", Axe = "AxeHead" }
 	local solid: any = { Jizo = { 0.6, 1.2, 0.6 }, Toro = { 0.6, 2, 0.6 }, Pole = { 0.4, 3, 0.4 }, Logs = { 1.7, 1, 1.6 } }
-	-- 前後は Roblox が読み込む時に合わせている（部品の Position が (-x, z, y) と一致する）。ここで回すと裏返しになる
-	local list = town and V.list or SD and SD.list or table.clone(A.list) :: any
-	if not town and not SD then
-		for i = #list, 1, -1 do local l = list[i]; if string.find(l[1], "^Bamboo") and l[3] < -17 and Rules.edge(Path, l[2], l[3]) < 0.4 then table.remove(list, i) end end -- 広場の竹が、手前の空き地にかからないように
-		for _, n in House.set do table.insert(list, { n, Room.x, Room.y, 0, Room.yaw, 0, 1 }) end
-		for _, l in Path.list do table.insert(list, l) end; for _, l in require(Shared.Trace).put do table.insert(list, l) end
-	end
-	local sets: any = town and V.set or SD and SD.set or {}
-	for _, l in list do
-		if SD and l[1] == "Bell" then continue end -- 動く物は、各自の画面が置く
-		local cf = CFrame.new(at(l[2], l[3], l[4])) * CFrame.Angles(0, math.rad(l[5]), 0) * CFrame.Angles(-math.rad(l[6]), 0, 0)
-		for _, n in sets[l[1]] or { l[1], pair[l[1]] } do
-			local src, b = kit[n], mesh[n]
-			if src then
-				local p = src:Clone()
-				p.Name = n
-				p.Size = Vector3.new(b[5], b[7], b[6]) * M * l[7]
-				p.CFrame = cf * CFrame.new(at(b[2], b[3], b[4]) * l[7])
-				p.Parent = map
-			end
-		end
-		if string.find(l[1], "^Stump") and l[1] ~= "StumpBig" then
-			block(map, cf * CFrame.new(0, 0.7, 0), Vector3.new(1.9, 2.2, 1.9), "Block")
-		end
+	Set.lay(map, function(n) return kit[n] end, q, nil, function(l: any, cf: CFrame)
+		if string.find(l[1], "^Stump") and l[1] ~= "StumpBig" then block(map, cf * CFrame.new(0, 0.7, 0), Vector3.new(1.9, 2.2, 1.9), "Block") end
 		local b = not town and not SD and solid[l[1]]
 		if b then block(map, cf * CFrame.new(0, b[2] * M / 2, 0), Vector3.new(b[1], b[2], b[3]) * M, "Block") end
-	end
+	end)
 	if SD then
 		for _, b in SD.solid do block(map, CFrame.new(at(b[1], b[2], b[3])) * CFrame.Angles(0, math.rad(b[4]), 0) * CFrame.Angles(-math.rad(b[5]), 0, 0), Vector3.new(b[6], b[8], b[7]) * M, b[9]) end
-		local two = chapter == 2
-		local air = Instance.new("Atmosphere") -- 二章は杉の冷たい霧、三章は水から立つ、青く淀んだ靄
-		air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = two and 0.50 or 0.54, 0, two and Color3.fromRGB(150, 160, 162) or Color3.fromRGB(132, 148, 144), two and Color3.fromRGB(78, 88, 94) or Color3.fromRGB(66, 82, 82), 0, 3.2
+		local air = Instance.new("Atmosphere")
+		Set.sky(air, Lighting, chapter :: number)
 		air.Parent = Lighting
-		Lighting.ClockTime, Lighting.Brightness, Lighting.Ambient, Lighting.OutdoorAmbient = two and 17.3 or 17.6, two and 1.15 or 0.85, two and Color3.fromRGB(46, 52, 56) or Color3.fromRGB(38, 48, 48), two and Color3.fromRGB(80, 90, 96) or Color3.fromRGB(64, 80, 80)
 		World.fog(map, Stage.P.gates)
 		map:SetAttribute("N", #map:GetDescendants())
 		map.Parent = workspace
@@ -281,5 +265,24 @@ function World.build(mode: string, chapter: number?)
 	World.fog(map, C.path.gates)
 	map:SetAttribute("N", #map:GetDescendants())
 	map.Parent = workspace
+end
+-- 書き物で、終えた章の場面を見直す：その章の部品と人を、頼まれた時に一度だけ読み込む。組み立てるのは各自の画面
+local asked: { [number]: boolean } = {}
+function World.film(ch: number)
+	if asked[ch] or not Stage.ids[ch] then return end
+	asked[ch] = true
+	local kits, who = Set.kits(ch), {}
+	for _, n in Set.folk(ch) do if not RS.Models:FindFirstChild(n) then table.insert(who, n) end end
+	local need = table.clone(kits)
+	for _, n in who do table.insert(need, n) end
+	local got = fetch(need)
+	for _, n in need do if not got[n] then asked[ch] = nil return end end -- 届かなければ、次に頼まれた時にもう一度
+	people(got, who, RS.Models)
+	local f = Instance.new("Folder")
+	f.Name = "Kit" .. ch
+	local n = 0
+	for k, p in dress(got, kits, Set.of(ch).mesh, false) do p.Name = k; p.Parent = f; n += 1 end
+	f:SetAttribute("N", n)
+	f.Parent = RS
 end
 return World

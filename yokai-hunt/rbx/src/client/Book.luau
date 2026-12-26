@@ -5,7 +5,7 @@ local Yokai, Assets = require(RS:WaitForChild("Shared").Yokai), require(RS:WaitF
 local Hud, Movie, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
-local Book = { stage = nil :: (() -> CFrame)? }
+local Book = { stage = nil :: (() -> CFrame)?, back = nil :: (() -> ())? } -- back: 書き物の表紙へ戻る
 local PAPER, INK, DARK, GOLD, RED = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(34, 26, 20), Color3.fromRGB(214, 172, 96), Color3.fromRGB(150, 38, 28)
 local function text(o: any, parent: Instance): any o.size = px(o.size); if o.wide then o.wide = px(o.wide) end; o.color = o.color or PAPER; return Type.new(parent, o) end
 local shade = make("TextButton", { Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.18, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 })
@@ -86,14 +86,8 @@ play = button("登場を見る", 176 + 170, H - 52, 150, box, RED, function()
 	Book.open(false)
 	Movie.play(k, Book.stage(), function() Book.open(true) end)
 end)
-button("閉じる", 176 + 328, H - 52, 120, box, INK, function() Book.open(false) end)
--- 右上の札
-local tab = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
-pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, tab)
-text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tab):set(Hud.touch and "妖怪図鑑" or "B　妖怪図鑑")
-tab.Activated:Connect(function() Book.open(true) end)
-function Book.tab(on: boolean, y: number) tab.Visible = on and not Hud.hush; tab.Position = UDim2.new(1, -px(10), 0, px(y)) end
-function Book.key() if shade.Visible then Book.open(false) elseif tab.Visible and not Hud.choosing() then Book.open(true) end end
-Hud.bookPick = Book.pick
+function Book.on(): boolean return shade.Visible end
+function Book.close() Book.open(false); if Book.back then Book.back() end end
+button("戻る", 176 + 328, H - 52, 120, box, INK, Book.close)
 me:GetAttributeChangedSignal("Seen"):Connect(function() if shade.Visible then draw() end end)
 return Book

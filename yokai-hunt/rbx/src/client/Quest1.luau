@@ -48,11 +48,11 @@ return function(X: any): any
 	local function spottedFar(p: Vector3): number local r = root(); return r and ((r.Position - p) * Vector3.new(1, 0, 1)).Magnitude / M or 1e9 end
 	LOOK = {
 		{ -1.9, -157.5, "近道の札を読む", function() Act:FireServer("look", "skip") end, "start" },
-		{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Act:FireServer("look", "paper"); Hud.paper("おとうが\nまよわないように", "子どもの字だ。\n低い所で書いたのか、紙の下だけが汚れている。\n道の印も、この子が付けたのだろう。\n背は、大人の腰ほど。") end },
+		{ 1.3, -114.2, "落ちている紙を読む", function() st.note = true; Act:FireServer("look", "paper"); Hud.letter("paper") end },
 		{ -7.2, -109.6, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "三つ並んだ地蔵。前掛けは、古いのに、ほつれが繕ってある。", "傷と水が、元に戻った。" }) end },
 		{ 1.6, -137.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
 		{ 5.4, -35.2, "地蔵に手を合わせる", function() Act:FireServer("look", "jizo"); Fx.sound("bell", nil, 0.4, 1.2); Hud.say({ "傷と水が、元に戻った。" }) end },
-		{ -8.6, -61, "書き付けを読む", function() Act:FireServer("look", "memo"); Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end },
+		{ -8.6, -61, "書き付けを読む", function() Act:FireServer("look", "memo"); Hud.letter("memo") end },
 	}
 	-- 木こりの家
 	local HUT = CFrame.new(-Room.x * M, 0, Room.y * M) * CFrame.Angles(0, math.rad(Room.yaw), 0)
@@ -121,11 +121,11 @@ return function(X: any): any
 	end
 	inside("書き付けを読む", 4.0, 2.9, "読む", function()
 		Act:FireServer("look", "record")
-		Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。")
+		Hud.letter("record")
 	end)
 	inside("証文を読む", House.board[1], House.board[2], "読む", function()
 		Act:FireServer("look", "deed")
-		Hud.paper("一人を　山へ\n残る家族は　村が養う", "寄合の判が、十。\n受け取った者の名は、墨で消されている。\n紙の端に、力の入りすぎた、左手の跡。")
+		Hud.letter("deed")
 	end, function() return State:GetAttribute("Bowl") == 2 end)
 	inside("柱の傷を調べる", 3.1, -2.1, "調べる", function()
 		Act:FireServer("look", "post")
@@ -133,7 +133,7 @@ return function(X: any): any
 	end)
 	inside("低い所の文字を読む", 1.9, -1.9, "読む", function()
 		Act:FireServer("look", "name")
-		Hud.paper("おとう　やすけ\nはつ　これだけ　のびた", "背比べの線の横に、子どもの字。\n大人たちは、漢字の名だけを、\n塗りつぶして回ったらしい。")
+		Hud.letter("name")
 	end)
 	local AXE = {
 		{ "刃こぼれのない、手入れされた斧。", "柄は、右手の形に減っている" },

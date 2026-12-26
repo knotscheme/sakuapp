@@ -14,6 +14,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent)
 			last[p] = now
 			local ok, s = pcall(function() return Text:FilterStringAsync(Words.ja[a], p.UserId):GetNonChatStringForBroadcastAsync() end)
 			if ok and s == Words.ja[a] and p.Parent then Fx:FireAllClients("stamp", p.UserId, a) end
+		elseif name == "read" and typeof(a) == "string" and #a < 16 then Save.read(p, a)
 		elseif name == "option" and typeof(a) == "string" and typeof(b) == "string" and #b <= 80 then
 			if now - (set[p] or -99) < 0.08 then return end
 			set[p] = now

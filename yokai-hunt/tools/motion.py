@@ -325,6 +325,11 @@ def hero():
     kw = dict(by='Hips', ref=152, lean=8); dn = tk('135_02', 134, 153, warp=[(0, 134), (.30, 143), (.62, 152.5), (2.4, 153)], **kw)
     B.arm(dn, [(0, (-6, -118, -152), (.02, -.76, .62), 1), (.30, (-40, -130, -150), (-.10, -.92, .1), 0), (.62, (-60, -150, -170), (-.12, -.70, -.62), 0), (2.4, (-60, -150, -190), (-.12, -.74, -.60), 0)], 1.)
     bend(dn, [(0, (0, 0, 0)), (.4, (10, 0, 0)), (.8, (24, 0, -4)), (2.4, (34, 0, -6))], .08); C['down'] = stitch([g0], dn, .16), False, 0
+    # 倒れていた所から、膝をついて身を起こす。刀は鞘のまま、左手は膝、右手は地へ垂れる（始まりの映像と、挿絵）
+    q = {k: (v.copy() if hasattr(v, 'copy') else v) for k, v in dn[int(2.2*FPS)].items()}; q.update(SHEATHED, lw=0.); q['curl2'] = 10.; q['grip'], q['dir'], _ = B.R.sword(q); De, P_ = B.R.solve(q); fw = q['Rh'] @ -Y; fw[2] = 0; fw = nz(fw); sd = np.cross(Z, fw)
+    for k, sg, a, b, h in (('R', -1, 150, 95, 26), ('L', 1, 60, 60, 200)):
+        s0 = P_['UpperArm'+k]; E, W = ik(s0, A([*(P_['Hips'][:2]+fw[:2]*(a+60)+sd[:2]*sg*b), h]), *B.R.len['UpperArm'+k], De['Chest'] @ A([sg*.6, .5, -.2])); q['u'+k], q['a'+k] = nz(E-s0), nz(W-E)
+    C['fallen'] = hold(B, q, 4.0, 1.2, 1.6), True, 0
     # 顔布をめくる
     q = [dict(x) for x in hold(B, i0, 3.4, 1.4)]; hd = lambda t: track([(0, 0), (.35, 0), (.85, 1), (1.05, 1), (1.45, 1.), (2.35, 1), (2.85, 0), (3.4, 0)], [t])[0, 0]
     for i, c in enumerate(q):
