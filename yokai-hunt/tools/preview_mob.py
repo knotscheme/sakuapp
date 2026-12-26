@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import raster, normals, ndi
 from mob_rig import *
-WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, ushioni=1200, enkei=1300, ryonen=1350, otaki=1350, sayo=1300); C_ = {}
+WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(katashiro=1300, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, momen=1400, ningyo=1250, tsuchigumo=1000, jorogumo=950, ushioni=1200, enkei=1300, ryonen=1350, otaki=1350, sayo=1300); C_ = {}
 
 
 def load(n):

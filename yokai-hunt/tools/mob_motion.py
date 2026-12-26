@@ -237,7 +237,7 @@ def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 
 
 def build(n):
-    if n not in SPEC: from ch3_motion import SPEC3; SPEC.update(SPEC3)
+    if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4)
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     M = Mob(n); base, C = SPEC[n](); out = {}
     for c, v in C.items():

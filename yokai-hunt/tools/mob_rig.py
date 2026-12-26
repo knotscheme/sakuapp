@@ -8,6 +8,8 @@ import ch2_rig
 from ch2_rig import RIG2, EXTRA
 import ch3_rig
 from ch3_rig import RIG3
+import ch4_rig
+from ch4_rig import RIG4
 LR = (('L', 1), ('R', -1))
 
 
@@ -47,6 +49,7 @@ def skel(n):
         SOFT.update(Tail1=((0, 338, 190), 170, 18, .15, 26), Tail2=((0, 425, 72), 110, 11, .2, 45), Tail3=((0, 505, 52), 95, 9, .15, 45), Tail4=((0, 590, 26), 85, 8, .1, 45))
     if n in RIG2: ch2_rig.skel(n, B, LIMB, SOFT)
     if n in RIG3: ch3_rig.skel(n, B, LIMB, SOFT)
+    if n in RIG4: ch4_rig.skel(n, B, LIMB, SOFT)
     for a, b, c, m, *_ in LIMB.values(): B[m] = (a, B[b][1])
     return {k: (p, A(v, float)) for k, (p, v) in B.items()}, LIMB, SOFT
 
@@ -74,6 +77,7 @@ def weights(n, part, V, E=None):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
     if n in RIG2: W = ch2_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG3: W = ch3_rig.weights(n, part, V, B, chain, segd)
+    elif n in RIG4: W = ch4_rig.weights(n, part, V, B, chain, segd)
     elif part in ('ArmL', 'ArmR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
         if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))

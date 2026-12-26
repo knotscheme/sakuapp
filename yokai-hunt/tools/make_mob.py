@@ -5,6 +5,7 @@ from sculpt import *
 from kit import *
 from mob_shape import CFG, sheet
 from ch3_shape import CH3, LEGS
+from ch4_shape import CH4
 from npc_shape import NPC as NPC_
 from scipy.spatial import cKDTree
 n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz'); S = sheet(n); g = S['ground']
@@ -33,7 +34,7 @@ def load(im, m, e=4):
 
 fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n in ('kamaitachi', 'tengu') else 1000
 for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
-    im = load(S[k], S['m_'+k], 7 if n in CH3 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
+    im = load(S[k], S['m_'+k], 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
     if n == 'kamaitachi':      # 体の長い獣：胴は横の絵、顔の正面だけ前の絵。刃と尾も横から
         y = pos[:, 1]; w *= {'front': np.where(np.abs(nor[:, 0]) < .8, np.clip((-110-y)/60, .003, 1), .003), 'back': np.clip((y-190)/60, .003, 1)*(pos[:, 2] > 205)}.get(v, 1.)
@@ -59,6 +60,16 @@ for v, k, fn in (('front', 'front', fx), ('left', 'side', sx), ('right', 'side',
                 k = (nm_ == 'Body') & (pos[:, 0] > -30) & (pos[:, 2] > 500) & (pos[:, 2] < 735) & (nor[:, 1] < -.05); bk_ = load(S['back'], S['m_back']); q_ = np.stack([ndi.map_coordinates(bk_[..., i], [g-pos[k, 2], c['BX']+pos[k, 0]], order=1, mode='nearest') for i in range(3)], 1); wq = np.clip(-nor[k, 1], 0, 1)**2; acc[k] += q_*wq[:, None]; wt[k] += wq
             if v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 1] > 70) & (pos[:, 2] > 560), w*.0005, w)
         if n == 'mokugyo' and v in ('front', 'back'): w = np.where((nm_ == 'Legs') & (np.abs(pos[:, 0]) < 72) & (v == 'front'), 0, w)
+    if n in CH4:      # 四章：重なる所に、手前の物の絵を写さない
+        if n == 'jorogumo':
+            w = np.where(np.char.startswith(nmz_, 'Leg'), 0, w); w = np.where((nmz_ == 'Abdomen') & (v == 'front'), 0, w); hd = np.interp(pos[:, 2], (100, 160, 262, 330, 425), (-228, -200, -130, -138, -152))
+            if v in ('left', 'right'): w = np.where((nmz_ == 'Body') & (np.abs(pos[:, 1]-hd) < 26) & (pos[:, 2] < 440), w*.001, w); w = np.where((nmz_ == 'Abdomen') & (pos[:, 2] < 210) & (pos[:, 1] < 200), w*.001, w); w = np.where((nmz_ == 'ArmL') & (v == 'right') | (nmz_ == 'ArmR'), w*(.001 if v == 'right' else 0.), w)
+            if v == 'front': w = np.where((nmz_ == 'Body') & (pos[:, 0] < -46) & (pos[:, 2] < 405), 0, w); w = np.where(nmz_ == 'ArmR', w*.02, w)
+            if v == 'back': w = np.where(np.isin(nmz_, ('ArmL', 'ArmR', 'Sleeve')) & (pos[:, 2] < 330) | (nmz_ == 'Body') & (pos[:, 2] < 340), 0, w)
+        if n == 'ningyo':
+            if v in ('left', 'right'): w = np.where(np.isin(nmz_, ('Body', 'Shorts')) & (pos[:, 1] > -58) & (pos[:, 1] < 52), w*.001, w)
+            else: w = np.where((nmz_ == 'Head') & (np.abs(nor[:, 1]) < .3), w*.1, w)
+        if n == 'momen' and v in ('left', 'right'): w = np.where((nmz_ == 'Body') & (pos[:, 2] > 480) & (pos[:, 1] > 16), w*.001, w)
     if n in CH3:      # 三章
         if n == 'gama': w = np.where(np.char.startswith(nmz_, 'Leg') & (v == 'front'), w*.05, w); w = np.where((nmz_ == 'Body') & (v in ('left', 'right')) & (pos[:, 2] < 230) & (pos[:, 1] > 40), w*.001, w)
         if n == 'dorotabo' and v == 'left': w = np.where(nmz_ == 'ArmR', w*.02, w)
@@ -75,7 +86,7 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
     if len(gi) < 50: gi = np.flatnonzero(good)
     gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
-if 'Hair' in names:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
+if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
     lu = col.mean(1); sk = col[:, 2]-col[:, 0]; red = (n == 'sayo') & (pos[:, 1] > 84) & (np.abs(pos[:, 0]) < 32); hr = nmz == 'Hair'; k1 = hr & ~red & (sk > 16); ey = NPC_[n]['eye']; k2 = (nmz == 'Head') & (sk < 24) & (lu < 118) & (np.abs(pos[:, 0]) > ey[0]+(20 if n == 'sayo' else 24)) & (pos[:, 2] > NPC_[n]['face'][0]+4)
     k2 |= (nmz == 'Head') & (pos[:, 1] > -22) & (lu < 70) & (pos[:, 2] > NPC_[n]['face'][0]+4)
     k2 |= (nmz == 'Head') & (np.abs(pos[:, 0]) > ey[0]+8) & (pos[:, 1] > NPC_[n]['face'][2]+16) & ((lu < 140) | (sk < 36)) & (pos[:, 2] > NPC_[n]['face'][0]-12) & (pos[:, 2] < ey[1]-14)
@@ -102,6 +113,39 @@ if n in CH3:      # 三章：写真っぽい艶を抑え、筆で描いた沈ん
         r_ = .35*np.exp(-((d_-26)/5)**2)[:, None]; t = t*(1-.5*r_)+A_([44, 56, 80])*.3*r_; col[k] = t
         put(nmz == 'Bells', (58, 92, 112), .3); put(nmz == 'Cloth', (92, 100, 122), .2); put(nmz == 'Moss', (28, 48, 46), .3)
         k = (nmz == 'Head') & (np.abs(pos[:, 0]) > 34) & (np.hypot(pos[:, 1]+262, pos[:, 2]-400) < 22); col[k] *= .35
+if n in CH4:      # 四章
+    A_ = np.array
+    def _tri(f, s, k):
+        t = cv2.imread(f'{ROOT}/art/raw/{f}.jpg').astype(np.float32); h, w = t.shape[:2]; p = pos[k]; b = np.abs(nor[k])**4; b /= b.sum(1, keepdims=True); return sum(t[(np.round(p[:, j]*s).astype(int) % h), (np.round(p[:, i]*s+37*a).astype(int) % w)]*b[:, a:a+1] for a, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))))
+    def put(k, c, v=.25): m = 1+v*(np.sin(pos[k, 0]*.21+pos[k, 2]*.13)*np.sin(pos[k, 1]*.17+pos[k, 2]*.31)); col[k] = A_(c, float)*m[:, None]
+    def heal(k, m, w=10):
+        gi = np.flatnonzero(m)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*w]).query(np.c_[pos[k], nor[k]*w], k=6, workers=1); col[k] = np.median(col[gi][ii], 1); print('埋めた', int(k.sum()))
+    lu = col.mean(1); cr = col.max(1)-col.min(1)
+    if n == 'tsuchigumo':
+        from ch4_shape import TSU
+        lg = np.char.startswith(nmz, 'Leg') | np.char.startswith(nmz, 'Palp') | np.char.startswith(nmz, 'Fang'); t = _tri('tex_kumo', 2.2, lg); g_ = t.mean(1, keepdims=True); base = g_/g_.mean()*A_([44, 62, 84]); good_ = np.clip((cr[lg]-22)/14, 0, 1)[:, None]*(lu[lg][:, None] < 150); col[lg] = base*(1-.7*good_)+col[lg]*.7*good_
+        tip = np.clip((44-pos[lg][:, 2])/40, 0, 1)*np.char.startswith(nmz[lg], 'Leg'); fg = np.char.startswith(nmz[lg], 'Fang')*np.clip((190-pos[lg][:, 2])/70, 0, 1); col[lg] *= (1-.55*np.maximum(tip, fg))[:, None]
+        heal((nmz == 'Belly') & (cr < 20), (nmz == 'Belly') & (cr >= 20)); put(nmz == 'Eyes', (16, 15, 17), .1); k = nmz == 'Roots'; t = _tri('tex_ita', 3., k).mean(1, keepdims=True); col[k] = t/t.mean()*A_([44, 58, 72])
+    if n == 'jorogumo':
+        from ch4_shape import JOR
+        k = np.char.startswith(nmz, 'Leg'); t = _tri('tex_kara', 2.4, k); g_ = t.mean(1, keepdims=True); nk = nmz[k]; d_ = np.full(k.sum(), 1e9); t = g_/g_.mean()*A_([40, 40, 47])
+        for i, q in enumerate(JOR):
+            m = np.char.startswith(nk, f'Leg{i+1}'); pp = np.abs(pos[k][m]*[1, 0, 0])+pos[k][m]*[0, 1, 1]
+            for j in (1, 2): d_[m] = np.minimum(d_[m], np.linalg.norm(pp-A_(q[j]), axis=1))
+            t[m] *= (1-.45*np.clip((70-pp[:, 2])/70, 0, 1))[:, None]
+        r_ = np.exp(-((d_-13)/5)**2)[:, None]; col[k] = t+r_*A_([20, 24, 34])
+        t = _tri('tex_ito', 2.0, nmz == 'Abdomen'); k = np.flatnonzero(nmz == 'Abdomen'); bad = (pos[k][:, 1] < 60) | (pos[k][:, 2] < 214); g_ = t.mean(1, keepdims=True); f_ = g_/g_.mean()*A_([116, 156, 168]); m_ = np.clip((60-pos[k][:, 1])/60, 0, 1)+np.clip((236-pos[k][:, 2])/50, 0, 1); m_ = np.clip(m_, 0, 1)[:, None]; col[k] = col[k]*(1-m_)+f_*m_
+        k = nmz == 'Beams'; t = _tri('tex_ita', 3., k).mean(1, keepdims=True); col[k] = t/t.mean()*A_([48, 66, 86]); put(nmz == 'Threads', (120, 150, 160), .15); k = (nmz == 'Threads') & (pos[:, 2] > 300); put(k, (46, 44, 122), .1); put(nmz == 'Hair', (24, 22, 24), .3)
+        k = np.flatnonzero(nmz == 'Sleeve'); t = cv2.imread(f'{ROOT}/art/raw/tex_tsuru.jpg').astype(np.float32); h_, w_ = t.shape[:2]; p = pos[k]; an = np.arctan2(p[:, 1]+152, p[:, 0]+108); u_ = (an/6.2832*150+75)*w_/300; v_ = (440-p[:, 2])*w_/300; c_ = t[(v_.astype(int)) % h_, u_.astype(int) % w_]; e_ = np.clip((190-p[:, 2])/90, 0, 1)[:, None]*.35; col[k] = (c_*.72+c_.mean(1, keepdims=True)*.28)*.72*(1-e_)
+        fl = np.isin(nmz, ('ArmL', 'ArmR', 'Body')); k = fl & (lu > 178) & (cr < 14); heal(k, fl & ~k)
+        bl = fl & ((col[:, 0] > col[:, 2]+10)); heal(bl, fl & ~bl)      # 藍の袖の色が、肌に写った所
+        w_ = _tri('tex_ito', 2.4, nmz == 'Body').mean(1, keepdims=True); k = np.flatnonzero(nmz == 'Body'); z_ = pos[k][:, 2]; y_ = pos[k][:, 1]; x_ = pos[k][:, 0]; m_ = np.zeros(len(k))
+        for z, y, rx, ry, tl in ((388, -131, 63, 54, .10), (371, -122, 60, 52, -.14), (354, -112, 56, 49, .08), (246, -44, 58, 56, .1), (231, -36, 63, 60, -.12), (216, -28, 68, 66, .06)): a = np.arctan2((y_-y)/ry, x_/rx); m_ = np.maximum(m_, np.clip((8.5-np.abs(z_-z-tl*70*np.cos(a)))/2, 0, 1)*np.clip((np.hypot(x_/rx, (y_-y)/ry)-.9)/.05, 0, 1))
+        low = np.clip((222-z_)/16, 0, 1); m_ = np.maximum(m_, low)[:, None]; col[k] = col[k]*(1-m_)+w_/w_.mean()*A_([128, 164, 174])*m_
+    if n == 'momen': heal((nmz == 'Body') & (pos[:, 2] < 260) & (cr < 12), (nmz == 'Body') & (pos[:, 2] < 420) & (cr >= 16)); put(nmz == 'Fray', (118, 144, 158), .2); put(nmz == 'Pins', (52, 62, 92), .1); k = nmz == 'Face'; col[k] *= .42; k = (nmz == 'Hood') & (np.hypot(pos[:, 0]/58, (pos[:, 2]-882)/72) < .98) & (pos[:, 1] > -88) & (nor[:, 1] < .2); col[k] *= .45
+    if n == 'ningyo':
+        w_ = np.char.startswith(nmz, 'UpArm') | np.char.startswith(nmz, 'LoArm') | np.char.startswith(nmz, 'Thigh') | np.char.startswith(nmz, 'Shin') | np.char.startswith(nmz, 'Hand') | np.char.startswith(nmz, 'Foot'); k = w_ & ((cr < 24) | (col[:, 1] > col[:, 2])); heal(k, w_ & ~k, 4); k = np.isin(nmz, ('Body', 'CuffL', 'CuffR')) & (col[:, 1] > col[:, 2]-3); heal(k, np.isin(nmz, ('Body', 'CuffL', 'CuffR')) & ~k)
+        put(nmz == 'Hair', (30, 32, 38), .3); put(nmz == 'Strings', (88, 116, 134), .2); k = nmz == 'Mask'; g_ = np.clip((col[k].mean(1)-60)/130, .25, 1.15)[:, None]; col[k] = np.where((cr[k] > 46)[:, None], col[k], A_([176, 190, 196])*g_)
 if n in ('kappa', 'dorotabo', 'gama', 'ushioni'):      # 輪郭から拾った灰色を埋める
     lu = col.mean(1); cr = col.max(1)-col.min(1); k = (cr < {'kappa': 13, 'dorotabo': 17, 'gama': 13, 'ushioni': 5}[n]) & (lu > {'kappa': 112, 'dorotabo': 86, 'gama': 120, 'ushioni': 150}[n]) & ~np.isin(nmz_, ('Eye',)); k |= (cr < 26) & (lu > 150) & (n in ('kappa', 'dorotabo')); k |= (n == 'gama') & (nmz_ == 'Head') & (np.hypot(pos[:, 1]+226, pos[:, 2]-516) < 62) & (np.abs(pos[:, 0]) > 40) & (cr < 26) & (lu > 96); gi = np.flatnonzero(~k)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*10]).query(np.c_[pos[k], nor[k]*10], k=6, workers=2); col[k] = np.median(col[gi][ii], 1); print('斑点', int(k.sum()))
 if n in ('karasu', 'tengu', 'mokugyo'):      # 背景の灰色を拾った明るい斑点を、まわりの色で埋める
@@ -116,7 +160,7 @@ if n == 'katashiro':      # 顔の円盤は正面の絵だけ
     k = (nmz == 'Body') & (pos[:, 1] < -36) & (pos[:, 2] > 858) & (np.hypot(pos[:, 0], pos[:, 2]-945) < 86) & (nor[:, 1] < -.05); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); col[k] = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
-nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
+nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
 cv2.imwrite(f'{ROOT}/art/tex/{n}_color.jpg', np.clip(img, 0, 255).astype(np.uint8), [1, 93]); cv2.imwrite(f'{ROOT}/art/tex/{n}_normal.png', (nm[..., ::-1]*255).astype(np.uint8)); cv2.imwrite(f'{ROOT}/art/tex/{n}_rough.jpg', (ro*255).astype(np.uint8), [1, 90])
 mat = bpy.data.materials.new(n); mat.use_nodes = True; nt = mat.node_tree; bs = nt.nodes['Principled BSDF']
 for fn, slot in ((f'{n}_color.jpg', 'Base Color'), (f'{n}_rough.jpg', 'Roughness'), (f'{n}_normal.png', 'Normal')):

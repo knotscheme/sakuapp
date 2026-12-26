@@ -16,6 +16,8 @@ from ch2_shape import CH2, build as ch2_build
 CFG.update(CH2)
 from ch3_shape import CH3, build as ch3_build
 CFG.update(CH3)
+from ch4_shape import CH4, build as ch4_build
+CFG.update(CH4)
 
 
 def sheet(n):
@@ -221,7 +223,7 @@ BUILD = dict(katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamai
 
 
 def main(n):
-    d = sheet(n); P = npc_build(n, d) if n in NPC else ch2_build(n, d) if n in CH2 else ch3_build(n, d) if n in CH3 else BUILD[n](d); o = {}; L = []
+    d = sheet(n); P = npc_build(n, d) if n in NPC else ch2_build(n, d) if n in CH2 else ch3_build(n, d) if n in CH3 else ch4_build(n, d) if n in CH4 else BUILD[n](d); o = {}; L = []
     for nm, s, w in P:
         v, f = s if isinstance(s, tuple) else clean(*s.mesh(.5), 300); o['v_'+nm], o['f_'+nm], o['w_'+nm] = v, f, -1. if w is None else w; L.append((v, f))
     np.savez(f'{os.environ["WORK"]}/mob_{n}_hi.npz', names=[p[0] for p in P], **o); v, f = join(L); W = 1150 if n == 'kamaitachi' else 660; q = []
