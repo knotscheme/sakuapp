@@ -296,9 +296,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("スタート画面が出て、歩けない", Ti.on and Hud.choosing() and not Af.on)
 			if process.env.UI == "title" then local cv = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading")
 				cv.AbsoluteSize = rb.Vector2.new(844, 390); for _ = 1, 300 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
+				if process.env.N == "3" then Ti.go(); M_.PreloadAsync = function() task_.wait(0.12) end; for _, o in M_.GetDescendants(cv) do if o.ClassName == "Frame" then o.AbsoluteSize = rb.Vector2.new(330, 9) end end; for _ = 1, (tonumber(process.env.AT) or 3) * 60 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end end
 				if process.env.N == "2" then env.require(clientDir.Option).open(true); tick(0.5) end
 				dump("/tmp/ui.json", cv); print("エラー", errors); process.exit(0) end
-			Ti.go(); tick(3); ok("始めると、始まりの映像が流れる", Af.on and not Hud.choosing())
+			Ti.go(); tick(3); ok("始めると、まずロード画面が出る", not Af.on and player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"):GetAttribute("Go") == true); tick(13); ok("その後、始まりの映像が流れる", Af.on and not Hud.choosing())
 			if process.env.UI then Af.skip() else tick(20); ok("二人が立つ", RS.Models ~= nil and Af.on); tick(26) end
 			tick(1); ok("映像の後、里を歩ける", not Af.on and player:GetAttribute("Start") == 1, player:GetAttribute("Start"))
 		end

@@ -1,12 +1,30 @@
 --!strict
 -- スタート画面：ロード画面の景色と題字をそのまま残し、「始める」と「設定」だけを浮かべる。初めて来た時だけ出し、狩りから帰った時は出さない
 local Players, UIS, Tween, Teleport = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("TweenService"), game:GetService("TeleportService")
+local Content = game:GetService("ContentProvider")
 local Hud, Fx, Ink, Option = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any, require(script.Parent:WaitForChild("Option")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local Title = { on = false, go = nil :: (() -> ())? }
 local cover = Players.LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("Loading") :: any
 local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
 Title.want = cover ~= nil and not (ok and typeof(data) == "table" and (data.home or data.chapter))
+-- 里の絵と形を先に取り寄せ、届いた分だけ帯を進める。遅い回線でも、十二秒で入れる
+local function fetch()
+	local seen, list, t0 = {}, {}, os.clock()
+	local map = workspace:FindFirstChild("Map")
+	for _, o in map and map:GetDescendants() or {} do
+		local k = o:IsA("MeshPart") and o.MeshId .. o.TextureID or o:IsA("SurfaceAppearance") and o.ColorMap or nil
+		if k and not seen[k] then seen[k] = true; table.insert(list, o) end
+	end
+	local got, n = 0, math.max(1, #list)
+	for k = 1, 6 do task.spawn(function() for i = k, #list, 6 do pcall(function() Content:PreloadAsync({ list[i] }) end); got += 1 end end) end
+	repeat
+		task.wait(0.05)
+		local t = os.clock() - t0
+		cover:SetAttribute("V", math.min(got / n, t / 3.2, 1)) -- 一瞬で済む時も、ひと息は見せる
+	until t > 3.2 and got >= #list and Players.LocalPlayer:GetAttribute("Loaded") or t > 12
+	cover:SetAttribute("V", 1)
+end
 function Title.show(done: () -> ())
 	if not Title.want or not cover.Parent then done() return end
 	Title.on, Hud.front = true, true
@@ -37,7 +55,10 @@ function Title.show(done: () -> ())
 		task.delay(0.6, function()
 			box:Destroy()
 			Option.home()
+			cover:SetAttribute("V", 0)
 			cover:SetAttribute("Go", true)
+			fetch()
+			cover:SetAttribute("In", true)
 			Hud.front = false
 			done()
 		end)

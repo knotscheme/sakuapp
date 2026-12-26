@@ -67,6 +67,7 @@ gui.Parent = me:WaitForChild("PlayerGui")
 First:RemoveDefaultLoadingScreen()
 
 local start, fading = os.clock(), false
+local turn = 1 -- 1: 起動した時、2: 「始める」の後
 local function show(o: any, to: number, sec: number) Tween:Create(o, TweenInfo.new(sec), { ImageTransparency = to }):Play() end
 local function arrive(list: { any }, go: () -> ()) -- 読み終えた合図が来なくても、八秒で見せ始める
 	local came = false
@@ -75,18 +76,24 @@ local function arrive(list: { any }, go: () -> ()) -- 読み終えた合図が�
 end
 arrive({ art }, function() show(art, 0, 1.8); task.wait(1.9); for _, f in rows do f.Visible = false end end)
 arrive({ fogs[1] }, function() show(fogs[1], 0.62, 2.5); show(fogs[2], 0.7, 2.5) end)
-arrive({ title }, function()
-	show(base, 0.45, 0.5); show(fill, 0, 0.5); show(credit, 0.45, 1)
-	for i, o in inks do task.delay((i - 1) * 0.5, function() if not fading then show(o, 0, 1.3) end end) end
-	local from, many = scene == "marsh" and 4 or 0, more and 4 or 8
+local function tips(from: number, many: number) -- 帯と、代わる代わるの助言
+	local my = turn
+	show(base, 0.45, 0.5); show(fill, 0, 0.5)
 	local i = math.random(0, many - 1)
-	while gui.Parent and not fading do
+	while gui.Parent and not fading and turn == my do
 		if state.TextTransparency == 1 then tip.ImageRectOffset = Vector2.new(120, 468 + (from + i) * 48); show(tip, 0.05, 0.6) end
 		task.wait(3.6)
-		if fading then break end
+		if fading or turn ~= my then break end
 		show(tip, 1, 0.4); task.wait(0.45)
 		i = (i + 1) % many
 	end
+end
+arrive({ title }, function()
+	show(credit, 0.45, 1)
+	for i, o in inks do task.delay((i - 1) * 0.5, function() if not fading then show(o, 0, 1.3) end end) end
+	if scene ~= "oni" then tips(scene == "marsh" and 4 or 0, more and 4 or 8) return end
+	while os.clock() - start < 6 do task.wait(0.1) end -- 起動した時は、景色と題字だけ。長く掛かる時に限って、帯を出す
+	if turn == 1 and not gui:GetAttribute("Done") then tips(0, 8) end
 end)
 local shown = 0
 local function step()
@@ -111,10 +118,25 @@ gui:SetAttribute("Err", nil)
 if gui:GetAttribute("Front") then -- スタート画面：景色と題字を残して、待つ
 	fading = true
 	state.Visible = false
+	turn = 2
 	for _, o in { tip, credit, base, fill } do show(o, 1, 0.5) end
 	if art.ImageTransparency > 0.5 then show(art, 0, 1.2) end
 	for _, o in inks do if o.ImageTransparency > 0.5 then show(o, 0, 1.0) end end
+	local next_ = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, Image = Img.shrine, ZIndex = 2 }, view)
+	task.spawn(function() pcall(function() Content:PreloadAsync({ next_ }) end) end)
 	while not gui:GetAttribute("Go") do step() end
+	-- 「始める」の後：里のロード画面。社の景色へ替わり、里の絵が届くまで、帯が進む
+	fading, shown = false, 0
+	show(next_, 0, 0.9)
+	for _, o in inks do show(o, 1, 0.5) end
+	inks = { cut(482, 6, 180, 464, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.8, 0.46), Size = UDim2.fromScale(0.3, 0.42) }) }
+	task.delay(0.6, function() if not fading then show(inks[1], 0, 1.1) end end)
+	show(credit, 0.45, 1)
+	task.spawn(tips, 0, 8)
+	while not gui:GetAttribute("In") do step() end
+	while shown < 0.985 do step() end
+	art:Destroy()
+	art = next_
 end
 fading = true
 clip.Size = UDim2.fromScale(1, 1)
