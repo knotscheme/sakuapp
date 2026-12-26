@@ -2,7 +2,7 @@
 -- 祓い終えた後の、結果の画面。灯籠の灯る祠の前で、戦いの跡と手に入れた物を、一つずつ並べる
 local RS, Tween, Run, UIS, Players = game:GetService("ReplicatedStorage"), game:GetService("TweenService"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
-local Forge, Assets = require(Shared.Forge), require(Shared.Assets)
+local Forge, Assets, Stage, Yokai, C = require(Shared.Forge), require(Shared.Assets), require(Shared.Stage) :: any, require(Shared.Yokai) :: any, require(Shared.Config) :: any
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Type")) :: any, require(script.Parent:WaitForChild("Fx")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")
@@ -64,11 +64,13 @@ function Result.open(r: any, haul: { [string]: number })
 	local brush = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(262, 150), Size = at(330, 118), Rotation = 90, BackgroundTransparency = 1, Image = "rbxassetid://" .. img.fx_musou, ImageRectSize = Vector2.new(1024, 340), ImageColor3 = Color3.fromRGB(5, 5, 7), ImageTransparency = 0.12, ZIndex = 4 }, box)
 	local wipe = make("UIGradient", { Transparency = NumberSequence.new(1) }, brush)
 	local big = text({ size = 66, font = "b", lead = 1.08, anchor = Vector2.new(0.5, 0), pos = at(262, 34), alpha = 0 }, box):set("祓\nい\n了")
-	local chap = text({ size = 13, lead = 1.2, anchor = Vector2.new(0.5, 0), pos = at(206, 40), color = GOLD, alpha = 0 }, box):set("第\n一\n章\n　\n約\n束")
+	local down, lv = "", RS:WaitForChild("State"):GetAttribute("Level") or 1
+	for _, c in utf8.codes(Stage.name[Stage.n][1]) do down ..= (down == "" and "" or "\n") .. utf8.char(c) end
+	local chap = text({ size = 13, lead = 1.2, anchor = Vector2.new(0.5, 0), pos = at(206, 40), color = GOLD, alpha = 0 }, box):set(down)
 
 	-- 右側：戦いの跡
 	local X = 336
-	local head = text({ size = 14, align = 0, pos = at(X, 2), color = DIM, alpha = 0 }, box):set("赤鬼、祓い了。その名は、弥助")
+	local head = text({ size = 14, align = 0, pos = at(X, 2), color = DIM, alpha = 0 }, box):set(Yokai.list[Stage.boss[Stage.n]].name .. "、祓い了。その名は、" .. Stage.soul[Stage.n] .. (lv > 1 and "　難しさ　" .. C.level[lv].name or ""))
 	pic("thin", { Position = at(X, 24), Size = at(352, 4), ImageColor3 = GOLD, ImageTransparency = 0.5, ZIndex = 4 }, box)
 	local lines = {}
 	for i, d in { { "戦いの刻", r.sec, function(v: number): string return (v >= 60 and v // 60 .. "分" or "") .. v % 60 .. "秒" end }, { "見切り", mine.parry, function(v: number): string return v .. "回" end }, { "受けた傷", mine.hurt, function(v: number): string return v .. "回" end } } :: { any } do

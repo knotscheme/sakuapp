@@ -291,7 +291,6 @@ UIS.InputBegan:Connect(function(i, used)
 	if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
-	if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 	if i.KeyCode == Enum.KeyCode.P and not used then Option.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
@@ -583,6 +582,17 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			Hud.tip("妖怪図鑑に「" .. require(Shared.Yokai).list[a].name .. "」を記した"); task.delay(4, function() Hud.tip("") end)
 		end)
 	elseif k == "count" then Note.count(a)
+	elseif k == "pull" then -- 糸に引かれて、たぐり寄せられる
+		local r = root()
+		if r and typeof(a) == "Vector3" then
+			local to = (a - r.Position) * Vector3.new(1, 0, 1)
+			local far = math.clamp(to.Magnitude - 2.6 * M, 0, 4.5 * M)
+			if far > 0.5 then
+				local t0 = os.clock()
+				task.spawn(function() while os.clock() - t0 < 0.34 and r.Parent do r.AssemblyLinearVelocity = to.Unit * far / 0.34; task.wait() end end)
+				for i = 0, 2 do Fx.streak(r.Position + Vector3.new(0, i * 0.5, 0), a + Vector3.new(0, 5 + i, 0), 0.16, Color3.fromRGB(228, 230, 224), 0.4) end
+			end
+		end
 	elseif k == "saved" then Hud.flash(Color3.fromRGB(236, 230, 214), 0.7); Fx.sound("bell", nil, 0.6, 1.3); Hud.tip("懐の文が、破れた。……まだ、倒れない"); task.delay(4, function() Hud.tip("") end)
 	elseif k == "named" then
 		Note.close()
@@ -657,6 +667,7 @@ State:GetAttributeChangedSignal("Step"):Connect(function()
 	if phase() ~= "path" then return end
 	if s == "purge" then st.purged = false end
 	Hud.guide(nil)
+	st.stepped = s
 	Quest.step(s)
 end)
 local lastPhase = ""
@@ -678,9 +689,12 @@ local function onPhase()
 		Hud.veil(0, 0); task.wait(0.4); Hud.veil(1, 2.4)
 		yaw, camPos, camLook = math.pi, nil, nil
 		Fx.wail(0.7); st.cryAt = os.clock() + 100
-		Hud.title(Stage.name[Stage.n][1], Stage.name[Stage.n][2], 4)
+		local lv = State:GetAttribute("Level") or 1
+		Hud.title(Stage.name[Stage.n][1], Stage.name[Stage.n][2] .. (lv > 1 and "　難しさ　" .. C.level[lv].name or ""), 4)
 		if Quest.reset then Quest.reset() end
 		Quest.open()
+		local s = State:GetAttribute("Step")
+		if s and s ~= "start" and (before == "" or before == "loading") and st.stepped ~= s then st.stepAt = os.clock(); st.stepped = s; Quest.step(s) end -- 途中から加わった
 	elseif p == "wait" then
 		judged = {}
 		st.purged = false
@@ -924,6 +938,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		h.WalkSpeed = 0
 	end
 	if now() < (me:GetAttribute("Bind") or 0) then h.WalkSpeed *= 0.12 end -- 泥に足を取られている
+	if st.sticky then h.WalkSpeed *= st.sticky end -- 粘る糸の上
 	if After.on then h.WalkSpeed = 0 end
 	-- 押し続けたら溜めに入る。振り始めた直後なら、振らずにそのまま構えへ移る
 	if st.hold and st.hk == "attack" and not closing() and st.name ~= "charge" and st.mode ~= "down" then
@@ -1108,6 +1123,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		foe = r and Mobs.pick(r.Position, foe) or nil
 		if foe then foeCF, foeAt, st.lastFoe = foe.cf, foe.chest, os.clock() else foeCF = FAR end
 	else foe, foeCF, foeAt = nil, bossCF, oni:at("Chest").Position end
+	local tags = {}
 	for _, p in Players:GetPlayers() do
 		local c = p.Character
 		local q = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -1115,6 +1131,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		local a = actors[p]
 		if not a then a = newActor(p); actors[p] = a end
 		Name.follow(a, p, q, true)
+			if a.tag and p ~= me then table.insert(tags, q.Position + Vector3.new(0, 4, 0)) end
 		local legs
 		if p == me and h then
 			if h.Health > 0 then control(q, h, dt); settle(); judge(q); judgeMobs(q) end
@@ -1210,12 +1227,12 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			if Quest.frame then Quest.frame() end
 			explore(r)
 			Quest.tick(r, dt)
-			Way.track(dt, Stage, r, Hud.flags, step or "", not foe and not big and not busy and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going"))
+			Hud.tidy(tags)
+			Way.track(dt, Stage, r, Hud.flags, step or "", not foe and not big and not busy and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going"), Quest.goal and Quest.goal(-r.Position.X / M, r.Position.Z / M) or nil)
 		else Way.step(dt, 0, 0, nil, "", false); Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
-		Gear.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90)
-		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 130)
+		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90) -- 身支度は里だけ。狩りの間は、出さない
 		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)
 		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
 		cull(r, dt)

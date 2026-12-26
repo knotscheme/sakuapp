@@ -188,6 +188,48 @@ end, open = function(c: any)
 	c.at(23.9, function() c.leave("sayo") end)
 end }
 
+-- 四章：窓の下の机。夜が明ける前に、一度書いた名の上へ、自分の名を重ねる
+S[14] = { sec = 32.5, stay = true, base = 0, cam = function(t: number)
+	local p, l
+	if t < 4.4 then p, l = view(0, { 0.2, 78.2, 1.75 }, { 2.9, 82.2, 0.9 }, { 0.9, 78.9, 1.65 }, t / 4.4); return p, l, 48 end
+	if t < 12.0 then p, l = view(0, { 4.35, 82.75, 1.12 }, { 2.75, 81.1, 1.22 }, { 4.15, 82.55, 1.14 }, (t - 4.4) / 7.6); return p, l, 38 end
+	if t < 16.6 then p, l = view(0, { 2.35, 81.35, 1.30 }, { 3.1, 82.4, 0.42 }, { 2.6, 81.65, 1.02 }, (t - 12) / 4.6); return p, l, 44 end
+	if t < 23.0 then p, l = view(0, { 1.75, 82.3, 1.02 }, { 2.95, 81.15, 1.24 }, { 1.9, 82.15, 1.06 }, (t - 16.6) / 6.4); return p, l, 40 end
+	p, l = view(0, { 3.9, 83.2, 1.5 }, { 0.2, 80.2, 1.05 }, { 4.1, 83.4, 1.55 }, (t - 23) / 9.5)
+	return p, l, 42
+end, open = function(c: any)
+	c.at(0.4, function() Fx.sound("rustle", nil, 0.6, 0.7) end)
+	c.at(0.6, function() c.cast("okinu", 2.85, 81.2, 3.05, 82.6) end)
+	c.at(4.8, function() c.say("okinu4") end)
+	c.at(12.4, function() Fx.sound("paper", nil, 0.5, 0.8) end)
+	c.at(14.0, function() Fx.sound("bell", nil, 0.3, 1.3) end)
+	c.at(16.4, function() c.say("okinu5") end)
+	c.at(23.0, function() c.turn("okinu", -2.2, 79.4, "idle") end) -- 三つ目の機を、振り返る
+	c.at(23.6, function() c.say("okinu7") end)
+	c.at(31.0, function() c.leave("okinu") end)
+end }
+-- 四章の終わり：ほどけた繭の前。反物の端に、三十一の灯り
+S[4] = { sec = 25, cam = function(t: number)
+	local o = Stage.at(0, 150)
+	return o + Vector3.new(-3.0 + t * 0.06, 1.6, -7 + t * 0.10) * M, o + Vector3.new(0.4, 1.4 + t * 0.06, 8) * M, 48
+end, open = function(c: any)
+	local o = Stage.at(0, 150)
+	c.at(0.6, function() for i = 0, 6 do c.at(i * 0.7, function() Fx.motes("ember", o + Vector3.new(math.random(-20, 20) / 10, 0.4, math.random(0, 40) / 10) * M, Vector3.yAxis, 1) end) end end)
+	c.at(1.2, function() Fx.sound("rustle", nil, 0.5, 0.8); c.text("ほどけた糸の中に、反物の、続きがあった。", 4.6) end)
+	c.at(6.4, function()
+		ease(black, 0.8, { BackgroundTransparency = 0.04 })
+		local H = px(300)
+		local f = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, px(60), 0.44, 0), Size = UDim2.fromOffset(H * 16 / 9, H), BackgroundTransparency = 1, Image = "rbxassetid://" .. ((Assets.img :: any).bg_tan or 0), ImageTransparency = 1, ZIndex = 7 }, gui)
+		c.book = f
+		ease(f, 1.6, { ImageTransparency = 0 })
+		Tween:Create(f, TweenInfo.new(17, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, -px(60), 0.44, 0) }):Play()
+		Fx.sound("paper", nil, 0.7, 0.7)
+	end)
+	c.at(8.2, function() c.say("okinu8") end)
+	c.at(15.6, function() Fx.sound("bell", nil, 0.5, 0.45); c.say("nanashi14") end)
+	c.at(20.4, function() c.text("布は、名無しが里で目を覚ますより、ずっと前に、織られている。", 4.4) end)
+end, shut = function(c: any) if c.book then c.book:Destroy() end end }
+
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

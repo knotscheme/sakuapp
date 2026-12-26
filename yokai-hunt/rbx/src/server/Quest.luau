@@ -81,11 +81,18 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		base()
 		boss, Chapter.boss = nil, nil
 		last, missed = 0, 0
-		for k, v in { Wave = 0, Clues = "", Traces = "", Pond = false, Bell = 0, Crank = 0, Water = "high", Rung = "", Verse = 1 } :: { [string]: any } do put(k, v) end
+		for k, v in { Wave = 0, Clues = "", Traces = "", Pond = false, Bell = 0, Crank = 0, Water = "high", Rung = "", Verse = 1, Lamp = false, Crane = 0 } :: { [string]: any } do put(k, v) end
 		set("start")
+		Chapter.resume()
 	end
 
+	Chapter.keys = { "Clues", "Pond", "Bell", "Crank", "Water" }
 	if n == 2 then
+		Chapter.safe = { yard = true, hall = true, brush = true, chant = true, bell = true, seat = true, name = true, last = true }
+		Chapter.mend = function(s: string)
+			if s == "bell" then put("Bell", 0) end
+			put("PondAt", clock() - 60); put("BellAt", clock() - 60)
+		end
 		function Chapter.look(what: string, x: number, y: number)
 			local s = Chapter.step
 			local i = tonumber(string.match(what, "^trace(%d)$"))
@@ -144,7 +151,80 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 四章
+	if n == 4 then
+		Chapter.keys = { "Clues", "Lamp", "Crane" }
+		Chapter.safe = { field = true, web = true, house = true, kura = true, stair = true, loom = true, wish = true, name = true, last = true }
+		Chapter.mend = function(s: string) if s == "loom" then put("Crane", 0) end end
+		local read = false
+		local HI = { hi1 = true, hi2 = true, hi3 = true }
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if (what == "soba" or what == "haha" or what == "kinu") and near(what, x, y) then
+				if got(what) and s == "field" and has("soba") and has("haha") and has("kinu") then
+					calm(1.2, function() if Chapter.step == "field" then set("momen"); waves("momen", { { "momen" }, { "momen", "momen" } }, 0, -142, 6.4, done("web")) end end)
+				end
+			elseif s == "house" and what == "door" and near("door", x, y, 5) then
+				set("kura")
+				cast("warp", 0, 27, "house")
+			elseif HI[what] and near(what, x, y) then got(what)
+			elseif s == "stair" and what == "kuraOut" and near("kuraOut", x, y, 6) and has("hi2") then
+				set("loom")
+				cast("warp", 0, 77.8, "loom")
+			elseif s == "loom" and what == "cloth" and near("cloth", x, y, 5) then got("cloth")
+			elseif s == "loom" and string.match(what, "^peg%d$") and near("peg", x, y) and get("Wave") == 0 and get("Crane") == 0 then
+				local i = tonumber(string.sub(what, 4)) :: number
+				if i > 3 or not has("hi" .. i) then return end
+				if i ~= 2 then -- 柄が合わない。人形が、間違いを直しに来る
+					missed += 1
+					cast("weave", false, i, missed)
+					put("Wave", -1)
+					waves("miss", { { "ningyo" } }, 0, 82, 3, function() heal(); put("Wave", 0) end)
+					return
+				end
+				put("Crane", 1)
+				put("CraneAt", clock())
+				cast("weave", true, i)
+				Chapter.clue("crane")
+				calm(6.5, function()
+					set("doll")
+					waves("doll", { { "ningyo" }, { "ningyo", "ningyo" } }, 0, 82, 3.4, done("wish"))
+				end)
+			elseif s == "wish" and what == "andon" and near("andon", x, y) then put("Lamp", true)
+			elseif s == "wish" and string.match(what, "^wish%d$") and near("desk", x, y, 5) and get("Lamp") then
+				local ok = what == "wish2"
+				cast("wish", ok)
+				if ok and not read then
+					read = true
+					Chapter.clue("wish")
+					later(5.6, function() read = false; if Chapter.step == "wish" then set("name") end end)
+				end
+			elseif s == "last" and what == "ladder" and near("ladder", x, y, 5) then
+				set("down")
+				cast("warp", 0, 137.4, "attic")
+				later(1.6, function() fight("jorogumo", 0, 155) end)
+			end
+		end
+		function Chapter.tick(spots: { { number } }, now: number): boolean
+			local s, far, deep = Chapter.step, -1e9, -1e9
+			for _, q in spots do if q[2] < 0 then far = math.max(far, q[2]) elseif q[2] < 60 then deep = math.max(deep, q[2]) end end
+			if s == "start" and far > -152 then set("field")
+			elseif s == "web" and far > -86.6 then set("house")
+			elseif s == "kura" and deep > 33 and Chapter.quiet() then
+				set("dig")
+				waves("dig", { { "tsuchigumo" } }, 0, 46, 0, done("stair"))
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
+	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
+	Chapter.mend = function(s: string)
+		if s == "wheel" then put("Crank", 1); put("Water", "high") elseif s == "low" then put("Water", "mid") end
+		put("WaterAt", clock() - 60)
+	end
 	local SONG = { "yanagi", "hashi", "ido", "yashiro" }
 	local function pull(level: string, step: string, after: (() -> ())?)
 		put("WaterAt", clock())

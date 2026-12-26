@@ -28,5 +28,5 @@ def sheet(src, dst, light):
     cv2.imwrite(f'{O}/{dst}.png', (out*255+.5).astype(np.uint8)); return out
 if __name__ == '__main__': 
     import sys
-    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True)]
+    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False)]
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))

@@ -5,6 +5,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mob_rig import *
 from anim import eul, ik, frame, rod, swing
+from scipy.spatial.transform import Rotation as Ro
+from nhand import roll as hand_roll
 from scipy.interpolate import PchipInterpolator
 FPS = 30; sin = lambda p, o=0.: np.sin(2*np.pi*(p+o)); MOBS = ('katashiro', 'gaki', 'karakasa', 'kamaitachi'); mir = lambda v: (v[0], -v[1], -v[2])
 
@@ -37,7 +39,9 @@ class Mob:
                 T = W0*(1-w)+T*w; pv = Fr @ A(pole, float); pv = A(pole, float) if hand else Fr @ A(pole, float) if pole[2] else np.cross(Fr[:, 0], nz(T-P[a]))*pole[1]; K, Wr = ik(P[a], T, l1, l2, pv)
                 n0 = nz(np.cross(j[b]-j[a], j[c]-j[b])); n1 = np.cross(K-P[a], Wr-K); n1 = nz(n1) if np.linalg.norm(n1) > l1*l2*.02 else nz(np.cross(pv, Wr-K))*(1 if np.cross(A(pole, float), j[c]-j[b]) @ n0 > 0 else -1)
                 D[a] = frame(K-P[a], n1) @ frame(j[b]-j[a], n0).T; D[b] = frame(Wr-K, n1) @ frame(j[c]-j[b], n0).T; P[b], P[c] = K, Wr
-                if hand: D[c] = D[b] @ (eul(q[c]) if c in q else np.eye(3))
+                if hand and ch+'o' in q:      # 指の向きと手のひらの向きを、直に決める。前腕も、ひねりの半分だけ付いて回る
+                    v = np.array(q[ch+'o'], float); ro_ = np.radians(hand_roll(s.n)); fa = nz(Wr-K); u_ = nz(v[:3]); w_ = np.degrees(np.arccos(np.clip(u_ @ fa, -1, 1))); v[:3] = u_ if w_ < 24 else nz(np.sin(np.radians(w_-24))*fa+np.sin(np.radians(24))*u_); g_ = -1 if a[-1] == 'L' else 1; f0 = nz(j[c]-j[b]); D[c] = frame(v[:3], nz(np.cross(v[:3], v[3:6]))) @ frame(f0, nz(np.cross(f0, A([g_*np.cos(ro_), np.sin(ro_), 0])))).T; ax = nz(Wr-K); r_ = Ro.from_matrix(D[c] @ D[b].T).as_quat(); tw = 2*np.arctan2(r_[:3] @ ax, r_[3]); tw = (tw+np.pi) % (2*np.pi)-np.pi; D[b] = Ro.from_rotvec(ax*np.clip(tw*.45, -.42, .42)).as_matrix() @ D[b]
+                elif hand: D[c] = D[b] @ (eul(q[c]) if c in q else np.eye(3))
                 else: Rl = D[p] @ eul((g[3], 0, 0)); D[c] = R @ rod(air, R.T @ Rl) @ (eul(q[c]) if c in q else np.eye(3))
             else: D[b], P[b], P[c] = Fk, K0, W0; D[c] = Fk @ (eul(q[c]) if c in q else np.eye(3))
             if soft and c in soft: D[c] = soft[c](P[c], D[c])
@@ -212,7 +216,7 @@ def folk(n):
     b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
     if n in FREE: b.update(FREE[n])
     elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
-    else: a = to(*f); b.update({'hL': (*a, 0), 'hR': rt((a[0]-6, a[1]-9, a[2]+9)), 'hLw': 1, 'hRw': 1, 'HandL': (-24, 10, 34), 'HandR': (-24, -10, -34)})
+    else: a = to(f[0]+10, f[1]+8, f[2]+8); b.update({'hL': (*a, 0), 'hR': rt((a[0]-4, a[1]-25, a[2]+9)), 'hLw': 1, 'hRw': 1, 'hLo': (-.88, -.16, -.44, .10, .95, -.30), 'hRo': (.88, -.20, -.42, -.10, .95, -.30)})      # 手のひらは体へ向け、甲を前に
     def idle(p):
         br = sin(2*p); lk = st((p-.30)/.05)*(1-st((p-.52)/.06)); l2 = st((p-.70)/.05)*(1-st((p-.88)/.06)); q = {'move': (3.2*sin(p, .1), 0, 0), 'Hips': (0, .5*sin(p, .1), .8*sin(p, .3)), 'Spine': (.5*br, 0, 0), 'Chest': (-1.*br, -.4*sin(p, .1), 0), 'Head': (.7*br+2*lk, 1.5*l2, 15*lk-11*l2)}
         if n != 'rokurota' and n not in FREE: q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})
@@ -221,7 +225,7 @@ def folk(n):
         nod = max(0, np.sin(2*np.pi*3*p))*st(p/.1)*(1-st((p-.85)/.1)); g = st((p-.12)/.12)*(1-st((p-.62)/.16)); q = idle(p*0); q['Head'] = (3.4*nod, 2*g, 3*sin(p)); q['Chest'] = (1.2*nod, 0, 2.5*g)
         if n in FREE: q.update({'UpperArmR': (-10*g, 6*g, 0), 'ForearmR': (-62*g+7*nod, 0, 16*g), 'HandR': (0, 0, 30*g)})
         elif n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
-        else: q['hR'] = (-52*g, -16*g, 44*g+5*nod, 0); q['HandR'] = (-20*g, 0, 10*g)
+        else: q['hR'] = (-34*g, -8*g, 24*g+5*nod, 0); q['hRo'] = (-.43*g, -.60*g, .52*g, .85*g, -.50*g, .62*g)      # 話す手は、指を前へ、手のひらは内へ向けて少し開く
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
     if n in GAIT: C['walk'] = stroll(n)
@@ -250,7 +254,6 @@ def ribs(q):
     q['Lid'] = A(Ro.from_rotvec(np.radians(-o)*A([1., 0, 0])).as_matrix()); return q
 
 
-from scipy.spatial.transform import Rotation as Ro
 _eul = eul
 def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 

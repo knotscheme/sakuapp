@@ -7,7 +7,7 @@ local House, Stage = require(Shared.House), require(Shared.Stage)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
-local Chapter = { step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)?, quiet = nil :: (() -> boolean)? }
+local Chapter = { level = C.level[1], step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)?, quiet = nil :: (() -> boolean)? }
 local State: Instance
 local cast: (string, ...any) -> ()
 local heal: () -> ()
@@ -37,6 +37,7 @@ local function waves(name: string, list: any, x: number, y: number, r: number, d
 			while Chapter.quiet and not Chapter.quiet() do task.wait(0.1) if Chapter.run ~= id then return end end
 			if Chapter.run ~= id then return end
 			State:SetAttribute("Wave", i)
+			if (Chapter.level.more == 2 or Chapter.level.more == 1 and i == #list) and not C.mobs[w[1]].big and #w < 5 then w = table.clone(w); table.insert(w, w[1]) end -- 難しいほど、群れが大きい
 			local met = {}
 			for _, kind in w do
 				if not met[kind] and Chapter.meet then met[kind] = true; Chapter.meet(kind, x, y) end
@@ -67,6 +68,28 @@ function Chapter.begin()
 	State:SetAttribute("Clues", "")
 	calm, leftAt = nil, nil
 	set("start")
+	Chapter.resume()
+end
+-- 控え：落ち着いている段だけを残す。敵の出ている間に落ちたら、その手前から
+Chapter.safe = { trace = true, fork = true, yard = true, hut = true, out = true, axe = true, wind = true, name = true, last = true } :: { [string]: boolean }
+Chapter.keys = { "Fork", "Bowl", "Deed", "Clues" } :: { string }
+Chapter.from = nil :: any
+Chapter.mend = nil :: ((string) -> ())? -- 途中だった仕掛けを、動かす前へ戻す
+function Chapter.snap(): any
+	local s = Chapter.step
+	if not Chapter.safe[s] or (State:GetAttribute("Wave") or 0) ~= 0 or Mobs.count > 0 then return nil end
+	local at = {}
+	for _, k in Chapter.keys do at[k] = State:GetAttribute(k) end
+	return { step = s, at = at }
+end
+function Chapter.resume()
+	local q = Chapter.from
+	Chapter.from = nil
+	if typeof(q) ~= "table" or not Chapter.safe[q.step] or typeof(q.at) ~= "table" then return end
+	for _, k in Chapter.keys do if q.at[k] ~= nil then State:SetAttribute(k, q.at[k]) end end
+	if Chapter.mend then Chapter.mend(q.step) end
+	set(q.step)
+	if Stage.n == 1 and q.step == "fork" then marks() end
 end
 function Chapter.spot(): (number, number) local s = (P :: any)[Chapter.step] or P.start; return s[1], s[2] end
 local function clue(id: string)

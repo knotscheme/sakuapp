@@ -163,10 +163,11 @@ local GOAL: { any } = {
 	{ start = { 0, -130 }, trace = { 0, -126 }, yard = { 0, -62 }, rain = { 0, -62 }, hut = { -30, -62 }, out = { 0, -62 }, wind = { 12, -40 }, name = { 12, -41 }, last = { 0, -20 } },
 	{ start = { 0, -112 }, chant = { 0, -44 }, last = { 0, 0 } },
 	{ start = { 0, -120 }, boat = { 0, -92 }, mud = { 0, -54 }, wheel = "wheel1", smithy = "anvil", low = "wheel2", last = "well" },
+	{ start = { 0, -150 }, field = { 0, -144 }, web = "webout", house = "door", kura = { 0, 38 }, stair = "kuraOut", loom = "peg", wish = "desk", last = "ladder" },
 }
-function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean)
+function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean, own: { number }?)
 	local x, y = -r.Position.X / M, r.Position.Z / M
-	local goal, best, key = nil :: any, 1e9, step
+	local goal, best, key = own :: any, own and 0 or 1e9, step
 	for _, f in flags do
 		if f.on and not f.skip then
 			local fx, fy = -f.part.Position.X / M, f.part.Position.Z / M

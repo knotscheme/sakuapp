@@ -553,13 +553,42 @@ function Hud.flag(p: Vector3, s: string): any
 	local ink = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 0.8), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, g)
 	local t = text({ size = 14, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, px(7), 0.5, 0) }, g):set(s)
 	local dot = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 2 }, g)
-	local q: any = { part = part, on = false, g = g }
+	local q: any = { part = part, on = false, g = g, w = px(120) }
+	local slim = false
+	function q.small(v: boolean)
+		if v == slim then return end
+		slim = v
+		ink.Visible = not v
+		t:show(v and 0 or 1)
+		dot.Position = v and UDim2.fromScale(0.5, 0.5) or UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0)
+	end
 	table.insert(Hud.flags, q)
 	function q.set(v: string?, c: Color3?)
 		g.Enabled, q.on = v ~= nil and not Hud.filming, v ~= nil
-		if v then t:set(v); t:color(c or PAPER); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
+		if v then t:set(v); if slim then t:show(0) end; t:color(c or PAPER); q.w = t.w + px(50); ink.Size = UDim2.new(0, t.w + px(50), 0.8, 0); g.Size = UDim2.fromOffset(math.max(px(120), t.w + px(54)), px(40)); dot.Position = slim and UDim2.fromScale(0.5, 0.5) or UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0) end
 	end
 	return q
+end
+-- 重なる札は、いちばん近い一枚だけ字を出し、ほかは印の点だけにする。over: 仲間の名札の位置
+function Hud.tidy(over: { Vector3 })
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local box, list = {}, {}
+	for _, p in over do
+		local v = cam:WorldToViewportPoint(p)
+		if v.Z > 0 then table.insert(box, { v.X, v.Y, 70, 14 }) end
+	end
+	for _, q in Hud.flags do
+		if q.on then local v = cam:WorldToViewportPoint(q.part.Position); if v.Z > 0 then table.insert(list, { q, v }) else q.small(false) end end
+	end
+	table.sort(list, function(a, b) return a[2].Z < b[2].Z end)
+	for _, o in list do
+		local q, v, hit = o[1], o[2], false
+		local w = q.w / 2
+		for _, b in box do if math.abs(b[1] - v.X) < b[3] + w and math.abs(b[2] - v.Y) < b[4] + px(15) then hit = true; break end end
+		q.small(hit)
+		if not hit then table.insert(box, { v.X, v.Y, w, px(15) }) end
+	end
 end
 -- 手に入れた物：左の中ほどに、絵と名前が一つずつ流れる
 local Forge = require(RS.Shared:WaitForChild("Forge"))

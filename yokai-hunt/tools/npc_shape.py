@@ -66,6 +66,17 @@ def hair(n, d, trim):
     return trim(s, n, d, ('front', 'side'), 3.)
 
 
+HANDS = {}
+
+
+def inner(n, sleeve, a, ry):
+    """前腕の芯の始まり：袖の中、肘の近く"""
+    z = a[2]+(62 if n not in ('chiyo', 'rokurota') else 26); return np.array([np.interp(z, [q[0] for q in sleeve], [q[1] for q in sleeve])+14, np.interp(z, [q[0] for q in sleeve], [q[0] for q in ry]), z])
+
+
+def cuff_end(n, a, W): return a+(W-a)*.2 if n == 'chiyo' else W+(a-W)/np.linalg.norm(a-W)*36
+
+
 def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
     """袖（高さごとの楕円）と、前腕・手。手は三面図の指の開きに合わせる"""
     out = []; X, Y, Z = hand
@@ -74,13 +85,13 @@ def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
         s.loft([(sg*cx, cy, z, rx, r) for (z, cx, rx), (cy, r) in zip(sleeve, ry)], 4, mir=False, p=2.5, fold=fold, nf=6, seed=4)
         z_, (cx_, _), (cy_, r_) = sleeve[-1][0], sleeve[-1][1:], ry[-1]; s.ell((sg*(cx_-4), cy_, z_-6), (sleeve[-1][2]+16, r_+4, 30), 10, R=rot('y', sg*32), mir=False); s.ell((sg*(cx_-34), cy_, z_+18), (34, r_*.8, 22), 12, R=rot('y', sg*24), mir=False)      # 肩の丸み
         if cuff: s.loft([(sg*cuff[0], cuff[1], z, r*cuff[2]/46, r) for z, r in ((622, 45), (634, 51), (662, 52), (676, 45))], 5, mir=False, p=2.4, fold=3)
-        a, b = wrist; p([a, b, (X, Y, Z+8)], (24 if n == 'rokurota' else 21 if n in NPC5 else 16, 20 if n == 'rokurota' else 15 if n in NPC5 else 13, 15 if n == 'rokurota' else 11.5), 7); w = 1.18 if n == 'rokurota' else bw; X_ = lambda dz: X+sl*dz
-        p([(X, Y, Z), (X_(24)+3, Y-6, Z-24), (X_(36)+3, Y-9, Z-36)], (15*w, 18*w, 17*w), 7)
-        for i, (y, l) in enumerate(((-17, 4), (-6, 0), (6, 3), (17, 11))): p([(X_(34)+4, Y+y*.7*w-6, Z-34), (X_(58)+6, Y+y*w-8, Z-58+l*.4), (X_(77)-1, Y+y*w-11, Z-77+l), (X_(91)-9, Y+y*w-13, Z-91+l)], (9*w, 7.4*w, 6.2*w, 4.6*w), 3)
-        p([(X-9, Y-12, Z-10), (X_(20)-20, Y-22, Z-34), (X_(30)-24, Y-26, Z-56)], (10*w, 7.6*w, 5.4*w), 4)
         if n in NPC4: extra_arm(n, s, sg)
-        out.append((nm, trim(s, n, d, ('front',), 3.), .15))
-    return out
+        a, b = [np.array(q, float) for q in wrist]; W = (b+np.array(hand, float))/2; e = inner(n, sleeve, a, ry); s = trim(s, n, d, ('front',), 3.)
+        if n not in ('rokurota', 'ibuki'):      # 袖口：前腕を包む筒と、その口（絵の輪郭で切り落とさない）
+            q = cuff_end(n, a, W); m = np.array([sg, 1, 1.]); s.path([e*m, (a+(e-a)*.25)*m, q*m], (21, 21, 23), 9); o_ = (W-q)/np.linalg.norm(W-q); s.cap((q-o_*15)*m, (q+o_*26)*m, 15.5, 19, 2., mir=False, sub=True)
+        out.append((nm, s, .15))
+    HANDS[n] = ((tuple(e), *wrist), hand, sl, bw); from nhand import hands      # 手は、指を分けて別に彫る
+    return out+hands(n, *HANDS[n])
 
 
 def feet(s, x, y, toe, r, turn=.28):

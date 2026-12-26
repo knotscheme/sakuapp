@@ -1,7 +1,7 @@
 --!strict
 -- 刀・守り・素材。数字と言葉はここに集める
 local F = {}
--- icon: 素材の絵の並び（横5・縦3、左上から）。16 からは二章の絵（items2）、31 からは三章の絵（items3）
+-- icon: 素材の絵の並び（横5・縦3、左上から）。16 からは二章の絵（items2）、31 からは三章（items3）、46 からは四章（items4）
 F.items = {
 	kami = { name = "煤けた形代", from = "形代", icon = 1 }, tsume = { name = "餓鬼の爪", from = "餓鬼", icon = 2 }, hone = { name = "傘の骨", from = "唐傘", icon = 3 },
 	abura = { name = "破れ油紙", from = "唐傘", icon = 4 }, ke = { name = "鎌鼬の尾毛", from = "鎌鼬", icon = 5 }, kama = { name = "鎌の刃", from = "鎌鼬", icon = 6 },
@@ -10,12 +10,15 @@ F.items = {
 	kana = { name = "鎚の鉄塊", from = "一本だたら", icon = 21 }, obi = { name = "焼けた鉄帯", from = "一本だたら", icon = 23 }, kane = { name = "鐘の欠片", from = "大天狗", icon = 22 }, hane = { name = "天狗の風切羽", from = "大天狗", icon = 24 }, hashi = { name = "天狗の嘴", from = "大天狗", icon = 25 },
 	ago = { name = "河童の嘴", from = "河童", icon = 31 }, kora = { name = "河童の甲羅", from = "河童", icon = 32 }, sara = { name = "皿の水", from = "河童", icon = 33 }, doro = { name = "田の泥", from = "泥田坊", icon = 34 }, wara = { name = "古い藁束", from = "泥田坊", icon = 35 },
 	kawa = { name = "蝦蟇の皮", from = "大蝦蟇", icon = 36 }, shiro = { name = "蝦蟇の白玉", from = "大蝦蟇", icon = 37 }, ami = { name = "沈んだ網", from = "大蝦蟇", icon = 38 }, kagi = { name = "牛鬼の鉤爪", from = "牛鬼", icon = 39 }, ore = { name = "欠けた角", from = "牛鬼", icon = 40 },
+	kire = { name = "針の刺さった晒", from = "一反木綿", icon = 46 }, ito = { name = "木綿糸の束", from = "一反木綿", icon = 47 }, te = { name = "人形の木の手", from = "糸繰り人形", icon = 48 }, men = { name = "割れた人形の面", from = "糸繰り人形", icon = 49 }, kuri = { name = "繰り糸", from = "糸繰り人形", icon = 50 },
+	goke = { name = "土蜘蛛の剛毛", from = "土蜘蛛", icon = 51 }, kiba = { name = "土蜘蛛の牙", from = "土蜘蛛", icon = 52 }, tsuchi = { name = "根の絡む土", from = "土蜘蛛", icon = 53 }, kinuito = { name = "絹の白糸", from = "絡新婦", icon = 54 }, ashi = { name = "絡新婦の脚", from = "絡新婦", icon = 55 },
 } :: { [string]: { name: string, from: string, icon: number } }
 F.itemOrder = { "kami", "tsume", "hone", "abura", "ke", "kama", "byo", "nuno", "tsuno", "tama",
-	"ware", "fusa", "kuroba", "kuchi", "sarashi", "kana", "obi", "kane", "hane", "hashi", "ago", "kora", "sara", "doro", "wara", "kawa", "shiro", "ami", "kagi", "ore" }
+	"ware", "fusa", "kuroba", "kuchi", "sarashi", "kana", "obi", "kane", "hane", "hashi", "ago", "kora", "sara", "doro", "wara", "kawa", "shiro", "ami", "kagi", "ore", "kire", "ito", "te", "men", "kuri", "goke", "kiba", "tsuchi", "kinuito", "ashi" }
 F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 2, abura = 1, tama = 1 }, kamaitachi = { ke = 2, kama = 1, tama = 2 }, oni = { byo = 3, nuno = 2, tsuno = 1, tama = 5 },
 	mokugyo = { ware = 1, fusa = 1 }, karasu = { kuroba = 2, kuchi = 1, tama = 1 }, datara = { kana = 2, obi = 1, sarashi = 2, tama = 3 }, tengu = { hane = 3, hashi = 1, kane = 2, tama = 6 },
-	kappa = { sara = 1, kora = 1, ago = 1, tama = 1 }, dorotabo = { doro = 1, wara = 1 }, gama = { kawa = 2, shiro = 1, ami = 2, tama = 3 }, ushioni = { kagi = 3, ore = 1, tama = 7 } } :: { [string]: { [string]: number } }
+	kappa = { sara = 1, kora = 1, ago = 1, tama = 1 }, dorotabo = { doro = 1, wara = 1 }, gama = { kawa = 2, shiro = 1, ami = 2, tama = 3 }, ushioni = { kagi = 3, ore = 1, tama = 7 },
+	momen = { kire = 1, ito = 1 }, ningyo = { te = 1, men = 1, kuri = 1, tama = 1 }, tsuchigumo = { goke = 2, kiba = 1, tsuchi = 2, tama = 3 }, jorogumo = { kinuito = 3, ashi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
 F.swords = {
 	mumei = { name = "無銘", from = "六郎太", atk = 100, post = 100, gain = 100, speed = 100, len = 0.72, main = "kami", line = "名も無い、まっすぐな刀。", trait = "癖が無く、扱いやすい", cost = {} },
@@ -47,12 +50,17 @@ F.charms = {
 	hisago = { name = "瓢箪", icon = 43, trait = "持てる水が、一つ増える", cost = { sara = 4, wara = 2 } },
 	kamihimo = { name = "黒髪の組紐", icon = 44, trait = "戦いの間、体力が少しずつ戻る", cost = { ore = 1, ami = 3 } },
 	kozuchi = { name = "六の字の小槌", icon = 45, trait = "攻めが、八分上がる", cost = { ore = 2, kagi = 4, tama = 6 } },
+	mayu = { name = "繭玉", icon = 56, trait = "糸や泥に捕まっても、半分の時間でほどける", cost = { ito = 4, kinuito = 1 } },
+	tsuge = { name = "舟形の杼", icon = 57, trait = "太刀が、六分速くなる", cost = { te = 3, kuri = 3, tama = 4 } },
+	hariyama = { name = "南瓜の針山", icon = 58, trait = "溜め斬りの傷が、二割増える", cost = { kire = 5, goke = 2 } },
+	hasami = { name = "裁ち鋏", icon = 59, trait = "体勢を崩した敵への傷が、一割五分増える", cost = { kiba = 2, men = 3, tama = 5 } },
+	kumihimo = { name = "紅白の組紐", icon = 60, trait = "奥義の気が、二割たまった所から始まり、無双も二秒伸びる", cost = { kinuito = 3, ashi = 1, tama = 6 } },
 } :: { [string]: any }
-F.charmOrder = { "migawari", "kakewan", "aburabukuro", "kebusa", "byowa", "kodaiko", "hanekazari", "tsurigane", "juzu", "fumi", "mizusuzu", "yanagi", "hisago", "kamihimo", "kozuchi" }
+F.charmOrder = { "migawari", "kakewan", "aburabukuro", "kebusa", "byowa", "kodaiko", "hanekazari", "tsurigane", "juzu", "fumi", "mizusuzu", "yanagi", "hisago", "kamihimo", "kozuchi", "mayu", "tsuge", "hariyama", "hasami", "kumihimo" }
 -- 絵の置き場：{ 画像の名, 左, 上 }
 function F.pic(id: string): (string, number, number)
 	local i = (F.items[id] or F.charms[id]).icon - 1
-	return ({ "items", "items2", "items3" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
+	return ({ "items", "items2", "items3", "items4" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
 end
 -- 次に鍛えるのに要る素材
 function F.up(id: string, lv: number): { [string]: number }
@@ -62,13 +70,13 @@ function F.enough(mat: { [string]: number }, cost: { [string]: number }): boolea
 	for k, n in cost do if (mat[k] or 0) < n then return false end end
 	return true
 end
-export type Stats = { blade: string, lv: number, charm: string, atk: number, post: number, gain: number, speed: number, hp: number, guard: number, heal: number, start: number, musou: number, len: number, parry: number, dodge: number, water: number, last: boolean, regen: number, wide: number, edge: number }
+export type Stats = { blade: string, lv: number, charm: string, atk: number, post: number, gain: number, speed: number, hp: number, guard: number, heal: number, start: number, musou: number, len: number, parry: number, dodge: number, water: number, last: boolean, regen: number, wide: number, edge: number, free: number, deep: number, split: number }
 function F.stats(id: string?, lv: number?, charm: string?): Stats
 	local b = id and F.swords[id] and id or "mumei"
 	local s, l, c = F.swords[b], lv or 0, charm or ""
-	return { blade = b, lv = l, charm = c, atk = (s.atk + 5 * l) / 100 * (c == "kozuchi" and 1.08 or 1), post = s.post / 100 * (c == "tsurigane" and 1.12 or 1), gain = s.gain / 100 * (c == "juzu" and 1.15 or 1), speed = s.speed / 100, len = s.len,
-		hp = c == "byowa" and 25 or 0, guard = c == "migawari" and 0.88 or 1, heal = c == "kakewan" and 1.3 or 1, start = c == "aburabukuro" and 30 or 0, musou = c == "kebusa" and 3 or 0,
-		parry = c == "kodaiko" and 1.5 or 1, dodge = c == "hanekazari" and 2 or 1, water = c == "hisago" and 1 or 0, last = c == "fumi", regen = c == "kamihimo" and 1.2 or 0, wide = c == "mizusuzu" and 0.06 or 0, edge = c == "yanagi" and 1.2 or 1 }
+	return { blade = b, lv = l, charm = c, atk = (s.atk + 5 * l) / 100 * (c == "kozuchi" and 1.08 or 1), post = s.post / 100 * (c == "tsurigane" and 1.12 or 1), gain = s.gain / 100 * (c == "juzu" and 1.15 or 1), speed = s.speed / 100 * (c == "tsuge" and 1.06 or 1), len = s.len,
+		hp = c == "byowa" and 25 or 0, guard = c == "migawari" and 0.88 or 1, heal = c == "kakewan" and 1.3 or 1, start = c == "aburabukuro" and 30 or c == "kumihimo" and 20 or 0, musou = c == "kebusa" and 3 or c == "kumihimo" and 2 or 0,
+		parry = c == "kodaiko" and 1.5 or 1, dodge = c == "hanekazari" and 2 or 1, water = c == "hisago" and 1 or 0, last = c == "fumi", regen = c == "kamihimo" and 1.2 or 0, wide = c == "mizusuzu" and 0.06 or 0, edge = c == "yanagi" and 1.2 or 1, free = c == "mayu" and 0.5 or 1, deep = c == "hariyama" and 1.2 or 1, split = c == "hasami" and 1.15 or 1 }
 end
 function F.of(p: Player): Stats return F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?) end
 return F

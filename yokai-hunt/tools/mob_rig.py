@@ -86,10 +86,14 @@ def weights(n, part, V, E=None):
     elif n in RIG3: W = ch3_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG4: W = ch4_rig.weights(n, part, V, B, chain, segd)
     elif n == 'shiro': W = dog.weights(part, V, B, chain)
-    elif part in ('ArmL', 'ArmR'):
+    elif part in ('ArmL', 'ArmR') or n in NPC and part in ('HandL', 'HandR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
         if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))
-        add(chain(V, None, c, B, {'katashiro': (34, 62), 'tomori': (44, 16), 'hatsu': (44, 16), 'rokurota': (34, 16)}.get(n, (44, 16)) if n == 'katashiro' or n in NPC else (22, 13, 12)))
+        add(chain(V, None, c, B, {'katashiro': (34, 62), 'tomori': (44, 16), 'hatsu': (44, 16), 'rokurota': (34, 16)}.get(n, (44, 16)) if part[0] == 'A' else (44, 24) if n == 'katashiro' or n in NPC else (22, 13, 12)))
+        if n in NPC:      # 袖の付け根は胸に残す。腕を前へ出した時に、肩の布が角のように跳ね上がらない
+            a, b = B['UpperArm'+s][1], B['Forearm'+s][1]; k = st(((V-a) @ nz(b-a)+60)/150); r = 1-k
+            for q in list(W): W[q] = W[q]*k
+            W['Chest'] = r
     elif n in NPC:
         c = NPC[n]['face'][0]
         if part == 'Hair': W['Head'] = np.ones(len(V))

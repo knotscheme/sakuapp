@@ -5,11 +5,12 @@ local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpServ
 local Shared = RS.Shared
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local M, F = C.M, C.foe
-local Mobs = { live = {} :: { [number]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())? }
+local Mobs = { live = {} :: { [number]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, level = C.level[1] }
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
 local motion: { [string]: any } = {}
 local function clip(kind: string, name: string): any
+	kind = C.mobs[kind].like or kind
 	local k = kind .. "/" .. name
 	motion[k] = motion[k] or require(Shared.Motion[kind][name])
 	return motion[k]
@@ -75,7 +76,7 @@ end
 local function attack(m: any, i: number, ex: any?)
 	local a = m.def.attacks[i]
 	local r, dist, yaw = nearest(m)
-	local s = a.speed * (m.rage and 1.16 or 1)
+	local s = a.speed * (m.rage and 1.16 or 1) * Mobs.level.speed
 	m.attacking = true
 	local p = ex or {}
 	p.attack, p.yaw1, p.lock, p.s = i, p.yaw1 or yaw, a.lock, s
@@ -227,11 +228,136 @@ function Mobs.drop(): boolean
 	return false
 end
 
+---------------------------------------------------------------- 土蜘蛛：地にもぐり、足元から突き上げる
+local function dig(m: any)
+	start(m, "dig")
+	if not wait(m, 1.0) then return end
+	m.up = true
+	m.o:SetAttribute("Air", true)
+	local ok = wait(m, 0.8)
+	local t0 = clock()
+	while ok and clock() - t0 < F.tsuchigumo.under do -- 盛り上がる土が、追ってくる
+		local r, d, yaw = nearest(m)
+		if r and d < 0.8 then break end
+		local x, z = where(m)
+		local dx, dz = Rules.dir(yaw)
+		local far = math.min(d, F.tsuchigumo.v * 0.35)
+		local kx, ky = keep(m, -(x + dx * far * M) / M, (z + dz * far * M) / M)
+		local gx, gz = -kx * M - x, ky * M - z
+		local go = math.sqrt(gx * gx + gz * gz) / M
+		start(m, "erupt", { yaw1 = go > 0.1 and Rules.yawTo(gx, gz) or yaw, yaw0 = go > 0.1 and Rules.yawTo(gx, gz) or yaw, s = 0.001, v = go / 0.35, dur = 0.35 })
+		ok = wait(m, 0.35)
+	end
+	if ok then start(m, "erupt", { s = 0.001 }); ok = wait(m, 0.55) end -- 土が静まる。ここで避ける
+	if ok then
+		task.delay(0.35, function() m.up = false; m.o:SetAttribute("Air", false) end)
+		m.open = clock() + 3.4 -- 這い出たばかりで、甲が開いている
+		if attack(m, 4) then start(m, "idle"); wait(m, 1.3) end
+	end
+	m.up = false
+	m.o:SetAttribute("Air", false)
+	m.landed = clock()
+end
+---------------------------------------------------------------- 絡新婦：天井へ昇り、二つの影を連れて降りる
+local function fakes(m: any, burst: boolean)
+	for _, q in m.kage or {} do
+		if not q.dead then
+			q.dead = true
+			q.cut += 1
+			Mobs.live[q.uid] = nil
+			Mobs.count -= 1
+			local x, z = where(q)
+			cast("thread", Vector3.new(x, Stage.y(z), z), burst)
+			q.o:Destroy()
+		end
+	end
+	m.kage = nil
+end
+local function trick(m: any)
+	start(m, "climb")
+	if not wait(m, 0.6) then return end
+	m.up = true
+	m.o:SetAttribute("Air", true)
+	wait(m, 1.9)
+	if m.dead or m.over then return end
+	local r = m.def.area
+	local a0 = rng:NextNumber(0, 6.28)
+	local list = {}
+	for i = 1, 3 do local a = a0 + i * 2.094; list[i] = { r[1] + math.cos(a) * 6.4, r[2] + math.sin(a) * 6.4 } end
+	m.kage = {}
+	local function face(q: { number }): number return Rules.yawTo(-(r[1] - q[1]), r[2] - q[2]) end
+	for i = 2, 3 do
+		local q = Mobs.spawn("kage", list[i][1], list[i][2], face(list[i]))
+		q.owner = m
+		table.insert(m.kage, q)
+	end
+	m.plan = { clip = "idle", t0 = clock(), x = -list[1][1] * M, z = list[1][2] * M, yaw0 = face(list[1]), yaw1 = face(list[1]), lock = 0, s = 1, id = 0 }
+	cast("kage")
+	m.trick = clock() + F.jorogumo.sec
+	task.delay(0.5, function() m.up = false; m.o:SetAttribute("Air", false) end)
+	attack(m, 4)
+	m.landed = clock()
+end
+-- 本物を斬った：影が弾け、長く隙ができる
+local function reveal(m: any)
+	m.trick = nil
+	fakes(m, true)
+	m.cut += 1
+	m.attacking = false
+	m.react = { "kneel", F.jorogumo.fall, 0.62 }
+	m.open = clock() + F.jorogumo.fall
+	m.landed = clock() + F.jorogumo.fall
+	post(m, -F.posture)
+	cast("real", m.uid)
+end
+-- 弟子の人形を、天井から下ろす
+local function puppet(m: any)
+	start(m, "puppet")
+	if not wait(m, 1.6) then return end
+	local r = m.def.area
+	for i = -1, 1, 2 do
+		local x, z = where(m)
+		local cx, cy = keep(m, -x / M + i * 3.4, z / M + (r[2] - z / M) * 0.4)
+		cast("mob", Stage.at(cx, cy), "ningyo")
+		Mobs.spawn("ningyo", cx, cy)
+	end
+	m.called = clock()
+	wait(m, 1.4)
+end
+-- 人形：一度目は、糸が切れたように崩れる。倒れている所をもう一度斬ると、糸ごと断てる
+local function sleep(m: any)
+	start(m, "fall", { hold = { 0.98, 60 } })
+	if not wait(m, 4.6) then return end
+	m.down = nil
+	m.o:SetAttribute("Down", false)
+	m.hp = math.floor(m.max * 0.5)
+	m.o:SetAttribute("HP", m.hp)
+	start(m, "revive")
+	wait(m, 1.8)
+end
+
 local function brain(m: any)
 	local d = m.def
-	if d.born then start(m, d.born); wait(m, 2.0) else start(m, "idle"); wait(m, rng:NextNumber(0.3, 1.0)) end
+	if d.fake then
+		local o = C.mobs.jorogumo.attacks[4]
+		start(m, "drop", { yaw1 = m.plan.yaw1 })
+		wait(m, o.stop)
+	end
+	if d.fake then
+	elseif d.born then start(m, d.born); wait(m, 2.0) else start(m, "idle"); wait(m, rng:NextNumber(0.3, 1.0)) end
 	m.landed = clock()
 	while not m.dead and not m.over do
+		if m.burst then
+			attack(m, 2)
+			m.burst = nil
+			if m.owner and m.owner.kage then
+				local i = table.find(m.owner.kage, m)
+				if i then table.remove(m.owner.kage, i) end
+			end
+			fakes({ kage = { m } }, true)
+			return
+		end
+		if m.down then sleep(m) continue end
 		if m.react then
 			local r = m.react
 			m.react = nil
@@ -247,14 +373,20 @@ local function brain(m: any)
 		end
 		if m.kind == "tengu" and (m.bells or 0) < F.tengu.bells and m.hp < m.max * 0.9 and clock() - m.landed > F.tengu.land then sky(m) continue end
 		if m.kind == "ushioni" and m.hp < m.max * 0.9 and clock() - m.landed > F.ushioni.floor then wall(m) continue end
+		if m.kind == "tsuchigumo" and m.hp < m.max * 0.86 and clock() - m.landed > F.tsuchigumo.every then dig(m) continue end
+		if m.kind == "jorogumo" then
+			if m.trick and clock() > m.trick then m.trick = nil; fakes(m, false); m.landed = clock() end
+			if not m.trick and m.hp < m.max * 0.8 and clock() - m.landed > F.jorogumo.every * (m.kaged and 1 or 0.3) then m.kaged = true; trick(m) continue end
+			if not m.trick and m.hp < m.max * 0.5 and Mobs.count == 1 and clock() - (m.called or -99) > 30 then puppet(m) continue end
+		end
 		local can, sum = {}, 0
-		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) then
+		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
 			for i, a in d.attacks do if a.w > 0 and dist >= a.range[1] and dist <= a.range[2] then sum += a.w; table.insert(can, { i, sum }) end end
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
 			for _, q in can do if roll <= q[2] then attack(m, q[1]); break end end
-			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * (m.rage and 0.35 or d.big and 0.6 or 1)
+			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * Mobs.level.pace * (m.rage and 0.35 or d.big and 0.6 or 1)
 		elseif d.guard and dist < 3 and rng:NextNumber() < 0.5 then
 			start(m, "guard", { yaw1 = yaw, lock = 0.25 })
 			m.shield = clock() + 1.35
@@ -279,7 +411,7 @@ function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	o.Name = "Mob"
 	o:SetAttribute("Kind", kind)
 	o:SetAttribute("Uid", uid)
-	local hp = math.floor(def.hp * (1 + (def.big and 0.7 or 0.5) * (math.max(1, #targets()) - 1)))
+	local hp = math.floor(def.hp * (1 + (def.big and 0.7 or 0.5) * (math.max(1, #targets()) - 1)) * Mobs.level.hp)
 	local m: any = { uid = uid, kind = kind, def = def, hp = hp, max = hp, o = o, cut = 0, dead = false, attacking = false, nextA = clock() + rng:NextNumber(0.5, 1.6), hurt = 0, shield = 0, post = 0, air = 0, plan = { clip = "idle", t0 = clock(), x = -x * M, z = y * M, yaw0 = yaw or rng:NextNumber(-3, 3), yaw1 = 0, lock = 0, s = 1, id = 0 } }
 	m.plan.yaw1 = m.plan.yaw0
 	o:SetAttribute("HP", hp)
@@ -306,12 +438,23 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 			if heavy then m.shield = 0; m.react = { "broken", 2.2, 1 }; m.open = clock() + 2.2; m.cut += 1 else blocked = true; dmg = math.ceil(dmg * m.def.guard) end
 		end
 	end
+	if m.def.fake then -- 影だった。糸が弾ける
+		if not m.burst then m.burst = true; m.cut += 1; m.react = nil end
+		return 0, false, false
+	end
+	if m.down then
+		if clock() < m.down then return 0, false, false end
+		dmg = math.max(dmg, m.hp)
+	end
+	if m.trick and not m.up then reveal(m) end
 	local open = clock() < (m.open or 0)
 	if open then dmg = math.floor(dmg * C.boss.weak) end
 	m.hp -= dmg
 	m.o:SetAttribute("HP", math.max(0, m.hp))
 	if m.hp <= 0 and m.def.boss then -- 大物は、膝をついて、祓われるのを待つ
 		m.over = true
+		if m.kage then fakes(m, false) end
+		for _, q in Mobs.live do if q ~= m and not q.def.boss then q.hp = 0; Mobs.finish(q) end end -- 手下も、糸が切れる
 		m.cut += 1
 		m.attacking = false
 		m.o:SetAttribute("Over", true)
@@ -319,7 +462,17 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		if Mobs.beaten then (Mobs.beaten :: any)(m) end
 		return dmg, false, false
 	end
+	if m.hp <= 0 and m.kind == "ningyo" and not m.down and not heavy then
+		m.hp = 1
+		m.down = clock() + 0.6 -- 同じ太刀の続きでは、断てない
+		m.o:SetAttribute("Down", true)
+		m.cut += 1
+		m.attacking, m.react = false, nil
+		cast("limp", m.uid)
+		return dmg, false, false
+	end
 	if m.hp <= 0 then
+		if m.kage then fakes(m, false) end
 		m.dead = true
 		m.cut += 1
 		Mobs.live[id] = nil
@@ -348,7 +501,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 end
 -- 体勢が崩れた：膝をつき、深く斬り込める
 function Mobs.kneel(m: any)
-	if m.dead or m.over or m.up then return end
+	if m.dead or m.over or m.up or m.down then return end
 	local k = m.def.react and m.def.react.kneel or m.def.react and m.def.react.parry or { "hit", 1.6, 0.5 }
 	m.cut += 1
 	m.attacking = false
@@ -360,7 +513,7 @@ function Mobs.kneel(m: any)
 end
 function Mobs.parried(m: any, ougi: boolean?)
 	if m.dead or m.over then return end
-	if m.up then return end
+	if m.up or m.down then return end
 	if m.def.boss then
 		post(m, F.parry)
 		if ougi or m.post >= F.posture then Mobs.kneel(m) return end
@@ -375,7 +528,7 @@ function Mobs.parried(m: any, ougi: boolean?)
 end
 -- 突風に煽られて、後ろへ飛ばされる。大物は、よろめくだけ
 function Mobs.blow(m: any, from: Vector3)
-	if m.dead or m.over or m.up or m.def.boss then return end
+	if m.dead or m.over or m.up or m.down or m.def.boss or m.def.fake then return end
 	if m.def.big then m.hurt = math.max(m.hurt, m.def.flinch * 0.6) return end
 	local x, z = where(m)
 	local yaw = Rules.yawTo(from.X - x, from.Z - z)

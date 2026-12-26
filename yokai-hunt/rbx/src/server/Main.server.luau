@@ -22,19 +22,25 @@ net.Parent = RS
 local hunting = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 State:SetAttribute("Mode", hunting and "hunt" or "village")
 local Stage = require(Shared.Stage)
-local World, Travel, Body, Save = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body), require(script.Parent.Save)
+local World, Travel, Body, Save, Back = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body), require(script.Parent.Save), require(script.Parent.Back)
 Save.start()
 if hunting then -- 最初に着いた人の行き先で、舞台が決まる
 	local p = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
 	Stage.use(Stage.of(Travel.data(p).chapter))
+	local lv = Travel.data(p).level
+	State:SetAttribute("Level", typeof(lv) == "number" and C.level[lv] and lv or 1)
 end
 State:SetAttribute("Chapter", Stage.n)
+local snap, snapped = nil :: any, not hunting -- 前に全員が落ちた狩りなら、その続き
+if hunting then Back.start(); task.spawn(function() snap = Back.load(); snapped = true end) end
 World.build(hunting and "hunt" or "village", Stage.n)
 Travel.tell = function(p, s) Fx:FireClient(p, "tell", s) end
 Travel.watch()
 require(script.Parent.Talk)(Act, Fx)
 if not hunting then require(script.Parent.Village)(Act, Fx, State, World) return end
 local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter)
+local LV = C.level[State:GetAttribute("Level")]
+Mobs.level, Chapter.level = LV, LV
 local motion = {}
 for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do motion[n] = require(Shared.Motion.oni[n]) end
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
@@ -73,12 +79,25 @@ local function refresh(p: Player)
 	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks + Forge.of(p).water, false, 0, {}, {}, {}, 0
 	show(p, h)
 end
+-- 落ちた人：戻った時に、傷と水を引き継ぐ。roster は、この狩りに来た事のある人
+local gone: { [number]: { hp: number, drinks: number } }, roster: { [number]: boolean } = {}, {}
+local function others(p: Player, s: string) for q in hunters do if q ~= p then Fx:FireClient(q, "tell", s) end end end
 local function join(p: Player)
 	if hunters[p] then return end
+	roster[p.UserId] = true
 	hunters[p] = { poison = 0, bind = 0, hp = 100, jinki = 0, musou = 0, drinks = 3, act = "", actAt = 0, used = {}, lv = 0, lastParry = 0, lastDodge = 0, safe = 0, down = false, ready = false, reports = {}, sure = {} }
 	Save.load(p)
 	refresh(p)
+	local was = gone[p.UserId]
+	if was then
+		gone[p.UserId] = nil
+		local h = hunters[p]
+		h.hp, h.drinks = math.max(topOf(p) * 0.4, math.min(topOf(p), was.hp)), was.drinks
+		show(p, h)
+		others(p, "はぐれた仲間が、戻ってきた")
+	end
 	spawnAt(p)
+	if State:GetAttribute("Phase") == "win" then task.delay(3, function() if p.Parent then Travel.home({ p }) end end) end -- 戻った時には、終わっていた
 	p:GetAttributeChangedSignal("Loaded"):Connect(function() -- 記録が届いたら、守りの効き目を入れる
 		local h = hunters[p]
 		if h and p:GetAttribute("Loaded") and not h.down then h.hp = math.min(topOf(p), h.hp + Forge.of(p).hp); h.jinki = math.max(h.jinki, Forge.of(p).start / 100 * C.musou.need); show(p, h) end
@@ -151,6 +170,7 @@ local function hurt(p: Player, dmg: number, kind: string)
 	local h = hunters[p]
 	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
 	h.safe = clock() + C.player.safe
+	dmg = math.min(dmg * LV.dmg, topOf(p) * 0.75) -- どれほど難しくても、一撃では倒れない
 	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
 	dmg = math.max(1, math.floor(dmg * Forge.of(p).guard + 0.5))
 	if dmg >= h.hp and h.hp > 1 and Forge.of(p).last and not h.saved then h.saved = true; h.hp, dmg = 1, 0; h.safe = clock() + 2.4; Fx:FireClient(p, "saved") end -- 了念の文：一度だけ、こらえる
@@ -193,7 +213,7 @@ local function attack(name: string): boolean
 	local a = C.attacks[name]
 	local _, d, yaw = nearest()
 	if name == "backhand" then yaw = plan.yaw1 + Rules.wrap(yaw - plan.yaw1) * 0.6 end
-	local s = (a.speed or 1)
+	local s = (a.speed or 1) * LV.speed
 	local ex: any = { attack = name, yaw1 = yaw, lock = a.lock, s = s }
 	if a.v then
 		ex.v, ex.delay = a.v * (boss.rage and 1.12 or 1), 0.33
@@ -312,7 +332,7 @@ local function brain(id: number)
 		local _, _, cur = where()
 		local pick = Rules.choose({ d = d / BIG, rage = boss.rage, nearHouse = nearHouse(target), stare = stare, last = last, roll = rng:NextNumber() })
 		if pick == "stare" then
-			stare += 0.4
+			stare += 0.4 / LV.pace
 			if plan.clip ~= "idle" or math.abs(Rules.wrap(yaw - cur)) > 0.3 then face(yaw, 0.7) end
 			task.wait(0.4)
 		elseif pick == "approach" then
@@ -375,6 +395,8 @@ end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): number
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
+	if name == "heavy" then base *= Forge.of(p).deep end
+	if who == "boss" and plan.clip == "kneel" or Mobs.live[who] and clock() < (Mobs.live[who].open or 0) then base *= Forge.of(p).split end
 	if Forge.of(p).blade == "nureba" and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く
 		h.pile = h.prey == who and clock() - h.preyAt < 5 and math.min(C.arts.pile[2], h.pile + 1) or 0
 		h.prey, h.preyAt = who, clock()
@@ -490,6 +512,7 @@ local function count(kind: string) -- 祓った数と、素材
 		Save.kill(p, kind)
 		local got = table.clone(Forge.drops[kind])
 		if kind == "oni" and State:GetAttribute("HornBroken") then got.tsuno += 1 end
+		for k, v in got do local n = v * LV.gift; got[k] = math.floor(n) + (rng:NextNumber() < n % 1 and 1 or 0) end -- 難しいほど、実りが多い
 		Save.give(p, got)
 		Fx:FireClient(p, "got", got)
 		if Forge.of(p).blade == "uemura" and not h.down and kind ~= "oni" then h.hp = math.min(topOf(p), h.hp + (C.mobs[kind].big and 40 or 8)); show(p, h) end -- 飢村：祓うたびに満ちる
@@ -710,7 +733,8 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	else
 		if not h.down and now >= h.safe and now >= h.musou then
 			if hit.poison then h.poison = now + hit.poison end
-			if hit.bind then h.bind = now + hit.bind end
+			if hit.bind then h.bind = now + hit.bind * Forge.of(p).free end
+			if hit.pull and rec.mob then local x, z = Mobs.where(rec.mob); Fx:FireClient(p, "pull", Vector3.new(x, 0, z)) end
 		end
 		hurt(p, hit.dmg, hit.kind)
 	end
@@ -737,7 +761,7 @@ function setPhase(ph: string)
 		syncBoss()
 		for p in hunters do p:SetAttribute("Again", nil); refresh(p); spawnAt(p) end
 	elseif ph == "intro" then -- 引きずる音が止まり、振り向いて吼える
-		boss.max = Rules.bossHp(C, #Players:GetPlayers())
+		boss.max = math.floor(Rules.bossHp(C, #Players:GetPlayers()) * LV.hp)
 		boss.hp = boss.max
 		syncBoss()
 		task.spawn(function()
@@ -769,7 +793,10 @@ function setPhase(ph: string)
 				local x, z = where()
 				Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 			end
-			for p, h in hunters do if h.ready then Save.win(p, Stage.ids[Stage.n]) end end
+			for p, h in hunters do if h.ready then for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.ids[Stage.n] .. (i > 1 and "_" .. i or "")) end end end
+			local ids = {}
+			for id in roster do table.insert(ids, id) end
+			Back.clear(ids); Back.keep(nil, true); roster, gone = {}, {} -- 終わった狩りへは、戻らない
 			local list = {}
 			for p, h in hunters do
 				local t: any = tally[p] or { parry = 0, hurt = 0, fell = 0 }
@@ -807,7 +834,7 @@ function setPhase(ph: string)
 							State:SetAttribute("LeaveAt", clock() + 60)
 						end)
 					end
-				elseif again > 0 and open == 0 then setPhase("path") return end
+				elseif again > 0 and open == 0 then for p in hunters do roster[p.UserId] = true; Back.hold(p.UserId, false) end; setPhase("path") return end
 			end
 		end)
 	end
@@ -882,8 +909,30 @@ Act.OnServerEvent:Connect(function(p, name)
 end)
 Players.PlayerAdded:Connect(join)
 for _, p in Players:GetPlayers() do task.spawn(join, p) end
-Players.PlayerRemoving:Connect(function(p) hunters[p] = nil; purged[p] = nil; Save.leave(p) end)
-setPhase("path")
+Players.PlayerRemoving:Connect(function(p)
+	local h = hunters[p]
+	hunters[p] = nil; purged[p] = nil
+	if h and State:GetAttribute("Phase") ~= "win" then
+		if p:GetAttribute("Going") then roster[p.UserId] = nil; Back.clear({ p.UserId }) -- 自分で帰った
+		else
+			gone[p.UserId] = { hp = h.hp, drinks = h.drinks }
+			Back.hold(p.UserId, true)
+			others(p, "仲間が一人、霧にはぐれた。戻れば、続きから加われる")
+		end
+	end
+	Save.leave(p)
+end)
+do local t = 0; while not snapped and t < 4 do t += task.wait(0.1) end end
+if snap and snap.step ~= "wait" then Chapter.from = snap end
+setPhase(snap and snap.step == "wait" and "wait" or "path")
+if hunting then task.spawn(function() -- 進み具合を控える
+	while task.wait(1) do
+		local ph = State:GetAttribute("Phase")
+		if next(hunters) == nil then continue end
+		if ph == "path" then local s = Chapter.snap(); if s then Back.keep(s) end
+		elseif ph ~= "win" and ph ~= "lose" then Back.keep({ step = "wait" }) end
+	end
+end) end
 Run.Heartbeat:Connect(function(dt)
 	for p in hunters do -- 万一地面の下へ落ちたら、入口へ戻す
 		local r = rootOf(p)
@@ -902,7 +951,7 @@ Run.Heartbeat:Connect(function(dt)
 	for p, h in hunters do -- 毒。斬り結ぶ力は奪うが、とどめは刺さない
 		if h.poison > 0 and not h.down then
 			if clock() > h.poison then h.poison = 0; show(p, h)
-			elseif clock() > (h.bite or 0) then h.bite = clock() + 0.5; h.hp = math.max(1, h.hp - C.foe.poison * 0.5); show(p, h) end
+			elseif clock() > (h.bite or 0) then h.bite = clock() + 0.5; h.hp = math.max(1, h.hp - C.foe.poison * LV.dmg * 0.5); show(p, h) end
 		end
 	end
 	if ph == "path" then

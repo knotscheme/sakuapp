@@ -9,7 +9,7 @@ local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-
 -- 読み込む模型の組
 function Set.kits(ch: number): { string } return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
@@ -50,6 +50,7 @@ Set.air = {
 	{ 0.52, Color3.fromRGB(158, 172, 170), Color3.fromRGB(92, 104, 104), 17.15, 1.35, Color3.fromRGB(51, 59, 61), Color3.fromRGB(87, 99, 102) },
 	{ 0.50, Color3.fromRGB(150, 160, 162), Color3.fromRGB(78, 88, 94), 17.3, 1.15, Color3.fromRGB(46, 52, 56), Color3.fromRGB(80, 90, 96) }, -- 杉の、冷たい霧
 	{ 0.54, Color3.fromRGB(132, 148, 144), Color3.fromRGB(66, 82, 82), 17.6, 0.85, Color3.fromRGB(38, 48, 48), Color3.fromRGB(64, 80, 80) }, -- 水から立つ、青く淀んだ靄
+	{ 0.47, Color3.fromRGB(168, 172, 170), Color3.fromRGB(96, 100, 104), 17.35, 1.2, Color3.fromRGB(56, 60, 64), Color3.fromRGB(84, 92, 98) }, -- 谷を渡る、糸のように白い霧
 } :: { any }
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]

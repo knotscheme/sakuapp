@@ -89,7 +89,7 @@ local function draw()
 	local function down(s: string): string local t = {}; for _, c in utf8.codes(s) do table.insert(t, utf8.char(c)) end; return table.concat(t, "\n") end
 	chap:set(down(a or "")); name:set(down(b or Stage.name[n][1]))
 	name.o.size = px((utf8.len(b or "") or 0) > 5 and 32 or 38); name:draw()
-	place:set(Stage.name[n][2])
+	place:set(Stage.name[n][2] .. "　難しさ　" .. C.level[q.lv or 1].name)
 	bg.Image = "rbxassetid://" .. (img[SCENE[n]] or img.load_torii)
 	local ready, host = 0, q.list[1] == me.UserId
 	for i, k in cards do
@@ -174,7 +174,7 @@ local function drawList()
 		local o = make("Frame", { Position = at(0, (i - 1) * 60), Size = at(W - 8, 56), BackgroundTransparency = 1, ZIndex = 5 }, rowsF)
 		pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Ink.INK, ImageTransparency = 0.12, ZIndex = 5 }, o)
 		Ink.text({ ruby = false, size = 19, align = 0, pos = at(40, 9), z = 6 }, o):set(Stage.name[n][1])
-		Ink.text({ ruby = false, size = 12, align = 0, pos = at(40, 34), color = Ink.DIM, z = 6 }, o):set(Stage.name[n][2] .. "　" .. #q.list .. " / " .. TOP)
+		Ink.text({ ruby = false, size = 12, align = 0, pos = at(40, 34), color = Ink.DIM, z = 6 }, o):set(Stage.name[n][2] .. "　" .. C.level[q.lv or 1].name .. "　" .. #q.list .. " / " .. TOP)
 		for k, id in q.list do Ink.face(id, 38, { Position = at(300 + (k - 1) * 48, 9), ZIndex = 6 }, o) end
 		local can = Stage.open(n, me:GetAttribute("Cleared"), me:GetAttribute("Admin"))
 		local full = #q.list >= TOP

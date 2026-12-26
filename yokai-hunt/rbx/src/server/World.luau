@@ -59,7 +59,7 @@ function World.fog(map: Instance, gates: any)
 	function World.gate(step: string) for k, e in mist do e.Enabled = gates[k].on[step] == true end end
 end
 -- 奥義で呼ぶ妖怪は、どの刀を持つ人が来ても出せるように、どこでも全員ぶん読み込む
-local YOKAI = { "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni" }
+local YOKAI = { "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
 local PART = { karasu = "wing", tengu = "wing", datara = "hammer" } :: { [string]: string } -- 体とは別の質感の部品
 -- まとめて読み込む。順に待つと、模型の数だけ遅くなる
 local function fetch(names: { string }): { [string]: Instance }
@@ -117,7 +117,7 @@ function World.build(mode: string, chapter: number?)
 	local models = Instance.new("Folder")
 	models.Name = "Models"
 	local who = { "hero" }
-	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro" } do table.insert(who, n) end end
+	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
@@ -150,7 +150,7 @@ function World.build(mode: string, chapter: number?)
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS

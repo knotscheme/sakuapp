@@ -9,13 +9,14 @@ from ch4_shape import CH4
 from npc_shape import NPC as NPC_
 from npc5_shape import NPC5
 from scipy.spatial import cKDTree
-n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz'); S = sheet(n); g = S['ground']
+import nhand
+n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); S = sheet(n); g = S['ground']
 reset(); objs = []
 for nm in d['names']:
     v, f, w = d['v_'+nm], d['f_'+nm], float(d['w_'+nm]); o = mesh(str(nm), v, f.tolist()); bpy.context.view_layer.objects.active = o; o.select_set(True)
     if w > 0:
         for _ in range(3):
-            k = c['tris']*w/len(o.data.polygons)
+            k = (c['tris']*w if not (n in NPC_ and nm in ('HandL', 'HandR')) else nhand.TRIS)/len(o.data.polygons)
             if k > .97: break
             m = o.modifiers.new('d', 'DECIMATE'); m.ratio = k; bpy.ops.object.modifier_apply(modifier='d')
     objs.append(o)
@@ -164,6 +165,15 @@ if n == 'gaki':      # 腰の椀の後ろの布は、反対側の布を写す
     b_ = nmz == 'Body'; k = b_ & (pos[:, 0] > 66) & (pos[:, 2] > 318) & (pos[:, 2] < 474); gi = np.flatnonzero(b_ & (pos[:, 0] < -40) & (pos[:, 2] > 300) & (pos[:, 2] < 490)); dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[k]*[-1, 1, 1], nor[k]*[-14, 14, 14]], k=1, workers=1); col[k] = col[gi][ii]
 if n == 'katashiro':      # 顔の円盤は正面の絵だけ
     k = (nmz == 'Body') & (pos[:, 1] < -36) & (pos[:, 2] > 858) & (np.hypot(pos[:, 0], pos[:, 2]-945) < 86) & (nor[:, 1] < -.05); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); col[k] = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)
+if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色だけを取り、手の形に合わせて塗る
+    k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65; print('手の肌', base.round())
+    from npc_shape import cuff_end; h_ = d['hands'].item()['a']; e_, a_, b_ = [np.array(q, float) for q in h_[0]]; w_ = (b_+np.array(h_[1], float))/2; q_ = cuff_end(n, a_, w_)
+    if n not in ('rokurota', 'ibuki'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
+        ax = (q_-a_)/np.linalg.norm(q_-a_)
+        for nm_, sg in (('ArmL', 1), ('ArmR', -1)):
+            k0 = np.flatnonzero(nmz_ == nm_); p = pos[k0]*[sg, 1, 1]; N_ = nor[k0]*[sg, 1, 1]; u = (p-q_) @ ax; r = p-q_-u[:, None]*ax; rr = np.linalg.norm(r, axis=1); cu = (rr < 29) & (u > -58) & (u < 30); src = k0[~((np.linalg.norm(p-a_-((p-a_) @ ax)[:, None]*ax, axis=1) < 34) & (u > -70)) & (p[:, 2] > a_[2]-20)]
+            if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8
+    for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
 nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)

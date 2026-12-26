@@ -6,12 +6,12 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
 local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
-Stage.ids = { "yakusoku", "iginashi", "futarizen" }
-Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" } }
-Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
-Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ" }
-Stage.boss = { "oni", "tengu", "ushioni" }
-Stage.soul = { "弥助", "円慶", "小夜" }
+Stage.ids = { "yakusoku", "iginashi", "futarizen", "itonoie" }
+Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
+Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" } }
+Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ", "蚕の谷へ" }
+Stage.boss = { "oni", "tengu", "ushioni", "jorogumo" }
+Stage.soul = { "弥助", "円慶", "小夜", "お絹" }
 Stage.steps = { {}, {
 	-- 倒れた時に戻る所（m）
 	start = { 0, -162 }, yard = { 0, -112 }, forge = { 0, -103 }, hall = { 0, -56 }, brush = { 0, -56 }, chant = { 0, -56 }, bell = { 0, -36 }, crows = { 0, -36 }, seat = { -2, -44 }, name = { -4, -44 }, last = { 0, -34 }, boss = { 0, -1 }, purge = { 0, -1 },
@@ -26,6 +26,11 @@ Stage.steps = { {}, {
 		{ x = 0, y = -108, yaw = 0, on = { start = true, loft = true, inside = true, wheel = true, wade = true }, ax = "y+", lim = -109.2, side = 9 },
 		{ x = 0, y = -71.6, yaw = 0, on = { boat = true, gama = true }, ax = "y+", lim = -72.4 },
 		{ x = 0, y = -38.6, yaw = 0, on = { mud = true, smithy = true, low = true }, ax = "y+", lim = -39.6, side = 5 },
+	},
+}, {
+	start = { 0, -160 }, field = { 0, -149 }, momen = { 0, -149 }, web = { 0, -123.4 }, house = { 0, -82 }, kura = { 0, 27 }, dig = { 0, 27.5 }, stair = { 0, 48 }, loom = { 0, 77.6 }, doll = { 0, 77.6 }, wish = { 1.4, 80 }, name = { 1.4, 80 }, last = { 3.6, 85 }, down = { 0, 137 }, boss = { 0, 137 }, purge = { 0, 137 },
+	gates = {
+		{ x = 0, y = -130.6, yaw = 0, on = { start = true, field = true, momen = true }, ax = "y+", lim = -131.6, side = 9 },
 	},
 } } :: { any }
 -- 章を選ぶ。二度呼んでもよい

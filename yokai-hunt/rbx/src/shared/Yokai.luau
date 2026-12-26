@@ -3,7 +3,7 @@
 -- 映像の場面: clip 動き, sec 長さ, from→to カメラの位置 { 右, 高さ, 前 }（頭の高さを 1 とした倍数）, look 見る骨, go 歩み寄る量, speed, fov, turn 右へ振る角度, name この場面で名を出す
 export type Shot = { [string]: any }
 local Y = {}
-Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni" }
+Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -84,6 +84,31 @@ Y.list = {
 			{ clip = "idle", sec = 2.1, from = { 0.9, 0.12, 1.9 }, to = { 0.65, 0.18, 1.5 }, look = "Hips", sound = "suzu", vol = 0.7, fov = 46 },
 			{ clip = "walk", sec = 2.0, from = { -1.6, 0.5, 2.6 }, to = { -1.2, 0.55, 2.3 }, go = 0.9, sound = "oni_step", fov = 48 },
 			{ clip = "roar", sec = 4.2, stop = 1.2, go = 0.9, was = 0.9, from = { 0.45, 0.4, 3.6 }, to = { 0.35, 0.45, 3.3 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	-- 四章
+	momen = { name = "一反木綿", yomi = "いったんもめん", line = "織りかけのまま、捨てられた布", text = "風のない夜にも、はためく白い布。\n首に巻きついて、離れようとしない。", hint = "まっすぐ突っ込んでくる時が、見切り時。巻きつかれたら、動けない。",
+		shots = {
+			{ clip = "idle", sec = 1.9, from = { -1.0, 0.7, 2.2 }, to = { -0.7, 0.8, 1.9 }, sound = "rustle", fov = 42 },
+			{ clip = "fly", sec = 1.6, from = { 1.8, 0.5, 2.0 }, to = { 1.4, 0.6, 1.9 }, go = 0.7, sound = "rustle", fov = 48 },
+			{ clip = "whip", sec = 3.6, stop = 0.62, go = 0.7, was = 0.7, from = { 0.4, 0.7, 3.2 }, to = { 0.3, 0.8, 2.9 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	ningyo = { name = "糸繰り人形", yomi = "いとくりにんぎょう", line = "織り手のいなくなった家の、手伝い", text = "梁から垂れた糸で、動いている。\n倒しても、糸があるうちは、また立つ。", hint = "倒れたら、すぐにもう一度斬る。糸ごと断てば、二度と立たない。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.7, 0.8, 1.6 }, to = { 0.5, 0.85, 1.3 }, sound = "creak", fov = 42 },
+			{ clip = "run", sec = 1.4, from = { -1.8, 0.4, 2.2 }, to = { -1.3, 0.5, 2.0 }, go = 0.8, sound = "creak", fov = 50 },
+			{ clip = "spin", sec = 3.6, stop = 0.86, go = 0.8, was = 0.8, from = { 0.3, 0.7, 3.0 }, to = { 0.24, 0.75, 2.7 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	tsuchigumo = { name = "土蜘蛛", yomi = "つちぐも", line = "繭の蔵の、床の下にいたもの", text = "土に潜り、足音だけを頼りに狩る。\n腹の中は、古い織物の切れ端で、いっぱいだ。", hint = "潜ったら、盛り上がる土から離れる。這い出た直後が、いちばん脆い。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.9, 0.2, 2.0 }, to = { 0.7, 0.25, 1.7 }, sound = "stomp", vol = 0.5, fov = 44 },
+			{ clip = "walk", sec = 1.9, from = { -1.8, 0.35, 2.4 }, to = { -1.4, 0.4, 2.1 }, go = 0.8, sound = "oni_step", fov = 48 },
+			{ clip = "roar", sec = 4.0, stop = 1.1, go = 0.8, was = 0.8, from = { 0.5, 0.35, 3.4 }, to = { 0.4, 0.4, 3.1 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	jorogumo = { name = "絡新婦", yomi = "じょろうぐも", line = "鶴の袖を、離さない織り手", text = "天井いっぱいの糸を、一人で織った。\n何を待って織り続けるのか、自分でも、もう分からない。", hint = "天井から三つ下りたら、糸の無い一つを斬る。それが、本物だ。",
+		shots = {
+			{ clip = "idle", sec = 2.2, from = { 0.8, 0.7, 1.9 }, to = { 0.55, 0.8, 1.5 }, look = "Head", sound = "rustle", vol = 0.6, fov = 42 },
+			{ clip = "walk", sec = 2.0, from = { -1.8, 0.25, 2.6 }, to = { -1.4, 0.3, 2.3 }, go = 0.9, sound = "oni_step", fov = 50 },
+			{ clip = "roar", sec = 4.4, stop = 1.3, go = 0.9, was = 0.9, from = { 0.5, 0.4, 3.8 }, to = { 0.38, 0.45, 3.4 }, voice = true, fov = 54, turn = 14, name = true },
 		} },
 } :: { [string]: any }
 return Y

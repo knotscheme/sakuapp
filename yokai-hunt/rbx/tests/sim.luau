@@ -107,8 +107,11 @@ game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE an
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
 rawset(game:GetService("DataStoreService"), "GetDataStore", function() return { GetAsync = function(_, k) return vault[k] end, UpdateAsync = function(_, k, f) vault[k] = f(vault[k]) end } end)
+local memo_ = {} -- 一時記録の代役。RESUME: 控えから始める（段 と 印の JSON）
+if process.env.RESUME then memo_.sx = { code = "k", ch = CH or "yakusoku", snap = process.env.RESUME } end
+rawset(game:GetService("MemoryStoreService"), "GetHashMap", function() return { GetAsync = function(_, k) return memo_[k] end, SetAsync = function(_, k, v) memo_[k] = v end, RemoveAsync = function(_, k) memo_[k] = nil end } end)
 local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
-rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, t = T }) end)
+rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, code = o.ReservedServerAccessCode, t = T }); return { PrivateServerId = "sid" .. #trips, ReservedServerAccessCode = "code" .. #trips } end)
 if not VILLAGE then block = 1e9 end
 rawset(game:GetService("TextService"), "FilterStringAsync", function(_, t) return { GetNonChatStringForBroadcastAsync = function() return t end } end)
 workspace.CurrentCamera = new("Camera")
@@ -131,7 +134,7 @@ local player = new("Player"); player.Name = "bot"
 new("PlayerGui").Parent = player
 local crowd = { player }; player.Parent = Players
 if process.args[6] == "won" then rawset(game:GetService("TeleportService"), "GetLocalPlayerTeleportData", function() return { won = "yakusoku", home = true } end) end
-rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH } or { won = "yakusoku" } } end)
+rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH, level = tonumber(process.env.LV) } or { won = "yakusoku" } } end)
 rawset(Players, "GetPlayers", function() return table.clone(crowd) end)
 Players.LocalPlayer = player
 do -- チャットの代役
@@ -370,6 +373,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local ME = tonumber(process.env.N) == 2 and { 21, 11, 22 } or { 11, 21, 22 }
 			State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = ME, ok = { false, tonumber(process.env.N) == 3, true } } })); tick(1); env.require(clientDir.Meet).open(); tick(0.5)
 			if process.env.N == "3" then for _, f in env.require(clientDir.Talk).heard do f(21, "#4") end end; tick(0.6); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
+		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); key("Q"); tick(0.4); key(process.env.N == "2" and "One" or "Two"); tick(0.3); if process.env.N == "3" then player:SetAttribute("Back", 3); Hud.menu(nil); key("Q"); tick(0.3) end end
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); env.require(clientDir.Option).open(true) end
@@ -395,7 +399,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
 	tick(16)
 	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
-	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Three"); ok("やめられる", not Hud.choosing() and #trips == 0)
+	key("Q"); ok("出発の画面が出る", Hud.choosing()); key(won and "Three" or "Four"); ok("やめられる", not Hud.choosing() and #trips == 0)
 	-- 待ち合わせ：もう一人が加わり、二人で出る
 	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
@@ -436,8 +440,15 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	block = 3; Act.OnServerEvent.fire(player, "gate", "make", "yakusoku"); tick(0.4); from2("gate", "join", 3); from2("gate", "ok", true); Act.OnServerEvent.fire(player, "gate", "go"); tick(8)
 	ok("二人で出発し、失敗なら知らせて里に残る", #trips == 0 and not player:GetAttribute("Going") and not Hud.meet); tick(6)
 	block = 0; Act.OnServerEvent.fire(player, "gate", "make", "yakusoku"); tick(0.4); from2("gate", "join", 4); from2("gate", "ok", true); Act.OnServerEvent.fire(player, "gate", "go"); tick(3); ok("二人いっしょに、同じ専用サーバーへ", #trips == 1 and trips[1].n == 2 and trips[1].new == true)
+	ok("落ちた時のために、行き先を控える", memo_.u11 and memo_.u11.code == "code1" and memo_.u22 and memo_.ssid1 and memo_.ssid1.ch == "yakusoku")
+	do -- 落ちて、入り直した
+		trips = {}; for _, q in { player, p2 } do q:SetAttribute("Going", nil) end; tick(1)
+		player:SetAttribute("Back", 1); key("Q"); ok("門で、続きへ戻るかを聞く", Hud.choosing()); key("One"); tick(3)
+		ok("同じ専用サーバーへ戻る", #trips == 1 and trips[1].code == "code1" and not trips[1].new and memo_.u11.code == "code1")
+		memo_.u11 = nil; player:SetAttribute("Going", nil); tick(1); key("Q"); key("One"); tick(3); ok("終わった狩りへは、戻さない", #trips == 1 and not player:GetAttribute("Back") and not player:GetAttribute("Going"))
+	end
 	trips = {}; for _, q in { player, p2 } do q:SetAttribute("Going", nil) end; tick(1)
-	key("Q"); ok("もう一度選べる", Hud.choosing()); key("One"); tick(3)
+	key("Q"); ok("もう一度選べる", Hud.choosing()); if won then key("One") end; key("Three"); key("One"); tick(3); ok("選んだ難しさが届く", trips[1] and trips[1].data.level == 3)
 	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
 	Act.OnServerEvent.fire(player, "gate", "solo"); tick(3); ok("二重に出発しない", #trips == 1)
 	game:GetService("TeleportService").TeleportInitFailed.fire(player, "Flooded", "x", 7, { ShouldReserveServer = true, data = trips[1].data }); tick(4); ok("途中で失敗しても、送り直す", #trips == 2)

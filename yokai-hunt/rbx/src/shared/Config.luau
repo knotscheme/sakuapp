@@ -175,14 +175,44 @@ for k, v in {
 			{ clip = "spit", speed = 1, lock = 0.2, stop = 2.5, range = { 0, 99 }, w = 0, spray = 0.93, hits = { { kind = "spot", from = 1.25, to = 1.75, r = 1.9, dmg = 8, poison = 5 } } }, -- 壁の上から
 			{ clip = "pounce", speed = 1, lock = 0.55, stop = 2.3, range = { 4.0, 9.5 }, w = 2, v = 6, leap = 1.6, delay = 0.62, dur = 0.62, high = { 0.70, 1.18 }, hits = { { kind = "body", from = 1.14, to = 1.40, r = 2.3, dmg = 17, parry = true }, { kind = "ring", from = 1.30, to = 1.75, r = 5.4, speed = 12, dmg = 9, slam = 1.6 } } },
 		} },
+	momen = { name = "一反木綿", hp = 170, body = 0.40, move = "fly", v = 1.9, near = 2.3, gain = 9, flinch = 60, low = "Tail4",
+		attacks = {
+			{ clip = "whip", speed = 1, lock = 0.55, stop = 1.6, range = { 0, 2.8 }, w = 3, hits = { { kind = "arc", from = 0.66, to = 0.84, r = 2.5, ang = 80, dmg = 9, parry = true } } },
+			{ clip = "bind", speed = 1, lock = 0.62, stop = 2.6, range = { 2.2, 6.5 }, v = 6.2, delay = 0.80, dur = 0.50, w = 2, hits = { { kind = "body", from = 0.86, to = 1.30, r = 1.0, dmg = 7, bind = 1.4, parry = true } } },
+		} },
+	ningyo = { name = "糸繰り人形", hp = 190, body = 0.36, move = "run", v = 2.3, near = 2.3, gain = 9, flinch = 70, low = "Hips",
+		attacks = {
+			{ clip = "spin", speed = 1, lock = 0.55, stop = 2.0, range = { 0, 3.4 }, v = 3.2, delay = 0.70, dur = 0.62, w = 3, hits = { { kind = "body", from = 0.74, to = 1.32, r = 1.15, dmg = 9, parry = true } } },
+			{ clip = "drop", speed = 1, lock = 0.40, stop = 2.2, range = { 2.6, 8 }, v = 6, leap = 0.5, delay = 0.44, dur = 0.66, high = { 0.40, 1.06 }, w = 2, hits = { { kind = "body", from = 1.10, to = 1.30, r = 1.25, dmg = 11, parry = true } } },
+		} },
+	tsuchigumo = { name = "土蜘蛛", hp = 2500, body = 1.00, move = "walk", v = 1.7, near = 2.3, gain = 42, flinch = 520, big = true, mid = true, low = "Hips", area = { 0, 40, 11.2 }, react = { hit = { "hit", 0.9, 1 }, parry = { "kneel", 3.2, 1.0 } },
+		attacks = {
+			{ clip = "bite", speed = 1, lock = 0.55, stop = 1.8, range = { 0, 3.2 }, w = 4, hits = { { kind = "arc", from = 0.66, to = 0.84, r = 2.7, ang = 55, dmg = 14, parry = true } } },
+			{ clip = "quake", speed = 1, lock = 0.70, stop = 2.4, range = { 0, 5.5 }, w = 2, cry = 0.3, hits = { { kind = "ring", from = 1.12, to = 1.62, r = 4.8, speed = 11, dmg = 12, slam = 1.6 } } },
+			{ clip = "web", speed = 1, lock = 0.75, stop = 2.2, range = { 3.4, 11 }, w = 2, thread = 1.0, hits = { { kind = "spot", from = 1.34, to = 1.70, r = 1.7, dmg = 5, bind = 1.6 } } },
+			{ clip = "erupt", speed = 1, lock = 0.10, stop = 1.6, range = { 0, 99 }, w = 0, hits = { { kind = "body", from = 0.10, to = 0.46, r = 1.9, dmg = 17 }, { kind = "ring", from = 0.72, to = 1.12, r = 4.6, speed = 12, dmg = 9, slam = 1.8 } } },
+		} },
+	jorogumo = { name = "絡新婦", hp = 5900, body = 0.92, move = "walk", v = 1.9, near = 2.7, gain = 74, flinch = 1e9, big = true, boss = true, low = "Hips", area = { 0, 150, 14.2 }, react = { parry = { "hit", 1.1, 0.95 }, kneel = { "kneel", 3.4, 0.95 } },
+		attacks = {
+			{ clip = "claw", speed = 1, lock = 0.55, stop = 2.0, range = { 0, 3.6 }, w = 3, hits = { { kind = "arc", from = 0.64, to = 0.82, r = 3.3, ang = 70, dmg = 13, parry = true }, { kind = "arc", from = 1.00, to = 1.18, r = 3.5, ang = 70, dmg = 14, parry = true } } },
+			{ clip = "stab", speed = 1, lock = 0.50, stop = 2.0, range = { 0, 3.6 }, w = 3, hits = { { kind = "arc", from = 0.64, to = 0.76, r = 3.3, ang = 45, dmg = 10, parry = true }, { kind = "arc", from = 0.94, to = 1.08, r = 3.4, ang = 45, dmg = 14, parry = true } } },
+			{ clip = "reel", speed = 1, lock = 0.60, stop = 2.4, range = { 3.4, 12 }, w = 3, thread = 0.76, hits = { { kind = "lines", from = 0.76, to = 1.20, n = 3, spread = 17, len = 9, speed = 22, width = 0.7, dmg = 9, pull = true } } },
+			{ clip = "drop", speed = 1, lock = 0.10, stop = 1.8, range = { 0, 99 }, w = 0, hits = { { kind = "body", from = 0.48, to = 0.72, r = 2.0, dmg = 16 }, { kind = "ring", from = 0.56, to = 1.02, r = 4.8, speed = 12, dmg = 9, slam = 1.6 } } },
+		} },
+	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
+	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 14.2 },
+		attacks = {
+			{ clip = "claw", speed = 0.92, lock = 0.55, stop = 2.0, range = { 0, 3.6 }, w = 1, hits = { { kind = "arc", from = 0.64, to = 0.82, r = 3.1, ang = 60, dmg = 8, parry = true } } },
+			{ clip = "hit", speed = 1, lock = 0.10, stop = 0.75, range = { 0, 99 }, w = 0, thread = 0.02, hits = { { kind = "ring", from = 0.12, to = 0.60, r = 4.2, speed = 11, dmg = 7 } } },
+		} },
 } :: { [string]: any } do
 	(C.mobs :: any)[k] = v
 end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
-C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, poison = 2 }
+C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 1.7, tengu = 1.85, ushioni = 1.9, gama = 1.7, datara = 1.7, kamaitachi = 1.55 } :: { [string]: number }
+C.size = { oni = 1.7, tengu = 1.85, ushioni = 1.9, gama = 1.7, datara = 1.7, kamaitachi = 1.55, tsuchigumo = 1.9, jorogumo = 1.9, kage = 1.9 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6
@@ -209,4 +239,15 @@ do
 end
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
 C.village = { party = 4, near = 13 }
+-- 難しさ。hp・dmg: 敵の体力と傷の倍率、pace: 次に攻めてくるまでの間、speed: 振りの速さ、
+-- crowd: 同時に攻めてくる数の上乗せ、more: 群れに足す数（2 は毎回、1 は最後だけ）、gift: 素材の倍率
+C.level = {
+	{ name = "並", line = "かんたん", hp = 1, dmg = 1, pace = 1, speed = 1, crowd = 0, more = 0, gift = 1 },
+	{ name = "鬼", line = "むずかしい", hp = 1.5, dmg = 1.7, pace = 0.72, speed = 1.05, crowd = 1, more = 1, gift = 1.5 },
+	{ name = "地獄", line = "とてもむずかしい", hp = 2.1, dmg = 2.6, pace = 0.5, speed = 1.1, crowd = 1, more = 2, gift = 2 },
+} :: { any }
+-- その章を、どの難しさまで越えたか（Cleared の印から）
+function C.beaten(cleared: any, id: string, lv: number): boolean
+	return table.find(string.split(tostring(cleared or ""), ","), lv == 1 and id or id .. "_" .. lv) ~= nil
+end
 return C

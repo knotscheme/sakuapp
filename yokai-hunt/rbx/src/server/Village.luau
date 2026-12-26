@@ -4,7 +4,7 @@ local Players, RS, Run, Http = game:GetService("Players"), game:GetService("Repl
 local Shared = RS.Shared
 local C, V, Stage = require(Shared.Config), require(Shared.Village), require(Shared.Stage)
 local M = C.M
-local Body, Travel, Save = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save)
+local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local folk: { [Player]: { ready: boolean, at: number, forged: number? } } = {}
@@ -18,7 +18,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local function join(p: Player)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
-		local w = Travel.data(p).won
+		local from = Travel.data(p)
+		local w = from.won
+		if from.home then Back.clear({ p.UserId }) -- 自分で帰ってきた
+		else task.spawn(function() -- 落ちて、入り直した。続きがあれば、知らせる
+			local rec = Back.of(p.UserId)
+			if rec and folk[p] and table.find(Stage.ids, rec.ch) then p:SetAttribute("Back", Stage.of(rec.ch)) end
+		end) end
 		if typeof(w) == "string" and table.find(Stage.ids, w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
 		Body(p, spot(), false)
@@ -29,14 +35,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	end
 
 	-- 門：一人で行くか、部屋を作って四人まで集まる。先頭が親。みんなの準備がそろうと、親が出発できる
-	type Room = { id: number, ch: string, list: { Player }, ok: { [Player]: boolean }, out: { [number]: boolean } }
+	type Room = { id: number, ch: string, lv: number, list: { Player }, ok: { [Player]: boolean }, out: { [number]: boolean } }
 	local rooms: { Room }, serial = {}, 0
 	local function show()
 		local t = {}
 		for i, q in rooms do
 			local l, ok = {}, {}
 			for k, p in q.list do l[k], ok[k] = p.UserId, q.ok[p] == true end
-			t[i] = { id = q.id, ch = q.ch, list = l, ok = ok }
+			t[i] = { id = q.id, ch = q.ch, lv = q.lv, list = l, ok = ok }
 		end
 		State:SetAttribute("Rooms", #t == 0 and "" or Http:JSONEncode(t))
 	end
@@ -51,13 +57,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		show()
 	end
 	local function open(p: Player, ch: string): boolean return Stage.open(Stage.of(ch), p:GetAttribute("Cleared"), p:GetAttribute("Admin")) end
-	local function leave(list: { Player }, ch: string)
+	local function leave(list: { Player }, ch: string, lv: number)
 		for _, p in list do p:SetAttribute("Going", true) end
-		task.delay(1.6, function() Travel.hunt(list, ch) end) -- 見送りの声と、幕が下りる間
+		task.delay(1.6, function() Travel.hunt(list, ch, lv) end) -- 見送りの声と、幕が下りる間
 	end
 	local function tell(p: Player, s: string) Fx:FireClient(p, "tell", s) end
 	local quit = require(script.Parent.Trade)(Act, Fx, rootOf)
-	Act.OnServerEvent:Connect(function(p, name, what, id)
+	Act.OnServerEvent:Connect(function(p, name, what, id, deep)
 		local f = folk[p]
 		if not f then return end
 		if (name == "forge" or name == "equip") and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then
@@ -76,6 +82,11 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if table.find(l, Stage.ids[3]) and not table.find(l, "sayo_told") and not table.find(l, "sayo_kept") then Save.win(p, what) end
 			return
 		end
+		if name == "tell" and (what == "kinu_told" or what == "kinu_kept") then -- 糸乃に、すべて告げたか、鶴のことだけか
+			local l = string.split(p:GetAttribute("Cleared") or "", ",")
+			if table.find(l, Stage.ids[4]) and not table.find(l, "kinu_told") and not table.find(l, "kinu_kept") then Save.win(p, what) end
+			return
+		end
 		if name == "film" then if typeof(what) == "number" and what % 1 == 0 and what >= 1 and what <= #Stage.ids then task.spawn(World.film, what) end return end
 		if name == "ready" then
 			if f.ready then return end
@@ -87,13 +98,29 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not f.ready or now - f.at < 0.15 or p:GetAttribute("Going") then return end
 			f.at = now
 			local mine = roomOf(p)
+			if what == "back" then
+				if not p:GetAttribute("Back") then return end
+				p:SetAttribute("Going", true)
+				local rec = Back.of(p.UserId)
+				if not rec then
+					p:SetAttribute("Back", nil); p:SetAttribute("Going", nil)
+					tell(p, "あの狩りは、もう終わってしまった")
+					return
+				end
+				drop(p)
+				task.delay(1.6, function()
+					if not Travel.back(p, rec) and p.Parent then p:SetAttribute("Back", nil); Back.clear({ p.UserId }) end
+				end)
+				return
+			end
 			if what == "solo" or what == "make" then
 				local ch = typeof(id) == "string" and table.find(Stage.ids, id) and id or Stage.ids[1]
+				local lv = typeof(deep) == "number" and C.level[deep] and deep or 1
 				if toGate(p) > C.village.near or not open(p, ch) then return end
 				drop(p)
-				if what == "solo" then leave({ p }, ch) return end
+				if what == "solo" then leave({ p }, ch, lv) return end
 				serial += 1
-				table.insert(rooms, { id = serial, ch = ch, list = { p }, ok = {}, out = {} })
+				table.insert(rooms, { id = serial, ch = ch, lv = lv, list = { p }, ok = {}, out = {} })
 				show()
 			elseif what == "join" then
 				if mine or toGate(p) > C.village.near then return end
@@ -115,7 +142,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 				for i, q in mine.list do if i > 1 and not mine.ok[q] then tell(p, "まだ、準備のできていない仲間がいる") return end end
 				close(mine)
 				show()
-				leave(mine.list, mine.ch)
+				leave(mine.list, mine.ch, mine.lv)
 			end
 		end
 	end)

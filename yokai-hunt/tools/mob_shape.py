@@ -10,7 +10,7 @@ CFG = dict(katashiro=dict(CX=412, SY=235, BX=395, H=1.50/1028, tris=9000, rough=
            karakasa=dict(CX=400, SY=252, BX=369, H=1.75/1022, tris=11000, rough=.7),
            kamaitachi=dict(CX=288, SY=500, BX=172, H=1.55/596, tris=15000, rough=.8))
 
-from npc_shape import NPC, build as npc_build
+from npc_shape import NPC, HANDS, build as npc_build
 CFG.update(NPC)
 from ch2_shape import CH2, build as ch2_build
 CFG.update(CH2)
@@ -228,7 +228,7 @@ def main(n):
     d = sheet(n); P = dog_build(n, d) if n in DOG else npc_build(n, d) if n in NPC else ch2_build(n, d) if n in CH2 else ch3_build(n, d) if n in CH3 else ch4_build(n, d) if n in CH4 else BUILD[n](d); o = {}; L = []
     for nm, s, w in P:
         v, f = s if isinstance(s, tuple) else clean(*s.mesh(.5), 300); o['v_'+nm], o['f_'+nm], o['w_'+nm] = v, f, -1. if w is None else w; L.append((v, f))
-    np.savez(f'{os.environ["WORK"]}/mob_{n}_hi.npz', names=[p[0] for p in P], **o); v, f = join(L); W = 1150 if n in ('kamaitachi', 'shiro') else 660; q = []
+    np.savez(f'{os.environ["WORK"]}/mob_{n}_hi.npz', names=[p[0] for p in P], **o, **({'hands': dict(a=HANDS[n])} if n in HANDS else {})); v, f = join(L); W = 1150 if n in ('kamaitachi', 'shiro') else 660; q = []
     for vw in ('front', 'left', 'back'): im, _ = clay(v-[0, 80*(n == 'kamaitachi'), 0], f, vw, None, 1., W if vw == 'left' or n not in ('kamaitachi', 'shiro') else 500, 1060 if n != 'kamaitachi' else 640); q.append(im)
     cv2.imwrite(f'{os.environ["WORK"]}/clay_{n}.jpg', np.hstack(q)); return n, [(p[0], len(o['f_'+p[0]])) for p in P]
 
