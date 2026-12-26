@@ -22,6 +22,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Trial = require(script.Parent:WaitForChild("Trial")) :: any
 	Trial.stage = function() return CFrame.new(at(4.5, -52, 0)) end -- 竹が、回り込む視点を横切らない空き地
 	Gear.tab(true, 50)
+	local Option, Talk = require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
+	local Meet, Trade = require(script.Parent:WaitForChild("Meet")) :: any, require(script.Parent:WaitForChild("Trade")) :: any
+	Option.tab(true, 90)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
 	Hud.zoom = Zoom.add
 	local function root(): (BasePart?, Humanoid?)
@@ -156,14 +159,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 
 	---------------------------------------------------------------- 門
-	local function party(): ({ string }, boolean)
-		local s = State:GetAttribute("Party") or ""
-		local l = s == "" and {} or string.split(s, ",")
-		return l, table.find(l, tostring(me.UserId)) ~= nil
-	end
 	local function send(what: string, ch: string?) Act:FireServer("gate", what, ch) end
 	local function go(n: number)
-		Hud.menu(Stage.name[n][1], Stage.name[n][2], { { "一人で行く", function() send("solo", Stage.ids[n]) end }, { "仲間を待つ（四人まで）", function() send("join", Stage.ids[n]) end }, { "やめる", function() end } })
+		Hud.menu(Stage.name[n][1], Stage.name[n][2], { { "一人で行く", function() send("solo", Stage.ids[n]) end }, { "部屋を作って、仲間を待つ", function() send("make", Stage.ids[n]) end }, { "やめる", function() end } })
 	end
 	local function choose()
 		local list = {}
@@ -175,17 +173,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Hud.menu("狩りへ出る", "どの霧へ、入るか", list)
 	end
 	local function gate()
-		local l, mine = party()
-		local n = Stage.of(State:GetAttribute("PartyCh"))
-		if mine then
-			Hud.menu(Stage.going[n], "いま " .. #l .. " / " .. C.village.party .. " 人", { { "すぐに出発する", function() send("now") end }, { "もう少し待つ", function() end }, { "抜ける", function() send("leave") end } })
-		elseif #l > 0 then
-			Hud.menu("仲間が、集まっている", Stage.name[n][1] .. "　" .. #l .. " / " .. C.village.party .. " 人", { { "仲間に加わる", function() send("join") end }, { "別の霧へ、一人で行く", choose }, { "やめる", function() end } })
-		else choose() end
+		if Meet.mine() then Meet.open() elseif #Meet.rooms() > 0 then Meet.list(choose) else choose() end
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
-			Hud.menu(nil); Hud.guide(nil)
+			Hud.menu(nil); Hud.guide(nil); Meet.close(); Option.open(false); Trade.close()
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
@@ -246,19 +238,22 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
 		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
 		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
+		if i.KeyCode == Enum.KeyCode.P and not used and not Hud.meet then Option.key() return end
+		if used and i.UserInputType == Enum.UserInputType.Keyboard then return end -- 字を書いている間
 		if Hud.choosing() then
 			local pad = ({ [Enum.KeyCode.ButtonA] = 1, [Enum.KeyCode.ButtonX] = 2, [Enum.KeyCode.ButtonB] = 3 } :: any)[i.KeyCode]
 			Hud.pick(pad or i.KeyCode.Value - Enum.KeyCode.One.Value + 1)
 			return
 		end
+		if not used and Talk.key(i.KeyCode) then return end
 		if not used and USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.ButtonA then Hud.press.look(true) end
 	end)
 	UIS.InputEnded:Connect(function(i) if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = false end end)
 	UIS.InputChanged:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseMovement then if not Hud.choosing() then yaw -= i.Delta.X * 0.0042; pitch -= i.Delta.Y * 0.0035 end
+		if i.UserInputType == Enum.UserInputType.MouseMovement then if not Hud.choosing() then local k = Option.turn(); yaw -= i.Delta.X * 0.0042 * k; pitch -= i.Delta.Y * 0.0035 * k end
 		elseif i.KeyCode == Enum.KeyCode.Thumbstick2 then stick = i.Position.Magnitude > 0.15 and Vector2.new(i.Position.X, i.Position.Y) or Vector2.zero end
 	end)
-	Hud.turn = function(dx: number, dy: number) yaw -= dx * 0.0072; pitch -= dy * 0.005 end
+	Hud.turn = function(dx: number, dy: number) local k = Option.turn(); yaw -= dx * 0.0072 * k; pitch -= dy * 0.005 * k end
 	UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
 
 	---------------------------------------------------------------- 毎コマ
@@ -357,20 +352,23 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			if d < l[5] and d / l[5] < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] end
 		end
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
+		local mate = not best and Trade.near(r)
+		if mate then best = { 0, 0, "取引を申し込む", function() Trade.ask(mate) end, 1, nil, "取引" } end
 		spotted = best
 		local busy = Hud.choosing() or me:GetAttribute("Going")
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and "話す" or best[7] or "調べる"))
-		local l, mine = party()
-		local left = math.max(0, math.ceil((State:GetAttribute("PartyAt") or 0) - workspace:GetServerTimeNow()))
-		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　" .. #l .. " / " .. C.village.party or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
+		local l, mine = Meet.rooms(), Meet.mine()
+		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
+		Meet.step(); Trade.step(r, busy)
+		Talk.step(not busy and not Hud.reading())
 		if busy then Hud.guide(nil)
-		elseif mine then Hud.guide("仲間を待っている　" .. #l .. " / " .. C.village.party, "あと " .. left .. " 秒で出発")
-		elseif #l > 0 then Hud.guide("狩りの門", "仲間が集まっている　あと " .. left .. " 秒")
+		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. C.village.party, "支度ができたら、門へ戻る")
+		elseif #l > 0 then Hud.guide("狩りの門", "仲間が、部屋で待っている")
 		elseif far() == 0 and folk.tomori.n == 0 then Hud.guide("灯ノ里", "門のそばの、燈と話す")
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
 		-- 視点
-		yaw -= stick.X * dt * 2.6
+		yaw -= stick.X * dt * 2.6 * Option.turn()
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
 		local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 		local head = r.Position + Vector3.new(0, 2.1, 0)

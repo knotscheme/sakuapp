@@ -21,6 +21,7 @@ do
 	local c = Instance.new("CompressorSoundEffect")
 	c.Threshold, c.Ratio, c.Attack, c.Release, c.GainMakeup, c.Parent = -14, 4, 0.004, 0.12, 2, group
 end
+function Fx.volume(v: number) group.Volume = v end
 local FEATHER, CROW = img("p_feather"), img("fx_crow")
 local rng = Random.new()
 

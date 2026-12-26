@@ -32,6 +32,7 @@ State:SetAttribute("Chapter", Stage.n)
 World.build(hunting and "hunt" or "village", Stage.n)
 Travel.tell = function(p, s) Fx:FireClient(p, "tell", s) end
 Travel.watch()
+require(script.Parent.Talk)(Act, Fx)
 if not hunting then require(script.Parent.Village)(Act, Fx, State, World) return end
 local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter)
 local motion = {}

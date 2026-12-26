@@ -102,8 +102,8 @@ return function(X: any): any
 	end
 	flag("wheel1", pt.wheel1, 2.1); flag("boat", pt.boat, 1.4); flag("form", pt.form, 1.4); flag("crank", pt.crank, 1.5); flag("window", pt.window, 1.9)
 	flag("anvil", pt.anvil, 1.5); flag("forge", pt.forge, 1.5); flag("wheel2", pt.wheel2, 2.1); flag("well", pt.well, 1.7)
-	Props.sheet(pt.form[1], pt.form[2], 0.5)
-	Props.sheet(pt.forge[1] - 0.5, pt.forge[2] - 0.7, Stage.h(pt.forge[2]) + 0.5)
+	Props.glint(pt.form[1] + 0.6, pt.form[2], 0.75)
+	Props.sheet(-18.15, -50.35, -1.2 + 0.655) -- ふいごの上に、子どもの絵
 	State:GetAttributeChangedSignal("Water"):Connect(function()
 		local w = get("Water")
 		if w == "high" then level = LEVEL.high return end

@@ -4,6 +4,7 @@ local Players, Tween, UIS, RS = game:GetService("Players"), game:GetService("Twe
 local Voice = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Voice"))
 local Assets = require(RS:WaitForChild("Shared"):WaitForChild("Assets"))
 local Type = require(script.Parent:WaitForChild("Type"))
+local Words = require(RS.Shared:WaitForChild("Words"))
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset, gui.ZIndexBehavior = "Magagari", false, true, Enum.ZIndexBehavior.Sibling
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -113,6 +114,7 @@ function Hud.party(list: { any })
 			mates[i] = q
 		end
 		q.f.Visible = true
+		q.id = d.id
 		q.face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, d.id) .. "&w=48&h=48"
 		q.face.ImageColor3 = d.down and Color3.fromRGB(90, 86, 84) or Color3.new(1, 1, 1)
 		q.edge.Color = d.down and Color3.fromRGB(190, 52, 40) or GOLD
@@ -122,6 +124,18 @@ function Hud.party(list: { any })
 	end
 	for i = #list + 1, #mates do mates[i].f.Visible = false end
 	Hud.mates = #list
+end
+-- 仲間の合いの手を、その人の体力の横に出す（姿が見えない所にいても分かる）
+function Hud.mateSay(id: number, s: string, stamp: number?)
+	for _, q in mates do
+		if q.id ~= id or not q.f.Visible then continue end
+		if q.say then q.say:Destroy() end
+		local o = make("Frame", { Position = UDim2.new(1, px(4), 0, -px(3)), Size = UDim2.fromOffset(px(118), px(28)), BackgroundTransparency = 1, ZIndex = 6 }, q.f)
+		q.say = o
+		pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 6 }, o)
+		make("TextLabel", { Position = UDim2.fromOffset(px(10), 0), Size = UDim2.new(1, -px(20), 1, 0), BackgroundTransparency = 1, Text = stamp and Words.say(stamp, Players.LocalPlayer.LocaleId) or s, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = px(14), TextColor3 = PAPER, Font = Enum.Font.SourceSansSemibold, ZIndex = 7 }, o)
+		task.delay(4, function() if q.say == o then q.say = nil end; o:Destroy() end)
+	end
 end
 -- v: 0〜1, mode: "fill"=溜め中 "ready"=満ちた "on"=無双中
 local gauge = ""
@@ -313,14 +327,21 @@ local menuInk = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UD
 local menuA = text({ size = 34, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, 0, 0.5, -px(112)), z = 31 }, menuF)
 local menuB = text({ size = 15, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0.5, -px(76)), z = 31, color = GOLD }, menuF)
 local picks: { any } = {}
-function Hud.menu(a: string?, b: string?, list: { any }?)
+local menuWho: any = nil
+-- who: 人の名前（焼いていない字もあるので、標準の文字で添える）
+function Hud.menu(a: string?, b: string?, list: { any }?, who: string?)
 	for _, q in picks do q.o:Destroy() end
+	if menuWho then menuWho:Destroy(); menuWho = nil end
 	picks = {}
 	menuF.Visible = a ~= nil
 	if not a or not list then return end
 	menuA:set(a); menuB:set(b or "")
+	local step = #list > 4 and 44 or 52 -- 行が多い時は詰め、題ごと上へずらして、下を画面に収める
+	local up = math.max(0, #list * step - 46 - 176)
+	menuA.f.Position, menuB.f.Position, menuInk.Position = UDim2.new(0.5, 0, 0.5, -px(112 + up)), UDim2.new(0.5, 0, 0.5, -px(76 + up)), UDim2.new(0.5, 0, 0.5, -px(104 + up))
+	if who then menuWho = make("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.5, -px(146 + up)), Size = UDim2.fromOffset(px(360), px(24)), BackgroundTransparency = 1, Text = who, TextSize = px(18), TextColor3 = PAPER, Font = Enum.Font.SourceSansSemibold, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 31 }, menuF) end
 	for i, l in list do
-		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -px(46) + (i - 1) * px(52)), Size = UDim2.fromOffset(px(300), px(46)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 31 }, menuF)
+		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -px(46 + up) + (i - 1) * px(step)), Size = UDim2.fromOffset(px(300), px(step - 6)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 31 }, menuF)
 		local ink = pic("band", { Size = UDim2.new(1, px(30), 1, px(4)), Position = UDim2.fromOffset(-px(15), -px(2)), ImageColor3 = i == 1 and RED or INK, ImageTransparency = 0.08, ZIndex = 31 }, o)
 		text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 32 }, o):set((touch and "" or i .. "　") .. l[1])
 		o.MouseEnter:Connect(function() ink.ImageTransparency = 0 end)
@@ -330,14 +351,14 @@ function Hud.menu(a: string?, b: string?, list: { any }?)
 		picks[i] = { o = o, go = go }
 	end
 end
-function Hud.choosing(): boolean return Hud.res == true or Hud.note == true or menuF.Visible or Hud.book == true or Hud.gear == true end
-function Hud.pick(i: number): boolean if Hud.res then return true end; if Hud.note then Hud.notePick(i); return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
+function Hud.choosing(): boolean return Hud.res == true or Hud.meet == true or Hud.opt == true or Hud.deal == true or Hud.note == true or menuF.Visible or Hud.book == true or Hud.gear == true end
+function Hud.pick(i: number): boolean if Hud.res then return true end; if Hud.note then Hud.notePick(i); return true end; if Hud.opt then Hud.optPick(i); return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.meet then Hud.meetPick(i); return true end; if Hud.deal then return true end; if Hud.gear then Hud.gearPick(i); return true end; if Hud.book then Hud.bookPick(i); return true end; if menuF.Visible and picks[i] then picks[i].go(); return true end return false end
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
 text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
 exit.Activated:Connect(function() if Hud.press.home then Hud.press.home(true) end end)
-function Hud.exit(on: boolean) exit.Visible = on end
+function Hud.exit(on: boolean) exit.Visible = on and not Hud.hush end
 -- 狙いの印
 local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false })
 make("UIStroke", { Color = INK, Thickness = 1.5, Transparency = 0.3 }, mark)
@@ -500,13 +521,15 @@ end
 -- 目当て・稽古：上の中央に、細い墨の帯
 local guide = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = touch and UDim2.new(0.56, 0, 0, 10) or UDim2.new(0.5, 0, 0, px(20)), Size = UDim2.fromOffset(px(300), px(50)), BackgroundTransparency = 1, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, guide)
-local gHead = text({ size = 12, color = GOLD, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(5)) }, guide)
-local gBody = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(20)) }, guide)
+local gHead = text({ ruby = false, size = 12, color = GOLD, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(4)) }, guide) -- 下の行のふりがなと重なるので、見出しには振らない
+local gBody = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(27)) }, guide)
 function Hud.guide(head: string?, body: string?)
-	guide.Visible = head ~= nil
+	guide.Visible = head ~= nil and not Hud.hush -- 昔の姿が見えている間は、顔に重ねない
 	gHead:set(head or ""); gBody:set(body or "")
-	guide.Size = UDim2.fromOffset(math.max(gHead.w, gBody.w) + px(96), px(50))
+	guide.Size = UDim2.fromOffset(math.max(gHead.w, gBody.w) + px(96), px(57))
 end
+-- 昔の姿など、画面に人が大きく出る間は、上の帯と右上の札をしまう
+function Hud.quiet(on: boolean) Hud.hush = on; if on then guide.Visible, exit.Visible = false, false; tip:set("") end end
 -- 世界に浮かぶ目印（調べる場所）
 function Hud.flag(p: Vector3, s: string): any
 	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)

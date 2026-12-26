@@ -1,6 +1,6 @@
 --!strict
 -- 灯ノ里：みんなが集まる場所。戦いは無く、門から狩りへ送り出す
-local Players, RS, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
+local Players, RS, Run, Http = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("HttpService")
 local Shared = RS.Shared
 local C, V, Stage = require(Shared.Config), require(Shared.Village), require(Shared.Stage)
 local M = C.M
@@ -28,21 +28,26 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		return r and (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.gate[1], V.gate[2], 0)).Magnitude / M or 1e9
 	end
 
-	-- 門：一人で行くか、四人まで待って一緒に出る
-	local party: { list: { Player }, at: number, ch: string }? = nil
+	-- 門：一人で行くか、部屋を作って四人まで集まる。先頭が親。みんなの準備がそろうと、親が出発できる
+	type Room = { id: number, ch: string, list: { Player }, ok: { [Player]: boolean }, out: { [number]: boolean } }
+	local rooms: { Room }, serial = {}, 0
 	local function show()
-		local names = {}
-		if party then for _, p in party.list do table.insert(names, tostring(p.UserId)) end end
-		State:SetAttribute("Party", table.concat(names, ","))
-		State:SetAttribute("PartyAt", party and party.at or 0)
-		State:SetAttribute("PartyCh", party and party.ch or "")
+		local t = {}
+		for i, q in rooms do
+			local l, ok = {}, {}
+			for k, p in q.list do l[k], ok[k] = p.UserId, q.ok[p] == true end
+			t[i] = { id = q.id, ch = q.ch, list = l, ok = ok }
+		end
+		State:SetAttribute("Rooms", #t == 0 and "" or Http:JSONEncode(t))
 	end
+	local function roomOf(p: Player): Room? for _, q in rooms do if table.find(q.list, p) then return q end end return nil end
+	local function close(q: Room) local i = table.find(rooms, q); if i then table.remove(rooms, i) end end
 	local function drop(p: Player)
-		if not party then return end
-		local i = table.find(party.list, p)
-		if not i then return end
-		table.remove(party.list, i)
-		if #party.list == 0 then party = nil end
+		local q = roomOf(p)
+		if not q then return end
+		table.remove(q.list, table.find(q.list, p) :: number) -- 親が抜けたら、次に来た人が親になる
+		q.ok[p] = nil
+		if #q.list == 0 then close(q) end
 		show()
 	end
 	local function open(p: Player, ch: string): boolean return Stage.open(Stage.of(ch), p:GetAttribute("Cleared"), p:GetAttribute("Admin")) end
@@ -50,15 +55,8 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		for _, p in list do p:SetAttribute("Going", true) end
 		task.delay(1.6, function() Travel.hunt(list, ch) end) -- 見送りの声と、幕が下りる間
 	end
-	local function start()
-		local q = party
-		party = nil
-		show()
-		if not q then return end
-		local list = {}
-		for _, p in q.list do if folk[p] and toGate(p) < C.village.near then table.insert(list, p) elseif folk[p] then Fx:FireClient(p, "tell", "門から離れていたので、出発を見送った") end end
-		if #list > 0 then leave(list, q.ch) end
-	end
+	local function tell(p: Player, s: string) Fx:FireClient(p, "tell", s) end
+	local quit = require(script.Parent.Trade)(Act, Fx, rootOf)
 	Act.OnServerEvent:Connect(function(p, name, what, id)
 		local f = folk[p]
 		if not f then return end
@@ -85,32 +83,47 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if r then r.Anchored = false; pcall(function() r:SetNetworkOwner(p) end) end
 		elseif name == "gate" and typeof(what) == "string" then
 			local now = os.clock()
-			if not f.ready or now - f.at < 0.25 or p:GetAttribute("Going") or toGate(p) > C.village.near then return end
+			if not f.ready or now - f.at < 0.15 or p:GetAttribute("Going") then return end
 			f.at = now
-			local mine = party ~= nil and table.find(party.list, p) ~= nil
-			local ch = typeof(id) == "string" and table.find(Stage.ids, id) and id or Stage.ids[1]
-			if what == "solo" then
-				if not open(p, ch) then return end
-				drop(p); leave({ p }, ch)
-			elseif what == "join" and not mine then
-				if party then ch = (party :: any).ch end
-				if not open(p, ch) then Fx:FireClient(p, "tell", "その章へは、前の章を終えてから") return end
-				if not party then party = { list = {}, at = workspace:GetServerTimeNow() + C.village.wait, ch = ch } end
-				local q = party :: any
-				table.insert(q.list, p)
+			local mine = roomOf(p)
+			if what == "solo" or what == "make" then
+				local ch = typeof(id) == "string" and table.find(Stage.ids, id) and id or Stage.ids[1]
+				if toGate(p) > C.village.near or not open(p, ch) then return end
+				drop(p)
+				if what == "solo" then leave({ p }, ch) return end
+				serial += 1
+				table.insert(rooms, { id = serial, ch = ch, list = { p }, ok = {}, out = {} })
 				show()
-				if #q.list >= C.village.party then start() end
-			elseif what == "leave" and mine then drop(p)
-			elseif what == "now" and mine then start() end
+			elseif what == "join" then
+				if mine or toGate(p) > C.village.near then return end
+				for _, q in rooms do
+					if q.id ~= id then continue end
+					if q.out[p.UserId] then tell(p, "この部屋には、もう入れない") return end
+					if #q.list >= C.village.party then tell(p, "部屋は、もういっぱいだ") return end
+					if not open(p, q.ch) then tell(p, "その章へは、前の章を終えてから") return end
+					table.insert(q.list, p)
+					show()
+					return
+				end
+				tell(p, "その部屋は、もう出発した")
+			elseif mine and what == "leave" then drop(p)
+			elseif mine and what == "ok" then mine.ok[p] = id == true; show()
+			elseif mine and what == "kick" and mine.list[1] == p and typeof(id) == "number" then -- 親だけが、外せる
+				for _, q in mine.list do if q ~= p and q.UserId == id then mine.out[id] = true; drop(q); tell(q, "部屋から外された") return end end
+			elseif mine and what == "go" and mine.list[1] == p then
+				for i, q in mine.list do if i > 1 and not mine.ok[q] then tell(p, "まだ、準備のできていない仲間がいる") return end end
+				close(mine)
+				show()
+				leave(mine.list, mine.ch)
+			end
 		end
 	end)
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do task.spawn(join, p) end
-	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p); Save.leave(p) end)
+	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p); quit(p); Save.leave(p) end)
 	State:SetAttribute("Phase", "village")
 	show()
 	Run.Heartbeat:Connect(function()
-		if party and workspace:GetServerTimeNow() >= party.at then start() end
 		for p in folk do
 			local r = rootOf(p)
 			if (r and r.Position.Y < -15) or (p.Character and not r) then Body(p, spot(), folk[p].ready) end

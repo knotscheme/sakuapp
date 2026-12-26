@@ -181,5 +181,5 @@ end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 3.2, h = 3.4, fall = 6.4 }, poison = 2 }
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
-C.village = { party = 4, wait = 20, near = 13 }
+C.village = { party = 4, near = 13 }
 return C

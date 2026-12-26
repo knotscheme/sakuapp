@@ -56,6 +56,12 @@ function P.lamps()
 		end
 	end
 end
+-- 机の上に元からある紙や道具を、かすかに照らす
+function P.glint(x: number, y: number, z: number)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = Color3.fromRGB(255, 236, 196), 5, 0.7
+	l.Parent = Fx.spot(at(x, y, z))
+end
 -- 落ちている紙。かすかに光る
 function P.sheet(x: number, y: number, z: number): BasePart
 	local p = Fx.spot(at(x, y, z)) :: any

@@ -51,7 +51,7 @@ return function(X: any): any
 		Hud.paper("皆　納得したことに\nわしが　書くしかない", "住職の日記。\nどの字も、「はね」が、右へ長く流れている。")
 	end)
 	flag("form", pt.form, 1.5); flag("diary", pt.diary, 1.5); flag("diary2", pt.diary2, 1.5)
-	Props.sheet(pt.form[1], pt.form[2], Stage.h(pt.form[2]) + 1.62)
+	Props.glint(pt.form[1], pt.form[2], Stage.h(pt.form[2]) + 1.62) -- 紙は、机の上の物がそのまま照らされる
 
 	-------------------------------------------------- 十三枚目の座布団
 	for _, y in { -46.4, -41.6 } do

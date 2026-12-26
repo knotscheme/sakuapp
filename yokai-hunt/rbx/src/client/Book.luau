@@ -58,6 +58,15 @@ local function draw()
 	for _, n in Yokai.order do if seen(n) then got += 1 end end
 	head:set("妖怪図鑑　" .. got .. " / " .. #Yokai.order)
 	yomi:set(on and q.yomi or ""); line:set(on and q.line or "まだ出会っていない"); body:set(on and q.text or "霧の中で出会うと、ここに記される。"); hint:set(on and q.hint or "")
+	-- 一行に収まらない言葉もあるので、上から順に積む。下のボタンに掛かる時は、字を少し詰める
+	for _, z in { 1, 0.92, 0.85, 0.78 } do
+		for t, size in { [line] = 18, [body] = 14, [hint] = 14 } :: { [any]: number } do t.o.size = px(size * z); t:draw() end
+		local y = px(58)
+		line.f.Position = UDim2.fromOffset(px(262), y); y += line.h + px(5)
+		body.f.Position = UDim2.fromOffset(px(262), y); y += body.h + px(9)
+		hint.f.Position = UDim2.fromOffset(px(262), y)
+		if y + hint.h < px(H - 54) then break end
+	end
 	local ok, kills = pcall(function() return Http:JSONDecode(me:GetAttribute("Kills") or "{}") end)
 	count:set(on and "祓った数　" .. tostring(ok and kills[k] or 0) or "")
 	play.o.Visible = on
@@ -68,7 +77,8 @@ function Book.open(on: boolean)
 	if on then Fx.sound("paper", nil, 0.6); draw() end
 end
 function Book.pick(i: number) if Yokai.order[i] then pick = i; Fx.sound("paper", nil, 0.4); draw() end end
-local rows = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(px(170), px(H)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = px(3), ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.fromOffset(0, px(#Yokai.order * 44)), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 41 }, box)
+-- Roblox の左上のボタンに隠れないよう、一段下げて始める
+local rows = make("ScrollingFrame", { Position = UDim2.fromOffset(0, px(32)), Size = UDim2.fromOffset(px(170), px(H - 32)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = px(3), ScrollBarImageColor3 = GOLD, CanvasSize = UDim2.fromOffset(0, px(#Yokai.order * 44)), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 41 }, box)
 for i in Yokai.order do names[i] = button("", 0, (i - 1) * 44, 160, rows, INK, function() Book.pick(i) end) end
 play = button("登場を見る", 176 + 170, H - 52, 150, box, RED, function()
 	local k = Yokai.order[pick]
@@ -82,7 +92,7 @@ local tab = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDi
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, tab)
 text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tab):set(Hud.touch and "妖怪図鑑" or "B　妖怪図鑑")
 tab.Activated:Connect(function() Book.open(true) end)
-function Book.tab(on: boolean, y: number) tab.Visible = on; tab.Position = UDim2.new(1, -px(10), 0, px(y)) end
+function Book.tab(on: boolean, y: number) tab.Visible = on and not Hud.hush; tab.Position = UDim2.new(1, -px(10), 0, px(y)) end
 function Book.key() if shade.Visible then Book.open(false) elseif tab.Visible and not Hud.choosing() then Book.open(true) end end
 Hud.bookPick = Book.pick
 me:GetAttributeChangedSignal("Seen"):Connect(function() if shade.Visible then draw() end end)

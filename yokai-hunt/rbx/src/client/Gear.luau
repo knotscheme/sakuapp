@@ -182,7 +182,10 @@ end
 ---------------------------------------------------------------- 身支度
 local room: string, item: string? = "bag", nil
 local drawKit: () -> ()
-make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = at(94, 340), Size = at(220, 288), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Image = "rbxassetid://" .. img.book_hero, ZIndex = 42 }, kitP)
+-- 姿：差している刀を構え、守りを帯に提げる。持ち替えると、その場で変わる
+local figure = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = at(85, 342), Size = at(307, 346), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 42 }, kitP)
+local cord = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = at(99, 190), Size = at(1.5, 16), BackgroundColor3 = Color3.fromRGB(116, 96, 66), BorderSizePixel = 0, Rotation = 4, ZIndex = 43 }, kitP)
+local hung = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = at(98, 200), Size = at(32, 32), Rotation = 6, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = Color3.fromRGB(226, 220, 210), ZIndex = 44 }, kitP)
 text({ size = 32, font = "b", align = 0, pos = at(204, -2), z = 43 }, kitP):set("身支度")
 local rank = text({ size = 13, align = 0, pos = at(312, 16), color = DIM, z = 43 }, kitP)
 rule(202, 40, 226, kitP)
@@ -197,7 +200,7 @@ local function slot(y: number, h: string, r: string): any
 end
 local slotB, slotC = slot(48, "刀", "blade"), slot(108, "守り", "charm")
 local power = { meter(206, 176, 112, "体力", kitP), meter(206, 202, 112, "攻め", kitP), meter(206, 228, 112, "崩し", kitP), meter(206, 254, 112, "気", kitP), meter(206, 280, 112, "速さ", kitP) }
-local traits = text({ size = 12, align = 0, wide = 226, lead = 1.5, pos = at(206, 304), color = GOLD, z = 43 }, kitP)
+local traits = text({ size = 12, align = 0, wide = 241, lead = 1.5, pos = at(206, 304), color = GOLD, z = 43 }, kitP)
 local rHead = text({ size = 16, align = 0, pos = at(452, 6), color = GOLD, z = 43 }, kitP)
 rule(450, 30, 236, kitP)
 local cells: { any } = {}
@@ -229,7 +232,13 @@ function drawKit()
 	slotB.t:set(def.name .. (w.lv > 0 and " +" .. w.lv or "")); slotB.im.Image = "rbxassetid://" .. img["sword_" .. w.blade]
 	slotC.t:set(w.charm ~= "" and Forge.charms[w.charm].name or "なし")
 	slotC.im.Visible = w.charm ~= ""
-	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192) end
+	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade] or img.book_hero)
+	if figure.Image ~= pose then
+		if figure.Image ~= "" then figure.ImageTransparency = 0.7; game:GetService("TweenService"):Create(figure, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play() end
+		figure.Image = pose
+	end
+	cord.Visible, hung.Visible = w.charm ~= "", w.charm ~= ""
+	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
 	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
 	traits:set(def.trait .. (w.charm ~= "" and "\n" .. Forge.charms[w.charm].trait or ""))
@@ -353,7 +362,7 @@ local tag = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Size = UDim2.f
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, tag)
 text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, tag):set(Hud.touch and "身支度" or "C　身支度")
 tag.Activated:Connect(function() Gear.open("kit") end)
-function Gear.tab(on: boolean, y: number) tag.Visible = on; tag.Position = UDim2.new(1, -px(10), 0, px(y)) end
+function Gear.tab(on: boolean, y: number) tag.Visible = on and not Hud.hush; tag.Position = UDim2.new(1, -px(10), 0, px(y)) end
 function Gear.key()
 	if playing then if over then stage.Visible = false; playing = false; draw() end
 	elseif shade.Visible then Gear.open(nil) elseif tag.Visible and not Hud.choosing() then Gear.open("kit") end

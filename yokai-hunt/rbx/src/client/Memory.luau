@@ -14,13 +14,14 @@ function Memory.show(list: { any }, sec: number)
 	run += 1
 	local id = run
 	gui.Enabled = true
+	Hud.quiet(true)
 	ease(back, 1.2, { BackgroundTransparency = 0.12 })
 	for _, q in list do
 		task.delay(q[2], function()
 			if run ~= id then return end
 			local img = (Assets.img :: any)["mem_" .. q[1]]
 			local ink = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(q[4], 0.44), Size = UDim2.fromScale(0.9, 0.9), SizeConstraint = Enum.SizeConstraint.RelativeYY, ImageColor3 = Color3.fromRGB(92, 98, 98), ImageTransparency = 1, ZIndex = 2 }, gui)
-			local o = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(q[4], 0.47), Size = UDim2.fromScale(0.82, 0.82), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, Image = "rbxassetid://" .. (img or 0), ImageColor3 = Color3.fromRGB(196, 200, 196), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, gui)
+			local o = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(q[4], 0.5), Size = UDim2.fromScale(0.82, 0.82), SizeConstraint = Enum.SizeConstraint.RelativeYY, BackgroundTransparency = 1, Image = "rbxassetid://" .. (img or 0), ImageColor3 = Color3.fromRGB(196, 200, 196), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, gui)
 			ease(ink, 1.4, { ImageTransparency = 0.72 })
 			ease(o, 1.6, { ImageTransparency = 0.05 })
 			ease(o, q[3] + 1.5, { Size = UDim2.fromScale(0.88, 0.88) }) -- ゆっくり近づく
@@ -34,7 +35,9 @@ function Memory.show(list: { any }, sec: number)
 	task.delay(sec, function()
 		if run ~= id then return end
 		ease(back, 1.2, { BackgroundTransparency = 1 })
-		task.wait(1.3)
+		task.wait(0.9)
+		if run == id then Hud.quiet(false) end
+		task.wait(0.4)
 		if run == id then gui.Enabled = false end
 	end)
 end

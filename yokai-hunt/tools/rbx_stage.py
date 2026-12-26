@@ -86,7 +86,7 @@ def tube(pts, r, m, n=8, sc=.6, cap=True):
     uvs(o, lambda u, v, c, q: (u*max(1, round(6.28*(max(r) if hasattr(r, '__len__') else r)/sc)), v*ln[-1]/sc)); return o
 def part(set_, m, ps, name=None):
     """同じ質感をまとめて一つの部品にする"""
-    n = name or set_+m.capitalize(); K[n] = join(ps, f'{n}__{m}'); SETS.setdefault(set_, []).append(n); assert tris([K[n]]) < 19900, (n, tris([K[n]]))
+    n = name or set_+m.capitalize(); K[n] = join(ps, f'{n}__{m}'); assert len(K[n].data.materials) == 1, (n, '質感が混ざると、Roblox で二つの部品に割れて、引き伸ばされる', [q.name for q in K[n].data.materials]); SETS.setdefault(set_, []).append(n); assert tris([K[n]]) < 19900, (n, tris([K[n]]))
 def build(set_, g):
     for m, ps in g.items():
         if ps: part(set_, m, ps)

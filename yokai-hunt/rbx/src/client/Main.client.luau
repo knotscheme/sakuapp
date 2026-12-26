@@ -38,7 +38,7 @@ Hud.speak = function(n) Fx.voice(n) end
 local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
 local Movie, Book, After = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book")), require(script.Parent:WaitForChild("After")) :: any
-local Gear, Name = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name"))
+local Gear, Name, Option, Talk = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name")), require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
 local Result = require(script.Parent:WaitForChild("Result")) :: any
@@ -276,9 +276,11 @@ UIS.InputBegan:Connect(function(i, used)
 	if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Book.key() return end
 	if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
+	if i.KeyCode == Enum.KeyCode.P and not used then Option.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
 	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
+	if Talk.key(i.KeyCode) then return end
 	local k = KEYS[i.KeyCode]
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then k = "attack" elseif i.UserInputType == Enum.UserInputType.MouseButton2 then k = "heavy" elseif i.UserInputType == Enum.UserInputType.MouseButton3 then k = "lock" end
 	if k and Hud.press[k] then Hud.press[k](true) end
@@ -290,10 +292,10 @@ UIS.InputEnded:Connect(function(i)
 end)
 local stick = Vector2.zero
 UIS.InputChanged:Connect(function(i, used)
-	if i.UserInputType == Enum.UserInputType.MouseMovement then yaw -= i.Delta.X * 0.0042; pitch -= i.Delta.Y * 0.0035
+	if i.UserInputType == Enum.UserInputType.MouseMovement then if not Hud.choosing() then local k = Option.turn(); yaw -= i.Delta.X * 0.0042 * k; pitch -= i.Delta.Y * 0.0035 * k end
 	elseif i.KeyCode == Enum.KeyCode.Thumbstick2 then stick = i.Position.Magnitude > 0.15 and Vector2.new(i.Position.X, i.Position.Y) or Vector2.zero end
 end)
-Hud.turn = function(dx: number, dy: number) yaw -= dx * 0.0072; pitch -= dy * 0.005 end
+Hud.turn = function(dx: number, dy: number) local k = Option.turn(); yaw -= dx * 0.0072 * k; pitch -= dy * 0.005 * k end
 
 -- 斬り込んだ時の手応え。段が高いほど、長く止まり、深く響く。返り値: 強さ
 local function bite(r: BasePart, pos: Vector3, paper: boolean): (boolean, number)
@@ -942,7 +944,7 @@ local rayP = RaycastParams.new()
 rayP.FilterType = Enum.RaycastFilterType.Include
 local fov = 66
 local function camera(r: BasePart, dt: number)
-	yaw -= stick.X * dt * 2.6
+	yaw -= stick.X * dt * 2.6 * Option.turn()
 	pitch += stick.Y * dt * 1.8
 	pitch = math.clamp(pitch, math.rad(-55), math.rad(38))
 	local ph = phase()
@@ -1193,6 +1195,8 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Book.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Gear.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90)
+		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 130)
+		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)
 		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
 		cull(r, dt)
 	end

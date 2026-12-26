@@ -2,6 +2,7 @@
 -- 人ごとの記録（出会った妖怪、祓った数、素材、刀と守り）。サーバーを移っても消えないように、足し合わせる形で書く
 local Http = game:GetService("HttpService")
 local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai), require(game:GetService("ReplicatedStorage").Shared.Forge)
+local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, won: { [string]: boolean } }
@@ -39,6 +40,9 @@ local function show(p: Player)
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
 	p:SetAttribute("Admin", b.admin == true)
+	p:SetAttribute("Say", Http:JSONEncode({ d.use.s1 or "#5", d.use.s2 or "#6", d.use.s3 or "#7", d.use.s4 or "#8" })) -- 合いの手。#番号 は御札
+	p:SetAttribute("Cam", tonumber(d.use.cam) or 3)
+	p:SetAttribute("Vol", tonumber(d.use.vol) or 5)
 	p:SetAttribute("Loaded", b.ok)
 end
 -- 管理者（このゲームの作成者）：図鑑・刀・守り・素材を、はじめから全部。書き残す記録（n）には混ぜない
@@ -141,6 +145,28 @@ function Save.equip(p: Player, slot: string, id: string)
 	if not b or not b.ok then return end
 	if slot == "blade" and (id == "mumei" or b.d.gear[id]) then add(p, { use = { blade = id } })
 	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } }) end
+end
+-- 取引
+function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end
+function Save.swap(a: Player, b: Player, x: { [string]: number }, y: { [string]: number }): boolean
+	local s, t = books[a], books[b]
+	if not s or not t or not s.ok or not t.ok or not Forge.enough(s.d.mat, x) or not Forge.enough(t.d.mat, y) then return false end
+	for _, q in { { a, s, x, y }, { b, t, y, x } } :: { any } do
+		local n = {}
+		for k, v in q[3] do if not q[2].admin then n[k] = -v end end -- 管理者は、素材が減らない
+		for k, v in q[4] do n[k] = (n[k] or 0) + v end
+		add(q[1], { mat = n })
+	end
+	task.spawn(Save.flush, a); task.spawn(Save.flush, b) -- 片方だけが残らないように、すぐ書く
+	return true
+end
+-- 設定：合いの手の四つと、視点の速さ、音の大きさ
+function Save.option(p: Player, k: string, v: string)
+	local b = books[p]
+	if not b or not b.ok then return end
+	local n = tonumber(v)
+	local good = table.find({ "s1", "s2", "s3", "s4" }, k) and Words.fit(v) or k == "cam" and n and n % 1 == 0 and n >= 1 and n <= 5 or k == "vol" and n and n % 1 == 0 and n >= 0 and n <= 5
+	if good and b.d.use[k] ~= v then add(p, { use = { [k] = v } }) end
 end
 function Save.leave(p: Player)
 	Save.flush(p)

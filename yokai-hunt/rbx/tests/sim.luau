@@ -28,7 +28,7 @@ local Enum = enum("Enum")
 for i, n in { "One", "Two", "Three" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
-local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent", "TeleportInitFailed", "MouseEnter", "MouseLeave" }
+local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "FocusLost", "Focused", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent", "TeleportInitFailed", "MouseEnter", "MouseLeave" }
 local counts = {}
 local function new(class: string): any
 	counts[class] = (counts[class] or 0) + 1
@@ -57,6 +57,7 @@ function M_.SetAttribute(s, k, v) if s._attr[k] == v then return end; s._attr[k]
 function M_.GetAttribute(s, k) return s._attr[k] end
 function M_.GetAttributeChangedSignal(s, k) s._asig[k] = s._asig[k] or signal(); return s._asig[k] end
 function M_.GetPropertyChangedSignal(s, k) s._psig = rawget(s, "_psig") or {}; s._psig[k] = s._psig[k] or signal(); return s._psig[k] end
+function M_.ReleaseFocus() end
 function M_.Destroy(s) s.Parent = nil; s._dead = true end
 function M_.Clone(s)
 	local c = new(s.ClassName)
@@ -109,6 +110,7 @@ rawset(game:GetService("DataStoreService"), "GetDataStore", function() return { 
 local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
 rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, t = T }) end)
 if not VILLAGE then block = 1e9 end
+rawset(game:GetService("TextService"), "FilterStringAsync", function(_, t) return { GetNonChatStringForBroadcastAsync = function() return t end } end)
 workspace.CurrentCamera = new("Camera")
 local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
 local steps = {}
@@ -131,6 +133,11 @@ local crowd = { player }; player.Parent = Players
 rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH } or { won = "yakusoku" } } end)
 rawset(Players, "GetPlayers", function() return table.clone(crowd) end)
 Players.LocalPlayer = player
+do -- チャットの代役
+	local T_ = game:GetService("TextChatService"); local box, ch = new("Folder"), new("TextChannel"); box.Name, ch.Name = "TextChannels", "RBXGeneral"; box.Parent = T_; ch.Parent = box
+	local src = new("TextSource"); src.Name = "bot"; src.CanSend, src.UserId = true, 11; src.Parent = ch; rawset(T_, "MessageReceived", signal())
+	rawset(ch, "SendAsync", function(_, t, m) local q = { Text = t, Metadata = m or "", TextSource = src, Status = Enum.TextChatMessageStatus.Success }; T_.MessageReceived.fire(q); return q end)
+end
 local LAG = 0.06 -- 片道の遅れ
 local function event(n: string): any
 	local r = new("RemoteEvent")
@@ -282,7 +289,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
-		shots.kit = function() rich(); G.open("kit") end
+		shots.kit = function() rich(); G.open("kit"); local b, c = process.env.BLADE, process.env.N; if b and b ~= "" then player:SetAttribute("Gear", `\{"mumei":2,"{b}":1}`); player:SetAttribute("Blade", b) end; if c and c ~= "" then player:SetAttribute("Charms", c); player:SetAttribute("Charm", c) end; tick(0.3) end
 		shots.result = function()
 			local X = env.require(clientDir.Result); local party = process.env.N == "2"
 			X.open({ sec = 107, list = party and { { id = 11, name = "bot", parry = 9, hurt = 3, fell = 0, rank = "秀" }, { id = 2, name = "Taro_2010", parry = 4, hurt = 8, rank = "良" }, { id = 3, name = "さくら", parry = 12, hurt = 1, rank = "極" } } or { { id = 11, name = "bot", parry = 9, hurt = 1, fell = 0, rank = "極" } } }, party and { kami = 9, tsume = 5, hone = 2, abura = 1, ke = 2, kama = 1, byo = 3, nuno = 2, tsuno = 2, tama = 9 } or { byo = 3, nuno = 2, tsuno = 1, tama = 5 })
@@ -318,6 +325,15 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			other.AbsoluteSize = rb.Vector2.new(751, 390); for _, o in M_.GetDescendants(other) do if o.ClassName == "Frame" then o.AbsoluteSize = rb.Vector2.new(330, 9) end end
 			other:SetAttribute("V", 0.6); for _ = 1, (tonumber(process.env.AT) or 6) * 60 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
 		end
+		local function guests() for i, n in { "さくら", "Taro_2010", "けんじ" } do local q = new("Player"); rawset(q, "UserId", 20 + i); rawset(q, "DisplayName", n); q.Name = n; rawset(q, "GetJoinData", function() return {} end); q:SetAttribute("Blade", ({ "yonaki", "nureba", "mumei" })[i]); table.insert(crowd, q) end end
+		shots.room = function() guests(); rich(); tick(1)
+			local ME = tonumber(process.env.N) == 2 and { 21, 11, 22 } or { 11, 21, 22 }
+			State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = ME, ok = { false, tonumber(process.env.N) == 3, true } } })); tick(1); env.require(clientDir.Meet).open(); tick(0.5)
+			if process.env.N == "3" then for _, f in env.require(clientDir.Talk).heard do f(21, "#4") end end; tick(0.6); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
+		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
+		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); env.require(clientDir.Option).open(true) end
+		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
+		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
@@ -343,21 +359,51 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
 	do local r2 = p2.Character and M_.FindFirstChild(p2.Character, "HumanoidRootPart"); print((r2 and M_.FindFirstChild(r2, "Name") and "○" or "だめ") .. " ほかの人の頭の上に、アイコンと名前") end
-	key("Q"); key("Two"); ok("待ち始める", State:GetAttribute("Party") == "11")
-	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("遠い人は加われない", State:GetAttribute("Party") == "11")
+	local Meet, Talk, Trade, Opt = env.require(clientDir.Meet), env.require(clientDir.Talk), env.require(clientDir.Trade), env.require(clientDir.Option)
+	local function room() local q = Meet.rooms()[1]; if not q then return "" end; local t = {}; for i, id in q.list do t[i] = id .. (q.ok[i] and "o" or "") end; return table.concat(t, ",") end
+	local function from2(...) Act.OnServerEvent.fire(p2, ...); tick(0.3) end
+	key("Q"); key("Two"); tick(0.4); ok("部屋を作ると、部屋の画面が開く", room() == "11" and Hud.meet == true)
+	from2("gate", "join", 1); ok("遠い人は入れない", room() == "11")
 	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
-	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); ok("近くの人は加われる", State:GetAttribute("Party") == "11,22")
-	key("Q"); key("Three"); ok("抜けられる", State:GetAttribute("Party") == "22")
-	key("Q"); key("One"); ok("また加われる", State:GetAttribute("Party") == "22,11")
-	block = 3; tick(27); ok("時間で出発し、失敗なら知らせて里に残る", #trips == 0 and not player:GetAttribute("Going")); tick(6)
+	from2("gate", "join", 1); ok("近くの人は入れる", room() == "11,22")
+	Act.OnServerEvent.fire(player, "gate", "go"); tick(3); ok("準備がそろうまで、親でも出発できない", #trips == 0 and not player:GetAttribute("Going"))
+	from2("gate", "go"); from2("gate", "ok", true); ok("準備よしが付く", room() == "11,22o")
+	from2("gate", "go"); tick(2.5); ok("子は出発させられない", #trips == 0)
+	local heard = {}; table.insert(Talk.heard, function(id, w) table.insert(heard, id .. w) end)
+	key("One"); tick(0.5); from2("stamp", 2); from2("stamp", 3); ok("御札が届く。続けては送れない", table.concat(heard, " ") == "11#1 22#2")
+	Act.OnServerEvent.fire(player, "gate", "kick", 22); tick(0.3); ok("親は、外せる", room() == "11"); from2("gate", "join", 1); ok("外された人は、戻れない", room() == "11")
+	Act.OnServerEvent.fire(player, "gate", "leave"); tick(0.3); ok("出ると画面も閉じる", room() == "" and not Hud.meet)
+	from2("gate", "make", "yakusoku"); tick(0.2); key("Q"); tick(0.2); ok("ほかの人の部屋が並ぶ", Hud.meet == true and not Meet.mine()); Meet.close()
+	Act.OnServerEvent.fire(player, "gate", "join", 2); tick(0.4); from2("gate", "leave"); ok("親が抜けると、次の人が親になる", room() == "11")
+	Act.OnServerEvent.fire(player, "gate", "leave"); tick(0.3)
+	-- 取引
+	local function mat(p, k) return serde.decode("json", p:GetAttribute("Mat"))[k] or 0 end
+	env.require(serverDir.Save).give(player, { kami = 5 }); env.require(serverDir.Save).give(p2, { tsume = 3 }); tick(0.2)
+	local k0, t0, k2 = mat(player, "kami"), mat(player, "tsume"), mat(p2, "kami")
+	from2("trade", "ask", 11); ok("取引の申し込みが届く", Hud.choosing()); key("One"); tick(0.4); ok("取引の画面が開く", Hud.deal == true)
+	Act.OnServerEvent.fire(player, "trade", "put", "kami", 2); from2("trade", "put", "tsume", 99); from2("trade", "ok", true); ok("中身を変えた直後は、承諾できない", Hud.deal == true)
+	tick(2.2); from2("trade", "ok", true); Act.OnServerEvent.fire(player, "trade", "put", "kami", 1); tick(2.3)
+	Act.OnServerEvent.fire(player, "trade", "ok", true); tick(0.3); ok("中身が変わると、承諾は外れる", Hud.deal == true and mat(player, "kami") == k0)
+	from2("trade", "ok", true); ok("両方の承諾で入れ替わる", not Hud.deal and mat(player, "kami") == k0 - 3 and mat(player, "tsume") == t0 + 3 and mat(p2, "kami") == k2 + 3 and mat(p2, "tsume") == 0, mat(player, "tsume"))
+	tick(4); from2("trade", "ask", 11); key("Two"); tick(0.3); ok("断れる", not Hud.deal and not Hud.choosing())
+	-- 合いの手の登録
+	heard = {}; Act.OnServerEvent.fire(player, "option", "s1", "こっちこっち"); tick(0.2); Act.OnServerEvent.fire(player, "option", "s2", string.rep("長", 17)); tick(0.2)
+	ok("言葉を登録できる。長すぎる物は断る", Talk.slots()[1] == "こっちこっち" and Talk.slots()[2] == "#6"); tick(8)
+	key("One"); tick(0.4); key("Two"); tick(1.6); key("Two"); tick(0.5); ok("数字キーで、すぐに出る", table.concat(heard, " ") == "11こっちこっち 11#6", table.concat(heard, " "))
+	Act.OnServerEvent.fire(player, "option", "cam", "5"); tick(0.2); ok("視点の速さが変わる", Opt.turn() == 1.8); Act.OnServerEvent.fire(player, "option", "cam", "3")
+	Opt.open(true); ok("設定が開く", Hud.choosing()); key("P"); ok("設定が閉じる", not Hud.choosing())
+	block = 3; Act.OnServerEvent.fire(player, "gate", "make", "yakusoku"); tick(0.4); from2("gate", "join", 3); from2("gate", "ok", true); Act.OnServerEvent.fire(player, "gate", "go"); tick(8)
+	ok("二人で出発し、失敗なら知らせて里に残る", #trips == 0 and not player:GetAttribute("Going") and not Hud.meet); tick(6)
+	block = 0; Act.OnServerEvent.fire(player, "gate", "make", "yakusoku"); tick(0.4); from2("gate", "join", 4); from2("gate", "ok", true); Act.OnServerEvent.fire(player, "gate", "go"); tick(3); ok("二人いっしょに、同じ専用サーバーへ", #trips == 1 and trips[1].n == 2 and trips[1].new == true)
+	trips = {}; for _, q in { player, p2 } do q:SetAttribute("Going", nil) end; tick(1)
 	key("Q"); ok("もう一度選べる", Hud.choosing()); key("One"); tick(3)
 	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
 	Act.OnServerEvent.fire(player, "gate", "solo"); tick(3); ok("二重に出発しない", #trips == 1)
 	game:GetService("TeleportService").TeleportInitFailed.fire(player, "Flooded", "x", 7, { ShouldReserveServer = true, data = trips[1].data }); tick(4); ok("途中で失敗しても、送り直す", #trips == 2)
-	Act.OnServerEvent.fire(p2, "gate", "join"); tick(0.3); table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); tick(1); ok("抜けた人は待ち合わせから消える", State:GetAttribute("Party") == "")
+	from2("gate", "make", "yakusoku"); table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); tick(1); ok("抜けた人の部屋は消える", State:GetAttribute("Rooms") == "")
 	ok(won and "帰ってきた後の話になる" or "初めての話になる", table.find(said, won and "燈「……おかえり」" or "燈「起きていたのね、名無し」") ~= nil)
 	local G = env.require(shared.Glyph).m.map; local miss = {}
-	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau") .. fs.readFile("src/client/Gear.luau") .. fs.readFile("src/shared/Forge.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
+	for ch in string.gmatch((string.gsub(fs.readFile("src/client/Village.luau") .. fs.readFile("src/client/Gear.luau") .. fs.readFile("src/shared/Forge.luau") .. fs.readFile("src/client/Meet.luau") .. fs.readFile("src/client/Option.luau") .. fs.readFile("src/client/Trade.luau") .. fs.readFile("src/server/Trade.luau") .. fs.readFile("src/server/Village.luau"), "%-%-[^\n]*", "")), utf8.charpattern) do if utf8.codepoint(ch) > 0x2000 and ch ~= "　" and not G[ch] then miss[ch] = true end end
 	ok("字がすべて焼いてある", next(miss) == nil, next(miss) or "")
 	do -- 寄り引き：寄り切ると一人称、引くと戻る
 		local Z = env.require(clientDir.Zoom); local cam = env.workspace.CurrentCamera
