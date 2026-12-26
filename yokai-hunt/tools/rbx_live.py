@@ -88,7 +88,7 @@ if TOWN then
 	local swN = 0 for _, q in RS.Models.Swords:GetChildren() do swN += 1 if not q:FindFirstChildOfClass("SurfaceAppearance") then bad("質感が無い " .. q.Name) end end say("刀の部品", swN)
 	me:SetAttribute("Mat", '{"kami":40,"tama":60,"ke":9,"kama":4}') me:SetAttribute("Loaded", true) cache.Gear.open("forge") run(0.5) for i = 1, 6 do cache.Gear.pick(i) run(0.1) end cache.Gear.forged("tsujikaze", 0) run(3.5) cache.Gear.key() cache.Gear.open(nil) cache.Gear.open("kit") run(0.5) cache.Gear.open(nil)
 	for _, k in require(RS.Shared.Forge).swordOrder do me:SetAttribute("Blade", k) run(0.4) end me:SetAttribute("Blade", "mumei")
-	run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
+	cache.Hud.menu(nil) cache.Gear.open(nil) run(1, V.gate) cache.Hud.press.look(true) run(0.5) say("門の画面", cache.Hud.choosing()) say("選べた", cache.Hud.pick(1)) run(0.6) say("一人で行く", cache.Hud.choosing(), cache.Hud.pick(1)) run(4) local r = me.Character.HumanoidRootPart say("移動した回数", trips, "旅立ち", me:GetAttribute("Going"), "門まで", (Vector3.new(r.Position.X, 0, r.Position.Z) - Vector3.new(-V.gate[1] * C.M, 0, V.gate[2] * C.M)).Magnitude / C.M, r.Position, "組", State:GetAttribute("Party")) end
 end
 if CH > 1 then
 	local Stage = require(RS.Shared.Stage) local M = C.M
@@ -101,7 +101,7 @@ if CH > 1 then
 		if CH == 2 and (F == "name" or F == "last" or F == "crows" or F == "seat") then State:SetAttribute("Pond", true) State:SetAttribute("PondAt", T - 60) State:SetAttribute("Bell", 2) State:SetAttribute("BellAt", T - 60) if F ~= "crows" and F ~= "seat" then all ..= ",bell,voice" end end
 		if CH == 3 then local low = F == "bells" or F == "name" or F == "last" State:SetAttribute("Crank", 2) State:SetAttribute("WaterAt", T - 60) State:SetAttribute("Water", low and "low" or "mid") if F == "name" or F == "last" then all ..= ",song" end end
 		State:SetAttribute("Clues", all) Ch.set(F) local px, py = Ch.spot() me.Character.HumanoidRootPart.CFrame = CFrame.new(-px * M, Stage.h(py) * M + 3, py * M) say("途中から", F) end
-	while os.clock() - t0 < 108 do
+	while os.clock() - t0 < 135 do
 		task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
 		local ph, step = State:GetAttribute("Phase"), State:GetAttribute("Step") if phases[#phases] ~= ph then table.insert(phases, ph) end
 		if step ~= step0 then step0 = step table.insert(steps_, step .. math.floor(n - t0)) end
@@ -125,13 +125,13 @@ if CH > 1 then
 			if me:GetAttribute("Down") ~= wasDown then wasDown = me:GetAttribute("Down") if wasDown then downs += 1 end end
 		elseif ph == "win" then
 			local g = pg:FindFirstChild("Result") if g and g.Enabled and not RES then RES = n say("結果の画面", math.floor(n - t0)) end
-			if RES and n > RES + 4 and RES > 0 then RES = -1 say("続きへ", cache.After ~= nil) cache.Result.go() end
+			if RES and RES > 0 and n > RES + 2 then RES += 1 cache.Result.go() if cache.After.on then RES = -1 say("続きの場面", math.floor(n - t0)) end end
 			if RES == -1 and trips > 0 then say("里へ帰った", math.floor(n - t0)) break end
 		end
 		local a = os.clock() for _, f in steps do xpcall(f, function(e) bad("描画: " .. tostring(e) .. "\n" .. debug.traceback()) end, dt) end a = os.clock() - a
 		if #steps > 0 then cost += a frames += 1 worst = math.max(worst, a) end
 	end
-	say("倒れた", downs, "手がかり", State:GetAttribute("Clues"))
+	say("帰り", trips, cache.After and cache.After.on, "Leave", State:GetAttribute("Leave"), "LeaveAt", (State:GetAttribute("LeaveAt") or 0) - W:GetServerTimeNow(), "Going", me:GetAttribute("Going"), "HP", me:GetAttribute("HP")) say("倒れた", downs, "手がかり", State:GetAttribute("Clues"))
 end
 while not TOWN and CH == 1 and os.clock() - t0 < 75 do
 	task.wait() local n = os.clock() dt = math.min(n - last, 0.1) last = n
