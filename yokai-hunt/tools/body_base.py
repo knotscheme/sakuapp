@@ -207,7 +207,14 @@ def head(V, F):
     for _ in range(3): m = w.copy(); np.maximum.at(m, E[:, 0], w[E[:, 1]]); w = m
     cnt = np.maximum(np.bincount(E[:, 0], minlength=n), 1); core = w > .5
     for _ in range(22): w = np.where(core, 1, np.maximum(w, 0)*.35+.65*np.bincount(E[:, 0], w[E[:, 1]], n)/cnt)
-    c = A([39., -17., 819.]); q = (np.c_[ax, y2, z]-c)*A([1.10, 1.30, 1.18])+c+A([0, 2., 11.]); q = np.c_[s*q[:, 0], q[:, 1:]]; V = V*(1-w[:, None])+q*w[:, None]; V[:, 1] -= 9.5*k; return V      # 頭は首より前に出る
+    c = A([39., -17., 819.]); q = (np.c_[ax, y2, z]-c)*A([1.10, 1.30, 1.18])+c+A([0, 2., 11.]); q = np.c_[s*q[:, 0], q[:, 1:]]; V = V*(1-w[:, None])+q*w[:, None]; V[:, 1] -= 9.5*k      # 頭は首より前に出る
+    # 顎の線：耳たぶの下の角から顎先へ。線のすぐ下で首へ引っ込める。首には、耳の後ろから鎖骨へ下りる筋
+    ax, y, z = np.abs(V[:, 0]), V[:, 1], V[:, 2]; d = jawline(y)-z; on = ss(-y, 24, 32)*ss(ax, 6, 16); side = 1-w; V[:, 0] -= np.sign(V[:, 0])*np.minimum(9.5*on*ss(d, .5, 7)*(1-ss(d, 22, 48))*side, ax*.5); V[:, 0] += np.sign(V[:, 0])*1.6*on*np.exp(-((d+3)/4.5)**2)*side
+    m = np.exp(-(neckline(y, z)/5.5)**2)*ss(z, 742, 752)*(1-ss(z, 792, 806))*(ax > 8); V[:, 0] += np.sign(V[:, 0])*2.6*m; return V
+
+
+def jawline(y): return np.interp(y, [-100, -80, -62, -48, -38, -33, -29], [768, 772, 779, 785.5, 792, 799, 810])
+def neckline(y, z): return ((y+13)*.90-(z-805)*.43)      # 首の筋からの隔たり（負: 前）
 
 
 def rig():
