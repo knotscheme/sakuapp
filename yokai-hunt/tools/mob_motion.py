@@ -244,7 +244,7 @@ def folk(n):
 from functools import partial
 from npc_shape import NPC
 from npc4_shape import LEG as LEG4
-SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi, shiro=lambda: __import__('dog').motion(step, sin))
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi, shiro=lambda: __import__('dog').motion(step, sin), kitsune=lambda: __import__('fox').motion(step, sin))
 
 
 def ribs(q):

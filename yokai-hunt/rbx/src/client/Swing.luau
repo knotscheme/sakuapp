@@ -178,7 +178,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 	local n = q.i + 1
 	if n == #at then
 		local left = at[n] - q.t
-		if left < 0.78 and q.big and not q.rose then q.rose = true; Spirit.hide(q.key); q.big.rise(low, q.yaw, math.max(0.3, left)) end
+		if left < 0.78 and q.big and not q.rose then q.rose = true; Spirit.hide(q.key); q.big.rise(low, q.yaw, math.max(0.3, left)); if q.fox then q.fox.rise(low, q.yaw, math.max(0.3, left)) end end
 		if left > 0 then Grand.hush(q, left, tip()) end
 	end
 	local lead = o.slow and 0.34 or 0.07

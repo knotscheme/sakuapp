@@ -11,7 +11,7 @@ from ch3_rig import RIG3
 import ch4_rig
 from npc4_shape import HAND as HAND4, LEG as LEG4
 from ch4_rig import RIG4
-import dog
+import dog, fox
 LR = (('L', 1), ('R', -1))
 
 
@@ -56,6 +56,7 @@ def skel(n):
     if n in RIG2: ch2_rig.skel(n, B, LIMB, SOFT)
     if n in RIG3: ch3_rig.skel(n, B, LIMB, SOFT)
     if n in RIG4: ch4_rig.skel(n, B, LIMB, SOFT)
+    if n == 'kitsune': fox.skel(B, LIMB, SOFT)
     if n == 'shiro': dog.skel(B, LIMB, SOFT)
     for a, b, c, m, *_ in LIMB.values(): B[m] = (a, B[b][1])
     return {k: (p, A(v, float)) for k, (p, v) in B.items()}, LIMB, SOFT
@@ -86,6 +87,7 @@ def weights(n, part, V, E=None):
     elif n in RIG3: W = ch3_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG4: W = ch4_rig.weights(n, part, V, B, chain, segd)
     elif n == 'shiro': W = dog.weights(part, V, B, chain)
+    elif n == 'kitsune': W = fox.weights(part, V, B, chain)
     elif part in ('ArmL', 'ArmR') or n in NPC and part in ('HandL', 'HandR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
         if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))

@@ -382,6 +382,15 @@
    }
   },
   {
+   "name": "kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88891726605329",
+    "NormalMap": "rbxassetid://74243787000059",
+    "RoughnessMap": "rbxassetid://92981294646631"
+   }
+  },
+  {
    "name": "koke",
    "className": "SurfaceAppearance",
    "properties": {

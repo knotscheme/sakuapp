@@ -15,11 +15,9 @@ def curve(P, n=10):
     return A(o+[P[-1]])
 
 
-def build(n, d):
-    """胴・首・頭・足・尾を、一つのつながった形として彫る（継ぎ目を作らない）。目と首紐だけ別"""
-    from sculpt import Field, rot
+def field():
+    from sculpt import Field
     from mob_shape import ndi
-    import os
     class F_(Field):      # 遠い所も正しい距離で始める。大きく溶け合わせても、段ができない
         def __init__(s, *a): super().__init__(*a); s.f[:] = 1e3
         def tube(s, P, k, n=8, mir=True, sub=False):
@@ -36,6 +34,23 @@ def build(n, d):
         def at(s, p): return ndi.map_coordinates(s.f, ((A(p, float)-s.lo)/s.h).T, order=1, mode='nearest')
         def shoot(s, p, v):      # p から v の向きへ進み、表面に当たる点
             v = A(v, float)/np.linalg.norm(v); t = np.arange(0, 260, .5); q = A(p, float)+t[:, None]*v; f = s.at(q); i = np.flatnonzero(f > 0); return q[i[0]] if len(i) else q[-1]
+    return F_
+
+
+def tufts(s):
+    """流れ v に沿った、先の細い毛の房"""
+    def tuft(p, v, L, w, k=9, lift=.25, bend=(0, 0, -.35)):
+        p, v = A(p, float), A(v, float)/np.linalg.norm(v); e = 1.
+        g_ = A([s.at([p+A(z)*3])[0]-s.at([p-A(z)*3])[0] for z in np.eye(3)]); g_ /= np.linalg.norm(g_)+1e-6; v = v-g_*(v @ g_); v /= np.linalg.norm(v)+1e-6; u = v+g_*lift; s.tube([(*(p-g_*w*.55-v*L*.25), w*.8), (*(p-g_*w*.30+u*L*.35), w), (*(p-g_*w*.2+u*L*.75+A(bend)*L*.12), w*.55), (*(p+u*L+A(bend)*L*.3), 1.5)], k, 4, mir=False)
+    return tuft
+
+
+def build(n, d):
+    """胴・首・頭・足・尾を、一つのつながった形として彫る（継ぎ目を作らない）。目と首紐だけ別"""
+    from sculpt import Field, rot
+    from mob_shape import ndi
+    import os
+    F_ = field()
     r = np.random.default_rng(4); s = F_((-196, -492, -4), (196, 376, 850), 2.9); E, T = s.ell, s.tube; o = []
     # 胴：深い胸、上がった腹、平らな背
     E((0, -150, 445), (104, 140, 152), 30, mir=False); E((0, -20, 452), (98, 170, 122), 60, mir=False); E((0, 130, 470), (92, 150, 104), 60, mir=False); E((0, 222, 462), (98, 92, 112), 60, mir=False); E((0, -232, 440), (78, 74, 92), 50, mir=False)
@@ -55,9 +70,7 @@ def build(n, d):
     # 尾：太い毛の輪。根元から上がり、背の左へ巻いて下りる
     TA = [(0, 262, 500, 34), (-4, 300, 552, 46), (-14, 300, 620, 56), (-32, 246, 662, 58), (-52, 178, 640, 57), (-66, 152, 580, 47), (-74, 176, 528, 32), (-78, 208, 492, 10)]; T(TA, 14, mir=False)
     # 毛の束：輪郭に出る所だけ、流れに沿った先の細い房
-    def tuft(p, v, L, w, k=9, lift=.25, bend=(0, 0, -.35)):
-        p, v = A(p, float), A(v, float)/np.linalg.norm(v); e = 1.
-        g_ = A([s.at([p+A(z)*3])[0]-s.at([p-A(z)*3])[0] for z in np.eye(3)]); g_ /= np.linalg.norm(g_)+1e-6; v = v-g_*(v @ g_); v /= np.linalg.norm(v)+1e-6; u = v+g_*lift; s.tube([(*(p-g_*w*.55-v*L*.25), w*.8), (*(p-g_*w*.30+u*L*.35), w), (*(p-g_*w*.2+u*L*.75+A(bend)*L*.12), w*.55), (*(p+u*L+A(bend)*L*.3), 1.5)], k, 4, mir=False)
+    tuft = tufts(s)
     C = curve(TA, 14); jobs = []
     for i in range(10, len(C)-10, 3):
         t = C[min(i+1, len(C)-1), :3]-C[i-1, :3]; t /= np.linalg.norm(t); a1 = np.cross(t, (1, 0, 0)); a1 /= np.linalg.norm(a1); a2 = np.cross(t, a1); cen = C[10:-10, :3].mean(0)

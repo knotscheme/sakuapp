@@ -15,6 +15,61 @@ local LEN = 1.24 * M
 local STILL = { idle = true, walk = true, run = true, sit = true }
 local function unit(v: Vector3, or_: Vector3): Vector3 return v.Magnitude > 1e-4 and v.Unit or or_ end
 
+-- 狐火の粒。刃と、大狐に使う
+function Aura.flame(): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.FlipbookLayout, e.FlipbookMode, e.FlipbookStartRandom = id("fx_foxfire"), Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot, true
+	e.Rate, e.Lifetime, e.Speed, e.SpreadAngle, e.Drag = 0, NumberRange.new(0.28, 0.55), NumberRange.new(0.5, 2.5), Vector2.new(60, 60), 2
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.0), NumberSequenceKeypoint.new(0.3, 1.5), NumberSequenceKeypoint.new(1, 0.2) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.LightEmission, e.LightInfluence, e.Acceleration = 0.9, 0, Vector3.new(0, 5, 0)
+	return e
+end
+-- 大狐と狐の残像の尾。n: 本数, size: 狐の大きさ
+function Aura.fan(n: number, size: number): any
+	local o: any = { list = {}, t = math.random() * 9, host = Fx.spot(Vector3.zero) }
+	local len = 0.95 * size * M
+	o.host.CFrame = CFrame.identity
+	for i = 1, n do
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Parent, a1.Parent = o.host, o.host
+		local q: any = { a0 = a0, a1 = a1, ang = math.rad(n == 1 and 0 or ((i - 1) / (n - 1) * 2 - 1) * (n > 4 and 104 or 46)), seed = i * 1.7, beams = {} }
+		q.side = math.abs(q.ang) < 0.01 and 0.35 or math.sign(q.ang)
+		for k = 1, 2 do
+			local b = Instance.new("Beam")
+			b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = id(k == 1 and "fx_tailglow" or "fx_tail"), Enum.TextureMode.Stretch, 1, 0
+			b.Attachment0, b.Attachment1, b.FaceCamera, b.Segments, b.LightInfluence, b.LightEmission, b.Brightness = a0, a1, true, 20, 0, k == 1 and 1 or 0.3, 1.4
+			b.Width0, b.Width1 = len * 0.36, len * 0.24
+			b.Transparency, b.Parent = NumberSequence.new(1), o.host
+			q.beams[k] = b
+		end
+		o.list[i] = q
+	end
+	-- root: 尾の付け根, look: 進む向き, see: 濃さ, fold: 後ろへ流す量
+	function o.step(root: Vector3, look: Vector3, dt: number, see: number, fold: number)
+		o.t += dt
+		local back, up = -unit(look * Vector3.new(1, 0, 1), Vector3.zAxis), Vector3.yAxis
+		local right = back:Cross(up)
+		for _, q in o.list do
+			local a = q.ang + math.sin(o.t * 1.6 + q.seed) * 0.09
+			local d = unit((right * math.sin(a) + up * math.cos(a) + back * 0.45):Lerp(back * 1.2 + right * math.sin(a) * 0.55 + up * (0.25 + 0.4 * math.cos(a)), fold), back)
+			local side = unit(right * math.cos(a) - up * math.sin(a), right) * q.side
+			local goal = root + d * len - side * len * (0.12 + 0.10 * math.sin(o.t * 2.1 + q.seed * 1.9))
+			q.x = q.x and q.x:Lerp(goal, 1 - math.exp(-dt * 9)) or goal -- 先は遅れて付いてくる
+			local r = q.x - root
+			if r.Magnitude > len * 1.35 then q.x = root + r.Unit * len * 1.35 end
+			q.a0.WorldCFrame = CFrame.lookAt(root, root + unit(d + side * 0.5, back)) * CFrame.Angles(0, math.pi / 2, 0)
+			q.a1.WorldCFrame = CFrame.lookAt(q.x, q.x + unit(d * 0.6 - side * (0.9 + 0.35 * math.sin(o.t * 2.6 + q.seed)), back)) * CFrame.Angles(0, math.pi / 2, 0)
+			for k, b in q.beams do
+				b.CurveSize0, b.CurveSize1 = r.Magnitude * 0.44, r.Magnitude * 0.42
+				b.Transparency = NumberSequence.new(1 - see * (k == 1 and 0.45 or 0.88))
+			end
+		end
+	end
+	function o.stop() o.host:Destroy() end
+	return o
+end
+
 function Aura.new(p: any, skin: string): any
 	if skin ~= "kyubi" then return nil end
 	local self: any = setmetatable({ p = p, t = math.random() * 9, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
@@ -53,12 +108,7 @@ function Aura.new(p: any, skin: string): any
 	self.motes.Size, self.motes.Speed = NumberSequence.new(0.16, 0), NumberRange.new(1, 4)
 	host.Size = Vector3.new(4.5, 3, 2)
 	-- 刃を走る狐火
-	local e = Instance.new("ParticleEmitter")
-	e.Texture, e.FlipbookLayout, e.FlipbookMode, e.FlipbookStartRandom = id("fx_foxfire"), Enum.ParticleFlipbookLayout.Grid4x4, Enum.ParticleFlipbookMode.OneShot, true
-	e.Rate, e.Lifetime, e.Speed, e.SpreadAngle, e.Drag = 0, NumberRange.new(0.28, 0.55), NumberRange.new(0.5, 2.5), Vector2.new(60, 60), 2
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.0), NumberSequenceKeypoint.new(0.3, 1.5), NumberSequenceKeypoint.new(1, 0.2) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
-	e.LightEmission, e.LightInfluence, e.Acceleration = 0.9, 0, Vector3.new(0, 5, 0)
+	local e = Aura.flame()
 	self.edge = Fx.spot(Vector3.zero)
 	e.Parent = self.edge
 	self.lick = e

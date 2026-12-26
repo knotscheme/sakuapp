@@ -4,6 +4,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local M, Rules = require(Shared.Config).M, require(Shared.Rules)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any
+local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Spirit = {}
 local TAU = math.pi * 2
 -- at: 打つ動き { 名前, 当たる時刻, 速さ, 前へ出る m, 横へ出る m }。hit: 太刀を出してから当たるまでの秒（サーバーの hand.at と同じ）
@@ -41,7 +42,7 @@ local live: { [any]: any } = {}
 local OUT = 0.9 -- 消えるまでの秒
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
 local function shade(s: any, a: number)
-	for _, p in s.parts do p.Transparency = 1 - a end
+	for _, p in s.parts do p.Transparency = 1 - a * (s.def.alpha or 1) end
 	s.glow.FillTransparency, s.glow.OutlineTransparency = 1 - (1 - s.def.fill[4]) * math.sqrt(a), 1 - 0.95 * a
 	for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end
 	s.lamp.Brightness = 1.7 * (s.def.dim or 1) * a
@@ -322,15 +323,26 @@ local GIANT = {
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
 	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 },
 } :: { [string]: any }
+-- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
+local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "ember" }
+local KITSUNE = { who = "kitsune", idle = "idle", wake = { "idle", 0, 1 }, fill = { 120, 214, 236, 0.80 }, smoke = 3, alpha = 0.86 }
+GIANT.kyubi = { "bite", 0.80, 5.0, "Jaw", 0, 0 }
 function Spirit.giant(blade: string, y: any): any
+	if blade == "kyubi" then
+		if not RS.Models:FindFirstChild("kitsune") then return nil end
+		y = FOXY
+	end
 	local g = GIANT[blade] or GIANT.mumei
-	local d = KIND[blade] or KIND.mumei
+	local d = blade == "kyubi" and KITSUNE or KIND[blade] or KIND.mumei
 	if g.who then d = { who = g.who, idle = "idle", wake = { "idle", 0, 1 }, fill = d.fill, smoke = 6 } end
 	local s = make(d, 1, y, blade, g[3])
 	local o = { alive = true, s = s, t = 0 }
+	local tails = blade == "kyubi" and Aura.fan(9, g[3]) or nil
+	local flame = tails and Aura.flame()
+	if flame then flame.Parent = s.spot; flame.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5), NumberSequenceKeypoint.new(0.3, 4.5), NumberSequenceKeypoint.new(1, 0.6) }); s.spot.Size = Vector3.new(3, 3, 6) end
 	s.lamp.Range = 34
 	s.p:update(0, CFrame.new(0, -400, 0))
-	function o.stop() if o.alive then o.alive = false; drop({ list = { s } }) end end
+	function o.stop() if o.alive then o.alive = false; if tails then tails.stop() end; drop({ list = { s } }) end end
 	-- low: 相手の足元, yaw: 主人公のいる向き, left: 当たるまでの秒
 	function o.rise(low: Vector3, yaw: number, left: number)
 		local speed = math.min(1.5, g[2] / left)
@@ -349,7 +361,7 @@ function Spirit.giant(blade: string, y: any): any
 				local dt = math.min(0.05, task.wait())
 				if not o.alive then return end
 				o.t += dt
-				if o.t >= left and not fired then fired = true; s.p.freeze = 0.24; for _, e in s.smoke do e:Emit(24) end end
+				if o.t >= left and not fired then fired = true; s.p.freeze = 0.24; for _, e in s.smoke do e:Emit(24) end; if flame then flame:Emit(26); Fx.card(s.p:at("Jaw").Position, "burst", 13, math.random(0, 360), y.hot, 0.26, 1.5, 3, true) end end
 				local rx, rz = Rules.root(s.p.clip, s.p.time)
 				local up = g[7] and g[7] * M * (1 - math.min(1, o.t / left) ^ 3) or -(1 - ease(o.t / 0.3)) * 0.8 * M
 				local cf = base * CFrame.new(rx * M * g[3], up, rz * M * g[3])
@@ -365,13 +377,54 @@ function Spirit.giant(blade: string, y: any): any
 					Fx.edge(s.trail, w_ * Vector3.new(0, q[2] * 0.4 * M * g[3], 0), w_ * Vector3.new(0, q[2] * M * g[3], 0), o.t > left - 0.3 and o.t < left + 0.1)
 				end
 				if s.club then s.club.CFrame, s.fire.Enabled = CFrame.new(s.p:at("Weapon") * Vector3.new(0, 1.2 * M * g[3], 0)), o.t < left + 0.2 end
-				shade(s, ease(o.t / 0.22) * (1 - ease((o.t - left - 0.42) / 0.5)))
+				local see = ease(o.t / 0.22) * (1 - ease((o.t - left - 0.42) / 0.5))
+				shade(s, see)
+				if tails then
+					if flame and dt > 0 and see > 0.5 and o.t < left + 0.3 then flame:Emit(2) end
+					s.spot.CFrame = CFrame.lookAt(s.spot.Position, s.spot.Position + cf.LookVector)
+					tails.step(s.p:at("Tail1").Position, cf.LookVector, dt, see, o.t < left + 0.1 and ease((o.t - left + 0.5) / 0.2) or 1 - ease((o.t - left - 0.1) / 0.3))
+				end
 				if o.t > left + 0.42 and not s.gone then s.gone = true; Fx.motes(y.motes or "ember", s.spot.Position + Vector3.new(0, 4, 0), Vector3.yAxis, 5); Fx.sound("soul", s.spot, 0.6, 0.6) end
 			end
 			o.stop()
 		end)
 	end
 	return o
+end
+-- 九尾の衣の避け：いた所から小さな白狐が抜け出し、逆へ駆けて、狐火になって消える
+local spare: any = nil
+function Spirit.fox(p: Vector3, dir: Vector3)
+	if not RS.Models:FindFirstChild("kitsune") then return end
+	local v = flat(dir)
+	if v.Magnitude < 0.1 then return end
+	v = v.Unit
+	local size = 1.45
+	local s = spare or make({ who = "kitsune", idle = "run", wake = { "run", 0, 1 }, fill = { 120, 214, 236, 0.6 }, alpha = 0.62 }, 1, FOXY, "kyubi", size)
+	spare = nil
+	if not s.fan then s.fan, s.flame = Aura.fan(3, size), Aura.flame(); s.flame.Parent = s.spot; s.spot.Size = Vector3.new(0.8, 0.8, 2.4) end
+	for _, q in s.fan.list do q.x = nil end
+	s.gone = false
+	local pace = 8.8
+	s.p:play("run", { from = 0.1, speed = pace / Puppet.load("kitsune", "run").speed / size, restart = true, fade = 0 })
+	s.flame:Emit(9)
+	local base = CFrame.lookAt(p, p + v)
+	task.spawn(function()
+		local t = 0
+		while t < 0.62 do
+			local dt = math.min(0.05, task.wait())
+			t += dt
+			local cf = base + v * pace * M * t
+			local see = ease(t / 0.07) * (1 - ease((t - 0.34) / 0.26))
+			s.p:update(dt, cf)
+			s.spot.CFrame, s.low.CFrame = CFrame.lookAt(s.p:at("Hips").Position, s.p:at("Hips").Position + v), CFrame.new(cf.Position + Vector3.new(0, 0.3, 0))
+			s.fan.step(s.p:at("Tail1").Position, v, dt, see * 0.7, 0.9)
+			if t > 0.30 and not s.gone then s.gone = true; s.flame:Emit(12) end
+			shade(s, see)
+		end
+		shade(s, 0); s.fan.step(Vector3.new(0, -400, 0), v, 0, 0, 0)
+		s.p:update(0, CFrame.new(0, -400, 0))
+		if spare then s.fan.stop(); drop({ list = { s } }) else spare = s end
+	end)
 end
 -- 水の影：もう一人の自分が水から立ち、sec 秒後に q を突いて、水へ戻る
 function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string, hot: number, sec: number)

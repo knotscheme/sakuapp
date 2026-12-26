@@ -29,6 +29,7 @@ function Grand.clear(q: any?)
 	tone.Enabled, bloom.Enabled = false, false
 	if q then
 		if q.big then q.big.stop(); q.big = nil end
+		if q.fox then q.fox.stop(); q.fox = nil end
 		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
 	end
 end
@@ -39,6 +40,7 @@ function Grand.start(q: any)
 	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
 	Fx.sound("musou", nil, 0.9, 1.12)
 	q.big = Spirit.giant(q.blade, y) -- 出番までは見えない
+	if q.p and q.p.skin == "kyubi" then q.fox = Spirit.giant("kyubi", y) end
 end
 -- 斬った跡が、細い光になって宙に残る
 function Grand.scar(q: any, n: number)
