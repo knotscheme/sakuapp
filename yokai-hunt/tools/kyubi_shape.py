@@ -64,6 +64,7 @@ ridge = lambda x: 767-np.clip(np.abs(x)-42, 0, 99)*.53
 def torso(x, z, sg):
     """sg=-1 前, +1 後ろ。表面の奥行き"""
     w, yc, d, e = (_c(z, q) for q in (HW, YC, DP, ED)); q = np.clip(np.abs(x)/w, 0, 1); d = d*(1.0 if sg < 0 else .94)
+    if sg > 0: k = 1-.36*np.exp(-(x/58)**2)*ss(z, 690, 742); d = d*k; e = e*k      # 首の後ろは、うなじへ寄せる
     body = e+(d-e)*(1-q**2.5)**(1/2.2); s = np.clip((ridge(x)-z)/30, 0, 1); body = body*np.sqrt(np.clip(1-(1-s)**2, 0, 1))
     return yc+sg*body
 def vneck(z): return np.interp(z, [676, 767], [0, 44])      # 前の襟の開き
@@ -100,14 +101,14 @@ def on(x, z, off=3.): return [x, float(torso(A(float(x)), A(float(z)), -1))-off,
 
 def build_collar():
     # 本人の左の襟が上。首の後ろから、右の腰へ斜めに下りる
-    a = [(0, 57, 757), (34, 44, 763), (56, 10, 757), (60, -28, 742), on(49, 716), on(26, 690), on(12, 672), on(-17, 628), on(-42, 586), on(-66, 541, 4)]
-    b = [(0, 47, 772), (28, 36, 776), (43, 6, 772), (42, -28, 757), on(27, 720, 1), on(6, 690, 2), on(-12, 668), on(-41, 624), on(-64, 582), on(-84, 541, 4)]
-    band('eri_L', a, b, (90, 620), n=46)
-    a = [(0, 57, 757), (-34, 44, 763), (-56, 10, 757), (-60, -28, 742), on(-49, 716, 1.5), on(-29, 690, 1.5), on(-12, 668, 1.5)]; b = [(0, 47, 772), (-28, 36, 776), (-43, 6, 772), (-42, -28, 757), on(-27, 720, 0), on(-7, 690, 0), on(4, 676, 0)]
-    a, b = A(a), A(b); band('eri_R', b, a, (90, 400), n=34)
+    a = [(0, 42, 748), (30, 36, 754), (52, 8, 755), (57, -24, 745), on(49, 716), on(26, 690), on(12, 672), on(-17, 628), on(-42, 586), on(-66, 541, 4)]
+    b = [(0, 23, 778), (21, 17, 780), (36, -6, 776), (37.5, -30, 760), on(27, 720, 1), on(6, 690, 2), on(-12, 668), on(-41, 624), on(-64, 582), on(-84, 541, 4)]
+    band('eri_L', a, b, (90, 620), n=46, off=1.4)
+    a = [(0, 42, 748), (-30, 36, 754), (-52, 8, 755), (-57, -24, 745), on(-49, 716, 1.5), on(-29, 690, 1.5), on(-12, 668, 1.5)]; b = [(0, 23, 778), (-21, 17, 780), (-36, -6, 776), (-37.5, -30, 760), on(-27, 720, 0), on(-7, 690, 0), on(4, 676, 0)]
+    a, b = A(a), A(b); band('eri_R', b, a, (90, 400), n=34, off=1.4)
     # 内側の襟
     for sg, d in ((1, -1.), (-1, 0.)):
-        a = A([(0, 46, 768), (28*1, 34, 766), (42, 4, 760), (41, -28, 746), on(24, 720, -5), on(2, 694, -5)]); b = A([(0, 38, 772), (23, 28, 774), (35, 2, 769), (33, -30, 756), on(13, 728, -7), on(-9, 702, -6)])
+        a = A([(0, 25, 775), (23, 18, 776), (36.5, -6, 771), (37, -29, 757), on(25, 722, 0), on(4, 692, 0), on(-10, 672, 0)]); b = A([(0, 17, 783), (18, 11, 784), (32, -9, 779), (32.5, -31, 765), on(14, 728, -1), on(-8, 700, -1), on(-24, 680, -1)])
         a[:, 1] += d; b[:, 1] += d; a, b = a*[sg, 1, 1], b*[sg, 1, 1]
         band('uchi_'+('L' if sg > 0 else 'R'), *((a, b) if sg > 0 else (b, a)), (60, 300), n=26, across=3)
 
@@ -140,8 +141,7 @@ def build_sleeves():
     # 肩：上着の下の、内側の袖
     a, b = A([84, 9, 709.]), A([140, 24, 622.]); t = np.linspace(0, 1, 6); C = a+(b-a)*t[:, None]; d = nz(b-a); y = A([0, 1., 0]); x = np.cross(y, d); th2 = np.linspace(0, 2*np.pi, 21); r = np.interp(t, [0, .3, 1], [33, 35, 24])
     R = np.stack([C+(x*np.cos(q)+y*np.sin(q)*1.12)*r[:, None] for q in th2]); V, F, U = grid(R); put('shoulder', V, F, U, (220, 120), mat='cloth2', w='shoulder', mir=True)
-    # 腕（袖の中）
-    P_, _ = spline([(134, 24, 640), (178, 28, 580), (212, 12, 535), (241, -9, 492)], 8); V, F, U, _ = tube(P_, np.linspace(21, 14, 8), 10); put('arm', V, F, U, (60, 60), mat='skin', w='arm', mir=True)
+
 
 
 # ---------------------------------------------------------------- 帯
@@ -188,99 +188,68 @@ def build_hakama():
 
 
 # ---------------------------------------------------------------- 頭
+def sheet(V, sg=None, inv=False):
+    """設定画の腕の開き（外へ21度）。V は腕の部品だけ。sg: 左 +1, 右 -1"""
+    V = A(V, float); S_ = A([104., 8, 704]); a = np.radians(-SPREAD if inv else SPREAD); c, s_ = np.cos(a), np.sin(a); R = A([[c, 0, -s_], [0, 1, 0], [s_, 0, c]]); q = V*[sg, 1, 1]-S_; return (q @ R.T+S_)*[sg, 1, 1]
+SPREAD = 21.
+
+
+def ringpath(off=0., n=61):
+    """頭と顔布を巻く線（真上から見た形）。t=0 が後ろの真ん中"""
+    from scipy.spatial import ConvexHull
+    a = np.linspace(0, 2*np.pi, 90, False); hp = np.c_[np.sin(a)*(51.6+1.6*np.cos(a)), -26-62*np.cos(a)*np.where(np.cos(a) > 0, .92, .89)]; xc = np.linspace(-39, 39, 25); hp = np.r_[hp, np.c_[xc-.5, -84.5+33*np.abs(xc/39)**3.4]]; h = hp[ConvexHull(hp).vertices]; h = np.roll(h, -np.argmax(h[:, 1]), 0); h = np.r_[h, h[:1]]
+    l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(h, axis=0), axis=1))]; t = np.linspace(0, l[-1], n); q = np.stack([np.interp(t, l, h[:, i]) for i in (0, 1)], 1); q[1:-1] = (q[:-2]+2*q[1:-1]+q[2:])/4; o = nz(q-A([0, -26.])); return q+o*off, t/l[-1]
+
+
+def common():
+    """素体の肌（頭・首・手）と顔布。どの衣装でも同じ物を使う"""
+    import os; k = np.load(os.environ['WORK']+'/common.npz'); T = 2048
+    def cp(key, V, F, N, uv, name, w, **o): r = k['r_'+key]; U = (uv*T-r[:2]-.5)/(r[2:]-1); PARTS.append(dict(name=name, V=V, F=F.astype(int), UV=U, wh=tuple(int(v) for v in r[2:]), mat='copy', tex='extra', w=w, share='n_'+key, src=tuple(int(v) for v in r), N0=N, **o))
+    V, F, N = k['skV'].copy(), k['skF'], k['skN'].copy(); c = V[F].mean(1); x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]; arm = (np.abs(V[F][..., 0]).min(1) > 80) & (z < 500); keep = (z > 738) | ((z > 668) & (x < 48) & (y < 2)) | arm; keep &= ~((z < 768) & (((x > 35) & (y > -26)) | (y > 4)) & ~arm); F = F[keep]
+    m = (np.abs(V[:, 0]) > 78) & (V[:, 2] < 660); sg = np.sign(V[:, 0]); V[m] = sheet(V[m], sg[m, None][:, 0] if 0 else 1) if 0 else np.c_[(sheet(np.c_[np.abs(V[m, 0]), V[m, 1:]], 1))[:, 0]*sg[m], sheet(np.c_[np.abs(V[m, 0]), V[m, 1:]], 1)[:, 1:]]
+    V[m, 1] -= 15*ss(V[m, 2], 478, 520)      # 肘の側は、袖の中ほどへ寄せて突き抜けないように
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    _, iv = np.unique(np.round(k['skV'], 2), axis=0, return_inverse=True); iv = iv.ravel(); f = iv[F]; nv = iv.max()+1; lab = connected_components(coo_matrix((np.ones(len(f)*2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), (nv, nv)), False)[1][f[:, 0]]; F = F[np.bincount(lab)[lab] > 150]      # ちぎれた切れ端は捨てる
+    u, inv = np.unique(F, return_inverse=True); cp('skin', V[u], inv.reshape(F.shape), N[u], k['skuv'][u], 'skin', 'body', bi=k['bi'][u])
+    for n in sorted(q[4:] for q in k.files if q.startswith('c_V_')):
+        key = n if 'r_'+n in k.files else 'uraw'; cp(key, k['c_V_'+n], k['c_F_'+n], k['c_N_'+n], k['c_uv_'+n], n, 'cloth')
+
+
 def build_head():
-    v, f = HS.skull(); put('head', v, f, np.zeros((len(v), 2)), (520, 520), mat='skin', w='head', dec=2000, smart=True)
-    v, f = HS.ear(); put('ear', v, f, np.zeros((len(v), 2)), (300, 300), mat='skin', w='head', dec=900, smart=True, mir=True)
-    # 顔布：顔の丸みに沿って、横まで回る
-    n, m = 27, 19; u = np.linspace(-1, 1, n); t = np.linspace(0, 1, m); UU, T = np.meshgrid(u, t, indexing='ij'); hw = 39.5+2.2*T; X = UU*hw-1
-    Y = -79-6*T+15*np.abs(UU)**2.4*(1-.45*T)-3.4*np.sin(X*.09+T*1.5)*T**.7-1.3*np.sin(X*.23+1)*T; Z = 853-T*(112+3*(1-np.abs(UU)**2))+2.4*np.sin(X*.11)*T; P = np.stack([X, Y, Z], -1)
-    V, F, U = grid(P, flip=True); put('cloth', V, F, U, (330, 440), w='cloth'); Nn = nz(np.stack([UU*1.3*np.abs(UU)**.8, -np.ones_like(UU), UU*0], -1)); Q = P-Nn*2.
-    V, F, U = grid(Q[::2, ::2]); put('cloth_b', V, F, U, (60, 80), mat='inner', w='cloth')
-    for i in (0, -1): V, F, U = grid(np.stack([P[i], Q[i]]), flip=i == -1); put(f'cloth_e{i}', V, F, U, (8, 60), mat='hem', w='cloth')
-    V, F, U = grid(np.stack([P[:, -1], Q[:, -1]], 1), flip=True); put('cloth_e2', V, F, U, (60, 8), mat='hem', w='cloth')
     # 鉢巻き（白）と、その下の焦茶の紐
-    t = np.linspace(0, 2*np.pi, 41); z = np.linspace(-1, 1, 4); T, Z = np.meshgrid(t, z, indexing='ij'); w = np.interp(np.cos(T), [-1, 0, 1], [6, 4.6, 3.7]); r = 1.2*(1-Z**2)
-    ring = lambda T, r: (np.sin(T)*(48+r), -14-np.cos(T)*(64.5+r)*np.where(np.cos(T) < 0, .90, 1))
-    X, Y = ring(T, r+.6); P = np.stack([X, Y, 857.5+Z*w-1.5*np.cos(T)], -1); V, F, U = grid(P, flip=False); put('hachi', V, F, U, (420, 44), mat='sash', w='head')
-    a = np.linspace(-1.75, 1.75, 25); X, Y = ring(a, 2.6); V, F, U, L = tube(np.stack([X, Y, 852.3+7.5*np.clip(np.abs(a)-.55, 0, 2)], 1), 2.1, 6); put('kao_h', V, F, U, (24, 160), mat='cord', tex='extra', w='head', share='cord', rep=L/60)
-    v, f, u = lathe([(.1, -8), (4.6, -7.4), (6.2, -3), (5.6, 0), (6.2, 3), (4.6, 7.4), (.1, 8)], 10, (0, 45, 857), (0.12, .1, 1)); put('hachi_k', v, f, u, (50, 40), mat='sash', w='head')
+    zc = lambda y: 862.+2*(y+88)/124; q, t = ringpath(0.); q = q+nz(q-A([0, -26.]))*np.interp(np.abs(t-.5), [0, .17, .30, .5], [1.2, 2., 6.5, 6.5])[:, None]; w = np.interp(np.abs(t-.5), [0, .18, .5], [3.8, 4.6, 6.]); Z = np.linspace(-1, 1, 4); P = np.stack([np.c_[q+nz(q-A([0, -26.]))*(1.2*(1-v*v)), zc(q[:, 1])+v*w] for v in Z], 1); V, F, U = grid(P); F = F if (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])[:, :2]*(V[F].mean(1)[:, :2]-A([0, -26.]))).sum() > 0 else F[:, ::-1]; put('hachi', V, F, U, (420, 44), mat='sash', w='head')
+    q, t = ringpath(1.6); C = np.c_[q, zc(q[:, 1])-7.2]; V, F, U, L = tube(C[8:-8], 2.0, 6); put('kao_h', V, F, U, (24, 160), mat='cordd', tex='extra', w='head', share='cordd', rep=L/60)
+    KY = float(ringpath(6.)[0][0, 1]); KZ = float(zc(KY))
+    v, f, u = lathe([(.1, -8), (4.6, -7.4), (6.2, -3), (5.6, 0), (6.2, 3), (4.6, 7.4), (.1, 8)], 10, (0, KY+2, KZ), (0.12, .1, 1)); put('hachi_k', v, f, u, (50, 40), mat='sash', w='head')
     for i, (a, b) in enumerate((([(-1, 49, 855), (5, 56, 838), (12, 61, 820), (16, 62, 802)], [(3, 49, 856), (13, 56, 840), (20, 60, 824), (22, 60, 811)]), ([(-3, 49, 856), (-11, 56, 840), (-17, 61, 822), (-21, 62, 808)], [(1, 49, 855), (-3, 56, 837), (-9, 61, 818), (-12, 62, 796)]))):
+        a, b = [[(x_, y_-47+KY, z_-856+KZ) for x_, y_, z_ in c_] for c_ in (a, b)]
         band(f'hachi_t{i}', a, b, (40, 130), mat='sash', n=10, w='hair', across=3, bulge=1.)
         Pa, Pb = spline(a, 10)[0], spline(b, 10)[0]; V, F, U = grid(np.stack([Pa, Pb])+[0, -1.5, 0], flip=False); F = out(V, F, 1)[:, ::-1]; put(f'hachi_t{i}b', V, F, U, (20, 40), mat='sash', w='hair')
 
 
+def borrow(f, *a, **o):
+    """ナナシの部品作りを呼び、できた部品を受け取る"""
+    import nanashi_shape as N; k = list(N.PARTS); N.PARTS.clear(); f(N)(*a, **o); r = list(N.PARTS); N.PARTS[:] = k; return r
+
+
 def build_hair():
-    rg = np.random.default_rng(23); c0 = A([0, -13, 852.]); R0 = A([46., 55., 51.])
-    def dirs(b, q, r=1.): return c0+A([np.sin(q)*np.sin(b)*R0[0], -np.sin(q)*np.cos(b)*R0[1]*(1. if np.cos(b) > 0 else .96), np.cos(q)*R0[2]])*r
-    a = np.linspace(0, 2*np.pi, 29); G = np.zeros((29, 11, 3))      # 地の髪：頭のふた
-    for i, b in enumerate(a):
-        k = abs((b+np.pi) % (2*np.pi)-np.pi); lim = np.interp(k, [0, .30, .6, .95, 1.5, 3.2], [.80, .92, 1.25, 1.75, 1.9, 2.2]); G[i] = [dirs(b, q, .97) for q in np.linspace(0, lim, 11)]
-    V, F, U = grid(G); F = out(V, F); put('hair_cap', V, F, U, (256, 256), mat='hair', w='head', share='hair')
-    lk = []
-    def lock(P, w, th, side, bone, m=8, taper=.6, surf=False, wave=0.):
-        """平たい毛束。断面はひし形で、先は一本に細る。surf: 頭の丸みに沿わせる"""
-        C, L = spline(P, m); q = np.linspace(0, 1, m)
-        if C[:, 0].max() > 0:      # 面の裏に入る所は、頭へ寄せる
-            k = (C[:, 1] > -30) & (C[:, 1] < 42) & (C[:, 2] > 806) & (C[:, 0] > 41); C[k, 0] = 41+(C[k, 0]-41)*.15
-        T = nz(np.gradient(C, axis=0)); S = np.cross(nz((C-c0)/R0**2), T) if surf else side-(T*side).sum(1, keepdims=True)*T; S = nz(S); C = C+S*(wave*np.sin(q*6.3+rg.random()*6)*q)[:, None]; N = np.cross(T, S); ww = w*np.interp(q, [0, .10, taper, 1], [.6, 1, .86, .03])
-        R = np.stack([C-S*ww[:, None], C+N*(ww*th)[:, None], C+S*ww[:, None], C-N*(ww*th*.5)[:, None], C-S*ww[:, None]]); V, F, U = grid(R); tc = V[F].mean(1)-C[F % m].mean(1); F = F if (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*tc).sum() > 0 else F[:, ::-1]; o = rg.integers(0, 4)/4; U = np.c_[o+.01+U[:, 0]*.23, U[:, 1]]; put('lock', V, F, U, (256, 256), mat='hair', w=bone, share='hair')
-    # 分け目（中央）から、左右と後ろへ、丸く流れる
-    for sg in (1, -1):
-        for i in range(15):
-            f = i/14
-            if i < 8:      # 分け目から額の上を通り、耳の後ろへ
-                e = i/7; P = [(sg*1., -47+e*9, 899+e*3), (sg*(11+e*3), -60+e*14, 893+e*5), (sg*(27+e*3), -60+e*22, 879+e*9), (sg*(41+e*2), -42+e*26, 862+e*12), (sg*(47+e), -14+e*22, 848+e*6), (sg*46, 6+e*20, 836+e*4)]
-            else: g = (i-8)/6; y = -38+g*42; b1 = .75+g*1.1; rt = A([sg*1.5, y, 852+52*np.sqrt(1-((y+13)/55)**2)]); P = [rt, dirs(sg*b1*.9, .45, 1.05), dirs(sg*b1, .85, 1.065), dirs(sg*(b1+.12), 1.38, 1.03), dirs(sg*(b1+.2), 1.72, .98)]
-            lock(P, rg.uniform(6.5, 8.5), .30, None, 'head', 9, .95, True)
-    for b in np.linspace(1.75, 2*np.pi-1.75, 19):      # 頭頂 → 鉢巻き
-        P = [dirs(b*.3+np.pi*.7, .10, 1.0), dirs(b, .50, 1.045), dirs(b, .98, 1.06), dirs(b, 1.42, 1.03), dirs(b, 1.74, .98)]; lock(P, rg.uniform(8.5, 11), .28, None, 'head', 8, .97, True)
-    # 鉢巻きの下から。太い束、中くらい、細い束を重ね、後ろの真ん中がいちばん長い
-    for lay, n, r0, k0, k1, fl, w0, w1 in ((0, 13, .97, .92, 1.04, 1, 10, 13), (1, 17, 1.01, .78, 1.02, 4, 7, 10), (2, 17, 1.05, .52, .88, 9, 5, 7.5), (3, 14, 1.07, .40, 1.0, 14, 1.6, 2.8)):
-        for b in np.linspace(1.86, 2*np.pi-1.86, n)+rg.uniform(-.08, .08, n):
-            back = np.clip(-np.cos(b), 0, 1); L = (96+58*back**1.5)*rg.uniform(k0, k1); p0 = dirs(b, 1.40, r0); o = nz(A([np.sin(b), -np.cos(b), 0])); tn = A([np.cos(b), np.sin(b), 0]); f = fl*rg.uniform(.3, 1.5); g = rg.normal(0, 5+lay*2); lean = A([-np.sin(b)*13*back, 10*back, 0]); h = rg.uniform(-3, 3)
-            P = [p0, p0+o*4.5+tn*h+lean*.2-A([0, 0, L*.25]), p0+o*5-tn*h+lean*.6-A([0, 0, L*.52]), p0+o*(3.5+f*.25)+lean*1.1+tn*g*.5-A([0, 0, L*.79]), p0+o*(3+f*1.5)+lean*1.4+tn*g*1.8-A([0, 0, L])]; lock(P, rg.uniform(w0, w1), .36, tn, 'hair', 9, rg.uniform(.45, .7), wave=1.6)
-    for sg in (1, -1):      # こめかみから肩へ落ちる束。鉢巻きの上から始まる
-        for b, q0, L, w, f in ((.80, 1.16, 70, 2.6, 3), (.92, 1.16, 104, 3.8, 6), (1.04, 1.2, 84, 3.2, 10), (1.16, 1.2, 118, 3.6, 8), (1.30, 1.2, 60, 2.4, 14), (1.72, 1.3, 116, 7.5, 9), (1.80, 1.3, 98, 8, 16), (1.88, 1.3, 126, 8, 7), (1.76, 1.3, 78, 2.6, 22), (.98, 1.16, 76, 1.6, 14)):
-            b = b+rg.uniform(-.03, .03); p0 = dirs(sg*b, q0, 1.03); o = nz(A([np.sin(sg*b), -np.cos(b)*.45, 0])); tn = A([np.cos(b), np.sin(sg*b), 0]); g = rg.uniform(-5, 5); h = rg.uniform(-3, 3)
-            P = [p0, p0+o*7+tn*h-A([0, 0, L*.22]), p0+o*7.5-tn*h-A([0, 0, L*.52]), p0+o*(5+f*.2)+tn*g*.6-A([0, 0, L*.8]), p0+o*(4+f)+tn*g*1.7-A([0, 0, L])]; lock(P, w, .40, tn, 'hairs', 9, rg.uniform(.45, .62), wave=1.8)
-        for x, y, L, w, dx in ((13, -50, 52, 1.7, 13), (20, -48, 76, 2.8, 12), (25, -45, 100, 3.4, 11), (28, -40, 64, 3.8, 11)):      # 分け目から、顔布の両脇へかかる毛
-            P = [(sg*x*.35, y, 901), (sg*(x+2), -62, 888), (sg*(x+dx*.8), -67, 868), (sg*(x+dx+1), -67+x*.35, 868-L*.45), (sg*(x+dx-2+rg.uniform(-3, 5)), -65+x*.4, 874-L)]; lock(P, w, .5, A([1., .35*sg, 0]), 'hairs', 9, .5)
-    for sg in (1, -1):      # こめかみから、耳の上を通って後ろへ
-        for i in range(8):
-            e = i/7; P = [(sg*(33+e*5), -50+e*24, 866-e*5), (sg*(41+e*3), -34+e*22, 858-e*8), (sg*(45.5+e*1.5), -14+e*16, 848-e*7), (sg*(47+e), 6+e*8, 838-e*6), (sg*(43-e*2), 26+e*3, 826-e*5), (sg*36, 40, 812-e*6)]
-            if sg > 0: P = [(min(a, 42.5), b, c) for a, b, c in P]
-            lock(P, rg.uniform(4.2, 5.6), .30, None, 'head', 9, .8, True)
-        for y, z, L, w in ((-31, 838, 26, 1.8), (-28, 838, 32, 2.2), (-25, 836, 24, 1.8)): P = [(sg*38.5, y, z+6), (sg*40, y-.5, z-L*.4), (sg*38.5, y-1.5, z-L)]; lock(P, w, .4, A([0, 1., 0]), 'head', 5, .5)      # もみあげ
-    for x0, x1, L in ((4, 13, 30), (-3, -10, 26), (7, 24, 44), (-6, -23, 40), (1.5, 6, 20)):      # 額にかかる細い毛
-        P = [(x0*.4, -50, 899), (x0, -62, 888), ((x0+x1)/2, -69, 875), (x1, -73, 890-L)]; lock(P, 1.5, .5, A([1., 0, 0]), 'head', 7, .5)
-    for _ in range(18):      # はね毛
-        b = rg.uniform(1.0, 5.3); p0 = dirs(b, rg.uniform(1.0, 1.5), 1.03); o = nz(A([np.sin(b), -np.cos(b), 0])); l = rg.uniform(.6, 1.3); P = [p0, p0+o*5+A([0, 0, -9*l]), p0+o*11*l-A([0, 0, 24*l]), p0+o*22*l-A([0, 0, 29*l])]; lock(P, 1.5, .5, A([np.cos(b), np.sin(b), 0]), 'head', 6)
+    for p in borrow(lambda N: N.build_hair, loose=True):
+        if p['w'] == 'loose':      # 襟と縄の外へ垂らす
+            V = p['V']; k = ss(-V[:, 2], -806, -758); b = np.clip((V[:, 1]+4)/24, 0, 1); V[:, 1] += k*b*(24+.12*np.clip(760-V[:, 2], 0, 60)); V[:, 0] *= 1+.10*k*(1-b)
+        PARTS.append(p)
 
 
 def body():
-    PARTS.clear(); build_torso(); build_collar(); build_sleeves(); build_obi(); build_hakama(); build_head(); build_hair(); return PARTS
+    PARTS.clear(); build_torso(); build_collar(); build_sleeves(); build_obi(); build_hakama(); common(); build_head(); build_hair(); return PARTS
 
 
 # ---------------------------------------------------------------- 足元
 def build_feet():
-    s = Field((50, -80, -2), (150, 64, 128), 1.6); E, C = lambda c, r, k: s.ell(c, r, k, mir=False), lambda a, b, r1, r2, k: s.cap(a, b, r1, r2, k, mir=False)
-    C((85, 13, 126), (88, 17, 58), 24, 18.5, 6); E((89, 30, 28), (17.5, 19, 23), 8); C((89, 9, 50), (104, -30, 25), 20, 14.5, 9); E((109, -36, 21), (25.5, 22, 14), 8); C((98, -40, 21), (102, -54, 20), 11, 10.5, 5); C((118, -34, 20), (122, -47, 18.5), 14.5, 12.5, 6)
-    g = np.meshgrid(*[s.lo[i]+s.h*np.arange(s.n[i]) for i in range(3)], indexing='ij', sparse=True); s.f += 6*np.exp(-((g[0]-(109.5-(g[1]+52)*.10))/1.9)**2)*np.clip((-34-g[1])/9, 0, 1)      # 親指との割れ目
-    s.f = np.maximum(s.f, 9-g[2]); v, f = clean(*s.mesh(.3), 300); put('tabi', v, f, np.zeros((len(v), 2)), (330, 330), mat='tabi', w='foot', mir=True, dec=1000, smart=True)
-    # 草履：平たい底
-    t = np.linspace(0, 2*np.pi, 33); ax = lambda q: np.interp(q, [-1, 1], [0, 1]); L = []
-    for a in t:
-        q = -np.cos(a); y = -7.5-q*60; cx = 101-(y+7.5)*.215; w = np.interp(q, [-1, -.6, 0, .55, 1], [25, 26, 28, 35, 33]); L.append((cx+np.sin(a)*abs(np.sin(a))**-.25*w if np.sin(a) else cx, y))
-    L = A(L); zz = [(1.0, .93), (3, 1.0), (8, 1.0), (10.5, .95), (10.5, .0)]; c = L[:-1].mean(0); P = np.stack([np.c_[c+(L-c)*k, np.full(33, z)] for z, k in zz], 1); V, F, U = grid(P); F = out(V, F); put('zori', V, F, U, (420, 80), mat='zori', tex='extra', w='foot', mir=True)
-    # 黒い鼻緒と、茶の紐
-    tp = (108, -42, 33)
-    for q in ([tp, (98, -34, 38), (86, -18, 36), (77, 0, 22), (75, 6, 11)], [tp, (120, -30, 35), (128, -14, 27), (124, 6, 17), (120, 14, 11)]): V, F, U, _ = tube(spline(q, 9)[0], [2.6, 3.4, 4, 4.2, 4.2, 4.2, 4, 3.6, 3.2], 6); put('hanao', V, F, U, (16, 60), mat='black', tex='extra', w='foot', mir=True)
-    V, F, U, _ = tube(spline([(108, -42, 35), (108.5, -45, 24), (109, -47, 11)], 4)[0], 2.4, 5); put('hanao2', V, F, U, (16, 20), mat='black', tex='extra', w='foot', mir=True)
-    kn = (92, -9, 68)      # 足首の前の結び目 → 草履の両脇 → かかとの上で交わる
-    for q, n in (([kn, (77, -8, 52), (67, 2, 32), (67, 12, 11)], 7), ([kn, (109, -10, 51), (119, 3, 33), (120, 16, 11)], 7), ([(67, 12, 11), (68, 30, 30), (77, 46, 48), (92, 45, 58), (109, 30, 66)], 9), ([(120, 16, 11), (112, 33, 30), (102, 47, 47), (84, 45, 58), (65, 28, 66)], 9)): V, F, U, L_ = tube(spline(q, n)[0], 2.3, 5); put('himo', V, F, U, (24, 160), mat='cord', tex='extra', w='foot', mir=True, share='cord', rep=L_/60)
-    for i in range(3): a = np.linspace(0, 2*np.pi, 9); V, F, U, L_ = tube(np.stack([118+2*np.sin(a), 18+i*3.5+5*np.cos(a), 17+5.5*np.sin(a+i)], 1), 1.9, 5, cap=False); put('himo_b', V, F, U, (24, 160), mat='cord', tex='extra', w='foot', mir=True, share='cord', rep=.6)
-    for z, r in ((66, 21.5), (71, 22)): a = np.linspace(0, 2*np.pi, 17); V, F, U, L_ = tube(np.stack([87+r*np.sin(a), 17-(r+3)*np.cos(a), z+1.2*np.sin(a*2+z)], 1), 2.4, 5, cap=False); put('himo_a', V, F, U, (24, 160), mat='cord', tex='extra', w='shin', mir=True, share='cord', rep=L_/60)
-    v, f, u = lathe([(.1, -5.5), (5, -4), (6.4, 0), (5, 4), (.1, 5.5)], 8, (92, -9, 68), (0, -1, .2)); put('himo_k', v, f, u, (24, 24), mat='cord', tex='extra', w='shin', mir=True, share='cord', rep=.3)
+    """足の形はナナシと同じ。足袋は白、鼻緒は黒、紐は茶"""
+    for p in borrow(lambda N: N.build_feet):
+        if p['name'] == 'tabi': p['dec'] = 950
+        if p['name'] == 'hanao': p.update(mat='black', share='black')
+        PARTS.append(p)
 
 
 # ---------------------------------------------------------------- 紐・鈴・房・狐面（別の絵を使う）
@@ -297,7 +266,8 @@ def tassel(name, c, d, w, k=1.):
 def neck_rope():
     # 首：背中の低い所から肩に乗り、胸へ垂れる。輪にする
     f = lambda px, py, o: (F_(px, py)[0], float(torso(A(F_(px, py)[0]), A(min(F_(px, py)[1], 762.)), -1))-o, F_(px, py)[1])
-    P = [(0, 77, 727), (34, 71, 737), (58, 48, 755), (67, 14, 766), (66, -20, 758), f(441, 233, 7), f(430, 262, 8), f(410, 281, 9), f(383, 288, 9), f(356, 281, 9), f(336, 262, 8), f(325, 233, 7), (-66, -20, 758), (-67, 14, 766), (-58, 48, 755), (-34, 71, 737), (0, 77, 727)]
+    bk = lambda x, z: (x, float(torso(A(float(x)), A(float(z)), 1))+7.5, z)
+    P = [bk(0, 719), bk(18, 721), bk(36, 731), bk(54, 749), (67, 12, 764), (66, -20, 758), f(441, 233, 7), f(430, 262, 8), f(410, 281, 9), f(383, 288, 9), f(356, 281, 9), f(336, 262, 8), f(325, 233, 7), (-66, -20, 758), (-67, 12, 764), bk(-54, 749), bk(-36, 731), bk(-18, 721), bk(0, 719)]
     rope('neck', P, 6.4, 'neckrope', closed=True)
     for px, py, r in ((333, 290, 10.8), (381, 308, 13.2), (432, 290, 10.8)):
         x, z = F_(px, py); y = float(torso(A(x), A(z), -1))-r*.80-3; a = np.linspace(-np.pi/2+.02, np.pi/2-.02, 13); q = [(np.cos(t)*r*(1.07 if abs(t) < .16 else 1), np.sin(t)*r*.96) for t in a]; q[-1] = (.1, r*.96)
@@ -335,11 +305,11 @@ def mask():
     top = np.interp(ax, [0, 16.5, 22, 30, 38, 42, 45, 48, 52, 57, 62, 66, 69.5], [698, 699, 693, 681, 669, 664, 662, 664, 672, 686, 706, 730, 768]); bot = np.interp(ax, [0, 14, 24, 33, 43.5, 51.5, 57, 61.5, 65, 67.5, 69.5], [874, 871, 866, 860, 850, 840, 830, 820, 810, 798, 784]); t = np.linspace(0, 1, m)
     P = np.zeros((n, m, 3)); yy = top[:, None]+(bot-top)[:, None]*t[None]; XX = np.repeat(X[:, None], m, 1); D = mask_depth(XX, yy)
     # 耳：付け根から上は、少し後ろへ寝た板。赤い所はくぼむ
-    e = ss(yy, np.interp(np.abs(XX), [0, 17, 45, 69], [690, 700, 722, 738])[...], np.interp(np.abs(XX), [0, 17, 45, 69], [680, 688, 700, 712])[...]) if False else np.clip((np.interp(np.abs(XX), [0, 17, 45, 69], [698, 702, 722, 738])-yy)/16, 0, 1); ear = np.interp(yy, [660, 740], [17, 30])*np.sqrt(np.clip(1-((np.abs(XX)-45)/27)**2*np.interp(yy, [662, 700], [3, 1]), .05, 1)); D = D*(1-e)+ear*e
+    e = ss(yy, np.interp(np.abs(XX), [0, 17, 45, 69], [690, 700, 722, 738])[...], np.interp(np.abs(XX), [0, 17, 45, 69], [680, 688, 700, 712])[...]) if False else np.clip((np.interp(np.abs(XX), [0, 17, 45, 69], [698, 702, 722, 738])-yy)/16, 0, 1); ear = np.interp(yy, [660, 672, 700, 740], [5, 12, 26, 34])*np.sqrt(np.clip(1-((np.abs(XX)-45)/27)**2*np.interp(yy, [662, 700], [3, 1]), .05, 1)); D = D*(1-e)+ear*e
     red = np.clip(1-((np.abs(XX)-45+(yy-700)*.06)/np.interp(yy, [672, 720], [3, 14]))**2, 0, 1)*np.clip((yy-670)/8, 0, 1)*np.clip((722-yy)/10, 0, 1); D = D-6*red*e
     P = np.stack([XX, D, (815-yy)], -1); uv = lambda V: np.c_[V[:, 0]/150+.5, (V[:, 2]+64)/222]; parts = []; V, F, U = grid(P); parts.append((V, F[:, ::-1], uv(V), 'men'))
-    c = A([0, 0, 40.]); Q = P.copy(); Q[..., :] = P-np.stack([XX*.03, 4+0*D, np.clip(P[..., 2], -60, 60)*.03], -1); V, F, U = grid(Q); parts.append((V, F, U, 'men_in'))
-    L = np.concatenate([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]]); L2 = np.concatenate([Q[:, 0], Q[-1, 1:], Q[::-1, -1][1:], Q[0, ::-1][1:]]); V, F, U = grid(np.stack([L, L2], 1)); parts.append((V, F, uv(V), 'men'))
+    c = A([0, 0, 40.]); Q = P.copy(); Q[..., :] = P-np.stack([XX*.03, 4+0*D, np.clip(P[..., 2], -60, 60)*.03], -1); eb = -9*np.sqrt(np.clip(1-((np.abs(XX)-45)/24)**2, 0, 1))*np.clip((yy-662)/46, 0, 1)**.7; Q[..., 1] = Q[..., 1]*(1-e)+np.minimum(eb, D-3)*e; V, F, U = grid(Q); parts.append((V, F, U, 'men_in'))      # 耳の裏は、丸くふさぐ
+    L = np.concatenate([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]]); L2 = np.concatenate([Q[:, 0], Q[-1, 1:], Q[::-1, -1][1:], Q[0, ::-1][1:]]); V, F, U = grid(np.stack([L, L2], 1)); parts.append((V, F, U, 'men_in'))
     s = .512; a = np.radians(20); f = A([np.cos(a), np.sin(a), .06]); f = nz(f); r = nz(np.cross([0, 0, 1.], f)); up = np.cross(f, r); M_ = np.stack([r, f, up]); c = A([40, 5, 841.])
     for V, F, uv_, mt in parts:
         W = (V*s) @ M_+c; put(mt, W, F, uv_, (700, 1036) if mt == 'men' else (64, 64), mat=mt, tex='extra', w='head', share=mt)
