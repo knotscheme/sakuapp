@@ -1,0 +1,60 @@
+"""衣装の揺れる骨：袖の袋・縄の房・首の縄・帯の垂れ。先のおもりを重力と慣性で振り、骨の向きにする。
+ゲーム側（Puppet.luau）と同じ式。長さは体の単位 u（1.70m = 905u）、時間は秒"""
+import numpy as np
+A = np.array; nz = lambda v: v/(np.linalg.norm(v)+1e-9); G = A([0, 0, -9.8*532.])
+# 名前: (親, つけ根, 先, 戻る強さ, 空気の抵抗, 重力の効き, 振れの限り(度), 外向き(体へ入らない向き) または None)
+KYUBI = {
+    'TareL': ('Hips', (52, 84, 478), (84, 112, 350), 34., 7., 1., 40, (0, 1, 0)), 'TareR': ('Hips', (-52, 84, 478), (-84, 112, 350), 34., 7., 1., 40, (0, 1, 0)),
+    'Tare2L': ('TareL', (84, 112, 350), (104, 135, 222), 20., 6., 1., 45, (0, 1, 0)), 'Tare2R': ('TareR', (-84, 112, 350), (-104, 135, 222), 20., 6., 1., 45, (0, 1, 0)),
+    'Suzu': ('Chest', (0, -50, 742), (0, -90, 656), 90., 6., .7, 22, (0, -1, 0)),
+    'ObiT': ('Hips', (0, -86, 496), (4, -92, 402), 60., 6., 1., 50, (0, -1, 0)),
+}
+# 袖（設定画の腕の開きで、左の座標）。Sode は腕に通した筒：腕の軸まわりにだけ回って、袋がいつも下へ来る。
+# SodeW→SodeT は袖口側の袋の上と下、SodeE は肘側の袋、Fusa は先の房
+SODE = {
+    'Sode': ('FTwA', (184, 28, 545), (172, 52, 420), 3., 5., 1., 178, 'roll'), 'SodeW': ('Sode', (214, 30, 462), (200, 48, 402), 7., 6., 1., 100, None), 'SodeT': ('SodeW', (200, 48, 402), (181, 66, 344), 6., 5., 1., 85, None),
+    'SodeE': ('Sode', (160, 26, 545), (146, 48, 440), 9., 7., 1., 80, None), 'Fusa': ('SodeT', (179, 66, 344), (177, 66, 262), 12., 5., 1., 110, None),
+}
+FUSA_ = SODE['Fusa'][1]
+KYUBI.update({n+q: (t[0]+q, None, None)+t[3:] for n, t in SODE.items() for q in 'LR'})
+CAP = [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 84., 66.), ('ThighR', 'ShinR', 84., 66.)]      # 袖が体へめり込まないように避ける太さ（つけ根, 先）
+
+
+def rot(k, t):
+    K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*(K @ K)
+
+
+def between(a, b):
+    """向き a を b へ回す"""
+    c = np.cross(a, b); s = np.linalg.norm(c); d = float(a @ b)
+    if s < 1e-6: return np.eye(3)
+    k = c/s; K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+s*K+(1-d)*(K @ K)
+
+
+class Dangle:
+    def __init__(s, table, rest): s.t, s.J, s.x, s.v = table, rest, {}, {}; s.ax = {n: nz(A(rest['Hand'+n[-1]], float)-A(rest['Forearm'+n[-1]], float)) for n in ('SodeL', 'SodeR')}
+
+    def step(s, D, P, dt, sub=4):
+        """D, P: 体の骨の向きと位置。揺れる骨の分を足す"""
+        for n, (par, a, b, k, c, g, lim, out) in s.t.items():
+            out_ = out; out = None if out == 'roll' else out; R = D[par]; piv = P[par]+R @ (A(a, float)-s.J[par]); L = A(b, float)-A(a, float); l = np.linalg.norm(L); r = nz(R @ L); goal = piv+r*l
+            if n not in s.x: s.x[n] = goal.copy(); s.v[n] = np.zeros(3); s.v[n+'p'] = piv.copy()
+            p0 = s.v[n+'p']; x, v = s.x[n], s.v[n]; h = dt/sub
+            for i in range(sub):
+                p = p0+(piv-p0)*(i+1)/sub; v = (v+(G*g+(p+r*l-x)*k-G*g*0)*h)*np.exp(-c*h); y = p+nz(x+v*h-p)*l
+                d = (y-p)/l; ca = np.cos(np.radians(lim)); q = d @ r
+                if q < ca: e = nz(d-r*q); d = r*ca+e*np.sqrt(1-ca*ca)
+                if out is not None:
+                    o = P['Hips'] if False else (D['Hips' if par != 'Chest' else 'Chest'] @ A(out, float)); m = (r @ o)-.04; q = d @ o
+                    if q < m: d = nz(d+o*(m-q))
+                y = p+d*l
+                if n[:4] in ('Sode', 'Fusa'):
+                    for a_, b_, r0, r1 in CAP:
+                        A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u
+                        if q < rr: y = p+nz(c_+w/(q+1e-6)*rr-p)*l
+                v = (y-x)/h; x = y
+            s.x[n], s.v[n], s.v[n+'p'] = x, v, piv.copy(); P[n] = piv
+            if out_ == 'roll':      # 腕の軸まわりにだけ回す。腕が真下を向くほど回さない
+                ax = nz(R @ s.ax[n]); d = nz(x-piv); a0 = r-ax*(r @ ax); d0 = d-ax*(d @ ax); th = np.arctan2(np.cross(a0, d0) @ ax, a0 @ d0+.06); D[n] = rot(ax, th) @ R
+            else: D[n] = between(r, nz(x-piv)) @ R
+        return D, P

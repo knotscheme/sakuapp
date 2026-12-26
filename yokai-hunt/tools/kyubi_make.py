@@ -81,7 +81,7 @@ for v, (im, fn, ax) in SRC.items():      # 首の縄と鈴が描かれている�
     H, W = im.shape[0]//UPS, im.shape[1]//UPS; m = np.zeros((H, W), np.uint8)
     for p in P:
         if p['w'] == 'neckrope': x, y = fn(p['V']); q = np.stack([x, y], 1)[p['F'][(p['V'][p['F']].mean(1) @ ax > -8) if v != 'left' else slice(None)]]; [cv2.fillConvexPoly(m, np.round(t).astype(np.int32), 255) for t in q]
-    m = cv2.dilate(m, np.ones((6, 6), np.uint8)); RP[v] = cv2.GaussianBlur(cv2.resize(m, (im.shape[1], im.shape[0])).astype(np.float32)/255, (0, 0), 3)
+    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)) if v == 'front' else np.ones((6, 6), np.uint8)); RP[v] = cv2.GaussianBlur(cv2.resize(m, (im.shape[1], im.shape[0])).astype(np.float32)/255, (0, 0), 3)
 def paint(p, w, h):
     """部品 p の絵の1画素ごとの、位置と向き"""
     x, y, w, h = out[p['tex']][1][p['key']]; _, at, fid = raster((p['px']-[x, y]).astype(float), np.zeros(len(p['V'])), p['F'].astype(np.int32), np.c_[p['V'], p['N']].astype(float), w, h); on = fid >= 0; pos, nor = at[..., :3][on], at[..., 3:][on]; return on, pos, nor/(np.linalg.norm(nor, axis=1, keepdims=True)+1e-9)
@@ -109,6 +109,7 @@ def project(p):
         if hak and v == 'left': w = w*ss_((350-q[:, 2])/95)      # 手と袖が写っている所
         if n.startswith(('torso', 'eri', 'uchi')) and v != 'left': w = w*(1-ndi.map_coordinates(RP[v], [ys, xs], order=1, mode='nearest'))
         if n == 'sleeve': hs_ = cv2.cvtColor(np.clip(c, 0, 255).astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); w = w*(np.nonzero(on)[0]/on.shape[0] < .985)*~((np.nonzero(on)[0]/on.shape[0] > .90) & (c.mean(1) < 158) & (c.max(1)-c.min(1) < 45))*~((hs_[:, 0] < 13) & (hs_[:, 1] > 60))
+        if n.startswith(('eri', 'uchi', 'torso')): hs_ = cv2.cvtColor(np.clip(c, 0, 255).astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); w = w*~((hs_[:, 0] < 14) & (hs_[:, 1] > 50))      # 首の肌と襟元の影を布に写さない
         if n == 'sleeve2': w = w*0      # 二枚目は無地。手や紐の写り込みを入れない
         g = c.max(1)-c.min(1); dk = (c.mean(1) < 88) & (g < 40)      # 髪などの写り込み
         if n == 'cloth': dk = (dk & (np.abs(pos[:, 0]) > 15)) | ((np.abs(pos[:, 0]) > 23) & (pos[:, 2] > 796) & (c.mean(1) < 186))
@@ -117,7 +118,7 @@ def project(p):
     sh = (.80+.24*np.clip(.55+nor[:, 2]*.9, 0, 1))[:, None]; base = grad(pos[:, 2])*(.80+.2*np.clip(np.abs(nor[:, 0])*.6+.5, 0, 1))[:, None] if hak else np.tile(A(BASE.get(p['mat'], (200, 205, 210)), float), (len(pos), 1))*sh; a = np.clip(wt/.10, 0, 1)[:, None]
     col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .10; miss = np.flatnonzero(wt <= .10)
     if len(miss) and good.sum() > 50:
-        gi = np.flatnonzero(good)[::5]; dd, ii = cKDTree(pos[gi]).query(pos[miss], k=5, workers=-1); w = 1/(dd+1)**2; nb = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]; lum = nb.mean(1); f = np.clip(1-dd[:, 0]/14, 0, 1)[:, None]*(np.ptp(nb, axis=1) < 45)[:, None]*(lum > 120)[:, None]; base[miss] = base[miss]*(1-f)+nb*f
+        gi = np.flatnonzero(good)[::5]; dd, ii = cKDTree(pos[gi]).query(pos[miss], k=5, workers=-1); w = 1/(dd+1)**2; nb = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]; lum = nb.mean(1); f = np.clip(1-dd[:, 0]/14, 0, 1)[:, None]*(np.ptp(nb, axis=1) < 45)[:, None]*(lum > (208 if n.startswith(('torso', 'eri', 'uchi')) else 120))[:, None]; base[miss] = base[miss]*(1-f)+nb*f
     col = col*a+base*(1-a); return on, pos, nor, col
 def ink(col, base_l):      # 描き線の墨を弱める（形の線は模型が持っている）
     l = col.mean(1); k = np.clip((78-l)/50, 0, 1)[:, None]; return col*(1-.45*k)+col*0+A([92, 98, 102])*.45*k
@@ -128,6 +129,7 @@ NEX = cv2.imread(f'{ROOT}/art/tex/nanashi_extra_color.jpg')
 def tile(k, mt, w, h, p):
     """描き起こす絵。(色, 粗さ, 金属, 凹凸)"""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx/w, yy/h; f = lambda c: np.ones((h, w, 1))*A(c, float)
+    if mt == 'leg': return f((104, 134, 178))*(1+.035*noise(h, w, 1)+.05*noise(h, w, 9, 16)-.10*np.clip(1-np.abs(v-.42)/.12, 0, 1)*np.clip(1-u*2, 0, 1))[..., None], .72, 0, None      # すねと膝の肌
     if mt == 'inner': return f((122, 128, 134))*(1+.03*weave(h, w))[..., None], .92, 0, None
     if mt == 'sash': fo = np.sin(v*7*np.pi+1.2*np.sin(u*9)+2*noise(h, w, 12, 3)*.25); return f((196, 206, 211))*(1+.07*fo+.02*weave(h, w))[..., None], .88, 0, fo*.5
     if mt == 'hem': return f((178, 188, 194))*(1+.03*noise(h, w, 1))[..., None], .9, 0, None

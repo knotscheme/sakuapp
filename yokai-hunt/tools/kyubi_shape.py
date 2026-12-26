@@ -205,7 +205,7 @@ def common():
     """素体の肌（頭・首・手）と顔布。どの衣装でも同じ物を使う"""
     import os; k = np.load(os.environ['WORK']+'/common.npz'); T = 2048
     def cp(key, V, F, N, uv, name, w, **o): r = k['r_'+key]; U = (uv*T-r[:2]-.5)/(r[2:]-1); PARTS.append(dict(name=name, V=V, F=F.astype(int), UV=U, wh=tuple(int(v) for v in r[2:]), mat='copy', tex='extra', w=w, share='n_'+key, src=tuple(int(v) for v in r), N0=N, **o))
-    V, F, N = k['skV'].copy(), k['skF'], k['skN'].copy(); c = V[F].mean(1); x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]; arm = (np.abs(V[F][..., 0]).min(1) > 80) & (z < 500); keep = (z > 738) | ((z > 668) & (x < 48) & (y < 2)) | arm; keep &= ~((z < 768) & (((x > 35) & (y > -26)) | (y > 4)) & ~arm); F = F[keep]
+    V, F, N = k['skV'].copy(), k['skF'], k['skN'].copy(); c = V[F].mean(1); x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]; arm = (np.abs(V[F][..., 0]).min(1) > 80) & (z < 500); keep = (z > 738) | ((z > 700) & (x < 22+(z-706)*.75) & (y < 2)) | arm; keep &= ~((z < 768) & (((x > 35) & (y > -26)) | ((y > 4) & (z < 750))) & ~arm); F = F[keep]
     m = (np.abs(V[:, 0]) > 78) & (V[:, 2] < 660); sg = np.sign(V[:, 0]); V[m] = sheet(V[m], sg[m, None][:, 0] if 0 else 1) if 0 else np.c_[(sheet(np.c_[np.abs(V[m, 0]), V[m, 1:]], 1))[:, 0]*sg[m], sheet(np.c_[np.abs(V[m, 0]), V[m, 1:]], 1)[:, 1:]]
     V[m, 1] -= 15*ss(V[m, 2], 478, 520)      # 肘の側は、袖の中ほどへ寄せて突き抜けないように
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -250,6 +250,13 @@ def build_feet():
         if p['name'] == 'tabi': p['dec'] = 950
         if p['name'] == 'hanao': p.update(mat='black', share='black')
         PARTS.append(p)
+
+
+def legs():
+    """袴の中のすねと膝。足を高く上げた時に、裾から見える"""
+    import body_base as B
+    V, F, *_ = B.rig(); f = np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]; q = V[f]; f = f[(q[..., 0].min(1) > 2) & (q[..., 0].max(1) < 126) & (q[..., 2].min(1) > 82) & (q[..., 2].max(1) < 400)]; u, i = np.unique(f, return_inverse=True); V = V[u]; f = i.reshape(-1, 3); c = B.J['ShinL']
+    a = np.arctan2(V[:, 0]-np.interp(V[:, 2], [60, c[2]], [86, c[0]]), -(V[:, 1]-np.interp(V[:, 2], [60, c[2]], [10, c[1]+10]))); put('ashi', V, f, np.c_[np.abs(a)/np.pi, 1-(V[:, 2]-80)/325], (110, 260), mat='leg', w='leg', mir=True, share='ashi', dec=2200)
 
 
 # ---------------------------------------------------------------- 紐・鈴・房・狐面（別の絵を使う）
@@ -309,7 +316,7 @@ def mask():
     red = np.clip(1-((np.abs(XX)-45+(yy-700)*.06)/np.interp(yy, [672, 720], [3, 14]))**2, 0, 1)*np.clip((yy-670)/8, 0, 1)*np.clip((722-yy)/10, 0, 1); D = D-6*red*e
     P = np.stack([XX, D, (815-yy)], -1); uv = lambda V: np.c_[V[:, 0]/150+.5, (V[:, 2]+64)/222]; parts = []; V, F, U = grid(P); parts.append((V, F[:, ::-1], uv(V), 'men'))
     c = A([0, 0, 40.]); Q = P.copy(); Q[..., :] = P-np.stack([XX*.03, 4+0*D, np.clip(P[..., 2], -60, 60)*.03], -1); eb = -9*np.sqrt(np.clip(1-((np.abs(XX)-45)/24)**2, 0, 1))*np.clip((yy-662)/46, 0, 1)**.7; Q[..., 1] = Q[..., 1]*(1-e)+np.minimum(eb, D-3)*e; V, F, U = grid(Q); parts.append((V, F, U, 'men_in'))      # 耳の裏は、丸くふさぐ
-    L = np.concatenate([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]]); L2 = np.concatenate([Q[:, 0], Q[-1, 1:], Q[::-1, -1][1:], Q[0, ::-1][1:]]); V, F, U = grid(np.stack([L, L2], 1)); parts.append((V, F, U, 'men_in'))
+    L = np.concatenate([P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]]); L2 = np.concatenate([Q[:, 0], Q[-1, 1:], Q[::-1, -1][1:], Q[0, ::-1][1:]]); V, F, U = grid(np.stack([L, L2], 1)); parts.append((V, F, U*.02+.5, 'men_in'))
     s = .512; a = np.radians(20); f = A([np.cos(a), np.sin(a), .06]); f = nz(f); r = nz(np.cross([0, 0, 1.], f)); up = np.cross(f, r); M_ = np.stack([r, f, up]); c = A([40, 5, 841.])
     for V, F, uv_, mt in parts:
         W = (V*s) @ M_+c; put(mt, W, F, uv_, (700, 1036) if mt == 'men' else (64, 64), mat=mt, tex='extra', w='head', share=mt)
@@ -318,4 +325,4 @@ def mask():
 
 
 def extra(): neck_rope(); back_ropes(); cuff_cords(); mask()
-def everything(): body(); build_feet(); extra(); return PARTS
+def everything(): body(); build_feet(); legs(); extra(); return PARTS
