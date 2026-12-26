@@ -84,7 +84,8 @@ Ink.text({ ruby = false, size = 13, align = 0, pos = at(130, 182), color = Ink.D
 local function use() if string.find(code.Text, "%w") then told:set("確かめている"); told:color(Ink.DIM); Act:FireServer("code", string.sub(code.Text, 1, 30)) end end
 Ink.button("使う", 446, 87, 112, 46, box, use, Ink.RED)
 code.FocusLost:Connect(function(enter: boolean) if enter then use() end end)
-RS.Net:WaitForChild("Fx").OnClientEvent:Connect(function(k: string, s: any, good: any)
+local FxR = RS:WaitForChild("Net"):WaitForChild("Fx") :: RemoteEvent
+FxR.OnClientEvent:Connect(function(k: string, s: any, good: any)
 	if k ~= "code" or typeof(s) ~= "string" then return end
 	told:set(s); told:color(good and Ink.GOLD or Ink.PAPER)
 	Fx.sound(good and "kin" or "paper", nil, 0.6)
