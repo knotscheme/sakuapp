@@ -3,7 +3,7 @@
 -- 終わる時刻はサーバーが決めて "Buffs" に書く（id:時刻,…）。能力への足し方は Forge.of の一か所だけ
 local B = {}
 B.sec = 30
-B.max = 3 -- 一人に同時に効く数。刀が持つのは、四章までの刀は二つまで、課金の刀と催しの刀は三つ
+B.max = 3 -- 一人に同時に効く数。刀が持つのは、四章までの刀は二つまで、五章からの刀・課金の刀・催しの刀は三つ
 -- icon: 絵（ui/buffs.png、横5・縦4）の並び。1〜15 は使い回し、16 からは課金の刀だけの絵。課金の刀は、効き目も一段高い
 -- atk 攻撃 / post 崩し / gain 奥義の気 / speed 太刀の速さ / foot 足の速さ / guard 受ける傷 / regen 毎秒の回復 / wide 見切れる間 / crit 会心の率 / steady ひるまない / full その場で全回復
 B.of = {
@@ -25,6 +25,7 @@ B.blade = {
 	mumei = { "atk" }, shiranagashi = { "foot" }, uemura = { "heal" }, honeshigure = { "post" }, tsujikaze = { "speed" }, yakusoku = { "atk", "steady" },
 	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" }, hataori = { "parry", "speed" },
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
+	hyoka = { "crit", "gain", "guard" },
 	hatsuhi = { "atk", "crit", "heal" },
 } :: { [string]: { string } }
 function B.pic(id: string): (number, number) local i = B.of[id].icon - 1; return i % 5 * 192, i // 5 * 192 end

@@ -341,6 +341,9 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 	elseif kind == "silk" then -- 切れた白い糸が、ゆっくり舞い落ちる。赤い火花がまじる
 		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.7, 1.6), Speed = NumberRange.new(4, 16), SpreadAngle = Vector2.new(180, 180), Drag = 3.4, Acceleration = Vector3.new(0, -5, 0) + dir * 5, Size = seq(0, 0.7, 0.6, 0.6, 1, 0), Squash = seq(0, 2.6, 1, 2.6), Transparency = seq(0, 0.1, 0.7, 0.35, 1, 1), LightEmission = 0.55, LightInfluence = 0.1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Color = ColorSequence.new(Color3.fromRGB(250, 246, 240)) })
 		burst(p, 6 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(180, 180), Drag = 2.2, Size = seq(0, 0.42, 1, 0), LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(Color3.fromRGB(255, 150, 120), Color3.fromRGB(220, 24, 24)) })
+	elseif kind == "hana" then -- 凍った花びらが回りながら落ち、氷の粒が光る
+		burst(p, 6 * k, { Texture = img("p_hanabira"), Lifetime = NumberRange.new(0.7, 1.6), Speed = NumberRange.new(5, 17), SpreadAngle = Vector2.new(180, 180), Drag = 2.8, Acceleration = Vector3.new(0, -9, 0) + dir * 8, Size = seq(0, 0.5, 0.15, 0.62, 0.8, 0.55, 1, 0.2), Transparency = seq(0, 0, 0.8, 0.1, 1, 1), LightEmission = 0, LightInfluence = 0.5, Brightness = 1.3, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-260, 260) })
+		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(9, 28), SpreadAngle = Vector2.new(180, 180), Drag = 2.6, Acceleration = Vector3.new(0, -22, 0) + dir * 9, Size = seq(0, 0.5, 0.6, 0.3, 1, 0), LightEmission = 0.9, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(240, 250, 255), Color3.fromRGB(150, 204, 246)) })
 	elseif kind == "venom" then -- 糸を引いて滴る毒
 		burst(p, 12 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.15), Speed = NumberRange.new(5, 19), SpreadAngle = Vector2.new(80, 80), Drag = 1.2, Acceleration = Vector3.new(0, -30, 0) + dir * 8, Size = seq(0, 0.85, 0.6, 0.6, 1, 0.1), Transparency = seq(0, 0, 0.8, 0.2, 1, 1), LightEmission = 0.8, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(214, 255, 96), Color3.fromRGB(84, 132, 24)) })
 		burst(p, 4 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(2, 8), SpreadAngle = Vector2.new(180, 180), Drag = 2, Size = seq(0, 0.8, 1, 3.6), Transparency = seq(0, 0.35, 0.5, 0.55, 1, 1), LightInfluence = 0.5, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Color = ColorSequence.new(Color3.fromRGB(124, 158, 46), Color3.fromRGB(30, 26, 38)) })
@@ -657,6 +660,34 @@ function Fx.bloom(p: Vector3, k: number, sec: number?)
 	l.Color, l.Range, l.Brightness, l.Parent = ICE, 13 * k, 2.6, g
 	Tween:Create(l, TweenInfo.new(0.6), { Brightness = 0 }):Play()
 	Fx.chill(p + Vector3.new(0, 0.8, 0), k)
+end
+-- 宙に咲く氷の椿。sec のあと、ひとりでに消える。stop(true) で砕け散る
+function Fx.hana(p: Vector3, size: number, rot: number, sec: number): any
+	local g = board(p, size * 1.35, sec + 0.4, 1.15)
+	local o: any = { at = p, on = true }
+	local function pic(id: string, k: number, clear: number): ImageLabel
+		local i = Instance.new("ImageLabel")
+		i.BackgroundTransparency, i.Image, i.AnchorPoint, i.Position, i.ImageTransparency = 1, id, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), clear
+		i.Size, i.Rotation, i.Parent = UDim2.fromScale(0.08, 0.08), rot - 70, g
+		Tween:Create(i, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromScale(k, k), Rotation = rot }):Play()
+		return i
+	end
+	local halo = pic(HIT, 1, 0.55)
+	halo.ImageRectOffset, halo.ImageRectSize, halo.ImageColor3, halo.ZIndex = QUAD.burst, Vector2.new(512, 512), ICE, 0
+	local a = pic(img("fx_hana"), 0.72, 0)
+	Fx.chill(p, 0.25 + size * 0.05)
+	function o.stop(crash: boolean?)
+		if not o.on then return end
+		o.on = false
+		if not g.Parent then return end
+		local t = TweenInfo.new(crash and 0.12 or 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		Tween:Create(halo, t, { ImageTransparency = 1 }):Play()
+		Tween:Create(a, t, { ImageTransparency = 1, Size = UDim2.fromScale(crash and 0.98 or 0.6, crash and 0.98 or 0.6) }):Play()
+		if crash then Fx.motes("hana", p, Vector3.yAxis * 0.4, 0.45 + size * 0.09) end
+		Debris:AddItem(g.Parent, 0.35)
+	end
+	task.delay(sec, o.stop)
+	return o
 end
 -- 冷気と、細かな氷の粒
 function Fx.chill(p: Vector3, k: number, dir: Vector3?)

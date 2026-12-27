@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -129,4 +129,7 @@ def styles(B, g0):
     # 初日：額の前に刃を横たえる。地平の線を引くように。払い、袈裟、髪を振り回して一回転、跳んで陽を割る
     g = guard('hatsuhi', stance(B, g0, (-58, -100, 78), (.92, -.30, .24), 0, 30, 1.38, -3, 0, -14), 3.6, 1.7, 1.2)
     chain('hatsuhi', g, [(cast(False, .17, .62, KESA, 22, 1, 5, 1.30, 20, 40, (-8, 14)), .16), (cast(True, .17, .60, RAKE, 22, 0, 5, 1.28, 28, 34, (10, -6)), .15), (cast(False, .28, .98, [(t*1.4, g_, d) for t, g_, d in SIDE], 18, 0, 5, 1.30, 34, 54, (3, 10), turn=(.02, .56)), .16), (cast(False, .44, 1.28, FALL, 6, 1, 14, 1.36, 36, 64, (-24, 38), kind=1, by=UP), .22)], 1.2)
+    # 氷華：三味線を抱くように柄を胸へ引き、刃を肩越しに天へ立てる。座敷の舞のように、払い、返し、袖を回して、最後は跳んで両手で落とす
+    g = guard('hyoka', stance(B, g0, (-34, -104, 30), (-.46, -.16, .87), 0, 8, 1.06, -3, 0, -16), 4.4, 1.5, 1.)
+    chain('hyoka', g, [(cast(True, .16, .60, SIDE2, -24, 0, 3, 1.12, 8, 28, (-4, 8)), .16), (cast(False, .16, .60, KESA, 24, 0, 3, 1.12, 8, 28, (-6, 10)), .15), (cast(True, .26, .94, [(t*1.35, g_, d) for t, g_, d in RAKE], -18, 0, 4, 1.16, 22, 42, (8, -6), turn=(.02, .54)), .16), (cast(False, .44, 1.28, FALL, 8, 1, 12, 1.30, 28, 60, (-22, 36), kind=1, by=UP), .22)], 1.2)
     return C

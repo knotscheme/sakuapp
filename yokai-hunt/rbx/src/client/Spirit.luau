@@ -41,6 +41,8 @@ local KIND: { [string]: any } = {
 		home = function(i, t) return Vector3.new(i == 1 and -1.7 or 1.7, 0.30 + 0.16 * math.sin(t * 2.1 + i * 2), 0.0) end, rise = Vector3.new(0, 3.5, 0), at = { { "spin", 0.95, 1.8, 2.2, 0.5 } } },
 	kyubi = { who = "kitsune", n = 1, size = 7.5, beast = true, aim = 1.05, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
 		home = function(_, _) return Vector3.new(-4.7, 0, 0.1) end, rise = Vector3.new(0, 0, 2.6), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
+	hyoka = { who = "honeonna", n = 1, size = 1.3, idle = "idle", wake = { "veil", 0.2, 1.3 }, fill = { 150, 206, 240, 0.40 }, smoke = 3.2, alpha = 0.95, hit = 0.38, frost = true, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 }, -- 斜め後ろで打掛を引き、扇のように袖で薙ぎ、舞い、三味線の撥で突く
+		home = function(_, _) return Vector3.new(-1.9, 0, 0.3) end, rise = Vector3.new(0, 0, 1.4), at = { { "sweep", 0.91, 1.7, 1.0, 0.5 }, { "whirl", 1.30, 2.0, 1.4, 0.6 }, { "thrust", 0.95, 1.7, 1.0, 0.4 } } },
 	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
 		home = function(_, _) return Vector3.new(-3.5, 0, 0.4) end, rise = Vector3.new(0, 0, 2.2), at = { { "claw", 1.02, 1.8, 0, 0 }, { "bite", 1.01, 1.8, 0, 0 }, { "whirl", 1.35, 1.9, 0, 0 } } },
 }
@@ -444,6 +446,7 @@ local GIANT = {
 	yakusoku = { "slam", 1.36, 2.3, "Weapon", 2.25, 180 }, mumei = { "slash3", 0.58, 3.3, "Weapon", 0.6, 180 }, shiranagashi = { "attack", 0.65, 3.0, "HandR", 0, 180 },
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
 	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 }, hataori = { "drop", 0.52, 1.9, "Hips", 0, 180, 5, who = "jorogumo" },
+	hyoka = { "sweep", 1.47, 2.7, "HandR", 0, 180 },
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
 local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "foxfire" }

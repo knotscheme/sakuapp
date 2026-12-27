@@ -912,10 +912,10 @@
    "name": "sw_hyoka",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://112072634683190",
-    "NormalMap": "rbxassetid://126422337573891",
-    "RoughnessMap": "rbxassetid://121495300937171",
-    "MetalnessMap": "rbxassetid://115161665269622"
+    "ColorMap": "rbxassetid://71279795283832",
+    "NormalMap": "rbxassetid://106388440974870",
+    "RoughnessMap": "rbxassetid://98458512711728",
+    "MetalnessMap": "rbxassetid://116500929864709"
    }
   },
   {

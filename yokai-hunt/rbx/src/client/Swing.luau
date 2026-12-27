@@ -8,7 +8,7 @@ local GOLD = Color3.fromRGB(255, 206, 116)
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Swing = {}
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", hatsuhi = "shishi" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", hatsuhi = "shishi", hyoka = "honeonna" }
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -181,6 +181,36 @@ function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
 		Fx.motes("foxfire", q, Vector3.yAxis, 3); Fx.impact(q, Vector3.yAxis, 1.5, y.hot); Fx.geyser(q - Vector3.new(0, 1.0 * M, 0), 0.8, y.hot, y.deep)
 		Fx.sound("cut_heavy", q, 0.95, 0.95); Fx.sound("soul", q, 0.6, 1.2)
 		if mine then Fx.hit(1.4) end
+	end)
+end
+-- 氷華：斬った所に、氷の椿が咲く。key: 使い手と番号, d: 所
+local hana: { [string]: any } = {}
+function Swing.plant(key: string, d: Vector3)
+	if hana[key] then hana[key].stop() end
+	hana[key] = Fx.hana(d, 1.9 + math.random() * 0.6, math.random(0, 360), C.arts.tsubaki[2] + 1.2)
+	Fx.sound("hana_saku", d, 0.55)
+end
+-- 咲いた椿が砕ける。all: 溜め斬りで、まとめて散らす
+function Swing.scatter(keys: { string }, all: boolean, mine: boolean)
+	local y, n, sum = Style.hyoka, 0, Vector3.zero
+	for i, k in keys do
+		local h = hana[k]
+		hana[k] = nil
+		if not h then continue end
+		n += 1; sum += h.at
+		task.delay(all and 0.10 + i * 0.012 or 0, function() h.stop(true) end)
+	end
+	if n == 0 then return end
+	local c = sum / n
+	if not all then Fx.sound("hana_chiru", c, 0.55, 1.1) return end
+	task.delay(0.12, function()
+		local k = 0.6 + n * 0.09
+		local g = c - Vector3.new(0, 1.0 * M, 0)
+		Fx.card(c, "burst", 6 + n * 0.8, math.random(0, 360), y.hot, 0.26, 1.8, 3, true); Fx.card(c, "ring", 4 + n * 0.4, 0, y.core, 0.36, 2.8, 2)
+		for i = 1, math.min(5, n) do local a = i * 2.4; Fx.bloom(g + Vector3.new(math.cos(a), 0, math.sin(a)) * (1.5 + i * 0.7), 0.6 + n * 0.05, 0.5) end
+		Fx.chill(c, 2 * k); Fx.impact(c, Vector3.yAxis, k, y.hot)
+		Fx.sound("hana_chiru", c, 1, 0.8); Fx.sound("cut_heavy", c, 0.9, 1.05)
+		if mine then Fx.hit(math.min(1.5, 0.6 + n * 0.1)) end
 	end)
 end
 -- 初日：刃にこもった熱が、地平の一線になって前へ走る。p: 体の中心, n: こもっていた熱（八で満ちる）

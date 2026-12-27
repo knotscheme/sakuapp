@@ -29,6 +29,9 @@ function Grand.clear(q: any?)
 	to(0, 0, 0, 0, WHITE, 0)
 	tone.Enabled, bloom.Enabled = false, false
 	if q then
+		if q.snow then q.snow:Destroy(); q.snow = nil end
+		for _, h in q.hana or {} do h.stop() end
+		q.hana = nil
 		if q.big then q.big.stop(); q.big = nil end
 		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
 	end
@@ -40,12 +43,22 @@ function Grand.start(q: any)
 	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
 	Fx.sound("musou", nil, 0.9, 1.12)
 	if q.blade == "hatsuhi" then to(0.3, -0.45, 0.24, -0.20, Color3.fromRGB(176, 190, 232), 0.1); q.big = Hinode.new() return end -- 夜明け前の闇。そこへ陽が昇る
+	if q.blade == "hyoka" then -- 音の無い雪が降り、斬るたびに椿が咲いていく
+		q.hana = {}
+		to(0.3, -0.35, 0.22, -0.10, Color3.fromRGB(196, 214, 246), 0.2)
+		if q.mid then q.snow = Fx.spot(q.mid + Vector3.new(0, 13, 0), 6); q.snow.Size = Vector3.new(44, 1, 44); Fx.snow(q.snow, q.snow.Size, 90) end
+	end
 	q.big = Spirit.giant(q.blade, y) -- 出番までは見えない
 end
 -- 斬った跡が、細い光になって宙に残る
 function Grand.scar(q: any, n: number)
 	local a = math.rad(n * 67 % 180 - 90 + math.random(-9, 9))
 	local cam = workspace.CurrentCamera.CFrame
+	if q.hana then -- 傷の所に、氷の椿。止めまで散らない
+		local b = n * 2.4
+		table.insert(q.hana, Fx.hana(q.mid + cam.RightVector * math.cos(b) * (1.6 + n * 0.28) + cam.UpVector * (math.sin(b) * (1.2 + n * 0.16) + 0.6) - cam.LookVector * 1.2, 2.9 + n % 3 * 0.7, n * 47, 5))
+		Fx.sound("hana_saku", q.mid, 0.9, 0.85 + n * 0.05)
+	end
 	local dir = cam.RightVector * math.cos(a) + cam.UpVector * math.sin(a)
 	local mid = q.mid + cam.UpVector * math.random(-10, 10) / 10 + cam.RightVector * math.random(-10, 10) / 10
 	local h = Fx.spot(Vector3.zero, 6)
@@ -156,6 +169,19 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for k = 1, 5 do task.delay(k * 0.045, function() if q.off then return end; for i = 1, 10 do local d = 5 * k; local a, b = at(i, d), at(i + 1, d); local m = (a + b) / 2 + (hub - (a + b) / 2) * 0.12; Fx.streak(a, m, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95); Fx.streak(m, b, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95) end end) end
 		around(10, 16, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.string(low + d + Vector3.new(0, 14 + i % 3 * 5, 0), q.mid, 0.24, i % 2 == 0 and q.y.hot or q.y.core, 0.42) end end) end)
 		task.delay(0.24, function() if q.off then return end; around(6, 8, function(d) Fx.geyser(low + d, 0.8, q.y.hot, q.y.deep) end); Fx.motes("silk", q.mid, Vector3.yAxis, 7); Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 28, 0.8, 1.1, q.y.core) end)
+	end,
+	hyoka = function(q, low, f) -- 咲いた椿が一度に落ち、地に巨きな氷の花が開いて、花びらが降る
+		local side = f:Cross(Vector3.yAxis)
+		for i, h in q.hana or {} do task.delay(i * 0.018, function() h.stop(true) end) end
+		q.hana = nil
+		local big = Fx.hana(q.mid + f * 5 + Vector3.new(0, 7, 0), 25, 18, 1.5)
+		task.delay(0.55, function() big.stop(not q.off) end)
+		for i = -2, 2 do Fx.frost(low, CFrame.Angles(0, i * 0.5, 0):VectorToWorldSpace(f), 26 - math.abs(i) * 3, 90, 1.15) end
+		around(7, 6, function(d, i) task.delay(i * 0.014, function() if not q.off then Fx.bloom(low + d, 1.7, 0.8) end end) end)
+		around(9, 14, function(d, i) task.delay(0.10 + i * 0.014, function() if not q.off then Fx.bloom(low + d, 1.25, 0.7) end end) end)
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.7, 0), 2, 30 - i * 6, 0.8, 1.2 - i * 0.3, i == 1 and q.y.hot or q.y.core) end
+		for i = 1, 12 do task.delay(0.15 + i * 0.05, function() if not q.off then Fx.motes("hana", low + side * math.random(-14, 14) + f * math.random(-4, 14) + Vector3.new(0, 11, 0), -Vector3.yAxis * 0.4, 0.8) end end) end
+		Fx.chill(q.mid, 5); Fx.sound("hana_chiru", nil, 1, 0.6); Fx.sound("kin", nil, 0.7, 0.8); Fx.sound("v_shamisen", nil, 0.9, 0.7)
 	end,
 	hatsuhi = function(q, low, f) -- 地平に一筋の光が走り、陽の光が八方へ射す
 		local side = f:Cross(Vector3.yAxis)

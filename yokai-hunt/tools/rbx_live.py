@@ -3,7 +3,7 @@
 import json, os, re, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, P = sys.argv[1:3]; touch = 'true' if 'touch' in sys.argv else 'false'; weak = 'require(game.ReplicatedStorage.Shared.Config).boss.hp = 900\n' if 'weak' in sys.argv else ''
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
-rd = lambda p: open(R+p).read().replace('--!strict', '')
+rd = lambda p: re.sub(r'(?m)^\t+(?=\S)', '', re.sub(r'(?m)^\t*--(?!\[).*$', '', open(R+p).read()))      # 字下げと注釈の行を落として、送れる大きさに収める（行の番号は変わらない）
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
 if 'weak' in sys.argv and ch == '20': weak += 'require(game.ReplicatedStorage.Shared.Config).mobs.shishi.hp = 60\n'

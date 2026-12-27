@@ -39,11 +39,12 @@ F.swords = {
 	mizukagami = { name = "水鏡", from = "河童と大蝦蟇", atk = 110, post = 95, gain = 125, speed = 106, len = 0.76, main = "sara", line = "覗いた顔が、先に斬る。", trait = "攻撃をかわすと、水の影が斬り返す", cost = { sara = 5, kora = 3, shiro = 2, tama = 8 } },
 	yonaki = { name = "夜泣き", from = "牛鬼", atk = 118, post = 110, gain = 100, speed = 102, len = 0.74, main = "kagi", line = "泣きやまぬ夜が、八つの脚で来る。", trait = "毒が回り、八太刀目で弾ける", cost = { kagi = 8, ore = 2, tama = 12 } },
 	hataori = { name = "機織", from = "絡新婦", atk = 116, post = 100, gain = 112, speed = 108, len = 0.75, main = "kinuito", line = "待つ糸は、切れるまで張りつめる。", trait = "掛けた糸を、溜め斬りで一度に締める", cost = { kinuito = 6, ashi = 3, kuri = 3, tama = 14 } },
+	hyoka = { name = "氷華", from = "骨女", atk = 120, post = 102, gain = 116, speed = 107, len = 0.8, main = "hanagara", line = "散ることを忘れた花が、いちばん冷たい。", trait = "斬った所に氷の椿が咲き、溜め斬りで一度に砕ける", cost = { hanagara = 6, kanzashi = 2, bachi = 3, tama = 16 } },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
 	kyubi = { name = "九つ火", from = "九尾", outfit = "kyubi", atk = 114, post = 100, gain = 115, speed = 108, len = 0.72, main = "ke", line = "九つともれば、千年が来る。", trait = "斬るたび狐火がともり、九つで飛ぶ", cost = {}, how = "九尾の衣に付いてくる" },
 	hatsuhi = { name = "初日", from = "大獅子", outfit = "shogatsu", atk = 118, post = 104, gain = 112, speed = 106, len = 0.74, main = "karakusa", line = "明けない夜を、獅子が振りはらう。", trait = "斬るたび刃が熱を持ち、溜め斬りで光が走る", cost = {}, how = "正月の討伐でもらえる" },
 } :: { [string]: any }
-F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "kyubi", "hatsuhi" }
+F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "hyoka", "kyubi", "hatsuhi" }
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },

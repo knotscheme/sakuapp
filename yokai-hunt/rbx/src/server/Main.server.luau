@@ -467,6 +467,38 @@ local function dawn(p: Player, h: any, name: string)
 		h.heat = math.min(a[1], (h.heat or 0) + (on and way(p).dawn or 1)); p:SetAttribute("Heat", h.heat)
 	end
 end
+-- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
+local prick: (Player, { Vector3 }, number) -> ()
+local bud = 0
+local function camellia(p: Player, h: any, name: string, pos: Vector3)
+	local s, a = (C.slash :: any)[name], C.arts.tsubaki
+	if not s or Forge.of(p).blade ~= "hyoka" then return end
+	h.hana = h.hana or {}
+	local on = clock() < h.musou
+	if name == "heavy" or on and s.last then
+		local l, ids, at = h.hana, {}, {}
+		if #l == 0 then return end
+		h.hana = {}
+		for i, q in l do ids[i], at[i] = q.id, q.pos end
+		Fx:FireAllClients("scatter", p, ids, true)
+		task.delay(0.12, function() if hunters[p] == h then prick(p, at, a[4]) end end)
+		return
+	end
+	for i = 1, on and way(p).tsubaki or 1 do
+		if #h.hana >= a[1] then return end
+		bud += 1
+		local q = { id = bud, pos = pos + Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-0.7, 1), rng:NextNumber(-1, 1)) * (i == 1 and 0.7 or 1.8) }
+		table.insert(h.hana, q)
+		Fx:FireAllClients("tsubaki", p, q.id, nil, q.pos)
+		task.delay(a[2], function()
+			local j = hunters[p] == h and table.find(h.hana, q)
+			if not j then return end
+			table.remove(h.hana, j)
+			Fx:FireAllClients("scatter", p, { q.id }, false)
+			prick(p, { q.pos }, a[3])
+		end)
+	end
+end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
@@ -478,8 +510,8 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	venom(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "venom", "body", pos, d) end end)
 	weave(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
-	if s then dawn(p, h, name) end
-	if (name == "venom" or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
+	if s then dawn(p, h, name); camellia(p, h, name, pos) end
+	if (name == "venom" or name == "tsubaki" and (amount or 0) > 40 or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
@@ -600,7 +632,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
-	if s and not blocked then dawn(p, h, name) end
+	if s and not blocked then dawn(p, h, name); camellia(p, h, name, pos) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or where_ or "mob", pos, n)
@@ -614,6 +646,20 @@ local function close(m: any, r: BasePart): Vector3
 	return Vector3.new(x, Stage.y(z) + 1.0 * M, z)
 end
 -- 刀の技：辻風は三太刀目のあとに風の刃、約束は溜め切った時に地割れ。前の扇の中の敵へ、まとめて当てる
+-- 砕けた椿の傷。同じ相手の近くの花は、一つの傷にまとめる
+function prick(p: Player, at: { Vector3 }, dmg: number)
+	local ph, far = State:GetAttribute("Phase"), C.arts.tsubaki[5]
+	if ph == "path" then
+		local hit, order = {}, {}
+		for _, q in at do for _, m in Mobs.around(q, far) do if not hit[m] then hit[m] = { 0, q }; table.insert(order, m) end; hit[m][1] += 1 end end
+		for _, m in order do if Mobs.live[m.uid] then strike(p, "tsubaki", m.uid, dmg * hit[m][1], hit[m][2]) end end
+	elseif ph == "fight" then
+		local x, z = where()
+		local n = 0
+		for _, q in at do if (Vector3.new(x - q.X, 0, z - q.Z)).Magnitude < (far + 1) * M then n += 1 end end
+		if n > 0 then bossDamage(p, "tsubaki", "body", at[1], dmg * n) end
+	end
+end
 function sweep(p: Player, name: string, dmg: number, far: number, wide: number)
 	local h, r = hunters[p], rootOf(p)
 	if not h or h.down or not r then return end
