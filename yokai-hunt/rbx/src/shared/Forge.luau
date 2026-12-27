@@ -42,6 +42,7 @@ F.swords = {
 	hyoka = { name = "氷華", from = "骨女", atk = 120, post = 102, gain = 116, speed = 107, len = 0.8, main = "hanagara", line = "散ることを忘れた花が、いちばん冷たい。", trait = "斬った所に氷の椿が咲き、溜め斬りで一度に砕ける", cost = { hanagara = 6, kanzashi = 2, bachi = 3, tama = 16 } },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
 	kyubi = { name = "九つ火", from = "九尾", outfit = "kyubi", atk = 114, post = 100, gain = 115, speed = 108, len = 0.72, main = "ke", line = "九つともれば、千年が来る。", trait = "斬るたび狐火がともり、九つで飛ぶ", cost = {}, how = "九尾の衣に付いてくる" },
+	pc = { name = "電脳帖", from = "開発者", outfit = "kaihatsu", atk = 118, post = 104, gain = 114, speed = 106, len = 3.3, main = "kami", line = "書き換えれば、世のほうが間違う。", trait = "打ち込むたびバグが溜まり、溜め打ちで一度に落ちる", cost = {}, how = "開発者だけが持つ" },
 	hatsuhi = { name = "初日", from = "大獅子", outfit = "shogatsu", atk = 118, post = 104, gain = 112, speed = 106, len = 0.74, main = "karakusa", line = "明けない夜を、獅子が振りはらう。", trait = "斬るたび刃が熱を持ち、溜め斬りで光が走る", cost = {}, how = "正月の討伐でもらえる" },
 } :: { [string]: any }
 F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "hyoka", "kyubi", "hatsuhi" }

@@ -39,7 +39,10 @@ zc, xc, U_ = X[FQ][:, :, 2], np.abs(X[FQ][:, :, 0]), uv0[UV0]; um = U_.mean(1); 
 P.append(corner(isl & ~hid, 'head', (.638, .997, .178, .856), 'head', (1000, 1888)))
 nk = (um[:, 0] < .6) & (um[:, 1] > .86) & (zc.min(1) > 640) & (xc.max(1) < 60) & ((C_[:, 1] < 8) | (C_[:, 2] > 735)); P.append(corner(nk, 'neck', (.24, .53, .02, .24), 'head', (420, 320)))
 for i, (v, q) in enumerate(KH.eyes(X, FQ)): u = (v[:, [0, 2]]-v[:, [0, 2]].min(0))/np.ptp(v[:, [0, 2]], axis=0); P.append(dict(name=f'eye{i}', key=f'eye{i}', V=v, F=np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]], UV=u, src=v, so=np.tile([0, -1., 0], (len(v), 1)), mat='head', w='head', wh=(150, 70), tex='extra'))
-k = np.load(WORK+'/common.npz'); V, F, N = k['skV'], k['skF'], k['skN']; c = V[F]; F = F[(np.abs(c[..., 0]).min(1) > 106) & (c[..., 2].max(1) < 575)]; u, inv = np.unique(F, return_inverse=True); r = k['r_skin']; ha = k['skuv'][u]*T; b0, b1 = ha.min(0)-3, ha.max(0)+3; P.append(dict(name='hand', key='hand', V=V[u], F=inv.reshape(F.shape), UV=(ha-b0)/(b1-b0), src=V[u], N0=N[u], bi=k['bi'][u], mat='hand', w='hand', wh=tuple(((b1-b0)*.9).astype(int)), tex='extra', box=(b0, b1)))
+k = np.load(WORK+'/common.npz'); V, F, N = k['skV'].copy(), k['skF'], k['skN']
+for sg in (1, -1):      # 袖の中の腕は、奥へ行くほど細く。曲げた肘から肌がのぞかない
+    q = V[:, 0]*sg > 106; t = np.clip((V[q, 2]-440)/125, 0, 1); ax = np.c_[sg*(148-13*t), 30+8*t]; V[q, :2] = ax+(V[q, :2]-ax)*(1-.55*np.clip((V[q, 2]-490)/50, 0, 1))[:, None]
+c = V[F]; F = F[(np.abs(c[..., 0]).min(1) > 106) & (c[..., 2].max(1) < 575)]; u, inv = np.unique(F, return_inverse=True); r = k['r_skin']; ha = k['skuv'][u]*T; b0, b1 = ha.min(0)-3, ha.max(0)+3; P.append(dict(name='hand', key='hand', V=V[u], F=inv.reshape(F.shape), UV=(ha-b0)/(b1-b0), src=V[u], N0=N[u], bi=k['bi'][u], mat='hand', w='hand', wh=tuple(((b1-b0)*.9).astype(int)), tex='extra', box=(b0, b1)))
 # 襟の内の胸元は、布より外へ出さない
 for p in P:
     if p['name'] in ('head', 'neck'): V = p['V'].copy(); m = (V[:, 2] < 744) & (V[:, 1] < 30); q = M.nod(V); lim = M.tsurf(np.clip(V[:, 0], -70, 70), np.maximum(V[:, 2], 474))+5; q[m, 1] = np.maximum(q[m, 1], lim[m]); p['V'] = q

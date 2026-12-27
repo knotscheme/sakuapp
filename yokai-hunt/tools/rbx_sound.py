@@ -137,7 +137,7 @@ save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 64
 for k in range(1, 4):
     r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
     save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)
-if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna'}: sys.exit()
+if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna', 'pc'}: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
@@ -202,3 +202,20 @@ if not sys.argv[1:] or {'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna'
 if not sys.argv[1:] or 'yuki' in sys.argv[1:]:
     sys.argv += [f'yuki{i}' for i in (1, 2, 3)] if sys.argv[1:] else []
     for i in (1, 2, 3): s = .34; t = t_(s); g = np.clip(t/.03, 0, 1)*np.exp(-t*(9+i)); save(f'yuki{i}', .8*crunch(s, 260, 900, 5200, .07+.012*i)*g*3+.35*bp(noise(s), 380+60*i, 1500)*g*(.6+.4*np.sin(2*np.pi*(61+9*i)*t))+.3*lp(noise(s), 200)*np.exp(-t*30), .7)
+# 開発者：打鍵（板を叩いて止まる）、音の欠け、機神の起動
+if not sys.argv[1:] or 'pc' in sys.argv[1:]:
+    sys.argv += ['key1', 'key2', 'key3', 'glitch1', 'glitch2', 'glitch3', 'robo'] if sys.argv[1:] else []
+    for i in (1, 2, 3):
+        c = lambda f, d, a: a*bp(noise(.09), f, f*2.6)*np.exp(-t_(.09)*d)
+        save(f'key{i}', room(mix(.5, *[(q, c(1500+260*i+j*140, 95, .75)+.0*q) for j, q in enumerate((0, .055, .10))], (.165, c(900+90*i, 48, 1.5)), (.165, .9*thump(210, 92, .22, 24)), (.215, c(2600, 120, .5))), .35, .10, 5200), .85)
+        # 欠け：同じ短い断片を、音の高さと粗さを変えて繰り返す
+        rg = np.random.default_rng(700+i); x = np.zeros(int(.62*SR)); p = 0
+        while p < len(x)-2000:
+            k = int(rg.choice([.012, .02, .032, .05])*SR); f = rg.choice([70, 140, 220, 440, 880, 1760]); t = np.arange(k)/SR; g = np.sign(np.sin(2*np.pi*f*t))*.5+np.round(rg.normal(0, .5, k)*3)/3*rg.uniform(.1, .7); g = np.repeat(g[::(h := int(rg.choice([2, 6, 14, 26])))], h)[:k]
+            for _ in range(int(rg.integers(1, 5))):
+                n = min(k, len(x)-p); x[p:p+n] += g[:n]*(rg.random() < .84); p += k
+                if p >= len(x): break
+        t = np.arange(len(x))/SR; save(f'glitch{i}', room(mix(.8, (0, lp(x*np.exp(-t*5.2), 7600)), (0, .8*thump(130, 46, .3, 13))), .3, .08, 5000), .8)
+    s = 3.2; t = t_(s); f = pt(t, (0, 34), (.8, 62), (1.6, 110), (2.2, 118), (3.2, 70)); e = pt(t, (0, 0), (.3, .5), (1.5, 1), (2.3, .8), (3.2, 0)); ph = 2*np.pi*np.cumsum(f)/SR
+    x = np.tanh(2.4*(np.sin(ph)+.6*np.sin(2.003*ph)+.4*np.sin(4.01*ph)))*e; w = np.sin(2*np.pi*np.cumsum(pt(t, (0, 260), (1.6, 1450), (3.2, 900)))/SR)*e*.22
+    save('robo', room(mix(3.6, (0, nm(x)*.6+w+.3*nm(bp(noise(s), 300, 2600)*e)), (0, 1.0*thump(150, 38, 1., 5)), (1.55, 1.1*thump(170, 40, 1., 5)), (1.55, .5*steelring(310, 1.2, 5))), 1.8, .34, 3000), .92)

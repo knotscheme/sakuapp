@@ -7,6 +7,7 @@ local M = require(Shared.Config).M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Stage = require(RS:WaitForChild("Shared"):WaitForChild("Stage")) :: any
 local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
+local Glitch = part("Glitch")
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -182,6 +183,16 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.7, 0), 2, 30 - i * 6, 0.8, 1.2 - i * 0.3, i == 1 and q.y.hot or q.y.core) end
 		for i = 1, 12 do task.delay(0.15 + i * 0.05, function() if not q.off then Fx.motes("hana", low + side * math.random(-14, 14) + f * math.random(-4, 14) + Vector3.new(0, 11, 0), -Vector3.yAxis * 0.4, 0.8) end end) end
 		Fx.chill(q.mid, 5); Fx.sound("hana_chiru", nil, 1, 0.6); Fx.sound("kin", nil, 0.7, 0.8); Fx.sound("v_shamisen", nil, 0.9, 0.7)
+	end,
+	pc = function(q, low, f) -- 一刀の跡から世界の絵が裂け、色のずれた柱が立って、欠けになって降る
+		local side = f:Cross(Vector3.yAxis)
+		local top = low + Vector3.new(0, 44, 0) - f * 8
+		for i, c in { Glitch.vivid[1], Color3.new(1, 1, 1), Glitch.vivid[2] } do Fx.streak(top + side * (i - 2) * 1.8, low + f * 16 + side * (i - 2) * 1.8, i == 2 and 5 or 3.4, c, 0.6) end -- 縦に割る光
+		for k = 0, 4 do task.delay(k * 0.07, function() if not q.off then Glitch.bars(q.mid + Vector3.new(0, 4 - k, 0), 46 - k * 5, 24, 12, 0.26); Glitch.bits(q.mid + side * math.random(-9, 9) + Vector3.new(0, k * 2, 0), 3) end end) end
+		around(10, 12, function(d, i) task.delay(0.06 + i * 0.02, function() if not q.off then local c = Glitch.vivid[i % #Glitch.vivid + 1]; Fx.streak(low + d, low + d + Vector3.new(0, 15 + i % 3 * 6, 0), 1.6, c, 0.4); Glitch.bits(low + d + Vector3.new(0, 4, 0), 1, Vector3.yAxis) end end) end)
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.6, 0), 2, 32 - i * 6, 0.7, 1.1 - i * 0.2, Glitch.vivid[i + 1]) end
+		for i = 1, 6 do task.delay(i * 0.05, function() if not q.off then Glitch.word(q.mid + side * math.random(-12, 12) + Vector3.new(0, math.random(-2, 10), 0), 2.6, 0.8) end end) end
+		Glitch.grid(low, 22, 0.8); Fx.sound("glitch", nil, 1, 0.5); Fx.sound("glitch", nil, 0.7, 0.9)
 	end,
 	hatsuhi = function(q, low, f) -- 地平に一筋の光が走り、陽の光が八方へ射す
 		local side = f:Cross(Vector3.yAxis)

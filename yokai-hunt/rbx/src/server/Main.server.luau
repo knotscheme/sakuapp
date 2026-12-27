@@ -421,6 +421,24 @@ local function venom(p: Player, h: any, name: string, who: any, pos: Vector3, ag
 	Fx:FireAllClients("burst", p, nil, nil, pos)
 	task.delay(0.12, function() if hunters[p] == h then again(C.arts.venom[2]) end end)
 end
+-- 開発者：打ち込むたびにバグが溜まり、溜め打ち（無双の間は締めの一打も）で、一度に落ちる
+local function bug(p: Player, h: any, name: string, who: any, pos: Vector3, again: (number) -> ())
+	local s = (C.slash :: any)[name]
+	if Forge.of(p).blade ~= "pc" or not s then return end
+	h.weave = h.weave or {}
+	local on = clock() < h.musou
+	local n = h.weave[who] or 0
+	if name == "heavy" or on and s.last then
+		if n < 1 then return end
+		h.weave[who] = 0
+		Fx:FireAllClients("bugout", p, n, nil, pos)
+		task.delay(0.10, function() if hunters[p] == h then again(C.arts.bug[2] * n) end end)
+		return
+	end
+	n = math.min(C.arts.bug[1], n + (on and way(p).bug or 1))
+	h.weave[who] = n
+	Fx:FireAllClients("bug", p, n, nil, pos)
+end
 -- 機織：太刀ごとに糸が掛かり、溜め斬りが当たると、掛かった数だけ一度に締まる。無双の間は、締めの太刀でも締まる
 local function weave(p: Player, h: any, name: string, who: any, pos: Vector3, again: (number) -> ())
 	local s = (C.slash :: any)[name]
@@ -509,6 +527,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	echo(p, h, name, function(d) if State:GetAttribute("Phase") == "fight" then local bx, bz = where(); bossDamage(p, "rain", "body", Vector3.new(bx, 2 * M, bz), d) end end)
 	venom(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "venom", "body", pos, d) end end)
 	weave(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
+	bug(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
 	if s then dawn(p, h, name); camellia(p, h, name, pos) end
 	if (name == "venom" or name == "tsubaki" and (amount or 0) > 40 or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
@@ -631,6 +650,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
+	if not blocked and not dead then bug(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then dawn(p, h, name); camellia(p, h, name, pos) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end

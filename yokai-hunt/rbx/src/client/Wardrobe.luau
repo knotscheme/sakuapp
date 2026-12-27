@@ -52,6 +52,7 @@ local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: numbe
 end
 local cur: any = nil
 local LIST = table.clone(Outfit.order)
+local function shown(id: string): boolean local o = Outfit.of[id]; return not (o and o.dev) or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end -- 開発者の姿は、開発者にだけ見える
 table.insert(LIST, 1, "")
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
 local wear = button("", UDim2.new(0.5, px(62), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
@@ -68,7 +69,7 @@ rack:GetPropertyChangedSignal("CanvasPosition"):Connect(function() seen = rack.C
 for i, id in LIST do
 	local o = make("TextButton", { Name = "Card", Position = UDim2.fromOffset(0, (i - 1) * px(CH + 8)), Size = UDim2.fromOffset(px(CW), px(CH)), BackgroundColor3 = INK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, rack)
 	local edge = make("UIStroke", { Color = GOLD, Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_mumei" .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
+	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_" .. (id ~= "" and Outfit.of[id].blade or "mumei") .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
 	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(20)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
 	local t = Type.new(band, { ruby = false, size = px(12), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 }):set((Outfit.of[id] or Outfit.plain).name)
 	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(5), 0, px(5)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
@@ -98,6 +99,7 @@ local function face()
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
 	for i, c in cards do
 		local here = c.id == id
+		c.o.Visible = shown(c.id)
 		c.edge.Thickness, c.edge.Transparency = here and 2 or 1, here and 0 or 0.65
 		c.t:color(here and GOLD or PAPER)
 		c.see.ImageColor3 = here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
@@ -113,6 +115,7 @@ local function face()
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string
+	if id ~= "" and Outfit.of[id].blade then return Outfit.of[id].blade end
 	for k, s in Forge.swords do if id ~= "" and s.outfit == id then return k end end
 	local b = (me:GetAttribute("Blade") or "mumei") :: string
 	return Forge.swords[b] and not Forge.swords[b].outfit and b or "mumei" -- ほかの衣に付く刀は、旅の衣には持たせない
@@ -134,7 +137,9 @@ function Wardrobe.pick(id: string)
 end
 function Wardrobe.step(n: number)
 	if not cur then return end
-	Wardrobe.pick(LIST[((table.find(LIST, cur.id) or 1) - 1 + n) % #LIST + 1])
+	local i = table.find(LIST, cur.id) or 1
+	repeat i = (i - 1 + n) % #LIST + 1 until shown(LIST[i])
+	Wardrobe.pick(LIST[i])
 end
 function Wardrobe.draw()
 	if not cur then return end

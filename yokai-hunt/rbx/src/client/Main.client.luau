@@ -569,6 +569,13 @@ local Quest: any = require(script.Parent:WaitForChild("Quest" .. Stage.n) :: Mod
 ---------------------------------------------------------------- サーバーからの知らせ
 local battle = Fx.sound("battle", nil, 0, 1, true)
 local forest = Fx.sound("forest", nil, 0.35, 1, true)
+local function Buzz(k: string, a: any, n: number, d: Vector3) -- 近い敵の体を、割る
+	local G = require(script.Parent:WaitForChild("Glitch")) :: any
+	local p, near_ = phase() == "fight" and oni or nil, 9 * M
+	if phase() ~= "fight" then for _, m in Mobs.list do local v = (m.cf.Position - d) * Vector3.new(1, 0, 1); if m.alive and v.Magnitude < near_ then near_ = v.Magnitude; p = m.p end end end
+	if p then G.body(p, k == "bug" and 0.22 + n * 0.02 or 0.9, k == "bug" and 1 or 2.2) end
+	if k == "bugout" then G.crash(d, n, a == me) end
+end
 FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	if k == "hurt" and a == me then
 		if (me:GetAttribute("HP") or 1) <= 0 or b >= 999 then return end
@@ -591,6 +598,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		local p, f = r.Position, r.CFrame.LookVector
 		if k == "wind" then Swing.wind(p, f, b or 3, a == me) else Swing.crack(p, f, a == me) end
 	elseif k == "pile" then Swing.pile(d, b, Style.nureba)
+	elseif k == "bug" or k == "bugout" then Buzz(k, a, b, d)
 	elseif k == "weave" then Swing.thread(d, b, C.arts.weave[1])
 	elseif k == "tsubaki" then Swing.plant(a.Name .. b, d)
 	elseif k == "scatter" then local l = {}; for _, i in b do table.insert(l, a.Name .. i) end; Swing.scatter(l, c, a == me)
@@ -1001,7 +1009,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 				Fx.motes(W:head() and "ember" or "ash", pos, r.CFrame.LookVector, W:head() and 1.6 or 0.9)
 			end
 		elseif s and st.t >= s.from and st.t <= s.to and phase() == "path" then -- 一振りで、触れた相手をみな斬る
-			local w = a.puppet:at("Weapon")
+			local w = Swing.hilt(a.puppet)
 			for k = 0, 3 do
 				local q = a.prevW and a.prevW:Lerp(w, k / 3) or w
 				for _, t in Mobs.touch(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (edgeOf() + long) * M, 0)) do
@@ -1021,7 +1029,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 			end
 		end
 		if s and not st.hitDone and st.t >= s.from and st.t <= s.to and (phase() == "fight") then
-			local w = a.puppet:at("Weapon")
+			local w = Swing.hilt(a.puppet)
 			for k = 0, 3 do
 				local q = a.prevW and a.prevW:Lerp(w, k / 3) or w
 				local part, pos = touchBoss(q * Vector3.new(0, BLADE0 * M, 0), q * Vector3.new(0, (edgeOf() + long) * M, 0))
@@ -1375,10 +1383,10 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 				end
 			end
 		end
-		local w = a.puppet:at("Weapon")
+		local w = Swing.hilt(a.puppet)
 		local t0, t1 = w * Vector3.new(0, BLADE0 * M, 0), w * Vector3.new(0, (Forge.of(p).len - 0.06) * M, 0)
 		local sp = a.prevW and (t1 - a.prevW * Vector3.new(0, (Forge.of(p).len - 0.06) * M, 0)).Magnitude / M / math.max(dt, 0.004) or 0
-		setTrail(a.trail, t0, t1, sp > 8 and S[a.puppet.name] ~= nil)
+		setTrail(a.trail, t0, t1, sp > 8 and S[a.puppet.name] ~= nil and a.puppet.blade ~= "pc")
 		a.prevW = w
 	end
 	if r then

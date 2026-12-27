@@ -7,7 +7,10 @@ local M = C.M
 local GOLD = Color3.fromRGB(255, 206, 116)
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
+local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
 local Swing = {}
+-- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
+function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
 local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", hatsuhi = "shishi", hyoka = "honeonna" }
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
@@ -29,6 +32,11 @@ function Swing.release(r: any, y: any, name: string, s: any, lv: number, on: boo
 	Fx.sound("stamp", r, (heavy and 0.9 or 0.55) * (y.stamp or 1))
 	Fx.kick(s.last and 1.6 or heavy and 1.2 or 0.5, way * 0.7, way * (heavy and 2.2 or 1.3))
 	local k = (on and 1.25 or 1) * (1 + math.max(0, lv - 1) * 0.28)
+	if y.glitch then
+		Glitch.send(r, C.arts.bug[3] + (heavy and lv * 0.5 or 0), k * ((heavy or s.last) and 1.35 or 0.9))
+		if heavy then Glitch.grid(r.Position - Vector3.new(0, 2.7, 0), 5 + 2 * lv, 0.4); Fx.hit(0.25 + 0.2 * lv) end
+		return
+	end
 	Swing.stroke(r, arc, k, on and 1.2 or 1, on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color, heavy and 0.30 + lv * 0.05 or y.life + 0.05, y)
 	local feet, look = r.Position - Vector3.new(0, 2.6, 0), r.CFrame.LookVector
 	if y.crows and (s.last or lv > 1) then Fx.crows(r.Position + look * 2, on and 6 or 3, look) end
@@ -49,7 +57,7 @@ function Swing.bite(r: any, y: any, name: string, s: any, lv: number, on: boolea
 	local k = big and 1.25 + lv * 0.22 or 0.85
 	local hot = on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color
 	local side = r.CFrame.RightVector * w
-	Fx.impact(pos, side, k, hot)
+	if y.glitch then Glitch.hit(pos, big) else Fx.impact(pos, side, k, hot) end
 	Fx.sound(paper and "cut_paper" or big and "cut_heavy" or "cut", pos, (big and 1 or 0.85) * math.min(1.1, y.cut[1]), (1 - lv * 0.06) * y.cut[2])
 	Fx.motes(y.motes, pos, side, big and 1.6 or 0.9)
 	if y.drain then Fx.drain(pos, tip, big and 7 or 4) end
@@ -58,7 +66,7 @@ function Swing.bite(r: any, y: any, name: string, s: any, lv: number, on: boolea
 	if y.gust and big then Fx.gust(pos, r.CFrame.LookVector, 6 * M, 70) end
 	if paper and big then Fx.sound("cut_heavy", pos, 0.6) end
 	local cut = side * (big and 6 + lv * 1.5 or 4) + Vector3.new(0, name == "heavy" and 0 or 2.6, 0)
-	Fx.streak(pos - cut, pos + cut, big and 0.7 or 0.4, hot, big and 0.2 or 0.13)
+	if not y.glitch then Fx.streak(pos - cut, pos + cut, big and 0.7 or 0.4, hot, big and 0.2 or 0.13) end
 	if lv >= 2 then Fx.sound("slam", pos, 0.35 + 0.2 * lv, 1.35); Fx.leaves(r.Position - Vector3.new(0, 2, 0), r.CFrame.LookVector, 14 * lv) end
 	if lv == 3 then Fx.sound("final", pos, 0.6, 1.1); flash(Color3.fromRGB(255, 226, 196), 0.55); Fx.rocks(pos - Vector3.new(0, 2, 0), 5, 0.6) end
 	Fx.hit(big and 1.1 + lv * 0.28 or 0.72)
@@ -274,6 +282,11 @@ function Swing.ougi(q: any, r: any, dt: number)
 		Fx.zoom = -2 - n * 0.4 -- 斬るたびに、少しずつ開いていく
 		q.hurt(n, k)
 	end
+	if o.type and q.i >= #at - 1 and q.t > at[#at - 1] + 0.1 and not q.called then -- 打ち終えて、巨きな機神を呼ぶ
+		q.called = true
+		Fx.sound("robo", nil, 1); Fx.shake = math.max(Fx.shake, 0.7)
+		for k = 0, 9 do task.delay(k * 0.06, function() if not q.off then Glitch.bits(low - r.CFrame.LookVector * 14 + Vector3.new(math.random(-9, 9), k * 2.4, math.random(-9, 9)), 1.8, Vector3.yAxis) end end) end
+	end
 	local n = q.i + 1
 	if n == #at then
 		local left = at[n] - q.t
@@ -285,7 +298,11 @@ function Swing.ougi(q: any, r: any, dt: number)
 	if n < #at and q.t >= at[n] - lead then
 		q.i = n
 		local cf = CFrame.lookAt(mid, mid + r.CFrame.LookVector)
-		if o.rain then -- 骨時雨：上段に構えたまま。骨の太刀が、空から降る
+		if o.type then -- 開発者：離れて立ち、打ち込む。相手の足元に格子が走り、体が少しずつ壊れていく
+			if n == 1 then stand(q.yaw, o.near); p:play(o.clips[1][1], { fade = 0.12 }); Glitch.grid(low, 13, at[#at] - q.t) end
+			Fx.sound(y.swing[1], r, 0.8, 0.9 + n * 0.05); Glitch.word(r.Position + r.CFrame.RightVector * math.random(-30, 30) / 10 + Vector3.new(0, 1.5 + n * 0.3, 0), 1.1, 0.7)
+			task.delay(lead, function() if not q.off then Glitch.hit(mid + Vector3.new(0, n % 4 * 1.6 - 2, 0), n % 3 == 0) end; hurt(n, 1) end)
+		elseif o.rain then -- 骨時雨：上段に構えたまま。骨の太刀が、空から降る
 			if n == 1 then stand(q.yaw, o.near); p:play(o.clips[1][1], { fade = 0.12 }); Fx.sound("kin", r, 0.8, 0.7) end
 			local d = Vector3.new(math.random(-20, 20) / 10, 0, math.random(-20, 20) / 10) * M * 0.8
 			task.delay(0.02, function() Fx.streak(mid + d + Vector3.new(math.random(-4, 4), 34, math.random(-4, 4)), mid + d - Vector3.new(0, 4, 0), 1.3, n % 2 == 0 and y.hot or y.core, 0.26); Fx.dust(low + d, 0.5) end)

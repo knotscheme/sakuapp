@@ -10,6 +10,12 @@ local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = require(script.Parent:WaitForChild("Blaze")) :: any
 local Kami = require(script.Parent:WaitForChild("Kami")) :: any
 local M = C.M
+local HERE = Shared.Motion:WaitForChild("hero")
+-- 人物ごとの動き。同じ名の「人物_動き」があれば、そちらを使う（開発者はパソコンを抱えて走る）
+local function own(self: any, name: string): string
+	local n = self.role and self.role .. "_" .. name
+	return n and HERE:FindFirstChild(n) and n or name
+end
 local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
 Puppet.__index = Puppet
@@ -42,6 +48,7 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 		self.X[i], self.snap[i] = CFrame.identity, CFrame.identity
 	end
 	for _, k in { "L", "R" } do rest["Sh" .. k] = rest["UpperArm" .. k] end -- 肩の間の骨。肩掛けがここから垂れる
+	if wear and Outfit.of[skin].dev then self.role = skin end
 	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m); self.aura = Aura.new(self, skin) end
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
@@ -104,7 +111,7 @@ function Puppet.play(self: any, name: string, o: any?)
 		for i = 1, self.count do self.snap[i] = self.X[i] end
 		self.fade, self.fadeT = o.fade or 0.14, 0
 	end
-	self.name, self.clip, self.time, self.speed = name, clipOf(self.who, name), o.from or 0, o.speed or 1
+	self.name, self.clip, self.time, self.speed = name, clipOf(self.who, own(self, name)), o.from or 0, o.speed or 1
 end
 
 -- 二つの姿勢を混ぜる。関節の位置ではなく曲がりを混ぜるので、途中でも骨の長さが変わらず、手は柄を離れない
@@ -167,7 +174,8 @@ local function between(self: any)
 			for i = 1, 3 do
 				n += 1
 				local q = Hands["relax" .. k][n]
-				q = k == "L" and q:Lerp(Hands.supL[n], two):Lerp(Hands.sayaL[n], lw) or q:Lerp(Hands.mainR[n], hold)
+				if self.blade == "pc" and self.role then q = k == "L" and Hands.plateL[n]:Lerp(Hands.hookL[n], lw) or q:Lerp(Hands.typeR[n], hold) -- 下から支える・抱える・打つ
+				else q = k == "L" and q:Lerp(Hands.supL[n], two):Lerp(Hands.sayaL[n], lw) or q:Lerp(Hands.mainR[n], hold) end
 				at = at * (q.Rotation + q.Position * m)
 				Y[d .. i .. k] = at
 			end
@@ -185,7 +193,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	local X = self.X
 	sample(self, c, f, X, "main")
 	if legs and legs.w > 0.01 then
-		local g = clipOf(self.who, legs.name)
+		local g = clipOf(self.who, own(self, legs.name))
 		self.gait = self.gait or {}
 		sample(self, g, legs.time * 30, self.gait, "legs")
 		local get = function(i: number): CFrame return self.gait[i] end
@@ -232,12 +240,19 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
+	local gl = self.glitch
+	if gl then -- バグ：高さごとに、横へずれる。一秒に二十回だけ、かくかくと
+		gl.left -= dt; gl.at -= dt
+		if gl.at <= 0 then gl.at = 0.05; for i = 1, 7 do gl.off[i] = math.random() < 0.45 and Vector3.new(math.random(-10, 10), 0, math.random(-10, 10)) * 0.022 * self.m * gl.k or Vector3.zero end end
+		if gl.left <= 0 then self.glitch = nil; gl = nil end
+	end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
 		local rested = up * it.cf
 		local at = it.i and X[it.i] or self.extra and self.extra[it.bone.Name]
 		if at then
 			local w = at * it.rot
+			if gl then w += gl.off[math.floor(w.Y / (0.24 * self.m)) % 7 + 1] or Vector3.zero end
 			it.bone.Transform = rested:ToObjectSpace(w)
 			it.now = w
 		else
@@ -254,6 +269,7 @@ function Puppet.wield(self: any, id: string)
 	if self.blade == id then return end
 	for _, q in self.arms or {} do q[1]:Destroy() end
 	self.blade, self.arms = id, nil
+	self.up[self.index.Saya or 0] = self.index[id == "pc" and "HandL" or "Hips"] -- パソコンは、左の手に付いて動く
 	if self.blaze then self.blaze:destroy(); self.blaze = nil end
 	if self.kami then self.kami:destroy(); self.kami = nil end
 	if id == "kyubi" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) end

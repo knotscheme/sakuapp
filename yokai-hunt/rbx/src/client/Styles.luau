@@ -100,7 +100,14 @@ St.hatsuhi = {
 	swing = { "swing_hatsuhi", 0.9, 1.0 }, cut = { 1.0, 0.98 },
 	ougi = { rise = 1.45, turn = 2.2, near = 2.4, clips = { { "hatsuhi_1", 0.34 }, { "hatsuhi_2", 0.37 }, { "hatsuhi_3", 0.49 } }, speed = 2.4, last = { "hatsuhi_4", 0.57, 0.85, 2.6 } },
 }
+-- 画面から、壊れた絵が前へ走る。太刀の弧は出さない（Glitch）
+St.pc = {
+	guard = "pc_guard", color = rgb(0, 236, 255), ink = rgb(12, 10, 30), core = rgb(240, 255, 255), hot = rgb(255, 24, 170), deep = rgb(60, 40, 220), life = 0.18, glitch = true,
+	arc = { pc_1 = { 0, 5, 1, true, 0.33 }, pc_2 = { 0, 5, 1, false, 0.36 }, pc_3 = { 0, 6, 1, true, 0.50 } }, heavy = { 0, 8, 1.4, false, 0.97 },
+	swing = { "swing_pc", 0.9, 1.0 }, cut = { 0.7, 1.2 },
+	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
+}
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, hatsuhi = 12 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

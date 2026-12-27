@@ -27,10 +27,11 @@ pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magag
 function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
+	if b and o and o.dev then return b.admin == true end
 	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
-local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or Save.own(p, s.outfit)) end
+local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or not (Outfit.of :: any)[s.outfit].dev and Save.own(p, s.outfit)) end -- 開発者の道具は、その姿の時だけ
 local function passes(p: Player): { [string]: boolean }
 	local t = {}
 	for id, o in Outfit.of do
@@ -53,18 +54,20 @@ local function show(p: Player)
 	for k, v in d.gear do if may(p, k) then gear[k] = v end end
 	for _, k in Forge.swordOrder do if Forge.swords[k].outfit and may(p, k) then gear[k] = gear[k] or 0 end end
 	local blade = d.use.blade and gear[d.use.blade] and d.use.blade or "mumei"
+	local skin = d.use.skin and Outfit.of[d.use.skin] and Save.own(p, d.use.skin) and d.use.skin or ""
+	if skin ~= "" and Outfit.of[skin].blade then blade = Outfit.of[skin].blade end -- 開発者は、いつもパソコン
 	p:SetAttribute("Seen", table.concat(l, ","))
 	p:SetAttribute("Kills", Http:JSONEncode(d.kills))
 	p:SetAttribute("Mat", Http:JSONEncode(d.mat))
 	p:SetAttribute("Gear", Http:JSONEncode(gear))
 	p:SetAttribute("Charms", table.concat(c, ","))
-	p:SetAttribute("BladeLv", gear[blade])
+	p:SetAttribute("BladeLv", gear[blade] or 0)
 	p:SetAttribute("Charm", d.use.charm and d.charm[d.use.charm] and d.use.charm or "")
 	p:SetAttribute("Blade", blade)
 	local o = {}
 	for _, k in Outfit.order do if Save.own(p, k) then table.insert(o, k) end end
 	p:SetAttribute("Skins", table.concat(o, ","))
-	p:SetAttribute("Skin", d.use.skin and table.find(o, d.use.skin) and d.use.skin or "")
+	p:SetAttribute("Skin", skin)
 	local w = {}
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
