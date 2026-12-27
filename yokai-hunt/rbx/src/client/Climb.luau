@@ -155,7 +155,7 @@ function Climb.step(self: any, r: BasePart, h: Humanoid, dt: number, before: Vec
 			h:ChangeState(Enum.HumanoidStateType.Freefall)
 			local v = r.AssemblyLinearVelocity
 			r.AssemblyLinearVelocity = Vector3.new(v.X, J.up, v.Z)
-			Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), 0.3)
+			Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), 0.7)
 		elseif a.land then
 			a.land += dt
 			if a.land > 0.4 or a.land > 0.13 and h.MoveDirection.Magnitude > 0.1 then self.air = nil end
@@ -163,8 +163,8 @@ function Climb.step(self: any, r: BasePart, h: Humanoid, dt: number, before: Vec
 			if not a.drop then r.AssemblyLinearVelocity += UP * J.pull * dt end
 			if a.t > 0.3 and (h.FloorMaterial ~= Enum.Material.Air and r.AssemblyLinearVelocity.Y < 4 or a.t > 4) then
 				a.land = 0
-				Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), a.drop and 1.0 or 0.4)
-				Fx.sound("rustle", r, 0.5)
+				Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), a.drop and 1.2 or 0.8)
+				Fx.sound("rustle", r, 0.6); Fx.sound(Fx.floor(r.Position), r, 0.7, 0.85)
 				if a.drop then Fx.sound(Fx.floor(r.Position), r, 0.9, 0.8); Fx.hit(0.35) end
 			end
 		end

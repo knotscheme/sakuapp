@@ -548,7 +548,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
 			local held
 			if p == me then _, held = W:pose(a.p, false) else _, held = Climb.other(a, a.p, q, p:GetAttribute("Perch"), false, dt) end
-			if held then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
+			if held then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = sp / 4.98 }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
 			a.p:update(dt, g)
 			for n, f in a.foot do

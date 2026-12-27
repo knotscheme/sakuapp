@@ -837,11 +837,11 @@ local function locomote(a: Actor, r: BasePart, dt: number, drawn: boolean, free:
 			if back then y = Rules.wrap(y + math.pi) end
 			a.legYaw += Rules.wrap(math.clamp(y, -1.2, 1.2) - a.legYaw) * math.min(1, dt * 12)
 			a.legN = (sp > 2.6 or a.legN == "run" and sp > 2.2) and "run" or "walk" -- 速い時は走る足に替える
-			a.legT = (a.legT + dt * sp / (a.legN == "run" and 4.79 or 1.28) * (back and -1 or 1)) % ((a.legN == "run" and 19 or 31) / 30)
+			a.legT = (a.legT + dt * sp / (a.legN == "run" and 4.98 or 1.28) * (back and -1 or 1)) % ((a.legN == "run" and 18 or 31) / 30)
 		end
 	else
 		a.legW = 0
-		if sp > 3.7 then p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 1.9 then p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
+		if sp > 3.7 then p:play("run", { fade = 0.2, speed = sp / 4.98 }) elseif sp > 1.9 then p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
 	end
 	return a.legW > 0.01 and { name = a.legN or "walk", time = a.legT, yaw = a.legYaw, w = a.legW } or nil
 end
