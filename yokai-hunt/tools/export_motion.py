@@ -11,7 +11,9 @@ REACH = dict(hero=(110, 352), oni=(150, 612)); FAST = dict(hero=11., oni=11.)   
 TWO = ('slash', 'heavy')
 
 
-def weapon(R, p): d, e = R.d, R.f; return R.G, np.stack([e, np.cross(d, e), d], 1)
+def weapon(R, p):
+    if 'pc' in p: return p['pc']
+    d, e = R.d, R.f; return R.G, np.stack([e, np.cross(d, e), d], 1)
 
 
 GRIPS = .1      # 1 の度合いを何 m のずれで表すか
@@ -35,7 +37,7 @@ def run(who):
         for i, q in enumerate(S):
             D, P_ = R.solve(q); w = [weapon(R, q)]+([R.saya(q)] if who == 'hero' else []); o = A([*r[i], 0])
             P = [P_[b] for b in R.names]+[a for a, _ in w]; M_ = [D[b] for b in R.names]+[b for _, b in w]
-            if who == 'hero' and (n[-1].isdigit() or n == 'heavy'): wp.append((R.G+A([*(r[i]-r0), 0])*0, R.d.copy(), R.f.copy()))
+            if who == 'hero' and 'pc' not in q and (n[-1].isdigit() or n == 'heavy'): wp.append((R.G+A([*(r[i]-r0), 0])*0, R.d.copy(), R.f.copy()))
             if who == 'hero':      # 指の形の素（鞘を握る・柄に添える・柄を握る度合い）を、使わない骨の位置に入れて運ぶ
                 P[R.names.index('Fingers2L')] = P_['FingersL']+D['FingersL'] @ (A([grab(q), q.get('two', 0), q.get('hold', 1.)], float)*GRIPS/H)
             Ps.append((A(P)-o) @ C.T*H); Qs.append(Ro.from_matrix(C @ A(M_) @ C.T).as_quat()); tip.append([(R.G+R.d*k-o)@C.T*H+C@A([*(r[i]-r0), 0])*H for k in REACH[who]])

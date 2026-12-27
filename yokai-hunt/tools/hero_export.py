@@ -26,12 +26,12 @@ for n in new: p = A(sk.rest(n))*H; b = eb.new(n); b.head = p; b.tail = p+[0, 0, 
 for n in new: eb[n].parent = eb[PAR[n]]
 bpy.ops.object.mode_set(mode='OBJECT'); mats = {}
 def part(nm, ids):
-    m = np.isin(k['fpart'], ids); f = F[m]; u, iv = np.unique(f, return_inverse=True); f = iv.reshape(-1, 3); assert len(f) < 19900, (nm, len(f)); me = bpy.data.meshes.new(nm); me.from_pydata((V[u]*H).tolist(), [], f.tolist()); ul = me.uv_layers.new(); li = f.ravel(); U = uv[u][li].copy(); U[:, 1] = 1-U[:, 1]; ul.data.foreach_set('uv', U.astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True]*len(f)); me.normals_split_custom_set_from_vertices(N[u].tolist())
+    m = np.isin(k['fpart'], ids); f = F[m]; u, iv = np.unique(f, return_inverse=True); f = iv.reshape(-1, 3).copy(); _, i1 = np.unique(np.sort(f, 1), axis=0, return_index=True); d_ = np.setdiff1d(np.arange(len(f)), i1); q_ = f[d_].ravel(); f[d_] = np.arange(len(q_)).reshape(-1, 3)+len(u); u = np.r_[u, u[q_]]; assert len(f) < 19900, (nm, len(f)); me = bpy.data.meshes.new(nm); me.from_pydata((V[u]*H).tolist(), [], f.tolist()); ul = me.uv_layers.new(); li = f.ravel(); U = uv[u][li].copy(); U[:, 1] = 1-U[:, 1]; ul.data.foreach_set('uv', U.astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True]*len(f)); me.normals_split_custom_set_from_vertices(N[u].tolist())
     o = bpy.data.objects.new(nm, me); bpy.context.collection.objects.link(o); w = W[u]
     for i in np.flatnonzero(w.sum(0) > 0):
         g = o.vertex_groups.new(name=names[i]); q = np.flatnonzero(w[:, i] > 0)
         for v in np.unique(np.round(w[q, i], 3)): g.add(q[np.round(w[q, i], 3) == v].tolist(), float(v), 'REPLACE')
-    o.parent = arm; md = o.modifiers.new('a', 'ARMATURE'); md.object = arm; t = 'extra' if nm.startswith('M_Extra') else 'body'; mt = mats.setdefault(t, bpy.data.materials.new(t)); me.materials.append(mt); return o
+    o.parent = arm; md = o.modifiers.new('a', 'ARMATURE'); md.object = arm; t = 'extra' if nm.startswith('M_Extra') else 'hair' if nm.startswith('M_Hair') else 'body'; mt = mats.setdefault(t, bpy.data.materials.new(t)); me.materials.append(mt); return o
 def split(nm, ids, cap=19000):
     """描く部品の数を増やしすぎないよう、上限まで詰める"""
     o, cur, c = [], [], 0
@@ -40,7 +40,10 @@ def split(nm, ids, cap=19000):
         if c+n > cap: o.append(cur); cur, c = [], 0
         cur.append(i); c += n
     o.append(cur); return [part(f'{nm}{j+1}', q) for j, q in enumerate(o)]
-obs = split('M_Body', [i for i, t in enumerate(tex) if t == 'body'])+split('M_Extra', [i for i, t in enumerate(tex) if t == 'extra'])
+obs = split('M_Body', [i for i, t in enumerate(tex) if t == 'body'])+split('M_Extra', [i for i, t in enumerate(tex) if t == 'extra'])+(split('M_Hair', [i for i, t in enumerate(tex) if t == 'hair']) if 'hair' in tex else [])
+if src == 'kaihatsu':      # 開発者は刀を持たない
+    for o in ws: bpy.data.objects.remove(o)
+    ws = []
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+ws+[arm]]
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', use_selection=True, export_skins=True, export_animations=False); print(name, [(o.name, len(o.data.polygons)) for o in obs+ws], '計', sum(len(o.data.polygons) for o in obs))
 for t, s in (('body', ''), ('extra', '_extra')):
@@ -59,6 +62,9 @@ for t, s in (('body', ''), ('extra', '_extra')):
                 for c, q in (((34, 38, 126), ('m_aka',)), ((44, 98, 136), ('m_kin',)), ((38, 40, 44), ('m_mimi',))):
                     P = uv[F[np.isin(mt, q)]].reshape(-1, 2)*[w, h]; x0, y0 = np.maximum(P.min(0).astype(int)-6, 0); x1, y1 = P.max(0).astype(int)+6; r = im[y0:y1, x0:x1]; r[g[y0:y1, x0:x1] == 0] = c
         cv2.imwrite(f'{OUT}/{name}{s}_{a}.{e}', im, [1, 95] if e == 'jpg' else [])
+if 'hair' in tex:
+    import shutil
+    for a in ('color', 'normal', 'rough'): shutil.copy(f'{ROOT}/art/tex/{src}_hair_{a}.png', f'{OUT}/{name}_hair_{a}.png')
 if name == 'hero':
     C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)
     for g in ('relax', 'sup', 'saya', 'main'):

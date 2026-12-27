@@ -72,6 +72,7 @@ class Rig:
 
     def saya(s, p):
         """鞘の口の位置と、向き（列：刃の側, 横, 鞘尻の向き）"""
+        if 'lid' in p: return p['lid']
         r = np.clip(p.get('rdy', 0), 0, 1); u = np.clip(p.get('u', 0), 0, 1)*r; k = [A([*SAYA[n][0], *nz(A(SAYA[n][1], float)), SAYA[n][2]], float) for n in ('rest', 'ready', 'out')]; v = k[0]*(1-r)+k[1]*(r-u)+k[2]*u; d = nz(v[3:6]); e = nz(Z3-d*d[2]); o = np.cross(e, d); o = o if o[0] > 0 else -o; a = np.radians(v[6]); e = e*np.cos(a)+o*np.sin(a)
         R = p['Rh']; F = R @ np.stack([e, np.cross(d, e), d], 1)
         if 'sw' in p: F = turnto(F[:, 2], nz(F[:, 2]+p['sw']*(1-r)*(1-.8*np.clip(p.get('lw', 0), 0, 1)))) @ F      # 歩みに遅れて、鞘尻が揺れる
@@ -105,7 +106,9 @@ class Rig:
         for k in (mk, 'R' if mk == 'L' else 'L'):
             sg = 1 if k == 'L' else -1; U, Fo, H = 'UpperArm'+k, 'Forearm'+k, 'Hand'+k; main = k == mk; gt, dt, w = s.tgt(p, k); g, d_, w = (G, d, w) if main else (gt, dt, w) if p.get('lw', 0) > 0 else (G-d*s.gap, d, w)
             l1, l2 = s.len[U]; e0 = P[U]+nz(p['u'+k])*l1; free = e0+nz(p['a'+k])*l2; pole = e0-(P[U]+free)/2; pole = pole+D['Chest'] @ A([sg*.1, .25, -.2])*20
-            if w > 0:
+            if 'ov'+k in p:      # 手首の場所・手の向き・肘の向きを、じかに決める（パソコンを抱える、打つ）
+                W0, Dh, el, m = p['ov'+k]; w = 1.; E, W1 = ik(P[U], A(W0, float)*m+free*(1-m), l1, l2, A(el, float)*m+nz(pole)*(1-m))
+            elif w > 0:
                 if 'hv'+k in p: f = nz(p['hv'+k]-d_*(p['hv'+k]@d_)); el = p['el'+k]
                 else: f, el, s.viol = s.search(k, P[U], g, d_, D['Chest'], P['Chest'], s.mem.get(k))
                 s.mem[k] = (f, el); Rw = s.hand(k, d_, f); W0 = g+Rw @ s.wl; E, W1 = ik(P[U], W0*w+free*(1-w), l1, l2, el*w+nz(pole)*(1-w)); Dh = Rw @ s.M[k].T
@@ -114,6 +117,7 @@ class Rig:
                     if w > .99 and p.get('pin', 0) < .999: G = W1-Rw @ s.wl
             else: E, W1 = ik(P[U], free, l1, l2, pole)
             P[Fo], P[H] = E, W1; s.limb(D, P, U, Fo, H, E, W1, pole, D['Chest']); Df = D[Fo] @ eul((0, 0, sg*-14))
+            if 'ov'+k in p: Dh = Df @ rod(p['ov'+k][3], Df.T @ Dh)
             D[H] = Dh if w > .99 else Df if w < .01 else Df @ rod(w, Df.T @ Dh)
             ax = nz(W1-E); tw = twist(D[H] @ D[Fo].T, ax); 
             for T, a in (('FTwA', 1/3), ('FTwB', 2/3), ('FTwist', 1.)): P[T+k] = at(T+k); D[T+k] = axis(ax, tw*a) @ D[Fo]
