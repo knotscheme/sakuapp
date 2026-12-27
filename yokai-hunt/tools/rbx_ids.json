@@ -1200,32 +1200,32 @@
 "id": 88690988818652
 },
 "shogatsu.glb": {
-"h": "4448ac14ebddfa92",
-"id": 123328273266866
+"h": "2f55afab4bf4fff5",
+"id": 99044340223924
 },
 "shogatsu_color.jpg": {
-"h": "abba7ec1e4cb859e",
-"id": 129010256681399
+"h": "8093b585b3687962",
+"id": 114720744080100
 },
 "shogatsu_extra_color.jpg": {
-"h": "9b3da8494eb925f3",
-"id": 123127389674689
+"h": "17bcd8dc8deb548a",
+"id": 119810617666050
 },
 "shogatsu_extra_normal.png": {
-"h": "59bcaec337c1b5fe",
-"id": 73932020058955
+"h": "a4162b0713ab420b",
+"id": 107687037487793
 },
 "shogatsu_extra_rough.png": {
 "h": "e787b8fca375b987",
 "id": 96596642888090
 },
 "shogatsu_normal.png": {
-"h": "0c110d5f35ec7a6d",
-"id": 128304278269509
+"h": "60e2457e16a77a12",
+"id": 132814621517326
 },
 "shogatsu_rough.png": {
-"h": "d38aea4750a7cef9",
-"id": 95491288859141
+"h": "a9012c86d8c0505c",
+"id": 95078454324424
 },
 "shoji_color.jpg": {
 "h": "928c652fcee41872",
@@ -2628,8 +2628,8 @@
 "id": 82870094512204
 },
 "ui/hero_hataori_shogatsu.png": {
-"h": "36fe090053fe42f3",
-"id": 90680713809445
+"h": "ba8c9fd6ad4061ee",
+"id": 107471224318507
 },
 "ui/hero_hatsuhi.png": {
 "h": "f7e5c9e12a29d8f3",
@@ -2640,8 +2640,8 @@
 "id": 125270100677240
 },
 "ui/hero_hatsuhi_shogatsu.png": {
-"h": "4f0555373f2e6675",
-"id": 119487199338227
+"h": "095d349a56af04f4",
+"id": 83609650714451
 },
 "ui/hero_honeshigure.png": {
 "h": "a6080a8d0cb2cc65",
@@ -2652,8 +2652,8 @@
 "id": 138143110768711
 },
 "ui/hero_honeshigure_shogatsu.png": {
-"h": "17bcb6f7beb7c54f",
-"id": 101325172268716
+"h": "80b9d675efbdab12",
+"id": 133595570559189
 },
 "ui/hero_kyubi.png": {
 "h": "4d7a75509c60d83e",
@@ -2664,8 +2664,8 @@
 "id": 94764053216830
 },
 "ui/hero_kyubi_shogatsu.png": {
-"h": "b9748ac7f3f6cc01",
-"id": 128424948444757
+"h": "a4c566368dee618c",
+"id": 119098137627346
 },
 "ui/hero_mizukagami.png": {
 "h": "8c8e083faba0a3dc",
@@ -2676,8 +2676,8 @@
 "id": 127503542213097
 },
 "ui/hero_mizukagami_shogatsu.png": {
-"h": "d644c06d35481da0",
-"id": 133266092145271
+"h": "fcb291a0305558d7",
+"id": 107055361510722
 },
 "ui/hero_mumei.png": {
 "h": "84f650bef81f2f98",
@@ -2688,8 +2688,8 @@
 "id": 106099246953588
 },
 "ui/hero_mumei_shogatsu.png": {
-"h": "35ccd52066e76287",
-"id": 110310252665001
+"h": "43a3594c13620b3a",
+"id": 75470031242141
 },
 "ui/hero_nureba.png": {
 "h": "3ab67ed8f9b10c29",
@@ -2700,8 +2700,8 @@
 "id": 113457881970201
 },
 "ui/hero_nureba_shogatsu.png": {
-"h": "7c3637846b02e60e",
-"id": 101835829271456
+"h": "782f9a192399f761",
+"id": 120018665694857
 },
 "ui/hero_shiranagashi.png": {
 "h": "8b56c1e3d88e6153",
@@ -2712,8 +2712,8 @@
 "id": 99816573187226
 },
 "ui/hero_shiranagashi_shogatsu.png": {
-"h": "7c0c1d643d6288bc",
-"id": 107518038897191
+"h": "34689f0af7c35562",
+"id": 107486325995663
 },
 "ui/hero_tsujikaze.png": {
 "h": "409bee8e68a477db",
@@ -2724,8 +2724,8 @@
 "id": 82494260815214
 },
 "ui/hero_tsujikaze_shogatsu.png": {
-"h": "f34bab03c82575f0",
-"id": 73326166545525
+"h": "2936204893e69e6b",
+"id": 107283154811175
 },
 "ui/hero_uemura.png": {
 "h": "ba52788a7c697373",
@@ -2736,8 +2736,8 @@
 "id": 122302099658107
 },
 "ui/hero_uemura_shogatsu.png": {
-"h": "0b0f811800cb33df",
-"id": 136957750436043
+"h": "549eb4b5681cd52e",
+"id": 122960192827179
 },
 "ui/hero_yakusoku.png": {
 "h": "284bdaa0da215fbc",
@@ -2748,8 +2748,8 @@
 "id": 111479538521043
 },
 "ui/hero_yakusoku_shogatsu.png": {
-"h": "beef47f6e9855eda",
-"id": 99970567346259
+"h": "c28be25f3090591a",
+"id": 79710392786608
 },
 "ui/hero_yamaoroshi.png": {
 "h": "41b0b200a214c49d",
@@ -2760,8 +2760,8 @@
 "id": 89877536431753
 },
 "ui/hero_yamaoroshi_shogatsu.png": {
-"h": "0999909487acdd80",
-"id": 138749803441388
+"h": "fb5645411abcc8e8",
+"id": 92601538666096
 },
 "ui/hero_yonaki.png": {
 "h": "6d94890d6b7d4279",
@@ -2772,8 +2772,8 @@
 "id": 71281582375658
 },
 "ui/hero_yonaki_shogatsu.png": {
-"h": "85b7dd356992edfb",
-"id": 121771325158371
+"h": "8c8407d73ef6f3fd",
+"id": 133021192410374
 },
 "ui/items.png": {
 "h": "b279f8d79a8ab14c",

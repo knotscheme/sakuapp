@@ -41,6 +41,7 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 		rest[n] = Vector3.new(info.rest[i][1], info.rest[i][2], info.rest[i][3]) * self.m
 		self.X[i], self.snap[i] = CFrame.identity, CFrame.identity
 	end
+	for _, k in { "L", "R" } do rest["Sh" .. k] = rest["UpperArm" .. k] end -- 肩の間の骨。肩掛けがここから垂れる
 	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m); self.aura = Aura.new(self, skin) end
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
@@ -229,7 +230,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil) end
 	if self.kami and not away then self.kami:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil, root) end
 	if self.dangle then
-		self.dangle:step(dt, root, function(n: string): CFrame return X[self.index[n]] end, function(n: string, w: CFrame) self.extra[n] = w end)
+		self.dangle:step(dt, root, function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
 	for _, it in self.list do
 		local up = it.parent and self.list[it.parent].now or it.base
