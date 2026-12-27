@@ -215,6 +215,19 @@ function Fx.claw(p: Vector3, lean: Vector3, h: number, k: number, sec: number)
 	Debris:AddItem(o, sec + 0.5)
 	Fx.dust(p, 0.5)
 end
+-- 地から生える肋骨。p: 根元, inward: 先の向く方, h: 高さ(stud), k: 太さの割合。set(倒れる角, せり上がり 0〜1)
+function Fx.rib(p: Vector3, inward: Vector3, h: number, k: number): any
+	local o = bit("Rib") or bit("Claw") or Fx.spot(p)
+	o.Anchored, o.CanCollide, o.CanQuery, o.CastShadow, o.Transparency = true, false, false, false, 0
+	o.Size = Vector3.new(0.137 * k, 1.13, 0.609) * h
+	local base = CFrame.lookAt(p, p + Vector3.new(inward.X, 0, inward.Z))
+	local r: any = { o = o }
+	function r.set(lean: number, up: number) o.CFrame = base * CFrame.new(0, -1.05 * h * (1 - up), 0) * CFrame.Angles(-lean, 0, 0) * CFrame.new(0, 0.437 * h, -0.19 * h) end
+	r.set(0, 0)
+	o.Parent = holder
+	Debris:AddItem(o, 14)
+	return r
+end
 function Fx.ring(p: Vector3, r: number, sec: number)
 	for i = 1, 20 do
 		local a = i / 20 * 6.283

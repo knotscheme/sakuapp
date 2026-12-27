@@ -152,7 +152,7 @@ local function dropActor(p: Player)
 end
 Players.PlayerRemoving:Connect(dropActor)
 
-local st = { mode = "free", name = "", t = 0, buffer = nil :: string?, bufferT = 0, drawn = false, parryT = -9, dodgeT = -9, lastFight = 0, dir = Vector3.zero, hitDone = false, rx = 0, rz = 0, safe = 0, kick = Vector3.zero, heavyHeld = false, lunge = 0 }
+local st = { mode = "free", name = "", t = 0, buffer = nil :: string?, bufferT = 0, drawn = false, parryT = -9, dodgeT = -9, lastFight = 0, dir = Vector3.zero, hitDone = false, rx = 0, rz = 0, safe = 0, kick = Vector3.zero, heavyHeld = false, lunge = 0, tap = nil :: Vector3? }
 local lock = true
 local function root(): (BasePart?, Humanoid?)
 	local c = me.Character
@@ -232,6 +232,7 @@ local function can(name: string): boolean
 	return false
 end
 local aim: () -> () -- いま合図の出ている攻撃を、見切った事にする
+local Dash = require(script.Parent:WaitForChild("Dash"))
 local function try(name: string)
 	local fin = closing()
 	if fin and (name == "attack" or name == "heavy") then
@@ -263,11 +264,14 @@ local function try(name: string)
 	elseif name == "drink" then
 		if st.mode == "free" and not W:busy() and (me:GetAttribute("Drinks") or 0) > 0 and (me:GetAttribute("HP") or 0) < (me:GetAttribute("Top") or 100) then begin("drink") end
 		return
+	elseif name == "dodge" and Dash.out then return -- 息が切れている
 	elseif can(name) then
 		if name == "parry" then st.parryT = os.clock(); aim()
 		elseif name == "dodge" then
+			Dash.spend()
 			st.dodgeT = os.clock()
 			local d = moveDir()
+			if d.Magnitude < 0.1 and st.tap then d = st.tap end
 			local r = root()
 			st.dir = d.Magnitude > 0.1 and d.Unit or (r and -r.CFrame.LookVector or Vector3.zero) -- 倒していなければ後ろへ跳ぶ
 		end
@@ -278,7 +282,6 @@ local function try(name: string)
 end
 
 ---------------------------------------------------------------- 入力
-local Dash = require(script.Parent:WaitForChild("Dash"))
 local function hold(key: string, d: boolean)
 	if d then st.hold, st.hk, st.rel = os.clock(), key, false else st.hold, st.rel = nil, true end
 end
@@ -286,11 +289,20 @@ Hud.press.attack = function(d) hold("attack", d); if d then try("attack") end en
 Hud.press.musou = function(d) if d then try("musou") end end
 Hud.press.heavy = function(d) hold("heavy", d); if d then try(closing() and "heavy" or "charge") end end
 Hud.press.parry = function(d) if d then try("parry") end end
-Hud.press.dodge = function(d) -- 触れた瞬間に避け、押し続ければ、そのまま駆け出す
+Hud.press.dodge = function(d) -- 短く押せば避け、押し続ければ、避けずに駆け出す。立ち止まっている時と、刀を振っている途中は、触れた瞬間に避ける
+	local long = Dash.down ~= nil and os.clock() - Dash.down > C.dash.hold
 	Dash.press(d)
-	if not d then return end
+	if not d then
+		if st.tap and not long then try("dodge") end
+		st.tap = nil
+		return
+	end
 	local r, h = root()
-	if r and h and W.ride and W.ride.on == "leg" then W:off(r, h) else try("dodge") end
+	local v = moveDir()
+	st.tap = nil
+	if r and h and W.ride and W.ride.on == "leg" then W:off(r, h)
+	elseif st.mode == "free" and v.Magnitude > 0.1 then st.tap = v
+	else try("dodge") end
 end
 local function perch(where: string) local q = W.ride; Act:FireServer("perch", where, q and q.mob and q.src.id or 0) end
 Hud.press.jump = function(d)
@@ -638,7 +650,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
 	elseif k == "movie" then -- 初めて出会う妖怪
 		Hud.menu(nil); Tome.shut(); Gear.open(nil)
-		Hud.press.attack(false); Hud.press.heavy(false); Dash.clear() -- 押したままの指を離した事にする
+		Hud.press.attack(false); Hud.press.heavy(false); Dash.clear(); st.tap = nil -- 押したままの指を離した事にする
 		Movie.play(a, CFrame.new(Stage.at(b, c)), function()
 			Act:FireServer("seen")
 			camPos, camLook = nil, nil
@@ -707,7 +719,7 @@ local LESSON = {
 	{ "move", 1, Hud.touch and "左下で歩く。「避」を長く押すと駆ける" or "WASD で歩く。Space を長く押すと駆ける" },
 	{ "last", 1, Hud.touch and "「斬」を続けて押し、最後まで振り切る" or "左クリックを続けて、最後まで振り切る" },
 	{ "heavy", 1, Hud.touch and "「斬」を長押しで溜め、光ったら離す" or "左クリック長押しで溜め、光ったら離す" },
-	{ "dodge", 2, Hud.touch and "歩く方向へ「避」を2回" or "歩きながら Space で避ける（2回）" },
+	{ "dodge", 2, Hud.touch and "歩きながら「避」を短く2回" or "歩きながら Space を短く押して避ける（2回）" },
 	{ "parry", 1, "敵が金色に光ったら「見切」" .. (Hud.touch and "" or "（F）") .. "。まず一度、押してみる" },
 }
 local lesson, lessonN, walked = 1, 0, 0

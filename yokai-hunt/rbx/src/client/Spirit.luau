@@ -8,6 +8,8 @@ local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any -- 轍の車輪と、八握の岩の爪
+local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
+local TREAD: { [string]: any } = { tread = Waza.tread, stab = Waza.stab, march = Abara.march }
 local Spirit = {}
 local TAU = math.pi * 2
 -- at: 打つ動き { 名前, 当たる時刻, 速さ, 前へ出る m, 横へ出る m }。hit: 太刀を出してから当たるまでの秒（サーバーの hand.at と同じ）
@@ -49,6 +51,8 @@ local KIND: { [string]: any } = {
 		home = function(_, _) return Vector3.new(-2.15, 0, 0.35) end, rise = Vector3.new(0, 0, 2.4), at = { { "bite", 0.96, 1.7, 0.9, 0.5 }, { "stomp", 1.14, 1.9, 0.7, 0.4 }, { "stomp", 1.14, 1.9, 1.2, 0.6 } } },
 	yatsuka = { who = "tsuchigumo", n = 1, size = 0.72, idle = "idle", wake = { "erupt", 0.05, 1.2 }, fill = { 70, 42, 14, 0.62 }, smoke = 4, hit = 0.38, tread = "stab", foot = { "walk", "run", 2.2, 7, 5.5, 1.8 }, -- 地から現れ、噛み、脚で地を打つ
 		home = function(_, _) return Vector3.new(-2.25, 0, 0.35) end, rise = Vector3.new(0, -1.2, 0.6), at = { { "bite", 0.75, 1.5, 0.9, 0.5 }, { "quake", 1.14, 1.9, 0.7, 0.4 }, { "quake", 1.14, 1.9, 1.1, 0.6 } } },
+	muen = { who = "gashadokuro", n = 1, size = 1.15, idle = "idle", wake = { "roar", 0.5, 1.25 }, fill = { 24, 96, 98, 0.70 }, smoke = 4, hit = 0.38, tread = "march", foot = { "walk", "walk", 1.8, 5.2, 5, 1.8 }, -- 横に並び、手を叩きつけ、薙ぎ、喰らいつく
+		home = function(_, _) return Vector3.new(-2.35, 0, 0.45) end, rise = Vector3.new(0, -1.6, 0.4), at = { { "sweep", 1.24, 1.9, 0.9, 0.5 }, { "bite", 1.02, 1.8, 0.8, 0.4 }, { "slam", 1.25, 1.9, 1.1, 0.6 } } },
 	pc = { who = "airobo", n = 1, size = 1.25, idle = "idle", wake = { "idle", 0, 1 }, fill = { 0, 220, 255, 0.90 }, smoke = 1.2, alpha = 1, hit = 0.38, one = true, -- 肩ごしに浮き、大太刀で薙ぐ
 		home = function(_, t) return Vector3.new(-1.75, 0.22 + 0.10 * math.sin(t * 1.9), 0.75) end, rise = Vector3.new(0, 3.2, 0.6), at = { { "cut", 0.82, 1.6, 1.0, 0.5 }, { "sweep", 0.88, 1.7, 1.0, 0.5 }, { "slash", 1.76, 2.0, 1.0, 0.4 } } },
 	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
@@ -243,7 +247,7 @@ local function stride(s: any, c: any, goal: Vector3)
 end
 -- 太刀を出した。step: 何太刀目（奥義では何度目か）, last: 締めの太刀, clip/speed: 本人の動き
 function Spirit.strike(key: any, step: number, last: boolean, clip: string?, speed: number?)
-	Toro.strike(key, step, last)
+	Toro.strike(key, step, last); Shoji.strike(key, step, last)
 	local a = live[key]
 	if not a or a.off then return end
 	local d = a.def
@@ -340,8 +344,8 @@ end
 function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame, dt: number, mine: boolean, grip: Vector3?)
 	local a = live[key]
 	if a and a.blade ~= blade then drop(a); live[key] = nil; a = nil end
-	Toro.follow(key, on and blade == "yuibi", cf, dt)
-	if blade == "yuibi" then return end
+	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt)
+	if blade == "yuibi" or blade == "shirasawari" then return end
 	if not a then
 		if not on then return end
 		local d = KIND[blade] or KIND.mumei
@@ -448,7 +452,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 		if d.tread and c and c.go and not c.arc and c.t > c.hit - (d.tread == "tread" and 0.16 or 0.02) then -- 轍：車輪が前へ転がり出る / 八握：岩の爪が前へ走る
 			c.arc = true
 			local to = cf * (Vector3.new(0, 1.1, -2.6) * M);
-			(Waza :: any)[d.tread](Vector3.new(to.X, cf.Y + 0.1, to.Z), to, cf.LookVector, c.wide == true)
+			TREAD[d.tread](Vector3.new(to.X, cf.Y + 0.1, to.Z), to, cf.LookVector, c.wide == true)
 			Fx.sound("swing_heavy", s.spot, 0.7, 0.8)
 			if mine then Fx.hit(c.wide and 1.5 or 1.0) end
 		end
@@ -488,6 +492,7 @@ local GIANT = {
 	hyoka = { "sweep", 1.47, 2.7, "HandR", 0, 180 },
 	wadachi = { "ram", 1.55, 2.4, "Face", 0, 98 }, -- 朧車が、横ざまに轢いて駆け抜ける
 	yatsuka = { "erupt", 0.74, 2.3, "Head", 0, 180 }, -- 地の底から跳ね上がって、のしかかる
+	muen = { "slam", 1.25, 3.1, "HandR", 0, 180 }, -- 見上げるがしゃどくろが、両の手で叩き潰す
 	pc = { "slash", 1.81, 3.7, "Sword", 1.25, 180 }, -- 相手の向こうにそびえ、頭上から一刀
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
@@ -689,7 +694,7 @@ function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string
 	end)
 end
 -- 巨きな姿の間、控えの妖怪は溶けている
-function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
+function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); Shoji.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
 function Spirit.list(key: any): any return live[key] and live[key].list end -- 検査用
-function Spirit.drop(key: any) Toro.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
+function Spirit.drop(key: any) Toro.drop(key); Shoji.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
 return Spirit

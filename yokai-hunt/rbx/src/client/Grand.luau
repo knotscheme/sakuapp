@@ -9,6 +9,7 @@ local Stage = require(RS:WaitForChild("Shared"):WaitForChild("Stage")) :: any
 local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
 local Glitch, Toro = part("Glitch"), part("Toro")
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any
+local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -54,6 +55,8 @@ function Grand.start(q: any)
 		q.big = { stop = function() w.stop(); if g then g.stop() end end, rise = function(low: Vector3, yaw: number, left: number) w.shut(left); if g then g.rise(low, yaw, left) end end }
 		return
 	end
+	if q.blade == "shirasawari" and q.mid then to(0.3, -0.30, 0.24, -0.20, Color3.fromRGB(236, 206, 172), 0.3); q.big = Shoji.room(q.mid); Shoji.hide(q.key, q.w.at[#q.w.at] + 1.2) return end -- 四方の障子が閉まり、手の影が増えていく
+	if q.blade == "muen" then q.ware = {}; to(0.3, -0.40, 0.26, -0.16, Color3.fromRGB(176, 224, 218), 0.3) end -- 青ざめた夜に、肋骨が一組ずつ立つ
 	if q.blade == "yatsuka" then q.ware = {}; to(0.3, -0.35, 0.26, -0.14, Color3.fromRGB(228, 200, 158), 0.25) end -- 土けむりの中で、足元が割れていく
 	if q.blade == "hyoka" then -- 音の無い雪が降り、斬るたびに椿が咲いていく
 		q.hana = {}
@@ -71,7 +74,8 @@ function Grand.scar(q: any, n: number)
 		table.insert(q.hana, Fx.hana(q.mid + cam.RightVector * math.cos(b) * (1.6 + n * 0.28) + cam.UpVector * (math.sin(b) * (1.2 + n * 0.16) + 0.6) - cam.LookVector * 1.2, 2.9 + n % 3 * 0.7, n * 47, 5))
 		Fx.sound("hana_saku", q.mid, 0.9, 0.85 + n * 0.05)
 	end
-	if q.ware then table.insert(q.ware, Waza.split(q.mid, n)) end
+	if q.ware then table.insert(q.ware, (q.blade == "muen" and Abara.pair or Waza.split)(q.mid, n)) end
+	if q.big and q.big.hand then q.big.hand(n) end
 	local dir = cam.RightVector * math.cos(a) + cam.UpVector * math.sin(a)
 	local mid = q.mid + cam.UpVector * math.random(-10, 10) / 10 + cam.RightVector * math.random(-10, 10) / 10
 	local h = Fx.spot(Vector3.zero, 6)
@@ -92,7 +96,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
+		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -220,6 +224,24 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		around(8, 11, function(d, i) task.delay(0.06 + i * 0.02, function() if not q.off then Fx.dust(low + d, 2); Fx.geyser(low + d, 0.7, q.y.hot, q.y.deep) end end) end)
 		Fx.sound("ji_wareru", nil, 1, 0.65); Fx.sound("ji_naru", nil, 0.9, 0.6)
 		Waza.boomWare(low, function() return q.off == true end)
+	end,
+	muen = function(q, low, f) -- 立っていた肋骨が、いちどに閉じて噛み砕き、弔われた火が昇る
+		for _, h in q.ware or {} do if h.shut then h.shut() end end
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.8, 0), 2, 34 - i * 8, 0.85, 1.3 - i * 0.3, i == 1 and q.y.core or q.y.hot) end
+		Fx.geyser(low, 1.9, q.y.core, q.y.hot); Fx.rocks(low, 16, 1.3); Fx.motes("foxfire", q.mid, Vector3.yAxis, 6); Fx.dust(low, 3)
+		around(8, 8, function(d, i) task.delay(0.05 + i * 0.025, function() if not q.off then Fx.geyser(low + d, 0.9, q.y.hot, q.y.deep) end end) end)
+		for i = 0, 3 do Fx.fissure(low, CFrame.Angles(0, i * math.pi / 2 + 0.5, 0):VectorToWorldSpace(f), 4 * 3.2, 46) end
+		Fx.sound("hone_kamu", nil, 1, 0.62); Fx.sound("v_gashadokuro", nil, 0.7, 0.8)
+		Abara.boom(low, function() return q.off == true end)
+	end,
+	shirasawari = function(q, low, f) -- 灯りが戻った時には、間ごと斬れている
+		local side = f:Cross(Vector3.yAxis)
+		Fx.streak(q.mid - side * 46 - Vector3.new(0, 7, 0), q.mid + side * 46 + Vector3.new(0, 7, 0), 2.4, q.y.core, 0.55); Fx.streak(q.mid - side * 46 - Vector3.new(0, 7, 0), q.mid + side * 46 + Vector3.new(0, 7, 0), 5.5, q.y.hot, 0.36)
+		for i = 0, 1 do Fx.hoop(q.mid + Vector3.new(0, i * 1.2 - 0.6, 0), 2, 30 - i * 8, 0.75, 1.2 - i * 0.3, i == 1 and q.y.core or q.y.hot) end
+		for i = 0, 3 do task.delay(i * 0.07, function() if not q.off then Fx.papers(low + Vector3.new(0, 1 + i * 2, 0), 26); Fx.motes("paper", q.mid, Vector3.yAxis, 3) end end) end
+		Fx.motes("ember", q.mid, Vector3.yAxis, 2)
+		Fx.sound("te_tsukamu", nil, 0.9, 0.7)
+		Shoji.away(low, function() return q.off == true end)
 	end,
 	yuibi = function(q, low, f) -- 降りそそいだ灯りが柱になって立ち、輪が広がり、小さな灯りが帰っていく
 		local side = f:Cross(Vector3.yAxis)

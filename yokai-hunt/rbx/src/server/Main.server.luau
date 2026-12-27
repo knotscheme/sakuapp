@@ -494,7 +494,7 @@ end
 -- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
 local prick: (Player, { Vector3 }, number) -> ()
 local bud = 0
-local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware } -- 斬った所に残る物。椿・灯籠・轍・地割れ
+local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware, muen = C.arts.onibi, shirasawari = C.arts.kage } -- 斬った所に残る物。椿・灯籠・轍・地割れ
 local function camellia(p: Player, h: any, name: string, pos: Vector3)
 	local blade = Forge.of(p).blade
 	local s, a = (C.slash :: any)[name], BUD[blade]

@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -141,4 +141,10 @@ def styles(B, g0):
     # 八握：蜘蛛のように低く広く構え、刃を地へ向けて伏せる。左から右から重く斬り、最後は跳んで地へ叩き込む
     g = guard('yatsuka', stance(B, g0, (-40, -108, -150), (.34, -.80, -.50), 1, 58, 1.46, 15, 0, -8), 3.0, 2.0, 1.4)
     chain('yatsuka', g, [(cast(True, .32, .98, KESA2, -26, 1, 12, 1.40, 52, 34, (-8, 24)), .22), (cast(False, .32, .98, RAKE2, -24, 1, 14, 1.40, 58, 34, (20, 2)), .2), (cast(False, .54, 1.46, FALL, 10, 1, 16, 1.46, 66, 60, (-28, 46), kind=1, by=UP), .24)], 1.4)
+    # 無縁：背丈ほどの大太刀を、左の肩の前へ立てて担ぐ。袈裟、体ごと一回転、最後は跳んで叩き潰す
+    g = guard('muen', stance(B, g0, (30, -92, 34), (.34, .16, .93), 1, 34, 1.40, 4, 2, 10), 3.4, 2.1, 1.5)
+    chain('muen', g, [(cast(True, .30, .94, KESA2, -28, 1, 12, 1.42, 40, 40, (-10, 26)), .22), (cast(False, .32, 1.06, [(t*1.4, g_, d) for t, g_, d in SIDE], 22, 1, 9, 1.40, 40, 58, (4, 14), turn=(.03, .60)), .2), (cast(False, .54, 1.46, FALL, 10, 1, 16, 1.46, 56, 64, (-30, 46), kind=1, by=UP), .24)], 1.45)
+    # 白障：障子の前に立つように足をそろえ、切先を静かに落とす。掬い、払い、袈裟、最後は紙を突き破るように深く突く
+    g = guard('shirasawari', stance(B, g0, (-12, -108, -70), (.10, -.72, -.69), 1, 2, 1.0, -1, 0, -6), 4.6, 1.4, .9)
+    chain('shirasawari', g, [(cast(False, .15, .60, RAKE2, -18, 0, 3, 1.12, 12, 28, (8, -4)), .15), (cast(True, .16, .60, SIDE2, -24, 0, 3, 1.12, 10, 28, (-2, 8)), .16), (cast(False, .17, .62, KESA, 22, 1, 4, 1.18, 14, 34, (-6, 12)), .16), (cast(False, .30, 1.10, STAB, 30, 0, 10, 1.44, 48, 66, (-4, 14)), .2)], 1.2)
     return C

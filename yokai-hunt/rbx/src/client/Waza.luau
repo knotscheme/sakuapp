@@ -276,4 +276,5 @@ function Waza.boomWare(low: Vector3, off: () -> boolean) -- 八つの岩の脚�
 		task.delay(0.22 + k * 0.02, function() if not off() then local e = Vector3.new(math.cos(b + 0.39), 0, math.sin(b + 0.39)); Waza.claw(low + e * 1.5 * M, -e * 0.4, 2.6 * M, 1.2, 1.1) end end)
 	end
 end
+Waza.ground = ground
 return Waza

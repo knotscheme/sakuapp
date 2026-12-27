@@ -205,7 +205,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 end
 rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "yuibi", "kyubi", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "yuibi", "kyubi", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -344,7 +344,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.musou = function() -- 切り込み（AT=1）と、続いている間の縁
 			local X, Y = env.require(clientDir.Cut), env.require(clientDir.Styles)
-			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "yuibi", "kyubi", "hatsuhi", "pc" })[tonumber(process.env.N) or 1]
+			local n = ({ "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "yuibi", "kyubi", "hatsuhi", "pc" })[tonumber(process.env.N) or 1]
 			if process.env.AT then X.play("無双", C.musou.of[n].name, Y[n].hot, 9) else for _ = 1, 90 do X.edge(true, Y[n].hot, 0.8, 1 / 30) end end
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end
@@ -907,13 +907,16 @@ while T < start + LIMIT do
 			if hs > T then nextAct = math.max(nextAct, T + 0.2); log.hush = log.hush or {}; log.hush[hs] = true; dir_ = V.zero end
 		end
 		h.MoveDirection = dir_
-		if process.env.DASH then -- 「避」を押したまま歩く：避けてから、そのまま駆け出すか
+		if process.env.DASH then -- 「避」を押したまま歩く：避けずに、そのまま駆け出すか。短く押せば避けて、息が減るか
 			local q = DASH_ or { at = T + 3, fast = 0 }; DASH_ = q
 			if T > q.at then h.MoveDirection = V.new(0, 0, -1) end
 			if T > q.at and not q.on and not env.require(clientDir.Hud).press.dodge then q.at = T + 0.2 end
 			if T > q.at and not q.on and env.require(clientDir.Hud).press.dodge then q.on = true; env.require(clientDir.Hud).press.dodge(true) end
 			if q.on and not q.off then q.fast = math.max(q.fast, h.WalkSpeed); if h.WalkSpeed > 18 and not q.t then q.t = T - q.at end end
-			if q.on and not q.off and T > q.at + 1.5 then q.off = true; env.require(clientDir.Hud).press.dodge(false); print(string.format("避の長押し 速さ %.1fm/s 駆け出すまで %.2f秒", q.fast / 3.2, q.t or -1)) end
+			if q.on and not q.off and T > q.at + 1.5 then q.off = true; local D_ = env.require(clientDir.Dash); q.v = D_.v; env.require(clientDir.Hud).press.dodge(false); print(string.format("避の長押し 速さ %.1fm/s 駆け出すまで %.2f秒 残りの息 %.2f（避けていれば 0.65 より下）", q.fast / 3.2, q.t or -1, q.v)) end
+			if q.off and not q.tap and T > q.at + 8 then q.tap = T; env.require(clientDir.Hud).press.dodge(true) end
+			if q.tap and not q.up and T > q.tap + 0.09 then q.up = true; env.require(clientDir.Hud).press.dodge(false) end
+			if q.up and not q.said and T > q.tap + 0.3 then q.said = true; print(string.format("避を短く 残りの息 %.2f", env.require(clientDir.Dash).v)) end
 		end
 		if h.PlatformStand then h.FloorMaterial = Enum.Material.Air -- 登っている・背の上
 		else

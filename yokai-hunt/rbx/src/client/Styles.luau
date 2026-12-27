@@ -107,6 +107,20 @@ St.yatsuka = {
 	swing = { "swing_yatsuka", 0.9, 0.9 }, cut = { 1.05, 0.88 },
 	ougi = { rise = 0.62, turn = 2.2, near = 2.4, clips = { { "yatsuka_1", 0.48 }, { "yatsuka_2", 0.46 } }, speed = 2.5, last = { "yatsuka_3", 0.65, 0.9, 2.5 } },
 }
+-- 背骨の弧。棘突起が内へ並び、継ぎ目から鬼火が漏れる
+St.muen = {
+	guard = "muen_guard", color = rgb(150, 236, 224), ink = rgb(10, 16, 18), core = rgb(230, 255, 248), hot = rgb(60, 226, 216), deep = rgb(12, 74, 82), life = 0.32, motes = "foxfire", tex = "fx_sl_muen",
+	arc = { muen_1 = { -55, 7.4, 3.8, false, 0.42 }, muen_2 = { 14, 8.4, 3.8, true, 0.48 }, muen_3 = { 80, 9.4, 4.6, true, 0.61 } }, heavy = { 14, 10.2, 4.0, false, 0.99 },
+	swing = { "swing_muen", 0.95, 0.9 }, cut = { 1.05, 0.86 },
+	ougi = { rise = 1.05, turn = 2.3, near = 2.6, clips = { { "muen_1", 0.46 }, { "muen_2", 0.53 } }, speed = 2.6, last = { "muen_3", 0.65, 0.9, 2.7 } },
+}
+-- 障子の弧。桟が弧に沿って走り、破れた紙から灯りが射す
+St.shirasawari = {
+	guard = "shirasawari_guard", color = rgb(255, 214, 148), ink = rgb(16, 12, 12), core = rgb(255, 246, 224), hot = rgb(255, 184, 96), deep = rgb(96, 50, 18), life = 0.28, motes = "paper", tex = "fx_sl_shirasawari",
+	arc = { shirasawari_1 = { -46, 6.6, 3.0, true, 0.24 }, shirasawari_2 = { 6, 6.8, 3.0, false, 0.22 }, shirasawari_3 = { 55, 6.8, 3.0, true, 0.28 }, shirasawari_4 = { 0, 8.4, 1.8, true, 0.34, thrust = 3.4 } }, heavy = { 14, 9.2, 3.2, false, 0.99 },
+	swing = { "swing_shirasawari", 0.85, 1.0 }, cut = { 0.95, 1.05 },
+	ougi = { rise = 0.95, turn = 2.0, near = 2.4, clips = { { "shirasawari_1", 0.32 }, { "shirasawari_2", 0.31 }, { "shirasawari_3", 0.34 } }, speed = 2.5, last = { "shirasawari_2", 0.31, 0.7, 2.6 } },
+}
 -- 細い弧に、糸でつないだ灯りが並ぶ。斬った所に、小さな灯籠がともる
 St.yuibi = {
 	guard = "yuibi_guard", color = rgb(255, 226, 178), ink = rgb(14, 18, 34), core = rgb(255, 244, 220), hot = rgb(255, 168, 72), deep = rgb(132, 52, 12), life = 0.30, motes = "ember", tex = "fx_sl_yuibi",
@@ -129,6 +143,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, shirasawari = -16, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

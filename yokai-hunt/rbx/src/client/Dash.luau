@@ -1,11 +1,18 @@
 --!strict
--- 駆ける：「避」を押し続ければ駆ける（短く押せば、避けるだけ）。Shift・L3 でも駆ける。息（スタミナ）が切れたら、しばらく早歩き
+-- 駆ける：「避」を押し続ければ駆ける（短く押せば、避けるだけ。避けても息は減る）。Shift・L3 でも駆ける。息（スタミナ）が切れたら、しばらく早歩き
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local C = require(Shared.Config)
 local D = C.dash
 local Dash: any = { v = 1, on = false, out = false, down = nil :: number?, rest = 0, sprint = false }
 -- 「避」を押した・離した
 function Dash.press(d: boolean) Dash.down = d and os.clock() or nil end
+-- 避ける。息が切れていれば避けられない。残りが少なくても、息のある限りは避けられる
+function Dash.spend(): boolean
+	if Dash.out then return false end
+	Dash.v, Dash.rest = math.max(0, Dash.v - D.dodge / (Dash.long or 1)), 0
+	if Dash.v <= 0 then Dash.out = true end
+	return true
+end
 function Dash.clear() Dash.down, Dash.sprint = nil, false end
 -- 毎コマ。moving: 方向を入れて動ける時。free: 息が減らない所（里）。返り値：駆けているか
 function Dash.step(dt: number, moving: boolean, free: boolean?): boolean

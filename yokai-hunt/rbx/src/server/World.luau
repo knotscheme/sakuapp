@@ -128,6 +128,7 @@ function World.build(mode: string, chapter: number?)
 	local need = table.clone(who)
 	for id in Swords do table.insert(need, "sw_" .. id) end
 	table.insert(need, "tsume") -- 八握の、岩の爪
+	table.insert(need, "abara") -- 無縁の、肋骨
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
@@ -159,6 +160,9 @@ function World.build(mode: string, chapter: number?)
 	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto", "OchiPlank", "OchiShoji", "Te6Plank", "Te6Glow", "Te6Tetsu6", "Te6Shu", "Te6Bronze", "Te6Hada6", "Te6Sode6", "Gando6Plank", "Gando6Glow", "Gando6Tetsu6", "Gando6Shu", "Gando6Bronze" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	for _, p in got.tsume and got.tsume:GetDescendants() or {} do
 		if p:IsA("MeshPart") then local q = p:Clone(); skin(q, "tsume"); q.Name, q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = "Claw", true, false, false, false, false; q.Parent = debris; break end
+	end
+	for _, p in got.abara and got.abara:GetDescendants() or {} do
+		if p:IsA("MeshPart") then local q = p:Clone(); skin(q, "abara"); q.Name, q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = "Rib", true, false, false, false, false; q.Parent = debris; break end
 	end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
