@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "hero", "kyubi", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "shishi", "hero", "kyubi", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -192,7 +192,7 @@ local function rig(n: string): any
 	return m
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", CH == "raid_shishi" and "shishi" or nil }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -210,6 +210,7 @@ task_.spawn(load("src/first/Loading.client.luau", first))
 task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
+if process.env.HP then C.mobs.shishi.hp = tonumber(process.env.HP) end -- 終わり方だけを早く見る
 if process.args[4] == "wrong" then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
@@ -677,12 +678,20 @@ while T < start + LIMIT do
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 2.6 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m then
 				d = md / C.M
+				local lim = m:GetAttribute("Kind") == "shishi" and env.require(clientDir.Mobs).list[m] -- 見上げる相手：脚か、下りてきた顔へ
+				if lim and lim.top then
+					local q, w = env.require(clientDir.Mobs).lion.reach(lim, r.Position)
+					v = V.new(q.X - r.Position.X, 0, q.Z - r.Position.Z); d = v.Magnitude / C.M - w + 1.2
+					local fell = m:GetAttribute("Felled") == true
+					if fell ~= log.fell then log.fell = fell; log.falls = (log.falls or 0) + (fell and 1 or 0); print(string.format("%.0f秒 %s 残り%d%% 崩れ%d 体力%d", T - start, fell and "崩れた" or "起きた", 100 * m:GetAttribute("HP") / m:GetAttribute("Max"), m:GetAttribute("Post") or 0, player:GetAttribute("HP"))) end
+					local k_ = plan_.attack or plan_.clip; if plan_.id ~= log.pid then log.pid = plan_.id; log.used = log.used or {}; log.used[k_] = (log.used[k_] or 0) + 1 end
+				end
 				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
 				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 3 + C.mobs[m:GetAttribute("Kind")].body then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
 				if CH and a and a.hits[1].kind == "spot" and not planned[plan_.id] and e > a.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space"); nextAct = T + 0.5 end end
 				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
-				local kb = C.mobs[m:GetAttribute("Kind")]; if d > (kb.size and kb.body + 1.0 or CH and kb.big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
+				local kb = lim and { size = 1, body = 1.2 } or C.mobs[m:GetAttribute("Kind")]; if d > (kb.size and kb.body + 1.0 or CH and kb.big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
 				if d < (kb.size and kb.body + 1.8 or 3.2) and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
 			elseif CH then goal = bot.go(x, y)
 			elseif step == "start" then goal = { 0, -130 }

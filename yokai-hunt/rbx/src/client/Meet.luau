@@ -3,12 +3,14 @@
 local RS, Players, Run, Tween, Http = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService"), game:GetService("TweenService"), game:GetService("HttpService")
 local Shared = RS:WaitForChild("Shared")
 local Assets, Stage, Forge, C = require(Shared.Assets), require(Shared.Stage), require(Shared.Forge), require(Shared.Config)
+local Raid = require(Shared.Raid) :: any
 local Hud, Fx, Ink, Talk = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
 local Gear = require(script.Parent:WaitForChild("Gear")) :: any
 local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
 local State, Act, me, img = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act"), Players.LocalPlayer, Assets.img :: any
 local Meet = {}
-local W, H, TOP = 690, 344, C.village.party
+local W, H = 690, 344
+local function top(ch: string): number return Stage.of(ch) == Stage.raid and Raid.party or C.village.party end -- 催しの討伐は、八人まで
 local SCENE = Stage.scene
 local gui = make("ScreenGui", { Name = "Meet", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 3, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
@@ -43,7 +45,7 @@ local place = Ink.text({ ruby = false, size = 14, align = 0, pos = at(150, 6), c
 local wait_ = Ink.text({ ruby = false, size = 15, align = 1, anchor = Vector2.new(1, 0), pos = at(W, 6), z = 6 }, roomP)
 pic("thin", { Position = at(140, 28), Size = at(W - 140, 4), ImageColor3 = Ink.GOLD, ImageTransparency = 0.45, ZIndex = 5 }, roomP)
 local cards: { any } = {}
-for i = 1, TOP do
+for i = 1, math.max(C.village.party, Raid.party) do
 	local f = make("Frame", { Position = at(94 + (i - 1) * 151, 38), Size = at(143, 172), BackgroundColor3 = Color3.fromRGB(10, 10, 12), BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 4 }, roomP)
 	make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) }) }, f)
 	local top = pic("thin", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(1.02, 0, 0, px(5)), ZIndex = 5 }, f)
@@ -58,6 +60,25 @@ for i = 1, TOP do
 	local q: any = { f = f, top = top, face = face, edge = edge, ring = ring, n = n, arm = arm, state = state, host = host, seal = seal, z = z }
 	q.out = Ink.button("外す", 44, 142, 56, 28, f, function() if q.id then send("kick", q.id) end end, nil, 12)
 	cards[i] = q
+	-- 席の並べ方：四人までは縦長の札、八人の部屋は二段の横札
+	local full = { seal.Size, seal.Position }
+	function q.fit(small: boolean)
+		if q.small == small then return end
+		q.small = small
+		f.Position, f.Size = small and at(94 + (i - 1) % 4 * 151, 38 + (i - 1) // 4 * 88) or at(94 + (i - 1) * 151, 38), small and at(143, 84) or at(143, 172)
+		local s = small and at(44, 44) or at(62, 62)
+		face.Size, ring.Size = s, s
+		face.Position = small and UDim2.fromOffset(px(30), px(18)) or UDim2.new(0.5, 0, 0, px(14))
+		ring.Position = face.Position
+		n.Position, n.Size = small and at(56, 12) or at(6, 80), small and at(84, 18) or UDim2.new(1, -px(12), 0, px(18))
+		n.TextSize = small and px(13) or px(15)
+		arm.f.Position = small and at(98, 33) or UDim2.new(0.5, 0, 0, px(100))
+		state.f.Position = small and at(98, 56) or UDim2.new(0.5, 0, 0, px(126))
+		state.o.size = small and px(11) or px(14); state:draw()
+		host.f.Position = small and at(5, 2) or at(9, 8)
+		seal.Size, seal.Position = small and UDim2.fromOffset(full[1].X.Offset * 0.68, full[1].Y.Offset * 0.68) or full[1], small and at(116, 44) or full[2]
+		q.out.o.Position, q.out.o.Size = small and at(74, 52) or at(44, 142), small and at(50, 24) or at(56, 28)
+	end
 end
 -- 御札の列
 local strip = {}
@@ -92,7 +113,11 @@ local function draw()
 	place:set(Stage.name[n][2] .. "　難しさ　" .. C.level[q.lv or 1].name)
 	bg.Image = "rbxassetid://" .. (img[SCENE[n]] or img.load_torii)
 	local ready, host = 0, q.list[1] == me.UserId
+	local seats = top(q.ch)
 	for i, k in cards do
+		k.f.Visible = i <= seats
+		if i > seats then k.id = nil; continue end
+		k.fit(seats > 4)
 		local id = q.list[i]
 		local ok = id ~= nil and (i == 1 or q.ok[i] == true)
 		k.id = id
@@ -148,7 +173,7 @@ table.insert(Talk.heard, function(id: number, s: string)
 		if k.id ~= id then continue end
 		if pops[i] then pops[i]:Destroy() end
 		local n = tonumber(string.match(s, "^#(%d+)$") or "")
-		local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, px(84)), Size = at(143, 170), BackgroundTransparency = 1, GroupTransparency = 0, ZIndex = 9 }, k.f)
+		local c = make("CanvasGroup", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, k.small and px(42) or px(84)), Size = at(143, 170), BackgroundTransparency = 1, GroupTransparency = 0, ZIndex = 9 }, k.f)
 		pops[i] = c
 		local z = make("UIScale", { Scale = 0.6 }, c)
 		local put = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = -4 }
@@ -174,10 +199,10 @@ local function drawList()
 		local o = make("Frame", { Position = at(0, (i - 1) * 60), Size = at(W - 8, 56), BackgroundTransparency = 1, ZIndex = 5 }, rowsF)
 		pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Ink.INK, ImageTransparency = 0.12, ZIndex = 5 }, o)
 		Ink.text({ ruby = false, size = 19, align = 0, pos = at(40, 9), z = 6 }, o):set(Stage.name[n][1])
-		Ink.text({ ruby = false, size = 12, align = 0, pos = at(40, 34), color = Ink.DIM, z = 6 }, o):set(Stage.name[n][2] .. "　" .. C.level[q.lv or 1].name .. "　" .. #q.list .. " / " .. TOP)
-		for k, id in q.list do Ink.face(id, 38, { Position = at(300 + (k - 1) * 48, 9), ZIndex = 6 }, o) end
-		local can = Stage.open(n, me:GetAttribute("Cleared"), me:GetAttribute("Admin"))
-		local full = #q.list >= TOP
+		Ink.text({ ruby = false, size = 12, align = 0, pos = at(40, 34), color = Ink.DIM, z = 6 }, o):set(Stage.name[n][2] .. "　" .. C.level[q.lv or 1].name .. "　" .. #q.list .. " / " .. top(q.ch))
+		for k, id in q.list do Ink.face(id, #q.list > 4 and 27 or 38, { Position = at(300 + (k - 1) * (#q.list > 4 and 29 or 48), #q.list > 4 and 14 or 9), ZIndex = 6 }, o) end
+		local can = n == Stage.raid and (Raid.may(me:GetAttribute("Cleared")) or me:GetAttribute("Admin") == true) or n ~= Stage.raid and Stage.open(n, me:GetAttribute("Cleared"), me:GetAttribute("Admin"))
+		local full = #q.list >= top(q.ch)
 		Ink.button(full and "満員" or can and "入る" or "まだ行けない", 536, 7, 128, 42, o, function() send("join", q.id) end, Ink.RED, can and 17 or 13).set(can and not full)
 		rows[i] = o
 	end

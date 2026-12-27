@@ -160,6 +160,7 @@ function Hud.party(list: { any })
 			mates[i] = q
 		end
 		q.f.Visible = true
+		q.f.Position = UDim2.new(0, 0, 0, px(64) + (i - 1) * (#list > 3 and 21 or 27))
 		q.id = d.id
 		q.face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. math.max(1, d.id) .. "&w=48&h=48"
 		q.face.ImageColor3 = d.down and Color3.fromRGB(90, 86, 84) or Color3.new(1, 1, 1)
@@ -650,7 +651,7 @@ Hud.haul = {} :: { [string]: number }
 function Hud.got(list: { [string]: number })
 	local n = 0
 	if (Hud.mates or 0) > 0 then -- 仲間がいる時は、その下に絵と数だけを一行で（視界と指の邪魔をしない）
-		local f = make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, px(64) + Hud.mates * 27 + 4), Size = UDim2.fromOffset(MW, 26) }, me)
+		local f = make("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, px(64) + Hud.mates * (Hud.mates > 3 and 21 or 27) + 4), Size = UDim2.fromOffset(MW, 26) }, me)
 		for _, id in Forge.itemOrder do
 			if not list[id] then continue end
 			Hud.haul[id] = (Hud.haul[id] or 0) + list[id]

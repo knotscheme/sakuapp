@@ -42,7 +42,7 @@ do
 	local n = Stage.raid
 	Stage.name[n], Stage.going[n], Stage.scene[n] = { "正月の討伐", "大獅子" }, "雪の参道へ", "load_sando"
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "shishi" }, "shishi", ""
-	Stage.steps[n] = { start = { 0, -166 }, boss = { 0, -36 }, purge = { 0, -14 }, gates = {} }
+	Stage.steps[n] = { start = { 0, -149 }, boss = { 0, -36 }, purge = { 0, -14 }, gates = {} }
 end
 -- 終えた印の名。章は章の名、討伐は催しの名
 function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or Stage.ids[n] end

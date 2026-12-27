@@ -102,7 +102,7 @@ return function(X: any): any
 		return d > 1 and "討伐まで、あと" .. d .. "日。" or d == 1 and "討伐は、明日から。" or "山の支度ができしだい、門が開く。"
 	end
 	local me = game:GetService("Players").LocalPlayer
-	local function may(): boolean return Raid.may(me:GetAttribute("Cleared")) end
+	local function may(): boolean return me:GetAttribute("Admin") == true or Raid.may(me:GetAttribute("Cleared")) end
 	local function gate()
 		if not Q.on then Hud.say({ "大鳥居の奥は、霧で見えない。", "祭りの夜にだけ、山への道が開くという。" }) return end
 		Fx.sound("bell", nil, 0.35, 0.8)
@@ -121,7 +121,7 @@ return function(X: any): any
 			Hud.paper("正月の討伐　大獅子", "師走二十七日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n第一章を終えた者が、出られる。\n\n倒した者は、獅子の品を持ち帰る。\n品がそろい、刀「約束」と「氷華」を\n＋5まで鍛えた者は、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
 		end, 1.9, nil, "読む" },
 		{ R.show[1], R.show[2] - 2.7, "褒美の品を見る", prize, 2.2, nil, "見る" },
-		{ R.shop[1], R.shop[2] + 0.4, "交換所を見る", function() Hud.say(Q.on and { "赤い布の上に、台が三つ並んでいる。", "獅子の品を置く所らしい。討伐が始まれば、開く。" } or { "店じまいをしている。" }) end, 1.8, nil, "見る" },
+		{ R.shop[1], R.shop[2] + 0.4, "交換所を見る", function() Hud.say(Q.on and { "赤い布の上に、台が三つ並んでいる。", "獅子の品を置く所らしい。支度ができしだい、開く。", "それまで、獅子の品は、なくならずに残る。" } or { "店じまいをしている。" }) end, 1.8, nil, "見る" },
 	}
 	table.insert(Q.look, { R.show[1] - 3.1, R.show[2] - 2.5, "もらい方を見る", function() if Q.on then prize() end end, 1.7, nil, "見る" })
 	local mark = Hud.flag(at(R.gate[1], R.gate[2], 3.2), "")

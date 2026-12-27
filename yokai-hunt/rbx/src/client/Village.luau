@@ -95,7 +95,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 里の人
 	local won = me:GetAttribute("Won") -- 帰ってきたばかりなら、終えた章の名
 	local function cleared(): { string } return string.split(me:GetAttribute("Cleared") or "", ",") end
-	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and Stage.of(won) or 0) end
+	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and won ~= Stage.key(Stage.raid) and Stage.of(won) or 0) end
 	-- 章を終えるごとに、露店や灯りが増える。まだの物は、置かない
 	local more: { any } = {}
 	for k = 1, #V.grow do
@@ -394,6 +394,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	for n in folk do meet(n) end
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
+	function Fest.go() -- 祭り場の門：催しの討伐へ
+		local function raid() Depart.open(send, Stage.raid) end
+		if Meet.mine() then Meet.open() return end
+		for _, q in Meet.rooms() do if Stage.of(q.ch) == Stage.raid then Meet.list(raid) return end end
+		raid()
+	end
 	-- 四章を終えると、糸乃が里へ来る
 	local function come() if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
 	come()
@@ -596,7 +602,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Fest.step(dt, x, y, busy)
 		Talk.step(not busy and not Hud.reading())
 		if busy then Hud.guide(nil)
-		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. C.village.party, "支度ができたら、門へ戻る")
+		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. (Stage.of(mine.ch) == Stage.raid and 8 or C.village.party), "支度ができたら、門へ戻る")
 		elseif #l > 0 then Hud.guide("狩りの門", "仲間が、部屋で待っている")
 		elseif teach(r, dt) then
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end

@@ -30,7 +30,10 @@ local function label(s: string, y: number): any return Ink.text({ ruby = false, 
 local list = make("ScrollingFrame", { Position = at(0, 40), Size = at(L - 12, H - 40), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = Ink.GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ZIndex = 5 }, box)
 local tabs: { any } = {}
 local count = math.min(#Stage.ids, Stage.last)
-for n = 1, count do
+local ALL = {}
+for n = 1, count do table.insert(ALL, n) end
+table.insert(ALL, Stage.raid) -- 催しの討伐は、祭り場の門から開いた時だけ並ぶ
+for _, n in ALL do
 	local o = make("ImageButton", { Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. img[Stage.scene[n]], ZIndex = 5 }, list)
 	local edge = make("UIStroke", { Color = Ink.GOLD, Thickness = 1.5, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 	local s = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 6 }, o)
@@ -85,7 +88,7 @@ for i, l in C.level do
 	b.done = Ink.text({ ruby = false, size = 11, anchor = Vector2.new(1, 0), pos = UDim2.new(1, -px(8), 0, px(5)), color = Ink.GOLD, z = 6 }, b.o)
 	levels[i] = b
 end
-local function leave(what: string) if Depart.go then local g = Depart.go; Depart.close(); g(what, Stage.ids[Depart.chapter], Depart.level) end end
+local function leave(what: string) if Depart.go then local g = Depart.go; Depart.close(); g(what, Stage.key(Depart.chapter), Depart.level) end end
 Ink.button("部屋を作る", W - 262, 292, 116, 50, box, function() leave("make") end, nil, 16)
 Ink.button("一人で行く", W - 142, 290, 142, 54, box, function() leave("solo") end, Ink.RED, 20)
 Ink.button("閉じる", W - 74, -4, 74, 34, box, function() Depart.close() end, nil, 14)
@@ -98,8 +101,10 @@ function draw()
 	local n, lv = Depart.chapter, Depart.level
 	list.CanvasSize = at(0, count * 68)
 	local y = 0
-	for i = count, 1, -1 do -- 新しい章を、上に
-		local k, can, on = tabs[i], open(i), i == n
+	local raid = n == Stage.raid
+	for j = #ALL, 1, -1 do -- 新しい章を、上に
+		local i = ALL[j]
+		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and open(i), i == n
 		k.o.Visible = can
 		if not can then continue end
 		k.o.Position = at(2, 2 + y * 68); y += 1
@@ -120,7 +125,7 @@ function draw()
 		k.kind = kind
 		k.o.Visible = kind ~= nil
 		if not kind then continue end
-		local boss, know, on = kind == Stage.boss[n], kind ~= Stage.boss[n] or seen(kind), Depart.foe == kind
+		local boss, know, on = kind == Stage.boss[n], raid or kind ~= Stage.boss[n] or seen(kind), Depart.foe == kind
 		local w = boss and unit * 1.55 or unit
 		k.o.Position, k.o.Size = at(x, TOP), at(w, HIGH); x += w + 6
 		k.f.Image = "rbxassetid://" .. img["book_" .. kind]
@@ -149,15 +154,15 @@ function draw()
 	hint:set(Depart.foe and "一体を祓うごとに" or "妖怪を選ぶと、落とす物が分かる")
 	for i, b in levels do
 		b.set(true, i == lv and Ink.RED or Ink.INK)
-		b.done:set(C.beaten(me:GetAttribute("Cleared"), Stage.ids[n], i) and "済" or "")
+		b.done:set(C.beaten(me:GetAttribute("Cleared"), Stage.key(n), i) and "済" or "")
 	end
 end
-function Depart.open(go: (string, string, number) -> ())
+function Depart.open(go: (string, string, number) -> (), raid: number?)
 	Depart.go = go
 	Depart.foe = nil
 	local n = 1
 	for i = 1, count do if open(i) then n = i end end -- いちばん新しい章から見せる
-	Depart.chapter = n
+	Depart.chapter = raid or n
 	draw()
 	gui.Enabled, Hud.depart = true, true
 	Fx.sound("paper", nil, 0.6)

@@ -770,7 +770,7 @@ task.spawn(function() -- 仲間の体力
 	while true do
 		local l = {}
 		for _, p in Players:GetPlayers() do
-			if p ~= me and #l < C.village.party - 1 then table.insert(l, { id = p.UserId, name = p.DisplayName, hp = p:GetAttribute("HP") or 100, top = p:GetAttribute("Top") or 100, down = p:GetAttribute("Down") == true }) end
+			if p ~= me and #l < (Stage.n == Stage.raid and 8 or C.village.party) - 1 then table.insert(l, { id = p.UserId, name = p.DisplayName, hp = p:GetAttribute("HP") or 100, top = p:GetAttribute("Top") or 100, down = p:GetAttribute("Down") == true }) end
 		end
 		Hud.party(l)
 		task.wait(0.12)

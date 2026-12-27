@@ -165,6 +165,7 @@ local GOAL: { any } = {
 	{ start = { 0, -120 }, boat = { 0, -92 }, mud = { 0, -54 }, wheel = "wheel1", smithy = "anvil", low = "wheel2", last = "well" },
 	{ start = { 0, -150 }, field = { 0, -144 }, web = "webout", house = "door", kura = { 0, 38 }, stair = "kuraOut", loom = "peg", wish = "desk", last = "ladder" },
 }
+GOAL[20] = { start = { 0, -40 } }
 function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean, own: { number }?)
 	local x, y = -r.Position.X / M, r.Position.Z / M
 	local goal, best, key = own :: any, own and 0 or 1e9, step

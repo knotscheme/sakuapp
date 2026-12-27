@@ -4,7 +4,7 @@
 local RS, Tween = game:GetService("ReplicatedStorage"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
 local Assets = require(Shared.Assets)
-local Room: any = require(Shared.Story)[require(Shared.Stage).n]
+local Room: any = require(Shared.Story)[require(Shared.Stage).n] or { clues = {}, note = {} } -- 催しの討伐には、名寄せが無い
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Type")) :: any, require(script.Parent:WaitForChild("Fx")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")

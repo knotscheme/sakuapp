@@ -41,6 +41,7 @@ function Fx.floor(p: Vector3): string
 	if Stage.n == 1 then return x < -30.6 and y < -56 and y > -68 and "step_wood" or "step" end
 	if Stage.n == 2 then return y > -62 and "step_wood" or "step" end
 	if Stage.n == 4 then return y > -70 and "step_wood" or "step" end
+	if Stage.n == Stage.raid then return "step_snow" end
 	return "step_dirt"
 end
 local lastPick: { [any]: number } = {}

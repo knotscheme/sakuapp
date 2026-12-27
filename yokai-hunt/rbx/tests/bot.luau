@@ -101,6 +101,7 @@ return function(X: any): any
 	local get = function(k: string): any return State:GetAttribute(k) end
 	-- 次に行く所。戦っていない時に呼ぶ
 	function B.go(x: number, y: number): { number }?
+		if Stage.n == 20 then return y < -58 and { 0, -55 } or { 0, -20 } end
 		B.x, B.y, B.near = x, y, true
 		local s = get("Step")
 		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end

@@ -508,6 +508,15 @@
    }
   },
   {
+   "name": "kumo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132410478664830",
+    "NormalMap": "rbxassetid://115988164970990",
+    "RoughnessMap": "rbxassetid://91023073066663"
+   }
+  },
+  {
    "name": "kurot",
    "className": "SurfaceAppearance",
    "properties": {
@@ -761,6 +770,24 @@
    }
   },
   {
+   "name": "shishi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108857031964911",
+    "NormalMap": "rbxassetid://118458768455653",
+    "RoughnessMap": "rbxassetid://96704768946066"
+   }
+  },
+  {
+   "name": "shishihead",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://124136553360403",
+    "NormalMap": "rbxassetid://107176647463916",
+    "RoughnessMap": "rbxassetid://88690988818652"
+   }
+  },
+  {
    "name": "shoji",
    "className": "SurfaceAppearance",
    "properties": {
@@ -931,6 +958,15 @@
     "NormalMap": "rbxassetid://138433551563461",
     "RoughnessMap": "rbxassetid://125627046590639",
     "MetalnessMap": "rbxassetid://104033579444079"
+   }
+  },
+  {
+   "name": "taikoe",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132516433536567",
+    "NormalMap": "rbxassetid://137055215265215",
+    "RoughnessMap": "rbxassetid://91650566917839"
    }
   },
   {
@@ -1130,6 +1166,15 @@
     "ColorMap": "rbxassetid://102397840115119",
     "NormalMap": "rbxassetid://138295264223289",
     "RoughnessMap": "rbxassetid://115770681040348"
+   }
+  },
+  {
+   "name": "yukieda",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://91660416813685",
+    "NormalMap": "rbxassetid://110231317991704",
+    "RoughnessMap": "rbxassetid://86658060553777"
    }
   },
   {
