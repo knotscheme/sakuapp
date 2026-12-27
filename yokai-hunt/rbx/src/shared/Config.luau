@@ -249,7 +249,7 @@ end
 -- fell: 脚を斬ると崩れが溜まり、満ちると倒れる。傷が入るのは、倒れている間の顔だけ。need: 崩すのに要る傷の量, at: 倒れた顔までの距離, r: 顔の広さ, from・to: 顔が地にある間（秒）, rest: 起きてから次に崩せるまで
 C.size.shishi = 12
 ;(C.mobs :: any).shishi = { name = "大獅子", hp = 7200, size = 12, view = 5, body = 6.2, reach = 17, sight = 90, out = 18, turn = 1.3, giant = true, move = "walk", v = 6.4, near = 12, gain = 90, flinch = 1e9, big = true, boss = true, rest = 2.4, area = { 0, 0, 29 },
-	fell = { need = 950, at = 12, r = 6.5, from = 0.9, to = 7.7, rest = 5, parry = 14, ougi = 60 },
+	fell = { need = 800, at = 12, r = 6.5, from = 0.9, to = 7.7, rest = 5, parry = 14, ougi = 60 },
 	limbs = {
 		{ "FLowerL", "FPawL", 1.7, 1.8, 0, "leg" }, { "FLowerR", "FPawR", 1.7, 1.8, 0, "leg" }, { "HMetaL", "HPawL", 1.7, 1.8, 0, "leg" }, { "HMetaR", "HPawR", 1.7, 1.8, 0, "leg" },
 		{ "Head", "Jaw", 3.4, 1.8, 3.0, "face" },

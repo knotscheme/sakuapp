@@ -575,7 +575,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		-- 目の前に来た提灯は透かす。視界をふさがない
 		for _, l in lamps do
 			local d = cam and (l.Position - cam.CFrame.Position).Magnitude / M or 99
-			l.LocalTransparencyModifier = math.clamp((5.2 - d) / 2.4, 0, 0.88)
+			l.LocalTransparencyModifier = math.clamp((6.5 - d) / 2.4, 0, 1)
 		end
 		fireL.Brightness = 2.2 + 0.6 * math.noise(os.clock() * 5, 1) + 0.4 * math.noise(os.clock() * 13, 2)
 		for i, g in torch do g.Brightness = 1.1 + 0.5 * math.noise(os.clock() * 4.5, i * 7) + 0.35 * math.noise(os.clock() * 11, i * 3) end
