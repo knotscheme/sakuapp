@@ -91,7 +91,7 @@ def deep(X):
         d = np.clip(f(np.stack([X[:, 0], np.clip(X[:, 2], 742, 885)], 1)), -12, 32); w = (1-ss(X[:, 1], -52, -20))*ss(X[:, 2], 736, 760)*(1-ss(X[:, 2], 874, 896)); X[:, 1] += d*w
     from scipy.spatial import cKDTree
     m = np.flatnonzero((X0[:, 2] > 736) & (np.abs(X0[:, 0]) < 60) & (X0[:, 1] < 0)); D = (X-X0)[m, 1]; t = cKDTree(X0[m]*[1, .5, 1]); e_, q_ = t.query(X0[m]*[1, .5, 1], k=90); w = np.exp(-(e_/5.)**2/2); o = (D[q_]*w).sum(1)/w.sum(1); k = ss(np.abs(X0[m, 0]), 15, 24); X[m, 1] = X0[m, 1]+D*(1-k)+o*k      # 頬・こめかみの寄せ方はなだらかに
-    X = lips(fit(oblique(neck(fit(mild(X, 10)))))); a, z = np.abs(X[:, 0]), X[:, 2]; X[:, 0] *= 1-.075*ss(a, 7, 12)*(1-ss(a, 15.5, 22))*ss(z, 781, 786)*(1-ss(z, 798, 806))*(1-ss(X[:, 1], -78, -68)); return X      # 小鼻の幅
+    X = lips(chin(fit(oblique(neck(fit(mild(X, 10))))))); a, z = np.abs(X[:, 0]), X[:, 2]; X[:, 0] *= 1-.075*ss(a, 7, 12)*(1-ss(a, 15.5, 22))*ss(z, 781, 786)*(1-ss(z, 798, 806))*(1-ss(X[:, 1], -78, -68)); return X      # 小鼻の幅
 
 
 # 斜め（36°）から見た向こう側の輪郭：高さ → 画面の横位置（送ってもらった斜めの絵から）
@@ -113,6 +113,14 @@ def oblique(X):
             t = np.zeros_like(D); np.add.at(t, E[:, 0], D[E[:, 1]]); np.add.at(t, E[:, 1], D[E[:, 0]]); D += (t/n-D)*.6*ok[:, None]*(gate > 0)[:, None]
         X = X0.copy(); X[:, :2] += D
     print('斜めの輪郭のずれ', np.round((to-m)[(zz > 752) & (zz < 818)][::4], 1).tolist()); return X
+
+
+def chin(X):
+    """あごの裏を、横の絵の線まで上げる"""
+    X = X.copy(); a, y, z = np.abs(X[:, 0]), X[:, 1], X[:, 2]; X[:, 2] += 3.2*ss(z, 737, 743)*(1-ss(z, 748, 757))*(1-ss(a, 22, 38))*(1-ss(y, -46, -30))*ss(y, -84, -72)
+    F = B.load()[1]; F = F[(X[F][:, :, 2].min(1) > 700)]; E = np.unique(np.sort(np.concatenate([F[:, [i, (i+1) % 4]] for i in range(4)]), 1), axis=0); n = np.maximum(np.bincount(E.ravel(), minlength=len(X)), 1)[:, None]; w = (ss(z, 722, 732)*(1-ss(z, 747, 753))*(1-ss(a, 30, 40))*(1-ss(y, -40, -28)))[:, None]
+    for _ in range(14): t = np.zeros_like(X); np.add.at(t, E[:, 0], X[E[:, 1]]); np.add.at(t, E[:, 1], X[E[:, 0]]); X += (t/n-X)*.5*w      # のどとの境の角を丸める
+    return X
 
 
 def lips(X):
@@ -263,7 +271,7 @@ def cap(h, X, nb=120, nq=54):
     from scipy import ndimage as ndi
     for _ in range(3):      # 絵は真っすぐ写す：出来た面の場所で、生え際と色を引き直す
         N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); hard = a > .5; ds = ndi.distance_transform_edt(np.pad(hard, ((20, 20), (0, 0)), mode='wrap'))[20:-20]; bang = ss(-D[:, 1], .5, .7)*(.42*ss(-P[:, 0], 6, 20)+.3*ss(P[:, 0], 18, 28))*ss(P[:, 2], 832, 838); lift = ss(ds.reshape(-1)-1.2, 0, np.where((np.abs(D[:, 0]) > .5) & (D[:, 1] < .35), 2.2, 5)); bang = bang*0; lim = ss(D[:, 2], -.45, .05)      # 生え際は肌へ寄り、奥ほど輪郭まで持ち上がる
-        L = h.color(P, D, N).mean(1).reshape(nb+1, nq); L = np.pad(L, ((8, 8), (0, 0)), mode='wrap'); rel = (ndi.gaussian_filter(L, .8)-ndi.gaussian_filter(L, 5))[8:-8].reshape(-1); r2 = np.maximum(sk+1.1, r)*lift+(sk+1.1)*(1-lift); r2 = np.where((np.abs(D[:, 0]) > .55), np.minimum(r2, np.maximum(r+.3, sk+1.)), r2); r2 = r2+np.clip(rel*.07, -1.2, 1.4)*lift
+        L = h.color(P, D, N).mean(1).reshape(nb+1, nq); L = np.pad(L, ((8, 8), (0, 0)), mode='wrap'); rel = (ndi.gaussian_filter(L, .8)-ndi.gaussian_filter(L, 5))[8:-8].reshape(-1); sd = 1.1+.9*ss(np.abs(D[:, 0]), .5, .7)*ss(-D[:, 1], -.1, .15); r2 = np.maximum(sk+sd, r)*lift+(sk+sd)*(1-lift); r2 = np.where((np.abs(D[:, 0]) > .55), np.minimum(r2, np.maximum(r+.3, sk+sd-.1)), r2); r2 = r2+np.clip(rel*.07, -1.2, 1.4)*lift
         fr = np.maximum(ss(-D[:, 1], .15, .4), ss(-P[:, 1], 14, 26)*(P[:, 2] > 804)); win = ss(-D[:, 0], -.30, -.12)*(1-ss(-D[:, 0], .56, .70))*ss(-D[:, 1], .38, .55); e_ = ds.reshape(-1); cl = sk+.9+win*(7.3+1.1*np.clip(e_, 0, 20))+np.clip(ds.reshape(-1)-.6, 0, 99)*1.2+.3*np.clip(ds.reshape(-1)-3, 0, 99)**2+60*(1-fr); r2 = np.minimum(r2, cl); e_ = ds.reshape(-1); r2 = np.maximum(r2, (sk+1.1)+np.minimum(np.maximum(sk+1.1, r)-sk-1.1, 7.+1.*np.clip(e_, 0, 20))*win*ss(e_, -4, 0))      # 前髪：毛先は額に付き、奥ほどふくらむ
         r2 = r2.reshape(nb+1, nq); r2[-1] = r2[0]; r2 = ndi.gaussian_filter(np.pad(r2, ((8, 8), (0, 0)), mode='wrap'), (.8, .6))[8:-8]; r3 = ndi.gaussian_filter(np.pad(r2, ((12, 12), (0, 0)), mode='wrap'), (3., 2.2))[12:-12]; Pk = P.reshape(nb+1, nq, 3); tk = ss(np.abs(Pk[..., 0]), 30, 40)*ss(-Pk[..., 1], 22, 34)*ss(Pk[..., 2], 806, 818); r2 = np.minimum(r2*(1-tk)+r3*tk, cl.reshape(nb+1, nq)+.4); V = C0+d*r2[..., None]; P = V.reshape(-1, 3)
     N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); V = P.reshape(nb+1, nq, 3); top = C0+A([0, 0, r2[:, 0].mean()+.15]); i, j = np.meshgrid(np.arange(nb), np.arange(nq-1), indexing='ij'); k = (i*nq+j).ravel(); near = ndi.maximum_filter(np.pad(a, ((4, 4), (0, 0)), mode='wrap'), 5)[4:-4]; ok = (near[:-1, :-1].ravel() > .03) & (V[:-1, :-1, 2].ravel() > 761)
@@ -307,8 +315,11 @@ def strays(h):
     for a, b, c, w in (((4, -18, 0), (-4, -30, 7), (-17, -34, 5.5), 2.6), ((2, -12, 0), (-6, -20, 8), (-16, -20, 8.5), 2.2), ((-2, -8, 0), (9, -14, 6), (21, -20, 3), 2.8), ((0, 2, 0), (10, 8, 5.5), (22, 10, 1.5), 2.6), ((-1, 6, 0), (-10, 14, 5), (-23, 18, 0), 2.8), ((3, 8, 0), (3, 22, 4), (9, 34, -4), 2.4), ((-3, -22, 0), (6, -40, 5), (17, -52, 0), 2.4)):
         z0 = h.top-1.5; P = A([(p[0], p[1], p[2]) for p in (a, b, c)], float); t = np.linspace(0, 1, 9)[:, None]; C = (1-t)**2*P[0]+2*t*(1-t)*(P[1]+[0, 0, 2])+t*t*P[2]; d = np.c_[C[:, :2]-C0[:2], np.full(9, z0-C0[2])]; d /= np.linalg.norm(d, axis=1, keepdims=True); base = C0+d*h.rad(d)[:, None]; V = base+np.c_[np.zeros((9, 2)), C[:, 2]*.42-1.2*(1-t[:, 0])]; import kyubi_shape as KS; V = V+[0, 0, .8]; G, f, _, _ = KS.tube(V, w*np.interp(t[:, 0], [0, .3, .7, 1], [.7, .9, .5, .04])*.42, 5); out.append((G, f)); continue
     import kyubi_shape as KS      # 額のわき（本人の右）へ垂れる毛束。前髪の先から、こめかみのふちに沿って眉の高さまで
-    for i, (y0, y1, y2, zt, w) in enumerate(((-66, -64.5, -59, 829, 1.7), (-63, -62, -56, 823, 2.1), (-60, -58.5, -53, 818, 2.3), (-57, -55, -49.5, 814, 2.4), (-53, -51, -46, 811, 2.4), (-49, -47, -43, 809, 2.3))):
+    for i, (y0, y1, y2, zt, w) in enumerate(((-66, -64.5, -61, 831, 1.6), (-62, -61, -54, 819, 2.6), (-59, -58, -53.5, 824, 1.9), (-56, -54, -48, 812, 2.8), (-52, -50.5, -46.5, 815, 2.1), (-48, -46.5, -42, 806, 2.6))):
         t = np.linspace(0, 1, 9)[:, None]; a, b, c = A([-31.5-i*.5, y0+2, 856-i*.8]), A([-44.2-.25*i, y1-.5, 842.]), A([-41.2-.15*i, y2, zt]); C = (1-t)**2*a+2*t*(1-t)*b+t*t*c; G, f, _, _ = KS.tube(C, w*np.interp(t[:, 0], [0, .35, .7, 1], [.8, 1, .7, .06]), 5); out.append((G, f))
+    # 前髪の先の毛束（額の前へ流れ、先が細く落ちる）
+    for x0, y0, x1, y1, x2, y2, zt, w in ((-9, -76, -15, -88, -20, -86, 846, 1.5), (-13, -75.5, -21, -87.5, -28.5, -83.5, 838, 2.6), (-17, -74, -24, -86, -29.5, -82, 841, 1.8), (-22, -72, -30, -82, -37, -75.5, 832, 2.7), (-28, -67, -36, -75, -39.5, -69, 836, 2.0)):
+        t = np.linspace(0, 1, 9)[:, None]; C = (1-t)**2*A([x0, y0, 860.])+2*t*(1-t)*A([x1, y1, 854.])+t*t*A([x2, y2, zt]); G, f, _, _ = KS.tube(C, w*np.interp(t[:, 0], [0, .35, .7, 1], [.8, 1, .65, .05]), 5); out.append((G, f))
     return out
 
 
