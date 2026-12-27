@@ -1,0 +1,34 @@
+"""討伐の旗と絵馬の質感 raidflag（2×2 のうち、上の左＝獅子の絵の旗、上の右＝字の旗…縦長二枚＋下は使わない）。
+左半分＝絵の旗（1:2）、右半分＝字の旗（1:2）。催しごとに作り替える。 FONTS=字の置き場 python tools/raid_flag.py"""
+import os, numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W, H = 1024, 2048; rng = np.random.default_rng(3)
+F = lambda s: ImageFont.truetype(os.environ['FONTS']+'/yuji-syuku-japanese-400-normal.woff', s)
+def nz(s, w=W, h=H):
+    a = np.asarray(Image.fromarray((rng.random((max(2, h//s), max(2, w//s)))*255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32)/255; return a
+def cloth(c):      # 布の織り目と、色むら
+    y, x = np.mgrid[0:H, 0:W]; k = 1+.10*(nz(90)-.5)+.12*(nz(14)-.5)+.05*np.sin(x*2.1)*np.sin(y*2.1); return np.clip(np.array(c, np.float32)[None, None]*k[..., None], 0, 255)
+def brush(d_, s, x, y, size, col, step):      # 縦書き。にじんだ縁とかすれ
+    m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
+    for i, ch in enumerate(s): d.text((x, y+i*step), ch, font=F(size), fill=255, anchor='mm', stroke_width=size//46, stroke_fill=255)
+    a = np.asarray(m.filter(ImageFilter.GaussianBlur(3)), np.float32)/255; a = np.clip((a-.38+.22*(nz(10)-.5))*6, 0, 1); a *= np.clip(1.25-.9*(nz(5)*nz(60) > .52), .35, 1); return d_*(1-a[..., None])+np.array(col, np.float32)*a[..., None]
+def edge(im, c, w=46):      # 縁の太い筋と細い筋
+    for a, b in ((0, w), (w+16, w+24)):
+        m = np.zeros((H, W), bool); m[a:H-a, a:W-a] = True; m[b:H-b, b:W-b] = False; k = .85+.3*nz(20)[m][:, None]; im[m] = np.array(c, np.float32)*k
+    return im
+# 絵の旗：生成りの布に、獅子の絵。下に朱の帯と名
+im = cloth((206, 192, 164)); p = Image.open(f'{R}/art/raw/shishi_front.jpg').convert('RGB'); pw = W-96; ph = pw*4//3; p = np.asarray(p.resize((pw, ph), Image.LANCZOS), np.float32); y0 = 170
+yy, xx = np.mgrid[0:ph, 0:pw]; e = np.minimum(np.minimum(xx, pw-xx), np.minimum(yy, ph-yy)); a = np.clip((e+60*(nz(60, pw, ph)-.5)+30*(nz(9, pw, ph)-.5))/34, 0, 1)[..., None]
+w = im[y0:y0+ph, 48:48+pw]; w[:] = w*(1-a)+p*1.04*a*(w/np.array((206, 192, 164)))**.7
+b = cloth((150, 34, 26)); yb = y0+ph+10; q = np.clip((np.mgrid[0:H, 0:W][0]-yb+26*(nz(40)-.5))/10, 0, 1)[..., None]; im = im*(1-q)+b*q
+m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); [d.text((W/2+(i-1)*285, (yb+H)/2-14), ch, font=F(270), fill=255, anchor='mm', stroke_width=5, stroke_fill=255) for i, ch in enumerate('大獅子')]
+a = np.asarray(m.filter(ImageFilter.GaussianBlur(2)), np.float32)/255; a = np.clip((a-.36+.2*(nz(8)-.5))*6, 0, 1)[..., None]; im = im*(1-a)+np.array((232, 206, 138.))*a
+A = edge(im, (34, 26, 24))
+# 字の旗：朱の布に「正月討伐」。上に獅子の面
+im = cloth((146, 32, 26)); s = np.asarray(Image.open(f'{R}/art/raw/shishi_parts.jpg').convert('RGB').crop((20, 40, 386, 380)), np.float32); g = np.abs(s-np.median(s[:20, :60], (0, 1))).max(2); from scipy import ndimage as nd
+k = nd.binary_fill_holes(g > 26); lb, n = nd.label(k); k = lb == 1+np.argmax(nd.sum(k, lb, range(1, n+1))); s = np.dstack([s, nd.gaussian_filter(k.astype(np.float32), .8)*255]); f = Image.fromarray(np.clip(s, 0, 255).astype(np.uint8)).resize((760, 706), Image.LANCZOS)
+c = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(c); d.ellipse((W/2-370, 96, W/2+370, 836), fill=(222, 206, 172)); im = np.asarray(c, np.float32)*(1+.10*(nz(30)-.5))[..., None]; c = Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)); c.paste(f, (W//2-380, 118), f); im = np.asarray(c, np.float32).copy()
+im = brush(im, '正月', W/2+185, 1070, 330, (240, 226, 196), 400); im = brush(im, '討伐', W/2-185, 1290, 330, (240, 226, 196), 400)
+B = edge(im, (214, 172, 92))
+o = np.concatenate([A, B], 1); y, x = np.mgrid[0:H, 0:W*2]; o *= (1+.07*np.sin(x/W*22+np.sin(y/400.)*1.4))[..., None]      # 風のひだの陰
+Image.fromarray(np.clip(o*.92, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(f'{R}/art/rbx/raidflag_src.png')
