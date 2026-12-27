@@ -59,7 +59,7 @@ function World.fog(map: Instance, gates: any)
 	function World.gate(step: string) for k, e in mist do e.Enabled = gates[k].on[step] == true end end
 end
 -- 奥義で呼ぶ妖怪は、どの刀を持つ人が来ても出せるように、どこでも全員ぶん読み込む
-local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi", "airobo" }
+local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi", "airobo" }
 local Wear: { [string]: boolean } = {}
 for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
 local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", shogatsu = "shogatsu_extra", kaihatsu = "kaihatsu_extra", airobo = "airobo_extra", musume = "musume_extra", kitsune = "tailfox", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品
@@ -156,7 +156,7 @@ function World.build(mode: string, chapter: number?)
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto", "OchiPlank", "OchiShoji" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto", "OchiPlank", "OchiShoji", "Te6Plank", "Te6Glow", "Te6Tetsu6", "Te6Shu", "Te6Bronze", "Te6Hada6", "Te6Sode6", "Gando6Plank", "Gando6Glow", "Gando6Tetsu6", "Gando6Shu", "Gando6Bronze" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	for _, p in got.tsume and got.tsume:GetDescendants() or {} do
 		if p:IsA("MeshPart") then local q = p:Clone(); skin(q, "tsume"); q.Name, q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = "Claw", true, false, false, false, false; q.Parent = debris; break end
 	end

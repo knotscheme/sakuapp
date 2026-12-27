@@ -3,7 +3,7 @@
 -- 映像の場面: clip 動き, sec 長さ, from→to カメラの位置 { 右, 高さ, 前 }（頭の高さを 1 とした倍数）, look 見る骨, go 歩み寄る量, speed, fov, turn 右へ振る角度, name この場面で名を出す
 export type Shot = { [string]: any }
 local Y = {}
-Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi" }
+Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -115,6 +115,29 @@ Y.list = {
 			{ clip = "idle", sec = 2.2, from = { 0.8, 0.7, 1.9 }, to = { 0.55, 0.8, 1.5 }, look = "Head", sound = "rustle", vol = 0.6, fov = 42 },
 			{ clip = "walk", sec = 2.0, from = { -1.8, 0.25, 2.6 }, to = { -1.4, 0.3, 2.3 }, go = 0.9, sound = "oni_step", fov = 50 },
 			{ clip = "roar", sec = 4.4, stop = 1.3, go = 0.9, was = 0.9, from = { 0.5, 0.4, 3.8 }, to = { 0.38, 0.45, 3.4 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	nunobito = { name = "布人", yomi = "ぬのびと", line = "顔も名も、巻かれてしまった者", text = "裏の里に、大勢いる。顔を、墨の染みた布で巻かれている。\n誰かに似ている気がするが、誰も、思い出せない。", hint = "腕を伸ばしてきたら、掴まれる前に見切る。囲まれないように、下がりながら斬る。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.8, 0.85, 1.7 }, to = { 0.55, 0.9, 1.4 }, sound = "rustle", fov = 42 },
+			{ clip = "walk", sec = 1.6, from = { -1.8, 0.5, 2.2 }, to = { -1.3, 0.6, 2.0 }, go = 0.5, sound = "rustle", fov = 48 },
+			{ clip = "grab", sec = 3.6, stop = 0.86, go = 0.5, was = 0.5, from = { 0.4, 0.75, 3.0 }, to = { 0.3, 0.8, 2.7 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	teshoji = { name = "手障子", yomi = "てしょうじ", line = "破れ目から、手だけが帰ってくる", text = "閉めきられた座敷の、障子が化けたもの。\n外へ出ようとした手の数だけ、腕がある。", hint = "手を大きく引いたら、まっすぐ伸びてくる。横へ避けて、桟を斬る。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.9, 0.6, 1.9 }, to = { 0.6, 0.7, 1.6 }, sound = "creak", fov = 42 },
+			{ clip = "walk", sec = 1.5, from = { -1.8, 0.4, 2.2 }, to = { -1.3, 0.5, 2.0 }, go = 0.6, sound = "creak", fov = 48 },
+			{ clip = "reach", sec = 3.6, stop = 0.95, go = 0.6, was = 0.6, from = { 0.5, 0.65, 3.1 }, to = { 0.4, 0.7, 2.8 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	yanushi = { name = "家主", yomi = "やぬし", line = "家を、背負ったまま歩く者", text = "名の無い家の、主。家が潰れても、離れなかった。\n客が来るたび、膳を、一つずつ増やしている。", hint = "足を踏み鳴らすと、床に波が走る。跳ぶか、離れる。腕を振り終えた時が、斬り時。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.8, 0.4, 1.9 }, to = { 0.6, 0.45, 1.6 }, sound = "creak", vol = 0.8, fov = 44 },
+			{ clip = "walk", sec = 1.9, from = { -1.8, 0.3, 2.4 }, to = { -1.4, 0.35, 2.1 }, go = 0.6, sound = "oni_step", fov = 48 },
+			{ clip = "roar", sec = 4.0, stop = 1.7, go = 0.6, was = 0.6, from = { 0.5, 0.35, 3.2 }, to = { 0.4, 0.4, 2.9 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	gashadokuro = { name = "がしゃどくろ", yomi = "がしゃどくろ", line = "名を書かれなかった、大勢", text = "里の下に、名も残さず埋められた人々。\n集まって、一つになって、まだ、名を呼ばれるのを待っている。", hint = "灯りが消えたら、動かない。動いた者の所へ、手が落ちる。じっと耐えれば、大きな隙ができる。",
+		shots = {
+			{ clip = "rise", sec = 3.4, from = { 0.9, 0.3, 2.6 }, to = { 0.6, 0.4, 2.3 }, sound = "slam", vol = 0.7, fov = 50 },
+			{ clip = "roar", sec = 4.2, stop = 1.8, from = { 0.45, 0.35, 3.2 }, to = { 0.35, 0.4, 2.9 }, voice = true, fov = 56, turn = 12, name = true },
 		} },
 	chochin = { name = "提灯お化け", yomi = "ちょうちんおばけ", line = "軒に戻れなくなった、灯り", text = "花街の、軒から落ちた提灯。\n灯の無い夜がこわくて、人の灯を、喰いに来る。", hint = "口の奥が明るくなったら、火を吐く。横へ回って斬る。",
 		shots = {

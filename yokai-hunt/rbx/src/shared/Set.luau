@@ -7,9 +7,9 @@ local Set = {}
 local PAIR = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop", Jizo = "JizoBib", Logs = "LogsTop", Axe = "AxeHead" }
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
 -- 読み込む模型の組
-function Set.kits(ch: number): { string } return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
+function Set.kits(ch: number): { string } if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
@@ -18,6 +18,12 @@ function Set.mesh(more: { any }): any
 end
 -- 章の表: mesh（部品の寸法）, list（置く物）, sets（組）
 function Set.of(ch: number): any
+	if ch == 6 then -- 裏ノ里：里の家並みを借りて組む
+		local V, d = require(Shared.Village) :: any, require(Shared.Stage6) :: any
+		local sets = table.clone(V.set)
+		for k, v in d.set do sets[k] = v end
+		return { mesh = Set.mesh({ V, d }), list = d.list, sets = sets }
+	end
 	if ch > 1 then local d = require(Shared["Stage" .. ch]) :: any; return { mesh = Set.mesh({ d }), list = d.list, sets = d.set } end
 	local list = table.clone(A.list) :: any
 	for i = #list, 1, -1 do local l = list[i]; if string.find(l[1], "^Bamboo") and l[3] < -17 and Rules.edge(Path, l[2], l[3]) < 0.4 then table.remove(list, i) end end -- 広場の竹が、手前の空き地にかからないように
@@ -52,6 +58,7 @@ Set.air = {
 	{ 0.54, Color3.fromRGB(132, 148, 144), Color3.fromRGB(66, 82, 82), 17.6, 0.85, Color3.fromRGB(38, 48, 48), Color3.fromRGB(64, 80, 80) }, -- 水から立つ、青く淀んだ靄
 	{ 0.47, Color3.fromRGB(168, 172, 170), Color3.fromRGB(96, 100, 104), 17.35, 1.2, Color3.fromRGB(56, 60, 64), Color3.fromRGB(84, 92, 98) }, -- 谷を渡る、糸のように白い霧
 	{ 0.20, Color3.fromRGB(58, 48, 62), Color3.fromRGB(46, 28, 30), 23.6, 0.9, Color3.fromRGB(50, 40, 44), Color3.fromRGB(56, 52, 70) }, -- 霧の無い夜。朱の灯りと、雪
+	{ 0.44, Color3.fromRGB(52, 58, 62), Color3.fromRGB(26, 30, 34), 0.2, 0.55, Color3.fromRGB(34, 36, 39), Color3.fromRGB(46, 54, 62) }, -- 灯りの届く所しか見えない、裏の里
 } :: { any }
 Set.air[20] = { 0.30, Color3.fromRGB(92, 108, 140), Color3.fromRGB(34, 42, 66), 4.6, 1.5, Color3.fromRGB(52, 60, 82), Color3.fromRGB(88, 102, 138) } -- 夜明け前の、澄んだ雪の山。明けていく所は、各自の画面が動かす
 function Set.sky(air: any, sky: any, n: number)

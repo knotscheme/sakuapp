@@ -47,12 +47,12 @@ if __name__ == '__main__':
     n = lambda k: os.path.splitext(os.path.basename(k))[0]; g = lambda e: ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.endswith(e))
     u = ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/'))
     open(f'{ROOT}/rbx/src/shared/Assets.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ models = {{ {g(".glb")} }}, snd = {{ {g(".ogg")} }}, img = {{ {u} }} }}\n')
-    q = ', '.join(f'{x} = "rbxassetid://{ids[f"ui/load_{x}.{e}"]["id"]}"' for x, e in (('oni', 'jpg'), ('torii', 'jpg'), ('shrine', 'jpg'), ('stair', 'jpg'), ('marsh', 'jpg'), ('silk', 'jpg'), ('hana', 'jpg'), ('sando', 'jpg'), ('fog', 'png'), ('text', 'png'), ('text2', 'png'), ('text3', 'png')))
+    q = ', '.join(f'{x} = "rbxassetid://{ids[f"ui/load_{x}.{e}"]["id"]}"' for x, e in (('oni', 'jpg'), ('torii', 'jpg'), ('shrine', 'jpg'), ('stair', 'jpg'), ('marsh', 'jpg'), ('silk', 'jpg'), ('hana', 'jpg'), ('ura', 'jpg'), ('sando', 'jpg'), ('fog', 'png'), ('text', 'png'), ('text2', 'png'), ('text3', 'png'), ('text4', 'png')))
     open(f'{ROOT}/rbx/src/first/Image.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ {q} }}\n')
     im = {n(k): f'rbxassetid://{v["id"]}' for k, v in ids.items() if k[-4:] in ('.png', '.jpg')}; ch = []
     for c in sorted(k[:-6] for k in im if k.endswith('_color')):
         p = {a: im[f'{c}_{b}'] for a, b in (('ColorMap', 'color'), ('NormalMap', 'normal'), ('RoughnessMap', 'rough'), ('MetalnessMap', 'metal')) if f'{c}_{b}' in im}
-        if c in ('leaves', 'hito', 'earth', 'frond', 'shida', 'yanagi', 'ashi', 'kuwaba', 'yukieda', 'tsubaki', 'wadachi', 'kage', 'kaihatsu_hair', 'musume_hair'): p['AlphaMode'] = 'Transparency'
+        if c in ('leaves', 'hito', 'earth', 'frond', 'shida', 'yanagi', 'ashi', 'kuwaba', 'yukieda', 'tsubaki', 'wadachi', 'kage', 'kaihatsu_hair', 'musume_hair', 'nuno6'): p['AlphaMode'] = 'Transparency'
         ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
     json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
     # 画面と効果の絵は、部品としても入れておく。番号だけだと、公開の時に「このゲームが使う絵」と数えられない

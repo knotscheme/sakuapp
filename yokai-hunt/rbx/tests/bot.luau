@@ -105,6 +105,7 @@ return function(X: any): any
 		B.x, B.y, B.near = x, y, true
 		local s = get("Step")
 		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end
+		if s == "name" and Stage.n == 6 and not has("dochou") then return use("dochou") end
 		if s == "name" then
 			local c = Stage.P.name -- 調べる物の無い所まで離れてから、帳面を開く
 			if not Hud.note and (x - c[1]) ^ 2 + (y - c[2]) ^ 2 > 0.5 then return { c[1], c[2] } end
@@ -112,6 +113,7 @@ return function(X: any): any
 				at = now() + 1.6
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
+				elseif Stage.n == 6 then key("Q") -- 三つとも白いまま、閉じる
 				else X.name(Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
 			end
 			return nil
@@ -170,6 +172,22 @@ return function(X: any): any
 				return not get("Snow") and use("mir6") or nil
 			elseif s == "snow" then return use("oka")
 			elseif s == "last" then return use("call", B.told == 2 and "Two" or "One") end
+			return nil
+		end
+		if Stage.n == 6 then
+			if get("Wave") ~= 0 then return nil end
+			if s == "start" then return { 0, -219 }
+			elseif s == "sato" then return use(not has("ro") and "smith" or not has("dango") and "tea" or "bell")
+			elseif s == "door" or s == "zenOut" or s == "bell2" or s == "hole" then return use(s)
+			elseif s == "kane" then return use("bell2")
+			elseif s == "zen" then if Hud.choosing() and now() > at then tries.zen = (tries.zen or 0) + 1 end; return use("zen", (tries.zen or 0) > 1 and "Two" or "One") -- 一度は、飲む
+			elseif s == "rooms" then
+				local o, k = get("Odd"), get("Room")
+				local good = o == "" and "fuL" or "fu" .. string.sub(o, 1, 1)
+				if k == 2 and not tries.miss then local q = good == "fuL" and "fuR" or "fuL"; local p = use(q); if at > now() + 0.8 then tries.miss = true end; return p end
+				return use(good)
+			elseif s == "rouka" then return { 0, 22 }
+			elseif s == "last" then return use("dochou") end
 			return nil
 		end
 		if s == "start" then return { 0, -122 }

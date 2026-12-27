@@ -42,6 +42,7 @@ function Fx.floor(p: Vector3): string
 	if Stage.n == 2 then return y > -62 and "step_wood" or "step" end
 	if Stage.n == 4 then return y > -70 and "step_wood" or "step" end
 	if Stage.n == 5 then return y > 84.8 and "step_snow" or y > -88 and "step_wood" or "step" end
+	if Stage.n == 6 then return y > -60 and y < 17.6 and "step_wood" or "step" end
 	if Stage.n == Stage.raid then return "step_snow" end
 	return "step_dirt"
 end

@@ -137,7 +137,7 @@ save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 64
 for k in range(1, 4):
     r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
     save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)
-if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna', 'pc'}: sys.exit()
+if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna', 'pc', 'ch6'}: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
@@ -219,3 +219,18 @@ if not sys.argv[1:] or 'pc' in sys.argv[1:]:
     s = 3.2; t = t_(s); f = pt(t, (0, 34), (.8, 62), (1.6, 110), (2.2, 118), (3.2, 70)); e = pt(t, (0, 0), (.3, .5), (1.5, 1), (2.3, .8), (3.2, 0)); ph = 2*np.pi*np.cumsum(f)/SR
     x = np.tanh(2.4*(np.sin(ph)+.6*np.sin(2.003*ph)+.4*np.sin(4.01*ph)))*e; w = np.sin(2*np.pi*np.cumsum(pt(t, (0, 260), (1.6, 1450), (3.2, 900)))/SR)*e*.22
     save('robo', room(mix(3.6, (0, nm(x)*.6+w+.3*nm(bp(noise(s), 300, 2600)*e)), (0, 1.0*thump(150, 38, 1., 5)), (1.55, 1.1*thump(170, 40, 1., 5)), (1.55, .5*steelring(310, 1.2, 5))), 1.8, .34, 3000), .92)
+# 六章：骨の触れ合う音、家主（梁の軋みと、床下から響く男の声）、がしゃどくろ（大勢の、名を呼ぶ息が、一つの喉に集まる）
+if not sys.argv[1:] or 'ch6' in sys.argv[1:]:
+    sys.argv += ['bones', 'roar_yanushi', 'roar_gashadokuro'] if sys.argv[1:] else []
+    rg = np.random.default_rng(600)
+    def tok(f, v): s = .16; t = t_(s); return v*(sum(a*np.sin(2*np.pi*f*q*t+q)*np.exp(-t*d) for q, a, d in ((1, 1, 46), (1.83, .7, 62), (2.71, .45, 90), (4.2, .25, 130)))+.5*bp(noise(s), 900, 4200)*np.exp(-t*190))
+    def rattle(s, n, lo, hi, k=1.): return mix(s, *[(float(np.clip(rg.normal(s*.42, s*.2), .01, s-.2)), tok(rg.uniform(lo, hi), rg.uniform(.15, 1)**1.6*k)) for _ in range(n)])
+    save('bones', room(rattle(1.3, 26, 330, 1250), 1.0, .24, 4200), .85)
+    s = 3.4; t = t_(s); f = pt(t, (0, 34), (.9, 40), (1.3, 62), (2.2, 58), (3.4, 30)); e = pt(t, (0, 0), (.6, .25), (1.15, 1), (2.3, .9), (3.0, .3), (3.4, 0)); v, q = voice(f, ((180, 1.7), (430, 2.0), (900, 1.5), (1900, .7)), .5, 1., .06, 71)
+    gr = np.clip(np.sin(2*np.pi*np.cumsum(pt(t, (0, 6), (1.0, 19), (1.7, 31), (3.4, 5)))/SR), 0, 1)**10; ck = sum(a*bp(gr*noise(s), c*.94, c*1.06) for c, a in ((230, 1.5), (520, 1.2), (1050, .8)))
+    save('roar_yanushi', room(mix(4.2, (0, .8*np.tanh(2.2*nm(v*e))+.8*nm(ck*(.35+e))+.6*nm(lp(q, 95)*e)), (1.05, 1.1*taiko(1.2, 40)), (1.05, .5*rattle(1.2, 14, 160, 420))), 2.4, .42, 1700), .92)
+    s = 4.4; t = t_(s); e = pt(t, (0, 0), (.5, .3), (1.2, 1), (2.6, .95), (3.5, .35), (4.4, 0)); x = np.zeros(len(t))
+    for i in range(9): # 一人ずつ、少しずれて、息を合わせる
+        d = rg.uniform(0, .5); a = rg.choice([1, 1.335, 1.5, .75]); fi = pt(t, (0, 96*a), (.7+d, 128*a), (1.3+d*.4, 165*a), (2.6, 156*a), (4.4, 74*a))*(1+.012*np.sin(2*np.pi*rg.uniform(3, 6)*t+i)); w, _ = voice(fi, ((rg.uniform(420, 620), 1.4), (rg.uniform(900, 1300), 1.1), (2600, .5)), .55, .5, .03, 80+i); x += nm(w)*rg.uniform(.5, 1)*np.clip((t-d)/.5, 0, 1)
+    v, q = voice(pt(t, (0, 30), (1.2, 52), (2.6, 48), (4.4, 27)), ((130, 1.8), (330, 1.8), (760, 1.3)), .6, 1., .07, 95)
+    save('roar_gashadokuro', room(mix(5.2, (0, .62*nm(x*e)+.85*np.tanh(2.3*nm(v*e))+.55*nm(lp(q, 80)*e)+.25*nm(bp(noise(s), 200, 1500)*e**1.5)), (0, .75*rattle(4.0, 80, 180, 900)), (1.15, 1.2*taiko(1.3, 38))), 3.8, .55, 2300), .93)

@@ -1,5 +1,5 @@
 """二章・三章の素材と守りの絵を、一枚ずつ背景を抜いて並べる。python tools/rbx_items2.py → art/rbx/ui/items2.png, items3.png（192px・横5縦3、items.png と同じ並び）"""
-import os, numpy as np, cv2
+import math, os, numpy as np, cv2
 from scipy.ndimage import binary_fill_holes, label
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O = f'{R}/art/rbx/ui'; C = 192; K = 3
 def cut(a, light, full=0):
@@ -41,7 +41,20 @@ def raid(src, dst):
         o = cv2.warpAffine(np.dstack([a*al[..., None], al]), M, (C, C), flags=cv2.INTER_AREA); A = np.clip(o[..., 3:], 0, 1); r2, c2 = i//5, i % 5
         out[r2*C:(r2+1)*C, c2*C:(c2+1)*C] = np.dstack([np.clip(o[..., :3]/np.maximum(A, .02)*1.05, 0, 1), A])
     cv2.imwrite(f'{O}/{dst}.png', (out*255+.5).astype(np.uint8))
+def menpu():
+    '''六章の飾り「白い面布」：絵は今どきの布マスクなので、紐で結んだ一枚の白い布に描き直す'''
+    p = f'{O}/items7.png'; im = cv2.imread(p, -1).astype(np.float32)/255; k = 4; N = C*k; y, x = np.mgrid[0:N, 0:N].astype(np.float32)/N; rg = np.random.default_rng(6); u = (x-.5)/.27; v = (y-.30)/.56      # u: 横 −1〜1、v: 縦 0〜1
+    w = 1-.10*v+.05*np.sin(v*5+.6); hem = 1+.035*np.sin(u*7+1)+.02*np.sin(u*17); on = (np.abs(u) < w) & (v > .0+.03*u*u) & (v < hem)
+    fold = .5+.5*np.sin(u*5.2+.9*np.sin(v*3)+.5); fold = fold*np.clip(v*1.5, 0, 1); gather = np.exp(-v*9)*(.5+.5*np.sin(u*34)); weave = .02*np.sin(x*N*1.1)*np.sin(y*N*1.1); L = .86-.26*fold**2-.20*gather-.16*np.clip(np.abs(u)-.72, 0, 1)*2-.10*v+weave; L += cv2.GaussianBlur(rg.normal(0, 1, (N, N)).astype(np.float32), (0, 0), 14)*.55
+    st = cv2.GaussianBlur(((np.sin(x*31)+np.sin(y*23+x*9)) > 1.5).astype(np.float32), (0, 0), 16)*np.clip(v-.55, 0, 1); col = np.dstack([L*.90, L*.965, L])*(1-.55*st[..., None]); al = on.astype(np.float32)
+    cv = np.zeros((N, N, 4), np.float32); cv[..., :3] = col; cv[..., 3] = al
+    def cord(P, r):
+        P = np.array(P, np.float32)*N; q = np.concatenate([P[i:i+1]*(1-t)+P[i+1:i+2]*t for i in range(len(P)-1) for t in np.linspace(0, 1, 40)[:, None, None]]); q = q.reshape(-1, 2); q = cv2.GaussianBlur(q[:, None], (1, 41), 0, borderType=cv2.BORDER_REPLICATE)[:, 0] if len(q) > 60 else q
+        for i, (a, b) in enumerate(q): t = .5+.5*math.sin(i*.55); cv2.circle(cv, (int(a), int(b)), int(r*k), (.30+.16*t, .43+.2*t, .55+.22*t, 1), -1, cv2.LINE_AA)
+    cord([(.22, .33), (.36, .285), (.5, .30), (.64, .285), (.78, .33)], 2.6); cord([(.78, .33), (.86, .42), (.84, .56), (.88, .64)], 2.2); cord([(.22, .33), (.14, .42), (.17, .55), (.12, .63)], 2.2)
+    cord([(.5, .29), (.45, .17), (.52, .07), (.58, .15), (.5, .29)], 2.4); cv2.circle(cv, (int(.5*N), int(.285*N)), int(5*k), (.36, .5, .64, 1), -1, cv2.LINE_AA)
+    al = cv[..., 3]; c = cv[..., :3]*np.clip(1.12-.35*(x-.2)-.18*y, .5, 1.1)[..., None]; o = cv2.resize(np.dstack([np.clip(c, 0, 1)*al[..., None], al]), (C, C), interpolation=cv2.INTER_AREA); A = o[..., 3:]; im[2*C:3*C, 2*C:3*C] = np.dstack([o[..., :3]/np.maximum(A, .02), A]); cv2.imwrite(p, (np.clip(im, 0, 1)*255+.5).astype(np.uint8))
 if __name__ == '__main__': 
     import sys
-    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; raid('ui_items_raid', 'items6')
+    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; v.append(sheet('ui_items6', 'items7', False)); menpu(); raid('ui_items_raid', 'items6')
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))

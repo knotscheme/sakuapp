@@ -201,6 +201,12 @@ local function hurt(p: Player, dmg: number, kind: string)
 	show(p, h)
 	Fx:FireAllClients("hurt", p, dmg, kind)
 end
+Chapter.hurt = function(x: number, y: number, dmg: number) -- 仕掛けの傷：その所に立っている人へ
+	for p, h in hunters do
+		local r = rootOf(p)
+		if r and h.ready and (-r.Position.X / M - x) ^ 2 + (r.Position.Z / M - y) ^ 2 < 0.5 then hurt(p, dmg, "hit") end
+	end
+end
 
 -- 中断（見切られた・体勢が崩れた・怒り）を待ちながら進む
 local interrupt: string? = nil

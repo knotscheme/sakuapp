@@ -76,4 +76,26 @@ def dai():      # 大きさ比べ（確かめる時だけ使う）。左から�
     for n, k, w in (('kamaitachi', 2.1, 5), ('datara', 2.3, 6), ('tengu', 2.5, 10), ('gama', 2.3, 9), ('ushioni', 2.6, 10), ('tsuchigumo', 2.45, 10), ('jorogumo', 2.6, 10)):
         x += w/2; man(n, (x, 0, 0), (.12, -1), None, 'idle', .5, s=k); hero((x-w*.42, -3.2, 0), (.1, -1), 'idle', 1.); x += w/2
     lamp((-10, -30, 26), (.8, .9, 1.), 52000, 10, 'AREA', (0, 0, 2)); lamp((25, 22, 18), COLD, 30000, 8, 'AREA', (0, 0, 3)); shoot((0, -48, 5.5), (0, 0, 3.4), 72, (.16, .18, .20), (1920, 560))
-SCENE = dict(dai=dai, op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4, e1=e1, e2=e2, e3=e3, e4=e4)
+def ura():
+    kit('arena'); kit('path'); kit('village'); kit('stage6')
+def gando(at, yaw, e=900, to=None):      # 龕灯。Te6 は、差し出す手ごと
+    for k in ('Te6Plank', 'Te6Glow', 'Te6Tetsu6', 'Te6Shu', 'Te6Bronze', 'Te6Hada6', 'Te6Sode6'): place(k, *at, yaw)
+SEAT = ((-.8, -120.08, 0, -1), (0, -120.08, 0, -1), (.8, -120.08, 0, -1), (-.8, -121.92, 0, 1), (.8, -121.92, 0, 1), (1.72, -121, -1, 0))
+def tsuchi():      # 道の外の地面
+    bpy.ops.mesh.primitive_plane_add(size=160, location=(0, -205, -.02)); bpy.context.object.data.materials.append(mat('tsuchi6', (.085, .078, .066)))
+def f1():      # 灯りの消えた里。布の垂れた通りに立つ名無しと、手前の闇から差し出された龕灯
+    ura(); lay('Stage6', (0, -200, 34)); hero((-.55, -211.4, floor(-.55, -211.4, 1)), (.12, 1), 'idle', 1.); gando((.40, -216.62, 1.13), 180); tsuchi()
+    for k in ('LampGlow', 'MinkaGlow', 'MachiGlow', 'ForgeGlow', 'TeaGlow', 'Hansho6Glow'): 
+        if k in KIT: KIT[k].materials.clear(); KIT[k].materials.append(mat('kie', (.10, .09, .08)))
+    lamp((.55, -214.6, 1.45), WARM, 2600, .08, 'SPOT', (-.3, -204, 1.3), 62); lamp((.95, -217.3, 2.1), (1, .74, .5), 34, .3); lamp((.1, -216.0, 1.1), WARM, 8, .1); lamp((-6, -190, 13), COLD, 5200, 5, 'AREA', (0, -204, 1)); shoot((.20, -217.6, 1.62), (-.10, -206, 1.75), 58, (.016, .021, .028), ex=.7)
+def f2():      # 六人の膳。手前に、墨の椀。空いた席に座った名無しの向こうに、布を巻いた顔が並ぶ
+    ura(); lay('Stage6', (0, -121, 14))
+    for i, (x, y, a, b) in enumerate(SEAT): man('nunobito', (x, y, .06), (a, b), None, 'sit', .15*i)
+    lamp((-3.6, -107.6, .8), WARM, 60, .15); lamp((.2, -124.8, 2.3), WARM, 130, .35); lamp((3.6, -116, 2.4), COLD, 70, .6); shoot((-.22, -122.95, 1.42), (.10, -120.5, .72), 60, (.012, .013, .016), ex=.7)
+def f3():      # 底の穴。土に埋もれた帳の前に膝をつく名無しと、闇に浮かぶ骨の山
+    ura(); lay('Stage6', (0, 108, 40)); G = floor(1.1, 97.3, 3); hero((1.15, 97.0, G), (.35, 1), 'fallen', 1.); man('gashadokuro', (-1.2, 112.5, floor(-1.2, 108, 6)-.1), (.14, -1), None, 'idle', .3, s=3.4)
+    lamp((2.6, 96.4, G+1.5), WARM, 160, .15); lamp((-1, 124, 13), COLD, 9000, 4, 'AREA', (-1, 111, 5)); lamp((-9, 104, 3), (.45, .72, .85), 700, 1); shoot((3.0, 93.4, G+1.25), (-.35, 106, G+3.3), 62, (.016, .02, .026), ex=.5)
+def f4():      # 朝の里。帳面を閉じる綴と、黒く染まった手の名無し
+    ura(); lay('Stage6', (0, -205, 60), ('Tare6', 'Ie6')); tsuchi(); man('tsuzuri', (-1.75, -206.3, floor(-1.75, -206.3, 1)), (.55, -1), {'Neck': (8, 0, 0), 'Head': (10, 0, 8)}); hero((.12, -207.7, floor(.12, -207.7, 1)), (-1, .75), 'idle', 1.)
+    lamp((14, -226, 12), (1, .80, .60), 26000, 3, 'AREA', (0, -207, 1)); lamp((-8, -196, 9), (.75, .85, 1), 3800, 5, 'AREA', (0, -207, 1)); shoot((-.75, -211.0, 1.45), (-.70, -206, 1.42), 52, (.20, .20, .21), ex=.35)
+SCENE = dict(dai=dai, op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4, e1=e1, e2=e2, e3=e3, e4=e4, f1=f1, f2=f2, f3=f3, f4=f4)

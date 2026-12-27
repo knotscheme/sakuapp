@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -193,7 +193,7 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig = rig("shogatsu")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi", "airobo" }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi", "airobo" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -790,6 +790,13 @@ while T < start + LIMIT do
 					if F == "mirror" or F == "snow" or F == "name" or F == "last" then all ..= ",sham,kage,tea"; State:SetAttribute("Tea", 2) end
 					if F == "snow" or F == "name" or F == "last" then all ..= ",yuki"; State:SetAttribute("Snow", true); State:SetAttribute("SnowAt", T - 60) end
 				end
+				if CH == 6 then
+					all = "ro,dango"; State:SetAttribute("Ura", true); State:SetAttribute("UraAt", T - 60)
+					if F ~= "door" and F ~= "zen" then all ..= ",wan" end
+					if F ~= "door" and F ~= "zen" and F ~= "zenOut" and F ~= "rooms" then all ..= ",same" end
+					if F == "hole" or F == "name" or F == "last" then all ..= ",ana"; State:SetAttribute("Hole", true) end
+					if F == "last" then all ..= ",dochou" end
+				end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
@@ -892,6 +899,11 @@ while T < start + LIMIT do
 					if bd < 400 then dir_ = best.Unit; if bd < 13 and T > nextAct then key("LeftControl"); nextAct = T + 0.4 end end
 				end
 			end
+		end
+		if CH == "uranosato" and process.env.STILL ~= "0" then -- 灯りが消えたら、動かない
+			local dk, hs = State:GetAttribute("Dark") or 0, State:GetAttribute("Hush") or 0
+			if dk > 0 and T - dk < 4.0 then log.darks = log.darks or {}; log.darks[dk] = true; dir_ = V.zero end
+			if hs > T then nextAct = math.max(nextAct, T + 0.2); log.hush = log.hush or {}; log.hush[hs] = true; dir_ = V.zero end
 		end
 		h.MoveDirection = dir_
 		if process.env.DASH then -- 「避」を押したまま歩く：避けてから、そのまま駆け出すか

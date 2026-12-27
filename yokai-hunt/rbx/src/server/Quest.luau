@@ -314,6 +314,137 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 六章
+	if n == 6 then
+		Chapter.keys = { "Clues", "Ura", "Room", "Hole" }
+		Chapter.safe = { sato = true, door = true, zen = true, zenOut = true, rooms = true, rouka = true, kane = true, hole = true, name = true, last = true }
+		local KIND = { "andon", "zabu", "wan", "jiku" }
+		local bag, rng = {} :: { string }, Random.new()
+		-- 長い膳は、灯りが消えた後、六人と一緒に、無くなっている
+		local function table_(on: boolean)
+			local map = workspace:FindFirstChild("Map")
+			for _, o in map and map:GetChildren() or {} do
+				if o.Name == "Block" and o:IsA("BasePart") and math.abs(o.Position.X) < 1 * M and math.abs(o.Position.Z + 121 * M) < 1 * M then o.CanCollide, o.CanQuery = on, on end
+			end
+		end
+		local function odd() -- どちらの座敷が、どこか一つ違っているか
+			if #bag == 0 then bag = table.clone(KIND) end
+			put("Odd", (rng:NextNumber() < 0.5 and "L:" or "R:") .. table.remove(bag, rng:NextInteger(1, #bag)) :: string)
+		end
+		local function fresh()
+			put("Ura", false); put("UraAt", 0); put("Room", 0); put("Odd", ""); put("Dark", 0); put("Hole", false); put("Hush", 0)
+			table_(true)
+		end
+		fresh()
+		local spotAt: { { number } }, grabbed = {}, {}
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Chapter.mend = function(s: string)
+			table_(s == "sato" or s == "door" or s == "zen")
+			if s == "rooms" and get("Room") > 0 then odd() end
+		end
+		function Chapter.name(a: any): number -- 名は、どこにも残っていない。白いまま閉じるのが、答え
+			if Chapter.step ~= "name" or typeof(a) ~= "table" then return -1 end
+			for i = 1, 3 do if a[i] ~= 0 then return 0 end end
+			if not has("dochou") then return -1 end
+			set("last")
+			return 3
+		end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "sato" and what == "smith" and near("smith", x, y) then got("ro")
+			elseif s == "sato" and what == "tea" and near("tea", x, y) then got("dango")
+			elseif s == "sato" and what == "bell" and near("bell", x, y) and has("ro") and has("dango") and get("Ura") ~= true then
+				put("UraAt", clock())
+				put("Ura", true)
+				cast("k6_kane", 1)
+				set("ura")
+				calm(6.5, function() waves("ura", { { "nunobito" }, { "nunobito", "nunobito" } }, 0, -197, 3.2, done("door")) end)
+			elseif s == "door" and what == "door" and near("door", x, y, 6) then
+				set("zen")
+				cast("warp", 0, -131, "zen")
+			elseif s == "zen" and what == "drink" and near("zen", x, y, 5) then -- 飲めば、部屋の始めへ戻る
+				missed += 1
+				cast("k6_drink", missed)
+				cast("warp", 0, -131, "again")
+			elseif s == "zen" and what == "sit" and near("zen", x, y, 5) then
+				Chapter.clue("wan")
+				set("rise")
+				later(2.2, function() table_(false) end)
+				calm(5.0, function() waves("rise", { { "nunobito", "nunobito" }, { "nunobito", "nunobito", "nunobito" } }, 0, -120, 3.2, done("zenOut")) end)
+			elseif s == "zenOut" and what == "zenOut" and near("zenOut", x, y, 6) then
+				put("Room", 0)
+				put("Odd", "")
+				set("rooms")
+				cast("warp", 0, -70.4, "room")
+			elseif s == "rooms" and (what == "fuL" or what == "fuR") and near(what, x, y, 4.5) and get("Wave") == 0 then
+				local k = get("Room")
+				local ok = k == 0 or string.sub(get("Odd"), 1, 1) == string.sub(what, 3, 3)
+				if not ok then missed += 1 end
+				if k >= 3 and ok then
+					Chapter.clue("same")
+					set("rouka")
+					cast("warp", 0, -35.4, "rouka")
+					return
+				end
+				if ok then put("Room", k + 1) end
+				odd()
+				cast("k6_same", k > 0 and ok, k == 0, missed)
+				cast("warp", 0, -70.4, "room")
+				if k == 2 and ok then -- 二つ続けて違いを見つけると、障子が、手を伸ばしてくる
+					put("Wave", -1)
+					calm(3.0, function() waves("hands", { { "teshoji" }, { "teshoji", "teshoji" } }, 0, -65, 2.6, function() heal(); put("Wave", 0) end) end)
+				end
+			elseif s == "kane" and what == "bell2" and near("bell2", x, y, 5) then
+				put("Hole", true)
+				Chapter.clue("ana")
+				cast("k6_kane", 2)
+				set("hole")
+			elseif s == "hole" and what == "hole" and near("hole", x, y, 6) then
+				set("name")
+				cast("warp", 0, 94.4, "ana")
+			elseif s == "name" and what == "dochou" and near("dochou", x, y, 5) then got("dochou")
+			elseif s == "last" and what == "last" and near("dochou", x, y, 9) then
+				set("down")
+				calm(1.2, function() fight("gashadokuro", 0, 110) end)
+			end
+		end
+		function Chapter.tick(spots: { { number } }, now: number): boolean
+			local s, far, deep = Chapter.step, -1e9, -1e9
+			for _, q in spots do if q[2] < -170 then far = math.max(far, q[2]) elseif q[2] > -50 and q[2] < 60 then deep = math.max(deep, q[2]) end end
+			if s == "start" and far > -222 then set("sato")
+			elseif s == "rouka" then
+				-- 灯りが消える。動く者は、壁の手に掴まれる
+				local d = now - get("Dark")
+				local k = #grabbed
+				if d > 3.8 and (k == 0 and deep > -25 or k == 1 and deep > -3) then
+					put("Dark", now)
+					grabbed[k + 1] = {}
+					spotAt = {}
+					cast("k6_dark", k + 1)
+				elseif d > 1.3 and d < 3.8 and k > 0 then
+					if #spotAt ~= #spots then spotAt = spots; return false end
+					for i, q in spots do
+						local p = spotAt[i]
+						if (q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2 > 0.45 ^ 2 and now > (grabbed[k][i] or 0) then
+							grabbed[k][i] = now + 1.1
+							spotAt[i] = q
+							cast("k6_grab", Stage.at(q[1], q[2]))
+							if Chapter.hurt then Chapter.hurt(q[1], q[2], 8) end
+						end
+					end
+				end
+				if deep > 19 and Chapter.quiet() then
+					set("nushi")
+					waves("nushi", { { "yanushi" } }, 0, 29, 0, done("kane"))
+				end
+			end
+			if s ~= "rouka" and #grabbed > 0 and s ~= "nushi" then grabbed = {} end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
 	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
 	Chapter.mend = function(s: string)

@@ -466,6 +466,45 @@ local function unveil(m: any)
 	post(m, -F.posture)
 	cast("bare", m.uid)
 end
+-- がしゃどくろの闇：吠え声で、穴の灯りが、みな消える。動いた者の所へ、骨の手が落ちる。誰も動かなければ、骨は、手探りのまま崩れる
+local function hush(m: any)
+	local f = F.gashadokuro
+	start(m, "roar")
+	if not wait(m, 2.0) then return end
+	holder:SetAttribute("Hush", clock() + f.warn + f.sec)
+	cast("k6_hush", m.uid)
+	if not wait(m, 0.5) then holder:SetAttribute("Hush", 0) return end
+	start(m, "idle")
+	local was: { [BasePart]: Vector3 } = {}
+	local go, over = clock() + f.warn - 0.5, clock() + f.warn - 0.5 + f.sec
+	local ok = true
+	while clock() < over and ok do
+		if m.dead or m.over then holder:SetAttribute("Hush", 0) return end
+		if m.react or m.cut ~= m.quiet then ok = false; break end
+		if clock() > go then
+			for _, t in targets() do
+				local p = was[t]
+				if not p then was[t] = t.Position elseif ((t.Position - p) * Vector3.new(1, 0, 1)).Magnitude > f.move * M then ok = false; break end
+			end
+		end
+		task.wait(0.05)
+	end
+	holder:SetAttribute("Hush", 0)
+	m.landed = clock()
+	if m.dead or m.over then return end
+	if not ok then
+		cast("k6_moved", m.uid)
+		if not m.react then attack(m, 5) end
+		return
+	end
+	m.cut += 1
+	m.attacking = false
+	m.react = { "kneel", f.fall, 0.70 }
+	m.open = clock() + f.fall
+	m.landed = clock() + f.fall
+	post(m, -F.posture)
+	cast("k6_still", m.uid)
+end
 -- 弟子の人形を、天井から下ろす
 local function puppet(m: any)
 	start(m, "puppet")
@@ -500,7 +539,7 @@ local function brain(m: any)
 		wait(m, o.stop)
 	end
 	if d.fake then
-	elseif d.born then start(m, d.born); wait(m, 2.0) else start(m, "idle"); wait(m, rng:NextNumber(0.3, 1.0)) end
+	elseif d.born then start(m, d.born); wait(m, d.bornSec or 2.0) else start(m, "idle"); wait(m, rng:NextNumber(0.3, 1.0)) end
 	m.landed = clock()
 	while not m.dead and not m.over do
 		if m.burst then
@@ -538,6 +577,7 @@ local function brain(m: any)
 			if not m.trick and m.hp < m.max * 0.5 and Mobs.count == 1 and clock() - (m.called or -99) > 30 then puppet(m) continue end
 		end
 		if m.kind == "honeonna" and m.hp < m.max * 0.85 and clock() - m.landed > F.honeonna.every * (m.hid and 1 or 0.3) then m.hid = true; veil(m) continue end
+		if m.kind == "gashadokuro" and m.hp < m.max * 0.85 and clock() - m.landed > F.gashadokuro.every * (m.hid and 1 or 0.3) then m.hid = true; m.quiet = m.cut; hush(m) continue end
 		local can, sum = {}, 0
 		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
 			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= a.range[1] and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) then sum += a.w; table.insert(can, { i, sum }) end end

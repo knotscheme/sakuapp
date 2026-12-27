@@ -249,6 +249,31 @@ for k, v in {
 			{ clip = "play", speed = 1, lock = 0.50, stop = 3.2, range = { 2.4, 14 }, w = 3, ice = true, hits = { { kind = "lines", from = 0.94, to = 1.36, n = 3, spread = 26, len = 10, speed = 24, width = 0.8, dmg = 10 }, { kind = "lines", from = 1.44, to = 1.86, n = 4, spread = 22, len = 10, speed = 24, width = 0.8, dmg = 10 }, { kind = "ring", from = 1.96, to = 2.46, r = 5.2, speed = 12, dmg = 13 } } },
 			{ clip = "ambush", speed = 1, lock = 0.45, stop = 2.0, range = { 0, 99 }, w = 0, hits = { { kind = "arc", from = 0.68, to = 0.86, r = 3.0, ang = 75, dmg = 18, parry = true } } },
 		} },
+	-- 裏ノ里。布で顔を巻かれた者・障子の格子から手を伸ばす者・家を背負った主・名も無く埋められた者たちの骨
+	nunobito = { name = "布人", hp = 250, body = 0.36, move = "run", v = 1.9, near = 1.9, gain = 10, flinch = 80, low = "Hips",
+		attacks = {
+			{ clip = "swipe", speed = 1, lock = 0.55, stop = 1.45, range = { 0, 2.6 }, w = 3, hits = { { kind = "arc", from = 0.70, to = 0.86, r = 2.3, ang = 75, dmg = 10, parry = true } } },
+			{ clip = "grab", speed = 1, lock = 0.60, stop = 1.7, range = { 1.4, 3.6 }, v = 2.6, delay = 0.60, dur = 0.36, w = 2, hits = { { kind = "arc", from = 0.80, to = 0.96, r = 2.1, ang = 50, dmg = 9, bind = 1.0, parry = true } } },
+		} },
+	teshoji = { name = "手障子", hp = 330, body = 0.52, move = "walk", v = 1.5, near = 2.1, gain = 12, flinch = 120, low = "Hips",
+		attacks = {
+			{ clip = "reach", speed = 1, lock = 0.60, stop = 1.8, range = { 0, 3.8 }, w = 3, hits = { { kind = "arc", from = 0.82, to = 1.02, r = 3.2, ang = 50, dmg = 11, parry = true } } },
+			{ clip = "slam", speed = 1, lock = 0.70, stop = 2.4, range = { 0, 2.8 }, w = 2, hits = { { kind = "arc", from = 1.00, to = 1.12, r = 2.6, ang = 60, dmg = 14, slam = 0.8 } } },
+		} },
+	yanushi = { name = "家主", hp = 3300, body = 1.05, move = "walk", v = 1.7, near = 2.9, gain = 50, flinch = 700, big = true, mid = true, low = "Hips", area = { 0, 27, 6.8 }, react = { hit = { "hit", 1.0, 1 }, parry = { "kneel", 3.2, 1.0 } },
+		attacks = {
+			{ clip = "smash", speed = 1, lock = 0.85, stop = 2.8, range = { 0, 3.8 }, w = 4, hits = { { kind = "arc", from = 1.24, to = 1.38, r = 3.1, ang = 45, dmg = 17, slam = 1.5, parry = true } } },
+			{ clip = "sweep", speed = 1, lock = 0.70, stop = 2.5, range = { 0, 3.8 }, w = 3, hits = { { kind = "arc", from = 1.08, to = 1.34, r = 3.2, ang = 95, dmg = 14, parry = true } } },
+			{ clip = "stomp", speed = 1, lock = 0.60, stop = 2.2, range = { 0, 5.0 }, w = 2, hits = { { kind = "ring", from = 1.12, to = 1.64, r = 4.6, speed = 10.5, dmg = 12, slam = 1.6 } } },
+		} },
+	gashadokuro = { name = "がしゃどくろ", hp = 7600, body = 1.10, move = "walk", v = 1.8, near = 3.0, gain = 84, flinch = 1e9, big = true, boss = true, born = "rise", bornSec = 4.0, low = "Hips", area = { 0, 108, 15.2 }, react = { parry = { "hit", 1.1, 1 }, kneel = { "kneel", 3.6, 0.95 } },
+		attacks = {
+			{ clip = "slam", speed = 1, lock = 0.85, stop = 2.6, range = { 0, 4.2 }, w = 4, hits = { { kind = "arc", from = 1.20, to = 1.34, r = 3.4, ang = 45, dmg = 18, slam = 1.8, parry = true } } },
+			{ clip = "sweep", speed = 1, lock = 0.70, stop = 2.6, range = { 0, 4.0 }, w = 3, hits = { { kind = "arc", from = 1.10, to = 1.44, r = 3.3, ang = 100, dmg = 15, parry = true } } },
+			{ clip = "bite", speed = 1, lock = 0.65, stop = 2.1, range = { 0, 3.6 }, w = 3, hits = { { kind = "arc", from = 0.96, to = 1.12, r = 3.2, ang = 50, dmg = 16, parry = true } } },
+			{ clip = "fire", speed = 1, lock = 1.10, stop = 3.2, range = { 2.2, 14 }, w = 3, souls = 1.4, hits = { { kind = "lines", from = 1.40, to = 1.90, n = 3, spread = 24, len = 10, speed = 20, width = 0.8, dmg = 11 }, { kind = "lines", from = 1.96, to = 2.46, n = 4, spread = 22, len = 10, speed = 20, width = 0.8, dmg = 11 } } },
+			{ clip = "slam", speed = 1.25, lock = 0.95, stop = 2.6, range = { 0, 99 }, v = 6.0, delay = 0.45, dur = 0.75, w = 0, hits = { { kind = "arc", from = 1.20, to = 1.36, r = 3.6, ang = 60, dmg = 20, slam = 1.8, parry = true } } }, -- 闇の中で、動いた者へ
+		} },
 	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
 	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 13.4, 8.4 },
 		attacks = {
@@ -259,10 +284,10 @@ for k, v in {
 	(C.mobs :: any)[k] = v
 end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
-C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, poison = 2 }
+C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6

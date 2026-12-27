@@ -660,7 +660,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		Note.close()
 		Fx.sound("bell", nil, 0.9, 0.8); Hud.flash(Color3.fromRGB(240, 238, 228), 0.35)
 		Fx.wail(0.85); st.cryAt = os.clock() + 120
-		task.delay(0.5, function() Hud.title(Stage.soul[Stage.n], "忘れられていた名を、取り戻した", 4.5) end)
+		task.delay(0.5, function() if Stage.n == 6 then Hud.title("名の無いまま", "それでも、忘れないと、決めた", 4.5) else Hud.title(Stage.soul[Stage.n], "忘れられていた名を、取り戻した", 4.5) end end)
 	elseif k == "mob" then Fx.dust(a, 0.9); Fx.papers(a, 5); Fx.sound("v_" .. b, a, 0.5)
 	elseif k == "warp" then
 		local r = root()
@@ -1194,7 +1194,7 @@ end
 local explore: (BasePart) -> (), cull: (BasePart, number) -> ()
 local LOOK: { any } = Quest.LOOK
 local spotted: any = nil
-Hud.press.look = function(d) if d then if Hud.note then Note.close() elseif Hud.reading() then Hud.paper(nil) elseif spotted and not Hud.choosing() then spotted[4]() end end end
+Hud.press.look = function(d) if d then if Hud.note then Note.shut() elseif Hud.reading() then Hud.paper(nil) elseif spotted and not Hud.choosing() then spotted[4]() end end end
 Hud.notePick = Note.pick
 KEYS[Enum.KeyCode.Q] = "look"
 KEYS[Enum.KeyCode.H] = "home"

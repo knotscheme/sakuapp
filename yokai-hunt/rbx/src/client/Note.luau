@@ -22,7 +22,7 @@ for i = 0, 1 do -- 絵の左右の端を、闇へ溶かす
 end
 local answer: { number } = { 0, 0, 0 }
 local open: number? = nil -- いま選んでいる欄
-local sent = 0
+local sent, picked = 0, 0
 local draw: () -> ()
 local function button(x: number, y: number, w: number, h: number, parent: Instance, go: () -> ()): TextButton
 	local b = make("TextButton", { Position = at(x, y), Size = at(w, h), BackgroundColor3 = Color3.fromRGB(120, 88, 54), BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 4 }, parent)
@@ -63,7 +63,6 @@ text({ size = 12, align = 0, pos = at(6, 6), color = SOFT }, back):set("手が�
 local shut = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(10)), Size = at(104, 34), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6 }, root)
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.fromRGB(12, 11, 13), ImageTransparency = 0.1, ZIndex = 6 }, shut)
 text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(232, 226, 212), z = 7 }, shut):set(Hud.touch and "閉じる" or "Q　閉じる")
-shut.Activated:Connect(function() Note.close() end)
 
 function draw()
 	local got = string.split(State:GetAttribute("Clues") or "", ",")
@@ -96,6 +95,8 @@ Note.pick = function(i: number)
 	if not Room.note[open].list[i] then return end
 	answer[open] = i
 	told:set("")
+	if Room.blank and answer[open] == i and picked == i then answer[open] = 0 end -- もう一度押すと、欄を白く戻す
+	picked = answer[open]
 	Fx.sound("rustle", nil, 0.6, 1.2)
 	open = nil
 	for k = 1, 3 do if answer[k] == 0 then open = k break end end
@@ -108,7 +109,7 @@ function Note.send()
 	Act:FireServer("name", answer)
 end
 function Note.count(n: number)
-	told:set(n == 0 and "霧は、動かない。\n一つも、合っていない" or n == 1 and "霧が、わずかに揺れた。\n一つは、合っている" or "霧が、退きかけた。\n二つは、合っている")
+	told:set(Room.blank and "墨が、紙に染みて、消えた。\n……ここに、書ける名は、ない" or n == 0 and "霧は、動かない。\n一つも、合っていない" or n == 1 and "霧が、わずかに揺れた。\n一つは、合っている" or "霧が、退きかけた。\n二つは、合っている")
 	Fx.sound("bell", nil, 0.3, 0.6 + n * 0.12)
 end
 function Note.open()
@@ -124,6 +125,13 @@ function Note.open()
 	Fx.sound("paper", nil, 0.8, 0.9)
 end
 function Note.close() gui.Enabled, Hud.note = false, false end
+local function shutNote() -- 六章：名は、どこにも残っていない。三つとも白いまま閉じると、それが答えになる
+	local blank = require(Shared.Stage).n == 6 and Hud.note and State:GetAttribute("Step") == "name" and answer[1] + answer[2] + answer[3] == 0
+	Note.close()
+	if blank and table.find(string.split(State:GetAttribute("Clues") or "", ","), "dochou") and os.clock() - sent > 1 then sent = os.clock(); Act:FireServer("name", { 0, 0, 0 }) end
+end
+Note.shut = shutNote
+shut.Activated:Connect(shutNote)
 function Note.reset() answer = { 0, 0, 0 }; Note.close() end
 State:GetAttributeChangedSignal("Clues"):Connect(function() if Hud.note then draw() end end)
 return Note

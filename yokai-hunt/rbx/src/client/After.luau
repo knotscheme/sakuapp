@@ -268,6 +268,46 @@ end, open = function(c: any)
 	c.at(16.6, function() Fx.sound("bell", nil, 0.45, 0.45); c.text("この街に、来た覚えは、ない。……連れの、覚えも。", 4.8) end)
 end }
 
+-- 六章の終わり：朝の里。団子と、落ちない墨。綴が、知っていたと認める
+S[6] = { sec = 37, base = 0, cam = function(t: number)
+	local p, l
+	if t < 7.6 then p, l = view(0, { 1.2, -217.4, 2.0 }, { 6.0, -210.4, 1.35 }, { 1.9, -215.8, 1.75 }, t / 7.6); return p, l, 50 end
+	if t < 14.4 then p, l = view(0, { 3.75, -212.15, 1.66 }, { 5.3, -210.45, 1.36 }, { 3.95, -212.0, 1.6 }, (t - 7.6) / 6.8); return p, l, 38 end
+	if t < 22.6 then p, l = view(0, { -1.55, -209.6, 1.62 }, { -2.0, -206.3, 1.5 }, { -1.65, -208.9, 1.6 }, (t - 14.4) / 8.2); return p, l, 38 end
+	if t < 30 then p, l = view(0, { -2.65, -204.75, 1.66 }, { -0.4, -209.1, 1.45 }, { -2.55, -205.1, 1.64 }, (t - 22.6) / 7.4); return p, l, 40 end
+	p, l = view(0, { 0.6, -213.6, 1.5 }, { -1.6, -206.6, 1.5 }, { 1.4, -217.0, 2.1 }, (t - 30) / 7)
+	return p, l, 46
+end, open = function(c: any)
+	-- 夜の姿を、朝へ戻す。布の垂れた通りも、名の無い家も、もう無い
+	local L = game:GetService("Lighting")
+	local air = L:FindFirstChildOfClass("Atmosphere") :: any
+	L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient = 6.7, 2.4, Color3.fromRGB(112, 106, 102), Color3.fromRGB(176, 166, 156)
+	if air then air.Color, air.Decay, air.Density = Color3.fromRGB(214, 200, 182), Color3.fromRGB(196, 160, 126), 0.30 end
+	local set = workspace:FindFirstChild("Scene") or workspace:FindFirstChild("Map")
+	for _, o in set and set:GetChildren() or {} do
+		if o:IsA("BasePart") and o.Position.Z < -165 * M then
+			local n = string.sub(o.Name, 1, 4)
+			if n == "Tare" or string.sub(n, 1, 3) == "Ie6" then o.Transparency = 1 end
+			if string.find(o.Name, "Glow") then o.Material, o.Color = Enum.Material.SmoothPlastic, Color3.fromRGB(206, 188, 156) end
+		end
+	end
+	c.at(0.1, function()
+		c.cast("hatsu", 5.4, -210.3, 3.2, -211.9); c.cast("hero", 3.2, -211.9, 5.4, -210.3)
+		local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end
+	end)
+	for i = 0, 3 do c.at(0.4 + i * 1.7, function() Fx.sound("furin", nil, 0.10, 1.2 + i * 0.1) end) end
+	c.at(1.0, function() c.text("目が覚めると、朝だった。里には、声が、戻っていた。", 3.4) end)
+	c.at(4.6, function() c.pose("hatsu", "talk"); c.say("hatsu1") end)
+	c.at(8.2, function() c.pose("hatsu", "talk"); c.say("hatsu2") end)
+	c.at(11.4, function() Fx.sound("suzu", nil, 0.35, 0.9); c.text("手の墨は、落ちない。懐に、鈴の付いた、赤い組紐がある。", 3.0) end)
+	c.at(14.3, function() c.leave("hatsu"); c.leave("hero") end)
+	c.at(14.5, function() c.cast("tsuzuri", -2.0, -206.3, -0.4, -209.1); c.cast("hero", -0.4, -209.1, -2.0, -206.3) end)
+	c.at(15.2, function() c.pose("tsuzuri", "talk"); c.say("tsuzuri1") end)
+	c.at(19.0, function() c.say("tsuzuri2") end)
+	c.at(23.0, function() c.say("tsuzuri3") end)
+	c.at(26.8, function() c.say("nanashi24") end)
+	c.at(30.4, function() c.pose("tsuzuri", "idle"); c.text("綴は、帳面を閉じた。……その帳面の字が、半分、自分の字に見えた。", 5.4) end)
+end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
