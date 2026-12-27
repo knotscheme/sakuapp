@@ -35,6 +35,17 @@ local function show(m: any, h: any)
 			task.delay(sec, function() Fx.streak(hand, tip, 0.2, SILK, 0.55); Fx.motes("ash", tip, Vector3.yAxis, 1) end)
 		end
 		Fx.sound("rustle", at, 1, 1.5)
+	elseif h.kind == "lines" and m.def.attacks[m.plan.attack].ice then -- 撥のひと打ちが、霜の筋になって走る
+		for i = 1, h.n do
+			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+			Fx.frost(ground(at.X, at.Z), Vector3.new(lx, 0, lz), h.len * M, h.speed * M * m.plan.s, 0.75)
+		end
+		Fx.sound("sham" .. h.n % 3 + 1, m.spot, 1.2)
+	elseif h.kind == "ring" and m.def.attacks[m.plan.attack].ice then
+		for k = 1, 3 do task.delay((h.to - h.from) / m.plan.s * (k - 0.4) / 3, function()
+			for i = 1, 4 + k * 3 do local a = i / (4 + k * 3) * 6.283 + k; Fx.bloom(ground(at.X, at.Z) + Vector3.new(math.cos(a), 0, math.sin(a)) * h.r * M * k / 3, 0.7 + 0.16 * k, 0.6) end
+		end) end
+		Fx.sound("sham3", m.spot, 1.4, 0.7); Fx.sound("break", at, 0.6, 1.4); Fx.hit(0.8)
 	elseif h.kind == "lines" and m.def.attacks[m.plan.attack].wind then
 		for i = 1, h.n do
 			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
@@ -164,6 +175,37 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			strings(m, { "HandL", "HandR", "Head" }, 7 * M, 0.05 + 0.14 * m.glow, 0.45 - 0.4 * m.glow)
 		elseif m.def.fake and m.alive then strings(m, { "HandL", "HandR", "Head", "Hips" }, 8.5 * M, 0.13, 0.12)
 		elseif m.lines and not m.alive then m.lines.p:Destroy(); m.lines = nil end
+		if m.kind == "honeonna" and m.alive then -- 打掛を翻すと、姿が消える。足あとと、爪弾く音だけが残る
+			local hid = o:GetAttribute("Veil") == true
+			if hid ~= (m.veil == true) then
+				m.veil = hid
+				Fx.chill(m.cf.Position + Vector3.new(0, 2 * M, 0), hid and 3 or 4); Fx.sound("rustle", m.spot, 1.1, hid and 0.8 or 1.1)
+				if not m.shell then m.shell = {}; for _, q in m.p.model:GetDescendants() do if q:IsA("BasePart") and q.Transparency < 1 then table.insert(m.shell, q) end end end
+			end
+			local v = math.clamp((m.fade or 0) + (hid and dt / 0.45 or -dt / 0.22), 0, 1)
+			if v ~= m.fade and m.shell then for _, q in m.shell do q.Transparency = v; q.CastShadow = v < 0.5 end end
+			m.fade = v
+			if hid then
+				local gone = Vector3.new(m.cf.X - (m.fx or m.cf.X), 0, m.cf.Z - (m.fz or m.cf.Z)).Magnitude
+				if not m.fx or gone > 1.15 * M then
+					m.fx, m.fz, m.side = m.cf.X, m.cf.Z, -(m.side or 1)
+					local q = Fx.spot(ground(m.cf.X, m.cf.Z) + m.cf.RightVector * 0.28 * M * m.side + Vector3.new(0, 0.04, 0), 5.5) :: any
+					q.Size, q.CFrame, q.Color, q.Material, q.Transparency = Vector3.new(0.34 * M, 0.05, 0.72 * M), CFrame.new(q.Position) * m.cf.Rotation, Color3.fromRGB(92, 108, 132), Enum.Material.Snow, 0.1
+					Fx.chill(q.Position + Vector3.new(0, 0.4, 0), 0.7); Fx.sound("step_snow", q.Position, 0.7, 0.8)
+				end
+				m.pl = (m.pl or 0.2) - dt
+				if m.pl <= 0 then m.pl = 0.8 + math.random() * 0.5; Fx.sound("sham" .. math.random(1, 3), m.cf.Position + Vector3.new(0, 4, 0), 1.1, 0.96 + math.random() * 0.08) end
+			else m.fx = nil end
+		end
+		local ab = m.plan.attack and m.def.attacks[m.plan.attack]
+		if ab and ab.burn and m.alive and e > 1.12 and e < 2.1 then -- 朧車：燃える輪が、床に火のわだちを引く
+			m.rut = (m.rut or 0) - dt
+			if m.rut <= 0 then
+				m.rut = 0.05
+				for i = -1, 1, 2 do Fx.scorch(ground(m.cf.X, m.cf.Z) + m.cf.RightVector * i * 0.62 * (m.def.size or 1) * M, 1.3) end
+				Fx.hit(0.25)
+			end
+		end
 		if m.kind == "tsuchigumo" then -- 地にもぐっている間：盛り上がる土と、ひびが走る
 			if m.up and not m.under then Fx.dust(m.cf.Position, 1.8); Fx.rocks(m.cf.Position, 7, 0.9); Fx.sound("slam", m.cf.Position, 0.6, 0.8) end
 			m.under = m.up
@@ -215,6 +257,12 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			m.puff = (m.puff or 0) - dt
 			if m.puff <= 0 then m.puff = 0.07; Fx.spray(j, dir, (m.plan.wall and 1.3 or 1) * (m.def.size and 1.4 or 1)) end
 		end
+		if a and a.fire and e > a.fire and e < a.fire + 0.72 and m.alive then -- 破れた口から噴く、朱の炎
+			local dx, dz = Rules.dir(m.face)
+			if not m.sprayed then m.sprayed = true; Fx.sound("musou", m.spot, 0.35, 1.7) end
+			m.puff = (m.puff or 0) - dt
+			if m.puff <= 0 then m.puff = 0.05; Fx.flame(m.p:at("Jaw").Position, Vector3.new(dx, -0.10, dz), 1.05) end
+		end
 		if a then for i, h in a.hits do if e > h.from - (h.kind == "spot" and 0.02 or 0.05) and not m.cues[i] then m.cues[i] = true; show(m, h); Fx.sound(m.def.big and "swing_heavy" or "swing", m.spot, 0.55, m.def.big and 1.25 or 0.85) end end end
 	end
 end
@@ -242,7 +290,7 @@ end
 function Mobs.pick(p: Vector3, cur: any): any
 	local best, bd = nil, (cur and (cur.def.sight or cur.def.boss and 30) or 15) * M
 	for _, m in Mobs.list do
-		if m.alive and m.top and not m.over then
+		if m.alive and m.top and not m.over and not m.veil then
 			local d = Vector3.new(m.cf.X - p.X, 0, m.cf.Z - p.Z).Magnitude * (m == cur and 0.55 or 1)
 			if d < bd or m.def.sight and d < m.def.sight * M and not best then best, bd = m, d end
 		end

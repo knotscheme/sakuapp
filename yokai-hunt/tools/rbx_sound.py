@@ -137,7 +137,7 @@ save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 64
 for k in range(1, 4):
     r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
     save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)
-if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki'}: sys.exit()
+if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna'}: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
@@ -182,6 +182,22 @@ if not sys.argv[1:] or G_ & set(sys.argv[1:]):
     s = 9.; t = t_(s); x = np.zeros(len(t))
     for i, h in enumerate((440., 493.9, 587.3, 659.3, 739.99, 880., 987.8)): a = np.clip((t-.35*i)/2.2, 0, 1)*np.clip((s-t)/3.2, 0, 1); x += a*(.9-.07*i)*sum(np.sin(2*np.pi*h*k*t*(1+.0006*np.sin(2*np.pi*(.7+.1*i)*t))+i*k)/k**1.25 for k in range(1, 7))
     save('sho', room(x*(.85+.15*np.sin(2*np.pi*.32*t)), 3.6, .5, 3600), .6)
+# 花街：三味線のひと撥（弦が撥の皮打ちと一緒に鳴る）。二の糸、三の糸、低い一の糸の重ね
+if not sys.argv[1:] or {'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna'} & set(sys.argv[1:]):
+    def bachi(fs, s=1.9, gap=.028, bend=0.):
+        ev = []
+        for i, f in enumerate(fs):
+            y = ks(f, s, .9965, 1500)+.5*np.tanh(2.2*ks(f, s, .994, 2600)); y = np.interp(np.arange(len(y))*(1+bend*np.exp(-t_(s)*9)), np.arange(len(y)), y); y = y+.35*bp(y, 1500, 4200); ev += [(i*gap, y*np.exp(-t_(s)*1.7)), (i*gap, .55*thump(330, 190, .16, 34)), (i*gap, .35*bp(noise(.05), 1200, 5200)*np.exp(-t_(.05)*120))]
+        return mix(s+.2, *ev)
+    save('sham1', room(bachi((293.7,), bend=.012), 1.1, .2, 3200), .8); save('sham2', room(bachi((392.,), bend=-.008), 1.1, .2, 3400), .8); save('sham3', room(bachi((146.8, 220., 311.1), 2.4, .034), 1.5, .26, 2600), .88)
+    # 朧車：軸のきしみが長く伸び、火を抱いた木の胴から、割れた男の声が出る
+    s = 3.4; t = t_(s); f = pt(t, (0, 44), (.4, 58), (1.0, 88), (2.0, 82), (2.7, 60), (3.4, 38)); e = pt(t, (0, 0), (.2, .5), (.8, 1), (2.1, .95), (2.9, .35), (3.4, 0)); v, q = voice(f*(1+.05*np.sin(2*np.pi*13*t)), ((240, 1.6), (560, 2.1), (1050, 1.8), (2100, 1.0)), .55, 1., .07, 51)
+    gr = np.clip(np.sin(2*np.pi*np.cumsum(pt(t, (0, 9), (1.1, 27), (2.4, 21), (3.4, 6)))/SR), 0, 1)**9; ck = sum(a*bp(gr*noise(s), c*.94, c*1.06) for c, a in ((410, 1.3), (760, 1.2), (1480, .8), (2350, .5)))
+    save('roar_oboro', room(mix(3.8, (0, np.tanh(2.2*nm(v*e))*.8+.6*nm(ck*(.25+e))+.6*nm(lp(q, 105)*e)+.35*nm(bp(noise(s), 200, 1100)*e*(.7+.3*np.sin(2*np.pi*7*t)))), (.05, .8*thump(120, 44, .7, 7)), (.9, .7*taiko(1., 48))), 2.6, .4, 2100), .92)
+    # 骨女：言えなかった一声が細く伸び、途中で幾つにも割れて、凍った三味線が鳴り渡る
+    s = 3.9; t = t_(s); f = pt(t, (0, 260), (.35, 392), (1.05, 415), (1.35, 392), (1.45, 587), (1.9, 830), (2.6, 784), (3.2, 494), (3.9, 294)); e = pt(t, (0, 0), (.3, .38), (1.1, .5), (1.36, .16), (1.5, .6), (1.85, 1), (2.7, .9), (3.4, .3), (3.9, 0)); sp = np.clip((t-1.35)/.25, 0, 1)
+    v, _ = voice(f*(1+.014*np.sin(2*np.pi*4.7*t)), ((780, 1.3), (1400, 1.2), (3100, .8)), .3, .12, .010, 61); v2, _ = voice(f*1.335, ((900, 1.1), (1900, 1.2), (3900, .7)), .6, .5, .04, 62); v3, q3 = voice(f*.25, ((260, 1.5), (620, 1.4), (1300, 1.)), .6, 1., .06, 63)
+    save('roar_honeonna', room(mix(4.4, (0, .85*nm(v*e)+sp*(.45*np.tanh(2*nm(v2*e))+.65*np.tanh(2.2*nm(v3*e)))+.3*nm(lp(q3, 140)*e)*sp+.22*nm(bp(noise(s), 2600, 8200)*e**2)), (.02, .5*bachi((293.7, 311.1))), (1.42, .9*bachi((146.8, 155.6, 311.1), 2.4, .02))), 3.6, .52, 3000), .9)
 # 雪を踏む音：細かく軋んで、沈む
 if not sys.argv[1:] or 'yuki' in sys.argv[1:]:
     sys.argv += [f'yuki{i}' for i in (1, 2, 3)] if sys.argv[1:] else []

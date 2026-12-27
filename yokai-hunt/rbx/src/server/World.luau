@@ -59,7 +59,7 @@ function World.fog(map: Instance, gates: any)
 	function World.gate(step: string) for k, e in mist do e.Enabled = gates[k].on[step] == true end end
 end
 -- 奥義で呼ぶ妖怪は、どの刀を持つ人が来ても出せるように、どこでも全員ぶん読み込む
-local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "shishi" }
+local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi" }
 local Wear: { [string]: boolean } = {}
 for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
 local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", shogatsu = "shogatsu_extra", kitsune = "tailfox", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品
@@ -103,8 +103,9 @@ local function dress(got: any, kits: { string }, mesh: any, town: boolean): { [s
 				if n and mesh[n] then
 					skin(p, mesh[n][1])
 					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(212, 100, 42) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
+					if mesh[n][1] == "glowr" then p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(255, 84, 40) end -- 花街の、赤い提灯
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "SatoG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
+					p.CastShadow = mesh[n][1] ~= "glowr" and n ~= "Ground" and n ~= "PathG" and n ~= "SatoG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
 					kit[n] = p
 				end
@@ -154,7 +155,7 @@ function World.build(mode: string, chapter: number?)
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
 	debris.Name = "Bits" -- 岩と紙の人形は、効果にも使う
-	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
+	for _, n in { "RockB", "Hito0", "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "DumStrawT", "DumStrawB", "DumThatchT", "DumThatchB", "DumBarkT", "DumBarkB", "DumIronT", "DumStoneB", "BellBronze", "WheelPlank", "CrankIron", "SuzuBronze", "SuzuShoji", "WellWeb", "BoatIta", "CraneClothTan", "HiTorii", "HiIto", "OchiPlank", "OchiShoji" } do if kit[n] then local q = kit[n]:Clone(); q.Name = n; q.Parent = debris end end
 	debris.Parent = models
 	models:SetAttribute("N", #models:GetDescendants())
 	models.Parent = RS

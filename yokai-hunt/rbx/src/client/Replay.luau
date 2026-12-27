@@ -26,7 +26,7 @@ local function build(ch: number): Folder
 	local n, q = 0, Set.of(ch)
 	Set.lay(set, function(k) return kit:FindFirstChild(k) end, q, nil, function() n += 1; if n % 60 == 0 then task.wait() end end)
 	if ch == 1 then return set end
-	for _, l in Stage.data.light do light(Props.at(l[1], l[2], l[3]), l[6] == 1 and Color3.fromRGB(150, 184, 200) or Color3.fromRGB(255, 156, 80), math.min(60, l[4] * 1.4), l[5], set) end
+	for _, l in Stage.data.light do light(Props.at(l[1], l[2], l[3]), l[6] == 1 and Color3.fromRGB(150, 184, 200) or l[6] == 2 and Color3.fromRGB(255, 96, 54) or Color3.fromRGB(255, 156, 80), math.min(60, l[4] * 1.4), l[5], set) end
 	for _, l in Stage.data.list do if l[1] == "Toro" then light(Props.at(l[2], l[3], l[4] + 1.33 * l[7]), Color3.fromRGB(255, 168, 84), 13, 0.9, set) end end
 	local function put(k: string, cf: CFrame)
 		local src, b = kit:FindFirstChild(k), q.mesh[k]

@@ -42,7 +42,7 @@ function P.lights()
 	for _, l in Stage.data.light do
 		local g = Instance.new("PointLight")
 		local cool = l[6] == 1
-		g.Color, g.Range, g.Brightness, g.Shadows = cool and Color3.fromRGB(150, 184, 200) or Color3.fromRGB(255, 156, 80), math.min(60, l[4] * 1.4), l[5], false
+		g.Color, g.Range, g.Brightness, g.Shadows = cool and Color3.fromRGB(150, 184, 200) or l[6] == 2 and Color3.fromRGB(255, 96, 54) or Color3.fromRGB(255, 156, 80), math.min(60, l[4] * 1.4), l[5], false
 		g.Parent = Fx.spot(at(l[1], l[2], l[3]))
 	end
 end

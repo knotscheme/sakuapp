@@ -19,7 +19,7 @@ function Dash.step(dt: number, moving: boolean, free: boolean?): boolean
 	if want and hold then Dash.used = true end
 	Dash.on = want and not Dash.out
 	if Dash.on and not free then
-		Dash.v = math.max(0, Dash.v - dt / D.sec)
+		Dash.v = math.max(0, Dash.v - dt / D.sec / (Dash.long or 1))
 		Dash.rest = 0
 		if Dash.v <= 0 then Dash.out, Dash.on = true, false end
 	else

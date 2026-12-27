@@ -298,7 +298,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				put("Told", k)
 				cast("told", k)
 				set("down")
-				calm(k == 1 and 7.0 or 5.5, function() fight("honeonna", 0, 106) end)
+				calm(k == 1 and 7.0 or 5.5, function() fight("honeonna", 0, 111) end)
 			end
 		end
 		function Chapter.tick(spots: { { number } }, now: number): boolean

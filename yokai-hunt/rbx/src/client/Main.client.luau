@@ -366,7 +366,7 @@ local function knocked(dmg: number, from: Vector3, kind: string)
 	end
 end
 local PARRY = 0
-do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide end; fit(); for _, k in { "Charm", "Buffs" } do me:GetAttributeChangedSignal(k):Connect(fit) end; task.spawn(function() while task.wait(0.5) do fit() end end) end -- 井戸の鈴を付けると、少し長い
+do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide; Dash.long = Forge.of(me).breath end; fit(); for _, k in { "Charm", "Buffs" } do me:GetAttributeChangedSignal(k):Connect(fit) end; task.spawn(function() while task.wait(0.5) do fit() end end) end -- 井戸の鈴を付けると、少し長い
 local function parried(pos: Vector3)
 	Fx.sound("parry", nil, 1)
 	Fx.sparks(pos, 1.6); Fx.card(pos, "burst", 9, math.random(0, 360), Color3.fromRGB(255, 226, 170), 0.2, 1.5, 4, true); Fx.card(pos, "ring", 6, 0, Color3.fromRGB(255, 214, 140), 0.32, 2.6, 2, true); Fx.card(pos, "glint", 22, -8, Color3.new(1, 1, 1), 0.22, 1.2, 3, true)

@@ -172,7 +172,7 @@ local function hurt(p: Player, dmg: number, kind: string)
 	if not h or not h.ready or h.down or clock() < h.safe or dmg <= 0 then return end
 	h.safe = clock() + C.player.safe
 	dmg = math.min(dmg * LV.dmg, topOf(p) * 0.75) -- どれほど難しくても、一撃では倒れない
-	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard) end
+	if clock() < h.musou then dmg = math.ceil(dmg * C.musou.guard * Forge.of(p).hold) end
 	dmg = math.max(1, math.floor(dmg * Forge.of(p).guard + 0.5))
 	if dmg >= h.hp and h.hp > 1 and Forge.of(p).last and not h.saved then h.saved = true; h.hp, dmg = 1, 0; h.safe = clock() + 2.4; Fx:FireClient(p, "saved") end -- 了念の文：一度だけ、こらえる
 	h.hp = math.max(0, h.hp - dmg)
@@ -398,6 +398,7 @@ end
 local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): number
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
 	if name ~= "ougi" and rng:NextNumber() < Forge.of(p).crit then base *= 1.5 end -- 会心
+	if clock() < (h.bloom or 0) then base *= Forge.of(p).bloom end -- 椿の飾り：見切ったあとの、五秒
 	if name == "heavy" then base *= Forge.of(p).deep end
 	if who == "boss" and plan.clip == "kneel" or Mobs.live[who] and clock() < (Mobs.live[who].open or 0) then base *= Forge.of(p).split end
 	if Forge.of(p).blade == "nureba" and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く
@@ -685,7 +686,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		do
 			if h.jinki < C.musou.need or now < h.musou or far > (C.ougi.reach + 1.5 + (foe and foe.def.reach or 0)) * M then return end
 			local O = C.ougi.of[Forge.of(p).blade]
-			h.jinki, h.musou, h.safe = 0, now + O.free + way(p).sec + Forge.of(p).musou, now + O.free + 0.3
+			h.jinki, h.musou, h.safe = Forge.of(p).keep * C.musou.need, now + O.free + way(p).sec + Forge.of(p).musou, now + O.free + 0.3
 			show(p, h)
 			p:SetAttribute("Ougi", now + O.free)
 			Fx:FireAllClients("ougi", p)
@@ -797,6 +798,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	if result == "parry" and now - h.lastParry >= 1.7 then task.wait(0.2) end -- 受けの知らせが、結果より後に届く事がある
 	if result == "parry" and hit.parry and now - h.lastParry < 1.7 then
 		gain(h, C.musou.parry * Forge.of(p).parry, p)
+		h.bloom = now + 5
 		if rec.mob then
 			mark(p, "parry")
 			show(p, h)

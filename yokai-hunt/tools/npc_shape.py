@@ -104,7 +104,7 @@ def head(n, d, trim):
 
 def hair(n, d, trim):
     """髪は顔と別の部品にする（絵の肌色と髪の色が混ざらないように）"""
-    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+(84 if n in ('sumi', 'kotaro', 'zenimaru') else 62), z1+(44 if n in ('sumi', 'kotaro', 'zenimaru') else 24 if n in ('chiyo', 'gensai', 'shino') else 12)), 1.7); E, L = s.ell, s.loft
+    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+(84 if n in ('sumi', 'kotaro', 'zenimaru') else 62), z1+(44 if n in ('sumi', 'kotaro', 'zenimaru') else 24 if n in ('chiyo', 'gensai', 'shino', 'banto') else 12)), 1.7); E, L = s.ell, s.loft
     if n == 'otaki':
         shell(s, lambda: L([(0, 22, 905, 50, 44), (0, 14, 940, 65, 60), (0, 4, 980, 69, 74), (0, 0, 1012, 58, 68), (0, 4, 1034, 28, 36)], 6, fold=2.2, nf=15, seed=3), lambda x, y, z: np.maximum((-y-8)-np.maximum(z-958, 0)*1.7+np.maximum(np.abs(x)-52, 0)*-1.2, 904-z))
         E((0, 78, 946), (33, 28, 34), 5, mir=False); s.path([(26*np.cos(t), 98, 946+24*np.sin(t)) for t in np.linspace(0, 5.7, 16)], 6, 4)      # 髷
