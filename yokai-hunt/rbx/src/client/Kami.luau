@@ -24,7 +24,7 @@ function Kami.new(id: string, size: number): any
 		a.Parent, b.Parent = host, host
 		k.Attachment0, k.Attachment1, k.FaceCamera, k.Segments = a, b, true, 18
 		k.Texture, k.TextureMode, k.TextureLength, k.TextureSpeed = "rbxassetid://" .. tostring(img[i % 2 == 0 and "fx_kami2" or "fx_kami"] or 0), Enum.TextureMode.Stretch, 1, 0
-		k.Width0, k.Width1, k.LightEmission, k.LightInfluence, k.Brightness, k.ZOffset = q[1] * size, q[1] * size * (i > 3 and 0.8 or 1.1), 0, 0.72, 1.15, q[5] * u
+		k.Width0, k.Width1, k.LightEmission, k.LightInfluence, k.Brightness, k.ZOffset = q[1] * size, q[1] * size * (i > 3 and 0.8 or 1.1), 0, 1, 0.8, q[5] * u
 		k.Parent = host
 		self.locks[i] = { a = a, b = b, k = k, q = q }
 	end
@@ -116,9 +116,9 @@ function Kami.step(self: any, dt: number, w: CFrame, saya: CFrame?, root: CFrame
 		l.b.WorldCFrame = CFrame.lookAt(tip, tip + b) * CFrame.Angles(0, math.pi / 2, 0)
 		l.k.CurveSize0, l.k.CurveSize1 = reach, reach
 		-- 熱がこもるほど、先から朱に焼ける
-		local c = Color3.new(1, 1, 1)
+		local c = Color3.fromRGB(226, 220, 208)
 		l.k.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c), ColorSequenceKeypoint.new(math.clamp(0.75 - 0.6 * warm, 0.05, 0.95), c:Lerp(Color3.fromRGB(255, 186, 150), warm)), ColorSequenceKeypoint.new(1, c:Lerp(Color3.fromRGB(255, 96, 56), warm)) })
-		l.k.LightEmission, l.k.LightInfluence = 0.55 * warm, 0.72 - 0.6 * warm
+		l.k.LightEmission, l.k.LightInfluence = 0.55 * warm, 1 - 0.7 * warm
 	end
 	-- 刃：鞘から抜けている間だけ燃える
 	local out = true

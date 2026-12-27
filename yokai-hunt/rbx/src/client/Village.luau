@@ -559,7 +559,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			end
 		end
 		-- 里の人：近づくと顔を向け、話していない時は自分の仕事に戻る
-		for n, f in folk do
+		for n, f in Wardrobe.now() and {} or folk do -- 着物屋の中では、外の人の動きを止めて軽くする
 			local d = r and (Vector3.new(r.Position.X, f.pos.Y, r.Position.Z) - f.pos) or Vector3.new(1e4, 0, 0)
 			local far = d.Magnitude / M
 			local way = f.beat and stroll(n, f, dt, far < 2.6)

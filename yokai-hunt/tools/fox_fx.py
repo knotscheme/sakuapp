@@ -1,4 +1,4 @@
-"""九尾の尾と狐火の絵。尾は一枚の帯（左が根元、右が先）で、ゲームでは Beam に貼って曲げる → art/rbx/ui/fx_tail.png, fx_tailglow.png, fx_foxfire.png"""
+"""九尾の尾と狐火の絵。尾は一枚の帯（描く時は左が根元、右が先。Beam の絵は縦が長さの向きなので、回して書き出す：上が根元）で、ゲームでは Beam に貼って曲げる → art/rbx/ui/fx_tail.png, fx_tailglow.png, fx_foxfire.png"""
 import os, numpy as np, cv2
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rng = np.random.default_rng(9); W, H = 1024, 512; ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 
@@ -47,4 +47,4 @@ def foxfire(n=4, s=256):
 
 
 if __name__ == '__main__':
-    a, b = tail(); U = f'{R}/art/rbx/ui'; cv2.imwrite(f'{U}/fx_tail.png', a); cv2.imwrite(f'{U}/fx_tailglow.png', b); f = foxfire(); cv2.imwrite(f'{U}/fx_foxfire.png', f)
+    a, b = tail(); U = f'{R}/art/rbx/ui'; cv2.imwrite(f'{U}/fx_tail.png', np.rot90(a, -1)); cv2.imwrite(f'{U}/fx_tailglow.png', np.rot90(b, -1)); f = foxfire(); cv2.imwrite(f'{U}/fx_foxfire.png', f)

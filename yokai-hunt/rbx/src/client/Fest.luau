@@ -6,6 +6,7 @@ local C, V, Raid, Assets = require(Shared.Config), require(Shared.Village) :: an
 local Kokan = require(script.Parent:WaitForChild("Kokan")) :: any
 local Outfit, Swords = require(Shared.Outfit), require(Shared.Swords) :: any
 local Forge = require(Shared.Forge)
+local Kami = require(script.Parent:WaitForChild("Kami")) :: any
 local M = C.M
 local R = V.raid
 local NEED = 24 -- もらい方の札の向き
@@ -17,6 +18,7 @@ return function(X: any): any
 	local mine: { Instance } = {}
 	local flags: { any } = {} -- 風に揺れる旗
 	local doll: any = nil
+	local mane: any, laid, seat = nil, CFrame.identity, CFrame.identity -- 刀掛けの刀の、柄頭の髪
 
 	-- 絵を貼った薄い板。c は板の真ん中、-Z が表
 	local function board(c: CFrame, w: number, h: number, img: string, deep: number?)
@@ -34,6 +36,7 @@ return function(X: any): any
 		for _, o in mine do o:Destroy() end
 		mine, flags = {}, {}
 		if doll then doll:destroy(); doll = nil end
+		if mane then mane:destroy(); mane = nil end
 	end
 	local function dress()
 		-- 札場の絵馬
@@ -51,6 +54,23 @@ return function(X: any): any
 		local rack = models and models:FindFirstChild("Swords")
 		local blade = rack and rack:FindFirstChild(Raid.blade .. "_Blade")
 		if not blade then board(s * CFrame.new(-1.42 * M, 1.78 * M, 0.60 * M) * CFrame.Angles(0, math.rad(6), 0), 1.36, 0.584, "raid_sword") end
+		-- 刀掛け：抜き身を上に（刃を上へ、柄を左へ）、鞘を台に寝かせる
+		local sheath = rack and rack:FindFirstChild(Raid.blade .. "_Sheath")
+		if blade and sheath then
+			local function lay(o: Instance, n: string, c: CFrame)
+				local p, b = o:Clone() :: any, Swords[Raid.blade][n]
+				p.CFrame = c * CFrame.new(Vector3.new(-b[1], b[3], b[2]) * M)
+				p.Parent = workspace
+				table.insert(mine, p)
+			end
+			local a = 0.0952 -- 反りの分だけ傾け、柄と峰の二か所で受ける
+			local e, u = Vector3.new(-1, 0, 0), Vector3.yAxis
+			laid = CFrame.fromMatrix(at(R.rack[1], R.rack[2], 1.212), e * math.sin(a) - u * math.cos(a), e * math.cos(a) + u * math.sin(a), -Vector3.zAxis) * CFrame.new(Vector3.new(-0.071, -0.2075, 0) * M)
+			lay(blade, "Blade", laid)
+			lay(sheath, "Sheath", CFrame.fromMatrix(at(R.rack[1], R.rack[2] - 0.09, 0.68), Vector3.zAxis, e, -u) * CFrame.new(Vector3.new(-0.060, -0.39, 0) * M))
+			mane = Kami.new(Raid.blade, M)
+			seat = CFrame.new(at(R.rack[1], R.rack[2] + 0.3, 0.62))
+		end
 		-- もらい方の札。飾り台の横に、二本の脚で立てる
 		local n = CFrame.new(at(R.show[1] - 3.35, R.show[2] - 1.5, 0)) * CFrame.Angles(0, math.rad(NEED), 0)
 		board(n * CFrame.new(0, 1.36 * M, 0), 1.72, 1.444, "raid_need", 0.05)
@@ -145,6 +165,7 @@ return function(X: any): any
 			local c = f.base * CFrame.Angles(0, a, 0)
 			for _, q in f.parts do q[1].CFrame = c * q[2] end
 		end
+		if mane then mane:step(dt, laid, nil, seat) end
 		if doll then doll:update(dt, CFrame.new(at(R.show[1], R.show[2] - 0.05, R.show[3]))) end
 	end
 	return Q

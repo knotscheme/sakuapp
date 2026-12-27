@@ -1,4 +1,4 @@
-"""刀「初日」の髪の帯と、髪が払う斬撃の筆跡。髪は左が根元、右が先（先は朱）→ art/rbx/ui/fx_kami.png, fx_kami2.png, fx_sl_hatsuhi.png"""
+"""刀「初日」の髪の帯と、髪が払う斬撃の筆跡。髪は上が根元、下が先（先は朱）。Beam の絵は、縦が帯の長さの向き→ art/rbx/ui/fx_kami.png, fx_kami2.png, fx_sl_hatsuhi.png"""
 import os, sys, numpy as np, cv2
 U = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/rbx/ui'; st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1))
 def hair(seed, n, wide, W=1024, H=512, K=2):
@@ -21,5 +21,5 @@ def slash():
     rim = np.exp(-np.clip(e, 0, 9)*34)*st(-.006, .004, e)*st(0, .12, env); band = st(-.01, .01, e)*st(.11*env+.01, .02, e)*.55; glow = cv2.GaussianBlur(L, (0, 0), 12)*.5; F = st(0, .07, y/H)*st(0, .05, x/W)*st(0, .05, 1-x/W)*st(0, .16, 1-y/H)*st(0, .10, env); d = lambda a: cv2.resize(np.clip(a, 0, 1).astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
     a = np.vstack([d(np.maximum.reduce([rim, L*.95, glow, band])*F), d(np.maximum.reduce([A*.92, rim, band])*F)]); return (np.dstack([np.ones_like(a)]*3+[a])*255).astype(np.uint8)
 if __name__ == '__main__':
-    a, b, c = hair(3, 230, 1.), hair(8, 90, .62), slash(); cv2.imwrite(f'{U}/fx_kami.png', a); cv2.imwrite(f'{U}/fx_kami2.png', b); cv2.imwrite(f'{U}/fx_sl_hatsuhi.png', c)
+    a, b, c = hair(3, 230, 1.), hair(8, 90, .62), slash(); tm = lambda i: (lambda c, g: np.rot90(np.dstack([(c/np.maximum(g, 1)*(np.clip((g-110)/140., 0, 1)**1.3*.55+.40)*255).clip(0, 255), i[..., 3:]]).astype(np.uint8), -1))(i[..., :3].astype(float), i[..., :3].astype(float).max(2, keepdims=True)); a, b = tm(a), tm(b); cv2.imwrite(f'{U}/fx_kami.png', a); cv2.imwrite(f'{U}/fx_kami2.png', b); cv2.imwrite(f'{U}/fx_sl_hatsuhi.png', c)
     if len(sys.argv) > 1: g = lambda i: (i[..., :3]*(i[..., 3:]/255.)+np.array((70, 58, 52))*(1-i[..., 3:]/255.)).astype(np.uint8); cv2.imwrite(sys.argv[1], np.vstack([g(a), g(b), g(c)]))

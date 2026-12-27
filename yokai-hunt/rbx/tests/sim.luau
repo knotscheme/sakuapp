@@ -270,11 +270,26 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		T += 1 / 60; table.sort(queue, function(a, b) return a[1] < b[1] end)
 		while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end
 		local c = player.Character; local r, h = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
-		if r and h then local d = dir and dir(r) or V.zero; h.MoveDirection = d; local v = r.Anchored and V.zero or d * (h.WalkSpeed or 0); r.AssemblyLinearVelocity = v; r.CFrame += v / 60 end
+		if r and h then local d = dir and dir(r) or V.zero; h.MoveDirection = d; local v = r.Anchored and V.zero or d * (h.WalkSpeed or 0); r.AssemblyLinearVelocity = V.new(v.X, r.AssemblyLinearVelocity.Y, v.Z); r.CFrame += v / 60 end
 		for _, f in steps do local good, e = xpcall(f, function(m) return m .. debug.traceback() end, 1 / 60); if not good then print("画面のエラー", e); errors += 1; if errors > 3 then process.exit(1) end end end
 		Run.Heartbeat.fire(1 / 60)
 	end end
 	local function root() return player.Character.HumanoidRootPart end
+	local function air(sec, dir) -- 重さのある世界で、少しずつ進める
+		local hi, r, h = 0, root(), player.Character:FindFirstChildOfClass("Humanoid")
+		local vy, last, fl = 0, r.AssemblyLinearVelocity.Y, 2.9
+		h.FloorMaterial = Enum.Material.Slate
+		for _ = 1, sec * 60 do
+			tick(1 / 60, dir)
+			if h.PlatformStand then vy = 0; hi = math.max(hi, r.Position.Y - fl); last = 0; continue end
+			local w = r.AssemblyLinearVelocity.Y; if w ~= last and w ~= 0 then vy = w end
+			vy -= 196.2 / 60
+			r.CFrame += V.new(0, vy / 60, 0)
+			if r.Position.Y <= fl then r.CFrame = CF.new(r.Position.X, fl, r.Position.Z) * r.CFrame.Rotation; vy = 0; h.FloorMaterial = Enum.Material.Slate else h.FloorMaterial = Enum.Material.Air end
+			r.AssemblyLinearVelocity = V.new(r.AssemblyLinearVelocity.X, vy, r.AssemblyLinearVelocity.Z); last = vy; hi = math.max(hi, r.Position.Y - fl)
+		end
+		return hi / 3.2
+	end
 	local function ok(n, v, more) print(v and "○" or "✗", n, more or ""); if not v then bad += 1 end end
 	local function shown() local s = {}; local function w(o) for _, k in o._kids do if k.Visible ~= false and k.Enabled ~= false then if k.ClassName == "TextLabel" then table.insert(s, k.Text) end; w(k) end end end; w(Hud.gui); return s end
 	local looked, said, menus, pap = nil, {}, {}, nil
@@ -401,6 +416,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":12,"karakusa":18,"hatsuhi":6}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
+		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end
+		shots.leg = function() shots.pads(); Hud.tip("「跳」で、脚をよじ登れる"); Hud.grip(true) end
+		shots.shake = function() shots.pads(); Hud.tip("気づかれた！　振り落とされる前に「跳」で降りろ"); Hud.cue("jump", 0.5) end
 		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
@@ -416,7 +434,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			end
 			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
-			for _ = 1, 30 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
+			for _ = 1, 90 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
@@ -428,6 +446,19 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		ok("着物屋で、着物を見られる", seen and open and Wd.now() == nil and early, `{seen} {open} {early} {looked}`)
 		if won ~= nil then player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); go(-3.0, 20.6, 0.5); tick(0.3); local at_ = looked; key("Q"); tick(0.4); local m = Hud.choosing(); key("Two"); tick(0.4); local said_ = not Hud.choosing(); for _ = 1, 4 do key("Q"); tick(3) end; key("Q"); tick(0.4); key("One"); tick(0.5); local op = Wd.now() ~= nil; Wd.close(); tick(0.5); ok("女主人と話し、着物を見せてもらえる", at_ ~= nil and string.find(at_, "着物屋") ~= nil and m and said_ and op, `{at_} {m} {said_} {op}`) end
 		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
+	end
+	do -- 跳ぶ・はしご（どこへ置いても、同じ仕組み）
+		local Cl, h = env.require(clientDir.Climb), player.Character:FindFirstChildOfClass("Humanoid")
+		air(0.3); Hud.press.jump(true); local hi = air(1); Hud.press.jump(true); Hud.press.jump(true); local hi2 = air(1.2)
+		ok("里で跳べる", hi > 0.9 and hi < 1.6 and math.abs(hi - hi2) < 0.1 and root().Position.Y < 3, string.format("高さ %.2fm %.2fm", hi, hi2))
+		local at, f = root().Position, V.new(0, 0, 1)
+		local l = { base = at + V.new(0, -2.9, 2.5), top = at + V.new(0, -2.9 + 6 * 3.2, 2.5), face = f }
+		table.insert(Cl.ladders, l)
+		Hud.press.jump(true); air(1); local still = root().Position.Y - at.Y; local up = air(1.2, function() return f end)
+		local part = root().Position.Y - at.Y; air(3.5, function() return h.PlatformStand and f or V.zero end)
+		ok("はしごを登る。手を止めれば止まる", h.PlatformStand and still < 1 and up > 2 and up < 5 or not h.PlatformStand and still < 1 and up > 2, string.format("止 %.1f 途中 %.1f 上 %.1f", still, up, (root().Position.Y - at.Y) / 3.2))
+		table.clear(Cl.ladders); _ = part
+		h.PlatformStand = false; root().CFrame = CF.new(at); root().AssemblyLinearVelocity = V.zero; air(1)
 	end
 	tick(16)
 	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
@@ -791,7 +822,7 @@ while T < start + LIMIT do
 			for _, m in env.require(clientDir.Mobs).list do
 				if not m.def.climb or not m.top or m.over then continue end
 				local on = player:GetAttribute("Perch")
-				if process.env.DBG and math.floor(T * 2) ~= log.dbg then log.dbg = math.floor(T * 2); local W_ = env.require(clientDir.Hud); print(string.format("%.1f 位置 %.1f %.1f %.1f %s", T - start, r.Position.X / C.M, r.Position.Y / C.M, r.Position.Z / C.M, tostring(m.p:at("FPawL").Position / C.M)), W_.said, h.PlatformStand) end
+				if process.env.SNAP and (on or r.AssemblyLinearVelocity.Y > 5) and T - (log.snap or 0) > 0.33 then log.snap = T; local q = m.cf:Inverse() * r.CFrame * CF.new(0, -2.8, 0); local a = env.require(clientDir.Climb); _ = a; print("SNAP", string.format("%.2f", T - start), m.plan.clip, string.format("%.3f", m.e), on, r:GetAttribute("Pose") or "", q) end
 				if on ~= log.perch then print(string.format("%.1f秒 乗り場 %s → %s 高さ %.1fm 獅子 %d 自分 %d (%s)", T - start, tostring(log.perch), tostring(on), (r.Position.Y - env.require(shared.Stage).y(r.Position.Z)) / C.M, m.o:GetAttribute("HP"), player:GetAttribute("HP"), m.plan.clip)); log.perch = on; log.perches = log.perches or {}; log.perches[tostring(on)] = (log.perches[tostring(on)] or 0) + 1 end
 				if on == "head" then dir_ = V.zero; if T > nextAct then click(1); nextAct = T + 0.3 end
 					if process.env.RIDE == "off" and m.plan.clip == "whirl" and m.e > 0.5 then key("LeftControl") end
