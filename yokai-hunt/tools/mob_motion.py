@@ -61,11 +61,16 @@ class Mob:
         class Soft:
             def __init__(o, k): o.k = k; t, o.ks, o.c, o.h, o.mx = s.SOFT[k]; o.r = A(t, float)-s.j[k]; o.l = np.linalg.norm(o.r); o.x = None
             def __call__(o, P, Dp):
-                d0 = nz(Dp @ o.r); d = nz(d0*(1-o.h)+nz(o.r)*o.h+A([0, wind*o.h, 0])); T = P+d*o.l
+                d0 = nz(Dp @ o.r); d = nz(d0*(1-o.h)+nz(o.r)*o.h+A([0, wind*o.h, 0]))
+                if s.n == 'shishi' and o.k in ('BC', 'BL', 'BR'): f_ = -Dp[:, 1]; d = nz(d+f_*[1, 1, 0]*max(0, -f_[2])*2.4)      # 首が下がったら、鈴は胸の布から離れて垂れる
+                T = P+d*o.l
                 if o.x is None: o.x = T.copy(); o.v = np.zeros(3); o.P = P.copy()
                 for i in range(1, 5): p_ = o.P+(P-o.P)*i/4; o.v += (o.ks*(p_+d*o.l-o.x)-o.c*o.v)*dt; o.x += o.v*dt; e = nz(o.x-p_); o.x = p_+e*o.l; o.v -= e*(o.v@e)
                 o.P = P.copy(); e = nz(o.x-P); a = np.degrees(np.arccos(np.clip(e@d0, -1, 1)))
                 if a > o.mx: e = nz(d0*(1-o.mx/a)+e*o.mx/a); o.x = P+e*o.l
+                if s.n == 'shishi' and o.k[0] == 'M':      # 鬣は面の前へ回り込まない
+                    f_ = Dp.T @ e; y0 = o.r[1]/o.l-(.16 if o.k[-1] == '1' else .30)
+                    if f_[1] < y0: h_ = np.hypot(f_[0], f_[2])+1e-9; k_ = np.sqrt(max(1e-6, 1-min(.98, max(-.98, y0))**2))/h_; e = Dp @ nz(A([f_[0]*k_, y0, f_[2]*k_])); o.x = P+e*o.l
                 if s.n == 'kamaitachi' and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
                 return np.stack([swing(d0, e, c) for c in Dp.T], 1)
         so = {k: Soft(k) for k in s.SOFT}; lift = np.zeros(n); gr = A([q.get('ground', np.zeros(1))[0] for q in Q])
