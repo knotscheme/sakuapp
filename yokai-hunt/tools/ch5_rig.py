@@ -77,8 +77,8 @@ def weights(n, part, V, B, chain, segd):
             add({'Chest': k})
         elif part == 'Ribs': W['Spine'] = 1-st((z-660)/50); W['Chest'] = 1-W['Spine']
         elif part == 'Neck': t = st((26-y)/34); u = st((-46-y)/26); W['Head'] = u; W['Neck2'] = (1-u)*t; W['Neck'] = (1-u)*(1-t)
-        elif part in ('Skull', 'Hair', 'Pins'): W['Head'] = one
-        elif part == 'Jaw': W['Jaw'] = one
+        elif part in ('Skull', 'Hair', 'Pins', 'Mask', 'TeethU'): W['Head'] = one
+        elif part in ('Jaw', 'TeethD'): W['Jaw'] = one
         elif part == 'Locks': k = st((880-z)/40); W['Locks'] = k; W['Head'] = 1-k
         elif part == 'Robe': W['Hips'] = down(T, one.copy())
         elif part == 'Obi': W['Hips'] = down([('Spine', 600, 690)], one.copy())
