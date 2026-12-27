@@ -27,7 +27,7 @@ pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magag
 function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
-	if b and o and o.dev then return b.admin == true end
+	if b and o and o.dev then return b.admin == true or b.d.code.dev == true end -- 管理者と、開発者のコードを使った人だけ
 	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる

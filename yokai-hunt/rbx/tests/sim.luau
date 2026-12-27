@@ -524,12 +524,16 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		ok("混ぜ方が標準の SHA-256 と同じ", (string.gsub(Codes.sha("abc"), ".", function(c) return string.format("%02x", string.byte(c)) end)) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
 		ok("買っていない衣は着られない", (function() Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(0.5); return (player:GetAttribute("Skin") or "") == "" end)())
 		Act.OnServerEvent.fire(player, "code", "WRONG-CODE-1"); tick(1.5); ok("違うコードでは開かない", player:GetAttribute("Skins") == "")
-		local h = next(Codes.of); local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
+		local h; for k, v in Codes.of do if v.id == "outfits" then h = k end end; local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
 		Act.OnServerEvent.fire(player, "code", "TEST"); tick(1.5); Codes.find = real
 		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "kyubi,shogatsu", player:GetAttribute("Skins"))
 		Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(1); ok("九尾に着替えられる", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "skin", "kaihatsu"); tick(0.5); ok("開発者の姿は、コードでも着られない", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "blade", "pc"); tick(0.5); ok("パソコンは、ほかの人には持てない", player:GetAttribute("Blade") ~= "pc")
+		tick(3); local h2; for k, v in Codes.of do if v.id == "dev" then h2 = k end end
+		Codes.find = function(q) return q == "TESTDEV" and Codes.of[h2] or real(q) end
+		Act.OnServerEvent.fire(player, "code", "TESTDEV"); tick(1.5); Codes.find = real
+		Act.OnServerEvent.fire(player, "equip", "skin", "kaihatsu"); tick(0.5); ok("開発者のコードで、開発者の姿とパソコンになる", player:GetAttribute("Skin") == "kaihatsu" and player:GetAttribute("Blade") == "pc", player:GetAttribute("Skins"))
 		Act.OnServerEvent.fire(player, "equip", "skin", ""); tick(1); ok("元の衣へ戻せる", player:GetAttribute("Skin") == "")
 	end
 	heard = {}; Act.OnServerEvent.fire(player, "option", "s1", "こっちこっち"); tick(0.2); Act.OnServerEvent.fire(player, "option", "s2", string.rep("長", 17)); tick(0.2)

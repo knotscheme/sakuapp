@@ -3,6 +3,7 @@
 local Codes = {}
 Codes.of = {
 	["fac6faab14c5fdf870de028357e84876d4333865b89db4129fceb1241160c87a"] = { id = "outfits", say = "着せ替えを、すべて着られるようになった" },
+	["a6ab75139bdd1b10121c800e1d574b557a0151665c66a4d4d9e98fd42c4c09a8"] = { id = "dev", say = "開発者の姿を、着られるようになった" },
 } :: { [string]: any }
 local K = {}
 do -- 素数の立方根の小数部
