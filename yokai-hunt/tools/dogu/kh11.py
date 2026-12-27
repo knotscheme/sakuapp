@@ -1,0 +1,3 @@
+from kh5 import *; Q=KH.Q; im=cv2.imread(KH.ROOT+'/art/raw/kaihatsu_face_ref.png'); half=58; px=700; W=int(2*half/Q); c=(0,-20,792)
+cy=428-(c[2]-814)/Q; hh=W//2; p=cv2.copyMakeBorder(im,400,400,400,400,cv2.BORDER_REPLICATE); x,y=int(KH.CXF)+400,int(cy)+400; a=cv2.resize(p[y-hh:y+hh,x-hh:x+hh],(px,px),interpolation=cv2.INTER_CUBIC); b=render(0,c,half,px); v=np.r_[VV]; m=(np.abs(b.astype(int)-200).max(2)>3).astype(np.uint8); o=a.copy(); cv2.drawContours(o,cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],-1,(0,220,0),2)
+cv2.imwrite(S+'/look.jpg',np.vstack([np.hstack([a,b,o]),np.hstack([render(t,(0,-35,800),64,px) for t in (35,-35,90)])]))

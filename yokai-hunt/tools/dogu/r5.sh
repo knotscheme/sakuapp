@@ -1,0 +1,2 @@
+cd /home/user/sakuapp/yokai-hunt; export WORK=$S OMP_NUM_THREADS=1
+for n in $*; do ( [ -n "$SH" ] && $S/venv/bin/python tools/mob_shape.py $n > $S/r/sh.$n 2>&1; [ -n "$SH$MK" ] && $S/venv/bin/python tools/make_mob.py $n > $S/r/mk.$n 2>&1; [ -n "$NR" ] || $S/venv/bin/python tools/mob_rig.py $n > $S/r/rig.$n 2>&1; $S/venv/bin/python tools/mob_motion.py $n > $S/r/mo.$n 2>&1; tail -n 2 $S/r/mo.$n | cut -c1-400 ) & done; wait

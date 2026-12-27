@@ -1,0 +1,2 @@
+import os,sys; S=os.environ['S']; exec(open(S+'/glb.py').read().split("for f in ('hero'")[0]); sys.path[:0]=[S,'tools']; import body_base as B
+j,acc=load('art/rbx/hero.glb'); nm=[j['nodes'][i]['name'] for i in j['skins'][0]['joints']]; print([n for n in nm if n not in B.NAMES]); print([(n['name'],[(j['materials'][p['material']]['name'] if 'material' in p else None) for p in j['meshes'][n['mesh']]['primitives']]) for n in j['nodes'] if 'mesh' in n]); print([n for n in B.NAMES if n not in nm][:9])

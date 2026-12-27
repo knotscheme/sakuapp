@@ -1,0 +1,1 @@
+sed "s#hero_all.pkl#hero_all0.pkl#" $S/mv.py > $S/old/mv.py; sed "s#sys.path\[:0\]=\[S,'tools'\]#sys.path[:0]=[S+'/old',S,'tools']#" $S/hzs.py > $S/old/hzs.py; $S/venv/bin/python $S/old/hzs.py 2>/dev/null | cut -c1-240 | grep -E "\[.+\] \[.+\]"

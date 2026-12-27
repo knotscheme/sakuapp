@@ -1,0 +1,1 @@
+cd /home/user/sakuapp/yokai-hunt; FONTS=$S/fonts_dl/x/package/files timeout 200 $S/venv/bin/python tools/rbx_ui.py > $S/r/ui.log 2>&1; timeout 600 python3 tools/rbx_upload.py > $S/r/up.log 2>&1; echo done >> $S/r/up.log

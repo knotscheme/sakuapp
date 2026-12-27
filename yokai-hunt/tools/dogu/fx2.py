@@ -1,0 +1,10 @@
+f='tools/fox.py'; s=open(f).read()
+def R(a,b):
+    global s; assert s.count(a)==1,(s.count(a),a[:60]); s=s.replace(a,b)
+R("ax = np.abs(x)/1.02;","v0 = v; ax = np.abs(x)/1.02;")
+R("(ax-37)*.17), F2(v);","(ax-37)*.17), F2(v-ew*(v-206)*.15);")
+R("d += 1.6*(px > 362)*(px < 425)","ch = (px > 362)*(px < 425)*(py > 372)*(py < 474)*(n[:, 1] < .2); d += 1.7*(px > 362)*(px < 425)")
+R("q = np.flatnonzero(r.uniform(0, 1.7, len(p)) < d);","q = np.flatnonzero(r.uniform(0, 1.7, len(p)) < d); q = q[np.argsort(~ch[q], kind='stable')];")
+R("i = A(keep); p, n = p[i], n[i];","i = A(keep); p, n, ch = p[i], n[i], ch[i];")
+R("L = r.uniform(46, 82); v_, f_, u_ = lock(p[j]-n[j]*1.6, fl[j]+r.normal(0, .05, 3), n[j], L, r.uniform(6, 9.5), .055,","L = r.uniform(62, 96) if ch[j] else r.uniform(46, 82); v_, f_, u_ = lock(p[j]-n[j]*(.2 if ch[j] else 1.6), fl[j]+r.normal(0, .05, 3), n[j], L, r.uniform(10.5, 15) if ch[j] else r.uniform(6, 9.5), .10 if ch[j] else .055,")
+open(f,'w').write(s)

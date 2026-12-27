@@ -1,0 +1,98 @@
+# 引き継ぎ：禍狩 -MAGAGARI-（yokai-hunt/）
+
+別のアカウントの Claude がこの続きを作るための文書。ここと `GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
+作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
+
+## 0. 決まりごと（ユーザーが決めた。必ず守る）
+- **返事はいつも日本語。** 設定の操作を頼む時は、必ず直接の URL も付ける。
+- モデリングは全部 Claude。画像はユーザーが Gemini で作る。**人物・生き物を Claude が勝手に作らない。** まずプロンプトを渡し、画像を待つ。
+- プロンプトはチャットに、分けずに一つのコード枠で。一度に 6 個まで。どの画像を一緒に投げるかも書く。
+- 「イラストを忠実に再現してね」。正面は正面、横は横、斜めは斜めの設計図と並べて比べてから見せる。NPC のように雑に作らない。
+- 順番に作り、一つできるたびに検査→公開→保存→短く報告（許可を待たなくてよい、と言われている）。
+- 予定にない要素を足す時は、先に提案。盗み合う仕組みは入れない。
+- **体の肌が写った画像は、展開図でも絶対にアップロードしない。** 送る前に必ず全部を目で見る（下の `look`）。血・内臓・動物の死骸に見える絵もだめ。1 枚ずつ送り、審査を確かめる。
+- 解除コードは repo に書かない（repo は公開。`Codes.luau` にはハッシュだけ）。Roblox の鍵は触らない・聞かない。
+- ドラマの曲や録音は使わない（嘆きの声は自作の `tools/wail.py`）。外から取る物は、データだけを、中を見てから使う。
+- 使用量を抑える。サブエージェントは使わない。
+
+## 1. ゲームの場所
+- universe **10790665378** / place **119962593460690**（非公開）。遊ぶ：https://www.roblox.com/games/119962593460690
+- 設定：https://create.roblox.com/dashboard/creations/experiences/10790665378/overview
+- コミュニティ：https://www.roblox.com/share/g/341221787（ID 341221787）。参加して開発者に話すと刀「結灯」。
+- 九尾のゲームパス 2134094953（999 Robux）：https://create.roblox.com/dashboard/creations/experiences/10790665378/monetization/passes
+- Open Cloud は `apis.roblox.com`。鍵（ヘッダー `x-api-key`）はクラウド環境の「Network secrets」に入れる物で、アカウントごとに入れ直しが要る。
+
+## 2. いまの状態
+**公開中 = v91**：一〜五章、祭り場、正月の討伐（大獅子、12/27〜1/11、一章クリア後）、着せ替え（九尾・初春の獅子・開発者）、刀 18 本、開発者の家と NPC、15 分に一度品をくれる女の子。
+
+**できていて未公開**：六章（家主・がしゃどくろ。模擬戦は最初から最後まで通り、誤り 0）。まだ送っていない画像が 79 枚あり、目で確認ずみ（`tools/rbx_seen.json`）。そのあとに作った画像は未確認。
+
+**作りかけ**：六章の刀「無縁（むえん）」「白障（しらさわり・仮の名）」
+- [x] モデル（`tools/swords.py` の `#MUEN<`〜`#MUEN>`。元は `tools/dogu/six7/m.py`、直してから走らせると差し替わる）
+- [ ] 無縁の Blade が 20108 面。**19900 面未満**に減らす
+- [x] 技の絵 `tools/shiro_fx.py`（fx_sl_muen / fx_sl_shirasawari / fx_shoji / fx_te）と、地から生える肋骨 `tools/abara.py`（art/rbx/abara.glb）
+- [ ] 動き・技・奥義・無双・音・検査への組み込み（4 章の一覧のとおり）
+
+技の案（ユーザー了承ずみは白障のみ。無縁は Claude の案）
+- **白障**：斬った所に障子の格子が浮かび、手の影が一つずつ増える／溜め斬り＝影の数だけ、手が障子を突き破って伸び追い打ち／奥義＝四方の障子が閉まって敵を囲み、明かりが消え、灯った瞬間に一太刀で障子ごと斬り開く／無双＝周りに障子が立ち並び、太刀に合わせて影の手が一緒に打つ
+- **無縁**：斬った所に鬼火が残る／溜め斬り＝地から肋骨が生えて敵を閉じ込め、噛み砕く／奥義＝斬るたびに肋骨が増えて囲み、止めで巨大ながしゃどくろが叩き潰す／無双＝がしゃどくろが横に並んで打つ
+- 二つともバフは 3 つまで（五章からの刀の決まり）。設計図と部品図が違う時は**設計図が正しい**。
+
+## 3. これからの順番
+1. 刀 無縁・白障の仕上げ
+2. 六章＋刀のアップロード → `up.sh` → 審査の確認 → 公開 → 実機検査 `ch=6` → 保存 → 報告
+3. 紅蓮の着せ替え（画像あり：`art/raw/guren_*.jpg` `look_guren.jpg` `oniude_*.jpg`。ひげ無し。溶岩のひび、燃える足跡、炎の斬撃、奥義は鬼の腕）
+4. 井戸（無料・一日一回、思い出の品）→ お供 4 匹（豆狸 1 章・猫又 3 章・提灯の子 9 章〔絵が要る〕・シロ 12 章。物語で仲間になる）→ 日替わりの依頼板
+5. 自分の部屋は**先に提案**。龍神・月蝕の追加画像、七章以降の画像は**プロンプトから**
+6. ついで：機神のすね当てと手を設計図へ寄せる／九尾の登場・勝ちポーズ／鯉口を切る寄りの映像
+7. 公開前に：音声の利用条件とクレジット、ジャンル、最大人数（約 20）
+
+残っている検査：六章の UI 絵（手燭・結末）、`tools/test_mob.py` の六章分、3・4・20 章の模擬戦、刀を足した後の村の通し、`$S/cross.py`（関節：新しい刀・走り・跳び）。実機でまだ見ていない：轍・八握・結灯の技、女の子。
+
+ユーザーに聞いたまま返事の無い事：没になった刀の案 3 つ（霧渡り・黒鉄・白無垢）を章クリアの無料の褒美にするか／出立画面のボスを最初から見せるか。
+
+## 4. 新しい刀を足す時に直す所
+見本は `tools/dogu/e_wy.py`（轍・八握を足した時の全部の差分）。
+`shared/Config`（ougi.of / arts / musou.of / 太刀の表）・`shared/Buff`・`shared/Forge`（swords と swordOrder）・`client/Sounds`・`client/Styles`（St.<id> と筆の角の表）・`client/Spirit`（KIND / GIANT）・`client/Grand`（BOOM / start）・`client/Swing`（plant / scatter / VOICE）・`client/Trial`（WITH / BUD / COUNT）・`server/Main.server` の BUD・`server/World`（岩の爪のような部品）・`tools/styles.py`（CUT / guard / chain / SEAT。そのあと動きを書き出す）・`shared/Ruby` の読み・`tests/sim.luau` の刀の並び 2 か所・`tests/run.luau` のバフ 3 つの許し・装備の絵。
+刀の番号：1 mumei 2 shiranagashi 3 uemura 4 honeshigure 5 tsujikaze 6 yakusoku 7 nureba 8 yamaoroshi 9 mizukagami 10 yonaki 11 hataori 12 yatsuka 13 hyoka 14 wadachi 15 yuibi 16 kyubi 17 hatsuhi 18 pc。
+
+## 5. 道具のそろえ方
+`tools/dogu/` に、作業場所（スクラッチ、以下 `$S`）の道具と動きの元データを入れてある。
+```
+export S=<自分のスクラッチの絶対パス>
+cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     # 写すだけなら最後に files
+```
+毎回の初め：`export S=…; export WORK=$S OMP_NUM_THREADS=2 PYTHONPATH=$S:tools`。
+- `$S/msg.sh "文"` は commit と push を**すぐ**行う（末尾の署名は自分の物に直す）。試しに走らせない。
+- 声：`docker run -d --name vv voicevox/voicevox_engine:cpu-latest` を立て、`VV=http://<その IP>:50021 $S/venv/bin/python tools/voice.py 名…`
+- 体・服・妖怪の途中のファイル（`*_rig.npz` `mob_*_hi.npz` など）は入れていない。`tools/<名>_shape/_make/_rig.py` や `S=$S bash $S/r5.sh <名>` で作り直せる。
+- 道具箱には使い終わった一度きりの物も混ざっている。`$S/six6/a.py`〜`j.py` と `e_*.py` は**もう当ててあるので走らせない**。
+
+## 6. よく使う手順
+| する事 | 命令 |
+|---|---|
+| 刀のモデル | `$S/venv/bin/python tools/swords.py <名>`、寸法表は `… swords.py table`、見本は `bash $S/swz.sh <名>` → `$S/z.jpg` |
+| 主人公の動き | `bash $S/hzp.sh <頭文字>` → `MOTION=$S/hero_all.pkl $S/venv/bin/python tools/export_motion.py hero [動き]` |
+| 妖怪・人 | `S=$S bash $S/r5.sh <名>` → `tools/rbx_mob.py <名>` → `python3 tools/rbx_bones.py` |
+| 単体の検査 | `cd rbx && $S/lune/bin/lune run tests/run.luau`、`$S/selene/bin/selene src` |
+| 模擬戦 | `STUB=1 CH=6 HUMAN=1 [FROM=last] [BLADE=番号] $S/lune/bin/lune run tests/sim.luau 0 <秒> 1 x touch`（村は `1 30 1 village touch won`） |
+| 画面の絵 | `[CH=n] [SEC=9] bash $S/shots.sh 名=UI:N:BLADE` → `$S/h/ui_名.png` |
+| ふりがな | `LUNE=$S/lune/bin/lune $S/venv/bin/python tools/rbx_ruby.py all \| tail -1`（読みの無い所 0） |
+| **送る前** | `$S/venv/bin/python tools/rbx_upload.py look $S/look.jpg` → 絵を必ず目で見る |
+| 一つずつ送る | `python3 tools/rbx_slow.py ui/x.png …` |
+| 字の焼き付けと残り全部 | `S=$S bash $S/up.sh`（裏で。終わると `$S/r/up.log` に done） |
+| 公開 | `ROJO=$S/rojo/bin/rojo bash tools/rbx_publish.sh 10790665378 119962593460690` |
+| 実機の検査 | 公開の直後に `python3 tools/rbx_live.py 10790665378 119962593460690 skip ch=6 > $S/lv.log`（「誤り 0」で合格） |
+
+注意：1 部品 19900 面未満／骨の影響 4 本まで／裏の面は見えない／1 m = 3.2 スタッド、作る時の (x, 奥行 y, 高さ z) → `Vector3.new(-x, z, y)*3.2`／`Main.client` は local が 200 個まで／スクリプトは 1,048,576 字まで／Beam の絵は縦が長さ、上が Attachment0／模擬戦のあと `git checkout -q rbx/new`／見本の撮影で変わった stage20・arena・village の glb は `git checkout` で戻す／出来事の名前（RemoteEvent の合図）は全章で重ねない／新しい漢字は焼き付けてから公開。
+
+## 7. 決まっている中身
+- 主人公ナナシは顔を白布で隠し、**顔は絶対に見せない**。歩く時は納刀。戦い以外の場面で刀を抜かない。全 12 章＋序章。一章ごとに、次が気になる引きを入れる。
+- 着せ替え＝見た目だけ。付いてくる刀は普通の武器で、強化もできる（開発者だけは常にノートパソコン）。課金は Robux で直接、ガチャ無し。派手で、効果付き。持っていないキャラの服は買えない。
+- 奥義で 30 秒のバフ（仲間全員）。四章までの刀は 2 つ、以降・課金・催しは 3 つまで。課金の刀の印は専用の絵、効き目も一段高い。
+- 刀は一本ごとに形も技も奥義も無双も変える（色違いはだめ）。見せ場は一つ、本物の刀の比率、重い塗り。
+- ボスはモンスターハンターのように大きく。ただし大獅子は 18 m、機神は 8 m（それより大きいのは「デカすぎ」）。
+- 妖怪は今の不気味な動きのまま。人は体の雛形（`tools/body_base.py`）で作る。関節をグニャつかせない。穴や抜けを作らない。髪をかつらに見せない。
+- 妖怪は青い炎で消える。地面をテカらせない。敵は早く出しすぎない。読み物に絡む敵は、閉じてから出す。ボタンのふりがなは要らない。
+- 正月の討伐の服と刀「初日」：金歯 40・唐草 60・初日の欠片 20 ＋ 刀「約束」と「氷華」を +5。
+- 難しさの名は 並／鬼／地獄。世界中で遊べるようにするのが最後の目標。

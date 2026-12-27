@@ -1,0 +1,18 @@
+f='tools/fox.py'; s=open(f).read()
+def R(a,b):
+    global s; assert s.count(a)==1,(s.count(a),a[:60]); s=s.replace(a,b)
+R("(387, 301), (400, 302.5), (415, 300.5), (430, 297), (445, 293.5), (460, 291), (480, 291)]","(387, 302.5), (400, 305.5), (415, 305), (430, 302.5), (445, 299), (460, 295), (480, 293)]")
+R("jaw*sm(1.9, 1.2, py-lip)","jaw*sm(1.5, .9, py-lip)")
+R("('Head', U3(338, 354.6))","('Snout', U3(338, 354.6))"); R("    B['Jaw'] = ('Head', HINGE);","    B['Snout'] = ('Head', U3(351, 341)); B['Jaw'] = ('Head', HINGE);")
+R("if part == 'Teeth': return {'Head': one}","sn = st((353-(y/K+CX))/15)      # 鼻先は、牙をむくと上へ反る\n    if part == 'Teeth': return {'Snout': sn, 'Head': 1-sn}")
+R("W['Head'] = q*(1-g);","W['Snout'] = q*(1-g)*sn; W['Head'] = q*(1-g)*(1-sn);")
+R("q['FangD'] = (62*o, 0, 0);","q['FangD'] = (62*o, 0, 0); q['Snout'] = (-9*o, 0, 0);")
+open(f,'w').write(s)
+f='tools/styles.py'; s=open(f).read()
+i=s.index("    chain('kyubi'"); j=s.index("\n",i)
+s=s[:i]+"    chain('kyubi', g, [(cast(True, .18, .62, KESA2, -22, 1, 4, 1.18, 12, 30, (-6, 10)), .15), (cast(False, .15, .58, RAKE2, -20, 0, 4, 1.18, 24, 30, (10, -4)), .14), (cast(True, .24, .86, SIDE2, -18, 1, 4, 1.22, 26, 44, (2, 8), turn=(.04, .50)), .16), (cast(False, .40, 1.22, FALL, 6, 1, 12, 1.32, 30, 62, (-18, 34), kind=1, by=UP, turn=(.06, .46)), .2)], 1.15)"+s[j:]
+i=s.index("# 斬り上げ：左下から"); j=s.index("MID = ((-6"); s=s[:i]+s[j:]; s=s.replace("kyubi_1=.44, kyubi_2=.44","kyubi_1=.48, kyubi_2=.44")
+open(f,'w').write(s)
+f=__import__('os').environ['S']+'/roar.py'; s=open(f).read()
+R("loc('FangU',rx(-84),'Head')","loc('Snout',rx(-9),'Head'); loc('FangU',rx(-84),'Snout')"); R("rx(34)","rx(52)")
+open(f,'w').write(s)
