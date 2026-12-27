@@ -181,6 +181,7 @@ if LOOK:
         if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (.6, .75, .85), .1)
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5)
     if CH == 4 and c[1] > 20: [light('AREA', (x_, c[1]+dy_, 5.2), (x_*.6, c[1]+dy_+2, 0), 420, (.72, .84, .90), 7) for dy_ in (4, 13) for x_ in (-4, 4)]      # 屋内の明るさ（本番の Ambient の代わり）
+    if CH == 5 and -100 < c[1] < 50: [light('AREA', (0, c[1]+dy_, 6.0 if c[1] < -30 else 3.0), (0, c[1]+dy_+.1, 0), 700 if c[1] < -30 else 130, (1, .80, .62), 8 if c[1] < -30 else 4) for dy_ in (4, 14, 26)[:3 if c[1] < -30 else 2]]
     sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
     if SHOTS:
         B_ = float(os.environ.get('BASE', 0)); sys.path.insert(0, f'{ROOT}/tools'); import preview_mob as pm; hold = []
