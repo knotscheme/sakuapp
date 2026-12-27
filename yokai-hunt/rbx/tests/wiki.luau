@@ -45,7 +45,8 @@ for _, k in F.itemOrder do if ok[k] then
 	for _, id in F.swordOrder do local s = F.swords[id]; if s.cost[k] and cost(s.cost) then table.insert(a, s.name) end end
 	for _, id in F.charmOrder do local s = F.charms[id]; if s.cost[k] and cost(s.cost) then table.insert(b, s.name) end end
 	if k == "tama" then a, b = { "ほぼすべて" }, { "多くのお守り" } end
-	table.insert(i, `|{F.items[k].name}|{table.concat(from[k], "&br;")}|{table.concat(a, "、")}|{table.concat(b, "、")}|`)
+	if #a == 0 and from[k][1] and string.find(from[k][1], "大獅子") then a = { "「初春の獅子」と「初日」の交換" } end
+	table.insert(i, `|{F.items[k].name}|{table.concat(from[k], "、")}|{table.concat(a, "、")}|{table.concat(b, "、")}|`)
 end end
 put("素材一覧", table.concat(i, "\n"))
 
