@@ -28,7 +28,8 @@ def warp0(P):
 
 
 # 奥行きの目印：（正面の絵の中心からの横の幅 px, 高さ py, 横の絵の px）。正面で見える点が、横顔のどこにあるか
-DEEP = A([(84, 608, 831), (45, 604, 802), (62, 520, 814), (47, 496, 803), (52, 546, 796), (28, 536, 768), (75, 560, 825), (88, 582, 836), (138, 432, 869), (92, 414, 810), (92, 456, 825), (50, 437, 815), (148, 367, 867), (62, 362, 800)], float)
+DEEP = A([(84, 608, 831), (45, 604, 802), (62, 520, 814), (47, 496, 803), (52, 546, 796), (28, 536, 768), (75, 560, 825), (88, 582, 836), (138, 432, 869), (92, 414, 810), (92, 456, 825), (50, 437, 815), (148, 367, 867), (62, 362, 800),
+         (80, 490, 826), (100, 490, 838), (120, 490, 851), (138, 490, 868), (100, 545, 842), (120, 545, 856), (138, 545, 874), (104, 600, 845), (120, 600, 857), (136, 600, 874)], float)      # 二行目は頬の丸み
 EDGE = A([(0, 60), (380, 42.5), (430, 42), (490, 41.6), (560, 41.2), (588, 40.6), (620, 39), (648, 37), (680, 33.2), (698, 30), (720, 23.5), (740, 14)], float)
 
 
@@ -85,7 +86,7 @@ def deep(X):
     for it in range(4):      # 一度では合いきらないので、当てては寄せる
         M = [(0, float(fz(v)), float(fy(u))-front(X, T, 0., float(fz(v)))) for v, u in PR]; K = [(x, z, y-(front(X, T, x, z)+front(X, T, -x, z))/2) for x, z, y in G]
         print('奥行きのずれ(u)', [round(k[2], 1) for k in K], '真ん中', [round(m[2], 1) for m in M[::4]])
-        n = len(K); K += [(x, m[1], m[2]) for m, (v, _) in zip(M, PR) for x in (14, 28) if v < 330 or v > 660 and x < 20]; K += [(x, float(fz(v)), u*(it == 0)) for x, u in ((24, 4.5), (31, 7), (38, 6)) for v in (465, 500, 540, 570)]; K += [(x, float(fz(v)), 0) for x in (48, 60) for v in (150, 300, 450, 600, 740)]
+        n = len(K); K += [(x, m[1], m[2]) for m, (v, _) in zip(M, PR) for x in (14, 28) if v < 330 or v > 660 and x < 20]; K += [(x, float(fz(v)), 0) for x in (48, 60) for v in (150, 300, 450, 600, 740)]
         sm = [.1]*len(M)+[1.]*n+[4.]*(len(K)-n); K = A(M+K); ok = np.isfinite(K[:, 2]); K, sm = K[ok], A(sm)[ok]; o = K[:, 0] > 0; K = np.r_[K, K[o]*[-1, 1, 1]]; sm = np.r_[sm, sm[o]]; f = RBF(K[:, :2], K[:, 2], kernel='linear', smoothing=sm)
         d = np.clip(f(np.stack([X[:, 0], np.clip(X[:, 2], 742, 885)], 1)), -12, 32); w = (1-ss(X[:, 1], -52, -20))*ss(X[:, 2], 736, 760)*(1-ss(X[:, 2], 874, 896)); X[:, 1] += d*w
     from scipy.spatial import cKDTree
@@ -131,9 +132,9 @@ class Face:
     def at(s, k, u, v, im=None): im = im or s.im; from scipy.ndimage import map_coordinates as mc; return np.stack([mc(im[k][..., i], [v, u], order=1, mode='nearest') for i in range(3)], 1)
 
     def __call__(s, p, n):
-        v = 428-(p[:, 2]-814)/Q; f = s.at('f', p[:, 0]/Q+CXF, v); d = s.at('s', (p[:, 1]-YS)/Q+CXS, v); ear = ss(np.abs(p[:, 0]), 40.5, 43)*ss(p[:, 1], -46, -38)
+        v = 428-(p[:, 2]-814)/Q; vf = v+(599-v)*np.exp(-np.abs((v-605)/5.)**3)*(1-ss(np.abs(p[:, 0]), 15, 19)); f = s.at('f', p[:, 0]/Q+CXF, vf); d = s.at('s', (p[:, 1]-YS)/Q+CXS, v); ear = ss(np.abs(p[:, 0]), 40.5, 43)*ss(p[:, 1], -46, -38)
         vi = np.clip(v, 420, 690).astype(int); r = ss(p[:, 0], -12, 12)[:, None]; d = d*(s.gain[0][vi]*(1-r)+s.gain[1][vi]*r)
-        a = np.abs(p[:, 0]); e = np.interp(v, [380, 430, 490, 588, 648, 698, 726, 740], [42, 41.7, 41.5, 40.5, 37, 29.5, 15, 6]); g = np.degrees(np.arctan2(np.abs(n[:, 0]), -n[:, 1])); face = np.maximum((1-ss(a, 31, 34))*ss(p[:, 2], 802, 806)*(1-ss(p[:, 2], 833, 837)), (1-ss(a, 20, 23))*ss(p[:, 2], 758, 762)*(1-ss(p[:, 2], 783, 786))); face = np.maximum(face, (1-ss(a, 21, 27))*ss(a, 8, 12)*ss(p[:, 2], 776, 781)*(1-ss(p[:, 2], 798, 806))); ey = (1-ss(a, 28, 33))*ss(p[:, 2], 802, 806)*(1-ss(p[:, 2], 826, 836)); k = ((1-ss(a, e-8, e-1.2))*(1-ear)*ss(-p[:, 1], 18, 32)*(1-ss(g, 34, 50))*(1-ey)+(1-ss(g, 54, 68))*ey)[:, None]; q = np.clip(p[:, 1]-YS, None, 0)/Q+CXS; fl = s.at('f', p[:, 0]/Q+CXF, v, s.low); dl = s.at('s', (p[:, 1]-YS)/Q+CXS, v, s.low)*(s.gain[0][vi]*(1-r)+s.gain[1][vi]*r)
+        a = np.abs(p[:, 0]); e = np.interp(v, [380, 430, 490, 588, 648, 698, 726, 740], [42, 41.7, 41.5, 40.5, 37, 29.5, 15, 6]); g = np.degrees(np.arctan2(np.abs(n[:, 0]), -n[:, 1])); face = np.maximum((1-ss(a, 31, 34))*ss(p[:, 2], 802, 806)*(1-ss(p[:, 2], 833, 837)), (1-ss(a, 20, 23))*ss(p[:, 2], 758, 762)*(1-ss(p[:, 2], 783, 786))); face = np.maximum(face, (1-ss(a, 21, 27))*ss(a, 8, 12)*ss(p[:, 2], 776, 781)*(1-ss(p[:, 2], 798, 806))); ey = (1-ss(a, 28, 33))*ss(p[:, 2], 802, 806)*(1-ss(p[:, 2], 826, 836)); wg = ss(a, 9, 11.5)*(1-ss(a, 18, 24))*ss(p[:, 2], 780, 785)*(1-ss(p[:, 2], 802, 808)); ey = np.maximum(ey, wg); k = ((1-ss(a, e-8, e-1.2))*(1-ear)*ss(-p[:, 1], 18, 32)*(1-ss(g, 34, 50))*(1-ey)+(1-ss(g, 54, 68))*ey)[:, None]; q = np.clip(p[:, 1]-YS, None, 0)/Q+CXS; fl = s.at('f', p[:, 0]/Q+CXF, v, s.low); dl = s.at('s', (p[:, 1]-YS)/Q+CXS, v, s.low)*(s.gain[0][vi]*(1-r)+s.gain[1][vi]*r)
         w = ((1-ss(a, e-12, e-.5))*(1-ear)*ss(-p[:, 1], 14, 32)*(1-ss(g, 48, 86)))[:, None]; return np.exp(np.log((d+2)/(dl+2))*(1-k)+np.log((f+2)/(fl+2))*k)*(dl*(1-w)+fl*w)
 
 
