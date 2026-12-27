@@ -21,7 +21,39 @@ def warp(P):
     s = A([(e[0]-380)/4 for e in SIDE]), bz(SIDE[:, 1]); t = fy(SIDE[:, 2]), fz(SIDE[:, 3]); f = RBF(np.stack(s, 1), np.stack(t, 1)-np.stack(s, 1), kernel='thin_plate_spline', smoothing=.4)
     X = P.copy(); lim = np.stack([np.clip(P[:, 1], -100, 60), np.clip(P[:, 2], 720, 900)], 1); X[:, 1:] += f(lim)
     s2 = np.stack([bx(FRONT[:, 0]), bz(FRONT[:, 1])], 1); y0 = A([-75.]*len(s2)); y0[32:36] = -20; y0[[20, 21, 22, 23, 30, 31, 36, 37]] = -35; y0[38:41] = -35; s3 = s2.copy(); s3[:, 1] += f(np.stack([y0, s2[:, 1]], 1))[:, 1]
-    t2 = np.stack([fx(FRONT[:, 2]), fz(FRONT[:, 3])], 1); g = RBF(s3, t2-s3, kernel='thin_plate_spline', smoothing=.3); d = g(np.stack([X[:, 0], np.clip(X[:, 2], 735, 905)], 1)); fr = 1-ss(X[:, 1], -40, -8)*.75; X[:, 0] += d[:, 0]; X[:, 2] += d[:, 1]*fr; j = ss(X[:, 2], 738, 752)*(1-ss(X[:, 2], 758, 782))*ss(np.abs(X[:, 0]), 14, 30); X[:, 0] *= 1+.015*j; return X
+    t2 = np.stack([fx(FRONT[:, 2]), fz(FRONT[:, 3])], 1); g = RBF(s3, t2-s3, kernel='thin_plate_spline', smoothing=.3); d = g(np.stack([X[:, 0], np.clip(X[:, 2], 735, 905)], 1)); fr = 1-ss(X[:, 1], -40, -8)*.75; X[:, 0] += d[:, 0]; X[:, 2] += d[:, 1]*fr; j = ss(X[:, 2], 738, 752)*(1-ss(X[:, 2], 758, 782))*ss(np.abs(X[:, 0]), 14, 30); X[:, 0] *= 1+.015*j; return deep(X)
+
+
+# 奥行きの目印：（正面の絵の中心からの横の幅 px, 高さ py, 横の絵の px）。正面で見える点が、横顔のどこにあるか
+DEEP = A([(84, 608, 831), (45, 604, 800), (50, 512, 808), (26, 470, 774), (90, 560, 838), (138, 435, 868), (46, 437, 815), (92, 412, 826), (92, 446, 828), (148, 367, 867), (62, 362, 800), (110, 480, 846), (150, 500, 893), (178, 500, 946), (110, 575, 850), (150, 590, 902), (178, 590, 962), (60, 660, 812), (110, 665, 856), (150, 665, 925), (70, 715, 832), (115, 705, 880), (60, 290, 806), (120, 290, 846), (165, 330, 918), (184, 430, 958), (60, 220, 822), (120, 225, 870)], float)
+EDGE = A([(0, 60), (380, 42.5), (430, 42), (490, 41.6), (560, 41.2), (588, 40.6), (620, 39), (648, 37), (680, 33.2), (698, 30), (720, 23.5), (740, 14)], float)
+
+
+def front(X, T, x, z):
+    """正面から見た、その場所の一番手前の面の y（面に真っすぐ当てて測る）"""
+    a, b, c = [X[T[:, i]] for i in range(3)]; d = (b[:, 0]-a[:, 0])*(c[:, 2]-a[:, 2])-(c[:, 0]-a[:, 0])*(b[:, 2]-a[:, 2]); d = np.where(np.abs(d) < 1e-6, 1e-6, d); u = ((x-a[:, 0])*(c[:, 2]-a[:, 2])-(c[:, 0]-a[:, 0])*(z-a[:, 2]))/d; v = ((b[:, 0]-a[:, 0])*(z-a[:, 2])-(x-a[:, 0])*(b[:, 2]-a[:, 2]))/d
+    m = (u >= -1e-6) & (v >= -1e-6) & (u+v <= 1+1e-6); return float((a[:, 1]+u*(b[:, 1]-a[:, 1])+v*(c[:, 1]-a[:, 1]))[m].min()) if m.any() else np.nan
+
+
+def profile():
+    """横の絵の、額からあごまでの輪郭：高さ py → 横の px"""
+    im = cv2.imread(f'{ROOT}/art/raw/kaihatsu_face_ref.png').astype(int); o = []
+    for v in range(330, 731, 8):
+        row = im[v, 690:1000]; i = np.flatnonzero((row.min(1) < 170) | (np.ptp(row, axis=1) > 45)); o.append((v, 690+i[0]+2))
+    return A(o, float)
+
+
+def tris(X): F = B.load()[1]; F = F[(X[F][:, :, 2].min(1) > 735) & (np.abs(X[F][:, :, 0]).max(1) < 80)]; return np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]
+
+
+def deep(X):
+    X = X.copy(); T = tris(X); G = [(d[0]*Q, float(fz(d[1])), float(fy(d[2]))) for d in DEEP]
+    PR = [q for q in profile() if not 588 < q[0] < 622]      # 唇の合わせ目は、口の中へ抜けるので測らない
+    for it in range(4):      # 一度では合いきらないので、当てては寄せる
+        K = [(x, z, y-(front(X, T, x, z)+front(X, T, -x, z))/2) for x, z, y in G]; print('奥行きのずれ(u)', [round(k[2], 1) for k in K], '真ん中', [round(float(fy(u))-front(X, T, 0., float(fz(v))), 1) for v, u in PR[::4]]); K += [(0, float(fz(v)), 0) for v in (130, 200, 260)]+[(0, float(fz(v)), float(fy(u))-front(X, T, 0., float(fz(v)))) for v, u in PR]; K += [(x, float(fz(v)), 0) for x in (48, 60) for v in (150, 300, 450, 600, 740)]
+        K = A([k for k in K if np.isfinite(k[2])]); K = np.r_[K, K[K[:, 0] > 0]*[-1, 1, 1]]; f = RBF(K[:, :2], K[:, 2], kernel='linear', smoothing=np.where(K[:, 0] == 0, .1, 1.2))
+        d = np.clip(f(np.stack([X[:, 0], np.clip(X[:, 2], 742, 885)], 1)), -6, 24); w = (1-ss(X[:, 1], -52, -20))*ss(X[:, 2], 738, 750)*(1-ss(X[:, 2], 868, 890)); X[:, 1] += d*w
+    v = 428-(X[:, 2]-814)/Q; e = np.interp(v, EDGE[:, 0], EDGE[:, 1]); a = np.abs(X[:, 0]); lo = ss(v, 560, 640); w = (1-lo)*(1-ss(X[:, 1], -50, -42))+lo*(1-ss(X[:, 1], -34, -20)); w *= ss(v, 440, 520)*(1-ss(v, 742, 760)); b = e*.72; o = a > b; t = np.where(o, b+(e-b)*np.tanh((a-b)/(e-b+1e-6)), a); X[:, 0] += np.sign(X[:, 0])*(t-a)*w; return X
 
 
 def head():
@@ -49,23 +81,28 @@ class Face:
             d = np.zeros_like(dark); d[:, x0:x1] = dark[:, x0:x1]; n, lb = cv2.connectedComponents((d & ~cv2.dilate(bg.astype(np.uint8), np.ones((9, 9))).astype(bool)).astype(np.uint8)); hair = lb == lb[seed]; keep = np.zeros_like(hair)
             if k == 'f': keep[395:650, 175:480] = 1; keep[330:395, 170:485] = 1
             else: _e = np.zeros(keep.shape, np.uint8); cv2.fillPoly(_e, [A([(1072, 415), (1085, 396), (1108, 389), (1128, 398), (1142, 424), (1146, 455), (1136, 492), (1118, 528), (1092, 560), (1066, 570), (1055, 560), (1056, 500), (1064, 470), (1070, 440)])], 1); keep |= _e > 0      # 眉・目・鼻・口・耳は、元の線のまま
+            if k == 'f': hair[150:335, 135:515] |= L[150:335, 135:515] < 165; hair[180:470, :150] = 1; hair[180:470, 508:660] = 1
             if k == 's': bg[330:480, 700:915] = 1; bg[470:660, 700:880] = 1      # 横の絵の目・鼻・口は使わない
-            bad = cv2.dilate((hair & ~keep).astype(np.uint8), np.ones((41, 41) if k == 'f' else (27, 27))).astype(bool) & ~keep; bad |= cv2.dilate((bg | blue).astype(np.uint8), np.ones((31, 31))).astype(bool); bad[:, :x0] = 1; bad[:, x1:] = 1; bad[745:] = 1; bad[:180] = 1; w_ = np.clip(cv2.distanceTransform((~bad).astype(np.uint8), cv2.DIST_L2, 5)/(80 if k == 's' else 16), 0, 1)[..., None]; s.im[k] = im*w_+fill(im, ~bad)*(1-w_); s.bad = getattr(s, 'bad', {}); s.bad[k] = bad
-        s.gain = s.im['f'][470:560, 150:190].reshape(-1, 3).mean(0)/s.im['s'][470:560, 900:960].reshape(-1, 3).mean(0)
+            bad = cv2.dilate((hair & ~keep).astype(np.uint8), np.ones((19, 19) if k == 'f' else (17, 17))).astype(bool) & ~keep; bad |= cv2.dilate((bg | blue).astype(np.uint8), np.ones((13, 13) if k == 'f' else (17, 17))).astype(bool); bad[:, :x0] = 1; bad[:, x1:] = 1; bad[745:] = 1; bad[:180] = 1; w_ = np.clip(cv2.distanceTransform((~bad).astype(np.uint8), cv2.DIST_L2, 5)/(80 if k == 's' else 26), 0, 1)[..., None]; s.im[k] = im*w_+fill(im, ~bad)*(1-w_); s.bad = getattr(s, 'bad', {}); s.bad[k] = bad
+        # 横の絵の色を、高さごと・左右ごとに、正面の絵の頬の色へ寄せる
+        g = lambda k, a, b: cv2.GaussianBlur(s.im[k][:, a:b].mean(1).astype(np.float32), (1, 0), sigmaX=.1, sigmaY=30)
+        m = g('s', 890, 970); s.gain = [np.clip(g('f', a, b)/m, .93, 1.1) for a, b in ((160, 200), (454, 494))]
 
     def at(s, k, u, v): from scipy.ndimage import map_coordinates as mc; return np.stack([mc(s.im[k][..., i], [v, u], order=1, mode='nearest') for i in range(3)], 1)
 
     def __call__(s, p, n):
         v = 428-(p[:, 2]-814)/Q; f = s.at('f', p[:, 0]/Q+CXF, v); d = s.at('s', (p[:, 1]-YS)/Q+CXS, v); ear = ss(np.abs(p[:, 0]), 40.5, 43)*ss(p[:, 1], -46, -38)
-        d = d*s.gain; k = ((1-ss(np.abs(p[:, 0])+np.clip(p[:, 2]-835, 0, 12)*.2, np.interp(p[:, 2], [748, 756, 767, 780, 800], [6, 17, 25, 29.5, 31]), np.interp(p[:, 2], [748, 756, 767, 780, 800], [12, 24, 32, 37, 38.5])))*(1-ear)*ss(-p[:, 1], 28, 40))[:, None]; return d*(1-k)+f*k
+        vi = np.clip(v, 420, 690).astype(int); r = ss(p[:, 0], -12, 12)[:, None]; d = d*(s.gain[0][vi]*(1-r)+s.gain[1][vi]*r)
+        a = np.abs(p[:, 0]); e = np.interp(v, [380, 430, 490, 588, 648, 698, 726, 740], [42, 41.7, 41.5, 40.5, 37, 29.5, 15, 6]); k = ((1-ss(a, e-8, e-1.2))*(1-ear)*ss(-p[:, 1], 18, 32))[:, None]; return d*(1-k)+f*k
 
 
 def eyes(X, F):
     """まぶたの奥の、目の玉の前だけ。色は正面の絵から"""
-    o = []
+    o = []; T = tris(X)
     for px in (238., 416.):
-        cx, cz = float(fx(px)), float(fz(430)); m = (np.hypot((X[:, 0]-cx)/11, (X[:, 2]-cz)/4.5) < 1.1) & (X[:, 1] < -60); y0 = np.percentile(X[m, 1], 40); a, b = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(-1, 1, 7)); P = np.stack([cx+a*12, y0+1.0+3.4*a*a+1.5*b*b+cx*a*np.sign(cx)*0, cz+b*6.5], 2)
-        P[..., 1] += .10*np.clip((P[..., 0]-cx)*np.sign(cx), 0, 99)*1.6; i = np.arange(66).reshape(6, 11); q = np.arange(77).reshape(7, 11); f = np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape(-1, 4); o.append((P.reshape(-1, 3), f))
+        cx, cz = float(fx(px)), float(fz(430)); g = np.sign(cx); a, b = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(-1, 1, 7)); q = [front(X, T, cx+g*e, cz) for e in (-10.8, 10.8)]; l = np.mean([front(X, T, cx, cz+e) for e in (4.2, -4.2)]); t = (a*g+1)/2; m = (q[0]+q[1])/2-l; P = np.stack([cx+a*11.4, q[0]*(1-t)+q[1]*t-(m-.9)*(1-a*a)+.9*a*a+1.2*b*b, cz+b*5.2], 2)
+        i = np.arange(66).reshape(6, 11); q = np.arange(77).reshape(7, 11); f = np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape(-1, 4); o.append((P.reshape(-1, 3), f))
+    n = 25; X_ = np.linspace(-1, 1, n); m = (np.abs(X[:, 0]) < 3) & (np.abs(X[:, 2]-float(fz(606))) < 4) & (X[:, 1] < -70); y0 = X[m, 1].min(); a, b = np.meshgrid(X_, np.linspace(-1, 1, 4)); yy = A([np.nanmin([front(X, T, x*19.5, float(fz(607))+e) for e in (2.2, -2.2)]) for x in X_]); yy = np.where(np.isfinite(yy), yy, y0+12); P = np.stack([a*19.5, yy[None]+2.2+a*0, float(fz(607))+b*3.2+1.2*a*a], 2); q = np.arange(4*n).reshape(4, n); o.append((P.reshape(-1, 3), np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], 2).reshape(-1, 4)))      # 唇の合わせ目の奥
     return o
 
 
@@ -81,7 +118,7 @@ def sil(k):
 
 
 class Hair:
-    NAPE = (760, 770)
+    NAPE = (757, 765)
     """断面：高さごとに、前後左右の端が三枚の絵の輪郭と一致する丸み"""
     def __init__(s):
         from scipy.ndimage import gaussian_filter1d as g
@@ -90,21 +127,25 @@ class Hair:
         L = np.maximum(r(yf, (b-CXF)*Q, 1), r(yb, (CXB-c)*Q, 1)*0-99); R = r(yf, (a-CXF)*Q, 1); ks = (470.)/(470-(ys[0]-top)); F = r(ys, fy(e), ks); B_ = r(ys, fy(f), ks); s.z = fz(top+q); s.top = s.z[0]
         s.ks, s.ys0, s.yf0 = ks, ys[0], top; s.L, s.R, s.F, s.B = [g(v.astype(float), 1.2) for v in (L, R, F, B_)]
         im = cv2.imread(f'{ROOT}/art/raw/kaihatsu_face_ref.png').astype(np.float32); s.im = im; lum = im.max(2); s.a = {}
-        for k, (x0, x1, _) in VIEW.items(): p = im[:, x0:x1]; dk = ((p.max(2) < 118) & (np.ptp(p, axis=2) < 46) & ~((p[..., 0] > p[..., 2]+9))).astype(np.uint8); dk = cv2.morphologyEx(dk, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); n, lb = cv2.connectedComponents(cv2.erode(dk, np.ones((3, 3)))); i = lb[dict(f=110, s=150, b=250)[k], dict(f=330, s=1150, b=1676)[k]-x0]; m = cv2.dilate((lb == i).astype(np.uint8), np.ones((3, 3))); m = np.where(lum[:, x0:x1] > 120, 0, m) if k != 'b' else m; w = np.zeros(lum.shape, np.float32); w[:, x0:x1] = cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7))).astype(np.float32), (0, 0), 1.2); s.a[k] = w
+        for k, (x0, x1, _) in VIEW.items(): p = im[:, x0:x1]; dk = ((p.max(2) < 118) & (np.ptp(p, axis=2) < 46) & ~((p[..., 0] > p[..., 2]+9))).astype(np.uint8); dk = cv2.morphologyEx(dk, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); n, lb = cv2.connectedComponents(cv2.erode(dk, np.ones((3, 3)))); i = lb[dict(f=110, s=150, b=250)[k], dict(f=330, s=1150, b=1676)[k]-x0]; m = cv2.dilate((lb == i).astype(np.uint8), np.ones((3, 3))); m = np.where(lum[:, x0:x1] > 120, 0, m) if k != 'b' else m; from scipy import ndimage as ndi; m = ndi.binary_fill_holes(m) if k != 'f' else m; z_ = np.zeros_like(lum[:, x0:x1], bool); z_[190:330, 180:500] = 1; m = m | (z_ & (lum[:, x0:x1] < 128)) if k == 'f' else m; w = np.zeros(lum.shape, np.float32); w[:, x0:x1] = cv2.GaussianBlur(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3) if k == 'f' else (7, 7))).astype(np.float32), (0, 0), 1.2); w[dict(f=720, s=626, b=640)[k]:] = 0; s.a[k] = w
+
+        s.hair = {}
+        for k in VIEW: o = cv2.erode((s.a[k] > .5).astype(np.uint8), np.ones((3, 3))).astype(bool); w = np.clip(cv2.GaussianBlur(o.astype(np.float32), (0, 0), 1.), 0, 1)[..., None]*o[..., None]; s.hair[k] = im*w+fill(im, o)*A([.62, .6, .56])*(1-w)
+        q = np.arange(190, 470); H = A([np.r_[np.flatnonzero(s.a['s'][int(s.ys0+(v-s.yf0)/ks)] > .5), 9999][0] for v in q], float); ok = H < 1100; s.hz = fz(q); s.hy = g(fy(np.interp(q, q[ok], H[ok])), 5.)      # 横の絵の、髪の前の縁
 
     def ext(s, z): z = np.maximum(z, 758); return [np.interp(-z, -s.z, v) for v in (s.L, s.R, s.F, s.B)]
     def rad(s, d):
         """中心から向き d へ、輪郭の面までの長さ"""
-        t = np.linspace(8, 100, 185); p = C0+d[:, None]*t[None, :, None]; L, R, F, B_ = s.ext(p[..., 2]); xc, yc = (L+R)/2, (F+B_)/2; g = (np.abs(p[..., 0]-xc)/((L-R)/2+1e-3))**2.25+(np.abs(p[..., 1]-yc)/((B_-F)/2+1e-3))**2.25+(p[..., 2] > s.top)*9; i = np.argmax(g > 1, 1); i = np.where((g > 1).any(1), np.maximum(i, 1), 184); r = np.arange(len(d)); g0, g1 = g[r, i-1], np.minimum(g[r, i], 3); return t[i-1]+(t[i]-t[i-1])*np.clip((1-g0)/(g1-g0+1e-6), 0, 1)
+        t = np.linspace(8, 100, 185); p = C0+d[:, None]*t[None, :, None]; L, R, F, B_ = s.ext(p[..., 2]); xc, yc = (L+R)/2, (F+B_)/2; g = (np.abs(p[..., 0]-xc)/((L-R)/2+1e-3))**2.25+(np.abs(p[..., 1]-yc)/((B_-F)/2+1e-3))**2.25+(p[..., 2] > s.top)*9+9*(np.abs(p[..., 0]) > 39)*(p[..., 1] < np.interp(-p[..., 2], -s.hz, s.hy))*(p[..., 2] > 805); i = np.argmax(g > 1, 1); i = np.where((g > 1).any(1), np.maximum(i, 1), 184); r = np.arange(len(d)); g0, g1 = g[r, i-1], np.minimum(g[r, i], 3); return t[i-1]+(t[i]-t[i-1])*np.clip((1-g0)/(g1-g0+1e-6), 0, 1)
 
     def uvs(s, p): p = p.copy(); t = ss(p[:, 2], 868, s.top+1); p[:, 2] -= 7*t; p[:, 0] *= 1-.05*t; v = 428-(p[:, 2]-814)/Q; vs = s.ys0+(v-s.yf0)/s.ks; return dict(f=(p[:, 0]/Q+CXF, v), s=((p[:, 1]-YS)/Q+CXS, vs), b=(CXB-p[:, 0]/Q, v))
-    def mix(s, d): a = np.degrees(np.arctan2(np.abs(d[:, 0]), -d[:, 1])); f = 1-ss(a, 44, 58); b = ss(a, 118, 140); return dict(f=f, s=1-f-b, b=b)
-    def alpha(s, p, d):
+    def mix(s, d, p, n=None): a = np.degrees(np.arctan2(np.abs(d[:, 0]), -d[:, 1])); g = np.degrees(np.arctan2(np.abs(n[:, 0]), -n[:, 1])) if n is not None else a; f = (1-ss(g, 48, 64))*(1-ss(a, 66, 78)); b = ss(a, 118, 140); return dict(f=f, s=1-f-b, b=b)
+    def alpha(s, p, d, n=None):
         from scipy.ndimage import map_coordinates as mc
-        u, w = s.uvs(p), s.mix(d); g = {k: mc(s.a[k], [u[k][1], u[k][0]], order=1, mode='nearest') for k in 'fsb'}; a = np.degrees(np.arctan2(np.abs(d[:, 0]), -d[:, 1])); x_, v_ = u['f']; f = g['f']*(1-ss(v_, 405, 440))*(1-ss(np.abs(d[:, 0]*0+p[:, 0]), 44, 50)*ss(v_, 330, 372)); us, vs = u['s']; e = np.maximum(f*(1-ss(a, 58, 70)), np.maximum(g['s'], ss(us, 968, 984)*(1-ss(vs, 440, 470))*(us < 1040)*(vs > 250))*ss(a, 40, 52)); return np.where(p[:, 2] > 868, 1., (e*(1-w['b'])+g['b']*w['b'])*ss(p[:, 2], *s.NAPE))
-    def color(s, p, d):
+        u, w = s.uvs(p), s.mix(d, p, n); g = {k: mc(s.a[k], [u[k][1], u[k][0]], order=1, mode='nearest') for k in 'fsb'}; a = np.degrees(np.arctan2(np.abs(d[:, 0]), -d[:, 1])); x_, v_ = u['f']; f = g['f']*(1-ss(v_, 425, 446)); us, vs = u['s']; e = np.maximum(f*w['f'], np.maximum(g['s'], ss(us, 968, 984)*(1-ss(vs, 440, 470))*(us < 1040)*(vs > 250))*(1-w['f'])); e = np.maximum(e, ss(np.abs(p[:, 0]), 40.5, 43)*ss(p[:, 1]-np.interp(-p[:, 2], -s.hz, s.hy), -5, -2)*(1-ss(v_, 415, 440))*(p[:, 1] < -30)*(n is not None)); return np.where(p[:, 2] > 868, 1., (e*(1-w['b'])+g['b']*w['b'])*ss(p[:, 2], *s.NAPE))
+    def color(s, p, d, n=None):
         from scipy.ndimage import map_coordinates as mc
-        u, w = s.uvs(p), s.mix(d); return sum(w[k][:, None]*np.stack([mc(s.im[..., i], [u[k][1], u[k][0]], order=1, mode='nearest') for i in range(3)], 1) for k in 'fsb')
+        u, w = s.uvs(p), s.mix(d, p, n); return sum(w[k][:, None]*np.stack([mc(s.hair[k][..., i], [u[k][1], u[k][0]], order=1, mode='nearest') for i in range(3)], 1) for k in 'fsb')
 
     def sink(s, X):
         """頭の骨は、髪の面より内側へ"""
@@ -118,11 +159,26 @@ def skullR(X):
     return f
 
 
+def vn(P):
+    """網の目の向き"""
+    a = np.gradient(np.concatenate([P[-3:-1], P, P[1:3]]), axis=0)[2:-2]; b = np.gradient(P, axis=1); n = np.cross(b, a); n /= np.linalg.norm(n, axis=2, keepdims=True)+1e-9; n *= np.sign((n*(P-C0)).sum(2, keepdims=True)); return n
+
+
 def cap(h, X, nb=120, nq=54):
     """髪の面。生え際の外は、毛先の形で透ける"""
     b = np.linspace(0, 2*np.pi, nb+1); q = np.radians(np.r_[np.linspace(1, 60, 20), np.linspace(62, 150, nq-20)]); d = np.stack([np.sin(b)[:, None]*np.sin(q), -np.cos(b)[:, None]*np.sin(q), np.cos(q)+b[:, None]*0], -1); D = d.reshape(-1, 3); r, sk = h.rad(D), skullR(X)(D); P = C0+D*r[:, None]
     from scipy import ndimage as ndi
-    a = h.alpha(P, D).reshape(nb+1, nq); hard = a > .5; ds = ndi.distance_transform_edt(np.pad(hard, ((20, 20), (0, 0)), mode='wrap'))[20:-20]; lift = ss(ds.reshape(-1), 0, np.where((np.abs(D[:, 0]) > .5) & (D[:, 1] < .35), 2.2, 5)); lim = ss(D[:, 2], -.45, .05)      # 生え際は肌へ寄り、奥ほど輪郭まで持ち上がる
-    L = h.color(P, D).mean(1).reshape(nb+1, nq); L = np.pad(L, ((8, 8), (0, 0)), mode='wrap'); rel = (ndi.gaussian_filter(L, .8)-ndi.gaussian_filter(L, 5))[8:-8].reshape(-1); r2 = np.maximum(sk+1.1, r)*lift+(sk+1.1)*(1-lift); r2 = np.where((np.abs(D[:, 0]) > .55), np.minimum(r2, np.maximum(r+.3, sk+1.)), r2); r2 = r2+np.clip(rel*.07, -1.2, 1.4)*lift
-    r2 = r2.reshape(nb+1, nq); r2[-1] = r2[0]; r2 = ndi.gaussian_filter(np.pad(r2, ((8, 8), (0, 0)), mode='wrap'), (.8, .6))[8:-8]; V = C0+d*r2[..., None]; top = C0+A([0, 0, r2[:, 0].mean()+.15]); i, j = np.meshgrid(np.arange(nb), np.arange(nq-1), indexing='ij'); k = (i*nq+j).ravel(); near = ndi.maximum_filter(np.pad(a, ((4, 4), (0, 0)), mode='wrap'), 5)[4:-4]; ok = (near[:-1, :-1].ravel() > .03) & (V[:-1, :-1, 2].ravel() > 761)
-    k = k[ok]; F = np.concatenate([np.stack([k, k+1, k+nq+1], 1), np.stack([k, k+nq+1, k+nq], 1)]); V = np.r_[V.reshape(-1, 3), top[None]]; n = len(V)-1; F = np.r_[F, np.stack([np.full(nb, n), np.arange(nb)*nq, (np.arange(nb)+1)*nq], 1)]; dd = np.r_[D, [[0, 0, 1.]]]; return V, F, C0+dd*np.r_[r, h.rad(A([[0, 0, 1.]]))][:, None], dd
+    for _ in range(3):      # 絵は真っすぐ写す：出来た面の場所で、生え際と色を引き直す
+        N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); hard = a > .5; ds = ndi.distance_transform_edt(np.pad(hard, ((20, 20), (0, 0)), mode='wrap'))[20:-20]; bang = ss(-D[:, 1], .5, .7)*(ss(-P[:, 0], 6, 20)+.3*ss(P[:, 0], 18, 28))*ss(P[:, 2], 832, 838); lift = ss(ds.reshape(-1)-1.2, 0, np.where((np.abs(D[:, 0]) > .5) & (D[:, 1] < .35), 2.2, 5)); lift = np.maximum(lift, bang*ss(ds.reshape(-1), -3, 0)); lim = ss(D[:, 2], -.45, .05)      # 生え際は肌へ寄り、奥ほど輪郭まで持ち上がる
+        L = h.color(P, D, N).mean(1).reshape(nb+1, nq); L = np.pad(L, ((8, 8), (0, 0)), mode='wrap'); rel = (ndi.gaussian_filter(L, .8)-ndi.gaussian_filter(L, 5))[8:-8].reshape(-1); r2 = np.maximum(sk+1.1, r)*lift+(sk+1.1)*(1-lift); r2 = np.where((np.abs(D[:, 0]) > .55), np.minimum(r2, np.maximum(r+.3, sk+1.)), r2); r2 = r2+np.clip(rel*.07, -1.2, 1.4)*lift
+        r2 = r2.reshape(nb+1, nq); r2[-1] = r2[0]; r2 = ndi.gaussian_filter(np.pad(r2, ((8, 8), (0, 0)), mode='wrap'), (.8, .6))[8:-8]; V = C0+d*r2[..., None]; V[..., 1] -= 7*ss(-V[..., 0], 6, 24)*(1-ss(-V[..., 0], 28, 54))*ss(V[..., 2], 835, 842)*(1-ss(V[..., 2], 858, 880))*(1-ss(V[..., 1], -56, -40)); P = V.reshape(-1, 3)
+    N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); V = P.reshape(nb+1, nq, 3); top = C0+A([0, 0, r2[:, 0].mean()+.15]); i, j = np.meshgrid(np.arange(nb), np.arange(nq-1), indexing='ij'); k = (i*nq+j).ravel(); near = ndi.maximum_filter(np.pad(a, ((4, 4), (0, 0)), mode='wrap'), 5)[4:-4]; ok = (near[:-1, :-1].ravel() > .03) & (V[:-1, :-1, 2].ravel() > 761)
+    k = k[ok]; F = np.concatenate([np.stack([k, k+1, k+nq+1], 1), np.stack([k, k+nq+1, k+nq], 1)]); V = np.r_[V.reshape(-1, 3), top[None]]; n = len(V)-1; F = np.r_[F, np.stack([np.full(nb, n), np.arange(nb)*nq, (np.arange(nb)+1)*nq], 1)]; dd = np.r_[D, [[0, 0, 1.]]]; return V, F, V, dd, np.r_[N, [[0, 0, 1.]]]
+
+
+def strays(h):
+    """てっぺんで跳ねる細い毛。設定画の正面・後ろの上の輪郭どおり"""
+    out = []
+    for a, b, c, w in (((4, -18, 0), (-4, -30, 7), (-17, -34, 5.5), 2.6), ((2, -12, 0), (-6, -20, 8), (-16, -20, 8.5), 2.2), ((-2, -8, 0), (9, -14, 6), (21, -20, 3), 2.8), ((0, 2, 0), (10, 8, 5.5), (22, 10, 1.5), 2.6), ((-1, 6, 0), (-10, 14, 5), (-23, 18, 0), 2.8), ((3, 8, 0), (3, 22, 4), (9, 34, -4), 2.4), ((-3, -22, 0), (6, -40, 5), (17, -52, 0), 2.4)):
+        z0 = h.top-1.5; P = A([(p[0], p[1], p[2]) for p in (a, b, c)], float); t = np.linspace(0, 1, 9)[:, None]; C = (1-t)**2*P[0]+2*t*(1-t)*(P[1]+[0, 0, 2])+t*t*P[2]; d = np.c_[C[:, :2]-C0[:2], np.full(9, z0-C0[2])]; d /= np.linalg.norm(d, axis=1, keepdims=True); base = C0+d*h.rad(d)[:, None]; V = base+np.c_[np.zeros((9, 2)), C[:, 2]*.55-1.2*(1-t[:, 0])]; import kyubi_shape as KS; V = V+[0, 0, .8]; G, f, _, _ = KS.tube(V, w*np.interp(t[:, 0], [0, .3, .7, 1], [.7, .9, .5, .04])*.42, 5); out.append((G, f)); continue
+    return out
