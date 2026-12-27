@@ -91,7 +91,7 @@ def deep(X):
         d = np.clip(f(np.stack([X[:, 0], np.clip(X[:, 2], 742, 885)], 1)), -12, 32); w = (1-ss(X[:, 1], -52, -20))*ss(X[:, 2], 736, 760)*(1-ss(X[:, 2], 874, 896)); X[:, 1] += d*w
     from scipy.spatial import cKDTree
     m = np.flatnonzero((X0[:, 2] > 736) & (np.abs(X0[:, 0]) < 60) & (X0[:, 1] < 0)); D = (X-X0)[m, 1]; t = cKDTree(X0[m]*[1, .5, 1]); e_, q_ = t.query(X0[m]*[1, .5, 1], k=90); w = np.exp(-(e_/5.)**2/2); o = (D[q_]*w).sum(1)/w.sum(1); k = ss(np.abs(X0[m, 0]), 15, 24); X[m, 1] = X0[m, 1]+D*(1-k)+o*k      # 頬・こめかみの寄せ方はなだらかに
-    X = lips(chin(fit(oblique(neck(fit(mild(X, 10))))))); a, z = np.abs(X[:, 0]), X[:, 2]; X[:, 0] *= 1-.075*ss(a, 7, 12)*(1-ss(a, 15.5, 22))*ss(z, 781, 786)*(1-ss(z, 798, 806))*(1-ss(X[:, 1], -78, -68)); return X      # 小鼻の幅
+    X = lips(slope(chin(fit(oblique(neck(fit(mild(X, 10)))))))); a, z = np.abs(X[:, 0]), X[:, 2]; X[:, 0] *= 1-.075*ss(a, 7, 12)*(1-ss(a, 15.5, 22))*ss(z, 781, 786)*(1-ss(z, 798, 806))*(1-ss(X[:, 1], -78, -68)); return X      # 小鼻の幅
 
 
 # 斜め（36°）から見た向こう側の輪郭：高さ → 画面の横位置（送ってもらった斜めの絵から）
@@ -113,6 +113,16 @@ def oblique(X):
             t = np.zeros_like(D); np.add.at(t, E[:, 0], D[E[:, 1]]); np.add.at(t, E[:, 1], D[E[:, 0]]); D += (t/n-D)*.6*ok[:, None]*(gate > 0)[:, None]
         X = X0.copy(); X[:, :2] += D
     print('斜めの輪郭のずれ', np.round((to-m)[(zz > 752) & (zz < 818)][::4], 1).tolist()); return X
+
+
+def slope(X):
+    """小鼻と口角のわきに、ゆるい傾きを付ける。平らなままだと、真横から見て正面の絵の影が細い線に縮む"""
+    from scipy.ndimage import gaussian_filter as gf
+    from scipy.interpolate import RegularGridInterpolator as RG
+    X = X.copy(); T = tris(X); xs, zs = np.arange(12., 34, 2), np.arange(758., 818, 3); R = np.stack([[front(X, T, g*x, z) for z in zs] for x in xs for g in (1, -1)]).reshape(len(xs), 2, -1).mean(1); D = R.copy()
+    for i in range(len(xs)-2, -1, -1): D[i] = np.minimum(D[i], D[i+1]-.75)
+    d = np.clip(gf(D-R, (.6, 1.2)), -3, 0); d[-1] = 0; a, z = np.abs(X[:, 0]), X[:, 2]; k = RG((xs, zs), d, bounds_error=False, fill_value=0)(np.stack([np.clip(a, 12, 32), z], 1))
+    X[:, 1] += k*ss(a, 13.5, 17.5)*(1-ss(a, 29, 32))*ss(z, 760, 768)*(1-ss(z, 800, 812))*(1-ss(X[:, 1], -58, -46)); return X
 
 
 def chin(X):

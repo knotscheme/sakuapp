@@ -27,8 +27,10 @@ SHOGATSU = {
     **{'Sode'+q: ('FTwA'+q, None, None, 2., 15., 4., 178, 'roll') for q in 'LR'}, **{'SodeW'+q: ('Sode'+q, None, None, 9., 15., 4., 70, None) for q in 'LR'},
     **{'Cape'+c: ('ShL' if c == 'A' else 'Chest', None, None, 26., 6., .55, 50, None) for c in 'ABC'}, **{'Cape'+c+'2': ('Cape'+c, None, None, 17., 5.5, .6, 34, None) for c in 'ABC'},
 }
+# 開発者。袖だけが揺れる
+KAIHATSU = {n: SHOGATSU[n] for n in ('SodeL', 'SodeR', 'SodeWL', 'SodeWR')}
 HIT = ('Sode', 'Fusa', 'Cape', 'Nawa')      # 体を避ける骨
-CAPS = {'kyubi': CAP, 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 78., 88., 'Cape'), ('ForearmL', 'HandL', 88., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
+CAPS = {'kyubi': CAP, 'kaihatsu': [('Hips', 'Chest', 98., 92.), ('ThighL', 'ShinL', 80., 74.), ('ThighR', 'ShinR', 80., 74.)], 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 78., 88., 'Cape'), ('ForearmL', 'HandL', 88., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
 def gust(t): return 2.2*(.55+.45*np.sin(t*1.1))*(.8+.35*np.sin(t*2.7+1.3))      # 肩掛けだけに当てる弱い風（m/s2）
 
 
