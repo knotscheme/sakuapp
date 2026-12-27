@@ -457,6 +457,13 @@
    }
   },
   {
+   "name": "items5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102768816556143"
+   }
+  },
+  {
    "name": "load_fog",
    "className": "Decal",
    "properties": {
@@ -628,7 +635,7 @@
    "name": "raid_need",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://94177269794565"
+    "Texture": "rbxassetid://82543486610639"
    }
   },
   {

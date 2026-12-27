@@ -99,11 +99,14 @@ return function(X: any): any
 	end
 	local function when(): string
 		local d = Raid.days(workspace:GetServerTimeNow())
-		return d > 1 and "討伐まで、あと" .. d .. "日。" or d == 1 and "討伐は、明日から。" or "山の支度を、待っている。"
+		return d > 1 and "討伐まで、あと" .. d .. "日。" or d == 1 and "討伐は、明日から。" or "山の支度ができしだい、門が開く。"
 	end
+	local me = game:GetService("Players").LocalPlayer
+	local function may(): boolean return Raid.may(me:GetAttribute("Cleared")) end
 	local function gate()
 		if not Q.on then Hud.say({ "大鳥居の奥は、霧で見えない。", "祭りの夜にだけ、山への道が開くという。" }) return end
 		Fx.sound("bell", nil, 0.35, 0.8)
+		if not may() then Hud.say({ "石段の前で、澄んだ鈴の音に、足を止められた。", "討伐へ出られるのは、第一章「約束」を終えた者だけだ。", when() }) return end
 		if Raid.open(workspace:GetServerTimeNow()) and Q.go then Q.go() return end
 		Hud.say({ "石段の上から、大きな歯を打ち鳴らす音がする。", when() })
 	end
@@ -115,7 +118,7 @@ return function(X: any): any
 		{ R.gate[1] - 0.9, R.gate[2], "山への石段を見る", gate, 2.6, nil, "見る" },
 		{ R.ema[1] + 0.9, R.ema[2] + 1.1, "札を読む", function()
 			if not Q.on then Hud.say({ "札場には、まだ何も掛かっていない。" }) return end
-			Hud.paper("正月の討伐　大獅子", "師走三十一日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n\n倒した者は、獅子の品を持ち帰る。\n品がそろい、刀「約束」と「氷華」を\n＋5まで鍛えた者は、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
+			Hud.paper("正月の討伐　大獅子", "師走二十七日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n第一章を終えた者が、出られる。\n\n倒した者は、獅子の品を持ち帰る。\n品がそろい、刀「約束」と「氷華」を\n＋5まで鍛えた者は、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
 		end, 1.9, nil, "読む" },
 		{ R.show[1], R.show[2] - 2.7, "褒美の品を見る", prize, 2.2, nil, "見る" },
 		{ R.shop[1], R.shop[2] + 0.4, "交換所を見る", function() Hud.say(Q.on and { "赤い布の上に、台が三つ並んでいる。", "獅子の品を置く所らしい。討伐が始まれば、開く。" } or { "店じまいをしている。" }) end, 1.8, nil, "見る" },

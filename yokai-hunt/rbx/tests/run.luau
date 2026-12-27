@@ -148,5 +148,15 @@ do
 	at.Buffs = nil; ok(B.sum(p) == nil, "何も無い時")
 end
 
+-- 催しの討伐：一章を終えた人だけが出られる
+do
+	local src = string.gsub(fs.readFile("src/shared/Raid.luau"), "require%(script%.Parent:WaitForChild%(\"Stage\"%)%)", '{ ids = { "yakusoku", "iginashi" } }')
+	local R = luau.load(luau.compile(src), { debugName = "Raid", environment = env, injectGlobals = true })() :: any
+	ok(not R.may(nil) and not R.may("") and not R.may("iginashi") and not R.may("yakusoku_2"), "一章の前は、討伐へ出られない")
+	ok(R.may("yakusoku") and R.may("iginashi,yakusoku"), "一章を終えたら、出られる")
+	local all = R.check({ yakusoku = 5, hyoka = 4 })
+	ok(not all and R.check({ yakusoku = 5, hyoka = 5 }) and not R.check(nil), "替える条件は、二本とも＋5")
+end
+
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

@@ -1,18 +1,22 @@
 --!strict
 -- 催しの討伐（レイド）の決まり。催しごとに、ここと、旗・絵を入れ替える
+local Stage = require(script.Parent:WaitForChild("Stage")) :: any
 local Raid = {
 	id = "shishi",
 	name = "正月の討伐",
 	boss = "大獅子",
-	from = 1798642800, -- 二〇二六年十二月三十一日 零時（日本）
+	from = 1798297200, -- 二〇二六年十二月二十七日 零時（日本）
 	to = 1799679600, -- 二〇二七年一月十二日 零時（日本）
 	eve = 14 * 86400, -- 始まる何秒前から、祭り場を飾るか
 	live = false, -- 討伐の場ができているか。できるまでは、門の前で日取りだけを知らせる
 	skin = "shogatsu", -- もらえる装い（shared/Outfit）。模型ができたら、展示台に立つ
 	blade = "hatsuhi", -- もらえる刀（shared/Swords）
+	after = 1, -- この章を終えた人だけが、討伐へ出られる
 	-- 替えるのに要る刀：手に入れたうえで、ここまで鍛えてあること
 	need = { { "yakusoku", "約束", 5 }, { "hyoka", "氷華", 5 } } :: { any },
 }
+-- 討伐へ出られる人か。cleared: 属性 "Cleared"。画面でも、送り出すサーバーでも、同じこれで決める
+function Raid.may(cleared: any): boolean return table.find(string.split(tostring(cleared or ""), ","), Stage.ids[Raid.after]) ~= nil end
 -- 刀の条件。gear: 刀の名 → 鍛えた段。全部満たしたか と、一つずつの { 名, 要る段, いまの段（無ければ nil）, 済 }
 function Raid.check(gear: any): (boolean, { any })
 	local all, l = true, {}
