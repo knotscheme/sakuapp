@@ -337,6 +337,19 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.paper = function() if process.env.N == "2" then Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。") else Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end end
+		shots.pads = function() -- ボタンの並び。N=0/1: 狩り, 2: 村
+			local n = process.env.N or "0"; local town = n == "2"
+			Hud.pad.jump.o.Position = town and rb.UDim2.new(1, -178, 1, -56) or n == "0" and rb.UDim2.new(1, -254, 1, -106) or rb.UDim2.new(1, -262, 1, -44)
+			Hud.pad.jump.o.Visible = true
+			if not town then Hud.gauge(0.7); Hud.me(82, 3) end
+			tick(1)
+			if town then Hud.look("ハツと話す", "話す") else
+				Hud.inTown = false; Hud.look(nil); for _, q in Hud.pad do q.o.Visible = true end
+				for _, k in Hud.gui:GetChildren() do if k.ClassName == "TextButton" and k.AnchorPoint and k.AnchorPoint.X == 1 and k.AnchorPoint.Y == 0 then k.Visible = false end end
+			end
+			local g0 = Hud.guide; Hud.guide = function() end; g0(nil); Hud.look = function() end
+			other = Hud.gui
+		end
 		shots.hud = function()
 			Hud.guide("家の中を調べる", "席の持ち物を見て、持ち主のいない席に椀を置く"); Hud.look("地蔵に手を合わせる"); Hud.gauge(1, "ready"); Hud.me(62, 2)
 			Hud.say({ "霧竹の森へ入った木こりが四人、まだ帰らない。門は開けてあるわ。支度ができたら、行きなさい" }); tick(1.5)

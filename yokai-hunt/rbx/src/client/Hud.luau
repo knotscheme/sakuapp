@@ -436,13 +436,13 @@ function Hud.mark(p: Vector2?) mark.Visible = p ~= nil; if p then mark.Position 
 if touch then
 	Hud.pad = {}
 	local fingers: { [any]: any } = {}
-	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "奥義", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 } } do
+	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "奥義", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 }, { "jump", "跳", 60, -254, -106, 27 } } do
 		local name, size = b[1] :: string, b[3] :: number
 		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Position = UDim2.new(1, b[4] :: number, 1, b[5] :: number), BackgroundTransparency = 1, Text = "", AutoButtonColor = false })
 		local C5 = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
 		local function layer(n: string, k: number, c: Color3, a: number, z: number): any local i = pic(n, C5, o); i.Size, i.ImageColor3, i.ImageTransparency, i.ZIndex = UDim2.fromScale(k, k), c, a, z; return i end
 		local q: any = { o = o, name = name, live = true, scale = make("UIScale", { Scale = 1 }, o), glow = layer("glow", 1.3, GOLD, 1, 1), disc = layer("disc", 1, INK, 0.35, 1), ring = layer("enso", 1.06, PAPER, 0.15, 3) }
-		q.ring.Rotation = ({ attack = 0, dodge = 70, parry = 200, musou = 130, drink = 300 })[name]
+		q.ring.Rotation = ({ attack = 0, dodge = 70, parry = 200, musou = 130, drink = 300, jump = 30 })[name]
 		if name == "musou" then
 			q.fill = make("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 2 }, o)
 			q.fillI = pic("disc", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(size, size), ImageTransparency = 0.2, ZIndex = 2 }, q.fill)
@@ -450,6 +450,7 @@ if touch then
 		q.word = text({ ruby = false, size = b[6], font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, o):set(b[2] :: string)
 		if name == "drink" then drinkN = text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.86, 0.86), z = 5, color = GOLD }, o):set("3") end
 		Hud.pad[name] = q
+		if name == "jump" then o.Visible = false end -- 置き場所が決まるまで出さない
 		q.down = function(d: boolean)
 			q.held = d
 			Tween:Create(q.scale, TweenInfo.new(d and 0.04 or 0.12), { Scale = d and 0.88 or 1 }):Play()

@@ -29,7 +29,7 @@ def bake(name, font, size, cell, cs):
         save(f'type_{dict(type_m="p", type_b="r", type_k="q")[name]}{p}', white(a), a) # 紙の上の字は、にじみ無し
     return out, len(pages)
 body, nb = bake('type_m', 'shippori-mincho-japanese-700-normal.woff', 52, 64, chars)
-big = sorted(set('九つ火千年狐の嫁入り祓い了極秀良雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ名寄せ弥助拾置開選く0123456789'))
+big = sorted(set('九つ火千年狐の嫁入り祓い了極秀良雛流餓え本降り三番風鬼の腕明千枚喰い尽くし骨雨薬忘れ遠い約束無銘白流し飢村骨時雨辻風約束鍛冶場身支度打つ作るえ鍛禍狩無双斬避跳見切水赤鬼霧竹森第一二三四五六七八九十章約束祓了影呑百夜断連切株の広場祓い了に呑まれた奥義満溜形代空地迷薪割餓唐傘鎌鼬ち話す次へ行く読む見る調べ名寄せ弥助拾置開選く0123456789'))
 rd = lambda n: re.sub(r'--.*', '', open(f'{ROOT}/rbx/src/{n}.luau').read()); J = lambda t: set(c for c in t if ord(c) > 0x2000 and c not in '　')
 for f_ in ('Main.client', 'Quest1', 'Quest2', 'Quest3', 'Quest4', 'After', 'Village', 'Gear', 'Hud', 'Meet', 'Option', 'Trade', 'Talk', 'Tome', 'Replay'): t_ = rd('client/'+f_); big += [c for m_ in re.findall(r'Hud\.(?:menu|title)\("([^"]*)"', t_)+re.findall(r'add\("[^"]*", "([^"]*)"', t_)+re.findall(r'nil, "([^"]{1,8})"', t_)+re.findall(r'font = "b"[^\n]*?:set\("([^"]*)"', t_) for c in m_]
 big += [*rd('shared/Stage'), *''.join(re.findall(r'(?:name|part) = "([^"]*)"', rd('shared/Tale'))), *''.join(re.findall(r't = "([^"]*)"', rd('shared/Tale'))), *'物語手紙人物書き？', *''.join(re.findall(r'name = "([^"]*)"', rd('shared/Forge')+rd('shared/Yokai')+rd('shared/Config'))), '燈', *'親声取引']; big = sorted(set(c for c in big if c.isalnum() and ord(c) < 128) & set('0123456789') | J(big))
