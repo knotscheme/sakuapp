@@ -60,7 +60,14 @@ def t_te():
     return im, .95, 7
 def t_ihai(): im = tile(raw6('tex_ita')); return grime(sat(im, .4)*A6(.40, .42, .46), .9), .95, 8
 for n_, f_ in (('kabe6', t_kabe), ('fusu6', t_fusu), ('tata6', t_tata), ('yuka6', t_yukan), ('nuno6', t_nuno), ('te6', t_te), ('ita6', t_ihai)): mk(n_, f_)
-mk('taku6', lambda: (tile(raw6('tex_ita'))*A6(.40, .46, .56), .72, 6)); mk('sode6', lambda: (sat(cv2.resize(tile(raw6('tex_cloth')), (S, S)), .3)*A6(.30, .27, .25), .97, 6)); mk('hada6', lambda: (cv2.resize(cv2.imread(f'{ROOT}/art/base/skin.png').astype(np.float32), (S, S))*A6(.52, .54, .56), .85, 2))
+mk('taku6', lambda: (tile(raw6('tex_ita'))*A6(.40, .46, .56), .72, 6)); mk('sode6', lambda: (sat(cv2.resize(tile(raw6('tex_cloth')), (S, S)), .3)*A6(.30, .27, .25), .97, 6)); HAND_ = (.565, .005, .77, .21)      # 素体の肌の絵のうち、手の所だけ（u0, v0, u1, v1）。体の写った絵は、送らない
+def t_hada():
+    a = cv2.imread(f'{ROOT}/art/base/skin.png').astype(np.float32); h, w = a.shape[:2]; u0, v0, u1, v1 = HAND_; a = cv2.resize(a[int((1-v1)*h):int((1-v0)*h), int(u0*w):int(u1*w)], (S, S), interpolation=cv2.INTER_CUBIC); a = cv2.bilateralFilter(a, 9, 18, 7)
+    sys.path.insert(0, f'{ROOT}/tools'); import body_base as B; _, _, uv, UV, _, _ = B.rig(); q = (np.asarray(uv, float)-(u0, v0))/((u1-u0), (v1-v0)); t = q[UV]; t = t[((t > -.02) & (t < 1.02)).all((1, 2)) & (np.asarray(uv, float)[UV][..., 1].max(1) < .19)]; m = np.zeros((S, S), np.uint8)
+    for p in t: cv2.fillConvexPoly(m, np.round(np.c_[p[:, 0]*S, (1-p[:, 1])*S]).astype(np.int32), 1)
+    n_, l_, st_, _ = cv2.connectedComponentsWithStats(m); m = (l_ == 1+st_[1:, 4].argmax()).astype(np.uint8); base = np.median(a[m > 0], 0); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 4)[..., None]; a = a*m+base*(1-m)      # 手のまわりは、ただの肌の色
+    return sat(a, .72)*A6(.50, .54, .58)*(1+.035*nz6(2)+.03*nz6(9)), .85, 2
+mk('hada6', t_hada)
 mk('tetsu6', lambda: ((np.zeros((S, S, 3), np.float32)+A6(26, 27, 28))*(1+.16*nz6(5)+.10*nz6(1.5))+A6(12, 22, 38)*np.clip(nz6(22)-1.1, 0, 1), .7, 5))
 mk('yami', lambda: (np.zeros((S, S, 3), np.float32)+A6(8, 6, 6)+nz6(6), 1., 0))
 if os.environ.get('TEXONLY'): raise SystemExit
@@ -141,7 +148,7 @@ def te():      # 灯りを差し出す手。右手で取っ手を握り、黒い
     kn = [X[np.argmin(np.linalg.norm(V-np.array(H5.J[n][1], float), axis=1))] for n in ('Index', 'Middle', 'Ring', 'Pinky')]; ax = kn[0]-kn[3]; ax /= np.linalg.norm(ax); tips = np.mean([X[np.argmin(np.linalg.norm(V-np.array(H5.J[n][3], float), axis=1))] for n in ('Index', 'Middle', 'Ring', 'Pinky')], 0); base = np.mean([H5.J[n][0] for n in ('Index', 'Middle', 'Ring', 'Pinky')], 0); c = (np.mean(kn, 0)+tips+base)/3; f2 = fa-ax*(fa@ax); f2 /= np.linalg.norm(f2)
     R_ = np.stack([ax, f2, np.cross(ax, f2)]); L_ = (Q-c) @ R_.T      # 列: 前（人差し指側）, 前腕の向き, のこり
     side = 1. if ((np.mean(kn, 0)-c) @ R_.T)[2] > 0 else -1.; s_ = .001*1.88; an = math.radians(float(os.environ.get('TEAN', 14))); fx, fz = -math.cos(an), -math.sin(an); ux, uz = -math.sin(an)*-1, math.cos(an)*-1; up_ = np.array([-fz, 0, fx])*-1.; o_ = np.stack([-L_[:, 0], L_[:, 1], L_[:, 2]*side], 1)*s_; W3 = o_[:, :1]*np.array([[0, 1., 0]])+o_[:, 1:2]*np.array([[fx, 0, fz]])+o_[:, 2:]*np.array([[fz, 0, -fx]]); W3 += np.array([0, .04, .205]); Fs = id_[F[fk_]]; M3 = np.linalg.det(np.stack([[0, -1., 0], [fx, 0, fz], [side*fz, 0, -side*fx]])@np.eye(3))*np.linalg.det(R_); Fs = Fs if M3 > 0 else Fs[:, ::-1]
-    o = mesh('te', W3.tolist(), [tuple(map(int, q)) for q in Fs], mat=M('hada6')); ul = o.data.uv_layers.new(); U_ = UV[uv[fk_] if uv.shape == F.shape else F[fk_]]; U_ = U_ if M3 > 0 else U_[:, ::-1]; ul.data.foreach_set('uv', np.asarray(U_, np.float32).reshape(-1)); al_ = W3 @ np.array([fx, 0, fz]); e = W3[al_ > np.quantile(al_, .96)].mean(0)-np.array([fx, 0, fz])*.07
+    o = mesh('te', W3.tolist(), [tuple(map(int, q)) for q in Fs], mat=M('hada6')); ul = o.data.uv_layers.new(); U_ = (np.asarray(uv, float)[UV[fk_]]-np.array(HAND_[:2]))/(np.array(HAND_[2:])-np.array(HAND_[:2])); print('手の絵', U_.reshape(-1, 2).min(0).round(3), U_.reshape(-1, 2).max(0).round(3)); U_ = np.where((U_[..., 1] > 1.).any(1)[:, None, None], .03, U_); U_ = U_ if M3 > 0 else U_[:, ::-1]; ul.data.foreach_set('uv', np.asarray(U_, np.float32).reshape(-1)); al_ = W3 @ np.array([fx, 0, fz]); e = W3[al_ > np.quantile(al_, .96)].mean(0)-np.array([fx, 0, fz])*.07
     d_ = np.array([fx, 0, fz]); sl = tube([tuple(e+d_*q+np.array([0, a, b])) for q, a, b in ((.05, 0, 0), (.0, 0, 0), (.10, .005, -.01), (.30, .03, -.03), (.62, .10, -.08), (1.1, .20, -.18))], (.050, .074, .080, .092, .11, .12), 'sode6', 14, .5); g = gando(); g['hada6'] = [o]; g['sode6'] = [sl]; return g
 bl('Te6', te())
 def taku():      # 長い卓。椀が七つ

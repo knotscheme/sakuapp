@@ -28,8 +28,8 @@
 "id": 91194378653282
 },
 "arena.glb": {
-"h": "282b116090af609b",
-"id": 83651297092372
+"h": "788bfbba7aa5e64f",
+"id": 101787171744226
 },
 "ashi_color.png": {
 "h": "92c1130c9796f650",
@@ -267,6 +267,18 @@
 "h": "7da4ee6255450e8a",
 "id": 78752006121463
 },
+"fusu6_color.jpg": {
+"h": "4dfb0a7d5e5e99da",
+"id": 113194937046298
+},
+"fusu6_normal.png": {
+"h": "c99b3877cee3b159",
+"id": 123598527776112
+},
+"fusu6_rough.png": {
+"h": "ac7685992f369ffa",
+"id": 130727465665214
+},
 "gaki.glb": {
 "h": "deafc1e00c2b85ec",
 "id": 97556611329313
@@ -298,6 +310,22 @@
 "gama_rough.png": {
 "h": "71128b7e563ac3ca",
 "id": 77450796518977
+},
+"gashadokuro.glb": {
+"h": "e6e9fed4d34fa8a4",
+"id": 110631492192322
+},
+"gashadokuro_color.jpg": {
+"h": "9e5c045245785a5e",
+"id": 133624786930666
+},
+"gashadokuro_normal.png": {
+"h": "43eb9e720ee66986",
+"id": 102321942915224
+},
+"gashadokuro_rough.png": {
+"h": "6e348fff6eb59eba",
+"id": 110352134851463
 },
 "gensai.glb": {
 "h": "bfb2bd46e9b7a6e3",
@@ -338,6 +366,18 @@
 "ground_rough.png": {
 "h": "7a404d42ac46bf1f",
 "id": 128410377923521
+},
+"hada6_color.jpg": {
+"h": "1a1f764819a31363",
+"id": 139675409426461
+},
+"hada6_normal.png": {
+"h": "ba3b5311d7c30274",
+"id": 98025288928255
+},
+"hada6_rough.png": {
+"h": "eb7f07f2097433fd",
+"id": 92889452257183
 },
 "hammer_color.jpg": {
 "h": "a0fd8321b2b40cd8",
@@ -531,6 +571,18 @@
 "h": "4c9328b9667ff830",
 "id": 133025512278950
 },
+"ita6_color.jpg": {
+"h": "e84c042a518567aa",
+"id": 90546350863234
+},
+"ita6_normal.png": {
+"h": "62371742fa46c581",
+"id": 122637182714749
+},
+"ita6_rough.png": {
+"h": "de27bc8c7a09668d",
+"id": 83627955443367
+},
 "ita_color.jpg": {
 "h": "abac9fc30ed34c4c",
 "id": 135642901012210
@@ -598,6 +650,18 @@
 "jorogumo_rough.png": {
 "h": "e356a4c6e0cb39b1",
 "id": 99592660519539
+},
+"kabe6_color.jpg": {
+"h": "7917404c3cc2991e",
+"id": 83371083851324
+},
+"kabe6_normal.png": {
+"h": "7421654d3ed1bcbd",
+"id": 98842602557756
+},
+"kabe6_rough.png": {
+"h": "b0d0fda9922e4a5d",
+"id": 97025307707389
 },
 "kagami_color.jpg": {
 "h": "a27797e39ea339b4",
@@ -1039,6 +1103,34 @@
 "h": "5cef616fc85ea135",
 "id": 107584147546335
 },
+"nuno6_color.png": {
+"h": "22883be8380106b2",
+"id": 104498102023575
+},
+"nuno6_normal.png": {
+"h": "ecdc0bb204c1ea20",
+"id": 112699469138541
+},
+"nuno6_rough.png": {
+"h": "0330d0120653cb48",
+"id": 115419624286139
+},
+"nunobito.glb": {
+"h": "f946388500446008",
+"id": 73777342626935
+},
+"nunobito_color.jpg": {
+"h": "9f34417db6a25b25",
+"id": 95853154249696
+},
+"nunobito_normal.png": {
+"h": "ed4ad5275c9bbb12",
+"id": 137725767406437
+},
+"nunobito_rough.png": {
+"h": "72c8bc95c4de4066",
+"id": 139818622237721
+},
 "oboro.glb": {
 "h": "0151a10952083727",
 "id": 138046754215511
@@ -1411,6 +1503,10 @@
 "h": "6159ee2d8da54b37",
 "id": 72032616023607
 },
+"snd/bones.ogg": {
+"h": "4b5c006503e219ff",
+"id": 96323071425154
+},
 "snd/break.ogg": {
 "h": "62c9d7b67977194c",
 "id": 76606748201660
@@ -1563,6 +1659,10 @@
 "h": "9f61d8590bcaded7",
 "id": 75670376706155
 },
+"snd/roar_gashadokuro.ogg": {
+"h": "5fc69860a970eb54",
+"id": 126398224375467
+},
 "snd/roar_honeonna.ogg": {
 "h": "0d26f77f594d7944",
 "id": 114843569762362
@@ -1602,6 +1702,10 @@
 "snd/roar_ushioni.ogg": {
 "h": "7ed22ce0e34e1900",
 "id": 119856923463353
+},
+"snd/roar_yanushi.ogg": {
+"h": "b52f477f8d7bd3e9",
+"id": 103318975293741
 },
 "snd/robo.ogg": {
 "h": "87d7dbeb80bd36c5",
@@ -1706,6 +1810,30 @@
 "snd/vo_enkei6.ogg": {
 "h": "9ebe6520f5a600a9",
 "id": 101488917232071
+},
+"snd/vo_gasha1.ogg": {
+"h": "a2d11d20d4760e29",
+"id": 118257341440311
+},
+"snd/vo_gasha2.ogg": {
+"h": "06a287ec2cc00303",
+"id": 108625372613344
+},
+"snd/vo_gasha3.ogg": {
+"h": "c0c3e0199d682256",
+"id": 114175443024200
+},
+"snd/vo_gasha4.ogg": {
+"h": "88afca62236c01ad",
+"id": 72081433620928
+},
+"snd/vo_hatsu1.ogg": {
+"h": "0fa22b00bf871ac6",
+"id": 106768406430475
+},
+"snd/vo_hatsu2.ogg": {
+"h": "83cd551a936d3ec2",
+"id": 110862598401672
 },
 "snd/vo_itono1.ogg": {
 "h": "44cccdf8d767a0ed",
