@@ -315,6 +315,7 @@ UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.P and not used then Option.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = true end
+	if Hud.note and not used and KEYS[i.KeyCode] == "look" then Note.shut() return end
 	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
 	if Talk.key(i.KeyCode) then return end
 	local k = KEYS[i.KeyCode]

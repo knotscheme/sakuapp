@@ -802,7 +802,7 @@ while T < start + LIMIT do
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
 			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
-			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 2.6 and T > nextAct then click(1); nextAct = T + 0.6 end end
+			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 4.5 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then
 				d = md / C.M

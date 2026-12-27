@@ -111,6 +111,7 @@ return function(X: any): any
 			if not Hud.note and (x - c[1]) ^ 2 + (y - c[2]) ^ 2 > 0.5 then return { c[1], c[2] } end
 			if now() > at then
 				at = now() + 1.6
+				if DBG then print('帳', x, y, Hud.note, named, get('Clues'), Hud.reading(), Hud.choosing()) end
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
 				elseif Stage.n == 6 then key("Q") -- 三つとも白いまま、閉じる
@@ -187,7 +188,7 @@ return function(X: any): any
 				if k == 2 and not tries.miss then local q = good == "fuL" and "fuR" or "fuL"; local p = use(q); if at > now() + 0.8 then tries.miss = true end; return p end
 				return use(good)
 			elseif s == "rouka" then return { 0, 22 }
-			elseif s == "last" then return use("dochou") end
+			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
 			return nil
 		end
 		if s == "start" then return { 0, -122 }
