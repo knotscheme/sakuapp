@@ -45,7 +45,7 @@ for i, c in enumerate('一章'): D.text((730, 60+i*62), c, font=M(50), fill=235,
 TIPS = ('金棒が当たる寸前に、見切る。', '突進は、大きな切り株に誘え。', '横振りは懐へ、叩きつけは横へ。', '竹筒の水で、傷を癒やせ。', '膝をついた鬼に、最後の一太刀を。', '持ち帰った素材は、鍛冶場の六郎太へ。', '名を呼ばれても、振り向くな。', '同じ道に見えたら、杭を見ろ。')
 f = M(36); [D.text((512, 492+i*48), s, font=f, fill=245, anchor='mm') for i, s in enumerate(TIPS)]; assert max(f.getlength(s) for s in TIPS) < 760, max(f.getlength(s) for s in TIPS)
 print([round(f.getlength(s)) for s in TIPS])
-f = M(19); CR = ('声　VOICEVOX:東北イタコ　VOICEVOX:玄野武宏　VOICEVOX:雀松朱司', 'VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎　VOICEVOX:九州そら　VOICEVOX:東北きりたん', 'VOICEVOX:四国めたん　VOICEVOX:東北ずん子'); assert max(f.getlength(s) for s in CR) < 930; [D.text((512, 861+i*29), s, font=f, fill=235, anchor='mm') for i, s in enumerate(CR)]
+f = M(19); CR = ('声　VOICEVOX:東北イタコ　VOICEVOX:玄野武宏　VOICEVOX:雀松朱司', 'VOICEVOX:麒ヶ島宗麟　VOICEVOX:白上虎太郎　VOICEVOX:九州そら　VOICEVOX:東北きりたん', 'VOICEVOX:四国めたん　VOICEVOX:東北ずん子　VOICEVOX:冥鳴ひまり'); assert max(f.getlength(s) for s in CR) < 930; [D.text((512, 861+i*29), s, font=f, fill=235, anchor='mm') for i, s in enumerate(CR)]
 m1 = np.asarray(D1).astype(np.float32)/255
 b = cv2.imread(f'{O}/sheet.png', -1) if os.path.exists(f'{O}/sheet.png') else None
 u = np.arange(1024)/1023; ed = 9*np.clip(np.minimum(u*30, (1-u)*9), 0, 1); nz = cv2.resize(rg.normal(0, 1, (1, 90)).astype(np.float32), (1024, 1), interpolation=cv2.INTER_CUBIC)[0]; st = np.zeros((1024, 1024), np.float32); yy = np.arange(1024)[:, None]; dry = cv2.resize(rg.random((14, 22)).astype(np.float32), (1024, 28), interpolation=cv2.INTER_LINEAR)

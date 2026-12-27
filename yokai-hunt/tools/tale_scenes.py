@@ -67,9 +67,9 @@ def e3():      # 大門の前。迎えを待つ志乃。背の三味線と、足
     hana(); lay('Stage5', (0, -186, 40), ('Zashiki', 'HallS', 'HallT', 'HallF')); man('shino', (.55, -192.6, floor(.55, -192.6, 1)), (-.42, -1), {'Neck': (6, 0, 0), 'Head': (8, 0, 14)})
     lamp((.6, -189.0, 3.6), (1, .42, .22), 700, .5); lamp((-3.4, -194.5, 2.0), WARM, 190, .4); lamp((5, -203, 12), COLD, 2600, 4, 'AREA', (0, -192, 1)); shoot((-.55, -195.6, 1.12), (.85, -186, 2.0), 52, (.014, .018, .032), ex=.5)
 def e4():      # 雪の庭。椿の下で弾きつづける骨女と、刀を納めたまま聞く名無し
-    hana(); lay('Stage5', (0, 105, 30), ('Zashiki', 'HallS', 'HallT', 'HallF')); G = floor(0, 107, 2); man('honeonna', (.7, 109.6, G), (-.30, -1), None, 'play', .3, s=2.6); hero((-2.75, 101.7, floor(-2.75, 101.7, 1)), (.55, 1), 'idle', 1.); r = random.Random(4)
+    hana(); lay('Stage5', (0, 105, 30), ('Zashiki', 'HallS', 'HallT', 'HallF')); G = floor(0, 107, 2); man('honeonna', (1.3, 108.6, G), (-.34, -1), None, 'play', .3, s=3.9); hero((-2.3, 102.6, floor(-2.3, 102.6, 1)), (.55, 1), 'idle', 1.); r = random.Random(4)
     for i in range(26): x, y = -1.2+r.uniform(-3.4, 4.2), 101+r.uniform(-1, 6); ume(x, y, floor(x, y, 1))
-    lamp((4, 121, 14), COLD, 16000, 4, 'AREA', (0, 107, 2)); lamp((-7, 98, 6), COLD, 1500, 3, 'AREA', (0, 107, 3)); lamp((5.5, 103, 3), WARM, 420, .6); shoot((-1.7, 97.2, G+.62), (.15, 108, G+2.45), 62, (.03, .042, .062), ex=.45)
+    lamp((4, 121, 14), COLD, 16000, 4, 'AREA', (0, 107, 2)); lamp((-7, 98, 6), COLD, 1500, 3, 'AREA', (0, 107, 3)); lamp((5.5, 103, 3), WARM, 420, .6); shoot((-2.3, 95.6, G+.50), (.25, 108, G+3.75), 60, (.03, .042, .062), ex=.45)
 def dai():      # 大きさ比べ（確かめる時だけ使う）。左から、鎌鼬・一本だたら・赤鬼・大天狗・大蝦蟇・牛鬼・土蜘蛛・絡新婦、足元に名無し
     bpy.ops.mesh.primitive_plane_add(size=300); m = bpy.data.materials.new('g'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .10, .095, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; bpy.context.object.data.materials.append(m)
     x = -29.

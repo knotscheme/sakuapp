@@ -195,7 +195,7 @@ return function(X: any): any
 		if c == "attic" then Fx.sound("creak", nil, 1, 0.7); Hud.say({ "屋根裏は、一面の、白い糸。", "吊るされた人形が、みな、こちらを向いた。" }) end
 	end
 	function Q.event(k: string, a: any, b: any, c: any)
-		if k == "weave" then
+		if k == "woven" then
 			local p = Props.at(pt.peg3[1], pt.peg3[2], pt.peg3[3])
 			Fx.sound("kin", p, 0.7, a and 1 or 0.6)
 			if a then

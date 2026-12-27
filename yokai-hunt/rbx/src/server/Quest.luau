@@ -191,14 +191,14 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				if i > 3 or not has("hi" .. i) then return end
 				if i ~= 2 then -- 柄が合わない。人形が、間違いを直しに来る
 					missed += 1
-					cast("weave", false, i, missed)
+					cast("woven", false, i, missed)
 					put("Wave", -1)
 					waves("miss", { { "ningyo" } }, 0, 82, 3, function() heal(); put("Wave", 0) end)
 					return
 				end
 				put("Crane", 1)
 				put("CraneAt", clock())
-				cast("weave", true, i)
+				cast("woven", true, i)
 				Chapter.clue("crane")
 				calm(6.5, function()
 					set("doll")

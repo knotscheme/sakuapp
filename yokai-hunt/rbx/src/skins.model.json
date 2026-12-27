@@ -30,6 +30,15 @@
    }
   },
   {
+   "name": "banto",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126106096690798",
+    "NormalMap": "rbxassetid://108688413733420",
+    "RoughnessMap": "rbxassetid://133519732828911"
+   }
+  },
+  {
    "name": "bark",
    "className": "SurfaceAppearance",
    "properties": {
@@ -396,7 +405,8 @@
    "properties": {
     "ColorMap": "rbxassetid://126376649098996",
     "NormalMap": "rbxassetid://78818512838428",
-    "RoughnessMap": "rbxassetid://125916221551791"
+    "RoughnessMap": "rbxassetid://125916221551791",
+    "AlphaMode": "Transparency"
    }
   },
   {
@@ -1139,7 +1149,8 @@
    "properties": {
     "ColorMap": "rbxassetid://138433231412444",
     "NormalMap": "rbxassetid://85478320108258",
-    "RoughnessMap": "rbxassetid://98930333669122"
+    "RoughnessMap": "rbxassetid://98930333669122",
+    "AlphaMode": "Transparency"
    }
   },
   {
