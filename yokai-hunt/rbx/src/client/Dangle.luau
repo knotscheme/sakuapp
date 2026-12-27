@@ -21,7 +21,8 @@ function Dangle.new(id: string, rest: { [string]: Vector3 }, m: number): any
 		local a, b = Vector3.new(q.a[1], q.a[2], q.a[3]) * m, Vector3.new(q.b[1], q.b[2], q.b[3]) * m
 		at[q.name] = a
 		local o: any = { name = q.name, up = q.up, off = a - at[q.up], r = unit(b - a), l = (b - a).Magnitude, k = q.k, c = q.c, g = q.g, lim = math.cos(math.rad(q.lim)), sin = math.sin(math.rad(q.lim)), soft = q.soft }
-		if q.out then o.out, o.chest = Vector3.new(q.out[1], q.out[2], q.out[3]), q.up == "Chest" end
+		if q.out then o.out, o.chest = Vector3.new(q.out[1], q.out[2], q.out[3]), q.up == "Chest" or q.chest end
+		o.gust, o.hit = q.gust, q.hit or (q.soft and "Sode")
 		if q.roll then local k = string.sub(q.name, -1); o.ax = unit(rest["Hand" .. k] - rest["Forearm" .. k]) end
 		table.insert(self.list, o)
 		self.by[q.name] = o
@@ -40,7 +41,9 @@ function Dangle.step(self: any, dt: number, root: CFrame, get: (string) -> CFram
 	local W: { [string]: CFrame } = {}
 	local function world(n: string): CFrame local w = W[n]; if not w then w = root * get(n); W[n] = w end; return w end
 	local cap = {}
-	for i, c in self.cap do local a, b = world(c[1]).Position, world(c[2]).Position; cap[i] = { a, b - a, (b - a):Dot(b - a), c[3] * self.m, c[4] * self.m } end
+	for i, c in self.cap do local a, b = world(c[1]).Position, world(c[2]).Position; cap[i] = { a, b - a, (b - a):Dot(b - a), c[3] * self.m, c[4] * self.m, c[5] } end
+	self.clock = (self.clock or 0) + dt
+	local gust = 2.2 * self.m * (0.55 + 0.45 * math.sin(self.clock * 1.1)) * (0.8 + 0.35 * math.sin(self.clock * 2.7 + 1.3)) -- 肩掛けだけに当てる弱い風
 	for _, o in self.list do
 		local up = world(o.up)
 		local piv, r = up * o.off, up:VectorToWorldSpace(o.r)
@@ -48,9 +51,10 @@ function Dangle.step(self: any, dt: number, root: CFrame, get: (string) -> CFram
 		local out = o.out and world(o.chest and "Chest" or "Hips"):VectorToWorldSpace(o.out)
 		local x, v, l = o.x, o.v, o.l
 		local air = o.soft and dt > 0 and (piv - o.p) / math.max(dt, 1 / 240) or run -- 袖は腕に引かれて一緒に動く
+		local force = pull * o.g + (o.gust and out and out * gust or Vector3.zero)
 		for i = 1, sub do
 			local p = o.p:Lerp(piv, i / sub)
-			v = air + (v - air + (pull * o.g + (p + r * l - x) * o.k) * h) * math.exp(-o.c * h)
+			v = air + (v - air + (force + (p + r * l - x) * o.k) * h) * math.exp(-o.c * h)
 			local d = unit(x + v * h - p)
 			local q = d:Dot(r)
 			if q < o.lim then d = r * o.lim + unit(d - r * q) * o.sin end
@@ -60,13 +64,15 @@ function Dangle.step(self: any, dt: number, root: CFrame, get: (string) -> CFram
 				if e < m then d = unit(d + out * (m - e)) end
 			end
 			local y = p + d * l
-			if o.soft then
+			if o.hit then
 				for _, c in cap do -- 体へめり込まないように避ける。つけ根が体の近くなら、その分だけ許す
+					if c[6] and c[6] ~= o.hit then continue end
 					local u = math.clamp((y - c[1]):Dot(c[2]) / c[3], 0, 1)
 					local w = y - c[1] - c[2] * u
 					local e = w.Magnitude
 					local up_ = math.clamp((p - c[1]):Dot(c[2]) / c[3], 0, 1)
-					local lim = math.min(c[4] + (c[5] - c[4]) * u, (p - c[1] - c[2] * up_).Magnitude * 0.96)
+					local lim = c[4] + (c[5] - c[4]) * u
+					if not c[6] then lim = math.min(lim, (p - c[1] - c[2] * up_).Magnitude * 0.96) end
 					if e < lim and e > 1e-4 then y = p + unit(y + w / e * (lim - e) * 0.35 - p) * l end
 				end
 			end

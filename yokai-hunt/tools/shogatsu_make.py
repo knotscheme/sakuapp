@@ -6,7 +6,7 @@ import cv2, shogatsu_gold as GD, shogatsu_shape as M, shogatsu_mask as MK, nanas
 from sculpt import raster, normals, ndi, RAW
 from scipy.spatial import cKDTree
 WORK = os.environ['WORK']; A = np.array; T = 2048; K = M.K; ss = M.ss; rng = np.random.default_rng(5)
-DEC = dict(hakama=3300, sleeve=1500, torso_front=1500, torso_back=1300, kyahan=520, ude=420, obi=1100, tabi=950, cape=3000, cape_in=2200, neck=1900, shime=2000, musubi=520, tare=620, fusa=360, sune=560, hiza=360, ura_s=200, m_men=3600, m_mimi=420)
+DEC = dict(hakama=3300, sleeve=1500, torso_front=1500, torso_back=1300, kyahan=520, ude=420, obi=1100, tabi=950, cape=3000, cape_in=2200, neck=1900, shime=2000, musubi=520, tare=620, fusa=360, sune=560, hiza=360, ura_s=200, m_men=7600, m_mimi=700, m_kin=3300)
 
 
 def simplify(p, n):
@@ -149,7 +149,7 @@ def tile(k, mt, w, h, p):
         belt = np.minimum(np.abs(y_-.13), np.abs(y_+.13)); c *= (1-.62*np.exp(-(belt/.030)**2))[..., None]; c *= (1+.18*(np.abs(y_) < .11))[..., None]; slot = np.minimum(np.hypot(du, y_+.36)-.17, np.maximum(du-.065, np.maximum(y_+.36, -.97-y_))); k_ = np.clip(.5-slot/.03, 0, 1); rim = np.exp(-((slot-.05)/.03)**2)*(slot > 0); c = c*(1+.35*rim)[..., None]; c = c*(1-k_)[..., None]+A([14, 20, 26])*k_[..., None]; return c, .34+.3*k_, .85*(1-k_), -slot.clip(-.05, .1)*2
     if mt.startswith('m_'):
         q = mt[2:]
-        if q in ('kin', 'nawa'): return f((66, 124, 166) if q == 'kin' else (70, 116, 148))*(1+.07*nz_(2)+.05*nz_()+(.30*np.abs(np.cos(3*u*np.pi))-.2)*(q == 'nawa'))[..., None], .42 if q == 'kin' else .8, .6, None
+        if q in ('kin2', 'nawa'): return f((66, 124, 166) if q == 'kin2' else (70, 116, 148))*(1+.07*nz_(2)+.05*nz_()+(.30*np.abs(np.cos(3*u*np.pi))-.2)*(q == 'nawa'))[..., None], .42 if q == 'kin2' else .8, .6, None
         if q == 'ha': return f((112, 172, 198))*(1.02-.42*np.clip(.35-v, 0, 1)-.10*np.clip(v-.8, 0, 1)+.05*nz_(2))[..., None], .5, 0, None
         if q == 'me': r_ = v; return f((84, 164, 200))*(.62+.5*np.clip((r_-.2)/.5, 0, 1)+.03*nz_(2))[..., None], .3, 0, None
         if q == 'kuro': return f((12, 12, 13)), .25, 0, None
@@ -175,18 +175,15 @@ def solid(p):
         if fr == 'sune': s_ = np.exp(-((np.abs(((a+.12*0)*2.35+100.5) % 1-.5)-.5)/.035)**2)*(Z < 184)*(Z > 82); col = col*(1-.42*s_)[:, None]; st = np.exp(-((((a*2.35+100.5) % 1)-.5)**2/.0012+(((Z-88) % 30)-15)**2/2.2)); col = col*(1-.7*st)[:, None]
         wear = np.clip((_cl(pos, 1., 3.1)-.62)*2.2, 0, 1)*np.exp(-np.minimum(np.abs(Z-190), np.abs(Z-77))/16); col = col*(1-wear[:, None])+A([40, 46, 62.])*wear[:, None]; e_ = {'sune': (190, 76), 'hiza': (226, 180), 'ura_s': (184, 128)}[fr]; u2 = p['UV']; ed_ = np.zeros(on.shape); q_ = ndi.distance_transform_edt(np.pad(on, 1))[1:-1, 1:-1][on]; rim = np.clip((7.-q_)/2, 0, 1); col = col*(1-.45*rim[:, None])+A([84, 100, 150.])*.45*rim[:, None]; gl = np.exp(-((a+.10)/.20)**2)*(.5 if fr != 'hiza' else 1.)*np.exp(-((Z-(e_[0]*.45+e_[1]*.55 if fr != 'hiza' else 200))/(34. if fr != 'hiza' else 7))**2); col = col+A([70, 78, 88.])*(.55*gl)[:, None]      # 縁の擦れと、漆の照り
         r = np.full(len(pos), .38)+.3*wear; sh = np.maximum(sh, .72)
-    elif mt == 'm_aka':
-        q = unplace(pos); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; S0 = 1.7; hi = .70+.34*up_+.28*np.clip(nor[:, 2]*.7+nor @ MK_F*.5, 0, 1)**6; col = np.tile(A([34, 38, 142.]), (len(pos), 1))*hi[:, None]*(1+_cl(pos, .06, 2.))[:, None]
-        inside = np.clip((1-((x/64)**2+((y+8)/64)**2+((z-78)/43)**2))*3+.35, 0, 1)*np.clip((y+44)/18, 0, 1); col = col*(1-inside[:, None])+A([20, 16, 50.])*inside[:, None]; ey = np.exp(-(((x-42)/23)**2+((z-164)/17)**2)**2)*(y < 20); col = col*(1-.62*ey)[:, None]; ns = np.exp(-(((x-25)/7)**2+((z-128)/5)**2)); col = col*(1-.75*ns*(y < -40))[:, None]
-        for z0, dz, w_ in ((230, 5, 60), (219, 9, 54), (206, 13, 40)): col = col*(1-.42*np.exp(-((z-z0+dz*np.cos(x/w_*3))/1.9)**2)*(x < w_)*(y < 14))[:, None]
-        gl = np.clip(nor @ M.nz(MK_F*.55+A([0, -.1, .85])), 0, 1)**26; col = col+A([92, 104, 118.])*(.62*gl*(1-inside))[:, None]; r = np.full(len(pos), .34)+.4*inside; sh = np.clip(sh, .42, 1)**1.35
-    elif mt == 'm_mimi': q = unplace(pos); ax = np.abs(q[:, 0]); b = np.clip((249-.42*(ax-88)-q[:, 2])/5, 0, 1)*np.clip((ax-96)/5, 0, 1)*np.clip((139-ax)/5, 0, 1); col = A([36, 37, 38.])*(.8+.5*up_)[:, None]*(1-b[:, None])+A([32, 32, 118.])*b[:, None]; r = np.full(len(pos), .45); sh = np.maximum(sh, .7)
+    elif mt in ('m_aka', 'm_mimi', 'm_kin', 'm_tsuno', 'm_me'):      # 獅子頭：設定画の色を写す
+        q = MK.unplace(pos); k_ = mt[2:]; HI = np.concatenate(M.MEN[k_]); d_, j_ = cKDTree(HI[:, :3]).query(q, k=4); wt = 1/(d_+.2)[..., None]; n_ = (HI[j_, 3:]*wt).sum(1); n_ /= np.linalg.norm(n_, axis=1, keepdims=True)+1e-9
+        col = MK.gild(q, n_) if k_ == 'kin' else MK.paint(q, n_, *dict(aka=('aka',), mimi=('mimi',), tsuno=('kin', 'n'), me=('me',))[k_]); col = col*.90; r = np.full(len(pos), dict(aka=.36, mimi=.42, kin=.46, tsuno=.42, me=.28)[k_]); sh = np.clip(sh, .5, 1)**(1.1 if k_ in ('aka', 'kin') else .4)
     elif mt == 'tabi':
         col = np.tile(A([50, 53, 55.]), (len(pos), 1)); d_ = np.c_[np.abs(X), pos[:, 1:]]-NS.FO; q_ = d_ @ NS.FD; t_ = d_ @ NS.FT; du = np.clip((40-Z)/40, 0, 1); mud = np.clip(du*.22+.12*np.clip((q_-95)/40, 0, 1)+_cl(pos, .2, 1.), 0, .5); col = col+(A([58, 74, 88])-col)*mud[:, None]*.7; col *= (1-.6*np.exp(-((t_+7+.05*(q_-110))/1.5)**2)*(q_ > 104)-.28*np.exp(-((t_-1.5)/.7)**2)*(q_ > 62)*(q_ < 104))[:, None]
     else: raise KeyError(mt)
     return on, col*sh[:, None], r, g
 MK_F = M.nz(MK.place(A([[0, -1., 0]]))[0]-MK.place(A([[0., 0, 0]]))[0])
-SOLID = ('nishiki', 'kuro', 'dark', 'obi', 'shu', 'm_aka', 'm_mimi', 'tabi')
+SOLID = ('nishiki', 'kuro', 'dark', 'obi', 'shu', 'm_aka', 'm_mimi', 'm_kin', 'm_tsuno', 'm_me', 'tabi')
 for tex in ('body', 'extra'):
     ps, at = out[tex]; C, R_, Hg, On = np.zeros((T, T, 3)), np.full((T, T), .85), np.zeros((T, T)), np.zeros((T, T), bool); done = set()
     for p in ps:

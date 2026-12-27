@@ -1,5 +1,6 @@
 """着せ替え「初春の獅子」。体と髪と顔布はナナシの素体、上に着る物は設定画（shogatsu_sheet / _upper / _parts）の寸法で作る。
 x=本人の左, y=奥, z=上。絵の (px, py) は ((px-259)*K, (733-py)*K)"""
+from scipy import ndimage as ndi
 import numpy as np
 import kyubi_shape as KS, nanashi_shape as NS
 from kyubi_shape import A, nz, ss, grid, out, spline, tube, lathe, put, band, PARTS
@@ -134,6 +135,13 @@ def build_cape():
 
 
 # ---------------------------------------------------------------- 脛当て
+def over_plate(P, o):
+    """紐の点を、赤い板の外側まで押し出す"""
+    Q = np.concatenate([p['V'] for p in PARTS if p['name'] in ('sune', 'hiza', 'ura_s')])-A([84, 22, 0]); p = P-A([84, 22, 0]); qa, qr, pa, pr = np.arctan2(Q[:, 1], Q[:, 0]), np.hypot(Q[:, 0], Q[:, 1]), np.arctan2(p[:, 1], p[:, 0]), np.hypot(p[:, 0], p[:, 1]); r = pr.copy()
+    for i in range(len(p)): m = (np.abs((qa-pa[i]+np.pi) % (2*np.pi)-np.pi) < .20) & (np.abs(Q[:, 2]-p[i, 2]) < 6); r[i] = max(pr[i], qr[m].max()+o if m.any() else 0)
+    r = np.maximum(r, ndi.gaussian_filter1d(r, .8, mode='wrap' if len(r) > 4 else 'nearest')); return np.c_[p[:, :2]*(r/pr)[:, None], p[:, 2]]+A([84, 22, 0])
+
+
 def build_shin():
     m = 22; zz = np.linspace(214, 70, 28); a = np.linspace(0, 2*np.pi, 27); R = np.stack([NS.shin(z, a, .7*np.sin(z*.55+np.sin(a)*.8)-.6) for z in zz], 1); R[-1] = R[0]; V, F, U = grid(R); put('kyahan', V, out(V, F), U, (300, 400), mat='dark', w='shin', mir=True)
     e = R[:, -1]; c = e[:-1].mean(0); V, F, U = grid(np.stack([e, e+(c-e)*.3+[0, 0, 5]], 1)); put('kyahan_e', V, face(V, F, (0, 0, -1)), U, (200, 14), mat='darkhem', w='shin', mir=True)
@@ -146,9 +154,9 @@ def build_shin():
     rib = lambda t, q: 2.6+1.2*np.abs(np.cos(t*np.pi*2.5))**.6+2.4*np.exp(-((q-.02)/.05)**2)+2.8*np.exp(-((q-.98)/.045)**2)
     plate('sune', 190, 76, lambda q: 1.02-.08*q, rib, 18); plate('ura_s', 184, 128, lambda q: .92, lambda t, q: 2.4+4.*np.sqrt(np.clip(1-t*t*.9, 0, 1)), 9, 13, wh=(200, 180), a0=np.pi); plate('hiza', 217, 178, lambda q: .76*np.sqrt(np.clip(1-(max(0, .5-q)/.54)**2, .05, 1)), lambda t, q: 4.4+19*ss(217-39*np.clip(q, 0, 1), 174, 212)+5*np.sqrt(np.clip(1-t*t*.96, 0, 1))*np.sin(np.clip(q*.86+.12, 0, 1)*np.pi)**.7, 13, 15, wh=(240, 160))
     for z, sl in ((188, .8), (182.5, -.8), (100, 1.), (94.5, -1.)):
-        t = np.linspace(0, 2*np.pi, 25); P = NS.shin(z, t, 0, sl*np.sin(t+z)); d = nz((P-A([84, 22, 0]))*[1, 1, 0]); fr = np.clip((np.cos(t-.12)+.12)*3, 0, 1); P = P+d*(1.4+2.6*fr)[:, None]; P[-1] = P[0]; V, F, U, L = tube(P, 1.9, 6, cap=False); add('himo_s', V, F, U, (24, 160), 'kawa', 'shin', mir=True, share='kawa', rep=L/60)
+        t = np.linspace(0, 2*np.pi, 25); P = NS.shin(z, t, 0, sl*np.sin(t+z)); d = nz((P-A([84, 22, 0]))*[1, 1, 0]); fr = np.clip((np.cos(t-.12)+.12)*3, 0, 1); P = P+d*(1.4+2.6*fr)[:, None]; P = over_plate(P, 2.4); P[-1] = P[0]; V, F, U, L = tube(P, 1.9, 6, cap=False); add('himo_s', V, F, U, (24, 160), 'kawa', 'shin', mir=True, share='kawa', rep=L/60)
     for z, x in ((185, .9), (97, .9)):      # 前の結び
-        p = NS.shin(z, A([x*.35]), 8.)[0]; V, F, U = lathe([(.1, 4.4), (3.8, 3.2), (4.6, 0), (3.8, -3.2), (.1, -4.4)], 8, p, (1, 0, .1)); add('kawa_k', V, F, U, (24, 24), 'kawa', 'shin', mir=True, share='kawa', rep=.3)
+        p = over_plate(NS.shin(z, A([x*.35]), 4.), 3.5)[0]; V, F, U = lathe([(.1, 4.4), (3.8, 3.2), (4.6, 0), (3.8, -3.2), (.1, -4.4)], 8, p, (1, 0, .1)); add('kawa_k', V, F, U, (24, 24), 'kawa', 'shin', mir=True, share='kawa', rep=.3)
         for dx, l in ((-7, 13), (6, 16)): V, F, U, L = tube(spline([p, p+[dx*.6, -2.5, 1.], p+[dx, -2, -l*.5], p+[dx*.9, 0, -l]], 6)[0], 1.6, 5); add('kawa_t', V, F, U, (24, 60), 'kawa', 'shin', mir=True, share='kawa', rep=.4)
 
 
@@ -169,11 +177,14 @@ def build_head():
         a, b = [[(x, KY+2+y, KZ-4+z) for x, y, z in c] for c in (a, b)]; band(f'hachi_t{i}', a, b, (60, 170), mat='hachi', n=12, w='hair', across=4, bulge=1.6); Pa, Pb = spline(a, 12)[0], spline(b, 12)[0]; V, F, U = grid(np.stack([Pa, Pb])+[0, -2.2, 0]); put(f'hachi_t{i}b', V, face(V, F, (0, -1, 0)), U, (30, 60), mat='hachi', w='hair')
 
 
+MEN = {}      # 間引く前の獅子頭の面の向き
 def shoulder():
     import shogatsu_mask as M
+    from sculpt import normals
     for n, V, F, U, mat, dec in M.build():
+        if mat in ('aka', 'kin', 'mimi', 'tsuno', 'me'): MEN.setdefault(mat, []).append(np.c_[V, normals(V, F.astype(np.int32))])
         W = M.place(V); c = A(M.place(A([[0., 0, 0], [1., 0, 0], [0, 1., 0], [0, 0, 1.]]))); hand = np.linalg.det(c[1:]-c[0]); F = F if hand > 0 else F[:, ::-1]
-        wh = {'men': (900, 900), 'mimi': (200, 200), 'uzu': (64, 64), 'tsuno': (96, 160)}.get(n, (32, 32)); o = dict(smart=True) if dec else dict(share='m_'+n); put('m_'+n, W, F, U, wh, mat='m_'+mat, tex='extra', w='men', **(dict(dec=dec) if dec else {}), **o)
+        wh = {'men': (1150, 1150), 'mimi': (300, 300), 'kin': (560, 560), 'tsuno': (110, 220), 'me': (120, 90), 'hachi': (48, 200), 'ha': (40, 64), 'shita': (80, 80), 'kuchi': (24, 160)}.get(n, (32, 32)); o = dict(smart=True, share=f'm_{n}{len(PARTS)}') if dec else dict(share='m_'+n); put('m_'+n, W, F, U, wh, mat='m_'+mat, tex='extra', w='men', **(dict(dec=dec) if dec else {}), **o)
 
 
 def everything():

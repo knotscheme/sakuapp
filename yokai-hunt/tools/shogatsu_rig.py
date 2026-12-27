@@ -46,6 +46,7 @@ def build():
 
 
 def table(r=None):
+    if 'ShL' not in B.J: B.J['ShL'] = A(B.J['UpperArmL'], float)      # 肩掛けの親
     r = np.load(f'{WORK}/shogatsu_rig.npz') if r is None else r; t = dict(DG.SHOGATSU)
     for n in t:
         if 'p_'+n in r: p = r['p_'+n]; q = t[n]; t[n] = (q[0], tuple(p[0]), tuple(p[1]))+q[3:7]+((tuple(p[2]),) if len(p) > 2 else (q[7],))

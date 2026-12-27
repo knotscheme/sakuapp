@@ -1,80 +1,152 @@
-"""初春の獅子：右肩の獅子頭。設定画の小物の絵（shogatsu_parts.jpg）の正面と横から寸法を取って作る。
-座標は絵の1画素：X=絵の右, Y=奥（鼻先が負）, Z=上（顎の下が0）。place() で肩へ載せる"""
-import numpy as np
-from sculpt import Field, clean, ndi
+"""初春の獅子：右肩の獅子頭。設定画の小物の絵（shogatsu_parts.jpg）の正面と斜め横の二枚から寸法を取って彫る。
+座標は絵の1画素：X=絵の右, Y=奥（鼻先が負）, Z=上（Z = 366-絵の縦）。斜めの絵は 横 = C + X cosθ + Y sinθ で重なる。
+色も同じ二枚から写す（paint）。place() で肩へ載せる"""
+import os, numpy as np, cv2
+from scipy.spatial import cKDTree
+from sculpt import Field, clean, ndi, normals, RAW
 from kyubi_shape import A, nz, ss, spline, tube, lathe, grid, out
+LIP = []
+GR = []       # 金の渦の溝の線
 OUT = []      # (名, V, F, UV, 材, 面の数 or None)
+CT, ST, CU = .68, .733, 477.
 def add(n, V, F, UV, mat, dec=None, mir=False):
     OUT.append((n, A(V, float), A(F, int), A(UV, float), mat, dec))
     if mir: OUT.append((n, A(V, float)*[-1, 1, 1], A(F, int)[:, ::-1], A(UV, float), mat, dec))
 def rope_(P, r, n, mat, m=6, mir=False, lobes=0, twist=0., name='tube'): V, F, U, L = tube(spline(P, n)[0], r if np.isscalar(r) else np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(r)), r), m, lobes, twist); add(name, V, F, U, mat, None, mir)
+def chain(f, P, r, k, n=0, **o):
+    P = spline(P, n)[0] if n else A(P, float); r = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(r)), r); [f.cap(a, b, ra, rb, k, **o) for a, b, ra, rb in zip(P[:-1], P[1:], r[:-1], r[1:])]
+
+
+GOLD_LIP = [(0, -90, 108), (10, -87, 106.5), (24, -78, 106), (39, -70, 113), (49, -66, 122), (57, -61, 125), (65, -48, 120), (73, -33, 113)]
+RIM = [(0, -84, 100), (22, -77, 99), (42, -62, 106), (58, -46, 112), (72, -20, 112), (82, 12, 121), (87, 26, 110), (86, 28, 93), (78, 18, 75), (68, -4, 58), (59, -30, 42), (51, -47, 28), (38, -60, 22.5), (20, -70, 27.5), (0, -76, 29.5)]      # 口のまわりを一周する唇
 
 
 def head():
-    f = Field((-118, -100, -6), (118, 92, 282), 1.7); ps = lambda P, r, k: [f.cap(a, b, ra, rb, k) for a, b, ra, rb in zip(P[:-1], P[1:], r[:-1], r[1:])]
-    f.ell((0, 22, 186), (92, 62, 72), 8, mir=False); f.ell((0, 0, 214), (62, 48, 40), 14, mir=False)      # 頭の丸みと額
-    f.ell((76, 44, 126), (24, 32, 70), 12); f.ell((84, 34, 92), (11, 26, 40), 10); f.ell((66, -8, 140), (30, 26, 22), 12); f.ell((84, 18, 128), (17, 24, 26), 10)      # 頬
-    f.ell((42, -16, 164), (23, 14, 15), 5, sub=True)      # 目のくぼみ
-    f.cap((20, -36, 178), (0, -46, 164), 13, 11, 8); f.ell((0, -62, 146), (20, 19, 18), 5, mir=False); f.ell((27, -48, 137), (15, 15, 13), 5); f.ell((25, -64, 128), (7, 7, 4.5), 3, sub=True)      # 鼻
-    ps([(0, -56, 114), (22, -54, 113), (42, -45, 118), (60, -28, 125), (78, -4, 127), (90, 20, 120)], [14, 14, 13, 12, 11, 10], 7)      # 上の唇
-    ps([(90, 20, 122), (95, 38, 104), (92, 42, 78), (80, 30, 56), (64, 6, 40), (50, -24, 32), (30, -50, 32), (0, -56, 30)], [9, 9, 10, 11, 12, 11, 9, 9], 6)      # 口の端から下の唇
-    ps([(74, 26, 40), (56, -2, 20), (38, -40, 15), (0, -54, 17)], [13, 15, 15, 14], 8); ps([(56, -6, 13), (32, -46, 10), (0, -56, 13)], [10, 11, 10], 5)      # 顎
-    f.ell((0, -8, 78), (62, 60, 40), 5, mir=False, sub=True)      # 開いた口
-    g = np.meshgrid(*[f.lo[i]+f.h*np.arange(f.n[i]) for i in range(3)], indexing='ij', sparse=True); x, y, z = np.abs(g[0]), g[1], g[2]; fr = np.clip((14-y)/20, 0, 1)
-    for z0, dz, w, k in ((230, 5, 60, 2.6), (219, 9, 54, 3.0), (206, 13, 40, 3.0)): c = z0-dz*np.cos(x/w*3.0); f.f += k*np.exp(-((z-c)/2.4)**2)*(x < w)*np.clip((w-x)/10, 0, 1)*fr      # 額のしわ
-    f.f += 2.6*np.exp(-((z-(120+.35*(x-40)+6*np.sin((x-30)*.09)))/2.2)**2)*np.clip((x-34)/8, 0, 1)*np.clip((82-x)/8, 0, 1)*fr
-    f.f = np.maximum(f.f, g[1]-78); f.f = ndi.gaussian_filter(f.f, .7); v, t = clean(*f.mesh(.4), 300); add('men', v, t, np.zeros((len(v), 2)), 'aka', 3400)
-    at = lambda p: ndi.map_coordinates(f.f, ((A(p, float)-f.lo)/f.h).T, order=1, mode='nearest')
-    def face_y(X, Z, o=0.):
-        """正面から見て最初に当たる面の奥行き"""
-        yy = np.arange(-98, 80, .8); d = at(np.c_[np.full(len(yy), X), yy, np.full(len(yy), Z)]); i = np.flatnonzero(d < 0); return (yy[i[0]] if len(i) else 60)-o
-    return at, face_y
+    f = Field((-116, -106, -8), (116, 80, 270), 1.3)
+    f.ell((0, 36, 180), (87, 70, 78), 8, mir=False); f.ell((0, 36, 99), (78, 44, 52), 12, mir=False)      # 頭と、口の奥のかたまり
+    f.ell((0, -8, 212), (52, 26, 30), 16, mir=False)      # 額
+    f.cap((12, -34, 194), (9, -46, 172), 12, 9, 7); f.cap((0, -48, 172), (0, -66, 154), 15, 14, 7, mir=False)      # 眉間から鼻筋
+    f.ell((47, -14, 163), (25, 24, 18), 6, sub=True)      # 目のくぼみ
+    chain(f, [(33, -37, 148), (46, -32, 144), (60, -18, 148), (70, -2, 158)], [4, 5.5, 5.5, 5], 5)      # 下のまぶた
+    chain(f, [(20, -40, 176), (38, -32, 187), (56, -17, 191), (70, 0, 191)], [8, 8, 8, 8], 5)      # 上のまぶたと眉の土台
+    chain(f, [(34, -56, 134), (50, -46, 136), (66, -24, 142), (78, 6, 143), (84, 26, 130), (85, 36, 106), (80, 36, 84)], [11, 13, 15, 15.5, 13, 9.5, 8], 8, 14)      # 頬から口の端へ回る大きなふくらみ
+    chain(f, [(0, -76, 116), (22, -68, 115), (42, -61, 118), (56, -52, 124), (70, -26, 121), (82, 10, 127)], [13, 13, 12.5, 11.5, 10, 8], 6, 12)      # 上唇のふくらみ
+    f.ell((0, -76, 141), (22, 20, 19.5), 3, mir=False); f.ell((29, -66, 134), (14.5, 16, 14), 3); f.ell((26, -80, 125.5), (7.5, 9, 4.6), 2.5, R=None, sub=True)      # 鼻
+    chain(f, RIM[8:], [8, 9, 10, 10, 9, 8, 8], 7, 12)
+    chain(f, [(0, -72, 17), (18, -66, 14), (33, -56, 11), (43, -40, 15), (49, -16, 28), (54, 8, 47), (66, 28, 60)], [12.5, 13, 13.5, 13, 11.5, 11, 10], 7, 14)      # 顎
+    f.ell((0, -46, 73), (74, 53, 36), 6, mir=False, sub=True); f.ell((50, -30, 90), (30, 42, 22), 8, sub=True); f.ell((0, -80, 68), (34, 30, 27), 6, mir=False, sub=True)      # 開いた口
+    chain(f, RIM, [5.2, 5.4, 5.6, 5.2, 5, 5, 5, 5.2, 5.4, 5.8, 6, 6, 6, 6, 6], 2.2, 40)      # 唇の縁の太い筋
+    P = spline(RIM, 44)[0]*[1, 1, 1]; Q = P+nz(P-A([0, 40, 72]))*[7.5, 7.5, 7.5]; chain(f, Q[4:26], [.6, 1.7, 1.7, .6], 1.6, sub=True)      # その外の溝
+    for q, r in (([(-26, 0, 232), (-14, 0, 223), (0, 0, 219.5), (14, 0, 223), (26, 0, 232)], 2.2), ([(-37, 0, 221), (-24, 0, 210), (-10, 0, 203.5), (10, 0, 203.5), (24, 0, 210), (37, 0, 221)], 2.6)): R_ = spline(q, 18)[0]; R_[:, 1] = [surf(f, x, z) for x, _, z in R_]; chain(f, R_+[0, -1., 0], [r*.5, r, r, r, r*.5], 2.5, mir=False, sub=True); R_ = R_+[0, 1.5, -7]; chain(f, R_, [2, 4, 4.4, 4, 2], 6, mir=False)      # 額のしわ：溝と、その下の盛り上がり
+    chain(f, [(0, surf(f, 0, z)-.6, z) for z in (196, 186, 176)], [1, 2.2, 1.2], 2, mir=False, sub=True); chain(f, [(x, surf(f, x, z)-.4, z) for x, z in ((56, 130), (62, 137), (72, 143))], [.8, 1.8, .8], 2, sub=True); chain(f, [(x, surf(f, x, z)-.4, z) for x, z in ((12, 163), (20, 156), (27, 150))], [1, 2, 1], 2, sub=True)
+    f.f = np.maximum(f.f, (f.lo[1]+f.h*np.arange(f.n[1]))[None, :, None]-70); v, t = clean(*f.mesh(.55), 300); add('men', v, t, np.zeros((len(v), 2)), 'aka', 7600); return f
 
 
-def curl(c, nrm, r, turn=1.7, sg=1, up=(0, 0, 1.), mir=True, a0=0.):
-    """渦巻きの飾り：丸い盛り上がりの上に、巻いた畝"""
-    n = nz(A(nrm, float)); x = nz(np.cross(A(up, float), n)); y = np.cross(n, x); fr = np.stack([x, y, n]); q = [(r, -5), (r*1.02, 0), (r*.86, 3.2), (r*.45, 5.0), (.1, 5.4)]
-    V, F, U = lathe(q, 12); add('uzu', V @ fr+A(c), F, U, 'kin', None, mir)
-    t = np.linspace(0, 1, 17); a = a0+sg*t*turn*2*np.pi; rr = r*(.93-.80*t); P = np.stack([rr*np.cos(a), rr*np.sin(a), 2.2+4.4*np.sqrt(t)], 1) @ fr+A(c); V, F, U, _ = tube(P, r*np.interp(t, [0, .2, 1], [.10, .16, .15]), 5); add('uzu_t', V, F, U, 'kin', None, mir)
+def surf(f, X, Z, o=0.):
+    """正面から見て最初に当たる面の奥行き"""
+    yy = np.arange(-104, 78, .6); d = ndi.map_coordinates(f.f, ((np.c_[np.full(len(yy), X), yy, np.full(len(yy), Z)]-f.lo)/f.h).T, order=1, mode='nearest'); i = np.flatnonzero(d < 0); return (yy[i[0]] if len(i) else 60)-o
 
 
-def tooth(c, d, w, h, k=.7, mat='ha', mir=True):
-    """d: 先の向き。k: 先の細り（0=牙）"""
-    c, up = A(c, float), nz(A(d, float)); q = [(w, -3), (w*1.04, h*.25), (w*(.6+.36*k), h*.68), (w*max(k*.8, .16), h*.94), (.1, h)]; V, F, U = lathe(q, 7, (0, 0, 0)); x = nz(np.cross([0, 1., 0], up)); y = np.cross(up, x); add('ha', V*[1, .75, 1] @ np.stack([x, y, up])+c, F, U, mat, None, mir)
+def curl(f, c, n, r, turn=1.6, sg=1, a0=0., th=.42):
+    """渦巻き：ふくらんだ円盤に、渦の溝を彫る。右半分だけ作って後で写す"""
+    n = nz(A(n, float)); x = nz(np.cross([0, 0, 1.], n)); y = np.cross(n, x); c = A(c, float); f.ell(c, (r, r, r*th), 1.6, R=np.stack([x, y, n], 1), mir=False); f.ell(c+n*r*th*.62, (r*.42, r*.42, r*.30), 4, R=np.stack([x, y, n], 1), mir=False)
+    t = np.linspace(0, 1, 34); a = a0+sg*t*turn*2*np.pi; q = r*(.90-.74*t); h = r*th*np.sqrt(np.clip(1-(q/r)**2, .02, 1))+r*.10*(t > .55)*(t-.55)/.45; P = c+(q*np.cos(a))[:, None]*x+(q*np.sin(a))[:, None]*y+(h+.7)[:, None]*n; return P, r*np.interp(t, [0, .12, .85, 1], [.05, .105, .095, .05])
+
+
+def gold(face):
+    """金の眉と、頬の渦"""
+    f = Field((8, -66, 40), (124, 78, 232), 1.05); G = []; s = lambda X, Z, o=0.: surf(face, X, Z, o)
+    B = [(28.5, 186, 15.6, 2.2), (47, 199, 14.6, 2.2), (66, 207, 14.8, 2.2)]
+    for i, (X, Z, r, a0) in enumerate(B): G.append(curl(f, (X, [-44, -34, -17][i], Z), ([.12, .30, .55][i], -1, .12), r, 1.45, 1 if 0 else -1, a0, .55))
+    for P, r in (([(24, -44, 180), (37, -41, 181), (47, -34, 189), (55, -26, 197)], [7, 8.5, 9, 8]), ([(44, -34, 191), (56, -26, 192), (68, -12, 197), (77, 2, 207)], [7, 8, 9.5, 9]), ([(72, -8, 198), (78, -1, 206), (80, 2, 214), (80, 5, 223)], [10, 10, 6.5, .8])): chain(f, P, r, 3.5, 9, mir=False)      # 渦から外へ流れる眉の胴
+    for P in ([(30, -53, 172), (42, -48, 178), (52, -40, 187)], [(27, -52, 169), (40, -45, 171), (50, -38, 178)], [(54, -36, 184), (66, -23, 190), (77, -8, 200)], [(50, -34, 181), (64, -22, 183), (78, -4, 192)], [(76, -8, 206), (81, 0, 216), (80, 9, 227)]): G.append((spline(P, 9)[0], np.interp(np.linspace(0, 1, 9), [0, .3, 1], [.5, 1.3, .4])))
+    for X, Y, Z, r in ((101, 47, 171, 20.5), (106, 55, 131, 19), (101, 47, 97, 17.5), (86, 33, 66, 13.5)): G.append(curl(f, (X, Y, Z), (.74, -.67, .02), r, 1.75, -1, 1.0, .46))
+    chain(f, [(104, 58, 150), (108, 60, 114), (98, 50, 80)], [11, 11, 9], 5, mir=False); chain(f, [(88, 36, 56), (76, 20, 53), (66, 2, 56)], [8, 6, 1.5], 4, 7, mir=False); G.append((spline([(90, 28, 53), (78, 12, 53), (69, -2, 57)], 8)[0], np.full(8, 1.1)))
+    for P, r in G: [f.cap(a, b, ra*.8, rb*.8, 1.6, mir=False, sub=True) for a, b, ra, rb in zip(P[:-1], P[1:], r[:-1], r[1:])]
+    GR.clear(); GR.extend(G); v, t = clean(*f.mesh(.35), 200); add('kin', v, t, np.zeros((len(v), 2)), 'kin', 3400, True)
+
+
+def tooth(X, y, z0, z1, w, k=0., lean=(0, 0), th=.8):
+    """z0: 根もと, z1: 先。k: 0=牙, 1=平たい歯"""
+    s = np.linspace(0, 1, 7)**(1-.45*k); r = w*(np.clip(1-s**9, 0, 1)**.4*k+(1-k)*(1-s**1.35)**.85)*(1+.10*np.sin(s*np.pi)); r[-1] = .15; c = np.stack([X+lean[0]*s**1.6, y+lean[1]*s**1.4, z0+(z1-z0)*s], 1); a = np.linspace(0, 2*np.pi, 11); e = lambda v: np.sign(v)*np.abs(v)**(1-.38*k); P = c[None]+np.stack([e(np.cos(a))[:, None]*r, th*e(np.sin(a))[:, None]*r, 0*a[:, None]*r], -1); V, F, U = grid(P); add('ha', V, F, U, 'ha', None, X != 0)
 
 
 def ear():
-    f = Field((52, 24, 196), (146, 104, 270), 1.6); P = [(66, 46, 232), (84, 50, 238), (104, 58, 234), (122, 74, 238), (139, 92, 250)]; R = [17, 20, 17, 11, 2.5]
-    for a, b, ra, rb in zip(P[:-1], P[1:], R[:-1], R[1:]): f.cap(a, b, ra, rb, 5, .55, mir=False)
-    f.ell((104, 38, 226), (30, 14, 12), 6, R=None, mir=False, sub=True); v, t = clean(*f.mesh(.4), 100); add('mimi', v, t, np.zeros((len(v), 2)), 'mimi', 420, True)
+    f = Field((50, 6, 188), (146, 96, 268), 1.25); chain(f, [(68, 30, 236), (90, 40, 238), (110, 56, 237), (126, 72, 243), (138, 82, 252)], [16, 19.5, 14, 8, 1.8], 5, 10, mir=False); chain(f, [(76, 34, 212), (94, 44, 206), (110, 56, 212), (126, 71, 230), (137.5, 81, 249)], [8, 8.5, 8, 6, 1.8], 7, 10, mir=False)
+    chain(f, [(82, 14, 216), (98, 27, 215), (114, 45, 222), (128, 62, 236)], [9, 11, 8.5, 3], 3, 9, mir=False, sub=True); v, t = clean(*f.mesh(.4), 100); add('mimi', v, t, np.zeros((len(v), 2)), 'mimi', 800, True)
 
 
 def build():
-    OUT.clear(); at, fy = head(); ear()
-    for X, Z, r, sg in ((28, 187, 13.5, -1), (47, 201, 13., -1), (67, 209, 13.5, -1)): curl((X, fy(X, Z)-1, Z), (.35+X*.006, -1, .15), r, 1.6, sg, a0=2.4)
-    rope_([(15, fy(15, 180)-1, 178), (36, fy(36, 186)-2, 183), (57, fy(57, 193)-1, 195), (82, fy(80, 205)-1, 214)], [5, 7, 7, 2], 9, 'kin', 6, True, name='mayu')
-    for X, Y, Z, r in ((97, 56, 171, 21), (101, 56, 131, 18.5), (96, 52, 98, 17), (83, 42, 64, 14)): curl((X-3, Y, Z), (1, -.42, 0), r, 1.8, 1, a0=1.2)
-    V, F, U = lathe([(.1, -12), (9, -9), (15, -3), (17, 2), (15, 8), (9, 13), (.1, 15)], 14, (0, 0, 0)); R_ = np.stack([nz(A([1., .25, -.12])), nz(A([.12, 0, 1.])), nz(A([.3, -1., 0]))]); add('me', V @ np.stack([R_[0]*1.18, -R_[1]*.80, R_[2]*.8])+[43, -4, 164], F, U, 'me', None, True)
-    V, F, U = lathe([(6.4, -1), (6.2, 1.2), (.1, 2.0)], 12, (0, 0, 0)); add('hitomi', V @ np.stack([A([1., 0, 0]), A([0, 0, -1.]), A([.12, -1., 0])])+[39.5, -16.6, 162], F, U, 'kuro', None, True)
-    for X in (0,): rope_([(0, 30, 246), (0, 32, 268), (0, 40, 292), (0, 54, 318)], [16, 14.5, 9, .8], 9, 'kin', 10, name='tsuno'); V, F, U = lathe([(17, -5), (21, -2), (22, 3), (18, 7), (15, 8)], 14, (0, 31, 250), (0, .05, 1), .05, 7); add('tsuno_w', V, F, U, 'kin')
-    rope_([(84, 58, 236), (62, 50, 254), (34, 44, 266), (0, 42, 270), (-34, 44, 266), (-62, 50, 254), (-84, 58, 236)], 7.5, 21, 'nawa', 9, name='hachi', lobes=3, twist=.14)
-    lip = lambda X: 113+7*np.clip((X-30)/26, 0, 1)+8*np.exp(-((X-56)/12)**2)+3*np.sin(X*.16); xs = [0, 10, 22, 34, 44, 54, 64, 76, 88]; rope_([(X, fy(X, lip(X))-.4, lip(X)) for X in xs], [2.2, 2.4, 2.4, 2.4, 1.2], 14, 'kin', 5, True, name='kuchi')      # 唇の金の縁
-    for X, w in ((9, 8.2), (25, 7.2)): tooth((X, -47+X*.18, 104), (0, -.05, -1), w, 17, .85); tooth((X, -47+X*.18, 35), (0, -.05, 1), w, 15, .85)
-    tooth((43, -36, 110), (.02, -.12, -1), 9, 40, 0); tooth((39, -38, 34), (.04, -.1, 1), 9.5, 36, 0)
-    for X, Y, Z in ((58, -16, 115), (69, 0, 118), (79, 16, 116)): tooth((X, Y, Z), (-.1, 0, -1), 5.5, 17, .1)
-    for X, Y, Z in ((53, -12, 40), (64, 6, 48), (74, 22, 58), (81, 32, 72)): tooth((X, Y, Z), (-.25, -.1, 1), 5.8, 16, .15)
-    V, F, U = lathe([(70, 0), (66, 14), (48, 26), (20, 32), (.1, 33)], 18, (0, 0, 0)); W_ = V*[1.08, .80, .34] @ np.stack([A([1., 0, 0]), A([0, 0, 1.]), A([0, 1., 0])])+[0, -5, 78]; add('kuchi_in', np.r_[W_, W_+[0, .8, 0]], np.r_[F, F[:, ::-1]+len(V)], np.r_[U, U], 'kuchi')
-    V, F, U = lathe([(38, -6), (40, 0), (34, 6), (16, 9), (.1, 9)], 14, (0, -8, 44)); add('shita', V*[1, 1.05, 1], F, U, 'shita')
+    OUT.clear(); f = head(); gold(f); ear()
+    LIP[:] = [spline(GOLD_LIP, 26)[0]]; P = LIP[0].copy(); P[:, 1] = [surf(f, x, z)-.4 for x, y, z in P]; P[:, 1] = ndi.gaussian_filter1d(P[:, 1], 1.); P = np.r_[(P[1:]*[-1, 1, 1])[::-1], P]; rope_([tuple(q) for q in P], [.6, 2.2, 2.9, 2.9, 2.9, 2.2, .6], 51, 'kin2', 6, name='kuchi')      # 唇の金の縁
+    for X, y in ((8.6, -72), (25, -64)): tooth(X, y, 104, 86, 8., 1, th=.7)
+    for X, y in ((7.4, -66), (21.5, -60)): tooth(X, y, 31, 49, 6.9, 1, th=.7)
+    tooth(42, -46, 109, 70, 9., 0, (1.5, 3)); tooth(37.5, -45, 34, 65, 9.4, 0, (.5, 2))
+    for X, y, z0, z1, w in ((56, -25, 109, 91, 6.4), (65, -8, 111, 94, 5.8), (73, 8, 114, 100, 5)): tooth(X, y, z0, z1, w, .15)
+    for X, y, z0, z1, w in ((49, -28, 44, 65, 6.4), (57, -12, 53, 73, 6.2), (64, 4, 63, 82, 5.6)): tooth(X, y, z0, z1, w, .3)
+    V, F, U = lathe([(33, -7), (35, 0), (31, 6), (17, 8.5), (.1, 8)], 20, (0, -22, 45)); V[:, 2] -= 3.2*np.exp(-(V[:, 0]/5.)**2)*(V[:, 2] > 46)-.10*np.clip(V[:, 1]+34, 0, 60)*2.2; add('shita', V, F, U, 'shita')
+    V, F, U = lathe([(.01, -1), (.6, -.95), (.8, -.6), (.95, -.3), (1, 0), (.95, .3), (.8, .6), (.5, .87), (.01, 1)], 18, (0, 0, 0)); R_ = np.stack([nz(A([1., .35, .22])), nz(A([-.2, 0, 1.]))]); R_ = np.stack([R_[0], np.cross(R_[0], np.cross(R_[0], nz(A([.42, -1., 0])))), nz(A([.42, -1., 0]))]); R_[1] = nz(np.cross(R_[2], R_[0])); add('me', V @ (R_*A([22.5, 16.5, 17.5])[:, None])+[47, -13, 163], F, U, 'me', None, True)
+    q = np.stack([R_[0], R_[1], R_[2]]); e = A([22.5, 16.5, 17.5]); y0 = min(np.arange(-45, 0, .05), key=lambda y: abs((((q @ (A([44.5, y, 163])-A([47, -13, 163])))/e)**2).sum()-1)+(y > -13)*9); w = q @ (A([44.5, y0, 163])-A([47, -13, 163]))/e**2; n = nz(w @ q); V, F, U = lathe([(6.7, -3), (6.6, .5), (4, 1.1), (.01, 1.3)], 16, (0, 0, 0)); x = nz(np.cross([0, 0, 1.], n)); add('hitomi', V @ np.stack([x, np.cross(n, x), n])+[44.5, y0, 163]-n*.2, F, U, 'kuro', None, True)
+    rope_([(0, 45, 246), (0, 45, 262), (0, 48, 284), (0, 57, 304), (0, 72, 322)], [18.5, 17.6, 14, 8.4, .9], 14, 'tsuno', 14, name='tsuno'); V, F, U = lathe([(20, -9), (24.5, -7), (26, -2), (24.5, 2), (25, 5), (22, 9), (17, 10)], 24, (0, 43, 251), (0, -.10, 1), .045, 9); V[:, 2] -= 6*np.exp(-(V[:, 0]/11)**2)*(V[:, 1] < 43); add('tsuno_w', V, F, U, 'tsuno')
+    rope_([(88, 52, 226), (66, 50, 248), (38, 50, 259), (0, 54, 260), (-38, 50, 259), (-66, 50, 248), (-88, 52, 226)], 11, 31, 'nawa', 12, name='hachi', lobes=3, twist=.12)
     # 横の紐：結び目、輪、垂れる房
-    k = (92, 74, 154); rope_([(97, 62, 171), (99, 72, 162), k], 2.8, 5, 'himo', 5, True); V, F, U = lathe([(.1, 6), (5, 4.5), (6, 0), (5, -4.5), (.1, -6)], 8, k); add('himo_k', V, F, U, 'himo', None, True)
-    rope_([k, (106, 78, 138), (116, 78, 112), (112, 78, 94), (102, 78, 100), (96, 78, 126), k], 2.6, 15, 'himo', 5, True); rope_([k, (93, 78, 130), (90, 78, 80), (90, 78, 56)], 2.6, 9, 'himo', 5, True); V, F, U = lathe([(.1, 5), (4.5, 4), (3.6, 0), (6, -8), (8, -26), (.1, -23)], 10, (90, 78, 54), None, .08, 5); add('fusa', V, F, U, 'fusa', None, True)
+    k = (111, 76, 153); rope_([(100, 62, 166), (106, 72, 160), k], 3., 5, 'himo', 6, True)
+    for d, s_ in (((0, 0, 0), 1.), ((1.5, -2, 5), .8), ((-1.5, 1, -5), .8)): V, F, U = lathe([(.1, 6*s_), (4.6*s_, 4.5*s_), (6.6*s_, 0), (4.6*s_, -4.5*s_), (.1, -6*s_)], 10, A(k)+d, (.3, .2, 1)); add('himo_k', V, F, U, 'himo', None, True)
+    rope_([k, (124, 80, 132), (134, 82, 104), (127, 82, 86), (116, 80, 92), (110, 78, 124), k], 2.9, 21, 'himo', 6, True); rope_([k, (113, 80, 120), (112, 80, 84), (113, 80, 54)], 2.9, 11, 'himo', 6, True); V, F, U = lathe([(.1, 6), (4.6, 5), (4.8, 1), (3.8, -2), (6, -9), (7.4, -26), (.1, -22)], 12, (113, 80, 52), None, .10, 6); add('fusa', V, F, U, 'fusa', None, True)
     for i, (n, V, F, U, m, d) in enumerate(OUT):      # 閉じた部品は、面を外向きにそろえる
-        if n not in ('men', 'mimi', 'kuchi_in'): c = V.mean(0); a, b, e = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; OUT[i] = (n, V, F if (np.cross(b-a, e-a)*((a+b+e)/3-c)).sum() > 0 else F[:, ::-1], U, m, d)
+        a, b, e = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; OUT[i] = (n, V, F if (np.cross(b, e)*a).sum() > 0 else F[:, ::-1], U, m, d)
     return OUT
 
 
+# ---------------------------------------------------------------- 色：設定画の二枚から写す
+UP = 4; _src = {}
+def source(view, kind):
+    """その材の画素だけを残し、ほかは近い色で埋めた絵（4倍）"""
+    if (view, kind) in _src: return _src[view, kind]
+    im = cv2.imread(f'{RAW}/shogatsu_parts.jpg')[0:420, 0:400] if view == 'f' else cv2.imread(f'{RAW}/shogatsu_parts.jpg')[0:420, 384:690]; hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV).astype(int); H, S_, V_ = hsv[..., 0], hsv[..., 1], hsv[..., 2]; line = V_ < 52; b, g, r = im[..., 0].astype(int), im[..., 1].astype(int), im[..., 2].astype(int); bg = (np.abs(r-b) < 22) & (V_ > 95) & (S_ < 42)
+    red = (r-g > 24) & (r > g*1.5); gld = (r-b > 34) & (g-b > 16) & ~red; k = ndi.binary_opening(gld, iterations=1); near = lambda m, n: ndi.binary_dilation(m, iterations=n)
+    if kind == 'aka': e = near(k, 2) | ndi.binary_opening(bg, iterations=2); d = ndi.distance_transform_edt(~e); ok = (d > 3) & (red & (V_ > 60) | ((d > 7) & near(red, 14) & ~k))
+    elif kind == 'kin': ok = (gld | (line & near(k, 2))) & ~near(ndi.binary_opening(bg, iterations=2), 2)
+    elif kind == 'ha': ok = gld
+    else: ok = ~near(ndi.binary_opening(bg, iterations=2), 3) & ~k
+    _src[view, kind+'_d'] = cv2.resize(ndi.distance_transform_edt(~ok).astype(np.float32), None, fx=UP, fy=UP); q = im[tuple(ndi.distance_transform_edt(~ok, return_distances=False, return_indices=True))]; q = cv2.bilateralFilter(q, 5, 18, 3); q = cv2.resize(q, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC).astype(np.float32); q = np.clip(q+.8*(q-cv2.GaussianBlur(q, (0, 0), 3.)), 0, 255); _src[view, kind] = q; return q
+
+
+def paint(q, n, kind, solo=''):
+    """q: 頭の座標, n: 同じ座標での向き → 色(BGR)"""
+    X = np.abs(q[:, 0]) if kind != 'aka' else q[:, 0]; f = source('f', kind); s = source('s', kind); t = lambda im, u, v: np.stack([ndi.map_coordinates(im[..., i], [(v+.5)*UP-.5, (u+.5)*UP-.5], order=1, mode='nearest') for i in range(3)], 1); X = np.where(X < 0, -X, X); nx = n[:, 0]*np.sign(q[:, 0]+1e-9)
+    a = t(f, 196+X, 366-q[:, 2]); b = t(s, CU-384+X*CT+q[:, 1]*ST, 366-q[:, 2]); vf, vs = -n[:, 1], nx*ST-n[:, 1]*CT; w = ss(q[:, 1], -16, 12)*ss(X, 40, 62)
+    if solo == 'f': w = w*0
+    if kind == 'me':      # 目玉：淡い金。縁だけ沈む
+        c = A([112, 176, 200.])*(.80+.32*np.clip(n[:, 2]*.5+vf*.6, 0, 1))[:, None]; e = np.sqrt(((X-47)/24)**2+((q[:, 2]-163)/18)**2); return c*(1-.5*ss(e, .72, 1.05))[:, None]*(.5+.5*ss(np.maximum(vf, vs), -.1, .3))[:, None]
+    if kind == 'mimi' or solo == 'n': w = ss(vs-vf, .0, .25)
+    if kind == 'kin' and not solo: w = np.where(X > 84, ss(X, 84, 90), ss(q[:, 1], -14, 6)*ss(X, 62, 74))
+    if kind == 'aka':      # 絵に写っていない所は、まわりの赤で埋める
+        g = lambda v, u: ndi.map_coordinates(_src[v, 'aka_d'], [(366-q[:, 2]+.5)*UP-.5, (u+.5)*UP-.5], order=1, mode='nearest'); base = A([34, 38, 132.])*(.72+.5*np.clip(n[:, 2]*.6+vf*.4, 0, 1))[:, None]; k = lambda d: ss(d, 5, 15)[:, None]; a = a+(base-a)*k(g('f', 196+X)); b = b+(base-b)*k(g('s', CU-384+X*CT+q[:, 1]*ST))
+    c = a*(1-w)[:, None]+b*w[:, None]
+    if kind == 'aka':
+        p = np.c_[np.abs(q[:, 0]), q[:, 1:]]; d = cKDTree(np.concatenate([LIP[0], (LIP[0][1:]+LIP[0][:-1])/2])).query(p)[0]; c = c*(1-.5*np.exp(-((d-3.6)/1.6)**2))[:, None]      # 金の縁の影
+        x, y, z = p.T; i = np.clip((1-((x/70)**2+((y+40)/62)**2+((z-72)/37)**2))*4+.2, 0, 1)*ss(y, -52, -22); c = c*(1-.80*i*ss(y, -45, 6))[:, None]      # 口の奥
+        e = np.sqrt(((x-47)/22)**2+((z-163)/17)**2); c = c*(1-.55*np.exp(-((e-1.02)/.16)**2)*(y < 14))[:, None]+A([18, 16, 60.])*(.45*(e < .95)*(y < 10))[:, None]      # 目のまわりの影
+    dark = ss(np.maximum(vf, vs), .02, .38); return c*(.42+.58*dark)[:, None]
+
+
+def gild(q, n):
+    """金箔の塗り：渦の溝を濃い線で、溝のわきに照り、面の向きで明暗"""
+    p = q.copy(); p[:, 0] = np.abs(p[:, 0]); d = np.full(len(p), 99.)
+    for P, r in GR:
+        r = np.broadcast_to(r, len(P))
+        for a, b, ra, rb in zip(P[:-1], P[1:], r[:-1], r[1:]):
+            m = np.flatnonzero((np.abs(p-(a+b)/2) < 14).all(1)); e = b-a; t = np.clip((p[m]-a) @ e/(e @ e+1e-9), 0, 1); d[m] = np.minimum(d[m], np.linalg.norm(p[m]-a-t[:, None]*e, axis=1)-(ra+(rb-ra)*t))
+    f = np.maximum(-n[:, 1], np.abs(n[:, 0])*.733-n[:, 1]*.68); up = np.clip(n[:, 2]*.6+f*.6, 0, 1); c = A([46, 104, 142.])+(A([112, 180, 212.])-A([46, 104, 142.]))*ss(up, .35, .95)[:, None]
+    w = np.sin(p[:, 0]*.9+p[:, 2]*.35+3*np.sin(p[:, 2]*.11))*.04; c = c*(1+w)[:, None]; c = c*(.74+.26*ss(d, 0, 2.6))[:, None]; c = c+(A([150, 214, 240.])-c)*(.32*np.exp(-((d-3.2)/1.3)**2)*ss(up, .2, .6))[:, None]
+    k = ss(d, -.1, 1.1)[:, None]; c = c*k+A([18, 40, 58.])*(1-k); return c*(.45+.55*ss(f, -.05, .4))[:, None]
+
+
 S_ = .50
+def frame():
+    f = nz(A([-np.cos(np.radians(22)), -np.sin(np.radians(22)), 0])); return np.stack([np.cross([0, 0, 1.], -f), -f, A([0, 0, 1.])])      # 頭の X, Y, Z が体のどちらを向くか
 def place(V, sg=1):
     """右肩へ。顔は外（本人の右）を向き、少しだけ前を見る"""
-    V = A(V, float)*[1, 1.45, 1]*S_; f = nz(A([-np.cos(np.radians(34)), -np.sin(np.radians(34)), 0])); l = np.cross([0, 0, 1.], -f)      # f: 顔の向き
-    return V[:, :1]*l*1+V[:, 1:2]*-f+V[:, 2:]*A([0, 0, 1.])+A([-157, -14, 607.])
+    return A(V, float)*S_ @ frame()+A([-152, -13, 607.])
+def unplace(W): return (A(W, float)-A([-152, -13, 607.])) @ frame().T/S_
