@@ -236,7 +236,7 @@ function Hud.scene(on: boolean)
 		for _, o in home:GetChildren() do if o ~= bigF and o:IsA("GuiObject") then table.insert(shelf, o) end end
 		for _, o in shelf do o.Parent = nil end
 	elseif not on then
-		for _, o in shelf do o.Parent = home end
+		for _, o in shelf do pcall(function() o.Parent = home end) end -- 片付けている間に消えた物は、戻さない
 		shelf = {}
 	end
 end
