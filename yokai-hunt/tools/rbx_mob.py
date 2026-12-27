@@ -21,7 +21,7 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in xs]; bpy.context.view_layer.objects.active = xs[0]
         if len(xs) > 1: bpy.ops.object.join()
         x_ = bpy.context.view_layer.objects.active; x_.name = x_.data.name = 'M_Extra'; m2 = bpy.data.materials.new('extra'); x_.data.materials.clear(); x_.data.materials.append(m2)
-    two = [o for o in ms if o.name in ('Rope', 'Bells', 'Claws', 'Straw')] if n == 'kitsune' else []      # 面が多い時は、体に付ける物を別の網に分ける
+    SPLIT = dict(kitsune=('Rope', 'Bells', 'Claws', 'Straw'), oboro=('WheelL', 'WheelR', 'Sudare', 'LampFL', 'LampFR', 'LampBL', 'LampBR', 'RagL', 'RagR', 'Rope'), honeonna=('Hair', 'Pins', 'Locks', 'Skull', 'Jaw', 'Neck', 'Ribs', 'ArmL', 'ArmR', 'Sao', 'FootL', 'FootR')); two = [o for o in ms if o.name in SPLIT.get(n, ())]      # 面が多い時は、体に付ける物を別の網に分ける
     if two:
         ms = [o for o in ms if o not in two]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in two]; bpy.context.view_layer.objects.active = two[0]; bpy.ops.object.join(); two = [bpy.context.view_layer.objects.active]; two[0].name = two[0].data.name = 'M_Body2'
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]
