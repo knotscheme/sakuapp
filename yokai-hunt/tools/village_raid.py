@@ -108,7 +108,7 @@ def raid_place():
     X, Y = PLZ; s0 = random.getstate(); random.seed(7)
     put('Ishi', X, Y, 0, 0); put('Otorii', X+8.0, Y, 0, -90); put('Shime', X+8.0, Y, 0, -90); put('Dan', X+8.6, Y, 0, -90)
     for q in (-1, 1): solid(X+8.0, Y+q*2.5, 0, .8, .8, 6); put('Toro', X+6.6, Y+q*3.7, -.03, 20, 0, 1.1); solid(X+6.6, Y+q*3.7, 0, .7, .7, 2); LIT.append((X+6.6, round(Y+q*3.7, 2), 1.5, 12, 1.1))
-    put('Kazari', X-.4, Y+7.4, 0, 0); solid(X-.4, Y+7.5, 0, 5.0, 2.7, 3.2); solid(X-.4, Y+5.85, 0, 1.5, .4, .4); LIT.append((X-.4, round(Y+6.3, 2), 2.7, 15, 2.2)); [lamp(X-.4+q*1.9, Y+6.0, 3.22, 0, 1, .74) for q in (-1, 1)]
+    put('Kazari', X-.4, Y+7.4, 0, 0); solid(X-.4, Y+7.5, 0, 5.0, 2.7, 3.2); solid(X-.4, Y+5.85, 0, 1.5, .4, .4); LIT.append((X-.4, round(Y+6.3, 2), 2.7, 15, 1.2)); [lamp(X-.4+q*1.9, Y+6.0, 3.22, 0, 1, .74) for q in (-1, 1)]
     put('Koukan', X-1.2, Y-7.1, 0, 180); solid(X-1.2, Y-7.1, 180, 2.6, 1.05, 1.3); LIT.append((X-1.2, round(Y-6.4, 2), 1.75, 13, 1.5)); [lamp(X-1.2+q, Y-6.12, 2.12, 0, 1, .62) for q in (-1, 1)]
     put('Ema', X-6.2, Y-5.4, 0, 138); solid(X-6.2, Y-5.4, 138, 2.9, .4, 2.7); lamp(*loc(X-6.2, Y-5.4, 138, 0, -.62), 2.62, 13, 1.2, .74)
     for q in (-1, 1): put('Taiko', X+4.6, Y+q*6.4, 0, 90-q*52+90); solid(X+4.6, Y+q*6.4, 0, 1.5, 1.5, 2.4); kagari(X+1.9+q*.5, round(Y+q*5.6, 2)); kagari(X-5.3+(q < 0)*2.0, round(Y+q*(5.3+(q < 0)*.9), 2))
