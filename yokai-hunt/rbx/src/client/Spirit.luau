@@ -44,11 +44,27 @@ local KIND: { [string]: any } = {
 	hyoka = { who = "honeonna", n = 1, size = 1.3, idle = "idle", wake = { "veil", 0.2, 1.3 }, fill = { 150, 206, 240, 0.40 }, smoke = 3.2, alpha = 0.95, hit = 0.38, frost = true, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 }, -- 斜め後ろで打掛を引き、扇のように袖で薙ぎ、舞い、三味線の撥で突く
 		home = function(_, _) return Vector3.new(-1.9, 0, 0.3) end, rise = Vector3.new(0, 0, 1.4), at = { { "sweep", 0.91, 1.7, 1.0, 0.5 }, { "whirl", 1.30, 2.0, 1.4, 0.6 }, { "thrust", 0.95, 1.7, 1.0, 0.4 } } },
 	pc = { who = "airobo", n = 1, size = 1.25, idle = "idle", wake = { "idle", 0, 1 }, fill = { 0, 220, 255, 0.90 }, smoke = 1.2, alpha = 1, hit = 0.38, one = true, -- 肩ごしに浮き、大太刀で薙ぐ
-		home = function(_, t) return Vector3.new(-1.75, 0.22 + 0.10 * math.sin(t * 1.9), 0.75) end, rise = Vector3.new(0, 3.2, 0.6), at = { { "cut", 0.82, 1.6, 1.0, 0.5 }, { "sweep", 0.88, 1.7, 1.0, 0.5 } } },
+		home = function(_, t) return Vector3.new(-1.75, 0.22 + 0.10 * math.sin(t * 1.9), 0.75) end, rise = Vector3.new(0, 3.2, 0.6), at = { { "cut", 0.82, 1.6, 1.0, 0.5 }, { "sweep", 0.88, 1.7, 1.0, 0.5 }, { "slash", 1.76, 2.0, 1.0, 0.4 } } },
 	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
 		home = function(_, _) return Vector3.new(-3.5, 0, 0.4) end, rise = Vector3.new(0, 0, 2.2), at = { { "claw", 1.02, 1.8, 0, 0 }, { "bite", 1.01, 1.8, 0, 0 }, { "whirl", 1.35, 1.9, 0, 0 } } },
 }
-local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 } } :: { [string]: any }
+local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 }, airobo = { "Sword", 1.5, true } } :: { [string]: any }
+local function along(z: any, n: number): Vector3 return z and Vector3.new(0, 0, -n) or Vector3.new(0, n, 0) end -- 刃の伸びる向き。機神の大太刀だけは、骨の前へ伸びる
+-- 機神の背に浮く、回路の光の輪（SurfaceGui を前と後ろに一枚ずつ）
+local function halo(s: any)
+	local o = Fx.spot(Vector3.zero)
+	local z = 1.72 * s.p.m
+	o.Size, o.Parent = Vector3.new(z, z, 0.05), s.spot
+	local im = {}
+	for _, f in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local g, i = Instance.new("SurfaceGui"), Instance.new("ImageLabel")
+		g.Face, g.LightInfluence, g.Brightness, g.CanvasSize, g.Adornee = f, 0, 2.6, Vector2.new(1024, 1024), o
+		i.BackgroundTransparency, i.Size, i.Image = 1, UDim2.fromScale(1, 1), "rbxassetid://" .. tostring((require(Shared.Assets).img :: any).fx_halo or 0)
+		i.Parent, g.Parent = g, o
+		table.insert(im, { i = i, w = f == Enum.NormalId.Front and 1 or -1 })
+	end
+	s.halo = { o = o, im = im }
+end
 local live: { [any]: any } = {}
 local OUT = 0.9 -- 消えるまでの秒
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
@@ -57,6 +73,10 @@ local function shade(s: any, a: number)
 	s.glow.FillTransparency, s.glow.OutlineTransparency = 1 - (1 - s.def.fill[4]) * math.sqrt(a), 1 - 0.95 * a
 	for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end
 	s.lamp.Brightness = 1.7 * (s.def.dim or 1) * a
+	if s.halo then -- 胸のうしろで、ゆっくり回る。現れる時と消える時は、ちらつく
+		s.halo.o.CFrame = s.p:at("Chest") * CFrame.new(0, 0.32 * s.p.m, 0.34 * s.p.m)
+		for _, q in s.halo.im do q.i.Rotation = q.w * os.clock() * 14; q.i.ImageTransparency = a < 0.97 and math.random() < 0.35 and 1 or 1 - a end
+	end
 	for _, e in s.eyes do e.part.Transparency = 1 - a; e.trail.Enabled = a > 0.9 end
 	if s.rope then for _, q in s.rope.list do q.m.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - 0.75 * a), NumberSequenceKeypoint.new(1, 1) }) end end
 end
@@ -124,6 +144,7 @@ local function make(d: any, i: number, y: any, blade: string, size: number?): an
 		s.fire = Fx.embers(s.club, y.hot, 90)
 		s.fire.Enabled = false
 	end
+	if d.who == "airobo" then halo(s) end
 	p:play(d.wake[1], { from = d.wake[2], speed = d.wake[3] })
 	shade(s, 0)
 	return s
@@ -404,7 +425,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 		if s.trail then
 			local q = TIP[d.who]
 			local w = s.p:at(q[1])
-			local t0, t1 = w * Vector3.new(0, q[2] * 0.45 * M, 0), w * Vector3.new(0, q[2] * M, 0)
+			local t0, t1 = w * along(q[3], q[2] * 0.45 * M * (d.who == "airobo" and d.size or 1)), w * along(q[3], q[2] * M * (d.who == "airobo" and d.size or 1))
 			Fx.edge(s.trail, t0, t1, c ~= nil and c.go and c.t < c.hit + 0.16 and c.t > c.hit - 0.24)
 		end
 		if c and c.go and not c.arc and d.heavy and c.t > c.hit - 0.10 then -- 金棒が風を割る、墨の大きな弧
@@ -449,7 +470,7 @@ local GIANT = {
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
 	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 }, hataori = { "drop", 0.52, 1.9, "Hips", 0, 180, 5, who = "jorogumo" },
 	hyoka = { "sweep", 1.47, 2.7, "HandR", 0, 180 },
-	pc = { "slash", 1.72, 6.2, "Sword", 1.25, 0 }, -- 主人公の背に立ち、頭上から一刀
+	pc = { "slash", 1.81, 3.7, "Sword", 1.25, 180 }, -- 相手の向こうにそびえ、頭上から一刀
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
 local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "foxfire" }
@@ -474,7 +495,7 @@ function Spirit.giant(blade: string, y: any): any
 		local speed = math.min(1.5, g[2] / left)
 		s.p:play(g[1], { from = g[2], restart = true, fade = 0 })
 		s.p:update(0, CFrame.identity)
-		local w = (s.p:at(g[4]) * Vector3.new(0, g[5] * M * g[3], 0)) :: Vector3 -- 一撃が、ちょうど相手の上に落ちる所へ立つ
+		local w = (s.p:at(g[4]) * along(d.who == "airobo", g[5] * M * g[3])) :: Vector3 -- 一撃が、ちょうど相手の上に落ちる所へ立つ
 		local x, z = Rules.root(s.p.clip, g[2])
 		local a = yaw + math.rad(g[6])
 		local face = CFrame.Angles(0, a, 0) -- 立つ所から見て、相手は前（-z）にいる
@@ -500,7 +521,7 @@ function Spirit.giant(blade: string, y: any): any
 				if s.trail then
 					local q = TIP[d.who]
 					local w_ = s.p:at(q[1])
-					Fx.edge(s.trail, w_ * Vector3.new(0, q[2] * 0.4 * M * g[3], 0), w_ * Vector3.new(0, q[2] * M * g[3], 0), o.t > left - 0.3 and o.t < left + 0.1)
+					Fx.edge(s.trail, w_ * along(q[3], q[2] * 0.4 * M * g[3]), w_ * along(q[3], q[2] * M * g[3]), o.t > left - 0.3 and o.t < left + 0.1)
 				end
 				if s.club then s.club.CFrame, s.fire.Enabled = CFrame.new(s.p:at("Weapon") * Vector3.new(0, 1.2 * M * g[3], 0)), o.t < left + 0.2 end
 				local see = ease(o.t / 0.22) * (1 - ease((o.t - left - 0.42) / 0.5))

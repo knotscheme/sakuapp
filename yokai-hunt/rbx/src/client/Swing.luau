@@ -255,7 +255,7 @@ function Swing.turn(o: any, t: number, a: number, k: number): (number, number) -
 	if not o.turn then return a + t * k, 0 end
 	local last = o.at[#o.at]
 	local u = math.clamp((t - 0.6) / (last - 0.9), 0, 1)
-	local v = math.clamp((t - last + 0.2) / 0.9, 0, 1)
+	local v = math.clamp((t - last + (o.early or 0.2)) / 0.9, 0, 1)
 	return o.turn[1] + (o.turn[2] - o.turn[1]) * u * u * (3 - 2 * u), (o.lift or 0) * v * v * (3 - 2 * v)
 end
 -- 奥義：立ち回りは刀ごと（Styles の ougi）。傷はサーバーが同じ時刻に入れる
@@ -285,7 +285,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 	if o.type and q.i >= #at - 1 and q.t > at[#at - 1] + 0.1 and not q.called then -- 打ち終えて、巨きな機神を呼ぶ
 		q.called = true
 		Fx.sound("robo", nil, 1); Fx.shake = math.max(Fx.shake, 0.7)
-		for k = 0, 9 do task.delay(k * 0.06, function() if not q.off then Glitch.bits(low - r.CFrame.LookVector * 14 + Vector3.new(math.random(-9, 9), k * 2.4, math.random(-9, 9)), 1.8, Vector3.yAxis) end end) end
+		for k = 0, 9 do task.delay(k * 0.06, function() if not q.off then Glitch.bits(low + r.CFrame.LookVector * 26 + Vector3.new(math.random(-9, 9), k * 2.4, math.random(-9, 9)), 1.8, Vector3.yAxis) end end) end
 	end
 	local n = q.i + 1
 	if n == #at then

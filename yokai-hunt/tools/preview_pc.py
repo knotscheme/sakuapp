@@ -1,0 +1,17 @@
+"""奥義 機神降臨の間合いを、ゲームと同じ数字で絵にする。python tools/preview_pc.py 秒 出力.jpg（秒は機神の太刀の時刻。当たりは 1.81）"""
+import os, sys, math; T, OUT = float(sys.argv[1]), sys.argv[2]; R0 = os.path.dirname(os.path.abspath(__file__)); sys.argv = ['x', 'mumei', 'wake', OUT]
+s = open(f'{R0}/preview_spirit.py').read().split("exec(open(f'{R}/tools/preview_spirit_scenes.py')")[0].replace('__file__', repr(f'{R0}/preview_spirit.py')).replace("filepath=f'{A}/{who}.glb'", "filepath=f'{A}/{GL.get(who, who)}.glb'"); GL = {'hero': 'kaihatsu'}; exec(s)
+def mat(who, name, spirit, see):
+    n = GL.get(who, who); k = '_hair' if 'Hair' in name else '_extra' if 'Extra' in name else ''; f = next(f for e in ('jpg', 'png') if os.path.exists(f := f'{A}/{n}{k}_color.{e}')); m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f, check_existing=True); nt.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
+    if k == '_hair': nt.links.new(t.outputs[1], b.inputs['Alpha'])
+    return m
+Z = 3.7; GW = float(os.environ.get("GW", 1)); N, _, P, Q = clip('airobo', 'slash'); f = round(1.81*30); I = {n: i for i, n in enumerate(N)}; M_ = Ro.from_quat(Q[f][I['Sword']]).as_matrix(); w = (P[f][I['Sword']]+M_@np.array([0, 0, -1.25]))*Z; pos = np.array([w[0], 0, w[2]]); print('機神の立つ所(m)', pos)
+r = put('airobo', 'slash', T, pos, math.pi, size=Z); put('hero', 'pc_guard', 0, (0, 0, 4.2), 0)
+c = r[0][I['Chest']]+r[1][I['Chest']]@np.array([0, .32, .34]); c = c*Z*np.array([-1, 1, -1])+pos; card('fx_halo', (0, 0, 1024, 1024), (1.72*Z, 1.72*Z), c, (0, .5, 0), (1, 1, 1), 3.)
+bpy.ops.mesh.primitive_cylinder_add(radius=.35*GW**2, depth=1.8*GW**2, location=(0, 0, .9*GW**2)); e = bpy.context.object.data.materials; q = bpy.data.materials.new('e'); q.use_nodes = True; q.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.12, .02, .02, 1); e.append(q)
+bpy.ops.mesh.primitive_plane_add(size=200); q = bpy.data.materials.new('g'); q.use_nodes = True; q.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.05, .055, .06, 1); bpy.context.object.data.materials.append(q)
+sc.world = sc.world or bpy.data.worlds.new('w'); sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs[0].default_value = (.10, .13, .17, 1); sc.world.node_tree.nodes['Background'].inputs[1].default_value = 1.6
+l = bpy.data.lights.new('s', 'SUN'); l.energy = 3.2; o = bpy.data.objects.new('s', l); o.rotation_euler = (math.radians(40), 0, math.radians(140)); sc.collection.objects.link(o)
+from mathutils import Vector
+C = bpy.data.cameras.new('c'); C.sensor_fit = 'VERTICAL'; C.angle = math.radians(66); o = bpy.data.objects.new('c', C); sc.collection.objects.link(o); cp, at = [Vector((-x, z, y)) for x, y, z in ((lambda hy, a, d: ((math.sin(a)*d, max(.3, hy+.47-2.4*GW*1.1), math.cos(a)*d), (0, hy-.47, 0)))(.9+2.4*GW+(.44 if GW == 1 else .69*GW), .34, 18*1.3*GW/3.2))]; o.location = cp; o.rotation_euler = (at-cp).to_track_quat('-Z', 'Y').to_euler(); sc.camera = o
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 14; sc.cycles.use_denoising = False; sc.render.resolution_x, sc.render.resolution_y = 960, 600; sc.view_settings.view_transform = 'Standard'; sc.render.filepath = OUT; sc.render.image_settings.file_format = 'JPEG'; bpy.ops.render.render(write_still=True)

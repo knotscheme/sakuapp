@@ -2,6 +2,15 @@
  "className": "Folder",
  "children": [
   {
+   "name": "airobo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131779890875037",
+    "NormalMap": "rbxassetid://83914108023630",
+    "RoughnessMap": "rbxassetid://127549316974552"
+   }
+  },
+  {
    "name": "akatsuchi",
    "className": "SurfaceAppearance",
    "properties": {
@@ -406,6 +415,34 @@
     "ColorMap": "rbxassetid://126376649098996",
     "NormalMap": "rbxassetid://78818512838428",
     "RoughnessMap": "rbxassetid://125916221551791",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kaihatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139883226257485",
+    "NormalMap": "rbxassetid://126192188652617",
+    "RoughnessMap": "rbxassetid://112024561864506"
+   }
+  },
+  {
+   "name": "kaihatsu_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131765694686322",
+    "NormalMap": "rbxassetid://109885683428113",
+    "RoughnessMap": "rbxassetid://138862031060974"
+   }
+  },
+  {
+   "name": "kaihatsu_hair",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137178914569417",
+    "NormalMap": "rbxassetid://75820592658822",
+    "RoughnessMap": "rbxassetid://99115914196643",
     "AlphaMode": "Transparency"
    }
   },
@@ -949,6 +986,16 @@
    }
   },
   {
+   "name": "sw_pc",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132464059912659",
+    "NormalMap": "rbxassetid://107577368182008",
+    "RoughnessMap": "rbxassetid://111117768873765",
+    "MetalnessMap": "rbxassetid://114103568292665"
+   }
+  },
+  {
    "name": "sw_shiranagashi",
    "className": "SurfaceAppearance",
    "properties": {
@@ -979,6 +1026,16 @@
    }
   },
   {
+   "name": "sw_wadachi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132054033612540",
+    "NormalMap": "rbxassetid://90481995667593",
+    "RoughnessMap": "rbxassetid://106601341787888",
+    "MetalnessMap": "rbxassetid://83712417389908"
+   }
+  },
+  {
    "name": "sw_yakusoku",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1006,6 +1063,16 @@
     "NormalMap": "rbxassetid://138433551563461",
     "RoughnessMap": "rbxassetid://125627046590639",
     "MetalnessMap": "rbxassetid://104033579444079"
+   }
+  },
+  {
+   "name": "sw_yuibi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102382233446307",
+    "NormalMap": "rbxassetid://91984680714520",
+    "RoughnessMap": "rbxassetid://82756081129358",
+    "MetalnessMap": "rbxassetid://130190440697574"
    }
   },
   {

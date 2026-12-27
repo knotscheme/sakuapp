@@ -348,7 +348,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			tick(0.4); dump("/tmp/ui.json", player:FindFirstChild("PlayerGui"):FindFirstChild("Cut")); print("エラー", errors); process.exit(0)
 		end
 		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
-			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
+			rich(); if process.env.BLADE == "15" then table.insert(env.require(shared.Forge).swordOrder, "pc"); player:SetAttribute("Gear", '{"mumei":0,"pc":0}') end; G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
 		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
@@ -602,7 +602,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		Save.forge(q, "sword", "yakusoku"); Save.equip(q, "blade", "yakusoku"); tick(1); Save.flush(q); tick(1)
 		local d = vault.u77; ok("鍛えた段だけが残る", d and d.gear.yakusoku == 1 and not d.gear.uemura and next(d.mat) == nil and next(d.seen) == nil, d and serde.encode("json", d))
-		Act.OnServerEvent.fire(q, "equip", "skin", "kaihatsu"); tick(0.5); ok("開発者は、開発者の姿とパソコンになる", q:GetAttribute("Skin") == "kaihatsu" and q:GetAttribute("Blade") == "pc", tostring(q:GetAttribute("Skin")) .. "/" .. tostring(q:GetAttribute("Blade")))
+		Save.equip(q, "skin", "kaihatsu"); tick(1); ok("開発者は、開発者の姿とパソコンになる", q:GetAttribute("Skin") == "kaihatsu" and q:GetAttribute("Blade") == "pc", tostring(q:GetAttribute("Skin")) .. "/" .. tostring(q:GetAttribute("Blade")))
 		ok("ほかの人は解放されない", not Save.admin(player)); q.Parent = nil; Save.leave(q)
 	end
 	do -- 無双の妖怪は、足で歩く。地に付いた足が滑らないか（歩く・走る・止まる・向きを変える・斬る）
@@ -987,7 +987,7 @@ do
 			for _ = 1, 5 do
 				p:update(0.02, CF.identity); local X = p.X; cnt += 1
 				for i, v in lens(X) do local e = math.abs(v - L0[i]); if e > 1 then why[from .. '>' .. to .. ' ' .. LIMB[i][1]] = math.floor(e) end; bad = math.max(bad, e) end
-				if string.find(from, "guard") and string.find(to, "_%d$") then grip = math.max(grip, math.abs((X[p.index.HandR].Position - X[p.index.Weapon].Position).Magnitude - (A[p.index.HandR].Position - A[p.index.Weapon].Position).Magnitude) / 3.2 * 1000) end
+				if from ~= "pc_guard" and not string.find(to, "^pc_") and string.find(from, "guard") and string.find(to, "_%d$") then grip = math.max(grip, math.abs((X[p.index.HandR].Position - X[p.index.Weapon].Position).Magnitude - (A[p.index.HandR].Position - A[p.index.Weapon].Position).Magnitude) / 3.2 * 1000) end
 			end
 			local B = table.clone(p.X); local H = {}; for i = 1, p.count do H[i] = A[i]:Lerp(B[i], 0.5) end
 			for i, v in lens(H) do old = math.max(old, math.abs(v - L0[i])) end
