@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -193,7 +193,7 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig = rig("shogatsu")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "shishi" }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -202,7 +202,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "kyubi", "hatsuhi" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -672,7 +672,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Hud.menu(nil); tick(1)
 		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
 		local was = {}
-		for n = 0, 4 do
+		for n = 0, 5 do
 			if n > 0 then Sv.win(player, St.ids[n]); tick(0.3) end
 			ok("記録 " .. n, St.done(player:GetAttribute("Cleared")) >= n, player:GetAttribute("Cleared"))
 			go(0, -6, 1); go(V_.npc.hatsu[1], V_.npc.hatsu[2], 1.7); tick(0.2)
@@ -745,6 +745,11 @@ while T < start + LIMIT do
 					if F ~= "field" and F ~= "web" and F ~= "house" and F ~= "kura" and F ~= "stair" then all ..= ",hi2" end
 					if F == "wish" or F == "name" or F == "last" then all ..= ",cloth,hi1,hi3,crane"; State:SetAttribute("Crane", 1); State:SetAttribute("CraneAt", T - 60) end
 					if F == "name" or F == "last" then State:SetAttribute("Lamp", true) end
+				end
+				if CH == 5 then
+					all = "fall"; if F ~= "street" and F ~= "lamp" then all ..= ",rope"; State:SetAttribute("Light", 2); State:SetAttribute("LightAt", T - 60) end
+					if F == "mirror" or F == "snow" or F == "name" or F == "last" then all ..= ",sham,kage,tea"; State:SetAttribute("Tea", 2) end
+					if F == "snow" or F == "name" or F == "last" then all ..= ",yuki"; State:SetAttribute("Snow", true); State:SetAttribute("SnowAt", T - 60) end
 				end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end

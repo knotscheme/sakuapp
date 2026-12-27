@@ -1,6 +1,6 @@
 """「物語」の挿絵の元になる一枚を、ゲームと同じ舞台・人の模型で撮る。人には、その場面のための姿勢を付ける。
 WORK=… KITS=舞台の表(json) python tools/tale_shot.py 名前 [--fast] → WORK/tale_<名前>.png と深さ .npy"""
-import os, sys, json, math, numpy as np
+import os, sys, json, math, random, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); ROOT = os.path.dirname(D); W_ = os.environ['WORK']; FAST = '--fast' in sys.argv; name = sys.argv[1]; sys.argv = ['x', 'hero']
 import bpy, cv2
 from mathutils import Matrix, Vector
@@ -21,7 +21,7 @@ def kit(f):
     bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/rbx/{f}.glb')
     for o in list(bpy.context.selected_objects):
         if o.type == 'MESH' and '__' in o.name:
-            n, k = o.name.split('__'); k = k.split('.')[0]; o.data.materials.clear(); o.data.materials.append(mat('glow', glow=(1, .45, .14, 1.6)) if k == 'glow' else mat(k)); KIT[n] = o.data
+            n, k = o.name.split('__'); k = k.split('.')[0]; o.data.materials.clear(); o.data.materials.append(mat('glow', glow=(1, .45, .14, 1.6)) if k == 'glow' else mat('glowr', glow=(1, .10, .03, 2.2)) if k == 'glowr' else mat(k)); KIT[n] = o.data
         bpy.data.objects.remove(o)
 def lay(f, near=None, skip=()):
     t = json.load(open(f'{os.environ["KITS"]}/{f}.json'))

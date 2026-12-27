@@ -8,10 +8,12 @@ def grade(a, sat, vig, con, gain):
     l = (a @ np.array([.3, .59, .11], np.float32))[..., None]; a = l+(a-l)*sat; a = np.clip((a-.30)*con+.30, 0, 1)*gain*(1-vig*np.clip(np.hypot((x-W/2)/(W*.6), (y-H/2)/(H*.62))[..., None]-.35, 0, 1)); n = G(rg.normal(0, 1, (H, W)).astype(np.float32), .7); return np.clip(a+(n/n.std())[..., None]*.014, 0, 1)
 def load(n): a = cv2.resize(cv2.imread(f'{R}/art/raw/{n}.jpg'), (W, H), interpolation=cv2.INTER_AREA)[..., ::-1].astype(np.float32)/255; return np.clip(a+(a-G(a, 1.2))*.35, 0, 1)
 def third():      # 後から足した場面と、三枚目の題字・助言（四章・五章・催しの討伐）。ほかの絵は書き換えない。python tools/rbx_load.py more
-    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith('\tsando')]
-    a = grade(load('raid_sando')**.96, .74, .5, 1.10, .98); cv2.imwrite(f'{O}/load_sando.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA)
-    i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\tsando = "%s",' % ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3))); open(q0, 'w').write('\n'.join(hz))
-    B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0)
+    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith(('\tsando', '\thana'))]
+    a = grade(load('raid_sando')**.96, .74, .5, 1.10, .98); st = rg.bit_generator.state
+    for nm, a in (('sando', a), ('hana', grade(load('key_ch5')**1.04, .80, .5, 1.12, .92))):
+        cv2.imwrite(f'{O}/load_{nm}.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA)
+        i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\t%s = "%s",' % (nm, ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3)))); open(q0, 'w').write('\n'.join(hz))
+    rg.bit_generator.state = st; B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0)
     for w, px, top, gap, size in (('糸の家', 130, 84, 142, 132), ('知らぬが花', 330, 56, 88, 104), ('正月の討伐', 530, 56, 88, 104)):
         for i, c in enumerate(w): D.text((px, top+i*gap), c, font=B(size), fill=255, anchor='mm')
     n = sum(cv2.resize(rg.random((40*k, 40*k)).astype(np.float32), (1024, 1024), interpolation=cv2.INTER_CUBIC)/k for k in (1, 2, 4))/1.75; m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); D1 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D1)

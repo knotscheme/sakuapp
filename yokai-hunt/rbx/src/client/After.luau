@@ -252,7 +252,7 @@ end, open = function(c: any)
 	c.at(25.8, function() c.leave("shino") end)
 end, shut = function(c: any) if c.snow then c.snow.Rate = 0 end end }
 -- 五章の終わり：大門。番頭が、知っている客にするように、頭を下げる
-S[5] = { sec = 22, cam = function(t: number)
+S[5] = { sec = 22, base = 0, cam = function(t: number)
 	local p, l
 	if t < 7.4 then p, l = view(0, { -2.6, -186.5, 1.7 }, { 0.6, -203, 1.9 }, { -2.1, -189.5, 1.62 }, t / 7.4); return p, l, 48 end
 	if t < 14.6 then p, l = view(0, { -0.75, -194.9, 1.52 }, { 1.05, -197.0, 1.34 }, { -0.5, -195.1, 1.5 }, (t - 7.4) / 7.2); return p, l, 38 end

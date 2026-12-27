@@ -112,7 +112,7 @@ return function(X: any): any
 				at = now() + 1.6
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
-				else X.name(Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+				else X.name(Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
 			end
 			return nil
 		end
@@ -147,6 +147,29 @@ return function(X: any): any
 				if Hud.choosing() and now() > at then tries.wish = (tries.wish or 0) + 1 end
 				return use("desk", (tries.wish or 0) > 1 and "Two" or "One")
 			elseif s == "last" then return use("ladder") end
+			return nil
+		end
+		if Stage.n == 5 then
+			local function once(k: string, q: string, choice: string?): any local p = use(q, choice); if at > now() + 0.8 then tries[k] = true end; return p end
+			if get("Wave") ~= 0 and s ~= "talk" then return nil end
+			if s == "start" then return { 0, -180 }
+			elseif s == "lamp" then
+				if get("Light") == 0 then return use("fall") end
+				if get("Light") == 1 and not tries.eave then return once("eave", "h1") end -- 一度は、違う軒へ
+				return get("Light") == 1 and use("hook") or nil
+			elseif s == "door" then return use("door")
+			elseif s == "hall" then return { 0, -72 }
+			elseif s == "inn" then if not tries.sham then return once("sham", "sham") end return use("hallOut")
+			elseif s == "guest" then
+				if get("Tea") == 0 then return use("kettle") end
+				if not tries.seat then return once("seat", "seat1") end
+				return get("Tea") == 1 and use("seat3") or nil
+			elseif s == "mirror" then
+				if y < 5 then return use("roomOut") end
+				if not tries.mir then return once("mir", "mir2") end
+				return not get("Snow") and use("mir6") or nil
+			elseif s == "snow" then return use("oka")
+			elseif s == "last" then return use("call", B.told == 2 and "Two" or "One") end
 			return nil
 		end
 		if s == "start" then return { 0, -122 }

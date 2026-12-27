@@ -3,7 +3,7 @@
 local RS, Run, Tween, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("TweenService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Yokai = require(Shared.Config), require(Shared.Yokai)
-local function crown(p: any): string return p.index.Head and "Head" or p.index.Eye and "Eye" or "Crown" end
+local function crown(p: any): string return p.index.Head and "Head" or p.index.Eye and "Eye" or p.index.Face and "Face" or "Crown" end
 local M = C.M
 local Hud, Fx, Puppet, Type = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet")), require(script.Parent:WaitForChild("Type"))
 local Movie = { on = false, hide = nil :: (() -> { Instance })? }

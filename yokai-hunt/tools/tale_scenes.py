@@ -51,10 +51,29 @@ def d4():      # 屋根裏。膝をつき、鶴の袖を抱えこむ絡新婦。
     for o in bpy.data.objects:
         if 'ocoon' in o.name: o.visible_shadow = False      # 粗い面の影の段を消す
     lamp((5, 158, 6.5), COLD, 7000, 1.2, 'AREA', (0, 153, 1)); lamp((-2.2, 149.8, 2.8), WARM, 300, .3); shoot((-3.4, 146.6, G+1.5), (-.35, 153, G+1.25), 56, (.05, .06, .07), ex=.4)
+def hana():
+    kit('arena'); kit('path'); kit('stage5')
+def ume(x, y, z, r=.055):      # 雪の上の、赤い椿
+    m = mat('hanabira', (.42, .012, .016), rough=.55); w = mat('shibe', (.75, .48, .10))
+    for i in range(7): t = i*.9; a = prim('uv_sphere', m, (x+r*.55*math.cos(t), y+r*.55*math.sin(t), z+r*.42), (r*.62, r*.62, r*.42), (.5*math.sin(t), -.5*math.cos(t), 0), segments=16, ring_count=8)
+    prim('cylinder', w, (x, y, z+r*.75), (r*.2, r*.2, r*.35), vertices=12, radius=1, depth=2)
+def e1():      # 霧のない街。提灯の並ぶ通りを、見上げる名無し
+    hana(); lay('Stage5', (0, -158, 44), ('Zashiki', 'HallS', 'HallT', 'HallF')); hero((-1.1, -171.4, floor(-1.1, -171.4, 1)), (.10, 1), 'idle', 1.)
+    lamp((0, -166, 5.6), WARM, 900, 2.0); lamp((-3.6, -172.5, 2.6), (1, .30, .16), 240, .4); lamp((3.6, -169, 2.8), (1, .34, .18), 260, .4); lamp((0, -135, 6), WARM, 2600, 3); lamp((8, -190, 22), COLD, 5000, 7, 'AREA', (0, -168, 0)); shoot((-2.7, -175.6, .75), (.9, -150, 4.1), 66, (.012, .016, .03), ex=.5)
+def e2():      # 座敷。影のない席へ茶を出し、頭を垂れて待つ
+    hana(); lay('Stage5', (0, -14, 9), ('HallS', 'HallT', 'HallF')); hero((-1.22, -15.0, 0), (.5, 1), 'idle', 1.)
+    lamp((-2.9, -12.4, 1.3), WARM, 90, .15); lamp((1.4, -11.0, 1.5), WARM, 60, .5); lamp((3.0, -17.6, 2.6), COLD, 60, .6); shoot((-.6, -18.1, 1.0), (.55, -12.0, 1.06), 62, (.02, .018, .02), ex=.6)
+def e3():      # 大門の前。迎えを待つ志乃。背の三味線と、足元へ伸びる影
+    hana(); lay('Stage5', (0, -186, 40), ('Zashiki', 'HallS', 'HallT', 'HallF')); man('shino', (.55, -192.6, floor(.55, -192.6, 1)), (-.42, -1), {'Neck': (6, 0, 0), 'Head': (8, 0, 14)})
+    lamp((.6, -189.0, 3.6), (1, .42, .22), 700, .5); lamp((-3.4, -194.5, 2.0), WARM, 190, .4); lamp((5, -203, 12), COLD, 2600, 4, 'AREA', (0, -192, 1)); shoot((-.55, -195.6, 1.12), (.85, -186, 2.0), 52, (.014, .018, .032), ex=.5)
+def e4():      # 雪の庭。椿の下で弾きつづける骨女と、刀を納めたまま聞く名無し
+    hana(); lay('Stage5', (0, 105, 30), ('Zashiki', 'HallS', 'HallT', 'HallF')); G = floor(0, 107, 2); man('honeonna', (.7, 109.6, G), (-.30, -1), None, 'play', .3, s=2.6); hero((-2.75, 101.7, floor(-2.75, 101.7, 1)), (.55, 1), 'idle', 1.); r = random.Random(4)
+    for i in range(26): x, y = -1.2+r.uniform(-3.4, 4.2), 101+r.uniform(-1, 6); ume(x, y, floor(x, y, 1))
+    lamp((4, 121, 14), COLD, 16000, 4, 'AREA', (0, 107, 2)); lamp((-7, 98, 6), COLD, 1500, 3, 'AREA', (0, 107, 3)); lamp((5.5, 103, 3), WARM, 420, .6); shoot((-1.7, 97.2, G+.62), (.15, 108, G+2.45), 62, (.03, .042, .062), ex=.45)
 def dai():      # 大きさ比べ（確かめる時だけ使う）。左から、鎌鼬・一本だたら・赤鬼・大天狗・大蝦蟇・牛鬼・土蜘蛛・絡新婦、足元に名無し
     bpy.ops.mesh.primitive_plane_add(size=300); m = bpy.data.materials.new('g'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .10, .095, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; bpy.context.object.data.materials.append(m)
     x = -29.
     for n, k, w in (('kamaitachi', 2.1, 5), ('datara', 2.3, 6), ('tengu', 2.5, 10), ('gama', 2.3, 9), ('ushioni', 2.6, 10), ('tsuchigumo', 2.45, 10), ('jorogumo', 2.6, 10)):
         x += w/2; man(n, (x, 0, 0), (.12, -1), None, 'idle', .5, s=k); hero((x-w*.42, -3.2, 0), (.1, -1), 'idle', 1.); x += w/2
     lamp((-10, -30, 26), (.8, .9, 1.), 52000, 10, 'AREA', (0, 0, 2)); lamp((25, 22, 18), COLD, 30000, 8, 'AREA', (0, 0, 3)); shoot((0, -48, 5.5), (0, 0, 3.4), 72, (.16, .18, .20), (1920, 560))
-SCENE = dict(dai=dai, op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4)
+SCENE = dict(dai=dai, op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4, e1=e1, e2=e2, e3=e3, e4=e4)

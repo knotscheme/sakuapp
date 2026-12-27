@@ -50,8 +50,8 @@ for q in (-1, 1):
     # 折り上げの天井：金の弧
     for i in range(23):
         y = -D/2+D*(i+.5)/23; g['plank'].append(tube([(q*(7.85-1.45*(1-math.cos(t))), y-D/46, ZK+.75+1.55*math.sin(t)) for t in np.linspace(0, math.pi/2, 6)], .055, 'plank', 5))
-    V = [(q*(7.95-1.5*(1-math.cos(t))), -D/2+D*j/12, ZK+.75+1.62*math.sin(t)) for j in range(13) for t in np.linspace(0, math.pi/2, 8)]; F = [(j*8+i, j*8+i+1, (j+1)*8+i+1, (j+1)*8+i) for j in range(12) for i in range(7)]; o = mesh('c', V, F if q < 0 else [f[::-1] for f in F], mat=M('kin')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n_: (c.y/2.2, (c.z*.9+c.x*.4)/2.2)); g['kin'].append(o)
-    o = quad([(q*8.3, -D/2, 5.95), (q*W/2, -D/2, 5.75), (q*W/2, D/2, 5.75), (q*8.3, D/2, 5.95)][::q], [(0, 0), (2, 0), (2, 20), (0, 20)], 'plank'); g['plank'].append(o); g['plank'] += [bx((q*10.3, y, 5.80), (4.2, .10, .12), 'plank') for y in np.arange(-D/2+.6, D/2, 1.2)]
+    V = [(q*(7.95-1.5*(1-math.cos(t))), -D/2+D*j/12, ZK+.75+1.62*math.sin(t)) for j in range(13) for t in np.linspace(0, math.pi/2, 8)]; F = [(j*8+i, j*8+i+1, (j+1)*8+i+1, (j+1)*8+i) for j in range(12) for i in range(7)]; o = mesh('c', V, F if q > 0 else [f[::-1] for f in F], mat=M('kin')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n_: (c.y/2.2, (c.z*.9+c.x*.4)/2.2)); g['kin'].append(o)
+    o = quad([(q*8.3, -D/2, 5.95), (q*W/2, -D/2, 5.75), (q*W/2, D/2, 5.75), (q*8.3, D/2, 5.95)][::-q], [(0, 0), (2, 0), (2, 20), (0, 20)], 'plank'); g['plank'].append(o); g['plank'] += [bx((q*10.3, y, 5.80), (4.2, .10, .12), 'plank') for y in np.arange(-D/2+.6, D/2, 1.2)]
 for q in (-1, 1): g['plank'] += [bx((q*(W/2+.12), 0, 3.2), (.06, D+.2, 6.6), 'plank', sc=2), bx((q*8.32, 0, 6.5), (.05, D, 1.5), 'plank', sc=2)]
 bl('HallS', g); put('HallS', cx, cy, 0)
 ZT = ZK+2.36; nx_, ny_ = 11, 36; cw = 13.2/nx_; g = GG(); lf = []
@@ -75,7 +75,7 @@ for q in (-1, 1):
     for i in range(34):      # 裂けて突き出た板と桟
         a = r_.uniform(-.5, 1.1); L_ = r_.uniform(.7, 2.6); z = r_.uniform(.1, 4.2); x0 = q*(4.05-(.5 if z < 1.2 else 0)); g['plank'].append(bx((x0-q*L_*.34*math.cos(a), y-r_.uniform(-.1, .9), z+math.sin(a)*L_*.3), (L_, .035, r_.uniform(.05, .22)), 'plank', 0, (r_.gauss(0, .3), -q*a*-1, r_.gauss(0, .35)*q)))
     for i in range(20): x = q*r_.uniform(1.6, 5.4); g['plank'].append(bx((x, y-r_.uniform(.1, 2.6), r_.uniform(.04, .35)), (r_.uniform(.6, 2.2), .04, r_.uniform(.08, .24)), 'plank', 0, (r_.gauss(0, .5), r_.gauss(0, .22), r_.uniform(0, 3.1))))
-g['yami'] = [bx((0, y+2.4, 3), (16, .1, 8), 'yami')]+[bx((q*4.6, y+1.2, 3), (.1, 2.4, 8), 'yami') for q in (-1, 1)]; g['plank'] += [bx((q*8.6, q2*(D/2+.12), 3.4), (8.2, .06, 7.0), 'plank', sc=2) for q in (-1, 1) for q2 in (-1, 1)]; bl('HallF', g); put('HallF', cx, cy, 0)
+g['yami'] = [bx((0, y+2.4, 3), (16, .1, 8), 'yami'), bx((0, -D/2-.22, 3.3), (6, .05, 6.6), 'yami')]+[bx((q*4.6, y+1.2, 3), (.1, 2.4, 8), 'yami') for q in (-1, 1)]; g['plank'] += [bx((q*8.6, q2*(D/2+.12), 3.4), (8.2, .06, 7.0), 'plank', sc=2) for q in (-1, 1) for q2 in (-1, 1)]; bl('HallF', g); put('HallF', cx, cy, 0)
 ground('LandHall', cx-W/2, cx+W/2, cy-D/2, cy+D/2, 'tatami5', 1.0, 1.96, lambda x, y: 0)
 part('Wadachi', 'wadachi', [quad([(-4.4, 2.5, .012), (4.4, 2.5, .012), (4.4, 23, .012), (-4.4, 23, .012)], [(0, 0), (1, 0), (1, 1), (0, 1)], 'wadachi')]); put('Wadachi', cx, cy, 0)
 for q in (-1, 1):
@@ -88,7 +88,7 @@ for q in (-1, 1):
         put('Byobu'+'AB'[(i+(q > 0)) % 2], cx+q*11.0, cy+y+3.4, 0, -90*q)
     for y in YC[::2]: put('Tate', cx+q*7.3, cy+y+.9, 0, 0); LIGHT.append((cx+q*6.9, cy+y+.9, 2.0, 21, 1.35))
 g = GG(); g['kurot'] = [bx((0, 0, .17), (4.6, 3.6, .34), 'kurot', .02, sc=2)]; bl('Butai', g); put('Butai', cx-9.9, cy+3.6, 0); solid((cx-9.9, cy+3.6, 0, 0), (0, 0, .17), (4.6, 3.6, .34)); put('Zabuton', cx-10.0, cy+3.9, .34, 8); put('Sham', cx-9.1, cy+3.4, .34, -60); LIGHT += [(cx, cy+21, 3.0, 26, .5, 1), (cx, cy-8, 6.5, 30, .5), (cx, cy+8, 6.5, 30, .5)]
-room5(cx, cy, W, D, HH); PT.update(hallIn=(cx, cy-19.6), hall=(cx, cy), hallOut=(cx, cy+18.6), sham=(cx-7.0, cy+3.4))
+room5(cx, cy, W, D, HH); PT.update(call=(0, 107), hallIn=(cx, cy-19.6), hall=(cx, cy), hallOut=(cx, cy+18.6), sham=(cx-7.0, cy+3.4))
 # ---------------- 五人の客の座敷
 cx, cy = ROOM; W, D, HH = 9.6, 9.0, 3.5; g = GG(); g['akatsuchi'] = []
 wl = lambda c, s_: g['akatsuchi'].append(bx(c, s_, 'akatsuchi', sc=2.4))
@@ -97,7 +97,7 @@ g['plank'] += [bx((x, y, HH/2), (.17, .17, HH), 'plank', .01) for x, y in [(-W/2
 XS = (-W/2+2.0, W/2); w_ = (XS[1]-XS[0])/4
 for i in range(4): x = XS[0]+w_*(i+.5); g['glow'].append(bx((x, D/2+.05, 1.28), (w_, .02, 1.62), 'glow')); grid(g, (x, D/2, 1.28), w_-.02, 1.62, 6, 7, .022, 'plank', .04); g['plank'].append(bx((x, D/2, .24), (w_-.02, .05, .48), 'plank')); g['shoji'].append(bx((x, D/2+.03, 2.5), (w_, .02, .66), 'shoji', sc=1.2)); grid(g, (x, D/2, 2.5), w_-.02, .66, 6, 3, .022, 'plank', .04)
 for i in range(4): y = -D/2+D*(i+.5)/4; g['shoji'].append(bx((W/2+.03, y, 1.28), (.02, D/4, 1.62), 'shoji', sc=1.2)); grid(g, (W/2, y, 1.28), D/4-.02, 1.62, 7, 7, .022, 'plank', .04, True); g['plank'].append(bx((W/2, y, .24), (.05, D/4-.02, .48), 'plank'))
-g['plank'] += [bx((0, 0, HH+.10), (W, D, .05), 'plank', sc=1.6)]+[bx((0, -D/2+D*(i+.5)/11, HH+.03), (W, .07, .09), 'plank', al=0) for i in range(11)]+boards(-1.45, 1.45, -D/2+.06, False, 0, 2.05, 0, .30, 'plank')
+g['plank'] += [bx((0, 0, HH+.10), (W+.3, D+.3, .05), 'plank', sc=1.6)]+[bx((0, -D/2+D*(i+.5)/11, HH+.03), (W, .07, .09), 'plank', al=0) for i in range(11)]+boards(-1.45, 1.45, -D/2+.06, False, 0, 2.05, 0, .30, 'plank')
 g['plank'] += [bx((q*(W/2+.12), 0, HH/2), (.05, D+.3, HH+.5), 'plank', sc=2) for q in (-1, 1)]+[bx((0, q*(D/2+.12), HH/2), (W+.3, .05, HH+.5), 'plank', sc=2) for q in (-1, 1)]
 bl('Zashiki', g); put('Zashiki', cx, cy, 0); ground('LandRoom', cx-W/2, cx+W/2, cy-D/2, cy+D/2, 'tatami5', 1.0, 1.96, lambda x, y: 0); room5(cx, cy, W, D, HH)
 g = GG(); g['kurot'] = [bx((0, 0, .36), (2.5, 1.15, .07), 'kurot', .012, sc=1.6)]+[bx((a*1.12, b*.46, .17), (.13, .13, .34), 'kurot', .012) for a in (-1, 1) for b in (-1, 1)]+[bx((0, b*.5, .29), (2.2, .05, .08), 'kurot') for b in (-1, 1)]; bl('Taku', g); put('Taku', cx, cy-.3, 0); solid((cx, cy-.3, 0, 0), (0, 0, .4), (2.6, 1.3, .8))
@@ -109,7 +109,7 @@ for i, (x, y) in enumerate(SEAT):
     put('Zabuton', cx+x, cy+y-.3, 0, (90, 35, 5, -30, -80)[i]); PT[f'seat{i+1}'] = (cx+x, cy+y-.3)
     if i != 2: put('Yunomi', cx+CUPS[i][0], cy+CUPS[i][1]-.3, .40)
 for k, i in enumerate((0, 1, 3, 4)):      # 影は、ひとつずつ部品にして動かせるように
-    x = XS[0]+(XS[1]-XS[0])*(i+.5)/5; u = k*.25; part(f'Kage{k+1}', 'kage', [quad([(-.76, 0, 0), (.76, 0, 0), (.76, 0, 1.62), (-.76, 0, 1.62)], [(u+.004, .004), (u+.246, .004), (u+.246, .996), (u+.004, .996)], 'kage')]); put(f'Kage{k+1}', cx+x, cy+D/2+.035, .47); PT[f'kage{k+1}'] = (cx+x, cy+D/2)
+    x = XS[0]+(XS[1]-XS[0])*(i+.5)/5; u = k*.25; part(f'Kage{k+1}', 'kage', [quad([(-.76, 0, 0), (.76, 0, 0), (.76, 0, 1.62), (-.76, 0, 1.62)], [(u+.004, .004), (u+.246, .004), (u+.246, .996), (u+.004, .996)], 'kage')]); put(f'Kage{k+1}', cx+x, cy+D/2+.022, .47); PT[f'kage{k+1}'] = (cx+x, cy+D/2)
 PT.update(roomIn=(cx, cy-3.6), room=(cx, cy-1.9), kettle=(cx-2.9, cy+.4), roomOut=(cx, cy-3.9))
 # ---------------- 鏡の間
 cx, cy = MIRR; W, D, HH = 9.4, 28.0, 4.3; g = GG(); n = 8; B = D/n

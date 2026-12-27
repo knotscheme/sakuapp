@@ -270,7 +270,16 @@ function Puppet.wield(self: any, id: string)
 	end
 end
 -- 骨の関節の、いまの位置（世界）
-function Puppet.at(self: any, n: string): CFrame return self.root * self.X[self.index[n]] end
+local ELSE = { Head = { "Eye", "Face", "Crown" }, Chest = { "Body" }, Spine = { "Body" }, HandL = { "WheelL" }, HandR = { "WheelR" }, FootL = { "WheelL" }, FootR = { "WheelR" } } -- 人の形でない物は、近い骨で代わりにする
+function Puppet.at(self: any, n: string): CFrame
+	local i = self.index[n]
+	if not i then
+		for _, k in ELSE[n] or {} do i = i or self.index[k] end
+		i = i or self.index.Hips
+		self.index[n] = i
+	end
+	return self.root * self.X[i]
+end
 function Puppet.done(self: any): boolean return not self.clip.loop and self.time >= self.clip.len end
 function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; if self.kami then self.kami:destroy() end; self.model:Destroy() end
 return Puppet
