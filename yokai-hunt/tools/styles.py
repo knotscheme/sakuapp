@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -132,4 +132,7 @@ def styles(B, g0):
     # 氷華：三味線を抱くように柄を胸へ引き、刃を肩越しに天へ立てる。座敷の舞のように、払い、返し、袖を回して、最後は跳んで両手で落とす
     g = guard('hyoka', stance(B, g0, (-34, -104, 30), (-.46, -.16, .87), 0, 8, 1.06, -3, 0, -16), 4.4, 1.5, 1.)
     chain('hyoka', g, [(cast(True, .16, .60, SIDE2, -24, 0, 3, 1.12, 8, 28, (-4, 8)), .16), (cast(False, .16, .60, KESA, 24, 0, 3, 1.12, 8, 28, (-6, 10)), .15), (cast(True, .26, .94, [(t*1.35, g_, d) for t, g_, d in RAKE], -18, 0, 4, 1.16, 22, 42, (8, -6), turn=(.02, .54)), .16), (cast(False, .44, 1.28, FALL, 8, 1, 12, 1.30, 28, 60, (-22, 36), kind=1, by=UP), .22)], 1.2)
+    # 結灯：灯籠を掲げるように、両手で刃を胸の前に立てる。灯りをこぼさない、静かな太刀。最後は、灯を空へ送るように掬い上げる
+    g = guard('yuibi', stance(B, g0, (-14, -116, -8), (-.05, -.24, .97), 1, 6, 1.04, -2, 0, -4), 4.6, 1.4, .9)
+    chain('yuibi', g, [(cast(False, .17, .62, KESA, 20, 1, 4, 1.18, 12, 34, (-6, 12)), .16), (cast(False, .15, .60, RAKE2, -18, 0, 3, 1.12, 12, 28, (8, -4)), .15), (cast(False, .28, .98, [(t*1.4, g_, d) for t, g_, d in SIDE], 16, 0, 4, 1.18, 24, 44, (2, 8), turn=(.02, .56)), .16), (cast(False, .40, 1.20, LIFT, -20, 1, 9, 1.28, 44, 48, (24, -14)), .2)], 1.25)
     return C

@@ -133,7 +133,7 @@ function drawForge()
 		local has = tab == "sword" and gear[id] ~= nil or tab == "charm" and owns(id)
 		q.a:set(def.name); q.a:color(i == pick and GOLD or has and PAPER or DIM)
 		local worn = me:GetAttribute(tab == "sword" and "Blade" or "Charm") == id
-		local cost = has and (tab == "sword" and gear[id] < Forge.top and Forge.up(id, gear[id])) or not has and not def.outfit and def.cost
+		local cost = has and (tab == "sword" and gear[id] < Forge.top and Forge.up(id, gear[id])) or not has and not def.outfit and not def.gift and def.cost
 		local can = cost and Forge.enough(mat, cost)
 		q.b:set(worn and "装備中" or has and (tab == "sword" and gear[id] > 0 and "+" .. gear[id] or "") or can and (tab == "sword" and "打てる" or "作れる") or "")
 		q.b:color(worn and PAPER or GOLD)
@@ -167,7 +167,7 @@ function drawForge()
 		stats[1](def.atk + 5 * L + next_, now.atk + 5 * w.lv, 60, 155)
 		stats[2](def.post, now.post, 60, 155); stats[3](def.gain, now.gain, 60, 155); stats[4](def.speed, now.speed, 60, 155)
 	end
-	local cost = isS and (lv == nil and not def.outfit and def.cost or lv and lv < Forge.top and Forge.up(id, lv)) or not isS and not has and def.cost or nil
+	local cost = isS and (lv == nil and not def.outfit and not def.gift and def.cost or lv and lv < Forge.top and Forge.up(id, lv)) or not isS and not has and def.cost or nil
 	local n = 0
 	for _, k in Forge.itemOrder do
 		local want = cost and cost[k]

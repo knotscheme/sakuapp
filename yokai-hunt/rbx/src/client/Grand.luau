@@ -7,7 +7,7 @@ local M = require(Shared.Config).M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Stage = require(RS:WaitForChild("Shared"):WaitForChild("Stage")) :: any
 local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
-local Glitch = part("Glitch")
+local Glitch, Toro = part("Glitch"), part("Toro")
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -44,6 +44,7 @@ function Grand.start(q: any)
 	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
 	Fx.sound("musou", nil, 0.9, 1.12)
 	if q.blade == "hatsuhi" then to(0.3, -0.45, 0.24, -0.20, Color3.fromRGB(176, 190, 232), 0.1); q.big = Hinode.new() return end -- 夜明け前の闇。そこへ陽が昇る
+	if q.blade == "yuibi" then to(0.3, -0.15, 0.26, -0.16, Color3.fromRGB(168, 184, 232), 0.3); q.big = Toro.new(q.mid) return end -- 夜が深くなり、灯籠が昇りはじめる
 	if q.blade == "hyoka" then -- 音の無い雪が降り、斬るたびに椿が咲いていく
 		q.hana = {}
 		to(0.3, -0.35, 0.22, -0.10, Color3.fromRGB(196, 214, 246), 0.2)
@@ -80,7 +81,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		if q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
+		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -193,6 +194,16 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.6, 0), 2, 32 - i * 6, 0.7, 1.1 - i * 0.2, Glitch.vivid[i + 1]) end
 		for i = 1, 6 do task.delay(i * 0.05, function() if not q.off then Glitch.word(q.mid + side * math.random(-12, 12) + Vector3.new(0, math.random(-2, 10), 0), 2.6, 0.8) end end) end
 		Glitch.grid(low, 22, 0.8); Fx.sound("glitch", nil, 1, 0.5); Fx.sound("glitch", nil, 0.7, 0.9)
+	end,
+	yuibi = function(q, low, f) -- 降りそそいだ灯りが柱になって立ち、輪が広がり、小さな灯りが帰っていく
+		local side = f:Cross(Vector3.yAxis)
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.8, 0), 2, 32 - i * 7, 0.9, 1.3 - i * 0.3, i == 1 and q.y.hot or q.y.core) end
+		Fx.geyser(low, 1.7, q.y.core, q.y.hot)
+		around(6, 6, function(d, i) task.delay(0.04 + i * 0.05, function() if not q.off then Fx.geyser(low + d, 1.0, q.y.hot, q.y.deep); Fx.motes("ember", low + d, Vector3.yAxis, 1.4) end end) end)
+		around(10, 13, function(d, i) task.delay(0.16 + i * 0.03, function() if not q.off then Fx.geyser(low + d, 0.6, GOLD, q.y.hot) end end) end)
+		for i = -3, 3 do Fx.streak(low + side * i * 2.4, low + side * i * 3.4 + Vector3.new(0, 30 - math.abs(i) * 4, 0), 1.8 - math.abs(i) * 0.3, i % 2 == 0 and q.y.core or q.y.hot, 0.6) end
+		Fx.sound("bell", nil, 0.7, 1.15); Fx.sound("hi_tobu", nil, 1, 0.6)
+		Toro.home(low, function() return q.off == true end)
 	end,
 	hatsuhi = function(q, low, f) -- 地平に一筋の光が走り、陽の光が八方へ射す
 		local side = f:Cross(Vector3.yAxis)

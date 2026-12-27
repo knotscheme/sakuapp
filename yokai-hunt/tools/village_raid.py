@@ -101,7 +101,7 @@ def raid_kits():
     kit('Ishi', stone=pv)
     gx, gy = 74, 90
     def gz(x, y):
-        d = min(math.hypot(x-PLZ[0], y-PLZ[1])-PR, max(abs(y-PLZ[1])-LANE, 12-x, x-30) if x > 12 else 9); d = max(d, 0); k = 1-max(0, 1-d/3.5)**2*(3-2*max(0, 1-d/3.5)); hi = max(0, min(1, (abs(x)-14)/10)); w_ = .012*math.sin(x*1.7)*math.sin(y*2*math.pi/50*9)
+        d = min(math.hypot(x-PLZ[0], y-PLZ[1])-PR, max(abs(y-PLZ[1])-LANE, 12-x, x-30) if x > 12 else 9, math.hypot(x-DEV[0], y-DEV[1])-DR-1.4 if x < -9 else 9, max(abs(y-DEV[1])-2.0, x+9) if -15 < x < -9 else 9, max(abs(y-DEV[1])-3.4, abs(x+19.8)-3.0) if x < -15 else 9); d = max(d, 0); k = 1-max(0, 1-d/3.5)**2*(3-2*max(0, 1-d/3.5)); hi = max(0, min(1, (abs(x)-14)/10)); w_ = .012*math.sin(x*1.7)*math.sin(y*2*math.pi/50*9)
         return w_+(.75+.4*math.sin(y*2*math.pi/50*2+x*.4)+.25*math.sin(y*2*math.pi/50*5-x*.7))*hi*k+max(0, (x-30)/12)*2.2*(1-abs(y)/50)*k
     v = [(-32+74*i/gx, -50+100*j/gy) for j in range(gy+1) for i in range(gx+1)]; o = mesh('g', [(x, y, gz(x, y)) for x, y in v], [(j*(gx+1)+i, j*(gx+1)+i+1, (j+1)*(gx+1)+i+1, (j+1)*(gx+1)+i) for j in range(gy) for i in range(gx)], mat=M('ground')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, n: (c.x/2.7778, c.y/2.7778)); kit('SatoG', ground=[o])
 def raid_place():

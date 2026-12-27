@@ -489,8 +489,9 @@ end
 local prick: (Player, { Vector3 }, number) -> ()
 local bud = 0
 local function camellia(p: Player, h: any, name: string, pos: Vector3)
-	local s, a = (C.slash :: any)[name], C.arts.tsubaki
-	if not s or Forge.of(p).blade ~= "hyoka" then return end
+	local blade = Forge.of(p).blade
+	local s, a = (C.slash :: any)[name], blade == "yuibi" and C.arts.tomoru or C.arts.tsubaki
+	if not s or blade ~= "hyoka" and blade ~= "yuibi" then return end
 	h.hana = h.hana or {}
 	local on = clock() < h.musou
 	if name == "heavy" or on and s.last then
@@ -498,6 +499,12 @@ local function camellia(p: Player, h: any, name: string, pos: Vector3)
 		if #l == 0 then return end
 		h.hana = {}
 		for i, q in l do ids[i], at[i] = q.id, q.pos end
+		if blade == "yuibi" then -- 灯籠は、斬った相手へ飛び、灯りの数だけ体力が戻る
+			for i in at do at[i] = pos end
+			Fx:FireAllClients("scatter", p, ids, true, pos)
+			task.delay(0.24, function() if hunters[p] == h then prick(p, at, a[4]); if not h.down then h.hp = math.min(topOf(p), h.hp + a[6] * #at); show(p, h) end end end)
+			return
+		end
 		Fx:FireAllClients("scatter", p, ids, true)
 		task.delay(0.12, function() if hunters[p] == h then prick(p, at, a[4]) end end)
 		return
@@ -512,6 +519,7 @@ local function camellia(p: Player, h: any, name: string, pos: Vector3)
 			local j = hunters[p] == h and table.find(h.hana, q)
 			if not j then return end
 			table.remove(h.hana, j)
+			if blade == "yuibi" then return end -- 灯籠は、静かに消える
 			Fx:FireAllClients("scatter", p, { q.id }, false)
 			prick(p, { q.pos }, a[3])
 		end)

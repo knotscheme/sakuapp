@@ -71,6 +71,7 @@ local function show(p: Player)
 	local w = {}
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
+	p:SetAttribute("Gift", d.code.gift_yuibi == true)
 	local r = {}
 	for _, k in Letters.order do if d.read[k] then table.insert(r, k) end end
 	p:SetAttribute("Read", table.concat(r, ","))
@@ -166,6 +167,7 @@ function Save.forge(p: Player, what: string, id: string): (string?, number?)
 	local lv = 0
 	if what == "sword" and may(p, id) then
 		local now = d.gear[id] or (id == "mumei" or Forge.swords[id].outfit) and 0 or nil
+		if now == nil and Forge.swords[id].gift then return nil end -- もらう刀は、打てない
 		if now == nil then cost = Forge.swords[id].cost else lv = now + 1; if lv > Forge.top then return nil end; cost = Forge.up(id, now) end
 		n.gear = { [id] = lv }
 		if now == nil then n.use = { blade = id } end -- 打ったばかりの刀は、そのまま腰へ
@@ -196,6 +198,14 @@ function Save.equip(p: Player, slot: string, id: string)
 		add(p, { mat = n, code = { ["raid_" .. id] = true } })
 		task.spawn(Save.flush, p)
 	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
+end
+-- 開発者から渡る刀。一人に一本。返す物：渡せたか
+function Save.gift(p: Player, id: string): boolean
+	local b, s = books[p], Forge.swords[id]
+	if not b or not b.ok or not s or not s.gift or b.d.code["gift_" .. id] or b.d.gear[id] and not b.admin then return false end
+	add(p, { gear = { [id] = 0 }, code = { ["gift_" .. id] = true }, use = { blade = id } })
+	task.spawn(Save.flush, p)
+	return true
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

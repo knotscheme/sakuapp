@@ -93,6 +93,13 @@ St.hyoka = {
 	swing = { "swing_hyoka", 0.85, 1.0 }, cut = { 0.95, 1.08 },
 	ougi = { turn = 2.4, near = 2.4, clips = { { "hyoka_1", 0.31 }, { "hyoka_2", 0.33 }, { "hyoka_3", 0.47 } }, speed = 2.5, last = { "hyoka_4", 0.57, 0.85, 2.6 } },
 }
+-- 細い弧に、糸でつないだ灯りが並ぶ。斬った所に、小さな灯籠がともる
+St.yuibi = {
+	guard = "yuibi_guard", color = rgb(255, 226, 178), ink = rgb(14, 18, 34), core = rgb(255, 244, 220), hot = rgb(255, 168, 72), deep = rgb(132, 52, 12), life = 0.30, motes = "ember", tex = "fx_sl_yuibi",
+	arc = { yuibi_1 = { 55, 6.4, 2.4, true, 0.28 }, yuibi_2 = { -46, 6.2, 2.4, true, 0.24 }, yuibi_3 = { 14, 7.2, 2.6, true, 0.44 }, yuibi_4 = { -82, 8.4, 3.4, false, 0.45 } }, heavy = { 14, 9.2, 3.0, false, 0.99 },
+	swing = { "swing_yuibi", 0.85, 1.0 }, cut = { 0.95, 1.02 },
+	ougi = { rise = 1.2, turn = 2.3, near = 2.4, clips = { { "yuibi_1", 0.34 }, { "yuibi_2", 0.32 }, { "yuibi_3", 0.49 } }, speed = 2.4, last = { "yuibi_4", 0.52, 0.88, 2.6 } },
+}
 -- 長い白髪が、墨の筆のように弧を払う。熱がこもるほど、朱から金へ
 St.hatsuhi = {
 	guard = "hatsuhi_guard", color = rgb(255, 238, 222), ink = rgb(26, 8, 8), core = rgb(255, 250, 236), hot = rgb(255, 104, 48), deep = rgb(150, 24, 12), life = 0.28, motes = "ember", tex = "fx_sl_hatsuhi",
@@ -108,6 +115,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

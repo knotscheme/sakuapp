@@ -7,7 +7,8 @@ local M = C.M
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
-	local folk: { [Player]: { ready: boolean, at: number, forged: number? } } = {}
+	local GROUP = C.group
+	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number? } } = {}
 	local function spot(): CFrame
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
@@ -84,6 +85,23 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.npc.rokurota[1], V.npc.rokurota[2], 0)).Magnitude > 8 * M then return end
 			local got, lv = Save.forge(p, what, id)
 			Fx:FireClient(p, "forged", got, lv)
+			return
+		end
+		if name == "gift" then -- 開発者：コミュニティに入っている人へ、結灯を一本
+			local now = os.clock()
+			if now - (f.gift or -9) < 2 then return end
+			f.gift = now
+			local r = rootOf(p)
+			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.npc.kaihatsu[1], V.npc.kaihatsu[2], 0)).Magnitude > 8 * M then return end
+			local ok, mine = pcall(function() return p:IsInGroup(GROUP) end)
+			if ok and not mine then -- 入ったばかりの人は、聞き直さないと分からない
+				local ok2, l = pcall(function() return game:GetService("GroupService"):GetGroupsAsync(p.UserId) end)
+				if ok2 then for _, g in l do if g.Id == GROUP then mine = true end end end
+			end
+			if not p.Parent then return end
+			if not ok then Fx:FireClient(p, "gift", "fail") return end
+			if not mine then Fx:FireClient(p, "gift", "need") return end
+			if Save.gift(p, "yuibi") then Fx:FireClient(p, "forged", "yuibi", 0) end
 			return
 		end
 		if name == "tell" and (what == "sayo_told" or what == "sayo_kept") then -- 六郎太に、告げたか、黙っていたか

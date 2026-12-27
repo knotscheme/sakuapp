@@ -27,6 +27,7 @@ B.blade = {
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
 	hyoka = { "crit", "gain", "guard" },
 	pc = { "gain", "speed", "crit" },
+	yuibi = { "heal", "guard" },
 	hatsuhi = { "atk", "crit", "heal" },
 } :: { [string]: { string } }
 function B.pic(id: string): (number, number) local i = B.of[id].icon - 1; return i % 5 * 192, i // 5 * 192 end

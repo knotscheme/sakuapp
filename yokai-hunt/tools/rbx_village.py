@@ -193,7 +193,7 @@ kit('Mato', thatch=[(lambda o: (setattr(o, 'location', (0, .16, 1.25)), setattr(
     mono=rr(.33, .44, 'kami', .02)+rr(.22, .33, 'sumi', .02)+rr(.11, .22, 'kami', .02)+rr(0, .11, 'sumi', .02)+[o for x, z, a in ((.05, 1.31, .05), (-.12, 1.20, -.04), (.21, 1.42, .10)) for o in ware(rod_((x, .02, z), (x+a, -.62, z+.06), .006, .006, 5), 'kago')+ware([box((x+a*.93, -.56, z+.056), (.004, .14, .05), 'plank', 0), box((x+a*.93, -.56, z+.056), (.05, .14, .004), 'plank', 0)], 'kome')])
 # 六郎太の槌（手に持たせる。握りが原点、頭は前=-y…画面側で合わせる）
 kit('Hammer', plank=[P_((0, 0, .12), (.03, .035, .46), .004)], iron=[box((0, 0, .36), (.075, .20, .085), 'iron', .008, sc=.4)])
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'village_raid.py')).read()); raid_kits()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'village_dev.py')).read()); exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'village_raid.py')).read()); raid_kits(); dev_kits()
 new = [K[k] for k in K if k not in base]; print([(o.name, len(o.data.polygons)) for o in new]); assert tris(new) and max(tris([o]) for o in new) < 19900
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in new]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/village.glb', use_selection=True, export_image_format='NONE', export_animations=False)
 BV = {o.name: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for o in new}
@@ -227,10 +227,10 @@ while y < 33:      # 通りの真ん中に、すり減った敷石
     x = -.8
     while x < .7: i = random.randrange(3); w = (.62, .85, .74)[i]; random.random() > (.10 if y > 24 else .24) and put(f'Slab{i}', x+w/2, y+random.uniform(-.06, .06), -.05+random.uniform(-.02, .015), random.gauss(0, 5), random.gauss(0, 1)); x += w+.05
     y += .8
-for x, y, w in ((-5.2, -11.4, 10), (5.0, 10.6, 0), (-5.6, 16.0, 80), (11.4, -21.4, 30)): put('Oke', x, y, 0, w); solid(x+.3, y+.2, 0, 1.2, 1.1, .8)
+for x, y, w in ((-5.5, -13.6, 10), (5.0, 10.6, 0), (-5.6, 16.0, 80), (11.4, -21.4, 30)): put('Oke', x, y, 0, w); solid(x+.3, y+.2, 0, 1.2, 1.1, .8)
 for x, y, w in ((6.0, 20.4, 20),): put('Tawara', x, y, 0, w); solid(x, y, w, 1., 1.6, 1.2)
 for x, y, w in ((-5.3, -20.2, 85), (5.2, 3.0, 88)): put('Logs', x, y, 0, w, 0, .95); solid(x, y, w, 1.6, 1.5, 1.)
-for x, y, w in ((-6.4, -11.2, 90), (6.5, 2.6, 90), (-6.5, 7.9, 90), (6.6, 19.4, 90), (-6.4, 24.5, 90), (6.5, 24.0, 90), (-5.2, 27.4, 60), (5.2, 27.4, -60)): put('Saku', x, y, 0, w); solid(x, y, w, 3.2, .3, 1.3)
+for x, y, w in ((6.5, 2.6, 90), (-6.5, 7.9, 90), (6.6, 19.4, 90), (-6.4, 24.5, 90), (6.5, 24.0, 90), (-5.2, 27.4, 60), (5.2, 27.4, -60)): put('Saku', x, y, 0, w); solid(x, y, w, 3.2, .3, 1.3)
 # ---- 露店・篝火・のぼり。GROW は、章を終えるごとに増える物（番号は、終えた章の数）
 FIRES, STEAM, GROW = [], [], {1: [], 2: [], 3: []}
 class grow:      # この中で put / solid / lamp した物は、その章まで出ない
@@ -247,7 +247,7 @@ shop('Yao', 5.35, -6.75, -90); shop('Mushi', -5.35, -.4, 90); STEAM += [(*[round
 put('Fude', 4.95, -16.4, 0, -90); solid(4.95, -16.4, -90, 2.4, 1.2, .8); LIT.append((4.7, -15.5, .75, 10, 1.3))
 put('Mato', -5.7, -13.0, 0, 58); solid(-5.7, -13.0, 58, 1.0, .5, 1.6)
 for x, y in ((-4.5, -21.9), (6.0, -21.2), (-4.5, 10.3), (4.7, 18.3), (-3.9, 25.2)): kagari(x, y)
-for n, x, y, w in (('A', -4.75, -9.2, 0), ('B', -4.8, 2.0, 0), ('A', 4.8, 9.0, 180)): put('Nobori'+n, x, y, 0, w)
+for n, x, y, w in (('A', -4.75, -9.5, 0), ('B', -4.8, 2.0, 0), ('A', 4.8, 9.0, 180)): put('Nobori'+n, x, y, 0, w)
 eaves('Minka', -9.0, 3.4, 88, 'Hoshi', -.9); eaves('Minka', 9.2, 14.8, -90, 'Daikon', .9); eaves('Minka', -9.4, 20.0, 84, 'Hoshi', .8); eaves('Minka', 9.0, -16.6, -86, 'Daikon', 1.0)
 put('Monohoshi', 6.9, 10.8, 0, 84); solid(6.9, 10.8, 84, 3.4, .5, 2); put('Kuruma', -5.6, 22.2, 0, 4); solid(-5.6, 22.2, 4, 1.4, 2.6, 1.4)
 for x, y, w in ((6.3, 4.9, 0), (-6.1, 13.4, 60), (-6.2, -17.4, 20), (6.4, 16.4, 200)): put('Hachi', x, y, 0, w)
@@ -255,11 +255,12 @@ with grow(1): shop('Omocha', 5.35, 13.4, -90); put('NoboriB', -4.8, 14.6, 0, 0);
 shop('Tanmono', -5.35, 18.6, 90)      # 着せ替えの店。はじめから開いている
 with grow(2): kagari(3.9, 25.2)
 with grow(3): put('NoboriA', 4.8, -4.6, 0, 180); put('NoboriB', 4.8, 17.0, 0, 180); put('Hachi', 6.3, -14.0, 0, 90); put('Hachi', -3.0, 26.6, 0, 10); put('NoboriA', -4.8, 20.4, 0, 0); [lamp(x, 24.3, 3.0, 0, 1, .74) for x in (-1.2, -.6, 0, .6, 1.2)]
-RAID = raid_place()
-WALK = dict(clear=[(*PLZ, PR), (-6.6, -6.5, 3.4), (5.2, -1.5, 1.8), (0, 30, 4.6), (-3.4, 7.6, 2.6), (3.4, -19.4, 2.2)], corr=[(0, -23.6, 0, 28, 4.6), (4, PLZ[1], 13, PLZ[1], LANE-.25), (PLZ[0]+6, PLZ[1], PLZ[0]+8.6, PLZ[1], 1.9)])
+RAID = raid_place(); dev_place()
+WALK = dict(clear=[(*PLZ, PR), (*DEV, DR), (-6.6, -6.5, 3.4), (5.2, -1.5, 1.8), (0, 30, 4.6), (-3.4, 7.6, 2.6), (3.4, -19.4, 2.2)], corr=[(DEV[0], DEV[1], -3, DEV[1], DLANE), (0, -23.6, 0, 28, 4.6), (4, PLZ[1], 13, PLZ[1], LANE-.25), (PLZ[0]+6, PLZ[1], PLZ[0]+8.6, PLZ[1], 1.9)])
 pts = []; n_ = 0
 while len(pts) < 250 and n_ < 30000:
     n_ += 1; x, y = random.uniform(-25, 25), random.uniform(-46, 44)
+    if math.hypot(x-DEV[0], y-DEV[1]) < 5.2 or x < -10 and abs(y-DEV[1]) < 2.6: continue
     if x > 11 and (math.hypot(x-PLZ[0], y-PLZ[1]) < 10.2 or abs(y-PLZ[1]) < 3.4): continue
     if -24 < y < 24.5 and abs(x) < 12.4 or y <= -24 and (abs(x) < 2.8 or abs(y+25) < 1.4 and abs(x) < 11) or y >= 24.5 and math.hypot(x, y-30) < 6.2 or any(math.hypot(x-a, y-b) < 4.6 for n, a, b, *_ in L3 if n in ('Minka', 'Machi', 'Forge')) or any((x-p)**2+(y-q)**2 < 1.1 for p, q in pts): continue
     pts.append((x, y)); put(f'Bamboo{random.randrange(3)}', x, y, -.05, random.uniform(0, 360), random.gauss(0, 2.8), random.uniform(.8, 1.2))
@@ -279,7 +280,7 @@ for y, x0 in ((-13.4, 5.3), (-4.6, 4.7), (4.6, 4.9), (13.4, 5.3), (21.6, 4.9)):
     ROPES.append(r); LIT.append((0, y, 2.5, 26, 1.7))
 ROPES += RROPE
 NPC = dict(tomori=(-2.2, -20.6, 0, -16), rokurota=(*[round(v, 2) for v in loc(*SMITH, .28, .66)], *[round(v, 2) for v in SMITH[:2]]), hatsu=(5.0, -.4, 0, .2), ibuki=(-3.6, -17.4, 0, -15.5), tsuzuri=(4.5, -14.75, 0, -16.6),
-           chiyo=(3.7, -4.95, 0, -5.4), kotaro=(3.5, 12.4, 5.3, 13.4), gensai=(1.9, 22.4, 0, 19), zenimaru=(3.9, 4.5, 0, 3.6), sumi=(2.8, -22.2, 0, -19), shiro=(-4.7, 3.1, 0, 2.6), itono=(-3.5, 17.6, 0, 16.8), tanmonoya=(-4.05, 20.05, 0, 18.9))
+           chiyo=(3.7, -4.95, 0, -5.4), kotaro=(3.5, 12.4, 5.3, 13.4), gensai=(1.9, 22.4, 0, 19), zenimaru=(3.9, 4.5, 0, 3.6), sumi=(2.8, -22.2, 0, -19), shiro=(-4.7, 3.1, 0, 2.6), itono=(-3.5, 17.6, 0, 16.8), tanmonoya=(-4.05, 20.05, 0, 18.9), kaihatsu=(-15.7, -10.2, -11, -11.1))
 q = lambda l: '{ '+', '.join('{ '+', '.join(map(str, r))+' }' for r in l)+' }'
 open(f'{ROOT}/rbx/src/shared/Village.luau', 'w').write('-- tools/rbx_village.py が作る。部品, x, y(奥), z(高さ), 向き, 傾き, 大きさ（m・度）\nreturn { spawn = { 0, 3 }, gate = { 0, -23 }, board = { 3.5, -18.8 }, lamps = 31, forge = { %.2f, %.2f }, anvil = { %.2f, %.2f },\nclear = %s,\ncorr = %s,\n-- x, y, 向き, 幅, 奥行き, 高さ\nsolid = %s,\n-- x, y, z, 届く距離(stud), 明るさ\nlights = %s,\n-- 提灯の綱\nropes = { %s },\n-- 立つ所, 見ている所\nnpc = { %s },\nset = { %s },\nmesh = {\n' % (*FIRE, *SMITH[:2], q(WALK['clear']), q(WALK['corr']), q(SOL), q(LIT), ', '.join(q(r) for r in ROPES), ', '.join('%s = { %s }' % (k, ', '.join(map(str, v))) for k, v in NPC.items()), ', '.join('%s = { %s }' % (k, ', '.join(f'"{p}"' for p in v)) for k, v in G.items()))+''.join('%s = { %s },\n' % (o.name.split('__')[0], ', '.join([repr(o.name.split('__')[1]).replace(chr(39), chr(34))]+['%.4f' % z for z in (*BV[o.name][0], *BV[o.name][1])])) for o in new)+'}, list = {\n'+'\n'.join('{ "%s", %s },' % (l[0], ', '.join(map(str, l[1:]))) for l in L3)+'\n},\n-- 篝火の火、湯気、章を終えるごとに増える物\nfires = %s,\nsteam = %s,\ngrow = {\n%s\n},\n-- 祭り場：催しの間だけの飾りと、調べる所。slot は、次の催しで物を置ける空き\nraid = { x = %s, y = %s, gate = { %s, %s }, show = { %s, %s, 0.70 }, rack = { %s, %s, 1.05 }, shop = { %s, %s }, ema = { %s, %s, 138 }, slot = { %s }, list = { %s }, lights = %s } }\n' % (q(FIRES), q(STEAM), '\n'.join('{ list = { %s }, solid = %s, lights = %s },' % (', '.join('{ "%s", %s }' % (l[0], ', '.join(map(str, l[1:]))) for g in GROW[k] for l in g[0]), q([v for g in GROW[k] for v in g[1]]), q([v for g in GROW[k] for v in g[2]])) for k in sorted(GROW)), *PLZ, PLZ[0]+7.6, PLZ[1], round(PLZ[0]-.4, 2), PLZ[1]+7.4, round(PLZ[0]+.75, 2), round(PLZ[1]+7.05, 2), PLZ[0]-1.2, PLZ[1]-5.9, PLZ[0]-6.2, PLZ[1]-5.4, ', '.join('{ %s, %s }' % (round(PLZ[0]+4.4*math.cos(math.radians(a)), 2), round(PLZ[1]+4.4*math.sin(math.radians(a)), 2)) for a in (45, 135, 225, 315)), ', '.join('{ "%s", %s }' % (l[0], ', '.join(map(str, l[1:]))) for l in RAID[0]), q(RAID[2]))); print('置いた数', len(L3), '部品', sum(len(G.get(l[0], (1,))) for l in L3), '竹', len(pts), '灯り', len(LIT))
 if DRAW:
@@ -292,9 +293,10 @@ if DRAW:
     v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24)).get(v, ((0, 0, 2), (0, 9, 2), 24))
     if os.environ.get('CAM'): c, t, lens = json.loads(os.environ['CAM'])
     for n, (x, y, a, b_) in NPC.items():
+        if not os.path.exists(f'{ROOT}/art/mesh/{n}.glb'): continue
         a0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb')
         for o in set(bpy.data.objects)-a0:
-            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74, chiyo=1.57, kotaro=1.16, gensai=1.64, zenimaru=1.55, sumi=1.66, shiro=.69, itono=1.56, tanmonoya=1.58)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
+            if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74, chiyo=1.57, kotaro=1.16, gensai=1.64, zenimaru=1.55, sumi=1.66, shiro=.69, itono=1.56, tanmonoya=1.58, kaihatsu=1.78)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
             if o.type == 'EMPTY' or o.name.startswith('Icosphere'): o.hide_render = True
     for x, y, z, r_, br in LIT:
         if math.hypot(x-c[0], y-c[1]) < 34: l = bpy.data.lights.new('p', 'POINT'); l.energy = br*r_*3.2; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (x, y, z); bpy.context.collection.objects.link(o)

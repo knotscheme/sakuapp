@@ -252,16 +252,19 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		[4] = { { "女主人「糸乃ちゃんが来てくれて、店先が明るくなった」", "女主人「あの子の針は、いい針だ」" }, { "女主人「古い布に、里の提灯の柄があってね」", "女主人「数えたら、三十一。……家は、三十軒しかないのにね」" } },
 		[5] = { { "女主人「赤い着物は、雪に映えるからね。花街の人は、よく着たものさ」", "女主人「椿の柄は、うちでは出さないよ。……待つ人の柄だから」" }, { "女主人「あんたの寸法、前にも測った気がするよ」", "女主人「二人分、並べてね。……気のせいかね」" } },
 	}
-	local NAME = { tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	local Dev = (require(script.Parent:WaitForChild("Dev")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet, Act = Act })
+	local NAME = { kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	local function live(n: string)
 		local q = (V.npc :: any)[n]
 		local a, b = at(q[1], q[2], 0), at(q[3], q[4], 0)
 		local home = Rules.yawTo(b.X - a.X, b.Z - a.Z)
-		local p = Puppet.new(n)
-		p:play(n == "rokurota" and "work" or "idle")
-		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
+		local dev = n == "kaihatsu"
+		local p = dev and Dev.make() or Puppet.new(n)
+		local rest = n == "rokurota" and "work" or dev and "pc_guard" or "idle"
+		p:play(rest)
+		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = rest, n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
 	for n in V.npc :: any do if n ~= "itono" then live(n) end end
 	local talking: string? = nil
@@ -357,6 +360,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return
 		end
+		if n == "kaihatsu" then
+			talking = n
+			f.p:play("talk", { fade = 0.35 })
+			Dev.talk(f, function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end)
+			return
+		end
 		if n == "tanmonoya" and not f.chat then
 			f.p:play("talk", { fade = 0.3, restart = true })
 			local function rest() f.p:play(f.rest, { fade = 0.4 }) end
@@ -396,6 +405,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end)
 	FxR.OnClientEvent:Connect(function(k: string, s: any, lv: any)
 		if k == "forged" then Gear.forged(s, lv)
+		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
 		elseif k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
 	end)
 
@@ -415,6 +425,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		table.insert(LOOK, { q[1], q[2], NAME[n] .. (n == "shiro" and "をなでる" or "と話す"), function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }); folk[n].look = LOOK[#LOOK]
 	end
 	for n in folk do meet(n) end
+	table.insert(LOOK, Dev.look)
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
 	function Fest.go() -- 祭り場の門：催しの討伐へ

@@ -6,6 +6,7 @@ local M, Rules = require(Shared.Config).M, require(Shared.Rules)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
+local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
 local Spirit = {}
 local TAU = math.pi * 2
 -- at: 打つ動き { 名前, 当たる時刻, 速さ, 前へ出る m, 横へ出る m }。hit: 太刀を出してから当たるまでの秒（サーバーの hand.at と同じ）
@@ -237,6 +238,7 @@ local function stride(s: any, c: any, goal: Vector3)
 end
 -- 太刀を出した。step: 何太刀目（奥義では何度目か）, last: 締めの太刀, clip/speed: 本人の動き
 function Spirit.strike(key: any, step: number, last: boolean, clip: string?, speed: number?)
+	Toro.strike(key, step, last)
 	local a = live[key]
 	if not a or a.off then return end
 	local d = a.def
@@ -333,6 +335,8 @@ end
 function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame, dt: number, mine: boolean, grip: Vector3?)
 	local a = live[key]
 	if a and a.blade ~= blade then drop(a); live[key] = nil; a = nil end
+	Toro.follow(key, on and blade == "yuibi", cf, dt)
+	if blade == "yuibi" then return end
 	if not a then
 		if not on then return end
 		local d = KIND[blade] or KIND.mumei
@@ -671,7 +675,7 @@ function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string
 	end)
 end
 -- 巨きな姿の間、控えの妖怪は溶けている
-function Spirit.hide(key: any, sec: number?) local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
+function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
 function Spirit.list(key: any): any return live[key] and live[key].list end -- 検査用
-function Spirit.drop(key: any) local a = live[key]; if a then drop(a); live[key] = nil end end
+function Spirit.drop(key: any) Toro.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
 return Spirit

@@ -8,6 +8,7 @@ local GOLD = Color3.fromRGB(255, 206, 116)
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
+local Toro = require(script.Parent:WaitForChild("Toro")) :: any
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
@@ -193,13 +194,33 @@ function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
 end
 -- 氷華：斬った所に、氷の椿が咲く。key: 使い手と番号, d: 所
 local hana: { [string]: any } = {}
-function Swing.plant(key: string, d: Vector3)
+function Swing.plant(key: string, d: Vector3, blade: string?)
 	if hana[key] then hana[key].stop() end
+	if blade == "yuibi" then hana[key] = Toro.light(d, 1.5 + math.random() * 0.3, C.arts.tomoru[2]); Fx.sound("hi_tomoru", d, 0.5) return end -- 結灯：灯籠がともる
 	hana[key] = Fx.hana(d, 1.9 + math.random() * 0.6, math.random(0, 360), C.arts.tsubaki[2] + 1.2)
 	Fx.sound("hana_saku", d, 0.55)
 end
 -- 咲いた椿が砕ける。all: 溜め斬りで、まとめて散らす
-function Swing.scatter(keys: { string }, all: boolean, mine: boolean)
+function Swing.scatter(keys: { string }, all: boolean, mine: boolean, to: Vector3?, home: (() -> Vector3)?)
+	if to then -- 結灯：灯籠が、斬った相手へ一度に飛ぶ。少しの灯りは、使い手へ戻る
+		local n, y = 0, Style.yuibi
+		for _, k in keys do
+			local h = hana[k]
+			hana[k] = nil
+			if h and h.on then n += 1; h.fly(to + Vector3.new(math.random(-8, 8), math.random(-8, 10), math.random(-8, 8)) / 10, n * 0.018, n % 2 * 2 - 1) end
+		end
+		if n == 0 then return end
+		Fx.sound("hi_tobu", to, 0.8, 1.2)
+		task.delay(0.24, function()
+			local k = 0.6 + n * 0.09
+			Fx.card(to, "burst", 6 + n * 0.8, math.random(0, 360), y.hot, 0.28, 1.8, 3, true); Fx.card(to, "ring", 4 + n * 0.4, 0, y.core, 0.36, 2.8, 2)
+			Fx.motes("ember", to, Vector3.yAxis, 1 + n * 0.25); Fx.geyser(to - Vector3.new(0, 1.0 * M, 0), k * 0.8, y.hot, y.deep); Fx.impact(to, Vector3.yAxis, k, y.hot)
+			Fx.sound("hi_tobu", to, 1, 0.75); Fx.sound("cut_heavy", to, 0.9, 1.0)
+			if mine then Fx.hit(math.min(1.5, 0.6 + n * 0.1)) end
+			if home then Fx.drain(to, home, math.ceil(n / 2)) end
+		end)
+		return
+	end
 	local y, n, sum = Style.hyoka, 0, Vector3.zero
 	for i, k in keys do
 		local h = hana[k]
