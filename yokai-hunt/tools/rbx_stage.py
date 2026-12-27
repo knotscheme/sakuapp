@@ -182,6 +182,13 @@ if LOOK:
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5)
     if CH == 4 and c[1] > 20: [light('AREA', (x_, c[1]+dy_, 5.2), (x_*.6, c[1]+dy_+2, 0), 420, (.72, .84, .90), 7) for dy_ in (4, 13) for x_ in (-4, 4)]      # 屋内の明るさ（本番の Ambient の代わり）
     if CH == 5 and -100 < c[1] < 50: [light('AREA', (0, c[1]+dy_, 6.0 if c[1] < -30 else 3.0), (0, c[1]+dy_+.1, 0), 700 if c[1] < -30 else 130, (1, .80, .62), 8 if c[1] < -30 else 4) for dy_ in (4, 14, 26)[:3 if c[1] < -30 else 2]]
+    if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
+        o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
+        for o in nw:
+            if o.parent is None: o.parent = e_
+            if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(M('shishihead' if 'Extra' in o.name else 'shishi'))
+        e_.scale = (8,)*3; e_.location = (0, 8, 19.7); print([(o.name, tuple(round(v, 2) for v in o.dimensions)) for o in nw][:8])
+    if CH == 20: light('SUN', (0, 0, 300), (40, -80, 0), 1.1, (.62, .74, 1.), .2); light('SUN', (-60, 300, 60), (0, 0, 20), .5, (1., .66, .40), .1)
     sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
     if SHOTS:
         B_ = float(os.environ.get('BASE', 0)); sys.path.insert(0, f'{ROOT}/tools'); import preview_mob as pm; hold = []
