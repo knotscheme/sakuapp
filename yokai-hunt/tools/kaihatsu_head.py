@@ -49,20 +49,36 @@ def profile():
 def tris(X): F = B.load()[1]; F = F[(X[F][:, :, 2].min(1) > 735) & (np.abs(X[F][:, :, 0]).max(1) < 80)]; return np.r_[F[:, [0, 1, 2]], F[:, [0, 2, 3]]]
 
 
+def fit(X):
+    """頬とあごの幅を、設定画の正面の輪郭にそろえる"""
+    from scipy.ndimage import gaussian_filter1d as g1
+    X = X.copy()
+    v = 428-(X[:, 2]-814)/Q; e = np.interp(v, EDGE[:, 0], EDGE[:, 1]); a = np.abs(X[:, 0]); lo = ss(v, 560, 640); w = (1-lo)*(1-ss(X[:, 1], -50, -42))+lo*(1-ss(X[:, 1], -10, 12)); w *= ss(v, 440, 520)*(1-ss(v, 742, 760)); e = e+1.; q = (X[:, 2] > 742)*(X[:, 1] < -6)*(a < np.where(v > 575, 60, 44)); bi = np.clip(((X[:, 2]-742)/2).astype(int), 0, 60); mx = np.zeros(61); np.maximum.at(mx, bi, a*q); mx = np.interp(X[:, 2], 743+2*np.arange(61), g1(np.maximum(mx, 1), 1.5)); b = np.minimum(e, mx)*.55; t = np.where(a > b, b+(a-b)*(e-b)/np.maximum(mx-b, .5), a); t = np.minimum(t, np.maximum(e, 0)); X[:, 0] += np.sign(X[:, 0])*(t-a)*w; return X
+
+
+def mild(X, it=22, st=7):
+    """頬からあご・こめかみの面をなめらかにする。目・鼻・口・耳は動かさない"""
+    F = B.load()[1]; F = F[(X[F][:, :, 2].min(1) > 725)]; E = np.unique(np.sort(np.concatenate([F[:, [i, (i+1) % 4]] for i in range(4)]), 1), axis=0); n = np.bincount(E.ravel(), minlength=len(X)); a, y, z = np.abs(X[:, 0]), X[:, 1], X[:, 2]
+    low = ss(a, 17, 25)*(1-ss(z, 796, 804))*ss(z, 742, 750); up = ss(a, 31, 36)*ss(z, 796, 804)*(1-ss(z, 862, 875)); w = np.maximum(low, up)*(1-ss(y, -34, -22)*ss(z, 768, 776))*(1-ss(y, -14, 0))*(n > 2); X = X.copy()
+    for _ in range(it):
+        for l in (.6, -.52): q = np.zeros_like(X); np.add.at(q, E[:, 0], X[E[:, 1]]); np.add.at(q, E[:, 1], X[E[:, 0]]); X += ((q/np.maximum(n, 1)[:, None]-X)*(w*(l if _ >= st else abs(l)*.6))[:, None])*(n > 0)[:, None]
+    return X
+
+
 def deep(X):
     from scipy.interpolate import PchipInterpolator as PC; from scipy.ndimage import gaussian_filter1d as g1
     X = X.copy(); T = tris(X); X0 = X.copy(); zs = np.arange(744., 884, 2); b = A([(front(X, T, 13., z)+front(X, T, -13., z))/2 for z in zs]); b = np.interp(zs, zs[np.isfinite(b)], b[np.isfinite(b)]); b = g1(b, 5.)
-    d = X[:, 1]-np.interp(X[:, 2], zs, b); h = PC([-60, 0, 8, 24, 40, 70, 300], [-60, 0, 9.5, 32, 48, 71, 300]); w = ss(X[:, 2], 736, 750)*(1-ss(X[:, 2], 850, 884)); X[:, 1] += (h(np.clip(d, -60, 300))-d)*w      # 幅を広げた分、頬や額の丸みの奥行きも同じ割合で広げる
+    d = X[:, 1]-np.interp(X[:, 2], zs, b); h = PC([-60, 0, 8, 24, 40, 70, 300], [-60, 0, 9.5, 32, 48, 71, 300]); w = ss(X[:, 2], 736, 750)*(1-ss(X[:, 2], 850, 884)); X[:, 1] += (h(np.clip(d, -60, 300))-d)*w*(.25+.75*ss(X[:, 2], 764, 796))      # 幅を広げた分、頬や額の丸みの奥行きも同じ割合で広げる
     G = [(d[0]*Q, float(fz(d[1])), float(fy(d[2]))) for d in DEEP]; PR = [(150, 905), (185, 868), (212, 846), (232, 830), (254, 808), (275, 795), (295, 783), (313, 774)]+[tuple(q) for q in profile() if not 588 < q[0] < 622]      # 唇の合わせ目は、口の中へ抜けるので測らない
     for it in range(4):      # 一度では合いきらないので、当てては寄せる
         M = [(0, float(fz(v)), float(fy(u))-front(X, T, 0., float(fz(v)))) for v, u in PR]; K = [(x, z, y-(front(X, T, x, z)+front(X, T, -x, z))/2) for x, z, y in G]
         print('奥行きのずれ(u)', [round(k[2], 1) for k in K], '真ん中', [round(m[2], 1) for m in M[::4]])
-        n = len(K); K += [(x, m[1], m[2]) for m, (v, _) in zip(M, PR) for x in (14, 28) if v < 330 or v > 660]; K += [(x, float(fz(v)), u*(it == 0)) for x, u in ((24, 4.5), (31, 7), (38, 6)) for v in (465, 500, 540, 570)]; K += [(x, float(fz(v)), 0) for x in (48, 60) for v in (150, 300, 450, 600, 740)]
+        n = len(K); K += [(x, m[1], m[2]) for m, (v, _) in zip(M, PR) for x in (14, 28) if v < 330 or v > 660 and x < 20]; K += [(x, float(fz(v)), u*(it == 0)) for x, u in ((24, 4.5), (31, 7), (38, 6)) for v in (465, 500, 540, 570)]; K += [(x, float(fz(v)), 0) for x in (48, 60) for v in (150, 300, 450, 600, 740)]
         sm = [.1]*len(M)+[1.]*n+[4.]*(len(K)-n); K = A(M+K); ok = np.isfinite(K[:, 2]); K, sm = K[ok], A(sm)[ok]; o = K[:, 0] > 0; K = np.r_[K, K[o]*[-1, 1, 1]]; sm = np.r_[sm, sm[o]]; f = RBF(K[:, :2], K[:, 2], kernel='linear', smoothing=sm)
         d = np.clip(f(np.stack([X[:, 0], np.clip(X[:, 2], 742, 885)], 1)), -12, 32); w = (1-ss(X[:, 1], -52, -20))*ss(X[:, 2], 738, 750)*(1-ss(X[:, 2], 874, 896)); X[:, 1] += d*w
     from scipy.spatial import cKDTree
     m = np.flatnonzero((X0[:, 2] > 736) & (np.abs(X0[:, 0]) < 60) & (X0[:, 1] < 0)); D = (X-X0)[m, 1]; t = cKDTree(X0[m]*[1, .5, 1]); e_, q_ = t.query(X0[m]*[1, .5, 1], k=90); w = np.exp(-(e_/5.)**2/2); o = (D[q_]*w).sum(1)/w.sum(1); k = ss(np.abs(X0[m, 0]), 15, 24); X[m, 1] = X0[m, 1]+D*(1-k)+o*k      # 頬・こめかみの寄せ方はなだらかに
-    v = 428-(X[:, 2]-814)/Q; e = np.interp(v, EDGE[:, 0], EDGE[:, 1]); a = np.abs(X[:, 0]); lo = ss(v, 560, 640); w = (1-lo)*(1-ss(X[:, 1], -50, -42))+lo*(1-ss(X[:, 1], -34, -20)); w *= ss(v, 440, 520)*(1-ss(v, 742, 760)); b = e*.72; o = a > b; t = np.where(o, b+(e-b)*np.tanh((a-b)/(e-b+1e-6)), a); X[:, 0] += np.sign(X[:, 0])*(t-a)*w; return X
+    X = fit(mild(X, 12)); return fit(mild(X, 4, 0))
 
 
 def head():
@@ -188,11 +204,16 @@ def cap(h, X, nb=120, nq=54):
     b = np.linspace(0, 2*np.pi, nb+1); q = np.radians(np.r_[np.linspace(1, 60, 20), np.linspace(62, 150, nq-20)]); d = np.stack([np.sin(b)[:, None]*np.sin(q), -np.cos(b)[:, None]*np.sin(q), np.cos(q)+b[:, None]*0], -1); D = d.reshape(-1, 3); r, sk = h.rad(D), skullR(X)(D); P = C0+D*r[:, None]
     from scipy import ndimage as ndi
     for _ in range(3):      # 絵は真っすぐ写す：出来た面の場所で、生え際と色を引き直す
-        N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); hard = a > .5; ds = ndi.distance_transform_edt(np.pad(hard, ((20, 20), (0, 0)), mode='wrap'))[20:-20]; bang = ss(-D[:, 1], .5, .7)*(ss(-P[:, 0], 6, 20)+.3*ss(P[:, 0], 18, 28))*ss(P[:, 2], 832, 838); lift = ss(ds.reshape(-1)-1.2, 0, np.where((np.abs(D[:, 0]) > .5) & (D[:, 1] < .35), 2.2, 5)); lift = np.maximum(lift, bang*ss(ds.reshape(-1), -3, 0)); lim = ss(D[:, 2], -.45, .05)      # 生え際は肌へ寄り、奥ほど輪郭まで持ち上がる
+        N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); hard = a > .5; ds = ndi.distance_transform_edt(np.pad(hard, ((20, 20), (0, 0)), mode='wrap'))[20:-20]; bang = ss(-D[:, 1], .5, .7)*(.42*ss(-P[:, 0], 6, 20)+.3*ss(P[:, 0], 18, 28))*ss(P[:, 2], 832, 838); lift = ss(ds.reshape(-1)-1.2, 0, np.where((np.abs(D[:, 0]) > .5) & (D[:, 1] < .35), 2.2, 5)); lift = np.maximum(lift, bang*ss(ds.reshape(-1), -3, 0)); lim = ss(D[:, 2], -.45, .05)      # 生え際は肌へ寄り、奥ほど輪郭まで持ち上がる
         L = h.color(P, D, N).mean(1).reshape(nb+1, nq); L = np.pad(L, ((8, 8), (0, 0)), mode='wrap'); rel = (ndi.gaussian_filter(L, .8)-ndi.gaussian_filter(L, 5))[8:-8].reshape(-1); r2 = np.maximum(sk+1.1, r)*lift+(sk+1.1)*(1-lift); r2 = np.where((np.abs(D[:, 0]) > .55), np.minimum(r2, np.maximum(r+.3, sk+1.)), r2); r2 = r2+np.clip(rel*.07, -1.2, 1.4)*lift
-        r2 = r2.reshape(nb+1, nq); r2[-1] = r2[0]; r2 = ndi.gaussian_filter(np.pad(r2, ((8, 8), (0, 0)), mode='wrap'), (.8, .6))[8:-8]; V = C0+d*r2[..., None]; V[..., 1] -= 3*ss(-V[..., 0], 6, 24)*(1-ss(-V[..., 0], 28, 54))*ss(V[..., 2], 835, 842)*(1-ss(V[..., 2], 858, 880))*(1-ss(V[..., 1], -56, -40)); P = V.reshape(-1, 3)
+        r2 = r2.reshape(nb+1, nq); r2[-1] = r2[0]; r2 = ndi.gaussian_filter(np.pad(r2, ((8, 8), (0, 0)), mode='wrap'), (.8, .6))[8:-8]; r3 = ndi.gaussian_filter(np.pad(r2, ((12, 12), (0, 0)), mode='wrap'), (3., 2.2))[12:-12]; Pk = P.reshape(nb+1, nq, 3); tk = ss(np.abs(Pk[..., 0]), 30, 40)*ss(-Pk[..., 1], 22, 34)*ss(Pk[..., 2], 806, 818); r2 = r2*(1-tk)+r3*tk; V = C0+d*r2[..., None]; P = V.reshape(-1, 3)
     N = ndi.gaussian_filter(vn(P.reshape(nb+1, nq, 3)), (1.5, 1.5, 0)).reshape(-1, 3); a = h.alpha(P, D, N).reshape(nb+1, nq); V = P.reshape(nb+1, nq, 3); top = C0+A([0, 0, r2[:, 0].mean()+.15]); i, j = np.meshgrid(np.arange(nb), np.arange(nq-1), indexing='ij'); k = (i*nq+j).ravel(); near = ndi.maximum_filter(np.pad(a, ((4, 4), (0, 0)), mode='wrap'), 5)[4:-4]; ok = (near[:-1, :-1].ravel() > .03) & (V[:-1, :-1, 2].ravel() > 761)
     k = k[ok]; F = np.concatenate([np.stack([k, k+1, k+nq+1], 1), np.stack([k, k+nq+1, k+nq], 1)]); V = np.r_[V.reshape(-1, 3), top[None]]; n = len(V)-1; F = np.r_[F, np.stack([np.full(nb, n), np.arange(nb)*nq, (np.arange(nb)+1)*nq], 1)]; dd = np.r_[D, [[0, 0, 1.]]]; return V, F, V, dd, np.r_[N, [[0, 0, 1.]]]
+
+
+def under(h, p):
+    """こめかみで、髪の下にのぞく肌を毛の色にしておく所"""
+    return ss(np.abs(p[:, 0]), 38.4, 39.6)*ss(p[:, 1]-np.interp(-p[:, 2], -h.hz, h.hy), -7, -4)*(p[:, 1] < -28)*ss(p[:, 2], 808, 814)*(p[:, 2] < 880)
 
 
 def strays(h):
@@ -203,10 +224,10 @@ def strays(h):
     return out
 
 
-def locks():
+def locks(X):
     """額の前に垂れる前髪の束。横の絵で額より前に見える房と、正面の絵の毛先の両方に通す（横 px, 高さ py, 正面 px, 太さ）"""
     import kyubi_shape as KS; o = []
     B0 = ([(838, 165, 318, 2.2), (792, 200, 268, 3.6), (758, 250, 222, 3.2), (752, 285, 200, 1.6), (764, 312, 190, .1)], [(848, 178, 312, 2.4), (806, 212, 262, 3.8), (776, 255, 226, 3.2), (766, 284, 207, 1.7), (770, 303, 199, .1)], [(858, 188, 306, 2.4), (822, 220, 266, 3.6), (796, 252, 236, 2.8), (782, 276, 218, 1.3), (780, 292, 210, .1)], [(846, 172, 290, 2.4), (796, 205, 244, 3.4), (762, 250, 205, 2.8), (757, 280, 186, 1.4), (762, 300, 178, .1)])
-    for L in [[(a+13*min(i, 2)/2, b, c, d) for i, (a, b, c, d) in enumerate(l)] for l in B0]+[[(a+30*min(i, 2)/2, b-9*i/2, c+6, d*1.1) for i, (a, b, c, d) in enumerate(l)] for l in B0]:
-        q = A(L, float); P, n = KS.spline(np.stack([fx(q[:, 2]), fy(q[:, 0]), fz(q[:, 1])], 1), 14)[:2], None; P = P[0]; w = np.interp(np.linspace(0, 4, len(P)), np.arange(5), q[:, 3]); G, f, _, _ = KS.tube(P, w, 8); o.append((G, f))
+    for kk, L in enumerate([[(a+13*min(i, 2)/2, b, c, d) for i, (a, b, c, d) in enumerate(l)] for l in B0]+[[(a+30*min(i, 2)/2, b-9*i/2, c+6, d*1.1) for i, (a, b, c, d) in enumerate(l)] for l in B0]):
+        q = A(L, float); P, n = KS.spline(np.stack([fx(q[:, 2]), fy(q[:, 0]), fz(q[:, 1])], 1), 14)[:2], None; P = P[0]; T = tris(X); sy = A([front(X, T, a, b) for a, _, b in P]); sy = np.where(np.isfinite(sy), sy, -60); g_ = np.interp(np.linspace(0, 1, len(P)), [0, .4, 1], [1.5, 6, 4.5] if kk < 4 else [1, 3.2, 2.2]); P[:, 1] = np.maximum(P[:, 1], sy-g_); w = np.interp(np.linspace(0, 4, len(P)), np.arange(5), q[:, 3]); G, f, _, _ = KS.tube(P, w, 8); o.append((G, f))
     return o
