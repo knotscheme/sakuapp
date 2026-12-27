@@ -506,6 +506,34 @@ function Spirit.giant(blade: string, y: any): any
 	end
 	return o
 end
+-- 初日の出の結び：昇りきった陽を背に、獅子が黒い影となって現れ、天へ吠える。縁だけが金に燃える
+function Spirit.dawn(q: any, low: Vector3, yaw: number, k: number)
+	if not RS.Models:FindFirstChild("shishi") then return end
+	local z = 4.6 * k
+	local s = make({ who = "shishi", idle = "idle", wake = { "roar", 0.15, 1.12 }, fill = { 52, 16, 10, 0.34 }, smoke = 5 * k, alpha = 1 }, 1, q.y, "hatsuhi", z)
+	s.glow.OutlineColor, s.lamp.Range = Color3.fromRGB(255, 214, 128), 30
+	local face = CFrame.Angles(0, yaw, 0) -- 前（-z）が、相手の向こう
+	local cf = CFrame.new(low + face:VectorToWorldSpace(Vector3.new(k > 1 and 5.5 * k or 1.1, 0, -8.2 * k) * M)) * face * CFrame.Angles(0, math.pi - 0.34, 0)
+	local t, cried = 0, false
+	task.spawn(function()
+		while t < 2.75 and not q.off do
+			local dt = math.min(0.05, task.wait())
+			t += dt
+			s.p:update(dt, cf)
+			s.spot.CFrame, s.low.CFrame = CFrame.new(s.p:at("Chest").Position), CFrame.new(cf.Position + Vector3.new(0, 0.4, 0))
+			shade(s, ease(t / 0.35) * (1 - ease((t - 2.05) / 0.6)))
+			if t > 0.42 and not cried then -- 吠え声で、金の輪と火の粉が広がる
+				cried = true
+				Fx.sound("roar_shishi", nil, 0.85, 1)
+				local h = s.p:at("Head").Position
+				for i = 0, 2 do task.delay(i * 0.2, function() if not q.off then Fx.card(h, "ring", 9 * k, i * 40, Color3.fromRGB(255, 206, 116), 0.6, 4.5, 1.5) end end) end
+				Fx.motes("ember", h, Vector3.yAxis, 6); Fx.dust(cf.Position, 2); Fx.shake = math.max(Fx.shake, 0.9); Fx.haptic(true)
+			end
+			if t > 2.05 and not s.gone then s.gone = true; Fx.motes("ember", s.spot.Position, Vector3.yAxis, 7); Fx.papers(cf.Position, 18) end
+		end
+		drop({ list = { s } })
+	end)
+end
 -- 主人公の背後に立ち上がって吠え、身を沈め、頭上を越えて噛みつく。降り立って振り返り、尾の先から狐火にほどける
 function Spirit.leap(o: any, low: Vector3, yaw: number, left: number)
 	local s, y, z = o.s, FOXY, GIANT.kyubi[3]

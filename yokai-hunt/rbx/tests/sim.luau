@@ -414,10 +414,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
-		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":12,"karakusa":18,"hatsuhi":6}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
+		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end
 		shots.leg = function() shots.pads(); Hud.tip("「跳」で、脚をよじ登れる"); Hud.grip(true) end
+		shots.poster = function() env.require(clientDir.Hud).poster(({ { { "raid_ema", 1024, 580, "右の大鳥居から、討伐へ出られる" }, { "raid_need", 1024, 860 } }, { { "raid_need", 1024, 860 } }, { { "raid_set", 640, 1024 }, { "x", 1, 1 } } })[tonumber(process.env.N) or 1]) end
 		shots.shake = function() shots.pads(); Hud.tip("気づかれた！　振り落とされる前に「跳」で降りろ"); Hud.cue("jump", 0.5) end
 		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
@@ -428,11 +429,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 }, { { 0, -10.6 }, nil, 1 }, { { 11, -10.6 }, nil, 0.8 }, { { V_.raid.ema[1] + 1.2, V_.raid.ema[2] + 1.6 }, "札", 0.5 }, { { V_.raid.shop[1], V_.raid.shop[2] + 0.8 }, "交換所", 0.5 }, { { V_.raid.show[1], V_.raid.show[2] - 3.1 }, "褒美", 0.5 }, { V_.raid.gate, "石段", 1.2 }, { { 11, -10.6 }, nil, 0.8 }, { { 0, -10.6 }, nil, 1 } } do
 		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
 		if l[2] then
-			local n, b4 = #said, pap; local hit = looked ~= nil and (string.find(looked, l[2]) ~= nil or looked == "続きを聞く"); key("Q")
+			local n, b4 = #said, pap; local was_ = looked; local hit = looked ~= nil and (string.find(looked, l[2]) ~= nil or looked == "続きを聞く"); key("Q")
 			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
 				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
 			end
-			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
 			for _ = 1, 90 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
@@ -449,8 +450,14 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	do -- 跳ぶ・はしご（どこへ置いても、同じ仕組み）
 		local Cl, h = env.require(clientDir.Climb), player.Character:FindFirstChildOfClass("Humanoid")
-		air(0.3); Hud.press.jump(true); local hi = air(1); Hud.press.jump(true); Hud.press.jump(true); local hi2 = air(1.2)
+		local function hop() Hud.press.jump(true); Hud.press.jump(false) end
+		air(0.3); hop(); local hi = air(1); hop(); hop(); local hi2 = air(1.2)
 		ok("里で跳べる", hi > 0.9 and hi < 1.6 and math.abs(hi - hi2) < 0.1 and root().Position.Y < 3, string.format("高さ %.2fm %.2fm", hi, hi2))
+		do -- 「跳」を押し続けると駆ける。離すと早歩き、跳ばない
+			local at0, away = root().CFrame, function() return V.new(1, 0, 0) end
+			air(0.3, away); local slow = h.WalkSpeed; Hud.press.jump(true); local lift_ = air(0.6, away); local fast = h.WalkSpeed; Hud.press.jump(false); air(0.3, away); local back = h.WalkSpeed
+			ok("「跳」の長押しで駆ける", slow < 12 and fast > 18 and back == slow and lift_ < 0.1, string.format("%.1f → %.1f → %.1f 浮き %.2f", slow / 3.2, fast / 3.2, back / 3.2, lift_)); root().CFrame = at0; air(0.3)
+		end
 		local at, f = root().Position, V.new(0, 0, 1)
 		local l = { base = at + V.new(0, -2.9, 2.5), top = at + V.new(0, -2.9 + 6 * 3.2, 2.5), face = f }
 		table.insert(Cl.ladders, l)
@@ -560,11 +567,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		ok("管理者にも登場の映像は流れる", not Save.seen(q, "oni"))
 		do -- 交換所：条件がそろうまで替えられず、替えると品が減って装いが残る
 			local r = new("Player"); r.Name, r.UserId, r.Parent = "兄弟", 87, Players
-			vault.u87 = { mat = { kinba = 12, karakusa = 15, hatsuhi = 4 }, gear = { yakusoku = 5, hyoka = 4 } }
+			vault.u87 = { mat = { kinba = 42, karakusa = 60, hatsuhi = 19 }, gear = { yakusoku = 5, hyoka = 4 } }
 			Save.load(r); tick(1)
 			local now = M_.GetServerTimeNow; M_.GetServerTimeNow = function() return 1798400000 end
 			Save.equip(r, "raid", "shogatsu"); local a = Save.own(r, "shogatsu")
-			vault.u88 = { mat = { kinba = 12, karakusa = 15, hatsuhi = 5 }, gear = { yakusoku = 5, hyoka = 5 } }
+			vault.u88 = { mat = { kinba = 42, karakusa = 60, hatsuhi = 20 }, gear = { yakusoku = 5, hyoka = 5 } }
 			local s = new("Player"); s.Name, s.UserId, s.Parent = "姉妹", 88, Players
 			Save.load(s); tick(1); Save.equip(s, "raid", "kyubi"); local b = Save.own(s, "kyubi")
 			Save.equip(s, "raid", "shogatsu"); Save.equip(s, "raid", "shogatsu"); tick(1)

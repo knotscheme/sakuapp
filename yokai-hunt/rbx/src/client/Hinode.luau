@@ -26,12 +26,12 @@ function Hinode.new(): any
 		local back = -Vector3.new(math.sin(yaw), 0, math.cos(yaw))
 		Fx.sound("sho", nil, 0.7, 1)
 		task.spawn(function()
-			while o.alive and o.t < left + 1.6 do
+			while o.alive and o.t < left + 2.7 do
 				local dt = math.min(0.05, task.wait())
 				if not o.alive then return end
 				o.t += dt
 				local u = ease(o.t / left)
-				local gone = 1 - ease((o.t - left - 0.7) / 0.8)
+				local gone = 1 - ease((o.t - left - 1.85) / 0.8)
 				local flare = math.max(0, 1 - math.abs(o.t - left) / 0.35)
 				local up = low + Vector3.new(0, (-5.0 + 9.6 * u + 0.8 * ease((o.t - left) / 1.4)) * M * k, 0)
 				all[1].o.Position = low + back * 13 * M * k + Vector3.new(0, 1.5 * M * k, 0)

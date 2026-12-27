@@ -111,14 +111,6 @@ return function(X: any): any
 	end
 	set()
 
-	local function terms(): string -- 要る刀と、いまの自分の段
-		local raw = game:GetService("Players").LocalPlayer:GetAttribute("Gear")
-		local ok, gear = pcall(function() return game:GetService("HttpService"):JSONDecode(raw :: string) end)
-		local _, l = Raid.check(ok and gear or nil)
-		local o = {}
-		for _, q in l do table.insert(o, "刀「" .. q[1] .. "」　＋" .. q[2] .. "　" .. (q[4] and "済" or q[3] and "いま ＋" .. q[3] or "まだ持っていない")) end
-		return table.concat(o, "\n")
-	end
 	local function when(): string
 		local d = Raid.days(workspace:GetServerTimeNow())
 		return d > 1 and "討伐まで、あと" .. d .. "日。" or d == 1 and "討伐は、明日から。" or "山の支度ができしだい、門が開く。"
@@ -132,25 +124,20 @@ return function(X: any): any
 		if Raid.open(workspace:GetServerTimeNow()) and Q.go then Q.go() return end
 		Hud.say({ "石段の上から、大きな歯を打ち鳴らす音がする。", when() })
 	end
-	local function list(): string -- 要る品と数
-		local o = {}
-		for _, k in Forge.itemOrder do if Raid.cost[k] then table.insert(o, Forge.items[k].name .. "　" .. Raid.cost[k]) end end
-		return table.concat(o, "\n")
-	end
 	local function prize()
 		if not Q.on then Hud.say({ "飾り台は、空いている。次の祭りを、待っている。" }) return end
-		Hud.paper("褒美の品", "装い「初春の獅子」と、刀「初日」。\n大獅子の討伐でだけ、手に入る。\n\n替えるのに要る物\n" .. list() .. "\n" .. terms())
+		Hud.poster({ { "raid_set", 640, 1024 }, { "raid_sword", 1024, 440, "刀「初日」。装いと一緒にもらえる" }, { "raid_need", 1024, 860 } })
 	end
 	Q.look = {
 		{ R.gate[1] - 0.9, R.gate[2], "山への石段を見る", gate, 2.6, nil, "見る" },
 		{ R.ema[1] + 0.9, R.ema[2] + 1.1, "札を読む", function()
 			if not Q.on then Hud.say({ "札場には、まだ何も掛かっていない。" }) return end
-			Hud.paper("正月の討伐　大獅子", "師走二十七日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n第一章を終えた者が、出られる。\n\n倒した者は、獅子の品を持ち帰る。\n品がそろい、刀「約束」と「氷華」を\n＋5まで鍛えた者は、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
+			Hud.poster({ { "raid_ema", 1024, 580, may() and "右の大鳥居から、討伐へ出られる" or "第一章を終えると、討伐へ出られる" }, { "raid_need", 1024, 860 } })
 		end, 1.9, nil, "読む" },
 		{ R.show[1], R.show[2] - 2.7, "褒美の品を見る", prize, 2.2, nil, "見る" },
 		{ R.shop[1], R.shop[2] + 0.4, "交換所を見る", function() if Q.on then Kokan.open() else Hud.say({ "店じまいをしている。" }) end end, 1.8, nil, "見る" },
 	}
-	table.insert(Q.look, { R.show[1] - 3.1, R.show[2] - 2.5, "もらい方を見る", function() if Q.on then prize() end end, 1.7, nil, "見る" })
+	table.insert(Q.look, { R.show[1] - 3.1, R.show[2] - 2.5, "もらい方を見る", function() if Q.on then Hud.poster({ { "raid_need", 1024, 860 } }) end end, 1.7, nil, "見る" })
 	local mark = Hud.flag(at(R.gate[1], R.gate[2], 3.2), "")
 	local wait = 0
 	function Q.step(dt: number, x: number, y: number, busy: boolean)

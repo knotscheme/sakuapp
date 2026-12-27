@@ -92,6 +92,17 @@ local me = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(M
 Hud.body = me
 local hpB = bar(MW, px(11), UDim2.new(), Color3.fromRGB(190, 52, 40), me)
 local kiB = bar(MW * 0.8, px(5), UDim2.fromOffset(0, px(18)), GOLD, me, "thin")
+local airB = bar(MW * 0.62, px(4), UDim2.fromOffset(0, px(27)), Color3.fromRGB(168, 200, 132), me, "thin") -- 息。満ちている時は隠す
+airB.b.Visible = false
+local airT = 0
+function Hud.breath(v: number, out: boolean)
+	if v < 0.999 then airT = os.clock() end
+	airB.b.Visible = os.clock() - airT < 0.5
+	if not airB.b.Visible and airB.v == 1 then return end
+	airB.v = v
+	airB.f.Size, airB.g.Size = UDim2.fromScale(v, 1), UDim2.fromScale(v, 1)
+	airB.i.ImageColor3 = out and Color3.fromRGB(196, 84, 60) or Color3.fromRGB(168, 200, 132)
+end
 kiB.g.Visible = false
 local kiText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(26)), alpha = 0.9 }, me)
 local lifeText = text({ size = 12, align = 0, pos = UDim2.fromOffset(0, px(44)), alpha = 0.75 }, me)
@@ -338,10 +349,31 @@ local pBody = text({ size = 30, lead = 1.45, anchor = Vector2.new(0.5, 0), wide 
 local pLine = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(1, -px(60), 0, 1), BackgroundColor3 = Color3.fromRGB(120, 98, 68), BackgroundTransparency = 0.4, BorderSizePixel = 0, ZIndex = 22 }, paper)
 local pNote = text({ size = 18, lead = 1.55, anchor = Vector2.new(0.5, 0), wide = 440, color = Color3.fromRGB(52, 38, 28), ink = true, z = 22 }, paper)
 local pClose = text({ ruby = false, size = 14, anchor = Vector2.new(0.5, 0), z = 22 }, paper):set(touch and "画面を押して閉じる" or "Q で閉じる")
-shade.Activated:Connect(function() shade.Visible = false end)
+-- 絵の貼り紙：画面いっぱいに大きく。押すたびに次の一枚へめくり、終わりで閉じる
+local poster = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(18)), BackgroundTransparency = 1, Visible = false, ZIndex = 21 }, shade)
+make("UIStroke", { Color = Color3.fromRGB(46, 26, 18), Thickness = px(4) }, poster)
+local posterT = text({ size = 17, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, 0, 1, -px(20)), z = 22 }, shade)
+local pages: { any } = {}
+local function page()
+	local q = table.remove(pages, 1)
+	if not q then shade.Visible = false; return end
+	local V = gui.AbsoluteSize
+	local k = math.min((V.Y - px(64)) / q[3], V.X * 0.82 / q[2]) -- 絵の縦横のまま、画面に収まる一番大きい所まで
+	poster.Image, poster.Size = "rbxassetid://" .. tostring((Assets.img :: any)[q[1]] or 0), UDim2.fromOffset(q[2] * k, q[3] * k)
+	posterT:set((q[4] and q[4] .. "　　" or "") .. (#pages > 0 and (touch and "押すと次へ" or "Q で次へ") or touch and "押して閉じる" or "Q で閉じる"))
+end
+-- list: { 絵の名, 横, 縦, 下に添える言葉? } …
+function Hud.poster(list: { any })
+	pages = table.clone(list)
+	paper.Visible, poster.Visible, posterT.f.Visible, shade.BackgroundTransparency, shade.Visible = false, true, true, 0.12, true
+	page()
+end
+shade.Activated:Connect(function() if poster.Visible then page() else shade.Visible = false end end)
 function Hud.paper(a: string?, b: string?) -- 中身の行数に合わせて、紙の大きさを決める
+	if not a and shade.Visible and poster.Visible then page() return end
 	shade.Visible = a ~= nil
 	if not a then return end
+	paper.Visible, poster.Visible, posterT.f.Visible, shade.BackgroundTransparency = true, false, false, 0.3
 	local y = px(16)
 	for _, k in { 1, 0.88, 0.77, 0.68 } do -- 行の多い紙は、画面に収まるまで字を詰める
 		pBody.o.size, pNote.o.size = px(30 * k), px(18 * math.max(k, 0.84))
@@ -460,7 +492,7 @@ if touch then
 			local d = Vector2.new(i.Position.X, i.Position.Y) - (o.AbsolutePosition + o.AbsoluteSize / 2)
 			if d.Magnitude > size * 0.56 and d.Magnitude < size then return end -- 円の外の角は押していない
 			-- 戦いの間の 斬・避・見切 は、触れた瞬間に出す。それ以外は、指が動かなければ押したとみなす
-			local f = { b = q, at = os.clock(), p = i.Position, now = not Hud.calm and (name == "attack" or name == "dodge" or name == "parry") }
+			local f = { b = q, at = os.clock(), p = i.Position, now = name == "jump" or not Hud.calm and (name == "attack" or name == "dodge" or name == "parry") }
 			fingers[i] = f
 			q.down(true)
 			if f.now then f.sent = true; Hud.press[name](true)

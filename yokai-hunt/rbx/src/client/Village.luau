@@ -11,7 +11,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local cam = workspace.CurrentCamera
 	local yaw, pitch = 0, math.rad(-6)
 	local camPos = nil :: Vector3?
-	local sprint, stick = false, Vector2.zero
+	local stick = Vector2.zero
+	local Dash = require(script.Parent:WaitForChild("Dash")) :: any
 	Hud.town()
 	local Movie, Book = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book"))
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
@@ -442,7 +443,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local W = Climb.new()
 	Hud.press.jump = function(d)
 		local r, h = root()
-		if not d or not r or not h or not began or Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or After.on or Replay.on or Movie.on or Trial.on then return end
+		if not r or not h then return end
+		if d and (W.ride or (W:near(r.Position))) then Dash.clear() elseif not Dash.press(d) then return end
+		if not began or Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or After.on or Replay.on or Movie.on or Trial.on then return end
 		W:press(r, h)
 	end
 	local JUMP = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.LeftControl] = true, [Enum.KeyCode.ButtonR1] = true } :: { [any]: boolean }
@@ -454,7 +457,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
 		if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
 		if i.KeyCode == Enum.KeyCode.C and not used and not Hud.book then Gear.key() return end
-		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
+		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = true end
 		if i.KeyCode == Enum.KeyCode.P and not used and not Hud.meet then Option.key() return end
 		if used and i.UserInputType == Enum.UserInputType.Keyboard then return end -- 字を書いている間
 		if Hud.choosing() then
@@ -466,13 +469,13 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if JUMP[i.KeyCode] then Hud.press.jump(true) return end
 		if not used and USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.ButtonA then Hud.press.look(true) end
 	end)
-	UIS.InputEnded:Connect(function(i) if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = false end end)
+	UIS.InputEnded:Connect(function(i) if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = false end; if JUMP[i.KeyCode] then Hud.press.jump(false) end end)
 	UIS.InputChanged:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.MouseMovement then if not Hud.choosing() then local k = Option.turn(); yaw -= i.Delta.X * 0.0042 * k; pitch -= i.Delta.Y * 0.0035 * k end
 		elseif i.KeyCode == Enum.KeyCode.Thumbstick2 then stick = i.Position.Magnitude > 0.15 and Vector2.new(i.Position.X, i.Position.Y) or Vector2.zero end
 	end)
 	Hud.turn = function(dx: number, dy: number) local k = Option.turn(); yaw -= dx * 0.0072 * k; pitch -= dy * 0.005 * k end
-	UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
+	UIS.WindowFocusReleased:Connect(function() Dash.clear(); stick = Vector2.zero end)
 
 	---------------------------------------------------------------- 毎コマ
 	local actors: { [Player]: any } = {}
@@ -520,7 +523,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local dir = h.MoveDirection
 			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on or Replay.on
 			h.AutoRotate = false
-			h.WalkSpeed = busy and 0 or (sprint or Hud.touch) and C.player.run * M or C.player.walk * 1.6 * M
+			h.WalkSpeed = busy and 0 or (Dash.step(dt, dir.Magnitude > 0.1, true) and C.player.run or C.player.brisk) * M -- 里では、息は切れない
 			local face = dir.Magnitude > 0.1 and not busy and Rules.yawTo(dir.X, dir.Z) or talking and Rules.yawTo(folk[talking].pos.X - r.Position.X, folk[talking].pos.Z - r.Position.Z) or nil
 			if face then
 				local _, cy = r.CFrame:ToOrientation()
@@ -545,7 +548,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
 			local held
 			if p == me then _, held = W:pose(a.p, false) else _, held = Climb.other(a, a.p, q, p:GetAttribute("Perch"), false, dt) end
-			if held then elseif sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
+			if held then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
 			a.p:update(dt, g)
 			for n, f in a.foot do
@@ -600,7 +603,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local best, bd = nil, 1e9
 		for _, l in LOOK do
 			local d = math.sqrt((l[1] - x) ^ 2 + (l[2] - y) ^ 2)
-			if d < l[5] and d / l[5] < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] end
+			local w = l[6] == "shiro" and 1.8 or 1 -- 犬は、ほかに見る物が無い時だけ
+			if d < l[5] and d / l[5] * w < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] * w end
 		end
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
 		local mate = not best and Trade.near(r)

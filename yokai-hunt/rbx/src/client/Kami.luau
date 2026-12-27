@@ -8,6 +8,7 @@ local Forge = require(Shared.Forge)
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Kami = {}
 Kami.__index = Kami
+local AKANE = Color3.fromRGB(214, 58, 48)
 local HOT, GOLD, DEEP = Color3.fromRGB(255, 92, 44), Color3.fromRGB(255, 204, 112), Color3.fromRGB(206, 44, 26)
 local ROOT = Vector3.new(0.036, -0.316, 0) -- 髪の結び目（m、刀の骨から）
 local N, LONG = 7, 1.0 -- 節の数, 長さ m
@@ -31,18 +32,33 @@ function Kami.new(id: string, size: number): any
 	-- 刃の熱
 	self.a, self.b, self.beams = Instance.new("Attachment"), Instance.new("Attachment"), {}
 	self.a.Parent, self.b.Parent = host, host
-	for i, w in { 0.20, 0.055 } do
+	-- 曙光：刃文に沿う細い光（茜から金へ）、走る光、満ちた時の滲み。刃の反りに合わせて曲げる
+	for i, w in { 0.034, 0.075, 0.17 } do
 		local b = Instance.new("Beam")
-		b.Attachment0, b.Attachment1, b.FaceCamera, b.Segments, b.Width0, b.Width1 = self.a, self.b, true, 1, w * u, w * 0.5 * u
-		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = "rbxassetid://" .. tostring(img.fx_tailglow or 0), Enum.TextureMode.Stretch, 1, 0
-		b.Color, b.LightEmission, b.LightInfluence, b.Brightness, b.Enabled = ColorSequence.new(i == 1 and HOT or GOLD), 1, 0, 1, false
+		b.Attachment0, b.Attachment1, b.FaceCamera, b.Segments, b.Width0, b.Width1 = self.a, self.b, true, 14, w * size, w * 0.7 * size
+		b.CurveSize0, b.CurveSize1 = 0.22 * size, 0.22 * size
+		b.Texture, b.TextureMode, b.TextureLength, b.TextureSpeed = "rbxassetid://" .. tostring(img.fx_line or 0), Enum.TextureMode.Stretch, 1, 0
+		b.Color, b.LightEmission, b.LightInfluence, b.Brightness, b.Enabled = i == 2 and ColorSequence.new(Color3.fromRGB(255, 236, 190)) or ColorSequence.new({ ColorSequenceKeypoint.new(0, AKANE), ColorSequenceKeypoint.new(0.55, HOT), ColorSequenceKeypoint.new(1, GOLD) }), 1, 0, i == 2 and 2 or 1.3, false
 		b.Parent = host
 		self.beams[i] = b
 	end
+	-- 振った跡：切っ先が、金から茜へ消える線を引く
+	self.tail = Instance.new("Trail")
+	self.t0, self.t1 = Instance.new("Attachment"), Instance.new("Attachment")
+	self.t0.Parent, self.t1.Parent = host, host
+	self.tail.Attachment0, self.tail.Attachment1, self.tail.Lifetime, self.tail.MinLength, self.tail.FaceCamera = self.t0, self.t1, 0.26, 0.05, false
+	self.tail.LightEmission, self.tail.LightInfluence, self.tail.Enabled = 1, 0, false
+	self.tail.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 226, 150)), ColorSequenceKeypoint.new(0.4, GOLD), ColorSequenceKeypoint.new(1, AKANE) })
+	self.tail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	self.tail.Parent = host
 	self.spark = Fx.spot(Vector3.zero)
 	self.embers = Fx.embers(self.spark, HOT, 0)
 	self.embers.Size, self.embers.Speed = NumberSequence.new(0.14 * u, 0), NumberRange.new(0.6, 2.4)
 	self.spark.Size = Vector3.new(0.1, self.len * 0.8 * size, 0.1)
+	-- 金箔。振った時だけ、数枚舞う
+	self.flake = Fx.embers(self.spark, GOLD, 0)
+	self.flake.Size, self.flake.Speed, self.flake.Lifetime, self.flake.Drag = NumberSequence.new(0.11 * u, 0.05 * u), NumberRange.new(1.5, 5), NumberRange.new(0.5, 1.1), 3
+	self.flake.Acceleration, self.flake.SpreadAngle = Vector3.new(0, -5, 0), Vector2.new(180, 180)
 	local g = Instance.new("PointLight")
 	g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(255, 150, 84), 9 * u, 0, false, self.spark
 	self.lamp = g
@@ -129,8 +145,43 @@ function Kami.step(self: any, dt: number, w: CFrame, saya: CFrame?, root: CFrame
 	self.lit = out and 1 or 0
 	self.see += ((out and 1 or 0) - self.see) * math.min(1, dt * 8)
 	local f = 0.88 + 0.12 * math.sin(t * 7.1) * math.sin(t * 3.3)
-	self.a.WorldPosition, self.b.WorldPosition = w * (Vector3.new(-0.010, 0.05, 0) * m), w * (Vector3.new(0.085, self.len - 0.03, 0) * m)
-	for i, b in self.beams do b.Enabled = on and self.see > 0.03; b.Transparency = NumberSequence.new(1 - self.see * f * ((i == 1 and 0.20 or 0.26) + 0.42 * warm)) end
+	local L = self.len / 0.74 -- 刃の線は「初日」の実寸から（tools/swords.py）
+	self.a.WorldCFrame = w * CFrame.new(-0.008 * m, 0.05 * L * m, 0) * CFrame.Angles(0, 0, math.pi / 2 - 0.02)
+	self.b.WorldCFrame = w * CFrame.new(0.108 * m, 0.727 * L * m, 0) * CFrame.Angles(0, 0, math.pi / 2 - 0.35)
+	-- 振りの速さ。速く抜けた瞬間に、切っ先で小さな日輪がきらめく
+	local u = m / M
+	local tip = w * Vector3.new(0.118 * m, self.len * m, 0)
+	local quick = dt > 0 and self.tip and (tip - self.tip).Magnitude / dt / m or 0
+	self.tip = tip
+	local going = out and on and quick > 7 and quick < 90
+	self.t0.WorldPosition, self.t1.WorldPosition = tip, w * Vector3.new(0.075 * m, self.len * 0.78 * m, 0)
+	self.tail.Enabled = going
+	self.wait = math.max(0, (self.wait or 0) - dt)
+	if going and quick > 11 and self.wait <= 0 and far < 90 then
+		self.wait = 0.32
+		Fx.card(tip, "glint", 1.5 * u * (1 + warm), 0, GOLD, 0.24, 1.5, 2.6)
+		Fx.card(tip, "ring", 0.7 * u * (1 + warm), 0, HOT, 0.28, 2.4, 2)
+		self.flake:Emit(math.floor(5 + 7 * warm))
+	end
+	-- 夜明けの進み：根元から warm の所まで明るい。走る光は、熱いほど間を置かず走る
+	local seen = self.see * f
+	local edge = math.clamp(warm, 0.02, 0.9)
+	local function dawn(dim: number, lit: number): NumberSequence
+		if warm > 0.97 then return NumberSequence.new(1 - seen * lit) end
+		return NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - seen * (warm > 0.05 and lit or dim)), NumberSequenceKeypoint.new(edge, 1 - seen * (warm > 0.05 and lit or dim)), NumberSequenceKeypoint.new(math.min(0.98, edge + 0.08), 1 - seen * dim), NumberSequenceKeypoint.new(1, 1 - seen * dim) })
+	end
+	self.beams[1].Transparency, self.beams[3].Transparency = dawn(0.62, 0.95), dawn(0.07, 0.42)
+	local gap = 3.4 - 2.2 * warm
+	self.glide = (self.glide or 0) + dt / gap
+	if self.glide >= 1 then self.glide -= 1 end
+	local c = (self.glide * gap) / 0.7 * 1.3 - 0.15 -- 0.7 秒で根元から切っ先へ
+	if c > -0.14 and c < 1.14 then
+		local k: { NumberSequenceKeypoint } = {}
+		for i = 0, 12 do local q = i / 12; table.insert(k, NumberSequenceKeypoint.new(q, 1 - seen * 0.95 * math.clamp(1 - math.abs(q - c) / 0.15, 0, 1))) end
+		self.beams[2].Transparency = NumberSequence.new(k)
+		self.beams[2].Enabled = on and self.see > 0.03
+	else self.beams[2].Enabled = false end
+	self.beams[1].Enabled, self.beams[3].Enabled = on and self.see > 0.03, on and self.see > 0.03 and far < 120
 	self.spark.CFrame = w * CFrame.new(0.02 * m, self.len * 0.5 * m, 0)
 	self.embers.Rate = out and far < 90 and 5 + 26 * warm or 0
 	self.lamp.Brightness = self.see * f * (0.45 + 1.1 * warm)

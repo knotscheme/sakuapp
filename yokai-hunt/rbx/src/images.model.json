@@ -247,6 +247,13 @@
    }
   },
   {
+   "name": "fx_line",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97849337813253"
+   }
+  },
+  {
    "name": "fx_musou",
    "className": "Decal",
    "properties": {
@@ -824,14 +831,14 @@
    "name": "raid_ema",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://124300908974766"
+    "Texture": "rbxassetid://105460273653351"
    }
   },
   {
    "name": "raid_need",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://99683739261324"
+    "Texture": "rbxassetid://136238526015530"
    }
   },
   {
@@ -1174,28 +1181,28 @@
    "name": "type_m1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://102673376619712"
+    "Texture": "rbxassetid://99431537613876"
    }
   },
   {
    "name": "type_m2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://118066476146104"
+    "Texture": "rbxassetid://88424081189656"
    }
   },
   {
    "name": "type_m3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://124689247491032"
+    "Texture": "rbxassetid://111503175730705"
    }
   },
   {
    "name": "type_m4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://99185748049176"
+    "Texture": "rbxassetid://114047552198780"
    }
   },
   {
@@ -1209,28 +1216,28 @@
    "name": "type_p1",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://108612893816302"
+    "Texture": "rbxassetid://98994245115325"
    }
   },
   {
    "name": "type_p2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://82111137034738"
+    "Texture": "rbxassetid://130484587882616"
    }
   },
   {
    "name": "type_p3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://78157514009242"
+    "Texture": "rbxassetid://137188414251100"
    }
   },
   {
    "name": "type_p4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://98945993399616"
+    "Texture": "rbxassetid://110373029013631"
    }
   },
   {

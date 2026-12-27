@@ -15,8 +15,8 @@ local Raid = {
 	after = 1, -- この章を終えた人だけが、討伐へ出られる
 	-- 替えるのに要る刀：手に入れたうえで、ここまで鍛えてあること
 	need = { { "yakusoku", "約束", 5 }, { "hyoka", "氷華", 5 } } :: { any },
-	-- 替えるのに要る獅子の品（刀はなくならない）。五回の討伐で、そろう数
-	cost = { kinba = 10, karakusa = 15, hatsuhi = 5 } :: { [string]: number },
+	-- 替えるのに要る獅子の品（刀はなくならない）。並で二十回、鬼で十四回、地獄で十回ほど
+	cost = { kinba = 40, karakusa = 60, hatsuhi = 20 } :: { [string]: number },
 }
 -- 討伐へ出られる人か。cleared: 属性 "Cleared"。画面でも、送り出すサーバーでも、同じこれで決める
 function Raid.may(cleared: any): boolean return table.find(string.split(tostring(cleared or ""), ","), Stage.ids[Raid.after]) ~= nil end

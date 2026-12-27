@@ -213,6 +213,13 @@ function Swing.hand(d: Vector3, y: any, chest: (() -> Vector3)?): boolean
 	return big
 end
 
+function Swing.turn(o: any, t: number, a: number, k: number): (number, number) -- 回り込む角と、見上げる分（m）
+	if not o.turn then return a + t * k, 0 end
+	local last = o.at[#o.at]
+	local u = math.clamp((t - 0.6) / (last - 0.9), 0, 1)
+	local v = math.clamp((t - last + 0.2) / 0.9, 0, 1)
+	return o.turn[1] + (o.turn[2] - o.turn[1]) * u * u * (3 - 2 * u), (o.lift or 0) * v * v * (3 - 2 * v)
+end
 -- 奥義：立ち回りは刀ごと（Styles の ougi）。傷はサーバーが同じ時刻に入れる
 -- q: { y, w=技の数字, p=人形, key=妖怪の持ち主, yaw=始めの向き, t=0, i=0, mid=斬る所, c=相手の立つ所（体の中心の高さ）, keep(q, c)=立てる所へ直す, hurt(n, k), final(向き) }
 function Swing.ougi(q: any, r: any, dt: number)

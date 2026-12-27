@@ -382,7 +382,8 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if ou then
 		local t = cur.ou.t
 		local h = b.Position + Vector3.new(0, 1.5 * M, 0)
-		from, at, fov = h + CFrame.Angles(0, 0.6 + t * 0.26, 0) * cur.view * (t < cur.ou.w.at[#cur.ou.w.at] - 0.5 and 14.5 or 17) * (cur.ou.w.wide or 1) + Vector3.new(0, 1.2, 0), h - Vector3.new(0, 1.6, 0), 60
+		local turn, lift = Swing.turn(cur.ou.w, t, 0.6, 0.26)
+		from, at, fov = h + CFrame.Angles(0, turn, 0) * cur.view * (t < cur.ou.w.at[#cur.ou.w.at] - 0.5 and 14.5 or 17) * (cur.ou.w.wide or 1) + Vector3.new(0, 1.2 - lift, 0), h + Vector3.new(0, lift * 2.6 - 1.6, 0), 60
 	else
 		local s = 0.75 + 0.10 * math.sin(cur.spin * 0.35)
 		local back = cur.hot and 4.7 or 4.0

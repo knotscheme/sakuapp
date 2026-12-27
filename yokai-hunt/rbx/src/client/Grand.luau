@@ -5,6 +5,7 @@ local RS, Tween, Lighting = game:GetService("ReplicatedStorage"), game:GetServic
 local Shared = RS:WaitForChild("Shared")
 local M = require(Shared.Config).M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
+local Stage = require(RS:WaitForChild("Shared"):WaitForChild("Stage")) :: any
 local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
@@ -170,6 +171,7 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		around(8, 8, function(d, i) task.delay(0.10 + i * 0.03, function() if not q.off then Fx.geyser(low + d, 0.95, GOLD, q.y.hot) end end) end)
 		Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 32, 0.8, 1.3, GOLD); Fx.papers(low, 30); Fx.motes("ember", q.mid, Vector3.yAxis, 7)
 		Fx.sound("sho", nil, 0.8, 1.2); Fx.sound("suzu", nil, 0.5, 0.6)
+		task.delay(0.42, function() if not q.off then Spirit.dawn(q, low, q.yaw, Stage.n == Stage.raid and 2.6 or 1) end end)
 	end,
 	kyubi = function(q, low, f) -- 九つの尾が扇に開き、狐火の柱が輪になって立つ
 		local side = f:Cross(Vector3.yAxis)

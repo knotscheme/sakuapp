@@ -278,7 +278,7 @@ local function try(name: string)
 end
 
 ---------------------------------------------------------------- 入力
-local sprint = false
+local Dash = require(script.Parent:WaitForChild("Dash"))
 local function hold(key: string, d: boolean)
 	if d then st.hold, st.hk, st.rel = os.clock(), key, false else st.hold, st.rel = nil, true end
 end
@@ -294,7 +294,11 @@ end
 local function perch(where: string) local q = W.ride; Act:FireServer("perch", where, q and q.mob and q.src.id or 0) end
 Hud.press.jump = function(d)
 	local r, h = root()
-	if not d or not r or not h or st.mode ~= "free" and not W:top() or st.name == "ougi" or After.on or Hud.choosing() or closing() and not W.ride then return end
+	if not r or not h then return end
+	-- つかめる物があれば、触れた瞬間に。それ以外は、短く離せば跳び、押し続ければ駆ける
+	local now_ = d and (W.ride or (W:near(r.Position, phase() == "path" and Mobs.list or nil)))
+	if now_ then Dash.clear() elseif not Dash.press(d) then return end
+	if st.mode ~= "free" and not W:top() or st.name == "ougi" or After.on or Hud.choosing() or closing() and not W.ride then return end
 	local got = W:press(r, h, phase() == "path" and Mobs.list or nil)
 	if got == "grab" then
 		if st.drawn then st.drawn = false; Act:FireServer("sheathe", now()) end
@@ -311,7 +315,7 @@ UIS.InputBegan:Connect(function(i, used)
 	if i.KeyCode == Enum.KeyCode.B and not used and not Hud.gear then Tome.key() return end
 	if i.KeyCode == Enum.KeyCode.P and not used then Option.key() return end
 	if used or Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
-	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = true end
+	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = true end
 	if Hud.choosing() then Hud.pick(i.KeyCode.Value - Enum.KeyCode.One.Value + 1) return end
 	if Talk.key(i.KeyCode) then return end
 	local k = KEYS[i.KeyCode]
@@ -321,7 +325,8 @@ end)
 UIS.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonX then if not Hud.touch then Hud.press.attack(false) end
 	elseif i.UserInputType == Enum.UserInputType.MouseButton2 or i.KeyCode == Enum.KeyCode.ButtonY then if not Hud.touch then Hud.press.heavy(false) end end
-	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = false end
+	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = false end
+	if KEYS[i.KeyCode] == "jump" then Hud.press.jump(false) end
 end)
 local stick = Vector2.zero
 UIS.InputChanged:Connect(function(i, used)
@@ -622,7 +627,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
 	elseif k == "movie" then -- 初めて出会う妖怪
 		Hud.menu(nil); Tome.shut(); Gear.open(nil)
-		Hud.press.attack(false); Hud.press.heavy(false); sprint = false -- 押したままの指を離した事にする
+		Hud.press.attack(false); Hud.press.heavy(false); Dash.clear() -- 押したままの指を離した事にする
 		Movie.play(a, CFrame.new(Stage.at(b, c)), function()
 			Act:FireServer("seen")
 			camPos, camLook = nil, nil
@@ -688,7 +693,7 @@ local function restoreOni()
 end
 local HELP = Hud.touch and "奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 奥義　R 水\n奥へ進むと、戦いが始まる"
 local LESSON = {
-	{ "move", 1, Hud.touch and "左下を押して動かし、歩く" or "WASD で歩く" },
+	{ "move", 1, Hud.touch and "左下で歩く。「跳」を長く押すと駆ける" or "WASD で歩く。Shift で駆ける" },
 	{ "last", 1, Hud.touch and "「斬」を続けて押し、最後まで振り切る" or "左クリックを続けて、最後まで振り切る" },
 	{ "heavy", 1, Hud.touch and "「斬」を長押しで溜め、光ったら離す" or "左クリック長押しで溜め、光ったら離す" },
 	{ "dodge", 2, Hud.touch and "歩く方向へ「避」を2回" or "歩きながら Space で避ける（2回）" },
@@ -836,7 +841,7 @@ local function locomote(a: Actor, r: BasePart, dt: number, drawn: boolean, free:
 		end
 	else
 		a.legW = 0
-		if sp > 2.4 then p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
+		if sp > 3.7 then p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 1.9 then p:play("brisk", { fade = 0.22, speed = sp / 2.27 }) elseif sp > 0.2 then p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else p:play("idle", { fade = 0.28 }) end
 	end
 	return a.legW > 0.01 and { name = a.legN or "walk", time = a.legT, yaw = a.legYaw, w = a.legW } or nil
 end
@@ -925,6 +930,8 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 	local face: number? = nil
 	local z0 = r.Position.Z
 	h.AutoRotate = false
+	if st.mode ~= "free" then Dash.step(dt, false) end
+	Hud.breath(Dash.v, Dash.out)
 	if st.mode == "act" then
 		if st.name == "charge" then -- 鞘に手をかけ、低く構えて溜める
 			st.ct += dt
@@ -1037,9 +1044,10 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		if st.t >= free then st.mode, st.name, st.swung = "free", "", false; st.lastFight = os.clock(); if st.face then st.face = nil end end
 	elseif st.mode == "free" then
 		-- 走る時・離れた時は刀を納める
-		local want = sprint or dist > 9 or phase() == "wait" or phase() == "win" or (phase() == "path" and not foe and os.clock() - st.lastFight > 6)
-		if st.drawn and want and os.clock() - st.lastFight > (sprint and 0.1 or 2.2) then begin("sheathe"); return end
-		h.WalkSpeed = (st.drawn and C.player.drawn or (sprint or Hud.touch or dir.Magnitude > 0.1 and fighting()) and C.player.run or C.player.walk * 1.5) * M * Forge.of(me).foot
+		local run = Dash.step(dt, dir.Magnitude > 0.1 and not W:busy() and not W.ride)
+		local want = run or dist > 9 or phase() == "wait" or phase() == "win" or (phase() == "path" and not foe and os.clock() - st.lastFight > 6)
+		if st.drawn and want and os.clock() - st.lastFight > (run and 0.1 or 2.2) then begin("sheathe"); return end
+		h.WalkSpeed = (run and C.player.run or (st.drawn or dir.Magnitude > 0.1 and fighting()) and C.player.drawn or C.player.brisk) * M * Forge.of(me).foot
 		if st.drawn and lock and fighting() and not W.ride then face = Rules.yawTo(foeCF.X - r.Position.X, foeCF.Z - r.Position.Z) elseif dir.Magnitude > 0.1 then face = Rules.yawTo(dir.X, dir.Z) end
 	else
 		h.WalkSpeed = 0
@@ -1130,8 +1138,9 @@ local function camera(r: BasePart, dt: number)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
 	if huge then want += Vector3.new(0, 3.4, 0) end
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
-		head = st.ouC + Vector3.new(0, (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
-		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * (art().wide or 1) * grown() + Vector3.new(0, 1.5, 0)
+		local turn_, lift_ = Swing.turn(art(), ouT, 0.55, 0.3)
+		head = st.ouC + Vector3.new(0, lift_ * M * grown() + (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
+		want = head + CFrame.Angles(0, turn_, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * (art().wide or 1) * grown() + Vector3.new(0, 1.5 - lift_ * M * grown() * 1.1, 0)
 	end
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
@@ -1417,7 +1426,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	tone.TintColor = tone.TintColor:Lerp(musou() and Color3.new(1, 1, 1):Lerp(Style.of(me).hot, 0.16) or rage and ph == "fight" and Color3.new(1, 0.93, 0.89) or (Quest.tint or Color3.new(0.93, 1, 0.98)), math.min(1, dt * 1.2))
 	if air then air.Density += (((ph == "wait" or ph == "path") and (Stage.n > 1 and Quest.air or 0.56) or ph == "win" and (Stage.n == Stage.raid and Quest.air or 0.36) or 0.47) - air.Density) * math.min(1, dt * 0.6) end
 end)
-UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
+UIS.WindowFocusReleased:Connect(function() Dash.clear(); stick = Vector2.zero end)
 onPhase()
 if phase() ~= "wait" then Hud.veil(1, 1.6) end -- 戦いの途中から来た人にも、必ず幕を上げる
 -- 参加の処理より先に届くことがあるので、動けるようになるまで知らせる
