@@ -433,8 +433,8 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
 				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
 			end
-			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
-			if pap ~= b4 then key("Q") end
+			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Hud.reading() or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			for _ = 1, 4 do if not Hud.reading() then break end key("Q"); tick(0.05) end
 			for _ = 1, 90 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
