@@ -219,6 +219,7 @@ RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, 
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
 local function click(b) if process.args[5] == "touch" then local H = env.require(clientDir.Hud); local n = b == 1 and "attack" or "heavy"; H.press[n](true); H.press[n](false) return end; for _, e in { "InputBegan", "InputEnded" } do uis[e].fire({ KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType["MouseButton" .. b] }, false) end end
 local holding = 0
+local DASH_: any = nil
 local function hold(sec) if T < holding then return end; holding = T + sec + 0.1; local i = { KeyCode = Enum.KeyCode.Unknown, UserInputType = Enum.UserInputType.MouseButton1 }; if process.args[5] == "touch" then local H = env.require(clientDir.Hud); H.press.attack(true); task_.delay(sec, function() H.press.attack(false) end) return end; uis.InputBegan.fire(i, false); task_.delay(sec, function() uis.InputEnded.fire(i, false) end) end
 local lvs = {}
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c, d, n) if k == "cut" and b == "heavy" and n then lvs[n] = (lvs[n] or 0) + 1 end end)
@@ -460,10 +461,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local l_ = table.concat(seen, " "); table.clear(seen); air(0.4); hop(); air(1.3); local m_ = table.concat(seen, " "); P_.play = old_
 			ok("動きながらの跳びと、その場の跳びが違う", string.find(l_, "bound%u brisk") ~= nil or string.find(l_, "bound%u run") ~= nil, l_ .. " / " .. m_); root().CFrame = at0; air(0.2)
 		end
-		do -- 「跳」を押し続けると駆ける。離すと早歩き、跳ばない
+		do -- 「避」を押し続けると駆ける。離すと早歩き、跳ばない
 			local at0, away = root().CFrame, function() return V.new(1, 0, 0) end
-			air(0.3, away); local slow = h.WalkSpeed; Hud.press.jump(true); local lift_ = air(0.6, away); local fast = h.WalkSpeed; Hud.press.jump(false); air(0.3, away); local back = h.WalkSpeed
-			ok("「跳」の長押しで駆ける", slow < 12 and fast > 18 and back == slow and lift_ < 0.1, string.format("%.1f → %.1f → %.1f 浮き %.2f", slow / 3.2, fast / 3.2, back / 3.2, lift_)); root().CFrame = at0; air(0.3)
+			air(0.3, away); local slow = h.WalkSpeed; Hud.press.dodge(true); local lift_ = air(0.6, away); local fast = h.WalkSpeed; Hud.press.dodge(false); air(0.3, away); local back = h.WalkSpeed
+			ok("「避」の長押しで駆ける", slow < 12 and fast > 18 and back == slow and lift_ < 0.1, string.format("%.1f → %.1f → %.1f 浮き %.2f", slow / 3.2, fast / 3.2, back / 3.2, lift_)); root().CFrame = at0; air(0.3)
 		end
 		local at, f = root().Position, V.new(0, 0, 1)
 		local l = { base = at + V.new(0, -2.9, 2.5), top = at + V.new(0, -2.9 + 6 * 3.2, 2.5), face = f }
@@ -855,6 +856,14 @@ while T < start + LIMIT do
 			end
 		end
 		h.MoveDirection = dir_
+		if process.env.DASH then -- 「避」を押したまま歩く：避けてから、そのまま駆け出すか
+			local q = DASH_ or { at = T + 3, fast = 0 }; DASH_ = q
+			if T > q.at then h.MoveDirection = V.new(0, 0, -1) end
+			if T > q.at and not q.on and not env.require(clientDir.Hud).press.dodge then q.at = T + 0.2 end
+			if T > q.at and not q.on and env.require(clientDir.Hud).press.dodge then q.on = true; env.require(clientDir.Hud).press.dodge(true) end
+			if q.on and not q.off then q.fast = math.max(q.fast, h.WalkSpeed); if h.WalkSpeed > 18 and not q.t then q.t = T - q.at end end
+			if q.on and not q.off and T > q.at + 1.5 then q.off = true; env.require(clientDir.Hud).press.dodge(false); print(string.format("避の長押し 速さ %.1fm/s 駆け出すまで %.2f秒", q.fast / 3.2, q.t or -1)) end
+		end
 		if h.PlatformStand then h.FloorMaterial = Enum.Material.Air -- 登っている・背の上
 		else
 			local vy = h.hop and h.hop.Y or 0

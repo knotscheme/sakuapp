@@ -286,7 +286,8 @@ Hud.press.attack = function(d) hold("attack", d); if d then try("attack") end en
 Hud.press.musou = function(d) if d then try("musou") end end
 Hud.press.heavy = function(d) hold("heavy", d); if d then try(closing() and "heavy" or "charge") end end
 Hud.press.parry = function(d) if d then try("parry") end end
-Hud.press.dodge = function(d)
+Hud.press.dodge = function(d) -- 触れた瞬間に避け、押し続ければ、そのまま駆け出す
+	Dash.press(d)
 	if not d then return end
 	local r, h = root()
 	if r and h and W.ride and W.ride.on == "leg" then W:off(r, h) else try("dodge") end
@@ -295,9 +296,7 @@ local function perch(where: string) local q = W.ride; Act:FireServer("perch", wh
 Hud.press.jump = function(d)
 	local r, h = root()
 	if not r or not h then return end
-	-- つかめる物があれば、触れた瞬間に。それ以外は、短く離せば跳び、押し続ければ駆ける
-	local now_ = d and (W.ride or (W:near(r.Position, phase() == "path" and Mobs.list or nil)))
-	if now_ then Dash.clear() elseif not Dash.press(d) then return end
+	if not d then return end
 	if st.mode ~= "free" and not W:top() or st.name == "ougi" or After.on or Hud.choosing() or closing() and not W.ride then return end
 	local got = W:press(r, h, phase() == "path" and Mobs.list or nil)
 	if got == "grab" then
@@ -326,7 +325,8 @@ UIS.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.KeyCode == Enum.KeyCode.ButtonX then if not Hud.touch then Hud.press.attack(false) end
 	elseif i.UserInputType == Enum.UserInputType.MouseButton2 or i.KeyCode == Enum.KeyCode.ButtonY then if not Hud.touch then Hud.press.heavy(false) end end
 	if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = false end
-	if KEYS[i.KeyCode] == "jump" then Hud.press.jump(false) end
+	local k = KEYS[i.KeyCode]
+	if k == "jump" or k == "dodge" then Hud.press[k](false) end
 end)
 local stick = Vector2.zero
 UIS.InputChanged:Connect(function(i, used)
@@ -695,7 +695,7 @@ local function restoreOni()
 end
 local HELP = Hud.touch and "奥へ進むと、戦いが始まる" or "左クリック 斬る（長押しで溜め斬り）　Space 避け　F 見切り　E 奥義　R 水\n奥へ進むと、戦いが始まる"
 local LESSON = {
-	{ "move", 1, Hud.touch and "左下で歩く。「跳」を長く押すと駆ける" or "WASD で歩く。Shift で駆ける" },
+	{ "move", 1, Hud.touch and "左下で歩く。「避」を長く押すと駆ける" or "WASD で歩く。Space を長く押すと駆ける" },
 	{ "last", 1, Hud.touch and "「斬」を続けて押し、最後まで振り切る" or "左クリックを続けて、最後まで振り切る" },
 	{ "heavy", 1, Hud.touch and "「斬」を長押しで溜め、光ったら離す" or "左クリック長押しで溜め、光ったら離す" },
 	{ "dodge", 2, Hud.touch and "歩く方向へ「避」を2回" or "歩きながら Space で避ける（2回）" },

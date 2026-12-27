@@ -462,10 +462,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 入力
 	local W = Climb.new()
+	Hud.press.dodge = function(d) Dash.press(d) end -- 里では避けず、駆けるだけ
 	Hud.press.jump = function(d)
 		local r, h = root()
 		if not r or not h then return end
-		if d and (W.ride or (W:near(r.Position))) then Dash.clear() elseif not Dash.press(d) then return end
+		if not d then return end
 		if not began or Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or After.on or Replay.on or Movie.on or Trial.on then return end
 		W:press(r, h)
 	end

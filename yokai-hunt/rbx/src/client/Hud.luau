@@ -496,7 +496,7 @@ if touch then
 			fingers[i] = f
 			q.down(true)
 			if f.now then f.sent = true; Hud.press[name](true)
-			elseif name == "attack" then task.delay(0.16, function() if fingers[i] == f and not f.look and not f.sent then f.sent = true; Hud.press.attack(true) end end) end
+			elseif name == "attack" or name == "dodge" then task.delay(Hud.inTown and 0 or 0.16, function() if fingers[i] == f and not f.look and not f.sent then f.sent = true; Hud.press[name](true) end end) end
 		end)
 	end
 	local pinch: number? = nil
@@ -518,10 +518,10 @@ if touch then
 			return
 		end
 		pinch = nil
-		if not f.look and not f.now and not (f.sent and f.b.name == "attack") and (i.Position - f.p).Magnitude > 11 then f.look = true; f.b.down(false) end
+		if not f.look and not f.now and not (f.sent and (f.b.name == "attack" or f.b.name == "dodge")) and (i.Position - f.p).Magnitude > 11 then f.look = true; f.b.down(false) end
 		local d = i.Position - (f.last or f.p)
 		f.last = i.Position
-		if Hud.turn and (f.look or f.b.name == "attack" and f.sent) then Hud.turn(d.X, d.Y) end -- 溜めている指でも、見回せる
+		if Hud.turn and (f.look or (f.b.name == "attack" or f.b.name == "dodge") and f.sent) then Hud.turn(d.X, d.Y) end -- 溜めている指でも、見回せる
 	end)
 	local function lift(i: any, ok: boolean)
 		local f = fingers[i]
@@ -553,7 +553,7 @@ end
 function Hud.town()
 	Hud.inTown = true
 	me.Visible = false
-	for n, q in Hud.pad or {} do q.o.Visible = n == "jump" end
+	for n, q in Hud.pad or {} do q.o.Visible = n == "jump" or n == "dodge"; if n == "dodge" then q.word:set("走") end end
 end
 -- 溜め：刀の下に三つの刻み。段が上がるたびに、色が変わる
 local cg = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.80 or 0.76), Size = UDim2.fromOffset(px(150), px(7)), Visible = false })

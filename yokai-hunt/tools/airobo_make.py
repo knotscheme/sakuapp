@@ -10,7 +10,7 @@ CX, SY, GZ = 271., 680., 727.      # 正面の中心、横の基準、地面
 st = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)-a)/(b-a), 0, 1))
 nz = lambda v: A(v, float)/(np.linalg.norm(v)+1e-9)
 # 絵の割り付け（u0, v0, 一辺, 一辺に入る px）。v は下から
-MAT = dict(iron=(0, .5, .5, 190.), gold=(.5, .75, .25, 90.), dark=(.75, .75, .25, 90.), brass=(.5, .5, .25, 60.), rope=(.75, .5, .125, 26.), glow=(.875, .5, .06, 60.), steel=(0, .25, .25, 120.), worn=(.25, .25, .25, 120.))
+MAT = dict(iron=(0, .5, .5, 190.), gold=(.5, .75, .25, 90.), dark=(.75, .75, .25, 90.), brass=(.5, .5, .25, 60.), rope=(.75, .5, .125, 26.), glow=(.875, .5, .06, 60.), steel=(0, .25, .25, 120.), worn=(.25, .25, .25, 120.), ridge=(.5, .25, .25, 120.))
 
 
 def noise(n, k, o=4, s=0):
@@ -32,15 +32,16 @@ def textures():
         for _ in range(m): x, y, a, l = r.uniform(0, n), r.uniform(0, n), r.normal(.7, .9), r.uniform(lo, hi); cv2.line(f, (int(x*16), int(y*16)), (int((x+math.cos(a)*l)*16), int((y+math.sin(a)*l)*16)), float(r.uniform(.25, 1)), 1, cv2.LINE_AA, 4)
         return f
     n = 1024; a, b, c = noise(n, 4, 6, 1), noise(n, 9, 6, 2), noise(n, 40, 4, 3); one = np.ones((n, n, 3), np.float32)
-    I = mix(one*hx('2b2c38'), one*hx('4b4d60'), st(.30, .78, a)); I *= (.86+.28*c)[..., None]; I = mix(I, one*hx('7d8194'), st(.66, .92, .6*b+.4*a)*.55); I = mix(I, one*hx('4e4134'), st(.70, .90, noise(n, 6, 6, 9))*.55); s = scratch(n, 90, 4, 8, 70); I = mix(I, one*hx('9aa0b4'), s*.42); d = scratch(n, 60, 5, 6, 40); I = mix(I, one*hx('17171d'), d*.6); put('iron', I, .25*c+.12*b-s*.3-d*.4, .50+.16*b-.12*st(.6, .9, a))
+    I = mix(one*hx('20212a'), one*hx('393b49'), st(.30, .80, a)); I *= (.86+.28*c)[..., None]; I = mix(I, one*hx('6b6f82'), st(.66, .92, .6*b+.4*a)*.5); I = mix(I, one*hx('40352a'), st(.70, .90, noise(n, 6, 6, 9))*.55); s = scratch(n, 90, 4, 8, 70); I = mix(I, one*hx('9aa0b4'), s*.42); d = scratch(n, 60, 5, 6, 40); I = mix(I, one*hx('17171d'), d*.6); put('iron', I, .25*c+.12*b-s*.3-d*.4, .50+.16*b-.12*st(.6, .9, a))
     n = 512; a, b = noise(n, 5, 6, 11), noise(n, 24, 4, 12); one = np.ones((n, n, 3), np.float32)
-    g = mix(one*hx('5a4a30'), one*hx('a08a5c'), st(.25, .75, a)); g = mix(g, one*hx('d3bf8d'), st(.62, .95, b)*.5); g = mix(g, one*hx('2f2820'), st(.72, .9, noise(n, 9, 5, 13))*.6); put('gold', g, .3*b, .42+.2*a)
+    g = mix(one*hx('4b4232'), one*hx('8a7c5c'), st(.25, .75, a)); g = mix(g, one*hx('bcae88'), st(.62, .95, b)*.5); g = mix(g, one*hx('2f2820'), st(.72, .9, noise(n, 9, 5, 13))*.6); put('gold', g, .3*b, .42+.2*a)
     g = mix(one*hx('141418'), one*hx('2a2a32'), st(.2, .8, a))*(.8+.4*b)[..., None]; put('dark', g, .3*b, .62+.1*b)
     g = mix(one*hx('453f36'), one*hx('8d8068'), st(.25, .8, a))*(.85+.3*b)[..., None]; put('brass', g, .3*b, .42+.15*a)
     y, x = np.mgrid[0:256, 0:256]/256.; w = .5+.5*np.sin((x+y*.5)*2*PI*16); g = np.ones((256, 256, 3), np.float32)*hx('5b3a2c')*(.45+.75*w)[..., None]; put('rope', g.astype(np.float32), w.astype(np.float32), np.full((256, 256), .85, np.float32))
     put('glow', np.ones((64, 64, 3), np.float32)*hx('d6f2ff'), np.zeros((64, 64), np.float32), np.full((64, 64), .3, np.float32))
     a, b = noise(n, 3, 6, 21), noise(n, 60, 3, 22); one = np.ones((n, n, 3), np.float32); g = mix(one*hx('6f7885'), one*hx('aeb9c6'), st(.2, .8, a))*(.9+.2*b)[..., None]; put('steel', g, .15*b, .28+.1*a)
-    g = mix(one*hx('6b6350'), one*hx('b3a47c'), st(.25, .75, b)); g = mix(g, one*hx('4a4c5c'), st(.52, .72, noise(n, 7, 6, 23))*.9); put('worn', g, .3*b, .42+.1*b)
+    g = mix(one*hx('5a513f'), one*hx('948662'), st(.25, .75, b)); g = mix(g, one*hx('4a4c5c'), st(.52, .72, noise(n, 7, 6, 23))*.9); put('worn', g, .3*b, .42+.1*b)
+    g = mix(one*hx('30313d'), one*hx('5a5d6e'), st(.3, .8, b)); put('ridge', g, .3*b, .40+.1*b)
     gx, gy = cv2.Sobel(H, cv2.CV_32F, 1, 0)/8, cv2.Sobel(H, cv2.CV_32F, 0, 1)/8; N = np.stack([-gx*5, gy*5, np.ones_like(gx)], 2); N = N/np.linalg.norm(N, axis=2, keepdims=True)*.5+.5
     cv2.imwrite(f'{ROOT}/art/tex/airobo_color.jpg', np.clip(C, 0, 255).astype(np.uint8), [1, 94]); cv2.imwrite(f'{ROOT}/art/tex/airobo_normal.png', (N[..., ::-1]*255).astype(np.uint8)); cv2.imwrite(f'{ROOT}/art/tex/airobo_rough.jpg', (R*255).astype(np.uint8), [1, 92])
 
@@ -60,6 +61,12 @@ def mesh(name, V, F, mat='iron', edge=None, bev=1.2, mir=True, smooth=30, seg=1)
         dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = m2; m2.name = nm
         b = bmesh.new(); b.from_mesh(m2); b.normal_update()
         for e in b.edges: e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(smooth))
+        if bev and edge and edge != mat:      # 縁（直角に近い角）だけに金を残し、面の途中の稜は、擦れた鉄にする
+            ei = KEY.index(edge); ri = KEY.index('ridge')
+            for f in b.faces:
+                if f.material_index == ei:
+                    N_ = [g.normal for e in f.edges for g in e.link_faces if g is not f and g.material_index != ei]
+                    if N_ and max([p.angle(q, 0) for i, p in enumerate(N_) for q in N_[i+1:]] or [9]) < math.radians(58): f.material_index = ri
         uv = b.loops.layers.uv.new('UVMap'); off = {}
         for f in b.faces:      # 面の向きごとに平らに写し、材の枠の中のどこかへ置く
             k = KEY[f.material_index]; u0, v0, w, px = MAT[k]; ax = int(np.argmax(np.abs(f.normal))); i, j = [(1, 2), (0, 2), (0, 1)][ax]; q = (k, ax, f.normal[ax] > 0)
@@ -98,7 +105,7 @@ def slab(name, Q, d, th, mat='iron', edge='gold', dome=0., bev=1.1, inset=.62, *
     if dome: rr.append(c+(Q-c)*inset+d*dome)
     mesh(name, *loft([[tuple(p) for p in r] for r in rr]), mat, edge, bev, **k)
 def disc(name, c, d, r, w=5., mat='brass', **k):      # 関節の丸い金具：輪と、真ん中の溝
-    c, d = A(c, float), nz(d); cyl(name, c-d*w, c+d*w, r, mat, 20, 'gold', ((0, .92), (.12, 1), (.80, 1), (1, .90)), bev=.5, **k); cyl(name, c+d*w*.98, c+d*(w+1.3), r*.62, 'dark', 16, None, bev=0, **k); cyl(name, c+d*w, c+d*(w+2.2), r*.44, mat, 14, 'gold', bev=.5, **k)
+    c, d = A(c, float), nz(d); cyl(name, c-d*w, c+d*w, r, mat, 20, 'gold', ((0, .92), (.12, 1), (.80, 1), (1, .90)), bev=.5, **k); cyl(name, c+d*w*.98, c+d*(w+1.3), r*.70, 'dark', 16, None, bev=0, **k); cyl(name, c+d*w, c+d*(w+1.9), r*.52, mat, 14, 'worn', bev=.4, **k); cyl(name, c+d*(w+1.8), c+d*(w+2.0), r*.36, 'dark', 12, None, bev=0, **k); cyl(name, c+d*w, c+d*(w+2.8), r*.24, mat, 10, 'gold', bev=.5, **k)
 rx = lambda a: (lambda c, s: A([[1, 0, 0], [0, c, -s], [0, s, c]]))(math.cos(math.radians(a)), math.sin(math.radians(a)))
 ry = lambda a: (lambda c, s: A([[c, 0, s], [0, 1, 0], [-s, 0, c]]))(math.cos(math.radians(a)), math.sin(math.radians(a)))
 Z = lambda y: GZ-y      # 絵の高さ → z
