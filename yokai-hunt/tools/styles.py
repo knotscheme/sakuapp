@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -126,4 +126,7 @@ def styles(B, g0):
     # 九つ火：右肩に立てた八相。狐のように軽く、三つ目で舞い、四つ目は跳んで回って落とす
     g = guard('kyubi', stance(B, g0, (-84, -74, 40), (-.16, .20, .97), 1, 10, 1.16, 1, 0, -20), 3.4, 1.6, 1.1)
     chain('kyubi', g, [(cast(True, .18, .62, KESA2, -22, 1, 4, 1.18, 12, 30, (-6, 10)), .15), (cast(False, .15, .58, RAKE2, -20, 0, 4, 1.18, 24, 30, (10, -4)), .14), (cast(True, .24, .86, SIDE2, -18, 1, 4, 1.22, 26, 44, (2, 8), turn=(.04, .50)), .16), (cast(False, .40, 1.22, FALL, 6, 1, 12, 1.32, 30, 62, (-18, 34), kind=1, by=UP, turn=(.06, .46)), .2)], 1.15)
+    # 初日：額の前に刃を横たえる。地平の線を引くように。払い、袈裟、髪を振り回して一回転、跳んで陽を割る
+    g = guard('hatsuhi', stance(B, g0, (-58, -100, 78), (.92, -.30, .24), 0, 30, 1.38, -3, 0, -14), 3.6, 1.7, 1.2)
+    chain('hatsuhi', g, [(cast(False, .17, .62, KESA, 22, 1, 5, 1.30, 20, 40, (-8, 14)), .16), (cast(True, .17, .60, RAKE, 22, 0, 5, 1.28, 28, 34, (10, -6)), .15), (cast(False, .28, .98, [(t*1.4, g_, d) for t, g_, d in SIDE], 18, 0, 5, 1.30, 34, 54, (3, 10), turn=(.02, .56)), .16), (cast(False, .44, 1.28, FALL, 6, 1, 14, 1.36, 36, 64, (-24, 38), kind=1, by=UP), .22)], 1.2)
     return C
