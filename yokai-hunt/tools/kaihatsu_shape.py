@@ -95,7 +95,7 @@ def build_sleeves():
     n, m = 49, 34; th = np.linspace(0, 2*np.pi, n); s = np.linspace(0, 1, m); TH, S = np.meshgrid(th, s, indexing='ij'); P, Q = sleeve(S, TH, RT, RB), sleeve(S, TH, ST, SB); N = nz(P-P[:-1].mean(0)[None]); k = np.clip(np.abs(np.sin(TH))*1.7, 0, 1)
     f = k*(2.2*np.sin(TH*3-S*8)*np.exp(-((S-.42)/.14)**2)+1.7*np.sin(TH*5+S*4)*ss(S, .5, 1)); P = folds(P, N, f); P[-1] = P[0]
     V, F, U = grid(P); F = out(V, F); put('sleeve', V, F, U, w='sleeve', src=Q.reshape(-1, 3), mir=True, wh=(620, 620))
-    I = P-N*2.6; QI = Q-nz(Q-Q[:-1].mean(0)[None])*2.6; V, F, U = grid(I[:, 14:]); put('sleeve_in', V, out(V, F)[:, ::-1], U, mat='inner', w='sleeve', src=QI[:, 14:].reshape(-1, 3), mir=True, wh=(140, 140))
+    gi = 2.6+4.6*np.clip((.86-S)/.14, 0, 1)[..., None]; I = P-N*gi; QI = Q-nz(Q-Q[:-1].mean(0)[None])*gi; V, F, U = grid(I[:, 14:]); put('sleeve_in', V, out(V, F)[:, ::-1], U, mat='inner', w='sleeve', src=QI[:, 14:].reshape(-1, 3), mir=True, wh=(140, 140))
     E = np.stack([P[:, -1], (P[:, -1]+I[:, -1])/2+nz(P[:, -1]-P[:, -2])*1.3, I[:, -1]], 1); V, F, U = grid(E); d = nz(P[:, -1]-P[:, -2]).mean(0); q = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]).sum(0) @ d; put('sleeve_rim', V, F if q > 0 else F[:, ::-1], U, mat='hem', w='sleeve', src=np.stack([Q[:, -1], (Q[:, -1]+QI[:, -1])/2+nz(Q[:, -1]-Q[:, -2])*1.3, QI[:, -1]], 1).reshape(-1, 3), mir=True, wh=(200, 8))
 
 

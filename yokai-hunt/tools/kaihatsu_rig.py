@@ -29,7 +29,7 @@ def build():
     m = (K == 'torso') & ~tt; W[m] = near(V[m], T, WT, k=16, r=12)
     dt = np.sqrt(((V[o][:, None, ::1]-T[None, ::7])**2).sum(2).min(1)); k_ = (.55*(1-ss(dt, 6, 40))*ss(z[o], 610, 690))[:, None]; W[o] = W[o]*(1-k_)+near(V[o], T, WT, k=16, r=12)*k_
     for sg in (1, -1): o1 = o & (V[:, 0]*sg > 0); m = (K == 'sleeve') & ~o & (V[:, 0]*sg > 0); W[m] = near(V[m], V[o1], W[o1], k=6, r=5)
-    s_ = nm == 'skirt'; W[s_] = skirt(V[s_], (lambda ix: ix[F[s_[F].all(1)]])(np.cumsum(s_)-1)); m = (K == 'skirt') & ~s_; W[m] = near(V[m], V[s_], W[s_], k=5, r=4)
+    s_ = nm == 'skirt'; W[s_] = skirt(V[s_], (lambda ix: ix[F[s_[F].all(1)]])(np.cumsum(s_)-1)); f = ss(z[s_], 452, 486)[:, None]; W[s_] = W[s_]*(1-f)+hh*f; m = (K == 'skirt') & ~s_; W[m] = near(V[m], V[s_], W[s_], k=5, r=4)
     m = K == 'hips'; W[m] = hh; m = nm == 'tare'; f = ss(z, 440, 400)[:, None]; W[m] = near(V[m], V[s_], W[s_], k=8, r=8)*f[m]+hh*(1-f[m])
     for q, sg in (('L', 1), ('R', -1)): m = (K == 'foot') & (V[:, 0]*sg > 0); f = ss(z, 66, 100)*.85; W[m, I['Foot'+q]] = 1-f[m]; W[m, I['Shin'+q]] = f[m]
     m = np.isin(nm, ('hair', 'eye0', 'eye1', 'eye2')); W[m, I['Head']] = 1; m = np.isin(nm, ('head', 'neck')); W[m] = BW[bi[m]]; m &= z > 775; W[m] = 0; W[m, I['Head']] = 1

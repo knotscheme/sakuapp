@@ -65,9 +65,10 @@ for t, s in (('body', ''), ('extra', '_extra')):
 if 'hair' in tex:
     import shutil
     for a in ('color', 'normal', 'rough'): shutil.copy(f'{ROOT}/art/tex/{src}_hair_{a}.png', f'{OUT}/{name}_hair_{a}.png')
-if name == 'hero':
+if name in ('hero', 'kaihatsu'):
     C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)
-    for g in ('relax', 'sup', 'saya', 'main'):
+    G.update({k: v for k, v in json.load(open(f'{ROOT}/art/base/pc_grips.json')).items() if k != 'h'})      # パソコンを持つ手
+    for g in ('relax', 'sup', 'saya', 'main', 'plate', 'hook', 'type'):
         for q in 'LR':
             D, P = {'Hand'+q: I3}, {'Hand'+q: A(B.J['Hand'+q], float)}; sk.fingers(D, P, q, G[g]); row = []
             for n in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'):

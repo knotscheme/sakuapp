@@ -116,8 +116,55 @@ def body(q, fwd, rot, low=0., step=0., lift=0.):
     q['hip'] = A(q['hip'], float)+[0, -fwd-step*.45, -abs(fwd)*.10-low]; q['fL'] = A(q['fL'], float)+[0, -step, lift]; q['fR'] = A(q['fR'], float)+[0, step*.25, 0]; e = eul(rot); h = eul((rot[0]*.4, 0, rot[2]*.45)); q['Rh'] = h @ q['Rh']; q['Rs'] = eul(tuple(.7*a for a in rot)) @ q['Rs']; q['Rc'] = e @ q['Rc']; q['Rn'] = eul((rot[0]*.6, 0, rot[2]*.7)) @ q['Rn']; q['Rk'] = eul((rot[0]*.2, 0, rot[2]*.4)) @ q['Rk']
 
 
+def slung(S, lp, v):
+    """両手を使う間は、帯の背へ差す"""
+    S = copy.deepcopy(S)
+    for q in S: P, C = basis(q); q['pc'], q['lid'] = frames(P, C, (6, 104, 660), (.1, -.10, -1), (0, 1, -.10), 0)
+    return S, lp, v
+
+
+def rot_(a, b, u): return a @ rod(u, a.T @ b)
+
+
+def shift(A_, sec, back=False):
+    """抱える → 前へ回して右手で支え、左手を下へ持ち替え、ふたを開く。back: その逆"""
+    S = upright(stand(A_, sec)); n = len(S)-1; m0 = np.stack([DX, DY, DZ], 1); x = nz(A(DECK['x'], float)); y = A(DECK['y'], float); y = nz(y-x*(x @ y)); m1 = np.stack([x, y, np.cross(x, y)], 1); c0, c1 = CLO+DX*59, A(DECK['O'], float)+x*59
+    hl0 = m0.T @ hand('L', CLF, -DY); wl0 = (CLW-c0) @ m0; hl1 = m1.T @ hand('L', (-.45, -.88, .05), y); wl1 = (WL-c1) @ m1; wl1[1] = -HB-PH-.2
+    for i, q in enumerate(S):
+        u = i/n; u = 1-u if back else u; k = lambda *a: float(kf(u, a)); e = k((0, 0), (.42, 1), (1, 1)); b = rot_(m0, m1, e); c = kf(u, [(0, tuple(c0)), (.22, tuple(c0*.45+c1*.55+[34, -14, -6])), (.45, tuple(c1+[0, 0, -4])), (1, tuple(c1))]); O = c-b[:, 0]*59; op = k((0, 0), (.60, 0), (.88, 112), (1, 112)); P, C = basis(q, .7)
+        g = k((0, 0), (.36, 0), (.62, 1), (1, 1)); w = wl0*(1-g)+wl1*g+A([96, 0, 0])*np.sin(np.pi*g)**.7; wl = c+b @ w; dl = b @ rot_(hl0, hl1, g)      # 左手は、手前の縁の外を回って下へ
+        q['pc'], q['lid'] = frames(P, C, O, b[:, 0], b[:, 1], op); T = lambda v: P+C @ (A(v, float)-J['Chest']); q['ovL'] = (T(wl), C @ dl, C @ A([.72, .6, -.5]), 1.)
+        side = c-b[:, 2]*(.1625*U+PH+1)*np.sign(b[0, 2] or 1)+A([0, 78, -18]); edge = O+b @ (A([[np.cos(np.radians(op)), -np.sin(np.radians(op)), 0], [np.sin(np.radians(op)), np.cos(np.radians(op)), 0], [0, 0, 1]]) @ A([.222*U+PH, 4, 34]))+A([0, 62, 34]); f = k((0, 0), (.56, 0), (.66, 1), (.88, 1), (1, 0)); z_ = k((0, 0), (.86, 0), (1, 1))
+        wr = side*(1-f)+edge*f if u < .8 else edge*(1-z_)+WR*z_; s_ = f if u < .8 else 1-z_; q['ovR'] = (T(wr), C @ hand('R', A([.15, -.97, .1])*(1-z_)+A([.22, -.95, -.22])*z_, A([1, 0, 0])*(1-max(s_, z_))+A([.1, -.1, -1])*max(s_, z_)), C @ A([-.9, .35, -.55]), k((0, 0), (.24, 1), (1, 1))); lw = 1-ss_((g-.5)*2)
+        for hk, ax_, gs_ in (('ovL', b[:, 0], (('hook',) if g < .02 else ('hook', 'plate')) if g < .98 else ('plate',)), ('ovR', -b[:, 2]*np.sign(b[0, 2] or 1) if u < .5 else b[:, 1], ('type',))):      # 食い込む間は、外へ逃がす
+            w_, d_, e_, m_ = q[hk]; go = C @ ax_
+            for _ in range(60):
+                if max(max(sink(world(hk[2], w_, d_, g_), *q['pc'], op)) for g_ in gs_) < 1.2: break
+                w_ = w_+go*1.5
+            q[hk] = (w_, d_, e_, m_)
+        q.update(lw=lw, two=0., hold=z_*.9, pin=1., u=0., rdy=0.); q.pop('sw', None)
+    return S, False, 0.
+
+
+def heavy(A_):
+    """溜め：腰を落とし、右手を高く振りかぶって止まる（.62 で待つ）→ 全身で一打（.98）"""
+    T = 2.0; S = upright(stand(A_, T)); O = A(DECK['O'], float)
+    for i, q in enumerate(S):
+        t = i/FPS; k = lambda *a: float(kf(t, a)); up = k((0, 0), (.25, 40), (.62, 168), (.84, 176), (.98, -5), (1.2, -3), (T, 0)); g = k((0, 0), (.62, -1), (.84, -1.1), (1.0, 1.25), (1.35, 1.), (T, 0)); d = k((0, 0), (.62, 1), (1.35, 1.1), (T, 0)); st = k((0, 0), (.62, .35), (.84, .35), (.98, 1), (1.4, 1), (T, 0))
+        body(q, 14*g, (15*g, 0, -20*min(g, 0)-10*max(g, 0)), 34*d, 78*st, 14*np.sin(np.pi*np.clip((t-.84)/.14, 0, 1))); lo = A([0, -10*max(g, 0), -10*d-10*max(g, 0)]); pose(q, O+lo, DECK['x'], DECK['y'], DECK['op'], WL+lo, WR+lo+[-74*max(up, 0)/170, 14*max(up, 0)/170, up], fR=(.2, -.95+max(up, 0)*.003, -.22+max(up, 0)*.006), nR=(.1, -.1-max(up, 0)*.004, -1))
+    return S, False, 0.
+
+
+def parry(A_):
+    """ふたの背を盾にして、額の前へ立てる"""
+    T = .73; S = upright(stand(A_, T))
+    for i, q in enumerate(S):
+        t = i/FPS; g = float(kf(t, [(0, 0), (.09, 1), (.30, 1), (.42, .9), (T, 0)])); r = float(kf(t, [(0, 0), (.09, 0), (.14, 1), (.30, 0), (T, 0)])); body(q, -4*g-10*r, (-5*g-6*r, 0, 8*g), 18*g, 20*g, 0); lf = A([0, -6*g+14*r, 70*g]); pose(q, A(DECK['O'], float)+lf, (0, 1, .1-.34*g), (0, -.1+.34*g, 1), DECK['op']-14*g, WL+lf, WR+lf+[-90*g, -30*g, 46*g], fR=(.22+.3*g, -.95, -.22+.9*g), nR=(.1+.8*g, -.1-.6*g, -1+.8*g), hold=1-.7*g)
+    return S, False, 0.
+
+
 def all_clips(A_):
-    o = {'kaihatsu_'+n: wear(*A_[n]) for n in ('idle', 'walk', 'brisk', 'run', 'dodge', 'hurt', 'down', 'fallen', 'jump', 'boundR', 'boundL')}; o['pc_guard'] = guard(A_)
+    o = {'kaihatsu_'+n: wear(*A_[n]) for n in ('idle', 'walk', 'brisk', 'run', 'dodge', 'hurt', 'down', 'fallen', 'jump', 'boundR', 'boundL', 'lift_cloth')}; o['pc_guard'] = guard(A_); o.update({'kaihatsu_'+n: slung(*A_[n]) for n in ('climb', 'mantle', 'cling')}); o.update(kaihatsu_draw=shift(A_, 1.5), kaihatsu_sheathe=shift(A_, 2.4, True), kaihatsu_heavy=heavy(A_), kaihatsu_parry=parry(A_))
     for k in (1, 2, 3): o[f'pc_{k}'] = attack(A_, k)
     return o
 
