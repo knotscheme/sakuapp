@@ -72,6 +72,14 @@ local function dial(name: string, k: string, attr: string, lo: number, y: number
 end
 dial("視点の速さ", "cam", "Cam", 1, 104, 3)
 dial("音の大きさ", "vol", "Vol", 0, 178, 5)
+-- 自動撮影（管理者だけ）
+local Photo = require(script.Parent:WaitForChild("Photo")) :: any
+local cam = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 1 }, box)
+Ink.text({ ruby = false, size = 17, align = 0, pos = at(130, 249), color = Ink.GOLD, z = 5 }, cam):set("自動撮影")
+local camB = Ink.button("オフ", 276, 240, 96, 44, cam, function() save("shot", Photo.on and "0" or "1") end, nil, 17)
+Ink.button("写真を保存", 390, 240, 168, 44, cam, function() Photo.save() end, nil, 17)
+local camT = Ink.text({ ruby = false, size = 13, align = 0, pos = at(130, 294), color = Ink.DIM, z = 5 }, cam)
+Photo.changed = function() camB.t:set(Photo.on and "オン" or "オフ"); camB.t:color(Photo.on and Ink.GOLD or Ink.PAPER); camT:set(Photo.told) end
 
 -- コード。画面のキーボードに隠れないように、上の方へ置く
 box = pages[3]
@@ -113,6 +121,8 @@ function draw()
 	for i, f in cells do f.ImageColor3 = l[pick] == "#" .. i and Color3.fromRGB(255, 222, 150) or Color3.fromRGB(176, 172, 166) end
 	warn_:set(Talk.can() and "書いた言葉は Roblox のチャットで送られ、よくない言葉は伏せ字になる" or "いまのアカウントでは、書いた言葉は送れない。御札は、だれでも送れる")
 	for _, f in bars do f() end
+	cam.Visible = me:GetAttribute("Admin") == true
+	Photo.changed()
 end
 for _, k in { "Say", "Cam", "Vol" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible then draw() end end) end
 local function volume() Fx.volume((me:GetAttribute("Vol") or 5) / 5) end

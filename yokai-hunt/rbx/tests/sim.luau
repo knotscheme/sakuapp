@@ -424,7 +424,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); if process.env.BLADE then player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Seen", process.env.BLADE) end; key("Q"); tick(0.4); local D = env.require(clientDir.Depart); local n = process.env.N or "1"; if n == "2" then D.level = 2; D.foe = "oni"; D.chapter = 1; D.pick(2) elseif n == "3" then D.close(); player:SetAttribute("Back", 3); key("Q"); tick(0.3) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Depart") or Hud.gui end
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
-		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
+		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); player:SetAttribute("Admin", true); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end
@@ -562,6 +562,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	heard = {}; Act.OnServerEvent.fire(player, "option", "s1", "こっちこっち"); tick(0.2); Act.OnServerEvent.fire(player, "option", "s2", string.rep("長", 17)); tick(0.2)
 	ok("言葉を登録できる。長すぎる物は断る", Talk.slots()[1] == "こっちこっち" and Talk.slots()[2] == "#6"); tick(8)
 	key("One"); tick(0.4); key("Two"); tick(1.6); key("Two"); tick(0.5); ok("数字キーで、すぐに出る", table.concat(heard, " ") == "11こっちこっち 11#6", table.concat(heard, " "))
+	do -- 自動撮影：新しい撮り方が無い端末でも撮れ、しまう窓に全部渡る
+		local Ph, cap, sent = env.require(clientDir.Photo), env.game:GetService("CaptureService"), 0
+		local ad = player:GetAttribute("Admin")
+		rawset(cap, "TakeScreenshotCaptureAsync", function() error("無い") end)
+		rawset(cap, "CaptureScreenshot", function(_, f) f("rbxtemp://1") end)
+		rawset(cap, "PromptSaveCapturesToGallery", function(_, l, f) sent = #l; f({ ["rbxtemp://1"] = true }) end)
+		player:SetAttribute("Admin", false); Ph.turn(true); ok("自動撮影は、管理者だけ", not Ph.on)
+		player:SetAttribute("Admin", true); Ph.turn(true); Ph.mark(0.1); tick(0.5); ok("見せ場を撮る", #Ph.list == 1)
+		Ph.mark(0); tick(0.3); ok("続けては撮らない", #Ph.list == 1)
+		Ph.save(); ok("アルバムへしまう", sent == 1 and #Ph.list == 0); Ph.turn(false); Act.OnServerEvent.fire(player, "option", "shot", "1"); tick(0.2); ok("自動撮影の入り切りが残る", Ph.on); Act.OnServerEvent.fire(player, "option", "shot", "0"); tick(0.2); ok("自動撮影を切る", not Ph.on); player:SetAttribute("Admin", ad)
+	end
 	Act.OnServerEvent.fire(player, "option", "cam", "5"); tick(0.2); ok("視点の速さが変わる", Opt.turn() == 1.8); Act.OnServerEvent.fire(player, "option", "cam", "3")
 	Opt.open(true); ok("設定が開く", Hud.choosing()); key("P"); ok("設定が閉じる", not Hud.choosing())
 	block = 3; Act.OnServerEvent.fire(player, "gate", "make", "yakusoku"); tick(0.4); from2("gate", "join", 3); from2("gate", "ok", true); Act.OnServerEvent.fire(player, "gate", "go"); tick(8)
