@@ -30,7 +30,7 @@ def paper(t, at, yaw, w, h, tone=1., tilt=0):      # 筆で名を書いた紙
     for p in o.data.polygons:
         for l in p.loop_indices: v = o.data.vertices[o.data.loops[l].vertex_index].co; u[l].uv = (v.x*.5+.5, v.y*.5+.5)
 def d1():      # 谷。蜘蛛の巣の橋の手前に立つ、小さな名無し。向こう岸に、灯りの漏れる家
-    silk(); lay('Stage4', (0, -98, 46), ('LandKura', 'LandLoom', 'LandAttic')); [place(k, 0, 0, 0) for k in ('Web4A', 'Web4B', 'Web4R', 'Web4L', 'Web4H')]; hero((.55, -121.0, floor(.55, -121.0, 4)), (-.05, 1), 'walk', .2)
+    silk(); lay('Stage4', (0, -98, 46), ('LandKura', 'LandLoom', 'LandAttic')); [place(k, 0, 0, 0) for k in ('Web4A', 'Web4B', 'Web4R', 'Web4L', 'Web4H')]; hero((-.25, -122.0, floor(-.25, -122.0, 4)), (-.02, 1), 'idle', 1.)
     lamp((-14, -60, 26), COLD, 60000, 9, 'AREA', (0, -100, 0)); lamp((9, -118, 7), COLD, 2600, 2, 'AREA', (0, -119, 1)); lamp((0, -68, 2.0), WARM, 1500, .4); shoot((-1.0, -126.4, 3.5), (.25, -100, .1), 50, (.05, .062, .072), ex=.45)
 def d2():      # 機の間。床に長く伸びた反物の、柄の途切れた端に立つ
     silk(); lay('Stage4', (0, 82, 12), ('LandAttic',)); hero((1.0, 82.9, floor(1.0, 82.9, .4)), (-.12, 1), 'idle', 1.)
@@ -47,6 +47,14 @@ def sode(at, yaw):      # 床に広がった、鶴の柄の袖。端は、抱え
         for l in p.loop_indices: L.data[l].uv = W2[me.loops[l].vertex_index]
     me.materials.append(o.materials[0]); me.shade_smooth(); link(bpy.data.objects.new('sode', me))
 def d4():      # 屋根裏。膝をつき、鶴の袖を抱えこむ絡新婦。刀を納めたまま、見つめる名無し
-    silk(); lay('Stage4', (0, 154, 22), ('LandKura', 'LandLoom')); G = floor(-2, 152, 2.2); man('jorogumo', (.2, 153.4, G), (-.30, -1), None, 'kneel', .6); sode((-.35, 151.75, G), -.35); hero((-2.6, 149.6, G), (.55, 1), 'idle', 1.)
+    silk(); lay('Stage4', (0, 154, 22), ('LandKura', 'LandLoom')); G = floor(-2, 152, 2.2); man('jorogumo', (.2, 153.4, G), (-.30, -1), None, 'kneel', .6); sode((-.35, 151.75, G), -.35); hero((-2.75, 149.6, G), (.55, 1), 'idle', 1.)
+    for o in bpy.data.objects:
+        if 'ocoon' in o.name: o.visible_shadow = False      # 粗い面の影の段を消す
     lamp((5, 158, 6.5), COLD, 7000, 1.2, 'AREA', (0, 153, 1)); lamp((-2.2, 149.8, 2.8), WARM, 300, .3); shoot((-3.4, 146.6, G+1.5), (-.35, 153, G+1.25), 56, (.05, .06, .07), ex=.4)
-SCENE = dict(op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4)
+def dai():      # 大きさ比べ（確かめる時だけ使う）。左から、鎌鼬・一本だたら・赤鬼・大天狗・大蝦蟇・牛鬼・土蜘蛛・絡新婦、足元に名無し
+    bpy.ops.mesh.primitive_plane_add(size=300); m = bpy.data.materials.new('g'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .10, .095, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; bpy.context.object.data.materials.append(m)
+    x = -29.
+    for n, k, w in (('kamaitachi', 2.1, 5), ('datara', 2.3, 6), ('tengu', 2.5, 10), ('gama', 2.3, 9), ('ushioni', 2.6, 10), ('tsuchigumo', 2.45, 10), ('jorogumo', 2.6, 10)):
+        x += w/2; man(n, (x, 0, 0), (.12, -1), None, 'idle', .5, s=k); hero((x-w*.42, -3.2, 0), (.1, -1), 'idle', 1.); x += w/2
+    lamp((-10, -30, 26), (.8, .9, 1.), 52000, 10, 'AREA', (0, 0, 2)); lamp((25, 22, 18), COLD, 30000, 8, 'AREA', (0, 0, 3)); shoot((0, -48, 5.5), (0, 0, 3.4), 72, (.16, .18, .20), (1920, 560))
+SCENE = dict(dai=dai, op3=op3, a4=a4, b2=b2, b4=b4, c3=c3, c4=c4, d1=d1, d2=d2, d3=d3, d4=d4)

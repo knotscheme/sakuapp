@@ -263,7 +263,7 @@ local function audit()
 					local st = hunters[q]
 					local hit = false
 					if h.kind == "club" then
-						local x1, y1, z1, x2, y2, z2 = Rules.blade(blades[p.clip], e)
+						local x1, y1, z1, x2, y2, z2 = Rules.blade(blades[p.clip], e, a)
 						local cf = CFrame.new(p.x, 0, p.z) * CFrame.Angles(0, p.yaw1, 0)
 						local d = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * BM), cf * (Vector3.new(x2, y2, z2) * BM), rt.Position - Vector3.new(0, 1.4, 0), rt.Position + Vector3.new(0, 1.4, 0))
 						hit = d < 0.16 * BM
@@ -994,7 +994,7 @@ Run.Heartbeat:Connect(function(dt)
 		if current and current.plan.id == plan.id and plan.clip == "slam" then
 			local e = Rules.clipTime(plan, clock())
 			if e > 1.30 and not current.tip then
-				local _, _, _, x2, _, z2 = Rules.blade(blades.slam, 1.31)
+				local _, _, _, x2, _, z2 = Rules.blade(blades.slam, 1.31, C.attacks.slam)
 				current.tip = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
 			end
 		end

@@ -37,8 +37,8 @@ local KIND: { [string]: any } = {
 		home = function(i, _) return Vector3.new(i == 1 and -1.45 or 1.45, 0, -0.35) end, rise = Vector3.new(0, -1.5, 0), at = { { "ram", 1.30, 2.0, 1.4, 0.5 } } },
 	yonaki = { who = "ushioni", n = 1, size = 0.60, idle = "idle", wake = { "roar", 0.4, 1.1 }, fill = { 20, 14, 30, 0.22 }, smoke = 5, hit = 0.38, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 },
 		home = function(_, _) return Vector3.new(-1.95, 0, 0.35) end, rise = Vector3.new(0, 0, 1.5), at = { { "gore", 0.81, 1.5, 1.0, 0.5 }, { "stab", 0.69, 1.4, 0.8, 0.5 }, { "pounce", 1.25, 1.9, 2.0, 0.9 } } },
-	kyubi = { who = "kitsune", n = 1, size = 6.0, beast = true, aim = 0.75, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
-		home = function(_, _) return Vector3.new(-3.1, 0, 0.6) end, rise = Vector3.new(0, 0, 2.2), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
+	kyubi = { who = "kitsune", n = 1, size = 7.5, beast = true, aim = 1.05, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
+		home = function(_, _) return Vector3.new(-4.7, 0, 0.1) end, rise = Vector3.new(0, 0, 2.6), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
 }
 local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 } } :: { [string]: any }
 local live: { [any]: any } = {}
@@ -394,8 +394,8 @@ local GIANT = {
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
 local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "foxfire" }
-local KITSUNE = { who = "kitsune", idle = "idle", wake = { "idle", 0, 1 }, fill = { 120, 214, 236, 0.86 }, smoke = 6, alpha = 0.95, tips = 4.2 }
-GIANT.kyubi = { "bite", 1.36, 14.0, "Jaw", 0, 0 }
+local KITSUNE = { who = "kitsune", idle = "idle", wake = { "idle", 0, 1 }, fill = { 120, 214, 236, 0.86 }, smoke = 3, alpha = 0.94, tips = 2.2 }
+GIANT.kyubi = { "bite", 1.36, 7.0, "Jaw", 0, 0 }
 function Spirit.giant(blade: string, y: any): any
 	if blade == "kyubi" then
 		if not RS.Models:FindFirstChild("kitsune") then return nil end
@@ -463,12 +463,12 @@ function Spirit.leap(o: any, low: Vector3, yaw: number, left: number)
 	s.p:play("bite", { from = hit, restart = true, fade = 0 }); s.p:update(0, CFrame.identity)
 	local x, d = Rules.root(s.p.clip, hit)
 	local goal = low - face:VectorToWorldSpace(flat(s.p:at("Jaw").Position) + Vector3.new(x, 0, d) * M * z)
-	local start = low + face:VectorToWorldSpace(Vector3.new(0, 0, (2.6 + 5.6) * M))
+	local start = low + face:VectorToWorldSpace(Vector3.new(0, 0, (2.6 + 2.9) * M))
 	if (goal - low):Dot(start - low) > (start - low).Magnitude ^ 2 * 0.8 then goal = start end
 	s.p:play("howl", { from = 0.95, speed = 1.35, restart = true, fade = 0 })
-	s.lamp.Range = 56
+	s.lamp.Range = 40
 	Fx.sound("roar_kitsune", start, 1.2, 0.92)
-	Fx.hoop(start + Vector3.new(0, 0.3, 0), 3, 34, 0.9, 1.0, y.hot); Fx.motes("foxfire", start + Vector3.new(0, 3, 0), Vector3.yAxis, 5)
+	Fx.hoop(start + Vector3.new(0, 0.3, 0), 2, 22, 0.9, 1.0, y.hot); Fx.motes("foxfire", start + Vector3.new(0, 3, 0), Vector3.yAxis, 5)
 	task.spawn(function()
 		local bit, sprung, landed = false, false, false
 		while o.alive and o.t < left + 1.85 do
@@ -481,9 +481,9 @@ function Spirit.leap(o: any, low: Vector3, yaw: number, left: number)
 				bit = true
 				s.p.freeze = 0.20
 				local j = s.p:at("Jaw").Position
-				Fx.card(j, "burst", 27, math.random(0, 360), y.hot, 0.28, 1.6, 3.4, true); Fx.motes("foxfire", j, Vector3.yAxis, 5); Fx.ring(low, 26, 0.5); Fx.rocks(low, 10, 1.2)
+				Fx.card(j, "burst", 17, math.random(0, 360), y.hot, 0.26, 1.6, 3.4, true); Fx.motes("foxfire", j, Vector3.yAxis, 4)
 			end
-			if s.p.name == "bite" and s.p.time > 1.52 and not landed then landed = true; Fx.dust(goal, 3.4); Fx.rocks(goal, 8, 1.1); Fx.sound("slam", goal, 0.9, 0.7); Fx.sound("stamp", goal, 1, 0.5); Fx.hit(1.2) end
+			if s.p.name == "bite" and s.p.time > 1.52 and not landed then landed = true; Fx.dust(goal, 2); Fx.sound("stamp", goal, 1, 0.6) end
 			local u = sprung and math.clamp((s.p.time - 0.87) / (hit - 0.87), 0, 1) or 0
 			local rx, rz = 0, 0
 			if sprung then rx, rz = Rules.root(s.p.clip, s.p.time) end

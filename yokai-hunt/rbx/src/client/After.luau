@@ -410,7 +410,7 @@ Run:BindToRenderStep("After", Enum.RenderPriority.Camera.Value + 6, function(dt)
 		a.p:update(dt, a.cf)
 		local v = a.to > a.v and math.min(a.to, a.v + dt / 1.1) or math.max(a.to, a.v - dt / 0.9)
 		if v ~= a.v then a.v = v; for _, o in a.skin do o.Transparency = v end end
-		for _, l in a.lamp do l[1].CFrame = a.cf * CFrame.new(l[3] * M); l[2].Brightness = l[4] * (1 - v) end
+		for _, l in a.lamp do l[1].CFrame = a.cf * CFrame.new(l[3] * M); l[2].Brightness = l[4] * (c.s.start and 0.35 or 1) * (1 - v) end -- 里は、もともと明るい。顔を白く飛ばさない
 	end
 	if c.s.frame then c.s.frame(c, dt) end
 	local p, l, fov = c.s.cam(c.t)

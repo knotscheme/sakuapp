@@ -30,8 +30,8 @@ P = dict(
  op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: (lambda q: q and mist(sky(q, bg('key_thumb', .08, .3, 1.7), .80, (1.10, 1.0, .92)), .72, 1.1, .14))(new('op3')) or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),
  b1=lambda: bg('key_ch2', .55, .55, 1.0), b2=lambda: new('b2') or bg('temple_hall', .5, .5, 1.0), b3=lambda: bg('temple_pond', .38, .5, 1.0), b4=lambda: (lambda q: q and mist(sky(q, bg('temple_summit', .8, .0, 1.5), .95), .66, 1.1, .28, 8))(new('b4')) or mist(bg('temple_summit', .55, .5, 1.0), .7, 1.1, .4, 8),
- c1=lambda: bg('village_ch3', .62, .5, 1.0), c2=lambda: bg('kura_ch3', .55, .5, 1.0), c3=lambda: new('c3') or bg('well_ch3', .52, .5, 1.0), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20))
-NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4')
+ c1=lambda: bg('village_ch3', .62, .5, 1.0), c2=lambda: bg('kura_ch3', .55, .5, 1.0), c3=lambda: new('c3') or bg('well_ch3', .52, .5, 1.0), d1=lambda: new('d1'), d2=lambda: new('d2'), d3=lambda: new('d3'), d4=lambda: new('d4'), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20))
+NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)
     for i, n in enumerate(P):

@@ -66,7 +66,20 @@ function Rules.segDist(a: any, b: any, c: any, d: any): (number, any)
 	return (p - (c + v * t)).Magnitude, p
 end
 -- 金棒の付け根と先（その動きの始点から見た m）
-function Rules.blade(b: any, e: number): (number, number, number, number, number, number)
+-- 大きな鬼は、金棒を振る間、前へ体を倒して打つ（足元を軸に傾ける角度）。a: C.attacks の技, e: 技の中の秒
+function Rules.lean(a: any, e: number): number
+	if not a or not a.lean then return 0 end
+	local h = a.hits[1]
+	local u = math.clamp(e < h.from and (e - h.from + 0.42) / 0.34 or (h.to + 0.45 - e) / 0.42, 0, 1)
+	return a.lean * u * u * (3 - 2 * u)
+end
+function Rules.blade(b: any, e: number, a: any?): (number, number, number, number, number, number)
+	if a and a.lean then
+		local x1, y1, z1, x2, y2, z2 = Rules.blade(b, e)
+		local t = Rules.lean(a, e)
+		local c, s = math.cos(t), math.sin(t)
+		return x1, y1 * c + z1 * s, z1 * c - y1 * s, x2, y2 * c + z2 * s, z2 * c - y2 * s
+	end
 	local f = math.clamp(e * 30, 0, #b - 1)
 	local i = math.min(math.floor(f), #b - 2)
 	local u, p, q = f - i, b[i + 1], b[i + 2]

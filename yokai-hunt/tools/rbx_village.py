@@ -250,7 +250,8 @@ eaves('Minka', -9.0, 3.4, 88, 'Hoshi', -.9); eaves('Minka', 9.2, 14.8, -90, 'Dai
 put('Monohoshi', 6.9, 10.8, 0, 84); solid(6.9, 10.8, 84, 3.4, .5, 2); put('Kuruma', -5.6, 22.2, 0, 4); solid(-5.6, 22.2, 4, 1.4, 2.6, 1.4)
 for x, y, w in ((6.3, 4.9, 0), (-6.1, 13.4, 60), (-6.2, -17.4, 20), (6.4, 16.4, 200)): put('Hachi', x, y, 0, w)
 with grow(1): shop('Omocha', 5.35, 13.4, -90); put('NoboriB', -4.8, 14.6, 0, 0); put('Hachi', 3.0, 26.6, 0, 40)
-with grow(2): shop('Tanmono', -5.35, 6.0, 90) if False else shop('Tanmono', -5.35, 18.6, 90); kagari(-4.5, -6.6) if False else kagari(3.9, 25.2)
+shop('Tanmono', -5.35, 18.6, 90)      # 着せ替えの店。はじめから開いている
+with grow(2): kagari(3.9, 25.2)
 with grow(3): put('NoboriA', 4.8, -4.6, 0, 180); put('NoboriB', 4.8, 17.0, 0, 180); put('Hachi', 6.3, -14.0, 0, 90); put('Hachi', -3.0, 26.6, 0, 10); put('NoboriA', -4.8, 20.4, 0, 0); [lamp(x, 24.3, 3.0, 0, 1, .74) for x in (-1.2, -.6, 0, .6, 1.2)]
 WALK = dict(clear=[(-6.6, -6.5, 3.4), (5.2, -1.5, 1.8), (0, 30, 4.6), (-3.4, 7.6, 2.6), (3.4, -19.4, 2.2)], corr=[(0, -23.6, 0, 28, 4.6)])
 pts = []; n_ = 0

@@ -25,7 +25,7 @@ end
 local anyMeta = {}
 local function enum(p: string): any return setmetatable({ _n = p }, { __index = function(t, k) local v = k == "Value" and 200 or k == "Name" and p or enum(p .. "." .. k); rawset(t, k, v); return v end, __tostring = function() return p end }) end
 local Enum = enum("Enum")
-for i, n in { "One", "Two", "Three", "Four" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
+for i, n in { "One", "Two", "Three", "Four", "Five", "Six" } do rawset(Enum.KeyCode[n], "Value", 48 + i) end
 local Obj = {}
 local PARTS = { Part = 1, MeshPart = 1 }
 local SIGNALS = { "InputBegan", "InputEnded", "InputChanged", "TouchMoved", "TouchStarted", "TouchEnded", "WindowFocusReleased", "Activated", "FocusLost", "Focused", "PlayerAdded", "PlayerRemoving", "CharacterAdded", "OnServerEvent", "OnClientEvent", "TeleportInitFailed", "MouseEnter", "MouseLeave" }
@@ -381,7 +381,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local ME = tonumber(process.env.N) == 2 and { 21, 11, 22 } or { 11, 21, 22 }
 			State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = ME, ok = { false, tonumber(process.env.N) == 3, true } } })); tick(1); env.require(clientDir.Meet).open(); tick(0.5)
 			if process.env.N == "3" then for _, f in env.require(clientDir.Talk).heard do f(21, "#4") end end; tick(0.6); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
-		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); key("Q"); tick(0.4); key(process.env.N == "2" and "One" or "Two"); tick(0.3); if process.env.N == "3" then player:SetAttribute("Back", 3); Hud.menu(nil); key("Q"); tick(0.3) end end
+		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); if process.env.BLADE then player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Seen", process.env.BLADE) end; key("Q"); tick(0.4); local D = env.require(clientDir.Depart); local n = process.env.N or "1"; if n == "2" then D.level = 2; D.foe = "oni"; D.chapter = 1; D.pick(2) elseif n == "3" then D.close(); player:SetAttribute("Back", 3); key("Q"); tick(0.3) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Depart") or Hud.gui end
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
@@ -405,18 +405,18 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
 	end
 	ok("全員と話し、全部調べられる", seenAll, #said .. "行")
-	do -- 反物屋：二章を終えると店が出て、着せ替えが開く
+	do -- 着物屋：二章を終えると店が出て、着せ替えが開く
 		local Wd, old = env.require(clientDir.Wardrobe), player:GetAttribute("Cleared")
 		go(0, 9, 1); go(-3.6, 18.2, 0.5); tick(0.2); local early = looked ~= nil and string.find(looked, "着物") ~= nil
 		player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); local seen = looked ~= nil and string.find(looked, "着物") ~= nil
 		key("Q"); tick(0.5); local open = Wd.now() ~= nil; Wd.pick("kyubi"); tick(0.3); open = open and Wd.now().id == "kyubi" and Wd.now().room ~= nil; do local p_ = Wd.now().p; tick(0.6); local n0 = p_.blaze and p_.blaze.lit; Wd.draw(); tick(0.45); local n1 = p_.blaze and p_.blaze.lit; tick(2); ok("九つ火は、納めていれば燃えず、抜くと刃いっぱいに燃える", n0 == 0 and p_.blaze.lit == 8, tostring(n0) .. " " .. tostring(n1) .. " " .. tostring(p_.blaze and p_.blaze.lit)); Wd.draw(); tick(3); ok("納めると消える", p_.blaze.lit == 0, tostring(p_.blaze.lit)) end; do local Tr = env.require(clientDir.Trial); Wd.ougi(); tick(1.5); ok("着せ替えから、奥義を見て戻れる", Wd.now() == nil and Tr.now() ~= nil and Tr.now().id == "kyubi" and Tr.now().tab == "ougi" and (function() key("C"); tick(0.5); return Tr.now() == nil and Wd.now() ~= nil and Wd.now().id == "kyubi" end)()) end; Wd.pick(""); tick(0.3); open = open and Wd.now().id == ""; Wd.close(); tick(1.5)
-		ok("反物屋で、着物を見られる", seen and open and Wd.now() == nil and (won ~= nil or not early), `{seen} {open} {early} {looked}`)
-		if won ~= nil then player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); go(-3.0, 20.6, 0.5); tick(0.3); local at_ = looked; key("Q"); tick(0.4); local m = Hud.choosing(); key("Two"); tick(0.4); local said_ = not Hud.choosing(); for _ = 1, 4 do key("Q"); tick(3) end; key("Q"); tick(0.4); key("One"); tick(0.5); local op = Wd.now() ~= nil; Wd.close(); tick(0.5); ok("女主人と話し、着物を見せてもらえる", at_ ~= nil and string.find(at_, "反物屋") ~= nil and m and said_ and op, `{at_} {m} {said_} {op}`) end
+		ok("着物屋で、着物を見られる", seen and open and Wd.now() == nil and early, `{seen} {open} {early} {looked}`)
+		if won ~= nil then player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.3); go(-3.0, 20.6, 0.5); tick(0.3); local at_ = looked; key("Q"); tick(0.4); local m = Hud.choosing(); key("Two"); tick(0.4); local said_ = not Hud.choosing(); for _ = 1, 4 do key("Q"); tick(3) end; key("Q"); tick(0.4); key("One"); tick(0.5); local op = Wd.now() ~= nil; Wd.close(); tick(0.5); ok("女主人と話し、着物を見せてもらえる", at_ ~= nil and string.find(at_, "着物屋") ~= nil and m and said_ and op, `{at_} {m} {said_} {op}`) end
 		player:SetAttribute("Cleared", old); tick(0.3); go(0, 9, 1); go(0, -6, 1); go(0, -10, 1)
 	end
 	tick(16)
 	ok("門まで歩ける", go(V_.gate[1], V_.gate[2], 0.8)); tick(0.3)
-	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Four"); ok("やめられる", not Hud.choosing() and #trips == 0)
+	key("Q"); ok("出発の画面が出る", Hud.choosing()); key("Six"); ok("やめられる", not Hud.choosing() and #trips == 0)
 	-- 待ち合わせ：もう一人が加わり、二人で出る
 	local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 	p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
@@ -424,7 +424,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local Meet, Talk, Trade, Opt = env.require(clientDir.Meet), env.require(clientDir.Talk), env.require(clientDir.Trade), env.require(clientDir.Option)
 	local function room() local q = Meet.rooms()[1]; if not q then return "" end; local t = {}; for i, id in q.list do t[i] = id .. (q.ok[i] and "o" or "") end; return table.concat(t, ",") end
 	local function from2(...) Act.OnServerEvent.fire(p2, ...); tick(0.3) end
-	key("Q"); key("One"); key("Two"); tick(0.4); ok("部屋を作ると、部屋の画面が開く", room() == "11" and Hud.meet == true)
+	key("Q"); key("Five"); tick(0.4); ok("部屋を作ると、部屋の画面が開く", room() == "11" and Hud.meet == true)
 	from2("gate", "join", 1); ok("遠い人は入れない", room() == "11")
 	p2.Character.HumanoidRootPart.CFrame = CF.new(-(V_.gate[1] + 1) * 3.2, 2.9, (V_.gate[2] + 1) * 3.2); tick(0.5)
 	from2("gate", "join", 1); ok("近くの人は入れる", room() == "11,22")
@@ -476,7 +476,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		memo_.u11 = nil; player:SetAttribute("Going", nil); tick(1); key("Q"); key("One"); tick(3); ok("終わった狩りへは、戻さない", #trips == 1 and not player:GetAttribute("Back") and not player:GetAttribute("Going"))
 	end
 	trips = {}; for _, q in { player, p2 } do q:SetAttribute("Going", nil) end; tick(1)
-	key("Q"); ok("もう一度選べる", Hud.choosing()); key("Three"); key("One"); tick(3); ok("選んだ難しさが届く", trips[1] and trips[1].data.level == 3)
+	key("Q"); ok("もう一度選べる", Hud.choosing()); key("Three"); key("Four"); tick(3); ok("選んだ難しさが届く", trips[1] and trips[1].data.level == 3)
 	ok("一人で、専用サーバーへ", #trips == 1 and trips[1].n == 1 and trips[1].new == true and trips[1].data.chapter == "yakusoku")
 	Act.OnServerEvent.fire(player, "gate", "solo"); tick(3); ok("二重に出発しない", #trips == 1)
 	game:GetService("TeleportService").TeleportInitFailed.fire(player, "Flooded", "x", 7, { ShouldReserveServer = true, data = trips[1].data }); tick(4); ok("途中で失敗しても、送り直す", #trips == 2)
@@ -596,7 +596,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Hud.menu(nil); tick(1)
 		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
 		local was = {}
-		for n = 0, 3 do
+		for n = 0, 4 do
 			if n > 0 then Sv.win(player, St.ids[n]); tick(0.3) end
 			ok("記録 " .. n, St.done(player:GetAttribute("Cleared")) >= n, player:GetAttribute("Cleared"))
 			go(0, -6, 1); go(V_.npc.hatsu[1], V_.npc.hatsu[2], 1.7); tick(0.2)
@@ -604,9 +604,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("ハツの話 " .. n, w ~= "" and (not was[w] or won and n == 1), w); was[w] = true
 			for _ = 1, 8 do key("Q") end
 			go(0, -6, 1); go(0, -20.5, 0.6); tick(0.2); k = #menus; key("Q")
-			local l = menus[#menus] or {}
-			ok("行き先 " .. n, #menus > k and #l == (n == 0 and 4 or math.min(n + 1, 3) + 1), (l[1] or {})[1])
-			Hud.menu(nil); tick(0.4)
+			local D = env.require(clientDir.Depart)
+			ok("行き先 " .. n, Hud.depart == true and D.chapter == math.min(n + 1, St.last), D.chapter)
+			key("Two"); ok("難しさを選ぶ " .. n, D.level == 2); key("One")
+			D.close(); tick(0.4)
 		end
 		go(0, -6, 1); go(-5, -4.8, 0.3); go(V_.npc.rokurota[1] + 1.4, V_.npc.rokurota[2] + 0.6, 0.6); tick(0.3)
 		local k = #said; key("Q"); key("Two"); tick(0.5)

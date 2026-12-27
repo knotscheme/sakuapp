@@ -126,7 +126,7 @@ end
 -- 向き合う相手の大きさに合わせて、画面を引く割合
 local function grown(): number
 	local k = foe and (foe.def.size or 1) or phase() ~= "path" and BIG or 1
-	return 1 + (k - 1) * 0.42
+	return 1 + (k - 1) * 0.36
 end
 local function near(): number return foe and foe.def.body + 0.95 or C.boss.body + 0.75 end
 
@@ -387,14 +387,14 @@ local function judge(r: BasePart)
 			if h.kind == "club" then
 				local cf = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0)
 				for k = 0, 2 do -- 1コマの間も飛ばさない
-					local x1, y1, z1, x2, y2, z2 = Rules.blade(BLADES[plan.clip], math.max(h.from, e - k * 0.011))
+					local x1, y1, z1, x2, y2, z2 = Rules.blade(BLADES[plan.clip], math.max(h.from, e - k * 0.011), C.attacks[plan.clip])
 					local d, p = Rules.segDist(cf * (Vector3.new(x1, y1, z1) * BM), cf * (Vector3.new(x2, y2, z2) * BM), r.Position - Vector3.new(0, 1.7, 0), r.Position + Vector3.new(0, 1.7, 0))
 					if d < 0.28 * M + 0.2 * BM then hit, at = true, p break end
 				end
 			else
 				local cx, cz = x, z
 				if h.kind == "circle" then
-					local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31)
+					local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31, C.attacks.slam)
 					local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
 					cx, cz = q.X, q.Z
 				end
@@ -502,7 +502,7 @@ local function oniCues(e: number, x: number, z: number, y: number)
 		if once("g", e, 0.35) then Fx.sound("grunt", pos, 0.8, 0.85) end
 		if once("w", e, 0.98) then Fx.sound("club", pos, 0.9, 0.9) end
 		if once("i", e, 1.31) then
-			local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31)
+			local _, _, _, x2, _, z2 = Rules.blade(BLADES.slam, 1.31, C.attacks.slam)
 			local q = CFrame.new(plan.x, 0, plan.z) * CFrame.Angles(0, plan.yaw1, 0) * Vector3.new(x2 * BM, 0, z2 * BM)
 			Fx.sound("slam", q, 1); Fx.dust(q, 2.4); Fx.rocks(q, 14, 1.5); Fx.ring(q, 5 * M, 0.35); Fx.hit(near(2.1))
 			if plan.rage then
@@ -999,12 +999,13 @@ local function camera(r: BasePart, dt: number)
 		local v = chest - r.Position
 		local want = Rules.yawTo(v.X, v.Z)
 		yaw += Rules.wrap(want - yaw) * math.min(1, dt * (foe and not foe.def.big and 3 or foe and foe.up and 2.4 or 5))
-		pitch += (math.rad(-7 + 5 * (grown() - 1) / 0.35) - pitch) * math.min(1, dt * 3)
+		pitch += (math.rad(-7 + 5 * (grown() - 1) / 0.5) - pitch) * math.min(1, dt * 3)
 	end
 	local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	local show = st.mode == "act" and st.name == "ougi"
 	local head = r.Position + Vector3.new(0, 2.1, 0)
 	local back = aim and (foe and foe.def.boss and 17.5 or foe and foe.def.mid and 15 or 13.5) * grown() or 11 -- 大物は、全身が入るまで引く
+	st.far = (st.far or 1) + ((musou() and Forge.of(me).blade == "kyubi" and 1.3 or 1) - (st.far or 1)) * math.min(1, dt * 3); back *= st.far -- 大狐が横に立つ間は、引いて見せる
 	local z = Zoom.step(dt, show or ph == "intro" or ph == "win" or st.mode == "down")
 	local side = math.min(1, z)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
@@ -1106,7 +1107,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		bossCF = CFrame.new(x + slip.X, 0, z + slip.Z) * CFrame.Angles(0, y + slipYaw, 0)
 		bossE = e
 		if not oni.clip.loop then oni.time = math.max(0, e - dt * oni.speed) end
-		if bossFreeze > 0 then bossFreeze -= dt; oni.time = lastE; oni:update(0, bossCF * CFrame.new(math.noise(os.clock() * 60) * 0.25, 0, 0)) else oni:update(dt, bossCF); lastE = oni.time end
+		if bossFreeze > 0 then bossFreeze -= dt; oni.time = lastE; oni:update(0, bossCF * CFrame.Angles(-Rules.lean(C.attacks[plan.clip], Rules.clipTime(plan, now())), 0, 0) * CFrame.new(math.noise(os.clock() * 60) * 0.25, 0, 0)) else oni:update(dt, bossCF * CFrame.Angles(-Rules.lean(C.attacks[plan.clip], Rules.clipTime(plan, now())), 0, 0)); lastE = oni.time end
 		oniCues(e, x, z, y)
 		-- 金棒の跡と、引きずる音
 		local w = oni:at("Weapon")

@@ -378,6 +378,16 @@ def cocoon():
             for i in range(n):
                 if gone(i, j): continue
                 b = sh*(m+1)*n; f = (b+j*n+i, b+j*n+(i+1) % n, b+(j+1)*n+(i+1) % n, b+(j+1)*n+i); F.append(f if sh else f[::-1])
+    E = {}      # 裂け目のふちを、階段にならないよう、なめらかに均す
+    for f in F:
+        for a, b in zip(f, f[1:]+f[:1]): k = (min(a, b), max(a, b)); E[k] = E.get(k, 0)+1
+    N = {}
+    for (a, b), c in E.items():
+        if c == 1: N.setdefault(a, []).append(b); N.setdefault(b, []).append(a)
+    V = [Vector(v) for v in V]
+    for _ in range(7):
+        P = [v.copy() for v in V]
+        for a, l in N.items(): V[a] = P[a]*.35+sum((P[b] for b in l), Vector())/len(l)*.65
     o = mesh('c', V, F, mat=M('ito')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, q: (c.x/1.3+.3*c.z, math.atan2(c.y, c.z-.92)/2.1)); ps = [o]
     for _ in range(26): a = g.uniform(0, 6.283); u = g.uniform(-1, 1); p = Vector((u*1.9, .9*math.cos(a), max(.1, .92+.8*math.sin(a)))); d = Vector((g.normal(0, 1.5), math.cos(a)*g.uniform(1, 2.2), 0)); ps.append(tube([p, p+d*.5+Vector((0, 0, -.1-p.z*.5)), Vector((p.x+d.x, p.y+d.y, .02))], [.03, .018, .01], 'ito', 4, .5))
     return ps

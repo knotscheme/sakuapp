@@ -9,7 +9,7 @@ local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
 local State, Act, me, img = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act"), Players.LocalPlayer, Assets.img :: any
 local Meet = {}
 local W, H, TOP = 690, 344, C.village.party
-local SCENE = { "load_torii", "load_stair", "load_marsh", "load_silk" } -- 行き先の景色
+local SCENE = Stage.scene
 local gui = make("ScreenGui", { Name = "Meet", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 3, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
 local bg = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.06, 1.06), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, ImageColor3 = Color3.fromRGB(150, 150, 146), ZIndex = 1 }, root)

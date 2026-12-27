@@ -28,6 +28,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local After, Title = require(script.Parent:WaitForChild("After")) :: any, require(script.Parent:WaitForChild("Title")) :: any
 	local teach: any, smith = nil, false
 	local began = false -- スタート画面と始まりの映像を終えて、里を歩けるようになったか
+	local Depart = require(script.Parent:WaitForChild("Depart")) :: any
 	local Meet, Trade = require(script.Parent:WaitForChild("Meet")) :: any, require(script.Parent:WaitForChild("Trade")) :: any
 	Option.tab(true, 90)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))
@@ -160,7 +161,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				{ "六郎太「天狗の羽は、しなる。使いようはある」", "六郎太「……沼の方へ行くのか。あそこは、水が冷たい」" },
 			},
 			ibuki = {
-				{ "伊吹「山の鐘が鳴って、うちの矢羽が、全部ふるえたよ」", "伊吹「反物屋が店を出してる。里に、人が戻るもんだな」" },
+				{ "伊吹「山の鐘が鳴って、うちの矢羽が、全部ふるえたよ」", "伊吹「着物屋に、客が来てたぞ。里に、人が戻るもんだな」" },
 				{ "伊吹「次は沼か。……泳げるか、お前」", "伊吹「おれは泳げない。だから、誘うなよ」" },
 			},
 			tsuzuri = {
@@ -212,7 +213,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			ibuki = { { "伊吹「弦を、絹で撚ってもらった。鳴りが違うんだ。聞くか？」", "伊吹「……悪い。夜に鳴らすなって、千代に叱られたばかりだった」" }, { "伊吹「次は、花街だって？　おれも行く。……冗談だよ」" } },
 			tsuzuri = { { "綴「差し出した人にも、名がある。……書く手が、止まりました」", "綴「でも、書きます。よい人だった、とも、悪い人だった、とも、書かずに」" }, { "綴「二枚重ねの名。……わたしの帳面にも、一枚、厚い所があるんです」", "綴「灯りには、まだ、透かしていません」" } },
 			chiyo = { { "千代「糸乃さんの指、針だこが、三つ。働き者の手ね」", "千代「眠れていないみたい。……知ってしまった夜は、誰でも、そうよ」" }, { "千代「あなたの白い着物。前に、わたし、血を洗った気がする」", "千代「……変ね。あなた、怪我なんて、していないのに」" } },
-			kotaro = { { "小太郎「糸乃ねえちゃんに、膝の穴、ふさいでもらった！」", "小太郎「鶴のかたち。……ちょっと、強くなった気がする」" }, { "小太郎「反物屋の提灯、一個ふえた？　……ちがうか。前から、三十一だ」" } },
+			kotaro = { { "小太郎「糸乃ねえちゃんに、膝の穴、ふさいでもらった！」", "小太郎「鶴のかたち。……ちょっと、強くなった気がする」" }, { "小太郎「着物屋の提灯、一個ふえた？　……ちがうか。前から、三十一だ」" } },
 			gensai = { { "玄斎「よその者を、また入れたか。……いや。働く手は、足りておらぬ」", "玄斎「名を欲しがらぬ者なら、よい」" }, { "玄斎「谷の家は、よい絹を納めた。……一人減ってからは、柄が、寂しゅうなった」", "玄斎「なぜ知っておる、だと。……年寄りは、何でも知っておるよ」" } },
 			zenimaru = { { "銭丸「絹だ！　本物の絹だよ旦那！　十年ぶりの手ざわりだ」", "銭丸「いや、売りませんとも。糸乃さんに、にらまれてるんでね」" }, { "銭丸「花街の方角から、三味線が聞こえるって話でさ」", "銭丸「灯りが、消えねえんだと。……朝になっても」" } },
 			sumi = { { "澄「よその反物に、うちの提灯が、三十一。……わたしの数えは、合っていたんだな」", "澄「なら、家が一軒、足りないんだ」" }, { "澄「今夜は、三十一個目を、いつもより長く見ていた」", "澄「……懐かしい、と思った。おかしいだろう」" } },
@@ -221,13 +222,14 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			itono = { { "糸乃「袖、見せてください。……ああ、また、裂いてる」", "糸乃「急がないでいいです。繕うのは、待つのと、似てますから」" }, { "糸乃「麻の葉、鱗、鶴。……四つ目の柄は、まだ、決めていません」" }, { "糸乃「この里、三十軒ですよね。提灯の注文が、三十一枚あって」", "糸乃「……どなたの、でしょう」" } },
 		},
 	}
-	-- 反物屋の女主人。二章を終えると、店を出す
+	-- 着物屋の女主人。着せ替えの店は、はじめから開いている
 	local CLOTH = {
-		[2] = { { "女主人「いらっしゃい。鐘が鳴って、やっと店を出せたよ」", "女主人「霧の間は、布が湿って、売り物にならなくてね」" }, { "女主人「あんたの衣、遠い所の織りだね」", "女主人「……どこの糸か、わたしにも分からないよ」" } },
+		[0] = { { "女主人「いらっしゃい。ここは、着物の店だよ」", "女主人「着るだけなら、お代はいらない。ゆっくり見ておいき」" }, { "女主人「霧の間は、布が湿ってね」", "女主人「乾いた物だけ、奥に並べてある」" } },
+		[2] = { { "女主人「鐘が鳴ってから、布が、よく乾くよ」", "女主人「霧の間は、湿って、売り物にならなくてね」" }, { "女主人「あんたの衣、遠い所の織りだね」", "女主人「……どこの糸か、わたしにも分からないよ」" } },
 		[3] = { { "女主人「子どもの着物を一枚、縫ったことがある。六郎太さんに頼まれてね」", "女主人「……取りに、来なかったよ」" }, { "女主人「水を吸った布は、重い。悲しい話も、同じだね」" } },
 		[4] = { { "女主人「糸乃ちゃんが来てくれて、店先が明るくなった」", "女主人「あの子の針は、いい針だ」" }, { "女主人「古い布に、里の提灯の柄があってね」", "女主人「数えたら、三十一。……家は、三十軒しかないのにね」" } },
 	}
-	local NAME = { tanmonoya = "反物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	local NAME = { tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	local function live(n: string)
@@ -238,7 +240,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		p:play(n == "rokurota" and "work" or "idle")
 		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = n == "rokurota" and "work" or "idle", n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
-	for n in V.npc :: any do if n ~= "itono" and n ~= "tanmonoya" then live(n) end end
+	for n in V.npc :: any do if n ~= "itono" then live(n) end end
 	local talking: string? = nil
 	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
 	local BEATS: { [string]: { any } } = {
@@ -310,7 +312,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			if talking == "itono" then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end
 		end
 		local mend = { "@itono4", "糸乃は、あなたの裂けた袖を、黙って、縫いはじめた。" }
-		Hud.say({ "反物屋の店先で、糸乃が、古い端切れを広げている。柄は、鶴。", "谷の家で見た物と、鋏の跡が、ぴたりと合う。" }, function()
+		Hud.say({ "着物屋の店先で、糸乃が、古い端切れを広げている。柄は、鶴。", "谷の家で見た物と、鋏の跡が、ぴたりと合う。" }, function()
 			if talking ~= "itono" then return end
 			local function pick(what: string, list: { string })
 				Act:FireServer("tell", what)
@@ -335,13 +337,13 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if n == "tanmonoya" and not f.chat then
 			f.p:play("talk", { fade = 0.3, restart = true })
 			local function rest() f.p:play(f.rest, { fade = 0.4 }) end
-			Hud.menu("反物屋", "女主人「奥で、袖を通してごらん。着るだけなら、お代はいらないよ」", { { "着物を見る", function() rest(); Fx.sound("rustle", nil, 0.5); Gear.dress() end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", rest } })
+			Hud.menu("着物屋", "女主人「奥で、袖を通してごらん。着るだけなら、お代はいらないよ」", { { "着物を見る", function() rest(); Fx.sound("rustle", nil, 0.5); Gear.dress() end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", rest } })
 			return
 		end
 		f.chat = nil
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
-		local lines = n == "tanmonoya" and CLOTH[math.clamp(far(), 2, 4)] or LINES[far()][n]
+		local lines = n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 4)] or LINES[far()][n]
 		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n
@@ -352,24 +354,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 門
 	local function send(what: string, ch: string?, lv: number?) if what ~= "list" and me:GetAttribute("Start") ~= 2 then Act:FireServer("option", "start", "2") end; Act:FireServer("gate", what, ch, lv) end -- 手ほどきは、門から出たら終わり
-	local function set(n: number, lv: number)
-		Hud.menu(Stage.name[n][1], "難しさ　" .. C.level[lv].name .. "（" .. C.level[lv].line .. "）", { { "一人で行く", function() send("solo", Stage.ids[n], lv) end }, { "部屋を作って、仲間を待つ", function() send("make", Stage.ids[n], lv) end }, { "やめる", function() end } })
-	end
-	local function go(n: number)
-		local list = {}
-		for i, l in C.level do table.insert(list, { l.name .. "　" .. l.line .. (C.beaten(me:GetAttribute("Cleared"), Stage.ids[n], i) and "　済" or ""), function() set(n, i) end }) end
-		table.insert(list, { "やめる", function() end })
-		Hud.menu("難しさを選ぶ", "難しいほど、もらえる素材が増える", list)
-	end
-	local function choose()
-		local list = {}
-		for n = #Stage.ids, 1, -1 do -- 新しい章を、上に
-			if Stage.open(n, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then table.insert(list, { Stage.name[n][1], function() go(n) end }) end
-		end
-		if #list == 1 then go(1) return end
-		table.insert(list, { "やめる", function() end })
-		Hud.menu("狩りへ出る", "どの霧へ、入るか", list)
-	end
+	local function choose() Depart.open(send) end
 	local function again(more: { any })
 		local n = me:GetAttribute("Back") :: number
 		table.insert(more, 1, { "続きへ戻る", function() send("back") end })
@@ -381,7 +366,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
-			Hud.menu(nil); Hud.guide(nil); Meet.close(); Option.open(false); Trade.close()
+			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close()
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
@@ -394,12 +379,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 調べる
 	local LOOK: { any } = {
 		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4, nil, "行く" },
-		{ V.board[1], V.board[2], "高札を読む", function() local n = far(); Hud.paper("寄合の知らせ", n >= 4 and "西の谷に、橋が架かり直した。\n繕い物は、反物屋の店先、糸乃まで。\n花街の灯りについて、知る者は、寄合へ。" or n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
+		{ V.board[1], V.board[2], "高札を読む", function() local n = far(); Hud.paper("寄合の知らせ", n >= 4 and "西の谷に、橋が架かり直した。\n繕い物は、着物屋の店先、糸乃まで。\n花街の灯りについて、知る者は、寄合へ。" or n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
 		{ -8.6, -5.0, "二つの膳を見る", function() Hud.say({ "一つは、湯気が立っている。", "もう一つは、子どもの使う、小さな椀だ。" }) end, 1.2, nil, "見る", function() return far() >= 3 end },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -5.9, 4.8, "空き家の戸を見る", function() Hud.say({ "あなたが、借りている空き家だ。", "戸の上に、釘が一本。……何かを、掛けていた跡がある。" }) end, 1.5, nil, "見る" },
-		{ -4.4, 18.3, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る", function() return far() >= 2 end }, -- 反物屋：着せ替えの間へ
+		{ -4.4, 18.3, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る" }, -- 着物屋：着せ替えの間へ
 		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
 	}
 	local function meet(n: string)
@@ -408,7 +393,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	for n in folk do meet(n) end
 	-- 四章を終えると、糸乃が里へ来る
-	local function come() if not folk.tanmonoya and far() >= 2 then live("tanmonoya"); meet("tanmonoya") end; if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
+	local function come() if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
 	come()
 	me:GetAttributeChangedSignal("Cleared"):Connect(come)
 	-- 三章の後：竈のそばの、二つの膳
@@ -458,7 +443,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if used and i.UserInputType == Enum.UserInputType.Keyboard then return end -- 字を書いている間
 		if Hud.choosing() then
 			local pad = ({ [Enum.KeyCode.ButtonA] = 1, [Enum.KeyCode.ButtonX] = 2, [Enum.KeyCode.ButtonB] = 3 } :: any)[i.KeyCode]
-			Hud.pick(pad or i.KeyCode.Value - Enum.KeyCode.One.Value + 1)
+			Hud.pick(pad and Hud.depart and pad + 3 or pad or i.KeyCode.Value - Enum.KeyCode.One.Value + 1)
 			return
 		end
 		if not used and Talk.key(i.KeyCode) then return end
@@ -613,7 +598,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		elseif teach(r, dt) then
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
 		local ask = mine == nil and (lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and V.gate) or nil -- 初めは燈へ、あとは門へ
-		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.reading() and not won)
+		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.depart and not Hud.reading() and not won)
 		-- 視点
 		yaw -= stick.X * dt * 2.6 * Option.turn()
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
@@ -639,7 +624,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end)
 	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
 	After.hide = function()
-		local o = { folk.tomori.p.model }
+		local o = { folk.tomori.p.model, folk.gensai.p.model } -- 映像で別に立たせる燈と、祠の前を行き来する玄斎。写り込ませない
 		for _, a in actors do table.insert(o, a.p.model) end
 		return o
 	end

@@ -46,7 +46,7 @@ C.ougi = { reach = 9, of = {
 	yamaoroshi = { name = "山崩し", at = { 0.50, 0.60, 0.70, 1.15, 1.25, 1.35, 2.25 }, dmg = 52, last = 402, free = 3.1 },
 	mizukagami = { name = "鏡割り", at = { 0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 2.10 }, dmg = 58, last = 366, free = 2.9 },
 	yonaki = { name = "八つ脚", at = { 0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20, 2.10 }, dmg = 44, last = 362, free = 2.9 },
-	kyubi = { name = "千年狐", at = { 0.32, 0.48, 0.64, 0.80, 1.20, 1.30, 1.40, 1.50, 2.80 }, dmg = 46, last = 372, free = 3.8, wide = 2.5 }, -- wide: 大狐が収まるまで、カメラを引く
+	kyubi = { name = "千年狐", at = { 0.32, 0.48, 0.64, 0.80, 1.20, 1.30, 1.40, 1.50, 2.80 }, dmg = 46, last = 372, free = 3.8, wide = 1.6 }, -- wide: 大狐が収まるまで、カメラを引く
 } }
 -- 刀の技。pile: 同じ相手を斬り続けた時に増す割合と、重なる上限 / gale: 見切った時の突風 { 傷, 届き(m) } / shadow: かわした時の水の影 { 傷, 斬り返すまでの秒 } / venom: 毒が弾けるまでの太刀数と傷 / fires: 狐火が飛ぶまでの数と傷、見切った時に灯る数
 C.arts = { pile = { 0.04, 8 }, gale = { 45, 5.5 }, shadow = { 85, 0.42 }, venom = { 8, 160 }, fires = { 9, 170, 3 } }
@@ -102,9 +102,9 @@ C.boss = {
 }
 -- kind: club=金棒そのもの, circle=叩いた所の衝撃, ring=広がる輪, lines=地割れ, body=体当たり, push=押し返すだけ
 C.attacks = {
-	sweep = { clip = "sweep", lock = 0.85, stop = 4.4, range = { 1.2, 4.6 }, hits = { { kind = "club", from = 0.90, to = 1.40, dmg = 18, parry = true } } },
-	backhand = { clip = "backhand", lock = 0.45, stop = 3.1, hits = { { kind = "club", from = 0.50, to = 0.96, dmg = 16, parry = true } } },
-	slam = { clip = "slam", lock = 0.95, stop = 4.4, range = { 1.5, 4.4 }, hits = {
+	sweep = { clip = "sweep", lean = 0.2, lock = 0.85, stop = 4.4, range = { 1.2, 4.6 }, hits = { { kind = "club", from = 0.90, to = 1.40, dmg = 18, parry = true } } },
+	backhand = { clip = "backhand", lean = 0.2, lock = 0.45, stop = 3.1, hits = { { kind = "club", from = 0.50, to = 0.96, dmg = 16, parry = true } } },
+	slam = { clip = "slam", lean = 0.1, lock = 0.95, stop = 4.4, range = { 1.5, 4.4 }, hits = {
 		{ kind = "club", from = 0.97, to = 1.30, dmg = 26, parry = true },
 		{ kind = "circle", from = 1.31, to = 1.36, r = 2.3, dmg = 11 },
 		{ kind = "lines", from = 1.36, to = 2.20, n = 3, spread = 24, len = 13, speed = 17, width = 0.75, dmg = 13, rage = true },
@@ -188,14 +188,14 @@ for k, v in {
 			{ clip = "spin", speed = 1, lock = 0.55, stop = 2.0, range = { 0, 3.4 }, v = 3.2, delay = 0.70, dur = 0.62, w = 3, hits = { { kind = "body", from = 0.74, to = 1.32, r = 1.15, dmg = 9, parry = true } } },
 			{ clip = "drop", speed = 1, lock = 0.40, stop = 2.2, range = { 2.6, 8 }, v = 6, leap = 0.5, delay = 0.44, dur = 0.66, high = { 0.40, 1.06 }, w = 2, hits = { { kind = "body", from = 1.10, to = 1.30, r = 1.25, dmg = 11, parry = true } } },
 		} },
-	tsuchigumo = { name = "土蜘蛛", hp = 2500, body = 1.00, move = "walk", v = 1.7, near = 2.3, gain = 42, flinch = 520, big = true, mid = true, low = "Hips", area = { 0, 40, 11.2 }, react = { hit = { "hit", 0.9, 1 }, parry = { "kneel", 3.2, 1.0 } },
+	tsuchigumo = { name = "土蜘蛛", hp = 2500, body = 1.00, move = "walk", v = 1.7, near = 2.3, gain = 42, flinch = 520, big = true, mid = true, low = "Hips", area = { 0, 40, 9.8 }, react = { hit = { "hit", 0.9, 1 }, parry = { "kneel", 3.2, 1.0 } },
 		attacks = {
 			{ clip = "bite", speed = 1, lock = 0.55, stop = 1.8, range = { 0, 3.2 }, w = 4, hits = { { kind = "arc", from = 0.66, to = 0.84, r = 2.7, ang = 55, dmg = 14, parry = true } } },
 			{ clip = "quake", speed = 1, lock = 0.70, stop = 2.4, range = { 0, 5.5 }, w = 2, cry = 0.3, hits = { { kind = "ring", from = 1.12, to = 1.62, r = 4.8, speed = 11, dmg = 12, slam = 1.6 } } },
 			{ clip = "web", speed = 1, lock = 0.75, stop = 2.2, range = { 3.4, 11 }, w = 2, thread = 1.0, hits = { { kind = "spot", from = 1.34, to = 1.70, r = 1.7, dmg = 5, bind = 1.6 } } },
 			{ clip = "erupt", speed = 1, lock = 0.10, stop = 1.6, range = { 0, 99 }, w = 0, hits = { { kind = "body", from = 0.10, to = 0.46, r = 1.9, dmg = 17 }, { kind = "ring", from = 0.72, to = 1.12, r = 4.6, speed = 12, dmg = 9, slam = 1.8 } } },
 		} },
-	jorogumo = { name = "絡新婦", hp = 5900, body = 0.92, move = "walk", v = 1.9, near = 2.7, gain = 74, flinch = 1e9, big = true, boss = true, low = "Hips", area = { 0, 150, 14.2 }, react = { parry = { "hit", 1.1, 0.95 }, kneel = { "kneel", 3.4, 0.95 } },
+	jorogumo = { name = "絡新婦", hp = 5900, body = 0.92, move = "walk", v = 1.9, near = 2.7, gain = 74, flinch = 1e9, big = true, boss = true, low = "Hips", area = { 0, 150, 13.4, 8.4 }, react = { parry = { "hit", 1.1, 0.95 }, kneel = { "kneel", 3.4, 0.95 } },
 		attacks = {
 			{ clip = "claw", speed = 1, lock = 0.55, stop = 2.0, range = { 0, 3.6 }, w = 3, hits = { { kind = "arc", from = 0.64, to = 0.82, r = 3.3, ang = 70, dmg = 13, parry = true }, { kind = "arc", from = 1.00, to = 1.18, r = 3.5, ang = 70, dmg = 14, parry = true } } },
 			{ clip = "stab", speed = 1, lock = 0.50, stop = 2.0, range = { 0, 3.6 }, w = 3, hits = { { kind = "arc", from = 0.64, to = 0.76, r = 3.3, ang = 45, dmg = 10, parry = true }, { kind = "arc", from = 0.94, to = 1.08, r = 3.4, ang = 45, dmg = 14, parry = true } } },
@@ -203,7 +203,7 @@ for k, v in {
 			{ clip = "drop", speed = 1, lock = 0.10, stop = 1.8, range = { 0, 99 }, w = 0, hits = { { kind = "body", from = 0.48, to = 0.72, r = 2.0, dmg = 16 }, { kind = "ring", from = 0.56, to = 1.02, r = 4.8, speed = 12, dmg = 9, slam = 1.6 } } },
 		} },
 	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
-	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 14.2 },
+	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 13.4, 8.4 },
 		attacks = {
 			{ clip = "claw", speed = 0.92, lock = 0.55, stop = 2.0, range = { 0, 3.6 }, w = 1, hits = { { kind = "arc", from = 0.64, to = 0.82, r = 3.1, ang = 60, dmg = 8, parry = true } } },
 			{ clip = "hit", speed = 1, lock = 0.10, stop = 0.75, range = { 0, 99 }, w = 0, thread = 0.02, hits = { { kind = "ring", from = 0.12, to = 0.60, r = 4.2, speed = 11, dmg = 7 } } },
@@ -215,7 +215,7 @@ end
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 1.7, tengu = 1.85, ushioni = 1.9, gama = 1.7, datara = 1.7, kamaitachi = 1.55, tsuchigumo = 1.9, jorogumo = 1.9, kage = 1.9 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6
@@ -227,7 +227,7 @@ do
 			if h.at then h.at *= k end
 			if h.width then h.width *= soft end
 			if h.n == 1 then h.len *= k; h.speed *= k end
-			if h.r then h.r *= (h.kind == "body" or h.kind == "arc" and h.r < 6) and k * 0.96 or h.kind == "spot" and 1.35 or soft end
+			if h.r then h.r *= (h.kind == "body" or h.kind == "arc" and h.r < 6) and k * 0.96 or h.kind == "spot" and 1.35 or h.kind == "ring" and math.min(soft, 1.5) or soft end
 			if h.kind == "ring" then h.speed *= soft end
 			if h.slam then h.slam *= soft end
 		end

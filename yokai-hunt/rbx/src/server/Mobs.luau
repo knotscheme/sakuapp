@@ -33,6 +33,7 @@ local function keep(m: any, ax: number, ay: number): (number, number)
 		local dx, dy = ax - r[1], ay - r[2]
 		local d = math.sqrt(dx * dx + dy * dy)
 		if d > r[3] then ax, ay = r[1] + dx * r[3] / d, r[2] + dy * r[3] / d end
+		if r[4] then ax = math.clamp(ax, r[1] - r[4], r[1] + r[4]) end -- 屋根の低い端へは、寄らない
 	end
 	return ax, ay
 end

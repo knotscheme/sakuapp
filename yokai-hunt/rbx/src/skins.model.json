@@ -504,9 +504,9 @@
    "name": "okinu",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://140176931071338",
-    "NormalMap": "rbxassetid://114744709114029",
-    "RoughnessMap": "rbxassetid://81667273813672"
+    "ColorMap": "rbxassetid://117544813111019",
+    "NormalMap": "rbxassetid://116513697706025",
+    "RoughnessMap": "rbxassetid://96149051712550"
    }
   },
   {
@@ -592,9 +592,9 @@
    "name": "sayo",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://138707474601922",
-    "NormalMap": "rbxassetid://139419610363331",
-    "RoughnessMap": "rbxassetid://105995932227366"
+    "ColorMap": "rbxassetid://103703662135940",
+    "NormalMap": "rbxassetid://110446872279169",
+    "RoughnessMap": "rbxassetid://110146197416881"
    }
   },
   {
