@@ -42,7 +42,7 @@ for i = 1, Buff.max do
 	local icon = make("ImageLabel", { Position = UDim2.fromOffset(0, px(y)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring((Assets.img :: any).buffs or 0), ImageRectSize = Vector2.new(192, 192), ZIndex = 4 }, set)
 	gifts[i] = { icon = icon, a = word(13, 35, y - 1, PAPER), b = word(12, 35, y + 14, DIM) }
 end
-local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -px(62)), color = GOLD, z = 4 })
+local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, px(80), 1, -px(62)), color = GOLD, z = 4 })
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
 	local o = make("TextButton", { AnchorPoint = anchor, Position = at, Size = UDim2.fromOffset(px(w), px(h)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3 }, gui)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 3 }, o)
@@ -54,9 +54,9 @@ local cur: any = nil
 local LIST = table.clone(Outfit.order)
 table.insert(LIST, 1, "")
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
-local wear = button("", UDim2.new(0.5, 0, 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
-local sword = button("刀を抜く", UDim2.new(0.5, px(150), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
-button("奥義を見る", UDim2.new(0.5, -px(160), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
+local wear = button("", UDim2.new(0.5, px(80), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
+local sword = button("刀を抜く", UDim2.new(0.5, px(232), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
+button("奥義を見る", UDim2.new(0.5, -px(79), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
 
 -- 衣の札。その衣を着た姿の絵と名

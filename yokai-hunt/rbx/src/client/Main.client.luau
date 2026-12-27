@@ -820,7 +820,7 @@ local function ougi(a: Actor, r: BasePart, dt: number)
 		q = { y = Style.of(me), w = art(), p = a.puppet, key = me, yaw = ouYaw, t = 0, i = 0, blade = Forge.of(me).blade }
 		st.ou = q
 		function q.keep(p: Vector3, c: Vector3): Vector3
-			if phase() == "path" then local x, z = Stage.keep(-p.X / M, p.Z / M, 0.6, State:GetAttribute("Step")); return Vector3.new(-x * M, p.Y + Stage.y(z * M) - Stage.y(p.Z), z * M) end
+			if phase() == "path" or Stage.n > 1 then local x, z = Stage.keep(-p.X / M, p.Z / M, 0.6, State:GetAttribute("Step")); return Vector3.new(-x * M, p.Y + Stage.y(z * M) - Stage.y(p.Z), z * M) end
 			return Vector3.new(p.X, 0, p.Z).Magnitude > (C.radius - 0.8) * M and c - (p - c) or p
 		end
 		function q.hurt()
@@ -966,7 +966,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 		local _, cy = r.CFrame:ToOrientation()
 		r.CFrame = CFrame.new(r.Position) * CFrame.Angles(0, cy + Rules.wrap(face - cy) * math.min(1, dt * 16), 0)
 	end
-	if phase() == "path" then -- 道の外へ出ない・敵の体に埋まらない・霧の壁を越えない
+	if phase() == "path" or Stage.n > 1 then -- 二章からは、祓った後も同じ道の上（一章の広場の境で測ると、遠くへ引き戻されてしまう）。道の外へ出ない・敵の体に埋まらない・霧の壁を越えない
 		for _, m in Mobs.list do
 			local v = Vector3.new(r.Position.X - m.cf.X, 0, r.Position.Z - m.cf.Z)
 			local b = (m.def.body + 0.3) * M

@@ -34,11 +34,12 @@ local show: (string) -> ()
 pages.tale = sheet(L + 6, W - L - 6)
 text({ size = 26, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(14)) }, pages.tale):set("物語")
 text({ size = 14, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(86), px(25)), color = RED }, pages.tale):set(Tale.part)
+local roll = make("ScrollingFrame", { Position = UDim2.fromOffset(px(8), px(56)), Size = UDim2.fromOffset(px(448), px(H - 62)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = px(4), ScrollBarImageColor3 = RED, CanvasSize = UDim2.fromOffset(0, px(#Tale.list * 66)), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 42 }, pages.tale)
 local rows: { any } = {}
 local open: (number, number?) -> ()
 for i, c in Tale.list do
-	local y = 56 + (i - 1) * 66
-	local o = make("TextButton", { Position = UDim2.fromOffset(px(14), px(y)), Size = UDim2.fromOffset(px(436), px(60)), BackgroundColor3 = Color3.fromRGB(214, 202, 172), BackgroundTransparency = 0.25, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 42 }, pages.tale)
+	local y = (i - 1) * 66
+	local o = make("TextButton", { Position = UDim2.fromOffset(px(6), px(y)), Size = UDim2.fromOffset(px(432), px(60)), BackgroundColor3 = Color3.fromRGB(214, 202, 172), BackgroundTransparency = 0.25, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 42 }, roll)
 	local p = make("ImageLabel", { Position = UDim2.fromOffset(px(4), px(1)), Size = UDim2.fromOffset(px(72), px(58)), BackgroundTransparency = 1, Image = img("tale_" .. c.pages[#c.pages].v), ZIndex = 43 }, o)
 	local a = text({ size = 13, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(10)), color = RED }, o):set(i == 1 and "序章" or "第" .. c.no .. "章")
 	local b = text({ size = 22, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(27)) }, o)

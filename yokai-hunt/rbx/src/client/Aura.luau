@@ -164,6 +164,11 @@ function Aura.step(self: any, dt: number, root: CFrame)
 		if self.stride > 4.6 then self.stride = 0; bell(self, fight and 0.05 or 0.11) end
 	elseif self.ran and speed < 0.8 then self.ran, self.stride = false, 2.5; bell(self, fight and 0.05 or 0.12) end
 end
+function Aura.hide(self: any, on: boolean)
+	self.last = nil -- 戻った時に、遠くから尾が流れて来ないように
+	self.host.Parent, self.edge.Parent = not on and workspace or nil, not on and workspace or nil
+	for _, f in self.fires do f.o.Parent = not on and workspace or nil end
+end
 function Aura.destroy(self: any)
 	self.host:Destroy(); self.edge:Destroy()
 	for _, f in self.fires do f.o:Destroy() end

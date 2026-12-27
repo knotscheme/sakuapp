@@ -222,8 +222,10 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		end
 	end
 	if self.extra then between(self) end
-	if self.aura then self.aura:step(dt, root) end
-	if self.blaze then self.blaze:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil) end
+	local away = self.model.Parent == nil -- 映像の間、体が隠されていれば、尾も火も一緒に隠す
+	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end end
+	if self.aura and not away then self.aura:step(dt, root) end
+	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil) end
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame return X[self.index[n]] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
