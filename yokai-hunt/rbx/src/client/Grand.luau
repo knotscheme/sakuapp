@@ -145,6 +145,16 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		around(8, 17, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.leg(q.mid + Vector3.new(0, 17, 0), low + d, 2.2, q.y.hot, q.y.ink, 0.62) end end) end)
 		task.delay(0.2, function() if q.off then return end; around(8, 7, function(d) Fx.geyser(low + d, 0.9, q.y.hot, q.y.deep) end); Fx.motes("venom", q.mid, Vector3.yAxis, 6); Fx.venom(low, 10, 1.2) end)
 	end,
+	hataori = function(q, low, f) -- 張りめぐらせた糸が、一度に締まり、空に巨きな巣が灯る
+		local side = f:Cross(Vector3.yAxis)
+		Fx.web(low, 30, q.y.hot, 1.0); Fx.sound("ito", nil, 1, 0.55); Fx.sound("ito", nil, 0.8, 1.2)
+		local hub = q.mid + Vector3.new(0, 7, 0) + f * 6
+		local function at(i: number, d: number): Vector3 local a = i / 10 * 6.283 + 0.16; return hub + (side * math.cos(a) + Vector3.yAxis * math.sin(a)) * d end
+		for i = 1, 10 do Fx.string(hub, at(i, 27), 0.30, q.y.core, 1.05) end
+		for k = 1, 5 do task.delay(k * 0.045, function() if q.off then return end; for i = 1, 10 do local d = 5 * k; local a, b = at(i, d), at(i + 1, d); local m = (a + b) / 2 + (hub - (a + b) / 2) * 0.12; Fx.streak(a, m, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95); Fx.streak(m, b, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95) end end) end
+		around(10, 16, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.string(low + d + Vector3.new(0, 14 + i % 3 * 5, 0), q.mid, 0.24, i % 2 == 0 and q.y.hot or q.y.core, 0.42) end end) end)
+		task.delay(0.24, function() if q.off then return end; around(6, 8, function(d) Fx.geyser(low + d, 0.8, q.y.hot, q.y.deep) end); Fx.motes("silk", q.mid, Vector3.yAxis, 7); Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 28, 0.8, 1.1, q.y.core) end)
+	end,
 	kyubi = function(q, low, f) -- 九つの尾が扇に開き、狐火の柱が輪になって立つ
 		local side = f:Cross(Vector3.yAxis)
 		for i = -4, 4 do task.delay(math.abs(i) * 0.022, function()

@@ -155,3 +155,7 @@ def sham(f, s=1.0):
     return np.tanh(3*bp(o, 160, 4200))
 for b, i, f in ((0, 0, 146.8), (0, 6, 155.6), (1, 8, 146.8), (2, 0, 146.8), (2, 3, 196), (2, 6, 207.7), (3, 8, 196), (4, 0, 146.8), (4, 6, 155.6), (5, 4, 220), (5, 8, 207.7), (6, 0, 146.8), (6, 3, 196), (6, 6, 155.6), (7, 0, 138.6), (7, 8, 146.8)): ev.append((b*4*bt+i*bt/4+.01, .30*sham(f)))
 y = mix(T+3, *ev); y = y+.35*np.interp(np.arange(len(y)), np.arange(len(y)), room(y, 1.8, .5, 1600)[:len(y)]); dr = lp(noise(T+3), 90)*.5+.12*np.sin(2*np.pi*73.4*t_(T+3)); y = y+dr[:len(y)]; k = int(T*SR); z = y[:k].copy(); m = len(y)-k; z[:m] += y[k:]*np.linspace(1, 0, m); save('battle', z, .8, True)
+# 機織の刀：張った絹糸をはじく音。低い胴鳴りは付けず、短く切れる
+if not sys.argv[1:] or 'ito' in sys.argv[1:]:
+    for k_, f_ in ((1, 523.), (2, 392.)):
+        s = 1.1; x = ks(f_, s, .994, 1500)+.45*ks(f_*2.003, s, .990, 2200)+.25*ks(f_*1.498, s, .991, 1600); q = t_(s); x = x*np.exp(-q*4.2)+.35*bp(noise(s), 2500, 7000)*np.exp(-q*160); save(f'ito{k_}', room(x, .7, .14, 3800), .8)

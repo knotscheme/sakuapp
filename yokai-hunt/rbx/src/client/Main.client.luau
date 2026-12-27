@@ -552,6 +552,8 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		local p, f = r.Position, r.CFrame.LookVector
 		if k == "wind" then Swing.wind(p, f, b or 3, a == me) else Swing.crack(p, f, a == me) end
 	elseif k == "pile" then Swing.pile(d, b, Style.nureba)
+	elseif k == "weave" then Swing.thread(d, b, C.arts.weave[1])
+	elseif k == "reel" then Swing.reel(d, b, a == me)
 	elseif k == "nine" then local q = actors[a]; if q then local at = q.puppet:at("Chest").Position; Swing.nine(CFrame.new(at) * q.puppet.root.Rotation, at, d, a == me) end
 	elseif k == "burst" then Swing.burst(d, a == me)
 	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end

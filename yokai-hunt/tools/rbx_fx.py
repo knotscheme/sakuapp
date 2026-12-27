@@ -66,6 +66,15 @@ for i in range(9):
 glow = cv2.GaussianBlur(L, (0, 0), 14)*.55; rim = np.exp(-np.clip(e, 0, 9)*46)*st(-.006, .004, e)*st(0, .12, t); L = np.maximum(L, glow*st(-.02, .02, e))
 sheet('fx_sl_kyubi', np.maximum(rim, L*st(0, .10, t)), np.maximum(A, rim)*st(0, .10, t))
 
+# 機織：張りつめた糸が何本も並んで走り、内側に巣の目が渡る
+L = np.zeros_like(u); A = np.zeros_like(u); r = np.random.default_rng(21)
+for i in range(15):
+    a0, a1 = r.uniform(0, .16), r.uniform(.84, 1.); q = np.clip((u-a0)/(a1-a0), 0, 1); c = (.004+.024*i)*(np.clip(np.sin(np.pi*q), 0, 1)**.55*.75+.25)+.004*np.sin(q*9+i); on = (u > a0)*(u < a1)*np.clip(np.sin(np.pi*q), 0, 1)**.5; f = np.exp(-((e-c)/(.0052 if i % 5 == 0 else .0026))**2)*on; L = np.maximum(L, f*(1. if i % 5 == 0 else .72)); A = np.maximum(A, f)
+for i in range(22):      # 渡る糸。弓なりに垂れる
+    a0 = .07+.041*i+r.uniform(-.008, .008); q = np.clip(e/.35, 0, 1); d = u-a0-.009*np.abs(np.sin(q*np.pi*5))-.055*q; f = np.exp(-(d/.0016)**2)*(e > 0)*(e < .35*t**.8); L = np.maximum(L, f*.62*(1-.5*q)); A = np.maximum(A, f*.8)
+body = st(-.004, .02, e)*st(.36*t**.7+.02, .10, e)*(.20+.30*grain(u, e, 60, 5, 90)); rim = np.exp(-np.clip(e, 0, 9)*60)*st(-.006, .004, e); glow = cv2.GaussianBlur(L, (0, 0), 9)*.6
+sheet('fx_sl_hataori', np.maximum.reduce([rim, L, glow])*st(0, .10, t), np.maximum.reduce([A, body, rim])*st(0, .10, t))
+
 # 羽：一枚。軸と羽枝、少しの裂け
 n = 512; y, x = np.mgrid[0:n, 0:n].astype(np.float32)/n; q = np.clip((y-.05)/.90, 0, 1); cx = .5+.09*np.sin(q*2.5)-.04; half = np.where(x < cx, .115, .165)*st(0, .42, q)**.55*st(.87, .60, q)**.8*(y > .05); v = np.abs(x-cx)/np.maximum(half, 1e-4)
 s = np.sin((q*1.0+np.abs(x-cx)*1.5)*150); rag = np.zeros_like(q)
@@ -89,5 +98,5 @@ def crow(p, n=256, z=4):
 F = [crow(i/16) for i in range(16)]; save('fx_crow', np.vstack([np.hstack(F[j*4:j*4+4]) for j in range(4)]))
 if len(sys.argv) > 1:
     t = []
-    for k in ('fx_sl_nureba', 'fx_sl_yamaoroshi', 'fx_sl_mizukagami', 'fx_sl_yonaki', 'fx_sl_kyubi', 'fx_crow', 'p_feather'): i = cv2.imread(f'{O}/{k}.png', -1).astype(np.float32); i = cv2.resize(i, (640, 640), interpolation=cv2.INTER_AREA); a = i[..., 3:]/255; t.append((i[..., :3]*a*(0 if k == 'fx_crow' else 1)+np.array([110., 96, 84])*(1-a)).astype(np.uint8))
+    for k in ('fx_sl_nureba', 'fx_sl_yamaoroshi', 'fx_sl_mizukagami', 'fx_sl_yonaki', 'fx_sl_hataori', 'fx_sl_kyubi', 'fx_crow', 'p_feather'): i = cv2.imread(f'{O}/{k}.png', -1).astype(np.float32); i = cv2.resize(i, (640, 640), interpolation=cv2.INTER_AREA); a = i[..., 3:]/255; t.append((i[..., :3]*a*(0 if k == 'fx_crow' else 1)+np.array([110., 96, 84])*(1-a)).astype(np.uint8))
     cv2.imwrite(sys.argv[1], np.vstack([np.hstack(t[:3]), np.hstack(t[3:6])]))

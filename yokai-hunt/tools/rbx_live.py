@@ -119,7 +119,7 @@ if CH > 1 then
 		if r and (ph == "path" or ph == "boss" or ph == "fight" or ph == "purge") then
 			local x, y = -r.Position.X / M, r.Position.Z / M local m, md, mp, mx, my = nil, 1e9, nil, 0, 0
 			for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then local q = Js:JSONDecode(o:GetAttribute("Plan")) kinds[o:GetAttribute("Kind") .. "/" .. q.clip] = true
-				local a, b = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind")][q.clip]), M) local d = math.sqrt((-a / M - x) ^ 2 + (b / M - y) ^ 2) if d < md then m, md, mp, mx, my = o, d, q, -a / M, b / M end end end
+				local a, b = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind") == "kage" and "jorogumo" or o:GetAttribute("Kind")][q.clip]), M) local d = math.sqrt((-a / M - x) ^ 2 + (b / M - y) ^ 2) if d < md then m, md, mp, mx, my = o, d, q, -a / M, b / M end end end
 			local goal
 			if m and m:GetAttribute("Air") then goal = bot.high(x, y)
 			elseif m then if md > (C.mobs[m:GetAttribute("Kind")].big and 2.5 or 1.7) then goal = { mx, my } end
@@ -160,7 +160,7 @@ while not TOWN and CH == 1 and os.clock() - t0 < 75 do
 				if SKIP and n - t0 > 12 and not skipped then skipped = true rems[1]:FireServer("look", "skip") end
 				local Path, best = require(RS.Shared.Path), 1e9 goal = nil
 				for _, o in State:GetChildren() do if o.Name == "Mob" and not o:GetAttribute("Dead") then local q = Js:JSONDecode(o:GetAttribute("Plan")) kinds[o:GetAttribute("Kind") .. "/" .. q.clip] = true
-					local mx, mz = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind")][q.clip]), C.M) local v = Vector3.new(mx, y, mz) if (v - r.Position).Magnitude < best then best = (v - r.Position).Magnitude goal = v end end end
+					local mx, mz = Rules.pose(q, W:GetServerTimeNow(), require(RS.Shared.Motion[o:GetAttribute("Kind") == "kage" and "jorogumo" or o:GetAttribute("Kind")][q.clip]), C.M) local v = Vector3.new(mx, y, mz) if (v - r.Position).Magnitude < best then best = (v - r.Position).Magnitude goal = v end end end
 				if goal then if best < 4.5 then goal = nil end
 				elseif step == "start" and not SKIP then goal = at(0, -130, y)
 				elseif step == "trace" then goal = at(0, -126, y) for i, q in require(RS.Shared.Trace).list do if not string.find(State:GetAttribute("Traces"), tostring(i)) then goal = at(q.x, q.y, y) if (goal - r.Position).Magnitude < 3 then cache.Hud.press.look(true) end break end end

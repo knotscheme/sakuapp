@@ -7,7 +7,7 @@ local M = C.M
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Swing = {}
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo" }
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -143,6 +143,32 @@ function Swing.burst(d: Vector3, mine: boolean)
 		if mine then Fx.hit(1.5) end
 	end)
 end
+-- 機織：太刀ごとに、糸が一本、相手へ掛かって張りつめる。n: 掛かっている数
+function Swing.thread(d: Vector3, n: number, max: number)
+	local y = Style.hataori
+	local a, u = n * 2.4, (n % 5 - 2) * 0.5
+	local dir = Vector3.new(math.cos(a), u * 0.7, math.sin(a)).Unit * (6.5 + n % 3)
+	Fx.string(d + dir, d - dir * 0.9 + Vector3.new(0, 0.6, 0), 0.10, n >= max and y.hot or y.core, 1.6)
+	Fx.sound("ito", d, 0.45, 0.8 + n * 0.06)
+end
+-- 掛かった糸を、一度に締める
+function Swing.reel(d: Vector3, n: number, mine: boolean)
+	local y = Style.hataori
+	Fx.sound("ito", d, 0.9, 0.7); Fx.sound("ito", d, 0.7, 1.1)
+	for i = 1, n do
+		local a = i * 2.4
+		local o = Vector3.new(math.cos(a), math.sin(i * 1.7) * 0.6, math.sin(a)).Unit * 9
+		Fx.string(d + o, d, 0.16, i % 2 == 0 and y.hot or y.core, 0.30)
+	end
+	task.delay(0.16, function()
+		local k = 0.5 + n * 0.1
+		Fx.web(d - Vector3.new(0, 1.0 * M, 0), 5 + n * 0.5, y.hot, 0.6)
+		Fx.card(d, "burst", 6 + n * 0.8, math.random(0, 360), y.hot, 0.28, 1.8, 3.2, true); Fx.card(d, "ring", 4 + n * 0.4, 0, y.core, 0.36, 2.8, 2)
+		Fx.motes("silk", d, Vector3.yAxis, 1 + k * 2); Fx.impact(d, Vector3.yAxis, k, y.hot)
+		Fx.sound("cut_heavy", d, 0.95, 1.05); Fx.sound("ito", d, 1, 1.5)
+		if mine then Fx.hit(math.min(1.5, 0.6 + n * 0.1)) end
+	end)
+end
 -- 九つ火：そろった狐火が、続けて飛び込み、最後に青く燃え上がる。from: 使い手の向き, d: 相手の胸
 function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
 	local y = Style.kyubi
@@ -230,6 +256,12 @@ function Swing.ougi(q: any, r: any, dt: number)
 			stand(q.yaw + n * o.turn, o.near)
 			local m = o.clips[(o.every and (n - 1) // o.every or n - 1) % #o.clips + 1]
 			if o.crows then Fx.crows(r.Position, 2, (c - r.Position).Unit) end
+			if o.star then -- 機織：杼のように行き来して、相手のまわりに星の形に糸を張る
+				local from, to = q.pin or r.Position, r.Position
+				q.pin = to
+				if n > 1 then for k = 0, 2 do Fx.string(from + Vector3.new(0, k * 1.5 - 1.4, 0), to + Vector3.new(0, k * 1.5 - 1.4 + (n % 3 - 1) * 0.8, 0), k == 1 and 0.20 or 0.09, k == 1 and y.hot or y.core, at[#at] - q.t) end end
+				Fx.sound("ito", mid, 0.7, 0.8 + n * 0.07)
+			end
 			if o.twin then local b = c * 2 - r.Position; Swing.shadow(b - Vector3.new(0, 2.8, 0), low, 0.2, true, true) end
 			swing(m, lead, o.speed, 0.04)
 			Spirit.strike(q.key, n, false, m[1], o.speed)

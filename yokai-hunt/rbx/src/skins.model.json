@@ -66,6 +66,15 @@
    }
   },
   {
+   "name": "chochin",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108528514147065",
+    "NormalMap": "rbxassetid://135880825743006",
+    "RoughnessMap": "rbxassetid://114204594914997"
+   }
+  },
+  {
    "name": "datara",
    "className": "SurfaceAppearance",
    "properties": {
@@ -235,6 +244,15 @@
     "NormalMap": "rbxassetid://89930022257192",
     "RoughnessMap": "rbxassetid://127148878413228",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "honeonna",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118469585485439",
+    "NormalMap": "rbxassetid://77740871126964",
+    "RoughnessMap": "rbxassetid://94907191143780"
    }
   },
   {
@@ -501,6 +519,15 @@
    }
   },
   {
+   "name": "oboro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102403830799526",
+    "NormalMap": "rbxassetid://92025738675721",
+    "RoughnessMap": "rbxassetid://118852494743537"
+   }
+  },
+  {
    "name": "okinu",
    "className": "SurfaceAppearance",
    "properties": {
@@ -598,6 +625,15 @@
    }
   },
   {
+   "name": "shamisen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92459910035707",
+    "NormalMap": "rbxassetid://95465991786761",
+    "RoughnessMap": "rbxassetid://133576510066333"
+   }
+  },
+  {
    "name": "shida",
    "className": "SurfaceAppearance",
    "properties": {
@@ -614,6 +650,15 @@
     "ColorMap": "rbxassetid://125690328536236",
     "NormalMap": "rbxassetid://102187543205690",
     "RoughnessMap": "rbxassetid://86259667549860"
+   }
+  },
+  {
+   "name": "shino",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131707234964717",
+    "NormalMap": "rbxassetid://74807662188632",
+    "RoughnessMap": "rbxassetid://130335730494165"
    }
   },
   {
@@ -677,6 +722,16 @@
     "ColorMap": "rbxassetid://100635825746118",
     "NormalMap": "rbxassetid://98890632585056",
     "RoughnessMap": "rbxassetid://128836504168666"
+   }
+  },
+  {
+   "name": "sw_hataori",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98493974866738",
+    "NormalMap": "rbxassetid://121684853880212",
+    "RoughnessMap": "rbxassetid://78437423726549",
+    "MetalnessMap": "rbxassetid://113589501903717"
    }
   },
   {

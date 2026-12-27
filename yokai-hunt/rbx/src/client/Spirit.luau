@@ -37,6 +37,8 @@ local KIND: { [string]: any } = {
 		home = function(i, _) return Vector3.new(i == 1 and -1.45 or 1.45, 0, -0.35) end, rise = Vector3.new(0, -1.5, 0), at = { { "ram", 1.30, 2.0, 1.4, 0.5 } } },
 	yonaki = { who = "ushioni", n = 1, size = 0.60, idle = "idle", wake = { "roar", 0.4, 1.1 }, fill = { 20, 14, 30, 0.22 }, smoke = 5, hit = 0.38, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 },
 		home = function(_, _) return Vector3.new(-1.95, 0, 0.35) end, rise = Vector3.new(0, 0, 1.5), at = { { "gore", 0.81, 1.5, 1.0, 0.5 }, { "stab", 0.69, 1.4, 0.8, 0.5 }, { "pounce", 1.25, 1.9, 2.0, 0.9 } } },
+	hataori = { who = "ningyo", n = 2, idle = "idle", wake = { "idle", 0, 1 }, fill = { 46, 8, 14, 0.24 }, smoke = 2.2, hit = 0.34, one = true, strings = true, -- 天から糸で吊られ、両脇で舞う
+		home = function(i, t) return Vector3.new(i == 1 and -1.7 or 1.7, 0.30 + 0.16 * math.sin(t * 2.1 + i * 2), 0.0) end, rise = Vector3.new(0, 3.5, 0), at = { { "spin", 0.95, 1.8, 2.2, 0.5 } } },
 	kyubi = { who = "kitsune", n = 1, size = 7.5, beast = true, aim = 1.05, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
 		home = function(_, _) return Vector3.new(-4.7, 0, 0.1) end, rise = Vector3.new(0, 0, 2.6), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
 }
@@ -50,6 +52,7 @@ local function shade(s: any, a: number)
 	for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end
 	s.lamp.Brightness = 1.7 * (s.def.dim or 1) * a
 	for _, e in s.eyes do e.part.Transparency = 1 - a; e.trail.Enabled = a > 0.9 end
+	if s.rope then for _, q in s.rope.list do q.m.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - 0.75 * a), NumberSequenceKeypoint.new(1, 1) }) end end
 end
 local function make(d: any, i: number, y: any, blade: string, size: number?): any
 	size = size or d.size
@@ -78,6 +81,18 @@ local function make(d: any, i: number, y: any, blade: string, size: number?): an
 			t.part.Shape, t.part.Size, t.part.Material, t.part.Color = Enum.PartType.Ball, Vector3.one * 0.17 * (size or 1), Enum.Material.Neon, y.hot:Lerp(y.core, 0.55)
 			t.trail.LightEmission, t.trail.LightInfluence = 1, 0
 			s.eyes[i] = t
+		end
+	end
+	if d.strings then -- 天から降りる操り糸。手と頭を吊る
+		s.rope = { host = Fx.spot(Vector3.zero), list = {} }
+		s.rope.host.CFrame = CFrame.identity
+		for k, bone in { "HandL", "HandR", "Head" } do
+			local u, v, m = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+			u.Parent, v.Parent = s.rope.host, s.rope.host
+			m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments, m.Width0, m.Width1 = u, v, true, 1, 0.07, 0.07
+			m.Color, m.LightEmission, m.LightInfluence, m.Parent = ColorSequence.new(k == 3 and y.hot or y.core), 0.8, 0, s.rope.host
+			m.Transparency = NumberSequence.new(1)
+			s.rope.list[k] = { u = u, v = v, m = m, bone = bone }
 		end
 	end
 	if d.tips then -- 九つの尾の先に、狐火が燃える
@@ -140,7 +155,7 @@ local function tips(s: any, dt: number, rate: number)
 end
 local function drop(a: any)
 	if a.thread then a.thread.host:Destroy() end
-	for _, s in a.list do s.p:destroy(); game:GetService("Debris"):AddItem(s.spot, 1.5); s.low:Destroy(); for _, e in s.eyes do e.part:Destroy() end; if s.trail then s.trail.part:Destroy() end; if s.club then s.club:Destroy() end; if s.fur then game:GetService("Debris"):AddItem(s.fur.host, 1) end end
+	for _, s in a.list do s.p:destroy(); game:GetService("Debris"):AddItem(s.spot, 1.5); s.low:Destroy(); for _, e in s.eyes do e.part:Destroy() end; if s.rope then s.rope.host:Destroy() end; if s.trail then s.trail.part:Destroy() end; if s.club then s.club:Destroy() end; if s.fur then game:GetService("Debris"):AddItem(s.fur.host, 1) end end
 end
 local function flat(v: Vector3): Vector3 return Vector3.new(v.X, 0, v.Z) end
 local function wrap(a: number): number return math.atan2(math.sin(a), math.cos(a)) end
@@ -344,6 +359,10 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 			e.part.CFrame = CFrame.new(v)
 			e.a.Position, e.b.Position = Vector3.new(0, 0.07, 0), Vector3.new(0, -0.07, 0)
 		end
+		if s.rope then for k, q in s.rope.list do
+			local at = s.p:at(q.bone).Position
+			q.u.Position, q.v.Position = at, at + Vector3.new(k == 1 and -0.8 or k == 2 and 0.8 or 0, 13, 0)
+		end end
 		if s.trail then
 			local q = TIP[d.who]
 			local w = s.p:at(q[1])
@@ -390,7 +409,7 @@ end
 local GIANT = {
 	yakusoku = { "slam", 1.36, 2.3, "Weapon", 2.25, 180 }, mumei = { "slash3", 0.58, 3.3, "Weapon", 0.6, 180 }, shiranagashi = { "attack", 0.65, 3.0, "HandR", 0, 180 },
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
-	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 },
+	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 }, hataori = { "drop", 0.52, 1.9, "Hips", 0, 180, 5, who = "jorogumo" },
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
 local FOXY = { hot = Color3.fromRGB(120, 226, 240), core = Color3.fromRGB(226, 252, 255), ink = Color3.fromRGB(16, 44, 70), deep = Color3.fromRGB(40, 110, 190), motes = "foxfire" }

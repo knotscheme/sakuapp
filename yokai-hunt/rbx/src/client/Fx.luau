@@ -336,6 +336,9 @@ function Fx.motes(kind: string?, p: Vector3, dir: Vector3, k: number)
 	elseif kind == "foxfire" then -- 青白い狐火。揺れながら昇って、ほどける
 		burst(p, 6 * k, { Texture = FOXFIRE, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, FlipbookStartRandom = true, Lifetime = NumberRange.new(0.35, 0.85), Speed = NumberRange.new(3, 13), SpreadAngle = Vector2.new(75, 75), Drag = 2.6, Acceleration = Vector3.new(0, 7, 0) + dir * 5, Size = seq(0, 0.5, 0.25, 1.3, 1, 0.2), Transparency = seq(0, 0.15, 0.6, 0.35, 1, 1), LightEmission = 0.9, LightInfluence = 0 })
 		burst(p, 7 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.4, 1.0), Speed = NumberRange.new(5, 17), SpreadAngle = Vector2.new(180, 180), Drag = 1.8, Acceleration = Vector3.new(0, 6, 0), Size = seq(0, 0.45, 1, 0), LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(Color3.fromRGB(226, 252, 255), Color3.fromRGB(90, 190, 240)) })
+	elseif kind == "silk" then -- 切れた白い糸が、ゆっくり舞い落ちる。赤い火花がまじる
+		burst(p, 9 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.7, 1.6), Speed = NumberRange.new(4, 16), SpreadAngle = Vector2.new(180, 180), Drag = 3.4, Acceleration = Vector3.new(0, -5, 0) + dir * 5, Size = seq(0, 0.7, 0.6, 0.6, 1, 0), Squash = seq(0, 2.6, 1, 2.6), Transparency = seq(0, 0.1, 0.7, 0.35, 1, 1), LightEmission = 0.55, LightInfluence = 0.1, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-120, 120), Color = ColorSequence.new(Color3.fromRGB(250, 246, 240)) })
+		burst(p, 6 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(180, 180), Drag = 2.2, Size = seq(0, 0.42, 1, 0), LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(Color3.fromRGB(255, 150, 120), Color3.fromRGB(220, 24, 24)) })
 	elseif kind == "venom" then -- 糸を引いて滴る毒
 		burst(p, 12 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.5, 1.15), Speed = NumberRange.new(5, 19), SpreadAngle = Vector2.new(80, 80), Drag = 1.2, Acceleration = Vector3.new(0, -30, 0) + dir * 8, Size = seq(0, 0.85, 0.6, 0.6, 1, 0.1), Transparency = seq(0, 0, 0.8, 0.2, 1, 1), LightEmission = 0.8, LightInfluence = 0, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(214, 255, 96), Color3.fromRGB(84, 132, 24)) })
 		burst(p, 4 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(2, 8), SpreadAngle = Vector2.new(180, 180), Drag = 2, Size = seq(0, 0.8, 1, 3.6), Transparency = seq(0, 0.35, 0.5, 0.55, 1, 1), LightInfluence = 0.5, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Color = ColorSequence.new(Color3.fromRGB(124, 158, 46), Color3.fromRGB(30, 26, 38)) })
@@ -576,6 +579,18 @@ function Fx.streak(a: Vector3, b: Vector3, w: number, color: Color3, sec: number
 		m.Parent = p
 		Tween:Create(m, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Width0 = 0, Width1 = 0 }):Play()
 	end
+end
+-- 張りつめた糸。端まで同じ細さで残り、最後にふっと消える
+function Fx.string(a: Vector3, b: Vector3, w: number, color: Color3, sec: number)
+	local p = Fx.spot(Vector3.zero, sec + 0.2)
+	p.CFrame = CFrame.identity
+	local u, v = Instance.new("Attachment"), Instance.new("Attachment")
+	u.Position, v.Position, u.Parent, v.Parent = a, a, p, p
+	local m = Instance.new("Beam")
+	m.Attachment0, m.Attachment1, m.FaceCamera, m.Segments, m.Width0, m.Width1 = u, v, true, 1, w, w
+	m.LightEmission, m.LightInfluence, m.Color, m.Transparency, m.Parent = 0.9, 0, ColorSequence.new(color), NumberSequence.new(0.08), p
+	Tween:Create(v, TweenInfo.new(math.min(0.09, sec * 0.4), Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = b }):Play()
+	Tween:Create(m, TweenInfo.new(sec, Enum.EasingStyle.Quint, Enum.EasingDirection.In), { Width0 = 0, Width1 = 0 }):Play()
 end
 -- 無双の間、体から立ちのぼる気
 function Fx.aura(host: BasePart, color: Color3?, deep: Color3?): ParticleEmitter

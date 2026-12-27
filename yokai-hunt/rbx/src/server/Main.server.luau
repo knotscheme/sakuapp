@@ -420,6 +420,24 @@ local function venom(p: Player, h: any, name: string, who: any, pos: Vector3, ag
 	Fx:FireAllClients("burst", p, nil, nil, pos)
 	task.delay(0.12, function() if hunters[p] == h then again(C.arts.venom[2]) end end)
 end
+-- 機織：太刀ごとに糸が掛かり、溜め斬りが当たると、掛かった数だけ一度に締まる。無双の間は、締めの太刀でも締まる
+local function weave(p: Player, h: any, name: string, who: any, pos: Vector3, again: (number) -> ())
+	local s = (C.slash :: any)[name]
+	if Forge.of(p).blade ~= "hataori" or not s then return end
+	h.weave = h.weave or {}
+	local on = clock() < h.musou
+	local n = h.weave[who] or 0
+	if name == "heavy" or on and s.last then
+		if n < 1 then return end
+		h.weave[who] = 0
+		Fx:FireAllClients("reel", p, n, nil, pos)
+		task.delay(0.16, function() if hunters[p] == h then again(C.arts.weave[2] * n) end end)
+		return
+	end
+	n = math.min(C.arts.weave[1], n + (on and way(p).weave or 1))
+	h.weave[who] = n
+	Fx:FireAllClients("weave", p, n, nil, pos)
+end
 -- 九つ火：太刀ごとに狐火が灯り（見切れば三つ）、九つそろうと、斬った相手へ飛ぶ
 local function kindle(p: Player, h: any, n: number, pos: Vector3, again: (number) -> ())
 	if Forge.of(p).blade ~= "kyubi" then return end
@@ -440,8 +458,9 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	if s then gain(h, s.jinki, p) end
 	echo(p, h, name, function(d) if State:GetAttribute("Phase") == "fight" then local bx, bz = where(); bossDamage(p, "rain", "body", Vector3.new(bx, 2 * M, bz), d) end end)
 	venom(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "venom", "body", pos, d) end end)
+	weave(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
-	if (name == "venom" or name == "gale" or name == "nine") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
+	if (name == "venom" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
@@ -544,6 +563,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
+	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)

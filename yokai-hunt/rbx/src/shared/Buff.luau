@@ -23,7 +23,7 @@ B.of = {
 } :: { [string]: any }
 B.blade = {
 	mumei = { "atk" }, shiranagashi = { "foot" }, uemura = { "heal" }, honeshigure = { "post" }, tsujikaze = { "speed" }, yakusoku = { "atk", "steady" },
-	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" },
+	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" }, hataori = { "parry", "speed" },
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
 } :: { [string]: { string } }
 function B.pic(id: string): (number, number) local i = B.of[id].icon - 1; return i % 5 * 192, i // 5 * 192 end
