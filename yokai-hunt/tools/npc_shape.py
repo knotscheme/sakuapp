@@ -40,7 +40,9 @@ def sayo_head(s):
 OKI_Z, OKI_W = (870, 873, 878, 886, 893, 901, 912, 926, 946, 970, 990, 1005, 1016), (8, 15, 23, 31, 36, 40.5, 44, 47.5, 49.5, 49.5, 46, 37, 14)
 CL_ = (-70, -62, -50, -30, -10, 0, 20, 40, 58, 95), (1018, 1016, 1012, 993, 973, 964, 947, 933, 926, 926)
 HL_ = (-70, -58, -47, -35, -20, -6, 6, 14, 22, 40, 90), (1004, 1002, 990, 974, 953, 938, 940, 928, 906, 897, 897)
-FACE = dict(sayo=(SAYO_Z, SAYO_W, 797, 60), okinu=(OKI_Z, OKI_W, 871, 50.5))
+SHI = lambda z: 858+(np.asarray(z, float)-871)*.93      # 志乃：お絹と同じ骨組みを、三面図の目・鼻・口の高さへ合わせ、頬から顎を細くする
+SHI_W = (7, 12.5, 19, 26.5, 31.5, 36.5, 41, 44.5, 46, 46, 43, 34, 13)
+FACE = dict(shino=(SHI(OKI_Z), SHI_W, 858, 48), sayo=(SAYO_Z, SAYO_W, 797, 60), okinu=(OKI_Z, OKI_W, 871, 50.5))
 
 
 def okinu_head(s):
@@ -53,6 +55,16 @@ def okinu_head(s):
     E((0, -51, 879), (15, 9, 8), 8, mir=False); E((53, 12, 930), (7, 12, 14.5), 4, R=rot('z', -14)); E((59, 10, 932), (3.5, 6.5, 9), 3, sub=True)
 
 
+def shino_head(s):
+    q = lambda P: [(x, y-4, float(SHI(z))) for x, y, z in P]; E = lambda c, r, k, **g: s.ell(q([c])[0], r, k, **g); C = s.cap; F = (-42, -49, -56, -60.5, -63, -64.5, -65, -65.5, -66, -68.5, -67.5, -62, -42); B = (-30, -27, -20, -9, 0, 9, 20, 34, 52, 60, 58, 48, 22)
+    s.loft([(0, (a+b)/2-4, float(SHI(z)), w, (b-a)/2) for z, w, a, b in zip(OKI_Z, SHI_W, F, B)], 4, p=2.15)
+    C((0, 20, 775), (0, 8, 888), 34, 28, 7, .95)
+    E((22, -63, 951), (12.5, 4, 7), 5, sub=True); E((21.5, -50.5, 950.5), (12.5, 10.5, 7.2), 4); E((26.5, -46, 927), (14, 12, 13), 13)
+    s.path(q([(0, -63, 967), (0, -66.5, 951), (0, -72, 933), (0, -75, 921)]), (4.2, 4.2, 4.6, 5.4), 9); E((5.8, -67, 918), (4.6, 6.2, 4.3), 5)
+    s.path(q([(-16, -57.5, 898), (-6.5, -64, 901.5), (0, -64.5, 900.5), (6.5, -64, 901.5), (16, -57.5, 898)]), (1.5, 3.1, 3.3, 3.1, 1.5), 4); s.path(q([(-11.5, -59.5, 894), (0, -63, 892), (11.5, -59.5, 894)]), (1.7, 3.6, 1.7), 4)
+    E((0, -51, 880), (12, 9, 8), 8, mir=False); E((44, 12, 930), (6.5, 11.5, 14), 4, R=rot('z', -14)); E((49.5, 10, 932), (3.3, 6, 8.5), 3, sub=True)
+
+
 def okinu_hair(s, shell):
     E, L = s.ell, s.loft; cut = lambda t, y: np.interp(y, *t)
     shell(s, lambda: L([(0, 30, 890, 42, 26), (0, 22, 915, 52, 46), (0, 2, 945, 54.5, 66), (0, -2, 975, 54, 69), (0, -4, 1000, 47, 63), (0, -2, 1018, 26, 44)], 5, fold=1.2, nf=17, seed=3), lambda x, y, z: np.maximum(cut(HL_, y)-z, z-cut(CL_, y)-14))
@@ -62,7 +74,7 @@ def okinu_hair(s, shell):
 
 
 def head(n, d, trim):
-    if n == 'okinu': s = Field((-100, -98, 797), (100, 108, 1046), 1.7); okinu_head(s); return s
+    if n in ('okinu', 'shino'): s = Field((-100, -98, 782), (100, 108, 1046), 1.7); (okinu_head if n == 'okinu' else shino_head)(s); return s
     c = NPC[n]; z0, z1, yf, yb, hw = c['face']; L_ = z1-z0; s = Field((-100, yf-28, z0-75), (100, yb+48, z1+12), 1.7); E, C, L = s.ell, s.cap, s.loft
     if n == 'sayo': sayo_head(s); return s
     L([(0, (yf+f+yb+b)/2, z0+t*L_, hw*w, (yb+b-yf-f)/2) for t, w, f, b in zip(T_, HW, FR, BK)], 5, p=2.25)
@@ -92,7 +104,7 @@ def head(n, d, trim):
 
 def hair(n, d, trim):
     """髪は顔と別の部品にする（絵の肌色と髪の色が混ざらないように）"""
-    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+(84 if n in ('sumi', 'kotaro', 'zenimaru') else 62), z1+(44 if n in ('sumi', 'kotaro', 'zenimaru') else 24 if n in ('chiyo', 'gensai') else 12)), 1.7); E, L = s.ell, s.loft
+    z0, z1, yf, yb, hw = NPC[n]['face']; s = Field((-100, yf-28, z0-(215 if n == 'tsuzuri' else 75)), (100, yb+(84 if n in ('sumi', 'kotaro', 'zenimaru') else 62), z1+(44 if n in ('sumi', 'kotaro', 'zenimaru') else 24 if n in ('chiyo', 'gensai', 'shino') else 12)), 1.7); E, L = s.ell, s.loft
     if n == 'otaki':
         shell(s, lambda: L([(0, 22, 905, 50, 44), (0, 14, 940, 65, 60), (0, 4, 980, 69, 74), (0, 0, 1012, 58, 68), (0, 4, 1034, 28, 36)], 6, fold=2.2, nf=15, seed=3), lambda x, y, z: np.maximum((-y-8)-np.maximum(z-958, 0)*1.7+np.maximum(np.abs(x)-52, 0)*-1.2, 904-z))
         E((0, 78, 946), (33, 28, 34), 5, mir=False); s.path([(26*np.cos(t), 98, 946+24*np.sin(t)) for t in np.linspace(0, 5.7, 16)], 6, 4)      # 髷
@@ -201,6 +213,7 @@ def build(n, d):
     from mob_shape import trim
     o = [('Body', trim(fit(body(n), n, d) if n in NPC5 else body(n), n, d, ('front', 'side'), 5. if n in NPC5 else 3.), .44), ('Head', head(n, d, trim), .26)]
     if n in ('otaki', 'sayo', *NPC4): o.append(('Hair', hair(n, d, trim), .16))
+    if n == 'shino': from npc5_shape import sao; o.append(('Sao', sao(n), .16))
     if n in NPC4: o += arms(n, d, trim, *ARM[n])
     if n == 'tomori': o += arms(n, d, trim, [(428, 156, 14), (470, 158, 34), (520, 182, 64), (556, 186, 62), (640, 158, 48), (700, 138, 41), (760, 114, 36), (812, 86, 24)], [(212, 6, 600), (226, -8, 540)], (229, -14, 512), [(18, 22), (16, 36), (12, 46), (10, 47), (12, 48), (14, 50), (15, 48), (16, 32)], 5)
     if n == 'enkei': o += arms(n, d, trim, [(441, 181, 12), (490, 166, 46), (537, 174, 66), (574, 184, 80), (640, 164, 62), (700, 146, 46), (760, 126, 38), (800, 100, 32)], [(240, 10, 572), (268, -4, 534)], (282, -12, 516), [(70, 10), (48, 48), (50, 56), (56, 57), (60, 53), (62, 47), (58, 38), (52, 24)], 6, None, .08)

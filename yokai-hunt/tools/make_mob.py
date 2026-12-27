@@ -89,6 +89,12 @@ for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('
         if n == 'ushioni' and v in ('left', 'right'): w = np.where((nmz_ == 'Body') & (np.abs(pos[:, 1]+20) < 160) & (pos[:, 2] < 300), w*.001, w)
     if n == 'kamaitachi' and v in ('left', 'right'):      # 背中の上：横の絵を、背骨から左右へ巻き付けて写す（真横から写すと縞になる）
         up = np.clip((nor[:, 2]-.35)/.3, 0, 1)*(nmz_ == 'Body')*(pos[:, 1] > -300)*(pos[:, 2] > 330); mine = (pos[:, 0] >= 0) == (v == 'left'); y = y+up*np.maximum(62-np.abs(pos[:, 0]), 0)*.9; w = np.where(up > 0, np.where(mine, np.maximum(w, up*.6), w*(1-up)), w)
+    if n == 'shino':      # 背の三味線と、その紐の影は、着物へ写さない
+        a_, b_ = np.array([-84, 540.]), np.array([140, 900.]); q_ = np.c_[pos[:, 0], pos[:, 2]]; t_ = np.clip((q_-a_)@(b_-a_)/((b_-a_)@(b_-a_)), 0, 1); d_ = np.linalg.norm(q_-a_-t_[:, None]*(b_-a_), axis=1); bag_ = d_ < np.interp(t_, (0, .12, .3, 1), (92, 78, 62, 50))
+        if v == 'back': w = np.where(np.isin(nmz_, ('Body', 'ArmL', 'ArmR', 'Head', 'Hair')) & bag_ & (pos[:, 2] < 900), 0, w)
+        elif v != 'front': w = np.where((nmz_ == 'Body') & (pos[:, 1] > 56) & (pos[:, 2] > 440) | np.char.startswith(nmz_, 'Arm') & (v == 'left') & (pos[:, 1] > 52), 0, w)
+        if v in ('left', 'right'): w = np.where(np.isin(nmz_, ('Body', 'ArmL', 'ArmR')) & (pos[:, 2] > 770) & (np.abs(pos[:, 0]) > 26), 0, w)      # 肩へ、横の絵の首と襟を写さない
+        w = np.where(nmz_ == 'Sao', 0, w)
     if n == 'tanmonoya' and v in ('left', 'right'):      # 横の絵の手と袖を前掛けへ、首の巻き尺を肩へ、写さない
         w = np.where((nmz_ == 'Body') & (pos[:, 2] > 395) & (pos[:, 2] < 850) & ((pos[:, 2] < 520) | (pos[:, 1] > -62)), w*.0005, w)
         t_ = cv2.morphologyEx(((im.mean(2) > 132) & (im[..., 0]-im[..., 2] < 26)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((4, 4), np.uint8)); t_[:int(g)-862] = 0; t_[int(g)-545:] = 0; im2 = cv2.inpaint(im.clip(0, 255).astype(np.uint8), cv2.dilate(t_, np.ones((13, 13), np.uint8)), 5, cv2.INPAINT_TELEA).astype(np.float32); arm_ = np.char.startswith(nmz_, 'Arm')
@@ -119,9 +125,9 @@ if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写っ
     if n in NPC5: k2 |= (nmz == 'Head') & (pos[:, 2] < NPC_[n]['face'][0]+20) & (pos[:, 1] > -40) & (lu < 105)
     if n == 'gensai': k2 &= pos[:, 1] < 60
     if n == 'sayo': k1 |= hr & ~red & ((np.abs(pos[:, 0]) > 56) & (np.abs(pos[:, 1]-15) < 27) & (pos[:, 2] > 832) & (pos[:, 2] < 893) | (pos[:, 2] < 805) & ((sk < -3) | (lu > 78)))      # 耳の回りの黒ずみと、髪先に写った着物の色
-    if n in ('sayo', 'okinu'):      # 輪郭の線と髪は、頬・顎の下・首の横へ写さない。前髪の下の額と、耳は残す
-        from npc_shape import FACE, CL_; fz, fw, ch_, er_ = FACE[n]; hd = nmz == 'Head'; ax_ = np.abs(pos[:, 0]); ear = (ax_ > er_) & (pos[:, 1] > -2) & (pos[:, 2] > ch_+43); jaw = pos[:, 2] > ch_; top_ = 893 if n == 'sayo' else 962
-        k2 = hd & ~ear & jaw & (pos[:, 2] < top_) & ((ax_ > np.interp(pos[:, 2], fz, fw)-5) | (pos[:, 1] > -34) | (pos[:, 2] < ch_+7) | (nor[:, 2] < -.55) & (pos[:, 2] < ch_+15)) | hd & ~jaw & ((lu < 138) | (sk < 44)) | hd & ear & (sk < 30)
+    if n in ('sayo', 'okinu', 'shino'):      # 輪郭の線と髪は、頬・顎の下・首の横へ写さない。前髪の下の額と、耳は残す
+        from npc_shape import FACE, CL_; fz, fw, ch_, er_ = FACE[n]; hd = nmz == 'Head'; ax_ = np.abs(pos[:, 0]); ear = (ax_ > er_) & (pos[:, 1] > -2) & (pos[:, 2] > ch_+43); jaw = pos[:, 2] > ch_; top_ = {'sayo': 893, 'okinu': 962, 'shino': 942}[n]
+        k2 = hd & ~ear & jaw & (pos[:, 2] < top_) & ((ax_ > np.interp(pos[:, 2], fz, fw)-5) | (pos[:, 1] > (-46 if n == 'shino' else -34)) | (pos[:, 2] < ch_+7) | (nor[:, 2] < -.55) & (pos[:, 2] < ch_+15)) | hd & ~jaw & ((lu < 138) | (sk < 44)) | hd & ear & (sk < 30)
         if n == 'okinu':
             cl = hr & (pos[:, 2] > np.interp(pos[:, 1], *CL_)-1); m_ = cl & (lu > 140); k = cl & ~m_; gi = np.flatnonzero(m_)[::3]; ii = cKDTree(np.c_[pos[gi], nor[gi]*6]).query(np.c_[pos[k], nor[k]*6], k=8, workers=1)[1]; col[k] = np.median(col[gi][ii], 1)*.93
             hr = hr & ~cl; k1 = hr & ((sk > 14) | (lu > 84))
@@ -132,6 +138,12 @@ if n == 'sayo': k = (nmz == 'Hair') & ~red; g_ = col[k].mean(1, keepdims=True); 
 if n == 'tanmonoya':      # 首の後ろを回る巻き尺
     q_ = [np.array(v, float) for v in ((62, -40, 800), (56, -8, 830), (46, 40, 852), (24, 70, 846), (0, 78, 842))]; ap = pos*[0, 1, 1]+np.abs(pos)*[1, 0, 0]; dq = np.min([np.linalg.norm(ap-a_-np.clip((ap-a_)@(b_-a_)/np.sum((b_-a_)**2), 0, 1)[:, None]*(b_-a_), axis=1) for a_, b_ in zip(q_, q_[1:])], 0); k = (nmz == 'Body') & (dq < 8.5); col[k] = np.array([176, 200, 212])*(1-.55*np.clip((dq[k]-6.3)/2.2, 0, 1))[:, None]
 if n == 'tanmonoya': k = (nmz == 'Body') & (pos[:, 2] < 12); lu = col[k].mean(1, keepdims=True); col[k] = np.array([84, 128, 168])*(.75+.25*np.clip(lu/170, 0, 1))      # 草履の木の台
+if n == 'shino':      # 布と木の色。帯の後ろ
+    k = nmz == 'Sao'; p = pos[k]; t = cv2.imread(f'{ROOT}/art/raw/tex_nuno.jpg').astype(np.float32); t = t/cv2.GaussianBlur(t, (0, 0), 90).clip(20); h, w = t.shape[:2]; tx = t[(p[:, 2]*2.2).astype(int) % h, ((p[:, 0]+p[:, 1]*.7)*2.2).astype(int) % w].mean(1, keepdims=True)
+    al = (p-np.array([-84, 122, 540.]))@np.array([.53, .03, .85]); base = np.array([98, 90, 86.])+np.array([-7, 0, 7])*np.sin(al*.021+1)[:, None]; col[k] = base*np.clip(tx, .7, 1.3)*(.88+.12*nor[k, 2:3])
+    ax = np.array([.53, .1, .84]); ax /= np.linalg.norm(ax); q = p-np.array([133, 161, 889.]); ra = np.linalg.norm(q-(q@ax)[:, None]*ax, axis=1); u = q@ax; wd = (u > -4) & (ra < 15) | (u > 16); i = np.flatnonzero(k); col[i[wd]] = np.array([44, 66, 112])*np.clip(tx[wd], .8, 1.2); pg = wd & (ra > 15.5) & (u < 66) & (u > 8) & (p[:, 1] < 184); col[i[pg]] = np.array([44, 48, 56])
+    for c_, r_ in (((-18, 128, 650), 34.5), ((72, 140, 790), 21)): q = p-np.array(c_, float); u = q@ax; rr = np.linalg.norm(q-u[:, None]*ax, axis=1); m = (np.abs(u) < 5.5) & (rr > r_-1) | (p[:, 1] > c_[1]+r_-1.5) & (p[:, 2] < c_[2]+3) & (p[:, 2] > c_[2]-64) & (np.abs(p[:, 0]-c_[0]) < 24); col[i[m]] = np.array([104, 136, 152])
+    k = (nmz == 'Body') & (pos[:, 1] > 40) & (((pos[:, 2] > 566) & (pos[:, 2] < 660)) | (pos[:, 1] > 84) & (pos[:, 2] > 526) & (pos[:, 2] < 684)); lu = col[k].mean(1, keepdims=True); col[k] = np.array([54, 60, 62])*(.86+.2*np.sin(pos[k, 2:3]*.12))
 if n in CH3:      # 三章：写真っぽい艶を抑え、筆で描いた沈んだ色へ。細かい部品は、素材の絵や色で塗る
     lu = col.mean(1, keepdims=True); lo = ndi.gaussian_filter1d(lu, 1, axis=0); cap = {'kappa': 118, 'dorotabo': 104, 'gama': 200, 'ushioni': 150}[n]; col = col*np.minimum(1, (cap+(lu-cap)*.35)/np.maximum(lu, 1)); col = lu*.0+col.mean(1, keepdims=True)*.16+col*.84
     tri = lambda f, s, k: sum(ndi.map_coordinates(q[..., 0], [0], order=0)*0 for q in ()) if 0 else _tri(f, s, k)

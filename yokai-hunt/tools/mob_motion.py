@@ -195,7 +195,7 @@ def kamaitachi():
 
 # ---------- 灯ノ里の人々：立ち姿、話す時の身ぶり、六郎太の槌打ち ----------
 FREE = {'ibuki': {'UpperArmL': (3, 12, 0), 'UpperArmR': (3, -12, 0), 'ForearmL': (-13, 5, 0), 'ForearmR': (-13, -5, 0)}}; FREE.update(kotaro=FREE['ibuki'], sumi=FREE['ibuki'])      # 腕を脇に下ろして立つ人
-GAIT = dict(tanmonoya=(1.12, 200, 18, .5), ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4), chiyo=(1.12, 235, 22, .6), kotaro=(.70, 316, 54, 1.3), gensai=(1.42, 172, 14, .4), zenimaru=(1.06, 268, 30, .9), sumi=(1.04, 296, 32, .9))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
+GAIT = dict(shino=(1.16, 204, 18, .5), tanmonoya=(1.12, 200, 18, .5), ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4), chiyo=(1.12, 235, 22, .6), kotaro=(.70, 316, 54, 1.3), gensai=(1.42, 172, 14, .4), zenimaru=(1.06, 268, 30, .9), sumi=(1.04, 296, 32, .9))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
 
 
 def stroll(n):
@@ -212,7 +212,7 @@ def stroll(n):
 def folk(n):
     """手を体の前で重ねて立つ。hL/hR は休みの手首からのずれ"""
     J = {k: v[1] for k, v in skel(n)[0].items()}; L_ = J['HandL']; to = lambda x, y, z: (x-L_[0], y-L_[1], z-L_[2]); rt = lambda t: (-t[0], t[1], t[2], 0)
-    f = {'tanmonoya': (30, -142, 548), 'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512), 'ibuki': (0, 0, 0), 'tsuzuri': (34, -138, 560), 'itono': (30, -138, 560), 'okinu': (30, -138, 556), 'chiyo': (30, -146, 566), 'kotaro': (0, 0, 0), 'gensai': (32, -148, 548), 'zenimaru': (36, -172, 612), 'sumi': (0, 0, 0)}[n]; bow = {'tanmonoya': 2, 'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0, 'ibuki': 0, 'tsuzuri': 3, 'itono': 3, 'okinu': 4, 'chiyo': 2, 'kotaro': 0, 'gensai': 7, 'zenimaru': 3, 'sumi': 0}[n]
+    f = {'tanmonoya': (30, -142, 548), 'shino': (30, -138, 548), 'tomori': (34, -132, 560), 'hatsu': (40, -146, 578), 'rokurota': (0, 0, 0), 'enkei': (30, -132, 536), 'ryonen': (28, -140, 566), 'otaki': (32, -146, 548), 'sayo': (28, -118, 512), 'ibuki': (0, 0, 0), 'tsuzuri': (34, -138, 560), 'itono': (30, -138, 560), 'okinu': (30, -138, 556), 'chiyo': (30, -146, 566), 'kotaro': (0, 0, 0), 'gensai': (32, -148, 548), 'zenimaru': (36, -172, 612), 'sumi': (0, 0, 0)}[n]; bow = {'tanmonoya': 2, 'shino': 3, 'tomori': 0, 'hatsu': 7, 'rokurota': 2, 'enkei': 3, 'ryonen': 2, 'otaki': 5, 'sayo': 0, 'ibuki': 0, 'tsuzuri': 3, 'itono': 3, 'okinu': 4, 'chiyo': 2, 'kotaro': 0, 'gensai': 7, 'zenimaru': 3, 'sumi': 0}[n]
     b = {'air': 0, 'Spine': (bow, 0, 0), 'Head': (-bow*.6, 0, 0)}
     if n in FREE: b.update(FREE[n])
     elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
@@ -229,7 +229,7 @@ def folk(n):
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
     if n in GAIT: C['walk'] = stroll(n)
-    if n in ('enkei', 'ryonen', 'otaki', 'sayo'):      # 深く頭を下げ、しばらく上げない
+    if n in ('enkei', 'ryonen', 'otaki', 'sayo', 'shino'):      # 深く頭を下げ、しばらく上げない
         def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
         def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
         C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
