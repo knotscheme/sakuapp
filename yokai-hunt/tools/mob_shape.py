@@ -19,7 +19,7 @@ CFG.update(CH3)
 from ch4_shape import CH4, build as ch4_build
 CFG.update(CH4)
 from ch5_shape import CH5, build as ch5_build
-CFG.update(CH5)
+CFG.update(CH5); from airobo_rig import AIROBO; CFG.update(AIROBO)
 from dog import DOG, build as dog_build
 CFG.update(DOG)
 from fox import FOX, build as fox_build
