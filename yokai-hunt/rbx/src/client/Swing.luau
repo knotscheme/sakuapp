@@ -4,10 +4,11 @@
 local RS = game:GetService("ReplicatedStorage")
 local C = require(RS:WaitForChild("Shared").Config)
 local M = C.M
+local GOLD = Color3.fromRGB(255, 206, 116)
 local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Styles")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Swing = {}
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", hatsuhi = "shishi" }
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -180,6 +181,26 @@ function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
 		Fx.motes("foxfire", q, Vector3.yAxis, 3); Fx.impact(q, Vector3.yAxis, 1.5, y.hot); Fx.geyser(q - Vector3.new(0, 1.0 * M, 0), 0.8, y.hot, y.deep)
 		Fx.sound("cut_heavy", q, 0.95, 0.95); Fx.sound("soul", q, 0.6, 1.2)
 		if mine then Fx.hit(1.4) end
+	end)
+end
+-- 初日：刃にこもった熱が、地平の一線になって前へ走る。p: 体の中心, n: こもっていた熱（八で満ちる）
+function Swing.dawn(p: Vector3, f: Vector3, n: number, mine: boolean)
+	local y, g = Style.hatsuhi, p - Vector3.new(0, 2.6, 0)
+	local side, k = f:Cross(Vector3.yAxis), 0.45 + n * 0.07
+	Fx.sound("swing_hatsuhi", p, 1, 0.75); Fx.sound("kin", p, 0.5 * k, 0.9)
+	for i = 0, 4 do task.delay(i * 0.035, function()
+		local c = p + f * (4 + i * 5.2) + Vector3.new(0, 0.2, 0)
+		local w = side * (5 + i * 3.4) * k
+		Fx.streak(c - w, c + w, (1.5 - i * 0.16) * k, i % 2 == 0 and y.core or GOLD, 0.34); Fx.streak(c - w * 1.15, c + w * 1.15, (3.4 - i * 0.3) * k, y.hot, 0.24)
+		if i % 2 == 0 then Fx.motes("ember", c, f, 1.5 * k) end
+	end) end
+	task.delay(0.14, function() -- 一線から、光が噴き上がる
+		local c = g + f * 8
+		for i = -3, 3 do local b = c + side * i * 3 * k; Fx.streak(b, b + (Vector3.yAxis + side * i * 0.16) * (17 - math.abs(i) * 2) * k, (1.5 - math.abs(i) * 0.2) * k, i % 2 == 0 and GOLD or y.hot, 0.42) end
+		Fx.hoop(c, 1.5, 15 * k, 0.5, 0.8 * k, GOLD); Fx.dust(c, 1.4 * k)
+		if n >= 8 then Fx.card(c + Vector3.new(0, 4, 0), "burst", 13, math.random(0, 360), GOLD, 0.3, 1.8, 3.2, true); Fx.sound("sho", p, 0.35, 1.5) end
+		Fx.sound("cut_heavy", c, 0.95 * k, 0.95); Fx.sound("slam", c, 0.5 * k, 1.25)
+		if mine then Fx.hit(0.6 + n * 0.1) end
 	end)
 end
 function Swing.hand(d: Vector3, y: any, chest: (() -> Vector3)?): boolean

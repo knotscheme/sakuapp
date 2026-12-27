@@ -131,7 +131,7 @@ do
 	local swords = fs.readFile("src/shared/Forge.luau")
 	for id in string.gmatch(string.match(swords, "F%.swordOrder = (%b{})") :: string, "\"(%w+)\"") do
 		local l = B.blade[id]
-		ok(l ~= nil and #l >= 1 and #l <= (id == "kyubi" and 3 or 2), id .. " のバフの数")
+		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi") and 3 or 2), id .. " のバフの数")
 		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi"), id .. " のバフ " .. k) end
 	end
 	for _, k in { "atk", "speed", "foot", "regen" } do

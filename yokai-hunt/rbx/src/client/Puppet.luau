@@ -8,6 +8,7 @@ local Hands = require(Shared.Hands)
 local Outfit, Dangle = require(Shared.Outfit), require(script.Parent:WaitForChild("Dangle")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = require(script.Parent:WaitForChild("Blaze")) :: any
+local Kami = require(script.Parent:WaitForChild("Kami")) :: any
 local M = C.M
 local FAR = CFrame.new(0, -900, 0) -- 使わない部品の置き場
 local Puppet = {}
@@ -223,9 +224,10 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	end
 	if self.extra then between(self) end
 	local away = self.model.Parent == nil -- 映像の間、体が隠されていれば、尾も火も一緒に隠す
-	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end end
+	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end; if self.kami then self.kami:hide(away) end end
 	if self.aura and not away then self.aura:step(dt, root) end
 	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil) end
+	if self.kami and not away then self.kami:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil, root) end
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame return X[self.index[n]] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
@@ -252,7 +254,8 @@ function Puppet.wield(self: any, id: string)
 	for _, q in self.arms or {} do q[1]:Destroy() end
 	self.blade, self.arms = id, nil
 	if self.blaze then self.blaze:destroy(); self.blaze = nil end
-	if id == "kyubi" then self.blaze = Blaze.new(id, self.m) end
+	if self.kami then self.kami:destroy(); self.kami = nil end
+	if id == "kyubi" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) end
 	for _, p in self.model:GetDescendants() do if p:IsA("BasePart") and (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) then p.Transparency = id == "mumei" and 0 or 1 end end
 	if id == "mumei" then return end
 	self.arms = {}
@@ -268,5 +271,5 @@ end
 -- 骨の関節の、いまの位置（世界）
 function Puppet.at(self: any, n: string): CFrame return self.root * self.X[self.index[n]] end
 function Puppet.done(self: any): boolean return not self.clip.loop and self.time >= self.clip.len end
-function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; self.model:Destroy() end
+function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; if self.kami then self.kami:destroy() end; self.model:Destroy() end
 return Puppet

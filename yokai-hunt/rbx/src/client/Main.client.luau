@@ -564,6 +564,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "weave" then Swing.thread(d, b, C.arts.weave[1])
 	elseif k == "reel" then Swing.reel(d, b, a == me)
 	elseif k == "nine" then local q = actors[a]; if q then local at = q.puppet:at("Chest").Position; Swing.nine(CFrame.new(at) * q.puppet.root.Rotation, at, d, a == me) end
+	elseif k == "dawn" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.dawn(r.Position, r.CFrame.LookVector, b, a == me) end
 	elseif k == "burst" then Swing.burst(d, a == me)
 	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end
 	elseif k == "shadow" then Swing.shadow(b, c, C.arts.shadow[2], a == me)
@@ -1044,7 +1045,7 @@ local function camera(r: BasePart, dt: number)
 	local head = r.Position + Vector3.new(0, 2.1, 0)
 	local back = aim and (foe and foe.def.boss and 17.5 or foe and foe.def.mid and 15 or 13.5) * grown() or 11 -- 大物は、全身が入るまで引く
 	if huge then back = 23 end
-	st.far = (st.far or 1) + ((musou() and Forge.of(me).blade == "kyubi" and 1.3 or 1) - (st.far or 1)) * math.min(1, dt * 3); back *= st.far -- 大狐が横に立つ間は、引いて見せる
+	st.far = (st.far or 1) + ((musou() and C.ougi.of[Forge.of(me).blade].wide and 1.3 or 1) - (st.far or 1)) * math.min(1, dt * 3); back *= st.far -- 大狐が横に立つ間は、引いて見せる
 	local z = Zoom.step(dt, show or ph == "intro" or ph == "win" or st.mode == "down")
 	local side = math.min(1, z)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
@@ -1244,6 +1245,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		end
 		local g = ground(q)
 		if (p == me and st.name == "charge" or p ~= me and a.last == "charge") and a.puppet.name == "heavy" and a.puppet.time > 0.6 then a.puppet.time, a.puppet.speed = 0.66 + 0.07 * math.sin(os.clock() * 2.4), 0 end -- 静かに息を整える
+		if a.puppet.kami then a.puppet.kami.heat = p:GetAttribute("Heat") or 0 end
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)
 		local y = Style.of(p)

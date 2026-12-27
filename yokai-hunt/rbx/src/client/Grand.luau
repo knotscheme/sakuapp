@@ -5,7 +5,7 @@ local RS, Tween, Lighting = game:GetService("ReplicatedStorage"), game:GetServic
 local Shared = RS:WaitForChild("Shared")
 local M = require(Shared.Config).M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
-local Fx, Cut, Spirit = part("Fx"), part("Cut"), part("Spirit")
+local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -23,7 +23,7 @@ local function to(sec: number, sat: number, con: number, bri: number, tint: Colo
 	Tween:Create(tone, TweenInfo.new(sec, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Saturation = sat, Contrast = con, Brightness = bri, TintColor = tint }):Play()
 	Tween:Create(bloom, TweenInfo.new(sec), { Intensity = glow }):Play()
 end
-local WHITE = Color3.new(1, 1, 1)
+local WHITE, GOLD = Color3.new(1, 1, 1), Color3.fromRGB(255, 206, 116)
 function Grand.clear(q: any?)
 	to(0, 0, 0, 0, WHITE, 0)
 	tone.Enabled, bloom.Enabled = false, false
@@ -38,6 +38,7 @@ function Grand.start(q: any)
 	to(0.18, -0.6, 0.22, -0.05, WHITE:Lerp(y.hot, 0.10), 0.15)
 	Cut.play("奥義", q.w.name, y.hot, 0.5, y.brush)
 	Fx.sound("musou", nil, 0.9, 1.12)
+	if q.blade == "hatsuhi" then to(0.3, -0.45, 0.24, -0.20, Color3.fromRGB(176, 190, 232), 0.1); q.big = Hinode.new() return end -- 夜明け前の闇。そこへ陽が昇る
 	q.big = Spirit.giant(q.blade, y) -- 出番までは見えない
 end
 -- 斬った跡が、細い光になって宙に残る
@@ -64,7 +65,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		to(0.1, -1, 0.5, -0.12, WHITE, 0)
+		if q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -154,6 +155,21 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for k = 1, 5 do task.delay(k * 0.045, function() if q.off then return end; for i = 1, 10 do local d = 5 * k; local a, b = at(i, d), at(i + 1, d); local m = (a + b) / 2 + (hub - (a + b) / 2) * 0.12; Fx.streak(a, m, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95); Fx.streak(m, b, 0.26, k % 2 == 0 and q.y.core or q.y.hot, 0.95) end end) end
 		around(10, 16, function(d, i) task.delay(i * 0.012, function() if not q.off then Fx.string(low + d + Vector3.new(0, 14 + i % 3 * 5, 0), q.mid, 0.24, i % 2 == 0 and q.y.hot or q.y.core, 0.42) end end) end)
 		task.delay(0.24, function() if q.off then return end; around(6, 8, function(d) Fx.geyser(low + d, 0.8, q.y.hot, q.y.deep) end); Fx.motes("silk", q.mid, Vector3.yAxis, 7); Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 28, 0.8, 1.1, q.y.core) end)
+	end,
+	hatsuhi = function(q, low, f) -- 地平に一筋の光が走り、陽の光が八方へ射す
+		local side = f:Cross(Vector3.yAxis)
+		local far = low + f * 9 + Vector3.new(0, 1.2, 0)
+		Fx.streak(far - side * 70, far + side * 70, 2.6, q.y.core, 0.7); Fx.streak(far - side * 70, far + side * 70, 6, q.y.hot, 0.5)
+		for i = -5, 5 do task.delay(0.05 + math.abs(i) * 0.022, function() -- 射す光。根元は細く、先で広い
+			if q.off then return end
+			local a = i * 0.27
+			local d = side * math.sin(a) + Vector3.yAxis * math.cos(a)
+			Fx.streak(far + d * 7, far + d * (52 - math.abs(i) * 2), i % 2 == 0 and 2.4 or 1.3, i % 2 == 0 and GOLD or q.y.core, 0.62)
+		end) end
+		for i = 0, 2 do Fx.slash(CFrame.lookAt(q.mid, q.mid + f), i * 64 - 58, 16 - i * 2, 5.4, i == 1 and q.y.hot or q.y.color, 0.55, i == 1, q.y.ink, q.y.core, q.y.tex) end
+		around(8, 8, function(d, i) task.delay(0.10 + i * 0.03, function() if not q.off then Fx.geyser(low + d, 0.95, GOLD, q.y.hot) end end) end)
+		Fx.hoop(low + Vector3.new(0, 0.4, 0), 2, 32, 0.8, 1.3, GOLD); Fx.papers(low, 30); Fx.motes("ember", q.mid, Vector3.yAxis, 7)
+		Fx.sound("sho", nil, 0.8, 1.2); Fx.sound("suzu", nil, 0.5, 0.6)
 	end,
 	kyubi = function(q, low, f) -- 九つの尾が扇に開き、狐火の柱が輪になって立つ
 		local side = f:Cross(Vector3.yAxis)

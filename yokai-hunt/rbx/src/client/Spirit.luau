@@ -41,6 +41,8 @@ local KIND: { [string]: any } = {
 		home = function(i, t) return Vector3.new(i == 1 and -1.7 or 1.7, 0.30 + 0.16 * math.sin(t * 2.1 + i * 2), 0.0) end, rise = Vector3.new(0, 3.5, 0), at = { { "spin", 0.95, 1.8, 2.2, 0.5 } } },
 	kyubi = { who = "kitsune", n = 1, size = 7.5, beast = true, aim = 1.05, idle = "idle", wake = { "howl", 1.0, 1.25 }, fill = { 120, 214, 236, 0.84 }, smoke = 4, alpha = 0.94, hit = 0.38, tips = 1.0, foot = { "run", "run", 0, 10, 10, 5.4, fly = true }, -- 跳ばずに、その場から前足・牙・尾で打つ（当たる所は、主人公の前 2.6m あたり）
 		home = function(_, _) return Vector3.new(-4.7, 0, 0.1) end, rise = Vector3.new(0, 0, 2.6), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
+	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
+		home = function(_, _) return Vector3.new(-3.5, 0, 0.4) end, rise = Vector3.new(0, 0, 2.2), at = { { "claw", 1.02, 1.8, 0, 0 }, { "bite", 1.01, 1.8, 0, 0 }, { "whirl", 1.35, 1.9, 0, 0 } } },
 }
 local TIP = { oni = { "Weapon", 1.55 }, hero = { "Weapon", 0.66 }, kamaitachi = { "SickleR", 0.5 } } :: { [string]: any }
 local live: { [any]: any } = {}
@@ -224,9 +226,41 @@ function Spirit.strike(key: any, step: number, last: boolean, clip: string?, spe
 	end
 	if d.heavy then a.boom = { t = d.hit, last = last } end
 end
+-- 大獅子の一撃：牙は閉じる火花、爪は地を裂き、たてがみは白い髪の弧が三度めぐる
+local function mane(s: any, c: any, cf: CFrame, y: any, mine: boolean)
+	local k = c.m[1]
+	local to = cf * (Vector3.new(0, 1.1, -2.6) * M)
+	local low = Vector3.new(to.X, cf.Y + 0.1, to.Z)
+	local face = CFrame.lookAt(to, to + cf.LookVector)
+	if not c.cry and c.t > c.hit - 0.30 then
+		c.cry = true
+		Fx.sound("swing_heavy", s.spot, 0.9, 0.6)
+		if k == "whirl" then Fx.sound("roar_shishi", s.spot, 0.45, 1.25) end
+	end
+	if c.arc or c.t < c.hit - 0.07 then return end
+	c.arc = true
+	if k == "whirl" then
+		for i = 0, 2 do task.delay(i * 0.09, function()
+			Fx.slash(CFrame.new(to + Vector3.new(0, i * 0.9 - 0.4, 0)) * face.Rotation, i % 2 == 0 and 9 or -12, 13 - i, 4.4, i == 1 and y.hot or y.color, 0.40, i % 2 == 0, y.ink, y.core, y.tex)
+			Fx.motes("ember", to, face.RightVector * (i % 2 == 0 and -1 or 1), 1.4)
+		end) end
+		Fx.hoop(low, 2, 17, 0.5, 0.9, y.hot); Fx.dust(low, 1.8)
+		Fx.sound("cut_heavy", to, 1, 0.8); Fx.sound("swing_hatsuhi", to, 1, 0.7)
+	elseif k == "claw" then
+		for i = -1, 1 do Fx.slash(CFrame.new((face * CFrame.new(i * 0.9, 0, 0)).Position) * face.Rotation, 74, 11 - math.abs(i), 1.7, i == 0 and y.core or y.hot, 0.36 + i * 0.03, true, y.ink, y.core, y.tex) end
+		Fx.impact(to, -Vector3.yAxis, 1.7, y.hot); Fx.rocks(low, 6, 0.9); Fx.dust(low, 2); Fx.fissure(low, cf.LookVector, 3 * M, 34 * M)
+		Fx.sound("slam", low, 0.8, 1); Fx.sound("cut_heavy", to, 0.9, 0.8)
+	else
+		Fx.slash(CFrame.new(to) * face.Rotation, 84, 9, 2.6, y.hot, 0.28, false, y.ink, y.core, y.tex); Fx.slash(CFrame.new(to) * face.Rotation, -84, 9, 2.6, y.core, 0.28, true, y.ink, y.core, y.tex)
+		Fx.card(to, "burst", 13, math.random(0, 360), y.hot, 0.26, 1.7, 3, true); Fx.impact(to, cf.LookVector, 1.6, y.hot); Fx.motes("ember", to, Vector3.yAxis, 2); Fx.dust(low, 1.2)
+		Fx.sound("break", to, 0.8, 0.75); Fx.sound("cut_heavy", to, 0.9, 0.7)
+	end
+	if mine then Fx.hit(1.35) end
+end
 -- 九尾の一撃：爪は三筋の裂け目、牙は噛み砕く火花、尾は九つの狐火と天気雨（狐の嫁入り）
 local function maul(s: any, c: any, cf: CFrame, y: any, mine: boolean)
 	local k, z = c.m[1], s.def.size
+	if s.def.lion then return mane(s, c, cf, y, mine) end
 	local to = cf * (Vector3.new(0, 1.1, -2.6) * M)
 	local low = Vector3.new(to.X, cf.Y + 0.1, to.Z)
 	local face = CFrame.lookAt(to, to + cf.LookVector)

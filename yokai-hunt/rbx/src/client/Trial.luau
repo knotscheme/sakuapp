@@ -21,7 +21,7 @@ local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
 	nureba = "二羽の烏天狗が、空から交互に襲いかかる", yamaoroshi = "大天狗が宙に立ち、扇で嵐を起こす",
-	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", hataori = "二体の糸繰り人形が舞い、糸が倍の速さで掛かる", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる",
+	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", hataori = "二体の糸繰り人形が舞い、糸が倍の速さで掛かる", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる", hatsuhi = "大獅子がたてがみを振り、熱が倍の速さでこもる",
 } :: { [string]: string }
 local COUNT = { "一", "二", "三", "四", "五" }
 
@@ -126,8 +126,8 @@ local function play(k: string) -- 一つの見せ場の手順
 		repeat c += 1; table.insert(L, { "slash", n }); n = S[n].next until n == C.first[id]
 		return c
 	end
-	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
-	elseif k == "heavy" then if id == "hataori" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
+	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" or id == "hatsuhi" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
+	elseif k == "heavy" then if id == "hataori" or id == "hatsuhi" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
 		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
 	else L = { { "ougi" } }; caption(LABEL.ougi .. "　" .. C.ougi.of[id].name, HOW.ougi) end
@@ -140,7 +140,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
 	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
 	Spirit.drop(KEY)
-	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire, cur.weave = false, nil, nil, {}, 0, nil, nil, 0, 0
+	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire, cur.weave, cur.heat = false, nil, nil, {}, 0, nil, nil, 0, 0, 0
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
 	cur.p:wield(cur.id)
@@ -226,12 +226,14 @@ local function tick(dt: number)
 					cur.fire = (cur.fire or 0) + (cur.hot and 2 or 1)
 					if cur.fire >= 9 then cur.fire = 0; local c = p:at("Chest").Position; Swing.nine(CFrame.new(c) * r.CFrame.Rotation, c, at, true); later(0.5, function() knock(110, w); chaff(mid(), 2) end) end
 				end
+				if cur.id == "hatsuhi" then cur.heat = math.min(C.arts.dawn[1], (cur.heat or 0) + (cur.hot and 2 or 1)) end
 				if cur.id == "hataori" then
 					cur.weave = math.min(C.arts.weave[1], (cur.weave or 0) + (cur.hot and 2 or 1))
 					Swing.thread(at, cur.weave, C.arts.weave[1])
 				end
 				if cur.id == "yonaki" and (cur.pile + 1) % (cur.hot and 4 or 8) == 0 then Swing.burst(at, true); later(0.12, function() knock(110, w); chaff(mid(), 2) end) end
 			end
+			if (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 then local k = cur.heat; cur.heat = 0; Swing.dawn(r.Position, r.CFrame.LookVector, k, true); later(0.14, function() knock(40 + k * 8, w); chaff(mid(), 2) end) end
 			if (n == "heavy" or cur.hot and s.last) and (cur.weave or 0) > 0 then local k = cur.weave; cur.weave = 0; Swing.reel(at, k, true); later(0.16, function() knock(40 + k * 7, w); chaff(mid(), 2) end) end
 			if cur.hot and C.musou.of[cur.id].rain then later(0.24, function() Swing.rain(mid()); knock(24, -w) end) end
 		end
@@ -265,7 +267,7 @@ end
 local function face(id: string)
 	local def = Forge.swords[id]
 	name:set(def.name); line:set(def.line)
-	state:set(cur.owned(id) and def.trait or (def.outfit and "九尾の衣に付いてくる刀　／　" or "まだ打っていない刀　／　") .. def.trait)
+	state:set(cur.owned(id) and def.trait or (def.how and def.how .. "刀　／　" or "まだ打っていない刀　／　") .. def.trait)
 end
 local function mark(k: string) for n, q in tabs do local on = n == k; q.ink.ImageColor3 = on and WINE or INK; q.t:color(on and GOLD or PAPER) end end
 -- 幕を一瞬おろして、次の見せ場へ
@@ -357,6 +359,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	end
 	local p, r, y = cur.p, cur.r, Style[cur.id]
 	local feet = r.CFrame * CFrame.new(0, -UP, 0)
+	if p.kami then p.kami.heat = cur.heat or 0 end
 	p:update(dt, feet)
 	Spirit.update(KEY, cur.hot, cur.id, y, feet, dt, true, p:at("HandR").Position)
 	Swing.lit(KEY, feet, p:at("Chest").Position, cur.id == "kyubi" and cur.fire or 0, dt)

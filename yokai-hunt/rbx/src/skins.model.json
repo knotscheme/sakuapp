@@ -861,6 +861,16 @@
    }
   },
   {
+   "name": "sw_hatsuhi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132141725127816",
+    "NormalMap": "rbxassetid://95265730447601",
+    "RoughnessMap": "rbxassetid://108632684559893",
+    "MetalnessMap": "rbxassetid://135123805363986"
+   }
+  },
+  {
    "name": "sw_honeshigure",
    "className": "SurfaceAppearance",
    "properties": {

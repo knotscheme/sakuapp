@@ -59,7 +59,7 @@ function World.fog(map: Instance, gates: any)
 	function World.gate(step: string) for k, e in mist do e.Enabled = gates[k].on[step] == true end end
 end
 -- 奥義で呼ぶ妖怪は、どの刀を持つ人が来ても出せるように、どこでも全員ぶん読み込む
-local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
+local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "shishi" }
 local Wear: { [string]: boolean } = {}
 for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
 local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", kitsune = "tailfox", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品
@@ -124,7 +124,6 @@ function World.build(mode: string, chapter: number?)
 	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
-	if town or chapter == Stage.raid then table.insert(who, "shishi") end
 	local need = table.clone(who)
 	for id in Swords do table.insert(need, "sw_" .. id) end
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)

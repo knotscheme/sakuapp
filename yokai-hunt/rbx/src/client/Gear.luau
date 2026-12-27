@@ -150,7 +150,7 @@ function drawForge()
 	else charm = Hud.icon(id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(436, 108), Size = at(170, 170), ZIndex = 42 }, forgeP) end
 	name:set(def.name)
 	plus:set(lv and lv > 0 and "+" .. lv or ""); plus.f.Position = UDim2.fromOffset(px(200) + name.w, px(14))
-	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.outfit and "九尾の衣に付いてくる" or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
+	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.how or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
 	line:set(isS and def.line or ""); trait:set(def.trait)
 	power_.Visible, try.o.Visible = isS, isS
 	for i, q in gifts do

@@ -75,7 +75,7 @@ end
 local function refresh(p: Player)
 	local h = hunters[p]
 	h.poison, h.bind = 0, 0
-	p:SetAttribute("Buffs", ""); p:SetAttribute("Fires", 0)
+	p:SetAttribute("Buffs", ""); p:SetAttribute("Fires", 0); p:SetAttribute("Heat", 0)
 	h.saved = false
 	h.hp, h.jinki, h.drinks, h.down, h.safe, h.reports, h.sure, h.used, h.musou = topOf(p), math.min(C.musou.need, Forge.of(p).start / 100 * C.musou.need), C.player.drinks + Forge.of(p).water, false, 0, {}, {}, {}, 0
 	show(p, h)
@@ -449,6 +449,23 @@ local function kindle(p: Player, h: any, n: number, pos: Vector3, again: (number
 	Fx:FireAllClients("nine", p, nil, nil, pos)
 	task.delay(0.48, function() if hunters[p] == h then again(C.arts.fires[2]) end end)
 end
+-- 初日：当てた太刀ごとに刃が熱を持ち、溜め斬り（無双の間は締めの太刀も）で、前へ光の一線を放つ
+local sweep: (Player, string, number, number, number) -> ()
+local function dawn(p: Player, h: any, name: string)
+	local s = (C.slash :: any)[name]
+	if not s or Forge.of(p).blade ~= "hatsuhi" then return end
+	local on, a = clock() < h.musou, C.arts.dawn
+	if name == "heavy" or on and s.last then
+		local n = h.heat or 0
+		if n < 1 then return end
+		h.heat = 0; p:SetAttribute("Heat", 0)
+		Fx:FireAllClients("dawn", p, n)
+		task.delay(0.14, function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], 0.5) end end)
+	elseif clock() - (h.heatAt or 0) > 0.08 then -- 一振りで幾人斬っても、熱は一つ
+		h.heatAt = clock()
+		h.heat = math.min(a[1], (h.heat or 0) + (on and way(p).dawn or 1)); p:SetAttribute("Heat", h.heat)
+	end
+end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
@@ -460,7 +477,8 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	venom(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "venom", "body", pos, d) end end)
 	weave(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
-	if (name == "venom" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
+	if s then dawn(p, h, name) end
+	if (name == "venom" or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
 		boss.horns.L += n
@@ -565,6 +583,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
+	if s and not blocked then dawn(p, h, name) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or where_ or "mob", pos, n)
@@ -578,7 +597,7 @@ local function close(m: any, r: BasePart): Vector3
 	return Vector3.new(x, Stage.y(z) + 1.0 * M, z)
 end
 -- 刀の技：辻風は三太刀目のあとに風の刃、約束は溜め切った時に地割れ。前の扇の中の敵へ、まとめて当てる
-local function sweep(p: Player, name: string, dmg: number, far: number, wide: number)
+function sweep(p: Player, name: string, dmg: number, far: number, wide: number)
 	local h, r = hunters[p], rootOf(p)
 	if not h or h.down or not r then return end
 	local look = r.CFrame.LookVector
