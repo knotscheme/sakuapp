@@ -11,7 +11,7 @@ from npc_shape import NPC as NPC_
 from npc5_shape import NPC5
 from scipy.spatial import cKDTree
 import nhand
-n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n == 'kitsune'; S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
+n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n in ('kitsune', 'shishi', 'shishihead'); S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
 reset(); objs = []
 for nm in d['names']:
     v, f, w = d['v_'+nm], d['f_'+nm], float(d['w_'+nm]); o = mesh(str(nm), v, f.tolist()); bpy.context.view_layer.objects.active = o; o.select_set(True)
@@ -101,7 +101,7 @@ for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('
         acc[arm_] += np.stack([ndi.map_coordinates(im2[..., i], [y[arm_], x[arm_]], order=1, mode='nearest') for i in range(3)], 1)*w[arm_, None]; wt[arm_] += w[arm_]; w = np.where(arm_, 0, w)
     acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
 col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .012
-if FX_: from fox import paint as fox_paint; col = fox_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
+if FX_: fox_paint = __import__('fox' if n == 'kitsune' else 'lion').paint; col = fox_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
 if n == 'shiro': from dog import paint as dog_paint; col = dog_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
 if n == 'tanmonoya':      # 袖の裏の白、襟に写った肌は、写し直す。物差しと巻き尺の色は、体へ広げない
     lu, sk = col.mean(1), col[:, 2]-col[:, 0]; b_ = nmz_ == 'Body'; sg_ = lambda a, b: np.linalg.norm(pos-np.array(a, float)-np.clip(((pos-np.array(a, float))@(np.array(b, float)-a))/np.sum((np.array(b, float)-a)**2), 0, 1)[:, None]*(np.array(b, float)-a), axis=1); rul = (sg_((26, -106, 704), (103, -104, 446)) < 17) & (pos[:, 1] < -60) | (sg_((-72, 106, 718), (78, 101, 494)) < 17) & (pos[:, 1] > 60)
@@ -263,6 +263,9 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
 nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
+if n in ('shishi', 'shishihead'): import lion; ro[on] = np.select([nmz == k for k in lion.ROUGH], [v+(gr[on]-.4)*-.12 for v in lion.ROUGH.values()], ro[on]).clip(.1, .95)
+if n == 'shishihead': np.savez(f'{WORK}/shishihead_x.npz', P=P, F=F, U=UV, I=I, names=names)
+0
 cv2.imwrite(f'{ROOT}/art/tex/{n}_color.jpg', np.clip(img, 0, 255).astype(np.uint8), [1, 93]); cv2.imwrite(f'{ROOT}/art/tex/{n}_normal.png', (nm[..., ::-1]*255).astype(np.uint8)); cv2.imwrite(f'{ROOT}/art/tex/{n}_rough.jpg', (ro*255).astype(np.uint8), [1, 90])
 mat = bpy.data.materials.new(n); mat.use_nodes = True; nt = mat.node_tree; bs = nt.nodes['Principled BSDF']
 for fn, slot in ((f'{n}_color.jpg', 'Base Color'), (f'{n}_rough.jpg', 'Roughness'), (f'{n}_normal.png', 'Normal')):

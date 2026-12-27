@@ -24,6 +24,8 @@ from dog import DOG, build as dog_build
 CFG.update(DOG)
 from fox import FOX, build as fox_build
 CFG.update(FOX)
+from lion import LION, build as lion_build
+CFG.update(LION)
 
 
 def sheet(n):
@@ -229,11 +231,11 @@ BUILD = dict(katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamai
 
 
 def main(n):
-    d = None if n in FOX else sheet(n); P = fox_build() if n in FOX else dog_build(n, d) if n in DOG else npc_build(n, d) if n in NPC else ch2_build(n, d) if n in CH2 else ch3_build(n, d) if n in CH3 else ch4_build(n, d) if n in CH4 else ch5_build(n, d) if n in CH5 else BUILD[n](d); o = {}; L = []
+    d = None if n in FOX or n in LION else sheet(n); P = fox_build() if n in FOX else lion_build(n) if n in LION else dog_build(n, d) if n in DOG else npc_build(n, d) if n in NPC else ch2_build(n, d) if n in CH2 else ch3_build(n, d) if n in CH3 else ch4_build(n, d) if n in CH4 else ch5_build(n, d) if n in CH5 else BUILD[n](d); o = {}; L = []
     for nm, s, w in P:
-        v, f = s if isinstance(s, tuple) else clean(*s.mesh(.5), 60 if n == "kitsune" else 300); o['v_'+nm], o['f_'+nm], o['w_'+nm] = v, f, -1. if w is None else w; L.append((v, f))
-    np.savez(f'{os.environ["WORK"]}/mob_{n}_hi.npz', names=[p[0] for p in P], **o, **({'hands': dict(a=HANDS[n])} if n in HANDS else {})); v, f = join(L); W = 1150 if n in ('kamaitachi', 'shiro', 'kitsune') else 660; q = []
-    for vw in ('front', 'left', 'back'): im, _ = clay(v-[0, 80*(n == 'kamaitachi'), 0], f, vw, None, 1., (1080 if n == 'oboro' else 760) if n in CH5 else W if vw == 'left' or n not in ('kamaitachi', 'shiro', 'kitsune') else 500, 1060 if n != 'kamaitachi' else 640); q.append(im)
+        v, f = s if isinstance(s, tuple) else clean(*s.mesh(.5), 60 if n == "kitsune" or n in LION else 300); o['v_'+nm], o['f_'+nm], o['w_'+nm] = v, f, -1. if w is None else w; L.append((v, f))
+    np.savez(f'{os.environ["WORK"]}/mob_{n}_hi.npz', names=[p[0] for p in P], **o, **({'hands': dict(a=HANDS[n])} if n in HANDS else {})); v, f = join(L); W = 1300 if n in LION else 1150 if n in ('kamaitachi', 'shiro', 'kitsune') else 660; q = []
+    for vw in ('front', 'left', 'back'): im, _ = clay(v-[0, 80*(n == 'kamaitachi'), 0], f, vw, None, 1., (1080 if n == 'oboro' else 760) if n in CH5 else W if vw == 'left' or n not in ('kamaitachi', 'shiro', 'kitsune', *LION) else 700, 1060 if n != 'kamaitachi' else 640); q.append(im)
     cv2.imwrite(f'{os.environ["WORK"]}/clay_{n}.jpg', np.hstack(q)); return n, [(p[0], len(o['f_'+p[0]])) for p in P]
 
 

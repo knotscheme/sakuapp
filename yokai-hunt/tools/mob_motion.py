@@ -14,7 +14,7 @@ FPS = 30; sin = lambda p, o=0.: np.sin(2*np.pi*(p+o)); MOBS = ('katashiro', 'gak
 class Mob:
     def __init__(s, n):
         s.n = n; s.B, s.LIMB, s.SOFT = skel(n); s.names = list(s.B); s.j = {k: v[1] for k, v in s.B.items()}; s.par = {k: v[0] for k, v in s.B.items()}; d = np.load(f'{os.environ["WORK"]}/{n}_rig.npz'); assert list(d['names']) == s.names
-        ok = np.flatnonzero(d['X'] == 0) if 'X' in d.files else np.arange(len(d['P'])); g = ok[np.random.default_rng(0).permutation(len(ok))]; lowest = ok[np.argsort(d['P'][ok, 2])[::97]]; g = np.r_[g[:14000 if 'X' in d.files and n in ('tengu', 'karasu') else 6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
+        ok = np.flatnonzero(d['X'] == 0) if 'X' in d.files else np.arange(len(d['P'])); g = ok[np.random.default_rng(0).permutation(len(ok))]; lowest = ok[np.argsort(d['P'][ok, 2])[::97]]; g = np.r_[g[:14000 if 'X' in d.files and n in ('tengu', 'karasu') else 9000 if n == 'shishi' else 6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
         s.order = [k for k in s.names if k not in s.mids and not any(k in v[:3] for v in s.LIMB.values())]
 
     def solve(s, q, soft=None):
@@ -244,7 +244,7 @@ def folk(n):
 from functools import partial
 from npc_shape import NPC
 from npc4_shape import LEG as LEG4
-SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi, shiro=lambda: __import__('dog').motion(step, sin), kitsune=lambda: __import__('fox').motion(step, sin))
+SPEC = dict(tomori=partial(folk, 'tomori'), rokurota=partial(folk, 'rokurota'), hatsu=partial(folk, 'hatsu'), **{k: partial(folk, k) for k in ('enkei', 'ryonen', 'otaki', 'sayo', *LEG4)}, katashiro=katashiro, gaki=gaki, karakasa=karakasa, kamaitachi=kamaitachi, shiro=lambda: __import__('dog').motion(step, sin), shishi=lambda: __import__('lion').motion(step, sin), kitsune=lambda: __import__('fox').motion(step, sin))
 
 
 def ribs(q):

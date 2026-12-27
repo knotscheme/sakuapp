@@ -9,7 +9,7 @@ from mob_rig import skel, EXTRA
 from scipy.ndimage import gaussian_filter1d as gs
 from scipy.spatial.transform import Rotation as Ro
 A = np.array; C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); OUT = f'{ROOT}/art/rbx'
-FIT = dict(momen=('HandL', 'HandR', 'Head', 'Hips'), ningyo=('HandL', 'HandR', 'Head', 'Hips'), tsuchigumo=('FangL', 'FangR', 'Head', 'Hips'), jorogumo=('HandL', 'HandR', 'Head', 'Hips'), dorotabo=('Stump', 'HandR', 'Head', 'Hips'), ushioni=('Femur1L', 'Femur1R', 'Head', 'Hips'), mokugyo=('HandL', 'HandR', 'Pad', 'Hips'), karakasa=('HandL', 'HandR', 'Eye', 'Hips'), shiro=('HPawL', 'HPawR', 'Head', 'Hips'), kitsune=('HPawL', 'HPawR', 'Head', 'Hips'), kamaitachi=('HPawL', 'HPawR', 'Head', 'Hips'))      # 骨の向きを合わせる目印：左, 右, 上, 基準
+FIT = dict(shishi=('HPawL', 'HPawR', 'Head', 'Hips'), momen=('HandL', 'HandR', 'Head', 'Hips'), ningyo=('HandL', 'HandR', 'Head', 'Hips'), tsuchigumo=('FangL', 'FangR', 'Head', 'Hips'), jorogumo=('HandL', 'HandR', 'Head', 'Hips'), dorotabo=('Stump', 'HandR', 'Head', 'Hips'), ushioni=('Femur1L', 'Femur1R', 'Head', 'Hips'), mokugyo=('HandL', 'HandR', 'Pad', 'Hips'), karakasa=('HandL', 'HandR', 'Eye', 'Hips'), shiro=('HPawL', 'HPawR', 'Head', 'Hips'), kitsune=('HPawL', 'HPawR', 'Head', 'Hips'), kamaitachi=('HPawL', 'HPawR', 'Head', 'Hips'))      # 骨の向きを合わせる目印：左, 右, 上, 基準
 for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     reset(); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb'); arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; ms = [o for o in bpy.data.objects if o.type == 'MESH' and o.find_armature()]
     for o in list(bpy.data.objects):
@@ -17,18 +17,22 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     m = bpy.data.materials.new('body')
     for o in ms: o.data.materials.clear(); o.data.materials.append(m)
     xs = [o for o in ms if o.name.startswith('X_')]; ms = [o for o in ms if o not in xs]
+    hair = [o for o in xs if n == 'shishi' and o.name == 'X_Hair']; xs = [o for o in xs if o not in hair]
     if xs:      # 二枚目の絵を使う部品は、別の網にまとめる
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in xs]; bpy.context.view_layer.objects.active = xs[0]
         if len(xs) > 1: bpy.ops.object.join()
         x_ = bpy.context.view_layer.objects.active; x_.name = x_.data.name = 'M_Extra'; m2 = bpy.data.materials.new('extra'); x_.data.materials.clear(); x_.data.materials.append(m2)
-    SPLIT = dict(shino=('Sao', 'HandL', 'HandR'), kitsune=('Rope', 'Bells', 'Claws', 'Straw'), oboro=('WheelL', 'WheelR', 'Sudare', 'LampFL', 'LampFR', 'LampBL', 'LampBR', 'RagL', 'RagR', 'Rope'), honeonna=('Hair', 'Pins', 'Locks', 'Mask', 'TeethU', 'TeethD', 'Skull', 'Jaw', 'Neck', 'Ribs', 'ArmL', 'ArmR', 'Sao', 'FootL', 'FootR')); two = [o for o in ms if o.name in SPLIT.get(n, ())]      # 面が多い時は、体に付ける物を別の網に分ける
+    for h_ in hair: h_.name = h_.data.name = 'M_Extra2'; h_.data.materials.clear(); h_.data.materials.append(m2); xs = xs+[h_]
+    SPLIT = dict(shishi=[q+a+s for q in ('Leg', 'Fur', 'Paw', 'Claw') for a in 'FH' for s in 'LR']+['Bells'], shino=('Sao', 'HandL', 'HandR'), kitsune=('Rope', 'Bells', 'Claws', 'Straw'), oboro=('WheelL', 'WheelR', 'Sudare', 'LampFL', 'LampFR', 'LampBL', 'LampBR', 'RagL', 'RagR', 'Rope'), honeonna=('Hair', 'Pins', 'Locks', 'Mask', 'TeethU', 'TeethD', 'Skull', 'Jaw', 'Neck', 'Ribs', 'ArmL', 'ArmR', 'Sao', 'FootL', 'FootR')); two = [o for o in ms if o.name in SPLIT.get(n, ())]      # 面が多い時は、体に付ける物を別の網に分ける
     if two:
         ms = [o for o in ms if o not in two]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in two]; bpy.context.view_layer.objects.active = two[0]; bpy.ops.object.join(); two = [bpy.context.view_layer.objects.active]; two[0].name = two[0].data.name = 'M_Body2'
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; bpy.context.view_layer.objects.active = ms[0]
     if len(ms) > 1: bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; [t_.select_set(True) for t_ in two]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
+    o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; [h_.select_set(True) for h_ in hair]; [t_.select_set(True) for t_ in two]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{n}.glb', use_selection=True, export_skins=True, export_animations=False, export_image_format='NONE')
     T_ = f'{ROOT}/art/tex/{n}_'; c = cv2.imread(T_+'color.jpg'); s = 1024; cv2.imwrite(f'{OUT}/{n}_color.jpg', cv2.resize(c, (s, s), interpolation=cv2.INTER_AREA), [1, 94]); cv2.imwrite(f'{OUT}/{n}_normal.png', cv2.resize(cv2.imread(T_+'normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/{n}_rough.png', cv2.resize(cv2.imread(T_+'rough.jpg'), (512, 512), interpolation=cv2.INTER_AREA))
+    if n == 'shishi':      # 面と鬣の絵
+        T_ = f'{ROOT}/art/tex/shishihead_'; cv2.imwrite(f'{OUT}/shishihead_color.jpg', cv2.resize(cv2.imread(T_+'color.jpg'), (s, s), interpolation=cv2.INTER_AREA), [1, 94]); cv2.imwrite(f'{OUT}/shishihead_normal.png', cv2.resize(cv2.imread(T_+'normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/shishihead_rough.png', cv2.resize(cv2.imread(T_+'rough.jpg'), (512, 512), interpolation=cv2.INTER_AREA))
     a = np.load(f'{os.environ["WORK"]}/{n}_anim.npz'); H = CFG[n]['H']; names = [str(x) for x in a['names']]; J = A([v[1] for v in skel(n)[0].values()], float); assert names == list(skel(n)[0]); d = f'{ROOT}/rbx/src/shared/Motion/{n}'; os.makedirs(d, exist_ok=True); hi = names.index('Hips')
     for c in map(str, a['clips']):
         R, T = a[c+'_R'].astype(float), a[c+'_T'].astype(float); lp, v = a[c+'_info']; r = T[:, hi, :2]; r = np.zeros_like(r)+r.mean(0) if lp else gs(r, 2., axis=0, mode='nearest'); r = r*0+J[hi, :2] if lp else r-r[0]+J[hi, :2]      # 本体の位置は腰の真下
