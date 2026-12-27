@@ -192,7 +192,7 @@ local function rig(n: string): any
 	return m
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", CH == "raid_shishi" and "shishi" or nil }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "shishi" }
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
