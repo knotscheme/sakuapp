@@ -61,6 +61,17 @@ function L.push(m: any, p: Vector3): Vector3
 	return out
 end
 
+-- 視点と狩人の間に、脚や顔が入らない所まで。返り値: 0.4〜1（引く長さの割合）
+function L.clear(m: any, a: Vector3, b: Vector3): number
+	local k, len = 1, (b - a).Magnitude
+	for _, q in m.def.limbs do
+		local lift = q[6] == "face" and Vector3.zero or Vector3.new(0, 2.2 * M, 0)
+		local d, at = Rules.segDist(a, b, m.p:at(q[1]).Position + lift, m.p:at(q[2]).Position)
+		if d < (q[3] + 0.35) * M then k = math.min(k, ((at - a).Magnitude - (q[3] + 0.6) * M) / len) end
+	end
+	return math.clamp(k, 0.4, 1)
+end
+
 ---------------------------------------------------------------- 口からの光
 local function lane(p: Part, w: number, w1: number, color: ColorSequence, alpha: number, speed: number, z: number): (Beam, Attachment, Attachment)
 	local a, b, l = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")

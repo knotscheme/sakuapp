@@ -1065,7 +1065,8 @@
    "properties": {
     "ColorMap": "rbxassetid://123757184910415",
     "NormalMap": "rbxassetid://85459119925348",
-    "RoughnessMap": "rbxassetid://77870508093121"
+    "RoughnessMap": "rbxassetid://77870508093121",
+    "AlphaMode": "Transparency"
    }
   },
   {
@@ -1174,7 +1175,8 @@
    "properties": {
     "ColorMap": "rbxassetid://91660416813685",
     "NormalMap": "rbxassetid://110231317991704",
-    "RoughnessMap": "rbxassetid://86658060553777"
+    "RoughnessMap": "rbxassetid://86658060553777",
+    "AlphaMode": "Transparency"
    }
   },
   {

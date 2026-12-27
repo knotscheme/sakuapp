@@ -646,7 +646,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		st.gone = true
 	elseif k == "kneel" and foe and foe.def.fell then
 		Fx.sound("break", foeCF.Position, 1); Hud.flash(Color3.fromRGB(255, 226, 170), 0.6)
-		Hud.title("崩れた", "顔が下りてくる。斬り込め", 1.8)
+		Hud.title("崩れた", "顔が下りてくる。斬り込め", 1.1)
 	elseif k == "kneel" then
 		Fx.sound("break", foeCF.Position, 0.9); Fx.hit(0.8)
 		Hud.tip("体勢が崩れた。斬り込め"); task.delay(2.6, function() Hud.tip("") end)
@@ -922,9 +922,9 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 					local m, pos = t[1], t[2]
 					if st.cut[m] then continue end
 					st.cut[m] = true
-					if t[3] and (t[3] == "face") ~= Mobs.lion.felled(m) then -- いま刃の通らない所
+					if t[3] == "face" and not Mobs.lion.felled(m) then -- いま刃の通らない所
 						Fx.sparks(pos, 0.9); Fx.sound("block", pos, 0.7, 0.8); a.puppet.freeze = 0.05
-						if os.clock() - (st.vain or -9) > 5 then st.vain = os.clock(); Hud.tip(t[3] == "face" and "まだ刃が通らない。脚を斬って、体勢を崩せ" or "いま刃が通るのは、下りてきた顔だけだ"); task.delay(3, function() Hud.tip("") end) end
+						if os.clock() - (st.vain or -9) > 5 then st.vain = os.clock(); Hud.tip("まだ刃が通らない。脚を斬って、体勢を崩せ"); task.delay(3, function() Hud.tip("") end) end
 						continue
 					end
 					Hit:FireServer(st.name, "body", pos, m.id)
@@ -967,6 +967,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 	else
 		h.WalkSpeed = 0
 	end
+	if st.mode == "free" and foe and foe.def.fell and not foe.over and Mobs.lion.felled(foe) and dist > 4 then h.WalkSpeed = C.player.run * 1.45 * M * Forge.of(me).foot end -- 倒れた顔へ、一気に駆け寄る
 	if now() < (me:GetAttribute("Bind") or 0) then h.WalkSpeed *= 0.12 end -- 泥に足を取られている
 	if st.sticky then h.WalkSpeed *= st.sticky end -- 粘る糸の上
 	if After.on then h.WalkSpeed = 0 end
@@ -1020,7 +1021,18 @@ local function camera(r: BasePart, dt: number)
 	local ph = phase()
 	local aim = lock and (ph == "fight" or ph == "purge" or ph == "intro") and not st.gone or lock and ph == "path" and foe ~= nil
 	local chest = foeAt
-	if aim then
+	local huge = aim and foe and foe.def.giant and not Zoom.first
+	if math.abs(Rules.wrap(yaw - (st.yaw0 or yaw))) > 0.002 then st.hand = os.clock() end -- 自分で見回した
+	if huge then -- 見上げる相手：狩人を大きく映し、体の下では勝手に回さない。倒れたら、顔へ向ける
+		local on = Mobs.lion.felled(foe)
+		local p = on and foeCF.Position or foeCF.Position:Lerp(foe.cf.Position, 0.5)
+		local v = Vector3.new(p.X - r.Position.X, 0, p.Z - r.Position.Z)
+		local d = v.Magnitude / M
+		if d > 0.5 and os.clock() - (st.hand or -9) > 1.4 then
+			yaw += math.clamp(Rules.wrap(Rules.yawTo(v.X, v.Z) - yaw) * math.min(1, dt * 3), -2.6 * dt, 2.6 * dt) * (on and 1 or math.clamp((d - 3.5) / 5, 0, 1))
+			pitch += (math.rad(-7) - pitch) * math.min(1, dt * 1.5)
+		end
+	elseif aim then
 		local v = chest - r.Position
 		local want = Rules.yawTo(v.X, v.Z)
 		yaw += Rules.wrap(want - yaw) * math.min(1, dt * (foe and not foe.def.big and 3 or foe and foe.up and 2.4 or 5))
@@ -1028,12 +1040,15 @@ local function camera(r: BasePart, dt: number)
 	end
 	local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 	local show = st.mode == "act" and st.name == "ougi"
+	st.yaw0 = yaw
 	local head = r.Position + Vector3.new(0, 2.1, 0)
 	local back = aim and (foe and foe.def.boss and 17.5 or foe and foe.def.mid and 15 or 13.5) * grown() or 11 -- 大物は、全身が入るまで引く
+	if huge then back = 23 end
 	st.far = (st.far or 1) + ((musou() and Forge.of(me).blade == "kyubi" and 1.3 or 1) - (st.far or 1)) * math.min(1, dt * 3); back *= st.far -- 大狐が横に立つ間は、引いて見せる
 	local z = Zoom.step(dt, show or ph == "intro" or ph == "win" or st.mode == "down")
 	local side = math.min(1, z)
 	local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, back * z)
+	if huge then want += Vector3.new(0, 3.4, 0) end
 	if show then -- 奥義の間は、鬼を中心にゆっくり回り込む
 		head = st.ouC + Vector3.new(0, (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
 		want = head + CFrame.Angles(0, 0.55 + ouT * 0.3, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * (art().wide or 1) * grown() + Vector3.new(0, 1.5, 0)
@@ -1041,11 +1056,17 @@ local function camera(r: BasePart, dt: number)
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
 	if ray and ray.Instance.Name ~= "Block" and ray.Instance.Name ~= "Stump" then want = head + (ray.Position - head) * 0.92 end
+	if huge and not show then -- 脚や顔が間に入ったら、その手前まで寄る
+		local k = Mobs.lion.clear(foe, head, want)
+		st.clear = (st.clear or 1) + (k - (st.clear or 1)) * math.min(1, dt * (k < (st.clear or 1) and 12 or 2.5))
+		want = head + (want - head) * st.clear
+	end
 	local low = Stage.y(want.Z) + 0.8
 	if want.Y < low then want = Vector3.new(want.X, low, want.Z) end
 	if ray and Zoom.first then want = head end
 	camPos = camPos and not Zoom.first and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 	local look = aim and (Zoom.first and chest or head:Lerp(chest, 0.45) + rot.RightVector * 1.0) or want + rot.LookVector * 20
+	if huge then look = head + rot * Vector3.new(1.5, 0, -14) + Vector3.new(0, 5.6, 0) end
 	if show then look = head - Vector3.new(0, 1.5, 0) end
 	camLook = camLook and (aim and not Zoom.first or show) and (camLook :: Vector3):Lerp(look, 1 - math.exp(-dt * 10)) or look
 	Zoom.body(actors[me] and actors[me].puppet.model)
@@ -1059,7 +1080,7 @@ local function camera(r: BasePart, dt: number)
 	cam.CFrame = CFrame.lookAt(camPos :: Vector3, camLook :: Vector3) * sh
 	Fx.zoom *= math.exp(-dt * 9)
 	local wind = st.name == "charge" and math.min(1, st.ct / C.charge.at[3]) or 0
-	fov += ((musou() and 72 or aim and 64 or 66) - 13 * wind - fov) * math.min(1, dt * 5)
+	fov += ((huge and 74 or musou() and 72 or aim and 64 or 66) - 13 * wind - fov) * math.min(1, dt * 5)
 	if wind >= 1 then Fx.shake = math.max(Fx.shake, 0.22) end
 	cam.FieldOfView = fov - Fx.zoom -- 当てた瞬間に、画面がぐっと寄る
 	if UIS.MouseEnabled and not Hud.touch then local on = Hud.choosing(); UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on end

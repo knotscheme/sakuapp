@@ -97,6 +97,11 @@ local function attack(m: any, i: number, ex: any?)
 	local s = a.speed * (m.rage and 1.16 or 1) * Mobs.level.speed
 	m.attacking = true
 	local p = ex or {}
+	if m.def.giant and not p.yaw1 then -- 見上げる体は、振りの間に大きくは回らない。腹の下にいる人を追って、独楽のように回らない
+		local _, _, cur = where(m)
+		local w = dist < m.def.under and 0.1 or a.breath and 0.9 or 0.5
+		p.yaw1 = cur + math.clamp(Rules.wrap(yaw - cur), -w, w)
+	end
 	p.attack, p.yaw1, p.lock, p.s = i, p.yaw1 or yaw, a.lock, s
 	if a.v then
 		p.v, p.delay, p.dur = a.v, a.delay / s, a.dur / s
@@ -167,8 +172,23 @@ local function giant(m: any, dist: number, yaw: number): boolean
 	end
 	local _, _, cur = where(m)
 	local off = math.abs(Rules.wrap(yaw - cur))
-	if off > 2.0 and dist < 12 and clock() > m.nextA and rng:NextNumber() < 0.65 then -- 後ろへ回り込まれたら、体ごと回って払う
-		for i, a in d.attacks do if a.back then attack(m, i); m.nextA = clock() + rng:NextNumber(0.9, 1.7) * Mobs.level.pace; return true end end
+	if dist < d.under then -- 腹の下：向き直らずに踏み鳴らし、長く居座られたら、前へ抜けて間合いを取り直す
+		m.under = m.under or clock()
+		if clock() > m.nextA and clock() - m.under > 5.5 then
+			for _, i in rng:NextNumber() < 0.5 and { 5, 7 } or { 7, 5 } do
+				if room(m, d.attacks[i].room, cur) then
+					m.under = nil
+					attack(m, i, { yaw1 = cur })
+					m.nextA = clock() + rng:NextNumber(1.2, 2.0) * Mobs.level.pace
+					return true
+				end
+			end
+		end
+		return false
+	end
+	m.under = nil
+	if off > 2.0 and dist > 9 and dist < 15 and clock() > m.nextA and clock() > (m.spinAt or 0) and rng:NextNumber() < 0.5 then -- 後ろへ回り込まれたら、体ごと回って払う
+		for i, a in d.attacks do if a.back then attack(m, i); m.spinAt = clock() + 16; m.nextA = clock() + rng:NextNumber(0.9, 1.7) * Mobs.level.pace; return true end end
 	end
 	if turn(m, yaw, dist < 11) then return true end
 	if clock() < m.nextA then return false end
@@ -429,7 +449,7 @@ local function brain(m: any)
 		if m.react then
 			local r = m.react
 			m.react = nil
-			start(m, r[1], { yaw1 = r.yaw or m.plan.yaw1, s = r[3], v = r.v, dur = r.dur, lock = r.v and 0.12 or nil })
+			start(m, r[1], { yaw1 = r.yaw or m.plan.yaw1, s = r[3], v = r.v, dur = r.dur, lock = r.lock or r.v and 0.12 or nil })
 			wait(m, r[2])
 			continue
 		end
@@ -468,7 +488,7 @@ local function brain(m: any)
 			start(m, d.move, { yaw1 = yaw + off, lock = d.big and 0.4 or 0.2, v = d.v, dur = math.min(0.55, (dist - d.near) / d.v), s = d.v / cs * (d.big and 1 or d.move == "hop" and 0.8 or d.v > 2 and 0.8 or 0.7) })
 			wait(m, 0.45)
 		else
-			start(m, "idle", { yaw1 = yaw, lock = 0.3 })
+			start(m, "idle", d.giant and {} or { yaw1 = yaw, lock = 0.3 })
 			wait(m, rng:NextNumber(0.25, 0.5))
 		end
 	end
@@ -519,14 +539,19 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	end
 	if m.trick and not m.up then reveal(m) end
 	local fell = m.def.fell
-	if fell and not face then -- 脚：傷は入らず、崩れが溜まる。倒れている間の脚には、何も起きない
-		if m.plan.clip == "kneel" then return 0, false, false, "vain" end
-		if ougi or clock() < (m.steady or 0) then return 0, false, false, "leg" end
-		post(m, dmg / m.need * F.posture)
-		if m.post >= F.posture then Mobs.kneel(m); return 0, false, false, "fell" end
-		return 0, false, false, "leg"
+	if fell and not face then -- 脚：傷は浅く、崩れが溜まる
+		dmg = math.max(1, math.floor(dmg * fell.leg))
 	end
-	local open = clock() < (m.open or 0)
+	if fell and not face and m.hp > dmg then
+		m.hp -= dmg
+		m.o:SetAttribute("HP", m.hp)
+		if m.plan.clip == "kneel" then return dmg, false, false, "leg" end
+		if ougi or clock() < (m.steady or 0) then return dmg, false, false, "leg" end
+		post(m, dmg / fell.leg / m.need * F.posture)
+		if m.post >= F.posture then Mobs.kneel(m, from); return dmg, false, false, "fell" end
+		return dmg, false, false, "leg"
+	end
+	local open = clock() < (m.open or 0) and (not fell or face)
 	if open then dmg = math.floor(dmg * C.boss.weak) end
 	m.hp -= dmg
 	m.o:SetAttribute("HP", math.max(0, m.hp))
@@ -580,12 +605,24 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	return dmg, blocked, false
 end
 -- 体勢が崩れた：膝をつき、深く斬り込める
-function Mobs.kneel(m: any)
+function Mobs.kneel(m: any, from: Vector3?)
 	if m.dead or m.over or m.up or m.down or m.def.fell and (m.plan.clip == "kneel" or m.react) then return end
 	local k = m.def.react and m.def.react.kneel or m.def.react and m.def.react.parry or { "hit", 1.6, 0.5 }
 	m.cut += 1
 	m.attacking = false
 	m.react = k
+	if m.def.fell then -- 斬った人の方へ、よろけて倒れこむ。顔が、目の前に落ちてくる
+		local x, z, cur = where(m)
+		local t = from
+		if not t then local r = nearest(m); t = r and r.Position end
+		if t then
+			local yaw = cur + math.clamp(Rules.wrap(Rules.yawTo(t.X - x, t.Z - z) - cur), -0.55, 0.55)
+			local dx, dz = Rules.dir(yaw)
+			local back = math.clamp(m.def.fell.at + 1.5 - ((t.X - x) * dx + (t.Z - z) * dz) / M, 0, 7.5)
+			while back > 0 and not room(m, -back, yaw) do back = math.max(0, back - 1.5) end
+			m.react = { k[1], k[2], k[3], yaw = yaw, v = -back / 1.1, dur = 1.1, lock = 1.1 }
+		end
+	end
 	m.open = clock() + k[2] + 0.2
 	m.nextA = clock() + k[2] + 0.5
 	m.landed = (m.landed or 0) + k[2]

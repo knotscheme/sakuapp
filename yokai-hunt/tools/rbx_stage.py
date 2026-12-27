@@ -187,7 +187,7 @@ if LOOK:
         for o in nw:
             if o.parent is None: o.parent = e_
             if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(M('shishihead' if 'Extra' in o.name else 'shishi'))
-        e_.scale = (12,)*3; e_.location = (0, 8, 19.7); print([(o.name, tuple(round(v, 2) for v in o.dimensions)) for o in nw][:8])
+        e_.scale = (12,)*3; e_.location = (0, 12, 19.7); print([(o.name, tuple(round(v, 2) for v in o.dimensions)) for o in nw][:8])
     if CH == 20: light('SUN', (0, 0, 300), (40, -80, 0), 1.1, (.62, .74, 1.), .2); light('SUN', (-60, 300, 60), (0, 0, 20), .5, (1., .66, .40), .1)
     sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
     if SHOTS:
