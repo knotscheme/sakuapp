@@ -26,7 +26,22 @@ def sheet(src, dst, light):
         M = np.float32([[s, 0, 96-s*(x0+x1)/2], [0, s, 96-s*(y0+y1)/2]]); o = cv2.warpAffine(np.dstack([a*al[..., None], al]), M, (C, C), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC); A = np.clip(o[..., 3:], 0, 1)
         out[r*C:(r+1)*C, c*C:(c+1)*C] = np.dstack([np.clip(o[..., :3]/np.maximum(A, .02)*(.92 if light else 1.25), 0, 1), A])
     cv2.imwrite(f'{O}/{dst}.png', (out*255+.5).astype(np.uint8)); return out
+def raid(src, dst):
+    """催しの品：一枚に六つ（横3縦2、灰の地）。左上から詰めて並べる"""
+    im = cv2.imread(f'{R}/art/raw/{src}.jpg').astype(np.float32)/255; H, W = im.shape[:2]; out = np.zeros((C*3+192, 1024, 4), np.float32)
+    for i in range(6):
+        c, r = i % 3, i//3; xs = ((0, 341, 690, W), (0, 381, 662, W))[r]; a = im[r*H//2:(r+1)*H//2, xs[c]:xs[c+1]].copy(); a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+        rim = np.concatenate([a[:12].reshape(-1, 3), a[-12:].reshape(-1, 3), a[:, :12].reshape(-1, 3), a[:, -12:].reshape(-1, 3)]); bg = np.median(rim, 0); d = np.abs(a-bg).max(2)
+        k = d > (.16 if i == 2 else .075); k = cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+        n, m = label(~k); size = np.bincount(n.ravel()); size[0] = 0; k |= np.isin(n, np.where(size < (6e4 if i in (0, 2, 3) else 900))[0]) & (n > 0) & (True if i != 3 else np.indices(k.shape)[0] > k.shape[0]*.32)
+        n, m = label(k); size = np.bincount(n.ravel()); size[0] = 0; k = n == size.argmax(); al = np.clip(cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.5)*1.7-.5, 0, 1)
+        if i == 0: # 歯の付け根の朱は、地と同じ、飴色に
+            q = cv2.GaussianBlur(((a[..., 2]-a[..., 1] > .22) & (a[..., 1]-a[..., 0] < .12)).astype(np.float32), (0, 0), 2)[..., None]; g = a.mean(2, keepdims=True); a = a*(1-q)+q*np.clip(g*1.55+.10, 0, 1)*np.float32([.42, .66, .84])
+        y, x = np.where(k); y0, y1, x0, x1 = y.min(), y.max(), x.min(), x.max(); s = 172/max(y1-y0, x1-x0); M = np.float32([[s, 0, 96-s*(x0+x1)/2], [0, s, 96-s*(y0+y1)/2]])
+        o = cv2.warpAffine(np.dstack([a*al[..., None], al]), M, (C, C), flags=cv2.INTER_AREA); A = np.clip(o[..., 3:], 0, 1); r2, c2 = i//5, i % 5
+        out[r2*C:(r2+1)*C, c2*C:(c2+1)*C] = np.dstack([np.clip(o[..., :3]/np.maximum(A, .02)*1.05, 0, 1), A])
+    cv2.imwrite(f'{O}/{dst}.png', (out*255+.5).astype(np.uint8))
 if __name__ == '__main__': 
     import sys
-    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]
+    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; raid('ui_items_raid', 'items6')
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))

@@ -3,7 +3,7 @@
 -- 映像の場面: clip 動き, sec 長さ, from→to カメラの位置 { 右, 高さ, 前 }（頭の高さを 1 とした倍数）, look 見る骨, go 歩み寄る量, speed, fov, turn 右へ振る角度, name この場面で名を出す
 export type Shot = { [string]: any }
 local Y = {}
-Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo" }
+Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "shishi" }
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -103,6 +103,12 @@ Y.list = {
 			{ clip = "idle", sec = 2.0, from = { 0.9, 0.2, 2.0 }, to = { 0.7, 0.25, 1.7 }, sound = "stomp", vol = 0.5, fov = 44 },
 			{ clip = "walk", sec = 1.9, from = { -1.8, 0.35, 2.4 }, to = { -1.4, 0.4, 2.1 }, go = 0.8, sound = "oni_step", fov = 48 },
 			{ clip = "roar", sec = 4.0, stop = 1.1, go = 0.8, was = 0.8, from = { 0.5, 0.35, 3.4 }, to = { 0.4, 0.4, 3.1 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	shishi = { name = "大獅子", yomi = "おおじし", line = "正月の山に下りる、祭りの獣", text = "厄を噛んで食らうという、山ほどの獅子。\n一年ぶんの厄で腹がふくれると、朝日の前で暴れ出す。", hint = "刃が届くのは、脚と、下がった顔。口に光が集まったら、横へ走るか、懐へ飛びこむ。",
+		shots = {
+			{ clip = "idle", sec = 2.3, from = { 0.55, 0.10, 1.35 }, to = { 0.42, 0.14, 1.15 }, look = "Chest", sound = "suzu", vol = 0.7, fov = 50 },
+			{ clip = "walk", sec = 2.0, from = { -1.1, 0.12, 1.7 }, to = { -0.9, 0.16, 1.5 }, go = 0.35, sound = "oni_step", fov = 54 },
+			{ clip = "roar", sec = 4.6, stop = 1.5, go = 0.35, was = 0.35, from = { 0.35, 0.16, 2.3 }, to = { 0.28, 0.2, 2.1 }, voice = true, fov = 58, turn = 12, name = true },
 		} },
 	jorogumo = { name = "絡新婦", yomi = "じょろうぐも", line = "鶴の袖を、離さない織り手", text = "天井いっぱいの糸を、一人で織った。\n何を待って織り続けるのか、自分でも、もう分からない。", hint = "天井から三つ下りたら、糸の無い一つを斬る。それが、本物だ。",
 		shots = {

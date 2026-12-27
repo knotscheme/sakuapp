@@ -96,14 +96,31 @@ function Rules.center(h: any, p: any, x: number, z: number, yaw: number, M: numb
 	if h.at then local dx, dz = Rules.dir(yaw); return x + dx * h.at * M, z + dz * h.at * M end
 	return x, z
 end
+-- 口からの光線。左から右へ薙ぐ間の、光の向き（ラジアン。左が正）と、地に着く所までの距離(m)
+function Rules.beamAt(h: any, e: number): number
+	local u = math.clamp((e - h.t0) / (h.t1 - h.t0), 0, 1)
+	return math.rad(h.a0 + (h.a1 - h.a0) * u)
+end
+function Rules.beamLen(h: any, p: any, M: number): number
+	local d = p.tx and math.sqrt((p.tx - p.x) ^ 2 + (p.tz - p.z) ^ 2) / M or 20
+	return math.clamp(d, h.near, h.far)
+end
+-- 光が身の丈まで下りてくるのは、着く所の手前だけ。その内側は、下をくぐれる
+function Rules.beamLow(len: number): number return 12.9 + (len - 12.9) * 0.6 end
 -- 広がる攻撃が、いま当たるか（m。dx,dz は攻撃の中心から見た位置）
-function Rules.areaHit(h: any, e: number, dx: number, dz: number, yaw: number): boolean
+function Rules.areaHit(h: any, e: number, dx: number, dz: number, yaw: number, len: number?): boolean
 	local d, t = math.sqrt(dx * dx + dz * dz), e - h.from
 	if t < 0 or e > h.to then return false end
 	if h.kind == "circle" or h.kind == "body" or h.kind == "push" or h.kind == "spot" then return d < h.r end
 	if h.kind == "arc" then
 		local lx, lz = Rules.dir(yaw)
 		return d < 0.6 or d < h.r and (dx * lx + dz * lz) / d > math.cos(math.rad(h.ang))
+	end
+	if h.kind == "beam" then
+		local lx, lz = Rules.dir(yaw + Rules.beamAt(h, e))
+		local along, side = dx * lx + dz * lz, math.abs(dx * lz - dz * lx)
+		local l = len or 20
+		return side < h.r and along > Rules.beamLow(l) and along < l + 2.4
 	end
 	if h.kind == "ring" then
 		local front = 0.8 + t * h.speed

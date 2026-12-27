@@ -4,6 +4,7 @@ local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpServ
 local Shared = RS:WaitForChild("Shared")
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
+local Lion = require(script.Parent:WaitForChild("Lion")) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
 local TOP = { karakasa = "Eye", mokugyo = "Crown" }
@@ -88,6 +89,7 @@ local function strings(m: any, bones: { string }, h: number, w: number, alpha: n
 end
 local function drop(m: any)
 	if m.lines then m.lines.p:Destroy() end
+	if m.def.giant then Lion.drop(m) end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -105,7 +107,7 @@ local function read(m: any, now: number)
 		m.slip = v.Magnitude < 12 and v or Vector3.zero
 	end
 	m.cues = {}
-	m.p:play(p.clip, { fade = (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
+	m.p:play(p.clip, { from = p.from, fade = m.def.giant and (p.clip == "die" and 0.9 or p.from and 0 or 0.2) or (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
 	m.sprayed = false
 	if m.def.size and (p.clip == "roar" or not m.cried and p.clip ~= "idle") then -- 大物は、姿を見せた時と怒った時に、腹に響く声で吠える
 		m.cried = true
@@ -183,8 +185,9 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.top = m.p:at((TOP :: any)[m.kind] or "Head").Position
 		m.chest = m.top:Lerp(m.p:at("Hips").Position, 0.45)
 		m.spot.Position = m.top + Vector3.new(0, 1.6, 0)
+		if m.def.giant and m.alive then Lion.update(m, dt) end
 		local k = m.def.size
-		if k and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
+		if k and not m.def.giant and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
 			m.tread = (m.tread or 0) + math.min(1, Vector3.new(m.cf.X - (m.px or m.cf.X), 0, m.cf.Z - (m.pz or m.cf.Z)).Magnitude / M)
 			if m.tread > 0.85 * k and not w then m.tread = 0; Fx.sound("oni_step", m.cf.Position, 0.5, m.kind == "ushioni" and 1.15 or 0.95); Fx.hit(0.2); Fx.dust(m.cf.Position, 0.7) end
 		end
@@ -198,7 +201,10 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		if m.alive and o:GetAttribute("Dead") then 
 			m.alive = false; m.bar.Enabled = false
 			local low = m.kind == "karakasa" and "Foot" or m.def.low or "Hips"
-			Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, (m.def.boss and 2.4 or m.def.big and 1.6 or 0.9) * (m.def.size or 1), m.def.boss and 4.0 or m.def.big and 3.3 or 2.2)
+			if m.def.giant then -- 深く頭を垂れてから、青い火に包まれる
+				local q = m.p
+				task.delay(m.def.rest, function() if q.model.Parent then Fx.burn(q.model, function() return { q:at("Hips").Position, q:at("Head").Position, q:at("Chest").Position, q:at("FPawL").Position, q:at("FPawR").Position, q:at("Rump").Position } end, 7, 4) end end)
+			else Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, (m.def.boss and 2.4 or m.def.big and 1.6 or 0.9) * (m.def.size or 1), m.def.boss and 4.0 or m.def.big and 3.3 or 2.2) end
 		end
 		local a = m.plan.attack and m.def.attacks[m.plan.attack]
 		if a and a.spray and e > a.spray and e < a.spray + 0.7 and m.alive then -- 口から吐く毒の霧
@@ -216,7 +222,10 @@ end
 function Mobs.touch(a: Vector3, b: Vector3): { any }
 	local o = {}
 	for _, m in Mobs.list do
-		if m.alive and m.top and not m.over and not m.up then
+		if m.alive and m.top and not m.over and m.def.limbs then
+			local at, tag = Lion.touch(m, a, b)
+			if at then table.insert(o, { m, at, tag }) end
+		elseif m.alive and m.top and not m.over and not m.up then
 			local low = m.p:at(m.def.low or "Hips").Position
 			local top, foot = m.top, m.kind == "kamaitachi" and low or low - Vector3.new(0, 0.35 * M, 0)
 			if m.def.size then -- 見上げる大物は、足元から背まで、どの高さでも斬れる
@@ -231,13 +240,14 @@ function Mobs.touch(a: Vector3, b: Vector3): { any }
 end
 -- いま向き合う相手。いちど選んだ相手は、離れるまで替えない
 function Mobs.pick(p: Vector3, cur: any): any
-	local best, bd = nil, (cur and cur.def.boss and 30 or 15) * M
+	local best, bd = nil, (cur and (cur.def.sight or cur.def.boss and 30) or 15) * M
 	for _, m in Mobs.list do
 		if m.alive and m.top and not m.over then
 			local d = Vector3.new(m.cf.X - p.X, 0, m.cf.Z - p.Z).Magnitude * (m == cur and 0.55 or 1)
-			if d < bd then best, bd = m, d end
+			if d < bd or m.def.sight and d < m.def.sight * M and not best then best, bd = m, d end
 		end
 	end
 	return best
 end
+Mobs.lion = Lion
 return Mobs

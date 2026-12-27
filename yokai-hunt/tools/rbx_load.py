@@ -7,6 +7,22 @@ W, H = 1024, 576; y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 def grade(a, sat, vig, con, gain):
     l = (a @ np.array([.3, .59, .11], np.float32))[..., None]; a = l+(a-l)*sat; a = np.clip((a-.30)*con+.30, 0, 1)*gain*(1-vig*np.clip(np.hypot((x-W/2)/(W*.6), (y-H/2)/(H*.62))[..., None]-.35, 0, 1)); n = G(rg.normal(0, 1, (H, W)).astype(np.float32), .7); return np.clip(a+(n/n.std())[..., None]*.014, 0, 1)
 def load(n): a = cv2.resize(cv2.imread(f'{R}/art/raw/{n}.jpg'), (W, H), interpolation=cv2.INTER_AREA)[..., ::-1].astype(np.float32)/255; return np.clip(a+(a-G(a, 1.2))*.35, 0, 1)
+def third():      # 後から足した場面と、三枚目の題字・助言（四章・五章・催しの討伐）。ほかの絵は書き換えない。python tools/rbx_load.py more
+    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith('\tsando')]
+    a = grade(load('raid_sando')**.96, .74, .5, 1.10, .98); cv2.imwrite(f'{O}/load_sando.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA)
+    i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\tsando = "%s",' % ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3))); open(q0, 'w').write('\n'.join(hz))
+    B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0)
+    for w, px, top, gap, size in (('糸の家', 130, 84, 142, 132), ('知らぬが花', 330, 56, 88, 104), ('正月の討伐', 530, 56, 88, 104)):
+        for i, c in enumerate(w): D.text((px, top+i*gap), c, font=B(size), fill=255, anchor='mm')
+    n = sum(cv2.resize(rg.random((40*k, 40*k)).astype(np.float32), (1024, 1024), interpolation=cv2.INTER_CUBIC)/k for k in (1, 2, 4))/1.75; m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); D1 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D1)
+    for k, w in enumerate(('四章', '五章')):
+        for i, c in enumerate(w): D.text((700+k*130, 60+i*62), c, font=M(50), fill=235, anchor='mm')
+    tips = ('糸の無い影が、本物。', '倒れた人形は、もう一度斬れ。', '土が盛り上がったら、その場を離れろ。', '織り目の並びは、三つでひと回り。', '見えない相手は、雪の足跡を追え。', '車輪が燃えたら、道を空けろ。', '茶は、待たせた客から。', '鏡は、嘘を一つだけつく。', '見上げる獣は、前脚と顔を斬れ。', '口に光が集まったら、横へ走れ。', '歯を打ち鳴らしたら、噛みつきが来る。')
+    f = M(36); [D.text((512, 492+i*48), t, font=f, fill=245, anchor='mm') for i, t in enumerate(tips)]; assert max(f.getlength(t) for t in tips) < 760
+    m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
+    Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text3.png')
+import sys
+if sys.argv[1:] == ['more']: third(); sys.exit()
 t = load('key_thumb'); m = np.exp(-(((x-528)/80)**2+((y-256)/144)**2)**1.5)[..., None]*.22; t = t*(1-m)+G(t, 32)*1.08*m
 S = dict(oni=grade(t**.86, .62, .5, 1.12, 1.0), torii=grade(load('forest_key'), .66, .62, 1.14, .84), shrine=grade(load('ui_shrine')**.88, .72, .4, 1.08, 1.05),
     stair=grade(load('key_ch2')**.94, .72, .55, 1.12, .96), marsh=grade(load('key_ch3')**1.12, .60, .55, 1.12, .82), silk=grade(load("key_ch4"), .62, .55, 1.12, .90)); L = []
@@ -46,3 +62,4 @@ TIPS = ('翼が広がったら、横へ走れ。', '宙にいる間は、板木�
 f = M(36); [D.text((512, 492+i*48), s, font=f, fill=245, anchor='mm') for i, s in enumerate(TIPS)]; assert max(f.getlength(s) for s in TIPS) < 760
 m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
 Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text2.png')
+third()

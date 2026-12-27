@@ -71,6 +71,9 @@ class Mob:
                 if s.n == 'shishi' and o.k[0] == 'M':      # 鬣は面の前へ回り込まない
                     f_ = Dp.T @ e; y0 = o.r[1]/o.l-(.16 if o.k[-1] == '1' else .30)
                     if f_[1] < y0: h_ = np.hypot(f_[0], f_[2])+1e-9; k_ = np.sqrt(max(1e-6, 1-min(.98, max(-.98, y0))**2))/h_; e = Dp @ nz(A([f_[0]*k_, y0, f_[2]*k_])); o.x = P+e*o.l
+                if s.n == 'shishi' and o.k[0] in 'KB':      # 前垂れも鈴も、地面に刺さらずに、地に寝る
+                    g_ = 62 if o.k in ('BC', 'BL', 'BR') else 40; z_ = np.clip((g_-P[2])/o.l, -.98, .55)
+                    if e[2] < z_: h_ = np.hypot(e[0], e[1])+1e-9; k_ = np.sqrt(1-z_*z_)/h_; e = nz(A([e[0]*k_, e[1]*k_, z_])); o.x = P+e*o.l
                 if s.n == 'kamaitachi' and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
                 return np.stack([swing(d0, e, c) for c in Dp.T], 1)
         so = {k: Soft(k) for k in s.SOFT}; lift = np.zeros(n); gr = A([q.get('ground', np.zeros(1))[0] for q in Q])

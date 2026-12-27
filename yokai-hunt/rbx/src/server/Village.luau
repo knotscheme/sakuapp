@@ -2,7 +2,7 @@
 -- 灯ノ里：みんなが集まる場所。戦いは無く、門から狩りへ送り出す
 local Players, RS, Run, Http = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("HttpService")
 local Shared = RS.Shared
-local C, V, Stage = require(Shared.Config), require(Shared.Village), require(Shared.Stage)
+local C, V, Stage, Raid = require(Shared.Config), require(Shared.Village) :: any, require(Shared.Stage), require(Shared.Raid)
 local M = C.M
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
@@ -15,6 +15,8 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		local c = p.Character
 		return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
+	local RAID = Stage.key(Stage.raid) -- 催しの討伐も、章と同じ門出の仕組みを通る
+	local function known(ch: any): boolean return ch == RAID or table.find(Stage.ids, ch) ~= nil end
 	local function join(p: Player)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
@@ -23,16 +25,20 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		if from.home then Back.clear({ p.UserId }) -- 自分で帰ってきた
 		else task.spawn(function() -- 落ちて、入り直した。続きがあれば、知らせる
 			local rec = Back.of(p.UserId)
-			if rec and folk[p] and table.find(Stage.ids, rec.ch) then p:SetAttribute("Back", Stage.of(rec.ch)) end
+			if rec and folk[p] and known(rec.ch) then p:SetAttribute("Back", Stage.of(rec.ch)) end
 		end) end
-		if typeof(w) == "string" and table.find(Stage.ids, w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
+		if typeof(w) == "string" and known(w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
 		Body(p, spot(), false)
 	end
-	local function toGate(p: Player): number
+	local function toGate(p: Player, ch: string?): number -- 門までの遠さ。討伐へは、祭り場の大鳥居からも発てる
 		local r = rootOf(p)
-		return r and (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.gate[1], V.gate[2], 0)).Magnitude / M or 1e9
+		if not r then return 1e9 end
+		local q = Vector3.new(r.Position.X, 0, r.Position.Z)
+		local d = (q - World.at(V.gate[1], V.gate[2], 0)).Magnitude / M
+		return ch == RAID and math.min(d, (q - World.at(V.raid.gate[1], V.raid.gate[2], 0)).Magnitude / M) or d
 	end
+	local function top(ch: string): number return ch == RAID and Raid.party or C.village.party end -- 一緒に行ける人数
 
 	-- 門：一人で行くか、部屋を作って四人まで集まる。先頭が親。みんなの準備がそろうと、親が出発できる
 	type Room = { id: number, ch: string, lv: number, list: { Player }, ok: { [Player]: boolean }, out: { [number]: boolean } }
@@ -56,7 +62,10 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		if #q.list == 0 then close(q) end
 		show()
 	end
-	local function open(p: Player, ch: string): boolean return Stage.open(Stage.of(ch), p:GetAttribute("Cleared"), p:GetAttribute("Admin")) end
+	local function open(p: Player, ch: string): boolean
+		if ch == RAID then return Raid.open(workspace:GetServerTimeNow()) and (p:GetAttribute("Admin") == true or Raid.may(p:GetAttribute("Cleared"))) end
+		return Stage.open(Stage.of(ch), p:GetAttribute("Cleared"), p:GetAttribute("Admin"))
+	end
 	local function leave(list: { Player }, ch: string, lv: number)
 		for _, p in list do p:SetAttribute("Going", true) end
 		task.delay(1.6, function() Travel.hunt(list, ch, lv) end) -- 見送りの声と、幕が下りる間
@@ -114,21 +123,22 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 				return
 			end
 			if what == "solo" or what == "make" then
-				local ch = typeof(id) == "string" and table.find(Stage.ids, id) and id or Stage.ids[1]
+				local ch = typeof(id) == "string" and known(id) and id or Stage.ids[1]
 				local lv = typeof(deep) == "number" and C.level[deep] and deep or 1
-				if toGate(p) > C.village.near or not open(p, ch) then return end
+				if toGate(p, ch) > C.village.near or not open(p, ch) then return end
 				drop(p)
 				if what == "solo" then leave({ p }, ch, lv) return end
 				serial += 1
 				table.insert(rooms, { id = serial, ch = ch, lv = lv, list = { p }, ok = {}, out = {} })
 				show()
 			elseif what == "join" then
-				if mine or toGate(p) > C.village.near then return end
+				if mine then return end
 				for _, q in rooms do
 					if q.id ~= id then continue end
+					if toGate(p, q.ch) > C.village.near then return end
 					if q.out[p.UserId] then tell(p, "この部屋には、もう入れない") return end
-					if #q.list >= C.village.party then tell(p, "部屋は、もういっぱいだ") return end
-					if not open(p, q.ch) then tell(p, "その章へは、前の章を終えてから") return end
+					if #q.list >= top(q.ch) then tell(p, "部屋は、もういっぱいだ") return end
+					if not open(p, q.ch) then tell(p, q.ch == RAID and "討伐へは、第一章を終えてから" or "その章へは、前の章を終えてから") return end
 					table.insert(q.list, p)
 					show()
 					return

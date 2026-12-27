@@ -52,6 +52,7 @@ Set.air = {
 	{ 0.54, Color3.fromRGB(132, 148, 144), Color3.fromRGB(66, 82, 82), 17.6, 0.85, Color3.fromRGB(38, 48, 48), Color3.fromRGB(64, 80, 80) }, -- 水から立つ、青く淀んだ靄
 	{ 0.47, Color3.fromRGB(168, 172, 170), Color3.fromRGB(96, 100, 104), 17.35, 1.2, Color3.fromRGB(56, 60, 64), Color3.fromRGB(84, 92, 98) }, -- 谷を渡る、糸のように白い霧
 } :: { any }
+Set.air[20] = { 0.30, Color3.fromRGB(92, 108, 140), Color3.fromRGB(34, 42, 66), 4.6, 1.5, Color3.fromRGB(52, 60, 82), Color3.fromRGB(88, 102, 138) } -- 夜明け前の、澄んだ雪の山。明けていく所は、各自の画面が動かす
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = q[1], 0, q[2], q[3], 0, 3.2

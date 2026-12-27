@@ -13,13 +13,16 @@ F.items = {
 	kawa = { name = "蝦蟇の皮", from = "大蝦蟇", icon = 36 }, shiro = { name = "蝦蟇の白玉", from = "大蝦蟇", icon = 37 }, ami = { name = "沈んだ網", from = "大蝦蟇", icon = 38 }, kagi = { name = "牛鬼の鉤爪", from = "牛鬼", icon = 39 }, ore = { name = "欠けた角", from = "牛鬼", icon = 40 },
 	kire = { name = "針の刺さった晒", from = "一反木綿", icon = 46 }, ito = { name = "木綿糸の束", from = "一反木綿", icon = 47 }, te = { name = "人形の木の手", from = "糸繰り人形", icon = 48 }, men = { name = "割れた人形の面", from = "糸繰り人形", icon = 49 }, kuri = { name = "繰り糸", from = "糸繰り人形", icon = 50 },
 	goke = { name = "土蜘蛛の剛毛", from = "土蜘蛛", icon = 51 }, kiba = { name = "土蜘蛛の牙", from = "土蜘蛛", icon = 52 }, tsuchi = { name = "根の絡む土", from = "土蜘蛛", icon = 53 }, kinuito = { name = "絹の白糸", from = "絡新婦", icon = 54 }, ashi = { name = "絡新婦の脚", from = "絡新婦", icon = 55 },
+	-- 催しの討伐だけの品（items6）
+	kinba = { name = "獅子の金歯", from = "大獅子", icon = 76 }, karakusa = { name = "唐草の布", from = "大獅子", icon = 77 }, hatsuhi = { name = "初日の欠片", from = "大獅子", icon = 78 },
 } :: { [string]: { name: string, from: string, icon: number } }
 F.itemOrder = { "kami", "tsume", "hone", "abura", "ke", "kama", "byo", "nuno", "tsuno", "tama",
-	"ware", "fusa", "kuroba", "kuchi", "sarashi", "kana", "obi", "kane", "hane", "hashi", "ago", "kora", "sara", "doro", "wara", "kawa", "shiro", "ami", "kagi", "ore", "kire", "ito", "te", "men", "kuri", "goke", "kiba", "tsuchi", "kinuito", "ashi" }
+	"ware", "fusa", "kuroba", "kuchi", "sarashi", "kana", "obi", "kane", "hane", "hashi", "ago", "kora", "sara", "doro", "wara", "kawa", "shiro", "ami", "kagi", "ore", "kire", "ito", "te", "men", "kuri", "goke", "kiba", "tsuchi", "kinuito", "ashi", "kinba", "karakusa", "hatsuhi" }
 F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 2, abura = 1, tama = 1 }, kamaitachi = { ke = 2, kama = 1, tama = 2 }, oni = { byo = 3, nuno = 2, tsuno = 1, tama = 5 },
 	mokugyo = { ware = 1, fusa = 1 }, karasu = { kuroba = 2, kuchi = 1, tama = 1 }, datara = { kana = 2, obi = 1, sarashi = 2, tama = 3 }, tengu = { hane = 3, hashi = 1, kane = 2, tama = 6 },
 	kappa = { sara = 1, kora = 1, ago = 1, tama = 1 }, dorotabo = { doro = 1, wara = 1 }, gama = { kawa = 2, shiro = 1, ami = 2, tama = 3 }, ushioni = { kagi = 3, ore = 1, tama = 7 },
-	momen = { kire = 1, ito = 1 }, ningyo = { te = 1, men = 1, kuri = 1, tama = 1 }, tsuchigumo = { goke = 2, kiba = 1, tsuchi = 2, tama = 3 }, jorogumo = { kinuito = 3, ashi = 1, tama = 8 } } :: { [string]: { [string]: number } }
+	momen = { kire = 1, ito = 1 }, ningyo = { te = 1, men = 1, kuri = 1, tama = 1 }, tsuchigumo = { goke = 2, kiba = 1, tsuchi = 2, tama = 3 }, jorogumo = { kinuito = 3, ashi = 1, tama = 8 },
+	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
 F.swords = {
 	mumei = { name = "無銘", from = "六郎太", atk = 100, post = 100, gain = 100, speed = 100, len = 0.72, main = "kami", line = "名も無い、まっすぐな刀。", trait = "癖が無く、扱いやすい", cost = {} },
@@ -64,7 +67,7 @@ F.charmOrder = { "migawari", "kakewan", "aburabukuro", "kebusa", "byowa", "kodai
 -- 絵の置き場：{ 画像の名, 左, 上 }
 function F.pic(id: string): (string, number, number)
 	local i = (F.items[id] or F.charms[id]).icon - 1
-	return ({ "items", "items2", "items3", "items4" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
+	return ({ "items", "items2", "items3", "items4", "items5", "items6" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
 end
 -- 次に鍛えるのに要る素材
 function F.up(id: string, lv: number): { [string]: number }

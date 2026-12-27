@@ -3,7 +3,7 @@ import os, sys, re
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); who = sys.argv[1]; TRY = sys.argv[2:]      # 試しに描く時：動き 秒 向き 出す先
 POSE = dict(katashiro=('attack', .62, -38), gaki=('leap', .30, -46), karakasa=('idle', .5, -30), kamaitachi=('idle', .5, -52), oni=('walk', .3, -18), hero=('guard', .5, -34),
     datara=('smash', .62, -40), mokugyo=('call', .9, 34), karasu=('run', .2, -30), tengu=('idle', .5, -32), kappa=('palm', .35, -44), gama=('idle', .5, -38), dorotabo=('slam', .55, -34), ushioni=('roar', 1.3, -38),
-    momen=('whip', .60, -34), ningyo=('spin', .55, -36), tsuchigumo=('roar', 1.1, -40), jorogumo=('roar', 1.3, -30)); clip, t, az = POSE[who]; S = 1500
+    momen=('whip', .60, -34), ningyo=('spin', .55, -36), tsuchigumo=('roar', 1.1, -40), jorogumo=('roar', 1.3, -30), shishi=('idle', 1.0, -40)); clip, t, az = POSE[who]; S = 1500
 if TRY: clip, t, az = TRY[0], float(TRY[1]), float(TRY[2])
 src = open(f'{D}/preview_{"anim" if who in ("oni", "hero") else "mob"}.py', encoding='utf-8').read().split("if __name__ == '__main__':")[0]
 n = src.count('return np.clip(im, 0, 255).astype(np.uint8)'); assert n == 1; src = src.replace('return np.clip(im, 0, 255).astype(np.uint8)', 'return np.dstack([np.clip(im, 0, 255), m*255.])')

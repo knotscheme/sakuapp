@@ -70,7 +70,7 @@ function Result.open(r: any, haul: { [string]: number })
 
 	-- 右側：戦いの跡
 	local X = 336
-	local head = text({ size = 14, align = 0, pos = at(X, 2), color = DIM, alpha = 0 }, box):set(Yokai.list[Stage.boss[Stage.n]].name .. "、祓い了。その名は、" .. Stage.soul[Stage.n] .. (lv > 1 and "　難しさ　" .. C.level[lv].name or ""))
+	local head = text({ size = 14, align = 0, pos = at(X, 2), color = DIM, alpha = 0 }, box):set(Yokai.list[Stage.boss[Stage.n]].name .. (Stage.soul[Stage.n] ~= "" and "、祓い了。その名は、" .. Stage.soul[Stage.n] or "、祓い了。初日が、昇る") .. (lv > 1 and "　難しさ　" .. C.level[lv].name or ""))
 	pic("thin", { Position = at(X, 24), Size = at(352, 4), ImageColor3 = GOLD, ImageTransparency = 0.5, ZIndex = 4 }, box)
 	local lines = {}
 	for i, d in { { "戦いの刻", r.sec, function(v: number): string return (v >= 60 and v // 60 .. "分" or "") .. v % 60 .. "秒" end }, { "見切り", mine.parry, function(v: number): string return v .. "回" end }, { "受けた傷", mine.hurt, function(v: number): string return v .. "回" end } } :: { any } do

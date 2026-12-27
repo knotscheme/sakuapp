@@ -151,6 +151,20 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 催しの討伐：参道を上り、頂へ踏み入ると始まる
+	if n == Stage.raid then
+		Chapter.keys = { "Clues" }
+		Chapter.safe = {}
+		function Chapter.look() end
+		function Chapter.tick(spots: { { number } }): boolean
+			if Chapter.step == "start" then
+				for _, q in spots do if q[2] > pt.enter[2] - 1 then fight("shishi", pt.boss[1], pt.boss[2]) break end end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 四章
 	if n == 4 then
 		Chapter.keys = { "Clues", "Lamp", "Crane" }

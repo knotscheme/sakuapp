@@ -243,6 +243,29 @@ do
 		for _, a in (kind == "oni" and C.attacks or d.attacks) :: any do grow(k, a) end
 	end
 end
+-- 催しの討伐：大獅子。高さ二十四メートル。数字は、本当の大きさでのメートル（上の倍率は掛けない）
+-- limbs: 刃が届く所 { 骨, 骨, 太さ, 下げる, 前へ, 所 }、turn: 向き直る速さ（ラジアン/秒）、view: 画面を引く時の大きさ、sight: 追ってくる距離、out: 縁の外へも出てくる余地
+-- room: 前へ走る長さ（場の外へは走り出さない）、back: 後ろにいる相手へも使う、far: 遠くの一人を狙う
+-- fell: 脚を斬ると崩れが溜まり、満ちると倒れる。傷が入るのは、倒れている間の顔だけ。need: 崩すのに要る傷の量, at: 倒れた顔までの距離, r: 顔の広さ, from・to: 顔が地にある間（秒）, rest: 起きてから次に崩せるまで
+C.size.shishi = 12
+;(C.mobs :: any).shishi = { name = "大獅子", hp = 7200, size = 12, view = 5, body = 6.2, reach = 17, sight = 90, out = 18, turn = 1.3, giant = true, move = "walk", v = 6.4, near = 12, gain = 90, flinch = 1e9, big = true, boss = true, rest = 2.4, area = { 0, 0, 29 },
+	fell = { need = 950, at = 12, r = 6.5, from = 0.9, to = 7.7, rest = 5, parry = 14, ougi = 60 },
+	limbs = {
+		{ "FLowerL", "FPawL", 1.7, 1.8, 0, "leg" }, { "FLowerR", "FPawR", 1.7, 1.8, 0, "leg" }, { "HMetaL", "HPawL", 1.7, 1.8, 0, "leg" }, { "HMetaR", "HPawR", 1.7, 1.8, 0, "leg" },
+		{ "Head", "Jaw", 3.4, 1.8, 3.0, "face" },
+	},
+	react = { parry = { "hit", 1.05, 1 }, kneel = { "kneel", 8.9, 0.72 } },
+	attacks = {
+		{ clip = "bite", speed = 1, lock = 0.62, stop = 2.15, range = { 7, 19 }, w = 4, clack = { 1.0, 1.28 }, hits = { { kind = "circle", at = 12.8, from = 0.95, to = 1.08, r = 4.6, dmg = 17, parry = true }, { kind = "circle", at = 12.8, from = 1.23, to = 1.36, r = 4.6, dmg = 13, parry = true } } },
+		{ clip = "claw", speed = 1, lock = 0.60, stop = 2.2, range = { 0, 14 }, w = 4, hits = { { kind = "circle", at = 8.4, from = 0.94, to = 1.12, r = 5.4, dmg = 16, parry = true } } },
+		{ clip = "stomp", speed = 1, lock = 0.80, stop = 2.7, range = { 0, 20 }, w = 3, cry = 0.4, hits = { { kind = "circle", at = 8, from = 1.38, to = 1.50, r = 5.4, dmg = 20 }, { kind = "ring", at = 8, from = 1.44, to = 2.74, r = 22, speed = 16, dmg = 11, slam = 3.6 } } },
+		{ clip = "whirl", speed = 1, lock = 0.70, stop = 4.2, range = { 6, 20 }, w = 3, mane = true, hits = { { kind = "arc", from = 1.28, to = 1.42, r = 18, ang = 56, dmg = 9, parry = true }, { kind = "arc", from = 1.88, to = 2.02, r = 18, ang = 56, dmg = 9, parry = true }, { kind = "arc", from = 2.48, to = 2.62, r = 18, ang = 56, dmg = 9, parry = true }, { kind = "arc", from = 3.16, to = 3.34, r = 19, ang = 50, dmg = 15, parry = true } } },
+		{ clip = "ram", speed = 1, lock = 1.05, stop = 3.2, range = { 18, 44 }, w = 3, room = 32, hits = { { kind = "body", from = 1.28, to = 2.40, r = 6.6, at = 6, dmg = 22 } } },
+		{ clip = "spin", speed = 1, lock = 0.10, stop = 2.4, range = { 0, 12 }, w = 2, back = true, hits = { { kind = "body", from = 0.86, to = 1.46, r = 12.4, dmg = 15 } } },
+		{ clip = "leap", speed = 1, lock = 0.95, stop = 3.2, range = { 18, 40 }, w = 3, room = 24, high = { 1.05, 1.92 }, hits = { { kind = "body", from = 1.93, to = 2.10, r = 9, dmg = 24 }, { kind = "ring", from = 2.0, to = 3.3, r = 24, speed = 17, dmg = 11, slam = 4.4 } } },
+		{ clip = "breath", speed = 1, lock = 1.2, stop = 5.4, range = { 18, 70 }, w = 0, far = true, breath = { 0.15, 2.30, 4.35 }, hits = { { kind = "beam", from = 2.36, to = 4.30, a0 = 30, a1 = -30, t0 = 2.45, t1 = 4.20, r = 2.2, near = 21, far = 46, dmg = 26 } } },
+	} }
+C.foe.shishi = { every = 17, first = 9 } -- 溜め光線の間（秒）
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
 C.village = { party = 4, near = 13 }
 -- 難しさ。hp・dmg: 敵の体力と傷の倍率、pace: 次に攻めてくるまでの間、speed: 振りの速さ、

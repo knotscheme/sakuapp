@@ -137,7 +137,7 @@ save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 64
 for k in range(1, 4):
     r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
     save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)
-if len(sys.argv) > 1: sys.exit()
+if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki'}: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
@@ -159,3 +159,30 @@ y = mix(T+3, *ev); y = y+.35*np.interp(np.arange(len(y)), np.arange(len(y)), roo
 if not sys.argv[1:] or 'ito' in sys.argv[1:]:
     for k_, f_ in ((1, 523.), (2, 392.)):
         s = 1.1; x = ks(f_, s, .994, 1500)+.45*ks(f_*2.003, s, .990, 2200)+.25*ks(f_*1.498, s, .991, 1600); q = t_(s); x = x*np.exp(-q*4.2)+.35*bp(noise(s), 2500, 7000)*np.exp(-q*160); save(f'ito{k_}', room(x, .7, .14, 3800), .8)
+# 大獅子：木の面の奥から出る、太い獣の声。胴に太鼓が鳴り、終わりに歯が打ち合う
+G_ = {'roar_shishi', 'hagami', 'tame', 'kousen', 'sho'}
+if not sys.argv[1:] or G_ & set(sys.argv[1:]):
+    clack = lambda f, v=1.: v*(ring((f, f*1.62, f*2.41, f*3.7), .32, 26, [1, .6, .4, .2])+.8*bp(noise(.32), 700, 3600)*np.exp(-t_(.32)*95)+.55*thump(170, 78, .32, 17))
+    s = 3.6; t = t_(s); f = pt(t, (0, 40), (.3, 54), (.75, 92), (1.5, 100), (2.2, 78), (3.0, 52), (3.6, 36)); e = pt(t, (0, 0), (.16, .5), (.65, 1), (1.9, .96), (2.8, .35), (3.6, 0))
+    v, q = voice(f, ((165, 1.7), (390, 2.3), (820, 2.1), (1650, 1.5), (3000, .8)), .5, 1., .06, 41); v2, _ = voice(f*.752, ((120, 1.6), (300, 1.5), (640, 1.3)), .6, 1., .08, 42)
+    box = sum(np.exp(-t_(.03)*k)*np.sin(2*np.pi*h*t_(.03)) for h, k in ((210, 90), (520, 120), (930, 150)))      # 木の面の中で響く
+    x = np.tanh(2.4*nm(v*e))+.55*nm(np.tanh(2*nm(v2*e)))+.7*nm(lp(q, 95)*e)+.3*nm(bp(noise(s), 500, 2200)*e**2); x = x+.5*nm(fftconvolve(x, box)[:len(x)])
+    save('roar_shishi', room(mix(5., (0, x), (.02, taiko(1.1, 46)), (.62, taiko(1.3, 42)), (2.95, 1.0*clack(620)), (3.16, 1.25*clack(560))), 3.6, .5, 2200), .93)
+    save('hagami', room(mix(1.2, (0, 1.2*clack(640)), (.012, .7*clack(930)), (0, .9*thump(120, 44, .6, 9))), 1.5, .3, 3200), .9)
+    # 光を溜める：低い唸りがせり上がり、鈴のような粒が集まって、ふっと静まる
+    s = 2.3; t = t_(s); u = t/s; f = 48*2**(2.1*u**1.5); e = u**1.6*np.clip((s-t)/.07, 0, 1); y = sum(a*np.sin(2*np.pi*np.cumsum(f*k*(1+.004*np.sin(2*np.pi*(5+k)*t)))/SR) for k, a in ((1, 1), (2, .6), (3.01, .4), (5.02, .22), (8.03, .12)))
+    x = y*e+.5*nm(bp(noise(s), 180, 900)*e)+.35*nm(hp(noise(s), 3800)*e**2.2)
+    for i in range(34): a = s*(1-(1-i/34)**1.7)*.96; b = 1500*2**(1.3*a/s)*(1+.13*(i % 5)); x += mix(s, (a, .22*(.3+a/s)*np.sin(2*np.pi*b*t_(.22))*np.exp(-t_(.22)*20)))
+    save('tame', room(x, 1.4, .28, 4200), .85)
+    # 光線：裂ける一打ちのあと、太い火の束が唸り続けて、山に尾を引く
+    s = 2.5; t = t_(s); e = np.clip(t/.02, 0, 1)*pt(t, (0, 1), (1.9, .92), (2.15, .5), (2.5, 0)); y = sum(np.tanh(3*np.sin(2*np.pi*np.cumsum(h*(1+.02*np.sin(2*np.pi*w*t)))/SR)) for h, w in ((58, 7.), (87.3, 11.), (116.5, 5.)))
+    x = .55*nm(y*e)+.9*nm(bp(noise(s), 120, 1300)*e*(.8+.2*np.sin(2*np.pi*23*t)))+.38*nm(bp(noise(s), 2200, 7600)*e)+.6*nm(lp(noise(s), 90)*e)
+    save('kousen', room(mix(2.9, (0, x), (0, 1.3*thump(150, 34, 1.2, 4.2)), (0, .8*hp(noise(.12), 1500)*np.exp(-t_(.12)*34))), 3.2, .5, 2400), .93)
+    # 初日の出：笙の和音が、息をするようにふくらむ
+    s = 9.; t = t_(s); x = np.zeros(len(t))
+    for i, h in enumerate((440., 493.9, 587.3, 659.3, 739.99, 880., 987.8)): a = np.clip((t-.35*i)/2.2, 0, 1)*np.clip((s-t)/3.2, 0, 1); x += a*(.9-.07*i)*sum(np.sin(2*np.pi*h*k*t*(1+.0006*np.sin(2*np.pi*(.7+.1*i)*t))+i*k)/k**1.25 for k in range(1, 7))
+    save('sho', room(x*(.85+.15*np.sin(2*np.pi*.32*t)), 3.6, .5, 3600), .6)
+# 雪を踏む音：細かく軋んで、沈む
+if not sys.argv[1:] or 'yuki' in sys.argv[1:]:
+    sys.argv += [f'yuki{i}' for i in (1, 2, 3)] if sys.argv[1:] else []
+    for i in (1, 2, 3): s = .34; t = t_(s); g = np.clip(t/.03, 0, 1)*np.exp(-t*(9+i)); save(f'yuki{i}', .8*crunch(s, 260, 900, 5200, .07+.012*i)*g*3+.35*bp(noise(s), 380+60*i, 1500)*g*(.6+.4*np.sin(2*np.pi*(61+9*i)*t))+.3*lp(noise(s), 200)*np.exp(-t*30), .7)

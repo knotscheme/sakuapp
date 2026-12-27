@@ -559,7 +559,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not m or not r then return end
 	local s = C.slash[name]
 	local g = Forge.of(p)
-	local n, blocked, dead = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name, id, pos), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil, (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s and s.posture or name == "ougi" and 0 or 4) * g.post * 0.55)
+	local n, blocked, dead, where_ = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name, id, pos), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil, (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s and s.posture or name == "ougi" and 0 or 4) * g.post * 0.55, m.def.fell and (s and Mobs.face(m, pos) or not s and Mobs.face(m, r.Position, 5)) or false, name == "ougi")
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
@@ -567,9 +567,16 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
-	Fx:FireAllClients("cut", p, name, blocked and "guard" or "mob", pos, n)
+	Fx:FireAllClients("cut", p, name, blocked and "guard" or where_ or "mob", pos, n)
 end
 
+-- 技の当たる所。見上げる体なら、中心ではなく、自分に近い側
+local function close(m: any, r: BasePart): Vector3
+	local x, z = Mobs.where(m)
+	local v = Vector3.new(x - r.Position.X, 0, z - r.Position.Z)
+	if m.def.reach and v.Magnitude > 3 * M then local q = r.Position + v.Unit * 3 * M; x, z = q.X, q.Z end
+	return Vector3.new(x, Stage.y(z) + 1.0 * M, z)
+end
 -- 刀の技：辻風は三太刀目のあとに風の刃、約束は溜め切った時に地割れ。前の扇の中の敵へ、まとめて当てる
 local function sweep(p: Player, name: string, dmg: number, far: number, wide: number)
 	local h, r = hunters[p], rootOf(p)
@@ -581,7 +588,7 @@ local function sweep(p: Player, name: string, dmg: number, far: number, wide: nu
 	end
 	local ph = State:GetAttribute("Phase")
 	if ph == "path" then
-		for _, m in Mobs.around(r.Position, far) do local x, z = Mobs.where(m); if inside(x, z, m.def.big and math.max(1, m.def.body) or 0) then strike(p, name, m.uid, dmg, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end
+		for _, m in Mobs.around(r.Position, far) do local x, z = Mobs.where(m); if inside(x, z, m.def.big and math.max(1, m.def.reach or m.def.body) or 0) then strike(p, name, m.uid, dmg, close(m, r)) end end
 	elseif ph == "fight" then
 		local x, z = where()
 		if inside(x, z, 1) then bossDamage(p, name, "body", Vector3.new(x, 1.6 * M, z), dmg) end
@@ -641,7 +648,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		end
 		local far = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude
 		do
-			if h.jinki < C.musou.need or now < h.musou or far > (C.ougi.reach + 1.5) * M then return end
+			if h.jinki < C.musou.need or now < h.musou or far > (C.ougi.reach + 1.5 + (foe and foe.def.reach or 0)) * M then return end
 			local O = C.ougi.of[Forge.of(p).blade]
 			h.jinki, h.musou, h.safe = 0, now + O.free + way(p).sec + Forge.of(p).musou, now + O.free + 0.3
 			show(p, h)
@@ -727,7 +734,7 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 		local m = number(mob) and Mobs.live[mob]
 		if not m then return end
 		local mx, mz = Mobs.where(m)
-		if Vector3.new(r.Position.X - mx, 0, r.Position.Z - mz).Magnitude > (5 + m.def.body) * M or (pos - r.Position).Magnitude > (5 + m.def.body) * M then return end
+		if Vector3.new(r.Position.X - mx, 0, r.Position.Z - mz).Magnitude > (5 + (m.def.reach or m.def.body)) * M or (pos - r.Position).Magnitude > (5 + m.def.body) * M then return end
 		h.used[key] = true
 		strike(p, name, mob, name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or C.slash[name].dmg, pos)
 		return
@@ -841,7 +848,7 @@ function setPhase(ph: string)
 				local x, z = where()
 				Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 			end
-			for p, h in hunters do if h.ready then for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.ids[Stage.n] .. (i > 1 and "_" .. i or "")) end end end
+			for p, h in hunters do if h.ready then for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.key(Stage.n) .. (i > 1 and "_" .. i or "")) end end end
 			local ids = {}
 			for id in roster do table.insert(ids, id) end
 			Back.clear(ids); Back.keep(nil, true); roster, gone = {}, {} -- 終わった狩りへは、戻らない
@@ -877,7 +884,7 @@ function setPhase(ph: string)
 					if open == 0 or over or clock() - (since :: number) > 5 then
 						since = nil
 						task.spawn(function()
-							if Travel.home(back, Stage.ids[Stage.n]) then return end
+							if Travel.home(back, Stage.key(Stage.n)) then return end
 							for _, p in back do leaving[p] = nil end -- 出発できなかった。選び直せるように
 							State:SetAttribute("LeaveAt", clock() + 60)
 						end)
