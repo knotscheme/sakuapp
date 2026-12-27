@@ -12,7 +12,7 @@ local Note = { pick = nil :: ((number) -> ())? }
 local INK, SOFT, RED, FAINT = Color3.fromRGB(24, 18, 14), Color3.fromRGB(84, 64, 48), Color3.fromRGB(150, 30, 20), Color3.fromRGB(150, 128, 104)
 local W, H = 744, 418 -- 絵の大きさ。左の頁は x 110〜350、右の頁は 392〜630
 local function at(x: number, y: number): UDim2 return UDim2.fromOffset(px(x), px(y)) end
-local function text(o: any, parent: Instance): any o.size = px(o.size); if o.wide then o.wide = px(o.wide) end; o.color = o.color or INK; o.z = o.z or 5; o.ink = true; return Type.new(parent, o) end
+local function text(o: any, parent: Instance): any o.size = px(o.size); if o.wide then o.wide = px(o.wide) end; if o.fit then o.fit = px(o.fit) end; o.color = o.color or INK; o.z = o.z or 5; o.ink = true; return Type.new(parent, o) end
 local gui = make("ScreenGui", { Name = "Note", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 4, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(10, 8, 7), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
 local box = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, Image = "rbxassetid://" .. ((Assets.img :: any).bg_note or 0), ZIndex = 2 }, root)
@@ -41,7 +41,7 @@ for i, q in Room.note do
 	button(390, y, 242, 66, box, function() choose(i) end)
 	local mark = make("Frame", { Position = at(390, y + 6), Size = at(3, 54), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 5, Visible = false }, box)
 	text({ size = 13, align = 0, pos = at(400, y + 2), color = SOFT }, box):set(q.ask)
-	local a = text({ size = 19, align = 0, pos = at(400, y + 31) }, box)
+	local a = text({ fit = 224, size = 19, align = 0, pos = at(400, y + 31) }, box)
 	make("Frame", { Position = at(400, y + 58), Size = at(224, 1), BackgroundColor3 = SOFT, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 4 }, box)
 	rows[i] = { mark = mark, a = a }
 end
@@ -50,14 +50,14 @@ local call = button(540, 312, 96, 40, box, function() (Note :: any).send() end)
 local callI = pic("band", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.2, 1.05), ImageColor3 = RED, ZIndex = 4 }, call)
 local callT = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = Color3.fromRGB(240, 230, 210), z = 6 }, call):set("名を呼ぶ")
 -- 左の頁
-local head = text({ size = 16, align = 0, pos = at(114, 46) }, box)
+local head = text({ size = 16, align = 0, fit = 234, pos = at(116, 69) }, box) -- 左上の角は、Roblox のボタンの分だけ空ける
 local left: { any } = {}
 for i = 1, 6 do
-	local y = 74 + (i - 1) * 43
-	local b = button(108, y, 238, 42, box, function() if open then (Note.pick :: any)(i) end end)
-	left[i] = { b = b, a = text({ size = 12, align = 0, pos = at(6, 0), color = RED }, b), t = text({ size = 14, align = 0, pos = at(6, 22) }, b), big = text({ size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(12), 0.5, 0) }, b) }
+	local y = 92 + (i - 1) * 47
+	local b = button(108, y, 246, 45, box, function() if open then (Note.pick :: any)(i) end end)
+	left[i] = { b = b, a = text({ size = 11, align = 0, fit = 234, pos = at(8, 3), color = RED }, b), t = text({ size = 14, align = 0, fit = 234, pos = at(8, 24) }, b), big = text({ fit = 228, size = 17, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(12), 0.5, 0) }, b) }
 end
-local back = button(108, 336, 130, 26, box, function() if open then choose(open) end end)
+local back = button(108, 346, 130, 26, box, function() if open then choose(open) end end)
 text({ size = 12, align = 0, pos = at(6, 6), color = SOFT }, back):set("手がかりを読み返す")
 -- 閉じる
 local shut = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(10)), Size = at(104, 34), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6 }, root)

@@ -35,6 +35,11 @@ end
 function T.draw(self: any)
 	local o, s = self.o, self.text
 	local z = o.size
+	if o.fit then -- 枠の幅に入りきらない時は、字を少し小さくする
+		local long = 0
+		for _, part in string.split(s, "\n") do long = math.max(long, (utf8.len(part) or 1) * z * (o.space or 1.04)) end
+		if long > o.fit then z *= math.max(0.62, o.fit / long) end
+	end
 	if Type.bad then
 		local l = self.plain
 		if not l then

@@ -1169,6 +1169,9 @@ local function camera(r: BasePart, dt: number)
 	sh *= CFrame.Angles(math.rad(st.lean.X), math.rad(st.lean.Y), math.rad(st.lean.Z))
 	cam.CameraType = Enum.CameraType.Scriptable
 	cam.CFrame = CFrame.lookAt(camPos :: Vector3, camLook :: Vector3) * sh
+	Zoom.see(dt, workspace:FindFirstChild("Map"), camPos :: Vector3, r.Position + Vector3.new(0, 1, 0), aim and chest or nil)
+	local tall = aim and (foe == nil or foe.def.boss or foe.def.mid or foe.def.big)
+	Zoom.lamp(dt, camPos :: Vector3, tall and chest + Vector3.new(0, 1.2 * (foe and foe.def.size or C.size.oni), 0) or nil, foe and foe.def.size or C.size.oni)
 	Fx.zoom *= math.exp(-dt * 9)
 	local wind = st.name == "charge" and math.min(1, st.ct / C.charge.at[3]) or 0
 	fov += ((huge and 74 or musou() and 72 or aim and 64 or 66) - 13 * wind - fov) * math.min(1, dt * 5)

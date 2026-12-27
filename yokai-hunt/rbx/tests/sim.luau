@@ -351,7 +351,16 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			rich(); G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
 		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
-		shots.note = function() local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.see = function() -- 間に入った屏風だけが透ける
+			local Z, map = env.require(clientDir.Zoom), new("Folder")
+			local function put(x, z, sx, sz) local p = new("MeshPart"); p.Size, p.CFrame, p.Parent = V.new(sx, 8, sz), CF.new(x, 4, z), map; return p end
+			local a, b, c = put(0, 10, 17, 1), put(0, -20, 17, 1), put(30, 10, 17, 1)
+			for i = 1, 60 do Z.see(1 / 60, map, V.new(0, 5, 20), V.new(0, 3, 0), V.new(0, 5, -12)) end
+			print("透ける", a.LocalTransparencyModifier, "奥", b.LocalTransparencyModifier, "横", c.LocalTransparencyModifier)
+			for i = 1, 120 do Z.see(1 / 60, map, V.new(0, 5, 8), V.new(0, 3, 0), nil) end
+			print("戻る", a.LocalTransparencyModifier)
+		end
 		shots.paper = function() if process.env.N == "2" then Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。") else Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end end
 		shots.pads = function() -- ボタンの並び。N=0/1: 狩り, 2: 村
 			local n = process.env.N or "0"; local town = n == "2"
