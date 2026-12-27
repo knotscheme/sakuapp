@@ -29,3 +29,10 @@ import re
 sheet('katana', [re.match('([a-z]+)(.+)', s).groups() for s in S], 3, 160, 'sword_', 20)
 im = ground(W, 520); cell(im, 'book_shishi', 0, 0, 480, 520, '大獅子', 26)
 p = Image.open(U + 'raid_set.png').convert('RGB'); p = p.resize((round(p.width*480/p.height), 480), 3); im.paste(p, (485, 20)); save(im, 'raid')
+def stack(n, l): # 一ページに一枚で済むように、縦につなぐ
+    p = [Image.open(O + k + '.jpg') for k in l]; im = Image.new('RGB', (W, sum(k.height for k in p))); y = 0
+    for k in p: im.paste(k, (0, y)); y += k.height
+    save(im, n)
+stack('yokai', [f'yokai{i}' for i in range(1, 6)])
+for i in range(1, 6): stack(f'ch{i}', [f'ch{i}', f'yokai{i}'])
+for i in range(1, 6): os.remove(O + f'yokai{i}.jpg')

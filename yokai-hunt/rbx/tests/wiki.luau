@@ -2,6 +2,7 @@
 -- 公開済みの章（LAST）までの物だけを載せる。先の章・開発者だけの得物・合言葉は載せない
 local fs, lu = require("@lune/fs"), require("@lune/luau")
 local LAST = 5
+local IMG = "&attachref(,button){画像を入れる};" -- 貼った後、ボタンから wiki/img の絵を入れる。置き場のURLは書かない（先の章の構成まで読めてしまう）
 local function load(n: string): any
 	local s = fs.readFile("src/shared/" .. n .. ".luau")
 	return lu.load(s, { debugName = n, environment = { require = function(x) return load(x) end, script = { Parent = setmetatable({}, { __index = function(_, k) return k end }) } } :: any })()
@@ -21,8 +22,8 @@ local function cost(c: any): string?
 end
 local function put(n: string, s: string) fs.writeFile("../wiki/" .. n .. ".txt", s .. "\n"); print(n, #s) end
 
-local o = { "*刀一覧", "#contents", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
-local how, art = { "**入手方法", "|~刀|~入手方法・必要な素材|~鍛える時の素材|h" }, { "**奥義と無双", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。", "|~刀|~奥義|~無双|~30秒間の効果|h" }
+local o = { "*刀一覧", IMG, "#contents", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|64|44|44|44|44||c", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
+local how, art = { "**入手方法", "|64|||c", "|~刀|~入手方法・必要な素材|~鍛える時の素材|h" }, { "**奥義と無双", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。", "|64|72|72||c", "|~刀|~奥義|~無双|~30秒間の効果|h" }
 for _, id in F.swordOrder do
 	local s = F.swords[id]
 	local c = cost(s.cost)
@@ -54,7 +55,7 @@ local c = { "*お守り一覧", "鍛冶屋で作れます。身に着けられ�
 for _, id in F.charmOrder do local s = F.charms[id]; local q = cost(s.cost); if q then table.insert(c, `|{s.name}|{s.trait}|{q}|`) end end
 put("お守り一覧", table.concat(c, "\n"))
 
-local y = { "*妖怪一覧", "#contents" }
+local y = { "*妖怪一覧", IMG, "#contents", "画像の大きさの比は、実際とは違います。" }
 for n = 1, LAST do
 	table.insert(y, "**" .. (BAR[n] or CH[n])); table.insert(y, "|~妖怪|~倒し方のこつ|~落とす素材|h")
 	for _, id in FOES[n] do local l = {}; for _, k in F.itemOrder do if F.drops[id][k] then table.insert(l, F.items[k].name .. "×" .. F.drops[id][k]) end end
