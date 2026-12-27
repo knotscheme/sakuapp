@@ -392,6 +392,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		table.insert(LOOK, { q[1], q[2], NAME[n] .. (n == "shiro" and "をなでる" or "と話す"), function() talk(n) end, n == "rokurota" and 2.6 or 2.3, n }); folk[n].look = LOOK[#LOOK]
 	end
 	for n in folk do meet(n) end
+	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
+	for _, l in Fest.look do table.insert(LOOK, l) end
 	-- 四章を終えると、糸乃が里へ来る
 	local function come() if not folk.itono and far() >= 4 then live("itono"); meet("itono") end end
 	come()
@@ -591,6 +593,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local l, mine = Meet.rooms(), Meet.mine()
 		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
 		Meet.step(); Trade.step(r, busy)
+		Fest.step(dt, x, y, busy)
 		Talk.step(not busy and not Hud.reading())
 		if busy then Hud.guide(nil)
 		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. C.village.party, "支度ができたら、門へ戻る")

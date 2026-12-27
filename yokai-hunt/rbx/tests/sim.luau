@@ -74,7 +74,7 @@ for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "SetCoreGuiEnabled" } d
 function M_.PreloadAsync() task_.wait(500) end -- 絵の読み込みが終わらない回線
 function M_.WorldToViewportPoint() return V.new(600, 300, 10), true end
 function M_.Raycast() return nil end
-function M_.GetServerTimeNow() return T end
+function M_.GetServerTimeNow() return T + (process.env.FEST and 1798300000 or 0) end -- FEST=1：催しの前の日付にする
 local function world(b): any local p = b._parent; if p.ClassName == "Bone" then return world(p) * b.CFrame end; while not PARTS[p.ClassName] do p = p._parent end; return p._cf * b.CFrame end
 Obj.__index = function(o, k)
 	if M_[k] then return M_[k] end
@@ -392,7 +392,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
 	local seenAll = true
-	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 } } do
+	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 }, { { 0, -10.6 }, nil, 1 }, { { 11, -10.6 }, nil, 0.8 }, { { V_.raid.ema[1] + 1.2, V_.raid.ema[2] + 1.6 }, "札", 0.5 }, { { V_.raid.shop[1], V_.raid.shop[2] + 0.8 }, "交換所", 0.5 }, { { V_.raid.show[1], V_.raid.show[2] - 3.1 }, "褒美", 0.5 }, { V_.raid.gate, "石段", 1.2 }, { { 11, -10.6 }, nil, 0.8 }, { { 0, -10.6 }, nil, 1 } } do
 		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
 		if l[2] then
 			local n, b4 = #said, pap; local hit = looked ~= nil and string.find(looked, l[2]) ~= nil; key("Q")

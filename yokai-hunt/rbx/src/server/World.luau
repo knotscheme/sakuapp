@@ -104,7 +104,7 @@ local function dress(got: any, kits: { string }, mesh: any, town: boolean): { [s
 					skin(p, mesh[n][1])
 					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(212, 100, 42) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
+					p.CastShadow = n ~= "Ground" and n ~= "PathG" and n ~= "SatoG" and n ~= "PathW" and n ~= "Hito0" and n ~= "Hito1" and mesh[n][1] ~= "glow" and mesh[n][1] ~= "earth" and not string.find(n, "^Land") and mesh[n][1] ~= "shida" and mesh[n][1] ~= "ashi" and not string.find(n, "^Lamp")
 					for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
 					kit[n] = p
 				end
@@ -192,6 +192,12 @@ function World.build(mode: string, chapter: number?)
 			f.Name = "Grow" .. k
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = g.list, sets = V.set }, nil, function() end)
 			for _, b in g.solid do block(f, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, "Block") end
+			f.Parent = map
+		end
+		do -- 祭り場：催しの間だけの旗や飾り。出すかどうかは、画面が決める
+			local f = Instance.new("Folder")
+			f.Name = "Fest"
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = (V :: any).raid.list, sets = V.set }, nil, function() end)
 			f.Parent = map
 		end
 		local air = Instance.new("Atmosphere") -- 里の霧。森より少し薄く、灯りが遠くまで見える
