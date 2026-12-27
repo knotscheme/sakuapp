@@ -184,6 +184,13 @@
    }
   },
   {
+   "name": "fx_asayake",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72258923491966"
+   }
+  },
+  {
    "name": "fx_beam",
    "className": "Decal",
    "properties": {

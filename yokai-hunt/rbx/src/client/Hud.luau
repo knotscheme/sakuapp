@@ -228,6 +228,18 @@ local bigG = make("UIGradient", { Transparency = NumberSequence.new(0) }, bigInk
 local big = text({ size = 52, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), space = 1.12, alpha = 0, z = 3 }, bigF)
 local sub = text({ size = 17, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 1, px(4)), space = 1.12, alpha = 0, z = 3 }, bigF)
 local bigId = 0
+-- 景色だけを見せる間：題字のほかを、すべて片付ける。戻す時は、元の所へ
+local shelf: { Instance } = {}
+function Hud.scene(on: boolean)
+	local home = bigF.Parent
+	if on and #shelf == 0 then
+		for _, o in home:GetChildren() do if o ~= bigF and o:IsA("GuiObject") then table.insert(shelf, o) end end
+		for _, o in shelf do o.Parent = nil end
+	elseif not on then
+		for _, o in shelf do o.Parent = home end
+		shelf = {}
+	end
+end
 function Hud.title(a: string, b: string, sec: number)
 	bigId += 1
 	local id = bigId

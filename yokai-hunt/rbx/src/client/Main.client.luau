@@ -1322,10 +1322,10 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 	battle.PlaybackSpeed = musou() and 1.16 or rage and 1.08 or 1
 	forest.Volume += ((ph == "fight" and 0.12 or 0.4) - forest.Volume) * math.min(1, dt)
 	local hp = me:GetAttribute("HP") or 100
-	tone.Saturation += ((musou() and -0.5 or hp < 30 and -0.6 or -0.22) - tone.Saturation) * math.min(1, dt * (musou() and 5 or 2))
+	tone.Saturation += ((musou() and -0.5 or hp < 30 and -0.6 or Quest.sat or -0.22) - tone.Saturation) * math.min(1, dt * (musou() and 5 or 2))
 	tone.Contrast += ((musou() and 0.2 or 0.05) - tone.Contrast) * math.min(1, dt * 4)
 	tone.TintColor = tone.TintColor:Lerp(musou() and Color3.new(1, 1, 1):Lerp(Style.of(me).hot, 0.16) or rage and ph == "fight" and Color3.new(1, 0.93, 0.89) or (Quest.tint or Color3.new(0.93, 1, 0.98)), math.min(1, dt * 1.2))
-	if air then air.Density += (((ph == "wait" or ph == "path") and (Stage.n > 1 and Quest.air or 0.56) or ph == "win" and 0.36 or 0.47) - air.Density) * math.min(1, dt * 0.6) end
+	if air then air.Density += (((ph == "wait" or ph == "path") and (Stage.n > 1 and Quest.air or 0.56) or ph == "win" and (Stage.n == Stage.raid and Quest.air or 0.36) or 0.47) - air.Density) * math.min(1, dt * 0.6) end
 end)
 UIS.WindowFocusReleased:Connect(function() sprint = false; stick = Vector2.zero end)
 onPhase()
