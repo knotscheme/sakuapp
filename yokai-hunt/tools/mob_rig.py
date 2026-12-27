@@ -11,6 +11,8 @@ from ch3_rig import RIG3
 import ch4_rig
 import ch5_rig
 from ch5_rig import RIG5
+import ch6_rig
+from ch6_rig import RIG6
 from npc4_shape import HAND as HAND4, LEG as LEG4
 from ch4_rig import RIG4
 import dog, fox, lion, airobo_rig, musume_rig
@@ -59,6 +61,7 @@ def skel(n):
     if n in RIG3: ch3_rig.skel(n, B, LIMB, SOFT)
     if n in RIG4: ch4_rig.skel(n, B, LIMB, SOFT)
     if n in RIG5: ch5_rig.skel(n, B, LIMB, SOFT)
+    if n in RIG6: ch6_rig.skel(n, B, LIMB, SOFT)
     if n == 'airobo': airobo_rig.skel(B, LIMB, SOFT)
     if n == 'musume': musume_rig.skel(B, LIMB, SOFT)
     if n == 'kitsune': fox.skel(B, LIMB, SOFT)
@@ -92,6 +95,7 @@ def weights(n, part, V, E=None):
     if n in RIG2: W = ch2_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG3: W = ch3_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG4: W = ch4_rig.weights(n, part, V, B, chain, segd)
+    elif n in RIG6: W = ch6_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG5: W = ch5_rig.weights(n, part, V, B, chain, segd)
     elif n == 'airobo': W = airobo_rig.weights(part, V)
     elif n == 'musume': W = musume_rig.weights(part, V)

@@ -6,7 +6,7 @@ from kit import *
 from mob_shape import CFG, sheet
 from ch3_shape import CH3, LEGS
 from ch4_shape import CH4
-from ch5_shape import CH5
+from ch5_shape import CH5; from ch6_shape import CH6; import ch6_paint
 from npc_shape import NPC as NPC_
 from npc5_shape import NPC5
 from scipy.spatial import cKDTree
@@ -37,7 +37,7 @@ def load(im, m, e=4):
 
 fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n in ('kamaitachi', 'tengu') else 1000
 for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
-    im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
+    im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 or n in CH6 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
     if n == 'kamaitachi':      # 体の長い獣：胴は横の絵、顔の正面だけ前の絵。刃と尾も横から
         y = pos[:, 1]; w *= {'front': np.where(np.abs(nor[:, 0]) < .8, np.clip((-110-y)/60, .003, 1), .003), 'back': np.clip((y-190)/60, .003, 1)*(pos[:, 2] > 205)}.get(v, 1.)
@@ -81,6 +81,7 @@ for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('
         if n == 'shamisen': w = np.where((nmz_ == 'Dou') & sd_, 0, w); w = np.where((nmz_ == 'Koma') & sd_, 0, w)
         if n == 'oboro': w = np.where((nmz_ == 'Body') & sd_ & ((pos[:, 2] < 335) | (pos[:, 1] < -160) | (pos[:, 1] > 196) & (pos[:, 2] > 380)), 0, w); w = np.where((nmz_ == 'Face') & sd_ & (pos[:, 1] > -205), w*.01, w)
         if n == 'honeonna': w = np.where((nmz_ == 'Skirt') & (sd_ | (v == 'back') | (pos[:, 2] > 150) & (np.abs(pos[:, 0]) > 112) & (pos[:, 2] < 560)), 0, w); w = np.where(np.isin(nmz_, ('Robe', 'Ribs', 'Neck', 'Under')) & sd_ | np.isin(nmz_, ('Skull', 'Jaw')) & ((v == 'back') | (v == 'front') & (np.abs(nor[:, 1]) < .25)), 0, w); w = np.where(np.char.startswith(nmz_, 'Sleeve') & ~sd_ & (np.abs(pos[:, 0]) < 135), w*.01, w); w = np.where(np.char.startswith(nmz_, 'Sleeve') & sd_ & (np.abs(pos[:, 1]+20-(500-pos[:, 2])*.12) < 34) & (pos[:, 2] < 520) & (pos[:, 2] > 300), w*.01, w)
+    if n in CH6: x, y, w = ch6_paint.view(n, v, nmz_, pos, nor, x, y, w, c)
     if n in CH3:      # 三章
         if n == 'gama': w = np.where(np.char.startswith(nmz_, 'Leg') & (v == 'front'), w*.05, w); w = np.where((nmz_ == 'Body') & (v in ('left', 'right')) & (pos[:, 2] < 230) & (pos[:, 1] > 40), w*.001, w)
         if n == 'dorotabo' and v == 'left': w = np.where(nmz_ == 'ArmR', w*.02, w)
@@ -242,6 +243,7 @@ if n in CH4 or n in CH5:      # 四章・五章の共通の道具
     if n == 'ningyo':
         w_ = np.char.startswith(nmz, 'UpArm') | np.char.startswith(nmz, 'LoArm') | np.char.startswith(nmz, 'Thigh') | np.char.startswith(nmz, 'Shin') | np.char.startswith(nmz, 'Hand') | np.char.startswith(nmz, 'Foot'); k = w_ & ((cr < 24) | (col[:, 1] > col[:, 2])); heal(k, w_ & ~k, 4); k = np.isin(nmz, ('Body', 'CuffL', 'CuffR')) & (col[:, 1] > col[:, 2]-3); heal(k, np.isin(nmz, ('Body', 'CuffL', 'CuffR')) & ~k)
         put(nmz == 'Hair', (30, 32, 38), .3); put(nmz == 'Strings', (88, 116, 134), .2); k = nmz == 'Mask'; g_ = np.clip((col[k].mean(1)-60)/130, .25, 1.15)[:, None]; col[k] = np.where((cr[k] > 46)[:, None], col[k], A_([176, 190, 196])*g_)
+if n in CH6: col = ch6_paint.paint(n, nmz, pos, nor, col, wt, S, c, load)
 if n in ('kappa', 'dorotabo', 'gama', 'ushioni'):      # 輪郭から拾った灰色を埋める
     lu = col.mean(1); cr = col.max(1)-col.min(1); k = (cr < {'kappa': 13, 'dorotabo': 17, 'gama': 13, 'ushioni': 5}[n]) & (lu > {'kappa': 112, 'dorotabo': 86, 'gama': 120, 'ushioni': 150}[n]) & ~np.isin(nmz_, ('Eye',)); k |= (cr < 26) & (lu > 150) & (n in ('kappa', 'dorotabo')); k |= (n == 'gama') & (nmz_ == 'Head') & (np.hypot(pos[:, 1]+226, pos[:, 2]-516) < 62) & (np.abs(pos[:, 0]) > 40) & (cr < 26) & (lu > 96); gi = np.flatnonzero(~k)[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*10]).query(np.c_[pos[k], nor[k]*10], k=6, workers=2); col[k] = np.median(col[gi][ii], 1); print('斑点', int(k.sum()))
 if n in ('karasu', 'tengu', 'mokugyo'):      # 背景の灰色を拾った明るい斑点を、まわりの色で埋める

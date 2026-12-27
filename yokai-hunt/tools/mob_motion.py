@@ -14,7 +14,7 @@ FPS = 30; sin = lambda p, o=0.: np.sin(2*np.pi*(p+o)); MOBS = ('katashiro', 'gak
 class Mob:
     def __init__(s, n):
         s.n = n; s.B, s.LIMB, s.SOFT = skel(n); s.names = list(s.B); s.j = {k: v[1] for k, v in s.B.items()}; s.par = {k: v[0] for k, v in s.B.items()}; d = np.load(f'{os.environ["WORK"]}/{n}_rig.npz'); assert list(d['names']) == s.names
-        ok = np.flatnonzero(d['X'] == 0) if 'X' in d.files else np.arange(len(d['P'])); g = ok[np.random.default_rng(0).permutation(len(ok))]; lowest = ok[np.argsort(d['P'][ok, 2])[::97]]; g = np.r_[g[:14000 if 'X' in d.files and n in ('tengu', 'karasu') else 9000 if n == 'shishi' else 6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
+        ok = np.flatnonzero(d['X'] == 0) if 'X' in d.files else np.arange(len(d['P'])); ok = ok[~((d['W'][ok, s.names.index('HandR')] > .9) & (np.linalg.norm(d['P'][ok]-s.j['HandR'], axis=1) > 95))] if n == 'yanushi' else ok; g = ok[np.random.default_rng(0).permutation(len(ok))]; lowest = ok[np.argsort(d['P'][ok, 2])[::97]]; g = np.r_[g[:14000 if 'X' in d.files and n in ('tengu', 'karasu') else 9000 if n == 'shishi' else 6000], lowest]; s.V, s.W = d['P'][g].astype(float), d['W'][g].astype(float); s.mids = {v[3]: v for v in s.LIMB.values()}
         s.order = [k for k in s.names if k not in s.mids and not any(k in v[:3] for v in s.LIMB.values())]
 
     def solve(s, q, soft=None):
@@ -41,7 +41,7 @@ class Mob:
                 D[a] = frame(K-P[a], n1) @ frame(j[b]-j[a], n0).T; D[b] = frame(Wr-K, n1) @ frame(j[c]-j[b], n0).T; P[b], P[c] = K, Wr
                 if hand and ch+'o' in q:      # 指の向きと手のひらの向きを、直に決める。前腕も、ひねりの半分だけ付いて回る
                     v = np.array(q[ch+'o'], float); ro_ = np.radians(hand_roll(s.n)); fa = nz(Wr-K); u_ = nz(v[:3]); w_ = np.degrees(np.arccos(np.clip(u_ @ fa, -1, 1))); v[:3] = u_ if w_ < 24 else nz(np.sin(np.radians(w_-24))*fa+np.sin(np.radians(24))*u_); g_ = -1 if a[-1] == 'L' else 1; f0 = nz(j[c]-j[b]); D[c] = frame(v[:3], nz(np.cross(v[:3], v[3:6]))) @ frame(f0, nz(np.cross(f0, A([g_*np.cos(ro_), np.sin(ro_), 0])))).T; ax = nz(Wr-K); r_ = Ro.from_matrix(D[c] @ D[b].T).as_quat(); tw = 2*np.arctan2(r_[:3] @ ax, r_[3]); tw = (tw+np.pi) % (2*np.pi)-np.pi; D[b] = Ro.from_rotvec(ax*np.clip(tw*.45, -.42, .42)).as_matrix() @ D[b]
-                elif hand: D[c] = D[b] @ (eul(q[c]) if c in q else np.eye(3))
+                elif hand: D[c] = D[b] @ (eul(q[c]) if c in q else np.eye(3)); f_ = q.get(ch+'f', np.zeros(1))[0]; D[c] = D[c] @ rod(min(f_, 1.), D[c].T @ (eul(q[c]) if c in q else np.eye(3))) if f_ > 0 else D[c]
                 else: Rl = D[p] @ eul((g[3], 0, 0)); D[c] = R @ rod(air, R.T @ Rl) @ (eul(q[c]) if c in q else np.eye(3))
             else: D[b], P[b], P[c] = Fk, K0, W0; D[c] = Fk @ (eul(q[c]) if c in q else np.eye(3))
             if soft and c in soft: D[c] = soft[c](P[c], D[c])
@@ -86,6 +86,14 @@ class Mob:
             m = s.skin(D, P)[:, 2].min(); lift[i] = -m*gr[i] if m > 0 else -m
         from scipy.ndimage import gaussian_filter1d as gs, maximum_filter1d as mf
         md = 'wrap' if loop else 'nearest'; sm = gs(lift, 1.2, mode=md); lift = np.maximum(sm, lift*(lift > 1.5)) if not gr.any() else np.where(lift > sm, lift, np.where(gr > .99, lift, sm*.5+lift*.5))
+        if s.n == 'yanushi':      # 手に持った梁の先が床へ潜るなら、手首を起こして、床に着けて引きずる
+            from ch6_shape import BEAM; tip = A(BEAM[1]); f = s.j['HandR']
+            for (D, P), l in zip(out, lift):
+                h = P['HandR']; e = D['HandR'] @ (tip-f); z = 26-(h[2]+l); L_ = np.linalg.norm(e)
+                if e[2] < z: c_ = np.sqrt(max(L_*L_-z*z, 1.)); u = A([e[0], e[1], 0]); u = u/(np.linalg.norm(u)+1e-9); G = swing(e/L_, nz(A([u[0]*c_, u[1]*c_, z])), np.eye(3))
+                else: continue
+                for k in s.names:
+                    if k in ('HandR', 'FingersR'): D[k] = G @ D[k]; P[k] = h+G @ (P[k]-h)
         R = np.stack([[D[k] for k in s.names] for D, _ in out]); T = np.stack([[P[k]+[0, 0, l] for k in s.names] for (_, P), l in zip(out, lift)]); return R, T
 
 
@@ -267,7 +275,7 @@ def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 
 
 def build(n):
-    if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4); from ch5_motion import SPEC5; SPEC.update(SPEC5)
+    if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4); from ch5_motion import SPEC5; from ch6_motion import SPEC6; SPEC.update(SPEC5); SPEC.update(SPEC6)
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     if n == 'airobo': import airobo_rig; SPEC[n] = airobo_rig.spec
     if n == 'musume': import musume_rig; SPEC[n] = musume_rig.spec
