@@ -5,7 +5,7 @@ local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpServ
 local Shared = RS.Shared
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local M, F = C.M, C.foe
-local Mobs = { live = {} :: { [number]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, level = C.level[1] }
+local Mobs = { live = {} :: { [number]: any }, perch = {} :: { [string]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, level = C.level[1] }
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
 local motion: { [string]: any } = {}
@@ -53,7 +53,9 @@ local function nearest(m: any, far: boolean?): (BasePart?, number, number)
 	local x, z = where(m)
 	local best, bd, by = nil, far and -1 or 1e9, 0
 	local r = m.def.area
-	for _, t in targets() do
+	local all, low = targets(), {}
+	for _, t in all do local w = t.Parent and Mobs.perch[t.Parent.Name]; if not (w and w.id == m.uid) then table.insert(low, t) end end
+	for _, t in #low > 0 and low or all do -- 背に乗った人は、下に誰かいる間は狙わない
 		local q = t.Position
 		if r and ((-q.X / M - r[1]) ^ 2 + (q.Z / M - r[2]) ^ 2) > (r[3] + (m.def.out or 3.5)) ^ 2 then continue end -- 戦う場所の外にいる人は、追わない
 		local d = math.sqrt((q.X - x) ^ 2 + (q.Z - z) ^ 2) / M
@@ -78,12 +80,19 @@ local function felled(m: any): boolean
 end
 Mobs.felled = felled
 -- その一太刀が、倒れた顔に届いているか。pos: 刃の当たった所
-function Mobs.face(m: any, pos: Vector3, extra: number?): boolean
+function Mobs.face(m: any, pos: Vector3, extra: number?, who: string?): boolean
+	local w = who and Mobs.perch[who]
+	if w and w.id == m.uid and w.on == "head" then return true end -- 頭の上からなら、いつでも刃が通る
 	if not felled(m) then return false end
 	local x, z, yaw = where(m)
 	local dx, dz = Rules.dir(yaw)
 	local f = m.def.fell
 	return ((pos.X - x - dx * f.at * M) ^ 2 + (pos.Z - z - dz * f.at * M) ^ 2) ^ 0.5 < (f.r + (extra or 0)) * M
+end
+-- 頭の上からの太刀の重み
+function Mobs.crown(m: any, who: string): number
+	local w = Mobs.perch[who]
+	return w and w.id == m.uid and w.on == "head" and m.plan.clip ~= "kneel" and m.def.climb.weak or 1
 end
 local function busy(m: any): number
 	local n = 0
@@ -158,6 +167,27 @@ local function turn(m: any, yaw: number, slow: boolean?): boolean -- 大きく�
 	start(m, m.def.move, { yaw1 = cur + math.clamp(Rules.wrap(yaw - cur), -m.def.turn * 1.5, m.def.turn * 1.5), lock = sec, v = 0.01, dur = sec, s = 0.95 })
 	wait(m, sec)
 	return true
+end
+-- 背に人が乗っている：しばらくすると気づき、頭を振り回して落とす。climb のある相手なら、どれでも使える
+local function shed(m: any): boolean
+	local c = m.def.climb
+	if not c or m.plan.clip == "kneel" then return false end
+	local head, back = nil :: number?, nil :: number?
+	for _, w in Mobs.perch do
+		if w.id ~= m.uid then continue end
+		if w.on == "head" then head = math.min(head or w.t, w.t) end
+		if w.on ~= "leg" then back = math.min(back or w.up, w.up) end
+	end
+	if not (head and clock() - head > c.patience / (m.rage and 1.35 or 1) or back and clock() - back > c.linger) then return false end
+	for i, a in m.def.attacks do
+		if a.clip == c.shake then
+			local _, _, cur = where(m)
+			attack(m, i, { yaw1 = cur })
+			m.nextA = clock() + rng:NextNumber(0.8, 1.4) * Mobs.level.pace
+			return true
+		end
+	end
+	return false
 end
 -- 大獅子の一手。返り値：何かしたら true
 local function giant(m: any, dist: number, yaw: number): boolean
@@ -459,6 +489,7 @@ local function brain(m: any)
 			wait(m, 0.4)
 			continue
 		end
+		if shed(m) then continue end
 		if d.giant and giant(m, dist, yaw) then continue end
 		if m.kind == "tengu" and (m.bells or 0) < F.tengu.bells and m.hp < m.max * 0.9 and clock() - m.landed > F.tengu.land then sky(m) continue end
 		if m.kind == "ushioni" and m.hp < m.max * 0.9 and clock() - m.landed > F.ushioni.floor then wall(m) continue end
@@ -709,6 +740,6 @@ function Mobs.near(p: Vector3): (any, number)
 end
 function Mobs.clear()
 	for _, m in Mobs.live do m.dead = true; m.cut += 1; m.o:Destroy() end
-	Mobs.live, Mobs.count = {}, 0
+	Mobs.live, Mobs.count, Mobs.perch = {}, 0, {}
 end
 return Mobs

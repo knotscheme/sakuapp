@@ -436,7 +436,7 @@ function Hud.mark(p: Vector2?) mark.Visible = p ~= nil; if p then mark.Position 
 if touch then
 	Hud.pad = {}
 	local fingers: { [any]: any } = {}
-	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "奥義", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 }, { "jump", "跳", 60, -254, -106, 27 } } do
+	for _, b in { { "attack", "斬", 104, -80, -88, 46 }, { "dodge", "避", 70, -178, -56, 31 }, { "parry", "見切", 74, -172, -142, 26 }, { "musou", "奥義", 70, -78, -192, 25 }, { "drink", "水", 48, -150, -216, 21 }, { "jump", "跳", 48, -27, -29, 21 } } do
 		local name, size = b[1] :: string, b[3] :: number
 		local o = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(size, size), Position = UDim2.new(1, b[4] :: number, 1, b[5] :: number), BackgroundTransparency = 1, Text = "", AutoButtonColor = false })
 		local C5 = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
@@ -450,7 +450,6 @@ if touch then
 		q.word = text({ ruby = false, size = b[6], font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 4, space = 1 }, o):set(b[2] :: string)
 		if name == "drink" then drinkN = text({ size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.86, 0.86), z = 5, color = GOLD }, o):set("3") end
 		Hud.pad[name] = q
-		if name == "jump" then o.Visible = false end -- 置き場所が決まるまで出さない
 		q.down = function(d: boolean)
 			q.held = d
 			Tween:Create(q.scale, TweenInfo.new(d and 0.04 or 0.12), { Scale = d and 0.88 or 1 }):Play()
@@ -522,7 +521,7 @@ end
 function Hud.town()
 	Hud.inTown = true
 	me.Visible = false
-	for _, q in Hud.pad or {} do q.o.Visible = false end
+	for n, q in Hud.pad or {} do q.o.Visible = n == "jump" end
 end
 -- 溜め：刀の下に三つの刻み。段が上がるたびに、色が変わる
 local cg = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.80 or 0.76), Size = UDim2.fromOffset(px(150), px(7)), Visible = false })
@@ -564,8 +563,15 @@ function Hud.cue(kind: string?, u: number?)
 	local c = kind == "parry" and Color3.fromRGB(255, 206, 96) or Color3.fromRGB(255, 82, 60)
 	cue:color(c)
 	cueRing.ImageColor3 = c
-	cue:set((kind == "parry" and (Hud.novice and "いま「見切」" or "見切") or "避") .. (touch and "" or kind == "parry" and "　F" or "　Space"))
+	cue:set((kind == "parry" and (Hud.novice and "いま「見切」" or "見切") or kind == "jump" and "跳" or "避") .. (touch and "" or kind == "parry" and "　F" or kind == "jump" and "　Ctrl" or "　Space"))
 	if Hud.pad and Hud.pad[kind] then local b = Hud.pad[kind]; b.glow.ImageColor3, b.glow.ImageTransparency, b.ring.ImageColor3, b.scale.Scale = c, 0, c, 1.2 end
+end
+-- つかめる物が近い：「跳」が金に灯る
+function Hud.grip(on: boolean)
+	local b = Hud.pad and Hud.pad.jump
+	if not b or b.grip == on or cued == "jump" then return end
+	b.grip = on
+	b.ring.ImageColor3, b.glow.ImageColor3, b.glow.ImageTransparency = on and GOLD or PAPER, GOLD, on and 0.35 or 1
 end
 -- 続けて当てた数
 local comboF = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(48), 0.22, 0), Size = UDim2.fromOffset(px(120), px(56)) })

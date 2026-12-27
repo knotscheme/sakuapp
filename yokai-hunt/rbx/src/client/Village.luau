@@ -21,6 +21,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
 	Gear.town = true
+	local Climb = require(script.Parent:WaitForChild("Climb")) :: any
 	local Trial, Wardrobe = require(script.Parent:WaitForChild("Trial")) :: any, require(script.Parent:WaitForChild("Wardrobe")) :: any
 	Trial.stage = function() return CFrame.new(at(4.5, -52, 0)) end -- 竹が、回り込む視点を横切らない空き地
 	Gear.tab(true, 50)
@@ -438,6 +439,13 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 
 	---------------------------------------------------------------- 入力
+	local W = Climb.new()
+	Hud.press.jump = function(d)
+		local r, h = root()
+		if not d or not r or not h or not began or Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or After.on or Replay.on or Movie.on or Trial.on then return end
+		W:press(r, h)
+	end
+	local JUMP = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.LeftControl] = true, [Enum.KeyCode.ButtonR1] = true } :: { [any]: boolean }
 	local USE = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.E] = true, [Enum.KeyCode.F] = true, [Enum.KeyCode.DPadDown] = true, [Enum.KeyCode.ButtonX] = true, [Enum.KeyCode.ButtonA] = true } :: { [any]: boolean }
 	UIS.InputBegan:Connect(function(i, used)
 		if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
@@ -455,6 +463,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			return
 		end
 		if not used and Talk.key(i.KeyCode) then return end
+		if JUMP[i.KeyCode] then Hud.press.jump(true) return end
 		if not used and USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.ButtonA then Hud.press.look(true) end
 	end)
 	UIS.InputEnded:Connect(function(i) if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then sprint = false end end)
@@ -517,9 +526,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				local _, cy = r.CFrame:ToOrientation()
 				r.CFrame = CFrame.new(r.Position) * CFrame.Angles(0, cy + Rules.wrap(face - cy) * math.min(1, dt * 12), 0)
 			end
+			W:step(r, h, dt)
+			Hud.grip(not W.ride and #Climb.ladders > 0 and (W:near(r.Position)) ~= nil)
 			local x, y = -r.Position.X / M, r.Position.Z / M
 			local nx, ny = Rules.keep(V, x, y, 0.35)
-			if nx ~= x or ny ~= y then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
+			if not W.ride and (nx ~= x or ny ~= y) then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
 		end
 		-- みんなの体
 		for _, p in Players:GetPlayers() do
@@ -532,7 +543,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			a.p:wield(p:GetAttribute("Blade") or "mumei")
 			Name.follow(a, p, q, false)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
-			if sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
+			local held
+			if p == me then _, held = W:pose(a.p, false) else _, held = Climb.other(a, a.p, q, p:GetAttribute("Perch"), false, dt) end
+			if held then elseif sp > 2.4 then a.p:play("run", { fade = 0.2, speed = sp / 4.79 }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = sp / 1.28 }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
 			a.p:update(dt, g)
 			for n, f in a.foot do

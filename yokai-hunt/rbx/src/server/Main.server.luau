@@ -557,6 +557,22 @@ Act.OnServerEvent:Connect(function(p, name, what)
 	if name == "read" and typeof(what) == "boolean" then reading[p] = { on = what == true, at = clock() }
 	elseif name == "look" and not (reading[p] and reading[p].on) then reading[p] = { on = false, at = clock() } end -- 調べた知らせが先に届いても、待つ
 end)
+-- 大きな妖怪の体に乗った・降りた。位置を確かめてから、覚えておく
+Act.OnServerEvent:Connect(function(p, name, on, id)
+	if name ~= "perch" or not hunters[p] then return end
+	local r = rootOf(p)
+	local m = typeof(id) == "number" and Mobs.live[id]
+	local old = Mobs.perch[p.Name]
+	local ok = m and r and m.def.climb and (on == "leg" or on == "back" or on == "head")
+	if ok then
+		local x, z = Mobs.where(m)
+		local y = (r.Position.Y - Stage.y(r.Position.Z)) / M
+		ok = Vector3.new(r.Position.X - x, 0, r.Position.Z - z).Magnitude < (m.def.reach or 10) * 1.3 * M and (on == "leg" or y > m.def.climb.back[3][2] * m.def.size * 0.25)
+	end
+	Mobs.perch[p.Name] = ok and { id = id, on = on, t = clock(), up = old and old.id == id and old.on ~= "leg" and old.up or clock() } or nil
+	p:SetAttribute("Perch", ok and on or nil)
+end)
+Players.PlayerRemoving:Connect(function(p) Mobs.perch[p.Name] = nil end)
 Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
 local function count(kind: string) -- 祓った数と、素材
 	for p, h in hunters do
@@ -577,7 +593,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not m or not r then return end
 	local s = C.slash[name]
 	local g = Forge.of(p)
-	local n, blocked, dead, where_ = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name, id, pos), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil, (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s and s.posture or name == "ougi" and 0 or 4) * g.post * 0.55, m.def.fell and (s and Mobs.face(m, pos) or not s and Mobs.face(m, r.Position, 5)) or false, name == "ougi")
+	local n, blocked, dead, where_ = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name, id, pos) * (s and Mobs.crown(m, p.Name) or 1), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil, (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s and s.posture or name == "ougi" and 0 or 4) * g.post * 0.55, m.def.fell and (s and Mobs.face(m, pos, nil, p.Name) or not s and Mobs.face(m, r.Position, 5)) or false, name == "ougi")
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end

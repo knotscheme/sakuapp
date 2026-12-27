@@ -70,7 +70,7 @@ function M_.PivotTo(s, cf) parts(s, function(p) p._cf = cf * (s._pivot:Inverse()
 function M_.GetPivot(s) return s._pivot end
 function M_.GetScale(s) return s._scale end
 function M_.ScaleTo(s, k) local r = k / s._scale; s._scale = k; for _, o in M_.GetDescendants(s) do if o.ClassName == "Bone" then o.CFrame = o.CFrame.Rotation + o.CFrame.Position * r elseif PARTS[o.ClassName] then local q = s._pivot:Inverse() * o._cf; o._cf = s._pivot * (q.Rotation + q.Position * r) end end end
-for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "SetCoreGuiEnabled" } do M_[n] = function() end end
+for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "SetCoreGuiEnabled", "ChangeState" } do M_[n] = function() end end
 function M_.PreloadAsync() task_.wait(500) end -- 絵の読み込みが終わらない回線
 function M_.WorldToViewportPoint() return V.new(600, 300, 10), true end
 function M_.Raycast() return nil end
@@ -339,7 +339,6 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.paper = function() if process.env.N == "2" then Hud.paper("祖母　きわ\n女房　とよ\n長男　松吉\n長女　はつ\n次男　竹", "この家の者、五人。\n一番上の行だけ、墨で塗りつぶされている。\n……膳は、六つある。") else Hud.paper("米 三俵\n残る家の者 五人へ", "村の寄合の控え。\n誰に渡すのか、名の所だけが、\n墨で塗りつぶされている。") end end
 		shots.pads = function() -- ボタンの並び。N=0/1: 狩り, 2: 村
 			local n = process.env.N or "0"; local town = n == "2"
-			Hud.pad.jump.o.Position = town and rb.UDim2.new(1, -178, 1, -56) or n == "0" and rb.UDim2.new(1, -254, 1, -106) or rb.UDim2.new(1, -262, 1, -44)
 			Hud.pad.jump.o.Visible = true
 			if not town then Hud.gauge(0.7); Hud.me(82, 3) end
 			tick(1)
@@ -707,6 +706,7 @@ while T < start + LIMIT do
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
 			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 2.6 and T > nextAct then click(1); nextAct = T + 0.6 end end
+			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then
 				d = md / C.M
 				local lim = m:GetAttribute("Kind") == "shishi" and env.require(clientDir.Mobs).list[m] -- 見上げる相手：脚か、下りてきた顔へ
@@ -785,10 +785,40 @@ while T < start + LIMIT do
 			if d < 2.6 and not danger and T > nextAct then click(1); nextAct = T + 0.15 end
 		elseif ph == "purge" then if d > 3 then dir_ = v.Unit else click(1) end end
 		if r.Anchored then dir_ = V.zero; log.held = T - start; if process.args[4] == "mid" and T > start + 10 and ph == "wait" then State:SetAttribute("Phase", "intro") end end
+		if process.env.RIDE and State:GetAttribute("Phase") == "path" and not player:GetAttribute("Down") and not r.Anchored then
+			if not log.rode and State:GetAttribute("Step") == "start" then log.rode = true; r.CFrame = CF.new(0, env.require(shared.Stage).y(-41 * C.M) + 3, -41 * C.M) end -- 参道は飛ばす
+			-- 獅子の脚から登り、頭を斬る。RIDE=off: 振り落とされる前に降りる
+			for _, m in env.require(clientDir.Mobs).list do
+				if not m.def.climb or not m.top or m.over then continue end
+				local on = player:GetAttribute("Perch")
+				if process.env.DBG and math.floor(T * 2) ~= log.dbg then log.dbg = math.floor(T * 2); local W_ = env.require(clientDir.Hud); print(string.format("%.1f 位置 %.1f %.1f %.1f %s", T - start, r.Position.X / C.M, r.Position.Y / C.M, r.Position.Z / C.M, tostring(m.p:at("FPawL").Position / C.M)), W_.said, h.PlatformStand) end
+				if on ~= log.perch then print(string.format("%.1f秒 乗り場 %s → %s 高さ %.1fm 獅子 %d 自分 %d (%s)", T - start, tostring(log.perch), tostring(on), (r.Position.Y - env.require(shared.Stage).y(r.Position.Z)) / C.M, m.o:GetAttribute("HP"), player:GetAttribute("HP"), m.plan.clip)); log.perch = on; log.perches = log.perches or {}; log.perches[tostring(on)] = (log.perches[tostring(on)] or 0) + 1 end
+				if on == "head" then dir_ = V.zero; if T > nextAct then click(1); nextAct = T + 0.3 end
+					if process.env.RIDE == "off" and m.plan.clip == "whirl" and m.e > 0.5 then key("LeftControl") end
+				elseif on == "back" then dir_ = m.cf.LookVector
+				elseif on == "leg" then dir_ = V.zero; if T > nextAct then key("LeftControl"); nextAct = T + 0.5 end
+				else
+					local best, bd = nil, 1e9
+					for _, n in { "FPawL", "FPawR", "HPawL", "HPawR" } do local q = m.p:at(n).Position - r.Position; q = V.new(q.X, 0, q.Z); if q.Magnitude < bd then best, bd = q, q.Magnitude end end
+					if bd < 400 then dir_ = best.Unit; if bd < 13 and T > nextAct then key("LeftControl"); nextAct = T + 0.4 end end
+				end
+			end
+		end
 		h.MoveDirection = dir_
-		r.AssemblyLinearVelocity = dir_ * h.WalkSpeed
-		r.CFrame += dir_ * h.WalkSpeed / 60
-		if CH then local St_ = env.require(shared.Stage); r.CFrame = CF.new(r.Position.X, St_.y(r.Position.Z) + 2.9, r.Position.Z) * r.CFrame.Rotation end
+		if h.PlatformStand then h.FloorMaterial = Enum.Material.Air -- 登っている・背の上
+		else
+			local vy = h.hop and h.hop.Y or 0
+			if r.AssemblyLinearVelocity.Y ~= (h.lastY or 0) then vy = r.AssemblyLinearVelocity.Y end
+			vy -= 196.2 / 60
+			local xz = h.FloorMaterial == Enum.Material.Air and r.AssemblyLinearVelocity * V.new(1, 0, 1) or dir_ * h.WalkSpeed
+			if h.FloorMaterial == Enum.Material.Air and dir_.Magnitude > 0.1 then xz = dir_ * h.WalkSpeed end
+			r.CFrame += (xz + V.new(0, vy, 0)) / 60
+			local St_ = CH and env.require(shared.Stage)
+			local fl = (St_ and St_.y(r.Position.Z) or 0) + 2.9
+			if r.Position.Y <= fl then r.CFrame = CF.new(r.Position.X, fl, r.Position.Z) * r.CFrame.Rotation; vy = 0; h.FloorMaterial = Enum.Material.Slate else h.FloorMaterial = Enum.Material.Air end
+			h.hop = V.new(0, vy, 0); r.AssemblyLinearVelocity = xz + h.hop; h.lastY = vy
+			log.high = math.max(log.high or 0, r.Position.Y - fl)
+		end
 	end
 	if process.env.SKIN and player:GetAttribute("Loaded") and player:GetAttribute("Skin") ~= process.env.SKIN then player:SetAttribute("Skin", process.env.SKIN) end -- 着せ替えて通す
 	if process.env.BLADE and player:GetAttribute("Loaded") and player:GetAttribute("Blade") ~= process.env.BLADE then player:SetAttribute("Blade", process.env.BLADE); player:SetAttribute("BladeLv", 1) end -- 刀を持ち替えて通す
