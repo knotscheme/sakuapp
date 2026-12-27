@@ -9,10 +9,11 @@ local Fx, Style, Spirit = require(script.Parent:WaitForChild("Fx")) :: any, requ
 local Grand = require(script.Parent:WaitForChild("Grand")) :: any
 local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any
+local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", hatsuhi = "shishi", hyoka = "honeonna" }
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -197,11 +198,19 @@ local hana: { [string]: any } = {}
 function Swing.plant(key: string, d: Vector3, blade: string?)
 	if hana[key] then hana[key].stop() end
 	if blade == "yuibi" then hana[key] = Toro.light(d, 1.5 + math.random() * 0.3, C.arts.tomoru[2]); Fx.sound("hi_tomoru", d, 0.5) return end -- 結灯：灯籠がともる
+	if blade == "wadachi" then hana[key] = Waza.rut(d, C.arts.wadachi[2]); Fx.sound("wa_kizamu", d, 0.5) return end -- 轍：地に、二筋の焼け跡
+	if blade == "yatsuka" then hana[key] = Waza.ware(d, C.arts.jiware[2]); Fx.sound("ji_naru", d, 0.45, 1.2) return end -- 八握：地が割れる
 	hana[key] = Fx.hana(d, 1.9 + math.random() * 0.6, math.random(0, 360), C.arts.tsubaki[2] + 1.2)
 	Fx.sound("hana_saku", d, 0.55)
 end
 -- 咲いた椿が砕ける。all: 溜め斬りで、まとめて散らす
-function Swing.scatter(keys: { string }, all: boolean, mine: boolean, to: Vector3?, home: (() -> Vector3)?)
+function Swing.scatter(keys: { string }, all: boolean, mine: boolean, to: Vector3?, home: (() -> Vector3)?, blade: string?)
+	if to and (blade == "wadachi" or blade == "yatsuka") then -- 轍・八握：残した跡が、まとめて牙をむく
+		local l = {}
+		for _, k in keys do local h = hana[k]; hana[k] = nil; if h and h.on then table.insert(l, h) end end
+		if #l > 0 then (blade == "wadachi" and Waza.roll or Waza.thrust)(home and home() or to + Vector3.new(0, 0, 8), to, l, mine) end
+		return
+	end
 	if to then -- 結灯：灯籠が、斬った相手へ一度に飛ぶ。少しの灯りは、使い手へ戻る
 		local n, y = 0, Style.yuibi
 		for _, k in keys do

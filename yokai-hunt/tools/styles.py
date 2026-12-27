@@ -17,7 +17,7 @@ STAB = [(.0, (-74, -66, -34), (-.06, -.99, .10)), (.07, (-52, -118, -26), (-.03,
 STAB2 = [(.0, (50, -76, -6), (-.22, -.96, .16)), (.07, (32, -122, -4), (-.12, -.99, .08)), (.12, (6, -176, 2), (.0, -1., .02)), (.18, (-2, -194, 4), (.02, -1., -.02)), (.30, (-12, -170, -20), (.0, -.99, .14))]
 # 鉤で掛けて、手前へ裂く
 HOOK = [(.0, (-40, -62, 150), (-.10, .20, .97)), (.07, (-34, -118, 128), (-.08, -.52, .85)), (.12, (-22, -168, 44), (-.04, -.97, .24)), (.17, (-14, -166, -46), (.02, -.94, -.34)), (.23, (-20, -120, -120), (.10, -.86, -.50)), (.31, (-40, -92, -150), (.24, -.80, -.55))]
-SEAT = dict(yamaoroshi=((-92, -104, -128), (-.88, -.42, -.22)), yonaki=((-72, -138, 30), (.02, -.80, .60)))      # 構えへ出入りする時に通る所
+SEAT = dict(wadachi=((-94, -88, -130), (-.86, -.04, -.50)), yamaoroshi=((-92, -104, -128), (-.88, -.42, -.22)), yonaki=((-72, -138, 30), (.02, -.80, .60)))      # 構えへ出入りする時に通る所
 UP = ((-16, -130, -40), (-.04, -.62, .78))      # 上段へ振りかぶる時に通る所
 
 
@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -135,4 +135,10 @@ def styles(B, g0):
     # 結灯：灯籠を掲げるように、両手で刃を胸の前に立てる。灯りをこぼさない、静かな太刀。最後は、灯を空へ送るように掬い上げる
     g = guard('yuibi', stance(B, g0, (-14, -116, -8), (-.05, -.24, .97), 1, 6, 1.04, -2, 0, -4), 4.6, 1.4, .9)
     chain('yuibi', g, [(cast(False, .17, .62, KESA, 20, 1, 4, 1.18, 12, 34, (-6, 12)), .16), (cast(False, .15, .60, RAKE2, -18, 0, 3, 1.12, 12, 28, (8, -4)), .15), (cast(False, .28, .98, [(t*1.4, g_, d) for t, g_, d in SIDE], 16, 0, 4, 1.18, 24, 44, (2, 8), turn=(.02, .56)), .16), (cast(False, .40, 1.20, LIFT, -20, 1, 9, 1.28, 44, 48, (24, -14)), .2)], 1.25)
+    # 轍：車を引くように、刃を右の後ろへ低く引きずる。落とし、逆から掬い上げ、体ごと回り、最後は跳んで輪を描いて落とす
+    g = guard('wadachi', stance(B, g0, (-78, -60, -136), (-.52, .52, -.68), 1, 30, 1.30, 7, 0, -28), 3.4, 1.8, 1.3)
+    chain('wadachi', g, [(cast(False, .24, .80, KESA, 22, 1, 7, 1.30, 24, 40, (-10, 16)), .18), (cast(True, .24, .80, RAKE, 24, 1, 7, 1.28, 36, 36, (14, -6)), .17), (cast(False, .28, .98, [(t*1.4, g_, d) for t, g_, d in SIDE], 20, 1, 6, 1.32, 34, 56, (4, 10), turn=(.02, .56)), .16), (cast(False, .50, 1.38, FALL, 8, 1, 14, 1.38, 38, 66, (-26, 40), kind=1, by=UP), .22)], 1.3)
+    # 八握：蜘蛛のように低く広く構え、刃を地へ向けて伏せる。左から右から重く斬り、最後は跳んで地へ叩き込む
+    g = guard('yatsuka', stance(B, g0, (-40, -108, -150), (.34, -.80, -.50), 1, 58, 1.46, 15, 0, -8), 3.0, 2.0, 1.4)
+    chain('yatsuka', g, [(cast(True, .32, .98, KESA2, -26, 1, 12, 1.40, 52, 34, (-8, 24)), .22), (cast(False, .32, .98, RAKE2, -24, 1, 14, 1.40, 58, 34, (20, 2)), .2), (cast(False, .54, 1.46, FALL, 10, 1, 16, 1.46, 66, 60, (-28, 46), kind=1, by=UP), .24)], 1.4)
     return C

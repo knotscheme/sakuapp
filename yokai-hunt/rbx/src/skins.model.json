@@ -1093,6 +1093,16 @@
    }
   },
   {
+   "name": "sw_yatsuka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106160116921885",
+    "NormalMap": "rbxassetid://134789787264680",
+    "RoughnessMap": "rbxassetid://73377321146060",
+    "MetalnessMap": "rbxassetid://121576862183983"
+   }
+  },
+  {
    "name": "sw_yonaki",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1228,6 +1238,15 @@
     "ColorMap": "rbxassetid://78806460928124",
     "NormalMap": "rbxassetid://78142933948671",
     "RoughnessMap": "rbxassetid://89682674861997"
+   }
+  },
+  {
+   "name": "tsume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88654513697755",
+    "NormalMap": "rbxassetid://75455746354812",
+    "RoughnessMap": "rbxassetid://128405944156217"
    }
   },
   {

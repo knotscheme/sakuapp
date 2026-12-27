@@ -40,6 +40,8 @@ F.swords = {
 	yonaki = { name = "夜泣き", from = "牛鬼", atk = 118, post = 110, gain = 100, speed = 102, len = 0.74, main = "kagi", line = "泣きやまぬ夜が、八つの脚で来る。", trait = "毒が回り、八太刀目で弾ける", cost = { kagi = 8, ore = 2, tama = 12 } },
 	hataori = { name = "機織", from = "絡新婦", atk = 116, post = 100, gain = 112, speed = 108, len = 0.75, main = "kinuito", line = "待つ糸は、切れるまで張りつめる。", trait = "掛けた糸を、溜め斬りで一度に締める", cost = { kinuito = 6, ashi = 3, kuri = 3, tama = 14 } },
 	hyoka = { name = "氷華", from = "骨女", atk = 120, post = 102, gain = 116, speed = 107, len = 0.8, main = "hanagara", line = "散ることを忘れた花が、いちばん冷たい。", trait = "斬った所に氷の椿が咲き、溜め斬りで一度に砕ける", cost = { hanagara = 6, kanzashi = 2, bachi = 3, tama = 16 } },
+	yatsuka = { name = "八握", from = "土蜘蛛", atk = 122, post = 138, gain = 98, speed = 94, len = 0.72, main = "goke", line = "まつろわぬ者は、地の底で数を待つ。", trait = "斬った所の地が割れ、溜め斬りで岩の爪が一度に突き上がる", cost = { goke = 5, kiba = 2, tsuchi = 4, tama = 12 } },
+	wadachi = { name = "轍", from = "朧車", atk = 124, post = 118, gain = 104, speed = 98, len = 0.78, main = "nagae", line = "帰り道だけが、燃えている。", trait = "斬った所に轍が残り、溜め斬りで火の車輪が駆け抜ける", cost = { nagae = 6, ya = 5, sudare = 2, tama = 16 } },
 	-- gift: 打つのではなく、もらう刀
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
@@ -47,7 +49,7 @@ F.swords = {
 	pc = { name = "電脳帖", from = "開発者", outfit = "kaihatsu", atk = 118, post = 104, gain = 114, speed = 106, len = 3.3, main = "kami", line = "書き換えれば、世のほうが間違う。", trait = "打ち込むたびバグが溜まり、溜め打ちで一度に落ちる", cost = {}, how = "開発者だけが持つ" },
 	hatsuhi = { name = "初日", from = "大獅子", outfit = "shogatsu", atk = 118, post = 104, gain = 112, speed = 106, len = 0.74, main = "karakusa", line = "明けない夜を、獅子が振りはらう。", trait = "斬るたび刃が熱を持ち、溜め斬りで光が走る", cost = {}, how = "正月の討伐でもらえる" },
 } :: { [string]: any }
-F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "hyoka", "yuibi", "kyubi", "hatsuhi" }
+F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "yuibi", "kyubi", "hatsuhi" }
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },

@@ -199,6 +199,21 @@ function Fx.fissure(p: Vector3, dir: Vector3, len: number, speed: number)
 		end
 	end)
 end
+-- 岩の爪が一本、地から突き上がる。lean: 先の傾く向き（大きいほど倒れる）, h: 高さ(stud), k: 太さの割合
+function Fx.claw(p: Vector3, lean: Vector3, h: number, k: number, sec: number)
+	local o = bit("Claw") or bit("RockB") or Fx.spot(p)
+	o.Anchored, o.CanCollide, o.CanQuery, o.CastShadow, o.Transparency = true, false, false, false, 0
+	o.Size = Vector3.new(0.321 * k, 1, 0.545 * (0.5 + 0.5 * k)) * h
+	local f = Vector3.new(lean.X, 0, lean.Z)
+	local cf = CFrame.lookAt(p, p + (f.Magnitude > 0.01 and f.Unit or Vector3.new(0, 0, -1))) * CFrame.Angles(-math.min(0.9, f.Magnitude * 0.7), 0, 0) * CFrame.new(0, 0.38 * h, -0.07 * h)
+	local low = cf * CFrame.new(0, -1.02 * h, 0)
+	o.CFrame = low
+	o.Parent = holder
+	Tween:Create(o, TweenInfo.new(0.09, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = cf }):Play()
+	task.delay(sec, function() if o.Parent then Tween:Create(o, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = low }):Play() end end)
+	Debris:AddItem(o, sec + 0.5)
+	Fx.dust(p, 0.5)
+end
 function Fx.ring(p: Vector3, r: number, sec: number)
 	for i = 1, 20 do
 		local a = i / 20 * 6.283

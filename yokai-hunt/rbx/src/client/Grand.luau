@@ -8,6 +8,7 @@ local function part(n: string): any return require(script.Parent:WaitForChild(n)
 local Stage = require(RS:WaitForChild("Shared"):WaitForChild("Stage")) :: any
 local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("Hinode")
 local Glitch, Toro = part("Glitch"), part("Toro")
+local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -33,6 +34,8 @@ function Grand.clear(q: any?)
 		if q.snow then q.snow:Destroy(); q.snow = nil end
 		for _, h in q.hana or {} do h.stop() end
 		q.hana = nil
+		for _, h in q.ware or {} do h.stop() end
+		q.ware = nil
 		if q.big then q.big.stop(); q.big = nil end
 		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
 	end
@@ -45,6 +48,13 @@ function Grand.start(q: any)
 	Fx.sound("musou", nil, 0.9, 1.12)
 	if q.blade == "hatsuhi" then to(0.3, -0.45, 0.24, -0.20, Color3.fromRGB(176, 190, 232), 0.1); q.big = Hinode.new() return end -- 夜明け前の闇。そこへ陽が昇る
 	if q.blade == "yuibi" then to(0.3, -0.15, 0.26, -0.16, Color3.fromRGB(168, 184, 232), 0.3); q.big = Toro.new(q.mid) return end -- 夜が深くなり、灯籠が昇りはじめる
+	if q.blade == "wadachi" and q.mid then -- 霞んだ夜に朧月が昇り、二つの火の車輪が巡って、輪の轍を焼き付ける
+		to(0.3, -0.25, 0.20, -0.12, Color3.fromRGB(204, 188, 226), 0.35)
+		local w, g = Waza.orbit(q.mid), Spirit.giant(q.blade, y)
+		q.big = { stop = function() w.stop(); if g then g.stop() end end, rise = function(low: Vector3, yaw: number, left: number) w.shut(left); if g then g.rise(low, yaw, left) end end }
+		return
+	end
+	if q.blade == "yatsuka" then q.ware = {}; to(0.3, -0.35, 0.26, -0.14, Color3.fromRGB(228, 200, 158), 0.25) end -- 土けむりの中で、足元が割れていく
 	if q.blade == "hyoka" then -- 音の無い雪が降り、斬るたびに椿が咲いていく
 		q.hana = {}
 		to(0.3, -0.35, 0.22, -0.10, Color3.fromRGB(196, 214, 246), 0.2)
@@ -61,6 +71,7 @@ function Grand.scar(q: any, n: number)
 		table.insert(q.hana, Fx.hana(q.mid + cam.RightVector * math.cos(b) * (1.6 + n * 0.28) + cam.UpVector * (math.sin(b) * (1.2 + n * 0.16) + 0.6) - cam.LookVector * 1.2, 2.9 + n % 3 * 0.7, n * 47, 5))
 		Fx.sound("hana_saku", q.mid, 0.9, 0.85 + n * 0.05)
 	end
+	if q.ware then table.insert(q.ware, Waza.split(q.mid, n)) end
 	local dir = cam.RightVector * math.cos(a) + cam.UpVector * math.sin(a)
 	local mid = q.mid + cam.UpVector * math.random(-10, 10) / 10 + cam.RightVector * math.random(-10, 10) / 10
 	local h = Fx.spot(Vector3.zero, 6)
@@ -194,6 +205,21 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.6, 0), 2, 32 - i * 6, 0.7, 1.1 - i * 0.2, Glitch.vivid[i + 1]) end
 		for i = 1, 6 do task.delay(i * 0.05, function() if not q.off then Glitch.word(q.mid + side * math.random(-12, 12) + Vector3.new(0, math.random(-2, 10), 0), 2.6, 0.8) end end) end
 		Glitch.grid(low, 22, 0.8); Fx.sound("glitch", nil, 1, 0.5); Fx.sound("glitch", nil, 0.7, 0.9)
+	end,
+	wadachi = function(q, low, f) -- 轢いた跡が十字に燃え、八つの車輪が、火を引いて駆け去る
+		local side = f:Cross(Vector3.yAxis)
+		for i, d in { f, side, (f + side).Unit, (f - side).Unit } do task.delay((i - 1) * 0.03, function() if not q.off then for k = -3, 3 do if k ~= 0 then Fx.geyser(low + d * k * 3.4, 1.15 - math.abs(k) * 0.16, i % 2 == 0 and q.y.hot or q.y.core, q.y.deep) end end end end) end
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.7, 0), 2, 32 - i * 7, 0.8, 1.2 - i * 0.25, i == 1 and q.y.core or q.y.hot) end
+		Fx.geyser(low, 1.8, q.y.core, q.y.hot); Fx.motes("ember", q.mid, Vector3.yAxis, 6); Fx.rocks(low, 10, 1.1)
+		Fx.sound("wa_ataru", nil, 1, 0.7); Fx.sound("wa_hashiru", nil, 0.9, 0.8)
+		Waza.boomRut(low, function() return q.off == true end)
+	end,
+	yatsuka = function(q, low, f) -- 八つの岩の脚が、まわりから立って閉じる
+		for i = 0, 1 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.8, 0), 2, 32 - i * 9, 0.8, 1.3 - i * 0.3, i == 1 and q.y.core or q.y.hot) end
+		Fx.geyser(low, 1.7, q.y.hot, q.y.deep); Fx.rocks(low, 18, 1.4); Fx.motes("soot", low, Vector3.yAxis, 4)
+		around(8, 11, function(d, i) task.delay(0.06 + i * 0.02, function() if not q.off then Fx.dust(low + d, 2); Fx.geyser(low + d, 0.7, q.y.hot, q.y.deep) end end) end)
+		Fx.sound("ji_wareru", nil, 1, 0.65); Fx.sound("ji_naru", nil, 0.9, 0.6)
+		Waza.boomWare(low, function() return q.off == true end)
 	end,
 	yuibi = function(q, low, f) -- 降りそそいだ灯りが柱になって立ち、輪が広がり、小さな灯りが帰っていく
 		local side = f:Cross(Vector3.yAxis)

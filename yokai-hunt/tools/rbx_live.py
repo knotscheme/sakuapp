@@ -3,7 +3,8 @@
 import json, os, re, sys, time, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, P = sys.argv[1:3]; touch = 'true' if 'touch' in sys.argv else 'false'; weak = 'require(game.ReplicatedStorage.Shared.Config).boss.hp = 900\n' if 'weak' in sys.argv else ''
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
-rd = lambda p: re.sub(r'(?m)^\t+(?=\S)', '', re.sub(r'(?m)^\t*--(?!\[).*$', '', open(R+p).read()))      # 字下げと注釈の行を落として、送れる大きさに収める（行の番号は変わらない）
+tail = lambda l: (lambda m: l[:m.start()] if m and l[:m.start()].count('"') % 2 == 0 and l[:m.start()].count("'") % 2 == 0 and l[:m.start()].count('`') % 2 == 0 else l)(re.search(r'\s+--(?!\[)[^"\'`]*$', l))      # 行の後ろの注釈
+rd = lambda p: re.sub(r'(?m)^\t+(?=\S)', '', re.sub(r'(?m)^\t*--(?!\[).*$', '', '\n'.join(tail(l) for l in open(R+p).read().split('\n'))))      # 字下げと注釈の行を落として、送れる大きさに収める（行の番号は変わらない）
 mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
 ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
 if 'weak' in sys.argv and ch == '20': weak += 'require(game.ReplicatedStorage.Shared.Config).mobs.shishi.hp = 60\n'

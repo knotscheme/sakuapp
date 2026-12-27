@@ -26,6 +26,8 @@ B.blade = {
 	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" }, hataori = { "parry", "speed" },
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
 	hyoka = { "crit", "gain", "guard" },
+	yatsuka = { "post", "steady" },
+	wadachi = { "foot", "atk", "speed" },
 	pc = { "gain", "speed", "crit" },
 	yuibi = { "heal", "guard" },
 	hatsuhi = { "atk", "crit", "heal" },

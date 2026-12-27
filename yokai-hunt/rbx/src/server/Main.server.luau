@@ -488,10 +488,11 @@ end
 -- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
 local prick: (Player, { Vector3 }, number) -> ()
 local bud = 0
+local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware } -- 斬った所に残る物。椿・灯籠・轍・地割れ
 local function camellia(p: Player, h: any, name: string, pos: Vector3)
 	local blade = Forge.of(p).blade
-	local s, a = (C.slash :: any)[name], blade == "yuibi" and C.arts.tomoru or C.arts.tsubaki
-	if not s or blade ~= "hyoka" and blade ~= "yuibi" then return end
+	local s, a = (C.slash :: any)[name], BUD[blade]
+	if not s or not a then return end
 	h.hana = h.hana or {}
 	local on = clock() < h.musou
 	if name == "heavy" or on and s.last then
@@ -499,10 +500,10 @@ local function camellia(p: Player, h: any, name: string, pos: Vector3)
 		if #l == 0 then return end
 		h.hana = {}
 		for i, q in l do ids[i], at[i] = q.id, q.pos end
-		if blade == "yuibi" then -- 灯籠は、斬った相手へ飛び、灯りの数だけ体力が戻る
+		if blade ~= "hyoka" then -- 灯籠は、斬った相手へ飛び、灯りの数だけ体力が戻る。車輪は轢き、岩の爪は突き上がる
 			for i in at do at[i] = pos end
 			Fx:FireAllClients("scatter", p, ids, true, pos)
-			task.delay(0.24, function() if hunters[p] == h then prick(p, at, a[4]); if not h.down then h.hp = math.min(topOf(p), h.hp + a[6] * #at); show(p, h) end end end)
+			task.delay(0.24, function() if hunters[p] == h then prick(p, at, a[4]); if a[6] > 0 and not h.down then h.hp = math.min(topOf(p), h.hp + a[6] * #at); show(p, h) end end end)
 			return
 		end
 		Fx:FireAllClients("scatter", p, ids, true)
@@ -519,7 +520,7 @@ local function camellia(p: Player, h: any, name: string, pos: Vector3)
 			local j = hunters[p] == h and table.find(h.hana, q)
 			if not j then return end
 			table.remove(h.hana, j)
-			if blade == "yuibi" then return end -- 灯籠は、静かに消える
+			if blade ~= "hyoka" then return end -- 灯籠・轍・地割れは、静かに消える
 			Fx:FireAllClients("scatter", p, { q.id }, false)
 			prick(p, { q.pos }, a[3])
 		end)

@@ -93,6 +93,20 @@ St.hyoka = {
 	swing = { "swing_hyoka", 0.85, 1.0 }, cut = { 0.95, 1.08 },
 	ougi = { turn = 2.4, near = 2.4, clips = { { "hyoka_1", 0.31 }, { "hyoka_2", 0.33 }, { "hyoka_3", 0.47 } }, speed = 2.5, last = { "hyoka_4", 0.57, 0.85, 2.6 } },
 }
+-- 車輪の弧。輻が折れて燃え、斬った地に二筋の轍が残る
+St.wadachi = {
+	guard = "wadachi_guard", color = rgb(255, 176, 112), ink = rgb(26, 10, 8), core = rgb(255, 232, 196), hot = rgb(255, 104, 38), deep = rgb(112, 20, 8), life = 0.28, motes = "ember", tex = "fx_sl_wadachi",
+	arc = { wadachi_1 = { 55, 6.8, 3.2, true, 0.34 }, wadachi_2 = { 50, 6.8, 3.2, false, 0.35 }, wadachi_3 = { 14, 7.6, 3.4, true, 0.44 }, wadachi_4 = { 80, 8.8, 4.2, true, 0.56 } }, heavy = { 14, 9.4, 3.4, false, 0.99 },
+	swing = { "swing_wadachi", 0.85, 0.96 }, cut = { 1, 0.96 },
+	ougi = { rise = 1.05, turn = 2.4, near = 2.5, clips = { { "wadachi_1", 0.38 }, { "wadachi_2", 0.39 }, { "wadachi_3", 0.49 } }, speed = 2.5, last = { "wadachi_4", 0.61, 0.85, 2.7 } },
+}
+-- 割れた岩の弧。琥珀のひびが走り、斬った地が裂ける
+St.yatsuka = {
+	guard = "yatsuka_guard", color = rgb(226, 176, 104), ink = rgb(16, 13, 11), core = rgb(255, 228, 164), hot = rgb(255, 164, 52), deep = rgb(84, 46, 12), life = 0.30, motes = "soot", tex = "fx_sl_yatsuka",
+	arc = { yatsuka_1 = { -55, 6.8, 3.6, false, 0.44 }, yatsuka_2 = { -46, 6.8, 3.6, true, 0.42 }, yatsuka_3 = { 80, 8.8, 4.6, true, 0.61 } }, heavy = { 14, 9.4, 3.8, false, 0.99 },
+	swing = { "swing_yatsuka", 0.9, 0.9 }, cut = { 1.05, 0.88 },
+	ougi = { rise = 0.62, turn = 2.2, near = 2.4, clips = { { "yatsuka_1", 0.48 }, { "yatsuka_2", 0.46 } }, speed = 2.5, last = { "yatsuka_3", 0.65, 0.9, 2.5 } },
+}
 -- 細い弧に、糸でつないだ灯りが並ぶ。斬った所に、小さな灯籠がともる
 St.yuibi = {
 	guard = "yuibi_guard", color = rgb(255, 226, 178), ink = rgb(14, 18, 34), core = rgb(255, 244, 220), hot = rgb(255, 168, 72), deep = rgb(132, 52, 12), life = 0.30, motes = "ember", tex = "fx_sl_yuibi",
@@ -115,6 +129,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

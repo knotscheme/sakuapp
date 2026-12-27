@@ -51,8 +51,14 @@ def wheel():      # 燃える車輪。牛車の車輪（設計図の鍔と同じ
     for k_, (fr, am, sd) in enumerate(((9, .9, 1), (16, .62, 2), (27, .42, 3))): z = noise(8, 2048, 1, fr, 2, sd)[4]; z = np.r_[z[:1024], z[:1024][::-1]]; l_ = np.interp(((sw/(2*np.pi)) % 1)*2047, np.arange(2048), z); ht = am*(.10+.90*st(.15, .90, l_)); F = np.maximum(F, st(ht, ht*.25, np.clip(q, 0, 9))*(q > -.25)*st(-.25, .05, q)*(.55+.45*st(.3, .7, gr)))
     F *= st(1.0, .90, r_); inner = np.exp(-((r_-R1)/.05)**2)*st(.35, .7, gr)*.55; F = np.maximum(F, inner*(r_ < R1+.02)); gl = np.exp(-np.clip(np.abs(r_-R0)/.20, 0, 9)**1.3)*.32*st(1, .86, r_)
     f = np.clip(F, 0, 1); fc = np.array((.80, .13, .03))*(1-f[..., None])+np.array((1., .62, .20))*f[..., None]+np.array((0., .3, .45))*(f**4)[..., None]; al = np.clip(np.maximum(f**.8, gl), 0, 1); c = C_*A[..., None]*(1-al[..., None]*.75)+fc*np.maximum(al-A*.25, 0)[..., None]; a = np.clip(1-(1-A)*(1-al), 0, 1); rgba('fx_wa', c/np.maximum(a, 1e-3)[..., None], a)
+def moon():      # 朧月：薄雲に滲む、低い大きな月
+    n = 768; y, x = np.mgrid[0:n, 0:n].astype(np.float32); X, Y = (x-n/2)/(n/2), (y-n/2)/(n/2); r_ = np.hypot(X, Y); r = np.random.default_rng(31)
+    sm = lambda sx, sy: (lambda q: (q-q.mean())/q.std())(cv2.GaussianBlur(r.normal(0, 1, (n+400, n+400)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy)[200:-200, 200:-200])
+    d = 1/(1+np.exp((r_-.38)*52)); sea = np.clip(sm(38, 32)*.5+sm(16, 14)*.22+.1, 0, 1); veil = 1/(1+np.exp(-(sm(120, 15)*.7+sm(46, 7)*.38-.35)*2.4)); hz = np.exp(-np.clip(r_-.34, 0, 9)*4.6)*np.clip((1-r_)*3.2, 0, 1); ring = np.exp(-((r_-.62)/.075)**2)*.13
+    lum = d*(1-.24*sea)*(1-.50*veil); al = np.clip(np.maximum(d*(1-.38*veil), (hz*.62+ring)*(.72+.42*veil)), 0, 1); w = np.clip(d*(1-.3*veil), 0, 1)[..., None]
+    c = np.array((1., .95, .86))*lum[..., None]*1.05*w+(np.array((.80, .70, .72))*(hz**.8)[..., None]*.75+np.array((.36, .32, .52))*(1-hz)[..., None]*.8)*(1-w)+np.array((.55, .47, .50))*(veil*d)[..., None]*.35; rgba('fx_tsuki', c, al)
 if __name__ == '__main__':
-    for f in (wadachi, yatsuka, rut, ware, wheel):
+    for f in (moon, wadachi, yatsuka, rut, ware, wheel):
         if not A_[1:] or f.__name__ in A_[1:]: f()
     if A_:
         bg = np.array((.16, .12, .10)); g = lambda n, s, z: (lambda q: cv2.resize((q[..., :3]*q[..., 3:]*np.array(s)+bg*(1-q[..., 3:])).astype(np.float32), z))(cv2.imread(f'{O}/{n}.png', -1).astype(np.float32)/255)

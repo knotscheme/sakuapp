@@ -7,6 +7,7 @@ local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(scr
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
+local Waza = require(script.Parent:WaitForChild("Waza")) :: any -- 轍の車輪と、八握の岩の爪
 local Spirit = {}
 local TAU = math.pi * 2
 -- at: 打つ動き { 名前, 当たる時刻, 速さ, 前へ出る m, 横へ出る m }。hit: 太刀を出してから当たるまでの秒（サーバーの hand.at と同じ）
@@ -44,6 +45,10 @@ local KIND: { [string]: any } = {
 		home = function(_, _) return Vector3.new(-4.7, 0, 0.1) end, rise = Vector3.new(0, 0, 2.6), at = { { "claw", 0.64, 1.5, 0, 0 }, { "snap", 0.60, 1.4, 0, 0 }, { "tail", 0.74, 1.7, 0, 0 } } },
 	hyoka = { who = "honeonna", n = 1, size = 1.3, idle = "idle", wake = { "veil", 0.2, 1.3 }, fill = { 150, 206, 240, 0.40 }, smoke = 3.2, alpha = 0.95, hit = 0.38, frost = true, foot = { "walk", "run", 2.2, 7, 5.5, 1.8 }, -- 斜め後ろで打掛を引き、扇のように袖で薙ぎ、舞い、三味線の撥で突く
 		home = function(_, _) return Vector3.new(-1.9, 0, 0.3) end, rise = Vector3.new(0, 0, 1.4), at = { { "sweep", 0.91, 1.7, 1.0, 0.5 }, { "whirl", 1.30, 2.0, 1.4, 0.6 }, { "thrust", 0.95, 1.7, 1.0, 0.4 } } },
+	wadachi = { who = "oboro", n = 1, size = 0.80, idle = "idle", wake = { "roar", 0.4, 1.2 }, fill = { 96, 26, 12, 0.72 }, smoke = 4, hit = 0.38, tread = "tread", foot = { "walk", "run", 2.4, 7.5, 6, 1.8 }, -- 横に並んで走り、噛み、車輪で踏みつける
+		home = function(_, _) return Vector3.new(-2.15, 0, 0.35) end, rise = Vector3.new(0, 0, 2.4), at = { { "bite", 0.96, 1.7, 0.9, 0.5 }, { "stomp", 1.14, 1.9, 0.7, 0.4 }, { "stomp", 1.14, 1.9, 1.2, 0.6 } } },
+	yatsuka = { who = "tsuchigumo", n = 1, size = 0.72, idle = "idle", wake = { "erupt", 0.05, 1.2 }, fill = { 70, 42, 14, 0.62 }, smoke = 4, hit = 0.38, tread = "stab", foot = { "walk", "run", 2.2, 7, 5.5, 1.8 }, -- 地から現れ、噛み、脚で地を打つ
+		home = function(_, _) return Vector3.new(-2.25, 0, 0.35) end, rise = Vector3.new(0, -1.2, 0.6), at = { { "bite", 0.75, 1.5, 0.9, 0.5 }, { "quake", 1.14, 1.9, 0.7, 0.4 }, { "quake", 1.14, 1.9, 1.1, 0.6 } } },
 	pc = { who = "airobo", n = 1, size = 1.25, idle = "idle", wake = { "idle", 0, 1 }, fill = { 0, 220, 255, 0.90 }, smoke = 1.2, alpha = 1, hit = 0.38, one = true, -- 肩ごしに浮き、大太刀で薙ぐ
 		home = function(_, t) return Vector3.new(-1.75, 0.22 + 0.10 * math.sin(t * 1.9), 0.75) end, rise = Vector3.new(0, 3.2, 0.6), at = { { "cut", 0.82, 1.6, 1.0, 0.5 }, { "sweep", 0.88, 1.7, 1.0, 0.5 }, { "slash", 1.76, 2.0, 1.0, 0.4 } } },
 	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
@@ -440,6 +445,13 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 			task.delay(0.05, function() Fx.slash(at, tilt, down and 13 or 14, 2.2, y.core, 0.26, c.m[1] ~= "sweep", y.deep, y.hot) end) -- 二重の弧：墨のあとを、火が追う
 			Fx.sound("swing_heavy", s.spot, 1, 0.66)
 		end
+		if d.tread and c and c.go and not c.arc and c.t > c.hit - (d.tread == "tread" and 0.16 or 0.02) then -- 轍：車輪が前へ転がり出る / 八握：岩の爪が前へ走る
+			c.arc = true
+			local to = cf * (Vector3.new(0, 1.1, -2.6) * M);
+			(Waza :: any)[d.tread](Vector3.new(to.X, cf.Y + 0.1, to.Z), to, cf.LookVector, c.wide == true)
+			Fx.sound("swing_heavy", s.spot, 0.7, 0.8)
+			if mine then Fx.hit(c.wide and 1.5 or 1.0) end
+		end
 		if d.beast and c and c.go then maul(s, c, cf, y, mine) end
 		if s.club then
 			s.club.CFrame = CFrame.new(s.p:at("Weapon") * Vector3.new(0, 1.2 * M, 0))
@@ -474,6 +486,8 @@ local GIANT = {
 	uemura = { "leap", 0.94, 3.9, "Head", 0, 180 }, honeshigure = { "spin", 0.90, 2.8, "Hips", 0, 180, 7 }, tsujikaze = { "slash", 0.70, 2.7, "SickleR", 0.4, 249 },
 	nureba = { "dive", 1.71, 4.0, "Head", 0, 180 }, yamaoroshi = { "dive", 0.98, 2.1, "Hips", 0, 180, 4 }, mizukagami = { "slam", 1.47, 1.9, "Hips", 0, 180, 7, who = "gama" }, yonaki = { "pounce", 1.25, 1.75, "Head", 0, 180 }, hataori = { "drop", 0.52, 1.9, "Hips", 0, 180, 5, who = "jorogumo" },
 	hyoka = { "sweep", 1.47, 2.7, "HandR", 0, 180 },
+	wadachi = { "ram", 1.55, 2.4, "Face", 0, 98 }, -- 朧車が、横ざまに轢いて駆け抜ける
+	yatsuka = { "erupt", 0.74, 2.3, "Head", 0, 180 }, -- 地の底から跳ね上がって、のしかかる
 	pc = { "slash", 1.81, 3.7, "Sword", 1.25, 180 }, -- 相手の向こうにそびえ、頭上から一刀
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る
