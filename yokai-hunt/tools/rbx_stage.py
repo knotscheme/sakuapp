@@ -194,6 +194,6 @@ if LOOK:
                 o_.location = (x, y, B_); o_.rotation_euler = (0, 0, math.atan2(dx, -dy)); hold.append(o_)
                 for a_, h_, e_, c_ in ((.9, 2.0, 60, (1, .8, .6)), (-1.2, 2.1, 70, (.6, .8, 1))):
                     l_ = bpy.data.lights.new('l', 'POINT'); l_.energy = e_; l_.color = c_; l_.shadow_soft_size = .3; ol = bpy.data.objects.new('l', l_); bpy.context.collection.objects.link(ol); ol.location = (x+dx*1.4*(1 if a_ > 0 else -.9)-dy*a_, y+dy*1.4*(1 if a_ > 0 else -.9)+dx*a_, B_+h_); hold.append(ol)
-            render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
+            cull(); render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
         sys.exit()
-    render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.20, .24, .24))
+    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.20, .24, .24))

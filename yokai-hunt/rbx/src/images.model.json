@@ -625,6 +625,13 @@
    }
   },
   {
+   "name": "raid_need",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94177269794565"
+   }
+  },
+  {
    "name": "raid_set",
    "className": "Decal",
    "properties": {
@@ -957,21 +964,21 @@
    "name": "type_m2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://89946777108788"
+    "Texture": "rbxassetid://122208571340884"
    }
   },
   {
    "name": "type_m3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://81870896066839"
+    "Texture": "rbxassetid://128677240614858"
    }
   },
   {
    "name": "type_m4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://80700180303763"
+    "Texture": "rbxassetid://124072183564319"
    }
   },
   {
@@ -992,21 +999,21 @@
    "name": "type_p2",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://80725823845198"
+    "Texture": "rbxassetid://108298939551007"
    }
   },
   {
    "name": "type_p3",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://87182317815155"
+    "Texture": "rbxassetid://104961475502110"
    }
   },
   {
    "name": "type_p4",
    "className": "Decal",
    "properties": {
-    "Texture": "rbxassetid://83421027911371"
+    "Texture": "rbxassetid://134525054900156"
    }
   },
   {

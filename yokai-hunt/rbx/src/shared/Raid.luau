@@ -10,7 +10,20 @@ local Raid = {
 	live = false, -- 討伐の場ができているか。できるまでは、門の前で日取りだけを知らせる
 	skin = "shogatsu", -- もらえる装い（shared/Outfit）。模型ができたら、展示台に立つ
 	blade = "hatsuhi", -- もらえる刀（shared/Swords）
+	-- 替えるのに要る刀：手に入れたうえで、ここまで鍛えてあること
+	need = { { "yakusoku", "約束", 5 }, { "hyoka", "氷華", 5 } } :: { any },
 }
+-- 刀の条件。gear: 刀の名 → 鍛えた段。全部満たしたか と、一つずつの { 名, 要る段, いまの段（無ければ nil）, 済 }
+function Raid.check(gear: any): (boolean, { any })
+	local all, l = true, {}
+	for _, q in Raid.need do
+		local lv = type(gear) == "table" and tonumber(gear[q[1]]) or nil
+		local ok = lv ~= nil and lv >= q[3]
+		all = all and ok
+		table.insert(l, { q[2], q[3], lv, ok })
+	end
+	return all, l
+end
 -- 飾りを出す間か
 function Raid.dressed(now: number): boolean return now >= Raid.from - Raid.eve and now < Raid.to end
 function Raid.open(now: number): boolean return Raid.live and now >= Raid.from and now < Raid.to end

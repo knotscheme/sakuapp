@@ -46,10 +46,16 @@ def cube(o, s=1.):
     """面の向きに合わせて貼る"""
     if not o.data.uv_layers.active: o.data.uv_layers.new()
     uvs(o, lambda u, v, c, n: ((c.y if abs(n.x) > .6 else c.x)/s, (c.z if abs(n.z) < .6 else c.y)/s))
+def cull():      # 絵の時も、Roblox と同じく裏の面を描かない
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        nt = m.node_tree; o = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+        if not o or not o.inputs[0].links or m.get('cull'): continue
+        s = o.inputs[0].links[0].from_socket; g = nt.nodes.new('ShaderNodeNewGeometry'); t = nt.nodes.new('ShaderNodeBsdfTransparent'); x = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(g.outputs['Backfacing'], x.inputs[0]); nt.links.new(s, x.inputs[1]); nt.links.new(t.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs[0]); m['cull'] = 1
 def join(ps, name):
     bpy.ops.object.select_all(action='DESELECT'); [p.select_set(True) for p in ps]; bpy.context.view_layer.objects.active = ps[0]; bpy.ops.object.convert(target='MESH')
     if len(ps) > 1: bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = o.data.name = name; return o
+    o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); __import__('outward').outward(o); o.name = o.data.name = name; return o
 def box(c, s, m, b=.015, rot=(0, 0, 0), sc=1.2, along=2):
     x, y, z = (q/2 for q in s); v = [(-x, -y, -z), (x, -y, -z), (x, y, -z), (-x, y, -z), (-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]; o = mesh('b', v, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat=M(m), smooth=False); o.data.uv_layers.new()
     if along == 0: uvs(o, lambda u, v, c, n: ((c.z if abs(n.z) < .6 else c.y)/sc+c.x*.02, c.x/sc))

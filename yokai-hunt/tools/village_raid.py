@@ -6,8 +6,8 @@ def raid_tex():
 def banner(k, w, h, z1, x0=.07, n=20):      # 旗布。k=0 絵、1 字。裏からも字が正しく読めるよう、裏は別の面にする
     out = []
     for s in (1, -1):
-        V = [(x0+w*i/8, s*.004+.07*math.sin(j*.45+i*.55)*(i/8)+.03*math.sin(i*1.4)*(j/n), z1-h*j/n) for j in range(n+1) for i in range(9)]; F = [(j*9+i, j*9+i+1, (j+1)*9+i+1, (j+1)*9+i) for j in range(n) for i in range(8)]; F = F if s < 0 else F
-        o = mesh('bn', V, F if s < 0 else [f[::-1] for f in F], mat=M('raidflag')); o.data.uv_layers.new(); d = o.data.uv_layers.active.data
+        V = [(x0+w*i/8, s*.004+.07*math.sin(j*.45+i*.55)*(i/8)+.03*math.sin(i*1.4)*(j/n), z1-h*j/n) for j in range(n+1) for i in range(9)]; F = [(j*9+i, j*9+i+1, (j+1)*9+i+1, (j+1)*9+i) for j in range(n) for i in range(8)]; 
+        o = mesh('bn', V, [f[::-1] for f in F] if s < 0 else F, mat=M('raidflag')); o.data.uv_layers.new(); d = o.data.uv_layers.active.data
         for p in o.data.polygons:
             for li in p.loop_indices: vi = o.data.loops[li].vertex_index; i, j = vi % 9, vi//9; u = i/8 if s < 0 else 1-i/8; d[li].uv = ((k+.004+u*.992)/2, 1-j/n)
         out.append(o)
@@ -77,8 +77,8 @@ def raid_kits():
     sb = [P_((0, 0, .36), (.46, .46, .03), .004), P_((0, 0, .17), (.30, .30, .34), .006)]+[P_((q*.22, 0, .40), (.02, .46, .06), 0, along=1) for q in (-1, 1)]+[P_((0, q*.22, .40), (.46, .02, .06), 0, along=0) for q in (-1, 1)]
     mo = pot(0, 0, .375, [(0, .16), (.03, .185), (.075, .18), (.105, .13), (.115, .04)], 'shiro', 20)+pot(0, 0, .485, [(0, .11), (.025, .135), (.06, .13), (.085, .09), (.092, .03)], 'shiro', 20)+sph(0, 0, .625, .052, 'kaki', .9)+shide_(-.13, -.21, .40, .7)+shide_(.13, -.21, .40, .7); kit('Mochi', plank=sb, mono=mo)
     # 大太鼓：朱の胴、黒い鋲、台
-    dr = [sweep('d', [[(r_*math.cos(t), y, 1.75+r_*math.sin(t)) for t in np.arange(28)*math.pi/14] for y, r_ in ((-.72, .62), (-.45, .72), (0, .77), (.45, .72), (.72, .62))], M('shu'), cap=False)]; [cube(o, 1.2) for o in dr]
-    sk = [sweep('k', [[(r_*math.cos(t), y, 1.75+r_*math.sin(t)) for t in np.arange(28)*math.pi/14] for y, r_ in pf], M('mono')) for pf in (((-.60, .665), (-.73, .645), (-.745, .60), (-.75, .02)), ((.60, .665), (.73, .645), (.745, .60), (.75, .02)))]; fl = ware(sk, 'kami')
+    dr = [sweep('d', [[(r_*math.cos(t), y, 1.75+r_*math.sin(t)) for t in np.arange(28)*math.pi/14] for y, r_ in ((.72, .62), (.45, .72), (0, .77), (-.45, .72), (-.72, .62))], M('shu'), cap=False)]; [cube(o, 1.2) for o in dr]
+    sk = [sweep('k', [[(r_*math.cos(t), y, 1.75+r_*math.sin(t)) for t in np.arange(28)*math.pi/14] for y, r_ in pf], M('mono')) for pf in (((-.75, .02), (-.745, .60), (-.73, .645), (-.60, .665)), ((.60, .665), (.73, .645), (.745, .60), (.75, .02)))]; fl = ware(sk, 'kawa')
     tk = [box((.688*math.cos(t), q*.62, 1.75+.688*math.sin(t)), (.045, .045, .045), 'iron', .008, (0, -t, 0), .5) for q in (-1, 1) for t in np.arange(24)*math.pi/12]
     bs = [box((q*.62, y, .62), (.12, .12, 1.28), 'shu', .01, (0, -q*.10, 0), 1.) for q in (-1, 1) for y in (-.45, .45)]+[box((0, y, z), (w_, .10, .12), 'shu', .01, sc=1., along=0) for y in (-.45, .45) for z, w_ in ((.32, 1.5), (.92, 1.3))]+[box((q*.68, 0, .32), (.10, 1.0, .10), 'shu', .01, sc=1., along=1) for q in (-1, 1)]+[box((q*.42, y, 1.14), (.34, .12, .12), 'shu', .01, (0, -q*.6, 0), 1.) for q in (-1, 1) for y in (-.45, .45)]
     kit('Taiko', shu=dr+bs, mono=fl, iron=tk)

@@ -6,6 +6,7 @@ local C, V, Raid, Assets = require(Shared.Config), require(Shared.Village) :: an
 local Outfit, Swords = require(Shared.Outfit), require(Shared.Swords) :: any
 local M = C.M
 local R = V.raid
+local NEED = 24 -- もらい方の札の向き
 return function(X: any): any
 	local at, Hud, Fx, Puppet = X.at, X.Hud, X.Fx, X.Puppet
 	local map = workspace:WaitForChild("Map") :: Instance
@@ -48,6 +49,16 @@ return function(X: any): any
 		local rack = models and models:FindFirstChild("Swords")
 		local blade = rack and rack:FindFirstChild(Raid.blade .. "_Blade")
 		if not blade then board(s * CFrame.new(-1.42 * M, 1.78 * M, 0.60 * M) * CFrame.Angles(0, math.rad(6), 0), 1.36, 0.584, "raid_sword") end
+		-- もらい方の札。飾り台の横に、二本の脚で立てる
+		local n = CFrame.new(at(R.show[1] - 3.35, R.show[2] - 1.5, 0)) * CFrame.Angles(0, math.rad(NEED), 0)
+		board(n * CFrame.new(0, 1.36 * M, 0), 1.72, 1.444, "raid_need", 0.05)
+		for i = -1, 1, 2 do
+			local p = Instance.new("Part")
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+			p.Size, p.CFrame, p.Color, p.Material = Vector3.new(0.09, 2.2, 0.08) * M, n * CFrame.new(i * 0.72 * M, 1.1 * M, 0.06 * M), Color3.fromRGB(46, 31, 22), Enum.Material.Wood
+			p.Parent = workspace
+			table.insert(mine, p)
+		end
 		-- 旗は、竿を軸に、ゆっくり揺らす
 		for _, l in R.list do
 			if l[1] ~= "HataE" and l[1] ~= "HataJ" then continue end
@@ -78,6 +89,14 @@ return function(X: any): any
 	end
 	set()
 
+	local function terms(): string -- 要る刀と、いまの自分の段
+		local raw = game:GetService("Players").LocalPlayer:GetAttribute("Gear")
+		local ok, gear = pcall(function() return game:GetService("HttpService"):JSONDecode(raw :: string) end)
+		local _, l = Raid.check(ok and gear or nil)
+		local o = {}
+		for _, q in l do table.insert(o, "刀「" .. q[1] .. "」　＋" .. q[2] .. "　" .. (q[4] and "済" or q[3] and "いま ＋" .. q[3] or "まだ持っていない")) end
+		return table.concat(o, "\n")
+	end
 	local function when(): string
 		local d = Raid.days(workspace:GetServerTimeNow())
 		return d > 1 and "討伐まで、あと" .. d .. "日。" or d == 1 and "討伐は、明日から。" or "山の支度を、待っている。"
@@ -88,18 +107,20 @@ return function(X: any): any
 		if Raid.open(workspace:GetServerTimeNow()) and Q.go then Q.go() return end
 		Hud.say({ "石段の上から、大きな歯を打ち鳴らす音がする。", when() })
 	end
+	local function prize()
+		if not Q.on then Hud.say({ "飾り台は、空いている。次の祭りを、待っている。" }) return end
+		Hud.paper("褒美の品", "装い「初春の獅子」と、刀「初日」。\n大獅子の討伐でだけ、手に入る。\n\n替えるのに要る物\n獅子の金歯　唐草の布　初日の欠片\n" .. terms())
+	end
 	Q.look = {
 		{ R.gate[1] - 0.9, R.gate[2], "山への石段を見る", gate, 2.6, nil, "見る" },
 		{ R.ema[1] + 0.9, R.ema[2] + 1.1, "札を読む", function()
 			if not Q.on then Hud.say({ "札場には、まだ何も掛かっていない。" }) return end
-			Hud.paper("正月の討伐　大獅子", "師走三十一日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n\n倒した者は、獅子の品を持ち帰る。\n品と、名のある刀がそろえば、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
+			Hud.paper("正月の討伐　大獅子", "師走三十一日より、睦月十一日まで。\n一人から八人。鐘なし山の頂にて。\n\n倒した者は、獅子の品を持ち帰る。\n品がそろい、刀「約束」と「氷華」を\n＋5まで鍛えた者は、\n特別の装いと、刀「初日」に替えられる。\n\n" .. when())
 		end, 1.9, nil, "読む" },
-		{ R.show[1], R.show[2] - 2.7, "褒美の品を見る", function()
-			if not Q.on then Hud.say({ "飾り台は、空いている。次の祭りを、待っている。" }) return end
-			Hud.paper("褒美の品", "装い「初春の獅子」と、刀「初日」。\n大獅子の討伐でだけ、手に入る。\n\n獅子の金歯　唐草の布　初日の欠片\n集めた品と、持っている刀で、替えられる。")
-		end, 2.2, nil, "見る" },
+		{ R.show[1], R.show[2] - 2.7, "褒美の品を見る", prize, 2.2, nil, "見る" },
 		{ R.shop[1], R.shop[2] + 0.4, "交換所を見る", function() Hud.say(Q.on and { "赤い布の上に、台が三つ並んでいる。", "獅子の品を置く所らしい。討伐が始まれば、開く。" } or { "店じまいをしている。" }) end, 1.8, nil, "見る" },
 	}
+	table.insert(Q.look, { R.show[1] - 3.1, R.show[2] - 2.5, "もらい方を見る", function() if Q.on then prize() end end, 1.7, nil, "見る" })
 	local mark = Hud.flag(at(R.gate[1], R.gate[2], 3.2), "")
 	local wait = 0
 	function Q.step(dt: number, x: number, y: number, busy: boolean)

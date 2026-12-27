@@ -42,3 +42,24 @@ c = Image.fromarray(np.clip(bs, 0, 255).astype(np.uint8)); sm_ = (44, 28, 20); r
 write(c, '正月の討伐', 930, 84, 92, rd, 100, 3); write(c, '大獅子、鐘なし山に降りる', 822, 58, 40, sm_, 42, 1); write(c, '師走三十一日より', 734, 70, 40, sm_, 48, 1); write(c, '睦月十一日まで', 662, 70, 40, sm_, 48, 1); write(c, '一人から八人', 596, 236, 34, sm_, 42, 1); c.save(f'{R}/art/rbx/ui/raid_ema.png')
 w, h = 640, 1024; k = np.zeros((h, w, 3), np.float32)+np.array((38, 52, 44.)); y, x = np.mgrid[0:h, 0:w]; k *= (1+.16*np.sin(x*.19)*np.sin(y*.19)+.10*(nz(7, w, h)-.5))[..., None]; k[:, 34:44] = k[:, -44:-34] = (150, 118, 62); p = np.asarray(resize('look_shogatsu.jpg', (40, 20, 728, 1010), (520, 748)), np.float32); k[150:898, 60:580] = p; k[132:150, 60:580] = k[898:916, 60:580] = (160, 126, 66); k[:22] = k[-26:] = (46, 26, 18); Image.fromarray(np.clip(k, 0, 255).astype(np.uint8)).save(f'{R}/art/rbx/ui/raid_set.png')
 w, h = 1024, 440; k = np.zeros((h, w, 3), np.float32)+np.array((30, 20, 16.)); k[14:-14, 14:-14] = (164, 128, 68); k[24:-24, 24:-24] = np.asarray(resize('hatsuhi_sword.jpg', (20, 190, 1324, 710), (976, 392)), np.float32)*1.15; Image.fromarray(np.clip(k, 0, 255).astype(np.uint8)).save(f'{R}/art/rbx/ui/raid_sword.png')
+# ---- 展示台の横の「もらい方」：三つの手順と、集める品・要る刀の絵
+HY = (30, 85, 1310, 372)
+def cut(im, lo=14, hi=34):      # 無地の暗い背景から、品だけを抜く
+    a = np.asarray(im.convert('RGB'), np.float32); bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), 0); g = np.abs(a-bg).max(2); m = nd.binary_fill_holes(nd.binary_closing(g > (lo+hi)/2, iterations=3)); lb, n = nd.label(m)
+    if n > 1: s_ = nd.sum(m, lb, range(1, n+1)); m = np.isin(lb, 1+np.where(s_ > .02*s_.max())[0])
+    q = nd.gaussian_filter(nd.binary_erosion(m, iterations=1).astype(np.float32), 1.)*255; o = Image.fromarray(np.dstack([a, q]).astype(np.uint8)); return o.crop(Image.fromarray((q > 40).astype(np.uint8)*255).getbbox())
+w, h = 1024, 860; g = np.asarray(Image.open(f'{R}/art/rbx/plank_color.jpg').convert('RGB').resize((w, w)).crop((0, 0, w, h)), np.float32); k = np.array((204, 182, 142.))*(.62+.38*g/g.mean()).clip(.6, 1.3); k[:16] = k[-16:] = (46, 26, 18); k[:, :16] = k[:, -16:] = (46, 26, 18)
+c = Image.fromarray(np.clip(k, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(c); T_ = lambda s, x, y, z, col=sm_, a_='lm', sw=1: d.text((x, y), s, font=F(z), fill=col, anchor=a_, stroke_width=sw, stroke_fill=col)
+T_('この装いと刀の、もらい方', w/2, 74, 66, rd, 'mm', 2); d.line((70, 126, w-70, 126), fill=rd, width=4)
+def paste(im, x, y, bw, bh, ang=0):
+    if ang: im = im.rotate(ang, Image.BICUBIC, expand=True)
+    f = min(bw/im.width, bh/im.height); im = im.resize((int(im.width*f), int(im.height*f)), Image.LANCZOS); c.paste(im, (int(x-im.width/2), int(y-im.height/2)), im)
+for i, y0 in enumerate((172, 404, 690)): d.ellipse((58, y0-34, 126, y0+34), fill=rd); T_('一二三'[i], 92, y0-2, 48, (240, 228, 200), 'mm')
+T_('大獅子を倒して、品を集める', 150, 172, 46)
+it = Image.open(f'{R}/art/raw/ui_items_raid.jpg').convert('RGB'); iw, ih = it.width//3, it.height//2
+for i, s_ in enumerate(('獅子の金歯', '唐草の布', '初日の欠片')): paste(cut(it.crop((i*iw+8, 8, (i+1)*iw-8, ih-8))), 250+i*270, 274, 150, 116); T_(s_, 250+i*270, 350, 30, sm_, 'mm', 0)
+T_('二本の刀を、＋5まで鍛える', 150, 404, 46)
+for x, f_, s_ in ((290, 'yaku', '約束　＋5'), (734, 'hyoka', '氷華　＋5')):
+    im = Image.open(f'{R}/art/rbx/ui/sword_yakusoku.png').convert('RGBA') if f_ == 'yaku' else cut(Image.open(f'{R}/art/raw/hyoka_sword.jpg').crop(HY))
+    paste(im.crop(im.getchannel('A').point(lambda v: 255*(v > 40)).getbbox()), x, 520, 400, 150); T_(s_, x, 626, 38, rd, 'mm')
+T_('向かいの交換所で、替える', 150, 690, 46); T_('討伐は　十二月三十一日 から 一月十一日 まで', w/2, 786, 36, sm_, 'mm', 0); c.save(f'{R}/art/rbx/ui/raid_need.png')

@@ -585,9 +585,9 @@
    "name": "mono",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://121386141328044",
-    "NormalMap": "rbxassetid://119651201483502",
-    "RoughnessMap": "rbxassetid://132799614133502"
+    "ColorMap": "rbxassetid://132395549707824",
+    "NormalMap": "rbxassetid://120495595731780",
+    "RoughnessMap": "rbxassetid://105511066893645"
    }
   },
   {

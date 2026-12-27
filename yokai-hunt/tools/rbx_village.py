@@ -14,7 +14,7 @@ save('indigo', cv2.cvtColor(cv2.cvtColor(np.clip(raw('cloth'), 0, 255).astype(np
 save('iron', np.array([62, 60, 60])*(1+.22*nz(3)+.15*nz(30))[..., None]+np.clip(nz(16)-1.1, 0, 1)[..., None]*np.array([10, 40, 70]), .55, 5)
 # 露店の日除け（褪せた柿色と生成りの縞）と、売り物の色をまとめた一枚（4×4 のます）
 cl = cv2.cvtColor(np.clip(raw('cloth'), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY)[..., None]/110.; bn = ((np.arange(S)*8//S) % 2 == 0)[None, :, None]; save('shima', np.clip(cl, .8, 1.15)*np.where(bn, np.array([52, 84, 148.]), np.array([146, 172, 186.]))*(1+.10*nz(30))[..., None], .92, 5)
-WARE = dict(shiro=(196, 208, 212), nin=(40, 104, 206), ha=(52, 104, 66), kaki=(34, 92, 196), ai=(104, 66, 40), beni=(52, 50, 158), kami=(168, 194, 206), urushi=(28, 30, 78), kome=(178, 202, 210), kin=(70, 138, 176), nasu=(66, 36, 48), kago=(74, 118, 150), miso=(48, 78, 116), mizu=(120, 124, 92), sumi=(34, 34, 36), sakura=(168, 160, 208))
+WARE = dict(shiro=(196, 208, 212), nin=(40, 104, 206), ha=(52, 104, 66), kaki=(34, 92, 196), ai=(104, 66, 40), beni=(52, 50, 158), kami=(168, 194, 206), kawa=(96, 122, 140), urushi=(28, 30, 78), kome=(178, 202, 210), kin=(70, 138, 176), nasu=(66, 36, 48), kago=(74, 118, 150), miso=(48, 78, 116), mizu=(120, 124, 92), sumi=(34, 34, 36), sakura=(168, 160, 208))
 at = np.zeros((S, S, 3)); q4 = S//4
 for i, c in enumerate(WARE.values()): v, u = divmod(i, 4); at[v*q4:(v+1)*q4, u*q4:(u+1)*q4] = c
 save('mono', at*(1+.10*nz(9)+.07*nz(1.6))[..., None], .8, 3)
@@ -299,4 +299,4 @@ if DRAW:
     for x, y, z, r_, br in LIT:
         if math.hypot(x-c[0], y-c[1]) < 34: l = bpy.data.lights.new('p', 'POINT'); l.energy = br*r_*3.2; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (x, y, z); bpy.context.collection.objects.link(o)
     light('AREA', (c[0]-8, c[1]+4, 26), (t[0], t[1], 0), 5200, (.70, .85, .95), 18); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
-    render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (900, 510), int(os.environ.get("SPP", 10)), (.13, .16, .17))
+    cull(); render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (900, 510), int(os.environ.get("SPP", 10)), (.13, .16, .17))
