@@ -571,7 +571,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		player:SetAttribute("Admin", false); Ph.turn(true); ok("自動撮影は、管理者だけ", not Ph.on)
 		player:SetAttribute("Admin", true); Ph.turn(true); Ph.mark(0.1); tick(0.5); ok("見せ場を撮る", #Ph.list == 1)
 		Ph.mark(0); tick(0.3); ok("続けては撮らない", #Ph.list == 1)
-		Ph.save(); ok("アルバムへしまう", sent == 1 and #Ph.list == 0); Ph.turn(false); Act.OnServerEvent.fire(player, "option", "shot", "1"); tick(0.2); ok("自動撮影の入り切りが残る", Ph.on); Act.OnServerEvent.fire(player, "option", "shot", "0"); tick(0.2); ok("自動撮影を切る", not Ph.on); player:SetAttribute("Admin", ad)
+		Ph.save(); ok("アルバムへしまう", sent == 1 and #Ph.list == 0); Ph.turn(false); Act.OnServerEvent.fire(player, "option", "shot", "1"); tick(0.2); player:SetAttribute("Admin", true); ok("自動撮影の入り切りが残る", Ph.on); Act.OnServerEvent.fire(player, "option", "shot", "0"); tick(0.2); ok("自動撮影を切る", not Ph.on); player:SetAttribute("Admin", ad)
 	end
 	Act.OnServerEvent.fire(player, "option", "cam", "5"); tick(0.2); ok("視点の速さが変わる", Opt.turn() == 1.8); Act.OnServerEvent.fire(player, "option", "cam", "3")
 	Opt.open(true); ok("設定が開く", Hud.choosing()); key("P"); ok("設定が閉じる", not Hud.choosing())
