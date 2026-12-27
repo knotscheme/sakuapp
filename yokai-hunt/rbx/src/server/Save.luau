@@ -6,6 +6,7 @@ local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
 local Letters = require(game:GetService("ReplicatedStorage").Shared.Letters)
 local Outfit = require(game:GetService("ReplicatedStorage").Shared.Outfit)
 local Market = game:GetService("MarketplaceService")
+local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
@@ -26,7 +27,7 @@ pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magag
 function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
-	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.pass ~= nil and b.pass[id] == true)
+	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
 local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or Save.own(p, s.outfit)) end
@@ -185,6 +186,12 @@ function Save.equip(p: Player, slot: string, id: string)
 	if slot == "blade" and (id == "mumei" or may(p, id) and (b.d.gear[id] or Forge.swords[id].outfit)) then add(p, { use = { blade = id } })
 	elseif slot == "charm" and (id == "" or b.d.charm[id]) then add(p, { use = { charm = id } })
 	elseif slot == "skin" and (id == "" or Save.own(p, id)) then add(p, { use = { skin = id } }); task.spawn(Save.flush, p)
+	elseif slot == "raid" and id == Raid.skin and Outfit.of[id] and not Save.own(p, id) then -- 祭り場の交換所。条件は、画面と同じ Raid で確かめる
+		if not Raid.dressed(workspace:GetServerTimeNow()) or not Raid.check(b.d.gear) or not Forge.enough(b.d.mat, Raid.cost) then return end
+		local n = {}
+		for k, v in Raid.cost do n[k] = -v end
+		add(p, { mat = n, code = { ["raid_" .. id] = true } })
+		task.spawn(Save.flush, p)
 	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
 end
 -- 取引

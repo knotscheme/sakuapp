@@ -1,5 +1,5 @@
 --!strict
--- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴
+-- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴。初春の獅子：金の火の粉と、首の鈴だけ
 -- 尾は Beam（曲がる帯）。先が遅れて付いてくるので、走ると後ろへ流れ、止まると開く
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
@@ -8,6 +8,7 @@ local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Aura = {}
 Aura.__index = Aura
 local HOT, DEEP = Color3.fromRGB(150, 236, 240), Color3.fromRGB(70, 150, 214)
+local GOLD = Color3.fromRGB(255, 190, 96)
 local id = function(n: string): string return "rbxassetid://" .. tostring(img[n] or 0) end
 -- 尾の開く向き（真上から左右へ、度）と長さ
 local FAN = { { 0, 1.0 }, { 30, 1.04 }, { -30, 1.04 }, { 58, 1.08 }, { -58, 1.08 }, { 86, 1.06 }, { -86, 1.06 }, { 116, 0.92 }, { -116, 0.92 } }
@@ -26,12 +27,13 @@ function Aura.flame(): ParticleEmitter
 	return e
 end
 function Aura.new(p: any, skin: string): any
-	if skin ~= "kyubi" then return nil end
-	local self: any = setmetatable({ p = p, t = math.random() * 9, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
+	if skin ~= "kyubi" and skin ~= "shogatsu" then return nil end
+	local fox = skin == "kyubi"
+	local self: any = setmetatable({ p = p, t = math.random() * 9, fox = fox, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
 	local host = Fx.spot(Vector3.zero)
 	host.Name = "Aura"
 	self.host = host
-	for i, f in FAN do
+	for i, f in fox and FAN or {} do
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Parent, a1.Parent = host, host
 		local q: any = { a0 = a0, a1 = a1, ang = math.rad(f[1]), len = f[2] * LEN, side = f[1] == 0 and 0.35 or math.sign(f[1]), seed = i * 1.7 }
@@ -47,7 +49,7 @@ function Aura.new(p: any, skin: string): any
 		q.fur.Brightness, q.glow.Brightness = 1.25, 1.4
 		self.tails[i] = q
 	end
-	for i = 1, 5 do -- 狐火
+	for i = 1, fox and 5 or 0 do -- 狐火
 		local o = Fx.spot(Vector3.zero)
 		local g = Instance.new("BillboardGui")
 		g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(1, 1), 0, 1.7, 160
@@ -57,9 +59,9 @@ function Aura.new(p: any, skin: string): any
 		self.fires[i] = { o = o, g = g, m = m, size = ({ 1.5, 1.15, 1.35, 0.95, 1.1 })[i] }
 	end
 	local l = Instance.new("PointLight")
-	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = HOT, 11, 0.7, false, host
+	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = fox and HOT or GOLD, 11, fox and 0.7 or 0.22, false, host
 	self.lamp = l
-	self.motes = Fx.embers(host, HOT, 5)
+	self.motes = Fx.embers(host, fox and HOT or GOLD, fox and 5 or 2.5)
 	self.motes.Size, self.motes.Speed = NumberSequence.new(0.16, 0), NumberRange.new(1, 4)
 	host.Size = Vector3.new(4.5, 3, 2)
 	-- 刃を走る狐火
@@ -152,7 +154,7 @@ function Aura.step(self: any, dt: number, root: CFrame)
 	self.tip = tip
 	self.edge.Size = Vector3.new(0.15, 0.5 * M, 0.15)
 	self.edge.CFrame = w * CFrame.new(0, 0.48 * M, 0)
-	if fight and not near and sp > 8 and sp < 70 then
+	if self.fox and fight and not near and sp > 8 and sp < 70 then
 		self.cut += sp * dt * 9
 		local n = math.floor(self.cut); self.cut -= n
 		if n > 0 then self.lick:Emit(math.min(n, 5)) end

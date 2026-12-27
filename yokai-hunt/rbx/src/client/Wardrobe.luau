@@ -42,7 +42,7 @@ for i = 1, Buff.max do
 	local icon = make("ImageLabel", { Position = UDim2.fromOffset(0, px(y)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring((Assets.img :: any).buffs or 0), ImageRectSize = Vector2.new(192, 192), ZIndex = 4 }, set)
 	gifts[i] = { icon = icon, a = word(13, 35, y - 1, PAPER), b = word(12, 35, y + 14, DIM) }
 end
-local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, px(80), 1, -px(62)), color = GOLD, z = 4 })
+local state = text({ size = 14, anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, px(62), 1, -px(62)), color = GOLD, z = 4 })
 local function button(s: string, at: UDim2, anchor: Vector2, w: number, h: number, go: () -> ()): any
 	local o = make("TextButton", { AnchorPoint = anchor, Position = at, Size = UDim2.fromOffset(px(w), px(h)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 3 }, gui)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.12, ZIndex = 3 }, o)
@@ -54,13 +54,13 @@ local cur: any = nil
 local LIST = table.clone(Outfit.order)
 table.insert(LIST, 1, "")
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
-local wear = button("", UDim2.new(0.5, px(80), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
-local sword = button("刀を抜く", UDim2.new(0.5, px(232), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
-button("奥義を見る", UDim2.new(0.5, -px(79), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
+local wear = button("", UDim2.new(0.5, px(62), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
+local sword = button("刀を抜く", UDim2.new(0.5, px(214), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
+button("奥義を見る", UDim2.new(0.5, -px(97), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
 
 -- 衣の札。その衣を着た姿の絵と名
-local CW, CH = 92, 116
+local CW, CH = 80, 97
 local rack = make("ScrollingFrame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(58)), Size = UDim2.new(0, px(CW + 6), 1, -px(72)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, #LIST * px(CH + 8)), ZIndex = 3 }, gui) :: ScrollingFrame
 local cards: { any } = {}
 local seen = 0
@@ -68,9 +68,9 @@ rack:GetPropertyChangedSignal("CanvasPosition"):Connect(function() seen = rack.C
 for i, id in LIST do
 	local o = make("TextButton", { Name = "Card", Position = UDim2.fromOffset(0, (i - 1) * px(CH + 8)), Size = UDim2.fromOffset(px(CW), px(CH)), BackgroundColor3 = INK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, rack)
 	local edge = make("UIStroke", { Color = GOLD, Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(24)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_mumei" .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
-	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(24)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
-	local t = Type.new(band, { ruby = false, size = px(14), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 }):set((Outfit.of[id] or Outfit.plain).name)
+	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_mumei" .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
+	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(20)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
+	local t = Type.new(band, { ruby = false, size = px(12), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 }):set((Outfit.of[id] or Outfit.plain).name)
 	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(5), 0, px(5)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
 	Type.new(mark, { ruby = false, size = px(14), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("着")
@@ -93,7 +93,7 @@ local function face()
 		if g then local x, y = Buff.pic(g); q.icon.ImageRectOffset = Vector2.new(x, y) end
 	end
 	local sell = not owned(id)
-	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or "支度中")
+	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
 	for i, c in cards do
@@ -109,7 +109,7 @@ local function face()
 			rack.CanvasPosition = Vector2.new(0, seen)
 		end
 	end
-	state:set(sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
+	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string
@@ -122,7 +122,7 @@ local function dress()
 	cur.p = Puppet.new("hero", nil, cur.id ~= "" and cur.id or nil)
 	local b = bladeOf(cur.id)
 	cur.p:wield(b)
-	for _, l in cur.lights do if l:GetAttribute("B") then (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id ~= "" and 0.42 or 1) end end -- 白い衣は、強い灯で模様が飛ぶ
+	for _, l in cur.lights do if l:GetAttribute("B") then (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id == "kyubi" and 0.42 or 1) end end -- 白い衣は、強い灯で模様が飛ぶ
 	cur.p:play(cur.out and Style[b].guard or "idle", { fade = 0, restart = true })
 end
 function Wardrobe.pick(id: string)

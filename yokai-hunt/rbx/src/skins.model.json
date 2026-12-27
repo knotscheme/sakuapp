@@ -788,6 +788,24 @@
    }
   },
   {
+   "name": "shogatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://129010256681399",
+    "NormalMap": "rbxassetid://128304278269509",
+    "RoughnessMap": "rbxassetid://95491288859141"
+   }
+  },
+  {
+   "name": "shogatsu_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123127389674689",
+    "NormalMap": "rbxassetid://73932020058955",
+    "RoughnessMap": "rbxassetid://96596642888090"
+   }
+  },
+  {
    "name": "shoji",
    "className": "SurfaceAppearance",
    "properties": {

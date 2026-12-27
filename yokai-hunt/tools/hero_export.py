@@ -51,7 +51,13 @@ for t, s in (('body', ''), ('extra', '_extra')):
             for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(m, np.round(uv[F[f]]*[w, h]+[0, 0]).astype(np.int32), 255)
             m = cv2.dilate(m, np.ones((25, 25), np.uint8)); im[m == 0] = (70, 72, 74)
             if t == 'extra':
-                for x0, x1, y0, y1 in {'nanashi': ((.59, .715, .405, .515), (.157, .257, .712, .782)), 'kyubi': ((.511, .618, .352, .440), (.134, .225, .618, .676), (.1, .7, .6755, .6805))}.get(src, ()): im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
+                for x0, x1, y0, y1 in {'nanashi': ((.59, .715, .405, .515), (.157, .257, .712, .782)), 'kyubi': ((.511, .618, .352, .440), (.134, .225, .618, .676), (.1, .7, .6755, .6805)), 'shogatsu': ((.452, .536, .310, .384), (.118, .192, .541, .592))}.get(src, ()): im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
+            if t == 'extra' and src == 'shogatsu':      # 獅子の漆と金：細かい片の間を同じ色で埋め、塗り物の一枚に見せる
+                g = np.zeros((h, w), np.uint8); mt = k['mat'][k['part'][F[:, 0]]]
+                for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(g, np.round(uv[F[f]]*[w, h]).astype(np.int32), 255)
+                g = cv2.dilate(g, np.ones((3, 3), np.uint8))
+                for c, q in (((34, 38, 126), ('m_aka',)), ((44, 98, 136), ('m_kin',)), ((38, 40, 44), ('m_mimi',))):
+                    P = uv[F[np.isin(mt, q)]].reshape(-1, 2)*[w, h]; x0, y0 = np.maximum(P.min(0).astype(int)-6, 0); x1, y1 = P.max(0).astype(int)+6; r = im[y0:y1, x0:x1]; r[g[y0:y1, x0:x1] == 0] = c
         cv2.imwrite(f'{OUT}/{name}{s}_{a}.{e}', im, [1, 95] if e == 'jpg' else [])
 if name == 'hero':
     C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)

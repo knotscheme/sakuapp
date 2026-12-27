@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "shishi", "hero", "kyubi", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -386,6 +386,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
+		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":12,"karakusa":18,"hatsuhi":6}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
@@ -400,7 +401,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
 				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
 			end
-			local re = #said > n or pap ~= b4; if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			if pap ~= b4 then key("Q") end
 			for _ = 1, 16 do if not Hud.talking() then break end key("Q") end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
@@ -457,7 +458,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Act.OnServerEvent.fire(player, "code", "WRONG-CODE-1"); tick(1.5); ok("違うコードでは開かない", player:GetAttribute("Skins") == "")
 		local h = next(Codes.of); local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
 		Act.OnServerEvent.fire(player, "code", "TEST"); tick(1.5); Codes.find = real
-		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "kyubi", player:GetAttribute("Skins"))
+		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "kyubi,shogatsu", player:GetAttribute("Skins"))
 		Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(1); ok("九尾に着替えられる", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "skin", ""); tick(1); ok("元の衣へ戻せる", player:GetAttribute("Skin") == "")
 	end
@@ -513,6 +514,22 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Save.load(q); tick(1)
 		ok("管理者は刀と素材が全部ある", string.find(q:GetAttribute("Gear"), "yakusoku") ~= nil and string.find(q:GetAttribute("Mat"), '"tama":999') ~= nil and string.find(q:GetAttribute("Charms"), "byowa") ~= nil and string.find(q:GetAttribute("Seen"), "oni") ~= nil)
 		ok("管理者にも登場の映像は流れる", not Save.seen(q, "oni"))
+		do -- 交換所：条件がそろうまで替えられず、替えると品が減って装いが残る
+			local r = new("Player"); r.Name, r.UserId, r.Parent = "兄弟", 87, Players
+			vault.u87 = { mat = { kinba = 12, karakusa = 15, hatsuhi = 4 }, gear = { yakusoku = 5, hyoka = 4 } }
+			Save.load(r); tick(1)
+			local now = M_.GetServerTimeNow; M_.GetServerTimeNow = function() return 1798400000 end
+			Save.equip(r, "raid", "shogatsu"); local a = Save.own(r, "shogatsu")
+			vault.u88 = { mat = { kinba = 12, karakusa = 15, hatsuhi = 5 }, gear = { yakusoku = 5, hyoka = 5 } }
+			local s = new("Player"); s.Name, s.UserId, s.Parent = "姉妹", 88, Players
+			Save.load(s); tick(1); Save.equip(s, "raid", "kyubi"); local b = Save.own(s, "kyubi")
+			Save.equip(s, "raid", "shogatsu"); Save.equip(s, "raid", "shogatsu"); tick(1)
+			ok("条件が足りないと、替えられない", not a and not b)
+			ok("そろえば替えられ、品は一度だけ減る", Save.own(s, "shogatsu") and Save.has(s, "kinba") == 2 and Save.has(s, "hatsuhi") == 0, Save.has(s, "kinba"))
+			Save.equip(s, "blade", "hatsuhi"); Save.equip(s, "skin", "shogatsu"); tick(1); ok("装いと刀を身に着けられる", s:GetAttribute("Skin") == "shogatsu" and s:GetAttribute("Blade") == "hatsuhi", s:GetAttribute("Blade"))
+			ok("替えた事が書き残る", vault.u88.code and vault.u88.code.raid_shogatsu == true)
+			M_.GetServerTimeNow = now; r.Parent, s.Parent = nil, nil; Save.leave(r); Save.leave(s)
+		end
 		Save.forge(q, "sword", "yakusoku"); Save.equip(q, "blade", "yakusoku"); tick(1); Save.flush(q); tick(1)
 		local d = vault.u77; ok("鍛えた段だけが残る", d and d.gear.yakusoku == 1 and not d.gear.uemura and next(d.mat) == nil and next(d.seen) == nil, d and serde.encode("json", d))
 		ok("ほかの人は解放されない", not Save.admin(player)); q.Parent = nil; Save.leave(q)
