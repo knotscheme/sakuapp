@@ -8,7 +8,8 @@ local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Par
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local GROUP = C.group
-	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number? } } = {}
+	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number? } } = {}
+	local Girl = require(Shared.Girl)
 	local function spot(): CFrame
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
@@ -102,6 +103,22 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not ok then Fx:FireClient(p, "gift", "fail") return end
 			if not mine then Fx:FireClient(p, "gift", "need") return end
 			if Save.gift(p, "yuibi") then Fx:FireClient(p, "forged", "yuibi", 0) end
+			return
+		end
+		if name == "girl" then -- 花の着物の女の子：十五分に一度、拾った物を一つ
+			local now = os.clock()
+			if now - (f.girl or -9) < 0.5 then return end
+			f.girl = now
+			local r = rootOf(p)
+			if not r then return end
+			local o = World.at(0, 0, 0)
+			if Girl.far(-(r.Position.X - o.X) / M, (r.Position.Z - o.Z) / M) > 6 then return end
+			local left = Save.girl(p, os.time())
+			if left > 0 then Fx:FireClient(p, "girl", "wait", left) return end
+			local k, n = Girl.pick(rng, Stage.done(p:GetAttribute("Cleared")))
+			Save.give(p, { [k] = n })
+			task.spawn(Save.flush, p)
+			Fx:FireClient(p, "girl", k, n)
 			return
 		end
 		if name == "tell" and (what == "sayo_told" or what == "sayo_kept") then -- 六郎太に、告げたか、黙っていたか

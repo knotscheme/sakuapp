@@ -62,7 +62,7 @@ end
 local YOKAI = { "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "mokugyo", "datara", "karasu", "tengu", "kappa", "dorotabo", "gama", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "shishi", "airobo" }
 local Wear: { [string]: boolean } = {}
 for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
-local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", shogatsu = "shogatsu_extra", kaihatsu = "kaihatsu_extra", airobo = "airobo_extra", kitsune = "tailfox", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品
+local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", shogatsu = "shogatsu_extra", kaihatsu = "kaihatsu_extra", airobo = "airobo_extra", musume = "musume_extra", kitsune = "tailfox", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品
 -- まとめて読み込む。順に待つと、模型の数だけ遅くなる
 local function fetch(names: { string }): { [string]: Instance }
 	local got, left = {}, #names
@@ -84,7 +84,7 @@ local function people(got: any, who: { string }, models: Instance)
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
 					local own = Wear[n] and "hero" or n -- 着せ替えの刀は、主人公の刀と同じ
-					skin(p, string.find(p.Name, "^M_Hair") and n .. "_hair" or string.find(p.Name, "^M_Extra") and PART[n] or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and own .. "_weapon" or n .. (string.find(p.Name, "^M_Hand") and "_hand" or ""))
+					skin(p, n == "musume" and p.Name == "M_Body2" and "musume_suso" or string.find(p.Name, "^M_Hair") and n .. "_hair" or string.find(p.Name, "^M_Extra") and PART[n] or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and own .. "_weapon" or n .. (string.find(p.Name, "^M_Hand") and "_hand" or ""))
 				end
 			end
 			m.Parent = models
@@ -122,7 +122,7 @@ function World.build(mode: string, chapter: number?)
 	models.Name = "Models"
 	local who = { "hero" }
 	for n in Wear do table.insert(who, n) end
-	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya" } do table.insert(who, n) end end
+	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume" } do table.insert(who, n) end end
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)

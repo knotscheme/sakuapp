@@ -270,6 +270,7 @@ def build(n):
     if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4); from ch5_motion import SPEC5; SPEC.update(SPEC5)
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     if n == 'airobo': import airobo_rig; SPEC[n] = airobo_rig.spec
+    if n == 'musume': import musume_rig; SPEC[n] = musume_rig.spec
     M = (airobo_rig.solver(Mob) if n == 'airobo' else Mob)(n); base, C = SPEC[n](); out = {}
     for c, v in C.items():
         lp = callable(v[1]); Q = loop(base, v[0], v[1]) if lp else tracks(base, v[0], v[1])

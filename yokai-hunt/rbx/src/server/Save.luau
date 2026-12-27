@@ -8,6 +8,7 @@ local Outfit = require(game:GetService("ReplicatedStorage").Shared.Outfit)
 local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
+local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, read: { [string]: boolean } }
@@ -206,6 +207,15 @@ function Save.gift(p: Player, id: string): boolean
 	add(p, { gear = { [id] = 0 }, code = { ["gift_" .. id] = true }, use = { blade = id } })
 	task.spawn(Save.flush, p)
 	return true
+end
+-- 女の子の贈り物：次にもらえるまでの秒を返す。0 なら、いま受け取った事として時刻を書く
+function Save.girl(p: Player, now: number): number
+	local b = books[p]
+	if not b or not b.ok then return 60 end
+	local left = (tonumber(b.d.use.girl) or 0) + Girl.wait - now
+	if left > 0 then return math.min(left, Girl.wait) end
+	add(p, { use = { girl = tostring(now) } })
+	return 0
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

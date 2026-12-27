@@ -253,8 +253,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		[5] = { { "女主人「赤い着物は、雪に映えるからね。花街の人は、よく着たものさ」", "女主人「椿の柄は、うちでは出さないよ。……待つ人の柄だから」" }, { "女主人「あんたの寸法、前にも測った気がするよ」", "女主人「二人分、並べてね。……気のせいかね」" } },
 	}
 	local Dev = (require(script.Parent:WaitForChild("Dev")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet, Act = Act })
-	local NAME = { kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
-	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, shiro = 1.0, zenimaru = 2.0 }
+	local Girl = (require(script.Parent:WaitForChild("Girl")) :: any)({ Hud = Hud, Fx = Fx, Act = Act })
+	local NAME = { musume = "女の子", kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, musume = 1.4, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	local function live(n: string)
 		local q = (V.npc :: any)[n]
@@ -270,6 +271,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local talking: string? = nil
 	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
 	local BEATS: { [string]: { any } } = {
+		musume = (require(Shared.Girl) :: any).beat, -- 広場を、行ったり来たり
 		ibuki = { { -3.6, -17.4, 0, -15.5, 9 }, { -3.7, -12.6, -5.7, -13.0, 7 }, { -3.5, -8.4, 5.3, -8.3, 6 }, { 2.9, -9.4, 5.3, -8.3, 7 }, { 2.4, -14.2, 4.5, -14.75, 6 }, { -1.4, -16.2, 0, -25, 8 } }, -- 門と的のあたりを見回る
 		kotaro = { { 3.5, 12.4, 5.3, 13.4, 5 }, { 1.2, 17.6, 0, 25, 2.5 }, { -2.4, 13.6, 3.5, 12.4, 2 }, { -1.4, 9.4, -3.9, 7.6, 5 }, { 2.4, 8.6, 3.9, 4.5, 4 } }, -- 露店と井戸のあいだを、駆け回る
 		gensai = { { 1.9, 22.4, 0, 19, 16 }, { 0.3, 27.8, 0, 33.5, 14 } }, -- 祠へ通う
@@ -360,6 +362,13 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Hud.menu("鍛冶場", "六郎太「何を打つ」", { { "刀を打つ・鍛える", function() Gear.open("forge") end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return
 		end
+		if n == "musume" then
+			if talking == n then return end
+			talking = n
+			f.p:play("talk", { fade = 0.3, restart = true })
+			Girl.talk(f, function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end)
+			return
+		end
 		if n == "kaihatsu" then
 			talking = n
 			f.p:play("talk", { fade = 0.35 })
@@ -406,6 +415,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	FxR.OnClientEvent:Connect(function(k: string, s: any, lv: any)
 		if k == "forged" then Gear.forged(s, lv)
 		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
+		elseif k == "girl" and typeof(s) == "string" and typeof(lv) == "number" then Girl.reply(s, lv)
 		elseif k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
 	end)
 

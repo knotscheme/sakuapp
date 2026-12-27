@@ -173,14 +173,14 @@ local function load(p: string, self: any): any
 	local e = table.clone(env); e.script = self
 	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
 end
-env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "ScreenGui" then rawset(o, "AbsoluteSize", rb.Vector2.new(751, 390)) elseif c == "Frame" then rawset(o, "AbsoluteSize", rb.Vector2.new(330, 9)) end; if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { clock = function() return T end }, warn = print,
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "ScreenGui" then rawset(o, "AbsoluteSize", rb.Vector2.new(751, 390)) elseif c == "Frame" then rawset(o, "AbsoluteSize", rb.Vector2.new(330, 9)) end; if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { time = function() return 1800000000 + math.floor(T) end, clock = function() return T end }, warn = print,
 	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
 local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
 local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -202,7 +202,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "hyoka", "yuibi", "kyubi", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -545,6 +545,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("入っている人は、結灯をもらって腰に差す", player:GetAttribute("Gift") == true and player:GetAttribute("Blade") == "yuibi", player:GetAttribute("Blade"))
 			player:SetAttribute("Blade", "mumei"); tick(2.2); Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("結灯は、一人に一本", player:GetAttribute("Blade") == "mumei")
 			Act.OnServerEvent.fire(player, "equip", "blade", "mumei"); r.CFrame = was; tick(0.5)
+		end
+		do -- 女の子の、十五分に一度の贈り物
+			local r, G9 = root(), env.require(shared.Girl); local was = r.CFrame; local n0, w0 = 0, 0
+			local cn = RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b) if k == "girl" then if a == "wait" then w0 = b else n0 += b end end end)
+			r.CFrame = CF.new(-15 * 3.2, 2.9, 30 * 3.2); tick(0.6); Act.OnServerEvent.fire(player, "girl"); tick(0.6); ok("女の子から離れた所では、もらえない", n0 == 0 and w0 == 0)
+			r.CFrame = CF.new(-(G9.beat[1][1] + 1) * 3.2, 2.9, G9.beat[1][2] * 3.2); tick(0.6)
+			Act.OnServerEvent.fire(player, "girl"); tick(0.6); ok("女の子が、品物をくれる", n0 > 0, n0)
+			local was0 = n0; Act.OnServerEvent.fire(player, "girl"); tick(0.6); ok("二度目は、十五分待つ", n0 == was0 and w0 > 800 and w0 <= 900, w0)
+			for i = 1, 300 do local k, c = G9.pick(env.Random.new(i), i % 7); if not env.require(shared.Forge).items[k] or c < 1 then ok("女の子の品", false, k) end end
+			for i, a in G9.beat do local b = G9.beat[i % #G9.beat + 1]; for t = 0, 1, 0.1 do local x, y = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t; for _, s in env.require(shared.Village).solid do local c, q = math.cos(math.rad(s[3])), math.sin(math.rad(s[3])); local dx, dy = x - s[1], y - s[2]; if math.abs(dx * c + dy * q) < s[4] / 2 + 0.2 and math.abs(-dx * q + dy * c) < s[5] / 2 + 0.2 then ok("女の子の道に、物がある", false, `{i} {x} {y}`) end end end end
+			cn:Disconnect(); r.CFrame = was; tick(4.5)
 		end
 	end
 	heard = {}; Act.OnServerEvent.fire(player, "option", "s1", "こっちこっち"); tick(0.2); Act.OnServerEvent.fire(player, "option", "s2", string.rep("長", 17)); tick(0.2)

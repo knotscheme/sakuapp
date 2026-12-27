@@ -647,6 +647,43 @@
    }
   },
   {
+   "name": "musume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://101944923206291",
+    "NormalMap": "rbxassetid://136217514998259",
+    "RoughnessMap": "rbxassetid://120170310035851"
+   }
+  },
+  {
+   "name": "musume_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://84863347572626",
+    "NormalMap": "rbxassetid://85134972823615",
+    "RoughnessMap": "rbxassetid://71585114759782"
+   }
+  },
+  {
+   "name": "musume_hair",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137535571892933",
+    "NormalMap": "rbxassetid://104989227060879",
+    "RoughnessMap": "rbxassetid://116295460671072",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "musume_suso",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72415632503379",
+    "NormalMap": "rbxassetid://78562914852526",
+    "RoughnessMap": "rbxassetid://80404866834149"
+   }
+  },
+  {
    "name": "ningyo",
    "className": "SurfaceAppearance",
    "properties": {

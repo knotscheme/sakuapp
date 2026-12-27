@@ -13,7 +13,7 @@ import ch5_rig
 from ch5_rig import RIG5
 from npc4_shape import HAND as HAND4, LEG as LEG4
 from ch4_rig import RIG4
-import dog, fox, lion, airobo_rig
+import dog, fox, lion, airobo_rig, musume_rig
 LR = (('L', 1), ('R', -1))
 
 
@@ -60,6 +60,7 @@ def skel(n):
     if n in RIG4: ch4_rig.skel(n, B, LIMB, SOFT)
     if n in RIG5: ch5_rig.skel(n, B, LIMB, SOFT)
     if n == 'airobo': airobo_rig.skel(B, LIMB, SOFT)
+    if n == 'musume': musume_rig.skel(B, LIMB, SOFT)
     if n == 'kitsune': fox.skel(B, LIMB, SOFT)
     if n == 'shishi': lion.skel(B, LIMB, SOFT)
     if n == 'shiro': dog.skel(B, LIMB, SOFT)
@@ -93,6 +94,7 @@ def weights(n, part, V, E=None):
     elif n in RIG4: W = ch4_rig.weights(n, part, V, B, chain, segd)
     elif n in RIG5: W = ch5_rig.weights(n, part, V, B, chain, segd)
     elif n == 'airobo': W = airobo_rig.weights(part, V)
+    elif n == 'musume': W = musume_rig.weights(part, V)
     elif n == 'shiro': W = dog.weights(part, V, B, chain)
     elif n == 'kitsune': W = fox.weights(part, V, B, chain)
     elif n == 'shishi': W = lion.weights(part, V, B, chain)
@@ -174,7 +176,7 @@ def main(n):
         for v in me.vertices: v.co = v.co*H
         o.parent = arm; m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; print(n, o.name, len(tl))
     X = np.zeros(base, np.float32)
-    for k, v, f, u, w in (ch2_rig.extra(n) if n in EXTRA else []):      # 二枚目の絵を使う部品
+    for k, v, f, u, w in (musume_rig.extra() if n == 'musume' else ch2_rig.extra(n) if n in EXTRA else []):      # 二枚目の絵を使う部品
         me = bpy.data.meshes.new('X_'+k); me.from_pydata((v*H).tolist(), [], f.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', u[f.ravel()].ravel().astype(np.float32)); o = bpy.data.objects.new('X_'+k, me); bpy.context.scene.collection.objects.link(o); [setattr(q, 'use_smooth', True) for q in me.polygons]; M = np.zeros((len(v), len(names)), np.float32)
         for b, q in w.items():
             M[:, names.index(b)] = q; g = o.vertex_groups.new(name=b)
