@@ -106,7 +106,7 @@ function Rules.beamLen(h: any, p: any, M: number): number
 	return math.clamp(d, h.near, h.far)
 end
 -- 光が身の丈まで下りてくるのは、着く所の手前だけ。その内側は、下をくぐれる
-function Rules.beamLow(len: number): number return 12.9 + (len - 12.9) * 0.6 end
+function Rules.beamLow(len: number): number return 9.7 + (len - 9.7) * 0.6 end
 -- 広がる攻撃が、いま当たるか（m。dx,dz は攻撃の中心から見た位置）
 function Rules.areaHit(h: any, e: number, dx: number, dz: number, yaw: number, len: number?): boolean
 	local d, t = math.sqrt(dx * dx + dz * dz), e - h.from

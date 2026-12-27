@@ -1075,7 +1075,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 	if phase() == "path" or Stage.n > 1 then -- 二章からは、祓った後も同じ道の上（一章の広場の境で測ると、遠くへ引き戻されてしまう）。道の外へ出ない・敵の体に埋まらない・霧の壁を越えない
 		for _, m in Mobs.list do
 			if m.def.limbs then
-				if m.alive and m.top and st.name ~= "dodge" then local v = Mobs.lion.push(m, r.Position); r.CFrame += v.Magnitude > 0.01 and v.Unit * math.min(v.Magnitude, dt * 34) or Vector3.zero end
+				if m.alive and m.top and st.name ~= "dodge" then local v = Mobs.lion.push(m, r.Position); r.CFrame += v.Magnitude > 0.01 and v.Unit * math.min(v.Magnitude, dt * 60) or Vector3.zero end
 				continue
 			end
 			local v = Vector3.new(r.Position.X - m.cf.X, 0, r.Position.Z - m.cf.Z)

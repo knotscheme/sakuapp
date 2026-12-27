@@ -48,6 +48,14 @@ def cloth(nt=128, nr=23):
     V = A(V); O = V.reshape(-1, 3); g = lambda i, j_: i*nt+j_ % nt; F = [t for i in range(nr-1) for j_ in range(nt) for t in ((g(i, j_), g(i, j_+1), g(i+1, j_+1)), (g(i, j_), g(i+1, j_+1), g(i+1, j_)))]; F = A(F)
     from sculpt import normals
     N = normals(O, F); F = F[:, ::-1] if (N[nt*7:nt*8]*(O[nt*7:nt*8]-[0, 90, 400])*[1, 1, 0]).sum() < 0 else F; N = normals(O, F); m = 9; I = (O-N*np.repeat(np.minimum(5+4.*np.arange(len(O)//nt+1), 17), nt)[:len(O), None])[:nt*m]; I[:nt] = O[:nt]; Fi = F[(F < nt*m).all(1)][:, ::-1]
+    # 腹：裏地の上の縁から真ん中へ閉じる。下から見上げても、向こうが透けない
+    R0 = I[-nt:]; Q = []; b = nt*m; mid = A([0, 90, R0[:, 2].mean()-26.])
+    for k, w in enumerate((.18, .42, .70)): Q.append(R0*(1-w)+mid*w+[0, 0, -12*np.sin(np.pi*w)])
+    I = np.r_[I, np.concatenate(Q), [mid]]; e = len(I)-1; up = Fi[-1]; T = []
+    for k in range(3):
+        for j_ in range(nt): a0, a1 = b+(k-1)*nt+j_, b+(k-1)*nt+(j_+1) % nt; c0, c1 = a0+nt, a1+nt; T += [(a0, a1, c1), (a0, c1, c0)]
+    for j_ in range(nt): T.append((b+2*nt+j_, b+2*nt+(j_+1) % nt, e))
+    T = A(T); nz_ = np.cross(I[T[:, 1]]-I[T[:, 0]], I[T[:, 2]]-I[T[:, 0]])[:, 2].sum(); T = T[:, ::-1] if nz_ > 0 else T; Fi = np.r_[Fi, T]      # 下を向く
     dip = np.concatenate([fold(hem+(707-hem)*t) for t in f]); return (O, F), (I, Fi), N, dip
 
 
@@ -321,7 +329,7 @@ def paint(nm, pos, nor):
         sp = np.cos(9*(a+R*.020-.25)); m = edge(sp, .30, .50)*edge(R, 10, 13)*edge(41+2.5*np.sin(a*5+i), R*0, R*0+1) if 0 else edge(sp, .28-.22*np.clip((R-20)/20, 0, 1), .52-.22*np.clip((R-20)/20, 0, 1))*edge(R, 9, 13)*edge(-R, -40, -36)
         we = .5+.5*np.sin(p[:, 2]*1.25)*np.sin((p[:, 0]+p[:, 1])*1.25); q = mix(A3(44, 62, 38), A3(70, 94, 58), np.clip(.30+.9*(fine[k]-.35)+.25*nor[k, 2], 0, 1))*(.93+.10*we)[:, None]; wear = noise(p, .07, 9); q = mix(q, A3(166, 190, 184)*(.84+.2*we)[:, None], m*np.clip(1.25-1.1*edge(wear, .55, .8), 0, 1)*.92)
         lo = edge(-p[:, 2], -372, -232)*edge(noise(p, .035, 12)*.55+fine[k]*.45, .36, .62); q = mix(q, A3(62, 92, 112)*(.7+.6*fine[k])[:, None], lo*.62); dd, ii = cKDTree(V).query(p, k=4, workers=1); w_ = 1/(dd+2); fo = (z['dip'][ii]*w_).sum(1)/w_.sum(1); q = q*np.clip(.92+fo*.017, .55, 1.14)[:, None]; c[k] = q      # 裾の泥と日焼け
-        c[is_('Lining')] = A3(26, 36, 22)*(.8+.4*fine[is_('Lining')])[:, None]; k = is_('Neck'); c[k] = A3(38, 56, 32)*(.75+.5*fine[k])[:, None]
+        c[is_('Lining')] = A3(40, 54, 34)*(.75+.5*fine[is_('Lining')])[:, None]; k = is_('Neck'); c[k] = A3(38, 56, 32)*(.75+.5*fine[k])[:, None]
         for q in ('Leg', 'Fur'):
             k = like(q); p = pos[k]; s_ = np.sin(np.arctan2(p[:, 1]-np.where(p[:, 1] > 150, 385, -114), np.abs(p[:, 0])-152)*26+p[:, 2]*.045+4*noise(p, .04, 14)); b = np.clip(.42+.30*s_+.8*(fine[k]-.5)-.15*(p[:, 1] > np.where(p[:, 1] > 150, 420, -80)), 0, 1); c[k] = mix(A3(92, 116, 134), A3(196, 212, 220), b)*(.66+.34*edge(p[:, 2], 330, 190))[:, None]
         k = like('Paw'); p, n = pos[k], nor[k]; gx = np.where(p[:, 1] > 150, .92, 1.); u = (np.abs(p[:, 0])-152.5)/gx; gr = np.min([np.abs(u-o) for o in (-44, -1, 42)], 0); fr = edge(-(p[:, 1]-np.where(p[:, 1] > 150, 392, -114)), 52, 74); cr = np.exp(-(gr/5.)**2)*fr; vs = edge(np.abs(noise(p, .06, 15)-.5), .035, .008); q = mix(A3(26, 26, 116), A3(50, 64, 178), np.clip(.35+.5*n[:, 2]+.7*(fine[k]-.5), 0, 1)); q = mix(q, A3(24, 18, 58), np.clip(cr*.8+vs*.35+edge(-p[:, 2], -16, -2)*.6, 0, .9)); c[k] = q
@@ -398,7 +406,7 @@ def weights(part, V, B, chain):
     if part == 'TailBase': t = st((y-500)/46)*.6; r = 1-st((y-405)/50); return {'Tail2': t, 'Tail1': (1-t)*(1-r), 'Rump': (1-t)*r}
     if part == 'Tail': u = st((z-640)/170); t = st((z-575)/70)*(1-u); return {'Tail3': u, 'Tail2': t, 'Tail1': 1-u-t}
     if part in ('Cloth', 'Lining'):
-        if part == 'Lining': q = np.load(f'{os.environ["WORK"]}/lion_cloth.npz')['V']; V = q[cKDTree(q).query(V)[1]]; x, y, z = V.T
+        if part == 'Lining': q = np.load(f'{os.environ["WORK"]}/lion_cloth.npz')['V']; d_, i_ = cKDTree(q).query(V); V = np.where((d_ < 22)[:, None], q[i_], V); x, y, z = V.T
         lo = st((470-z)/230); r = st((y-130)/150); c = st((60-y)/130)*(1-r); s_ = 1-r-c; nk = st((-150-y)/120)*st((z-520)/70)*.45; core = {'Rump': r*(1-nk), 'Chest': c*(1-nk), 'Spine': s_*(1-nk), 'Neck': nk}
         P = A([(a[0], a[1]) for _, a, _ in SK.values()]); d = np.linalg.norm((V[:, None, :2]-P)*[.8, 1], axis=2); w = 1/(d+18)**3; w /= w.sum(1, keepdims=True); add(core, 1-lo)
         for i, k in enumerate(SK): W['K'+k] = lo*w[:, i]

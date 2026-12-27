@@ -66,9 +66,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Fx.sound("forest", nil, 0.18, 1, true)
 	-- 篝火・釜の湯気・遠い稽古の音
 	local torch: { any } = {}
+	local late: { [number]: number }, fires: { [number]: { any } } = {}, {} -- まだ置かれていない篝火は、火も灯さない
 	local lamps: { any } = {} -- 提灯の部品。カメラのすぐ前に来た物だけ透かす
 	for _, q in workspace:WaitForChild("Map"):GetDescendants() do if q.Name == "LampGlow" or q.Name == "LampPlank" then table.insert(lamps, q) end end
 	for i, f in V.fires do
+		for k, g in V.grow :: any do for _, q in g.list do if q[1] == "Kagari" and math.abs(q[2] - f[1]) + math.abs(q[3] - f[2]) < 0.1 then late[i] = k end end end
 		local p = Fx.spot(at(f[1], f[2], f[3]))
 		local e = Instance.new("ParticleEmitter")
 		e.Texture, e.Rate, e.Lifetime, e.Speed, e.EmissionDirection = "rbxasset://textures/particles/fire_main.dds", 26, NumberRange.new(0.35, 0.75), NumberRange.new(2.2, 4.2), Enum.NormalId.Top
@@ -85,7 +87,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(255, 134, 58), 18, 1, false, p
 		local q = Fx.sound("fire", p, 0.5, 0.94 + i * 0.03, true)
 		q.RollOffMode, q.RollOffMinDistance, q.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 6, 42
-		torch[i] = g
+		torch[i], fires[i] = g, { e, s, g, q }
 	end
 	for i, f in V.steam do puff(Fx.spot(at(f[1], f[2], f[3])), 5, 2.6, Color3.fromRGB(226, 222, 214), 0.72, 2.2, 1.6); if i == #V.steam then local q = Fx.sound("pot", Fx.spot(at(f[1], f[2], f[3])), 0.5, 1, true); q.RollOffMinDistance, q.RollOffMaxDistance = 4, 30 end end
 	do
@@ -105,6 +107,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if f then more[k] = { f = f, on = true, lights = {} } end
 	end
 	local function grow()
+		for i, k in late do
+			local on = far() >= k
+			for n, o in fires[i] do if n < 4 then o.Enabled = on else o.Playing = on end end
+		end
 		for k, g in more do
 			local on = far() >= k
 			if on == g.on then continue end

@@ -272,12 +272,12 @@ do
 		for _, a in (kind == "oni" and C.attacks or d.attacks) :: any do grow(k, a) end
 	end
 end
--- 催しの討伐：大獅子。高さ二十四メートル。数字は、本当の大きさでのメートル（上の倍率は掛けない）
+-- 催しの討伐：大獅子。高さ十八メートル。下の数字は、十二倍（二十四メートル）の時のメートル。最後に、いまの大きさへ縮める
 -- limbs: 刃が届く所 { 骨, 骨, 太さ, 下げる, 前へ, 所 }、turn: 向き直る速さ（ラジアン/秒）、view: 画面を引く時の大きさ、sight: 追ってくる距離、out: 縁の外へも出てくる余地
 -- room: 前へ走る長さ（場の外へは走り出さない）、back: 後ろにいる相手へも使う、far: 遠くの一人を狙う
 -- fell: 脚を斬ると崩れが溜まり、満ちると倒れる。傷が入るのは、倒れている間の顔だけ。need: 崩すのに要る傷の量, at: 倒れた顔までの距離, r: 顔の広さ, from・to: 顔が地にある間（秒）, rest: 起きてから次に崩せるまで
-C.size.shishi = 12
-;(C.mobs :: any).shishi = { name = "大獅子", hp = 10500, size = 12, view = 5, body = 6.2, reach = 17, sight = 90, out = 18, turn = 1.3, giant = true, move = "walk", v = 6.4, near = 12, gain = 90, flinch = 1e9, big = true, boss = true, rest = 2.4, area = { 0, 0, 29 },
+C.size.shishi = 9
+;(C.mobs :: any).shishi = { name = "大獅子", hp = 10500, size = 12, view = 4, body = 6.2, reach = 17, sight = 90, out = 18, turn = 1.3, giant = true, move = "walk", v = 6.4, near = 12, gain = 90, flinch = 1e9, big = true, boss = true, rest = 2.4, area = { 0, 0, 29 },
 	-- 登り筋：{ 骨（* は左右）, 体の外へ, 高さ, 前後（−が前）, 面の向き 外・上 }。join: 背のどこへ出るか。back: { 骨, 高さ, 前後, 半分の幅 }
 	climb = { grab = 3.4, head = 6, patience = 6.5, linger = 13, shake = "whirl", throw = 1.30, weak = 1.6,
 		legs = {
@@ -302,6 +302,21 @@ C.size.shishi = 12
 		{ clip = "leap", speed = 1, lock = 0.95, stop = 3.2, range = { 18, 40 }, w = 3, room = 24, high = { 1.05, 1.92 }, hits = { { kind = "body", from = 1.93, to = 2.10, r = 9, dmg = 24 }, { kind = "ring", from = 2.0, to = 3.3, r = 24, speed = 17, dmg = 11, slam = 4.4 } } },
 		{ clip = "breath", speed = 1, lock = 1.2, stop = 5.4, range = { 18, 70 }, w = 0, far = true, breath = { 0.15, 2.30, 4.35 }, hits = { { kind = "beam", from = 2.36, to = 4.30, a0 = 30, a1 = -30, t0 = 2.45, t1 = 4.20, r = 2.2, near = 21, far = 46, dmg = 26 } } },
 	} }
+do
+	local d = (C.mobs :: any).shishi
+	local k = C.size.shishi / 12
+	d.size, d.body, d.reach, d.near, d.v, d.under = 12 * k, d.body * k, d.reach * k, d.near * k, d.v * k, d.under * k
+	d.fell.at, d.fell.r = d.fell.at * k, d.fell.r * k
+	for _, q in d.limbs do for i = 3, 5 do q[i] *= k end end
+	for _, a in d.attacks do
+		a.range = { a.range[1] * k, a.breath and a.range[2] or a.range[2] * k }
+		if a.room then a.room *= k end
+		for _, h in a.hits do
+			for _, n in { "at", "r", "near" } do if h[n] then h[n] *= k end end
+			if h.kind == "ring" then h.speed *= k; h.slam *= k end
+		end
+	end
+end
 C.foe.shishi = { every = 17, first = 9 } -- 溜め光線の間（秒）
 -- 村の門：集まれる人数、待つ秒数、門からの距離(m)
 C.village = { party = 4, near = 13 }

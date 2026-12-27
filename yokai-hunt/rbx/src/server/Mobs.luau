@@ -217,14 +217,14 @@ local function giant(m: any, dist: number, yaw: number): boolean
 		return false
 	end
 	m.under = nil
-	if off > 2.0 and dist > 9 and dist < 15 and clock() > m.nextA and clock() > (m.spinAt or 0) and rng:NextNumber() < 0.5 then -- 後ろへ回り込まれたら、体ごと回って払う
+	if off > 2.0 and dist > d.under and dist < 12 and clock() > m.nextA and clock() > (m.spinAt or 0) and rng:NextNumber() < 0.5 then -- 後ろへ回り込まれたら、体ごと回って払う
 		for i, a in d.attacks do if a.back then attack(m, i); m.spinAt = clock() + 16; m.nextA = clock() + rng:NextNumber(0.9, 1.7) * Mobs.level.pace; return true end end
 	end
-	if turn(m, yaw, dist < 11) then return true end
+	if turn(m, yaw, dist < 8.5) then return true end
 	if clock() < m.nextA then return false end
 	m.breathAt = m.breathAt or clock() + C.foe.shishi.first
 	local _, away = nearest(m, true)
-	if clock() > m.breathAt and away > 18 then
+	if clock() > m.breathAt and away > 14 then
 		for i, a in d.attacks do if a.breath then
 			local _, _, fy = nearest(m, true)
 			turn(m, fy)

@@ -783,9 +783,9 @@
    "name": "shishi",
    "className": "SurfaceAppearance",
    "properties": {
-    "ColorMap": "rbxassetid://108857031964911",
-    "NormalMap": "rbxassetid://118458768455653",
-    "RoughnessMap": "rbxassetid://96704768946066"
+    "ColorMap": "rbxassetid://97752778490649",
+    "NormalMap": "rbxassetid://111108385601087",
+    "RoughnessMap": "rbxassetid://96727788979396"
    }
   },
   {
@@ -906,6 +906,16 @@
     "NormalMap": "rbxassetid://92500801017333",
     "RoughnessMap": "rbxassetid://99396172650548",
     "MetalnessMap": "rbxassetid://112647615090014"
+   }
+  },
+  {
+   "name": "sw_hyoka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112072634683190",
+    "NormalMap": "rbxassetid://126422337573891",
+    "RoughnessMap": "rbxassetid://121495300937171",
+    "MetalnessMap": "rbxassetid://115161665269622"
    }
   },
   {

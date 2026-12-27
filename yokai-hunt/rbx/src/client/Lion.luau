@@ -8,6 +8,8 @@ local M = C.M
 local L = {}
 local RED, GOLD, WHITE = Color3.fromRGB(255, 88, 40), Color3.fromRGB(255, 200, 104), Color3.fromRGB(255, 246, 224)
 local rng = Random.new()
+local K = C.size.shishi -- 体の大きさ（数字は、大きさ一の時のメートル）
+local TOE, WIDE = 0.20 * K, 0.185 * K -- 足の骨から爪の付け根まで、足の半分の幅
 local PAW = { "FPawL", "FPawR", "HPawL", "HPawR" }
 local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage.y(z), z) end
 local function near(p: Vector3, far: number): number return math.clamp(1 - (workspace.CurrentCamera.CFrame.Position - p).Magnitude / (far * M), 0, 1) end
@@ -18,7 +20,12 @@ function L.felled(m: any): boolean
 	local t = m.plan and m.plan.clip == "kneel" and m.e / m.plan.s or -1
 	return t > f.from and t < f.to
 end
-function L.mouth(m: any): Vector3 return (m.p:at("Head") * CFrame.new(0, -2.1 * M, -3.4 * M)).Position end
+function L.mouth(m: any): Vector3 return (m.p:at("Head") * CFrame.new(0, -0.175 * K * M, -0.283 * K * M)).Position end
+-- 足の真ん中を通る線（踵から爪の付け根）の上で、p にいちばん近い所
+local function sole(m: any, o: Vector3, p: Vector3): Vector3
+	local f = Vector3.new(m.cf.LookVector.X, 0, m.cf.LookVector.Z).Unit
+	return o + f * math.clamp((p - o):Dot(f), 0, TOE * M)
+end
 -- 刃が届く所。いちばん近い脚（倒れている間は顔）を返す
 function L.reach(m: any, p: Vector3): (Vector3, number)
 	local face = L.felled(m)
@@ -26,9 +33,9 @@ function L.reach(m: any, p: Vector3): (Vector3, number)
 	for i, q in m.def.limbs do
 		if (q[6] == "face") ~= face then continue end
 		local o = m.p:at(q[2]).Position
-		if q[6] == "face" then o = m.p:at(q[1]).Position + m.cf.LookVector * q[5] * M end
+		if q[6] == "face" then o = m.p:at(q[1]).Position + m.cf.LookVector * q[5] * M else o = sole(m, o, p) end
 		local d = Vector3.new(o.X - p.X, 0, o.Z - p.Z).Magnitude - (i == m.limb and 1.5 * M or 0)
-		if d < bd then best, bd, rad, key = o, d, q[3], i end
+		if d < bd then best, bd, rad, key = o, d, q[6] == "face" and q[3] or WIDE, i end
 	end
 	m.limb = key
 	return ground(best.X, best.Z), rad
@@ -42,6 +49,12 @@ function L.touch(m: any, a: Vector3, b: Vector3): (Vector3?, string?)
 		local p1, p2 = m.p:at(q[1]).Position + ahead, m.p:at(q[2]).Position + ahead
 		local d, at = Rules.segDist(a, b, p1, p2)
 		d -= (q[3] + 0.28) * M
+		if q[6] ~= "face" then -- 足の甲と爪
+			local o = m.p:at(q[2]).Position
+			local d2, at2 = Rules.segDist(a, b, o, sole(m, o, o + m.cf.LookVector * 99))
+			d2 -= WIDE * M
+			if d2 < d then d, at = d2, at2 end
+		end
 		if d < 0 and (q[6] == "face") == face then d -= 100 end -- いま刃の通る所を、先に取る
 		if d < 0 and d < bd then best, bd, tag = at, d, q[6] end
 	end
@@ -53,9 +66,12 @@ function L.push(m: any, p: Vector3): Vector3
 	for _, q in m.def.limbs do
 		local face = q[6] == "face"
 		if face and not L.felled(m) then continue end
-		local o = m.p:at(face and q[1] or q[2]).Position + (face and m.cf.LookVector * 1.4 * M or Vector3.zero)
-		if not face and o.Y - p.Y > 4.5 * M then continue end
-		local v, r = Vector3.new(p.X - o.X, 0, p.Z - o.Z), (face and 3.4 or 2.0) * M
+		local o = m.p:at(face and q[1] or q[2]).Position + (face and m.cf.LookVector * 0.117 * K * M or Vector3.zero)
+		if not face then
+			if o.Y - p.Y > 0.34 * K * M then continue end -- 上がっている足の下は通れる
+			o = sole(m, o, p)
+		end
+		local v, r = Vector3.new(p.X - o.X, 0, p.Z - o.Z), (face and 0.283 * K or WIDE + 0.35) * M
 		if v.Magnitude < r and v.Magnitude > 0.01 then out += v.Unit * (r - v.Magnitude) end
 	end
 	return out
@@ -65,7 +81,7 @@ end
 function L.clear(m: any, a: Vector3, b: Vector3): number
 	local k, len = 1, (b - a).Magnitude
 	for _, q in m.def.limbs do
-		local lift = q[6] == "face" and Vector3.zero or Vector3.new(0, 2.2 * M, 0)
+		local lift = q[6] == "face" and Vector3.zero or Vector3.new(0, 0.183 * K * M, 0)
 		local d, at = Rules.segDist(a, b, m.p:at(q[1]).Position + lift, m.p:at(q[2]).Position)
 		if d < (q[3] + 0.35) * M then k = math.min(k, ((at - a).Magnitude - (q[3] + 0.6) * M) / len) end
 	end
@@ -127,14 +143,14 @@ local function breath(m: any, a: any, dt: number)
 	local size = 0
 	if e < t1 then -- 溜める：四方の光が口へ吸い込まれ、玉が育つ
 		local u = (e - t0) / (t1 - t0)
-		size = (0.4 + 2.6 * u ^ 1.6) * M * (1 + 0.07 * math.sin(os.clock() * 40)) * (u > 0.94 and 1 - (u - 0.94) / 0.06 * 0.7 or 1) -- 放つ直前、いちど小さく締まる
+		size = (0.3 + 2.0 * u ^ 1.6) * M * (1 + 0.07 * math.sin(os.clock() * 40)) * (u > 0.94 and 1 - (u - 0.94) / 0.06 * 0.7 or 1) -- 放つ直前、いちど小さく締まる
 		q.orb.Color = GOLD:Lerp(WHITE, u)
 		q.lamp.Brightness = 1 + 7 * u
 		q.next -= dt
 		if q.next <= 0 then
 			q.next = 0.10 - 0.06 * u
 			local d = rng:NextUnitVector()
-			local far = rng:NextNumber(5, 11) * M
+			local far = rng:NextNumber(4, 8) * M
 			Fx.streak(mouth + d * far, mouth + d * size * 0.4, 0.5 + u * 0.7, u > 0.5 and GOLD or RED, 0.24)
 			q.beat = (q.beat or 0) + 1
 			if q.beat % 6 == 0 then Fx.hoop(mouth, 9 * M * (0.5 + 0.5 * u), 0.5 * M, 0.42, 0.7, GOLD, m.p:at("Head").Rotation * CFrame.Angles(math.pi / 2, 0, 0)) end
@@ -154,7 +170,7 @@ local function breath(m: any, a: any, dt: number)
 		local u = math.clamp((e - t1) / 0.10, 0, 1) * math.clamp((t2 + 0.15 - e) / 0.22, 0, 1)
 		if not q.fire then
 			q.fire = {}
-			for i, k in { { 6.2, RED, 0.35, 2.2, 0 }, { 3.9, GOLD, 0.12, 3.2, 0.4 }, { 1.9, WHITE, 0, 4.4, 0.8 } } do
+			for i, k in { { 4.8, RED, 0.35, 2.2, 0 }, { 3.0, GOLD, 0.12, 3.2, 0.4 }, { 1.5, WHITE, 0, 4.4, 0.8 } } do
 				local l, p1, p2 = lane(q.host, k[1] * M * 0.55, k[1] * M * 1.15, ColorSequence.new(k[2] :: Color3), k[3] :: number, k[4] :: number, k[5] :: number)
 				q.fire[i] = { l, p1, p2, l.Width0, l.Width1 }
 			end
@@ -173,10 +189,10 @@ local function breath(m: any, a: any, dt: number)
 		local dir = (hit - mouth).Unit
 		local flick = 1 + 0.10 * math.noise(os.clock() * 18, 3)
 		for _, f in q.fire do f[2].Position, f[3].Position = mouth, hit + dir * 0.6; f[1].Width0, f[1].Width1 = f[4] * u * flick, f[5] * u * flick end
-		q.core.Size = Vector3.new((hit - mouth).Magnitude, 0.95 * M * u * flick, 0.95 * M * u * flick)
+		q.core.Size = Vector3.new((hit - mouth).Magnitude, 0.75 * M * u * flick, 0.75 * M * u * flick)
 		q.core.CFrame = CFrame.lookAt((mouth + hit) / 2, hit) * CFrame.Angles(0, math.pi / 2, 0)
 		q.core.Transparency = u < 0.05 and 1 or 0
-		size = 2.7 * M * u * flick
+		size = 2.1 * M * u * flick
 		q.orb.Color, q.lamp.Brightness = WHITE, 8 * u
 		q.foot.Position = hit + Vector3.new(0, 3, 0)
 		q.glow.Brightness = 9 * u
@@ -206,15 +222,15 @@ function L.update(m: any, dt: number)
 		local q = m.paws[i] or { top = 0 }
 		m.paws[i] = q
 		q.top = math.max(q.top, y)
-		if q.top > 2.85 and y < 2.5 then
-			local k = math.clamp((q.top - 2.5) / 3, 0.35, 1.6)
+		if q.top > 0.2375 * K and y < 0.208 * K then
+			local k = math.clamp((q.top - 0.208 * K) / 2.3, 0.35, 1.6)
 			q.top = 0
 			local p = ground(o.X, o.Z)
 			Fx.dust(p, 1.1 + 0.9 * k)
 			Fx.sound("oni_step", p, 0.45 + 0.35 * k, 0.78 - 0.1 * k)
 			if k > 1 then Fx.sound("slam", p, 0.7, 0.8); Fx.rocks(p, 4, 0.9) end
 			Fx.hit((0.25 + 0.55 * k) * near(p, 45))
-		elseif y < 2.5 then q.top = 0 end
+		elseif y < 0.208 * K then q.top = 0 end
 	end
 	if a and a.clack then -- 歯
 		for i, t in a.clack do
@@ -248,9 +264,9 @@ function L.update(m: any, dt: number)
 	-- 崩れ落ちる：顎が雪を割る
 	if m.plan.clip == "kneel" and not m.plan.from and e > 0.82 and m.fellId ~= id then
 		m.fellId = id
-		local p = L.reach(m, m.cf.Position + m.cf.LookVector * 14 * M)
-		for _, k in { -1, 0, 1 } do Fx.dust(p + m.cf.RightVector * k * 3 * M, 3) end
-		Fx.rocks(p, 9, 1.4); Fx.ring(p, 13 * M, 0.7)
+		local p = L.reach(m, m.cf.Position + m.cf.LookVector * 1.17 * K * M)
+		for _, k in { -1, 0, 1 } do Fx.dust(p + m.cf.RightVector * k * 2.3 * M, 2.4) end
+		Fx.rocks(p, 9, 1.4); Fx.ring(p, 10 * M, 0.7)
 		Fx.sound("slam", p, 1.1, 0.7); Fx.sound("hagami", p, 0.7, 0.8)
 		Fx.hit(0.4 + 1.2 * near(p, 50))
 	end
