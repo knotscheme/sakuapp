@@ -158,8 +158,9 @@ if not SHOTS: open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join
 if LOOK:
     for o in objs: o.location = (0, 0, -300)
     with bpy.data.libraries.load(f'{os.environ["WORK"]}/hero.blend') as (a, b): b.objects = a.objects
-    bpy.ops.import_scene.gltf(filepath=f'{OUT}/path.glb')
-    for o in bpy.context.selected_objects:
+    bpy.ops.import_scene.gltf(filepath=f'{OUT}/path.glb'); got_ = list(bpy.context.selected_objects)
+    if CH == 6: bpy.ops.import_scene.gltf(filepath=f'{OUT}/village.glb'); got_ += list(bpy.context.selected_objects); SETS.update({k: re6.findall(r'"(\w+)"', v) for k, v in re6.findall(r'(\w+) = \{ ((?:"\w+"(?:, )?)+) \}', t_) if k not in SETS})
+    for o in got_:
         if o.type == 'MESH' and '__' in o.name: n_, k_ = o.name.split('__'); k_ = k_.split('.')[0]; o.hide_render = True; o.location = (0, 0, -300); (os.path.exists(f'{OUT}/{k_}_color.jpg') or os.path.exists(f'{OUT}/{k_}_color.png')) and (o.data.materials.clear(), o.data.materials.append(M(k_))); OLD.setdefault(n_, k_)
     hx = VIEWS[os.environ.get('VIEW', 'a')]; c, t, lens, he = hx
     if SHOTS: c, t, he = SHOTS[0]['cam'], SHOTS[0]['at'], (0, 0, -300)
@@ -182,6 +183,7 @@ if LOOK:
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5)
     if CH == 4 and c[1] > 20: [light('AREA', (x_, c[1]+dy_, 5.2), (x_*.6, c[1]+dy_+2, 0), 420, (.72, .84, .90), 7) for dy_ in (4, 13) for x_ in (-4, 4)]      # 屋内の明るさ（本番の Ambient の代わり）
     if CH == 5 and -100 < c[1] < 50: [light('AREA', (0, c[1]+dy_, 6.0 if c[1] < -30 else 3.0), (0, c[1]+dy_+.1, 0), 700 if c[1] < -30 else 130, (1, .80, .62), 8 if c[1] < -30 else 4) for dy_ in (4, 14, 26)[:3 if c[1] < -30 else 2]]
+    if CH == 6 and c[1] > -160: h_ = 7.6 if c[1] > 90 else 5.6 if c[1] > 15 else 2.7; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 420 if h_ > 5 else 70, (.82, .84, .80), 7 if h_ > 5 else 2.5) for dy_ in (2, 8, 15)]
     if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
         o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
         for o in nw:
