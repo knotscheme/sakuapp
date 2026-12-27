@@ -36,11 +36,11 @@ def build():
     m = K == 'men'; W[m, I['ShR']] = .62; W[m, I['UTwAR']] = .38      # 獅子頭は形を保ったまま、肩と一緒に動く
     # 肩掛け：肩の上は下の布に付き、垂れた所は三筋の骨へ
     m = K == 'cape'; P, n_ = k['cape_p'], k['cape_n']; G = P.reshape(-1, 3); u_, v_ = np.meshgrid(np.linspace(0, 1, M.CN), np.linspace(0, 1, M.CM), indexing='ij'); j = cKDTree(G).query(V[m])[1]; u, v = u_.ravel()[j], v_.ravel()[j]; S_ = t_ | (o & (V[:, 0] > 0)); w0 = near(V[m], V[S_], W[S_], k=24, r=18); w0[:, [i for i, n in enumerate(N) if n.startswith('Sode')]] = 0; w0 /= w0.sum(1, keepdims=True)
-    CU = (.10, .48, .86); w1 = np.zeros_like(w0); zt = [next(i for i in range(M.CM) if P[int(c*(M.CN-1)), i, 2] < 628) for c in CU]; v1 = np.interp(u, CU, A(zt)/(M.CM-1)); v2 = v1+(1-v1)*.46; f1, f2 = ss(v, v1-.13, v1+.16)[:, None], ss(v, v2-.14, v2+.14)
+    CU = (.10, .48, .86); w1 = np.zeros_like(w0); zt = [next(i for i in range(M.CM) if P[int(c*(M.CN-1)), i, 2] < 628) for c in CU]; v1 = np.interp(u, CU, A(zt)/(M.CM-1)); v2 = v1+(1-v1)*.46; f1, f2 = ss(v, v1-.16, v1+.24)[:, None], ss(v, v2-.26, v2+.30)
     cu = np.stack([np.interp(u, CU, e) for e in np.eye(3)], 1)
     for i, c in enumerate('ABC'):
         w1[:, I['Cape'+c]] = cu[:, i]*(1-f2); w1[:, I['Cape'+c+'2']] = cu[:, i]*f2; g_ = P[int(CU[i]*(M.CN-1))]; i1 = zt[i]; i2 = int(round(i1+(M.CM-1-i1)*.46)); out = n_[int(CU[i]*(M.CN-1)), i1]*[1, 1, 0]; out = B.nz(out if out @ (g_[i1]-A([0, 0, 640])) > 0 else -out); out = B.nz(out+[0, .35, 0]); piv['Cape'+c] = A([g_[i1], g_[i2], out]); piv['Cape'+c+'2'] = A([g_[i2], g_[-1], out])
-    W[m] = w0*(1-f1)+w1*f1
+    W[m] = np.nan_to_num(w0)*(1-f1)+w1*f1
     for u_n in ('ura_hakama', 'ura_torso'): m, o2 = K == u_n, K == u_n[4:]; W[m] = near(k['src'][m], V[o2], W[o2], k=4, r=2)
     bad = (W.sum(1) == 0) | ~np.isfinite(W).all(1); print('空', int(bad.sum()), sorted({str(x) for x in nm[bad]})); W[bad] = hh; W = limit(W); np.savez(f'{WORK}/shogatsu_rig.npz', V=V, N=NN, W=W, names=A(N), **{'p_'+n: p for n, p in piv.items()}); print('重み', W.shape, {n: p.round().tolist() for n, p in piv.items()})
 

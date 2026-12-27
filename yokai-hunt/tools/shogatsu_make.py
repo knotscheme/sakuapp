@@ -2,11 +2,11 @@
 金の模様は、設定画から金色の所だけを抜き出し、大きくして縁をはっきりさせ、布の形に沿って貼る"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-import cv2, shogatsu_gold as GD, shogatsu_shape as M, shogatsu_mask as MK, nanashi_shape as NS
+import cv2, shogatsu_fold as FD, shogatsu_gold as GD, shogatsu_shape as M, shogatsu_mask as MK, nanashi_shape as NS
 from sculpt import raster, normals, ndi, RAW
 from scipy.spatial import cKDTree
 WORK = os.environ['WORK']; A = np.array; T = 2048; K = M.K; ss = M.ss; rng = np.random.default_rng(5)
-DEC = dict(hakama=3300, sleeve=1500, torso_front=1500, torso_back=1300, kyahan=520, ude=420, obi=1100, tabi=950, cape=3000, cape_in=2200, neck=1900, shime=2000, musubi=520, tare=620, fusa=360, sune=560, hiza=360, ura_s=200, m_men=7600, m_mimi=700, m_kin=3300)
+DEC = dict(hakama=4600, sleeve=2900, torso_front=2600, torso_back=2200, kyahan=520, ude=420, obi=1100, tabi=950, cape=3000, cape_in=2200, neck=1900, shime=2000, musubi=520, tare=620, fusa=360, sune=560, hiza=360, ura_s=200, m_men=7600, m_mimi=700, m_kin=3300)
 
 
 def simplify(p, n):
@@ -31,6 +31,9 @@ def extra_coords(p):
     return None
 for p in P:
     e = extra_coords(p); p.update(ex=e) if e is not None else None; n = p['name'].replace('_R', '')
+    if n in ('torso_front', 'torso_back', 'sleeve', 'hakama'):      # 布のひだを、形にする
+        N_ = normals(p['V'], p['F'].astype(np.int32)); _, iv = np.unique(np.round(p['V'], 2), axis=0, return_inverse=True); iv = iv.ravel(); S_ = np.zeros((iv.max()+1, 3)); np.add.at(S_, iv, N_); S_ /= np.linalg.norm(S_, axis=1, keepdims=True)+1e-9; h_ = FD.height(n, p['V'], p.get('ex')); q_ = np.zeros(iv.max()+1); np.add.at(q_, iv, h_); h_ = (q_/np.bincount(iv))[iv]
+        p['V'] = p['V']+S_[iv]*(np.clip(h_, -1.2, 9)*.8)[:, None]
     if n == 'cape_e': p['mat'] = 'cape_h'
     if p['mat'] == 'hem': p['mat'] = 'shiro' if n.startswith('uchi') else 'hachi' if n.startswith('hachi') else 'gold' if n.startswith('torso') else 'darkhem'
 for p in P:
@@ -116,7 +119,7 @@ def karakusa(p, w, h, on, pos, nor):
             else: t = np.linspace(0, 1, 60); a = rot_+t*2*np.pi*1.85; r = R*.92*(.07+.93*t); draw(np.stack([r*np.cos(a), r*np.sin(a)], 1), 1.2+2.3*np.sin(np.clip(t*1.05, 0, 1)*np.pi)**.5)
         y += 57; row += 1
     m = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA); wear = np.clip(.86+.16*noise(h, w, 3)+.13*noise(h, w, .9), .35, 1); m = np.clip(m, 0, 1)*wear
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); v = yy/h; br = noise(h, w, 9, 60)*.5+noise(h, w, 30, 90)*.5; base = A([60, 84, 60.])*(1+.09*br+.025*weave(h, w))[..., None]; old = np.clip((v-.58+.05*noise(h, w, 20))/.42, 0, 1)[..., None]; base = base*(1-.72*old)+A([52, 78, 84.])*.72*old*(1+.12*br)[..., None]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); v = yy/h; br = noise(h, w, 10, 16)*.35+noise(h, w, 34, 40)*.5; base = A([60, 84, 60.])*(1+.09*br+.025*weave(h, w))[..., None]; old = np.clip((v-.58+.05*noise(h, w, 20))/.42, 0, 1)[..., None]; base = base*(1-.72*old)+A([52, 78, 84.])*.72*old*(1+.12*br)[..., None]
     c = base*(1-.80*m[..., None])+A([150, 176, 168.])*.80*m[..., None]*(1-.35*old); im = c.reshape(h, w, 3); sh = np.ones((h, w)); sh[on] = np.clip(ao(pos, nor, GC), .6, 1.04); fo = np.zeros((h, w)); fo[on] = nor @ M.nz(A([.35, -.2, .5])); fo = fill(fo[..., None], on)[..., 0].astype(np.float32); fo = cv2.GaussianBlur(fo, (0, 0), 2)-cv2.GaussianBlur(fo, (0, 0), 26); sh = fill(sh[..., None], on)[..., 0]*np.clip(1+.9*fo, .62, 1.25); return im*cv2.GaussianBlur(sh.astype(np.float32), (0, 0), 1.5)[..., None], .9, 0, m*.3+.05*weave(h, w)
 
 
@@ -165,10 +168,10 @@ def solid(p):
     """場所ごとに塗る絵。(on, 色, 粗さ, 金の濃さ)"""
     mt = p['mat']; on, pos, nor, ex = paint(p); X, Y, Z = pos.T; g = np.zeros(len(pos)); r = np.full(len(pos), .88); sh = ao(pos, nor); up_ = np.clip(.5+.5*nor[:, 2], 0, 1)
     if mt == 'nishiki':
-        col = np.tile(A([40, 43, 43.]), (len(pos), 1))*(.86+.26*up_)[:, None]; w, h = on.shape[::-1]; m, c = motif(p, w, h, on, ex); col = col*(1-m[:, None])+c*m[:, None]; g = m; r = .88-.36*m
+        col = np.tile(A([27, 29, 29.]), (len(pos), 1))*(.86+.26*up_)[:, None]; w, h = on.shape[::-1]; m, c = motif(p, w, h, on, ex); col = col*(1-m[:, None])+c*m[:, None]; g = m; r = .90-.28*m
         if p['key'] == 'hakama': col = col*(1-.35*np.clip((226-Z)/22, 0, 1))[:, None]
     elif mt == 'kuro': col = np.tile(A([37, 40, 40.]), (len(pos), 1))*(.9+.2*up_)[:, None]
-    elif mt == 'dark': col = np.tile(A([48, 51, 53.]), (len(pos), 1))*(.85+.3*up_)[:, None]
+    elif mt == 'dark': col = np.tile(A([31, 33, 35.]), (len(pos), 1))*(.85+.3*up_)[:, None]
     elif mt == 'obi': fo = np.sin(Z*.52+1.2*np.sin(X*.05)+.4*np.sin(X*.13)); col = np.tile(A([42, 40, 122.]), (len(pos), 1))*(.86+.16*fo+.12*up_)[:, None]
     elif mt == 'shu':      # 朱の漆。筋と、縁の擦れ
         a = np.arctan2(np.abs(X)-84, -(Y-22)); u = p['px']; fr = p['key']; hi = np.clip(.75+.45*nor[:, 2]+.25*np.clip(-nor[:, 1], 0, 1)**3, .6, 1.25); col = np.tile(A([38, 44, 138.]), (len(pos), 1))*hi[:, None]*(1+_cl(pos, .07, 1.))[:, None]
@@ -179,10 +182,23 @@ def solid(p):
         q = MK.unplace(pos); k_ = mt[2:]; HI = np.concatenate(M.MEN[k_]); d_, j_ = cKDTree(HI[:, :3]).query(q, k=4); wt = 1/(d_+.2)[..., None]; n_ = (HI[j_, 3:]*wt).sum(1); n_ /= np.linalg.norm(n_, axis=1, keepdims=True)+1e-9
         col = MK.gild(q, n_) if k_ == 'kin' else MK.paint(q, n_, *dict(aka=('aka',), mimi=('mimi',), tsuno=('kin', 'n'), me=('me',))[k_]); col = col*.90; r = np.full(len(pos), dict(aka=.36, mimi=.42, kin=.46, tsuno=.42, me=.28)[k_]); sh = np.clip(sh, .5, 1)**(1.1 if k_ in ('aka', 'kin') else .4)
     elif mt == 'tabi':
-        col = np.tile(A([50, 53, 55.]), (len(pos), 1)); d_ = np.c_[np.abs(X), pos[:, 1:]]-NS.FO; q_ = d_ @ NS.FD; t_ = d_ @ NS.FT; du = np.clip((40-Z)/40, 0, 1); mud = np.clip(du*.22+.12*np.clip((q_-95)/40, 0, 1)+_cl(pos, .2, 1.), 0, .5); col = col+(A([58, 74, 88])-col)*mud[:, None]*.7; col *= (1-.6*np.exp(-((t_+7+.05*(q_-110))/1.5)**2)*(q_ > 104)-.28*np.exp(-((t_-1.5)/.7)**2)*(q_ > 62)*(q_ < 104))[:, None]
+        col = np.tile(A([33, 35, 37.]), (len(pos), 1)); d_ = np.c_[np.abs(X), pos[:, 1:]]-NS.FO; q_ = d_ @ NS.FD; t_ = d_ @ NS.FT; du = np.clip((40-Z)/40, 0, 1); mud = np.clip(du*.22+.12*np.clip((q_-95)/40, 0, 1)+_cl(pos, .2, 1.), 0, .5); col = col+(A([58, 74, 88])-col)*mud[:, None]*.7; col *= (1-.6*np.exp(-((t_+7+.05*(q_-110))/1.5)**2)*(q_ > 104)-.28*np.exp(-((t_-1.5)/.7)**2)*(q_ > 62)*(q_ < 104))[:, None]
     else: raise KeyError(mt)
     return on, col*sh[:, None], r, g
 MK_F = M.nz(MK.place(A([[0, -1., 0]]))[0]-MK.place(A([[0., 0, 0]]))[0])
+CLOTH = dict(torso_front=2.3, torso_back=2.33, sleeve=2.3, hakama=2.39)
+def crease(h, w, a): q = 1-np.abs(noise(h, w, a, a*1.3))*1.1; return np.clip(q, -1, 1)      # 細かい揉みじわ
+def fabric(p, on, im, H0=None):
+    """ひだの影と光、揉みじわ、織り目を布に入れる。(色, 凹凸)"""
+    h, w = on.shape; k = p['key']; s = CLOTH.get(k, 2.3); H = np.zeros((h, w), np.float32); c, g = im[..., :3], im[..., 4:]
+    if k in CLOTH: _, pos, _, ex = paint(p); H[on] = FD.height(k, pos, ex); H = fill(H, on)
+    if H0 is not None: H = H0.astype(np.float32)
+    m = .55*crease(h, w, 9)+.35*crease(h, w, 4)+.5*noise(h, w, 26, 40); m = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.1); G = lambda q, a: cv2.GaussianBlur(q.astype(np.float32), (0, 0), a)
+    cav = G(H, 5*s)-G(H, .7*s); lit = cv2.Sobel(G(H, 1.0*s), cv2.CV_32F, 0, 1, ksize=3)/8*s+.6*cv2.Sobel(G(H, 1.0*s), cv2.CV_32F, 1, 0, ksize=3)/8*s; fine = m-G(m, 9)
+    dark = np.clip(1-.42*np.clip(cav, 0, 3)-.06*np.clip(-fine, 0, 2)-.34*np.clip(-lit, 0, 2), .10, 1); hi = np.clip(.42*np.clip(-cav, 0, 3)+.42*np.clip(lit, 0, 2)+.07*np.clip(fine, 0, 2), 0, 1.5)
+    yy, xx = np.mgrid[0:h, 0:w]; tw = np.where((xx+yy) % 4 < 2, 1., -1.)*.055+.05*noise(h, w, .6, 3.5)+.05*noise(h, w, 3.5, .6); old = np.clip(.5+.5*noise(h, w, 40, 60), 0, 1)
+    q = c*dark[..., None]*(1+tw)[..., None]; q = q+(c*(.55-.25*g)+A([19, 21, 22.])*(1-g*.7))*hi[..., None]*(1+2*tw)[..., None]; q += A([-2, 1, 6.])*(old*.8)[..., None]*(1-g)      # 山は擦れて白茶け、古い布の赤みがさす
+    return q, H*s/9*.6+m*.09*(1-.6*g[..., 0])+tw*.22
 SOLID = ('nishiki', 'kuro', 'dark', 'obi', 'shu', 'm_aka', 'm_mimi', 'm_kin', 'm_tsuno', 'm_me', 'tabi')
 for tex in ('body', 'extra'):
     ps, at = out[tex]; C, R_, Hg, On = np.zeros((T, T, 3)), np.full((T, T), .85), np.zeros((T, T)), np.zeros((T, T), bool); done = set()
@@ -191,7 +207,11 @@ for tex in ('body', 'extra'):
         done.add(p['key']); x, y, w, h = at[p['key']]; mt = p['mat']; sl = np.s_[y-2:y+h+2, x-2:x+w+2]; pad = lambda q: np.pad(q, ((2, 2), (2, 2))+((0, 0),)*(q.ndim-2), mode='edge')
         if mt in SOLID:
             on, col, ro, gd = solid(p); im = np.zeros((h, w, 5)); im[on] = np.c_[col, ro, gd]; im = fill(im, on); g = im[..., 4]; we = weave(h, w); soft = mt in ('nishiki', 'kuro', 'dark', 'obi', 'tabi'); th = noise(h, w, .8, 2.4); c = im[..., :3]*(1+(.05 if soft else .008)*we+.09*g*th)[..., None]; r = im[..., 3]; hg = (.05*we*(1-g) if soft else 0*we)+g*.34+.06*g*th
-        elif mt == 'cape': on, pos, nor, _ = paint(next(q for q in ps if q['name'] == 'cape')); c, r, _, hg = karakusa(p, w, h, on, pos, nor); hg = hg*.6
+            if soft: c, hf = fabric(p, on, im); c = c*(1+.05*g*th)[..., None]; hg = hf+g*.26+.02*g*th
+        elif mt == 'cape':
+            on, pos, nor, _ = paint(next(q for q in ps if q['name'] == 'cape')); c, r, _, hg = karakusa(p, w, h, on, pos, nor); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); vv = yy/h; uu = xx/w+.05*np.sin(vv*4+1)+.018*noise(h, w, 60, 120); Hc = np.zeros((h, w), np.float32)
+            for u0, w0, a0 in ((.06, .030, 3.2), (.17, .036, 5), (.29, .028, 3.8), (.40, .040, 5.6), (.53, .030, 4), (.64, .038, 5.4), (.76, .030, 4), (.87, .036, 5)): d_ = uu-u0-.05*np.sin(vv*3+u0*20)*vv; W_ = w0*(.55+.7*vv); Hc += a0*np.clip(vv/.25, .35, 1)*(np.exp(-(d_/np.where(d_ > 0, W_*1.2, W_*.5))**2)-.6*np.exp(-((d_+W_)/(W_*.5))**2))
+            im = np.zeros((h, w, 5)); im[..., :3] = np.broadcast_to(c, (h, w, 3)); c, hf = fabric(p, on, im, Hc); hg = hg*.5+hf
         else: c, r, _, hg = tile(p['key'], mt, w, h, p); hg = np.zeros((h, w)) if hg is None else hg*.10
         full = lambda q: np.broadcast_to(np.asarray(q, float), (h, w)); C[sl] = pad(np.clip(c, 0, 255)); R_[sl] = pad(full(r)); Hg[sl] = pad(full(hg)); On[sl] = True
     C = fill(C, On); gx, gy = cv2.Sobel(Hg.astype(np.float32), cv2.CV_32F, 1, 0)/8, cv2.Sobel(Hg.astype(np.float32), cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(On, iterations=2); gx[~e] = gy[~e] = 0; nm = np.stack([-gx*9, gy*9, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5

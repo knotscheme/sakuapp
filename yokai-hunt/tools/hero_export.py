@@ -45,7 +45,7 @@ bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+w
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', use_selection=True, export_skins=True, export_animations=False); print(name, [(o.name, len(o.data.polygons)) for o in obs+ws], '計', sum(len(o.data.polygons) for o in obs))
 for t, s in (('body', ''), ('extra', '_extra')):
     for a, e in (('color', 'jpg'), ('normal', 'png'), ('rough', 'png')):
-        im = cv2.imread(f'{ROOT}/art/tex/{src}_{t}_{a}.{e}'); im = cv2.resize(im, (1024, 1024), interpolation=cv2.INTER_AREA) if a != 'color' else im
+        im = cv2.imread(f'{ROOT}/art/tex/{src}_{t}_{a}.{e}'); im = cv2.resize(im, ((2048, 2048) if a == 'normal' and t == 'body' and src == 'shogatsu' else (1024, 1024)), interpolation=cv2.INTER_AREA) if a != 'color' else im
         if a == 'color':      # 使っていない余白は灰色に、口の中の赤は影の色に
             h, w = im.shape[:2]; m = np.zeros((h, w), np.uint8)
             for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(m, np.round(uv[F[f]]*[w, h]+[0, 0]).astype(np.int32), 255)

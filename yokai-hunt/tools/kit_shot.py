@@ -11,19 +11,17 @@ def fr(pts,ref): return np.linalg.lstsq(np.c_[ref,np.ones(len(ref))],pts,rcond=N
 Mw,Ms=fr(w0,mv.wv),fr(s0,mv.sv)
 def vn(V,F):
     _,i=np.unique(V.round(2),axis=0,return_inverse=True); i=i.ravel(); n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); N=np.zeros((i.max()+1,3)); [np.add.at(N,i[F[:,j]],n) for j in range(3)]; N=N[i]; return N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-9)
-def shot(V,F,N,uv,atl,az,cz,sc,W,H,el):
-    a,e=np.radians(az),np.radians(el); r=np.array([np.cos(a),np.sin(a),0]); f=np.array([-np.sin(a),np.cos(a),0]); q=V@r; d=V@f; z=V[:,2]-cz; y=z*np.cos(e)+d*np.sin(e); d2=d*np.cos(e)-z*np.sin(e); vd=f*np.cos(e)-np.array([0,0,1])*np.sin(e); gn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); F=F[gn@vd<0].astype(np.int32)
-    _,at,fid=raster(np.c_[W/2+q*sc,H/2-y*sc].astype(float),d2.astype(float),F,np.c_[N,uv].astype(float),W,H); on=fid>=0; im=np.zeros((H,W,4)); n=at[...,:3][on]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; L=r*-.62-f*.55+np.array([0,0,.5]); L/=np.linalg.norm(L); R=r*.8+f*.55+np.array([0,0,.3]); R/=np.linalg.norm(R)
-    c=cv2.remap(atl,at[...,3].astype(np.float32),at[...,4].astype(np.float32),cv2.INTER_LINEAR)[on].astype(float); im[on]=np.c_[c*(.34+.86*np.clip(n@L,0,1)+.30*np.clip(n@R,0,1)**2)[:,None],np.full(on.sum(),255.)]; return im
+import nm as NMS
+BT=NMS.atl(SRC)
 for b in BL:
     if b=='mumei': pr=[('Sheath' if n=='M_Saya' else 'Blade',v,u,f) for n,v,u,f in parts('art/rbx/hero.glb') if n in('M_Weapon','M_Saya')]; tx='hero_weapon'
     else: pr=parts(f'art/rbx/sw_{b}.glb'); tx='sw_'+b
     t=[cv2.resize(cv2.imread(f'art/rbx/{tx}_{q}.png'),(2048,2048)).astype(np.float32) for q in('color','metal')]; t[0]=t[0]*(1-t[1]/255)+np.clip(t[0]*1.45+34,0,255)*t[1]/255
-    A2=np.hstack([atl,np.clip(t[0],0,255).astype(np.uint8)]); ox=atl.shape[1]; Vs,Fs,Us,Ns=[V0_],[F0],[kuv],[nr]; o=len(V0_)
+    nr2=[cv2.imread(f'art/rbx/{tx}_{q}.png') for q in('normal','rough')]; T2=[np.hstack([BT[0],np.clip(t[0],0,255).astype(np.uint8)])]+[np.hstack([x,cv2.resize(y,(2048,2048)) if y is not None else np.full((2048,2048,3),d,np.uint8)]) for x,y,d in zip(BT[1:],nr2,((255,128,128),130))]; ox=atl.shape[1]; Vs,Fs,Us,Ns=[V0_],[F0],[kuv],[nr]; o=len(V0_)
     for n,v,u,f in pr:
         v=np.asarray(v,float)[:,[0,2,1]]*[1,1,-1]*K; sh=n.startswith('Sheath')
         if b!='mumei' and not sh: v=v+[0,OFF*K,0]
         X=np.c_[v,np.ones(len(v))]@(Ms if sh else Mw); f=f.astype(np.int32); Vs.append(X); Fs.append(f+o); Us.append(np.c_[np.clip(u[:,0],0,1)*2047+ox,np.clip(u[:,1],0,1)*2047]); Ns.append(vn(X,f)); o+=len(v)
     V,F,U,N=map(np.concatenate,(Vs,Fs,Us,Ns)); W,H=640,720
-    im=shot(V-[P['Hips'][0],P['Hips'][1],0],F,N,U,A2,16 if SK=='shogatsu' else 34,478,1.42,W*2,H*2,8); al=im[...,3:]/255; c=cv2.resize(im[...,:3]*al,(W,H),interpolation=cv2.INTER_AREA); al=cv2.resize(al[...,0],(W,H),interpolation=cv2.INTER_AREA); c=c/np.maximum(al,1e-3)[...,None]; c[al<.02]=(20,24,34)
-    cv2.imwrite(f"{os.environ.get('OUTD','art/rbx/ui')}/hero_{b}{'' if SK=='hero' else '_'+SK}.png",np.dstack([np.clip(c*1.1,0,255),al*255]).astype(np.uint8)); print(b)
+    im,on=NMS.shade(V-[P['Hips'][0],P['Hips'][1],0],F,N,U,T2,16 if SK=='shogatsu' else 34,478,1.42,W*2,H*2,8,(0,0,0)); im=np.dstack([im,on*255.]); al=im[...,3:]/255; c=cv2.resize(im[...,:3]*al,(W,H),interpolation=cv2.INTER_AREA); al=cv2.resize(al[...,0],(W,H),interpolation=cv2.INTER_AREA); c=c/np.maximum(al,1e-3)[...,None]; c[al<.02]=(20,24,34)
+    cv2.imwrite(f"{os.environ.get('OUTD','art/rbx/ui')}/hero_{b}{'' if SK=='hero' else '_'+SK}.png",np.dstack([np.clip(c,0,255),al*255]).astype(np.uint8)); print(b)

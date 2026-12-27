@@ -25,7 +25,7 @@ SHOGATSU = {
     **{f'Nawa{a}{q}': ('Hips', (x*20, y*88, 492), (x*46, y*93, 380), 46., 7., 1., 58, (0, y, 0)) for a, y in (('F', -1), ('B', .72)) for q, x in (('L', 1), ('R', -1))},
     'Suzu': KYUBI['Suzu'],
     **{'Sode'+q: ('FTwA'+q, None, None, 2., 15., 4., 178, 'roll') for q in 'LR'}, **{'SodeW'+q: ('Sode'+q, None, None, 9., 15., 4., 70, None) for q in 'LR'},
-    **{'Cape'+c: ('ShL' if c == 'A' else 'Chest', None, None, 26., 6., .55, 62, None) for c in 'ABC'}, **{'Cape'+c+'2': ('Cape'+c, None, None, 15., 5., .6, 55, None) for c in 'ABC'},
+    **{'Cape'+c: ('ShL' if c == 'A' else 'Chest', None, None, 26., 6., .55, 50, None) for c in 'ABC'}, **{'Cape'+c+'2': ('Cape'+c, None, None, 17., 5.5, .6, 34, None) for c in 'ABC'},
 }
 HIT = ('Sode', 'Fusa', 'Cape', 'Nawa')      # 体を避ける骨
 CAPS = {'kyubi': CAP, 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 78., 88., 'Cape'), ('ForearmL', 'HandL', 88., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
