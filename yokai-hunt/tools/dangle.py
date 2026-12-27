@@ -20,6 +20,17 @@ FUSA_ = SODE['Fusa'][1]
 KYUBI.update({n+q: (t[0]+q, None, None)+t[3:] for n, t in SODE.items() for q in 'LR'})
 CAP = [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 78., 62.), ('ThighR', 'ShinR', 78., 62.)]      # 袖が体へめり込まないように避ける太さ（つけ根, 先）
 
+# 初春の獅子。Nawa: 注連縄の前後の垂れ、Cape: 肩掛け三筋（つけ根と先は shogatsu_rig が形から決める）
+SHOGATSU = {
+    **{f'Nawa{a}{q}': ('Hips', (x*20, y*88, 492), (x*46, y*93, 380), 46., 7., 1., 58, (0, y, 0)) for a, y in (('F', -1), ('B', .72)) for q, x in (('L', 1), ('R', -1))},
+    'Suzu': KYUBI['Suzu'],
+    **{'Sode'+q: ('FTwA'+q, None, None, 2., 15., 4., 178, 'roll') for q in 'LR'}, **{'SodeW'+q: ('Sode'+q, None, None, 9., 15., 4., 70, None) for q in 'LR'},
+    **{'Cape'+c: ('ShL' if c == 'A' else 'Chest', None, None, 26., 6., .55, 62, None) for c in 'ABC'}, **{'Cape'+c+'2': ('Cape'+c, None, None, 15., 5., .6, 55, None) for c in 'ABC'},
+}
+HIT = ('Sode', 'Fusa', 'Cape', 'Nawa')      # 体を避ける骨
+CAPS = {'kyubi': CAP, 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 74., 78., 'Cape'), ('ForearmL', 'HandL', 78., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
+def gust(t): return 2.2*(.55+.45*np.sin(t*1.1))*(.8+.35*np.sin(t*2.7+1.3))      # 肩掛けだけに当てる弱い風（m/s2）
+
 
 def rot(k, t):
     K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*(K @ K)
@@ -37,25 +48,27 @@ DRAG = 1.      # 袖は腕に引かれて一緒に動く割合。小さいほど
 
 
 class Dangle:
-    def __init__(s, table, rest): s.t, s.J, s.x, s.v = table, rest, {}, {}; s.ax = {n: nz(A(rest['Hand'+n[-1]], float)-A(rest['Forearm'+n[-1]], float)) for n in ('SodeL', 'SodeR')}
+    def __init__(s, table, rest, caps=CAP): s.caps, s.clock = caps, 0.; s.t, s.J, s.x, s.v = table, rest, {}, {}; s.ax = {n: nz(A(rest['Hand'+n[-1]], float)-A(rest['Forearm'+n[-1]], float)) for n in ('SodeL', 'SodeR')}
 
     def step(s, D, P, dt, sub=4, vel=(0, 0, 0)):
         """D, P: 体の骨の向きと位置。揺れる骨の分を足す"""
+        s.clock += dt
         for n, (par, a, b, k, c, g, lim, out) in s.t.items():
             out_ = out; out = None if out == 'roll' else out; R = D[par]; piv = P[par]+R @ (A(a, float)-s.J[par]); L = A(b, float)-A(a, float); l = np.linalg.norm(L); r = nz(R @ L); goal = piv+r*l
             if n not in s.x: s.x[n] = goal.copy(); s.v[n] = np.zeros(3); s.v[n+'p'] = piv.copy()
-            G_ = (G-A(vel, float)*WIND)*g; own = ((piv-s.v[n+'p'])/dt)*(DRAG if n[:4] in ('Sode', 'Fusa') else 0); p0 = s.v[n+'p']; x, v = s.x[n], s.v[n]; h = dt/sub
+            G_ = (G-A(vel, float)*WIND)*g+(D['Chest'] @ A(out, float)*gust(s.clock)*532. if n[:4] == 'Cape' else 0); own = ((piv-s.v[n+'p'])/dt)*(DRAG if n[:4] in ('Sode', 'Fusa') else 0); p0 = s.v[n+'p']; x, v = s.x[n], s.v[n]; h = dt/sub
             for i in range(sub):
                 p = p0+(piv-p0)*(i+1)/sub; v = own+(v-own+(G_+(p+r*l-x)*k)*h)*np.exp(-c*h); y = p+nz(x+v*h-p)*l
                 d = (y-p)/l; ca = np.cos(np.radians(lim)); q = d @ r
                 if q < ca: e = nz(d-r*q); d = r*ca+e*np.sqrt(1-ca*ca)
                 if out is not None:
-                    o = P['Hips'] if False else (D['Hips' if par != 'Chest' else 'Chest'] @ A(out, float)); m = (r @ o)-.04; q = d @ o
+                    o = P['Hips'] if False else (D['Chest' if par == 'Chest' or n[:4] == 'Cape' else 'Hips'] @ A(out, float)); m = (r @ o)-.04; q = d @ o
                     if q < m: d = nz(d+o*(m-q))
                 y = p+d*l
-                if n[:4] in ('Sode', 'Fusa'):
-                    for a_, b_, r0, r1 in CAP:
-                        A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u; up = np.clip((p-A0) @ e/(e @ e), 0, 1); rr = min(rr, np.linalg.norm(p-A0-e*up)*.96)      # つけ根が体の近くなら、その分だけ許す
+                if n[:4] in HIT:
+                    for a_, b_, r0, r1, *pre in s.caps:
+                        if pre and n[:4] != pre[0]: continue
+                        A0, B0 = P[a_], P[b_]; e = B0-A0; u = np.clip((y-A0) @ e/(e @ e), 0, 1); c_ = A0+e*u; w = y-c_; q = np.linalg.norm(w); rr = r0+(r1-r0)*u; up = np.clip((p-A0) @ e/(e @ e), 0, 1); rr = rr if pre else min(rr, np.linalg.norm(p-A0-e*up)*.96)      # つけ根が体の近くなら、その分だけ許す
                         if q < rr: y = p+nz(y+w/(q+1e-6)*(rr-q)*.35-p)*l
                 nv = (y-x)/h; sp, sm = np.linalg.norm(nv), np.linalg.norm(v)+1e-6; v = nv*min(1, sm/(sp+1e-6)); x = y      # 押し戻しで勢いを付けない
             s.x[n], s.v[n], s.v[n+'p'] = x, v, piv.copy(); P[n] = piv

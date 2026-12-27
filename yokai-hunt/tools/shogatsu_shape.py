@@ -41,7 +41,7 @@ def build_neck():
     """上着の打ち合わせの細い金の縁"""
     for n, sg in (('eri_L', 1), ('eri_R', 1)):
         p = next(q for q in PARTS if q['name'] == n); n_ = {'eri_L': 52, 'eri_R': 38}[n]; P = p['V'].reshape(5, n_, 3); e = P[0] if n == 'eri_L' else P[-1]
-        L = e[(e[:, 2] < 752) | (e[:, 1] < 10)]; L = L[2:] if n == 'eri_L' else L[2:]; V, F, U, l = tube(L-[0, 1.2, 0], 1.7, 5); add('eri_h', V, F, U, (16, 64), 'gold', 'torso', share='goldc', rep=l/60)
+        L = e[(e[:, 2] < 752) | (e[:, 1] < 10)]; L = L[2:]; d_ = nz(L[-1]-L[-4]); L = L if L[-1][2] < 625 else np.r_[L, [L[-1]+d_*[1, .35, 1]*q_ for q_ in (6, 12, 18, 24)]]; V, F, U, l = tube(L-[0, 1.2, 0], 1.7, 5); add('eri_h', V, F, U, (16, 64), 'gold', 'torso', share='goldc', rep=l/60)
 
 
 # ---------------------------------------------------------------- 帯と注連縄
@@ -126,7 +126,7 @@ def over(P, off=5., it=6):
 
 
 def build_cape():
-    P, n = cape_grid(); P = over(P); V, F, U = grid(P); F = face(V, F, (.3, 1, .2)); put('cape', V, F, U, (760, 760), mat='cape', w='cape')
+    global CAPE; P, n = cape_grid(); P = over(P); CAPE = (P, n); V, F, U = grid(P); F = face(V, F, (.3, 1, .2)); put('cape', V, F, U, (760, 760), mat='cape', w='cape')
     Q = P-n*1.6; V, F, U2 = grid(Q); put('cape_in', V, face(V, F, (-.3, -1, -.2)), U2, (760, 760), mat='cape', w='cape', share='cape')
     L = np.concatenate([P[0], P[1:, -1], P[-1, ::-1][1:], P[::-1, 0][1:]]); M = np.concatenate([Q[0], Q[1:, -1], Q[-1, ::-1][1:], Q[::-1, 0][1:]]); V, F, U = grid(np.stack([L, M], 1)); c = np.r_[L, M].mean(0); put('cape_e', V, face(V, F, (0, 0, 0)) if 0 else (F if (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*(V[F].mean(1)-c)).sum() > 0 else F[:, ::-1]), U, (300, 8), mat='cape_h', w='cape')
     # 首元の巻き込み：縄の下へ折り返した布の厚み
@@ -144,7 +144,7 @@ def build_shin():
         F = out(V, F) if 0 else (F if (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*nz(cc)).sum() > 0 else F[:, ::-1]); k = (np.arange(len(F)) % ((n*2)*(m-1)))//(m-1) >= n; put(nm, V, F, np.c_[u, U[:, 1]], wh, mat='shu', w='shin', mir=True)
         for j, s in ((0, 1), (m-1, -1)): V, F, U = grid(np.stack([O[:, j], I_[:, j]], 1)); put(nm+f'_c{j}', V, face(V, F, (0, 0, s)), U, (120, 8), mat='shu_h', w='shin', mir=True)
     rib = lambda t, q: 2.6+1.2*np.abs(np.cos(t*np.pi*2.5))**.6+2.4*np.exp(-((q-.02)/.05)**2)+2.8*np.exp(-((q-.98)/.045)**2)
-    plate('sune', 190, 76, lambda q: 1.26-.10*q, rib, 18); plate('ura_s', 184, 128, lambda q: 1.05, lambda t, q: 2.2+2.6*np.sqrt(np.clip(1-t*t*.9, 0, 1)), 9, 13, wh=(200, 180), a0=np.pi); plate('hiza', 226, 180, lambda q: 1.12*np.sqrt(np.clip(1-(max(0, .45-q)/.52)**2, .05, 1)), lambda t, q: 3.6+7.5*np.sqrt(np.clip(1-t*t*.96, 0, 1))*np.sin(np.clip(q*.86+.12, 0, 1)*np.pi)**.7, 11, 15, wh=(240, 160))
+    plate('sune', 190, 76, lambda q: 1.02-.08*q, rib, 18); plate('ura_s', 184, 128, lambda q: .92, lambda t, q: 2.4+4.*np.sqrt(np.clip(1-t*t*.9, 0, 1)), 9, 13, wh=(200, 180), a0=np.pi); plate('hiza', 217, 178, lambda q: .76*np.sqrt(np.clip(1-(max(0, .5-q)/.54)**2, .05, 1)), lambda t, q: 4.4+19*ss(217-39*np.clip(q, 0, 1), 174, 212)+5*np.sqrt(np.clip(1-t*t*.96, 0, 1))*np.sin(np.clip(q*.86+.12, 0, 1)*np.pi)**.7, 13, 15, wh=(240, 160))
     for z, sl in ((188, .8), (182.5, -.8), (100, 1.), (94.5, -1.)):
         t = np.linspace(0, 2*np.pi, 25); P = NS.shin(z, t, 0, sl*np.sin(t+z)); d = nz((P-A([84, 22, 0]))*[1, 1, 0]); fr = np.clip((np.cos(t-.12)+.12)*3, 0, 1); P = P+d*(1.4+2.6*fr)[:, None]; P[-1] = P[0]; V, F, U, L = tube(P, 1.9, 6, cap=False); add('himo_s', V, F, U, (24, 160), 'kawa', 'shin', mir=True, share='kawa', rep=L/60)
     for z, x in ((185, .9), (97, .9)):      # 前の結び
@@ -190,5 +190,5 @@ def everything():
     for p in PARTS:
         if p['name'] == 'skin': V = p['V']; m = (np.abs(V[:, 0]) > 78) & (V[:, 2] < 660); V[m, 1] += 15*ss(V[m, 2], 478, 520); p['F'] = p['F'][~((np.abs(V[p['F']][..., 0]).min(1) > 78) & (V[p['F']][..., 2].min(1) > 456) & (V[p['F']][..., 2].max(1) < 660))]      # 袖の中の腕は、黒い袖が形を持つ
     b = np.linspace(-2.02, 2.02, 27)+np.pi; zz = np.linspace(858, 752, 12); H = np.stack([np.stack([(47+3*ss(-zz, -800, -755))*np.sin(b_)*np.ones(12), -26-(54+8*ss(-zz, -800, -755))*np.cos(b_)*(1-.10*ss(-zz, -800, -755)), zz], 1) for b_ in b]); V, F, U = grid(H); c = A([0, -26, 0]); F = F if (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*(V[F].mean(1)-c)*[1, 1, 0]).sum() < 0 else F[:, ::-1]; add('ura_k', V, F, U, (128, 128), 'hair', 'loose', share='hair')      # 下ろした髪の内側。首のわきから向こうが透けないように
-    x = np.linspace(-34, 34, 9); z = np.linspace(646, 716, 6); G = np.stack([np.stack([np.full(6, a), [fy(a, min(q, 742))+3+.10*abs(a) for q in z], z], 1) for a in x]); V, F, U = grid(G); put('mune', V, face(V, F, (0, -1, 0)), U, (60, 60), mat='shiro', w='torso')
+    x = np.linspace(-34, 34, 9); z = np.linspace(646, 716, 6); G = np.stack([np.stack([np.full(6, a), [fy(a, min(q, 742))+9+.12*abs(a) for q in z], z], 1) for a in x]); V, F, U = grid(G); put('mune', V, face(V, F, (0, -1, 0)), U, (60, 60), mat='hada', w='torso')
     neck_rope(); build_cape(); build_head(); KS.build_hair(); shoulder(); return PARTS
