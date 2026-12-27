@@ -6,15 +6,15 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
 local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
-Stage.last = 4 -- ここまでの章を、遊べるようにしてある
-Stage.ids = { "yakusoku", "iginashi", "futarizen", "itonoie" }
-Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" } }
-Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" } }
-Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ", "蚕の谷へ" }
-Stage.scene = { "load_torii", "load_stair", "load_marsh", "load_silk" } -- 行き先の景色（読み込みの絵）
-Stage.foes = { { "katashiro", "gaki", "karakasa", "kamaitachi", "oni" }, { "mokugyo", "karasu", "datara", "tengu" }, { "kappa", "dorotabo", "gama", "ushioni" }, { "momen", "ningyo", "tsuchigumo", "jorogumo" } } -- 出る妖怪（終わりが大物）
-Stage.boss = { "oni", "tengu", "ushioni", "jorogumo" }
-Stage.soul = { "弥助", "円慶", "小夜", "お絹" }
+Stage.last = 4 -- 五章は組み込み中。できたら 5 に
+Stage.ids = { "yakusoku", "iginashi", "futarizen", "itonoie", "shiranuga" }
+Stage.name = { { "第一章　約束", "霧竹の森" }, { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" } }
+Stage.next = { { "第二章　異議なし", "鐘なし山" }, { "第三章　二人分の膳", "沈み沼" }, { "第四章　糸の家", "蚕の谷" }, { "第五章　知らぬが花", "灯籠の花街" }, { "第六章　裏ノ里", "名の無い里" } }
+Stage.going = { "霧竹の森へ", "鐘なし山へ", "沈み沼へ", "蚕の谷へ", "花街へ" }
+Stage.scene = { "load_torii", "load_stair", "load_marsh", "load_silk", "load_hana" } -- 行き先の景色（読み込みの絵）
+Stage.foes = { { "katashiro", "gaki", "karakasa", "kamaitachi", "oni" }, { "mokugyo", "karasu", "datara", "tengu" }, { "kappa", "dorotabo", "gama", "ushioni" }, { "momen", "ningyo", "tsuchigumo", "jorogumo" }, { "chochin", "shamisen", "oboro", "honeonna" } } -- 出る妖怪（終わりが大物）
+Stage.boss = { "oni", "tengu", "ushioni", "jorogumo", "honeonna" }
+Stage.soul = { "弥助", "円慶", "小夜", "お絹", "志乃" }
 Stage.steps = { {}, {
 	-- 倒れた時に戻る所（m）
 	start = { 0, -162 }, yard = { 0, -112 }, forge = { 0, -103 }, hall = { 0, -56 }, brush = { 0, -56 }, chant = { 0, -56 }, bell = { 0, -36 }, crows = { 0, -36 }, seat = { -2, -44 }, name = { -4, -44 }, last = { 0, -34 }, boss = { 0, -1 }, purge = { 0, -1 },
@@ -35,6 +35,9 @@ Stage.steps = { {}, {
 	gates = {
 		{ x = 0, y = -130.6, yaw = 0, on = { start = true, field = true, momen = true }, ax = "y+", lim = -131.6, side = 9 },
 	},
+}, {
+	start = { 0, -199 }, street = { 0, -178 }, lamp = { 0, -166 }, shami = { 0, -146 }, door = { 0, -133 }, hall = { 0, -84.6 }, oboro = { 0, -80 }, inn = { 0, -52 }, guest = { 0, -16.4 }, talk = { 0, -16.4 }, mirror = { 0, 17.4 }, snow = { 0, 34 }, name = { 0, 83.6 }, last = { 0, 85 }, down = { 0, 88 }, boss = { 0, 90 }, purge = { 0, 90 },
+	gates = {},
 } } :: { any }
 -- 催しの討伐の舞台。章とは別の番号に置き、章の並び（ids）には入れない
 Stage.raid = 20

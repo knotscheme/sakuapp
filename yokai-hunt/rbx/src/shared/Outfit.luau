@@ -6,7 +6,7 @@ local Outfit = {}
 Outfit.plain = { char = "nanashi", name = "旅の衣", line = "霧の中で目を覚ました時から、着ていた物。" }
 Outfit.order = { "kyubi", "shogatsu" }
 Outfit.of = {
-	kyubi = { char = "nanashi", name = "九尾", line = "尾を九つに分けるまで、狐は千年を待つ。白い衣は、その千年を縫い込めた物。", model = "kyubi", pass = 0, robux = 999 },
+	kyubi = { char = "nanashi", name = "九尾", line = "尾を九つに分けるまで、狐は千年を待つ。白い衣は、その千年を縫い込めた物。", model = "kyubi", pass = 2134094953, robux = 999 },
 	shogatsu = { char = "nanashi", name = "初春の獅子", line = "初日の出を背に、山から下りてきた獅子の装い。鈴の音で、旧い年を払う。", model = "shogatsu", pass = 0, robux = 0, raid = true },
 } :: { [string]: any }
 return Outfit

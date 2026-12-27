@@ -9,7 +9,8 @@ local Fx = require(script.Parent:WaitForChild("Fx"))
 local M = C.M
 local FOOT = 2.8 -- 体の中心から足元まで（stud）
 local UP = Vector3.yAxis
-local J = { up = 30, pull = 92, wind = 0.045 } -- 踏み切りの速さ、重さを減らす分（ふわりと跳ばせる）、沈み込みの秒数
+local J = { up = 30, pull = 92, wind = 0.095, run = 0.035 } -- 踏み切りの速さ、重さを減らす分（ふわりと跳ばせる）、その場で沈み込む秒数、駆けながら踏み切る秒数
+local T0, T1 = 0.10, 0.66 -- 跳ぶ動きの、足が離れる時と着く時（tools/motion.py の JT0, JT1 と同じ）
 local STEP, GAP = 1.165, 0.31 -- 手足が一巡りする高さ(m)、面と体の間(m)。tools/motion.py の climb と同じ
 local MANTLE = 0.8
 local Climb: any = { ladders = {} :: { any } }
@@ -78,7 +79,7 @@ function Climb.head(self: any): boolean return self:top() and self.ride.k >= sel
 -- 手足がふさがっているか（登っている・宙にいる）
 function Climb.busy(self: any): boolean return self.air ~= nil and not self.air.land or self.ride ~= nil and self.ride.on ~= "top" end
 -- 地を這う衝撃波を、跳び越えているか
-function Climb.over(self: any): boolean local a = self.air; return a ~= nil and not a.land and a.t > J.wind + 0.02 end
+function Climb.over(self: any): boolean local a = self.air; return a ~= nil and not a.land and a.t > (a.wind or 0) + 0.02 end
 -- 手の届く登り筋：相手, 何本目, そこまでの長さ
 function Climb.near(self: any, p: Vector3, mobs: any?): (any, number, number)
 	local best, bs, bi, bd = 1e9, nil :: any, 0, 0
@@ -140,9 +141,11 @@ function Climb.press(self: any, r: BasePart, h: Humanoid, mobs: any?): string?
 		Fx.sound("rustle", r, 0.9)
 		return "grab"
 	end
-	if self.air or h.FloorMaterial == Enum.Material.Air then return nil end
-	self.air = { t = 0 }
-	Fx.sound("dodge", r, 0.35)
+	if self.air and not self.air.land or h.FloorMaterial == Enum.Material.Air then return nil end
+	local v = r.AssemblyLinearVelocity
+	local run = Vector3.new(v.X, 0, v.Z).Magnitude > 1.5 * M or h.MoveDirection.Magnitude > 0.5 and v.Magnitude > 0.8 * M -- 動いている時は、駆ける一歩のまま跳ぶ
+	self.air = { t = 0, run = run, wind = run and J.run or J.wind }
+	Fx.sound("dodge", r, run and 0.22 or 0.3)
 	return "jump"
 end
 -- 毎コマ。before: 太刀の踏み込みなどで体が動く前の位置。返り値：いま起きた事（"top" 背へ上がった, "lost" 相手が消えた）
@@ -150,21 +153,23 @@ function Climb.step(self: any, r: BasePart, h: Humanoid, dt: number, before: Vec
 	local a = self.air
 	if a then
 		a.t += dt
-		if not a.sent and a.t >= J.wind then
+		local v0 = r.AssemblyLinearVelocity
+		a.vy, a.sp, a.go = v0.Y, Vector3.new(v0.X, 0, v0.Z).Magnitude / M, h.MoveDirection.Magnitude > 0.1
+		if not a.sent and a.t >= a.wind then
 			a.sent = true
 			h:ChangeState(Enum.HumanoidStateType.Freefall)
 			local v = r.AssemblyLinearVelocity
 			r.AssemblyLinearVelocity = Vector3.new(v.X, J.up, v.Z)
-			Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), 0.7)
+			a.vy = J.up
 		elseif a.land then
 			a.land += dt
-			if a.land > 0.4 or a.land > 0.13 and h.MoveDirection.Magnitude > 0.1 then self.air = nil end
+			if a.land > 0.44 or a.land > (a.run and not self.drawn and 0 or 0.1) and a.go then self.air = nil end
 		elseif a.sent then
 			if not a.drop then r.AssemblyLinearVelocity += UP * J.pull * dt end
 			if a.t > 0.3 and (h.FloorMaterial ~= Enum.Material.Air and r.AssemblyLinearVelocity.Y < 4 or a.t > 4) then
 				a.land = 0
-				Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), a.drop and 1.2 or 0.8)
-				Fx.sound("rustle", r, 0.6); Fx.sound(Fx.floor(r.Position), r, 0.7, 0.85)
+				if a.drop or not a.go then Fx.dust(r.Position - Vector3.new(0, FOOT - 0.1, 0), a.drop and 0.6 or 0.16) end -- 土は、強く降りた時だけ立つ
+				Fx.sound("rustle", r, 0.45); Fx.sound(Fx.floor(r.Position), r, 0.7, 0.85)
 				if a.drop then Fx.sound(Fx.floor(r.Position), r, 0.9, 0.8); Fx.hit(0.35) end
 			end
 		end
@@ -258,9 +263,26 @@ function Climb.pose(self: any, p: any, drawn: boolean): (any, boolean)
 		p:play("cling", { fade = 0.14, speed = 1 })
 		return nil, true
 	elseif a then
-		local t = a.land and 0.60 + a.land or math.min(0.5, a.t * 0.93)
-		if drawn then return { name = "jump", time = t, yaw = 0, w = a.land and math.clamp(1 - (t - 0.8) / 0.2, 0, 1) or math.min(1, a.t / 0.05) }, true end
-		p:play("jump", { fade = 0.07, speed = 0 })
+		self.drawn = drawn
+		if not a.clip then -- 走りの、いま浮いている足から選ぶ。足が入れ替わらず、一歩が伸びたように見える
+			local n = p.name
+			local f = (n == "run" and p.time / 0.6 or n == "brisk" and p.time / 0.8 or p.legN == "run" and (p.legT or 0) / 0.6 or 0.8) % 1
+			a.clip = a.run and (f >= 0.5 and "boundR" or "boundL") or "jump"
+		end
+		-- 上がる速さから、宙のどこにいるかを決める（高い所から落ちる時は、着く手前の形で待つ）
+		a.u = math.max(a.u or 0, a.drop and math.clamp(a.t * 1.6, 0, 1) or a.t < (a.wind or 0) and 0 or math.clamp((J.up - (a.vy or 0)) / (2 * J.up), 0, 1))
+		local t = a.t < (a.wind or 0) and T0 * a.t / a.wind or T0 + (T1 - T0) * a.u * 0.97
+		if a.land then
+			if a.run and a.go and not drawn then -- 着いた足から、そのまま駆け続ける
+				local k = (a.sp or 0) > 3.7 and "run" or "brisk"
+				p:play(k, { from = a.clip == "boundR" and 0 or k == "run" and 0.3 or 0.4, restart = true, fade = 0.1 })
+				return nil, true
+			end
+			if a.clip ~= "jump" and not drawn then a.clip = "jump" end -- 駆けて跳んで、着いて止まる
+			t = math.min(T1 + a.land, a.clip == "jump" and 1.1 or 0.76)
+		end
+		if drawn then return { name = a.clip, time = t, yaw = 0, w = a.land and math.clamp(1 - a.land / (a.go and 0.12 or 0.4), 0, 1) or math.min(1, a.t / 0.05) }, true end
+		if p.name ~= a.clip then p:play(a.clip, { fade = a.land and 0.12 or a.run and 0.09 or 0.06, speed = 0 }) end
 		p.time = t
 		return nil, true
 	end
@@ -283,10 +305,14 @@ function Climb.other(o: any, p: any, q: BasePart, perch: string?, drawn: boolean
 	if perch then return nil, false end
 	local a = s.air
 	if not a then
-		if vy > 16 then s.air = { t = J.wind } end
+		local v = q.AssemblyLinearVelocity
+		if vy > 16 then s.air = { t = 0, wind = 0, run = Vector3.new(v.X, 0, v.Z).Magnitude > 1.5 * M } end
 	else
 		a.t += dt
-		if a.land then a.land += dt; if a.land > 0.35 then s.air = nil end
+		local v = q.AssemblyLinearVelocity
+		a.vy, a.sp = v.Y, Vector3.new(v.X, 0, v.Z).Magnitude / M
+		a.go = a.sp > 1
+		if a.land then a.land += dt; if a.land > (a.go and (a.run and not drawn and 0 or 0.1) or 0.4) then s.air = nil end
 		elseif a.t > 0.3 and math.abs(vy) < 3 then a.land = 0 end
 	end
 	return s:pose(p, drawn)

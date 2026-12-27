@@ -453,6 +453,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local function hop() Hud.press.jump(true); Hud.press.jump(false) end
 		air(0.3); hop(); local hi = air(1); hop(); hop(); local hi2 = air(1.2)
 		ok("里で跳べる", hi > 0.9 and hi < 1.6 and math.abs(hi - hi2) < 0.1 and root().Position.Y < 3, string.format("高さ %.2fm %.2fm", hi, hi2))
+		do -- 動きながら跳ぶと、駆ける一歩のまま跳び、着いたらそのまま駆け続ける。その場では、両足で跳ぶ
+			local at0, seen, P_ = root().CFrame, {}, env.require(clientDir.Puppet)
+			local old_ = P_.play; P_.play = function(q, n, o) if seen[#seen] ~= n and q.who == "hero" then table.insert(seen, n) end; return old_(q, n, o) end
+			air(0.4, function() return V.new(1, 0, 0) end); root().AssemblyLinearVelocity = V.new(10, 0, 0); hop(); air(1.0, function() return V.new(1, 0, 0) end)
+			local l_ = table.concat(seen, " "); table.clear(seen); air(0.4); hop(); air(1.3); local m_ = table.concat(seen, " "); P_.play = old_
+			ok("動きながらの跳びと、その場の跳びが違う", string.find(l_, "bound%u brisk") ~= nil or string.find(l_, "bound%u run") ~= nil, l_ .. " / " .. m_); root().CFrame = at0; air(0.2)
+		end
 		do -- 「跳」を押し続けると駆ける。離すと早歩き、跳ばない
 			local at0, away = root().CFrame, function() return V.new(1, 0, 0) end
 			air(0.3, away); local slow = h.WalkSpeed; Hud.press.jump(true); local lift_ = air(0.6, away); local fast = h.WalkSpeed; Hud.press.jump(false); air(0.3, away); local back = h.WalkSpeed

@@ -428,6 +428,44 @@ local function reveal(m: any)
 	post(m, -F.posture)
 	cast("real", m.uid)
 end
+-- 骨女の打掛：翻すと、姿が消える。雪に残る足あとと、爪弾く音だけが、居場所を告げる
+local function veil(m: any)
+	start(m, "veil")
+	if not wait(m, 1.4) then return end
+	m.veil = clock() + F.honeonna.sec * (m.rage and 0.8 or 1)
+	m.veiled = clock() + 0.5 -- 翻しているあいだの太刀では、まだ暴けない
+	m.o:SetAttribute("Veil", true)
+	cast("veil", m.uid)
+	local turn = rng:NextNumber() < 0.5 and 1 or -1
+	local r = m.def.area
+	while m.veil and clock() < m.veil do -- 人のまわりを、大きく巡る
+		if m.dead or m.over then return end
+		local q, dist, yaw = nearest(m)
+		if not q then break end
+		local x, z = where(m)
+		if math.sqrt((-x / M - r[1]) ^ 2 + (z / M - r[2]) ^ 2) > r[3] - 1.6 then yaw = Rules.yawTo(-r[1] * M - x, r[2] * M - z); turn = -turn else yaw += turn * (dist > 6.5 and 0.7 or dist < 4 and 2.0 or 1.45) end
+		start(m, "walk", { yaw1 = yaw, lock = 0.3, v = F.honeonna.v, dur = 0.55, s = 1.25 })
+		if not wait(m, 0.5) then return end
+	end
+	if not m.veil or m.dead or m.over then return end
+	m.veil = nil -- 見つけられなかった：背後から、姿を現して斬る
+	m.o:SetAttribute("Veil", false)
+	cast("ambush", m.uid)
+	attack(m, 5)
+	m.landed = clock()
+end
+-- 見えない相手を斬った：打掛が裂け、長く隙ができる
+local function unveil(m: any)
+	m.veil = nil
+	m.o:SetAttribute("Veil", false)
+	m.cut += 1
+	m.attacking = false
+	m.react = { "kneel", F.honeonna.fall, 0.62 }
+	m.open = clock() + F.honeonna.fall
+	m.landed = clock() + F.honeonna.fall
+	post(m, -F.posture)
+	cast("bare", m.uid)
+end
 -- 弟子の人形を、天井から下ろす
 local function puppet(m: any)
 	start(m, "puppet")
@@ -499,6 +537,7 @@ local function brain(m: any)
 			if not m.trick and m.hp < m.max * 0.8 and clock() - m.landed > F.jorogumo.every * (m.kaged and 1 or 0.3) then m.kaged = true; trick(m) continue end
 			if not m.trick and m.hp < m.max * 0.5 and Mobs.count == 1 and clock() - (m.called or -99) > 30 then puppet(m) continue end
 		end
+		if m.kind == "honeonna" and m.hp < m.max * 0.85 and clock() - m.landed > F.honeonna.every * (m.hid and 1 or 0.3) then m.hid = true; veil(m) continue end
 		local can, sum = {}, 0
 		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
 			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= a.range[1] and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) then sum += a.w; table.insert(can, { i, sum }) end end
@@ -569,6 +608,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		dmg = math.max(dmg, m.hp)
 	end
 	if m.trick and not m.up then reveal(m) end
+	if m.veil and clock() > m.veiled then unveil(m) end
 	local fell = m.def.fell
 	if fell and not face then -- 脚：傷は浅く、崩れが溜まる
 		dmg = math.max(1, math.floor(dmg * fell.leg))
@@ -588,6 +628,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	m.o:SetAttribute("HP", math.max(0, m.hp))
 	if m.hp <= 0 and m.def.boss then -- 大物は、膝をついて、祓われるのを待つ
 		m.over = true
+		if m.veil then m.veil = nil; m.o:SetAttribute("Veil", false) end
 		if m.kage then fakes(m, false) end
 		for _, q in Mobs.live do if q ~= m and not q.def.boss then q.hp = 0; Mobs.finish(q) end end -- 手下も、糸が切れる
 		m.cut += 1
