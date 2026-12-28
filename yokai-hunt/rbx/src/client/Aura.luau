@@ -1,11 +1,12 @@
 --!strict
--- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴。初春の獅子：金の火の粉と、首の鈴だけ。裏衣：背に浮かぶ六枚の障子と、紙の火の粉と、腰の鈴
+-- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴。初春の獅子：金の火の粉と、首の鈴だけ。裏衣：背に浮かぶ六枚の障子と、紙の火の粉と、腰の鈴。紅蓮：燃える足跡と火の粉と、刃の炎（鈴は無い）
 -- 尾は Beam（曲がる帯）。先が遅れて付いてくるので、走ると後ろへ流れ、止まると開く
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local M, img = require(Shared.Config).M, require(Shared.Assets).img :: any
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Shoji = require(script.Parent:WaitForChild("Shoji")) :: any
+local Guren = require(script.Parent:WaitForChild("Guren")) :: any
 local Aura = {}
 Aura.__index = Aura
 local HOT, DEEP = Color3.fromRGB(150, 236, 240), Color3.fromRGB(70, 150, 214)
@@ -28,7 +29,7 @@ function Aura.flame(): ParticleEmitter
 	return e
 end
 function Aura.new(p: any, skin: string): any
-	if skin ~= "kyubi" and skin ~= "shogatsu" and skin ~= "uragoromo" then return nil end
+	if skin ~= "kyubi" and skin ~= "shogatsu" and skin ~= "uragoromo" and skin ~= "guren" then return nil end
 	local fox = skin == "kyubi"
 	local self: any = setmetatable({ p = p, t = math.random() * 9, fox = fox, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
 	local host = Fx.spot(Vector3.zero)
@@ -60,15 +61,17 @@ function Aura.new(p: any, skin: string): any
 		self.fires[i] = { o = o, g = g, m = m, size = ({ 1.5, 1.15, 1.35, 0.95, 1.1 })[i] }
 	end
 	local l = Instance.new("PointLight")
-	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = fox and HOT or GOLD, 11, fox and 0.7 or 0.22, false, host
+	local fire = skin == "guren"
+	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = fox and HOT or fire and Guren.HOT or GOLD, 11, fox and 0.7 or fire and 0.55 or 0.22, false, host
 	self.lamp = l
-	self.motes = Fx.embers(host, fox and HOT or GOLD, fox and 5 or 2.5)
+	self.motes = Fx.embers(host, fox and HOT or fire and Guren.HOT or GOLD, (fox or fire) and 5 or 2.5)
 	self.motes.Size, self.motes.Speed = NumberSequence.new(0.16, 0), NumberRange.new(1, 4)
 	host.Size = Vector3.new(4.5, 3, 2)
 	-- 刃を走る狐火
-	local e = Aura.flame()
+	local e = fire and Guren.flame(1.05) or Aura.flame()
 	self.edge = Fx.spot(Vector3.zero)
 	if skin == "uragoromo" then self.doors = Shoji.wear() end
+	if fire then self.fire = Guren.wear(p) end
 	e.Parent = self.edge
 	self.lick = e
 	return self
@@ -156,12 +159,13 @@ function Aura.step(self: any, dt: number, root: CFrame)
 	self.tip = tip
 	self.edge.Size = Vector3.new(0.15, 0.5 * M, 0.15)
 	self.edge.CFrame = w * CFrame.new(0, 0.48 * M, 0)
-	if self.fox and fight and not near and sp > 8 and sp < 70 then
+	if (self.fox or self.fire) and fight and not near and sp > 8 and sp < 70 then
 		self.cut += sp * dt * 9
 		local n = math.floor(self.cut); self.cut -= n
-		if n > 0 then self.lick:Emit(math.min(n, 5)) end
+		if n > 0 then self.lick:Emit(math.min(n, self.fire and 7 or 5)) end
 	end
 	if self.doors then self.doors.step(dt, root, near and 0 or 1, far, fight and sp > 9 and sp < 70, jump) end
+	if self.fire then self.fire.step(dt, root, on, rich, fight, speed, jump); return end
 	-- 鈴：走る間は数歩に一度だけ小さく、止まる時に一つ。戦いの間はもっと小さく
 	if speed > 2.6 and p.name == "run" or fight and speed > 2.6 then
 		self.stride += speed * dt
@@ -173,11 +177,13 @@ function Aura.hide(self: any, on: boolean)
 	self.last = nil -- 戻った時に、遠くから尾が流れて来ないように
 	self.host.Parent, self.edge.Parent = not on and workspace or nil, not on and workspace or nil
 	if self.doors then self.doors.hide(on) end
+	if self.fire then self.fire.hide(on) end
 	for _, f in self.fires do f.o.Parent = not on and workspace or nil end
 end
 function Aura.destroy(self: any)
 	self.host:Destroy(); self.edge:Destroy()
 	if self.doors then self.doors.drop() end
+	if self.fire then self.fire.drop() end
 	for _, f in self.fires do f.o:Destroy() end
 end
 return Aura

@@ -6,7 +6,7 @@ import cv2, shogatsu_fold as FD, guren_shape as M, guren_mask as MK, nanashi_sha
 from sculpt import raster, normals, ndi, RAW
 from scipy.spatial import cKDTree
 WORK = os.environ['WORK']; A = np.array; T = 2048; K = M.K; ss = M.ss; rng = np.random.default_rng(5)
-DEC = dict(hakama=3400, sleeve=1900, sleeve_R=1900, torso_front=2000, torso_h=1000, torso_h_back=2200, kyahan=520, obi=900, tabi=950, ude=420, yurugi=420, g_men=5600, g_mimi=420, **{f'suso{k}{q}': 760 for k in 'BCD' for q in 'LR'}, **{f'suso{k}{q}_in': 420 for k in 'BCD' for q in 'LR'}, sleeve_in=700, sleeve_R_in=700)
+DEC = dict(hakama=3400, sleeve=1900, sleeve_R=1900, torso_front=2000, torso_h=1000, torso_h_back=2200, kyahan=520, obi=900, tabi=950, ude=420, yurugi=420, g_men=5000, g_mimi=420, **{f'suso{k}{q}': 760 for k in 'BCD' for q in 'LR'}, **{f'suso{k}{q}_in': 420 for k in 'BCD' for q in 'LR'}, sleeve_in=700, sleeve_R_in=700)
 ROPE = dict(nawa=3800, nawa_k=700, hoso=1500, oonawa=3400, oonawa_k=1200, hachi=1500, hachi_k=160, hachi_w=360, hachi_t=300, fusa=1900)
 
 

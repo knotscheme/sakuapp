@@ -25,8 +25,13 @@ miss = [n for n in names if n not in eb and n not in PAR]; assert not miss, miss
 for n in new: p = A(sk.rest(n))*H; b = eb.new(n); b.head = p; b.tail = p+[0, 0, .02]
 for n in new: eb[n].parent = eb[PAR[n]]
 bpy.ops.object.mode_set(mode='OBJECT'); mats = {}
+# 布の奥の顔（黒い所）は、口の中の黒い升へ移し、絵の側は肌で埋める。肌の中に黒い穴があるように見える絵を作らない。(x0, x1, y0, y1, 移す先)
+FACE = {'uragoromo': (.070, .182, .134, .256, .61, .43), 'guren': (.054, .136, .086, .186, .455, .32)}.get(src)
+hid = np.zeros(len(F), bool); skn = np.isin(k['fpart'], [i for i, n in enumerate(pn) if n == 'skin']); ude = np.isin(k['fpart'], [i for i, n in enumerate(pn) if n.startswith('ude_s')])
+if FACE:
+    im_ = cv2.imread(f'{ROOT}/art/tex/{src}_extra_color.jpg', 0); c_ = uv[F].mean(1); hid = skn & (c_[:, 0] > FACE[0]) & (c_[:, 0] < FACE[1]) & (c_[:, 1] > FACE[2]) & (c_[:, 1] < FACE[3]); t_ = im_[np.clip((uv[F][..., 1]*im_.shape[0]).astype(int), 0, im_.shape[0]-1), np.clip((uv[F][..., 0]*im_.shape[1]).astype(int), 0, im_.shape[1]-1)].min(1); hid &= t_ < 95; print('隠す顔の面', hid.sum())
 def part(nm, ids):
-    m = np.isin(k['fpart'], ids); f = F[m]; u, iv = np.unique(f, return_inverse=True); f = iv.reshape(-1, 3).copy(); _, i1 = np.unique(np.sort(f, 1), axis=0, return_index=True); d_ = np.setdiff1d(np.arange(len(f)), i1); q_ = f[d_].ravel(); f[d_] = np.arange(len(q_)).reshape(-1, 3)+len(u); u = np.r_[u, u[q_]]; assert len(f) < 19900, (nm, len(f)); me = bpy.data.meshes.new(nm); me.from_pydata((V[u]*H).tolist(), [], f.tolist()); ul = me.uv_layers.new(); li = f.ravel(); U = uv[u][li].copy(); U[:, 1] = 1-U[:, 1]; ul.data.foreach_set('uv', U.astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True]*len(f)); me.normals_split_custom_set_from_vertices(N[u].tolist())
+    m = np.isin(k['fpart'], ids); f = F[m]; hd = hid[m]; u, iv = np.unique(f, return_inverse=True); f = iv.reshape(-1, 3).copy(); _, i1 = np.unique(np.sort(f, 1), axis=0, return_index=True); d_ = np.setdiff1d(np.arange(len(f)), i1); q_ = f[d_].ravel(); f[d_] = np.arange(len(q_)).reshape(-1, 3)+len(u); u = np.r_[u, u[q_]]; assert len(f) < 19900, (nm, len(f)); me = bpy.data.meshes.new(nm); me.from_pydata((V[u]*H).tolist(), [], f.tolist()); ul = me.uv_layers.new(); li = f.ravel(); U = uv[u][li].copy(); U[np.repeat(hd, 3)] = FACE[4:] if FACE else 0; U[:, 1] = 1-U[:, 1]; ul.data.foreach_set('uv', U.astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True]*len(f)); me.normals_split_custom_set_from_vertices(N[u].tolist())
     o = bpy.data.objects.new(nm, me); bpy.context.collection.objects.link(o); w = W[u]
     for i in np.flatnonzero(w.sum(0) > 0):
         g = o.vertex_groups.new(name=names[i]); q = np.flatnonzero(w[:, i] > 0)
@@ -47,14 +52,24 @@ if src == 'kaihatsu':      # 開発者は刀を持たない
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+ws+[arm]]
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', use_selection=True, export_skins=True, export_animations=False); print(name, [(o.name, len(o.data.polygons)) for o in obs+ws], '計', sum(len(o.data.polygons) for o in obs))
 for t, s in (('body', ''), ('extra', '_extra')):
-    for a, e in (('color', 'jpg'), ('normal', 'png'), ('rough', 'png')):
+    for a, e in (('color', 'jpg'), ('normal', 'png'), ('rough', 'png'), *((('glow', 'png'),) if src == 'guren' else ())):      # glow: 光る所（SurfaceAppearance.EmissiveMaskContent）
         im = cv2.imread(f'{ROOT}/art/tex/{src}_{t}_{a}.{e}'); im = cv2.resize(im, ((2048, 2048) if a == 'normal' and t == 'body' and src == 'shogatsu' else (1024, 1024)), interpolation=cv2.INTER_AREA) if a != 'color' else im
         if a == 'color':      # 使っていない余白は灰色に、口の中の赤は影の色に
             h, w = im.shape[:2]; m = np.zeros((h, w), np.uint8)
             for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(m, np.round(uv[F[f]]*[w, h]+[0, 0]).astype(np.int32), 255)
             m = cv2.dilate(m, np.ones((25, 25), np.uint8)); im[m == 0] = (70, 72, 74)
             if t == 'extra':
-                for x0, x1, y0, y1 in {'nanashi': ((.59, .715, .405, .515), (.157, .257, .712, .782)), 'kyubi': ((.511, .618, .352, .440), (.134, .225, .618, .676), (.1, .7, .6755, .6805)), 'shogatsu': ((.452, .536, .310, .384), (.118, .192, .541, .592)), 'uragoromo': ((.562, .658, .394, .466), (.1506, .2321, .6686, .7276))}.get(src, ()): im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
+                for x0, x1, y0, y1 in {'nanashi': ((.59, .715, .405, .515), (.157, .257, .712, .782)), 'kyubi': ((.511, .618, .352, .440), (.134, .225, .618, .676), (.1, .7, .6755, .6805)), 'shogatsu': ((.452, .536, .310, .384), (.118, .192, .541, .592)), 'uragoromo': ((.562, .658, .394, .466), (.1506, .2321, .6686, .7276)), 'guren': ((.4175, .4929, .2918, .3494), (.1106, .1754, .5042, .5446))}.get(src, ()): im[int(y0*h):int(y1*h), int(x0*w):int(x1*w)] = (22, 22, 24)      # 口の中（外からは見えない）
+            if t == 'extra' and FACE:
+                fill = lambda fs, g: [cv2.fillConvexPoly(g, np.round(uv[F[f]]*[w, h]).astype(np.int32), 255) for f in np.flatnonzero(fs)] and g
+                g = cv2.dilate(fill(hid, np.zeros((h, w), np.uint8)), np.ones((21, 21), np.uint8)); s4 = cv2.resize(im, (w//4, h//4), interpolation=cv2.INTER_AREA); g4 = cv2.resize(g, (w//4, h//4), interpolation=cv2.INTER_NEAREST); fl = cv2.resize(cv2.GaussianBlur(cv2.inpaint(s4, g4, 5, cv2.INPAINT_TELEA), (0, 0), 3), (w, h)); im[g > 0] = fl[g > 0]
+                hn = np.isin([names[i] for i in W[F].sum(1).argmax(1)], [n for n in names if n[:-1] in ('Hand', 'Wrist') or n[:-2] in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')]); z_ = V[F][..., 2].mean(1)
+                c_ = uv[F].mean(1); hd_ = (c_[:, 0] < FACE[1]+.03) & (c_[:, 1] < FACE[3]+.13); used = np.zeros((h, w), np.uint8); [cv2.fillConvexPoly(used, np.round(uv[f]*[w, h]).astype(np.int32), 255) for f in F[(A(tex)[k['part'][F[:, 0]]] == t) & (~(skn | ude) | (ude & hn) | (skn & hd_))]]; used = cv2.dilate(used, np.ones((9, 9), np.uint8))
+                tg = (skn & ~hd_) | (ude & ~hn); g = fill(tg, np.zeros((h, w), np.uint8)); g[im.max(2) < 40] = 0; n_, lb, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(g, np.ones((13, 13), np.uint8))); mx = im.max(2)
+                for q_, (x0, y0, w_, h_, a_) in enumerate(st[1:], 1):      # 首・胸元・腕：形も影も出ない、無地の四角にする
+                    if a_ < 400: continue
+                    r_ = im[y0:y0+h_, x0:x0+w_]; on_ = (g[y0:y0+h_, x0:x0+w_] > 0) & (lb[y0:y0+h_, x0:x0+w_] == q_); 
+                    if on_.sum() > 50: ok_ = (used[y0:y0+h_, x0:x0+w_] == 0) & ((mx[y0:y0+h_, x0:x0+w_] > 45) | on_); md = np.median(r_[on_], 0); r_[ok_] = md+np.random.default_rng(q_).normal(0, 2.5, (int(ok_.sum()), 1))
             if t == 'extra' and src == 'shogatsu':      # 獅子の漆と金：細かい片の間を同じ色で埋め、塗り物の一枚に見せる
                 g = np.zeros((h, w), np.uint8); mt = k['mat'][k['part'][F[:, 0]]]
                 for f in np.flatnonzero(A(tex)[k['part'][F[:, 0]]] == t): cv2.fillConvexPoly(g, np.round(uv[F[f]]*[w, h]).astype(np.int32), 255)

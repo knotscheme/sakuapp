@@ -61,6 +61,7 @@ if __name__ == '__main__':
     im = {n(k): f'rbxassetid://{v["id"]}' for k, v in ids.items() if k[-4:] in ('.png', '.jpg')}; ch = []
     for c in sorted(k[:-6] for k in im if k.endswith('_color')):
         p = {a: im[f'{c}_{b}'] for a, b in (('ColorMap', 'color'), ('NormalMap', 'normal'), ('RoughnessMap', 'rough'), ('MetalnessMap', 'metal')) if f'{c}_{b}' in im}
+        if f'{c}_glow' in im: p |= {'EmissiveMaskContent': im[f'{c}_glow'], 'EmissiveStrength': 2.2}      # 光る所
         if c in ('leaves', 'hito', 'earth', 'frond', 'shida', 'yanagi', 'ashi', 'kuwaba', 'yukieda', 'tsubaki', 'wadachi', 'kage', 'kaihatsu_hair', 'musume_hair', 'nuno6'): p['AlphaMode'] = 'Transparency'
         ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
     json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
