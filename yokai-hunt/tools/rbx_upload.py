@@ -23,8 +23,14 @@ def req(m, url, body=None, ct=None):
             time.sleep(4+i*5)
 
 
+def held(k):      # 送らない物（tools/rbx_hold.json）と、作りかけの七章
+    import rbx_list; H = json.load(open(f'{ROOT}/tools/rbx_hold.json')); return k in H['ng'] or k in H['wait'] or bool(rbx_list.CH7.search(k))
+
+
 def up(p):
-    k = os.path.relpath(p, A); d = open(p, 'rb').read(); h = hashlib.sha256(d).hexdigest()[:16]
+    k = os.path.relpath(p, A)
+    if held(k): raise RuntimeError(f'{k}: 送らない物（rbx_hold.json か七章）')
+    d = open(p, 'rb').read(); h = hashlib.sha256(d).hexdigest()[:16]
     if ids.get(k, {}).get('h') == h: return k, ids[k]
     t, ct = KIND[os.path.splitext(p)[1]]; b = uuid.uuid4().hex; meta = {'assetType': t, 'displayName': 'MG_'+os.path.splitext(os.path.basename(p))[0][:40], 'description': 'game asset', 'creationContext': {'creator': {'userId': USER}}}
     body = f'--{b}\r\nContent-Disposition: form-data; name="request"\r\nContent-Type: application/json\r\n\r\n{json.dumps(meta)}\r\n--{b}\r\nContent-Disposition: form-data; name="fileContent"; filename="{os.path.basename(p)}"\r\nContent-Type: {ct}\r\n\r\n'.encode()+d+f'\r\n--{b}--\r\n'.encode()
@@ -37,7 +43,7 @@ def up(p):
 
 
 if __name__ == '__main__':
-    fs = sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')+glob.glob(f'{A}/ui/*.png')+glob.glob(f'{A}/ui/*.jpg')); err = []
+    fs = sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')+glob.glob(f'{A}/ui/*.png')+glob.glob(f'{A}/ui/*.jpg')); err = []; no = [p for p in fs if held(os.path.relpath(p, A))]; fs = [p for p in fs if p not in no]; print('送らない', len(no))
     # 目で見ていない絵は、送らない。python tools/rbx_upload.py look <出力.jpg> で一枚に並べて見てから、本番を動かす
     SEEN = f'{ROOT}/tools/rbx_seen.json'; seen = set(json.load(open(SEEN))) if os.path.exists(SEEN) else set(); fp = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
     fresh = [(p, h) for p in fs if p[-4:] in ('.jpg', '.png') for h in [fp(p)] if ids.get(os.path.relpath(p, A), {}).get('h') != h and h not in seen]

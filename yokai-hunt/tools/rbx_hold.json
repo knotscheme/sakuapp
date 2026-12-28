@@ -1,0 +1,41 @@
+{
+ "_": "送らない物。ng＝肌・体の形が写っている（直すまで送らない）。wait＝手・骨・死骸・血に見えるかもしれない（利用者が決めるまで送らない）。直したら、ここから消す",
+ "ng": [
+  "guren_extra_color.jpg",
+  "uragoromo_extra_color.jpg",
+  "hada6_color.jpg",
+  "hada6_normal.png",
+  "hada6_rough.png"
+ ],
+ "wait": [
+  "te6_color.jpg",
+  "te6_normal.png",
+  "te6_rough.png",
+  "tata6_color.jpg",
+  "teshoji_color.jpg",
+  "yanushi_color.jpg",
+  "nekomata_color.jpg",
+  "mamedanuki_color.jpg",
+  "oniude_extra_color.jpg",
+  "ui/book_gashadokuro.png",
+  "ui/book_nunobito.png",
+  "ui/book_teshoji.png",
+  "ui/book_yanushi.png",
+  "ui/tale_f2.png",
+  "ui/tale_f3.png",
+  "ui/load_ura.jpg",
+  "ui/irai_sumi2.png",
+  "ui/irai_sumi5.png",
+  "ui/items7.png",
+  "ui/fx_kizu.png",
+  "ui/fx_te.png"
+ ],
+ "first": [
+  "yuka6_color.jpg",
+  "yuka6_normal.png",
+  "yuka6_rough.png",
+  "taku6_color.jpg",
+  "taku6_normal.png",
+  "taku6_rough.png"
+ ]
+}
