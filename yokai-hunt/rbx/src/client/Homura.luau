@@ -20,6 +20,7 @@ local function floor(p: Vector3): Vector3 -- 真下の地面
 	local h = workspace:Raycast(p + Vector3.new(0, 1, 0), Vector3.new(0, -12, 0), q)
 	return h and Vector3.new(p.X, h.Position.Y, p.Z) or p - Vector3.new(0, 1.0 * M, 0)
 end
+Homura.floor = floor
 -- 絵を一枚、宙に。返す look(濃さ, 大きさの割合, 開き 0〜1)
 local function card(p: Vector3, name: string, size: number, turn: number, flip: boolean, life: number): (any, any)
 	local o, g, i = Fx.spot(p, life), Instance.new("BillboardGui"), Instance.new("ImageLabel")

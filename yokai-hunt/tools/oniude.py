@@ -42,7 +42,7 @@ def quilt(w, h, seed=5, b=130, o=30):
             if x+b > w: im[y:y+b, :x+b-w] = im[y:y+b, w:x+b]
     _q[w, h] = im[:h, :w]; return _q[w, h]
 def hotness(c): return np.clip((c[..., 2]-c[..., 0]-55)/70, 0, 1)*np.clip((c[..., 2]-c[..., 1]-22)/40, 0, 1)*(c[..., 2] > 95)
-QW, QH = 500, 800      # 腕の一まわり = 500画素
+QW, QH = 500, 1000      # 腕の一まわり = 500画素
 def arm_uv(p): th = np.arctan2(p[:, 0], p[:, 1]); return (th/(2*np.pi)+.5)*QW, 700-p[:, 2]*.92
 def pick(im, u, v, up=1.): return np.stack([ndi.map_coordinates(im[..., i], [np.clip((v+.5)*up-.5, 0, im.shape[0]-1), ((u+.5)*up-.5) % im.shape[1]], order=1, mode='nearest') for i in range(im.shape[2])], 1)
 def relief():
@@ -258,3 +258,61 @@ if __name__ == '__main__' and sys.argv[1] == 'shape':
     for q in FING: a, b = claw(q); V.append(A(a)); F.append(A(b, int).reshape(-1, 3)+sum(map(len, V[:-1])))
     V, F = np.concatenate(V), np.concatenate(F); W = weights(V); W[:n0] = weights(v, f); np.savez(f'{W_}/oniude_a.npz', V=V, F=F, W=W, n0=n0); print(len(V), len(F), V.min(0).round(), V.max(0).round())
     r = [np.hstack([look(V, F, a) for a in (0, 60, 180, -60)]), np.hstack([look(skin(V, W, q), F, a) for q, a in ((pose(CLAWS, .6), 0), (pose(CLAWS, .6, (.25, 0)), 50), (pose(FIST), 0), (pose(FIST), 55))])]; cv2.imwrite(f'{W_}/ude.jpg', np.vstack(r))
+# ---------------------------------------------------------------- 動き（1コマ = 1/30 秒）。当たりの時刻は HIT
+O5, CL, FI = (0,)*5, (.18, .44, .34, .44, .56), FIST; HIT = dict(harau=.30, nigiru=.36, tsubusu=.46, ougi=1.30)
+def keys(K, n):
+    from scipy.interpolate import PchipInterpolator as pc
+    t = np.arange(n)/30; full = dict(up=0., yaw=0., lean=0., elbow=0., wx=0., wy=0., spread=.5, **{f'c{i}': 0. for i in range(5)}); T, rows = [], []
+    for k, d in K:
+        d = dict(d); c = d.pop('c', None); full = {**full, **d}
+        if c is not None: full.update({f'c{i}': v for i, v in enumerate(c)})
+        T.append(k); rows.append(list(full.values()))
+    v = pc(T, A(rows, float))(np.clip(t, T[0], T[-1])); return [dict(zip(full, r)) for r in v]
+def clips():
+    C = {}; t = np.arange(120)/120*2*np.pi; C['idle'] = (True, [dict(up=0, yaw=.10*np.sin(a), lean=.10+.05*np.sin(a+.6), elbow=.05*np.sin(a), wx=.10+.14*np.sin(a-.7), wy=.10*np.sin(a*1+1.4), spread=.7+.25*np.sin(a), **{f'c{i}': CL[i]+.16*np.sin(2*a-i*.75) for i in range(5)}) for a in t])
+    C['deru'] = (False, keys([(0, dict(up=-820, c=(.7, .8, .8, .8, .8), wx=.35, spread=0, lean=.05)), (.17, dict(up=45, wx=.25)), (.27, dict(up=-12, c=(.5, .6, .6, .6, .6))), (.40, dict(up=0, c=(-.05, .02, 0, .02, .05), wx=-.34, spread=1.2, lean=-.08)), (.62, dict(wx=-.22, spread=1.1)), (1.1, dict(lean=.13, wx=.02, c=CL, spread=.7))], 34))
+    C['shizumu'] = (False, keys([(0, dict(lean=.10, c=CL, wx=.1, spread=.7)), (.16, dict(up=26, c=(.6, .75, .75, .75, .8), wx=.3)), (.62, dict(up=-850, c=FI, wx=.5))], 20))
+    C['harau'] = (False, keys([(0, dict(up=-820, yaw=1.0, lean=-.20, wx=-.10, c=CL, spread=.8)), (.13, dict(up=40, lean=-.34, wx=-.50, elbow=-.10)), (.21, dict(up=6, yaw=.95, lean=-.30, wx=-.55)), (.30, dict(up=0, yaw=.05, lean=.72, wx=.30, elbow=.12)), (.38, dict(yaw=-.62, lean=.86, wx=.52)), (.60, dict(yaw=-.86, lean=.74, wx=.42, c=(.3, .6, .6, .6, .7))), (.98, dict(up=-860, yaw=-.95, lean=.30, c=FI))], 31))
+    C['nigiru'] = (False, keys([(0, dict(up=-820, lean=.18, c=(.1, .2, .2, .2, .2), wx=.1, spread=.9)), (.14, dict(up=40, wx=-.42, c=(-.05, .02, .02, .02, .05), spread=1.2)), (.24, dict(up=0, lean=.42, wx=.10)), (.36, dict(lean=.60, wx=.42, c=(.9, .92, .95, .95, .95), spread=0)), (.44, dict(c=FI, wx=.36)), (.50, dict(wy=.10)), (.56, dict(wy=-.10)), (.62, dict(wy=.06, lean=.56)), (.72, dict(wy=0)), (1.05, dict(up=-860, lean=.36))], 33))
+    C['tsubusu'] = (False, keys([(0, dict(up=-820, lean=-.05, c=(.4, .6, .6, .6, .6), spread=.2)), (.15, dict(up=52, lean=-.22, wx=-.25, c=FI)), (.31, dict(up=30, lean=-.42, elbow=-.14, wx=-.36)), (.46, dict(up=0, lean=1.22, elbow=.12, wx=-.02)), (.53, dict(lean=1.12, wx=.10)), (.62, dict(lean=1.21, wx=0)), (.86, dict()), (1.26, dict(up=-560, lean=1.0, elbow=0))], 39))
+    q = [(0, dict(up=-850, lean=.02, c=(.7, .8, .8, .8, .8), wx=.35, spread=0)), (.20, dict(up=60, wx=.18)), (.32, dict(up=-10)), (.48, dict(up=0, lean=-.12, wx=-.42, c=(-.08, -.02, -.02, 0, .02), spread=1.35)), (.62, dict(yaw=.05)), (.70, dict(yaw=-.04, wx=-.34, c=(-.02, .12, .08, .05, .05))), (.80, dict(yaw=0, c=(.35, .95, .85, .70, .55), spread=.1)), (.88, dict(c=FI, wx=-.10)), (.98, dict(lean=-.36, elbow=-.12, wx=-.30, up=22)), (1.10, dict(lean=-.42, elbow=-.16, wx=-.34)), (1.30, dict(up=0, lean=1.24, elbow=.12, wx=0)), (1.37, dict(lean=1.12, wx=.12)), (1.47, dict(lean=1.23, wx=0)), (1.9, dict()), (2.4, dict(up=-300, lean=1.1))]; C['ougi'] = (False, keys(q, 73)); return C
+def motion():
+    J_ = np.stack([J[n] for n in NAMES]); sh = [NAMES.index(f'Shide{i}') for i in range(len(SH))]; fo = NAMES.index('Fore'); out = {}
+    for k, (lp, L) in clips().items():
+        r = [pose([d[f'c{i}'] for i in range(5)], d['spread'], (d['wx'], d['wy']), d['lean'], d['yaw'], d['up'], elbow=d['elbow']) for d in L]; R, T = np.stack([a for a, _ in r]), np.stack([b for _, b in r]); n = len(L)
+        if not lp: T[:, 0, 2] = -80*ss(-A([d['up'] for d in L]), 330, 760)      # 割れた地面も、腕と一緒に持ち上がり、沈む
+        for i in sh:      # 紙垂：重さと、腕の動きの遅れで揺れる
+            rest = np.einsum('nij,j->ni', R[:, fo], [0, 0, -1.]); x = T[0, i]+[0, 0, -40.]; v = np.zeros(3); idx = list(range(n))*(3 if lp else 1)
+            for f in idx:
+                goal = T[f, i]+nz(A([0, 0, -.72])+rest[f]*.45)*40
+                for _ in range(4): v = (v+(goal-x)*330/120)*np.exp(-7.5/120); x = x+v/120
+                d = nz(x-T[f, i]); d = nz(d+rest[f]*.15); R[f, i] = to(d, rest[f])@R[f, fo] if d@rest[f] > -.9 else R[f, fo]; x = T[f, i]+d*40
+        out[k] = (lp, R, T)
+    return out
+if __name__ == '__main__' and sys.argv[1] in ('motion', 'film'):
+    MO = motion()
+    if sys.argv[1] == 'film':
+        import pickle; M, T = pickle.load(open(f'{W_}/oniude_m.pkl', 'rb')); k = sys.argv[2]; fr = [int(x) for x in sys.argv[3].split(',')]; az = float(sys.argv[4]) if len(sys.argv) > 4 else 50; _, R, P = MO[k]; cv2.imwrite(f'{W_}/film_{k}.jpg', np.hstack([shot(M, T, (R[f], P[f]), az, w=300, h=330, s=.32, z0=-120) for f in fr])); sys.exit()
+    import base64; from scipy.spatial.transform import Rotation as Ro
+    H = 3/745; C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); d = f'{ROOT}/rbx/src/shared/Motion/oniude'; os.makedirs(d, exist_ok=True)
+    for c, (lp, R, T) in MO.items():
+        P = T@C.T*H; Q = Ro.from_matrix((C@R@C.T).reshape(-1, 3, 3)).as_quat().reshape(len(R), -1, 4)
+        for i in range(1, len(Q)): Q[i] *= np.where((Q[i]*Q[i-1]).sum(-1, keepdims=True) < 0, -1, 1)
+        assert np.abs(P).max() < 8; b = base64.b64encode(np.concatenate([np.round(P*4000), np.round(Q*32767)], -1).astype('<i2').tobytes()).decode(); assert len(b) < 195000, len(b)
+        open(f'{d}/{c}.luau', 'w').write(f'return {{ n = {len(R)}, loop = {str(lp).lower()}, speed = 0, root = {{'+','.join(['0'], ) .replace('0', ','.join(['0']*(2*len(R))))+f'}}, data = "{b}" }}\n'); print(c, len(R), len(b))
+    rest = {n: ((C@J[n])*H).round(4).tolist() for n in NAMES}
+    open(f'{d}/init.luau', 'w').write('-- 骨の並びと、休みの姿勢での位置（m）\nreturn { names = {'+','.join(f'"{x}"' for x in NAMES)+'}, rest = {'+','.join('{'+','.join(map(str, rest[x]))+'}' for x in NAMES)+'}, fit = {"Pinky1","Thumb1","Middle1","Hips"} }\n')
+if __name__ == '__main__' and sys.argv[1] == 'glb':
+    import pickle; from kit import *; M, _ = pickle.load(open(f'{W_}/oniude_m.pkl', 'rb')); H = 3/745; reset(); ar = bpy.data.armatures.new('Armature'); arm = bpy.data.objects.new('Armature', ar); bpy.context.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
+    for n in NAMES: b = ar.edit_bones.new(n); b.head = J[n]*H; b.tail = J[n]*H+[0, 0, .05]
+    for n, p in PAR.items(): ar.edit_bones[n].parent = ar.edit_bones[p]
+    bpy.ops.object.mode_set(mode='OBJECT'); obs = [arm]
+    for k, P in M.items():
+        V, F, U, W = join(P); print(k, len(F)); assert len(F) < 19900; me = bpy.data.meshes.new(k); me.from_pydata((V*H).tolist(), [], F.tolist()); me.uv_layers.new().data.foreach_set('uv', (U*[1, -1]+[0, 1]).reshape(-1).astype(np.float32)); o = bpy.data.objects.new(k, me); bpy.context.collection.objects.link(o); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); me.materials.append(bpy.data.materials.new('extra' if 'Extra' in k else 'body')); assert len(me.polygons) == len(F)
+        for i, n in enumerate(NAMES):
+            q = np.flatnonzero(W[:, i] > .004)
+            if len(q):
+                g = o.vertex_groups.new(name=n)
+                for v in np.unique(np.round(W[q, i], 3)): g.add(q[np.round(W[q, i], 3) == v].tolist(), float(v), 'REPLACE')
+        o.parent = arm; md = o.modifiers.new('a', 'ARMATURE'); md.object = arm; obs.append(o)
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = arm; bpy.ops.export_scene.gltf(filepath=f'{ROOT}/art/rbx/oniude.glb', use_selection=True, export_skins=True, export_animations=False, export_image_format='NONE')

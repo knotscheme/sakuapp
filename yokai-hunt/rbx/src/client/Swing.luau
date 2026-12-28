@@ -14,7 +14,7 @@ local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, requir
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", guren = "oni", muen = "gashadokuro", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
 local Homura = require(script.Parent:WaitForChild("Homura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
@@ -94,7 +94,7 @@ end
 function Swing.enter(p: Vector3, y: any, blade: string, flash: ((Color3, number) -> ())?)
 	Fx.sound("draw", p, 0.6); Fx.sound("kin", p, 0.7, 0.8)
 	Fx.motes(y.motes or "ember", p, Vector3.yAxis, 1.4)
-	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif blade == "kyubi" then Fx.sound("roar_kitsune", p, 0.8, 1.1) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
+	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif blade == "kyubi" then Fx.sound("roar_kitsune", p, 0.8, 1.1) elseif blade == "guren" then Fx.sound("roar_oni", p, 0.8, 0.8) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
 	local g = p - Vector3.new(0, 2.6, 0)
 	Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
 	Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)

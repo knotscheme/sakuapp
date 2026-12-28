@@ -10,6 +10,7 @@ local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any -- 轍の車輪と、八握の岩の爪
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
+local Ude = require(script.Parent:WaitForChild("Ude")) :: any -- 紅蓮は、鬼の腕だけが地から生える
 local TREAD: { [string]: any } = { tread = Waza.tread, stab = Waza.stab, march = Abara.march }
 local Spirit = {}
 local TAU = math.pi * 2
@@ -257,7 +258,7 @@ local function stride(s: any, c: any, goal: Vector3)
 end
 -- 太刀を出した。step: 何太刀目（奥義では何度目か）, last: 締めの太刀, clip/speed: 本人の動き
 function Spirit.strike(key: any, step: number, last: boolean, clip: string?, speed: number?)
-	Toro.strike(key, step, last); Shoji.strike(key, step, last)
+	Toro.strike(key, step, last); Shoji.strike(key, step, last); Ude.strike(key, step, last)
 	local a = live[key]
 	if not a or a.off then return end
 	local d = a.def
@@ -354,8 +355,8 @@ end
 function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame, dt: number, mine: boolean, grip: Vector3?)
 	local a = live[key]
 	if a and a.blade ~= blade then drop(a); live[key] = nil; a = nil end
-	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt)
-	if blade == "yuibi" or blade == "shirasawari" then return end
+	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt); Ude.follow(key, on and blade == "guren", cf, dt)
+	if blade == "yuibi" or blade == "shirasawari" or blade == "guren" then return end
 	if not a then
 		if not on then return end
 		local d = KIND[blade] or KIND.mumei
@@ -708,7 +709,7 @@ function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string
 	end)
 end
 -- 巨きな姿の間、控えの妖怪は溶けている
-function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); Shoji.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
+function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); Shoji.hide(key, sec or 1.5); Ude.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
 function Spirit.list(key: any): any return live[key] and live[key].list end -- 検査用
-function Spirit.drop(key: any) Toro.drop(key); Shoji.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
+function Spirit.drop(key: any) Toro.drop(key); Shoji.drop(key); Ude.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
 return Spirit

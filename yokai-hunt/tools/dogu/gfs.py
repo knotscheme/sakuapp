@@ -16,6 +16,17 @@ def pic(i,z=256):      # 絵一枚（切り抜き・反転・グラデーショ�
     if g:
         r=np.radians(g['r']); y,x=np.mgrid[0:c.shape[0],0:c.shape[1]]; u=((x/(c.shape[1]-1)-.5)*np.cos(r)+(y/(c.shape[0]-1)-.5)*np.sin(r))+.5; K=np.array(g['k']); m=m*(1-np.interp(u,K[:,0],K[:,1]))
     c[...,3]*=m; c[...,:3]*=np.array(i['col'])[::-1]; return c
+_U={}
+def arm(b,D,cp,cR,f):
+    if b['l']['Hips'][1]<-100 or b['see']<.03: return
+    if not _U:
+        import pickle; sys.argv=['x']; import oniude as O; M,T=pickle.load(open(f'{S}/oniude_m.pkl','rb')); _U.update(O=O,T=T,P={k:O.join(p) for k,p in M.items()})
+    O=_U['O']; C=np.array([[-1.,0,0],[0,0,1],[0,1,0]]); h=3/745*b['z']; m=np.array(b['m']); Tt,Rr=m[:,:3],m[:,3:].reshape(-1,3,3); J=np.stack([O.J[n] for n in O.NAMES])@C.T*h; zb=np.full((H,W),1e9); im=np.zeros((H,W,4),np.float32); L=O.nz(np.array([.45,.75,-.4]))
+    for k,(V,F,U,Wt) in _U['P'].items():
+        v=np.einsum('ij,ijk->ik',Wt,np.einsum('jab,ijb->ija',Rr,(V@C.T*h)[:,None]-J)+Tt); n=O.normals(v,F); q=(v-cp)@cR; z=-q[:,2]; ok=(z[F]>.4).all(1); F=F[ok]; U=U[ok]
+        if not len(F): continue
+        uv=np.stack([W/2+q[:,0]*f/np.maximum(z,.1),H/2-q[:,1]*f/np.maximum(z,.1)],1)[F].reshape(-1,2); d,o,fid=O.raster(uv,z[F].reshape(-1),np.arange(len(F)*3).reshape(-1,3),np.c_[n[F].reshape(-1,3),U.reshape(-1,2)],W,H); g=(fid>=0)&(d<zb); zb[g]=d[g]; o=o[g].astype(float); nn=O.nz(o[:,:3]); tc,_,_,tg=_U['T'][k]; s=tc.shape[0]; X,Y=np.clip((o[:,3]*s).astype(int),0,s-1),np.clip((o[:,4]*s).astype(int),0,s-1); e=tg[Y,X,None]/255.; l=np.clip(np.abs(nn@L)*.8+.1,0,1)[:,None]; im[g,:3]=np.clip(tc[Y,X]/255.*(.42+.8*l+1.2*e),0,1); im[g,3]=b['see']
+    if (im[...,3]>0).any(): D.append((float(np.median(zb[zb<1e8])),'u',im,None))
 out=[]
 for o in A:
     im=np.full((H,W,3),(46/255,38/255,34/255),np.float32); cp,cR=CF(o['cam']); f=H/2/np.tan(np.radians(o['fov'])/2)
@@ -39,12 +50,14 @@ for o in A:
                 w,h=q['size'][0]/2,q['size'][1]/2; C=np.array([[-w,0,-h],[w,0,-h],[w,0,h],[-w,0,h]])@R.T+t; P,z=pj(C)      # 上の面。絵の上は -Z
                 if (z>.5).all(): D.append((z.mean()+3,'s',P,q))
     for b_ in o['bones']:
+        if b_['who']=='oniude': arm(b_,D,cp,cR,f); continue
         ks=list(b_['l']); P,z=pj(np.array([b_['l'][k] for k in ks])); D.append((z.mean(),'k',dict(zip(ks,P)),(b_['who'],f/max(1,z.mean()))))
     def put(G,M,add=.5):
         G=cv2.warpPerspective(G,M,(W,H)); a=np.clip(G[...,3:],0,1); im[:]=im*(1-a)+G[...,:3]*a+G[...,:3]*a*add*.35
     for z,k,P,q in sorted(D,key=lambda x:-x[0]):
         if k=='b':
             e=im.copy(); cv2.line(e,*[tuple(int(np.clip(v,-9999,9999)) for v in r) for r in P],tuple(float(v) for v in q[1]['c'][::-1]),min(q[0],60),cv2.LINE_AA); a=1-min(1,q[1]['t']); im[:]=im*(1-a)+e*a
+        elif k=='u': im[:]=im*(1-P[...,3:])+P[...,:3]*P[...,3:]
         elif k=='k':
             who,s=q; col=(.8,.8,.8) if who=='hero' else (.3,.6,.7); r=max(2,int(.10*s*(3 if who!='hero' else 1)))
             for a_,b2 in (('Hips','Spine'),('Spine','Chest'),('Chest','Head'),('Chest','UpperArmL'),('UpperArmL','ForearmL'),('ForearmL','HandL'),('Chest','UpperArmR'),('UpperArmR','ForearmR'),('ForearmR','HandR'),('Hips','ThighL'),('ThighL','ShinL'),('ShinL','FootL'),('Hips','ThighR'),('ThighR','ShinR'),('ShinR','FootR'),('HandR','Weapon')):

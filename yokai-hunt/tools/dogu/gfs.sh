@@ -17,7 +17,7 @@ for f = 0, tonumber(process.env.FC) - 1 do
 	tick(f == 0 and tonumber(process.env.F0) or tonumber(process.env.FD))
 	pup = {}; tick(1 / 60)
 	local o = { cam = cf(env.workspace.CurrentCamera.CFrame), fov = env.workspace.CurrentCamera.FieldOfView, parts = {}, bones = {}, bb = {} }
-	for p in pup do if (p:at("Hips").Position - Tn.now().look).Magnitude > 45 then continue end; local l = {}; for _, k in p.names do l[k] = { p:at(k).Position.X, p:at(k).Position.Y, p:at(k).Position.Z } end; table.insert(o.bones, { who = p.who, l = l }) end
+	for p in pup do if (p:at("Hips").Position - Tn.now().look).Magnitude > 45 then continue end; local l = {}; local mm = p.who == "oniude" and (p.model:GetDescendants()) and {} or nil; if mm then for i, k in p.names do mm[i] = cf(p:at(k)) end end; for _, k in p.names do l[k] = { p:at(k).Position.X, p:at(k).Position.Y, p:at(k).Position.Z } end; table.insert(o.bones, { who = p.who, l = l, m = mm, z = p.m, see = (function() for _, q in p.model:GetDescendants() do if q.Name == "M_Upper" then return 1 - (q.Transparency or 0) end end; return 1 end)() }) end
 	local function ims(g, rot, out_)
 		for _, k in g._kids do
 			if k.ClassName == "Frame" then ims(k, k.Rotation or 0, out_)
