@@ -15,7 +15,7 @@ import ch6_rig
 from ch6_rig import RIG6
 from npc4_shape import HAND as HAND4, LEG as LEG4
 from ch4_rig import RIG4
-import dog, fox, lion, airobo_rig, musume_rig
+import dog, fox, lion, airobo_rig, musume_rig, otomo_rig
 LR = (('L', 1), ('R', -1))
 
 
@@ -67,6 +67,7 @@ def skel(n):
     if n == 'kitsune': fox.skel(B, LIMB, SOFT)
     if n == 'shishi': lion.skel(B, LIMB, SOFT)
     if n == 'shiro': dog.skel(B, LIMB, SOFT)
+    if n in otomo_rig.OTOMO: otomo_rig.skel(n, B, LIMB, SOFT)
     for a, b, c, m, *_ in LIMB.values(): B[m] = (a, B[b][1])
     return {k: (p, A(v, float)) for k, (p, v) in B.items()}, LIMB, SOFT
 
@@ -99,6 +100,7 @@ def weights(n, part, V, E=None):
     elif n in RIG5: W = ch5_rig.weights(n, part, V, B, chain, segd)
     elif n == 'airobo': W = airobo_rig.weights(part, V)
     elif n == 'musume': W = musume_rig.weights(part, V)
+    elif n in otomo_rig.OTOMO: W = otomo_rig.weights(n, part, V, B, chain)
     elif n == 'shiro': W = dog.weights(part, V, B, chain)
     elif n == 'kitsune': W = fox.weights(part, V, B, chain)
     elif n == 'shishi': W = lion.weights(part, V, B, chain)
@@ -171,7 +173,7 @@ def main(n):
         if p: b.parent = ar.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT')
     for o in objs:
-        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n == 'kamaitachi' and o.name == 'Body' or n in RIG2+RIG3 and o.name in ('Body', 'Head', 'ArmL', 'ArmR', 'LegL', 'LegR') else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
+        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n in ('kamaitachi', 'mamedanuki', 'nekomata') and o.name == 'Body' or n in RIG2+RIG3 and o.name in ('Body', 'Head', 'ArmL', 'ArmR', 'LegL', 'LegR') else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
         for i, k in enumerate(names):
             v = np.flatnonzero(M[:, i])
             if len(v):

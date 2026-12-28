@@ -11,7 +11,7 @@ from npc_shape import NPC as NPC_
 from npc5_shape import NPC5
 from scipy.spatial import cKDTree
 import nhand
-n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n in ('kitsune', 'shishi', 'shishihead'); S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
+n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n in ('kitsune', 'shishi', 'shishihead'); OT_ = n in ('mamedanuki', 'nekomata'); S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
 reset(); objs = []
 for nm in d['names']:
     v, f, w = d['v_'+nm], d['f_'+nm], float(d['w_'+nm]); o = mesh(str(nm), v, f.tolist()); bpy.context.view_layer.objects.active = o; o.select_set(True)
@@ -36,7 +36,7 @@ def load(im, m, e=4):
 
 
 fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n in ('kamaitachi', 'tengu') else 1000
-for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
+for v, k, fn in () if FX_ or OT_ else (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
     im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 or n in CH6 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
     if n == 'kamaitachi':      # 体の長い獣：胴は横の絵、顔の正面だけ前の絵。刃と尾も横から
@@ -104,6 +104,7 @@ for v, k, fn in () if FX_ else (('front', 'front', fx), ('left', 'side', sx), ('
     acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
 col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .012
 if FX_: fox_paint = __import__('fox' if n == 'kitsune' else 'lion').paint; col = fox_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
+if OT_: from otomo import paint as ot_paint; col = ot_paint(n, nmz_, pos, nor, P, F, I, names, S); good = np.ones(len(pos), bool)
 if n == 'shiro': from dog import paint as dog_paint; col = dog_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
 if n == 'tanmonoya':      # 袖の裏の白、襟に写った肌は、写し直す。物差しと巻き尺の色は、体へ広げない
     lu, sk = col.mean(1), col[:, 2]-col[:, 0]; b_ = nmz_ == 'Body'; sg_ = lambda a, b: np.linalg.norm(pos-np.array(a, float)-np.clip(((pos-np.array(a, float))@(np.array(b, float)-a))/np.sum((np.array(b, float)-a)**2), 0, 1)[:, None]*(np.array(b, float)-a), axis=1); rul = (sg_((26, -106, 704), (103, -104, 446)) < 17) & (pos[:, 1] < -60) | (sg_((-72, 106, 718), (78, 101, 494)) < 17) & (pos[:, 1] > 60)
