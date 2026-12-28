@@ -2055,6 +2055,10 @@
 "h": "362512d3078a70ca",
 "id": 98738511994733
 },
+"snd/vo_nanashi24.ogg": {
+"h": "556630ec38dfe635",
+"id": 77649494483705
+},
 "snd/vo_nanashi3.ogg": {
 "h": "76bd1898cc2266b3",
 "id": 139752025079512
@@ -2318,6 +2322,10 @@
 "snd/vo_tale_e4.ogg": {
 "h": "6777d14df1ba6e6e",
 "id": 109453626851662
+},
+"snd/vo_tale_f1.ogg": {
+"h": "fe69d275fc3f722c",
+"id": 97994320158911
 },
 "snd/vo_tale_op1.ogg": {
 "h": "afec751cefdfec3f",
