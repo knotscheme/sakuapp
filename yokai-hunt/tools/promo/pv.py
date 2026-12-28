@@ -5,7 +5,7 @@ W,H,F=1920,1080,30; TRY='try' in sys.argv
 r=np.random.default_rng(1); FG=sum(cv2.resize(r.random((3*k,8*k)).astype(np.float32),(W*2//4,H//4),interpolation=cv2.INTER_CUBIC)/k for k in(1,2,4)); FG-=FG.min(); FG/=FG.max()
 def text(L): # [(字,大きさ,y)]
     A=Image.new('L',(W,H),0); d=ImageDraw.Draw(A)
-    for s,z,y,g in L: d.text((530 if '返事をするな' in s or '名を呼ばれても' in s else W//2,y),s,font=ImageFont.truetype(FT,z),fill=g,anchor='mm')
+    for s,z,y,g in L: d.text((530 if '返事をするな' in s or '名を呼ばれても' in s or '一人でも' in s else W//2,y),s,font=ImageFont.truetype(FT,z),fill=g,anchor='mm')
     a=np.asarray(A).astype(np.float32)/255; return a[...,None],cv2.GaussianBlur((a>.3).astype(np.float32),(0,0),22)[...,None]
 kc=cv2.VideoCapture(S+'kyubi_ougi3.mp4'); KY=[]
 while 1:
