@@ -7,7 +7,7 @@ def keep(): json.dump(U.ids, open(U.DB, 'w'), indent=0, sort_keys=True); subproc
 try:
     for i, k in enumerate(sys.argv[1:], 1):
         n, v = U.up(f'{U.A}/{k}'); U.ids[n] = v; json.dump(U.ids, open(LOG, 'w'), indent=0, sort_keys=True); s = '?'
-        for _ in range(40):
+        for _ in range(300):      # 審査は長い時で数分。15分まで待つ
             s = U.req('GET', U.API+f'assets/{v["id"]}').get('moderationResult', {}).get('moderationState', '?')
             if s in ('Approved', 'Rejected'): break
             time.sleep(3)
