@@ -17,4 +17,5 @@
 - 広告（Ads Manager）の絵は**サムネイル**。動画は選べない。25 枚まで試せる
 - ゲームの頁に載せる動画は、本物の遊ぶ画面だけ。**足した語り・声・歌詞のある曲は不可**、宣伝の文句（「無料」など）も不可。月 3 本まで、落ちても数に入る。上の pv と movie は**そのまま出さない**
 - サムネイルとアイコンは広い年齢向け：流血、暴力の当たる瞬間、恐ろしい姿は不可。下の方に大事な字を置かない
+- `thumb2_kiru`・`thumb3_ougi` は「暴力の当たる瞬間」と見られるおそれがある。先に `thumb1`・`thumb4` だけを出す
 - https://create.roblox.com/docs/production/publishing/thumbnails ／ https://create.roblox.com/docs/production/promotion/ads-manager
