@@ -232,7 +232,7 @@ function Shoji.wear(): any
 			q.kick = 1
 			if far < 70 then
 				rip(q.s.at, root.LookVector, 0.35)
-				reach(q.s.at, (root * CFrame.new(q.side * 0.35 * M, 0.55 * M, -1.35 * M)).Position, 0.62 * M, 0, 0.2, 0.3)
+				reach(q.s.at, (root * CFrame.new(q.side * 0.35 * M, 0.55 * M, -1.35 * M)).Position, 0.44 * M, 0, 0.2, 0.3)
 			end
 		end
 		local wide = 1 + 0.75 * (1 - o.face) -- 背中ごしの時は左右へ開いて、前をふさがない

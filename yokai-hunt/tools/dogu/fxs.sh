@@ -5,6 +5,7 @@ python3 - $n $S <<'P'
 import sys
 n,S=sys.argv[1:]; s=open('tests/sim.luau').read(); a='tick(tonumber(process.env.SEC) or 2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")'
 assert s.count(a)==1
+s=s.replace("G.pick(tonumber(process.env.BLADE) or 6); G.try();", 'G.pick(tonumber(process.env.BLADE) or 6); if process.env.SKIN then player:SetAttribute("Skin", process.env.SKIN) end; G.try(); print("衣", player:GetAttribute("Skin"));')
 open(f'tests/sim_{n}.luau','w').write(s.replace(a,'''
 local pup, Pu = {}, env.require(clientDir.Puppet); local up = Pu.update
 Pu.update = function(self, ...) pup[self] = true; return up(self, ...) end
