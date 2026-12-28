@@ -39,3 +39,7 @@ def sword(k):
     p = Image.open(U+f'sword_{k}.png').convert('RGBA'); p = p.crop(p.getchannel('A').point(lambda v: 255*(v > 12)).getbbox()); s = min(744/p.width, 264/p.height); p = p.resize((round(p.width*s), round(p.height*s)), 3)
     im = Image.new('RGB', (800, 320), (74, 86, 82)); im.paste(p, ((800-p.width)//2, (320-p.height)//2), p); save(im, 'sw_'+k)
 for k in 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen yuibi kyubi guren hatsuhi'.split(): sword(k)
+# これから作る着せ替え（完成画だけがある物）
+im = Image.new('RGB', (804, 580), (22, 28, 27)); d = ImageDraw.Draw(im)
+for i, (k, t) in enumerate((('ryujin', '龍神'), ('gessho', '月蝕'))): im.paste(Image.open(R+f'art/raw/look_{k}.jpg').convert('RGB').resize((400, 533), 3), (i*404, 0)); name(d, i*404+200, 556, t)
+save(im, 'isho_next')
