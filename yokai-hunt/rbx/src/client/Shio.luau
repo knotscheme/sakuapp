@@ -1,5 +1,6 @@
 --!strict
 -- 海坊主の水：腰から足元へ流れ落ちる筋、足元で回る泡、しぶき。海藻は潮に揺れる
+-- 霧に沈まないよう、顔と胸を弱く照らす。胸の灯籠は、Lit（0〜1。灯台の光が当たった時）か、せり上がる間と、吠える間にともる
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Assets = require(Shared.Config), require(Shared.Assets)
@@ -8,6 +9,7 @@ local M = C.M
 local Shio = {}
 local FALL, RING = 14, 10
 local TEAL, FOAM = Color3.fromRGB(104, 138, 138), Color3.fromRGB(196, 208, 204)
+local FACE, WARM, FIRE = Color3.fromRGB(196, 214, 222), Color3.fromRGB(255, 226, 190), Color3.fromRGB(255, 176, 92)
 local WEED = { "WeedF", "WeedB", "WeedL", "WeedR", "WeedUL", "WeedUR", "WeedWL", "WeedWR" }
 local function beam(p: Instance, a: Attachment, b: Attachment, tex: string, w0: number, w1: number, len: number, speed: number, col: Color3, alpha: number): Beam
 	local l = Instance.new("Beam")
@@ -16,10 +18,22 @@ local function beam(p: Instance, a: Attachment, b: Attachment, tex: string, w0: 
 	l.Color, l.Transparency, l.Parent = ColorSequence.new(col), NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.16, alpha), NumberSequenceKeypoint.new(1, alpha) }), p
 	return l
 end
+local function lamp(p: Instance, col: Color3, range: number, power: number): PointLight
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = col, range, power, false, p
+	return l
+end
 function Shio.new(m: any): any
 	local host = Fx.spot(Vector3.zero)
 	host.CFrame = CFrame.identity
-	local s = { host = host, fall = {}, ring = {}, spray = {}, on = true, t = 0 }
+	local s = { host = host, fall = {}, ring = {}, spray = {}, on = true, t = 0, lit = 0 } :: any
+	s.face, s.chest = Fx.spot(Vector3.zero), Fx.spot(Vector3.zero)
+	lamp(s.face, FACE, 5.6 * M, 0.85)
+	lamp(s.chest, WARM, 5.2 * M, 0.9)
+	-- 灯籠の中の火：格子の内側に収まる、光る筒
+	local f = Fx.spot(Vector3.zero)
+	f.Shape, f.Material, f.Color, f.Size, f.Transparency = Enum.PartType.Cylinder, Enum.Material.Neon, FIRE, Vector3.new(1.74, 1.31, 1.31) * M, 1
+	s.fire, s.glow = f, lamp(f, FIRE, 9 * M, 0)
 	local id = (Assets.img :: any).fx_nagare
 	if id then -- 絵がまだ無い時は、しぶきだけ
 		local tex = "rbxassetid://" .. tostring(id)
@@ -68,6 +82,14 @@ end
 -- 腰の高さに合わせて、水を置き直す。海へ沈んでいる間は止める
 function Shio.step(s: any, m: any, dt: number)
 	s.t += dt
+	local head, lan = m.p:at("Head"), m.p:at("Lantern")
+	local want = math.max(m.o:GetAttribute("Lit") or 0, m.plan and (m.plan.clip == "roar" or m.plan.clip == "rise") and 1 or 0)
+	s.lit += (want - s.lit) * math.min(1, dt * (want > s.lit and 3.2 or 1.1))
+	s.face.CFrame = head * CFrame.new(0, 1.0 * M, -4.6 * M)
+	s.chest.CFrame = lan * CFrame.new(0, -0.6 * M, -3.4 * M)
+	local fire = s.lit * (0.93 + 0.07 * math.sin(s.t * 9 + 2 * math.sin(s.t * 5.3))) -- 火のゆらぎ
+	s.fire.CFrame = lan * CFrame.new(0, -2.05 * M, -0.22 * M) * CFrame.Angles(0, 0, math.pi / 2)
+	s.fire.Transparency, s.glow.Brightness = 1 - 0.86 * fire, 3.4 * fire
 	local foot = m.cf.Position
 	local hip = m.p:at("Hips").Position
 	local up = (hip.Y - foot.Y) / M -- 立っている時は 3.2 ほど
@@ -101,5 +123,5 @@ function Shio.step(s: any, m: any, dt: number)
 		q.a.WorldPosition = mid + (oval(a, 3.2, 2.8) + Vector3.new(0, 0.15, 0)) * M
 	end
 end
-function Shio.drop(s: any) s.host:Destroy() end
+function Shio.drop(s: any) for _, o in { s.host, s.face, s.chest, s.fire } do o:Destroy() end end
 return Shio

@@ -37,6 +37,7 @@ def load(im, m, e=4):
 
 
 fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-p[:, 2]); bx = lambda p: (c['BX']-p[:, 0], g-p[:, 2]); nmz_ = np.array(names)[ido]; acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); W_ = 1400 if n in ('kamaitachi', 'tengu') else 1000
+if n in CH7: yy_, xx_ = np.nonzero(on); ch7_paint.TEX = np.stack([(xx_+.5)/T, 1-(yy_+.5)/T], 1)
 if n in CH7: acc, wt = ch7_paint.project(n, pos, nor, nmz_, P, F, I, names, S, g)
 for v, k, fn in () if FX_ or OT_ or n in CH7 else (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
     im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 or n in CH6 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')

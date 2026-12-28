@@ -61,7 +61,7 @@ def weights(n, part, V, B, chain, segd):
         def body(m): lf = m*1.; k = 1-st((z-55)/85); add({'Root': lf*k}); add({'Hips': down([('Chest', 350, 470), ('Spine', 235, 345)], lf*(1-k))})
         def arm(k, m):      # 肩は胸と溶け合わせる
             a = J('UpperArm'+k); d = (V-a) @ (lambda v: v/np.linalg.norm(v))(A([.62*(1 if k == 'L' else -1), 0, -.78])); r = st((d+78)/120)*m; add(chain(V, None, [('UpperArm'+k, 'Elbow'+k), ('Forearm'+k, None), ('Hand'+k, None), ('Fingers'+k, None)], B, (58, 34, 24)), r); add({'Chest': m-r})
-        if part[:3] == 'Arm': arm(s, one)
+        if part[:3] in ('Arm', 'Web'): arm(s, one)
         elif part in ('Body', 'Net', 'Chain', 'Rope', 'Skirt'): body(one)
         elif part in ('Barn', 'Hole', 'Weed'):
             ax = np.abs(x); on = np.zeros(len(V))
@@ -72,7 +72,7 @@ def weights(n, part, V, B, chain, segd):
                 for b in list(W): W[b] = W[b]*(1-u)
                 th = np.abs(np.arctan2(np.abs(x), np.abs(y)*1.2)); f = st((th-.5)/.6); add({'WeedF': u*hp*(1-f)*(y < 0), 'WeedB': u*hp*(1-f)*(y >= 0)}); up = st((z-400)/60)*(1-hp)
                 for k, g in LR: a_ = (x*g > 0)*1.; add({'Weed'+k: u*hp*f*a_, 'WeedU'+k: u*up*a_, 'WeedW'+k: u*(1-hp-up)*a_})
-        elif part in ('Head', 'Eye'): h = st((-y-20+.25*(z-560))/60) if part == 'Head' else one; W['Head'] = h; W['Neck'] = 1-h
+        elif part in ('Head', 'Eye', 'Lid'): h = st((-y-20+.25*(z-560))/60) if part == 'Head' else one; W['Head'] = h; W['Neck'] = 1-h
         elif part in ('Lantern', 'Glass'): W['Lantern'] = one
         elif part == 'Water': W['Root'] = one
         elif part == 'Float': k = (z > 400)*1.; W['Chest'] = k; W['Hips'] = 1-k

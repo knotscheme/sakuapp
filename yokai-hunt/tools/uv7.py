@@ -1,8 +1,10 @@
 """小物の多い妖怪の、絵の割り付け。肌は紙面の上 3/4 を一人で使い、縄・藻・貝などの小片は、似た大きさどうしで同じ場所を分け合う。make_mob.py から使う"""
-import bpy, numpy as np
+import os, bpy, numpy as np
+from mathutils import Matrix
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-DENS = dict(umibozu=dict(Rope=1., Net=.55, Chain=.9, Weed=.75, Barn=1.5, Hole=.5, Float=.8, Plank=1.1, Water=.62)); GRP = dict(Rope=26, Net=8, Chain=4, Weed=30, Barn=9, Hole=2, Float=4, Plank=10, Water=22); LOW = .30
+DENS = dict(umibozu=dict(Rope=1., Net=.55, Chain=.9, Weed=.75, Barn=1.5, Hole=.5, Float=.8, Plank=1.1, Water=.62)); GRP = dict(Rope=26, Net=8, Chain=4, Weed=30, Barn=9, Hole=2, Float=4, Plank=10, Water=22); LOW = .34
+TILE = dict(Rope=[(.004+i*.098, .003, .094, .094) for i in range(3)], Plank=[(.300+i*.233, .003, .229, .094) for i in range(3)]); FLOOR = .100      # 一番下の帯：縄と板の、繰り返し巻く絵。(左, 下, 幅, 高さ)
 
 
 def smart(objs, margin):
@@ -17,7 +19,17 @@ write = lambda o, u: o.data.uv_layers[0].data.foreach_set('uv', u.astype(np.floa
 
 
 def layout(n, objs):
-    D = DENS[n]; skin = [o for o in objs if o.name not in D]; prop = [o for o in objs if o.name in D]; smart(skin, .0035)
+    Z = np.load(f'{os.environ["WORK"]}/umi_tile.npz')
+    for o in [o for o in objs if o.name in TILE]:      # 縄は、周り→横・長さ→縦。板は、周り→縦・長さ→横
+        q, k = Z[o.name], Z[o.name+'K']; B = np.array(TILE[o.name])[k]; q = q if o.name == 'Rope' else q[:, ::-1]
+        if not o.data.uv_layers: o.data.uv_layers.new()
+        assert len(q) == len(o.data.loops), (o.name, len(q), len(o.data.loops)); write(o, B[:, :2]+q*B[:, 2:])
+    D = DENS[n]; skin = [o for o in objs if o.name not in D]; prop = [o for o in objs if o.name in D and o.name not in TILE]; big = {o.name: q for o in skin for q in [dict(Head=1.5, Lid=1.5, Eye=1.3, Lantern=1.35, Glass=1.1).get(o.name)] if q}      # 顔と灯籠は、細かく描く（割り付けの間だけ大きくする）
+    for o in skin:
+        if o.name in big: o.data.transform(Matrix.Scale(big[o.name], 4))
+    smart(skin, .0035)
+    for o in skin:
+        if o.name in big: o.data.transform(Matrix.Scale(1/big[o.name], 4))
     for o in skin: u = read(o)[0]; u[:, 1] = LOW+.004+u[:, 1]*(1-LOW-.004); write(o, u)
     R = []      # 型の四角：(幅, 高さ, [(部品, 頂点, 正規化した座標)])
     for o in prop:
@@ -37,8 +49,8 @@ def layout(n, objs):
             w, v = max(w*s, 2/2048)+pad, max(v*s, 2/2048)+pad
             if w > 1: return None
             if x+w > 1: x, y, h = 0., y+h, 0.
-            if y+v > LOW: return None
-            P.append((x+pad/2, y+pad/2, w-pad, v-pad)); x += w; h = max(h, v)
+            if y+v > LOW-FLOOR: return None
+            P.append((x+pad/2, y+FLOOR+pad/2, w-pad, v-pad)); x += w; h = max(h, v)
         return P
     a, b = 0., .02
     for _ in range(30): s = (a+b)/2; a, b = (s, b) if pack(s) else (a, s)

@@ -1,6 +1,6 @@
 """妖怪を、色・凹凸・照りの三枚ともゲームと同じように使って描く（Blender）。
 python tools/pbr_shot.py 名前 動き 秒 向き 幅 高さ 出力.jpg [中心x,中心z,写る幅] [game] [n=枚数] [ref=絵.jpg]
-向きは度（0 正面・37 斜め・90 横・180 後ろ）。game を付けると、海辺の夜の暗さと霧で描く。art/rbx の絵（ゲームへ入れる大きさ）を使う"""
+向きは度（0 正面・37 斜め・90 横・180 後ろ）。game を付けると、海辺の夜の暗さと霧で描く。lit で、海坊主の灯籠をともす。art/rbx の絵（ゲームへ入れる大きさ）を使う"""
 import os, sys, bpy, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from preview_mob import load, posed, ROOT, CFG_H
@@ -32,6 +32,13 @@ else:      # 六章までの森と同じ霧の濃さに、海の夜の色
     mg, bm, nn = mat('sea', (.004, .009, .011), .30); bp = nn.nodes.new('ShaderNodeBump'); ns = nn.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .55; ns.inputs['Detail'].default_value = 5; tc = nn.nodes.new('ShaderNodeTexCoord'); nn.links.new(tc.outputs['Object'], ns.inputs['Vector']); nn.links.new(ns.outputs[0], bp.inputs['Height']); bp.inputs['Strength'].default_value = .55; nn.links.new(bp.outputs['Normal'], bm.inputs['Normal'])
     g = bpy.data.meshes.new('g'); g.from_pydata([(-400, -400, .02), (400, -400, .02), (400, 400, .02), (-400, 400, .02)], [], [(0, 1, 2, 3)]); g.materials.append(mg); sc.collection.objects.link(bpy.data.objects.new('g', g))
     sc.view_layers[0].use_pass_z = True
+if n == 'umibozu' and (game or 'lit' in X):      # client/Shio.luau と同じ、顔と胸の弱い光・灯籠の火
+    from mob_rig import skel; an, J = load(n)[7:9]; nb = list(skel(n)[0]); i_ = int(t*30)
+    def bone(b, p): b = nb.index(b); return Vector((((an[c+'_R'][i_][b] @ np.array(p, float))/CFG_H(n)/2+an[c+'_T'][i_][b])*k).tolist())      # p: 骨からの位置 m（x 本人の左, y 奥, z 上）
+    def lamp(p, rgb, e, r=.3): l = bpy.data.lights.new('l', 'POINT'); l.color, l.energy, l.shadow_soft_size = rgb, e, r; o = bpy.data.objects.new('l', l); o.location = p; sc.collection.objects.link(o); return o
+    if game: lamp(bone('Head', (0, -4.6, 1.0)), (.77, .84, .87), 62); lamp(bone('Lantern', (0, -3.4, -.6)), (1, .89, .75), 60)
+    if 'lit' in X:
+        a_, b_ = bone('Lantern', (0, -.22, -2.92)), bone('Lantern', (0, -.22, -1.18)); mf, bf, nf = mat('fire'); bf.inputs['Emission Color'].default_value = (1., .43, .11, 1); bf.inputs['Emission Strength'].default_value = 2.6; bpy.ops.mesh.primitive_cylinder_add(radius=.65, depth=(b_-a_).length, location=(a_+b_)/2, vertices=40); o = bpy.context.object; o.rotation_euler = (b_-a_).to_track_quat('Z', 'Y').to_euler(); o.data.materials.append(mf); o.visible_shadow = False; lamp(bone('Lantern', (0, -1.6, -2.05)), (1, .55, .22), 260 if game else 200, .5)
 sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('TH', 3)); sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = out+'.png'
 if not game: sc.render.film_transparent = True
 bpy.ops.render.render(write_still=True); import cv2; a = cv2.imread(out+'.png', -1).astype(np.float32); os.remove(out+'.png')
