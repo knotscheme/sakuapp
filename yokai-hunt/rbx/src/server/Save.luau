@@ -104,6 +104,9 @@ local function show(p: Player)
 	for _, k in Otomo.order do if d.code["tomo_" .. k] then table.insert(tm, k) end end
 	for _, q in Ido.list do if d.code["gave_" .. q.id] then table.insert(gv, q.id) end end
 	p:SetAttribute("Tomos", table.concat(tm, ",")) -- 仲間になったお供
+	local tr = {}
+	for _, k in Otomo.order do for i = Otomo.steps, 1, -1 do if d.code["ato_" .. k .. i] then table.insert(tr, k .. ":" .. i); break end end end
+	p:SetAttribute("Ato", table.concat(tr, ",")) -- 足あとを、どこまでたどったか
 	p:SetAttribute("Tomo", d.use.tomo and d.code["tomo_" .. d.use.tomo] and d.use.tomo or "") -- いま連れている一匹
 	p:SetAttribute("Gave", table.concat(gv, ",")) -- お供に渡した、思い出の品
 	local r = {}
@@ -323,7 +326,9 @@ function Save.tomo(p: Player, what: string, id: string): boolean
 	local b = books[p]
 	if not b or not b.ok then return false end
 	local d, n = b.d, nil :: any
-	if what == "join" and Otomo.of[id] and d.won[Stage.ids[Otomo.of[id].ch]] and not d.code["tomo_" .. id] then n = { code = { ["tomo_" .. id] = true }, use = { tomo = id } }
+	if what == "join" and Otomo.of[id] and d.won[Stage.ids[Otomo.of[id].ch]] and not d.code["tomo_" .. id] and d.code["ato_" .. id .. Otomo.steps] then n = { code = { ["tomo_" .. id] = true }, use = { tomo = id } }
+	elseif what == "ato" and Otomo.of[id] and d.won[Stage.ids[Otomo.of[id].ch]] and not d.code["tomo_" .. id] then
+		for i = 1, Otomo.steps do if not d.code["ato_" .. id .. i] then n = { code = { ["ato_" .. id .. i] = true } }; break end end
 	elseif what == "with" and (id == "-" or Otomo.of[id] and d.code["tomo_" .. id]) and d.use.tomo ~= id then n = { use = { tomo = id } }
 	elseif what == "give" and d.code["ido_" .. id] and not d.code["gave_" .. id] then
 		local k = Otomo.owner(id)

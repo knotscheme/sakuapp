@@ -488,15 +488,22 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	if process.env.TOMO then -- お供：待っている → 近づくと場面 → 仲間 → ついて来る・待たせる・品を渡す
 		local To, Sv, St_, Ot = env.require(clientDir.Otomo), env.require(serverDir.Save), env.require(shared.Stage), env.require(shared.Otomo)
 		tick(2); ok("終えていない章のお供は、いない", next(To.home) == nil)
-		Act.OnServerEvent.fire(player, "tomo", "join", "mamedanuki"); tick(0.5); ok("章を終える前は、仲間にならない", player:GetAttribute("Tomos") == "")
-		Sv.win(player, St_.ids[1]); tick(1); ok("豆狸が、門のそばで待っている", To.home.mamedanuki ~= nil and To.home.mamedanuki.bag ~= nil and To.home.nekomata == nil)
+		Act.OnServerEvent.fire(player, "tomo", "join", "mamedanuki"); Act.OnServerEvent.fire(player, "tomo", "ato", "mamedanuki"); tick(0.5); ok("章を終える前は、仲間にならない", player:GetAttribute("Tomos") == "" and player:GetAttribute("Ato") == "")
+		local function talkOut() for _ = 1, 40 do if not Hud.talking() then break end; key("Q"); tick(0.2) end; tick(0.8) end
+		local function hunt(id) -- 三つの跡をたどり、ハツに飯をもらう
+			local n = 0
+			for i, q in Ot.trail[id].at do root().CFrame = CF.new(-(q[1] + 0.6) * 3.2, 2.9, q[2] * 3.2); tick(0.6); if looked and string.find(looked, "足あと") then n += 1 end; key("Q"); talkOut(); if Ot.step(player:GetAttribute("Ato"), id) ~= i then print("跡", i, player:GetAttribute("Ato"), looked) end end
+			ok("足あとを、三つたどれる " .. id, n == 3 and Ot.step(player:GetAttribute("Ato"), id) == 3, player:GetAttribute("Ato")); ok("飯を渡すまでは、仲間にならない", To.home[id] ~= nil and (Act.OnServerEvent.fire(player, "tomo", "join", id) or true) and not string.find(player:GetAttribute("Tomos"), id))
+			root().CFrame = CF.new(-(V_.npc.hatsu[1] - 1.2) * 3.2, 2.9, V_.npc.hatsu[2] * 3.2); tick(0.6); key("Q"); talkOut(); ok("ハツから、飯をもらう", Ot.step(player:GetAttribute("Ato"), id) == 4, player:GetAttribute("Ato"))
+		end
+		Sv.win(player, St_.ids[1]); tick(1); ok("初めは、足あとだけ", To.home.mamedanuki == nil and To.atoOn == true); hunt("mamedanuki"); tick(0.5); ok("豆狸が、門のそばで待っている", To.home.mamedanuki ~= nil and To.home.mamedanuki.bag ~= nil and To.home.nekomata == nil)
 		root().CFrame = CF.new(-1.0 * 3.2, 2.9, -18.4 * 3.2); tick(0.5); local on = To.on; tick(2); ok("近づくと、場面が始まる", on and Hud.gui.Enabled == false)
 		local n = 0; while To.on and n < 60 do tick(0.5); n += 1 end; ok("場面が終わる", not To.on and Hud.gui.Enabled, n / 2 .. "秒"); tick(1)
 		ok("豆狸が、お供になった", player:GetAttribute("Tomo") == "mamedanuki" and To.of(player) ~= nil and To.of(player).id == "mamedanuki" and To.home.mamedanuki == nil)
 		local far_, names = 0, {}
 		for _ = 1, 40 do tick(0.1, function(r) return V.new(0, 0, 1) end); local q = To.of(player); far_ = math.max(far_, ((q.pos - root().Position) * V.new(1, 0, 1)).Magnitude / 3.2); names[q.p.name] = true end
 		ok("歩くと、ついて来る", far_ < 4.5 and (names.run or names.walk) == true, string.format("離れ %.1fm %s", far_, table.concat(m_keys(names), ","))); tick(10); ok("止まっていると、座る", To.of(player).p.name == "sit", To.of(player).p.name)
-		Sv.win(player, St_.ids[2]); Sv.win(player, St_.ids[3]); tick(1); ok("猫又が、膳のそばに座っている", To.home.nekomata ~= nil and To.home.nekomata.p.name == "sit")
+		Sv.win(player, St_.ids[2]); Sv.win(player, St_.ids[3]); tick(1); hunt("nekomata"); tick(0.5); ok("猫又が、膳のそばに座っている", To.home.nekomata ~= nil and To.home.nekomata.p.name == "sit")
 		go(-5, -4.8, 0.3); go(-7.6, -6.6, 0.8); tick(0.5); on = To.on; tick(1.2); To.skip(); tick(1.5)
 		ok("飛ばしても、仲間になる", on and not To.on and player:GetAttribute("Tomos") == "mamedanuki,nekomata" and player:GetAttribute("Tomo") == "nekomata"); ok("豆狸は、空き家の前へ", To.home.mamedanuki ~= nil and To.home.mamedanuki.p.name == "sit")
 		Act.OnServerEvent.fire(player, "tomo", "give", "koma"); tick(0.5); ok("持っていない品は、渡せない", player:GetAttribute("Gave") == "")
@@ -845,7 +852,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
 		local was = {}
 		for n = 0, 5 do
-			if n > 0 then Sv.win(player, St.ids[n]); for _, o in { "mamedanuki", "nekomata" } do Sv.tomo(player, "join", o) end; tick(0.3) end -- 仲間になる場面は TOMO=1 で確かめる
+			if n > 0 then Sv.win(player, St.ids[n]); for _, o in { "mamedanuki", "nekomata" } do for _ = 1, 4 do Sv.tomo(player, "ato", o) end; Sv.tomo(player, "join", o) end; tick(0.3) end -- 仲間になる場面は TOMO=1 で確かめる
 			ok("記録 " .. n, St.done(player:GetAttribute("Cleared")) >= n, player:GetAttribute("Cleared"))
 			go(0, -6, 1); go(V_.npc.hatsu[1], V_.npc.hatsu[2], 1.7); tick(0.2)
 			local k = #said; key("Q"); tick(1); local w = said[k + 1] or ""

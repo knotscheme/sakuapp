@@ -251,6 +251,7 @@ local LINES: { [string]: { any } } = {
 	mamedanuki = {
 		{ "門のそばに、小さな影が、座っている。" },
 		{ "豆狸だ。竹皮の包みを、くわえている。" },
+		{ ask = "握り飯を、そっと置く" },
 		{ "弥助の、握り飯の包みだ。", go = "act" },
 		{ "包みを開けて、一つを、こちらへ、押した。" },
 		{ "もう一つは、自分の前に、置いた。", go = "joy" },
@@ -258,6 +259,8 @@ local LINES: { [string]: { any } } = {
 	nekomata = {
 		{ "二つ目の茶わんのそばに、猫が、座っている。" },
 		{ "尾が、二本。……茶わんは、もう、空だ。" },
+		{ ask = "飯を、よそう" },
+		{ "湯気の向こうで、猫が、こちらを見ている。" },
 		{ ask = "小夜の名を、口にする" },
 		{ "「……小夜」" },
 		{ "猫又の耳が、立った。", go = "joy" },
@@ -343,6 +346,94 @@ function Otomo.view(dt: number): CFrame?
 	if map then rayP.FilterDescendantsInstances = { map }; local hit = workspace:Raycast(head, eye - head, rayP); if hit then eye = head + (hit.Position - head) * 0.88 end end
 	return CFrame.lookAt(eye, head)
 end
+---------------------------------------------------------------- 足あと探し
+local function stepOf(id: string): number return O.step(me:GetAttribute("Ato"), id) end
+-- いま追っている一匹（まだ会っていない、はじめの者）
+function Otomo.chase(): string?
+	if me:GetAttribute("Loaded") ~= true then return nil end
+	local joined, done = O.split(me:GetAttribute("Tomos")), Stage.done(me:GetAttribute("Cleared"))
+	for _, id in O.order do if not joined[id] and not Otomo.met[id] and done >= O.of[id].ch and has(id) then return id end end
+	return nil
+end
+-- 次に行く所と、目当ての言葉。まだ一つも見つけていない間は、目当ては出さない（印だけ）
+function Otomo.goal(hatsu: { number }): ({ number }?, string?)
+	local id = Otomo.chase()
+	if not id then return nil, nil end
+	local n, q = stepOf(id), O.trail[id]
+	if n == 0 then return nil, nil end
+	if n < #q.at then return q.at[n + 1], "小さな足あとを、たどる" end
+	if n < O.steps then return hatsu, "茶屋のハツに、飯を頼む" end
+	return O.of[id].spot, q.food .. "を、" .. O.of[id].name .. "に渡す"
+end
+local prints: { BasePart }, printKey, mark = {}, "", nil :: any
+local CLAY = Color3.fromRGB(30, 22, 16)
+-- 足あと一つ：足の裏と、指が四つ
+local function paw(p: Vector3, yaw: number)
+	local c = CFrame.new(p) * CFrame.Angles(0, yaw, 0)
+	local function disc(x: number, z: number, d: number)
+		table.insert(prints, make("Part", { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.012, d, d) * M, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Color = CLAY, Material = Enum.Material.Mud, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth, CFrame = c * CFrame.new(x * M, 0, z * M) * CFrame.Angles(0, 0, math.pi / 2) }, workspace))
+	end
+	disc(0, 0.02, 0.085)
+	for i = -1.5, 1.5 do disc(i * 0.036, -0.045 - (1.5 - math.abs(i)) * 0.018, 0.034) end
+end
+-- a から b へ、左右の足を交互に。len: どこまで描くか（m）
+local function walkTo(a: Vector3, b: Vector3, len: number)
+	local d = b - a
+	local dir, side = d.Unit, d.Unit:Cross(Vector3.yAxis)
+	local yaw, n = Rules.yawTo(d.X, d.Z), math.floor(math.min(len, d.Magnitude / M) / 0.5)
+	for i = 0, n do paw(a + dir * i * 0.5 * M + side * (i % 2 * 2 - 1) * 0.09 * M + Vector3.new(0, 0.02 * M, 0), yaw) end
+end
+Otomo.ato = { 0, 0, "足あとを調べる", function()
+	local id = Otomo.chase()
+	if not id or Otomo.held then return end
+	local n = stepOf(id) + 1
+	local say = O.trail[id].say[n]
+	if not say then return end
+	Otomo.held = true
+	Fx.sound("rustle", nil, 0.4)
+	Hud.say(say, function()
+		Act:FireServer("tomo", "ato", id)
+		Fx.sound("suzu", nil, 0.35, 1.2)
+		task.delay(0.6, function() Otomo.held = false end)
+	end)
+end, 1.9, nil, "調べる", function() return Otomo.atoOn == true end } :: any
+function Otomo.trail(busy: boolean)
+	local id = Otomo.chase()
+	local n = id and stepOf(id) or 0
+	local q = id and O.trail[id]
+	Otomo.atoOn = q ~= nil and n < #q.at
+	local key = (id or "") .. n
+	if key ~= printKey then -- いまの跡のまわりと、一つ前の跡からの道。先の跡へは、少しだけ続ける
+		printKey = key
+		for _, o in prints do o:Destroy() end
+		prints = {}
+		if q then
+			local to = O.of[id :: string].spot
+			local pts: { Vector3 } = {}
+			for i, p in q.at do pts[i] = xy(p[1], p[2]) end
+			pts[#pts + 1] = xy(to[1], to[2])
+			if n > 0 and n <= #q.at then walkTo(pts[n], pts[n + 1], (pts[n + 1] - pts[n]).Magnitude / M - 2) end
+			if n < #q.at then walkTo(pts[n + 1], pts[n + 2], 2) end
+		end
+	end
+	if Otomo.atoOn then
+		local p = q.at[n + 1]
+		Otomo.ato[1], Otomo.ato[2] = p[1], p[2]
+		if not mark then mark = Hud.flag(Vector3.zero, "") end
+		mark.part.Position = xy(p[1], p[2]) + Vector3.new(0, 0.7 * M, 0)
+	end
+	if mark then mark.set(Otomo.atoOn and not busy and "小さな足あと" or nil, Color3.fromRGB(255, 206, 96)) end
+end
+-- ハツに話しかけた時。飯を頼む番なら、その話をして true
+function Otomo.feed(over: () -> ()): boolean
+	local id = Otomo.chase()
+	if not id or stepOf(id) ~= #O.trail[id].at then return false end
+	local q = O.trail[id]
+	Hud.say({ q.ask[1], q.ask[2], "「" .. q.food .. "」を、もらった。" }, function()
+		Act:FireServer("tomo", "ato", id); Fx.sound("kin", nil, 0.45); Fx.haptic(false); over()
+	end)
+	return true
+end
 -- 里の毎コマ：待っている者・空き家の前の者。r: 自分の体。busy: 話や画面の途中
 function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 	local ok = me:GetAttribute("Loaded") == true
@@ -351,7 +442,7 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		local q = O.of[id]
 		local met = joined[id] or Otomo.met[id]
 		local s = Otomo.home[id]
-		local want = ok and has(id) and (met and now ~= id or not met and done >= q.ch)
+		local want = ok and has(id) and (met and now ~= id or not met and done >= q.ch and stepOf(id) >= O.steps - 1)
 		if not want and s and not s.fresh and not (cur and cur.s == s) then if s.bag then s.bag.drop() end; if pals[me] ~= s then s:destroy() end; Otomo.home[id] = nil; s = nil end
 		if want and not s then
 			local l = met and q.rest or q.spot
@@ -370,7 +461,7 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		local was = s.yaw
 		if cur and cur.s == s then s.yaw += Rules.wrap(Rules.yawTo(cur.dir.X, cur.dir.Z) - s.yaw) * math.min(1, dt * 5)
 		elseif not met then s.yaw += Rules.wrap((far < 6 and Rules.yawTo(to.X, to.Z) or s.homeYaw) - s.yaw) * math.min(1, dt * 2.5)
-			if r and far < 2.7 and not busy then play(id, r) end
+			if r and far < 2.7 and not busy and stepOf(id) >= O.steps then play(id, r) end
 		else
 			s.busy -= dt
 			if s.busy <= 0 then s.p:play("sit", { fade = 0.5 }) end
@@ -381,7 +472,7 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		-- 目印：まだ会っていない者は里のどこからでも、待たせている者は近くで
 		if not s.flag then s.flag = Hud.flag(s.pos, "") end
 		s.flag.part.Position = s.pos + Vector3.new(0, (q.tall + 0.35) * M, 0)
-		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and "お供が待っている" or far < 16 and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
+		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and (stepOf(id) >= O.steps and "お供が待っている" or far < 9 and "腹を空かせている") or far < 16 and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
 		local bag = s.bag or cur and cur.s == s and cur.bag
 		if bag then
 			local h = s.p:at("Head") * CFrame.new(0, -0.05 * M, -0.18 * M)

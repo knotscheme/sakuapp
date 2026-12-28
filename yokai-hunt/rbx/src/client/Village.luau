@@ -398,6 +398,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			return
 		end
 		f.chat = nil
+		if n == "hatsu" and Tomo.feed(function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end) then talking = n; f.p:play("talk", { fade = 0.3, restart = true }) return end
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
 		local lines = n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or LINES[far()][n]
@@ -465,6 +466,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	-- お供：連れている者は、立ち止まった時だけ。待つ者は、空き家の前
 	local function tomoTab() Tomo.tab(true, 130) end
 	tomoTab(); me:GetAttributeChangedSignal("Tomos"):Connect(tomoTab)
+	table.insert(LOOK, Tomo.ato)
 	local palLook: { [string]: any } = {}
 	for _, id in Tomo.list do
 		local l: any = { 0, 0, "お供の" .. Tomo.name(id), function() Tomo.open(id) end, 1.9, nil, "お供", function() return palLook[id].live end }
@@ -673,6 +675,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		end
 		if not Wardrobe.now() then Tomo.wait(dt, r, Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or me:GetAttribute("Going") ~= nil or not began or After.on or Replay.on or Movie.on or Trial.on or W.ride ~= nil) end
 		petting()
+		Tomo.trail(Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on)
 		-- 目の前に来た提灯は透かす。視界をふさがない
 		for _, l in lamps do
 			local d = cam and (l.Position - cam.CFrame.Position).Magnitude / M or 99
@@ -703,13 +706,15 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Meet.step(); Trade.step(r, busy)
 		Fest.step(dt, x, y, busy)
 		Talk.step(not busy and not Hud.reading())
+		local questAt, quest = Tomo.goal(V.npc.hatsu)
 		if busy then Hud.guide(nil)
 		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. (Stage.of(mine.ch) == Stage.raid and 8 or C.village.party), "支度ができたら、門へ戻る")
 		elseif #l > 0 then Hud.guide("狩りの門", "仲間が、部屋で待っている")
 		elseif teach(r, dt) then
+		elseif quest then Hud.guide("お供探し", quest)
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
-		local ask = mine == nil and (lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and V.gate) or nil -- 初めは燈へ、あとは門へ
-		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.depart and not Hud.reading() and not won)
+		local ask = mine == nil and (lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and (questAt or V.gate)) or nil -- 初めは燈へ、あとは門へ
+		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.depart and not Hud.reading() and (not won or quest ~= nil))
 		-- 視点
 		yaw -= stick.X * dt * 2.6 * Option.turn()
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
