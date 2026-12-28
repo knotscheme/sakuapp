@@ -1,0 +1,16 @@
+"""七章の妖怪の動きを、一体ずつ動画の部品にする。python tools/ch7_movie.py 名 → $WORK/mv7_名.mp4"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from preview_mob import *
+import subprocess
+from PIL import Image, ImageDraw, ImageFont
+import glob
+JP = dict(umibozu='海坊主', isonade='磯撫で', funayurei='船幽霊', bakegani='化け蟹')
+CL = dict(idle='待つ', walk='進む', run='追う', slam='叩き落とす', sweep='薙ぐ', wave='津波を送る', uzu='渦を呼ぶ', roar='声の無い叫び', rise='現れる', hit='ひるむ', kneel='崩れる（隙）', die='還る', bite='噛みつく', swipe='針の尾で薙ぐ', leap='飛びかかる', scoop='水を撒く', swing='柄杓で打つ', snip='挟む', guard='殻に籠もる')
+n = sys.argv[1]; W_, H_ = 640, 480; ft = ImageFont.truetype(sorted(glob.glob('/usr/share/fonts/**/*CJK*', recursive=True)+glob.glob('/usr/share/fonts/**/*ipag*', recursive=True)+glob.glob(ROOT+'/**/*.ttf', recursive=True)+glob.glob(ROOT+'/**/*.otf', recursive=True))[0], 22)
+ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W_}x{H_}', '-r', '15', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', f'{WK}/mv7_{n}.mp4'], stdin=subprocess.PIPE)
+an = load(n)[7]; cs = list(map(str, an['clips'])); cs = [c for c in ('rise', *cs) if c in cs]; cs = list(dict.fromkeys(cs)); hi = [str(x) for x in an['names']].index('Hips')
+for j, c in enumerate(cs):
+    N = info(n, c)[0]; T = an[c+'_T'][:, hi, :2]; T = T-an['idle_T'][0, hi, :2]; rep = max(1, round(60/N)) if c in ('walk', 'run') else 1; fr = [i % N for i in range(0, N*rep, 2)]; az = -32 if j % 2 == 0 else 28; v = float(an[c+'_info'][1])
+    for t, i in enumerate(fr):
+        im = draw((n, c, i, az, W_, H_, (t*2/30*v) if v else 0, (float(T[i, 0])*.8, float(T[i, 1])*.8))); im = np.clip(im.astype(float)*1.22, 0, 255).astype(np.uint8); p = Image.fromarray(im[..., ::-1]); ImageDraw.Draw(p).text((16, 12), f'{JP[n]}　{CL[c]}', font=ft, fill=(235, 232, 222)); ff.stdin.write(np.array(p)[..., ::-1].tobytes())
+ff.stdin.close(); ff.wait(); print('end')

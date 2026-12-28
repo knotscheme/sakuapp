@@ -1,4 +1,4 @@
-"""七章の妖怪の動き。書き方は mob_motion.py と同じ。海坊主は潮に浮き沈みし、磯撫では尾の針が主、化け蟹は八本の脚で横ざまに歩く。"""
+"""七章の妖怪の動き。書き方は mob_motion.py と同じ。海坊主は潮に浮き沈みし、磯撫では尾の針が主、化け蟹は八本の脚を互い違いに運ぶ。"""
 from ch2_motion import *
 tick = lambda p, a, e=.02: st((p-a)/e); up_ = lambda p, a, b, e=.05: tick(p, a, e)-tick(p, b, e)
 
