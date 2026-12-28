@@ -11,8 +11,18 @@ def call(m, p, d=None, t=None):
     with urllib.request.urlopen(urllib.request.Request(API + p, json.dumps(d).encode() if d is not None else None, h, method=m), timeout=40) as r: return json.load(r)
 def merge(new, old): # 画像のボタンを、いまページにある添付へ戻す
     a = re.findall(r'&attachref\([^)]*\)(?:\{[^}]*\})?;', old)
-    return re.sub(r'&attachref\([^)]*\)(?:\{[^}]*\})?;', lambda m: a[0], new, count=1) if a else new
-def norm(s): return s.replace('\r\n', '\n').strip()
+    if a: new = re.sub(r'&attachref\([^)]*\)(?:\{[^}]*\})?;', lambda m: a[0], new, count=1)
+    ids = {} # 見出しの印（wikiが付ける [#…]）を、同じ見出しへ戻す。直接リンクを切らないため
+    for l in old.replace('\r\n', '\n').split('\n'):
+        m = re.match(r'(\*{1,3}.*?)\s*(\[#\w+\])\s*$', l)
+        if m: ids.setdefault(norm(m[1]), []).append(m[2])
+    out = []
+    for l in new.replace('\r\n', '\n').split('\n'):
+        k = ids.get(norm(l)) if l[:1] == '*' and '[#' not in l else None
+        out.append(l + ' ' + k.pop(0) if k else l)
+    return '\n'.join(out)
+def norm(s): # wikiが自分で変える所（見出しの印、波線の字）は、違いに数えない
+    return re.sub(r'(?m)^(\*{1,3}.*?)[ \t]*\[#\w+\][ \t]*$', r'\1', s.replace('\r\n', '\n')).replace('～', '〜').strip()
 def main():
     i, s = os.environ.get('WIKIWIKI_API_KEY_ID'), os.environ.get('WIKIWIKI_SECRET')
     if not i or not s: sys.exit('鍵がありません（WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET）')
