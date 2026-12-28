@@ -70,6 +70,19 @@ if True:
                 if t % 6 == 0:
                     for k in range(34): u = k/34; c = np.array(pts[-1])+np.array([g.normal(0, 7), u*150-40]); e = c+np.array([g.normal(0, 9), -26]); cv2.line(im, tuple(int(j) for j in c), tuple(int(j) for j in e), (90., 118., 136.), 4, cv2.LINE_AA); cv2.line(al, tuple(int(j) for j in c), tuple(int(j) for j in e), 1., 4, cv2.LINE_AA)
         save('ashi', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .95, 2, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
+    if CH == 7 and need('higata'):      # 濡れた干潟の泥。低い所に水が残って光る
+        a = sat(T('doro'), .55); a = cv2.resize(cv2.GaussianBlur(a, (0, 0), 2.2), (S, S)); h = nz(46)*.62+nz(20)*.34+nz(8)*.16+nz(4, 26)*.10; wet = np.clip((-1.35-h)/.22, 0, 1)[..., None]; k = (1+.10*nz(3)+.13*nz(9)+.16*h)[..., None]
+        c = (a*.36+np.array([42, 50, 56.])*.66)*k*(1-wet)+np.array([46, 50, 50.])*wet; save('higata', c, .5, 20); r = np.clip(.40+.13*h+.05*nz(5), .16, .72)*(1-wet[..., 0])+.10*wet[..., 0]; cv2.imwrite(f'{OUT}/higata_rough.png', cv2.resize((r*255).astype(np.uint8), (512, 512)))
+        n_ = cv2.imread(f'{OUT}/higata_normal.png').astype(np.float32); n_ = n_*(1-wet)+np.array([255, 128, 128.])*wet; cv2.imwrite(f'{OUT}/higata_normal.png', n_.astype(np.uint8))
+    if CH == 7 and need('mizu'): save('mizu', np.zeros((S, S, 3), np.float32)+np.array([58, 60, 56.])*(1+.03*nz(40))[..., None], .15, .6); cv2.imwrite(f'{OUT}/mizu_rough.png', np.full((512, 512), 20, np.uint8))      # 泥に残った水たまり
+    if CH == 7 and need('fuji'):      # フジツボがびっしり付いた面。灰白い小さな山と、黒い穴
+        im = np.zeros((S, S, 3), np.float32)+np.array([44, 50, 54.]); hh = np.zeros((S, S), np.float32); g = np.random.default_rng(71); Y_, X_ = np.mgrid[0:S, 0:S].astype(np.float32)
+        for i in range(950):
+            r = g.choice((13, 19, 27, 38), p=(.34, .34, .22, .10))*S/1024*g.uniform(.85, 1.2); x, y = g.uniform(0, S, 2); f = g.uniform(0, 6.28); v = g.uniform(.72, 1.1); R_ = int(r*1.5)+2; ix = np.arange(int(x)-R_, int(x)+R_) % S; iy = np.arange(int(y)-R_, int(y)+R_) % S; dx, dy = np.meshgrid(np.arange(int(x)-R_, int(x)+R_)-x, np.arange(int(y)-R_, int(y)+R_)-y); t = np.arctan2(dy, dx); d = np.hypot(dx, dy)/(r*(1+.10*np.sin(t*5+f)+.05*np.sin(t*9+f*2))); m = d < 1; hole = d < .34
+            col = np.array([142, 152, 156.])*v*(1+.16*np.sin(t*12+f))[..., None]*np.clip(1.12-.45*d, .5, 1.1)[..., None]; col = np.where(hole[..., None], np.array([18, 20, 22.]), col); q = np.ix_(iy, ix); im[q] = np.where(m[..., None], col, im[q])
+        save('fuji', cv2.GaussianBlur(im, (0, 0), .8), .85, 12)
+    if CH == 7 and need('iso'): a = sat(T('iwa'), .5); save('iso', a*np.array([.44, .47, .50])*(1-.20*np.clip(nz(40), -1, 1.5))[..., None], .62, 12)      # 潮で濡れた黒い磯の岩
+    if CH == 7 and need('oka'): a = sat(T('stone'), .8); save('oka', (a*.62+np.array([22, 36, 38.])*.62)*(1+.13*nz(3, 6)+.09*nz(30))[..., None], .96, 12)      # 岬の、草の枯れかけた土
 if TEXONLY: raise SystemExit
 for k in list(K): K[k].hide_render = True
 m = bpy.data.materials.new('glow'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1, .42, .12, 1); b.inputs['Emission Strength'].default_value = 3; mats['glow'] = m
@@ -90,6 +103,16 @@ def part(set_, m, ps, name=None):
 def build(set_, g):
     for m, ps in g.items():
         if ps: part(set_, m, ps)
+if CH == 7:      # 斜め45度の面で絵が伸びないように、いちばん強い向きから貼る。粗さの絵も下見に使う（水たまりを見るため）
+    def cube(o, s=1.):
+        if not o.data.uv_layers.active: o.data.uv_layers.new()
+        uvs(o, lambda u, v, c, n: (c.x/s, c.y/s) if abs(n.z) >= max(abs(n.x), abs(n.y)) else (c.y/s, c.z/s) if abs(n.x) > abs(n.y) else (c.x/s, c.z/s))
+    M0 = M
+    def M(n):
+        new = n not in mats; m = M0(n)
+        if new and n != 'glow':
+            nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{OUT}/{n}_rough.png'); t.image.colorspace_settings.name = 'Non-Color'; nt.links.new(t.outputs[0], nt.nodes['Principled BSDF'].inputs['Roughness'])
+        return m
 G_ = lambda *ks: {k: [] for k in ks}
 def fix(o): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free(); return o
 def roof(W, D, z0, z1, RL, skin='kawara', th=.16, up=.35, pw=1.35, sc=2.6, nu=18, nt=7, under='plank', sagg=.0):
@@ -129,7 +152,7 @@ def boards(a, b, at, side, z0, z1, gap=.03, w=.27, m='plank'):
 def rock2(name, s, seed, m='iwa', sub=4, amp=.05, sc=2.2, hs=(.6, .95), k=11):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=1); o = bpy.context.view_layer.objects.active; g = np.random.default_rng(seed); ds = g.normal(0, 1, (k, 3)); ds /= np.linalg.norm(ds, axis=1)[:, None]; h_ = g.uniform(*hs, k); fr = g.normal(0, 3, (5, 3)); ph = g.uniform(0, 6, 5)
     for v in o.data.vertices: p = np.array(v.co); q = p/max(np.max(ds @ p/h_), 1.); v.co = q*(1+amp*float(np.sin(fr @ p+ph).mean()+.35*np.sin(p @ fr[0]*4+1)))*np.array(s)
-    o.data.materials.clear(); o.data.materials.append(M(m)); bpy.ops.object.shade_smooth_by_angle(angle=.6) if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else None; cube(o, sc); part(name, m, [o])
+    o.data.update(); o.data.materials.clear(); o.data.materials.append(M(m)); bpy.ops.object.shade_smooth_by_angle(angle=.6) if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else None; cube(o, sc); part(name, m, [o])
 def cards(cs, skin, cols=2, rows=2, two=True):
     lv, lf, lu = [], [], []
     for c, d, u, q in cs:
@@ -157,13 +180,16 @@ o = [f'-- tools/rbx_stage.py {CH} が作る（m・度）。list: 組, x, y(奥),
 if not SHOTS: open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
 if LOOK:
     for o in objs: o.location = (0, 0, -300)
-    with bpy.data.libraries.load(f'{os.environ["WORK"]}/hero.blend') as (a, b): b.objects = a.objects
+    b = type('B', (), {'objects': []}); HB = f'{os.environ["WORK"]}/hero.blend'
+    if os.path.exists(HB):
+        with bpy.data.libraries.load(HB) as (a, b): b.objects = a.objects
     bpy.ops.import_scene.gltf(filepath=f'{OUT}/path.glb'); got_ = list(bpy.context.selected_objects)
     if CH == 6: bpy.ops.import_scene.gltf(filepath=f'{OUT}/village.glb'); got_ += list(bpy.context.selected_objects); SETS.update({k: re6.findall(r'"(\w+)"', v) for k, v in re6.findall(r'(\w+) = \{ ((?:"\w+"(?:, )?)+) \}', t_) if k not in SETS})
     for o in got_:
         if o.type == 'MESH' and '__' in o.name: n_, k_ = o.name.split('__'); k_ = k_.split('.')[0]; o.hide_render = True; o.location = (0, 0, -300); (os.path.exists(f'{OUT}/{k_}_color.jpg') or os.path.exists(f'{OUT}/{k_}_color.png')) and (o.data.materials.clear(), o.data.materials.append(M(k_))); OLD.setdefault(n_, k_)
     hx = VIEWS[os.environ.get('VIEW', 'a')]; c, t, lens, he = hx
     if SHOTS: c, t, he = SHOTS[0]['cam'], SHOTS[0]['at'], (0, 0, -300)
+    if not b.objects: q_ = mesh('hito', *(lambda R: ([(r*math.cos(k*.785), r*math.sin(k*.785), z) for z, r in R for k in range(8)], [(i*8+k, i*8+(k+1) % 8, i*8+8+(k+1) % 8, i*8+8+k) for i in range(len(R)-1) for k in range(8)]))(((0, .16), (.8, .2), (1.4, .24), (1.5, .08), (1.55, .12), (1.72, .1), (1.75, .02))), mat=M('kawara')); q_.data.uv_layers.new(); q_.location = he      # 背丈の目安（1.75 m）
     for o in b.objects:
         if o and o.type == 'MESH': bpy.context.collection.objects.link(o); o.location, o.rotation_euler = he, (0, 0, math.pi)
     far = float(os.environ.get('FAR', 62))
@@ -176,8 +202,8 @@ if LOOK:
                 o = old.copy(); o.hide_render = False
             else: o = K[k].copy()
             bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(tl), 4, 'X') @ Matrix.Scale(s, 4)
-    if CH == 3 and WATER is not None:
-        w = mesh('w', [(-70, -190, WATER), (70, -190, WATER), (70, 14, WATER), (-70, 14, WATER)], [(0, 1, 2, 3)]); m = bpy.data.materials.new('w'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (.012, .018, .018, 1); q.inputs['Roughness'].default_value = .12; q.inputs['Alpha'].default_value = .9; w.data.materials.append(m)
+    if CH in (3, 7) and WATER is not None:
+        w = mesh("w", [(-70, -190, WATER), (70, -190, WATER), (70, 14 if CH == 3 else 400, WATER), (-70, 14 if CH == 3 else 400, WATER)], [(0, 1, 2, 3)]); m = bpy.data.materials.new('w'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (.012, .018, .018, 1); q.inputs['Roughness'].default_value = .12; q.inputs['Alpha'].default_value = .9; w.data.materials.append(m)
     for x, y, z, r, e, *cc in LIGHT:
         if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (.6, .75, .85), .1)
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5)
@@ -190,6 +216,7 @@ if LOOK:
             if o.parent is None: o.parent = e_
             if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(M('shishihead' if 'Extra' in o.name else 'shishi'))
         e_.scale = (12,)*3; e_.location = (0, 12, 19.7); print([(o.name, tuple(round(v, 2) for v in o.dimensions)) for o in nw][:8])
+    if CH == 7: light('SUN', (0, 0, 300), (30, 60, 0), 1.3, (.80, .88, .95), .6)
     if CH == 20: light('SUN', (0, 0, 300), (40, -80, 0), 1.1, (.62, .74, 1.), .2); light('SUN', (-60, 300, 60), (0, 0, 20), .5, (1., .66, .40), .1)
     sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
     if SHOTS:

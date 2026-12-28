@@ -1,0 +1,179 @@
+# 七章　忘れ浜。漁村 → 潮の道 → 干潟 → 船の墓場（場所だけ。画像待ち）→ 灯台 → 沖の岩。見本は art/raw/key_ch7.jpg。水面は、各自の画面が潮に合わせて上げ下げする
+H = [(-240, .1), (-166, .1), (-154, -1.0), (-146, -1.75), (-117, -1.75), (-112, -1.5), (-50, -1.4), (-30, 3.3), (-8, 3.3), (16, .1), (120, .1)]
+TIDE = dict(high=-.75, low=-2.05); WATER = TIDE[os.environ.get('LEVEL', 'low')]; SHELL = -1.55      # 満ち潮・引き潮の水面と、フジツボの下端
+MURA, HAMA, HIGATA, HAKA, TODAI, IWA = (0, -181, 9.), (0, -155, 7.), (0, -98, 16.5), (0, -62, 13.), (0, -19, 9.), (0, 44, 18.)
+CLEAR = [(0, -208, 4.5), MURA, HAMA, HIGATA, HAKA, TODAI, IWA]
+CORR = [(0, -212, 0, -181, 3.0), (0, -181, 0, -155, 3.4), (0, -155, 0, -98, 2.4), (0, -98, 0, -62, 4.0), (0, -62, 0, -19, 2.9), (0, -19, 0, 44, 2.6)]
+DS, FLAT, DEEP = (-23, -13, 21, 19), -1.93, -4.4      # 岬の丘（真ん中と半径）／引き潮で顔を出す泥の高さ／沖の深さ
+def oka(x, y): q = math.hypot((x-DS[0])/DS[2], (y-DS[1])/DS[3]); return -3.4+9.4*sm((1.06-q)/.42)+.9*sm((1-q)/.8)+.25*wob(x*1.3, y*1.3)-7*sm((x+12.5)/5)
+def land(x, y):
+    d = sd(x, y); z = hy(y)+.03*wob(x*2.4, y*2.4); mura = sm((-155.5-y)/6); near = sm((y+162)/8)*sm((-52-y)/12); w = 24*near+1.; lo = min(z, FLAT+.07*wob(x*.9, y*.9)); sea = z+(lo-z)*sm((d-.7)/(2.6+4*near)); sea += (DEEP-sea)*sm((d-w)/9)
+    hill = z+.12*wob(x, y)*sm(d/3)+7.5*sm((d-15)/26)*(.75+.25*math.sin(x*.12+y*.07)); return sea*(1-mura)+hill*mura
+for i, (a, b) in enumerate(((-236, -160), (-160, -84), (-84, -8), (-8, 74))): ground(f'Land{i}', -58, 58, a, b, 'iso' if i == 3 else 'higata', 1.15, 6.4 if i < 3 else 3.4)
+ground('Oka', DS[0]-24, -7, DS[1]-22, DS[1]+22, 'oka', 1.05, 3.4, oka)
+for n_, s_, sd_, m_ in (('Edge', (.52, .36, .26), 3, 'iso'), ('EdgeB', (.36, .30, .20), 9, 'iso'), ('Boulder', (1.2, 1.0, .8), 12, 'iso'), ('Iso', (3.4, 2.8, 2.6), 21, 'iso'), ('IsoB', (2.6, 3.4, 3.8), 33, 'iso'), ('Yama', (15, 11, 9), 41, 'oka')): rock2(n_, s_, sd_, m_, 3 if s_[0] < 2 else 4, sc=1.4 if s_[0] < 1 else 3.0 if s_[0] < 9 else 5., amp=.05 if s_[0] < 2 else .10, k=11 if s_[0] < 2 else 26, hs=(.6, .95) if s_[0] < 2 else (.66, 1.02))
+N_ = random.gauss
+# ---------- 漁師の家：かやぶきに石を載せ、竹竿で押さえる ----------
+def gable(W, D, z0, z1, th=.42, skin='kaya', sc=2.2):      # 二方へ流れる屋根。棟は x に沿う
+    out = []; nx, nt = 14, 7
+    for s_ in (-1, 1):
+        P = lambda i, j, k: (-W/2+W*i/nx, s_*D/2*(1-j/nt), z0+(z1-z0)*(j/nt)**.94-.05*math.sin(i/nx*math.pi)*(1+j/nt)-k*th*(1-.35*j/nt)+(.035*math.sin(i*2.3+j*1.7) if k == 0 else 0)); V = [P(i, j, k) for k in (0, 1) for j in range(nt+1) for i in range(nx+1)]; I = lambda i, j, k: k*(nt+1)*(nx+1)+j*(nx+1)+i; F = [(I(i, j, k), I(i+1, j, k), I(i+1, j+1, k), I(i, j+1, k)) for k in (0, 1) for j in range(nt) for i in range(nx)]+[(I(i, 0, 0), I(i, 0, 1), I(i+1, 0, 1), I(i+1, 0, 0)) for i in range(nx)]+[(I(q, j, 0), I(q, j+1, 0), I(q, j+1, 1), I(q, j, 1)) for q in (0, nx) for j in range(nt)]
+        o = fix(mesh('r', V, F, mat=M(skin))); o.data.uv_layers.new(); uvs(o, lambda u, v, c, q: (c.x/sc, (c.y*s_*1.15+c.z*.4)/sc)); out.append(o)
+    return out, lambda x, t, s_: (x, s_*D/2*(1-t), z0+(z1-z0)*t**.94)
+def stone(p, r): o = rock_(p, r); return o
+def rock_(p, r):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); o = bpy.context.view_layer.objects.active; k = random.uniform(0, 6)
+    for v in o.data.vertices: c = Vector(v.co); f = 1+.13*math.sin(c.x*3+k)+.1*math.sin(c.y*4+c.z*3+k); v.co = Vector((c.x*r*1.25*f, c.y*r*f, c.z*r*.68*f))
+    o.data.materials.clear(); o.data.materials.append(M('iwa')); cube(o, .9); o.location = p; o.rotation_euler = (0, 0, k); return o
+def lattice(g, x0, x1, y, z0, z1, n, side=False):
+    f = lambda x, z: (y, x, z) if side else (x, y, z); w = lambda a, b: (b, a) if side else (a, b)
+    for i in range(n): x = x0+(x1-x0)*(i+.5)/n; g.append(box(f(x, (z0+z1)/2), (*w(.045, .05), z1-z0), 'plank', 0, sc=1.2))
+    for z in (z0, (z0+z1)/2, z1): g.append(box(f((x0+x1)/2, z), (*w(x1-x0+.1, .07), .07), 'plank', 0, sc=1.2, along=1 if side else 0))
+def house(n, W, D, door, win):      # 正面は -y。土間庇が前へ出る
+    g = G_('plank', 'ita', 'plaster', 'kaya', 'iwa', 'straw'); hh = 2.35; hw, hd = W/2, D/2
+    xs = np.linspace(-hw, hw, int(W/1.7)+1); ys = np.linspace(-hd, hd, int(D/1.8)+1)
+    for x in xs: g['plank'] += [P_((x, q*hd, hh/2-.2), (.17, .17, hh+.4), .012) for q in (-1, 1)]
+    for y in ys[1:-1]: g['plank'] += [P_((q*hw, y, hh/2-.2), (.16, .16, hh+.4), .012) for q in (-1, 1)]
+    g['plank'] += [P_((0, q*hd, z), (W+.2, .13, .15), .01, along=0) for q in (-1, 1) for z in (hh-.05, .98, .08)]+[box((q*hw, 0, z), (.13, D+.1, .15), 'plank', .01, sc=1.2, along=1) for q in (-1, 1) for z in (hh-.05, .98, .08)]
+    for q in (-1, 1):
+        g['plaster'].append(box((q*hw, 0, 1.66), (.07, D-.1, 1.3), 'plaster', 0, sc=2.2)); g['ita'] += boards(-hd, hd, q*(hw+.03), True, -.15, .95, .02, .26, 'ita')
+        v = [(q*hw, -hd-.1, hh), (q*hw, hd+.1, hh), (q*hw, 0, hh+D*.36)]; o = mesh('t', v, [(0, 1, 2) if q > 0 else (2, 1, 0)], mat=M('ita')); o.data.uv_layers.new(); cube(o, 1.5); g['ita'].append(o); g['plank'].append(P_((q*(hw+.03), 0, hh+D*.17), (.14, .14, D*.34)))
+    g['plaster'].append(box((0, hd, 1.66), (W-.1, .07, 1.3), 'plaster', 0, sc=2.2)); g['ita'] += boards(-hw, hw, hd+.03, False, -.15, .95, .02, .26, 'ita')
+    a, b = door; c, e = win      # 前：戸と窓の間だけ壁
+    for x0, x1 in ((-hw, min(a, c)), (min(b, e), max(a, c)), (max(b, e), hw)):
+        if x1-x0 > .2: g['plaster'].append(box(((x0+x1)/2, -hd, 1.66), (x1-x0, .07, 1.3), 'plaster', 0, sc=2.2))
+    for x0, x1 in ((-hw, a), (b, hw)): g['ita'] += boards(x0, x1, -hd-.03, False, -.15, .95, .02, .26, 'ita')
+    g['plaster'] += [box(((c+e)/2, -hd, 1.12), (e-c, .07, .24), 'plaster', 0, sc=2.2), box(((c+e)/2, -hd, 2.16), (e-c, .07, .30), 'plaster', 0, sc=2.2)]; g['ita'].append(box(((c+e)/2, -hd+.16, 1.6), (e-c, .04, .9), 'ita', 0, sc=1.6)); lattice(g['plank'], c, e, -hd-.03, 1.22, 2.0, int((e-c)/.16)); g['ita'].append(box(((a+b)/2, -hd+.05, 1.1), (b-a, .04, 2.2), 'ita', 0, sc=1.6)); lattice(g['plank'], a, (a+b)/2-.02, -hd-.03, .95, 2.05, int((b-a)/.32)); lattice(g['plank'], (a+b)/2+.02, b, -hd-.07, .95, 2.05, int((b-a)/.32)); g['ita'] += boards(a, b, -hd-.05, False, .02, .95, 0, .3, 'ita')
+    R, at = gable(W+1.3, D+1.5, hh-.05, hh+D*.42); g['kaya'] += R; zr = hh+D*.42
+    for s_ in (-1, 1):
+        for t in (.12, .34, .56, .78): p = [Vector(at(x, t, s_))+Vector((0, 0, .06+N_(0, .02))) for x in np.linspace(-W/2-.75, W/2+.75, 6)]; g['plank'].append(tube(p, .042, 'plank', 6, .9))
+        for x in np.arange(-W/2-.35, W/2+.5, 1.15): p = [Vector(at(x, t, s_))+Vector((N_(0, .03), 0, .10)) for t in (.03, .35, .7)]+[Vector((x, -s_*.38, zr+.40))]; g['plank'].append(tube(p, .04, 'plank', 6, .9))
+        for t in (.16, .38, .60):
+            for x in np.arange(-W/2-.2, W/2+.3, 1.05): g['iwa'].append(rock_(tuple(Vector(at(x+N_(0, .16), t+.02, s_))+Vector((0, 0, .20))), random.uniform(.13, .21)))
+    g['plank'] += [tube([(-W/2-.8, 0, zr+.12), (0, 0, zr+.09), (W/2+.8, 0, zr+.12)], .075, 'plank', 7, .9)]
+    ex = 1.55      # 板の庇
+    for x in np.linspace(-hw+.15, hw-.15, max(3, int(W/2.4)+1)): g['plank'] += [P_((x, -hd-ex, .95), (.14, .14, 2.3), .012), P_((x, -hd-ex/2, 2.18), (.10, ex+.5, .10), 0, (.17, 0, 0), along=1)]
+    g['plank'].append(P_((0, -hd-ex, 2.04), (W, .13, .14), .01, along=0)); k = int((W+.5)/.30)
+    for i in range(k): g['ita'].append(box((-W/2-.25+(i+.5)*(W+.5)/k, -hd-ex/2-.12, 2.27+N_(0, .012)), ((W+.5)/k*1.05, ex+.75, .035), 'ita', 0, (.17+N_(0, .01), 0, N_(0, .012)), 1.5))
+    g['plank'] += [tube([(-W/2-.3, y, z), (W/2+.3, y, z)], .032, 'plank', 6) for y, z in ((-hd-ex*.95, 2.14), (-hd-ex*.3, 2.32))]
+    g['ita'] += [box((min(e+.1, hw-.7), -hd-.42, .43), (1.35, .34, .06), 'ita', .006, sc=1.4, along=0)]+[P_((min(e+.1, hw-.7)+q*.5, -hd-.42, .2), (.07, .28, .42), 0, m='ita') for q in (-1, 1)]
+    for i in range(3): g['ita'].append(box((hw+.34+i*.05, -hd+.5+i*.42, 1.05), (.05, .26, 2.3+.2*i), 'ita', 0, (0, .22, N_(0, .06)), 1.5))
+    build(n, g)
+house('Ie', 8.0, 5.8, (-.4, 1.7), (2.2, 3.5)); house('IeB', 6.2, 5.0, (-2.3, -.4), (.5, 2.2))
+part('Chouchin7', 'glow', [lathe(((-.25, .10), (-.22, .165), (-.10, .195), (.10, .195), (.22, .165), (.25, .10)), 14, 'glow', .5)]); part('Chouchin7', 'plank', [lathe(((z, .01), (z, .115), (z+.05, .115), (z+.05, .01)), 12, 'plank', .5) for z in (-.29, .24)]+[tube([(0, 0, .28), (0, 0, .62)], .01, 'plank', 5)]+[lathe(((z-.006, .19-abs(z)**2*1.4), (z, .203-abs(z)**2*1.4), (z+.006, .19-abs(z)**2*1.4)), 14, 'plank', .5) for z in np.linspace(-.18, .18, 6)])
+# 網干し・桶・籠・浮き
+def netrack():
+    g = G_('plank', 'straw'); W = 3.4
+    for q in (-1, 1): g['plank'] += [tube([(q*W/2, s_*.75, -.1), (q*W/2+N_(0, .03), 0, 2.15), (q*W/2, -s_*.14, 2.5)], .05, 'plank', 7) for s_ in (-1, 1)]
+    g['plank'].append(tube([(-W/2-.4, 0, 2.18), (0, 0, 2.13), (W/2+.4, 0, 2.18)], .042, 'plank', 7)); Q = lambda u, v: (-W/2+.15+(W-.3)*u, .05*math.sin(u*9+v*3)+.16*v, 2.14-(1.55+.30*math.sin(u*math.pi*2.2+.5))*v-.10*abs(math.sin(u*math.pi*4)))
+    n = 22; m = 11
+    for i in range(-m, n):
+        for e in (0, 1):
+            p = [Q((i+j if e == 0 else n-(i+j))/n, j/m) for j in range(m+1) if 0 <= i+j <= n]
+            if len(p) > 1: g['straw'].append(tube(p, .0075, 'straw', 3, .3, False))
+    return build('Amihoshi', g)
+netrack()
+g = G_('ita', 'straw'); g['ita'] += [lathe(((0, .25), (.02, .27), (.36, .31), (.62, .29), (.62, .25), (.50, .25)), 16, 'ita', .7)]; g['straw'] += [tube([(r*math.cos(t), r*math.sin(t), z) for t in np.linspace(0, 6.283, 17)], .014, 'straw', 5, .4, False) for z, r in ((.10, .29), (.50, .312))]; build('Oke', g)
+g = G_('straw'); g['straw'] += [tube([(r*math.cos(t), r*math.sin(t), z+.012*math.sin(t*9+i*3)) for t in np.linspace(0, 6.283, 19)], .020, 'straw', 4, .4, False) for i, (z, r) in enumerate(((.02, .30), (.07, .34), (.12, .37), (.17, .39), (.22, .405), (.27, .415), (.32, .42), (.37, .42)))]+[lathe(((.0, .01), (.01, .30)), 14, 'straw', .5), lathe(((.02, .30), (.20, .39), (.38, .41)), 16, 'straw', .5), lathe(((.38, .40), (.20, .38), (.05, .29)), 16, 'straw', .5)]; build('Kago', g)
+# ---------- 杭：フジツボは、水に浸かる高さにだけ付く ----------
+for n_, r_, top, seed_ in (('Kui7', .17, 1.55, 1), ('Kui7b', .13, 1.15, 2), ('Kui7c', .20, 1.9, 3)):      # 杭の 0 は、潮の道の地面（-1.75）
+    q = np.random.default_rng(seed_); ln = q.normal(0, .05, 2); zs = [-1.2, 0, top*.4, top*.8, top]; rs = [r_*1.08, r_*1.05, r_, r_*.93, r_*.86]; axis = lambda z: (ln[0]*z, ln[1]*z, z); part(n_, 'plank', [tube([axis(z) for z in zs], rs, 'plank', 11, 1.0)]); ps = []; lo_, hi_ = SHELL+1.75, TIDE['high']+1.75
+    zz = np.linspace(lo_, hi_, 9); sl = sweep('f', [[tuple(Vector(axis(z))+Vector((math.cos(t), math.sin(t), 0))*r_*(1.10+.05*math.sin(t*3+z*9+seed_)-(.10 if i in (0, 8) else 0))) for t in np.arange(12)*math.pi/6] for i, z in enumerate(zz)], M('fuji'), cap=False); uvs(sl, lambda u, v, c, q_: (u*2, c.z/.55)); ps.append(sl)
+    for _ in range(62):      # 縁からこぼれるように付く、一つずつの貝
+        z = q.uniform(lo_-.0, hi_+.10); a = q.uniform(0, 6.283); s_ = q.uniform(.012, .028); c = Vector(axis(z))+Vector((math.cos(a), math.sin(a), 0))*r_*(1.10 if z < hi_ else 1.0); d = Vector((math.cos(a), math.sin(a), .25)).normalized(); u = d.cross(Vector((0, 0, 1))).normalized(); v = d.cross(u); R1 = [tuple(c+(u*math.cos(t)+v*math.sin(t))*s_*k+d*h_) for k, h_ in ((1.2, -.012), (.6, s_*.9), (.42, s_*.6)) for t in np.arange(6)*math.pi/3]; o = mesh('b', R1, [(i*6+j, i*6+(j+1) % 6, i*6+6+(j+1) % 6, i*6+6+j) for i in (0, 1) for j in range(6)], mat=M('fuji')); o.data.uv_layers.new(); cube(o, 1.6); ps.append(fix(o))
+    part(n_, 'fuji', ps)
+# ---------- 松：海風で傾いた、岬の木 ----------
+def matsu(n, seed_, h_):
+    q = np.random.default_rng(seed_); p = [Vector((.10*h_*math.sin(t*2.2+seed_)*t, .16*h_*t*t, h_*t)) for t in np.linspace(0, 1, 7)]; g = [tube([p[0]-Vector((0, 0, .5))]+p, [.05*h_, .042*h_, .036*h_, .030*h_, .024*h_, .017*h_, .011*h_, .005*h_], 'bark', 8, 1.2)]; cs = []
+    for i in range(11):
+        t = .42+.56*i/10; k = t*5.99; j = int(k); b_ = p[j].lerp(p[j+1], k-j); a = i*2.4+q.uniform(-.3, .3); L_ = h_*(.40-.26*t)*q.uniform(.8, 1.2); d = Vector((math.cos(a), math.sin(a), .10)); e = b_+d*L_; g.append(tube([b_, b_+d*L_*.5-Vector((0, 0, .03*h_)), e], [.013*h_, .009*h_, .004*h_], 'bark', 5, .9))
+        for _ in range(17): c = b_+d*L_*q.uniform(.30, 1.08)+Vector((q.normal(0, .035*h_), q.normal(0, .035*h_), q.uniform(-.01, .05)*h_)); f = q.uniform(0, 6.28); w = h_*q.uniform(.17, .25); cs.append((tuple(c), Vector((math.cos(f), math.sin(f), q.normal(0, .2)))*w, Vector((-math.sin(f)*q.uniform(-.6, .6), math.cos(f)*q.uniform(-.6, .6), q.uniform(-.5, .75)))*w, int(q.integers(4))))
+    part(n, 'bark', g); part(n, 'frond', [cards(cs, 'frond')])
+matsu('Matsu', 3, 5.2); matsu('MatsuB', 8, 3.8)
+# ---------- 舟 ----------
+def boat7(n, L_, W_, dep, mast=False, broken=0):
+    k = 23; hull = []; g = G_('ita', 'plank', 'straw')
+    for j in range(k):
+        u = j/(k-1)*2-1; w = W_/2*(1-abs(u)**2.8*.86); z0 = .55*dep*max(0, abs(u)-.25)**2*(1.5 if u > 0 else .9); h_ = dep*(1+.42*u*u+(.35*max(0, u-.6)/.4)); y = u*L_/2+(.30*max(0, u-.7)); hull.append([(-w, y, z0+h_), (-w*.90, y, z0+h_*.55), (-w*.62, y, z0+.12), (0, y, z0), (w*.62, y, z0+.12), (w*.90, y, z0+h_*.55), (w, y, z0+h_), (w-.07, y, z0+h_), (w*.86-.05, y, z0+h_*.55), (w*.58, y, z0+.19), (0, y, z0+.08), (-w*.58, y, z0+.19), (-w*.86+.05, y, z0+h_*.55), (-w+.07, y, z0+h_)])
+    o = fix(sweep('b', hull, M('ita'), smooth=False)); cube(o, 1.5); g['ita'].append(o)
+    for s_ in (-1, 1): g['plank'] += [tube([(s_*hull[j][6][0]*(1.02 if t else 1.), hull[j][6][1], hull[j][6][2]-.02-t*dep*.34) for j in range(0, k, 2)], .045 if t == 0 else .026, 'plank', 6, .9) for t in (0, 1)]
+    for j in range(3, k-2, 3): w = hull[j][6][0]; g['plank'].append(tube([(hull[j][13][0], hull[j][0][1], hull[j][13][2]-.05), (hull[j][11][0], hull[j][0][1], hull[j][11][2]+.03), (hull[j][9][0], hull[j][0][1], hull[j][9][2]+.03), (hull[j][7][0], hull[j][0][1], hull[j][7][2]-.05)], .035, 'plank', 5, .8))
+    for u in (-.55, -.05, .45): j = int((u+1)/2*(k-1)); g['ita'].append(box((0, hull[j][0][1], hull[j][0][2]-.12), (hull[j][6][0]*1.9, .27, .05), 'ita', 0, sc=1.4, along=0))
+    if mast: g['plank'].append(tube([(0, -.2, .1), (.12, .1, dep+1.4), (.30, .5, dep+2.9)], [.075, .06, .035], 'plank', 7)); g['straw'] += [tube([(.28, .46, dep+2.7), (q*W_*.44, a, dep*1.02)], .010, 'straw', 4, .3) for q, a in ((-1, -.9), (1, -.7), (0, L_*.46))]
+    build(n, g)
+boat7('Fune', 6.4, 1.75, .62, True); boat7('FuneB', 4.9, 1.45, .52)
+# ---------- 灯台：板張りの八角の塔。回廊、灯りの間、反りのある屋根 ----------
+def oct(z, r, off=math.pi/8): return [(r*math.cos(off+i*math.pi/4), r*math.sin(off+i*math.pi/4), z) for i in range(8)]
+g = G_('ita', 'plank', 'kawara', 'koke', 'shoji', 'iron'); Zt = 10.4; r0, r1 = 3.1, 1.75; g['koke'].append(lathe(((-1.2, r0+.75), (.55, r0+.55), (.58, r0+.3), (.58, .5)), 24, 'koke', 2.4, sm=False)); pr = lambda z: r0+(r1-r0)*(z/Zt)**.86
+for i in range(8):      # 面ごとに、横板を重ねる
+    a0, a1 = [math.pi/8+(i+q)*math.pi/4 for q in (0, 1)]; k = 30
+    for j in range(k): z0, z1 = .5+(Zt-.5)*j/k, .5+(Zt-.5)*(j+1.12)/k; q0, q1 = pr(z0)+.045, pr(min(z1, Zt)); V = [(q0*math.cos(a0), q0*math.sin(a0), z0), (q0*math.cos(a1), q0*math.sin(a1), z0), (q1*math.cos(a1), q1*math.sin(a1), z1), (q1*math.cos(a0), q1*math.sin(a0), z1), (q0*.985*math.cos(a0), q0*.985*math.sin(a0), z0), (q0*.985*math.cos(a1), q0*.985*math.sin(a1), z0)]; o = mesh('w', V, [(0, 1, 2, 3), (4, 5, 1, 0)], mat=M('ita')); o.data.uv_layers.new(); dx, dy = math.cos(a1)-math.cos(a0), math.sin(a1)-math.sin(a0); of = random.random()*3; uvs(o, lambda u, v, c, q: ((c.x*dx+c.y*dy)/1.15+of, c.z/.9+of*.37)); g['ita'].append(o)
+    g['plank'].append(tube([(pr(z)*1.02*math.cos(a0), pr(z)*1.02*math.sin(a0), z) for z in np.linspace(.4, Zt, 6)], .11, 'plank', 6))
+def deck(z, r, w): 
+    g['plank'] += [tube([(q[0], q[1], z+dz) for q in oct(0, r, math.pi/8)]+[(oct(0, r)[0][0], oct(0, r)[0][1], z+dz)], t_, 'plank', 6, 1., False) for dz, t_ in ((-.06, .10), (.95, .05), (.52, .035))]; g['ita'].append(lathe(((z-.05, .3), (z-.05, r+.05), (z+.03, r+.05), (z+.03, .3)), 8, 'ita', 1.4, sm=False))
+    for i in range(24): a = i*math.pi/12+math.pi/8; f = r*math.cos(math.pi/8)/math.cos(((a-math.pi/8) % (math.pi/4))-math.pi/8); g['plank'].append(P_((f*math.cos(a), f*math.sin(a), z+.47), (.07, .07, 1.0), 0, (0, 0, a)))
+    for i in range(8): a = i*math.pi/4+math.pi/8; g['plank'].append(tube([(w*math.cos(a), w*math.sin(a), z-1.15), (r*.95*math.cos(a), r*.95*math.sin(a), z-.10)], .075, 'plank', 6))
+deck(Zt, 2.75, 1.78)
+for i in range(8):      # 灯りの間
+    a = i*math.pi/4+math.pi/8; g['plank'].append(P_((1.5*math.cos(a), 1.5*math.sin(a), Zt+1.1), (.15, .15, 2.2), .01, (0, 0, a))); p, q = [Vector((1.5*math.cos(a+t), 1.5*math.sin(a+t), 0)) for t in (0, math.pi/4)]
+    for z in (.72, 1.35, 2.12): g['plank'].append(tube([p+Vector((0, 0, Zt+z)), q+Vector((0, 0, Zt+z))], .045, 'plank', 5))
+    for t in (.33, .67): c = p.lerp(q, t); g['plank'].append(tube([c+Vector((0, 0, Zt+.72)), c+Vector((0, 0, Zt+2.12))], .026, 'plank', 5))
+    m_ = (p+q)/2; g['ita'].append(box((m_.x, m_.y, Zt+.37), (1.1, .05, .70), 'ita', 0, (0, 0, a+math.pi/8+math.pi/2), 1.4))
+rf = [[(r*math.cos(t+math.pi/8), r*math.sin(t+math.pi/8), Zt+z+(.16*abs(math.cos(t*4))**6 if r > 2 else 0)) for t in np.arange(32)*math.pi/16] for r, z in ((.3, 1.98), (2.45, 1.98), (2.62, 2.08), (2.58, 2.20), (1.9, 2.52), (1.2, 2.98), (.55, 3.62), (.10, 4.05), (.02, 4.1))]; o = sweep('rf', rf, M('kawara'), smooth=False); uvs(o, lambda u, v, c, q: (u*14, math.hypot(c.x, c.y)/1.5)); g['kawara'].append(o); g['iron'].append(tube([(0, 0, Zt+4.0), (0, 0, Zt+4.4), (0, 0, Zt+4.9)], [.06, .09, .015], 'iron', 7))
+a_ = math.pi/2*3; g['plank'] += [P_((q*.62, -pr(1.4)*.93-.10, 1.65), (.14, .16, 2.2), .01) for q in (-1, 1)]+[P_((0, -pr(1.4)*.93-.10, 2.78), (1.5, .18, .16), .01, along=0)]; g['ita'] += boards(-.6, .6, -pr(1.4)*.93-.10, False, .58, 2.72, 0, .24, 'ita'); g['koke'] += [box((0, -pr(0)*.95-.55-i*.36, .40-i*.2), (1.7, .42, .22), 'koke', .03) for i in range(3)]
+for z, a in ((5.0, a_), (7.7, a_)): r = pr(z)*.93+.03; g['plank'] += [box((0, -r, z), (.62, .10, .78), 'plank', .01)]
+build('Todai', g); part('TodaiHi', 'glow', [lathe(((Zt+.75, .05), (Zt+.80, .30), (Zt+1.15, .42), (Zt+1.6, .36), (Zt+1.85, .08)), 14, 'glow', .5)])
+g = G_('plank'); g['plank'] += [P_((0, 0, .45), (.11, .11, 1.3)), P_((2.0, 0, .45), (.11, .11, 1.3))]+[tube([(-.1, N_(0, .02), z), (1, N_(0, .03), z-.03), (2.1, 0, z)], .038, 'plank', 6) for z in (.55, .95)]; build('Saku', g)
+for n_, s_ in (('Reed', 1.), ('ReedB', .7)): cs = [((N_(0, .32), N_(0, .32), -.1), Vector((math.cos(a), math.sin(a), 0))*.62*s_, Vector((N_(0, .12), N_(0, .12), random.uniform(1.0, 1.6)*s_)), random.randrange(4)) for a in np.arange(7)*.9]; part(n_, 'ashi', [cards(cs, 'ashi', 4, 1)])
+# 水たまり：泥のくぼみに残った、形の不ぞろいな水。平らで、空を映す
+for k_, (rx, ry) in enumerate(((1.7, .8), (1.1, .9), (2.4, 1.0))):
+    q = np.random.default_rng(70+k_); f = q.uniform(0, 6.28, 5); R_ = lambda t: 1+.22*math.sin(2*t+f[0])+.17*math.sin(3*t+f[1])+.12*math.sin(5*t+f[2])+.07*math.sin(9*t+f[3]); n = 40; V = [(0, 0, 0)]+[(rx*R_(t)*math.cos(t), ry*R_(t)*math.sin(t), 0) for t in np.arange(n)*2*math.pi/n]; o = mesh('m', V, [(0, 1+i, 1+(i+1) % n) for i in range(n)], mat=M('mizu')); o.data.uv_layers.new(); cube(o, 3.); part(('Tamari', 'TamariB', 'TamariC')[k_], 'mizu', [o])
+# ---------- 並べる ----------
+def home(n, x, y, a, lamp=True):
+    z = max(land(x, y), hy(y)-.1)-.02; put(n, x, y, z, a); W, D = (8.0, 5.8) if n == 'Ie' else (6.2, 5.0); solid((x, y, z, a), (0, 0, 1.6), (W+.3, D+.3, 4), 'House')
+    if lamp: dx, dy = rot2((-1.2 if n == 'Ie' else .1), -D/2-.75, a); put('Chouchin7', x+dx, y+dy, z+1.62); LIGHT.append((round(x+dx, 2), round(y+dy, 2), round(z+1.55, 2), 11, 1.1))
+for q in (('Ie', 12.8, -186, 90-180, True), ('IeB', 13.0, -176.0, -84, False), ('IeB', -12.8, -189, 96, True), ('Ie', -13.4, -176, 90, False), ('IeB', 10.8, -199, -70, False), ('Ie', -12.5, -202, 74, False), ('Ie', 12.9, -166.4, -92, False), ('IeB', -23, -166.5, 120, False)): home(*q)
+for n_, x, y, a in (('Amihoshi', 8.2, -160.6, 84), ('Amihoshi', 9.0, -156.6, 78), ('Amihoshi', -9.0, -165.8, 100), ('Oke', 9.6, -183.6, 0), ('Oke', 9.8, -182.7, 40), ('Kago', 8.2, -188.6, 10), ('Kago', -8.6, -186.0, 0), ('Oke', -9.1, -178.5, 0), ('Kago', -8.9, -173.0, 30), ('Kago', 7.6, -168.7, 0)): put(n_, x, y, land(x, y), a); solid((x, y, land(x, y), a), (0, 0, .5), (3.9, .9, 2.2) if n_ == 'Amihoshi' else (.7, .7, 1.))
+i = 0      # 潮の道の両側に続く杭。浜から干潟まで、沖へ向かって並ぶ
+for y in np.arange(-147.6, -113.5, 1.28):
+    for s_ in (-1, 1):
+        i += 1
+        if random.random() < .10: continue
+        x = s_*(2.95+N_(0, .10)); put(random.choice(('Kui7', 'Kui7b', 'Kui7c')), x, y+N_(0, .12), -1.75, random.uniform(0, 360), N_(0, 3.2), 1.)
+PT['shell'] = (2.95, -147.6, SHELL)
+for n_, x, y, a, t_ in (('Fune', -12.5, -139.5, 62, 7), ('FuneB', -9.2, -133.0, -58, -7), ('Fune', -19.5, -131, 80, -9), ('FuneB', 15.5, -140, -30, 8), ('FuneB', -24, -119, 100, 8), ('FuneB', 23, -96, 130, -10)): put(n_, x, y, land(x, y)+.05, a, t_)
+for x, y, a in ((-9.6, -146.6, 112),): L.append(('Fune', x, y, round(land(x, y)+.86, 2), a, 172, 1.))      # 伏せた舟
+TD = (-12.7, -15.0); zt = hy(TD[1]); put('Todai', *TD, zt-.15, 62); put('TodaiHi', *TD, zt-.15, 0); solid((*TD, zt, 0), (0, 0, 5), (6.6, 6.6, 11), 'House'); PT.update(todai=(TD[0], TD[1], zt+Zt+1.2), door=(TD[0]+4.4, TD[1]-2.2), namie=(3.6, -178.0), aite=(0, 60)); LIGHT.append((TD[0], TD[1], round(zt+Zt+1.3, 2), 30, 2.2)); put('IeB', TD[0]-5.6, TD[1]+4.4, zt-.2, 62, 0, .78); solid((TD[0]-5.6, TD[1]+4.4, zt, 62), (0, 0, 1.4), (5.2, 4.2, 3.2), 'House')
+for k in range(5): put('Saku', 9.6-.35*abs(k-2), -24+k*2.1, hy(-24+k*2.1), 90)
+for (x, y, r_), n_, s0 in ((TODAI, 26, 1.0), (IWA, 40, 1.25)):      # 灯台の崖と、沖の岩のふち
+    for j in range(n_):
+        a = j*6.283/n_+N_(0, .05); X, Y = x+(r_+2.6)*math.cos(a), y+(r_+2.6)*math.sin(a)
+        if sd(X, Y) < 1.5: continue
+        put(random.choice(('Iso', 'IsoB')), X, Y, hy(y)-2.5+N_(0, .22), random.uniform(0, 360), N_(0, 8), s0*random.uniform(.8, 1.08))
+for y in np.arange(-47, -29, 2.6):      # 坂の土台
+    for s_ in (-1, 1): put(random.choice(('Iso', 'IsoB')), s_*(6.0+N_(0, .4)), y, hy(y)-2.9, random.uniform(0, 360), N_(0, 8), random.uniform(.8, 1.05))
+for y in np.arange(-9, 26, 2.7):
+    for s_ in (-1, 1): put(random.choice(('Iso', 'IsoB')), s_*(5.6+N_(0, .4)), y, hy(y)-2.9, random.uniform(0, 360), N_(0, 8), random.uniform(.8, 1.05))
+for k in range(26):      # 岬のふちの岩
+    a = k*6.283/26; X, Y = DS[0]+DS[2]*.80*math.cos(a), DS[1]+DS[3]*.80*math.sin(a)
+    if sd(X, Y) > 2.4: put(random.choice(('Iso', 'IsoB')), X, Y, oka(X, Y)-1.9, random.uniform(0, 360), N_(0, 12), random.uniform(.7, 1.15))
+n_ = 0
+while n_ < 26:      # 松
+    X, Y = random.uniform(-41, -13), random.uniform(-29, 3); zz = oka(X, Y)
+    if zz < 4.6 or math.hypot(X-TD[0], Y-TD[1]) < 6.5 or sd(X, Y) < 3 or math.hypot(X-TD[0]+5.6, Y-TD[1]-4.4) < 4.5: continue
+    n_ += 1; put(random.choice(('Matsu', 'MatsuB')), X, Y, zz-.1, random.gauss(60, 40), 0, random.uniform(.8, 1.35))
+for x, y, z, s_ in ((30, 6, -2, 2.6), (37, 18, -2, 1.7), (-34, 40, -2, 2.4), (-44, 66, -2, 3.2), (33, 74, -2, 2.8), (14, 88, -2, 1.5), (-40, -62, -2.6, 1.6), (34, -120, -2.6, 1.3)): put(random.choice(('Iso', 'IsoB')), x, y, z, random.uniform(0, 360), 0, s_)
+for x, y, z, s_, a in ((-48, -196, 1, 1.5, 20), (-50, -172, 0, 1.3, 70), (-58, -146, -2, 1.5, 40), (50, -200, 1, 1.4, 100), (52, -176, 0, 1.3, 10), (0, -248, 0, 1.6, 0), (-32, -236, 0, 1.4, 50), (32, -238, 0, 1.5, 130), (-66, -28, -4, 1.7, 90), (-60, -62, -5, 1.3, 30)): put('Yama', x, y, z, a, 0, s_)
+n_ = 0
+while n_ < 150:      # 水たまり。地面の傾きが小さい所だけ、いちばん低い所に合わせて張る
+    X, Y = random.uniform(-30, 30), random.uniform(-205, -56); s_ = random.uniform(.6, 1.35); e = [land(X+a, Y+b) for a, b in ((0, 0), (1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2))]
+    if max(e)-min(e) > .13 or any(math.hypot(X-l[1], Y-l[2]) < 5 for l in L if l[0][:2] == 'Ie') or land(X, Y) < FLAT-.3: continue
+    n_ += 1; put(random.choice(('Tamari', 'TamariB', 'TamariC')), X, Y, sum(e)/5+.012, random.uniform(0, 360), 0, s_)
+n_ = 0      # 浜の草・石
+while n_ < 330:
+    X, Y = random.uniform(-30, 30), random.uniform(-216, -30); d = sd(X, Y); mu = Y < -162
+    if d < .35 or d > 15 or random.random() < d/17 or any(math.hypot(X-l[1], Y-l[2]) < (5.2 if l[0][:2] == 'Ie' else 2.4) for l in L if l[0][:2] in ('Ie', 'Fu', 'Am')): continue
+    n_ += 1; k = n_ % 7; put(random.choice(('Reed', 'ReedB', 'ReedB')) if mu and k > 2 else 'Boulder' if k == 0 else random.choice(('Edge', 'EdgeB')), X, Y, land(X, Y)-.05, random.uniform(0, 360), N_(0, 4), random.uniform(.6, 1.3))
+for k in range(len(H)-1):
+    (a, za), (b, zb_) = H[k], H[k+1]; a = max(a, -222); b = min(b, 78); q = math.hypot(b-a, zb_-za); SOLID.append((0, round((a+b)/2, 2), round((za+zb_)/2-1.0/math.cos(math.atan2(zb_-za, b-a)), 3), 0, round(math.degrees(math.atan2(zb_-za, b-a)), 3), 60, round(q+.05, 3), 2., 'Floor'))
+VIEWS = dict(key=((1.0, -178.5, 2.5), (1.6, -140, 1.5), 20, (2.6, -168, .1)), a=((5.4, -170, 2.6), (-2.0, -128, 1.2), 20, (3.4, -161, -.2)), mura=((-1.5, -199, 2.4), (4, -176, 1.6), 20, (0, -189, .1)), kui=((3.9, -154.5, .3), (1.8, -140, -1.1), 24, (0, -146, -1.75)), todai=((7, -46, 2.2), (-9, -14, 9.5), 18, (0, -36, 1.9)), matsu=((-3, -30, 6), (-24, -10, 8), 24, (0, -26, 3.3)), iwa=((3, 6, 5.2), (0, 46, 1.2), 18, (0, 28, .1)), sora=((60, -150, 62), (0, -80, 0), 20, (0, -98, -1.5)))
