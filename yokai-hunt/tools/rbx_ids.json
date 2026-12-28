@@ -3623,9 +3623,33 @@
 "h": "64a9bfefb067d6d3",
 "id": 105688348450809
 },
+"ui/hero_guren.png": {
+"h": "05e5f9ec893408e2",
+"id": 101538579389960
+},
+"ui/hero_guren_guren.png": {
+"h": "677ca9f6887bee96",
+"id": 132209040315144
+},
+"ui/hero_guren_kyubi.png": {
+"h": "d5426c7e712b1baf",
+"id": 122202490787153
+},
+"ui/hero_guren_shogatsu.png": {
+"h": "01d5f7679e3c143a",
+"id": 82278858680667
+},
+"ui/hero_guren_uragoromo.png": {
+"h": "b655b87cdcaad9a1",
+"id": 117531231100497
+},
 "ui/hero_hataori.png": {
 "h": "2804a716b39a1b36",
 "id": 87703604262659
+},
+"ui/hero_hataori_guren.png": {
+"h": "fe29fa7d3d744fca",
+"id": 134482314511225
 },
 "ui/hero_hataori_kyubi.png": {
 "h": "391482a4af2255e7",
@@ -3635,9 +3659,17 @@
 "h": "ba8c9fd6ad4061ee",
 "id": 107471224318507
 },
+"ui/hero_hataori_uragoromo.png": {
+"h": "d05b454c02ae24cc",
+"id": 124828882248532
+},
 "ui/hero_hatsuhi.png": {
 "h": "f7e5c9e12a29d8f3",
 "id": 138687596470902
+},
+"ui/hero_hatsuhi_guren.png": {
+"h": "dfd63e78a6a5bbb5",
+"id": 136312910343906
 },
 "ui/hero_hatsuhi_kyubi.png": {
 "h": "2b97279c51c6d3f6",
@@ -3647,9 +3679,17 @@
 "h": "095d349a56af04f4",
 "id": 83609650714451
 },
+"ui/hero_hatsuhi_uragoromo.png": {
+"h": "08d9a69432bf72be",
+"id": 108353310877942
+},
 "ui/hero_honeshigure.png": {
 "h": "a6080a8d0cb2cc65",
 "id": 139498489822638
+},
+"ui/hero_honeshigure_guren.png": {
+"h": "442dd232c2254b4a",
+"id": 95997944944843
 },
 "ui/hero_honeshigure_kyubi.png": {
 "h": "b2576421228a7ea7",
@@ -3659,9 +3699,17 @@
 "h": "80b9d675efbdab12",
 "id": 133595570559189
 },
+"ui/hero_honeshigure_uragoromo.png": {
+"h": "f41292b6fd64c4a0",
+"id": 81723385710389
+},
 "ui/hero_hyoka.png": {
 "h": "7af81e923bbd4b1f",
 "id": 92785448575602
+},
+"ui/hero_hyoka_guren.png": {
+"h": "88803b98810ef37d",
+"id": 70506649900147
 },
 "ui/hero_hyoka_kyubi.png": {
 "h": "d1f3889ecd5eadd8",
@@ -3671,9 +3719,17 @@
 "h": "858c59c38a0b1039",
 "id": 111389425853939
 },
+"ui/hero_hyoka_uragoromo.png": {
+"h": "0b8020e69e4ff6bd",
+"id": 77378038998345
+},
 "ui/hero_kyubi.png": {
 "h": "4d7a75509c60d83e",
 "id": 116935136489083
+},
+"ui/hero_kyubi_guren.png": {
+"h": "873cd5925b6d9667",
+"id": 104611441622431
 },
 "ui/hero_kyubi_kyubi.png": {
 "h": "94ac39ffeb6eba6a",
@@ -3682,6 +3738,10 @@
 "ui/hero_kyubi_shogatsu.png": {
 "h": "a4c566368dee618c",
 "id": 119098137627346
+},
+"ui/hero_kyubi_uragoromo.png": {
+"h": "42433df75cc209dc",
+"id": 108250213577234
 },
 "ui/hero_mizukagami.png": {
 "h": "8c8e083faba0a3dc",
