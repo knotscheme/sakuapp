@@ -213,7 +213,7 @@ task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
 if process.env.HP then C.mobs.shishi.hp = tonumber(process.env.HP) end -- 終わり方だけを早く見る
-if process.args[4] == "wrong" then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
+if process.args[4] == "wrong" or process.env.HURT then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "nine" or k == "buff" then log[k] = (log[k] or 0) + 1; if k == "buff" then log.gift = player:GetAttribute("Buffs") end end; if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "ougi" then log[k] = (log[k] or 0) + 1; log.musou = math.max(log.musou or 0, a:GetAttribute("Musou") - T) elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
@@ -478,6 +478,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local rng = env.Random.new(3); for d = 1, 15 do Sv.ido(player, d * 86400, rng) end; tick(0.3)
 		To.open("mamedanuki"); tick(0.3); ok("お供の画面が開く", Hud.deal == true and To.shown()); To.show("koma"); tick(0.2); To.close()
 		Act.OnServerEvent.fire(player, "tomo", "give", "koma"); tick(0.5); ok("思い出の品を渡せる", player:GetAttribute("Gave") == "koma" and Ot.bond("mamedanuki", "koma") == 1)
+		do local h = To.home.mamedanuki; local k = {}; for i = 1, 4 do k[i] = env.Instance.new("Part"); k[i].Name = "M_Kazari" .. i; k[i].Parent = h.p.model end; h.gave = nil; tick(0.2); ok("渡した品だけ、身に着ける", k[1].Transparency == 1 and k[2].Transparency == 0 and k[3].Transparency == 1 and k[4].Transparency == 1) end
 		Act.OnServerEvent.fire(player, "tomo", "with", "-"); tick(0.8); ok("里で待たせる", player:GetAttribute("Tomo") == "" and To.of(player) == nil and To.home.nekomata ~= nil)
 		Act.OnServerEvent.fire(player, "tomo", "with", "mamedanuki"); tick(0.8); ok("連れて行く", To.of(player) ~= nil and To.of(player).id == "mamedanuki" and To.home.mamedanuki == nil)
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
@@ -783,6 +784,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	do -- 章が進むと、行き先と里の人の話が変わる
 		local St, Sv = env.require(shared.Stage), env.require(serverDir.Save)
 		player:SetAttribute("Going", nil); player:SetAttribute("Admin", false)
+		player:SetAttribute("Tomos", "mamedanuki,nekomata") -- 仲間になる場面は TOMO=1 で確かめる。ここでは、空き家の前に座っている
 		Hud.menu(nil); tick(1)
 		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
 		local was = {}

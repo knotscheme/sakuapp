@@ -84,7 +84,7 @@ local function people(got: any, who: { string }, models: Instance)
 				if p:IsA("MeshPart") then
 					p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, true
 					local own = Wear[n] and "hero" or n -- 着せ替えの刀は、主人公の刀と同じ
-					skin(p, n == "musume" and p.Name == "M_Body2" and "musume_suso" or string.find(p.Name, "^M_Hair") and n .. "_hair" or string.find(p.Name, "^M_Extra") and PART[n] or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and own .. "_weapon" or n .. (string.find(p.Name, "^M_Hand") and "_hand" or ""))
+					skin(p, n == "musume" and p.Name == "M_Body2" and "musume_suso" or string.find(p.Name, "^M_Hair") and n .. "_hair" or string.find(p.Name, "^M_Kazari") and "kazari" or string.find(p.Name, "^M_Extra") and PART[n] or (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) and own .. "_weapon" or n .. (string.find(p.Name, "^M_Hand") and "_hand" or ""))
 				end
 			end
 			m.Parent = models

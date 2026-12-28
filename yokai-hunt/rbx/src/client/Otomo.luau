@@ -27,8 +27,8 @@ end
 ---------------------------------------------------------------- 一匹の体
 -- 揺れる所：骨のつらなりと、遅れる強さ。front: 胸の前に下がる布
 local SOFT = {
-	mamedanuki = { { b = { "Tail1", "Tail2", "Tail3" }, k = 1 }, { b = { "Cape" }, k = 0.8, hang = true }, { b = { "EndL" }, k = 0.9, hang = true, front = true }, { b = { "EndR" }, k = 0.75, hang = true, front = true } },
-	nekomata = { { b = { "TailA2", "TailA3", "TailA4" }, k = 0.55, up = true }, { b = { "TailB1", "TailB2", "TailB3", "TailB4" }, k = 0.8 } },
+	mamedanuki = { { b = { "Tail1", "Tail2", "Tail3" }, k = 1 }, { b = { "Cape" }, k = 0.8, hang = true }, { b = { "EndL" }, k = 0.9, hang = true, front = true }, { b = { "EndR" }, k = 0.75, hang = true, front = true }, { b = { "KzKoma" }, k = 1, hang = true, front = true }, { b = { "KzOno" }, k = 0.9, hang = true }, { b = { "KzMatsu" }, k = 0.8, hang = true, front = true } },
+	nekomata = { { b = { "TailA2", "TailA3", "TailA4" }, k = 0.55, up = true }, { b = { "TailB1", "TailB2", "TailB3", "TailB4" }, k = 0.8 }, { b = { "KzSuzu" }, k = 1, hang = true, front = true }, { b = { "KzMari" }, k = 0.9, hang = true, front = true } },
 } :: { [string]: { any } }
 local GAIT = { mamedanuki = { 1.7, 2.4 }, nekomata = { 1.95, 2.2 } } :: { [string]: { number } } -- 走り・歩きの、早送りの上限
 local Pal = {}
@@ -67,6 +67,16 @@ function Otomo.new(id: string, pos: Vector3, yaw: number): any
 		end
 	end
 	return s
+end
+-- 飾り：渡した思い出の品だけを、身に着ける。gave: 飼い主の Gave
+function Pal.wear(s: any, gave: any)
+	if s.gave == gave then return end
+	s.gave = gave
+	local t = O.split(gave)
+	for i, q in O.gifts(s.id) do
+		local m = s.p.model:FindFirstChild("M_Kazari" .. i, true) :: any
+		if m then m.Transparency, m.CastShadow = t[q.id] and 0 or 1, t[q.id] == true end
+	end
 end
 function Pal.act(s: any, name: string, sec: number?) s.p:play(name, { fade = 0.15, restart = true }); s.busy = sec or Puppet.load(s.id, name).len; s.still = 0 end
 -- 飛びかかる：いまの所から to へ弧を描いて跳び、降りる
@@ -155,6 +165,7 @@ function Otomo.follow(p: Player, g: CFrame, gv: number, dt: number, floor: (Vect
 	if not s and p == me and Otomo.home[id] and Otomo.home[id].fresh then s = Otomo.home[id]; s.fresh, s.busy, s.still = nil, 0, 0; pals[p] = s; Otomo.home[id] = nil end -- 仲間になった、その場所から歩き出す
 	if not s then s = Otomo.new(id, g.Position - g.LookVector * 1.3 * M, yaw); pals[p] = s end
 	if s.p.model.Parent == nil then s.away = true return end -- 映像の間
+	s:wear(p:GetAttribute("Gave") or "")
 	s:follow(dt, g.Position, yaw, gv, floor, hot)
 end
 function Otomo.gone(p: Player) drop(p) end
@@ -322,6 +333,7 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		if not s or s.p.model.Parent == nil then if s and s.bag then s.bag.put(CFrame.new(0, -500, 0)) end continue end
 		local to = r and (r.Position - s.pos) * FLAT or Vector3.new(1e4, 0, 0)
 		local far = to.Magnitude / M
+		s:wear(me:GetAttribute("Gave") or "")
 		local was = s.yaw
 		if cur and cur.s == s then s.yaw += Rules.wrap(Rules.yawTo(cur.dir.X, cur.dir.Z) - s.yaw) * math.min(1, dt * 5)
 		elseif not met then s.yaw += Rules.wrap((far < 6 and Rules.yawTo(to.X, to.Z) or s.homeYaw) - s.yaw) * math.min(1, dt * 2.5)

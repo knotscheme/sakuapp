@@ -19,6 +19,9 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     xs = [o for o in ms if o.name.startswith('X_')]; ms = [o for o in ms if o not in xs]
     if n == 'musume':      # 髪と簪は、透ける絵を使う三つ目の網
         g_ = [o for o in xs if o.name.startswith('X_H_')]; xs = [o for o in xs if o not in g_]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in g_]; bpy.context.view_layer.objects.active = g_[0]; bpy.ops.object.join(); g_ = bpy.context.view_layer.objects.active; g_.name = g_.data.name = 'M_Hair'; g_.data.materials.clear(); g_.data.materials.append(bpy.data.materials.new('hair')); assert len(g_.data.polygons) < 19900
+    kz = [o for o in xs if o.name.startswith('X_K') and n in ('mamedanuki', 'nekomata')]; xs = [o for o in xs if o not in kz]      # お供の飾り：渡した品だけ見せるので、一つずつ別の網
+    if kz: m2 = bpy.data.materials.new('extra')
+    for h_ in kz: h_.name = h_.data.name = 'M_Kazari'+h_.name[3:]; h_.data.materials.clear(); h_.data.materials.append(m2)
     hair = [o for o in xs if n == 'shishi' and o.name == 'X_Hair']; xs = [o for o in xs if o not in hair]
     if xs:      # 二枚目の絵を使う部品は、別の網にまとめる
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in xs]; bpy.context.view_layer.objects.active = xs[0]
@@ -26,6 +29,7 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
         x_ = bpy.context.view_layer.objects.active; x_.name = x_.data.name = 'M_Extra'; m2 = bpy.data.materials.new('extra'); x_.data.materials.clear(); x_.data.materials.append(m2)
     for h_ in hair: h_.name = h_.data.name = 'M_Extra2'; h_.data.materials.clear(); h_.data.materials.append(m2); xs = xs+[h_]
     if n == 'musume': hair = [g_]
+    hair = hair+kz
     SPLIT = dict(mamedanuki=('Scarf', 'EndL', 'EndR', 'Nigiri', 'Coat'), nekomata=('Coat', 'Collar', 'Shard'), yanushi=('Thatch', 'Thatch2', 'House', 'Shoji', 'Straw', 'LampR', 'LampL', 'Rope', 'Strips', 'Apron', 'Tail', 'Beam'), gashadokuro=('Wood', 'Tatami', 'Rope', 'Rags', 'Train', 'ArmL', 'ArmR', 'Ends', 'Wrap'), musume=('Skirt', 'SkirtIn', 'Obi', 'Obiage', 'Himo', 'TareL', 'TareR', 'HaneL', 'HaneR', 'Knot'), shishi=[q+a+s for q in ('Leg', 'Fur', 'Paw', 'Claw') for a in 'FH' for s in 'LR']+['Bells'], shino=('Sao', 'HandL', 'HandR'), kitsune=('Rope', 'Bells', 'Claws', 'Straw'), oboro=('WheelL', 'WheelR', 'Sudare', 'LampFL', 'LampFR', 'LampBL', 'LampBR', 'RagL', 'RagR', 'Rope'), honeonna=('Hair', 'Pins', 'Locks', 'Mask', 'TeethU', 'TeethD', 'Skull', 'Jaw', 'Neck', 'Ribs', 'ArmL', 'ArmR', 'Sao', 'FootL', 'FootR')); two = [o for o in ms if o.name in SPLIT.get(n, ())]      # 面が多い時は、体に付ける物を別の網に分ける
     if two:
         ms = [o for o in ms if o not in two]; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in two]; bpy.context.view_layer.objects.active = two[0]; bpy.ops.object.join(); two = [bpy.context.view_layer.objects.active]; two[0].name = two[0].data.name = 'M_Body2'
@@ -37,6 +41,7 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; [h_.select_set(True) for h_ in hair]; [t_.select_set(True) for t_ in two]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{n}.glb', use_selection=True, export_skins=True, export_animations=False, export_image_format='NONE')
     T_ = f'{ROOT}/art/tex/{n}_'; c = cv2.imread(T_+'color.jpg'); s = 1024; cv2.imwrite(f'{OUT}/{n}_color.jpg', cv2.resize(c, (s, s), interpolation=cv2.INTER_AREA), [1, 94]); cv2.imwrite(f'{OUT}/{n}_normal.png', cv2.resize(cv2.imread(T_+'normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/{n}_rough.png', cv2.resize(cv2.imread(T_+'rough.jpg'), (512, 512), interpolation=cv2.INTER_AREA))
+    if kz: [cv2.imwrite(f'{OUT}/kazari_{t_}', cv2.imread(f'{ROOT}/art/tex/kazari_{t_}'), [1, 94] if t_[-1] == 'g' and t_[0] == 'c' else []) for t_ in ('color.jpg', 'normal.png', 'rough.png')]
     if n == 'musume':
         for t_ in ('extra', 'suso', 'hair'):
             e_ = 'png' if t_ == 'hair' else 'jpg'; cv2.imwrite(f'{OUT}/{n}_{t_}_color.{e_}', cv2.resize(cv2.imread(f'{T_}{t_}_color.{e_}', -1), (s, s), interpolation=cv2.INTER_AREA), [1, 94] if e_ == 'jpg' else []); cv2.imwrite(f'{OUT}/{n}_{t_}_normal.png', cv2.resize(cv2.imread(f'{T_}{t_}_normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/{n}_{t_}_rough.png', cv2.resize(cv2.imread(f'{T_}{t_}_rough.png'), (512, 512), interpolation=cv2.INTER_AREA))

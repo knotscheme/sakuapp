@@ -2,6 +2,7 @@
 import os, numpy as np
 from dog import curve, st, LR
 from otomo import OTOMO, TAIL, TANU
+import otomo_kazari
 A = np.array
 FPATH = [(66, -96, 360), (67, -92, 290), (62, -98, 200), (58, -108, 110), (57, -114, 30)]; HPATH = [(74, 215, 370), (82, 236, 290), (88, 258, 200), (90, 286, 142), (89, 272, 50)]
 NZ, NP, NQ = -58, (-196, -262, 280), (-197, -270, 268)      # 握り飯を差し出す時の、前腕の寄せと、握り飯の所
@@ -14,8 +15,13 @@ def at(P, t):      # 折れ線の、長さの割合 t の所
 
 
 def skel(n, B, LIMB, SOFT):
+    skel_(n, B, LIMB, SOFT)
+    for k, (p, h, t) in otomo_kazari.HANG[n].items(): B[k] = (p, h); SOFT[k] = (t, 150, 9, .8, 24)
+
+
+def skel_(n, B, LIMB, SOFT):
     if n == 'nekomata':
-        for k, p, q in (('Hips', 'Root', (0, 215, 430)), ('Spine', 'Hips', (0, 60, 440)), ('Chest', 'Spine', (0, -85, 440)), ('Neck', 'Chest', (0, -160, 490)), ('Head', 'Neck', (0, -200, 545))): B[k] = (p, q)
+        for k, p, q in (('Hips', 'Root', (0, 215, 430)), ('Spine', 'Hips', (0, 60, 440)), ('Chest', 'Spine', (0, -85, 440)), ('Neck', 'Chest', (0, -160, 490)), ('Head', 'Neck', (0, -200, 545)), ('Kakera', 'Neck', (0, -270, 400))): B[k] = (p, q)
         for k in 'AB':
             for i, t in enumerate(TJ[k]): B[f'Tail{k}{i+1}'] = (f'Tail{k}{i}' if i else 'Hips', at(TAIL[k], t))
             for i in (1, 2, 3): SOFT[f'Tail{k}{i+1}'] = (at(TAIL[k], TJ[k][i+1] if i < 3 else .99), 110, 10, .0, (0, 20, 26, 32)[i])
@@ -51,7 +57,7 @@ def weights(n, part, V, B, chain):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
     if part in ('Eyes', 'Whisk'): W['Head'] = one; return W
     if n == 'nekomata':
-        if part in ('Collar', 'Shard'): W['Neck'] = one; return W
+        if part in ('Collar', 'Shard'): W['Neck' if part == 'Collar' else 'Kakera'] = one; return W
         lf = one.copy()
         for k in 'AB': lf = lf-tail(W, V, TAIL[k], [f'Tail{k}{i}' for i in (1, 2, 3, 4)], TJ[k], lf*st((y-285)/22))
         for s, q in LR:
@@ -102,7 +108,7 @@ def motion(n):
                 b = bend*sin(p, .05); q.update({'move': (4*sin(p, .1), 0, low+4*sin(2*p, .1)+abs(bend)*.9*sin(p, .30)), 'Hips': (1.4*sin(2*p)+b, 3*sin(p, .1), 5*sin(p, .2)), 'Spine': (-b*.9, 0, -5*sin(p, .2)), 'Chest': (1.4*sin(2*p, .3)-b*.7, -4*sin(p, .3), -4*sin(p, .3)), 'Neck': (12+2*sin(2*p, .2)+b*.4, 0, 2*sin(p, .3)), 'Head': (-11-2*sin(2*p, .12)+b*.3, 0, 3*sin(p, .3)), **wag(p, 1, 8)}); return q
             return f
         def sit(p):
-            br = sin(3*p); lk = pulse(p, .30, .36, .60, .67); w = pulse(p, .74, .78, .90, .95); return {'move': (0, 6, -196+1.*br), 'Hips': (-46, 0, 0), 'Spine': (8+.6*br, 0, 0), 'Chest': (8-.8*br, 0, 0), 'Neck': (16-4*lk, 0, 9*lk-8*w), 'Head': (13-3*lk+6*w, 9*lk, 15*lk-13*w), 'fL': (-10, 62, 0, 0), 'fR': (10, 62, 0, 0), 'bL': (30, -84, -98, -78), 'bR': (-30, -84, -98, -78), 'HPawL': (74, 0, 0), 'HPawR': (74, 0, 0), 'TailA1': (24, 0, 5*sin(2*p)), 'TailA2': (10+4*sin(2*p, .1), 0, 12*sin(2*p, -.1)), 'TailA3': (8, 8*sin(2*p, -.2), 14*sin(2*p, -.2)), 'TailB1': (62, 0, -14), 'TailB2': (14, 0, -26+6*sin(p)), 'TailB3': (6, 0, -30+16*sin(2*p, .2))}
+            br = sin(3*p); lk = pulse(p, .30, .36, .60, .67); w = pulse(p, .74, .78, .90, .95); return {'move': (0, 6, -196+1.*br), 'Hips': (-46, 0, 0), 'Spine': (8+.6*br, 0, 0), 'Chest': (8-.8*br, 0, 0), 'Neck': (16-4*lk, 0, 9*lk-8*w), 'Head': (13-3*lk+6*w, 9*lk, 15*lk-13*w), 'Kakerap': (0, -20, 4), 'fL': (-10, 62, 0, 0), 'fR': (10, 62, 0, 0), 'bL': (30, -84, -98, -78), 'bR': (-30, -84, -98, -78), 'HPawL': (74, 0, 0), 'HPawR': (74, 0, 0), 'TailA1': (24, 0, 5*sin(2*p)), 'TailA2': (10+4*sin(2*p, .1), 0, 12*sin(2*p, -.1)), 'TailA3': (8, 8*sin(2*p, -.2), 14*sin(2*p, -.2)), 'TailB1': (62, 0, -14), 'TailB2': (14, 0, -26+6*sin(p)), 'TailB3': (6, 0, -30+16*sin(2*p, .2))}
         def joy(p):      # 体をこすりつけ、尾を立てる
             t = np.sin(np.pi*p)**.6; u = sin(p); return {'move': (22*u*t, -12*t, 2*sin(2*p)), 'Hips': (-3*t, 0, 8*u*t), 'Spine': (0, 0, -9*u*t), 'Chest': (2*t, 8*u*t, -8*u*t), 'Neck': (-8*t, 0, 6*u), 'Head': (-14*t, 24*u*t, 8*u), **wag(p, 2, 14), 'TailB1': (-46*t, 0, 0), 'TailB2': (-22*t, 0, 10*u), 'TailA1': (4*t, 0, 6*u)}
         Z = (0, 0, 0); F0 = (0, 0, 0, 0)
