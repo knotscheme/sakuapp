@@ -5,7 +5,22 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/rbx/src/'; U, 
 if 'musou' in sys.argv: weak += 'require(game.ReplicatedStorage.Shared.Config).musou.need = 5\n'
 tail = lambda l: (lambda m: l[:m.start()] if m and l[:m.start()].count('"') % 2 == 0 and l[:m.start()].count("'") % 2 == 0 and l[:m.start()].count('`') % 2 == 0 else l)(re.search(r'\s+--(?!\[)[^"\'`]*$', l))      # 行の後ろの注釈
 rd = lambda p: re.sub(r'(?m)^\t+(?=\S)', '', re.sub(r'(?m)^\t*--(?!\[).*$', '', '\n'.join(tail(l) for l in open(R+p).read().split('\n'))))      # 字下げと注釈の行を落として、送れる大きさに収める（行の番号は変わらない）
-mod = lambda k, p: f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n"
+def slim(t):      # 送れる大きさ（1MB）に収める：字句の間の要らない空白と注釈だけを詰める。文字列には触らない
+    T = re.findall(r'--\[(=*)\[.*?\]\1\]|(--[^\n]*)|(\[(=*)\[.*?\]\4\]|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`)|(\n)|([ \t\r]+)|(\w+|[^\w\s])', t, re.S); o = []; gap = ''
+    for m in T:
+        s_, nl, sp, w = m[2], m[4], m[5], m[6]
+        if nl: gap = '\n'; continue
+        if not (s_ or w): gap = gap or ' '; continue
+        k = s_ or w
+        if gap == '\n': o.append('\n')
+        elif gap and o and ((o[-1][-1].isalnum() or o[-1][-1] == '_') and (k[0].isalnum() or k[0] in '_.') or o[-1][-1]+k[0] in ('--', '[[', '..', '[=', '<<', '>>', '==', '>=') or o[-1][-1] == '.' and k[0].isdigit()): o.append(' ')
+        o.append(k); gap = ''
+    return ''.join(o)+'\n'
+SHORT = """Vector3.new Color3.fromRGB UDim2.fromScale Vector2.new UDim2.fromOffset NumberRange.new task.delay table.insert CFrame.new CFrame.Angles math.random math.min Vector3.yAxis NumberSequence.new math.clamp ColorSequence.new UDim2.new os.clock math.max math.sin task.wait Vector3.zero TweenInfo.new task.spawn Color3.new CFrame.lookAt math.cos table.find math.abs math.floor CFrame.identity math.pi math.rad Enum.EasingDirection Enum.EasingStyle Enum.ParticleOrientation.VelocityParallel Enum.Material Enum.ZIndexBehavior Enum.KeyCode""".split()      # よく出る長い呼び名は、頭で短い名に置く
+def alias(t):      # 文字列の中は触らない
+    q = re.compile(r'(\[(=*)\[.*?\]\2\]|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`)|(?<![\w.:])('+'|'.join(re.escape(k) for k in sorted(SHORT, key=len, reverse=True))+r')(?!\w)', re.S)
+    return ''.join(f'local Q{i}={k} ' for i, k in enumerate(SHORT))+q.sub(lambda m: m[1] or f'Q{SHORT.index(m[3])}', t)
+mod = lambda k, p: slim(f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n")
 ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
 if 'weak' in sys.argv and ch == '20': weak += 'require(game.ReplicatedStorage.Shared.Config).mobs.shishi.hp = 60\n'
 if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni", "jorogumo", "honeonna", "yanushi", "gashadokuro" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
@@ -216,6 +231,7 @@ def req(m, url, body=None):
 
 
 A = 'https://apis.roblox.com/cloud/v2/'
+src = alias(slim(src)); print('台本', len(src.encode()), '（上限 1048576）')
 if os.environ.get('DUMP'): open(os.environ['DUMP'], 'w').write(src); sys.exit()
 t = req('POST', f'{A}universes/{U}/places/{P}/luau-execution-session-tasks', json.dumps({'script': src, 'timeout': '240s'}).encode()); path = t['path']
 while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'): time.sleep(3); t = req('GET', f'{A}{path}?view=BASIC')
