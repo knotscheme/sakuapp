@@ -23,6 +23,8 @@ end
 local function put(n: string, s: string) fs.writeFile("../wiki/" .. n .. ".txt", s .. "\n"); print(n, #s) end
 
 local o = { "*刀一覧", IMG, "#contents", "''白障、無縁、紅蓮の刀は、次の更新で手に入るようになります。''", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|64|44|44|44|44||c", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
+local OU = { mumei = "影とともに斬り重ね、最後に巨きな影が斬り下ろす。", shiranagashi = "形代が次々に斬り込み、巨きな形代が降りてくる。", uemura = "餓鬼が一斉に喰らいつき、巨きな餓鬼が跳びかかる。", honeshigure = "唐傘が舞い、骨の雨が降りそそぐ。", tsujikaze = "三匹の鎌鼬が駆け抜け、巨きな鎌鼬が斬り裂く。", yakusoku = "赤鬼が立ち上がり、金棒を振り下ろす。", nureba = "烏の群れが舞い、巨きな烏天狗が急降下する。", yamaoroshi = "嵐が渦を巻き、大天狗が空から降ってくる。", mizukagami = "水の影が斬り込み、巨きな蝦蟇がのしかかる。", yonaki = "蜘蛛の糸が張りめぐらされ、牛鬼が跳びかかる。", hataori = "赤い糸が張りつめ、女郎蜘蛛が覆いかぶさる。", yatsuka = "土蜘蛛が跳ね上がり、上からのしかかる。", hyoka = "氷の椿が咲き、骨女が薙ぎ払う。", wadachi = "火の車輪が巡り、朧車が轢いて駆け抜ける。", shirasawari = "四方の障子が閉まり、手の影が増えていく。", muen = "がしゃどくろが、上から手で叩き潰す。", yuibi = "灯籠が夜空へ昇り、一度に降りそそぐ。", kyubi = "大狐が跳びかかり、噛みつく。", guren = "燃える腕が地を割って伸び、叩き潰す。", hatsuhi = "陽が昇り、大獅子が現れて吠える。" } -- 奥義の動く絵：tools/ougi_dump.py → ougi_mov.py
+local og = { "*奥義一覧", "#contents", "刀ごとに、奥義が違います。敵を斬って気が満ちると放てます。", "''白障、無縁、紅蓮の刀は、次の更新で手に入るようになります。''", "相手は、鍛冶場の試し斬りの藁人形です。能力と作り方は[[刀一覧]]にあります。" }
 local one = { "**一本ずつ", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。" } -- 絵は tools/wiki_img2.py の sw_*.jpg
 for _, id in F.swordOrder do
 	local s = F.swords[id]
@@ -31,12 +33,14 @@ for _, id in F.swordOrder do
 		table.insert(o, `|{s.name}|{s.atk}|{s.post}|{s.gain}|{s.speed}|{s.trait}|`)
 		local b = {}
 		for _, k in B.blade[id] do table.insert(b, B.of[k].name .. "（" .. B.of[k].short .. "）") end
-		for _, l in { `***{s.name}`, `&attachref(sw_{id}.jpg);`, s.trait .. "。", `|~入手方法|{s.how or (c == "" and "最初から持っている") or c}|`, `|~鍛える素材|{F.items[s.main].name}＋玉鋼|`, `|~奥義|{C.ougi.of[id].name}|`, `|~無双|{C.musou.of[id].name}|`, `|~30秒間の効果|{table.concat(b, "&br;")}|` } do table.insert(one, l) end
+		for _, l in { `***{s.name}`, `&attachref(sw_{id}.jpg);`, s.trait .. "。", `|~入手方法|{s.how or (c == "" and "最初から持っている") or c}|`, `|~鍛える素材|{F.items[s.main].name}＋玉鋼|`, `|~奥義|[[{C.ougi.of[id].name}>奥義一覧]]|`, `|~無双|{C.musou.of[id].name}|`, `|~30秒間の効果|{table.concat(b, "&br;")}|` } do table.insert(one, l) end
+		for _, l in { `**{s.name}「{C.ougi.of[id].name}」`, id == "kyubi" and "&attachref(mv_kyubi.webp);" or `&attachref(mv_og_{id}.webp);`, assert(OU[id]) } do table.insert(og, l) end
 	end
 end
 local up, m, t = { "**鍛えるのに要る数", "|~段|~専用の素材|~玉鋼|h" }, 0, 0
 for lv = 0, F.top - 1 do local q = F.up("mumei", lv); m += q.kami; t += q.tama; table.insert(up, `|+{lv}→+{lv + 1}|{q.kami}|{q.tama}|`) end
 table.insert(up, `|合計|{m}|{t}|`)
+put("奥義一覧", table.concat(og, "\n"))
 put("刀一覧", table.concat(o, "\n") .. "\n" .. table.concat(up, "\n") .. "\n" .. table.concat(one, "\n"))
 
 local i = { "*素材一覧", "''第六章の妖怪が落とす素材は、次の更新で手に入るようになります。''", "数は、難しさ「並」で一体を倒した時の個数です。「鬼」は約1.5倍、「地獄」は2倍になります。", "|~素材|~落とす妖怪|~使い道（刀）|~使い道（お守り）|h" }

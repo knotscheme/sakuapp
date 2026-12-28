@@ -1,4 +1,4 @@
-"""奥義の動く絵 wiki/img/mv_ougi_*.webp：tools/ougi_dump.py が書き出した骨・光に、本物の模型を重ねて描く。
+"""奥義の動く絵 wiki/img/mv_og_*.webp：tools/ougi_dump.py が書き出した骨・光に、本物の模型を重ねて描く。
 S=作業の置き場 FONT=明朝 python tools/ougi_mov.py 刀 刀の名 奥義の名   （TRY=1：八コマだけを S/ogt_刀.jpg に並べる。PART=k/n：コマを分けて描く）"""
 import sys, os, json, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +44,9 @@ def scene(o, cp, cR, f): # 部品を世界に置く → [(V, N, U, F, 絵, 透�
             k = n
             while k not in L and k in up: k = up[k]
             r = rest[js.index(k)]*z if k in js else rest[0]*z; t, m = CF(L.get(k) or L[next(iter(L))]); Q.append(m); T.append(t-m@r)
-        T, Q = np.array(T), np.array(Q); al = q['see']*(1. if q['who'] == 'hero' and abs(z-M) < .1 else .93); e = lambda u: np.clip(u, 0, 1)**2*(3-2*np.clip(u, 0, 1)); al *= .12+.88*e((min([np.linalg.norm(np.array(L[k][:3])-cp) for k in ('Hips', 'Spine', 'Chest', 'ThighL', 'ThighR', 'ShinL', 'ShinR', 'Head') if k in L] or [1e9])/z-.45)/.40) if q['who'] != 'hero' else 1.; hl = q.get('hl') if q['who'] != 'hero' or abs(z-M) > .1 or al < 1 else None; sword = q['who'] == 'hero' and (q.get('blade') or 'mumei') != 'mumei' and abs(z-M) < .1
+        T, Q = np.array(T), np.array(Q); al = q['see']*(1. if q['who'] == 'hero' and abs(z-M) < .1 else .93); e = lambda u: np.clip(u, 0, 1)**2*(3-2*np.clip(u, 0, 1)); al *= .12+.88*e((min([np.linalg.norm(np.array(L[k][:3])-cp) for k in ('Hips', 'Spine', 'Chest', 'ThighL', 'ThighR', 'ShinL', 'ShinR', 'Head') if k in L] or [1e9])/z-.45)/.40) if q['who'] != 'hero' else 1.
+        if q['who'] == 'shishi' and z < 12: al *= .15+.85*e((np.linalg.norm(np.array(L['Hips'][:3])-cp)-z)/z) # 横に控える大獅子が、手前で画面をふさがないように
+        hl = q.get('hl') if q['who'] != 'hero' or abs(z-M) > .1 or al < 1 else None; sword = q['who'] == 'hero' and (q.get('blade') or 'mumei') != 'mumei' and abs(z-M) < .1
         for p in P:
             if sword and ('Weapon' in p['n'] or 'Saya' in p['n']): continue
             v = p['V']*z; X = np.zeros_like(v); N = np.zeros_like(v)
@@ -150,4 +152,4 @@ if __name__ == '__main__':
         o = Image.new('RGB', (W*4, H*3)); [o.paste(tag(i), (k % 4*W, k//4*H)) for k, i in enumerate(np.linspace(8, n-3, 12).astype(int))]; o.resize((W*2, H*3//2), 3).save(f'{S}/ogt_{b}.jpg', quality=90)
     elif os.environ.get('PART'):
         k, m = map(int, os.environ['PART'].split('/')); os.makedirs(f'{S}/og/{b}', exist_ok=True); [tag(i).save(f'{S}/og/{b}/{i:03d}.png') for i in range(k, n, m)]
-    else: small([Image.open(f'{S}/og/{b}/{i:03d}.png') for i in range(n)], f'{R}wiki/img/mv_ougi_{b}.webp')
+    else: small([Image.open(f'{S}/og/{b}/{i:03d}.png').convert('RGB').resize((480, 270), 3) for i in range(n)], f'{R}wiki/img/mv_og_{b}.webp')

@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.abspath(__file__))+'/../'; OUT = sys.argv[1]; os.mak
 CH = [os.path.basename(f)[:-4] for f in glob.glob(R+'wiki/第*章*.txt')]; KAN = '一二三四五六七八九十'
 num = lambda t: (lambda k: KAN.index(k)+1 if len(k) == 1 else 10+KAN.index(k[1])+1)(re.match('第(.+?)章', t)[1])
 CH.sort(key=num)
-ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新': 'next', '里の人々': 'people', '里でできること': 'village', 'お供一覧': 'pets', '着せ替え': 'outfits', '正月の討伐　大獅子': 'raid', '刀一覧': 'swords', 'お守り一覧': 'charms',
+ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新': 'next', '里の人々': 'people', '里でできること': 'village', 'お供一覧': 'pets', '着せ替え': 'outfits', '正月の討伐　大獅子': 'raid', '刀一覧': 'swords', '奥義一覧': 'ougi', 'お守り一覧': 'charms',
       '素材一覧': 'materials', '妖怪一覧': 'yokai', '登場人物': 'cast', '手紙一覧': 'letters', '世界と真相': 'truth', 'FrontPage': 'top', **{c: f'ch{num(c)}' for c in CH}}
 FIRST = {'刀一覧': 'katana.jpg', '妖怪一覧': 'yokai.jpg', '正月の討伐　大獅子': 'raid.jpg', **{c: f'ch{num(c)}.jpg' for c in CH}} # 原稿で「画像を入れる」ボタンになっている所の絵
 STATE = lambda n: '' if n <= 5 else '次の更新' if n == 6 else '制作中' if n == 7 else '構想'
@@ -60,10 +60,11 @@ def page(name):
     close(); b = ''.join(o)
     if name == '刀一覧': # 能力の表の名から、その刀の絵へ飛べるように
         for j, t in enumerate(sub, 1): b = b.replace(f'<tr><td>{t}</td>', f'<tr><td><a href="#swords-i{j}">{t}</a></td>', 1)
+        n = iter(range(1, 99)); b = re.sub('href="#ougi"', lambda m: f'href="#ougi-{next(n)}"', b) # 奥義の名から、その動く絵へ
     nav = '<nav class="toc" aria-label="このページの見出し">'+''.join(f'<a href="#{k}">{html.escape(re.sub("（.*", "", t))}</a>' for k, t in toc)+'</nav>' if len(toc) > 2 else ''
     b = b.replace('<!--toc-->', nav, 1).replace('<!--toc-->', ''); t = re.sub('【.+?】', '', title); st = re.search('【(.+?)】', title); m = re.match('(第.+?章)　(.+?)(（.+)?$', t)
     return f'<article id="{ID[name]}" data-t="{html.escape(name)}" hidden><h1>'+(f'<small>{m[1]}</small>{m[2]}<em>{(m[3] or "").strip("（）")}</em>' if m else html.escape(t))+(f'<mark>{st[1]}</mark>' if st else '')+f'</h1>{b}</article>'
-GROUP = [('まず読む', ['はじめに', '一日にやること', '次の更新']), ('章の攻略', CH), ('里と仲間', ['里の人々', '里でできること', 'お供一覧', '着せ替え']), ('催し', ['正月の討伐　大獅子']), ('一覧', ['刀一覧', 'お守り一覧', '素材一覧', '妖怪一覧']), ('物語（ネタバレ）', ['登場人物', '手紙一覧', '世界と真相'])]
+GROUP = [('まず読む', ['はじめに', '一日にやること', '次の更新']), ('章の攻略', CH), ('里と仲間', ['里の人々', '里でできること', 'お供一覧', '着せ替え']), ('催し', ['正月の討伐　大獅子']), ('一覧', ['刀一覧', '奥義一覧', 'お守り一覧', '素材一覧', '妖怪一覧']), ('物語（ネタバレ）', ['登場人物', '手紙一覧', '世界と真相'])]
 KEY = ['forest_key']+[f'key_ch{i}' for i in range(2, 8)]
 def raw(src, n, w): im = Image.open(R+src).convert('RGB'); im = im.resize((w, round(w*im.height/im.width)), 3) if im.width > w else im; im.save(f'{OUT}/img/{n}', quality=84, optimize=True, progressive=True)
 raw('art/raw/key_thumb.jpg', 'hero.jpg', 1920)
