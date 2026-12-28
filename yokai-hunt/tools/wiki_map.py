@@ -62,11 +62,11 @@ def make(n, game=False): # game=True: 題と凡例の無い、ゲームの中で
         b = g.textbbox((u, w), t, font=F(z), anchor=an); g.rounded_rectangle((b[0] - 7 * K, b[1] - 5 * K, b[2] + 7 * K, b[3] + 6 * K), 3 * K, fill=bg); g.text((u, w), t, font=F(z), fill=c, anchor=an)
     if m.get('boss'):
         x, y, R, t = m['boss']; u, w = px(x, y); g.ellipse((u - 40 * K, w - 40 * K, u + 40 * K, w + 40 * K), fill=RED); g.text((u, w), t, font=F(30), fill=(244, 232, 206), anchor='mm'); tag(u, w + 60 * K, 'ボス', 18, RED)
-    for i, x, y, t, lx, ly in m['pins']:
+    for i, x, y, t, lx, ly in [] if game else m['pins']:
         u, w = px(x, y); a_, b_ = px(lx, ly); wd = g.textlength(t, font=F(19)); a_ = min(max(a_, wd / 2 + 24 * K), W - wd / 2 - 24 * K); g.line((u, w, a_, b_), fill=(*INK, 200), width=int(1.6 * K)); tag(a_, b_, t)
-    for i, x, y, *_ in m['pins']:
+    for i, x, y, *_ in [] if game else m['pins']:
         u, w = px(x, y); g.ellipse((u - 14 * K, w - 14 * K, u + 14 * K, w + 14 * K), fill=RED, outline=(244, 232, 206), width=2 * K); g.text((u, w), str(i), font=F(18), fill=(250, 240, 218), anchor='mm')
-    u, w = px(*m['start']); tag(u, w + 14 * K, '入口', 19, RED)
+    u, w = px(*m['start']); game or tag(u, w + 14 * K, '入口', 19, RED)
     if game: return im, px, s
     g.text((36 * K, 34 * K), m['title'], font=F(40), fill=INK); g.text((38 * K, 90 * K), m['sub'], font=F(19), fill=SUB)
     y = H - 46 * K; torii_x = 60 * K; jizo(torii_x, y + 4 * K); g.text((torii_x + 14 * K, y), '地蔵（傷と水が戻る）', font=F(17), fill=INK, anchor='lm'); dot(330 * K, y); g.text((345 * K, y), '調べる物', font=F(17), fill=INK, anchor='lm')
