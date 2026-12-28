@@ -43,6 +43,7 @@ def man(n, at, face, pose=None, clip='idle', u=0., flip=True, s=1.):
         for b in range(len(J)): k = Wt[:, b] > 0; V[k] += Wt[k, b, None]*((P[k]-J[b]) @ R[8][b].T+T[8][b])
     U = U.copy(); U[:, 1] = U[:, 1]; return solid(V*H*s, F, U, tex, n, at, face)
 def hero(at, face, clip='down', sec=None, roll=0):
+    if os.environ.get('NOHERO'): return      # 舞台だけを撮る
     f = f'{W_}/tale_hero_{clip}_{sec}.npz'; os.path.exists(f) or hero_bake(f, clip, sec); z = np.load(f); a = solid(z['V'], z['F'], z['U'], z['tex'], 'hero', at, face); C, X, WF = z['C'], z['X'], z['WF']; me = bpy.data.meshes.new('w'); me.from_pydata(X.tolist(), [], WF.tolist()); c = me.color_attributes.new('c', 'FLOAT_COLOR', 'POINT')
     return blade(a, me, c, C, X, at)
 def hero_bake(f, clip, sec):      # 全部の動きを組むのに2分ほどかかるので、使う姿をまとめて作っておく

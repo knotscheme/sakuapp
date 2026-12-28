@@ -83,8 +83,24 @@ def gando(at, yaw, e=900, to=None):      # 龕灯。Te6 は、差し出す手ご
 SEAT = ((-.8, -120.08, 0, -1), (0, -120.08, 0, -1), (.8, -120.08, 0, -1), (-.8, -121.92, 0, 1), (.8, -121.92, 0, 1), (1.72, -121, -1, 0))
 def tsuchi():      # 道の外の地面
     bpy.ops.mesh.primitive_plane_add(size=160, location=(0, -205, -.02)); bpy.context.object.data.materials.append(mat('tsuchi6', (.085, .078, .066)))
-def f1():      # 灯りの消えた里。布の垂れた通りに立つ名無しと、手前の闇から差し出された龕灯
-    ura(); lay('Stage6', (0, -200, 34)); hero((-.55, -211.4, floor(-.55, -211.4, 1)), (.12, 1), 'idle', 1.); gando((.40, -216.62, 1.13), 180); tsuchi()
+def mae_nuno(y0, y1):      # 灯りのすぐ前に垂れた布を外す（続いた面のかたまりごと）
+    import bmesh
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and 'Tare' in o.name]:
+        M = o.matrix_world; b = bmesh.new(); b.from_mesh(o.data); seen, dead = set(), []
+        for v in b.verts:
+            if v in seen: continue
+            q, g = [v], []; seen.add(v)
+            while q:
+                a = q.pop(); g.append(a)
+                for e in a.link_edges:
+                    w = e.other_vert(a)
+                    if w not in seen: seen.add(w); q.append(w)
+            y = sum((M @ a.co).y for a in g)/len(g)
+            if y0 < y < y1: dead += g
+        if dead: print('外した布', o.name, len(dead), '/', len(b.verts)); bmesh.ops.delete(b, geom=dead, context='VERTS'); o.data = o.data.copy(); b.to_mesh(o.data)
+        b.free()
+def f1():      # 灯りの消えた里。布の垂れた通りに立つ名無し。手前の闇から差す灯りだけ（龕灯と手、灯りに白く飛ぶ手前の垂れ布は、入れない）
+    ura(); lay('Stage6', (0, -200, 34)); hero((-.55, -211.4, floor(-.55, -211.4, 1)), (.12, 1), 'idle', 1.); tsuchi(); mae_nuno(-216.5, -209.5)
     for k in ('LampGlow', 'MinkaGlow', 'MachiGlow', 'ForgeGlow', 'TeaGlow', 'Hansho6Glow'): 
         if k in KIT: KIT[k].materials.clear(); KIT[k].materials.append(mat('kie', (.10, .09, .08)))
     lamp((.55, -214.6, 1.45), WARM, 2600, .08, 'SPOT', (-.3, -204, 1.3), 62); lamp((.95, -217.3, 2.1), (1, .74, .5), 34, .3); lamp((.1, -216.0, 1.1), WARM, 8, .1); lamp((-6, -190, 13), COLD, 5200, 5, 'AREA', (0, -204, 1)); shoot((.24, -217.6, 1.70), (.16, -206, .75), 60, (.016, .021, .028), ex=.7)

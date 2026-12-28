@@ -55,12 +55,27 @@ def blade(turn, n, both=False):
 def arc(seed):                   # 奥義：円を描く一筆
     yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32); xx = xx+(noise(CH, CW, 60, 31)-.5)*22; yy = yy+(noise(CH, CW, 60, 32)-.5)*18+(noise(CH, CW, 9, 33)-.5)*5; dx, dy = (xx-262)/196, (yy-172)/138; r = np.hypot(dx, dy); th = (np.arctan2(dy, dx)/np.pi/2+.62) % 1; w = .17*np.maximum(np.sin(np.pi*np.clip(th*1.05, 0, 1)), 0)**.5*(1.1-.75*th)+.015
     hair = cv2.remap(noise(128, 1024, 10, seed, 2), (th*1023).astype(np.float32), (np.clip((r-1)/w*.5+.5, 0, 1)*127).astype(np.float32), cv2.INTER_LINEAR); return st(1, .82, np.abs(r-1)/w)*st(-.02, .03, th)*st(1, .95, th)*np.clip(1.15-st(.25, 1, th)*1.7*(1-hair), 0, 1)*.93
+def kimono(a):      # 女郎蜘蛛：胸から腹へ黒い着物を着せ、帯を締める。腹の下に垂れた線は消す（脚は残す）
+    Q = 2.148; Z = 4; pt = lambda L: (np.array(L, np.float32)/Q*Z).astype(np.int32)
+    def fill(*L): m = np.zeros((CH*Z, CW*Z), np.uint8); [cv2.fillPoly(m, [pt(q)], 255) for q in L]; return cv2.resize(m, (CW, CH), interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    def hair(w, *L): m = np.zeros((CH*Z, CW*Z), np.uint8); [cv2.polylines(m, [pt(q)], False, 255, int(w*Z), cv2.LINE_AA) for q in L]; return cv2.resize(m, (CW, CH), interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    n = noise(CH, CW, 9, 71, 3)
+    yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32); wx, wy = (noise(CH, CW, 46, 72, 2)-.5)*15, (noise(CH, CW, 40, 73, 2)-.5)*13; fude = lambda m: cv2.remap(m, xx+wx, yy+wy, cv2.INTER_LINEAR)*st(.10, .42, noise(CH, CW, 24, 74, 3))      # 線は、筆のゆれと、かすれ
+    a = np.maximum(a, blur(fill([(626, 290), (700, 300), (800, 380), (806, 470), (700, 500), (620, 490)], [(486, 474), (560, 482), (590, 520), (540, 540), (490, 520)]), 3)*(.66+.16*n))
+    robe = fill([(496, 200), (560, 204), (650, 204), (700, 214), (770, 236), (820, 262), (822, 292), (786, 330), (752, 352), (728, 330), (700, 300), (652, 290), (640, 350), (626, 430), (640, 472), (560, 486), (488, 470), (516, 420), (512, 340), (512, 268)])
+    a = np.maximum(a, robe*(.90+.08*n))
+    fold = hair(1.0, [(700, 232), (712, 262), (728, 300)], [(752, 246), (760, 282), (764, 330)], [(536, 330), (532, 370), (536, 404)], [(612, 320), (604, 360), (606, 400)], [(660, 222), (672, 252), (676, 276)])
+    eri = hair(2.1, [(520, 212), (548, 262), (584, 318)], [(632, 208), (604, 262), (560, 330)], [(508, 222), (538, 276), (572, 330)])
+    obi = hair(1.9, [(514, 408), (566, 418), (630, 408)], [(500, 456), (560, 470), (634, 458)]); knot = hair(1.0, [(512, 432), (566, 444), (630, 432)])
+    a = a*(1-fude(fold)*.50)*(1-fude(eri)*.86)*(1-fude(obi)*.84)*(1-fude(knot)*.5)
+    a = a*(1-blur(fill([(530, 556), (640, 604), (752, 590), (752, 733), (530, 733)], [(794, 560), (812, 560), (812, 700), (794, 700)]), 1.6))
+    return np.clip(a, 0, 1)
 out = []
 for i, k in enumerate(keys):
     if k == '#parry': h_ = ui('hero_mumei'); a = sumi(h_, (.0, .13, .60, .50), 90, 1.0); yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32); f_ = noise(CH, CW, 40, 95)-.5; a *= st(425, 335, xx+f_*70)*np.maximum(st(20, 100, yy-.30*np.maximum(xx-300, 0)+f_*80), st(265, 235, xx))       # 柄を握る手と、刃（顔の下から）
     elif k == '#clean': a = sumi(blade(0, 'sword_mumei', True), None, 91, .98, 14, 1.1)
     elif k == '#ougi': a = np.maximum(arc(92), sumi(blade(0, 'sword_mumei'), None, 93, .99, 33, 1.15))
-    else: a = sumi(ui('book_'+k), CROP.get(k), i*11+5)
+    else: a = sumi(ui('book_'+k), CROP.get(k), i*11+5); a = kimono(a) if k == 'jorogumo' else a
     out.append(a)
 for p in range(0, len(out), 6):
     A = np.zeros((1024, 1024), np.float32)

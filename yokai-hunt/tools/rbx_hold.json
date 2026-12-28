@@ -3,21 +3,7 @@
  "ng": [],
  "wait": [
   "ui/irai_sumi4.png",
-  "ui/tale_f1.png",
-  "guren_color.jpg",
-  "uragoromo_color.jpg",
-  "stage6.glb"
+  "ui/tale_f1.png"
  ],
- "last": [
-  "te6_color.jpg",
-  "te6_normal.png",
-  "te6_rough.png",
-  "oniude_extra_color.jpg",
-  "ui/book_gashadokuro.png",
-  "ui/book_nunobito.png",
-  "ui/book_teshoji.png",
-  "ui/tale_f2.png",
-  "ui/tale_f3.png",
-  "ui/irai_sumi2.png"
- ]
+ "last": []
 }
