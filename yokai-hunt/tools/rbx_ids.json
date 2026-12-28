@@ -3991,6 +3991,10 @@
 "h": "6d94890d6b7d4279",
 "id": 101179898937962
 },
+"ui/hero_yonaki_guren.png": {
+"h": "49ddadaf4dd7d841",
+"id": 113925216050673
+},
 "ui/hero_yonaki_kyubi.png": {
 "h": "cb2e8e81ae65bba2",
 "id": 71281582375658
@@ -3999,9 +4003,17 @@
 "h": "8c8407d73ef6f3fd",
 "id": 133021192410374
 },
+"ui/hero_yonaki_uragoromo.png": {
+"h": "5184b2b094e67b4c",
+"id": 75287481717109
+},
 "ui/hero_yuibi.png": {
 "h": "581ac8023bc31917",
 "id": 72450517648398
+},
+"ui/hero_yuibi_guren.png": {
+"h": "df84e4071ab26930",
+"id": 134395053745434
 },
 "ui/hero_yuibi_kyubi.png": {
 "h": "8ea9a788fe91ec89",
@@ -4010,6 +4022,10 @@
 "ui/hero_yuibi_shogatsu.png": {
 "h": "3853f9b27c6fadfe",
 "id": 129258164369288
+},
+"ui/hero_yuibi_uragoromo.png": {
+"h": "25580acca6e4646b",
+"id": 118842838870675
 },
 "ui/irai_in.png": {
 "h": "0363123e25eb9c8c",
