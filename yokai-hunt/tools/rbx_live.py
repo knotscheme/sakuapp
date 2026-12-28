@@ -20,8 +20,8 @@ SHORT = """Vector3.new Color3.fromRGB UDim2.fromScale Vector2.new UDim2.fromOffs
 def alias(t):      # 文字列の中は触らない
     q = re.compile(r'(\[(=*)\[.*?\]\2\]|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`)|(?<![\w.:])('+'|'.join(re.escape(k) for k in sorted(SHORT, key=len, reverse=True))+r')(?!\w)', re.S)
     return ''.join(f'local Q{i}={k} ' for i, k in enumerate(SHORT))+q.sub(lambda m: m[1] or f'Q{SHORT.index(m[3])}', t)
-mod = lambda k, p: slim(f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n")
-ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章
+ch = next((a[3:] for a in sys.argv if a.startswith('ch=')), '1')      # ch=2 で二章。ほかの章の仕掛けは送らない（大きさのため）
+mod = lambda k, p: '' if re.fullmatch(r'Quest\d+', k) and k[5:] != ch else slim(f"SRC['{k}']=function(script,game,workspace,require,Instance)\n{rd(p)}\nend\n")
 if 'weak' in sys.argv and ch == '20': weak += 'require(game.ReplicatedStorage.Shared.Config).mobs.shishi.hp = 60\n'
 if 'weak' in sys.argv: weak += 'for _, k in { "tengu", "ushioni", "jorogumo", "honeonna", "yanushi", "gashadokuro" } do require(game.ReplicatedStorage.Shared.Config).mobs[k].hp = 900 end\n'
 blade = next((a[6:] for a in sys.argv if a.startswith('blade=')), '')      # blade=刀 で持ち替えて試す

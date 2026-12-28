@@ -366,6 +366,32 @@ end, open = function(c: any)
 	c.at(26.8, function() c.say("nanashi24") end)
 	c.at(30.4, function() c.pose("tsuzuri", "idle"); c.text("綴は、帳面を閉じた。……その帳面の字が、半分、自分の字に見えた。", 5.4) end)
 end }
+-- 七章の終わり：朝の浜。覚えていた者たちは、まだ、目を合わせない。帳面の最後の一行が、切り取られている
+S[7] = { sec = 38, base = 0, cam = function(t: number)
+	local p, l
+	if t < 7.4 then p, l = view(0, { 0.4, -187.4, 2.3 }, { -1.0, -120, 6.0 }, { 0.6, -185.6, 2.05 }, t / 7.4); return p, l, 46 end
+	if t < 16.4 then p, l = view(0, { 2.95, -174.7, 1.6 }, { 3.1, -178, 1.42 }, { 3.1, -175.2, 1.56 }, (t - 7.4) / 9); return p, l, 38 end
+	if t < 24.6 then p, l = view(0, { 0.5, -177.5, 1.6 }, { 3.2, -177.6, 1.4 }, { 0.85, -177.5, 1.56 }, (t - 16.4) / 8.2); return p, l, 42 end
+	p, l = view(0, { 1.0, -174.6, 1.6 }, { 3.0, -178.4, 1.45 }, { -0.6, -170.4, 2.5 }, (t - 24.6) / 13.4)
+	return p, l, 46
+end, open = function(c: any)
+	local L = game:GetService("Lighting") -- 夜が明ける
+	local air = L:FindFirstChildOfClass("Atmosphere") :: any
+	L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient = 6.5, 2.1, Color3.fromRGB(100, 106, 114), Color3.fromRGB(158, 164, 172)
+	if air then air.Color, air.Decay, air.Density = Color3.fromRGB(200, 204, 206), Color3.fromRGB(160, 150, 146), 0.32 end
+	c.at(0.1, function()
+		c.cast("namie", 3.6, -178, 3.0, -150); c.cast("hero", 2.2, -176.6, 3.6, -178)
+		local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end
+	end)
+	for i = 0, 5 do c.at(0.3 + i * 6, function() Fx.sound("water", nil, 0.16, 0.6) end) end
+	c.at(1.0, function() c.text("夜が明けた。沖に、船の影は、無い。……波だけが、静かだ。", 5.0) end)
+	c.at(7.8, function() c.text("波江「……灯りが、返ってきました。あの夜から、初めて」", 4.0) end)
+	c.at(12.2, function() c.text("波江「くじは、村の全員で、引きました。……外れて、みな、ほっとしたのです」", 4.0) end)
+	c.at(16.8, function() c.text("名無し「灘吉。……名は、返した」", 3.2) end)
+	c.at(20.4, function() c.turn("namie", 0, -174, "idle"); c.text("波江「忘れた日は、ありません。……それでも、あの人は、帰りません」", 4.0) end)
+	c.at(25.0, function() Fx.sound("rustle", nil, 0.4, 0.8); c.text("村の帳面には、差し出された者の名が、消されずに、並んでいた。", 4.4) end)
+	c.at(30.0, function() Fx.sound("bell", nil, 0.4, 0.45); c.text("最後の一行だけが、切り取られている。……日付は、今年だった。", 5.6) end)
+end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
