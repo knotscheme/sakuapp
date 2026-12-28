@@ -1,6 +1,6 @@
 --!strict
 -- 日替わりの依頼板：里の者が貼った紙を三枚並べる。狩りの途中の知らせも、ここで出す
-local RS, Players = game:GetService("ReplicatedStorage"), game:GetService("Players")
+local RS, Players, Tween = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
 local List, Well, Forge, Yokai, Assets = require(Shared.Irai) :: any, require(Shared.Ido) :: any, require(Shared.Forge) :: any, require(Shared.Yokai) :: any, require(Shared.Assets)
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
@@ -34,13 +34,14 @@ for i, s in PAPER do
 	local c = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = at(x, s.y), Size = at(CW, CH), Rotation = s.rot, BackgroundTransparency = 1, ZIndex = 42 }, box)
 	make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(CW * s.p[3] / s.p[1], CH * s.p[4] / s.p[2]), BackgroundTransparency = 1, Image = src("irai_kami" .. i), ZIndex = 42 }, c)
 	local function text(o: any): any o.z = 45; o.color = o.color or DARK; return Ink.text(o, c) end
-	local q: any = { f = c }
+	local q: any = { f = c, rot = s.rot }
 	q.face = make("ImageLabel", { Position = at(6, 13), Size = at(170, 113), BackgroundTransparency = 1, ImageRectSize = Vector2.new(512, 340), ZIndex = 43 }, c) -- 手配書の、墨の絵
 	q.who = make("ImageLabel", { Position = at(172, 20), Size = at(36, 72), BackgroundTransparency = 1, Image = src("irai_in"), ImageRectSize = Vector2.new(128, 256), ZIndex = 44 }, c) -- 頼んだ人の印
 	q.title = text({ size = 20, font = "b", align = 0, pos = at(14, 133) })
 	q.text = text({ ruby = false, size = 12.5, align = 0, wide = CW - 16, lead = 1.4, pos = at(14, 160) })
 	q.n = text({ ruby = false, size = 30, font = "b", align = 0, pos = at(14, 191) })
-	q.seal = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(104, 74), Size = at(94, 94), Rotation = -11, BackgroundTransparency = 1, Image = src("irai_in"), ImageRectSize = Vector2.new(256, 256), ZIndex = 46 }, c)
+	q.seal = make("ImageLabel", { Name = "Seal", AnchorPoint = Vector2.new(0.5, 0.5), Position = at(104, 74), Size = at(94, 94), Rotation = -11, BackgroundTransparency = 1, Image = src("irai_in"), ImageRectSize = Vector2.new(256, 256), ZIndex = 46 }, c)
+	q.big, q.push = make("UIScale", { Scale = 1 }, q.seal), make("UIScale", { Scale = 1 }, c)
 	q.gift = make("Frame", { Position = at(12, 225), Size = at(190, 48), BackgroundTransparency = 1, ZIndex = 44 }, c)
 	-- 礼のボタンは、紙の下の板の上に、離して置く
 	q.b = Ink.button("礼を受け取る", x - 76, 336, 152, 38, box, function() claim(i) end, RED, 17)
@@ -62,6 +63,20 @@ local function put(f: any, t: { [string]: number })
 	end
 end
 local shown = ""
+-- 礼を受け取った瞬間：印が手前から落ちて、紙がへこみ、戻る
+local function press(c: any)
+	c.big.Scale, c.seal.ImageTransparency, c.face.ImageTransparency = 2.5, 1, 0
+	Tween:Create(c.big, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.93 }):Play()
+	Tween:Create(c.seal, TweenInfo.new(0.09), { ImageTransparency = 0 }):Play()
+	task.delay(0.13, function()
+		Fx.sound("stamp", nil, 0.9, 0.85)
+		c.push.Scale, c.f.Rotation = 0.95, c.rot + 1.6
+		Tween:Create(c.big, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		Tween:Create(c.push, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		Tween:Create(c.f, TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Rotation = c.rot }):Play()
+		Tween:Create(c.face, TweenInfo.new(0.3), { ImageTransparency = 0.62 }):Play()
+	end)
+end
 local function draw()
 	local r = List.read(me:GetAttribute("Irai"), now())
 	local s = Well.left(now())
@@ -75,12 +90,15 @@ local function draw()
 		local at_ = (table.find(INK, o.q.k) or 1) - 1
 		c.face.Image = src("irai_sumi" .. at_ // 6 + 1)
 		c.face.ImageRectOffset = Vector2.new(at_ % 2 * 512, at_ % 6 // 2 * 340)
-		c.face.ImageTransparency = o.done and 0.62 or 0
+		c.face.ImageTransparency = o.got and 0.62 or 0
 		local w = (table.find(WHO, o.q.who) or 1) - 1
 		c.who.ImageRectOffset = Vector2.new(256 + w % 6 * 128, w // 6 * 256)
 		c.title:set(List.title(o.q, Yokai.list)); c.text:set(o.q.text)
 		c.n:set(o.v .. "／" .. o.q.n)
-		c.seal.Visible = o.done
+		c.n:color(o.done and RED or DARK)
+		c.seal.Visible = o.got
+		if o.got and c.was == o.q.k and shade.Visible then press(c) end -- 開いて見ている間に受け取った時だけ
+		c.was = not o.got and o.q.k or nil
 		put(c.gift, List.gift(o.q))
 	end
 	local last = r and r.all and not r.bonus
@@ -97,7 +115,7 @@ function Irai.shown(): string return shown end
 me:GetAttributeChangedSignal("Irai"):Connect(function() if shade.Visible then draw() end end)
 -- 礼を受け取った知らせ
 function Irai.reply(i: number, got: { [string]: number })
-	Fx.sound("bell", nil, 0.45, 1.2); Hud.got(got)
+	task.delay(i == 4 and 0 or 0.4, function() Fx.sound("bell", nil, 0.45, 1.2); Hud.got(got) end) -- 印の音の、後に鳴る
 	if i == 4 then Hud.title("依頼板", "今日の頼みを、全部、片付けた", 3) end
 end
 -- 狩りの途中：右の端に、細く出してすぐ消す。続けて当てた数の、すぐ下

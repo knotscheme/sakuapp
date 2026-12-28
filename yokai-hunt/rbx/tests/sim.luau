@@ -458,10 +458,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			player:SetAttribute("Loaded", true); player:SetAttribute("Cleared", "yakusoku"); player:SetAttribute("Ido", n == 0 and "" or n == 1 and "koma,suzu,kagi" or "nigiri,koma,netsuke,suzu,temari,chochin,kagi,kubimaki"); player:SetAttribute("IdoDay", n == 0 and -1 or Id.day(env.workspace:GetServerTimeNow())); Wl.open(); tick(0.3)
 			if n == 1 then Wl.show("kagi") elseif n == 2 then Wl.show("netsuke") end; tick(0.3)
 		end
-		shots.irai = function() -- N=0: 朝 1: 途中と、受け取れる札 2: 全部済み ／ BLADE=日のずれ
+		shots.irai = function() -- N=0: 朝 1: 途中と、受け取れる札 2: 全部済み 3: 一枚受け取った後 4: 受け取った瞬間（AT=秒）／ BLADE=日のずれ
 			local L, Id = env.require(shared.Irai), env.require(shared.Ido); M_.GetServerTimeNow = function() return 1800000000 + T end; local n, d = tonumber(process.env.N) or 0, Id.day(env.workspace:GetServerTimeNow()); local off = tonumber(process.env.BLADE)
 			if off then local was = L.list; L.list = function(day, ch) return was(day + off, ch) end end
-			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or n == 1 and l[1].n .. ",0," .. l[3].n - 1 or n == 3 and l[1].n .. ",1,0" or "9,9,9") .. "|" .. (n == 2 and "123" or n == 3 and "1" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
+			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or (n == 1 or n == 4) and l[1].n .. ",0," .. l[3].n - 1 or n == 3 and l[1].n .. ",1,0" or "9,9,9") .. "|" .. (n == 2 and "123" or n == 3 and "1" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if n == 4 then player:SetAttribute("Irai", string.gsub(card, "|$", "|1") .. ""); tick(tonumber(process.env.AT) or 0.1) end; if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
 		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
@@ -629,7 +629,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			for j = 2, 3 do local w = rd().list[j].q; for _ = 1, w.n do Sv.kill(player, w.k) end; take(j) end
 			ok("三つとも納めた", rd().all); local t = mats().tama; take(4); take(4); ok("最後の礼は一度だけ", mats().tama == t + L.bonus.tama and rd().bonus)
 			ok("技の数は、図鑑に混ざらない", not string.find(player:GetAttribute("Kills"), "#", 1, true), player:GetAttribute("Kills"))
-			Bd.open(); tick(0.3); ok("板を開ける", Bd.on()); Bd.close(); r.CFrame = was; Sv.give(player, { byo = byo - (mats().byo or 0) }); tick(0.5); M_.GetServerTimeNow = keep
+			Bd.open(); tick(0.3); ok("板を開ける", Bd.on())
+			do -- 済の印は、受け取った瞬間に押される（模擬の Tween は一瞬で終わるので、落ちた時の大きさ 0.93 → 戻って 1 を見る）
+				local card, seal = player:GetAttribute("Irai"), nil; local head = string.match(card, "^%d+|%d+|"); for _, x in player:FindFirstChild("PlayerGui"):GetDescendants() do if x:IsA("ImageLabel") and x.Name == "Seal" and not seal then seal = x end end
+				player:SetAttribute("Irai", head .. "9,0,0|"); tick(0.3); ok("終えただけでは、印は無い", seal and not seal.Visible)
+				player:SetAttribute("Irai", head .. "9,0,0|1"); tick(0.05); local up = M_.FindFirstChildOfClass(seal, "UIScale").Scale; tick(0.8); ok("受け取った瞬間に、印が落ちてくる", seal.Visible and math.abs(up - 0.93) < 0.01 and math.abs(M_.FindFirstChildOfClass(seal, "UIScale").Scale - 1) < 0.01, up)
+				player:SetAttribute("Irai", card); tick(0.2)
+			end; Bd.close(); r.CFrame = was; Sv.give(player, { byo = byo - (mats().byo or 0) }); tick(0.5); M_.GetServerTimeNow = keep
 		end
 		do -- 井戸：一日に一度、思い出の品
 			local r, W9, Wl = root(), env.require(shared.Ido), env.require(clientDir.Ido); local was = r.CFrame; local got = {}
