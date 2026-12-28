@@ -1,0 +1,28 @@
+"""攻略wiki（wikiwiki.jp/magagari）を公式の API で更新する。
+  python3 tools/wiki_post.py            違いだけを見る（書き込まない）
+  python3 tools/wiki_post.py --write [ページ名 …]  違うページだけを書き込む
+鍵は環境変数 WIKIWIKI_API_KEY_ID と WIKIWIKI_SECRET（利用者が環境の設定で入れる。画面にもファイルにも出さない）。
+wikiに添付済みの画像（&attachref(...)）は、原稿の空のボタンで上書きせず、いまの物を残す。"""
+import sys, os, re, json, time, glob, difflib, urllib.request, urllib.parse
+API = os.environ.get('WIKI_API', 'https://api.wikiwiki.jp/magagari'); R = os.path.dirname(os.path.abspath(__file__)) + '/../wiki/'
+def call(m, p, d=None, t=None):
+    h = {'Content-Type': 'application/json'}
+    if t: h['Authorization'] = 'Bearer ' + t
+    with urllib.request.urlopen(urllib.request.Request(API + p, json.dumps(d).encode() if d is not None else None, h, method=m), timeout=40) as r: return json.load(r)
+def merge(new, old): # 画像のボタンを、いまページにある添付へ戻す
+    a = re.findall(r'&attachref\([^)]*\)(?:\{[^}]*\})?;', old)
+    return re.sub(r'&attachref\([^)]*\)(?:\{[^}]*\})?;', lambda m: a[0], new, count=1) if a else new
+def norm(s): return s.replace('\r\n', '\n').strip()
+def main():
+    i, s = os.environ.get('WIKIWIKI_API_KEY_ID'), os.environ.get('WIKIWIKI_SECRET')
+    if not i or not s: sys.exit('鍵がありません（WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET）')
+    t = call('POST', '/auth', {'api_key_id': i, 'secret': s})['token']
+    want = [a for a in sys.argv[1:] if a != '--write']; have = {p['name'] for p in call('GET', '/pages', t=t)['pages']}
+    for f in sorted(glob.glob(R + '*.txt')):
+        n = os.path.basename(f)[:-4]; q = '/page/' + urllib.parse.quote(n, safe='')
+        if want and n not in want: continue
+        old = call('GET', q, t=t)['source'] if n in have else ''
+        new = merge(open(f).read(), old); d = [x for x in difflib.unified_diff(norm(old).split('\n'), norm(new).split('\n'), lineterm='', n=0) if x[:1] in '+-' and x[:3] not in ('+++', '---')]
+        print(n, '同じ' if not d else f'違い {len(d)} 行' + ('' if n in have else '（新しいページ）')); [print('   ', x[:90]) for x in d[:6]]
+        if d and '--write' in sys.argv: call('PUT', q, {'source': new}, t); print('    書き込んだ'); time.sleep(1)
+if __name__ == '__main__': main()

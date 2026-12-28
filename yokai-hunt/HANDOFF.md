@@ -46,7 +46,8 @@
 
 ### 攻略wiki（wikiwiki.jp）
 - 原稿は `wiki/*.txt`（1〜5章と一覧。13ページ）。一覧4ページは `rbx/tests/wiki.luau` がゲームの数字から書き出す（`LAST` が載せる章の上限）。
-- wikiの開設と貼り付けは利用者が行う。サイト本体は、この環境からの接続を断る。開設済み（https://wikiwiki.jp/magagari/ ）。本文は貼り付け済み。画像入りへの貼り直し（9ページ）はこれから。画像は `tools/wiki_img.py` → `wiki/img/`（9枚）を、利用者がwikiへ添付する。この置き場のURLをwikiに書かない。
+- wikiの開設と貼り付けは利用者が行う。サイト本体は、この環境からの接続を断る。開設済み（https://wikiwiki.jp/magagari/ ）。本文は貼り付け済み。画像も入れ終えた（9ページ）。画像は `tools/wiki_img.py` → `wiki/img/`（9枚）を、利用者がwikiへ添付する。この置き場のURLをwikiに書かない。
+- 更新は `python3 tools/wiki_post.py`（違いを見る）→ `--write`。鍵は環境変数 `WIKIWIKI_API_KEY_ID` `WIKIWIKI_SECRET`（利用者が環境の設定で入れ、新しい会話から効く）。本物のAPIでは未確認。
 
 ## 3. これからの順番
 1. 刀 無縁・白障の仕上げ
