@@ -39,7 +39,7 @@ Stage.steps = { {}, {
 	start = { 0, -199 }, street = { 0, -178 }, lamp = { 0, -166 }, shami = { 0, -146 }, door = { 0, -133 }, hall = { 0, -84.6 }, oboro = { 0, -80 }, inn = { 0, -52 }, guest = { 0, -16.4 }, talk = { 0, -16.4 }, mirror = { 0, 17.4 }, snow = { 0, 34 }, name = { 0, 83.6 }, last = { 0, 85 }, down = { 0, 88 }, boss = { 0, 90 }, purge = { 0, 90 },
 	gates = {},
 }, {
-	start = { 0, -230.6 }, sato = { 0, -218 }, ura = { -1, -205 }, door = { 0, -190 }, zen = { 0, -131 }, rise = { 0, -113 }, nuke = { 0, -111 }, rooms = { 0, -70.4 }, rouka = { 0, -36 }, nushi = { 0, 19.6 }, kane = { 0, 21 }, hole = { 0, 21 }, name = { 0, 95 }, last = { 0, 95 }, down = { 0, 96 }, boss = { 0, 95 }, purge = { 0, 95 },
+	start = { 0, -230.6 }, sato = { 0, -218 }, ura = { -1, -205 }, door = { 0, -190 }, zen = { 0, -131 }, rise = { 0, -113 }, zenOut = { 0, -111 }, nuke = { 0, -111 }, rooms = { 0, -70.4 }, rouka = { 0, -36 }, nushi = { 0, 19.6 }, kane = { 0, 21 }, hole = { 0, 21 }, name = { 0, 95 }, last = { 0, 95 }, down = { 0, 96 }, boss = { 0, 95 }, purge = { 0, 95 },
 	gates = {},
 } } :: { any }
 -- 七章。Config.ch7 を立てるまでは、どこにも出さない

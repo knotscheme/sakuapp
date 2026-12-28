@@ -1,10 +1,13 @@
 {
  "_": "送らない物（名前で書く。番号で呼ばない）。ng＝紅蓮と裏衣の模型（絵は送って合格。模型は他の模型と一緒に、中身を確かめてから）。wait＝利用者の返事待ち。last＝送ってよいが、緑が終わった後に、一日に少しずつ一枚ずつ。どれも、1つでも断られたら全部止めて知らせる。送る時は、ここから名前を消す",
- "ng": [
-  "guren.glb",
-  "uragoromo.glb"
+ "ng": [],
+ "wait": [
+  "ui/irai_sumi4.png",
+  "ui/tale_f1.png",
+  "guren_color.jpg",
+  "uragoromo_color.jpg",
+  "stage6.glb"
  ],
- "wait": [],
  "last": [
   "te6_color.jpg",
   "te6_normal.png",
