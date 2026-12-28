@@ -82,7 +82,7 @@ def neko():
         for i in range(6): y = -60+i*34; p = s.shoot((q*30, y, 330), (q*.2, 0, -1)); tuft(p, (0, .9, -.3), r.uniform(24, 34), 8, 13, .09)
     for i in range(16): p = s.shoot((0, -150, 420-i*9), ((-.6, 0, .6, -.3, .3)[i % 5], -1, -.05)); tuft(p, (0, .2, -1), r.uniform(30, 44), 6, 11, .05)
     # 顔の細かい所
-    T([(8, -351, 503, 5), (0, -353, 501, 7.5)], 4); ey = eyes(s, E, T, (42, -250, 548, .42), 17, 0); lids(s, ey, 19.5, 11.5, 17.5, 12., .20, .5)
+    T([(8, -351, 503, 5), (0, -353, 501, 7.5)], 4); ey = eyes(s, E, T, (42, -250, 548, .42), 17, 0); lids(s, ey, 19.5, 11.5, 19., 13.4, .16, .3)
     mo = [(0, -352, 494), (0, -350, 480), (12, -350, 473), (26, -338, 474), (38, -318, 480)]; mo = [A([p[0], s.shoot((p[0], -290, p[2]), (0, -1, 0))[1], p[2]]) for p in mo]; T([(*q, 2.4) for q in mo], 2.5, 4, sub=True)
     ground(s); o.append(('Body', s, .90)); e = eyeball(ey, 19.5, 11.5); o.append(('Eyes', e, .03)); o.append(('Whisk', whisk(s, True), None))
     c, P = cord(s, A([0, -178, 472.]), (0, -.76, -.65), 3., 4.5, 30, ((-150, -380, 340), (150, -20, 580)), 1.7, 2.8); k = P[np.argmin(P[:, 1]+P[:, 2])]; k = A([0, k[1], k[2]]); c.ell(k+[0, -4, -4], (10, 9, 11), 3, mir=False); c.tube([(*(k+[4, -4, -4]), 4), (*(k+[7, -6, -24]), 3.4)], 2, 3, mir=False); c.tube([(*(k+[-5, -4, -4]), 4), (*(k+[-9, -4, -17]), 3)], 2, 3, mir=False)
@@ -331,15 +331,16 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         for i in range(12): q = A([20+(i % 4)*7, 826-(i//4)*7+(i % 4)*1.5]); col = mix(col, A([[44, 48, 56.]]), np.exp(-((ax-q[0])/1.6)**2-((z-q[1])/1.6)**2)*(y < -110)*B*.65)
     mm = curve(np.c_[mu, np.ones(len(mu))], 12)[:, :3]; dm = np.where(y < -300, cKDTree(mm[:, ::2]).query(np.c_[ax, z])[0], 99) if cat else cKDTree(mm).query(np.c_[ax, y, z])[0]; col = mix(col, A([[34, 36, 44.]]), ln(dm, 2.6 if cat else 4.8, 2.2 if cat else 2.4)*B*(np.where(ax > 20, .45, .7) if cat else .9))
     for p, gg in zip(ey, gz):      # 目のふち
-        q = pos-p; s_ = np.sign(p[0]); near = (np.linalg.norm(q, axis=1) < 46) & B; uu = (q @ np.cross(gg, [0, 0, 1.]))*-s_; vv = q[:, 2]-(.20 if cat else -.12)*uu; d = np.hypot(uu/(19 if cat else 15.5), vv/(13.5 if cat else 12)); col = mix(col, A([[20, 22, 26.]]), np.clip((1.14-d)/.2, 0, 1)*near); col = mix(col, A([[96, 104, 116.]]) if cat else A([[62, 70, 80.]]), np.exp(-((d-1.42)/.13)**2)*near*np.clip(-vv/8+.4, 0, 1)*.6)
+        q = pos-p; s_ = np.sign(p[0]); near = (np.linalg.norm(q, axis=1) < 46) & B; uu = (q @ np.cross(gg, [0, 0, 1.]))*-s_; vv = q[:, 2]-(.20 if cat else -.12)*uu; d = np.hypot(uu/(19 if cat else 15.5), vv/(14.8 if cat else 12)); col = mix(col, A([[20, 22, 26.]]), np.clip((1.14-d)/.2, 0, 1)*near); col = mix(col, A([[96, 104, 116.]]) if cat else A([[62, 70, 80.]]), np.exp(-((d-1.42)/.13)**2)*near*np.clip(-vv/8+.4, 0, 1)*.6)
     k_ = nmz == 'Eyes'; R0, D0 = (19.5, 11.5) if cat else (14.5, 8.6)
     for p, gg in zip(ey, gz):
         m = np.flatnonzero(k_ & (np.sign(x) == np.sign(p[0]))); q = pos[m]-(p-gg*D0); q /= np.linalg.norm(q, axis=1)[:, None]; g2 = gg*[.55, 1, 1]; g2 /= np.linalg.norm(g2); an = np.degrees(np.arccos(np.clip(q @ g2, -1, 1))); sd = np.cross(g2, [0, 0, 1.]); sd /= np.linalg.norm(sd); up = np.cross(sd, g2); u_, v_ = np.degrees(q @ sd), np.degrees(q @ up)
-        if cat:      # 琥珀の目と、縦の細い瞳
-            c_ = A([58, 158, 206])*(1-.35*sm(8, 40, an)+.10*np.sin(np.arctan2(v_, u_)*23)*sm(8, 20, an))[:, None]; c_ = mix(c_, A([[60, 176, 176.]]), np.exp(-((an-15)/8)**2)*.4); c_ = mix(c_, A([[10, 11, 13.]]), np.clip((1.05-np.hypot(u_/7.5, v_/24))*6, 0, 1)); c_ = mix(c_, A([[16, 22, 30.]]), np.clip((an-51)/6, 0, 1)); c_ *= (1-.45*np.clip((v_-10)/22, 0, 1))[:, None]
+        if cat:      # 琥珀の目と、暗い所の猫の、大きく丸い瞳（細い瞳は、にらんで見える）
+            c_ = A([74, 132, 180])*(1-.25*sm(30, 52, an)+.05*np.sin(np.arctan2(v_, u_)*23)*sm(8, 20, an))[:, None]; c_ = mix(c_, A([[84, 168, 200.]]), np.exp(-((an-37)/6)**2)*.4); c_ = mix(c_, A([[10, 11, 13.]]), np.clip((1.05-np.hypot(u_/27, v_/30))*8, 0, 1)); c_ = mix(c_, A([[16, 22, 30.]]), np.clip((an-51)/6, 0, 1)); c_ *= (1-.45*np.clip((v_-10)/22, 0, 1))[:, None]
         else: c_ = mix(np.zeros((len(m), 3))+[20, 32, 50], A([[9, 10, 13.]]), np.clip((22-an)/4, 0, 1)); c_ = mix(c_, A([[14, 18, 26.]]), np.clip((an-42)/8, 0, 1)); c_ += np.clip(-v_/40, 0, 1)[:, None]*A([10, 18, 28])*((an > 23) & (an < 44))[:, None]
-        sd_ = np.sign(p[0]); lid = v_-(-.22 if cat else .18)*u_*sd_*-1; k2 = np.clip((lid-(31 if cat else 19))/4, 0, 1); k3 = np.clip((-v_-(34 if cat else 24))/5, 0, 1); c_ = mix(c_, A([[34, 37, 42.]]), np.maximum(k2, k3))
-        hl = g2+A([-.18, 0, .32]); hl /= np.linalg.norm(hl); col[m] = mix(c_, A([[238, 242, 242.]]), np.clip((8.5-np.degrees(np.arccos(np.clip(q @ hl, -1, 1))))/3, 0, 1))
+        sd_ = np.sign(p[0]); lid = v_-(-.22 if cat else .18)*u_*sd_*-1; k2 = np.clip((lid-(33 if cat else 19))/4, 0, 1); k3 = np.clip((-v_-(34 if cat else 24))/5, 0, 1); c_ = mix(c_, A([[13, 14, 15.]]) if cat else A([[34, 37, 42.]]), np.maximum(k2, k3))
+        hl = g2+A([-.18, 0, .32]); hl /= np.linalg.norm(hl); col[m] = mix(c_, A([[238, 242, 242.]]), np.clip(((10.5 if cat else 8.5)-np.degrees(np.arccos(np.clip(q @ hl, -1, 1))))/3, 0, 1))
+        if cat: h2 = g2+A([.22, 0, -.24]); h2 /= np.linalg.norm(h2); col[m] = mix(col[m], A([[150, 178, 196.]]), np.clip((7-np.degrees(np.arccos(np.clip(q @ h2, -1, 1))))/5, 0, 1)*.5)      # 下の、やわらかい照り返し
     k_ = nmz == 'Whisk'; col[k_] = A([196, 200, 204]) if cat else A([120, 132, 144])
     if cat:
         k_ = nmz == 'Collar'; fr = _tri(vol, pos/1.8); col[k_] = (A([92, 79, 68])*(.55+.45*np.clip(nor[:, 2]*.5+.6, 0, 1)+.10*fr+.16*np.sin(np.arctan2(x, -(y+178))*52+z*.3))[:, None])[k_]
