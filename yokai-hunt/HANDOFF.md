@@ -204,5 +204,5 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 上げる物：字の焼き直し（up.sh）、ui/bg_irai.jpg・irai_kami1〜3・irai_sumi1〜5・irai_in。実機では未確認。
 
 ## まだ決まっていない事・次に頼む絵
-- 七章のプロンプトを先に出すのがおすすめ（一度に 6 枚まで）。龍神・月蝕の追加の図は、そのあと。
+- 七章の一組目 6 枚（忘れ浜・海坊主・磯撫で・船幽霊・化け蟹・波江）のプロンプトは渡した（art_prompts.md の終わり）。画像待ち。龍神・月蝕の追加の図は、そのあと。
 - 利用者の返事を待っている事は LEARNED.md の 8。
