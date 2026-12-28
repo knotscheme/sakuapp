@@ -2327,6 +2327,18 @@
 "h": "fe69d275fc3f722c",
 "id": 97994320158911
 },
+"snd/vo_tale_f2.ogg": {
+"h": "2383121d21521169",
+"id": 119782220087131
+},
+"snd/vo_tale_f3.ogg": {
+"h": "e461c79759611d68",
+"id": 118294783185439
+},
+"snd/vo_tale_f4.ogg": {
+"h": "94b4683607215fc4",
+"id": 81557638975494
+},
 "snd/vo_tale_op1.ogg": {
 "h": "afec751cefdfec3f",
 "id": 117110293708761
@@ -2370,6 +2382,22 @@
 "snd/vo_tomori8.ogg": {
 "h": "7f9d93c43f34f81f",
 "id": 112029558128205
+},
+"snd/vo_tsuzuri1.ogg": {
+"h": "fd2d52a125b8862f",
+"id": 75455817712347
+},
+"snd/vo_tsuzuri2.ogg": {
+"h": "4c5f415e90a26230",
+"id": 112022280687813
+},
+"snd/vo_tsuzuri3.ogg": {
+"h": "ad6523aac42bfe28",
+"id": 89137763519427
+},
+"snd/vo_yanushi1.ogg": {
+"h": "424e9e0fd7136faa",
+"id": 126931157634627
 },
 "snd/vo_yasuke1.ogg": {
 "h": "d06797b8c1eeb0d0",
