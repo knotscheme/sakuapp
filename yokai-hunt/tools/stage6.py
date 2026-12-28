@@ -24,7 +24,7 @@ def t_fusu(): im = sat(cv2.resize(tile(raw6('tex_fusuma')), (S, S)), .55)*A6(.60
 def t_tata():      # 擦れて、所々黒ずんだ畳。緑の縁
     im = cv2.resize(cv2.imread(f'{OUT}/tatamiw_color.jpg').astype(np.float32), (S, S))*A6(.62, .74, .80)*(1+.07*nz6(60)); im = sat(im, .62)*A6(.94, .88, .84); im = grime(im, .9); h_ = S//2; w = 17
     for y in (0, h_-w, h_, S-w): im[y:y+w] = A6(40, 50, 34)*(1+.14*nz6(2)[y:y+w])
-    wr = np.clip(nz6(14)-1.5, 0, 1)*.55; im = im*(1-wr)+A6(20, 26, 32)*wr; im[:, :3] *= .45; im[:, -3:] *= .45; return im, .96, 5
+    wr = np.clip(nz6(14)-1.5, 0, 1)*.55; im = im*(1-wr)+A6(34, 35, 35)*wr; im[:, :3] *= .45; im[:, -3:] *= .45; return im, .96, 5
 def t_yukan(): im = tile(raw6('tex_yuka'))*A6(.40, .42, .46); w = np.clip(nz6(60)*.6-.1, 0, 1); return im*(1-.45*w), .62, 5
 def t_nuno():      # 天井から垂れる、裂けた白布。4枚
     c = sat(cv2.resize(tile(raw6('tex_nuno')), (S, S)), .5)*A6(.70, .74, .78); al = np.zeros((S, S), np.float32); q_ = S//4; X = np.arange(S)

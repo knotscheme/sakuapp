@@ -1,5 +1,5 @@
 {
- "_": "送らない物。ng＝肌・体の形が写っている（直すまで送らない）。wait＝手・骨・死骸・血に見えるかもしれない（利用者が決めるまで送らない）。直したら、ここから消す。ng の5枚は 2026-12-28 に tools/muji.py で無地にした。利用者が一覧を見て「いい」と言ったら、ここから消して送る",
+ "_": "送らない物（名前で書く。番号で呼ばない）。ng＝肌の形があったので無地に作り直した。利用者が一覧を見て「いい」と言うまで送らない。wait＝直した物。もう一度見せて、返事をもらうまで送らない。last＝送ってよいが、緑が終わった後に、一日に少しずつ一枚ずつ。どれも、1つでも断られたら全部止めて知らせる。送る時は、ここから名前を消す",
  "ng": [
   "guren_extra_color.jpg",
   "uragoromo_extra_color.jpg",
@@ -8,27 +8,21 @@
   "hada6_rough.png"
  ],
  "wait": [
+  "ui/fx_te.png",
+  "ui/fx_kizu.png",
+  "tata6_color.jpg",
+  "ui/book_yanushi.png"
+ ],
+ "last": [
   "te6_color.jpg",
   "te6_normal.png",
   "te6_rough.png",
-  "tata6_color.jpg",
-  "teshoji_color.jpg",
-  "yanushi_color.jpg",
-  "nekomata_color.jpg",
-  "mamedanuki_color.jpg",
   "oniude_extra_color.jpg",
   "ui/book_gashadokuro.png",
   "ui/book_nunobito.png",
   "ui/book_teshoji.png",
-  "ui/book_yanushi.png",
   "ui/tale_f2.png",
   "ui/tale_f3.png",
-  "ui/load_ura.jpg",
-  "ui/irai_sumi2.png",
-  "ui/irai_sumi5.png",
-  "ui/items7.png",
-  "ui/fx_kizu.png",
-  "ui/fx_te.png"
- ],
- "first": []
+  "ui/irai_sumi2.png"
+ ]
 }

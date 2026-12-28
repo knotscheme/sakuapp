@@ -24,7 +24,7 @@ def req(m, url, body=None, ct=None):
 
 
 def held(k):      # 送らない物（tools/rbx_hold.json）と、作りかけの七章
-    import rbx_list; H = json.load(open(f'{ROOT}/tools/rbx_hold.json')); return k in H['ng'] or k in H['wait'] or bool(rbx_list.CH7.search(k))
+    import rbx_list; H = json.load(open(f'{ROOT}/tools/rbx_hold.json')); return any(k in H[q] for q in ('ng', 'wait', 'last')) or bool(rbx_list.CH7.search(k))
 
 
 def up(p):

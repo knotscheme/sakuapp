@@ -979,6 +979,10 @@
 "h": "6272d14ed78d28b7",
 "id": 111317636341923
 },
+"mamedanuki_color.jpg": {
+"h": "c75d7847e8760fb9",
+"id": 103419691736364
+},
 "mayu_color.jpg": {
 "h": "4705eb218193e449",
 "id": 80796118240727
@@ -1086,6 +1090,10 @@
 "musume_suso_rough.png": {
 "h": "dd0583039ceba460",
 "id": 80404866834149
+},
+"nekomata_color.jpg": {
+"h": "3aa0bfb6ae51825b",
+"id": 107861805053174
 },
 "ningyo.glb": {
 "h": "c1c69572a4300a00",
@@ -2851,6 +2859,10 @@
 "h": "e296675ba1db50c0",
 "id": 132378973770666
 },
+"teshoji_color.jpg": {
+"h": "42f791c2f3d01338",
+"id": 78954717886162
+},
 "tetsu6_color.jpg": {
 "h": "4f42cb50b30207ff",
 "id": 135302786100095
@@ -3455,6 +3467,10 @@
 "h": "3853f9b27c6fadfe",
 "id": 129258164369288
 },
+"ui/irai_sumi5.png": {
+"h": "5d6084e6f4c6ecb9",
+"id": 135425692472923
+},
 "ui/items.png": {
 "h": "b279f8d79a8ab14c",
 "id": 98108298471479
@@ -3478,6 +3494,10 @@
 "ui/items6.png": {
 "h": "2a9251f37e0a2791",
 "id": 117171495918525
+},
+"ui/items7.png": {
+"h": "feb44edc2b222b69",
+"id": 119621693669140
 },
 "ui/load_fog.png": {
 "h": "2d25948833d00a4c",
@@ -3530,6 +3550,10 @@
 "ui/load_torii.jpg": {
 "h": "72d8a9e6dddd3b91",
 "id": 133350136321450
+},
+"ui/load_ura.jpg": {
+"h": "53c1c6d82c309fd7",
+"id": 73571646999648
 },
 "ui/mem_banto.png": {
 "h": "3b3b6713edcc2b0a",
@@ -4018,6 +4042,10 @@
 "yanagi_rough.png": {
 "h": "82e39acc47535eac",
 "id": 75506027078161
+},
+"yanushi_color.jpg": {
+"h": "81a6950244fb30d0",
+"id": 71543089950490
 },
 "yuka6_color.jpg": {
 "h": "4c166030dc8fefe9",

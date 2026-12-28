@@ -38,7 +38,8 @@ def shoji():      # 破れ障子一枚。設計図の刀身と同じ、黒鉄の
 def te():      # 影の手：四つ。腕の付け根は闇に溶ける。指先が上。1 マス 512
     import body_base as B
     V, F, uv, UV, Wt, H5 = B.rig(); sk = B.Skin(V, Wt, H5, None); ids = [i for i, n in enumerate(B.NAMES) if n.endswith('L') and n[:-1].rstrip('123') in ('Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Pinky', 'Wrist')]; fo = [i for i, n in enumerate(B.NAMES) if n in ('ForearmL', 'FTwistL')]; keep = Wt[:, [i for i, n in enumerate(B.NAMES) if n.endswith('L') and any(k in n for k in ('Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Pinky', 'Wrist', 'Forearm', 'FTwist'))]].sum(1) > .5
-    pose = [dict(Thumb=(-34, 4, 4, 2, 0), Index=(9, 2, 6, 4), Middle=(2, -2, 5, 3), Ring=(-6, 3, 7, 5), Pinky=(-15, 6, 9, 6)), dict(Thumb=(-20, 6, 18, 16, 0), Index=(10, 14, 38, 26), Middle=(3, 4, 22, 20), Ring=(-7, 16, 40, 28), Pinky=(-17, 12, 24, 20)),
+    pose = [dict(Thumb=(-34, 4, 4, 2, 0), Index=(9, 2, 6, 4), Middle=(2, -2, 5, 3), Ring=(-6, 3, 7, 5), Pinky=(-15, 6, 9, 6)), dict(Thumb=(-32, 6, 12, 10, 0), Index=(13, 6, 14, 10), Middle=(4, 9, 20, 14), Ring=(-7, 8, 16, 12), Pinky=(-19, 6, 14, 10))      # 中指だけが立って見える形にしない
+       ,
         dict(Thumb=(-42, 0, 2, 0, 0), Index=(14, -4, 2, 2), Middle=(4, -6, 2, 2), Ring=(-9, -2, 2, 2), Pinky=(-22, 2, 4, 2)), dict(Thumb=(-28, 8, 24, 20, 0), Index=(11, 22, 50, 34), Middle=(2, 12, 44, 34), Ring=(-8, 20, 50, 34), Pinky=(-19, 8, 30, 24))]
     out = np.zeros((1024, 1024), np.float32); d = B.nz(H5.J['Middle'][0]-B.J['HandL']); up = B.nz(H5.up['Middle']-d*(H5.up['Middle']@d)); sd = np.cross(d, up)
     for k, g in enumerate(pose):
