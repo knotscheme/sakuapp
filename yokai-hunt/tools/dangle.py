@@ -29,8 +29,14 @@ SHOGATSU = {
 }
 # 開発者。袖だけが揺れる
 KAIHATSU = {n: SHOGATSU[n] for n in ('SodeL', 'SodeR', 'SodeWL', 'SodeWR')}
-HIT = ('Sode', 'Fusa', 'Cape', 'Nawa')      # 体を避ける骨
-CAPS = {'kyubi': CAP, 'kaihatsu': [('Hips', 'Chest', 98., 92.), ('ThighL', 'ShinL', 80., 74.), ('ThighR', 'ShinR', 80., 74.)], 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 78., 88., 'Cape'), ('ForearmL', 'HandL', 88., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
+# 裏衣。Suso: 腰から下の裂け布八枚（二節ずつ）、Mae: 前の長い垂れ、Sage: 組紐の先、Rei: 左腰の鈴（つけ根と先は uragoromo_rig が形から決める）
+URAGOROMO = {
+    **{f'Suso{c}{q}': ('Hips', None, None, 40., 9., 1.3, 50, None) for c in 'ABCD' for q in 'LR'}, **{f'Suso{c}{q}2': (f'Suso{c}{q}', None, None, 24., 8., 1.3, 32, None) for c in 'ABCD' for q in 'LR'},
+    'Mae': ('Hips', None, None, 26., 6.5, .9, 70, None), 'Mae2': ('Mae', None, None, 15., 5.5, .9, 40, None),
+    'Sage': ('Hips', (44, -90, 505), (63, -104, 345), 14., 5., 1., 62, (0, -1, 0)), 'Rei': ('Hips', (88, -66, 500), (93, -84, 440), 40., 5., 1., 40, (.6, -.8, 0)),
+}
+HIT = ('Sode', 'Fusa', 'Cape', 'Nawa', 'Suso', 'Mae', 'Mae2', 'Sage')      # 体を避ける骨
+CAPS = {'kyubi': CAP, 'uragoromo': [('Hips', 'Chest', 88., 80.), ('ThighL', 'ShinL', 84., 74.), ('ThighR', 'ShinR', 84., 74.), ('ShinL', 'FootL', 72., 46.), ('ShinR', 'FootR', 72., 46.)], 'kaihatsu': [('Hips', 'Chest', 98., 92.), ('ThighL', 'ShinL', 80., 74.), ('ThighR', 'ShinR', 80., 74.)], 'shogatsu': [('Hips', 'Chest', 96., 88.), ('ThighL', 'ShinL', 80., 66.), ('ThighR', 'ShinR', 80., 66.), ('UpperArmL', 'ForearmL', 78., 88., 'Cape'), ('ForearmL', 'HandL', 88., 66., 'Cape')]}      # 五つ目：その骨だけが避ける
 def gust(t): return 2.2*(.55+.45*np.sin(t*1.1))*(.8+.35*np.sin(t*2.7+1.3))      # 肩掛けだけに当てる弱い風（m/s2）
 
 
