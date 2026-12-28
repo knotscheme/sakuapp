@@ -81,8 +81,8 @@ def head(n, d, trim):
     C((0, yf+66, z0-68), (0, yf+76, z0+45), 36, 37, 9, .95)                                # 首
     ex, ez = c['eye']; nz, ny, nr = c['nose']; mz = c['mouth']; f = yf+4
     E((ex, f-3, ez), (15, 9, 8), 6, sub=True); E((ex-.5, f+8, ez-1), (12.5, 9.5, 7.5), 2)      # 目のくぼみと、まぶた越しの丸み
-    s.path([(ex-13, f+1, ez+13), (ex, f-1, ez+16), (ex+15, f+7, ez+12)], (3, 3.6, 2.5) if n not in ('ryonen', 'otaki', 'itono', 'okinu', 'namie') else (2, 2.4, 1.6), 7, mir=True); E((ex+7, f+17, nz+6), (17, 12, 15), 14)      # 眉、頬骨
-    s.path([(0, f+3, ez+7), (0, (f+ny)/2+1, (ez+nz)/2+2), (0, ny+nr, nz+2)], (4.5, 6, nr), 8); E((nr*.95, ny+nr*1.7, nz-1), (nr*.62, nr*.8, nr*.6), 4); E((nr*.5, ny+nr*1.15, nz-nr*.85), (2.4, 3.2, 1.6), 2, sub=True)
+    s.path([(ex-13, f+1, ez+13), (ex, f-1, ez+16), (ex+15, f+7, ez+12)], (3, 3.6, 2.5) if n not in ('ryonen', 'otaki', 'itono', 'okinu', 'namie') else (2, 2.4, 1.6), 7 if n != 'namie' else 10, mir=True); E((ex+7, f+17, nz+6), (17, 12, 15), 14)      # 眉、頬骨
+    s.path([(0, f+3, ez+7), (0, (f+ny)/2+1, (ez+nz)/2+2), (0, ny+nr, nz+2)], (4.5, 6, nr), 8); E((nr*.95, ny+nr*1.7, nz-1), (nr*.62, nr*.8, nr*.6), 4); (E((nr*.5, ny+nr*1.15, nz-nr*.85), (2.4, 3.2, 1.6), 2, sub=True) if n != 'namie' else None)
     s.path([(-17, f+7, mz-1), (-8, f, mz+2.5), (0, f-1.2, mz+2.), (8, f, mz+2.5), (17, f+7, mz-1)], (1.5, 3.2, 3.4, 3.2, 1.5), 4); s.path([(-13, f+4, mz-4.5), (0, f-.5, mz-6.5), (13, f+4, mz-4.5)], (1.8, 3.8, 1.8), 4); s.path([(-19, f+5, mz-1), (0, f-6, mz-1.2), (19, f+5, mz-1)], 1.1, 1.5) if 0 else None
     s.path([(-19, f+5.5, mz-1.4), (-8, f-2.6, mz-1.), (0, f-4.2, mz-1.2), (8, f-2.6, mz-1.), (19, f+5.5, mz-1.4)], 1.15, 1.) if 0 else None
     E((0, f+4, z0+12), (17, 10, 11), 9, mir=False)                                       # 顎
