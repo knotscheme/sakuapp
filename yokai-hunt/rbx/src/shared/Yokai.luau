@@ -4,6 +4,7 @@
 export type Shot = { [string]: any }
 local Y = {}
 Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
+if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -138,6 +139,29 @@ Y.list = {
 		shots = {
 			{ clip = "rise", sec = 3.4, from = { 0.9, 0.3, 2.6 }, to = { 0.6, 0.4, 2.3 }, sound = "slam", vol = 0.7, fov = 50 },
 			{ clip = "roar", sec = 4.2, stop = 1.8, from = { 0.45, 0.35, 3.2 }, to = { 0.35, 0.4, 2.9 }, voice = true, fov = 56, turn = 12, name = true },
+		} },
+	funayurei = { name = "船幽霊", yomi = "ふなゆうれい", line = "底の無い柄杓で、水を汲む者", text = "沖で待たされたまま、岸を忘れた。\n舟を沈めたいのではない。だれかに、乗って来てほしいだけだ。", hint = "柄杓を低く沈めたら、水が三筋に飛んでくる。筋の間を抜けて、懐へ。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.8, 0.85, 1.7 }, to = { 0.55, 0.9, 1.4 }, sound = "splash", vol = 0.4, fov = 42 },
+			{ clip = "run", sec = 1.6, from = { -1.8, 0.5, 2.2 }, to = { -1.3, 0.6, 2.0 }, go = 0.6, sound = "rustle", fov = 48 },
+			{ clip = "scoop", sec = 3.6, stop = 1.16, go = 0.6, was = 0.6, from = { 0.4, 0.7, 3.0 }, to = { 0.3, 0.75, 2.7 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	bakegani = { name = "化け蟹", yomi = "ばけがに", line = "誰かの顔を、背負っていた甲羅", text = "浜に流れ着いた物を、何でも食らって大きくなった。\n殻のひびは、だれかが金で継いだ跡だ。", hint = "殻に籠もったら、溜め斬りで割る。大きいハサミは片方だけ。反対の側へ回る。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.9, 0.4, 1.9 }, to = { 0.6, 0.5, 1.6 }, sound = "creak", vol = 0.6, fov = 42 },
+			{ clip = "walk", sec = 1.6, from = { -1.8, 0.35, 2.3 }, to = { -1.4, 0.4, 2.1 }, go = 0.6, sound = "step_wood", fov = 48 },
+			{ clip = "slam", sec = 3.6, stop = 0.88, go = 0.6, was = 0.6, from = { 0.45, 0.45, 3.1 }, to = { 0.35, 0.5, 2.8 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	isonade = { name = "磯撫で", yomi = "いそなで", line = "尾の針で、浜を撫でていくもの", text = "舟べりを撫でるように、人をさらう。\n尾の針は、名を書き残した家の数だけ、増えたという。", hint = "尾を引いたら、まわり全部を薙ぐ。離れるか、見切る。噛みついた後の横腹が、いちばん柔らかい。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 0.9, 0.2, 2.0 }, to = { 0.7, 0.25, 1.7 }, sound = "splash", vol = 0.5, fov = 44 },
+			{ clip = "swipe", sec = 2.0, from = { -1.8, 0.45, 2.6 }, to = { -1.5, 0.5, 2.4 }, sound = "swing_heavy", fov = 50 },
+			{ clip = "roar", sec = 4.0, stop = 1.2, from = { 0.5, 0.3, 3.2 }, to = { 0.4, 0.35, 2.9 }, voice = true, fov = 54, turn = 14, name = true },
+		} },
+	umibozu = { name = "海坊主", yomi = "うみぼうず", line = "帰る灯を、抱いたまま", text = "帰らなかった舟の、みんなの影。口が無いから、呼べない。\n胸の灯籠の火だけは、一度も、消していない。", hint = "灯台の光が当たる間だけ、刃が通る。足元に渦が見えたら離れ、津波は横へ走って抜ける。",
+		shots = {
+			{ clip = "rise", sec = 3.9, from = { 0.9, 0.2, 2.7 }, to = { 0.6, 0.3, 2.4 }, sound = "splash", vol = 1, fov = 50 },
+			{ clip = "roar", sec = 4.2, stop = 1.7, from = { 0.45, 0.25, 3.3 }, to = { 0.35, 0.3, 3.0 }, voice = true, fov = 56, turn = 12, name = true },
 		} },
 	chochin = { name = "提灯お化け", yomi = "ちょうちんおばけ", line = "軒に戻れなくなった、灯り", text = "花街の、軒から落ちた提灯。\n灯の無い夜がこわくて、人の灯を、喰いに来る。", hint = "口の奥が明るくなったら、火を吐く。横へ回って斬る。",
 		shots = {

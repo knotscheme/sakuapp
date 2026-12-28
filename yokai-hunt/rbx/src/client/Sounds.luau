@@ -85,6 +85,12 @@ return {
 	roar_honeonna = { { { "roar_honeonna" }, 1.3, 0.98, 1.02 }, { cloth, 0.4, 0.5, 0.6 } },
 	sham1 = { { { "sham1" }, 1, 1, 1 } }, sham2 = { { { "sham2" }, 1, 1, 1 } }, sham3 = { { { "sham3" }, 1, 1, 1 } }, -- 三味線のひと撥
 	roar_yanushi = { { { "roar_yanushi" }, 1.3, 0.97, 1.03 } }, roar_gashadokuro = { { { "roar_gashadokuro" }, 1.35, 0.98, 1.02 } },
+	roar_isonade = { { { "roar_isonade" }, 1.3, 0.97, 1.03 } }, roar_umibozu = { { { "roar_umibozu" }, 1.35, 0.98, 1.02 } },
+	v_funayurei = { { cloth, 0.6, 0.5, 0.6 }, { { "splash" }, 0.35, 0.7, 0.85 } },
+	v_bakegani = { { { "creak" }, 0.7, 1.2, 1.5 }, { { 9113971531, 9125470306 }, 0.4, 0.8, 0.95 } },
+	v_isonade = { { { "roar_isonade" }, 0.6, 1.25, 1.4 }, { { "splash" }, 0.4, 0.7, 0.8 } },
+	v_umibozu = { { { "roar_umibozu" }, 0.55, 1.15, 1.3 }, { { "splash" }, 0.6, 0.5, 0.6 } },
+	surge = { { { "surge" }, 1.1, 0.95, 1.05 } }, -- 津波と潮渦
 	bones = { { { "bones" }, 0.9, 0.9, 1.1 } }, -- 骨が触れ合う
 	v_nunobito = { { cloth, 0.9, 0.5, 0.62 }, { { 9125475148, 9125475139 }, 0.35, 0.5, 0.6 } },
 	v_teshoji = { { { "creak" }, 0.7, 0.9, 1.15 }, { { 9113836687, 9113836859, 9113837029 }, 0.55, 0.6, 0.75 } },

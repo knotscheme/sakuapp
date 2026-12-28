@@ -7,7 +7,7 @@ local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Par
 local Lion = require(script.Parent:WaitForChild("Lion")) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
-local TOP = { karakasa = "Eye", mokugyo = "Crown" }
+local TOP = { karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
 local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
@@ -16,14 +16,20 @@ local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage
 local function show(m: any, h: any)
 	local dx, dz = Rules.dir(m.face)
 	local at = m.cf.Position
-	if h.slam then
+	if h.kind == "lines" and m.def.attacks[m.plan.attack].water then -- 海の水が、壁になって走る／柄杓の水が、筋になって飛ぶ
+		for i = 1, h.n do
+			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+			Fx.surge(ground(at.X, at.Z), Vector3.new(lx, 0, lz), h.len * M, h.speed * M * m.plan.s, h.width * M)
+		end
+		Fx.sound(h.n == 1 and "surge" or "splash", m.spot, h.n == 1 and 1.2 or 0.8)
+	elseif h.slam then
 		local cx, cz = Rules.center(h, m.plan, m.cf.X, m.cf.Z, m.face, M)
 		local p = ground(cx, cz)
 		Fx.dust(p, h.slam); Fx.rocks(p, math.floor(4 * h.slam), 0.55 * h.slam)
 		Fx.sound(m.def.big and "slam" or "stomp", p, math.min(1.1, 0.5 + 0.25 * h.slam), math.max(0.8, 1.12 - 0.12 * h.slam))
 		Fx.hit(0.45 * h.slam)
 		if h.kind == "ring" then Fx.ring(p, h.r * M, (h.to - h.from) / m.plan.s) end
-		if Stage.n == 3 and m.kind ~= "ushioni" then Fx.splash(p, h.slam) end
+		if Stage.n == 3 and m.kind ~= "ushioni" or m.plan.attack and m.def.attacks[m.plan.attack].water then Fx.splash(p, h.slam) end
 		if m.kind == "tsuchigumo" and m.plan.clip == "erupt" then Fx.rocks(p, 9, 1.2); Fx.hit(1) end
 	elseif h.kind == "lines" and h.pull then -- 指先から放つ、三筋の絹糸。張って、手元へ引き戻す
 		local hand = m.p:at("HandR").Position
@@ -70,7 +76,7 @@ local function show(m: any, h: any)
 		Fx.wave(ground(at.X, at.Z), h.r * M, (h.to - h.from) / m.plan.s)
 	elseif h.kind == "spot" and m.plan.tx then
 		local p = ground(m.plan.tx, m.plan.tz)
-		if m.kind == "tsuchigumo" then Fx.web(p, h.r * M, SILK, h.to - h.from + 0.9); Fx.sound("rustle", p, 1, 0.8) elseif h.poison then Fx.venom(p, h.r * M, 1.6) else Fx.mudhand(p, h.r * M) end
+		if m.kind == "tsuchigumo" then Fx.web(p, h.r * M, SILK, h.to - h.from + 0.9); Fx.sound("rustle", p, 1, 0.8) elseif h.poison then Fx.venom(p, h.r * M, 1.6) elseif m.def.attacks[m.plan.attack].whirl then Fx.splash(p, 1.6) else Fx.mudhand(p, h.r * M) end
 	end
 	local _ = dx + dz
 end
@@ -271,6 +277,11 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			if not m.sprayed then m.sprayed = true; Fx.sound("spit", m.spot, 1) end
 			m.puff = (m.puff or 0) - dt
 			if m.puff <= 0 then m.puff = 0.07; Fx.spray(j, dir, (m.plan.wall and 1.3 or 1) * (m.def.size and 1.4 or 1)) end
+		end
+		if a and a.whirl and e > a.whirl and not m.sprayed and m.plan.tx and m.alive then -- 足元に、潮渦の口が開く。噛む前に見える
+			m.sprayed = true
+			local h = a.hits[1]
+			Fx.whirl(ground(m.plan.tx, m.plan.tz), h.r * M, (h.from - a.whirl) / m.plan.s, (h.to - h.from) / m.plan.s); Fx.sound("surge", ground(m.plan.tx, m.plan.tz), 0.9, 1.15)
 		end
 		if a and a.fire and e > a.fire and e < a.fire + 0.72 and m.alive then -- 破れた口から噴く、朱の炎
 			local dx, dz = Rules.dir(m.face)

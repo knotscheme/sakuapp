@@ -137,7 +137,7 @@ save('wind_low', looped((lp(_g, 210)*1.6+bp(_g, 260, 520)*.7*_e+bp(noise(_s), 64
 for k in range(1, 4):
     r_ = np.random.default_rng(40+k); f0 = (3350, 3520, 3210)[k-1]; g = lambda v: v*sum(a*np.sin(2*np.pi*f0*q*t_(.55)+i)*np.exp(-t_(.55)*d) for i, (q, a, d) in enumerate(((1, 1, 11), (1.506, .55, 15), (2.03, .38, 20), (2.71, .22, 28), (.52, .12, 14))))
     save(f'suzu{k}', room(mix(.75, (0, g(.8)), (.055+.02*r_.random(), g(.45)), (.13+.03*r_.random(), g(.25)), *([(.22, g(.12))] if k == 2 else [])), .6, .12, 6000), .7)
-if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna', 'pc', 'ch6'}: sys.exit()
+if len(sys.argv) > 1 and not set(sys.argv[1:]) & {'battle', 'ch7', 'ito', 'roar_shishi', 'hagami', 'tame', 'kousen', 'sho', 'yuki', 'sham1', 'sham2', 'sham3', 'roar_oboro', 'roar_honeonna', 'pc', 'ch6'}: sys.exit()
 # 竹林（輪）：葉ずれと、遠い竹のきしみ
 n = 16.4; a = lp(noise(n), .35); a = .55+.45*a/np.abs(a).max(); x = bp(noise(n), 900, 5200)*a**2*.55+lp(noise(n), 240)*a*.9
 for _ in range(7): i = R.uniform(.5, n-2); L_ = R.uniform(.5, 1.1); q = t_(L_); x += mix(n, (i, .22*np.sin(2*np.pi*np.cumsum(R.uniform(240, 420)*(1+.10*np.sin(q*R.uniform(20, 34))))/SR)*np.clip(np.sin(q*R.uniform(60, 90)), 0, 1)*np.sin(np.pi*q/L_)**2))
@@ -234,3 +234,16 @@ if not sys.argv[1:] or 'ch6' in sys.argv[1:]:
         d = rg.uniform(0, .5); a = rg.choice([1, 1.335, 1.5, .75]); fi = pt(t, (0, 96*a), (.7+d, 128*a), (1.3+d*.4, 165*a), (2.6, 156*a), (4.4, 74*a))*(1+.012*np.sin(2*np.pi*rg.uniform(3, 6)*t+i)); w, _ = voice(fi, ((rg.uniform(420, 620), 1.4), (rg.uniform(900, 1300), 1.1), (2600, .5)), .55, .5, .03, 80+i); x += nm(w)*rg.uniform(.5, 1)*np.clip((t-d)/.5, 0, 1)
     v, q = voice(pt(t, (0, 30), (1.2, 52), (2.6, 48), (4.4, 27)), ((130, 1.8), (330, 1.8), (760, 1.3)), .6, 1., .07, 95)
     save('roar_gashadokuro', room(mix(5.2, (0, .62*nm(x*e)+.85*np.tanh(2.3*nm(v*e))+.55*nm(lp(q, 80)*e)+.25*nm(bp(noise(s), 200, 1500)*e**1.5)), (0, .75*rattle(4.0, 80, 180, 900)), (1.15, 1.2*taiko(1.3, 38))), 3.8, .55, 2300), .93)
+# 七章：海坊主（口の無い、霧笛のような低い唸りと、寄せる潮）、磯撫で（濡れた喉の唸りと、釣り針の触れ合い）、津波
+if not sys.argv[1:] or 'ch7' in sys.argv[1:]:
+    sys.argv += ['surge', 'roar_isonade', 'roar_umibozu'] if sys.argv[1:] else []
+    rg = np.random.default_rng(700)
+    def sea(s, q, lo=120, hi=1600): t = t_(s); e = pt(t, *q); return nm(bp(noise(s), lo, hi)*e+.8*lp(noise(s), 240)*e**1.3+.25*bp(noise(s), 2200, 6000)*e**2.4)
+    save('surge', room(mix(3.0, (0, sea(2.8, ((0, 0), (.5, .35), (.95, 1), (1.4, .75), (2.8, 0)))), (.9, .9*thump(90, 34, .9, 6)), (1.0, .5*drops(1.6, 60, 420, 1500)*np.exp(-t_(1.6)*2))), 1.8, .3, 3200), .9)
+    s = 2.8; t = t_(s); f = pt(t, (0, 46), (.5, 70), (.9, 96), (1.7, 82), (2.8, 40)); e = pt(t, (0, 0), (.35, .4), (.8, 1), (1.8, .85), (2.8, 0)); v, q = voice(f, ((240, 1.8), (560, 1.8), (1250, 1.2), (2300, .5)), .7, .9, .09, 72)
+    gu = np.clip(np.sin(2*np.pi*np.cumsum(pt(t, (0, 9), (.9, 24), (2.8, 8)))/SR), 0, 1)**3; hook = mix(2.6, *[(float(rg.uniform(.2, 2.0)), .22*ring((float(rg.uniform(1500, 2600)), float(rg.uniform(3000, 4700))), .5, 9.)) for _ in range(12)])
+    save('roar_isonade', room(mix(3.6, (0, np.tanh(2.4*nm(v*e*(.55+.45*gu)))+.55*nm(lp(q, 120)*e)+.35*nm(bp(noise(s), 500, 3400)*e*gu)), (.2, hook), (.8, 1.0*taiko(1.1, 46))), 2.0, .36, 2400), .92)
+    s = 5.0; t = t_(s); e = pt(t, (0, 0), (.8, .5), (1.6, 1), (3.2, .9), (5.0, 0)); x = np.zeros(len(t))
+    for k, (a, w) in enumerate(((1, 1.), (1.5, .55), (2.01, .5), (3.02, .28), (4.0, .12))): x += w*np.sin(2*np.pi*np.cumsum(pt(t, (0, 38*a), (1.4, 52*a), (3.2, 50*a), (5, 34*a))*(1+.004*np.sin(2*np.pi*(.7+.3*k)*t)))/SR+k)
+    v, q = voice(pt(t, (0, 30), (1.5, 45), (5, 26)), ((150, 1.6), (330, 1.1)), .4, 1., .05, 97)
+    save('roar_umibozu', room(mix(6.0, (0, .9*np.tanh(1.8*nm(x*e))+.5*nm(v*e)+.6*nm(lp(q, 80)*e)), (.3, .55*sea(5., ((0, 0), (1.2, .7), (2.6, 1), (5., 0)), 90, 900)), (1.35, 1.2*taiko(1.3, 34))), 4.2, .6, 1500), .93)

@@ -28,6 +28,7 @@ F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 
 	momen = { kire = 1, ito = 1 }, ningyo = { te = 1, men = 1, kuri = 1, tama = 1 }, tsuchigumo = { goke = 2, kiba = 1, tsuchi = 2, tama = 3 }, jorogumo = { kinuito = 3, ashi = 1, tama = 8 },
 	chochin = { aka = 1, takeb = 1, hizara = 1 }, shamisen = { gen = 2, bachi = 1, tama = 1 }, oboro = { nagae = 2, ya = 2, sudare = 1, tama = 3 }, honeonna = { kanzashi = 1, hanagara = 3, tama = 9 },
 	nunobito = { kubinuno = 1, kurotsume = 1 }, teshoji = { tegata = 1, san = 2, tama = 1 }, yanushi = { hashira = 2, yarecho = 1, nawa = 2, tama = 3 }, gashadokuro = { kukuri = 3, okuba = 1, aotama = 1, tama = 10 },
+	funayurei = { tama = 1 }, bakegani = { tama = 1 }, isonade = { tama = 3 }, umibozu = { tama = 11 }, -- 七章の素材は、絵が届いたら足す
 	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
 F.swords = {

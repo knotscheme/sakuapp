@@ -283,6 +283,30 @@ for k, v in {
 			{ clip = "fire", speed = 1, lock = 1.10, stop = 3.2, range = { 2.2, 14 }, w = 3, souls = 1.4, hits = { { kind = "lines", from = 1.40, to = 1.90, n = 3, spread = 24, len = 10, speed = 20, width = 0.8, dmg = 11 }, { kind = "lines", from = 1.96, to = 2.46, n = 4, spread = 22, len = 10, speed = 20, width = 0.8, dmg = 11 } } },
 			{ clip = "slam", speed = 1.25, lock = 0.95, stop = 2.6, range = { 0, 99 }, v = 6.0, delay = 0.45, dur = 0.75, w = 0, hits = { { kind = "arc", from = 1.20, to = 1.36, r = 3.6, ang = 60, dmg = 20, slam = 1.8, parry = true } } }, -- 闇の中で、動いた者へ
 		} },
+	-- 忘れ浜。水を撒く者・歩く甲羅・針の尾で薙ぐ鮫・灯籠を抱いた、見上げる黒い影
+	funayurei = { name = "船幽霊", hp = 270, body = 0.38, move = "run", v = 2.0, near = 2.2, gain = 11, flinch = 90, low = "HemF",
+		attacks = {
+			{ clip = "swing", speed = 1, lock = 0.62, stop = 1.5, range = { 0, 2.8 }, w = 3, hits = { { kind = "arc", from = 0.88, to = 1.04, r = 2.5, ang = 55, dmg = 11, parry = true } } },
+			{ clip = "scoop", speed = 1, lock = 0.80, stop = 1.9, range = { 1.8, 6.0 }, w = 2, water = true, hits = { { kind = "lines", from = 1.06, to = 1.52, n = 3, spread = 24, len = 5.6, speed = 13, width = 0.6, dmg = 9 } } },
+		} },
+	bakegani = { name = "化け蟹", hp = 460, body = 0.95, move = "walk", v = 1.6, near = 2.5, gain = 14, flinch = 190, guard = 0.25, low = "Hips",
+		attacks = {
+			{ clip = "snip", speed = 1, lock = 0.74, stop = 1.8, range = { 0, 3.4 }, w = 3, hits = { { kind = "arc", from = 0.98, to = 1.14, r = 3.0, ang = 55, dmg = 12, parry = true } } },
+			{ clip = "slam", speed = 1, lock = 0.80, stop = 2.0, range = { 0, 3.2 }, w = 2, hits = { { kind = "arc", from = 1.08, to = 1.20, r = 2.9, ang = 60, dmg = 15, slam = 1.0 } } },
+		} },
+	isonade = { name = "磯撫で", hp = 3700, body = 1.35, move = "walk", v = 1.9, near = 3.4, gain = 52, flinch = 760, big = true, mid = true, born = "rise", bornSec = 1.7, low = "Hips", react = { hit = { "hit", 0.9, 1 }, parry = { "kneel", 3.2, 1.0 } },
+		attacks = {
+			{ clip = "bite", speed = 1, lock = 0.72, stop = 1.7, range = { 0, 4.4 }, w = 4, hits = { { kind = "arc", from = 0.92, to = 1.08, r = 3.9, ang = 45, dmg = 17, parry = true } } },
+			{ clip = "swipe", speed = 1, lock = 0.40, stop = 2.4, range = { 0, 4.4 }, w = 3, hits = { { kind = "body", from = 1.24, to = 1.60, r = 3.9, dmg = 16, parry = true } } }, -- 尾の針は、体のまわりを全部薙ぐ
+			{ clip = "leap", speed = 1, lock = 0.52, stop = 2.2, range = { 4.0, 10 }, w = 2, v = 6, leap = 1.8, delay = 0.62, dur = 0.58, high = { 0.70, 1.06 }, water = true, hits = { { kind = "body", from = 1.12, to = 1.36, r = 2.6, dmg = 18, parry = true }, { kind = "ring", from = 1.26, to = 1.72, r = 5.0, speed = 11, dmg = 10, slam = 1.6 } } },
+		} },
+	umibozu = { name = "海坊主", hp = 8200, body = 1.10, move = "walk", v = 1.5, near = 3.0, gain = 90, flinch = 1e9, big = true, boss = true, born = "rise", bornSec = 4.3, low = "Hips", react = { parry = { "hit", 1.1, 1 }, kneel = { "kneel", 3.8, 0.95 } },
+		attacks = {
+			{ clip = "slam", speed = 1, lock = 1.00, stop = 2.6, range = { 0, 4.2 }, w = 4, water = true, hits = { { kind = "arc", from = 1.38, to = 1.52, r = 3.7, ang = 45, dmg = 19, slam = 1.8, parry = true } } },
+			{ clip = "sweep", speed = 1, lock = 0.85, stop = 2.5, range = { 0, 4.0 }, w = 3, water = true, hits = { { kind = "arc", from = 1.30, to = 1.66, r = 3.7, ang = 100, dmg = 16, parry = true } } },
+			{ clip = "wave", speed = 1, lock = 1.20, stop = 3.1, range = { 2.0, 14 }, w = 3, water = true, hits = { { kind = "lines", from = 1.68, to = 2.68, n = 1, spread = 0, len = 9, speed = 9, width = 2.0, dmg = 17, slam = 1.4 } } }, -- 津波。横へ走って抜ける
+			{ clip = "uzu", speed = 1, lock = 0.90, stop = 3.8, range = { 2.0, 16 }, w = 2, water = true, whirl = 0.95, hits = { { kind = "spot", from = 2.10, to = 3.10, r = 2.3, dmg = 14, bind = 0.8 } } }, -- 潮渦。足元に渦が見えたら、離れる
+		} },
 	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
 	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 13.4, 8.4 },
 		attacks = {
@@ -293,10 +317,11 @@ for k, v in {
 	(C.mobs :: any)[k] = v
 end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
+C.ch7 = false -- 七章を出すか。舞台まで揃うまでは、図鑑にも依頼にも出さない
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6

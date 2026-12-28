@@ -506,6 +506,57 @@ function Fx.splash(p: Vector3, k: number)
 	burst(p, 26 * k, { Texture = SPARK, Lifetime = NumberRange.new(0.45, 0.95), Speed = NumberRange.new(10 * k, 30 * k), SpreadAngle = Vector2.new(48, 48), EmissionDirection = Enum.NormalId.Top, Drag = 0.6, Acceleration = Vector3.new(0, -64, 0), Size = seq(0, 0.5, 1, 0.12), Transparency = seq(0, 0.25, 0.8, 0.5, 1, 1), LightInfluence = 0.7, LightEmission = 0.1, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(196, 212, 210)) })
 	burst(p, 7 * k, { Texture = SMOKE, Lifetime = NumberRange.new(0.5, 1.1), Speed = NumberRange.new(5 * k, 15 * k), SpreadAngle = Vector2.new(40, 40), EmissionDirection = Enum.NormalId.Top, Drag = 3, Acceleration = Vector3.new(0, -12, 0), Size = seq(0, 1.2, 1, 4.2 * k), Transparency = seq(0, 0.45, 1, 1), LightInfluence = 0.9, Rotation = NumberRange.new(0, 360), Color = ColorSequence.new(Color3.fromRGB(176, 192, 190)) })
 end
+-- 地を走る水。広い物は、せり上がった海の壁になる。len・w・speed は stud
+function Fx.surge(p: Vector3, dir: Vector3, len: number, speed: number, w: number)
+	local big = w > 4
+	local sec = len / speed
+	if big then
+		for i = 1, 3 do -- 三枚の水の背を、少しずつ遅らせて重ねる
+			local q = Instance.new("Part")
+			q.Shape, q.Material, q.Color, q.Transparency = Enum.PartType.Cylinder, Enum.Material.Glass, i == 1 and Color3.fromRGB(58, 86, 92) or Color3.fromRGB(26, 44, 52), 0.25 + 0.12 * i
+			q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = true, false, false, false, false
+			local h = w * (0.95 - 0.16 * i)
+			local face = CFrame.lookAt(Vector3.zero, dir) * CFrame.Angles(0, 0, 0)
+			q.Size = Vector3.new(w * 2, h, h)
+			q.CFrame = face + p - dir * (i * 1.6) - Vector3.new(0, h * 0.6, 0)
+			q.Parent = holder
+			Debris:AddItem(q, sec + 1)
+			Tween:Create(q, TweenInfo.new(sec, Enum.EasingStyle.Linear), { CFrame = face + p + dir * (len - i * 1.6) - Vector3.new(0, h * 0.12, 0) }):Play()
+			task.delay(sec, function() Tween:Create(q, TweenInfo.new(0.6), { Transparency = 1, CFrame = face + p + dir * (len + 3) - Vector3.new(0, h, 0) }):Play() end)
+		end
+	end
+	task.spawn(function()
+		local side = dir:Cross(Vector3.yAxis)
+		local step = big and 3.6 or 2.6
+		for d = 1.2, len, step do
+			if big then for k = -1, 1 do Fx.splash(p + dir * d + side * w * 0.72 * k + Vector3.new(0, w * 0.35, 0), 0.8) end
+			else Fx.splash(p + dir * d + Vector3.new(0, 0.6, 0), 0.5); Fx.streak(p + dir * (d - 2) + Vector3.new(0, 1.8, 0), p + dir * (d + 2.4) + Vector3.new(0, 1.3, 0), 0.5, Color3.fromRGB(176, 204, 206), 0.2) end
+			task.wait(step / speed)
+		end
+	end)
+end
+-- 潮渦：warn 秒かけて口が開き、hold 秒、噛み続ける
+function Fx.whirl(p: Vector3, r: number, warn: number, hold: number)
+	local sea = Color3.fromRGB(150, 186, 190)
+	for i = 0, math.floor(warn / 0.22) do -- 外から内へ、縮んでいく輪
+		task.delay(i * 0.22, Fx.hoop, p + Vector3.new(0, 0.35, 0), r * 1.05, r * 0.25, 0.5, 0.35, sea)
+	end
+	task.spawn(function()
+		local t0, a = os.clock(), 0
+		while os.clock() - t0 < warn + hold do
+			local u = math.min(1, (os.clock() - t0) / warn)
+			a += 0.55
+			for k = 0, 2 do
+				local b = a + k * 2.094
+				local q = p + Vector3.new(math.cos(b), 0.15, math.sin(b)) * r * (0.35 + 0.55 * u)
+				local n = p + Vector3.new(math.cos(b + 0.7), 0.15, math.sin(b + 0.7)) * r * (0.28 + 0.5 * u)
+				Fx.streak(q, n, 0.35, sea, 0.3)
+				if u >= 1 then Fx.splash(q, 0.55) end
+			end
+			task.wait(0.09)
+		end
+	end)
+end
 -- 毒の霧。濁った緑が、向きに沿って流れる
 local VENOM, VDEEP = Color3.fromRGB(112, 128, 52), Color3.fromRGB(30, 34, 20)
 function Fx.spray(p: Vector3, dir: Vector3, k: number)
