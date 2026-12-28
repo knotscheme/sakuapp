@@ -22,9 +22,14 @@ header .go{display:flex;align-items:center;text-decoration:none;height:44px;padd
 #hero>div{position:relative;z-index:1;padding:0 max(16px,4vw) 28px;max-width:1240px;width:100%;margin:auto;margin-bottom:0}
 #hero h1{font-size:clamp(44px,9vw,84px);font-weight:800;line-height:1.05;margin:0 0 10px}
 #hero p{margin:0 0 20px;max-width:34em;font-size:17px;text-shadow:0 1px 8px #000}
-.go{display:flex;flex-wrap:wrap;gap:10px}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .go a{padding:11px 20px;border-radius:4px;background:var(--shu);color:#fff;font-weight:700;text-decoration:none}
 .go a+a{background:var(--shiro);color:var(--ink)}
+.go .play{font-size:20px;padding:12px 30px;flex:0 0 auto}#hero .go a:nth-child(3){background:#141817b3;color:var(--shiro);box-shadow:inset 0 0 0 1px #8a948f}
+#hero .hw{margin:12px 0 0;font-size:15px}
+header .play{background:var(--shu);border-color:var(--shu);font-weight:700}
+#nx .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:20px 12px;margin-bottom:20px}#nx .tiles img{aspect-ratio:4/3;object-position:50% 30%}#nx .tiles a:last-child img{object-position:62% 50%}#nx .tiles .ct{object-fit:contain;object-position:50% 50%;background:#4a5751}
+.beni.ai{background:var(--sumi2)}.go button{border:0;border-radius:4px;padding:11px 20px;background:none;box-shadow:inset 0 0 0 1px #8a948f;font-weight:700;cursor:pointer}
 .w{max-width:1240px;margin:auto;padding:36px max(16px,4vw)}
 .w>h2{font-size:28px;margin:0 0 16px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
@@ -44,9 +49,9 @@ mark{background:var(--shiro);color:var(--ink);font:700 13px/1 "Zen Kaku Gothic N
 #hitobito{list-style:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 16px;padding:0 0 10px}
 #hitobito li{flex:0 0 132px;scroll-snap-align:start;text-align:center;font:700 16px/2 "Shippori Mincho",serif}#hitobito img{border-radius:4px}
 .kami{background:var(--kami);color:var(--ink)}
-#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
-#tiles a{text-decoration:none}#tiles img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 9%;border-radius:4px;background:var(--sumi)}
-#tiles b{display:block;font:700 21px/1.4 "Shippori Mincho",serif;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
+.tiles a{text-decoration:none}.tiles img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 9%;border-radius:4px;background:var(--sumi)}
+.tiles b{display:block;font:700 21px/1.4 "Shippori Mincho",serif;margin-top:8px}
 #ichi{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 #ichi a{flex:1 1 130px;background:var(--kami2);border-radius:4px;text-align:center;padding:12px;font-weight:700;text-decoration:none}
 #ichi a:hover,#later a:hover{text-decoration:underline}
@@ -80,17 +85,20 @@ summary{cursor:pointer;background:var(--ink);color:var(--kami);padding:13px 18px
 #list{columns:260px;column-gap:28px}#list h2{font-size:18px;margin:20px 0 4px;break-after:avoid;color:#e9a79a}#list ul,#hit{list-style:none;margin:0;padding:0}
 #list a,#hit a{display:block;padding:9px 0;text-decoration:none;border-bottom:1px solid #333c39}#hit b{display:block}#hit span{font-size:14px;color:#c9c3b6}
 footer{padding:28px max(16px,4vw) 48px;font-size:14px;color:#c9c3b6;max-width:1240px;margin:auto}
+@media(max-width:360px){header{gap:6px}header .go{padding:0 10px}}
 @media(max-width:600px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards span{font-size:17px;padding:34px 10px 8px}.who{grid-template-columns:110px minmax(0,1fr);gap:0 14px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid #c4b9a3}.stack td{display:block;border:0;padding:2px 0 2px 7.5em}.stack td::before{content:attr(data-l);float:left;margin-left:-7.5em;width:7em;color:var(--usu)}.stack td:first-child{padding:0 0 4px;font:700 18px/1.5 "Shippori Mincho",serif}.stack td:first-child::before{content:none}.who .kv td{display:block;width:auto;padding:2px 0}.who .kv td:first-child{border:0;color:var(--usu);padding-top:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><a href="#top">禍狩 攻略帳</a><a class="go" href="#menu">探す・目次</a></header>
+<header><a href="#top">禍狩 攻略帳</a><a class="go play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener" aria-label="Robloxで今すぐ遊ぶ">遊ぶ</a><a class="go" href="#menu">探す・目次</a></header>
 <div id="top">
-<div id="hero"><div><h1>禍狩</h1><p>霧の中の里から、妖怪を祓いに行く。Robloxの和風ホラーアクション「禍狩 -MAGAGARI-」の公式攻略サイトです。</p><div class="go"><a href="#start">はじめての方へ</a><a href="#daily">一日にやること</a></div></div></div>
+<div id="hero"><div><h1>禍狩</h1><p>霧の中の里から、妖怪を祓いに行く。Robloxの和風ホラーアクション「禍狩 -MAGAGARI-」の公式攻略サイトです。</p><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a><a href="#start">はじめての方へ</a><a href="#daily">一日にやること</a></div><p class="hw">Robloxが開きます。スマホとパソコンで、一人でも四人まででも遊べます。</p></div></div>
 <div class="w"><h2>章の攻略</h2><div id="cards">{{CARDS}}</div><ul id="later">{{LATER}}</ul></div>
 <div class="beni"><div class="w"><div><h2>正月の討伐　大獅子</h2><p id="raidday">2027年1月11日まで</p><p>脚を斬り続けて倒し、下りてきた顔を斬る。八人まで一緒に戦えます。</p><div class="go"><a href="#raid">倒し方と報酬</a></div></div><img src="img/mv_shishi.webp" alt="大獅子の動く様子" loading="lazy"></div></div>
+<div class="w" id="nx"><h2>次の更新で増えるもの</h2><div class="tiles"><a href="#ch6"><img src="img/key6.jpg" alt="" loading="lazy"><b>第六章　裏ノ里</b>隣を歩く手だけが頼りの、裏の里</a><a href="#swords"><img class="ct" src="img/sw_muen.jpg" alt="" loading="lazy"><b>新しい刀三本</b>無縁、白障、紅蓮</a><a href="#outfits"><img src="img/mv_look_guren.webp" alt="" loading="lazy"><b>着せ替え二着</b>裏衣、紅蓮</a><a href="#pets"><img src="img/mv_mamedanuki.webp" alt="" loading="lazy"><b>お供</b>豆狸と猫又が、狩りについてくる</a></div><div class="go"><a href="#next">次の更新をくわしく</a></div></div>
+<div class="beni ai"><div class="w"><div><h2>刀「結灯」をもらう</h2><p>公式コミュニティに参加してから、里にいる開発者に話しかけると、限定の刀「結灯」がもらえます。</p><div class="go"><a href="https://www.roblox.com/share/g/341221787" target="_blank" rel="noopener">コミュニティに参加</a><button id="share">友だちに教える</button></div></div><img src="img/sw_yuibi.jpg" alt="刀「結灯」と鞘" loading="lazy"></div></div>
 <div class="w"><h2>灯ノ里の人々</h2><ul id="hitobito" tabindex="0" aria-label="里の人々">{{PEOPLE}}</ul><div class="go"><a href="#people">里の人の紹介</a><a href="#cast">登場人物（ネタバレ）</a></div></div>
-<div class="kami"><div class="w"><h2>里と仲間</h2><div id="tiles"><a href="#pets"><img src="img/mv_nekomata.webp" alt="" loading="lazy"><b>お供</b>狩りについてくる四匹。次の更新で公開</a><a href="#village"><img src="img/play_irai.jpg" alt="" loading="lazy"><b>里でできること</b>鍛冶屋、井戸、毎日の依頼板</a><a href="#outfits"><img src="img/isho.jpg" alt="" loading="lazy"><b>着せ替え</b>九尾、紅蓮、初春の獅子、裏衣</a></div>
+<div class="kami"><div class="w"><h2>里と仲間</h2><div class="tiles"><a href="#pets"><img src="img/mv_nekomata.webp" alt="" loading="lazy"><b>お供</b>狩りについてくる四匹。次の更新から</a><a href="#village"><img src="img/play_irai.jpg" alt="" loading="lazy"><b>里でできること</b>鍛冶屋、井戸、毎日の依頼板</a><a href="#outfits"><img src="img/isho.jpg" alt="" loading="lazy"><b>着せ替え</b>九尾、紅蓮、初春の獅子、裏衣</a></div>
 <div id="ichi"><a href="#swords">刀一覧</a><a href="#ougi">奥義一覧</a><a href="#charms">お守り一覧</a><a href="#materials">素材一覧</a><a href="#yokai">妖怪一覧</a><a href="#letters">手紙一覧</a><a href="#truth">世界と真相</a><a href="#next">次の更新</a></div></div></div>
 </div>
 <div id="menu" role="region" aria-label="目次と検索" hidden><div><div class="bar"><input id="q" type="search" placeholder="妖怪、刀、素材の名前" aria-label="サイトの中を探す"><button id="x">閉じる</button></div><ul id="hit"></ul><div id="list">{{MENU}}</div></div></div>
@@ -110,6 +118,7 @@ for(const a of A)for(const b of a.querySelectorAll('h1,h2,h3,p,li,tr')){if(b.clo
 if(!hit.children.length){const li=document.createElement('li');li.textContent='見つかりませんでした。短い言葉で試してください。';hit.append(li)}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,see=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:o})=>{if(!o)v.pause();else if(!calm)v.play().catch(e=>{if(e.name!=='AbortError')v.controls=true})}),{threshold:.35});
 for(const v of document.querySelectorAll('video')){v.muted=true;if(calm)v.controls=true;see.observe(v)}
+$('#share').onclick=async()=>{const u='https://knotscheme.github.io/sakuapp/magagari/';try{if(navigator.share)await navigator.share({title:'禍狩 -MAGAGARI-',text:'Robloxの和風ホラーアクション「禍狩」',url:u});else{await navigator.clipboard.writeText(u);$('#share').textContent='アドレスをコピーしました'}}catch(e){if(e.name!=='AbortError')$('#share').textContent=u}};
 const d=Math.ceil((Date.UTC(2027,0,11,15)-Date.now())/864e5);$('#raidday').textContent=d>0?`2027年1月11日まで（あと${d}日）`:'この催しは終わりました';
 go();
 }</script></body></html>
