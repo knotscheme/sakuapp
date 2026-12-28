@@ -738,9 +738,9 @@ end
 function Fx.burn(model: Instance, points: () -> { Vector3 }, size: number, sec: number)
 	local blue, deep = Color3.fromRGB(120, 196, 255), Color3.fromRGB(28, 60, 214)
 	local g = Instance.new("Highlight")
-	g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency, g.DepthMode = Color3.fromRGB(70, 140, 255), 1, Color3.fromRGB(176, 226, 255), 1, Enum.HighlightDepthMode.Occluded
+	g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency, g.DepthMode = Color3.fromRGB(120, 180, 255), 1, Color3.fromRGB(176, 226, 255), 1, Enum.HighlightDepthMode.Occluded
 	g.Parent = model
-	Tween:Create(g, TweenInfo.new(0.3), { FillTransparency = 0.25, OutlineTransparency = 0 }):Play()
+	Tween:Create(g, TweenInfo.new(0.3), { FillTransparency = 0.82, OutlineTransparency = 0.35 }):Play() -- 濃く塗ると、暗い所で青いベタ塗りに見える
 	local fires = {}
 	for i, q in points() do
 		local p = Fx.spot(q, sec + 2)
@@ -772,7 +772,7 @@ function Fx.burn(model: Instance, points: () -> { Vector3 }, size: number, sec: 
 			local u = math.clamp((t / sec - 0.42) / 0.5, 0, 1)
 			for i, q in points() do if fires[i] then fires[i][1].Position = q end end
 			for _, p in bits do p.Transparency = u end
-			if u > 0 then g.FillTransparency, g.OutlineTransparency = 0.25 + 0.75 * u, u end
+			if u > 0 then g.FillTransparency, g.OutlineTransparency = 0.82 + 0.18 * u, 0.35 + 0.65 * u end
 		end
 		for _, p in bits do p.Transparency = 1; for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o.Parent = nil end end end
 		for _, f in fires do f[2].Enabled, f[3].Enabled = false, false end

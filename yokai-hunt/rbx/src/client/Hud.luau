@@ -457,7 +457,10 @@ local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UD
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
 text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
 exit.Activated:Connect(function() if Hud.press.home then Hud.press.home(true) end end)
-function Hud.exit(on: boolean) exit.Visible = on and not Hud.hush end
+function Hud.exit(on: boolean)
+	on = on and not Hud.hush
+	if exit.Visible ~= on then exit.Visible = on; if Hud.comboSeat then Hud.comboSeat(on) end end
+end
 -- 狙いの印
 local mark = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(6), px(6)), Rotation = 45, BackgroundColor3 = PAPER, BackgroundTransparency = 0.2, BorderSizePixel = 0, Visible = false })
 make("UIStroke", { Color = INK, Thickness = 1.5, Transparency = 0.3 }, mark)
@@ -607,6 +610,7 @@ function Hud.grip(on: boolean)
 end
 -- 続けて当てた数
 local comboF = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(48), 0.22, 0), Size = UDim2.fromOffset(px(120), px(56)) })
+function Hud.comboSeat(menu: boolean) comboF.Position = UDim2.new(1, -px(menu and 158 or 48), 0.22, 0) end -- 右上の札が出ている間は、札の左へよける
 local comboScale = make("UIScale", { Scale = 1 }, comboF)
 local comboInk = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 1, ZIndex = 1 }, comboF)
 local combo = text({ ruby = false, size = 38, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), alpha = 0 }, comboF)
@@ -636,7 +640,7 @@ function Hud.guide(head: string?, body: string?)
 	guide.Size = UDim2.fromOffset(math.max(gHead.w, gBody.w) + px(96), px(57))
 end
 -- 昔の姿など、画面に人が大きく出る間は、上の帯と右上の札をしまう
-function Hud.quiet(on: boolean) Hud.hush = on; if on then guide.Visible, exit.Visible = false, false; tip:set("") end end
+function Hud.quiet(on: boolean) Hud.hush = on; if on then guide.Visible = false; Hud.exit(false); tip:set("") end end
 -- 世界に浮かぶ目印（調べる場所）
 Hud.flags = {} :: { any }
 -- 映像の間は、名札も、指のスティックも出さない

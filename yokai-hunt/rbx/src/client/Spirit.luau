@@ -78,7 +78,16 @@ end
 local live: { [any]: any } = {}
 local OUT = 0.9 -- 消えるまでの秒
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
+-- 大きな獣が画面の手前にかぶる時は、透けさせる。毛や布の内側が、黒い塊に見えるのを防ぐ
+local TRUNK = { "Hips", "Spine", "Chest", "ThighL", "ThighR", "ShinL", "ShinR", "Head" }
+local function near(s: any): number
+	if not s.def.beast then return 1 end
+	local eye, d = workspace.CurrentCamera.CFrame.Position, math.huge
+	for _, b in TRUNK do if s.p.index[b] then d = math.min(d, (s.p:at(b).Position - eye).Magnitude) end end
+	return 0.12 + 0.88 * ease((d / s.p.m - 0.45) / 0.40)
+end
 local function shade(s: any, a: number)
+	if a > 0 then a *= near(s) end
 	for _, p in s.parts do p.Transparency = 1 - a * (s.def.alpha or 1) end
 	s.glow.FillTransparency, s.glow.OutlineTransparency = 1 - (1 - s.def.fill[4]) * math.sqrt(a), 1 - 0.95 * a
 	for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end
