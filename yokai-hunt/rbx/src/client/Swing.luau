@@ -14,7 +14,8 @@ local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, requir
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", guren = "oni", muen = "gashadokuro", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local Homura = require(script.Parent:WaitForChild("Homura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -42,6 +43,10 @@ function Swing.release(r: any, y: any, name: string, s: any, lv: number, on: boo
 	end
 	Swing.stroke(r, arc, k, on and 1.2 or 1, on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color, heavy and 0.30 + lv * 0.05 or y.life + 0.05, y)
 	local feet, look = r.Position - Vector3.new(0, 2.6, 0), r.CFrame.LookVector
+	if y.homura then -- 紅蓮：弧から炎が剥がれて走る。締めは、地が割れて火の柱が前へ
+		Homura.wave(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * k, arc[3] * (on and 1.2 or 1), y.life + 0.05, arc[4], (s.last or heavy) and 1.35 or 1, feet.Y)
+		if s.last then Homura.split(r.Position + look * 1.2, look, on and 4.6 or 3.4, on and 1.2 or 1); Fx.sound("honoo_wareru", r, 0.8); Fx.hit(0.6) end
+	end
 	if y.crows and (s.last or lv > 1) then Fx.crows(r.Position + look * 2, on and 6 or 3, look) end
 	if y.gust then Fx.gust(r.Position + look * 1.5, look, (s.last and 7 or 4.5) * M, 60); if s.last then Fx.hoop(feet, 1.5, 11, 0.45, 0.5, y.color); Fx.dust(feet + look * 4, 1.2); Fx.rocks(feet + look * 4, 3, 0.5) end end
 	if y.ripple then Fx.hoop(feet + Vector3.new(0, 0.15, 0), 0.8, s.last and 8 or 5, 0.55, 0.22, y.hot); if s.last then Fx.splash(feet + look * 3, 0.7) end end
@@ -203,10 +208,11 @@ function Swing.plant(key: string, d: Vector3, blade: string?)
 	if blade == "yatsuka" then hana[key] = Waza.ware(d, C.arts.jiware[2]); Fx.sound("ji_naru", d, 0.45, 1.2) return end -- 八握：地が割れる
 	if blade == "muen" then hana[key] = Abara.fire(d, C.arts.onibi[2]); Fx.sound("soul", d, 0.25, 1.5) return end -- 無縁：鬼火が残る
 	if blade == "shirasawari" then hana[key] = Shoji.mark(d, C.arts.kage[2]); Fx.sound("te_tataku", d, 0.5) return end -- 白障：障子が浮かび、手の影が映る
+	if blade == "guren" then hana[key] = Homura.scar(d, C.arts.yakedo[2]); Fx.sound("yakedo", d, 0.45) return end -- 紅蓮：溶けた傷が残る
 	hana[key] = Fx.hana(d, 1.9 + math.random() * 0.6, math.random(0, 360), C.arts.tsubaki[2] + 1.2)
 	Fx.sound("hana_saku", d, 0.55)
 end
-local REEL: { [string]: any } = { wadachi = Waza.roll, yatsuka = Waza.thrust, muen = Abara.bite, shirasawari = Shoji.grab }
+local REEL: { [string]: any } = { wadachi = Waza.roll, yatsuka = Waza.thrust, muen = Abara.bite, shirasawari = Shoji.grab, guren = Homura.erupt }
 -- 咲いた椿が砕ける。all: 溜め斬りで、まとめて散らす
 function Swing.scatter(keys: { string }, all: boolean, mine: boolean, to: Vector3?, home: (() -> Vector3)?, blade: string?)
 	local bite = REEL[blade or ""]

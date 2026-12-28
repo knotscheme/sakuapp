@@ -6,7 +6,7 @@ local M, img = require(Shared.Config).M, require(Shared.Assets).img :: any
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Guren = {}
 local HOT, DEEP, CORE = Color3.fromRGB(255, 132, 48), Color3.fromRGB(196, 34, 14), Color3.fromRGB(255, 226, 168)
-Guren.HOT, Guren.DEEP = HOT, DEEP
+Guren.HOT, Guren.DEEP, Guren.CORE = HOT, DEEP, CORE
 local U = 1.70 / 905 * M -- 設計の一目盛
 local num = NumberSequenceKeypoint.new
 local function id(n: string): string return "rbxassetid://" .. tostring(img[n] or 0) end
@@ -22,10 +22,11 @@ function Guren.flame(size: number): ParticleEmitter
 	return e
 end
 -- 立ちのぼる炎を一つ。sec で消える
-local function blaze(p: Vector3, size: number, sec: number, push: Vector3?)
+local function blaze(p: Vector3, size: number, sec: number, push: Vector3?, lean: Vector3?) -- lean: 舌の先が向く方（なければ真上）
 	local o, g, m = Fx.spot(p, sec + 0.3), Instance.new("BillboardGui"), Instance.new("ImageLabel")
 	g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(size, size), 0, 1.5, 220
-	g.StudsOffsetWorldSpace = Vector3.new(0, size * 0.34, 0)
+	g.StudsOffsetWorldSpace = (lean or Vector3.yAxis) * size * 0.34
+	if lean then local c = workspace.CurrentCamera.CFrame; m.Rotation = math.deg(math.atan2(lean:Dot(c.RightVector), lean:Dot(c.UpVector))) end
 	m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize, m.ImageTransparency = 1, UDim2.fromScale(1, 1), id("fx_honoo"), Vector2.new(256, 256), 1
 	m.Parent, g.Parent = g, o
 	local t, seed = 0, math.random(0, 15)
@@ -41,6 +42,7 @@ local function blaze(p: Vector3, size: number, sec: number, push: Vector3?)
 		end
 	end)
 end
+Guren.blaze = blaze
 -- 避けた時：足元から炎の輪が広がり、いた所に炎が残る
 function Guren.ring(p: Vector3, dir: Vector3)
 	local v = Vector3.new(dir.X, 0, dir.Z)

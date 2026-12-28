@@ -272,7 +272,7 @@ function Puppet.wield(self: any, id: string)
 	self.up[self.index.Saya or 0] = self.index[id == "pc" and "HandL" or "Hips"] -- パソコンは、左の手に付いて動く
 	if self.blaze then self.blaze:destroy(); self.blaze = nil end
 	if self.kami then self.kami:destroy(); self.kami = nil end
-	if id == "kyubi" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) end
+	if id == "kyubi" or id == "guren" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) end
 	for _, p in self.model:GetDescendants() do if p:IsA("BasePart") and (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) then p.Transparency = id == "mumei" and 0 or 1 end end
 	if id == "mumei" then return end
 	self.arms = {}

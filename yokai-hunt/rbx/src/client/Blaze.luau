@@ -8,10 +8,13 @@ local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = {}
 Blaze.__index = Blaze
+local Guren = require(script.Parent:WaitForChild("Guren")) :: any
 local HOT, CORE, DEEP = Color3.fromRGB(104, 220, 255), Color3.fromRGB(226, 252, 255), Color3.fromRGB(32, 96, 214)
 local N, FROM = 8, 0.19 -- 火口の数, 鍔から刃の始まりまで m
 local num = NumberSequenceKeypoint.new
 function Blaze.new(id: string, size: number): any
+	local red = id == "guren" -- 紅蓮：裂けて燃える赤い炎。九つ火より低く、刃のひびから漏れる
+	local HOT, CORE, DEEP = red and Guren.HOT or HOT, red and Guren.CORE or CORE, red and Guren.DEEP or DEEP
 	local host = Fx.spot(Vector3.zero)
 	host.Name = "Blaze"
 	local self: any = setmetatable({ host = host, len = Forge.swords[id].len - 0.02, list = {}, k = 0, lit = 0, m = size, see = 0 }, Blaze)
@@ -20,10 +23,10 @@ function Blaze.new(id: string, size: number): any
 		local q = (i - 1) / (N - 1)
 		local at = Instance.new("Attachment")
 		at.Position = Vector3.new(0, (FROM + (self.len - FROM) * q) * size, 0)
-		local f = Aura.flame()
-		local z = (0.30 + 0.16 * math.sin(math.pi * (0.25 + 0.6 * q))) * u
+		local f = red and Guren.flame(1) or Aura.flame()
+		local z = (red and 0.86 or 1) * (0.30 + 0.16 * math.sin(math.pi * (0.25 + 0.6 * q))) * u
 		f.Size = NumberSequence.new({ num(0, 0.5 * z), num(0.3, 1.15 * z), num(0.7, 0.7 * z), num(1, 0.05) })
-		f.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, HOT), ColorSequenceKeypoint.new(0.4, HOT), ColorSequenceKeypoint.new(1, DEEP) })
+		if not red then f.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, HOT), ColorSequenceKeypoint.new(0.4, HOT), ColorSequenceKeypoint.new(1, DEEP) }) end
 		f.Lifetime, f.Speed, f.SpreadAngle = NumberRange.new(0.22, 0.46), NumberRange.new(0.1, 0.8), Vector2.new(25, 25)
 		f.Acceleration, f.Brightness = Vector3.new(0, 8, 0), 1.0
 		f.LightEmission, f.Transparency = 0.55, NumberSequence.new({ num(0, 0.55), num(0.3, 0.35), num(0.7, 0.55), num(1, 1) })

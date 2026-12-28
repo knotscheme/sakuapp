@@ -129,6 +129,12 @@ St.yuibi = {
 	ougi = { rise = 1.2, turn = 2.3, near = 2.4, clips = { { "yuibi_1", 0.34 }, { "yuibi_2", 0.32 }, { "yuibi_3", 0.49 } }, speed = 2.4, last = { "yuibi_4", 0.52, 0.88, 2.6 } },
 }
 -- 長い白髪が、墨の筆のように弧を払う。熱がこもるほど、朱から金へ
+St.guren = {
+	guard = "guren_guard", color = rgb(255, 120, 40), ink = rgb(16, 8, 8), core = rgb(255, 224, 150), hot = rgb(255, 96, 28), deep = rgb(150, 20, 8), life = 0.30, motes = "ember", tex = "fx_sl_guren", homura = true,
+	arc = { guren_1 = { 55, 6.8, 3.4, true, 0.24 }, guren_2 = { -16, 7.0, 3.4, false, 0.27 }, guren_3 = { 66, 7.2, 3.6, false, 0.33 }, guren_4 = { 80, 8.8, 4.4, true, 0.53 } }, heavy = { 14, 9.8, 3.8, false, 0.99 },
+	swing = { "swing_guren", 0.95, 1.0 }, cut = { 1.05, 0.92 }, stamp = 1.2,
+	ougi = { rise = 1.30, turn = 2.2, near = 2.5, clips = { { "guren_1", 0.30 }, { "guren_2", 0.33 }, { "guren_3", 0.38 } }, speed = 2.4, last = { "guren_4", 0.56, 0.85, 2.7 } },
+}
 St.hatsuhi = {
 	guard = "hatsuhi_guard", color = rgb(255, 238, 222), ink = rgb(26, 8, 8), core = rgb(255, 250, 236), hot = rgb(255, 104, 48), deep = rgb(150, 24, 12), life = 0.28, motes = "ember", tex = "fx_sl_hatsuhi",
 	arc = { hatsuhi_1 = { 55, 6.8, 3.2, true, 0.28 }, hatsuhi_2 = { 50, 6.6, 3.0, false, 0.30 }, hatsuhi_3 = { 14, 7.6, 3.4, true, 0.44 }, hatsuhi_4 = { 80, 8.6, 4.2, true, 0.51 } }, heavy = { 0, 10.5, 2.6, false, 0.99 },
@@ -143,6 +149,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, shirasawari = -16, hatsuhi = 12, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, shirasawari = -16, hatsuhi = 12, guren = -44, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

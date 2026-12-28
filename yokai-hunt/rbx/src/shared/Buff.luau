@@ -25,6 +25,7 @@ B.blade = {
 	mumei = { "atk" }, shiranagashi = { "foot" }, uemura = { "heal" }, honeshigure = { "post" }, tsujikaze = { "speed" }, yakusoku = { "atk", "steady" },
 	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" }, hataori = { "parry", "speed" },
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
+	guren = { "atk", "guard", "crit" }, -- 紅蓮：三つとも専用の絵と、一段高い効き目にする（絵が届いたら guren_atk / guren_guard / guren_fire へ）
 	hyoka = { "crit", "gain", "guard" },
 	yatsuka = { "post", "steady" },
 	wadachi = { "foot", "atk", "speed" },

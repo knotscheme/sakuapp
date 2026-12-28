@@ -52,9 +52,10 @@ F.swords = {
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
 	kyubi = { name = "九つ火", from = "九尾", outfit = "kyubi", atk = 114, post = 100, gain = 115, speed = 108, len = 0.72, main = "ke", line = "九つともれば、千年が来る。", trait = "斬るたび狐火がともり、九つで飛ぶ", cost = {}, how = "九尾の衣に付いてくる" },
 	pc = { name = "電脳帖", from = "開発者", outfit = "kaihatsu", atk = 118, post = 104, gain = 114, speed = 106, len = 3.3, main = "kami", line = "書き換えれば、世のほうが間違う。", trait = "打ち込むたびバグが溜まり、溜め打ちで一度に落ちる", cost = {}, how = "開発者だけが持つ" },
+	guren = { name = "紅蓮の刀", from = "紅蓮", outfit = "guren", atk = 120, post = 112, gain = 110, speed = 104, len = 0.72, main = "tsuno", line = "鎮めた火ほど、深く燃える。", trait = "斬った所に溶けた傷が残り、溜め斬りで炎の柱が噴き上がる", cost = {}, how = "紅蓮の衣に付いてくる" },
 	hatsuhi = { name = "初日", from = "大獅子", outfit = "shogatsu", atk = 118, post = 104, gain = 112, speed = 106, len = 0.74, main = "karakusa", line = "明けない夜を、獅子が振りはらう。", trait = "斬るたび刃が熱を持ち、溜め斬りで光が走る", cost = {}, how = "正月の討伐でもらえる" },
 } :: { [string]: any }
-F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "yuibi", "kyubi", "hatsuhi" }
+F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "yuibi", "kyubi", "guren", "hatsuhi" }
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },

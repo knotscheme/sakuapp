@@ -15,9 +15,9 @@ def sl():      # 外の縁は白く灼け、身は割れた溶岩、内側は炎
     c = cells(u*3.6, e*3.0, 420, 5, .03); crack = np.exp(-(c/.018)**2)+.35*np.exp(-(c/.060)**2); body = st(-.003, .004, e)*st(wd, wd*.86, e)
     rim = np.exp(-np.clip(e, 0, 9)*48)*st(-.005, .003, e); L, A = np.maximum(rim, body*(crack*.92+.05)), body*(.94-.5*np.clip(crack, 0, 1))
     F = np.zeros_like(u); r = np.random.default_rng(12)      # 炎の舌：根元は身の内側、先は弧の後ろへなびいて尖る
-    for i in range(46):
-        c0 = .06+.90*(i+r.uniform(-.3, .3))/46; T = float(env(np.float32(c0), .8)); ln = (.10+.30*r.random()**1.4)*T*(.45+.55*c0); w0 = r.uniform(.010, .020)*(.5+.5*T); b = float(np.interp(c0, [0, 1], [0, 1])); b0 = .150*T*(.35+.65*float(st(0, .85, np.float32(c0))))*.80
-        s = np.clip((e-b0)/max(ln, 1e-3), 0, 1); mid = c0-.10*s**1.5*(.5+ln*2)+.012*np.sin(s*9+i)*s; half = w0*np.clip((1-s)**.8*(1+1.1*s), 0, 9); v = np.abs(u-mid)/np.maximum(half, 1e-4); F = np.maximum(F, st(1.0, .25, v)*(e > b0-.006)*(1-s)**.45)
+    for i in range(74):
+        c0 = .06+.90*(i+r.uniform(-.45, .45))/74; T = float(env(np.float32(c0), .8)); ln = (.07+.24*r.random()**1.7)*T*(.45+.55*c0); w0 = r.uniform(.014, .034)*(.5+.5*T); b = float(np.interp(c0, [0, 1], [0, 1])); b0 = .150*T*(.35+.65*float(st(0, .85, np.float32(c0))))*.80
+        s = np.clip((e-b0)/max(ln, 1e-3), 0, 1); mid = c0-(.13+.42*ln)*s**1.15+.010*np.sin(s*7+i)*s; half = w0*np.clip((1-s)**.8*(1+1.1*s), 0, 9); v = np.abs(u-mid)/np.maximum(half, 1e-4); F = np.maximum(F, st(1.0, .25, v)*(e > b0-.006)*(1-s)**.45)
     F *= .55+.45*st(.25, .6, g2); veil = st(.42, .8, g)*st(wd*.7, wd, e)*st(wd*2.5, wd*1.1, e)*.30*t
     f = st(0, .10, t); sheet('fx_sl_guren', np.maximum.reduce([L, F*.86, veil])*f, np.maximum(A, F*.12)*f)
 def hibi(w=512, h=1024):      # 上が先。細長く割れた地面。黒く焦げた岩の板のあいだを、溶岩が流れる
@@ -31,8 +31,8 @@ def comp(L, h, w, seed):
     m = np.maximum.reduce([l[0] for l in L]); z = np.maximum.reduce([l[1] for l in L]); c = np.maximum.reduce([l[2] for l in L]); n1 = noise(h, w, 40, 40, 4, seed); heat = np.clip(c**.75*.95*(.75+.4*n1), 0, 1); char = np.array((14, 13, 20.))*(1+1.2*n1[..., None]); k = np.clip(m*1.1, 0, 1)[..., None]; g = (z*(1-m))[..., None]; col = (char*(1-k)+pal(.24+heat**1.7*.64)*k); rim = np.clip(z*2.2-.9, 0, 1)*(1-m); return col+pal(np.full(z.shape, .34))*g*.55*(1-rim[..., None]), np.maximum.reduce([m, rim*.86, z*.42])
 def kizu(s=512):
     L = [gash(s, s, ((40, 300), (472, 214)), 32, 3, -.06)]; r = np.random.default_rng(5)
-    for a, b, ln in ((150, 276, 100), (232, 262, 158), (300, 250, 96), (356, 236, 122)):      # 垂れる滴
-        y, x = np.mgrid[0:s, 0:s].astype(np.float32); q = np.clip((y-b)/ln, 0, 1); wv = 7.5*(1-.55*q)+5.5*np.exp(-((q-.92)/.10)**2); v = np.abs(x-a-3*np.sin(q*5+a))/wv; wv = wv*np.sqrt(np.clip((b+ln+7-y)/9, 0, 1))+.01; v = np.abs(x-a-3*np.sin(q*5+a))/wv; on = (y > b-22)*(y < b+ln+7); L.append((st(1, .7, v)*on, np.exp(-np.maximum(v-1, 0)*1.3)*on*(1-q)**.2, st(1, .1, v)*on*.80))
+    for a, b, ln in ((196, 264, 92), (318, 246, 176)):      # 垂れる滴
+        y, x = np.mgrid[0:s, 0:s].astype(np.float32); q = np.clip((y-b)/ln, 0, 1); wv = 10*(1-.62*q)+7*np.exp(-((q-.92)/.10)**2); v = np.abs(x-a-3*np.sin(q*5+a))/wv; wv = wv*np.sqrt(np.clip((b+ln+7-y)/9, 0, 1))+.01; v = np.abs(x-a-3*np.sin(q*5+a))/wv; on = (y > b-22)*(y < b+ln+7); L.append((st(1, .7, v)*on, np.exp(-np.maximum(v-1, 0)*1.3)*on*(1-q)**.2, st(1, .1, v)*on*.80))
     c, a = comp(L, s, s, 8); y, x = np.mgrid[0:s, 0:s]/(s-1.); save('fx_kizu', c, a*st(0, .04, np.minimum.reduce([x, y, 1-x, 1-y])))
 def tsume(s=512):      # 四本の爪が、斜めに裂いた跡。親指の側は短い
     L = [gash(s, s, ((x0, y0), (x1, y1)), w, 20+i, .10) for i, (x0, y0, x1, y1, w) in enumerate(((176, 24, 58, 356, 19), (282, 14, 134, 470, 27), (382, 40, 236, 488, 25), (468, 96, 346, 442, 17)))]; c, a = comp(L, s, s, 9); y, x = np.mgrid[0:s, 0:s]/(s-1.); save('fx_tsume', c, a*st(0, .025, np.minimum.reduce([x, y, 1-x, 1-y])))
