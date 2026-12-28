@@ -220,6 +220,7 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 		u = u * u * (3 - 2 * u)
 		mix(self, self.snap, X, u)
 	end
+	if self.sway then self.sway(X, dt) end -- お供の尾と布：動きに遅れて揺れる
 	self.root = root
 	self.model:PivotTo(root * self.pivot)
 	if self.arms then

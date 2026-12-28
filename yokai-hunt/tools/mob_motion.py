@@ -20,7 +20,7 @@ class Mob:
     def solve(s, q, soft=None):
         """q: 骨 → 角度の差 / 'move' 全体の移動 / 手足の目標 'f..','h..' = (dx,dy,dz,足首の傾き) / 'air' 足を体に付けて運ぶ度合い（'far' があれば、その時も目標は地面の座標で書く） / 'h..w' 手の目標の効き"""
         j, D, P = s.j, {'Root': np.eye(3)}, {'Root': np.zeros(3)}; z4 = np.zeros(4); air = q.get('air', np.zeros(1))[0]
-        def fk(k, R=None): p = s.par[k]; P[k] = P[p]+D[p] @ (j[k]-j[p]); D[k] = D[p] @ (eul(q[k]) if k in q else np.eye(3)) if R is None else R
+        def fk(k, R=None): p = s.par[k]; P[k] = P[p]+D[p] @ (j[k]-j[p]+q.get(k+'p', 0)); D[k] = D[p] @ (eul(q[k]) if k in q else np.eye(3)) if R is None else R
         done = {'Root'}; todo = [k for k in s.names if k != 'Root']
         for k in todo:
             if k in done or k in s.mids: continue

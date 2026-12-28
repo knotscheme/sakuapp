@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -193,7 +193,7 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi", "airobo", "oniude" }
+local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
@@ -354,6 +354,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.tomo = function() -- お供を選ぶ画面。N=1: 豆狸, 2: 猫又、BLADE=品
+			rich(); player:SetAttribute("Tomos", "mamedanuki,nekomata"); player:SetAttribute("Tomo", "mamedanuki"); player:SetAttribute("Ido", "nigiri,koma,suzu,temari,chawan"); player:SetAttribute("Gave", "nigiri,suzu"); tick(0.2)
+			local T = env.require(clientDir.Otomo); T.open(process.env.N == "2" and "nekomata" or "mamedanuki"); if process.env.BLADE and process.env.BLADE ~= "" then T.show(process.env.BLADE) end
+		end
 		shots.see = function() -- 間に入った屏風だけが透ける
 			local Z, map = env.require(clientDir.Zoom), new("Folder")
 			local function put(x, z, sx, sz) local p = new("MeshPart"); p.Size, p.CFrame, p.Parent = V.new(sx, 8, sz), CF.new(x, 4, z), map; return p end
@@ -456,6 +460,28 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
+	if process.env.TOMO then -- お供：待っている → 近づくと場面 → 仲間 → ついて来る・待たせる・品を渡す
+		local To, Sv, St_, Ot = env.require(clientDir.Otomo), env.require(serverDir.Save), env.require(shared.Stage), env.require(shared.Otomo)
+		tick(2); ok("終えていない章のお供は、いない", next(To.home) == nil)
+		Act.OnServerEvent.fire(player, "tomo", "join", "mamedanuki"); tick(0.5); ok("章を終える前は、仲間にならない", player:GetAttribute("Tomos") == "")
+		Sv.win(player, St_.ids[1]); tick(1); ok("豆狸が、門のそばで待っている", To.home.mamedanuki ~= nil and To.home.mamedanuki.bag ~= nil and To.home.nekomata == nil)
+		root().CFrame = CF.new(-1.0 * 3.2, 2.9, -18.4 * 3.2); tick(0.5); local on = To.on; tick(2); ok("近づくと、場面が始まる", on and Hud.gui.Enabled == false)
+		local n = 0; while To.on and n < 60 do tick(0.5); n += 1 end; ok("場面が終わる", not To.on and Hud.gui.Enabled, n / 2 .. "秒"); tick(1)
+		ok("豆狸が、お供になった", player:GetAttribute("Tomo") == "mamedanuki" and To.of(player) ~= nil and To.of(player).id == "mamedanuki" and To.home.mamedanuki == nil)
+		local far_, names = 0, {}
+		for _ = 1, 40 do tick(0.1, function(r) return V.new(0, 0, 1) end); local q = To.of(player); far_ = math.max(far_, ((q.pos - root().Position) * V.new(1, 0, 1)).Magnitude / 3.2); names[q.p.name] = true end
+		ok("歩くと、ついて来る", far_ < 4.5 and (names.run or names.walk) == true, string.format("離れ %.1fm %s", far_, table.concat(m_keys(names), ","))); tick(10); ok("止まっていると、座る", To.of(player).p.name == "sit", To.of(player).p.name)
+		Sv.win(player, St_.ids[2]); Sv.win(player, St_.ids[3]); tick(1); ok("猫又が、膳のそばに座っている", To.home.nekomata ~= nil and To.home.nekomata.p.name == "sit")
+		go(-5, -4.8, 0.3); go(-7.6, -6.6, 0.8); tick(0.5); on = To.on; tick(1.2); To.skip(); tick(1.5)
+		ok("飛ばしても、仲間になる", on and not To.on and player:GetAttribute("Tomos") == "mamedanuki,nekomata" and player:GetAttribute("Tomo") == "nekomata"); ok("豆狸は、空き家の前へ", To.home.mamedanuki ~= nil and To.home.mamedanuki.p.name == "sit")
+		Act.OnServerEvent.fire(player, "tomo", "give", "koma"); tick(0.5); ok("持っていない品は、渡せない", player:GetAttribute("Gave") == "")
+		local rng = env.Random.new(3); for d = 1, 15 do Sv.ido(player, d * 86400, rng) end; tick(0.3)
+		To.open("mamedanuki"); tick(0.3); ok("お供の画面が開く", Hud.deal == true and To.shown()); To.show("koma"); tick(0.2); To.close()
+		Act.OnServerEvent.fire(player, "tomo", "give", "koma"); tick(0.5); ok("思い出の品を渡せる", player:GetAttribute("Gave") == "koma" and Ot.bond("mamedanuki", "koma") == 1)
+		Act.OnServerEvent.fire(player, "tomo", "with", "-"); tick(0.8); ok("里で待たせる", player:GetAttribute("Tomo") == "" and To.of(player) == nil and To.home.nekomata ~= nil)
+		Act.OnServerEvent.fire(player, "tomo", "with", "mamedanuki"); tick(0.8); ok("連れて行く", To.of(player) ~= nil and To.of(player).id == "mamedanuki" and To.home.mamedanuki == nil)
+		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+	end
 	local seenAll = true
 	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 }, { { 0, -10.6 }, nil, 1 }, { { 11, -10.6 }, nil, 0.8 }, { { V_.raid.ema[1] + 1.2, V_.raid.ema[2] + 1.6 }, "札", 0.5 }, { { V_.raid.shop[1], V_.raid.shop[2] + 0.8 }, "交換所", 0.5 }, { { V_.raid.show[1], V_.raid.show[2] - 3.1 }, "褒美", 0.5 }, { V_.raid.gate, "石段", 1.2 }, { { 11, -10.6 }, nil, 0.8 }, { { 0, -10.6 }, nil, 1 } } do
 		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
@@ -982,6 +1008,10 @@ while T < start + LIMIT do
 		end
 	end
 	if process.env.SKIN and player:GetAttribute("Loaded") and player:GetAttribute("Skin") ~= process.env.SKIN then player:SetAttribute("Skin", process.env.SKIN) end -- 着せ替えて通す
+	if process.env.PAL and player:GetAttribute("Loaded") and player:GetAttribute("Tomo") ~= process.env.PAL then -- お供を連れて通す（PAL=mamedanuki / nekomata）
+		player:SetAttribute("Tomos", process.env.PAL); player:SetAttribute("Tomo", process.env.PAL)
+		RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, _, what) if k == "tomo" then print("お供", what, math.floor(T - start)) end end)
+	end
 	if process.env.BLADE and player:GetAttribute("Loaded") and player:GetAttribute("Blade") ~= process.env.BLADE then player:SetAttribute("Blade", process.env.BLADE); player:SetAttribute("BladeLv", 1) end -- 刀を持ち替えて通す
 	for _, f in steps do run(coroutine.create(f), 1 / 60) end
 	Run.Heartbeat.fire(1 / 60); Run.RenderStepped.fire(1 / 60)

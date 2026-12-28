@@ -21,7 +21,7 @@ net.Parent = RS
 -- 専用サーバー（村の門から開いた物）なら狩り、みんなのサーバーなら村
 local hunting = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 State:SetAttribute("Mode", hunting and "hunt" or "village")
-local Stage = require(Shared.Stage)
+local Stage, Otomo = require(Shared.Stage), require(Shared.Otomo) :: any
 local World, Travel, Body, Save, Back = require(script.Parent.World), require(script.Parent.Travel), require(script.Parent.Body), require(script.Parent.Save), require(script.Parent.Back)
 Save.start()
 if hunting then -- 最初に着いた人の行き先で、舞台が決まる
@@ -400,6 +400,28 @@ local function echo(p: Player, h: any, name: string, again: (number) -> ())
 	if w.heal and not h.down then h.hp = math.min(topOf(p), h.hp + w.heal) end
 	if w.rain then task.delay(0.24, function() if hunters[p] == h and not h.down then again(s.dmg * w.rain) end end) end
 end
+-- お供の猫又：斬り合いの中へ、飛びかかる
+local function leap(p: Player, h: any, pos: Vector3, again: (number) -> ())
+	local id = p:GetAttribute("Tomo") or ""
+	local q = Otomo.of[id] and Otomo.of[id].leap
+	if not q or clock() < (h.pounce or 0) then return end
+	h.pounce = clock() + q[3]
+	Fx:FireAllClients("tomo", p, "leap", nil, pos)
+	task.delay(q[4], function() if hunters[p] == h and not h.down then again(q[1] + q[2] * Otomo.bond(id, p:GetAttribute("Gave"))) end end)
+end
+-- お供の豆狸：傷が深くなると、握り飯を差し出す
+local function feed(p: Player, h: any)
+	local id = p:GetAttribute("Tomo") or ""
+	local q = Otomo.of[id] and Otomo.of[id].heal
+	if not q or h.down or h.hp <= 0 or h.hp > topOf(p) * q[1] or clock() < (h.meal or 0) then return end
+	h.meal = clock() + q[4]
+	Fx:FireAllClients("tomo", p, "heal")
+	task.delay(1.3, function()
+		if hunters[p] ~= h or h.down then return end
+		h.hp = math.min(topOf(p), h.hp + q[2] + q[3] * Otomo.bond(id, p:GetAttribute("Gave")))
+		show(p, h)
+	end)
+end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): number
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
@@ -553,7 +575,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	bug(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
 	if s then flare(p, h, s, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "flare", "body", pos, d) end end) end
-	if s then dawn(p, h, name); camellia(p, h, name, pos) end
+	if s then dawn(p, h, name); camellia(p, h, name, pos); leap(p, h, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "tomo", "body", pos, d) end end) end
 	if (name == "venom" or name == "tsubaki" and (amount or 0) > 40 or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
@@ -678,6 +700,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then flare(p, h, s, pos, function(d) local q = Mobs.live[id] and m; if q then local x, z = Mobs.where(q); strike(p, "flare", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then dawn(p, h, name); camellia(p, h, name, pos) end
+	if s and not blocked and not dead then leap(p, h, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "tomo", id, d, Vector3.new(x, Stage.y(z) + 0.9 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
 	Fx:FireAllClients("cut", p, name, blocked and "guard" or where_ or "mob", pos, n)
@@ -1132,6 +1155,7 @@ Run.Heartbeat:Connect(function(dt)
 	local ph = State:GetAttribute("Phase")
 	Mobs.tick(dt)
 	local hot = ph == "fight" or Mobs.count > 0
+	for p, h in hunters do feed(p, h) end
 	for p, h in hunters do -- 黒髪の組紐：斬り合いの間、少しずつ戻る
 		if hot and not h.down and h.hp > 0 and h.hp < topOf(p) and clock() > (h.breath or 0) then
 			local v = Forge.of(p).regen

@@ -131,6 +131,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			Fx:FireClient(p, "ido", k or "wait", n)
 			return
 		end
+		if name == "tomo" and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then
+			local now = os.clock()
+			if now - (f.tomo or -9) < 0.25 then return end
+			f.tomo = now
+			Save.tomo(p, what, id)
+			return
+		end
 		if name == "tell" and (what == "sayo_told" or what == "sayo_kept") then -- 六郎太に、告げたか、黙っていたか
 			local l = string.split(p:GetAttribute("Cleared") or "", ",")
 			if table.find(l, Stage.ids[3]) and not table.find(l, "sayo_told") and not table.find(l, "sayo_kept") then Save.win(p, what) end

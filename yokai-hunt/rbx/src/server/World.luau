@@ -2,7 +2,7 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
-local Set = require(Shared.Set)
+local Set, Otomo = require(Shared.Set), require(Shared.Otomo) :: any
 local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
 local Swords, House, Room, Stage = require(Shared.Swords), require(Shared.House), require(Shared.Room), require(Shared.Stage)
 local M = C.M
@@ -123,6 +123,7 @@ function World.build(mode: string, chapter: number?)
 	local who = { "hero" }
 	for n in Wear do table.insert(who, n) end
 	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume" } do table.insert(who, n) end end
+	for _, n in Otomo.order do table.insert(who, n) end -- お供
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)

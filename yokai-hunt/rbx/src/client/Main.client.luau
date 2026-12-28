@@ -47,6 +47,7 @@ local Gear, Name, Option, Talk = require(script.Parent:WaitForChild("Gear")), re
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
 local Cut = require(script.Parent:WaitForChild("Cut")) :: any
 local Result = require(script.Parent:WaitForChild("Result")) :: any
+local Tomo = require(script.Parent:WaitForChild("Otomo")) :: any -- お供
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
 Hud.lost = Way.ask
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
@@ -150,6 +151,7 @@ end
 local function dropActor(p: Player)
 	local a = actors[p]
 	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); Spirit.drop(p); actors[p] = nil end
+	Tomo.gone(p)
 end
 Players.PlayerRemoving:Connect(dropActor)
 
@@ -597,6 +599,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "hurt" then
 		local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart")
 		if r then Fx.sound("hurt", r, 0.6); local q = actors[a]; if q and c ~= "block" then q.puppet:play("hurt", { fade = 0.05, restart = true }) end end
+	elseif k == "tomo" then Tomo.fx(a, b, d)
 	elseif k == "result" then st.result = a
 	elseif k == "got" then Hud.got(a)
 	elseif k == "buff" then -- 奥義の恵み：全員の足元から、使った刀の色の光が昇る
@@ -623,6 +626,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "burst" then Swing.burst(d, a == me)
 	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end
 	elseif k == "shadow" then Swing.shadow(b, c, C.arts.shadow[2], a == me)
+	elseif k == "cut" and b == "tomo" then Fx.ink(d, Vector3.zero, 0.8); Fx.impact(d, Vector3.xAxis, 0.6, Color3.fromRGB(236, 206, 120)); Fx.sound("cut", d, 0.45, 1.3) -- お供の爪
 	elseif k == "cut" and b == "rain" then -- 遅れて降る、骨の一太刀
 		Swing.rain(d)
 	elseif k == "cut" and (b == "wind" or b == "crack") then
@@ -735,6 +739,7 @@ st.learn = learn
 Movie.hide = function() -- 映像の間は、狩人と本物の鬼を隠す
 	local o = { oni.model }
 	for _, a in actors do table.insert(o, a.puppet.model) end
+	for _, m in Tomo.models() do table.insert(o, m) end
 	return o
 end
 After.hide = Movie.hide
@@ -1261,6 +1266,7 @@ end
 
 local readOn = false
 local tone, air = Lighting:WaitForChild("Color") :: ColorCorrectionEffect, Lighting:WaitForChild("Atmosphere", 60) :: Atmosphere
+local function floorAt(p: Vector3): number return Stage.n > 1 and Stage.y(p.Z) or 0 end
 Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	dt = math.min(dt, 0.1)
 	if plan then
@@ -1372,6 +1378,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		if (p == me and st.name == "charge" or p ~= me and a.last == "charge") and a.puppet.name == "heavy" and a.puppet.time > 0.6 then a.puppet.time, a.puppet.speed = 0.66 + 0.07 * math.sin(os.clock() * 2.4), 0 end -- 静かに息を整える
 		if a.puppet.kami then a.puppet.kami.heat = p:GetAttribute("Heat") or 0 end
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
+		if p:GetAttribute("Tomo") then Tomo.follow(p, g, (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M, dt, floorAt, foe ~= nil or phase() == "fight") end
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)
 		local y = Style.of(p)
 		Spirit.update(p, hot, p:GetAttribute("Blade") or "mumei", y, g, dt, p == me, a.puppet:at("HandR").Position)

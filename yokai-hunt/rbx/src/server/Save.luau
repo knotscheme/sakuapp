@@ -10,7 +10,7 @@ local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
-local Ido = require(game:GetService("ReplicatedStorage").Shared.Ido)
+local Ido, Otomo = require(game:GetService("ReplicatedStorage").Shared.Ido), require(game:GetService("ReplicatedStorage").Shared.Otomo) :: any
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
@@ -81,6 +81,12 @@ local function show(p: Player)
 	for _, q in Ido.list do if d.code["ido_" .. q.id] then table.insert(wl, q.id) end end
 	p:SetAttribute("Ido", table.concat(wl, ",")) -- 井戸から上がった、思い出の品
 	p:SetAttribute("IdoDay", tonumber(d.use.ido) or 0) -- 最後に汲んだ日
+	local tm, gv = {}, {}
+	for _, k in Otomo.order do if d.code["tomo_" .. k] then table.insert(tm, k) end end
+	for _, q in Ido.list do if d.code["gave_" .. q.id] then table.insert(gv, q.id) end end
+	p:SetAttribute("Tomos", table.concat(tm, ",")) -- 仲間になったお供
+	p:SetAttribute("Tomo", d.use.tomo and d.code["tomo_" .. d.use.tomo] and d.use.tomo or "") -- いま連れている一匹
+	p:SetAttribute("Gave", table.concat(gv, ",")) -- お供に渡した、思い出の品
 	local r = {}
 	for _, k in Letters.order do if d.read[k] then table.insert(r, k) end end
 	p:SetAttribute("Read", table.concat(r, ","))
@@ -249,6 +255,22 @@ function Save.ido(p: Player, now: number, rng: Random): (string?, number)
 	add(p, n)
 	task.spawn(Save.flush, p)
 	return k or "tama", k and 1 or Ido.more
+end
+-- お供：仲間になる・連れて行く（"-" は里で待つ）・思い出の品を渡す。できた時だけ true
+function Save.tomo(p: Player, what: string, id: string): boolean
+	local b = books[p]
+	if not b or not b.ok then return false end
+	local d, n = b.d, nil :: any
+	if what == "join" and Otomo.of[id] and d.won[Stage.ids[Otomo.of[id].ch]] and not d.code["tomo_" .. id] then n = { code = { ["tomo_" .. id] = true }, use = { tomo = id } }
+	elseif what == "with" and (id == "-" or Otomo.of[id] and d.code["tomo_" .. id]) and d.use.tomo ~= id then n = { use = { tomo = id } }
+	elseif what == "give" and d.code["ido_" .. id] and not d.code["gave_" .. id] then
+		local k = Otomo.owner(id)
+		if k and d.code["tomo_" .. k] then n = { code = { ["gave_" .. id] = true } } end
+	end
+	if not n then return false end
+	add(p, n)
+	if what ~= "with" then task.spawn(Save.flush, p) end
+	return true
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

@@ -185,7 +185,7 @@ def main(n):
         import otomo; o = next(q for q in objs if q.name == 'Body'); me = o.data; co = A([v.co for v in me.vertices])/H; li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles]); uv = A([q.uv for q in me.uv_layers[0].data]); M0 = np.zeros((len(co), len(names))); vg = {g.index: names.index(g.name) for g in o.vertex_groups}
         for v in me.vertices:
             for g in v.groups: M0[v.index, vg[g.group]] = g.weight
-        v, f, u, w = otomo.coat(n, co, li[tl], uv[tl], M0, np.vstack([A([v.co for v in q.data.vertices])/H for q in objs if q is not o]), 14000 if n == 'mamedanuki' else 18600)
+        v, f, u, w = otomo.coat(n, co, li[tl], uv[tl], M0, np.vstack([A([v.co for v in q.data.vertices])/H for q in objs if q is not o]), 13540 if n == 'mamedanuki' else 18600)
         me = bpy.data.meshes.new('Coat'); me.from_pydata((v*H).tolist(), [], f.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv', u[f.ravel()].ravel().astype(np.float32)); me.materials.append(o.data.materials[0]); q_ = bpy.data.objects.new('Coat', me); bpy.context.scene.collection.objects.link(q_); [setattr(q, 'use_smooth', True) for q in me.polygons]
         for i, k in enumerate(names):
             if w[:, i].max() > .01:

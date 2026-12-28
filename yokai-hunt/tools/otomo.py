@@ -177,6 +177,13 @@ def tanuki():
     for j in range(len(prof)-1):
         for i in range(n): p, q, u, w = j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i; F += ([(p, q, u)] if j == len(prof)-2 else [(p, u, w)] if j == 0 else [(p, q, u), (p, u, w)])
     o.append(('Box', outface(A(V), A(F)), None))
+    # 握り飯：ふだんは箱の中。技の時だけ、骨が手もとへ運ぶ
+    n = 30; a = np.linspace(0, 2*np.pi, n, endpoint=False); ro_ = np.array([min(26/max(np.cos(q-t_), .02) for t_ in (np.pi/6, np.pi*5/6, -np.pi/2)) for q in a]); ro_ = ndi.gaussian_filter1d(np.minimum(ro_, 40), 1.6, mode='wrap'); V, F = [], []
+    prof = [(0, -19), (.5, -19.5), (.80, -18), (.95, -12), (1, 0), (.95, 12), (.80, 18), (.5, 19.5), (0, 19)]
+    for u, d in prof: V += [tuple(B0+bx*(ro_[i]*u*np.cos(a[i]))+by*d+[0, 0, ro_[i]*u*np.sin(a[i])-4]) for i in range(n)]
+    for j in range(len(prof)-1):
+        for i in range(n): p, q, u, w = j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i; F += ([(p, q, u)] if j == len(prof)-2 else [(p, u, w)] if j == 0 else [(p, q, u), (p, u, w)])
+    o.append(('Nigiri', outface(A(V), A(F)), None))
     c = F_(B0-[95, 95, 60], B0+[95, 95, 130], 2.0); loop = lambda d, w_, h0, h1, k: [tuple(B0+d*(w_*x)+[0, 0, z])+(3.6,) for x, z in ((-1, 0), (-1, h1), (-.7, h1+3), (.7, h1+3), (1, h1), (1, 0), (1, h0+4), (.8, h0-3), (-.8, h0-3), (-1, h0+4), (-1, 0))]
     for off in (-5, 5): c.tube([(p[0]+bx[0]*off, p[1]+bx[1]*off, p[2], p[3]) for p in loop(by, 40, -46, 46, 0)], 2, 3, mir=False); c.tube([(p[0]+by[0]*off, p[1]+by[1]*off, p[2], p[3]) for p in loop(bx, 61.5, -46, 46, 0)], 2, 3, mir=False)
     c.ell(B0+[0, 0, 53], (11, 11, 8), 3, mir=False)
@@ -344,5 +351,6 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         inn = cl & (nmz == 'Scarf') & ((nor[:, :2]*(pos[:, :2]-[0, 14])).sum(1) < 0); col[inn] *= .45
         k_ = nmz == 'Rope'; t = np.arctan2(x, -(y-10)); s_ = .5+.5*np.sin(t*60+z*.55); col[k_] = (A([78, 112, 140])*(.52+.42*s_+.12*fr+.18*np.clip(nor[:, 2], -1, 1))[:, None])[k_]
         k_ = nmz == 'Tie'; col[k_] = (A([86, 122, 150])*(.66+.14*fr+.25*np.clip(nor[:, 2], -1, 1)+.12*np.sin((x+y+z)*.9))[:, None])[k_]
+        k_ = nmz == 'Nigiri'; q = pos-Z['box']+[0, 0, 4.]; u_ = q @ Z['bx']; gn = _tri(vol, pos/3.2); nori = (np.abs(u_) < 12.5) & (q[:, 2] < 6); w_ = A([206, 224, 232])*(.92+.16*gn)[:, None]; w_[nori] = (A([30, 38, 34])*(.8+.5*_tri(vol, pos/2.))[:, None])[nori]; col[k_] = w_[k_]
         k_ = nmz == 'Box'; q = pos-Z['box']; gr = _tri(vol, np.c_[(q @ Z['bx'])/38, (q @ Z['by'])/38, q[:, 2]/2.0])+.5*_tri(vol, np.c_[(q @ Z['bx'])/60, (q @ Z['by'])/60, q[:, 2]/5.0]); top = nor[:, 2] > .7; g2 = _tri(vol, np.c_[(q @ Z['bx'])/40, (q @ Z['by'])/2.2, 0*x]); w_ = A([104, 156, 196])*(.86+.07*np.where(top, g2, gr)+.10*nor[:, 2])[:, None]; w_ *= (1-.45*np.exp(-((q[:, 2]-9)/2.2)**2)-.25*np.exp(-((q[:, 2]+44)/3)**2)-.2*sm(-20, -46, q[:, 2]))[:, None]; col[k_] = w_[k_]
     return np.clip(col, 0, 255)
