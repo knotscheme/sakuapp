@@ -114,6 +114,13 @@ St.muen = {
 	swing = { "swing_muen", 0.95, 0.9 }, cut = { 1.05, 0.86 },
 	ougi = { rise = 1.05, turn = 2.3, near = 2.6, clips = { { "muen_1", 0.46 }, { "muen_2", 0.53 } }, speed = 2.6, last = { "muen_3", 0.65, 0.9, 2.7 } },
 }
+-- 砕ける波の弧。刃の縁に灯りが走り、内側で波がしらが巻く
+St.kaeribi = {
+	guard = "kaeribi_guard", color = rgb(196, 226, 236), ink = rgb(10, 18, 30), core = rgb(255, 240, 200), hot = rgb(255, 164, 62), deep = rgb(20, 58, 84), life = 0.32, motes = "ember", tex = "fx_sl_kaeribi",
+	arc = { kaeribi_1 = { -55, 7.2, 3.8, false, 0.34 }, kaeribi_2 = { 10, 7.4, 3.6, true, 0.35 }, kaeribi_3 = { 66, 7.8, 3.8, false, 0.46 }, kaeribi_4 = { 80, 9.2, 4.6, true, 0.58 } }, heavy = { 14, 10.0, 4.0, false, 0.99 },
+	swing = { "swing_kaeribi", 0.95, 0.95 }, cut = { 1.05, 0.90 }, stamp = 1.1,
+	ougi = { rise = 1.05, turn = 2.3, near = 2.6, clips = { { "kaeribi_1", 0.38 }, { "kaeribi_2", 0.38 }, { "kaeribi_3", 0.49 } }, speed = 2.5, last = { "kaeribi_4", 0.61, 0.88, 2.7 } },
+}
 -- 障子の弧。桟が弧に沿って走り、破れた紙から灯りが射す
 St.shirasawari = {
 	guard = "shirasawari_guard", color = rgb(255, 214, 148), ink = rgb(16, 12, 12), core = rgb(255, 246, 224), hot = rgb(255, 184, 96), deep = rgb(96, 50, 18), life = 0.28, motes = "paper", tex = "fx_sl_shirasawari",
@@ -149,6 +156,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, shirasawari = -16, hatsuhi = 12, guren = -44, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, shirasawari = -16, hatsuhi = 12, guren = -44, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(kaeribi_1=.52, kaeribi_2=.50, kaeribi_3=.60, guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -150,4 +150,7 @@ def styles(B, g0):
     # 紅蓮の刀：上段、火の構え。頭の上へ振りかぶり、燃える刃を天へ寝かせる。袈裟に落とし、横へ薙ぎ、地から掬い上げて、最後は跳んで叩き割る
     g = guard('guren', stance(B, g0, (-20, -96, 168), (.10, .80, .59), 1, 26, 1.40, 1, 0, -6), 3.2, 1.9, 1.4)
     chain('guren', g, [(cast(False, .17, .64, KESA, 24, 1, 8, 1.36, 24, 46, (-12, 18)), .17), (cast(True, .17, .62, SIDE2, -26, 0, 6, 1.32, 28, 40, (2, 10)), .16), (cast(False, .20, .74, LIFT, -20, 1, 9, 1.32, 50, 44, (24, -12)), .17), (cast(False, .46, 1.32, FALL, 8, 1, 16, 1.42, 44, 68, (-28, 44), kind=1, by=UP), .23)], 1.25)
+    # 返り灯：柄の先の角灯を目の高さへ掲げ、夜の海を照らす。刃は右の肩の後ろへ流す。寄せて、返して、うねって、最後は跳んで砕ける
+    g = guard('kaeribi', stance(B, g0, (-38, -122, 84), (-.36, .74, .57), 1, 22, 1.30, 0, 0, -16), 4.0, 1.7, 1.2)
+    chain('kaeribi', g, [(cast(True, .24, .80, KESA2, -24, 1, 8, 1.32, 26, 38, (-8, 18)), .18), (cast(False, .22, .78, SIDE, 26, 1, 6, 1.32, 28, 44, (2, 8)), .17), (cast(False, .31, .92, LIFT, -20, 1, 10, 1.32, 54, 44, (24, -12)), .20), (cast(False, .50, 1.38, FALL, 8, 1, 14, 1.40, 40, 66, (-26, 42), kind=1, by=UP, turn=(.04, .46)), .22)], 1.3)
     return C

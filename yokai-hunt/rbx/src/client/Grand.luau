@@ -10,6 +10,7 @@ local Fx, Cut, Spirit, Hinode = part("Fx"), part("Cut"), part("Spirit"), part("H
 local Glitch, Toro = part("Glitch"), part("Toro")
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Ude = require(script.Parent:WaitForChild("Ude")) :: any
+local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
@@ -59,6 +60,12 @@ function Grand.start(q: any)
 	if q.blade == "shirasawari" and q.mid then to(0.3, -0.30, 0.24, -0.20, Color3.fromRGB(236, 206, 172), 0.3); q.big = Shoji.room(q.mid); Shoji.hide(q.key, q.w.at[#q.w.at] + 1.2) return end -- 四方の障子が閉まり、手の影が増えていく
 	if q.blade == "guren" then to(0.3, -0.35, 0.28, -0.18, Color3.fromRGB(255, 196, 168), 0.35); q.big = Ude.new(q.mid) return end -- 火の色だけが残り、足元が割れていく
 	if q.blade == "muen" then q.ware = {}; to(0.3, -0.40, 0.26, -0.16, Color3.fromRGB(176, 224, 218), 0.3) end -- 青ざめた夜に、肋骨が一組ずつ立つ
+	if q.blade == "kaeribi" and q.mid then -- 夜の海。灯台の光が巡り、沖から海坊主が近づく
+		to(0.3, -0.45, 0.26, -0.22, Color3.fromRGB(150, 184, 214), 0.35)
+		local w, g = Kaeri.tower(q.mid), Spirit.giant(q.blade, y)
+		q.big = { stop = function() w.stop(); if g then g.stop() end end, rise = function(low: Vector3, yaw: number, left: number) if g then g.rise(low, yaw, left) end end }
+		return
+	end
 	if q.blade == "yatsuka" then q.ware = {}; to(0.3, -0.35, 0.26, -0.14, Color3.fromRGB(228, 200, 158), 0.25) end -- 土けむりの中で、足元が割れていく
 	if q.blade == "hyoka" then -- 音の無い雪が降り、斬るたびに椿が咲いていく
 		q.hana = {}
@@ -226,6 +233,17 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		around(8, 11, function(d, i) task.delay(0.06 + i * 0.02, function() if not q.off then Fx.dust(low + d, 2); Fx.geyser(low + d, 0.7, q.y.hot, q.y.deep) end end) end)
 		Fx.sound("ji_wareru", nil, 1, 0.65); Fx.sound("ji_naru", nil, 0.9, 0.6)
 		Waza.boomWare(low, function() return q.off == true end)
+	end,
+	kaeribi = function(q, low, f) -- 大波が砕けて輪に広がり、灯台の光がひと巡りして、灯りが柱になって帰っていく
+		local side = f:Cross(Vector3.yAxis)
+		local sea, deep = Color3.fromRGB(150, 206, 222), Color3.fromRGB(16, 52, 78)
+		Fx.geyser(low, 1.9, sea, deep)
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.7, 0), 2, 34 - i * 8, 0.9, 1.4 - i * 0.3, i == 1 and q.y.hot or sea) end
+		around(8, 6.5, function(d, i) task.delay(0.03 * i, function() if not q.off then Fx.geyser(low + d, 1.1, sea, deep); Fx.dust(low + d, 0.8) end end) end)
+		around(10, 13, function(d, i) task.delay(0.20 + 0.03 * i, function() if not q.off then Fx.geyser(low + d, 0.7, q.y.hot, q.y.deep); Fx.motes("ember", low + d, Vector3.yAxis, 1.2) end end) end)
+		for i = -2, 2 do Fx.slash(CFrame.lookAt(q.mid + side * i * 1.6, q.mid + side * i * 1.6 + f), 80 + i * 9, 14 - math.abs(i) * 2, 5, i % 2 == 0 and q.y.color or q.y.hot, 0.55, i % 2 == 0, q.y.ink, q.y.core, q.y.tex) end
+		Kaeri.meguri(low + Vector3.new(0, 3.4, 0), f, 8, false)
+		Fx.sound("splash", nil, 1, 0.55); Fx.sound("slam", nil, 0.9, 0.7); Fx.sound("bell", nil, 0.6, 0.7)
 	end,
 	muen = function(q, low, f) -- 立っていた肋骨が、いちどに閉じて噛み砕き、弔われた火が昇る
 		for _, h in q.ware or {} do if h.shut then h.shut() end end

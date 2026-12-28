@@ -35,6 +35,7 @@ B.blade = {
 	wadachi = { "foot", "atk", "speed" },
 	shirasawari = { "speed", "parry", "gain" },
 	muen = { "atk", "post", "steady" },
+	kaeribi = { "guard", "gain", "steady" },
 	pc = { "gain", "speed", "crit" },
 	yuibi = { "heal", "guard" },
 	hatsuhi = { "atk", "crit", "heal" },

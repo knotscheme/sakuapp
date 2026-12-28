@@ -48,6 +48,7 @@ F.swords = {
 	wadachi = { name = "轍", from = "朧車", atk = 124, post = 118, gain = 104, speed = 98, len = 0.78, main = "nagae", line = "帰り道だけが、燃えている。", trait = "斬った所に轍が残り、溜め斬りで火の車輪が駆け抜ける", cost = { nagae = 6, ya = 5, sudare = 2, tama = 16 } },
 	shirasawari = { name = "白障", from = "手障子", outfit = "uragoromo", atk = 119, post = 106, gain = 118, speed = 110, len = 0.80, main = "san", line = "向こうで、誰かが手をついている。", trait = "斬った所に障子が浮かび、溜め斬りで影の手が一度に伸びる", cost = {}, how = "第六章を終えるともらえる" },
 	muen = { name = "無縁", from = "がしゃどくろ", atk = 130, post = 140, gain = 98, speed = 92, len = 0.79, main = "kukuri", line = "弔う者のない骨が、寄り合って立つ。", trait = "斬った所に鬼火が残り、溜め斬りで肋骨が閉じる", cost = { kukuri = 6, okuba = 2, aotama = 2, tama = 20 } },
+	kaeribi = { name = "返り灯", from = "海坊主", atk = 127, post = 124, gain = 108, speed = 98, len = 0.84, main = "tama", line = "帰る船が来る、その夜まで。", trait = "斬るたび灯りが強くなり、溜め斬りで灯台の光がひと巡りする", cost = { tama = 24 } }, -- 七章。素材は、絵が届いたら足す
 	-- gift: 打つのではなく、もらう刀
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
@@ -57,6 +58,7 @@ F.swords = {
 	hatsuhi = { name = "初日", from = "大獅子", outfit = "shogatsu", atk = 118, post = 104, gain = 112, speed = 106, len = 0.74, main = "karakusa", line = "明けない夜を、獅子が振りはらう。", trait = "斬るたび刃が熱を持ち、溜め斬りで光が走る", cost = {}, how = "正月の討伐でもらえる" },
 } :: { [string]: any }
 F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "yuibi", "kyubi", "guren", "hatsuhi" }
+if require(script.Parent.Config).ch7 then table.insert(F.swordOrder, 17, "kaeribi") end
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },

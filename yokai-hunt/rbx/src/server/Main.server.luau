@@ -500,12 +500,18 @@ end
 local sweep: (Player, string, number, number, number) -> ()
 local function dawn(p: Player, h: any, name: string)
 	local s = (C.slash :: any)[name]
-	if not s or Forge.of(p).blade ~= "hatsuhi" then return end
-	local on, a = clock() < h.musou, C.arts.dawn
+	local blade = Forge.of(p).blade
+	if not s or blade ~= "hatsuhi" and blade ~= "kaeribi" then return end
+	local on, a = clock() < h.musou, blade == "kaeribi" and C.arts.meguri or C.arts.dawn
 	if name == "heavy" or on and s.last then
 		local n = h.heat or 0
 		if n < 1 then return end
 		h.heat = 0; p:SetAttribute("Heat", 0)
+		if blade == "kaeribi" then -- 返り灯：灯台の光が一周し、まわりの敵へ残らず当たる
+			Fx:FireAllClients("meguri", p, n)
+			task.delay(0.30, function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], -2) end end)
+			return
+		end
 		Fx:FireAllClients("dawn", p, n)
 		task.delay(0.14, function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], 0.5) end end)
 	elseif clock() - (h.heatAt or 0) > 0.08 then -- 一振りで幾人斬っても、熱は一つ

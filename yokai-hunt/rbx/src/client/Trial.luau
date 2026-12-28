@@ -21,9 +21,10 @@ local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
 	nureba = "二羽の烏天狗が、空から交互に襲いかかる", yamaoroshi = "大天狗が宙に立ち、扇で嵐を起こす",
-	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", muen = "がしゃどくろが横に立ち、肋骨が太刀を追って閉じる", shirasawari = "左右に障子が立ち並び、影の手が太刀に合わせて伸びる", yatsuka = "土蜘蛛が横に這い、岩の爪が太刀を追って突き上がる", wadachi = "朧車が横に並び、火の車輪が太刀を追って走る", hataori = "二体の糸繰り人形が舞い、糸が倍の速さで掛かる", pc = "機神が肩ごしに立ち、バグが倍の速さで溜まる", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる", yuibi = "灯籠が六つまわりを巡り、太刀に合わせて飛ぶ", hyoka = "骨女が打掛をひるがえして舞い、椿が二つずつ咲く", guren = "鬼の腕が地を割って生え、太刀に合わせて叩き、裂く", hatsuhi = "大獅子がたてがみを振り、熱が倍の速さでこもる",
+	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", kaeribi = "海坊主が足元の海から立ち、灯りが倍の速さで強くなる", muen = "がしゃどくろが横に立ち、肋骨が太刀を追って閉じる", shirasawari = "左右に障子が立ち並び、影の手が太刀に合わせて伸びる", yatsuka = "土蜘蛛が横に這い、岩の爪が太刀を追って突き上がる", wadachi = "朧車が横に並び、火の車輪が太刀を追って走る", hataori = "二体の糸繰り人形が舞い、糸が倍の速さで掛かる", pc = "機神が肩ごしに立ち、バグが倍の速さで溜まる", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる", yuibi = "灯籠が六つまわりを巡り、太刀に合わせて飛ぶ", hyoka = "骨女が打掛をひるがえして舞い、椿が二つずつ咲く", guren = "鬼の腕が地を割って生え、太刀に合わせて叩き、裂く", hatsuhi = "大獅子がたてがみを振り、熱が倍の速さでこもる",
 } :: { [string]: string }
 local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
+local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local BUD: { [string]: boolean } = { hyoka = true, yuibi = true, wadachi = true, yatsuka = true, muen = true, shirasawari = true, guren = true } -- 斬った所に、何かが残る刀
 local COUNT = { "一", "二", "三", "四", "五" }
 
@@ -141,7 +142,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	d.cut, d.down, d.slid, d.sway, d.turn, d.vs, d.vt = nil, nil, nil, 0, 0, 0, 0
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
 	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
-	Spirit.drop(KEY)
+	Spirit.drop(KEY); Kaeri.drop(KEY)
 	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire, cur.weave, cur.heat, cur.hana = false, nil, nil, {}, 0, nil, nil, 0, 0, 0, {}
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
@@ -228,7 +229,7 @@ local function tick(dt: number)
 					cur.fire = (cur.fire or 0) + (cur.hot and 2 or 1)
 					if cur.fire >= 9 then cur.fire = 0; local c = p:at("Chest").Position; Swing.nine(CFrame.new(c) * r.CFrame.Rotation, c, at, true); later(0.5, function() knock(110, w); chaff(mid(), 2) end) end
 				end
-				if cur.id == "hatsuhi" then cur.heat = math.min(C.arts.dawn[1], (cur.heat or 0) + (cur.hot and 2 or 1)) end
+				if cur.id == "hatsuhi" or cur.id == "kaeribi" then cur.heat = math.min(C.arts.dawn[1], (cur.heat or 0) + (cur.hot and 2 or 1)) end
 				if BUD[cur.id] and n ~= "heavy" then for i = 1, cur.hot and 2 or 1 do
 					cur.bud = (cur.bud or 0) + 1
 					local key, l = KEY .. cur.bud, cur.hana
@@ -244,7 +245,7 @@ local function tick(dt: number)
 				if cur.id == "pc" then cur.bug = math.min(C.arts.bug[1], (cur.bug or 0) + (cur.hot and 2 or 1)) end
 				if cur.id == "yonaki" and (cur.pile + 1) % (cur.hot and 4 or 8) == 0 then Swing.burst(at, true); later(0.12, function() knock(110, w); chaff(mid(), 2) end) end
 			end
-			if (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 then local k = cur.heat; cur.heat = 0; Swing.dawn(r.Position, r.CFrame.LookVector, k, true); later(0.14, function() knock(40 + k * 8, w); chaff(mid(), 2) end) end
+			if (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 then local k = cur.heat; cur.heat = 0; (cur.id == "kaeribi" and Kaeri.meguri or Swing.dawn)(r.Position, r.CFrame.LookVector, k, true); later(cur.id == "kaeribi" and 0.30 or 0.14, function() knock(40 + k * 8, w); chaff(mid(), 2) end) end
 			if (n == "heavy" or cur.hot and s.last) and cur.hana and #cur.hana > 0 then local l = cur.hana; cur.hana = {}; Swing.scatter(l, true, true, cur.id ~= "hyoka" and mid() or nil, function() return p:at("Chest").Position end, cur.id); later(0.12, function() knock(40 + #l * 8, w); chaff(mid(), 2) end) end
 			if (n == "heavy" or cur.hot and s.last) and (cur.weave or 0) > 0 then local k = cur.weave; cur.weave = 0; Swing.reel(at, k, true); later(0.16, function() knock(40 + k * 7, w); chaff(mid(), 2) end) end
 			if (n == "heavy" or cur.hot and s.last) and (cur.bug or 0) > 0 then local k = cur.bug; cur.bug = 0; Glitch.crash(at, k, true); later(0.10, function() knock(40 + k * 7, w); chaff(mid(), 2) end) end
@@ -376,6 +377,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	p:update(dt, feet)
 	Spirit.update(KEY, cur.hot, cur.id, y, feet, dt, true, p:at("HandR").Position)
 	Swing.lit(KEY, feet, p:at("Chest").Position, cur.id == "kyubi" and cur.fire or 0, dt)
+	Kaeri.follow(KEY, cur.id == "kaeribi" and cur.heat or 0, p:at("Chest").Position, dt)
 	if cur.glow.Enabled ~= cur.hot then cur.glow.Enabled = cur.hot; if cur.aura then cur.aura:Destroy(); cur.aura = nil end; if cur.hot then cur.aura = Fx.aura(r, y.hot, y.deep) end end
 	cur.glow.FillColor, cur.glow.OutlineColor = y.deep, y.hot
 	cur.trail.trail.Color, cur.trail.trail.Lifetime = ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)
