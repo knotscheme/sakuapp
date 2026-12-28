@@ -1,5 +1,5 @@
 """自前の攻略サイト。wiki/*.txt（攻略wikiと同じ原稿）から一枚のページを組み立てる。  python tools/site.py 出力先
-答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流すだけ。"""
+答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流し、tools/site_check.js で全部のボタンを試す。"""
 import sys, os, re, html, shutil, glob, json
 from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__))+'/../'; OUT = sys.argv[1]; os.makedirs(OUT+'/img', exist_ok=True)
@@ -54,6 +54,7 @@ def page(name):
         if l[0] == '|':
             k = [l]
             while i < len(L) and L[i][:1] == '|': k.append(L[i].strip()); i += 1
+            if sub and '名寄せ' in sub[-1] and k[0][:2] == '|~' and not k[0].endswith('h'): k = [x if 'color(red)' in x else re.sub(r'^(\|~[^|]+\|)(.+)\|$', r'\1&color(red){\2};|', x) for x in k] # 名寄せの答えも、押すまで隠す
             o.append(table(k)); continue
         o.append(f'<p>{inline(l)}</p>')
     close(); b = ''.join(o)

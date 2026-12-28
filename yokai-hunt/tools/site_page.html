@@ -100,8 +100,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:1
 const $=q=>document.querySelector(q),A=[...document.querySelectorAll('article')],home=$('#top'),main=$('main'),menu=$('#menu'),q=$('#q'),hit=$('#hit'),list=$('#list');
 for(const t of document.querySelectorAll('.stack'))for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=t.tHead.rows[0].cells[i]?.textContent||'');
 A.forEach((a,i)=>{const n=document.createElement('div');n.className='nx';for(const [k,s] of [[i-1,'前：'],[i+1,'次：']]){const l=document.createElement('a');if(A[k]){l.href='#'+A[k].id;l.textContent=s+A[k].dataset.t}n.append(l)}a.append(n)});
-const go=()=>{const id=location.hash.slice(1),e=id&&document.getElementById(id),a=e?.closest('article');menu.hidden=id!=='menu';home.hidden=!!a||!menu.hidden;main.hidden=!a;A.forEach(x=>x.hidden=x!==a);if(e&&a&&e!==a)e.scrollIntoView();else scrollTo(0,0)};
-addEventListener('hashchange',go);go();
+const go=()=>{const id=location.hash.slice(1),e=id?document.getElementById(id):null,a=e?e.closest('article'):null;menu.hidden=id!=='menu';home.hidden=!!a||!menu.hidden;main.hidden=!a;A.forEach(x=>x.hidden=x!==a);if(e&&a&&e!==a)e.scrollIntoView();else scrollTo(0,0)};
+addEventListener('hashchange',go);
 document.addEventListener('click',e=>{const b=e.target.closest('.ans');if(b&&b.ariaExpanded!=='true'){b.ariaExpanded='true';b.firstElementChild.hidden=true;b.lastElementChild.hidden=false}});
 let from='#top';addEventListener('hashchange',e=>{const h=new URL(e.oldURL).hash;if(h!=='#menu')from=h||'#top'});
 $('#x').onclick=()=>{location.hash=from};
@@ -109,4 +109,5 @@ q.oninput=()=>{const s=q.value.trim();list.hidden=!!s;hit.replaceChildren();if(!
 for(const a of A)for(const b of a.querySelectorAll('h1,h2,h3,p,li,tr')){if(b.closest('details')||b.querySelector('.ans')||b.closest('thead'))continue;const t=[...(b.cells||[b])].map(c=>c.textContent).join('　');if(!t.includes(s))continue;const l=document.createElement('a'),h=document.createElement('b'),p=document.createElement('span'),li=document.createElement('li');l.href='#'+(b.closest('section')?.id||a.id);h.textContent=a.dataset.t;p.textContent=t.slice(0,70);l.append(h,p);li.append(l);hit.append(li);if(hit.children.length>39)return}
 if(!hit.children.length){const li=document.createElement('li');li.textContent='見つかりませんでした。短い言葉で試してください。';hit.append(li)}};
 const d=Math.ceil((Date.UTC(2027,0,11,15)-Date.now())/864e5);$('#raidday').textContent=d>0?`2027年1月11日まで（あと${d}日）`:'この催しは終わりました';
+go();
 }</script></body></html>
