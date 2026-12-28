@@ -1,6 +1,6 @@
 """奥義を、ゲームの本物の処理（Trial・Grand・Spirit…）で動かし、一コマずつの骨・光・部品を書き出す。S=作業の置き場 python tools/ougi_dump.py 刀 [はじめ 間隔 枚数]"""
 import sys, os, subprocess
-R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.05', str(96 if b == 'hatsuhi' else int((FREE+.85)*15))][len(sys.argv)-2:])[:3]
+R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.0168', str(192 if b == 'hatsuhi' else int((FREE+.85)*30))][len(sys.argv)-2:])[:3]
 ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen yuibi kyubi guren hatsuhi'.split()
 SKIN = dict(kyubi='kyubi', guren='guren', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
 s = open(R+'../tools/dogu/gfs.sh').read(); s = s.split("s.replace(a,'''\n")[1].split("''' % (S,n)")[0]

@@ -1,11 +1,11 @@
-"""奥義の動く絵 wiki/img/mv_og_*.webp：tools/ougi_dump.py が書き出した骨・光に、本物の模型を重ねて描く。
+"""奥義の動く絵 wiki/mov/og_*.mp4（サイト）と wiki/img/mv_ogs_*.webp（wiki）：tools/ougi_dump.py が書き出した骨・光に、本物の模型を重ねて描く。
 S=作業の置き場 FONT=明朝 python tools/ougi_mov.py 刀 刀の名 奥義の名   （TRY=1：八コマだけを S/ogt_刀.jpg に並べる。PART=k/n：コマを分けて描く）"""
 import sys, os, json, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from sculpt import raster
-R = os.path.dirname(os.path.abspath(__file__))+'/../'; A = R+'art/rbx/'; S = os.environ['S']; b, ja, oj = sys.argv[1:4]; W, H = 640, 360; SS = 1.5; w_, h_ = int(W*SS), int(H*SS); M = 3.2; G_ = np.array([-1., 1, -1])
+R = os.path.dirname(os.path.abspath(__file__))+'/../'; A = R+'art/rbx/'; S = os.environ['S']; b, ja, oj = sys.argv[1:4]; W, H = 960, 540; SS = 1.25; w_, h_ = int(W*SS), int(H*SS); M = 3.2; G_ = np.array([-1., 1, -1])
 D = json.load(open(f'{S}/h/fx_og_{b}.json')); FR, SW = D['f'], D.get('sw'); nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9); f32 = lambda a: np.ascontiguousarray(a, float)
 def rd(n, big=1024):
     for e in ('.jpg', '.png'):
@@ -146,10 +146,14 @@ def frame(o):
                 if G is not None: put(G, P, z)
     g = cv2.resize(cv2.GaussianBlur(cv2.resize(np.clip(glow, 0, 1.5), (w_//4, h_//4), interpolation=cv2.INTER_AREA), (0, 0), 7), (w_, h_)); im = 1-(1-np.clip(im, 0, 1))*(1-np.clip(g*.75, 0, 1)); return cv2.resize((im*255).astype(np.uint8), (W, H), interpolation=cv2.INTER_AREA)
 if __name__ == '__main__':
-    from wiki_mov import small, label
-    f1, f2 = [ImageFont.truetype(os.environ['FONT'], s) for s in (32, 22)]; n = min(len(FR), int(os.environ.get('N', 999))); tag = lambda i: label(Image.fromarray(frame(FR[i])[..., ::-1]), ja, '奥義　'+oj, f1, f2)
+    import subprocess, wiki_mov
+    f1, f2 = [ImageFont.truetype(os.environ['FONT'], s) for s in (48, 33)]; n = len(FR)
+    def tag(i):
+        im = Image.fromarray(frame(FR[i])[..., ::-1]); d = ImageDraw.Draw(im); d.text((30, 21), ja, 'white', f1, stroke_width=3, stroke_fill=(20, 20, 20)); d.text((30, H-60), '奥義　'+oj, (240, 215, 160), f2, stroke_width=3, stroke_fill=(20, 20, 20)); return im
     if os.environ.get('TRY'):
-        o = Image.new('RGB', (W*4, H*3)); [o.paste(tag(i), (k % 4*W, k//4*H)) for k, i in enumerate(np.linspace(8, n-3, 12).astype(int))]; o.resize((W*2, H*3//2), 3).save(f'{S}/ogt_{b}.jpg', quality=90)
+        o = Image.new('RGB', (1280, 540)); [o.paste(tag(i).resize((320, 180)), (k % 4*320, k//4*180)) for k, i in enumerate(np.linspace(3, n-3, 12).astype(int))]; o.save(f'{S}/ogt_{b}.jpg', quality=90)
     elif os.environ.get('PART'):
-        k, m = map(int, os.environ['PART'].split('/')); os.makedirs(f'{S}/og/{b}', exist_ok=True); [tag(i).save(f'{S}/og/{b}/{i:03d}.png') for i in range(k, n, m)]
-    else: small([Image.open(f'{S}/og/{b}/{i:03d}.png').convert('RGB').resize((480, 270), 3) for i in range(n)], f'{R}wiki/img/mv_og_{b}.webp')
+        k, m = map(int, os.environ['PART'].split('/')); os.makedirs(f'{S}/og2/{b}', exist_ok=True); [tag(i).save(f'{S}/og2/{b}/{i:03d}.png', compress_level=1) for i in range(k, n, m)]
+    else: # 六割の速さで見せる。サイトは mp4（18コマ/秒）、wiki は 512KB までの webp（一コマおき、9コマ/秒）
+        os.makedirs(R+'wiki/mov', exist_ok=True); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '18', '-i', f'{S}/og2/{b}/%03d.png', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', f'{R}wiki/mov/og_{b}.mp4'], check=True)
+        wiki_mov.FPS = 9; wiki_mov.small([Image.open(f'{S}/og2/{b}/{i:03d}.png').convert('RGB').resize((480, 270), 3) for i in range(0, n, 2)], f'{R}wiki/img/mv_ogs_{b}.webp')
