@@ -429,7 +429,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		else Hud.veil(1, 0.8) end
 	end)
 	FxR.OnClientEvent:Connect(function(k: string, s: any, lv: any)
-		if k == "forged" then Gear.forged(s, lv)
+		if k == "forged" then if s == "yuibi" and lv == 0 then Dev.got() else Gear.forged(s, lv) end
 		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
 		elseif k == "girl" and typeof(s) == "string" and typeof(lv) == "number" then Girl.reply(s, lv)
 		elseif k == "irai" and typeof(s) == "number" and typeof(lv) == "table" then Irai.reply(s, lv)
@@ -463,9 +463,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		raid()
 	end
 	-- お供：連れている者は、立ち止まった時だけ。待つ者は、空き家の前
+	local function tomoTab() Tomo.tab(true, 130) end
+	tomoTab(); me:GetAttributeChangedSignal("Tomos"):Connect(tomoTab)
 	local palLook: { [string]: any } = {}
 	for _, id in Tomo.list do
-		local l: any = { 0, 0, Tomo.name(id) .. "をなでる", function() Tomo.open(id) end, 1.9, nil, "なでる", function() return palLook[id].live end }
+		local l: any = { 0, 0, "お供の" .. Tomo.name(id), function() Tomo.open(id) end, 1.9, nil, "お供", function() return palLook[id].live end }
 		palLook[id] = l
 		table.insert(LOOK, l)
 	end
@@ -529,6 +531,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	UIS.InputBegan:Connect(function(i, used)
 		if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 		if not began then return end
+		if Dev.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonB or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return or USE[i.KeyCode] then Dev.next() end return end
 		if Tomo.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonB then Tomo.key(false) elseif USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.Return then Tomo.key(true) end return end
 		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then if not Wardrobe.key(i.KeyCode) then Trial.key(i.KeyCode) end end return end
 		if Movie.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then Movie.skip() end return end
@@ -600,7 +603,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		-- 自分：里の道の内側だけを歩く
 		if r and h then
 			local dir = h.MoveDirection
-			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on
+			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
 			h.AutoRotate = false
 			h.WalkSpeed = busy and 0 or (Dash.step(dt, dir.Magnitude > 0.1, true) and C.player.run or C.player.brisk) * M -- 里では、息は切れない
 			local face = dir.Magnitude > 0.1 and not busy and Rules.yawTo(dir.X, dir.Z) or talking and Rules.yawTo(folk[talking].pos.X - r.Position.X, folk[talking].pos.Z - r.Position.Z) or nil
@@ -685,14 +688,14 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local best, bd = nil, 1e9
 		for _, l in LOOK do
 			local d = math.sqrt((l[1] - x) ^ 2 + (l[2] - y) ^ 2)
-			local w = (l[6] == "shiro" or l[7] == "なでる") and 1.8 or 1 -- 犬は、ほかに見る物が無い時だけ
+			local w = (l[6] == "shiro" or l[7] == "お供") and 1.8 or 1 -- 犬は、ほかに見る物が無い時だけ
 			if d < l[5] and d / l[5] * w < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] * w end
 		end
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
 		local mate = not best and Trade.near(r)
 		if mate then best = { 0, 0, "取引を申し込む", function() Trade.ask(mate) end, 1, nil, "取引" } end
 		spotted = best
-		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on
+		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
@@ -726,13 +729,21 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		cam.CFrame = CFrame.lookAt(camPos :: Vector3, want + rot.LookVector * 20)
 		local shot = Tomo.view(dt) -- お供が仲間になる場面
 		if shot then cam.CFrame, cam.FieldOfView = shot, 48; camPos = nil end
+		shot = Dev.view(dt) -- 開発者から、結灯を受け取る場面
+		if shot then cam.CFrame, cam.FieldOfView = shot, 40; camPos = nil end
 		if UIS.MouseEnabled and not Hud.touch then
-			local on = Hud.choosing() or Tomo.on
+			local on = Hud.choosing() or Tomo.on or Dev.on
 			UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on
 		end
 		if air and not Replay.on then air.Density += (0.36 - air.Density) * math.min(1, dt) end
 	end)
 	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
+	Dev.hide = function() -- 受け取る場面の間は、狩人とお供を写さない
+		local o = {}
+		for _, a in actors do table.insert(o, a.p.model) end
+		for _, m in Tomo.models() do table.insert(o, m) end
+		return o
+	end
 	After.hide = function()
 		local o = { folk.tomori.p.model, folk.gensai.p.model } -- 映像で別に立たせる燈と、祠の前を行き来する玄斎。写り込ませない
 		for _, a in actors do table.insert(o, a.p.model) end

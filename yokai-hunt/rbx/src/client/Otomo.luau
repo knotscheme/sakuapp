@@ -145,11 +145,43 @@ function Pal.follow(s: any, dt: number, g: Vector3, gyaw: number, gv: number, fl
 	end
 	s:draw(dt, was)
 end
+-- 握り飯。模型の物は弁当箱に入る大きさなので、差し出す間だけ、大きな物を重ねて見せる。角の丸い三つ角と、海苔
+local RICE = 0.082 -- 真ん中から、角まで（m）
+local function rice(): any
+	local list: { any } = {}
+	local function part(shape: Enum.PartType, size: Vector3, cf: CFrame, c: Color3)
+		local o = make("Part", { Shape = shape, Size = Vector3.one * 0.05, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Color = c, Material = Enum.Material.Sand, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth }, workspace)
+		table.insert(list, { o, size, cf })
+	end
+	local white, r, h = Color3.fromRGB(240, 234, 220), RICE * 0.40, RICE * 0.62
+	local p = { Vector3.new(0, h, 0), Vector3.new(h * 0.92, -h * 0.60, 0), Vector3.new(-h * 0.92, -h * 0.60, 0) }
+	for i, a in p do
+		local b = p[i % 3 + 1]
+		part(Enum.PartType.Ball, Vector3.one * r * 2, CFrame.new(a), white)
+		part(Enum.PartType.Cylinder, Vector3.new((b - a).Magnitude, r * 2, r * 2), CFrame.fromMatrix((a + b) / 2, (b - a).Unit, Vector3.zAxis), white)
+	end
+	for i = -1, 1, 2 do part(Enum.PartType.Wedge, Vector3.new(r * 1.96, h * 1.6, h * 0.92), CFrame.fromMatrix(Vector3.new(i * h * 0.46, h * 0.2, 0), Vector3.zAxis * i, Vector3.yAxis, Vector3.xAxis * -i), white) end
+	part(Enum.PartType.Block, Vector3.new(RICE * 0.60, RICE * 0.62, r * 2.08), CFrame.new(0, -h * 0.60 - r * 0.62 + RICE * 0.31, 0), Color3.fromRGB(26, 34, 30))
+	local o: any = {}
+	function o.put(cf: CFrame, k: number)
+		for _, q in list do q[1].Transparency = k > 0.02 and 0 or 1; if k > 0.02 then q[1].Size = q[2] * M * k; q[1].CFrame = cf * CFrame.new(q[3].Position * M * k) * q[3].Rotation end end
+	end
+	function o.drop() for _, q in list do q[1]:Destroy() end end
+	return o
+end
 function Pal.draw(s: any, dt: number, was: number?)
 	s.turn += (Rules.wrap(s.yaw - (was or s.yaw)) / math.max(dt, 0.004) - s.turn) * math.min(1, dt * 18)
 	s.p:update(dt, CFrame.new(s.pos) * CFrame.Angles(0, s.yaw, 0))
+	if s.id ~= "mamedanuki" then return end
+	local t = s.p.name == "act" and s.p.model.Parent and s.p.time or 0
+	local k = math.clamp((t - 0.45) / 0.35, 0, 1) * math.clamp((1.85 - t) / 0.14, 0, 1)
+	if k > 0.02 then
+		s.rice = s.rice or rice()
+		s.rice.put(CFrame.new(s.p:at("Nigiri").Position) * CFrame.Angles(0, s.yaw, 0) * CFrame.new(0, 0.02 * M, -0.03 * M), k)
+	elseif s.rice then s.rice.drop(); s.rice = nil end
 end
-function Pal.destroy(s: any) s.p:destroy() end
+function Pal.unflag(s: any) if s.flag then local i = table.find(Hud.flags, s.flag); if i then table.remove(Hud.flags, i) end; s.flag.part:Destroy(); s.flag = nil end end
+function Pal.destroy(s: any) s:unflag(); if s.rice then s.rice.drop() end; s.p:destroy() end
 
 ---------------------------------------------------------------- みんなのお供
 local pals: { [Player]: any } = {}
@@ -162,7 +194,7 @@ function Otomo.follow(p: Player, g: CFrame, gv: number, dt: number, floor: (Vect
 	if s and s.id ~= id then drop(p); s = nil end
 	if id == "" or not O.of[id] or not has(id) or Otomo.on and p == me then if s then s:destroy(); pals[p] = nil end return end
 	local _, yaw = g:ToOrientation()
-	if not s and p == me and Otomo.home[id] and Otomo.home[id].fresh then s = Otomo.home[id]; s.fresh, s.busy, s.still = nil, 0, 0; pals[p] = s; Otomo.home[id] = nil end -- 仲間になった、その場所から歩き出す
+	if not s and p == me and Otomo.home[id] and Otomo.home[id].fresh then s = Otomo.home[id]; s:unflag(); s.fresh, s.busy, s.still = nil, 0, 0; pals[p] = s; Otomo.home[id] = nil end -- 仲間になった、その場所から歩き出す
 	if not s then s = Otomo.new(id, g.Position - g.LookVector * 1.3 * M, yaw); pals[p] = s end
 	if s.p.model.Parent == nil then s.away = true return end -- 映像の間
 	s:wear(p:GetAttribute("Gave") or "")
@@ -197,11 +229,12 @@ local sayB: any
 local cur: any = nil
 Otomo.home = {} :: { [string]: any } -- 里で待つ者
 -- 竹皮の包み。くわえている間は頭の骨に、開いた後は足もとに置く
+local BAG = 1.7 -- 遠目にも、包みと分かる大きさに
 local function bundle(): any
 	local list: { any } = {}
 	local function part(shape: Enum.PartType, size: Vector3, cf: CFrame, c: Color3, m: Enum.Material)
-		local o = make("Part", { Shape = shape, Size = size * M, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Color = c, Material = m, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth }, workspace)
-		table.insert(list, { o, CFrame.new(cf.Position * M) * cf.Rotation })
+		local o = make("Part", { Shape = shape, Size = size * M * BAG, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Color = c, Material = m, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth }, workspace)
+		table.insert(list, { o, CFrame.new(cf.Position * M * BAG) * cf.Rotation })
 	end
 	local skin, dark, cord = Color3.fromRGB(176, 146, 92), Color3.fromRGB(112, 82, 48), Color3.fromRGB(206, 182, 128)
 	part(Enum.PartType.Block, Vector3.new(0.150, 0.056, 0.082), CFrame.new(), skin, Enum.Material.Wood)
@@ -345,10 +378,14 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		if s.p.clip and not s.p.clip.loop and s.p.time > s.p.clip.len - 0.35 then s.p:play(met and "sit" or id == "nekomata" and not s.stood and "sit" or "idle", { fade = 0.4 }) end
 		s.v = 0
 		s:draw(dt, was)
+		-- 目印：まだ会っていない者は里のどこからでも、待たせている者は近くで
+		if not s.flag then s.flag = Hud.flag(s.pos, "") end
+		s.flag.part.Position = s.pos + Vector3.new(0, (q.tall + 0.35) * M, 0)
+		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and "お供が待っている" or far < 16 and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
 		local bag = s.bag or cur and cur.s == s and cur.bag
 		if bag then
-			local h = s.p:at("Head") * CFrame.new(0, -0.02 * M, -0.15 * M)
-			local g = CFrame.new(s.pos) * CFrame.Angles(0, s.yaw, 0) * CFrame.new(0, 0.03 * M, -0.36 * M)
+			local h = s.p:at("Head") * CFrame.new(0, -0.05 * M, -0.18 * M)
+			local g = CFrame.new(s.pos) * CFrame.Angles(0, s.yaw, 0) * CFrame.new(0, 0.05 * M, -0.42 * M)
 			local u = cur and cur.s == s and cur.open and math.clamp((cur.t - cur.open) / 0.5, 0, 1) or 0
 			bag.put(h:Lerp(g, u * u * (3 - 2 * u)))
 		end
@@ -367,6 +404,8 @@ local pick = "mamedanuki"
 local item: string? = nil
 local draw: () -> ()
 local cards: { any } = {}
+-- 会える所。章を終えていれば、待っている場所を書く
+local function whereTo(id: string?): string? return id and Stage.done(me:GetAttribute("Cleared")) >= O.of[id].ch and O.of[id].where or nil end
 for i, w in Well.who do -- 四匹。まだ会っていない者は、影だけ
 	local id = O.order[i]
 	local o = make("TextButton", { Position = at((i - 1) % 2 * 100, 54 + (i - 1) // 2 * 122), Size = at(94, 114), BackgroundColor3 = Color3.fromRGB(58, 48, 40), BackgroundTransparency = 0.35, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true, ZIndex = 43 }, box)
@@ -411,13 +450,14 @@ Ink.button("なでる", 384, 298, 120, 42, box, function()
 end, nil, 16)
 Ink.button("戻る", 226, 298, 112, 42, box, function() Otomo.close() end, nil, 16)
 for _, o in box:GetDescendants() do if o:IsA("GuiObject") and o.ZIndex < 42 then o.ZIndex = 43 end end
+local function hasGift(t: { [string]: boolean }): boolean for _, q in O.gifts(pick) do if t[q.id] then return true end end return false end
 function draw()
 	local joined, have, gave = O.split(me:GetAttribute("Tomos")), O.split(me:GetAttribute("Ido")), O.split(me:GetAttribute("Gave"))
 	local now = me:GetAttribute("Tomo") or ""
 	for _, c in cards do
 		local ok = c.id and joined[c.id]
 		c.f.ImageColor3, c.f.ImageTransparency = ok and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), ok and 0 or 0.45
-		c.t:set(ok and (now == c.id and "同行中" or c.w.name) or "まだ見ぬ者")
+		c.t:set(ok and (now == c.id and "同行中" or c.w.name) or whereTo(c.id) or "まだ見ぬ者")
 		c.t:color(ok and now == c.id and Ink.GOLD or ok and Ink.PAPER or Ink.DIM)
 		c.edge.Transparency = c.id == pick and 0.1 or 1
 	end
@@ -438,11 +478,17 @@ function draw()
 	local l = item and Well.of[item]
 	local can = l and have[l.id] and not gave[l.id]
 	giveB.o.Visible = can == true
-	tell:set(not l and "井戸から上がった品を、渡せる。" or gave[l.id] and l.name .. "。もう、渡してある。" or can and l.name .. "を、渡してみようか。" or "まだ、水の底。井戸から上がるのを、待とう。")
+	tell:set(not l and (hasGift(have) and "井戸から上がった品を渡すと、なついて、強くなる。" or "里の井戸で、一日に一度、品が上がる。渡すと、なついて、強くなる。") or gave[l.id] and l.name .. "。もう、渡してある。" or can and l.name .. "を、渡してみようか。" or "まだ、水の底。井戸から上がるのを、待とう。")
 	withB.t:set(now == pick and "里で待たせる" or "連れて行く")
 end
 function Otomo.open(id: string?) pick = id or pick; item = nil; draw(); shade.Visible = true; Hud.deal = true; Fx.sound("paper", nil, 0.5) end
 function Otomo.close() if shade.Visible then shade.Visible = false; Hud.deal = false; Fx.sound("paper", nil, 0.4, 0.9) end end
+-- 右上の札。仲間が一匹でもいれば、どこからでも開ける
+local tag = Ink.tab("お供", function() if not Hud.choosing() then Otomo.open((me:GetAttribute("Tomo") or "") ~= "" and me:GetAttribute("Tomo") or nil) end end)
+function Otomo.tab(on: boolean, y: number)
+	local any = next(O.split(me:GetAttribute("Tomos"))) ~= nil
+	tag.Visible, tag.Position = on and any and not Hud.hush, UDim2.new(1, -px(10), 0, px(y))
+end
 function Otomo.shown(): boolean return shade.Visible end
 function Otomo.show(id: string?) item = id; draw() end
 for _, k in { "Tomos", "Tomo", "Gave", "Ido" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible then draw() end end) end

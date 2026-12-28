@@ -212,9 +212,12 @@ local function slot(y: number, h: string, r: string): any
 	o.Activated:Connect(function() if r == "skin" then Gear.dress() return end room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
 	return { o = o, ink = ink, t = t, im = im }
 end
-local slotB, slotC, slotS = slot(45, "刀", "blade"), slot(88, "守り", "charm"), slot(131, "装い", "skin")
-local power = { meter(206, 176, 112, "体力", kitP), meter(206, 202, 112, "攻め", kitP), meter(206, 228, 112, "崩し", kitP), meter(206, 254, 112, "気", kitP), meter(206, 280, 112, "速さ", kitP) }
-local traits = text({ size = 12, align = 0, wide = 241, lead = 1.5, pos = at(206, 300), color = GOLD, z = 43 }, kitP)
+local slotB, slotC, slotS = slot(44, "刀", "blade"), slot(85, "守り", "charm"), slot(126, "装い", "skin")
+local power = { meter(206, 170, 112, "体力", kitP), meter(206, 191, 112, "攻め", kitP), meter(206, 212, 112, "崩し", kitP), meter(206, 233, 112, "気", kitP), meter(206, 254, 112, "速さ", kitP) }
+-- 刀・守りの力と、奥義のバフ。一つずつ一行。閉じるの札の手前（350）までで、長い行だけ字を詰める
+local traits: { any } = {}
+for i = 1, 3 do traits[i] = text({ size = 12, align = 0, pos = at(206, 281 + (i - 1) * 21), color = GOLD, z = 43 }, kitP); traits[i].o.fit = px(346) end
+Gear.traits = traits
 local rHead = text({ size = 16, align = 0, pos = at(452, 6), color = GOLD, z = 43 }, kitP)
 rule(450, 30, 236, kitP)
 local cells: { any } = {}
@@ -231,7 +234,7 @@ end
 local iName = text({ size = 16, align = 0, pos = at(452, 176), z = 43 }, kitP)
 local iFrom = text({ size = 13, align = 0, lead = 1.55, wide = 228, pos = at(452, 202), color = DIM, z = 43 }, kitP)
 local opts: { any } = {}
-local optF = roll(446, 36, 248, 262, kitP)
+local optF = roll(446, 36, 248, 236, kitP)
 for i = 1, math.max(#Forge.swordOrder, #Forge.charmOrder) do
 	local q
 	q = button(0, (i - 1) * 43, 242, 41, optF, function() Gear.pick(i) end)
@@ -257,7 +260,9 @@ function drawKit()
 	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
 	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
-	traits:set(def.trait .. (w.charm ~= "" and "\n" .. Forge.charms[w.charm].trait or "") .. "\n奥義のバフ：" .. Buff.line(w.blade))
+	local tl = { def.trait, "奥義のバフ：" .. Buff.line(w.blade) }
+	if w.charm ~= "" then table.insert(tl, 2, Forge.charms[w.charm].trait) end
+	for i, t in traits do t:set(tl[i] or "") end
 	local n = 0
 	for _, v in read("Kills") do n += v end
 	rank:set("祓った数　" .. n)

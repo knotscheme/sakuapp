@@ -171,7 +171,7 @@ if Hud.touch then
 	-- 里では斬るボタンが無いので、右上の札（書き物・身支度・設定）の下にそろえる
 	townTab = Ink.tab("声", open)
 	Talk.tab = townTab
-	townTab.Position = UDim2.new(1, -px(10), 0, px(130))
+	townTab.Position = UDim2.new(1, -px(10), 0, px(170)) -- 130 は、お供の札
 end
 -- 毎コマ：話し相手がいる時だけ出す
 function Talk.step(on: boolean)
@@ -180,7 +180,7 @@ function Talk.step(on: boolean)
 	local show, town = on and #Players:GetPlayers() > 1, Hud.inTown == true
 	btn.Visible, townTab.Visible = show and not town, show and town and not Hud.hush
 	fan.AnchorPoint = town and Vector2.new(1, 0) or Vector2.new(1, 0.5)
-	fan.Position = town and UDim2.new(1, -px(130), 0, px(96)) or UDim2.new(1, -244, 1, -196)
+	fan.Position = town and UDim2.new(1, -px(130), 0, px(136)) or UDim2.new(1, -244, 1, -196)
 	if not show then fan.Visible = false end
 end
 return Talk

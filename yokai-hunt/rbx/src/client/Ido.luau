@@ -20,7 +20,7 @@ local function icon(props: any, parent: Instance): any
 	return i
 end
 -- 左：品の棚（四つの列＝四つの者）
-text({ size = 28, font = "b", align = 0, pos = at(0, 0) }):set("思い出の品")
+text({ size = 26, font = "b", align = 0, pos = at(142, 2) }):set("思い出の品") -- 左上は、Roblox のボタンの場所。題は、その右から
 local count = text({ ruby = false, size = 15, align = 1, anchor = Vector2.new(1, 0), pos = at(346, 14), color = Ink.DIM })
 pic("thin", { Position = at(0, 42), Size = UDim2.fromOffset(px(346), px(4)), ImageColor3 = Ink.GOLD, ImageTransparency = 0.4, ZIndex = 44 }, box)
 local cells: { any }, picked = {}, nil :: string?
@@ -80,7 +80,7 @@ function draw()
 		name:set(t[q.id] and q.name or "まだ、水の底")
 		whose:set(t[q.id] and (done >= Well.who[q.who].ch and Well.who[q.who].name .. "の、思い出の品" or "誰の物かは、まだ分からない") or "")
 		say:set(t[q.id] and q.text or "井戸から上がるのを、待とう。")
-	else name:set(""); whose:set(""); if not Ido.busy then say:set(able() and "一日に一度、ただで汲める。\n水の底に、誰かの忘れ物が沈んでいる。" or "今日の分は、もう汲んだ。") end end
+	else name:set(""); whose:set(""); if not Ido.busy then say:set(able() and "一日に一度、ただで汲める。\n上がった品をお供に渡すと、なついて強くなる。" or "今日の分は、もう汲んだ。") end end
 	local ok = able()
 	local l = Well.left(workspace:GetServerTimeNow())
 	go.t:set(ok and "釣瓶を下ろす" or l >= 3600 and "あと " .. math.ceil(l / 3600) .. " 時間" or "あと " .. math.ceil(l / 60) .. " 分")

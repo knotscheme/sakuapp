@@ -459,6 +459,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); player:SetAttribute("Admin", true); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
+		shots.gift = function() -- 開発者から結灯を受け取る画面。N=秒
+			local Q; for _, f in { "Dev" } do Q = env.require(clientDir[f]) end
+			local D = Q({ at = function(x, y, z) return V.new(-x * 3.2, z * 3.2, y * 3.2) end, Hud = Hud, Fx = env.require(clientDir.Fx), Act = Act }); D.got(); local n = tonumber(process.env.N) or 8
+			local k = 0; while k < n do D.view(1 / 30); tick(1 / 30); k += 1 / 30 end; other = player:FindFirstChild("PlayerGui"):FindFirstChild("Gift")
+		end
 		shots.ido = function() -- N=0: 今日まだ汲んでいない 1: 汲んだ所 2: いくつか集めて、選んだ所
 			local Wl, Id = env.require(clientDir.Ido), env.require(shared.Ido); local n = tonumber(process.env.N) or 0
 			player:SetAttribute("Loaded", true); player:SetAttribute("Cleared", "yakusoku"); player:SetAttribute("Ido", n == 0 and "" or n == 1 and "koma,suzu,kagi" or "nigiri,koma,netsuke,suzu,temari,chochin,kagi,kubimaki"); player:SetAttribute("IdoDay", n == 0 and -1 or Id.day(env.workspace:GetServerTimeNow())); Wl.open(); tick(0.3)
@@ -611,6 +616,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Act.OnServerEvent.fire(player, "gift"); tick(2.5); ok("コミュニティに入っていない人には、渡さない", player:GetAttribute("Gift") ~= true)
 			rawset(player, "IsInGroup", function(_, g) return g == 341221787 end)
 			Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("入っている人は、結灯をもらって腰に差す", player:GetAttribute("Gift") == true and player:GetAttribute("Blade") == "yuibi", player:GetAttribute("Blade"))
+			local function gift() return player:FindFirstChild("PlayerGui"):FindFirstChild("Gift") end
+			ok("受け取る場面が始まる", gift() ~= nil and not Hud.gui.Enabled); tick(8); key("Space"); tick(0.3)
+			ok("腰に差すと、場面が終わって里へ戻る", gift() == nil and Hud.gui.Enabled == true)
 			player:SetAttribute("Blade", "mumei"); tick(2.2); Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("結灯は、一人に一本", player:GetAttribute("Blade") == "mumei")
 			Act.OnServerEvent.fire(player, "equip", "blade", "mumei"); r.CFrame = was; tick(0.5)
 		end
