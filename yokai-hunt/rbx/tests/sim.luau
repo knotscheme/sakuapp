@@ -818,12 +818,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	do -- 章が進むと、行き先と里の人の話が変わる
 		local St, Sv = env.require(shared.Stage), env.require(serverDir.Save)
 		player:SetAttribute("Going", nil); player:SetAttribute("Admin", false)
-		player:SetAttribute("Tomos", "mamedanuki,nekomata") -- 仲間になる場面は TOMO=1 で確かめる。ここでは、空き家の前に座っている
 		Hud.menu(nil); tick(1)
 		root().CFrame = CF.new(0, root().Position.Y, -6 * 3.2)
 		local was = {}
 		for n = 0, 5 do
-			if n > 0 then Sv.win(player, St.ids[n]); tick(0.3) end
+			if n > 0 then Sv.win(player, St.ids[n]); for _, o in { "mamedanuki", "nekomata" } do Sv.tomo(player, "join", o) end; tick(0.3) end -- 仲間になる場面は TOMO=1 で確かめる
 			ok("記録 " .. n, St.done(player:GetAttribute("Cleared")) >= n, player:GetAttribute("Cleared"))
 			go(0, -6, 1); go(V_.npc.hatsu[1], V_.npc.hatsu[2], 1.7); tick(0.2)
 			local k = #said; key("Q"); tick(1); local w = said[k + 1] or ""
