@@ -133,7 +133,7 @@ do
 	for id in string.gmatch(string.match(swords, "F%.swordOrder = (%b{})") :: string, "\"(%w+)\"") do
 		local l = B.blade[id]
 		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi" or id == "guren" or id == "hyoka" or id == "wadachi" or id == "muen" or id == "shirasawari") and 3 or 2), id .. " のバフの数")
-		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi"), id .. " のバフ " .. k) end
+		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi" or id == "guren"), id .. " のバフ " .. k) end
 	end
 	for _, k in { "atk", "speed", "foot", "regen" } do
 		local free, paid = 0, 0

@@ -4,8 +4,8 @@
 local B = {}
 B.sec = 30
 B.max = 3 -- 一人に同時に効く数。刀が持つのは、四章までの刀は二つまで、五章からの刀・課金の刀・催しの刀は三つ
--- icon: 絵（ui/buffs.png、横5・縦4）の並び。1〜15 は使い回し、16 からは課金の刀だけの絵。課金の刀は、効き目も一段高い
--- atk 攻撃 / post 崩し / gain 奥義の気 / speed 太刀の速さ / foot 足の速さ / guard 受ける傷 / regen 毎秒の回復 / wide 見切れる間 / crit 会心の率 / steady ひるまない / full その場で全回復
+-- icon: 絵（ui/buffs.png、横5・縦5）の並び。1〜15 は使い回し、16 からは課金の刀だけの絵。課金の刀は、効き目も一段高い
+-- atk 攻撃 / post 崩し / gain 奥義の気 / speed 太刀の速さ / foot 足の速さ / guard 受ける傷 / regen 毎秒の回復 / wide 見切れる間 / crit 会心の率 / steady ひるまない / fire 斬るたびに噴く炎（その太刀の何割） / full その場で全回復
 B.of = {
 	atk = { name = "攻撃アップ", icon = 1, short = "攻撃力 +15%", say = "攻撃力が 15% 上がる", atk = 1.15 },
 	guard = { name = "防御アップ", icon = 2, short = "受けるダメージ -20%", say = "受けるダメージが 20% 減る", guard = 0.8 },
@@ -20,12 +20,16 @@ B.of = {
 	kyubi_atk = { name = "妖狐の牙", icon = 16, short = "攻撃力 +30%", say = "攻撃力が 30% 上がる", atk = 1.3 },
 	kyubi_speed = { name = "妖狐の疾駆", icon = 17, short = "刀と走りの速さ +20%", say = "刀を振る速さと走る速さが 20% 上がる", speed = 1.2, foot = 1.2 },
 	kyubi_heal = { name = "妖狐の癒やし", icon = 18, short = "全回復＋持続回復", say = "体力が全回復し、そのあとも少しずつ戻る", full = true, regen = 2 },
+	guren_atk = { name = "鬼の剛腕", icon = 19, short = "攻撃力 +30%", say = "攻撃力が 30% 上がる", atk = 1.3 },
+	guren_guard = { name = "鬼の胸当て", icon = 20, short = "受けるダメージ -35%", say = "受けるダメージが 35% 減る", guard = 0.65 },
+	guren_fire = { name = "炎の追い打ち", icon = 21, short = "斬ると炎が追加で噴く", say = "斬った所から炎が噴き上がり、追加でダメージを与える", fire = 0.4 },
 } :: { [string]: any }
+B.fireWait = 0.45 -- 炎が次に噴くまでの秒
 B.blade = {
 	mumei = { "atk" }, shiranagashi = { "foot" }, uemura = { "heal" }, honeshigure = { "post" }, tsujikaze = { "speed" }, yakusoku = { "atk", "steady" },
 	nureba = { "speed", "crit" }, yamaoroshi = { "guard", "post" }, mizukagami = { "guard", "heal" }, yonaki = { "gain", "crit" }, hataori = { "parry", "speed" },
 	kyubi = { "kyubi_atk", "kyubi_speed", "kyubi_heal" },
-	guren = { "atk", "guard", "crit" }, -- 紅蓮：三つとも専用の絵と、一段高い効き目にする（絵が届いたら guren_atk / guren_guard / guren_fire へ）
+	guren = { "guren_atk", "guren_guard", "guren_fire" },
 	hyoka = { "crit", "gain", "guard" },
 	yatsuka = { "post", "steady" },
 	wadachi = { "foot", "atk", "speed" },
@@ -78,10 +82,10 @@ end
 function B.sum(p: Player): any
 	local l = B.live(p)
 	if #l == 0 then return nil end
-	local o: any = { atk = 1, post = 1, gain = 1, speed = 1, foot = 1, guard = 1, regen = 0, wide = 0, crit = 0, steady = false }
+	local o: any = { atk = 1, post = 1, gain = 1, speed = 1, foot = 1, guard = 1, regen = 0, wide = 0, crit = 0, fire = 0, steady = false }
 	for _, v in l do
 		local d = B.of[v.id]
-		for _, k in { "atk", "post", "gain", "speed", "foot", "regen", "wide", "crit" } do if d[k] then o[k] = math.max(o[k], d[k]) end end
+		for _, k in { "atk", "post", "gain", "speed", "foot", "regen", "wide", "crit", "fire" } do if d[k] then o[k] = math.max(o[k], d[k]) end end
 		if d.guard then o.guard = math.min(o.guard, d.guard) end
 		if d.steady then o.steady = true end
 	end

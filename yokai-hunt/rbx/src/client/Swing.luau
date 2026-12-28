@@ -186,6 +186,16 @@ function Swing.reel(d: Vector3, n: number, mine: boolean)
 		if mine then Fx.hit(math.min(1.5, 0.6 + n * 0.1)) end
 	end)
 end
+local Guren = require(script.Parent:WaitForChild("Guren")) :: any
+-- 炎の追い打ち（紅蓮の恵み）：斬った所から、溶岩の火が一息に噴く
+function Swing.flare(d: Vector3, mine: boolean)
+	local y = Style.guren
+	Fx.sound("honoo_fuku", d, 0.5, 1.25)
+	task.delay(0.2, function()
+		Guren.blaze(d - Vector3.new(0, 0.5 * M, 0), 1.5 * M, 0.42, Vector3.new(0, 0.5 * M, 0)); Fx.card(d, "burst", 5, math.random(0, 360), y.hot, 0.18, 1.6, 2.6, true); Fx.motes("ember", d, Vector3.yAxis, 0.8)
+		if mine then Fx.hit(0.5) end
+	end)
+end
 -- 九つ火：そろった狐火が、続けて飛び込み、最後に青く燃え上がる。from: 使い手の向き, d: 相手の胸
 function Swing.nine(from: CFrame, chest: Vector3, d: Vector3, mine: boolean)
 	local y = Style.kyubi

@@ -617,6 +617,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "tsubaki" then Swing.plant(a.Name .. b, d, Forge.of(a).blade)
 	elseif k == "scatter" then local l = {}; for _, i in b do table.insert(l, a.Name .. i) end; Swing.scatter(l, c, a == me, d, d and actors[a] and function() return actors[a] and actors[a].puppet:at("Chest").Position or d end, Forge.of(a).blade)
 	elseif k == "reel" then Swing.reel(d, b, a == me)
+	elseif k == "flare" then Swing.flare(d, a == me)
 	elseif k == "nine" then local q = actors[a]; if q then local at = q.puppet:at("Chest").Position; Swing.nine(CFrame.new(at) * q.puppet.root.Rotation, at, d, a == me) end
 	elseif k == "dawn" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.dawn(r.Position, r.CFrame.LookVector, b, a == me) end
 	elseif k == "burst" then Swing.burst(d, a == me)

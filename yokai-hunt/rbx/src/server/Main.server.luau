@@ -532,6 +532,14 @@ local function camellia(p: Player, h: any, name: string, pos: Vector3)
 		end)
 	end
 end
+-- 炎の追い打ち（紅蓮の恵み）：斬った所から、少し遅れて炎が噴く。どの刀を差していても効く
+local function flare(p: Player, h: any, s: any, pos: Vector3, again: (number) -> ())
+	local b = Buff.sum(p)
+	if not b or b.fire <= 0 or clock() < (h.flare or 0) then return end
+	h.flare = clock() + Buff.fireWait
+	Fx:FireAllClients("flare", p, nil, nil, pos)
+	task.delay(0.22, function() if hunters[p] == h then again(s.dmg * b.fire) end end)
+end
 function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount: number?)
 	local h = hunters[p]
 	local weak = plan.clip == "kneel" or part == "horn"
@@ -544,6 +552,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	weave(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	bug(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
+	if s then flare(p, h, s, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "flare", "body", pos, d) end end) end
 	if s then dawn(p, h, name); camellia(p, h, name, pos) end
 	if (name == "venom" or name == "tsubaki" and (amount or 0) > 40 or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
@@ -667,6 +676,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then bug(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
+	if s and not blocked then flare(p, h, s, pos, function(d) local q = Mobs.live[id] and m; if q then local x, z = Mobs.where(q); strike(p, "flare", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then dawn(p, h, name); camellia(p, h, name, pos) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
