@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -542,7 +542,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Act.OnServerEvent.fire(player, "code", "WRONG-CODE-1"); tick(1.5); ok("違うコードでは開かない", player:GetAttribute("Skins") == "")
 		local h; for k, v in Codes.of do if v.id == "outfits" then h = k end end; local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
 		Act.OnServerEvent.fire(player, "code", "TEST"); tick(1.5); Codes.find = real
-		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "kyubi,shogatsu", player:GetAttribute("Skins"))
+		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == "uragoromo,kyubi,shogatsu", player:GetAttribute("Skins"))
 		Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(1); ok("九尾に着替えられる", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "skin", "kaihatsu"); tick(0.5); ok("開発者の姿は、コードでも着られない", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "blade", "pc"); tick(0.5); ok("パソコンは、ほかの人には持てない", player:GetAttribute("Blade") ~= "pc")
@@ -648,6 +648,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Save.load(s); tick(1); Save.equip(s, "raid", "kyubi"); local b = Save.own(s, "kyubi")
 			Save.equip(s, "raid", "shogatsu"); Save.equip(s, "raid", "shogatsu"); tick(1)
 			ok("条件が足りないと、替えられない", not a and not b)
+			do -- 裏衣：第六章を終えた人だけ。前に終えていた人にも、刀ごと渡る
+				local St = env.require(shared.Stage)
+				ok("第六章の前は、裏衣も白障も無い", not Save.own(s, "uragoromo") and not string.find(s:GetAttribute("Gear"), "shirasawari"))
+				Save.win(s, St.ids[6]); tick(0.2); Save.equip(s, "skin", "uragoromo"); Save.equip(s, "blade", "shirasawari"); tick(0.5)
+				ok("第六章を終えると、裏衣と白障がもらえる", s:GetAttribute("Skin") == "uragoromo" and s:GetAttribute("Blade") == "shirasawari", s:GetAttribute("Blade"))
+			end
 			ok("そろえば替えられ、品は一度だけ減る", Save.own(s, "shogatsu") and Save.has(s, "kinba") == 2 and Save.has(s, "hatsuhi") == 0, Save.has(s, "kinba"))
 			Save.equip(s, "blade", "hatsuhi"); Save.equip(s, "skin", "shogatsu"); tick(1); ok("装いと刀を身に着けられる", s:GetAttribute("Skin") == "shogatsu" and s:GetAttribute("Blade") == "hatsuhi", s:GetAttribute("Blade"))
 			ok("替えた事が書き残る", vault.u88.code and vault.u88.code.raid_shogatsu == true)

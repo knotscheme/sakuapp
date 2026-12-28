@@ -1,10 +1,11 @@
 --!strict
--- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴。初春の獅子：金の火の粉と、首の鈴だけ
+-- 着せ替えのオーラ。九尾：九本の尾、体の周りの狐火、刃に付く狐火、首の鈴。初春の獅子：金の火の粉と、首の鈴だけ。裏衣：背に浮かぶ六枚の障子と、紙の火の粉と、腰の鈴
 -- 尾は Beam（曲がる帯）。先が遅れて付いてくるので、走ると後ろへ流れ、止まると開く
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local M, img = require(Shared.Config).M, require(Shared.Assets).img :: any
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
+local Shoji = require(script.Parent:WaitForChild("Shoji")) :: any
 local Aura = {}
 Aura.__index = Aura
 local HOT, DEEP = Color3.fromRGB(150, 236, 240), Color3.fromRGB(70, 150, 214)
@@ -27,7 +28,7 @@ function Aura.flame(): ParticleEmitter
 	return e
 end
 function Aura.new(p: any, skin: string): any
-	if skin ~= "kyubi" and skin ~= "shogatsu" then return nil end
+	if skin ~= "kyubi" and skin ~= "shogatsu" and skin ~= "uragoromo" then return nil end
 	local fox = skin == "kyubi"
 	local self: any = setmetatable({ p = p, t = math.random() * 9, fox = fox, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
 	local host = Fx.spot(Vector3.zero)
@@ -67,6 +68,7 @@ function Aura.new(p: any, skin: string): any
 	-- 刃を走る狐火
 	local e = Aura.flame()
 	self.edge = Fx.spot(Vector3.zero)
+	if skin == "uragoromo" then self.doors = Shoji.wear() end
 	e.Parent = self.edge
 	self.lick = e
 	return self
@@ -159,6 +161,7 @@ function Aura.step(self: any, dt: number, root: CFrame)
 		local n = math.floor(self.cut); self.cut -= n
 		if n > 0 then self.lick:Emit(math.min(n, 5)) end
 	end
+	if self.doors then self.doors.step(dt, root, near and 0 or 1, far, fight and sp > 9 and sp < 70, jump) end
 	-- 鈴：走る間は数歩に一度だけ小さく、止まる時に一つ。戦いの間はもっと小さく
 	if speed > 2.6 and p.name == "run" or fight and speed > 2.6 then
 		self.stride += speed * dt
@@ -169,10 +172,12 @@ end
 function Aura.hide(self: any, on: boolean)
 	self.last = nil -- 戻った時に、遠くから尾が流れて来ないように
 	self.host.Parent, self.edge.Parent = not on and workspace or nil, not on and workspace or nil
+	if self.doors then self.doors.hide(on) end
 	for _, f in self.fires do f.o.Parent = not on and workspace or nil end
 end
 function Aura.destroy(self: any)
 	self.host:Destroy(); self.edge:Destroy()
+	if self.doors then self.doors.drop() end
 	for _, f in self.fires do f.o:Destroy() end
 end
 return Aura

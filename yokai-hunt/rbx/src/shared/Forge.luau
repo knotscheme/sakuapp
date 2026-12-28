@@ -45,7 +45,7 @@ F.swords = {
 	hyoka = { name = "氷華", from = "骨女", atk = 120, post = 102, gain = 116, speed = 107, len = 0.8, main = "hanagara", line = "散ることを忘れた花が、いちばん冷たい。", trait = "斬った所に氷の椿が咲き、溜め斬りで一度に砕ける", cost = { hanagara = 6, kanzashi = 2, bachi = 3, tama = 16 } },
 	yatsuka = { name = "八握", from = "土蜘蛛", atk = 122, post = 138, gain = 98, speed = 94, len = 0.72, main = "goke", line = "まつろわぬ者は、地の底で数を待つ。", trait = "斬った所の地が割れ、溜め斬りで岩の爪が一度に突き上がる", cost = { goke = 5, kiba = 2, tsuchi = 4, tama = 12 } },
 	wadachi = { name = "轍", from = "朧車", atk = 124, post = 118, gain = 104, speed = 98, len = 0.78, main = "nagae", line = "帰り道だけが、燃えている。", trait = "斬った所に轍が残り、溜め斬りで火の車輪が駆け抜ける", cost = { nagae = 6, ya = 5, sudare = 2, tama = 16 } },
-	shirasawari = { name = "白障", from = "手障子", atk = 119, post = 106, gain = 118, speed = 110, len = 0.80, main = "san", line = "向こうで、誰かが手をついている。", trait = "斬った所に障子が浮かび、溜め斬りで影の手が一度に伸びる", cost = { san = 6, tegata = 4, kubinuno = 3, tama = 16 } },
+	shirasawari = { name = "白障", from = "手障子", outfit = "uragoromo", atk = 119, post = 106, gain = 118, speed = 110, len = 0.80, main = "san", line = "向こうで、誰かが手をついている。", trait = "斬った所に障子が浮かび、溜め斬りで影の手が一度に伸びる", cost = {}, how = "第六章を終えるともらえる" },
 	muen = { name = "無縁", from = "がしゃどくろ", atk = 130, post = 140, gain = 98, speed = 92, len = 0.79, main = "kukuri", line = "弔う者のない骨が、寄り合って立つ。", trait = "斬った所に鬼火が残り、溜め斬りで肋骨が閉じる", cost = { kukuri = 6, okuba = 2, aotama = 2, tama = 20 } },
 	-- gift: 打つのではなく、もらう刀
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },

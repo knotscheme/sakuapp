@@ -5,6 +5,7 @@ local Yokai, Forge = require(game:GetService("ReplicatedStorage").Shared.Yokai),
 local Words = require(game:GetService("ReplicatedStorage").Shared.Words)
 local Letters = require(game:GetService("ReplicatedStorage").Shared.Letters)
 local Outfit = require(game:GetService("ReplicatedStorage").Shared.Outfit)
+local Stage = require(game:GetService("ReplicatedStorage").Shared.Stage)
 local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
@@ -31,7 +32,7 @@ function Save.char(_p: Player, char: string): boolean return char == "nanashi" e
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
 	if b and o and o.dev then return b.admin == true or b.d.code.dev == true end -- 管理者と、開発者のコードを使った人だけ
-	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.pass ~= nil and b.pass[id] == true)
+	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or o.clear ~= nil and b.d.won[Stage.ids[o.clear]] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
 local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or not (Outfit.of :: any)[s.outfit].dev and Save.own(p, s.outfit)) end -- 開発者の道具は、その姿の時だけ

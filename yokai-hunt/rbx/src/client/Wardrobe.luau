@@ -94,7 +94,7 @@ local function face()
 		if g then local x, y = Buff.pic(g); q.icon.ImageRectOffset = Vector2.new(x, y) end
 	end
 	local sell = not owned(id)
-	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or "支度中")
+	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
 	for i, c in cards do
@@ -111,7 +111,7 @@ local function face()
 			rack.CanvasPosition = Vector2.new(0, seen)
 		end
 	end
-	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
+	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string
