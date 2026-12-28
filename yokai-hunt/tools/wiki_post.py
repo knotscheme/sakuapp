@@ -16,7 +16,8 @@ def norm(s): return s.replace('\r\n', '\n').strip()
 def main():
     i, s = os.environ.get('WIKIWIKI_API_KEY_ID'), os.environ.get('WIKIWIKI_SECRET')
     if not i or not s: sys.exit('鍵がありません（WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET）')
-    t = call('POST', '/auth', {'api_key_id': i, 'secret': s})['token']
+    a = call('POST', '/auth', {'api_key_id': i.strip(), 'secret': s.strip()}); t = a.get('token')
+    if not t: sys.exit(f"wikiが鍵を受け付けませんでした（{a.get('error')}）。「HTTP API 利用可能」が ON か、キーIDとシークレットが同じ鍵の物かを確かめる") # 断る時も、返事は 200 で来る
     want = [a for a in sys.argv[1:] if a != '--write']; have = {p['name'] for p in call('GET', '/pages', t=t)['pages']}
     for f in sorted(glob.glob(R + '*.txt')):
         n = os.path.basename(f)[:-4]; q = '/page/' + urllib.parse.quote(n, safe='')
