@@ -672,10 +672,12 @@ Act.OnServerEvent:Connect(function(p, name, on, id)
 end)
 Players.PlayerRemoving:Connect(function(p) Mobs.perch[p.Name] = nil end)
 Act.OnServerEvent:Connect(function(p, name) if name == "seen" then watching[p] = nil end end)
+-- 今日の頼みが進んだら、その人にだけ知らせる
+local function task_(p: Player, k: string) local i, v = Save.kill(p, k); if i then Fx:FireClient(p, "irai", i, v) end end
 local function count(kind: string) -- 祓った数と、素材
 	for p, h in hunters do
 		if not h.ready then continue end
-		Save.kill(p, kind)
+		task_(p, kind)
 		local got = table.clone(Forge.drops[kind])
 		if kind == "oni" and State:GetAttribute("HornBroken") then got.tsuno += 1 end
 		for k, v in got do local n = v * LV.gift; got[k] = math.floor(n) + (rng:NextNumber() < n % 1 and 1 or 0) end -- 難しいほど、実りが多い
@@ -804,6 +806,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 			show(p, h)
 			p:SetAttribute("Ougi", now + O.free)
 			Fx:FireAllClients("ougi", p)
+			task_(p, "#ougi")
 			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m, true) end elseif plan.clip ~= "kneel" then interrupt = "break" end
 			local id = fightId
 			local own = Forge.of(p).blade
@@ -911,6 +914,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 	h.reports[key] = true
 	if result == "parry" and now - h.lastParry >= 1.7 then task.wait(0.2) end -- 受けの知らせが、結果より後に届く事がある
 	if result == "parry" and hit.parry and now - h.lastParry < 1.7 then
+		task_(p, "#parry")
 		gain(h, C.musou.parry * Forge.of(p).parry, p)
 		h.bloom = now + 5
 		if rec.mob then
@@ -1006,6 +1010,7 @@ function setPhase(ph: string)
 			local list = {}
 			for p, h in hunters do
 				local t: any = tally[p] or { parry = 0, hurt = 0, fell = 0 }
+				if h.ready and t.fell == 0 then task_(p, "#clean") end
 				if h.ready then table.insert(list, { id = p.UserId, name = p.DisplayName, parry = t.parry, hurt = t.hurt, fell = t.fell, rank = Rules.rank(fightSec, t.parry, t.hurt, t.fell) }) end
 			end
 			Fx:FireAllClients("result", { sec = fightSec, list = list })

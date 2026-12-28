@@ -8,8 +8,8 @@ local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Par
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local GROUP = C.group
-	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number?, ido: number? } } = {}
-	local Girl, Ido = require(Shared.Girl), require(Shared.Ido)
+	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number?, ido: number?, irai: number? } } = {}
+	local Girl, Ido, Irai = require(Shared.Girl), require(Shared.Ido), require(Shared.Irai) :: any
 	local function spot(): CFrame
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
@@ -129,6 +129,17 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(Ido.at[1], Ido.at[2], 0)).Magnitude > Ido.reach * M then return end
 			local k, n = Save.ido(p, os.time(), rng)
 			Fx:FireClient(p, "ido", k or "wait", n)
+			return
+		end
+		if name == "irai" and typeof(id) == "number" then -- 依頼板：見る・礼を受け取る
+			local now = os.clock()
+			if now - (f.irai or -9) < 0.3 then return end
+			f.irai = now
+			if what == "look" then Save.board(p) return end
+			local r = rootOf(p)
+			if what ~= "take" or not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.board[1], V.board[2], 0)).Magnitude > Irai.reach * M then return end
+			local got = Save.claim(p, id)
+			if got then Fx:FireClient(p, "irai", id, got) end
 			return
 		end
 		if name == "tomo" and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then

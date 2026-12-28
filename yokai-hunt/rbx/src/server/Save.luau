@@ -12,9 +12,12 @@ local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
 local Ido, Otomo = require(game:GetService("ReplicatedStorage").Shared.Ido), require(game:GetService("ReplicatedStorage").Shared.Otomo) :: any
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
+local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean } }
+local fresh: (any) -> ()
+local board: (any) -> string
 local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {}, map = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, pass: { [string]: boolean }?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
@@ -48,6 +51,19 @@ local function passes(p: Player): { [string]: boolean }
 	end
 	return t
 end
+-- 依頼板。use.irai = 日:章:朝の数×3（kills からの引き算で進み具合を出すので、サーバーを移っても合う）、use.iraigot = 日:受け取った番号
+local function today(d: any): (number, number, { number })
+	local a, c, x, y, z = string.match(d.use.irai or "", "^(%d+):(%d+):(%d+):(%d+):(%d+)$")
+	return tonumber(a) or 0, tonumber(c) or 0, { tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0 }
+end
+local function taken(d: any, day: number): string local a, g = string.match(d.use.iraigot or "", "^(%d+):(%d*)$"); return tonumber(a) == day and g or "" end
+function board(d: any): string
+	local day, ch, base = today(d)
+	if day == 0 then return "" end
+	local n = {}
+	for i, q in Irai.list(day, ch) do n[i] = math.max(0, (d.kills[q.k] or 0) - base[i]) end
+	return day .. "|" .. ch .. "|" .. table.concat(n, ",") .. "|" .. taken(d, day)
+end
 local function show(p: Player)
 	local b = books[p]
 	if not b then return end
@@ -62,7 +78,10 @@ local function show(p: Player)
 	local skin = d.use.skin and Outfit.of[d.use.skin] and Save.own(p, d.use.skin) and d.use.skin or ""
 	if skin ~= "" and Outfit.of[skin].blade then blade = Outfit.of[skin].blade end -- 開発者は、いつもパソコン
 	p:SetAttribute("Seen", table.concat(l, ","))
-	p:SetAttribute("Kills", Http:JSONEncode(d.kills))
+	local kl = {}
+	for k, v in d.kills do if string.sub(k, 1, 1) ~= "#" then kl[k] = v end end
+	p:SetAttribute("Kills", Http:JSONEncode(kl))
+	p:SetAttribute("Irai", board(d)) -- 今日の依頼と、進み具合
 	p:SetAttribute("Mat", Http:JSONEncode(d.mat))
 	p:SetAttribute("Gear", Http:JSONEncode(gear))
 	p:SetAttribute("Charms", table.concat(c, ","))
@@ -121,6 +140,7 @@ function Save.load(p: Player)
 				if typeof(d) == "table" then local mine = b.d; b.d = blank(); merge(b.d, d); merge(b.d, mine) end
 				if Save.admin(p) then unlock(b) end
 				b.ok = true
+				fresh(b)
 				break
 			end
 			task.wait(math.min(30, 2 * i))
@@ -181,7 +201,49 @@ function Save.walk(p: Player, id: string, n: number, x: number, y: number)
 	if s ~= was then merge(b.d, { map = { [id] = s } }); merge(b.n, { map = { [id] = s } }) end
 	if p:GetAttribute("Chart") ~= s then p:SetAttribute("Chart", s) end
 end
-function Save.kill(p: Player, kind: string) add(p, { kills = { [kind] = 1 } }) end
+-- 日が替わっていたら、三枚を貼り替える。いまの数を、朝の数として控える
+function fresh(b: any)
+	local day = Ido.day(os.time())
+	if not b.ok or today(b.d) >= day then return end
+	local ch, n = 0, {}
+	while Stage.ids[ch + 1] and b.d.won[Stage.ids[ch + 1]] do ch += 1 end
+	for i, q in Irai.list(day, ch) do n[i] = b.d.kills[q.k] or 0 end
+	local u = { use = { irai = day .. ":" .. ch .. ":" .. table.concat(n, ":") } }
+	merge(b.d, u); merge(b.n, u)
+end
+function Save.board(p: Player) local b = books[p]; if b then fresh(b); show(p) end end
+-- 祓った数・技の数を足す。今日の頼みが進んだ時は、何枚目かと、その数を返す
+function Save.kill(p: Player, kind: string): (number?, number?)
+	local b = books[p]
+	if not b then return end
+	fresh(b)
+	local day, ch, base = today(b.d)
+	local at, v
+	if day > 0 then
+		for i, q in Irai.list(day, ch) do
+			local n = (b.d.kills[kind] or 0) + 1 - base[i]
+			if q.k == kind and n <= q.n then at, v = i, n end
+		end
+	end
+	if not at and string.sub(kind, 1, 1) == "#" then return end -- 技の数は、頼まれている時だけ書く
+	add(p, { kills = { [kind] = 1 } })
+	return at, v
+end
+-- 礼を受け取る。i: 1〜3 と、4 は三つ納めた礼
+function Save.claim(p: Player, i: number): { [string]: number }?
+	local b = books[p]
+	if not b or not b.ok then return nil end
+	fresh(b)
+	local r = Irai.read(board(b.d), os.time())
+	if not r then return nil end
+	local o = r.list[i]
+	if not (o and o.done and not o.got or i == 4 and r.all and not r.bonus) then return nil end
+	local day = today(b.d)
+	local list = i == 4 and Irai.bonus or Irai.gift(o.q)
+	add(p, { mat = list, use = { iraigot = day .. ":" .. taken(b.d, day) .. i } })
+	task.spawn(Save.flush, p)
+	return list
+end
 function Save.give(p: Player, list: { [string]: number }) add(p, { mat = list }) end
 -- 刀を打つ・鍛える・守りを作る。できた時は、名前と段を返す
 function Save.forge(p: Player, what: string, id: string): (string?, number?)

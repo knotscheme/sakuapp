@@ -213,6 +213,12 @@ task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
 if process.env.HP then C.mobs.shishi.hp = tonumber(process.env.HP) end -- 終わり方だけを早く見る
+if process.env.IRAI then -- 依頼を決め打ちにして、狩りの途中の数えと知らせを見る（IRAI=datara）
+	local L = env.require(shared.Irai); local a, b
+	for _, q in L.small do if q.k == process.env.IRAI then a = q end end; for _, q in L.big do if q.k == process.env.IRAI then b = q end end
+	L.list = function() return { a or L.small[1], b or L.big[1], L.skill[1] } end
+	M_.GetServerTimeNow = function() return 1800000000 + T end
+end
 if process.args[4] == "wrong" or process.env.HURT then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
@@ -449,6 +455,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			player:SetAttribute("Loaded", true); player:SetAttribute("Cleared", "yakusoku"); player:SetAttribute("Ido", n == 0 and "" or n == 1 and "koma,suzu,kagi" or "nigiri,koma,netsuke,suzu,temari,chochin,kagi,kubimaki"); player:SetAttribute("IdoDay", n == 0 and -1 or Id.day(env.workspace:GetServerTimeNow())); Wl.open(); tick(0.3)
 			if n == 1 then Wl.show("kagi") elseif n == 2 then Wl.show("netsuke") end; tick(0.3)
 		end
+		shots.irai = function() -- N=0: 朝 1: 途中と、受け取れる札 2: 全部済み ／ BLADE=日のずれ
+			local L, Id = env.require(shared.Irai), env.require(shared.Ido); M_.GetServerTimeNow = function() return 1800000000 + T end; local n, d = tonumber(process.env.N) or 0, Id.day(env.workspace:GetServerTimeNow()); local off = tonumber(process.env.BLADE)
+			if off then local was = L.list; L.list = function(day, ch) return was(day + off, ch) end end
+			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or n == 1 and l[1].n .. ",0," .. l[3].n - 1 or "9,9,9") .. "|" .. (n == 2 and "123" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
+		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end
@@ -484,14 +495,14 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end
 	local seenAll = true
-	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "高札", 1.2 }, { V_.npc.tomori, "燈", 1.4 }, { { 0, -10.6 }, nil, 1 }, { { 11, -10.6 }, nil, 0.8 }, { { V_.raid.ema[1] + 1.2, V_.raid.ema[2] + 1.6 }, "札", 0.5 }, { { V_.raid.shop[1], V_.raid.shop[2] + 0.8 }, "交換所", 0.5 }, { { V_.raid.show[1], V_.raid.show[2] - 3.1 }, "褒美", 0.5 }, { V_.raid.gate, "石段", 1.2 }, { { 11, -10.6 }, nil, 0.8 }, { { 0, -10.6 }, nil, 1 } } do
+	for _, l in { { V_.npc.hatsu, "ハツ", 1.7 }, { { -3.0, 7.6 }, "井戸", 1.4 }, { { 0, 9 }, nil, 1 }, { { 0, 30.4 }, "祠", 0.4 }, { { 0, -6 }, nil, 1 }, { { -5, -4.8 }, nil, 0.3 }, { V_.npc.rokurota, "鍛冶場", 2 }, { { -5, -4.8 }, nil, 0.3 }, { { 0, -10 }, nil, 1 }, { V_.board, "依頼板", 1.2 }, { V_.npc.tomori, "燈", 1.4 }, { { 0, -10.6 }, nil, 1 }, { { 11, -10.6 }, nil, 0.8 }, { { V_.raid.ema[1] + 1.2, V_.raid.ema[2] + 1.6 }, "札", 0.5 }, { { V_.raid.shop[1], V_.raid.shop[2] + 0.8 }, "交換所", 0.5 }, { { V_.raid.show[1], V_.raid.show[2] - 3.1 }, "褒美", 0.5 }, { V_.raid.gate, "石段", 1.2 }, { { 11, -10.6 }, nil, 0.8 }, { { 0, -10.6 }, nil, 1 } } do
 		local got = go(l[1][1], l[1][2], l[3]); tick(0.2)
 		if l[2] then
 			local n, b4 = #said, pap; local was_ = looked; local hit = looked ~= nil and (string.find(looked, l[2]) ~= nil or looked == "続きを聞く"); key("Q")
 			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
 				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
 			end
-			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Hud.reading() or Kk.on() or env.require(clientDir.Ido).on(); Kk.close(); env.require(clientDir.Ido).close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Hud.reading() or Kk.on() or env.require(clientDir.Ido).on() or env.require(clientDir.Irai).on(); env.require(clientDir.Irai).close(); Kk.close(); env.require(clientDir.Ido).close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			for _ = 1, 4 do if not Hud.reading() then break end key("Q"); tick(0.05) end
 			for _ = 1, 90 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
@@ -593,6 +604,29 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("入っている人は、結灯をもらって腰に差す", player:GetAttribute("Gift") == true and player:GetAttribute("Blade") == "yuibi", player:GetAttribute("Blade"))
 			player:SetAttribute("Blade", "mumei"); tick(2.2); Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("結灯は、一人に一本", player:GetAttribute("Blade") == "mumei")
 			Act.OnServerEvent.fire(player, "equip", "blade", "mumei"); r.CFrame = was; tick(0.5)
+		end
+		do -- 依頼板：三枚。進み具合は、祓った数からの引き算。礼は一度ずつ
+			local r, L, Sv, Bd = root(), env.require(shared.Irai), env.require(serverDir.Save), env.require(clientDir.Irai); local was = r.CFrame
+			local keep = M_.GetServerTimeNow; M_.GetServerTimeNow = function() return 1800000000 + T end -- 画面とサーバーの日付をそろえる
+			local function now() return env.workspace:GetServerTimeNow() end
+			local function rd() return L.read(player:GetAttribute("Irai"), now()) end
+			local function mats() return serde.decode("json", player:GetAttribute("Mat") or "{}") end
+			local function take(i) Act.OnServerEvent.fire(player, "irai", "take", i); tick(0.5) end
+			local byo = mats().byo or 0; local o = rd(); ok("依頼が三枚、貼られている", o ~= nil and #o.list == 3 and o.list[1].v == 0, player:GetAttribute("Irai"))
+			r.CFrame = CF.new(-V_.board[1] * 3.2, 2.9, (V_.board[2] + 2) * 3.2); tick(0.6)
+			local q = o.list[1].q; take(1); ok("済むまでは、受け取れない", not rd().list[1].got)
+			for _ = 1, q.n - 1 do Sv.kill(player, q.k) end; ok("あと一匹", rd().list[1].v == q.n - 1 and not L.due(player:GetAttribute("Irai"), now()))
+			local i, v = Sv.kill(player, q.k); ok("何枚目かを知らせる", i == 1 and v == q.n and rd().list[1].done and L.due(player:GetAttribute("Irai"), now()))
+			ok("済んだ後は、知らせない", Sv.kill(player, q.k) == nil)
+			r.CFrame = CF.new(0, 2.9, 20 * 3.2); tick(0.6); take(1); ok("板から離れた所では、受け取れない", not rd().list[1].got)
+			r.CFrame = CF.new(-V_.board[1] * 3.2, 2.9, (V_.board[2] + 2) * 3.2); tick(0.6)
+			local b4 = mats(); take(1); local g, all = mats(), true; for k, n in L.gift(q) do if (g[k] or 0) - (b4[k] or 0) ~= n then all = false end end
+			ok("礼が、書いてある通りに入る", all and rd().list[1].got); take(1); ok("二度は受け取れない", mats().tama == g.tama)
+			take(4); ok("三つ納めるまで、最後の礼は無い", mats().tama == g.tama); take(9); take(0 / 0)
+			for j = 2, 3 do local w = rd().list[j].q; for _ = 1, w.n do Sv.kill(player, w.k) end; take(j) end
+			ok("三つとも納めた", rd().all); local t = mats().tama; take(4); take(4); ok("最後の礼は一度だけ", mats().tama == t + L.bonus.tama and rd().bonus)
+			ok("技の数は、図鑑に混ざらない", not string.find(player:GetAttribute("Kills"), "#", 1, true), player:GetAttribute("Kills"))
+			Bd.open(); tick(0.3); ok("板を開ける", Bd.on()); Bd.close(); r.CFrame = was; Sv.give(player, { byo = byo - (mats().byo or 0) }); tick(0.5); M_.GetServerTimeNow = keep
 		end
 		do -- 井戸：一日に一度、思い出の品
 			local r, W9, Wl = root(), env.require(shared.Ido), env.require(clientDir.Ido); local was = r.CFrame; local got = {}
@@ -1135,6 +1169,7 @@ do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t,
 print("続きの場面", log.after); print("結果の画面が出るまで", log.res, "帰るまで", log.left)
 print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
 print("鬼の手", s(log.moves))
+print("依頼", player:GetAttribute("Irai"), env.require(clientDir.Irai).shown())
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
 if process.env.CH ~= "20" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる

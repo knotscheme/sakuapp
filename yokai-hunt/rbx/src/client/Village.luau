@@ -269,7 +269,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	}
 	local Dev = (require(script.Parent:WaitForChild("Dev")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet, Act = Act })
 	local Girl = (require(script.Parent:WaitForChild("Girl")) :: any)({ Hud = Hud, Fx = Fx, Act = Act })
-	local Ido, Tomo = require(script.Parent:WaitForChild("Ido")) :: any, require(script.Parent:WaitForChild("Otomo")) :: any
+	local Ido, Tomo, Irai = require(script.Parent:WaitForChild("Ido")) :: any, require(script.Parent:WaitForChild("Otomo")) :: any, require(script.Parent:WaitForChild("Irai")) :: any
 	local NAME = { musume = "女の子", kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, musume = 1.4, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
@@ -423,7 +423,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
-			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close()
+			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close(); Irai.close()
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
@@ -432,6 +432,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if k == "forged" then Gear.forged(s, lv)
 		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
 		elseif k == "girl" and typeof(s) == "string" and typeof(lv) == "number" then Girl.reply(s, lv)
+		elseif k == "irai" and typeof(s) == "number" and typeof(lv) == "table" then Irai.reply(s, lv)
 		elseif k == "ido" and typeof(s) == "string" and typeof(lv) == "number" then Ido.reply(s, lv)
 		elseif k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
 	end)
@@ -439,7 +440,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 調べる
 	local LOOK: { any } = {
 		{ V.gate[1], V.gate[2], "狩りへ出る", gate, 3.4, nil, "行く" },
-		{ V.board[1], V.board[2], "高札を読む", function() local n = far(); Hud.paper("寄合の知らせ", n >= 5 and "夜半、里の灯りが、一度に消える件。\n見た者は、数を数えず、戸を閉めて、朝を待つ事。\n消えた灯りの中を、歩いた者は、寄合へ。" or n >= 4 and "西の谷に、橋が架かり直した。\n繕い物は、着物屋の店先、糸乃まで。\n花街の灯りについて、知る者は、寄合へ。" or n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end, 2, nil, "読む" },
+		{ V.board[1], V.board[2], "依頼板を見る", function() Irai.news = function() local n = far(); Hud.paper("寄合の知らせ", n >= 5 and "夜半、里の灯りが、一度に消える件。\n見た者は、数を数えず、戸を閉めて、朝を待つ事。\n消えた灯りの中を、歩いた者は、寄合へ。" or n >= 4 and "西の谷に、橋が架かり直した。\n繕い物は、着物屋の店先、糸乃まで。\n花街の灯りについて、知る者は、寄合へ。" or n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end; Irai.open() end, 2, nil, "見る" },
 		{ -8.6, -5.0, "二つの膳を見る", function() Hud.say({ "一つは、湯気が立っている。", "もう一つは、子どもの使う、小さな椀だ。" }) end, 1.2, nil, "見る", function() return far() >= 3 end },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
@@ -748,6 +749,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local function arrive()
 		began = true
 		task.delay(0.6, function() Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end)
+		task.delay(9, function() -- 依頼板に、受け取れる礼がある時の一言
+			while Hud.choosing() or Hud.reading() or Hud.talking() or After.on do task.wait(0.5) end
+			if Irai.due() and not Irai.on() and not me:GetAttribute("Going") then Hud.tip("依頼板で、礼を受け取れる"); task.delay(6, function() Hud.tip("") end) end
+		end)
 		task.spawn(function() -- 落ちた狩りがあれば、戻るかを聞く
 			local t = 0
 			while t < 12 and not me:GetAttribute("Back") do t += task.wait(0.2) end

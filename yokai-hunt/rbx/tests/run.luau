@@ -184,5 +184,30 @@ do -- 地図：升目の大きさ、部屋ごとの晴れ方、記録の足し�
 	for j = 0, c.rows * c.cols - 1 do if A.has(s, j) and string.sub(c.mask[j // c.cols + 1], j % c.cols + 1, j % c.cols + 1) ~= "3" then other = true end end
 	ok(s ~= "" and not other, "隣の部屋は晴れない")
 end
+do -- 依頼板：毎日三枚。遊べる章の物だけ・続けて同じ物が来ない・一度の狩りで足りる
+	local function mod(p: string, ps: { [string]: any }) local src = string.gsub(fs.readFile(p), "require%(script%.Parent%.(%w+)%)", "%1"); ps.string, ps.table, ps.math, ps.pairs, ps.tonumber, ps.tostring, ps.typeof = string, table, math, pairs, tonumber, tostring, typeof; return luau.load(luau.compile(src), { debugName = p, environment = ps })() end
+	local Fo = mod("src/shared/Forge.luau", { Buff = load("src/shared/Buff.luau") })
+	local Id = { day = function(now) return (now + 9 * 3600) // 86400 end }
+	local L = mod("src/shared/Irai.luau", { Forge = Fo, Ido = Id })
+	for ch = 0, 6 do
+		local last, met = nil :: any, {}
+		for day = 20000, 20120 do
+			local l = L.list(day, ch)
+			ok(#l == 3 and L.list(day, ch)[2] == l[2], "三枚")
+			for _, q in l do ok(q.ch <= math.max(1, ch), "まだ行けない章の頼み"); met[q.k] = true end
+			ok(ch < 2 or l[1].ch ~= l[2].ch, "二枚が、別の章")
+			if last then ok(last[1] ~= l[1] and last[2] ~= l[2] and last[3] ~= l[3], "昨日と違う " .. ch .. " " .. day) end
+			last = l
+		end
+		if ch == 6 then for _, p in { L.small, L.big, L.skill } do for _, q in p do ok(met[q.k], "一度も出ない " .. q.k) end end end
+	end
+	for _, p in { L.small, L.big, L.skill } do for _, q in p do
+		local g = L.gift(q); ok(g.tama ~= nil, "礼"); for k in g do ok(Fo.items[k] ~= nil, "礼の品 " .. k) end
+		for _, r in string.split(q.text, "\n") do ok(utf8.len(r) :: number <= 17, "行が長い " .. r) end
+	end end
+	local at = 20000 * 86400
+	ok(L.read("19999|1|0,0,0|", at) == nil and L.read("", at) == nil and L.read(nil, at) == nil and L.read("x", at) == nil, "昨日の分・空")
+	ok(L.read("20000|1|99,0,0|1", at).list[1].got and not L.due("20000|1|99,0,0|1", at) and L.due("20000|1|99,0,0|", at) and L.due("20000|1|99,99,99|123", at) and not L.due("20000|1|99,99,99|1234", at), "受け取れる礼")
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)
