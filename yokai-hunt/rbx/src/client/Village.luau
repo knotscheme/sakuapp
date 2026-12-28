@@ -269,6 +269,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	}
 	local Dev = (require(script.Parent:WaitForChild("Dev")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet, Act = Act })
 	local Girl = (require(script.Parent:WaitForChild("Girl")) :: any)({ Hud = Hud, Fx = Fx, Act = Act })
+	local Ido = require(script.Parent:WaitForChild("Ido")) :: any
 	local NAME = { musume = "女の子", kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, musume = 1.4, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
@@ -422,7 +423,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
-			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close()
+			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close()
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
@@ -431,6 +432,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if k == "forged" then Gear.forged(s, lv)
 		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
 		elseif k == "girl" and typeof(s) == "string" and typeof(lv) == "number" then Girl.reply(s, lv)
+		elseif k == "ido" and typeof(s) == "string" and typeof(lv) == "number" then Ido.reply(s, lv)
 		elseif k == "tell" and typeof(s) == "string" then Hud.tip(s); task.delay(5, function() Hud.tip("") end) end
 	end)
 
@@ -443,7 +445,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
 		{ -5.9, 4.8, "空き家の戸を見る", function() Hud.say({ "あなたが、借りている空き家だ。", "戸の上に、釘が一本。……何かを、掛けていた跡がある。" }) end, 1.5, nil, "見る" },
 		{ -4.4, 18.3, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る" }, -- 着物屋：着せ替えの間へ
-		{ -3.0, 7.6, "井戸をのぞく", function() Hud.say({ "底の水に、白い布の顔が映っている。" }) end, 1.6 },
+		{ -3.0, 7.6, "井戸をのぞく", function() Ido.open() end, 1.6 },
 	}
 	local function meet(n: string)
 		local q = (V.npc :: any)[n]

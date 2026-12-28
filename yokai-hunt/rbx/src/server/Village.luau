@@ -8,8 +8,8 @@ local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Par
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local GROUP = C.group
-	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number? } } = {}
-	local Girl = require(Shared.Girl)
+	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number?, ido: number? } } = {}
+	local Girl, Ido = require(Shared.Girl), require(Shared.Ido)
 	local function spot(): CFrame
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
@@ -119,6 +119,16 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			Save.give(p, { [k] = n })
 			task.spawn(Save.flush, p)
 			Fx:FireClient(p, "girl", k, n)
+			return
+		end
+		if name == "ido" then -- 井戸：一日に一度、思い出の品を一つ
+			local now = os.clock()
+			if now - (f.ido or -9) < 0.5 then return end
+			f.ido = now
+			local r = rootOf(p)
+			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(Ido.at[1], Ido.at[2], 0)).Magnitude > Ido.reach * M then return end
+			local k, n = Save.ido(p, os.time(), rng)
+			Fx:FireClient(p, "ido", k or "wait", n)
 			return
 		end
 		if name == "tell" and (what == "sayo_told" or what == "sayo_kept") then -- 六郎太に、告げたか、黙っていたか

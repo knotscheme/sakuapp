@@ -10,6 +10,7 @@ local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
+local Ido = require(game:GetService("ReplicatedStorage").Shared.Ido)
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
@@ -76,6 +77,10 @@ local function show(p: Player)
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
 	p:SetAttribute("Gift", d.code.gift_yuibi == true)
+	local wl = {}
+	for _, q in Ido.list do if d.code["ido_" .. q.id] then table.insert(wl, q.id) end end
+	p:SetAttribute("Ido", table.concat(wl, ",")) -- 井戸から上がった、思い出の品
+	p:SetAttribute("IdoDay", tonumber(d.use.ido) or 0) -- 最後に汲んだ日
 	local r = {}
 	for _, k in Letters.order do if d.read[k] then table.insert(r, k) end end
 	p:SetAttribute("Read", table.concat(r, ","))
@@ -229,6 +234,21 @@ function Save.girl(p: Player, now: number): number
 	if left > 0 then return math.min(left, Girl.wait) end
 	add(p, { use = { girl = tostring(now) } })
 	return 0
+end
+-- 井戸：今日の一度を使う。返す物：上がった品（そろった後は "tama" と数）。もう汲んだ日は nil
+function Save.ido(p: Player, now: number, rng: Random): (string?, number)
+	local b = books[p]
+	if not b or not b.ok then return nil, 0 end
+	local day = Ido.day(now)
+	if (tonumber(b.d.use.ido) or 0) >= day then return nil, 0 end
+	local have = {}
+	for _, q in Ido.list do if b.d.code["ido_" .. q.id] then have[q.id] = true end end
+	local k = Ido.pick(rng, have, Stage.done(p:GetAttribute("Cleared")))
+	local n: any = { use = { ido = tostring(day) } }
+	if k then n.code = { ["ido_" .. k] = true } else n.mat = { tama = Ido.more } end
+	add(p, n)
+	task.spawn(Save.flush, p)
+	return k or "tama", k and 1 or Ido.more
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

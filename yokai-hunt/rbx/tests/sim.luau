@@ -440,6 +440,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); player:SetAttribute("Admin", true); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
+		shots.ido = function() -- N=0: 今日まだ汲んでいない 1: 汲んだ所 2: いくつか集めて、選んだ所
+			local Wl, Id = env.require(clientDir.Ido), env.require(shared.Ido); local n = tonumber(process.env.N) or 0
+			player:SetAttribute("Loaded", true); player:SetAttribute("Cleared", "yakusoku"); player:SetAttribute("Ido", n == 0 and "" or n == 1 and "koma,suzu,kagi" or "nigiri,koma,netsuke,suzu,temari,chochin,kagi,kubimaki"); player:SetAttribute("IdoDay", n == 0 and -1 or Id.day(env.workspace:GetServerTimeNow())); Wl.open(); tick(0.3)
+			if n == 1 then Wl.show("kagi") elseif n == 2 then Wl.show("netsuke") end; tick(0.3)
+		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end
@@ -459,7 +464,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			if l[2] == "鍛冶場" then -- 一度目の一押しで開き、話もできる
 				local a = Hud.choosing(); key("One"); tick(0.3); local b = Hud.gear == true; env.require(clientDir.Gear).open(nil); tick(0.3); key("Q"); key("Two"); ok("鍛冶場は一度目から開く", a and b and #said > n)
 			end
-			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Hud.reading() or Kk.on(); Kk.close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
+			local Kk = env.require(clientDir.Kokan); local re = #said > n or pap ~= b4 or Hud.reading() or Kk.on() or env.require(clientDir.Ido).on(); Kk.close(); env.require(clientDir.Ido).close(); if not (got and hit and re) then seenAll = false; print("届かない", l[2], was_, got, looked, re, -root().Position.X / 3.2, root().Position.Z / 3.2) end
 			for _ = 1, 4 do if not Hud.reading() then break end key("Q"); tick(0.05) end
 			for _ = 1, 90 do if not Hud.talking() then break end key("Q"); tick(0.05) end; if Hud.choosing() then Hud.menu(nil) end
 		elseif not got then seenAll = false; print("歩けない", l[1][1], l[1][2]) end
@@ -562,6 +567,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			player:SetAttribute("Blade", "mumei"); tick(2.2); Act.OnServerEvent.fire(player, "gift"); tick(0.5); ok("結灯は、一人に一本", player:GetAttribute("Blade") == "mumei")
 			Act.OnServerEvent.fire(player, "equip", "blade", "mumei"); r.CFrame = was; tick(0.5)
 		end
+		do -- 井戸：一日に一度、思い出の品
+			local r, W9, Wl = root(), env.require(shared.Ido), env.require(clientDir.Ido); local was = r.CFrame; local got = {}
+			local cn = RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a) if k == "ido" then table.insert(got, a) end end)
+			r.CFrame = CF.new(-15 * 3.2, 2.9, 30 * 3.2); tick(0.6); Act.OnServerEvent.fire(player, "ido"); tick(0.6); ok("井戸から離れた所では、汲めない", #got == 0)
+			r.CFrame = CF.new(-(W9.at[1] + 1) * 3.2, 2.9, W9.at[2] * 3.2); tick(0.6)
+			Act.OnServerEvent.fire(player, "ido"); tick(0.6); ok("井戸から、思い出の品が上がる", W9.of[got[1]] ~= nil and player:GetAttribute("Ido") == got[1], got[1])
+			Act.OnServerEvent.fire(player, "ido"); tick(0.6); ok("二度目は、次の日まで待つ", got[2] == "wait" and player:GetAttribute("Ido") == got[1] and not Wl.able(), got[2])
+			local have, seq = {}, env.Random.new(3); for i = 1, 15 do local k = W9.pick(seq, have, i % 7); if not k or have[k] then ok("井戸の品が重なる", false, k) end; have[k or ""] = true end; ok("十五そろうと、玉鋼", W9.pick(seq, have, 3) == nil)
+			ok("日の変わり目は、日本の零時", W9.day(15 * 3600 - 1) == 0 and W9.day(15 * 3600) == 1 and W9.left(15 * 3600 - 60) == 60)
+			cn:Disconnect(); r.CFrame = was; tick(0.5)
+		end
 		do -- 女の子の、十五分に一度の贈り物
 			local r, G9 = root(), env.require(shared.Girl); local was = r.CFrame; local n0, w0 = 0, 0
 			local cn = RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b) if k == "girl" then if a == "wait" then w0 = b else n0 += b end end end)
@@ -621,8 +637,8 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local function pos(x, y) root().CFrame = CF.new(-x * 3.2, 2.9, y * 3.2); tick(0.3) end
 		Act.OnServerEvent.fire(player, "forge", "sword", "tsujikaze"); tick(1); ok("素材が無ければ打てない", player:GetAttribute("Blade") == "mumei")
 		Save.give(player, { ke = 9, kama = 3, tama = 20, byo = 5 }); pos(0, 20); Act.OnServerEvent.fire(player, "forge", "sword", "tsujikaze"); tick(1); ok("離れた所からは打てない", player:GetAttribute("Blade") == "mumei")
-		pos(V_.npc.rokurota[1] + 1.2, V_.npc.rokurota[2] + 1); G.open("forge"); tick(0.5); Act:FireServer("forge", "sword", "tsujikaze"); tick(4); G.key(); tick(0.2)
-		ok("刀を打つと腰に差す", player:GetAttribute("Blade") == "tsujikaze" and string.find(player:GetAttribute("Mat"), '"tama":14') ~= nil, player:GetAttribute("Mat"))
+		pos(V_.npc.rokurota[1] + 1.2, V_.npc.rokurota[2] + 1); G.open("forge"); tick(0.5); local b4 = tonumber(string.match(player:GetAttribute("Mat"), '"tama":(%d+)')); Act:FireServer("forge", "sword", "tsujikaze"); tick(4); G.key(); tick(0.2)
+		ok("刀を打つと腰に差す", player:GetAttribute("Blade") == "tsujikaze" and tonumber(string.match(player:GetAttribute("Mat"), '"tama":(%d+)')) == b4 - 6, player:GetAttribute("Mat"))
 		Act:FireServer("forge", "sword", "tsujikaze"); tick(4); G.key(); ok("鍛えると段が上がる", player:GetAttribute("BladeLv") == 1)
 		Act:FireServer("forge", "charm", "byowa"); tick(4); G.key(); ok("守りを作ると身に付く", player:GetAttribute("Charm") == "byowa")
 		Act:FireServer("equip", "blade", "yakusoku"); tick(0.5); ok("持っていない刀は差せない", player:GetAttribute("Blade") == "tsujikaze")

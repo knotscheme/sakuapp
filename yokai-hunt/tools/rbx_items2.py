@@ -56,5 +56,5 @@ def menpu():
     al = cv[..., 3]; c = cv[..., :3]*np.clip(1.12-.35*(x-.2)-.18*y, .5, 1.1)[..., None]; o = cv2.resize(np.dstack([np.clip(c, 0, 1)*al[..., None], al]), (C, C), interpolation=cv2.INTER_AREA); A = o[..., 3:]; im[2*C:3*C, 2*C:3*C] = np.dstack([o[..., :3]/np.maximum(A, .02), A]); cv2.imwrite(p, (np.clip(im, 0, 1)*255+.5).astype(np.uint8))
 if __name__ == '__main__': 
     import sys
-    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; v.append(sheet('ui_items6', 'items7', False)); menpu(); raid('ui_items_raid', 'items6')
+    v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; v.append(sheet('ui_items6', 'items7', False)); menpu(); raid('ui_items_raid', 'items6'); v.append(sheet('ui_items7', 'items8', False))      # items8: 井戸の思い出の品
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))

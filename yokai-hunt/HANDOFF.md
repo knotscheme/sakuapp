@@ -3,14 +3,14 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと **`LEARNED.md`（好み・失敗・コツの全部）**、`GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
-## はじめに読む：引き継いだら、この順で（12/28 昼に更新）
+## はじめに読む：引き継いだら、この順で（2026-12-28 13:20 日本時間、最終）
 0. 新しいアカウントで利用者がする事：Claude に GitHub（knotscheme/sakuapp）をつなぐ → 下の接続先と鍵を入れた環境を作る → その環境で会話を始め、「枝 claude/relaxed-einstein-siyabu の yokai-hunt/HANDOFF.md と LEARNED.md を最初から最後まで読んで、続きを進めて」と送る。前のアカウントの定時の確認（公開の番）は、切り替える時に前の側で止める。
 1. 環境：許可する接続先は apis.roblox.com、wikiwiki.jp、api.wikiwiki.jp、www.virvoxproject.com、virvoxproject.com、zunko.jp、mocap.cs.cmu.edu（最後の一つは、人の動きの元データを取り直す時だけ）。apis.roblox.com の鍵（x-api-key）と、環境変数 WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET は、利用者が環境の設定に入れ直す（チャットに書かせない）。
 2. 道具は、下の「5. 道具のそろえ方」。
 3. **公開は 12/29 04:30（日本時間）より後。** その前に `curl -s -H 'x-api-key: x' https://apis.roblox.com/assets/v1/assets/113194937046298` が普通に返る事を一度だけ見る。返らなければ何も送らず、利用者に https://www.roblox.com/ を開いて「続ける」を押したかを聞く。別の Roblox アカウントで代わりに上げない。公開中の番号が v91 より進んでいたら、前のアカウントが公開まで済ませている。
-4. 公開する物（全部できていて、模擬戦は誤り 0）：六章、刀 無縁・白障、回避とダッシュ、自動撮影、章の終わりの映像のつなぎ、ゲーム内の地図。`look` で全部の絵を目で見る → 一つずつ送る → `up.sh` → 審査 → 公開 → 実機 `ch=6` → 保存 → 報告。
+4. 公開する物（全部できていて未公開）：六章、刀 無縁・白障・紅蓮、着せ替え 裏衣・紅蓮、紅蓮のバフ、井戸、回避とダッシュ、自動撮影、章の終わりの映像のつなぎ、ゲーム内の地図。`look` で全部の絵を目で見る → `rbx_slow.py` で一つずつ送る → `up.sh`（字の焼き付けも） → 審査 → 公開 → 実機 `ch=6` → 保存 → 報告。送っていない物の一覧は `rbx_upload.py look` が出す（手で数えない）。そのあと、紅蓮のゲームパス（999 Robux）を作り、番号を `Outfit` の `pass` に入れる。
 5. 公開したら、六章の wiki の頁（`tests/wiki.luau` の LAST を 6 に、絵図は map_ch6.jpg）。
-6. **いま作っている物は 紅蓮（課金の着せ替え）と、その刀。** どこまで済んだかは一番下の「紅蓮」。裏衣は出来上がり（残りは送信と公開、実機での見た目だけ）。
+6. **いまの所**：紅蓮は、衣装・刀・鬼の腕・バフの印まで全部できた。井戸は組み込み済み（下の「井戸」）。**次に作るのは お供 → 日替わりの依頼板**。利用者は「勝手に進めて公開して」と言っている（確認を待たずに、作る → 検査 → 公開 → 短く報告）。
 7. **覚え書き（メモリ）はアカウントごとの物で、引き継がれない。** 決まりはこの文書の 0・0-2 と `LEARNED.md` にある。
 
 8. **アカウントごとの物で、新しい側から開けない物**：動画を受け取るページ「場面の切り出し」（元は `tools/clip_page.html`。アーティファクトとして出し直し、データベースとファイル置き場の機能を付ける。集まりの名は `batches`、写真は資産として届く）と、wiki の貼り付け用のページ。出し直した URL を利用者に渡す。wiki 用の別の会話（鍵の試し）も使えないので、鍵が入った環境なら `tools/wiki_post.py` を直に使う。
@@ -61,9 +61,9 @@
 ## 2. いまの状態
 **公開中 = v91**：一〜五章、祭り場、正月の討伐（大獅子、12/27〜1/11、一章クリア後）、着せ替え（九尾・初春の獅子・開発者）、刀 18 本、開発者の家と NPC、15 分に一度品をくれる女の子。
 
-**できていて未公開**：六章（家主・がしゃどくろ。模擬戦は最初から最後まで通り、誤り 0）。まだ送っていない画像が 79 枚あり、目で確認ずみ（`tools/rbx_seen.json`）。そのあとに作った画像は未確認。
+**できていて未公開**：上の「はじめに読む」の 4 の全部。模擬戦は誤り 0。実機ではどれも未確認。
 
-**作りかけ**：六章の刀「無縁（むえん）」「白障（しらさわり・仮の名）」
+**六章の刀（できた）**「無縁（むえん）」「白障（しらさわり・仮の名）」
 - [x] モデル（`tools/swords.py` の `#MUEN<`〜`#MUEN>`。元は `tools/dogu/six7/m.py`、直してから走らせると差し替わる）
 - [x] 無縁の Blade を 19600 面に減らした
 - [x] 技の絵 `tools/shiro_fx.py`（fx_sl_muen / fx_sl_shirasawari / fx_shoji / fx_te）と、地から生える肋骨 `tools/abara.py`（art/rbx/abara.glb）
@@ -87,9 +87,9 @@
 - プレイ動画・スクショは、利用者が「場面の切り出し」のページ（元は `tools/clip_page.html`。非公開のアーティファクト）から送る。端末の中で写真に切り出し、写真だけが届く。`db_list batches` → 一覧の絵 `sheet` を `read_asset` で見る → 要る番号の `shots[].id` だけ読む。他の人の名前・アイコン・時計は消してから載せる。載せる前に、どの絵をどこに置くかを見せる。
 
 ## 3. これからの順番
-1. 紅蓮の衣装・刀・奥義：できた（下の「紅蓮」）。次は井戸 → お供 → 依頼板
+1. 紅蓮と井戸：できた。次は お供 → 依頼板
 2. 止められた期間が明けたら：六章＋刀＋裏衣＋紅蓮のアップロード → `up.sh` → 審査の確認 → 公開 → 実機検査 `ch=6` → 保存 → 報告（上の 3・4）
-3. 井戸（無料・一日一回、思い出の品）→ お供 4 匹（豆狸 1 章・猫又 3 章・提灯の子 9 章〔絵が要る〕・シロ 12 章。物語で仲間になる。すでに終えた人にも渡す）→ 日替わりの依頼板
+3. お供 4 匹（豆狸 1 章・猫又 3 章・提灯の子 9 章〔絵が要る〕・シロ 12 章。物語で仲間になる。すでに終えた人にも渡す。設計図は art/raw の mamedanuki_sheet・nekomata_sheet・shiro_sheet、思い出の品を渡すとなつく・飾りが増える・短い昔の場面が出る案は CAST.md の 3-2）→ 日替わりの依頼板
 4. 自分の部屋は**先に提案**。龍神・月蝕の追加画像、七章以降の画像は**プロンプトから**
 5. ついで：機神のすね当てと手を設計図へ寄せる／九尾の登場・勝ちポーズ・里での立ち姿・名札の飾り／鯉口を切って抜く寄りの映像
 6. あとの予定（約束ずみで、まだ作っていない）：素材集めの協力の狩り（里の門から、物語とは別に行く）、序章、七〜十二章、外国語への対応、ナナシ以外の人の編と主人公、催しごとの討伐（一つの催しに一体、専用の素材と服と刀）
@@ -102,7 +102,7 @@
 ## 4. 新しい刀を足す時に直す所
 見本は `tools/dogu/e_wy.py`（轍・八握を足した時の全部の差分）。
 `shared/Config`（ougi.of / arts / musou.of / 太刀の表）・`shared/Buff`・`shared/Forge`（swords と swordOrder）・`client/Sounds`・`client/Styles`（St.<id> と筆の角の表）・`client/Spirit`（KIND / GIANT）・`client/Grand`（BOOM / start）・`client/Swing`（plant / scatter / VOICE）・`client/Trial`（WITH / BUD / COUNT）・`server/Main.server` の BUD・`server/World`（岩の爪のような部品）・`tools/styles.py`（CUT / guard / chain / SEAT。そのあと動きを書き出す）・`shared/Ruby` の読み・`tests/sim.luau` の刀の並び 2 か所・`tests/run.luau` のバフ 3 つの許し・装備の絵。
-刀の番号：1 mumei 2 shiranagashi 3 uemura 4 honeshigure 5 tsujikaze 6 yakusoku 7 nureba 8 yamaoroshi 9 mizukagami 10 yonaki 11 hataori 12 yatsuka 13 hyoka 14 wadachi 15 shirasawari 16 muen 17 yuibi 18 kyubi 19 hatsuhi 20 pc。
+刀の番号：1 mumei 2 shiranagashi 3 uemura 4 honeshigure 5 tsujikaze 6 yakusoku 7 nureba 8 yamaoroshi 9 mizukagami 10 yonaki 11 hataori 12 yatsuka 13 hyoka 14 wadachi 15 shirasawari 16 muen 17 yuibi 18 kyubi 19 guren 20 hatsuhi 21 pc。
 
 ## 5. 道具のそろえ方
 `tools/dogu/` に、作業場所（スクラッチ、以下 `$S`）の道具と動きの元データを入れてある。
@@ -169,7 +169,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 六章を終えた人に無料（すでに終えた人にも）。見た目だけ。刀 白障も渡す。art/base/skin.png（肌だけの絵）は絶対に上げない。
 
 
-## 紅蓮（ぐれん。課金の着せ替え、id は guren）：印の絵を待つだけ（未公開）
+## 紅蓮（ぐれん。課金の着せ替え、id は guren）：できた（未公開）
 - 見本：art/raw の look_guren（完成画）、guren_front、guren_sideback、guren_head、guren_parts、guren_sheet。刀は guren_sword・guren_sword_parts、奥義の鬼の腕は oniude_look・oniude_parts・oniude_sheet（刀：柄頭と鞘の先に鬼の爪、鍔に角二本、刃文が溶岩、鞘は割れた岩肌に荒縄。腕：指を開いた黒い岩の手に溶岩のひび、籠手に鬼の面と注連縄、根元は岩を割って生える。腕の絵の籠手の面は角が下向きに描かれているが、角を上にする）。guren_head の横顔の無精ひげは描かない。籠手の鬼の顔は角が上、目貫は鬼の爪。
 - **済んだ**：肩の鬼の面 `tools/guren_mask.py`、形 `guren_shape.py`、絵 `guren_make.py`、重み `guren_rig.py`、揺れ（dangle.py の GUREN）、書き出し art/rbx/guren.glb（133,494 面）、姿絵 19 枚、Outfit・World・Aura・検査への組み込み。模擬戦は着た状態で誤り 0。
 - **光る所**：`guren_glow.png` と `guren_extra_glow.png` を SurfaceAppearance の EmissiveMaskContent に載せる（rbx_upload.py が書く。強さは client/Guren.luau が脈打たせる）。実機では未確認。光らない時は、目を別の Neon の部品にする。
@@ -177,6 +177,16 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **刀 紅蓮の刀（id guren、一覧の 19 番）：できた**（未公開）。モデル `tools/swords.py guren`、通常の太刀＝溶岩の弧（fx_sl_guren）と連なる炎・残る溶けた傷（fx_kizu）、締め＝地割れ（fx_hibi）、溜め斬り＝火柱と鬼の爪（fx_tsume）。client/Homura.luau（割れ目・傷・爪）と Guren.luau（炎）。
 - **鬼の腕：できた**（未公開）。`tools/oniude.py`（shape → bake → motion → glb。film で動きを見る）。形は手＋前腕（M_Body、絵 oniude）と籠手・縄・岩（M_Extra、絵 oniude_extra）。client/Ude.luau が動かす：無双「焦熱」＝二本が払い・つかみ、締めは大きな一本が叩き潰す（当たりは太刀の 0.38 秒後。HIT の表が動きの当たり時刻。視点の手前には立たない）。奥義「業火の拳」＝斬るたびに地割れが増え、8 m の腕が開いて握って落ちる（Grand の BOOM.guren → Ude.boom）。
 - 見る：`bash $S/gfs.sh 名=5:19:1.6:0.14:16`（無双。番号は 1 通し 2 太刀 3 溜め 4 奥義 5 無双）。腕は本物の絵で描かれる。
-- **まだ**：①課金の刀のバフの印 3 つ（プロンプトは渡し済み。絵を待つ。届いたら Buff.luau の guren を専用の 3 つに替える。いまの atk/guard/crit は仮）②公開後にゲームパス 999 Robux（利用者が決めた）を作り、番号を Outfit の pass に入れる。それまで「支度中」と出る ③上の全部のアップロードと、実機での見え方の確認。
+- **バフ：できた**（未公開）。鬼の剛腕（攻 +30%）・鬼の胸当て（守 35%）・炎の追い打ち（当てた後に炎がもう一度、`flare`）。印は art/raw/buff_guren.jpg → `tools/rbx_buff.py`。模擬戦（`BLADE=guren`、名前で渡す。番号だと差し替わらない）で、奥義と 3 つのバフが働いて誤り 0。
+- **まだ**：公開後にゲームパス 999 Robux を作り、番号を Outfit の pass に入れる（それまで「支度中」と出る）／アップロードと、実機での見え方の確認。
 - 見る道具：`$S/venv/bin/python $S/grc.py`（設計図と並べる → grc_all / all2 / up / lo）、`$S/grm.py 名.jpg run:.25:30 …`（動かす。出力は $S の中）、`$S/ring.py`（炎の輪と足跡）、`$S/skl.py`（送る絵の肌の所）。
 - **肌の絵の安全策**：衣装の書き出し（hero_export.py の FACE）で、布に隠れる黒い顔を別の場所へ移し、首・胸元・腕の肌は無地の四角にする。新しい衣装でも FACE に場所を足し、`skl.py` で見る。
+
+## 井戸（いど）：組み込み済み（未公開）
+- 決まりごと shared/Ido.luau（15 の品、日本の零時で日が変わる）、画面 client/Ido.luau、記録 server/Save.luau の `Save.ido`、受け口 server/Village.luau の `ido`。無料・一日一回、同じ品は二度出ない。15 そろった後は玉鋼 5。章を終えると、誰の品か分かる。
+- 絵：art/raw/ui_items7.jpg → `tools/rbx_items2.py` → ui/items8.png（まだ送っていない）。画面を見る：`STUB=1 bash $S/shots.sh 名=ido:0:1`（0 汲む前 1 上がった所 2 集めた棚）。
+- 検査：村の模擬に 5 項目。単体の検査・読み・字の焼き付けは済み。村の模擬の結果はこの下の行。
+
+## まだ決まっていない事・次に頼む絵
+- 七章のプロンプトを先に出すのがおすすめ（一度に 6 枚まで）。龍神・月蝕の追加の図は、そのあと。
+- 利用者の返事を待っている事は LEARNED.md の 8。
