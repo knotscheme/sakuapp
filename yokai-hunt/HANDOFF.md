@@ -17,7 +17,7 @@
    - **黄の 21 枚は利用者が決めた**（名前で `rbx_hold.json` に書いてある。番号で呼ばない：一覧と大きい絵で番号が食い違った）。送ってよい 7 枚（teshoji・yanushi・nekomata・mamedanuki の color、load_ura、irai_sumi5、items7）は送って全部 Approved。直した 4 枚も「いい」をもらって送り、Approved（2026-12-28 UTC は、ここまでで 32 枚。断りは 0）：fx_te（shiro_fx.py）、fx_kizu（guren_fx.py）、tata6_color と book_yanushi（`tools/iro_naoshi.py`）。`last` の 10 枚は、緑が終わった後に一日少しずつ。
    - 家主の体の絵 yanushi_color は、うすい肌色のまま合格している。灰色にしたのは図鑑の絵だけ。
    - **2026-12-28（UTC）の新しい指示：「一日に少しずつ」はやめ、今から続けて送る。** 予約は消した。次の公開に全部入れる：六章・刀3本・着せ替え2着・お供・井戸・依頼板・回避とダッシュ・ゲーム内の地図（七章は入れない）。順番：1 六章・刀・衣・お供・井戸・依頼板の絵 → 2 地図と文字 → 3 模型と音 → 4 装備画面の組み合わせ → 5 `last` の10枚（送る前にもう一度見せる）。一枚ずつ、審査に通ってから次へ。1つでも断られたら全部止めて知らせる。全部そろったら公開の前に知らせ、「公開して」と言われてから公開する。
-   - 送った物は `rbx_ids.json` にある。残りは `python3 tools/rbx_list.py`。`wait` の 5 つ（irai_sumi4・tale_f1・guren_color・uragoromo_color・stage6.glb）は、見て迷ったので `last` と一緒に見せて返事待ち。
+   - 送った物は `rbx_ids.json` にある。残りは `python3 tools/rbx_list.py`。`last` の10枚と guren_color・uragoromo_color・stage6.glb は「送っていい」が出たので、第4組の後に自動で送る。`wait` の2枚（irai_sumi4：着物を着せた・tale_f1：手と光る布を外した）は、直して見せた。返事をもらってから送る。
    - 公開前の検査で見つけて直した物：①字の焼き付けが古かった（七章の文を足した後に焼いていなかった）→ 焼き直し、字の絵は 60 枚。②六章の `zenOut`（膳の間を出る段）に戻る場所が無く、途中から入った人が詰まった → `Stage.luau` に足し、`tests/run.luau` で見張る。
    - 送る絵は全部見た（七章を除いて絵 223・模型 12・音 13）。**送らない物は `tools/rbx_hold.json`**（`ng` 肌・手の形、`wait` 利用者が決めるまで、`first` 最初の日の 6 枚）。`rbx_upload.py` と `rbx_slow.py` は、そこにある物と七章を拒む。一覧は `python3 tools/rbx_list.py`。
    - **`hada6_color/rough` は「無地に直してある」のではなかった**：濃淡を強めると手の形と筋が残っている（元が skin.png）。`guren_extra_color`・`uragoromo_extra_color` にも、肌の手と頭の展開図が写っている。無地に作り直すまで送らない。

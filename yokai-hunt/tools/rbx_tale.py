@@ -13,8 +13,8 @@ class Pic(np.ndarray):
 def new(n):      # 描き起こした絵 art/raw/tale_<名前>.jpg があれば、それを使う
     return bg('tale_'+n).view(Pic) if os.path.exists(f'{RAW}tale_{n}.jpg') else None
 def mist(im, y0, y1, k, seed=1): n = noise(H, W, 5, 3, 4, seed); yy = np.arange(H)[:, None]/H; a = (k*st(y0, (y0+y1)/2, yy)*(1-.35*st((y0+y1)/2, y1, yy))*(.35+.9*n))[..., None].clip(0, 1); return im*(1-a)+np.float32((.70, .72, .70))*a
-def sky(im, back, dim=1., tint=(1, 1, 1)):      # 撮った一枚の、何も無い空に、霧の景色を入れる
-    c = np.median(im[int(H*.02):int(H*.10), int(W*.02):int(W*.12)].reshape(-1, 3), 0); m = (np.abs(im-c).max(2) < .035).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3))); n, l = cv2.connectedComponents(m); k = [i for i in range(1, n) if (l == i).sum() > W*H*.002]
+def sky(im, back, dim=1., tint=(1, 1, 1), low=1.):      # 撮った一枚の、何も無い空に、霧の景色を入れる
+    c = np.median(im[int(H*.02):int(H*.10), int(W*.02):int(W*.12)].reshape(-1, 3), 0); m = (np.abs(im-c).max(2) < .035).astype(np.uint8); m[int(H*low):] = 0; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3))); n, l = cv2.connectedComponents(m); k = [i for i in range(1, n) if (l == i).sum() > W*H*.002]
     a = cv2.GaussianBlur(np.isin(l, k).astype(np.float32), (0, 0), 1.2)[..., None]; q = cv2.GaussianBlur(np.asarray(back, np.float32), (0, 0), 2.2)*dim*np.float32(tint); return im*(1-a)+q*a
 def paint(im, seed, warm=.0, soft=False):      # 筆で描いた絵にそろえる：面をならし、墨の線を起こし、色を枯らす
     u = (np.clip(im, 0, 1)*255).astype(np.uint8)
@@ -31,7 +31,7 @@ P = dict(
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),
  b1=lambda: bg('key_ch2', .55, .55, 1.0), b2=lambda: new('b2') or bg('temple_hall', .5, .5, 1.0), b3=lambda: bg('temple_pond', .38, .5, 1.0), b4=lambda: (lambda q: q and mist(sky(q, bg('temple_summit', .8, .0, 1.5), .95), .66, 1.1, .28, 8))(new('b4')) or mist(bg('temple_summit', .55, .5, 1.0), .7, 1.1, .4, 8),
  c1=lambda: bg('village_ch3', .62, .5, 1.0), c2=lambda: bg('kura_ch3', .55, .5, 1.0), c3=lambda: new('c3') or bg('well_ch3', .52, .5, 1.0), d1=lambda: new('d1'), d2=lambda: new('d2'), d3=lambda: new('d3'), d4=lambda: new('d4'), **{k: (lambda k=k: new(k)) for k in ('e1', 'e2', 'e3', 'e4', 'f2', 'f3')},
- f1=lambda: mist(sky(new('f1'), bg('temple_summit', .5, .3, 1.4), .22, (1.12, 1.0, .92)), .5, .75, .10, 4), f4=lambda: mist(sky(new('f4'), bg('key_thumb', .08, .3, 1.7), 1.0, (1.02, 1.0, .98)), .42, .75, .34, 6), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20))
+ f1=lambda: mist(sky(new('f1'), bg('temple_summit', .5, .3, 1.4), .22, (1.12, 1.0, .92), .46), .5, .75, .10, 4), f4=lambda: mist(sky(new('f4'), bg('key_thumb', .08, .3, 1.7), 1.0, (1.02, 1.0, .98)), .42, .75, .34, 6), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20))
 NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3', 'f4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)
