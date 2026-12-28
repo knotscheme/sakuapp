@@ -387,6 +387,10 @@
 "h": "971808e6b42d6fcb",
 "id": 84170022691938
 },
+"guren_color.jpg": {
+"h": "d7a46113e6566bf7",
+"id": 91521663075831
+},
 "guren_extra_color.jpg": {
 "h": "face090a63ec9fcc",
 "id": 88179344134665
@@ -1294,6 +1298,10 @@
 "oniude_color.jpg": {
 "h": "d0211ff4d313cf35",
 "id": 104715641612186
+},
+"oniude_extra_color.jpg": {
+"h": "13aaef4920d09b73",
+"id": 132269440046703
 },
 "oniude_extra_glow.png": {
 "h": "6949d7f8e840cd3f",
@@ -2507,6 +2515,10 @@
 "h": "bc32aad25556cb74",
 "id": 79909947317678
 },
+"stage6.glb": {
+"h": "459b62d6030503e6",
+"id": 77600659845089
+},
 "stone_color.jpg": {
 "h": "5233c1f51d15880e",
 "id": 138695984413177
@@ -3087,6 +3099,18 @@
 "h": "7fab15170275dfba",
 "id": 136286625918421
 },
+"te6_color.jpg": {
+"h": "e09bc41f95cd00b6",
+"id": 74001624264455
+},
+"te6_normal.png": {
+"h": "3af88ae882d2fe2c",
+"id": 137518422710510
+},
+"te6_rough.png": {
+"h": "1feba5e58107efd8",
+"id": 107733858237942
+},
 "tengu.glb": {
 "h": "0cc3e956acda21ff",
 "id": 70676933024567
@@ -3291,6 +3315,10 @@
 "h": "63c5930a59a081cf",
 "id": 125173287535414
 },
+"ui/book_gashadokuro.png": {
+"h": "6bba928dda963139",
+"id": 84019233775338
+},
 "ui/book_hero.png": {
 "h": "2c121dd815ce2fda",
 "id": 133760355872139
@@ -3335,6 +3363,10 @@
 "h": "9859efbfde656c1e",
 "id": 85776568312630
 },
+"ui/book_nunobito.png": {
+"h": "bc39d2146fc79a32",
+"id": 125344111930123
+},
 "ui/book_oboro.png": {
 "h": "b0d63d30d01a94f4",
 "id": 71318903308818
@@ -3354,6 +3386,10 @@
 "ui/book_tengu.png": {
 "h": "6121de3dc32d5a39",
 "id": 118717681020301
+},
+"ui/book_teshoji.png": {
+"h": "78f7126e96f6b2b2",
+"id": 92355573147037
 },
 "ui/book_tsuchigumo.png": {
 "h": "1186b0d615be8fc5",
@@ -4047,9 +4083,17 @@
 "h": "f7bf71cdf9894c60",
 "id": 140711528847953
 },
+"ui/irai_sumi2.png": {
+"h": "9945f60746ad782d",
+"id": 121310218271024
+},
 "ui/irai_sumi3.png": {
 "h": "60b67969eeb46cf7",
 "id": 84439262379673
+},
+"ui/irai_sumi4.png": {
+"h": "b60cd059eb355200",
+"id": 95204902786601
 },
 "ui/irai_sumi5.png": {
 "h": "5d6084e6f4c6ecb9",
@@ -4403,6 +4447,18 @@
 "h": "106aaff95054b7ad",
 "id": 114805483703146
 },
+"ui/tale_f1.png": {
+"h": "58d5159f03f416cc",
+"id": 116486077065104
+},
+"ui/tale_f2.png": {
+"h": "5ac576f79b36c088",
+"id": 89555338045608
+},
+"ui/tale_f3.png": {
+"h": "b110946a17e9d6ac",
+"id": 94658115871974
+},
 "ui/tale_f4.png": {
 "h": "c2593b357a83f3f6",
 "id": 111019564781220
@@ -4618,6 +4674,10 @@
 "uragoromo.glb": {
 "h": "49218daf06336486",
 "id": 113576510634031
+},
+"uragoromo_color.jpg": {
+"h": "0bb059ccb51696ed",
+"id": 87073254234954
 },
 "uragoromo_extra_color.jpg": {
 "h": "d0185534ed5d0959",
