@@ -200,7 +200,8 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 決まりと文は shared/Irai.luau、画面と狩りの途中の知らせは client/Irai.luau。記録は Save の `board` `claim`：朝の祓った数を控えて（`use.irai`）、今の数から引く。だからサーバーを移っても合う。腕前の数は `kills` の `#parry` `#clean` `#ougi`（頼まれている日だけ書く。図鑑の数には出さない）。
 - 検査：`tests/run.luau`（七通りの進み具合 × 121 日で、続けて同じ物が出ない・行けない章が出ない）、村の模擬 `village touch won` に 14 項目、画面は `STUB=1 bash $S/shots.sh 名=irai:1:5`（0 朝 1 途中 2 全部済み。三つ目は日のずれ、3 は狩りの途中の知らせ）。
 - 狩りの途中の数えと知らせは `IRAI=datara CH=2 STUB=1`（依頼を決め打ち）。狩りの模擬で「✗ 指 …」が一つ出る事があるが、依頼板・お供より前の版でも同じ（模擬の時刻の違い）。原因は未調査。
-- 上げる物：字の焼き直し（up.sh）だけ。新しい絵は無い。実機では未確認。
+- 見た目（作り直し済み）：もらった板と紙の絵（art/raw/irai_board・irai_paper）に、図鑑の絵から起こした墨絵、朱の印。`FONTS=… python tools/rbx_irai.py` が全部作る。妖怪や頼む人を足したら、これを流し、client/Irai.luau の INK・WHO の並びも合わせる（Irai.luau に出る順）。済の印は絵の上、礼のボタンは紙の下。
+- 上げる物：字の焼き直し（up.sh）、ui/bg_irai.jpg・irai_kami1〜3・irai_sumi1〜5・irai_in。実機では未確認。
 
 ## まだ決まっていない事・次に頼む絵
 - 七章のプロンプトを先に出すのがおすすめ（一度に 6 枚まで）。龍神・月蝕の追加の図は、そのあと。

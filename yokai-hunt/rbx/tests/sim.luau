@@ -239,7 +239,7 @@ local lastStep, stepLog, skipped, fork, pickN, wasDown, downs, wrongs = nil, {},
 -- 部品の位置を書き出す（tools/rbx_shot.py が絵にする）。重なりは ZIndex の順
 local function dump(path: string, gui: any)
 	local out, W, H = {}, 751, 390
-	local function walk(o, x, y, w, h, clip, k0)
+	local function walk(o, x, y, w, h, clip, k0, xf, r0) -- xf・r0: 親の傾き（中心のまわりに回す）
 		local kids = {}
 		for i, k in o._kids do if k.Visible ~= false and k.ClassName ~= "BillboardGui" and (k.Size or k.ClassName == "ImageLabel") and type(k.Size) ~= "number" then table.insert(kids, { k.ZIndex or 1, i, k }) end end
 		table.sort(kids, function(a, b) return a[1] == b[1] and a[2] < b[2] or a[1] < b[1] end)
@@ -251,21 +251,24 @@ local function dump(path: string, gui: any)
 			local kw, kh = z.X.Scale * w + z.X.Offset * sc, z.Y.Scale * h + z.Y.Offset * sc
 			if us then kw, kh = (z.X.Scale * w + z.X.Offset * k0) * us.Scale, (z.Y.Scale * h + z.Y.Offset * k0) * us.Scale end
 			local kx, ky = x + p.X.Scale * w + p.X.Offset * k0 - a.X * kw, y + p.Y.Scale * h + p.Y.Offset * k0 - a.Y * kh
+			local own, f, r1 = k.Rotation or 0, xf, (r0 or 0) + (k.Rotation or 0)
+			if own ~= 0 then local mx, my, t = kx + kw / 2, ky + kh / 2, math.rad(own); f = function(u, v) u, v = mx + (u - mx) * math.cos(t) - (v - my) * math.sin(t), my + (u - mx) * math.sin(t) + (v - my) * math.cos(t); if xf then return xf(u, v) end; return u, v end end
+			local bx, by = kx, ky; if f then local u, v = f(kx + kw / 2, ky + kh / 2); bx, by = u - kw / 2, v - kh / 2 end
 			local c = clip
 			if k.ClipsDescendants then c = { kx, ky, kx + kw, ky + kh }; if clip then c = { math.max(c[1], clip[1]), math.max(c[2], clip[2]), math.min(c[3], clip[3]), math.min(c[4], clip[4]) } end end
 			local ug, gr = M_.FindFirstChildOfClass(k, "UIGradient"), nil
 			if ug then gr = { rot = ug.Rotation or 0, c = {}, a = {} }
 				for _, q in ug.Color and ug.Color.Keypoints or {} do table.insert(gr.c, { q.Time, q.Value.R, q.Value.G, q.Value.B }) end
 				for _, q in ug.Transparency and ug.Transparency.Keypoints or {} do table.insert(gr.a, { q.Time, q.Value }) end end
-			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = k.Rotation or 0, clip = c, g = gr }) end
+			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = r1, clip = c, g = gr }) end
 			if (k.ClassName == "ImageLabel" or k.ClassName == "ImageButton") and k.Image and k.Image ~= "" then
 				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
-				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
+				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = r1, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
 			end
 			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", al = tostring(k.TextXAlignment), text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
 			local st = M_.FindFirstChildOfClass(k, "UIStroke")
 			if st and (st.Transparency or 0) < 1 then local i, t, a_ = st.Color, st.Thickness or 1, 1 - (st.Transparency or 0); for _, e in { { kx - t, ky - t, kw + 2 * t, t }, { kx - t, ky + kh, kw + 2 * t, t }, { kx - t, ky, t, kh }, { kx + kw, ky, t, kh } } do table.insert(out, { kind = "f", b = e, c = { i.R, i.G, i.B }, a = a_, rot = 0, clip = clip }) end end
-			walk(k, kx, ky - (k.ClassName == "ScrollingFrame" and k.CanvasPosition and k.CanvasPosition.Y or 0), kw, kh, c, sc)
+			walk(k, kx, ky - (k.ClassName == "ScrollingFrame" and k.CanvasPosition and k.CanvasPosition.Y or 0), kw, kh, c, sc, f, r1)
 		end
 	end
 	if gui.ScreenInsets == Enum.ScreenInsets.None then walk(gui, -46.5, 0, 844, H, nil, 1) else walk(gui, 0, 0, W, H, nil, 1) end -- 端まで使う画面は、切り欠きの下にも描く
@@ -458,7 +461,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.irai = function() -- N=0: 朝 1: 途中と、受け取れる札 2: 全部済み ／ BLADE=日のずれ
 			local L, Id = env.require(shared.Irai), env.require(shared.Ido); M_.GetServerTimeNow = function() return 1800000000 + T end; local n, d = tonumber(process.env.N) or 0, Id.day(env.workspace:GetServerTimeNow()); local off = tonumber(process.env.BLADE)
 			if off then local was = L.list; L.list = function(day, ch) return was(day + off, ch) end end
-			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or n == 1 and l[1].n .. ",0," .. l[3].n - 1 or "9,9,9") .. "|" .. (n == 2 and "123" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
+			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or n == 1 and l[1].n .. ",0," .. l[3].n - 1 or n == 3 and l[1].n .. ",1,0" or "9,9,9") .. "|" .. (n == 2 and "123" or n == 3 and "1" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
 		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end

@@ -4,79 +4,90 @@ local RS, Players = game:GetService("ReplicatedStorage"), game:GetService("Playe
 local Shared = RS:WaitForChild("Shared")
 local List, Well, Forge, Yokai, Assets = require(Shared.Irai) :: any, require(Shared.Ido) :: any, require(Shared.Forge) :: any, require(Shared.Yokai) :: any, require(Shared.Assets)
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
-local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
+local make, px, at = Hud.make, Hud.px, Ink.at
 local me = Players.LocalPlayer
 local Act = RS:WaitForChild("Net"):WaitForChild("Act")
 local Irai = { news = nil :: (() -> ())? }
-local W, H, CW, CH = 690, 344, 218, 236
-local DARK, SOFT, RED = Color3.fromRGB(38, 28, 22), Color3.fromRGB(104, 82, 62), Color3.fromRGB(150, 38, 28)
-local shade = make("TextButton", { Name = "Irai", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(11, 9, 8), BackgroundTransparency = 0.1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 }, Hud.gui)
+local W, H, CW, CH = 690, 376, 214, 280
+local DARK, RED = Color3.fromRGB(34, 25, 20), Color3.fromRGB(150, 38, 28)
+local img = Assets.img :: any
+local function src(n: string): string return "rbxassetid://" .. tostring(img[n] or 0) end
+-- 墨絵の並び（irai_sumi1〜5 に 6 枚ずつ）と、朱印の並び。tools/rbx_irai.py と同じ順
+local INK = { "katashiro", "gaki", "karakasa", "mokugyo", "karasu", "kappa", "dorotabo", "momen", "ningyo", "chochin", "shamisen", "nunobito", "teshoji", "kamaitachi", "oni", "datara", "tengu", "gama", "ushioni", "tsuchigumo", "jorogumo", "oboro", "honeonna", "yanushi", "gashadokuro", "#parry", "#clean", "#ougi" }
+local WHO = { "千代", "ハツ", "銭丸", "玄斎", "伊吹", "小太郎", "綴", "澄", "六郎太", "燈" }
+-- 板：画面の端まで、透けない
+local shade = make("TextButton", { Name = "Irai", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(20, 16, 14), BackgroundTransparency = 0, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 }, Hud.gui)
+make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -270, 1, -198), BackgroundTransparency = 1, Image = src("bg_irai"), ScaleType = Enum.ScaleType.Crop, ZIndex = 40 }, shade)
 local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, ZIndex = 41 }, shade)
-Ink.text({ size = 26, font = "b", align = 1, anchor = Vector2.new(1, 0), pos = at(W, 0), z = 45 }, box):set("依頼板")
-local left = Ink.text({ ruby = false, size = 14, align = 1, anchor = Vector2.new(1, 0), pos = at(W - 104, 12), color = Ink.DIM, z = 45 }, box)
-pic("thin", { Position = at(236, 38), Size = UDim2.fromOffset(px(W - 236), px(4)), ImageColor3 = Ink.GOLD, ImageTransparency = 0.4, ZIndex = 44 }, box)
+local fit = make("UIScale", { Scale = 1 }, box)
+Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(190, 0), z = 45 }, box):set("依頼板")
+local left = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 2), z = 45 }, box)
+local bonus = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 21), color = Ink.GOLD, z = 45 }, box)
 local function now(): number return workspace:GetServerTimeNow() end
 local wait_ = 0
 local function claim(i: number) if os.clock() < wait_ then return end; wait_ = os.clock() + 0.6; Act:FireServer("irai", "take", i) end
-local TILT = { -1.2, 0.7, -0.5 }
+-- 紙：形・しみ・破れ・釘は絵ごとに違う。p: 絵の中の、紙だけの大きさと、絵の全体
+local PAPER = { { rot = -1.6, y = 46, p = { 374, 553, 426, 605 } }, { rot = 0.9, y = 43, p = { 410, 591, 462, 643 } }, { rot = 2.1, y = 47, p = { 376, 563, 428, 615 } } }
 local cards: { any } = {}
-for i = 1, 3 do
-	local c = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = at((i - 1) * 236 + CW / 2, 50 + (i == 2 and 5 or 0)), Size = at(CW, CH), Rotation = TILT[i], BackgroundTransparency = 1, ZIndex = 42 }, box)
-	make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring((Assets.img :: any).chart_paper or 0), ImageRectOffset = Vector2.new(40 + i * 60, 20), ImageRectSize = Vector2.new(495, 536), ImageColor3 = Color3.fromRGB(236, 226, 206), ZIndex = 42 }, c)
-	make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, px(7)), Size = at(7, 7), BackgroundColor3 = Color3.fromRGB(42, 36, 34), BorderSizePixel = 0, ZIndex = 46 }, c):SetAttribute("Pin", true)
-	local face = make("ImageLabel", { AnchorPoint = Vector2.new(1, 1), Position = at(CW - 6, 196), Size = at(84, 98), BackgroundTransparency = 1, ImageTransparency = 0.12, ScaleType = Enum.ScaleType.Fit, ZIndex = 43 }, c)
+for i, s in PAPER do
+	local x = (i - 1) * 238 + CW / 2
+	local c = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = at(x, s.y), Size = at(CW, CH), Rotation = s.rot, BackgroundTransparency = 1, ZIndex = 42 }, box)
+	make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(CW * s.p[3] / s.p[1], CH * s.p[4] / s.p[2]), BackgroundTransparency = 1, Image = src("irai_kami" .. i), ZIndex = 42 }, c)
 	local function text(o: any): any o.z = 45; o.color = o.color or DARK; return Ink.text(o, c) end
-	local q: any = { f = c, face = face, icons = {} }
-	q.title = text({ size = 19, font = "b", align = 0, pos = at(14, 18) })
-	q.text = text({ ruby = false, size = 13, align = 0, wide = CW - 22, lead = 1.5, pos = at(14, 58) })
-	q.who = text({ ruby = false, size = 13, align = 0, pos = at(14, 106), color = SOFT })
-	q.n = text({ ruby = false, size = 22, font = "b", align = 0, pos = at(14, 130) })
-	q.gift = make("Frame", { Position = at(14, 200), Size = at(190, 28), BackgroundTransparency = 1, ZIndex = 44 }, c)
-	q.b = Ink.button("礼を受け取る", 24, 154, CW - 48, 42, c, function() claim(i) end, RED, 16)
-	q.seal = pic("enso", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(CW - 48, 148), Size = at(76, 76), Rotation = -12, ImageColor3 = RED, ImageTransparency = 0.1, ZIndex = 46 }, c)
-	Ink.text({ ruby = false, size = 26, font = "b", anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = RED, z = 47 }, q.seal):set("済")
-	for _, o in q.b.o:GetDescendants() do if o:IsA("GuiObject") then o.ZIndex += 41 end end
-	q.b.o.ZIndex = 45
+	local q: any = { f = c }
+	q.face = make("ImageLabel", { Position = at(6, 13), Size = at(170, 113), BackgroundTransparency = 1, ImageRectSize = Vector2.new(512, 340), ZIndex = 43 }, c) -- 手配書の、墨の絵
+	q.who = make("ImageLabel", { Position = at(172, 20), Size = at(36, 72), BackgroundTransparency = 1, Image = src("irai_in"), ImageRectSize = Vector2.new(128, 256), ZIndex = 44 }, c) -- 頼んだ人の印
+	q.title = text({ size = 20, font = "b", align = 0, pos = at(14, 133) })
+	q.text = text({ ruby = false, size = 12.5, align = 0, wide = CW - 16, lead = 1.4, pos = at(14, 160) })
+	q.n = text({ ruby = false, size = 30, font = "b", align = 0, pos = at(14, 191) })
+	q.seal = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(104, 74), Size = at(94, 94), Rotation = -11, BackgroundTransparency = 1, Image = src("irai_in"), ImageRectSize = Vector2.new(256, 256), ZIndex = 46 }, c)
+	q.gift = make("Frame", { Position = at(12, 225), Size = at(190, 48), BackgroundTransparency = 1, ZIndex = 44 }, c)
+	-- 礼のボタンは、紙の下の板の上に、離して置く
+	q.b = Ink.button("礼を受け取る", x - 76, 336, 152, 38, box, function() claim(i) end, RED, 17)
+	q.took = Ink.text({ ruby = false, size = 14, anchor = Vector2.new(0.5, 0.5), pos = at(x, 355), color = Ink.DIM, z = 45 }, box):set("受け取った")
 	cards[i] = q
 end
-local bonus = Ink.text({ size = 14, align = 0, pos = at(4, 308), z = 45 }, box)
-local bonusB = Ink.button("受け取る", 246, 300, 112, 38, box, function() claim(4) end, RED, 16)
-Ink.button("寄合の知らせ", 440, 300, 136, 38, box, function() Irai.close(); if Irai.news then Irai.news() end end, nil, 15)
-Ink.button("戻る", 588, 300, 102, 38, box, function() Irai.close() end, nil, 16)
+local bonusB = Ink.button("三つ納めた礼を受け取る", 225, 334, 240, 42, box, function() claim(4) end, RED, 17)
+Ink.button("寄合の知らせ", 462, 0, 134, 38, box, function() Irai.close(); if Irai.news then Irai.news() end end, nil, 15)
+Ink.button("戻る", 602, 0, 88, 38, box, function() Irai.close() end, nil, 16)
 for _, o in box:GetDescendants() do if o:IsA("GuiObject") and o.ZIndex < 42 then o.ZIndex += 41 end end
 local function put(f: any, t: { [string]: number })
 	for _, o in f:GetChildren() do o:Destroy() end
-	local n = 0
-	for _, k in Forge.itemOrder do
-		if not t[k] then continue end
-		Hud.icon(k, { Position = at(n * 48, 1), Size = at(26, 26), ZIndex = 44 }, f)
-		Ink.text({ ruby = false, size = 13, align = 0, anchor = Vector2.new(0, 0.5), pos = at(n * 48 + 25, 17), color = DARK, z = 45 }, f):set("×" .. t[k])
-		n += 1
+	local l = {}
+	for _, k in Forge.itemOrder do if t[k] then table.insert(l, k) end end
+	for i, k in l do -- 絵の下に数。一つだけの時は、横に大きく
+		local x = (i - 1) * 46
+		Hud.icon(k, { Position = at(x, #l == 1 and 3 or 0), Size = at(#l == 1 and 40 or 35, #l == 1 and 40 or 35), ZIndex = 44 }, f)
+		Ink.text({ ruby = false, size = #l == 1 and 18 or 13, align = #l == 1 and 0 or 0.5, anchor = Vector2.new(#l == 1 and 0 or 0.5, 0.5), pos = #l == 1 and at(46, 25) or at(x + 18, 40), color = DARK, z = 45 }, f):set("×" .. t[k])
 	end
 end
 local shown = ""
 local function draw()
 	local r = List.read(me:GetAttribute("Irai"), now())
 	local s = Well.left(now())
-	left:set(r and (s >= 3600 and "あと " .. s // 3600 .. "時間で、貼り替わる" or "あと " .. math.max(1, s // 60) .. "分で、貼り替わる") or "……貼り替えている")
+	left:set(r and (s >= 3600 and "あと" .. s // 3600 .. "時間で、貼り替え" or "あと" .. math.max(1, s // 60) .. "分で、貼り替え") or "……貼り替えている")
 	for i, c in cards do
 		local o = r and r.list[i]
 		c.f.Visible = o ~= nil
+		c.b.o.Visible = o ~= nil and o.done and not o.got
+		c.took:show(o and o.got and not r.all and 1 or 0)
 		if not o then continue end
-		local k = o.q.k
-		c.title:set(List.title(o.q, Yokai.list)); c.text:set(o.q.text); c.who:set("（" .. o.q.who .. "）")
-		c.n:set(o.v .. " ／ " .. o.q.n); c.n:color(o.done and RED or DARK)
-		c.face.Visible = Yokai.list[k] ~= nil
-		if Yokai.list[k] then c.face.Image = "rbxassetid://" .. tostring((Assets.img :: any)["book_" .. k] or 0) end
+		local at_ = (table.find(INK, o.q.k) or 1) - 1
+		c.face.Image = src("irai_sumi" .. at_ // 6 + 1)
+		c.face.ImageRectOffset = Vector2.new(at_ % 2 * 512, at_ % 6 // 2 * 340)
+		c.face.ImageTransparency = o.done and 0.62 or 0
+		local w = (table.find(WHO, o.q.who) or 1) - 1
+		c.who.ImageRectOffset = Vector2.new(256 + w % 6 * 128, w // 6 * 256)
+		c.title:set(List.title(o.q, Yokai.list)); c.text:set(o.q.text)
+		c.n:set(o.v .. "／" .. o.q.n)
+		c.seal.Visible = o.done
 		put(c.gift, List.gift(o.q))
-		c.b.o.Visible = o.done and not o.got
-		c.seal.Visible = o.got
-		c.face.ImageTransparency = o.done and 0.6 or 0.12
 	end
 	local last = r and r.all and not r.bonus
-	bonus:set(not r and "" or r.bonus and "今日の頼みは、全部、片付いた。" or last and "三つとも、片付いた。" or "三つ納めると、玉鋼を、あと " .. List.bonus.tama)
-	bonus:color(last and Ink.GOLD or Ink.DIM)
+	bonus:set(not r and "" or r.bonus and "今日の頼みは、片付いた" or "三つ納めると、玉鋼＋" .. List.bonus.tama)
 	bonusB.o.Visible = last == true
+	local a = Hud.gui.AbsoluteSize -- 小さな画面では縮め、大きな画面では板いっぱいに
+	fit.Scale = math.clamp(math.min(a.X / px(W + 14), a.Y / px(H + 10)), 0.6, 1.3)
 end
 function Irai.open() Act:FireServer("irai", "look", 0); draw(); shade.Visible = true; Hud.deal = true; Fx.sound("paper", nil, 0.6) end
 function Irai.close() if shade.Visible then shade.Visible = false; Hud.deal = false; Fx.sound("paper", nil, 0.4, 0.9) end end
