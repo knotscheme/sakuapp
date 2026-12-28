@@ -67,10 +67,14 @@ put("妖怪一覧", table.concat(y, "\n"))
 local T, L = load("Tale"), load("Letters")
 local NUM = { "一", "二", "三", "四", "五", "六", "七", "八", "九", "十" }
 local p = { "*登場人物", "#contents", "''各章の結末に触れています。''章を終えるごとに分かる事を、順に並べています。" }
+local FACE = { ["名無し"] = "nanashi", ["燈"] = "tomori", ["六郎太"] = "rokurota", ["ハツ"] = "hatsu", ["弥助"] = "yasuke", ["円慶"] = "enkei", ["了念"] = "ryonen", ["おたき"] = "otaki", ["小夜"] = "sayo", ["お絹"] = "okinu", ["糸乃"] = "itono", ["志乃"] = "shino", ["番頭"] = "banto", ["綴"] = "tsuzuri", ["灯りを持つ手"] = "kage", ["面の剣士"] = "kage" } -- 絵は tools/wiki_img2.py
 for _, q in T.folk do
 	local l = {}
 	for _, r in q.of do if r[1] <= LAST then table.insert(l, `|{r[1] == 0 and "はじめ" or "第" .. NUM[r[1]] .. "章の後"}|{string.gsub(r[2], "\n", "")}|`) end end
-	if #l > 0 then table.insert(p, "**" .. q.name .. "（" .. q.role .. "）"); for _, r in l do table.insert(p, r) end end
+	if #l > 0 then table.insert(p, "**" .. q.name .. "（" .. q.role .. "）"); if FACE[q.name] then table.insert(p, `&attachref(p_{FACE[q.name]}.jpg);`) end; for _, r in l do table.insert(p, r) end end
+end
+for _, q in { { "chiyo", "千代（薬師）", "傷を気にかけ、名無しの薬も包んでいる。" }, { "ibuki", "伊吹（狩り仲間）", "弓使い。軽口が多いが、名無しをよく見ている。" }, { "sumi", "澄（門番）", "門の提灯を、毎晩数えて灯す。数えると、いつも三十一ある。" }, { "kotaro", "小太郎（里の子ども）", "大人が言わないことを、そのまま口にする。" }, { "gensai", "玄斎（寄合の長老）", "里の古い話を、掘り返すなと言う。" }, { "zenimaru", "銭丸（行商人）", "鼻が利く。狸の話になると、話をそらす。" } } do
+	table.insert(p, `**{q[2]}\n&attachref(p_{q[1]}.jpg);\n|はじめ|{q[3]}|`)
 end
 put("登場人物", table.concat(p, "\n"))
 local g = { "*手紙一覧", "#contents", "道で拾う紙と、残された字です。''謎解きの手がかりを含みます。''" }
