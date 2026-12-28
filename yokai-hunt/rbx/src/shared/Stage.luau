@@ -42,6 +42,21 @@ Stage.steps = { {}, {
 	start = { 0, -230.6 }, sato = { 0, -218 }, ura = { -1, -205 }, door = { 0, -190 }, zen = { 0, -131 }, rise = { 0, -113 }, nuke = { 0, -111 }, rooms = { 0, -70.4 }, rouka = { 0, -36 }, nushi = { 0, 19.6 }, kane = { 0, 21 }, hole = { 0, 21 }, name = { 0, 95 }, last = { 0, 95 }, down = { 0, 96 }, boss = { 0, 95 }, purge = { 0, 95 },
 	gates = {},
 } } :: { any }
+-- 七章。Config.ch7 を立てるまでは、どこにも出さない
+if (C :: any).ch7 then
+	Stage.last = 7
+	Stage.ids[7], Stage.name[7], Stage.going[7], Stage.scene[7] = "wasurehama", { "第七章　覚えていた村", "忘れ浜" }, "忘れ浜へ", "load_marsh" -- 行き先の絵は、まだ無い
+	Stage.foes[7], Stage.boss[7], Stage.soul[7] = { "funayurei", "bakegani", "isonade", "umibozu" }, "umibozu", "灘吉"
+	Stage.steps[7] = {
+		start = { 0, -208 }, mura = { 0, -184 }, shio = { 0, -156 }, watari = { 0, -149 }, funa = { 0, -108 }, iso = { 0, -108 }, haka = { 0, -84 }, kani = { 0, -72 }, todai = { 1, -30 }, reply = { 1, -30 }, name = { 3, -27 }, last = { 0, -10 }, boss = { 0, 31 }, purge = { 0, 34 },
+		gates = {
+			{ x = 0, y = -149.4, yaw = 0, on = { start = true, mura = true, shio = true }, ax = "y+", lim = -150.4, side = 9 },
+			{ x = 0, y = -81.4, yaw = 0, on = { watari = true, funa = true, iso = true }, ax = "y+", lim = -82.4, side = 9 },
+			{ x = 0, y = -47.4, yaw = 0, on = { haka = true, kani = true }, ax = "y+", lim = -48.6, side = 9 },
+			{ x = 0, y = -7.4, yaw = 0, on = { todai = true, reply = true, name = true }, ax = "y+", lim = -8.6, side = 6 },
+		},
+	}
+end
 -- 催しの討伐の舞台。章とは別の番号に置き、章の並び（ids）には入れない
 Stage.raid = 20
 do

@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -894,7 +894,7 @@ while T < start + LIMIT do
 			end end
 			if m and log.memo and not log.memoAt then log.memoAt = T - log.memo; print(log.memoAt > 9.5 and log.memoAt < 40 and "○" or "だめ", "手紙を閉じてから敵が出る", string.format("開いてから %.1f 秒（閉じたのは約9秒）", log.memoAt)) end
 			local goal
-			if CH and not bot then bot = require("./bot")({ debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and not bot then bot = require("./bot")({ Umi = env.require(shared.Umi), server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
 				local CH = tonumber(process.env.CH)
@@ -922,6 +922,7 @@ while T < start + LIMIT do
 					if F == "hole" or F == "name" or F == "last" then all ..= ",ana"; State:SetAttribute("Hole", true) end
 					if F == "last" then all ..= ",dochou" end
 				end
+				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
@@ -1186,7 +1187,7 @@ print("鬼の手", s(log.moves))
 print("依頼", player:GetAttribute("Irai"), env.require(clientDir.Irai).shown())
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
-if process.env.CH ~= "20" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
+if process.env.CH ~= "20" and process.env.CH ~= "7" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
 	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
 	local s, c, k, all = player:GetAttribute("Chart") or "", D_.list[St_.n], 0, 0
 	for i = 0, c.rows * c.cols - 1 do if string.sub(c.mask[i // c.cols + 1], i % c.cols + 1, i % c.cols + 1) ~= "0" then all += 1; if D_.has(s, i) then k += 1 end end end

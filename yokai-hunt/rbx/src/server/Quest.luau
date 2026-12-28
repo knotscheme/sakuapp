@@ -445,6 +445,85 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 七章：潮の道・干潟・灯台の合図・光の当たる海坊主
+	if n == 7 then
+		local Umi = require(Shared.Umi) :: any
+		Chapter.keys = { "Clues", "Water" }
+		Chapter.safe = { mura = true, shio = true, watari = true, haka = true, todai = true, name = true, last = true }
+		local tower = pt.todai
+		local beam, aim, hand, since, seen = 0, 0, -99, 0, 0 -- 今の向き, 回したい向き, 人が回した時刻, 海坊主が現れた時刻, 前の時刻
+		local function fresh() beam, aim, hand, since, seen = 0, 0, -99, 0, 0; put("Hi", ""); put("Beam", 0); put("Keeper", false) end
+		fresh()
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Chapter.mend = function(s: string) put("Water", (s == "mura" or s == "shio" or s == "start") and "high" or "low"); put("Hi", "") end
+		-- 光が当たっている間だけ、刃が通る。膝をついている間は、いつでも通る
+		Mobs.light = function(m: any): boolean return m.kind ~= "umibozu" or m.lit == true or m.over == true or m.plan.clip == "kneel" end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "mura" and what == "namie" and near("namie", x, y) then
+				got("namie")
+				set("shio")
+			elseif s == "shio" and what == "kui" and near("shell", x, y, 6) then got("kui")
+			elseif s == "shio" and what == "wataru" and near("shell", x, y, 6) then
+				if not Umi.open(clock()) then missed += 1; cast("k7_shio", false, missed) return end
+				Chapter.clue("kui")
+				put("Water", "low")
+				cast("k7_shio", true)
+				set("watari")
+			elseif s == "todai" and (what == "hiS" or what == "hiL") and near("door", x, y, 5) then
+				if clock() - last < 0.5 then return end
+				last = clock()
+				local q = get("Hi") .. string.sub(what, 3)
+				put("Hi", q)
+				cast("k7_hi", string.sub(what, 3))
+				if #q < 3 then return end
+				if q ~= "SLS" then
+					missed += 1
+					later(1.6, function() put("Hi", ""); cast("k7_none", missed) end)
+					return
+				end
+				set("reply")
+				later(2.4, function() cast("k7_reply") end)
+				calm(7.5, function() Chapter.clue("hi"); set("name") end)
+			elseif s == "boss" and string.sub(what, 1, 5) == "beam:" and near("door", x, y, 5) then -- 光の担当。見ている方へ、灯りを回す
+				local a = tonumber(string.sub(what, 6))
+				if a and a == a then aim, hand = math.clamp(a, -Umi.EDGE, Umi.EDGE), clock() end
+			end
+		end
+		local function shine(m: any, now: number, many: boolean)
+			local dt = math.clamp(now - seen, 0, 0.5)
+			seen = now
+			local x, z = Mobs.where(m)
+			local to = Umi.dir(tower, -x / M, z / M)
+			local keeper = many and now - hand < 1.2
+			if get("Keeper") ~= keeper then put("Keeper", keeper) end
+			if since == 0 then since = now end
+			if not keeper then -- 一人なら、自動で巡る。膝をついている間は、離れない
+				local e = (now - since) % (Umi.ON + Umi.OFF)
+				local on = e < Umi.ON or m.plan.clip == "kneel" or m.over
+				aim = on and to or (math.floor((now - since) / (Umi.ON + Umi.OFF)) % 2 == 0 and to + 20 or to - 20)
+			end
+			local v = (keeper and 26 or 16) * dt
+			beam += math.clamp(aim - beam, -v, v)
+			put("Beam", math.floor(beam * 10 + 0.5) / 10)
+			local lit = Umi.hit(tower, beam, -x / M, z / M)
+			if lit ~= m.lit then m.lit = lit; m.o:SetAttribute("Lit", lit and 1 or 0); cast("k7_lit", lit) end
+		end
+		function Chapter.tick(spots: { { number } }, now: number): boolean
+			local s, far = Chapter.step, -1e9
+			for _, q in spots do far = math.max(far, q[2]) end
+			if s == "start" and far > -194 then set("mura")
+			elseif s == "watari" and far > -117 then set("funa"); waves("funa", { { "funayurei" }, { "funayurei", "funayurei" } }, 0, -99, 7, done("iso"))
+			elseif s == "iso" and get("Wave") == 0 and Chapter.quiet() then put("Wave", -1); waves("iso", { { "isonade" } }, 0, -94, 0, done("haka"))
+			elseif s == "haka" and far > -72 then set("kani"); waves("kani", { { "bakegani" }, { "bakegani", "funayurei" } }, 0, -61, 6, done("todai"))
+			elseif s == "last" and far > 27 then since = 0; fight("umibozu", 0, 47)
+			elseif (s == "boss" or s == "purge") and boss and not boss.dead then shine(boss, now, #spots > 1) end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
 	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
 	Chapter.mend = function(s: string)

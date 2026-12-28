@@ -1,6 +1,7 @@
 -- 二章・三章を、道と物をよけて歩き、画面のボタンだけで最後まで進める動かし手（sim.luau から呼ぶ）
 return function(X: any): any
 	local Stage, Rules, C, State, player, Hud, Note, key, now = X.Stage, X.Rules, X.C, X.State, X.player, X.Hud, X.Note, X.key, X.now
+	local workspace_ = X.server
 	local M, G = 3.2, 0.4
 	local DBG = X.debug
 	local pt = Stage.data.pt
@@ -115,7 +116,7 @@ return function(X: any): any
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
 				elseif Stage.n == 6 then key("Q") -- 三つとも白いまま、閉じる
-				else X.name(Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+				else X.name(Stage.n == 7 and { 2, 3, 1 } or Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
 			end
 			return nil
 		end
@@ -191,6 +192,25 @@ return function(X: any): any
 			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
 			return nil
 		end
+		if Stage.n == 7 then
+			if get("Wave") ~= 0 then return nil end
+			if s == "start" then return { 0, -186 }
+			elseif s == "mura" then return use("namie")
+			elseif s == "shio" then -- 一度は、満ちている時に渡ろうとする
+				local open = X.Umi.open(workspace_())
+				if Hud.choosing() and now() > at then if open then tries.shio = 9 elseif not tries.shio then tries.shio = 1 else return nil end end
+				return use("shell", "One")
+			elseif s == "watari" then return { 0, -110 }
+			elseif s == "haka" then return { 0, -66 }
+			elseif s == "todai" then
+				local q = get("Hi")
+				if #q >= 3 then return nil end
+				if #q == 0 and now() > at and Hud.choosing() then tries.hi = (tries.hi or 0) + 1 end
+				local word = (tries.hi or 0) <= 1 and "LLL" or "SLS" -- 一度は、間違える
+				return use("door", string.sub(word, #q + 1, #q + 1) == "S" and "One" or "Two")
+			elseif s == "last" then return { 0, 30 } end
+			return nil
+		end
 		if s == "start" then return { 0, -122 }
 		elseif s == "loft" then return use("boat")
 		elseif s == "inside" then return use(not has("form") and "form" or get("Crank") == 0 and "crank" or "window")
@@ -210,6 +230,7 @@ return function(X: any): any
 	-- ボスが手の届かない所にいる時
 	function B.high(x: number, y: number): { number }?
 		B.x, B.y, B.near = x, y, true
+		if Stage.n == 7 then return nil end
 		if Stage.n == 2 then return use((x - pt.bangi1[1]) ^ 2 + (y - pt.bangi1[2]) ^ 2 < (x - pt.bangi2[1]) ^ 2 + (y - pt.bangi2[2]) ^ 2 and "bangi1" or "bangi2") end
 		if Stage.n == 4 then local c = y < 60 and 40 or 150; local r = y < 60 and 5.5 or 8; local k = math.atan2(y - c, x) + 0.7; return { math.cos(k) * r, c + math.sin(k) * r } end -- 足を止めず、回り込む
 		return use("pit_" .. ({ "yanagi", "hashi", "ido", "yashiro" })[get("Verse")])

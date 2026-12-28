@@ -9,7 +9,7 @@ local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-
 -- 読み込む模型の組
 function Set.kits(ch: number): { string } if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
@@ -59,6 +59,7 @@ Set.air = {
 	{ 0.47, Color3.fromRGB(168, 172, 170), Color3.fromRGB(96, 100, 104), 17.35, 1.2, Color3.fromRGB(56, 60, 64), Color3.fromRGB(84, 92, 98) }, -- 谷を渡る、糸のように白い霧
 	{ 0.20, Color3.fromRGB(58, 48, 62), Color3.fromRGB(46, 28, 30), 23.6, 0.9, Color3.fromRGB(50, 40, 44), Color3.fromRGB(56, 52, 70) }, -- 霧の無い夜。朱の灯りと、雪
 	{ 0.44, Color3.fromRGB(52, 58, 62), Color3.fromRGB(26, 30, 34), 0.2, 0.55, Color3.fromRGB(34, 36, 39), Color3.fromRGB(46, 54, 62) }, -- 灯りの届く所しか見えない、裏の里
+	{ 0.50, Color3.fromRGB(136, 149, 158), Color3.fromRGB(72, 85, 96), 17.7, 1.1, Color3.fromRGB(46, 54, 60), Color3.fromRGB(78, 90, 100) }, -- 沖から寄せる、灰青い夕霧
 } :: { any }
 Set.air[20] = { 0.30, Color3.fromRGB(92, 108, 140), Color3.fromRGB(34, 42, 66), 4.6, 1.5, Color3.fromRGB(52, 60, 82), Color3.fromRGB(88, 102, 138) } -- 夜明け前の、澄んだ雪の山。明けていく所は、各自の画面が動かす
 function Set.sky(air: any, sky: any, n: number)

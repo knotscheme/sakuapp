@@ -5,7 +5,7 @@ local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpServ
 local Shared = RS.Shared
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local M, F = C.M, C.foe
-local Mobs = { live = {} :: { [number]: any }, perch = {} :: { [string]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, level = C.level[1] }
+local Mobs = { live = {} :: { [number]: any }, perch = {} :: { [string]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, light = nil :: ((any) -> boolean)?, level = C.level[1] }
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
 local motion: { [string]: any } = {}
@@ -630,6 +630,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	if not m or m.dead or m.over or m.up then return 0, false, false end
 	local x, z, yaw, e = where(m)
 	local a = m.plan.attack and m.def.attacks[m.plan.attack]
+	if Mobs.light and not (Mobs.light :: any)(m) then return 0, true, false end -- 七章：灯台の光が当たっていない
 	if a and a.high and e > a.high[1] and e < a.high[2] then return 0, false, false end -- 跳んでいる間は、届かない
 	local blocked = false
 	if from and clock() < m.shield then
