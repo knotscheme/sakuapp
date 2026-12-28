@@ -16,6 +16,7 @@
 霧の中で目を覚ました時から、着ていた物。
 
 ***刀「無銘」の奥義
+&attachref(sw_mumei.jpg);
 &attachref(mv_og_mumei.webp);
 影とともに斬り重ね、最後に巨きな影が斬り下ろす。
 
@@ -24,6 +25,7 @@
 尾を九つに分けるまで、狐は千年を待つ。白い衣は、その千年を縫い込めた物。
 
 ***刀「九つ火」の奥義
+&attachref(sw_kyubi.jpg);
 &attachref(mv_kyubi.webp);
 
 **初春の獅子
@@ -31,6 +33,7 @@
 初日の出を背に、山から下りてきた獅子の装い。鈴の音で、旧い年を払う。
 
 ***刀「初日」の奥義
+&attachref(sw_hatsuhi.jpg);
 &attachref(mv_og_hatsuhi.webp);
 陽が昇り、大獅子が現れて吠える。
 
@@ -39,6 +42,7 @@
 裏の家から、着たまま帰ってきた衣。背の障子の向こうで、まだ誰かが手をついている。
 
 ***刀「白障」の奥義
+&attachref(sw_shirasawari.jpg);
 &attachref(mv_og_shirasawari.webp);
 四方の障子が閉まり、手の影が増えていく。
 
@@ -47,6 +51,7 @@
 斬った鬼の火が、鎧に移ったまま消えない。歩いた跡が、しばらく燃えている。
 
 ***刀「紅蓮の刀」の奥義
+&attachref(sw_guren.jpg);
 &attachref(mv_og_guren.webp);
 燃える腕が地を割って伸び、叩き潰す。
 

@@ -34,7 +34,7 @@ for _, id in F.swordOrder do
 		local b = {}
 		for _, k in B.blade[id] do table.insert(b, B.of[k].name .. "（" .. B.of[k].short .. "）") end
 		for _, l in { `***{s.name}`, `&attachref(sw_{id}.jpg);`, s.trait .. "。", `|~入手方法|{s.how or (c == "" and "最初から持っている") or c}|`, `|~鍛える素材|{F.items[s.main].name}＋玉鋼|`, `|~奥義|[[{C.ougi.of[id].name}>奥義一覧]]|`, `|~無双|{C.musou.of[id].name}|`, `|~30秒間の効果|{table.concat(b, "&br;")}|` } do table.insert(one, l) end
-		for _, l in { `**{s.name}「{C.ougi.of[id].name}」`, id == "kyubi" and "&attachref(mv_kyubi.webp);" or `&attachref(mv_og_{id}.webp);`, assert(OU[id]) } do table.insert(og, l) end
+		for _, l in { `**{s.name}「{C.ougi.of[id].name}」`, `&attachref(sw_{id}.jpg);`, id == "kyubi" and "&attachref(mv_kyubi.webp);" or `&attachref(mv_og_{id}.webp);`, assert(OU[id]) } do table.insert(og, l) end
 	end
 end
 local up, m, t = { "**鍛えるのに要る数", "|~段|~専用の素材|~玉鋼|h" }, 0, 0
