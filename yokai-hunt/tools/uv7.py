@@ -3,7 +3,7 @@ import os, bpy, numpy as np
 from mathutils import Matrix
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-DENS = dict(umibozu=dict(Rope=1., Net=.55, Chain=.9, Weed=.75, Barn=1.5, Hole=.5, Float=.8, Plank=1.1, Water=.62)); GRP = dict(Rope=26, Net=8, Chain=4, Weed=30, Barn=9, Hole=2, Float=4, Plank=10, Water=22); LOW = .34
+DENS = dict(umibozu=dict(Rope=1., Net=.55, Chain=.9, Weed=.75, Barn=1.5, Hole=.5, Float=.8, Plank=1.1, Water=.62, Foam=.6)); GRP = dict(Rope=26, Net=8, Chain=4, Weed=30, Barn=9, Hole=2, Float=4, Plank=10, Water=22, Foam=5); LOW = .34
 TILE = dict(Rope=[(.004+i*.098, .003, .094, .094) for i in range(3)], Plank=[(.300+i*.233, .003, .229, .094) for i in range(3)]); FLOOR = .100      # 一番下の帯：縄と板の、繰り返し巻く絵。(左, 下, 幅, 高さ)
 
 

@@ -74,7 +74,7 @@ def weights(n, part, V, B, chain, segd):
                 for k, g in LR: a_ = (x*g > 0)*1.; add({'Weed'+k: u*hp*f*a_, 'WeedU'+k: u*up*a_, 'WeedW'+k: u*(1-hp-up)*a_})
         elif part in ('Head', 'Eye', 'Lid'): h = st((-y-20+.25*(z-560))/60) if part == 'Head' else one; W['Head'] = h; W['Neck'] = 1-h
         elif part in ('Lantern', 'Glass'): W['Lantern'] = one
-        elif part == 'Water': W['Root'] = one
+        elif part in ('Water', 'Foam'): W['Root'] = one
         elif part == 'Float': k = (z > 400)*1.; W['Chest'] = k; W['Hips'] = 1-k
         else: W['Hips'] = one      # 板
     if n == 'isonade':

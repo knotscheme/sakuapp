@@ -67,17 +67,30 @@ def coil(c, ax, R, turns=1., n=16, tilt=0., sq=1., lead=0.):
 
 
 def plank(T, a, b, w, th, up, g):
-    """木目に沿って割れた板。五本の割れ木が、ずれながら並び、両端はささくれる"""
-    a, b = A(a, float), A(b, float); L = np.linalg.norm(b-a); d = (b-a)/L; up = un(up-d*(up@d)); s = np.cross(d, up); n = 4; v = int(g.integers(3)); e0, e1 = g.uniform(-13, 6, n), g.uniform(-13, 6, n)
-    for i in range(n):
-        y = (i-(n-1)/2)*w*2/n; hw = w/n*g.uniform(1.0, 1.05); t = th*g.uniform(.9, 1.05); lift = g.uniform(-.5, .5); u = A([-e0[i]/L, .16, .38, .64, .85, 1+e1[i]/L]); W_ = A([.38, .93, 1., 1., .93, .34]); H_ = A([.5, 1, 1, 1, 1, .5]); fan = A([1.05, 1.0, 1, 1, 1.0, 1.05]); c = a+(b-a)*u[:, None]+s*(y*fan+g.normal(size=6)*.25)[:, None]+up*(lift+g.normal(size=6)*.2)[:, None]
-        V = np.concatenate([c+s*(p*hw*W_)[:, None]+up*(q*t*H_)[:, None] for p, q in ((-.86, -1), (.86, -1), (1, -.5), (1, .5), (.86, 1), (-.86, 1), (-1, .5), (-1, -.5))]).reshape(8, 6, 3).transpose(1, 0, 2).reshape(-1, 3); F, U = [], []; au = A([0, .30, .34, .42, .46, .86, .90, .97, 1.])*.96+.02
-        for k in range(5):
-            for j in range(8): x, z = k*8+j, k*8+(j+1) % 8; A0, A1 = (i+au[j])/n, (i+au[j+1])/n; B0, B1 = np.clip([u[k], u[k+1]], -.1, 1.1)*L/170+.08; F += [(x, z, z+8), (x, z+8, x+8)]; U += [((A0, B0), (A1, B0), (A1, B1)), ((A0, B0), (A1, B1), (A0, B1))]
-        for o in (0, 40): F += [((o, o+j, o+j+1) if o else (o, o+j+1, o+j)) for j in range(1, 7)]; U += [(((i+.4)/n, .02), ((i+.5)/n, .02), ((i+.5)/n, .04))]*6
+    """幅のある一枚板。木目に沿って一か所で割れ、割れ目は片方の端へ向かって開く。両端は折れてぎざぎざ"""
+    a, b = A(a, float), A(b, float); L = np.linalg.norm(b-a); d = (b-a)/L; up = un(up-d*(up@d)); s = np.cross(d, up); v = int(g.integers(3)); cut = g.uniform(-.25, .25); end = g.random() < .5; U_ = A([0, .10, .3, .52, .75, .9, 1.])
+    for i, (y0, y1) in enumerate(((-1., cut), (cut, 1.))):      # 割れた二枚。間に、細い割れ目
+        n = 6; y = np.linspace(y0, y1, n); e0, e1 = [g.uniform(-3, 15, n)*np.where(np.arange(n) % 2, 1., .25) for _ in (0, 1)]; V = []
+        for u in U_:
+            o = (1-u if end else u); gap = (.35+4.2*np.clip(o-.35, 0, 1)**1.5)*(1 if i else -1); x = -e0*(1-u)**6+(L+e1*1.)*u-e1*u*(1-u**5); k = 1-.55*(abs(u-.5) > .49); c = a+d*x[:, None]+s*((y*w+gap)*(1-.03*(abs(u-.5) > .49)))[:, None]+up*(g.normal(size=n)*.25-1.1*y**2+(.8 if i else -.4)*o)[:, None]; V += [c+up*th*.5*k, c-up*th*.5*k]
+        V = np.concatenate(V); m = len(U_); F, U = [], []; I = lambda r, q, j: (r*2+q)*n+j; X = lambda y_, q: (.02 if q == 0 else .52)+.44*(y_*.5+.5); B = lambda r: U_[r]*.84*min(1, L/170)+.08
+        def quad(p, uv): F.extend([(p[0], p[1], p[2]), (p[0], p[2], p[3])]); U.extend([(uv[0], uv[1], uv[2]), (uv[0], uv[2], uv[3])])
+        for r in range(m-1):
+            for j in range(n-1): quad((I(r, 0, j), I(r, 0, j+1), I(r+1, 0, j+1), I(r+1, 0, j)), ((X(y[j], 0), B(r)), (X(y[j+1], 0), B(r)), (X(y[j+1], 0), B(r+1)), (X(y[j], 0), B(r+1)))); quad((I(r, 1, j+1), I(r, 1, j), I(r+1, 1, j), I(r+1, 1, j+1)), ((X(y[j+1], 1), B(r)), (X(y[j], 1), B(r)), (X(y[j], 1), B(r+1)), (X(y[j+1], 1), B(r+1))))
+            quad((I(r, 1, 0), I(r, 0, 0), I(r+1, 0, 0), I(r+1, 1, 0)), ((.505, B(r)), (.475, B(r)), (.475, B(r+1)), (.505, B(r+1)))); quad((I(r, 0, n-1), I(r, 1, n-1), I(r+1, 1, n-1), I(r+1, 0, n-1)), ((.475, B(r)), (.505, B(r)), (.505, B(r+1)), (.475, B(r+1))))
+        for j in range(n-1): quad((I(0, 1, j), I(0, 1, j+1), I(0, 0, j+1), I(0, 0, j)), ((.47, .03), (.50, .03), (.50, .05), (.47, .05))); quad((I(m-1, 0, j), I(m-1, 0, j+1), I(m-1, 1, j+1), I(m-1, 1, j)), ((.47, .95), (.50, .95), (.50, .97), (.47, .97)))
         F = A(F, np.int32); U = A(U, float)
         if np.einsum('ij,ij->i', V[F[:, 0]]-V.mean(0), np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])).sum() < 0: F, U = F[:, ::-1], U[:, ::-1]
-        T.add(V, F, np.clip(U, 0, 1), np.full(len(F), (v+i) % 3))
+        T.add(V, F, np.clip(U, 0, 1), np.full(len(F), v))
+
+
+def blade(P, w, q, twist=0., m=8, t=.45, prof=(.42, .95, 1., .86, .62, .36, .16)):
+    """柔らかい葉：なめらかに曲がり、ゆるくねじれ、先は一点へ細く消える。表と裏の二枚を、先でつなぐ"""
+    P = A(P, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; C = ndi.gaussian_filter1d(pchip(u, P)(np.linspace(0, u[-1], 4*m+1)), 3.4, axis=0, mode='nearest')[::4]; C[0] = P[0]; T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)+1e-9; W = w*np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(prof)), prof); V = []
+    for i in range(m): s = un(np.cross(q, T[i])); n = np.cross(T[i], s); a = twist*i/m; s, n = s*np.cos(a)+n*np.sin(a), n*np.cos(a)-s*np.sin(a); V += [C[i]-s*W[i]+n*t, C[i]+s*W[i]+n*t, C[i]-s*W[i]-n*t, C[i]+s*W[i]-n*t]
+    V.append(C[m]); F = []
+    for i in range(m-1): a = i*4; F += [(a, a+1, a+5), (a, a+5, a+4), (a+3, a+2, a+6), (a+3, a+6, a+7)]
+    a = (m-1)*4; F += [(a, a+1, m*4), (a+3, a+2, m*4)]; V, F = A(V), A(F, np.int32); f = V[F[0]]; n0 = V[0]-V[2]; return V, F if np.cross(f[1]-f[0], f[2]-f[0])@n0 > 0 else F[:, ::-1]
 
 
 def net(SK, ray, P, nu, nv, g, r=1.1, sag=3., fray=(10, 34), torn=.3):
@@ -132,15 +145,16 @@ def ball(c, r, n, m, ax):
     return np.r_[(A(c)+r*ax)[None], np.concatenate(V)], A(F, np.int32)
 
 
-def lids(SK, c, R, e, u, w, n=36):
-    """まぶたの輪：玉に触れる縁 → 厚み → 顔の面へ、なめらかに消える。上は厚く、目尻が下がって、悲しげに見える"""
+def lids(SK, c, R, e, u, w, n=40):
+    """まぶた：玉に触れる縁 → 厚み → 顔の面へ、なめらかに消える。上のまぶたが半分ほど降り、目尻が下がって、静かで悲しげに見える"""
     from mob_shape import join
-    t = np.arange(n)*2*np.pi/n; s = -1. if u[0] < 0 else 1.; x, z = np.cos(t)*s, np.sin(t); up = np.clip(z, 0, 1); ax, az = R*.86*np.cos(t)*s, R*np.where(z > 0, .72, .80)*np.sign(z)*np.abs(z)**1.0; az = az-.10*ax*s*np.where(z > -.3, 1, .6)-.6; L = []
+    g = np.random.default_rng(23); t = np.arange(n)*2*np.pi/n; s = -1. if u[0] < 0 else 1.; x, z = np.cos(t)*s, np.sin(t); up = np.clip(z, 0, 1); ax, az = R*.88*np.cos(t)*s, R*np.where(z > 0, .47, .74)*np.sign(z)*np.abs(z)**np.where(z > 0, .85, 1.); az = az-.17*ax*s-.8; L = []
+    wob = lambda: sum(g.normal()*np.cos(k*t+g.uniform(0, 6.28))/k**.6 for k in (1, 2, 3, 5))/1.9      # 一筋ずつ違う、乱れ
     on = lambda k, h: c+u*(ax*k)[:, None]+w*(az*k)[:, None]+e*(np.sqrt(np.maximum(R**2-np.minimum(np.hypot(ax*k, az*k), R*.985)**2, 0))+h)[:, None]
-    L += [on(.97, -1.2), on(1.0, .8), on(1.06, 1.7+.5*up), on(1.15, 1.7+.9*up)]
-    for k, h in ((1.25, 2.3), (1.33, -.1), (1.44, 1.9), (1.54, -.2), (1.67, 1.3), (1.80, -.1), (1.98, .4), (2.25, -.9)):      # 外側：二重三重のしわを刻みながら、顔の面へ消える
-        q = on(1.15, 0)+u*(ax*(k-1.15))[:, None]+w*(az*(k-1.15))[:, None]
-        for _ in range(4): d, nn = height(SK, q); q = q+e*((h*(1+.4*up*(k < 1.5))-d)/np.maximum(nn@e, .35))[:, None]
+    L += [on(.97, -1.2), on(1.0, .8), on(1.06, 1.8+.8*up), on(1.15, 1.8+1.2*up)]; k0 = 1.15
+    for k, h in ((1.27, 2.5), (1.36, .8), (1.47, 2.3), (1.58, .7), (1.72, 1.9), (1.86, .6), (2.02, 1.), (2.34, -2.2)):      # しわ：太さも間隔も不ぞろいで、所々で浅くなって消える
+        last = k > 2.1; k_ = np.maximum(k+(0 if last else .062)*wob()+.10*up*(k < 1.7), k0+.045); k0 = k_; hh = h if last else .55+(h-.55)*np.clip(.75+.75*wob(), .05, 1.6); r = R*.88*(k_-1.15); q = on(1.15, 0)+u*(np.cos(t)*s*r)[:, None]+w*(np.sin(t)*r)[:, None]
+        for _ in range(4): d, nn = height(SK, q); q = q+e*((hh*(1+.4*up*(k < 1.5))-d)/np.maximum(nn@e, .35))[:, None]
         L.append(q)
     V = np.concatenate(L); F = []
     for i in range(len(L)-1):

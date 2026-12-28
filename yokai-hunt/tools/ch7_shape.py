@@ -133,7 +133,7 @@ def onskin(V, N_, P, off=3.):
 
 def umibozu(d, trim, h=3.):
     from mob_shape import join, tube
-    from umi_parts import outer, ball, lids, hug, Tiled, rope, coil, plank, net, shells, web
+    from umi_parts import outer, blade, ball, lids, hug, Tiled, rope, coil, plank, net, shells, web
     WEB = []; out = []; g = np.random.default_rng(7); s = Field((-215, -170, 30), (215, 165, 690), h); E, C = s.ell, s.path
     s.loft([(0, 0, 200, 132, 104), (0, 0, 260, 134, 106), (0, 0, 320, 145, 108), (0, -4, 390, 152, 112), (0, -6, 450, 157, 114), (0, -2, 510, 160, 112), (0, 8, 560, 150, 104), (0, 16, 600, 108, 84), (0, 18, 632, 60, 56)], 20, mir=False, p=2.25)
     E((0, 40, 575), (120, 74, 76), 34, mir=False); E((72, 22, 588), (80, 66, 52), 30); E((130, 12, 560), (70, 70, 54), 30); C([(0, -20, 600), (0, -80, 585), (0, -120, 580)], (84, 74, 60), 30)      # 盛り上がった背と、首へ続く肩
@@ -144,10 +144,10 @@ def umibozu(d, trim, h=3.):
     s = Field((-100, -260, 490), (100, -20, 735), 2.2); E, C = s.ell, s.path      # 頭：口も鼻も無い、濡れた岩のような丸い頭
     E((0, -145, 640), (76, 82, 79), 6, mir=False); E((0, -156, 588), (62, 72, 62), 34, mir=False); E((0, -164, 546), (42, 52, 36), 30, mir=False); E((0, -170, 584), (62, 48, 58), 44, mir=False)
     sf = lambda x: -245+.25*np.argmax(ndi.map_coordinates(s.f, A([((x-s.lo[0])/s.h, (y-s.lo[1])/s.h, (EYE[2]-s.lo[2])/s.h) for y in np.arange(-245, -180, .25)]).T, order=1) < 0)
-    E((40, sf(40)-24, 612), (31, 24, 24), 27, sub=True)      # 眉も鼻も頬も無い。目のまわりが、浅く広くくぼむだけ
+    E((40, sf(40)-24, 612), (31, 24, 24), 27, sub=True); E((41, sf(40)-21, 632), (30, 22.5, 26), 34, sub=True); E((0, sf(0)-23, 616), (26, 24.5, 38), 36, mir=False, sub=True)      # 眉も鼻も頬も無い。目のまわりが、浅く広くくぼむだけ
     q_ = A([((EYE[0]-s.lo[0])/s.h, (y-s.lo[1])/s.h, (EYE[2]-s.lo[2])/s.h) for y in np.arange(-245, -180, .25)]).T; f_ = ndi.map_coordinates(s.f, q_, order=1); ys = -245+.25*np.argmax(f_ < 0); c_ = A([EYE[0], ys+EYE[3]-1.2, EYE[2]]); R_ = EYE[3]; e = un(A([.20, -.97, -.05])); u_ = un(np.cross([0, 0, 1.], e)); w_ = np.cross(e, u_)      # 玉の中心・向き
     HS = outer([(s, clean(*s.mesh(.5), 300))]); E((EYE[0], ys, EYE[2]), (R_+3, 18, R_+3), 2, sub=True); E(tuple(c_), (R_+3.2,)*3, 2, sub=True)      # 玉が収まる穴。縁は、まぶたの部品が隠す
-    out.append(('Head', s, .13)); out.append(('Eye', join([ball(c_*[g_, 1, 1], R_, 28, 20, e*[g_, 1, 1]) for g_ in (1, -1)]), None)); out.append(('Lid', lids(HS, c_, R_, e, u_, w_), None))
+    out.append(('Head', s, .30)); out.append(('Eye', join([ball(c_*[g_, 1, 1], R_, 28, 20, e*[g_, 1, 1]) for g_ in (1, -1)]), None)); out.append(('Lid', lids(HS, c_, R_, e, u_, w_), None))
     for sg, k in ((1, 'L'), (-1, 'R')):
         p = P_(sg); s = Field((min(sg*90, sg*325), -160, 2), (max(sg*90, sg*325), 130, 645), 2.8); E, C = s.ell, s.path
         E(p(176, 4, 524), (68, 78, 70), 20, mir=False); E(p(120, 8, 556), (56, 60, 46), 34, mir=False); C([p(176, 4, 520), p(210, 10, 450), p(226, 12, 392)], (66, 62, 48), 20); E(p(206, -24, 452), (36, 34, 62), 18, mir=False); E(p(222, 46, 440), (34, 34, 64), 18, mir=False); E(p(230, 30, 372), (42, 42, 34), 16, mir=False)
@@ -160,15 +160,17 @@ def umibozu(d, trim, h=3.):
     s = Field((-215, -180, 28), (215, 180, 262), 3.2)      # 腰から下：海藻と網の、裂けた裾。水へ溶ける
     s.loft([(0, 0, 32, 160, 126), (0, 0, 70, 157, 124), (0, 0, 120, 152, 120), (0, 0, 180, 147, 114), (0, 0, 240, 142, 110)], 8, mir=False, fold=15, nf=17, seed=4); out.append(('Skirt', rough(s, ((40, 4.), (16, 2.)), 9), .085))
     M_ = 96; a = np.linspace(0, 2*np.pi, M_, endpoint=False); V, F = [], []; w_ = np.convolve(np.r_[g.normal(size=M_)], np.ones(5)/2.2, 'same'); sp = np.clip(np.sin(a*13+1.7*np.sin(a*5)), 0, 1)**2*(.55+.45*np.sin(a*7+1))      # 水：縁が立ち、薄く広がる
-    for i, (r, z, u, v) in enumerate(((.90, 40, 34, 0), (.99, 26, 26, .03), (1.07, 10, 9, .05), (1.20, 5.5, 3, .05), (1.36, 3.2, 1.6, .06), (1.56, .6, 0, .10))): r = r*(1+v*w_+.02*np.sin(a*9+i)); V.append(np.stack([np.cos(a)*170*r, np.sin(a)*138*r, z+u*sp+(1.4*np.sin(a*17+i*2) if i in (3, 4) else 0)], 1))
+    for i, (r, z, u, v) in enumerate(((.90, 40, 34, 0), (.99, 27, 32, .03), (1.07, 12, 15, .05), (1.20, 6.5, 6, .05), (1.36, 3.6, 3, .06), (1.56, .6, 0, .10))): r = r*(1+v*w_+.02*np.sin(a*9+i)); V.append(np.stack([np.cos(a)*170*r, np.sin(a)*138*r, z+u*sp+(1.4*np.sin(a*17+i*2) if i in (3, 4) else 0)], 1))
     for i in range(5):
         for j in range(M_): p, q = i*M_+j, i*M_+(j+1) % M_; F += [(p, p+M_, q+M_), (p, q+M_, q)]
     wat = [(np.concatenate(V), A(F, np.int32))]; R_ = lambda z: np.interp(z, (0, 32, 70, 120, 180, 240), (1.12, 1.045, 1.02, .985, .95, .92))
-    for i in range(124):      # 体から流れ落ちる細い筋。下で広がって、水面へ溶ける
-        t = i/124*2*np.pi+g.uniform(-.04, .04); z0 = g.choice((78, 104, 128, 150, 172), p=(.24, .26, .24, .16, .1))+g.uniform(-9, 9); wd = g.uniform(1.5, 4.6); dt = g.uniform(-.07, .07); fl = g.uniform(.03, .16); P = []
+    for i in range(94):      # 体から流れ落ちる細い筋。下で広がって、水面へ溶ける
+        t = i/94*2*np.pi+g.uniform(-.04, .04); z0 = g.choice((78, 104, 128, 150, 172), p=(.24, .26, .24, .16, .1))+g.uniform(-9, 9); wd = g.uniform(1.5, 4.6); dt = g.uniform(-.07, .07); fl = g.uniform(.03, .16); P = []
         for u in (0, .22, .45, .68, .86, 1.): z = z0*(1-u)+3*u; r = R_(z)+.02+fl*u**4; q = t+dt*np.sin(u*4+i); P.append((157*np.cos(q)*r, 124*np.sin(q)*r, z))
         wat.append(tube(P, (.6, wd*.6, wd*.8, wd, wd*1.7, wd*3.4), (.4, 1.4, 1.9, 2.3, 2.6, 1.2), (np.cos(t), np.sin(t), .1), 4, 7))
-    out.append(('Water', join(wat), None))
+    out.append(('Water', join(wat), None)); fo = []      # 足元の白いしぶきの粒
+    for i in range(170): t, r, z_ = g.uniform(0, 6.283), 1.06+.34*g.random()**1.4, 8+40*g.random()**1.7; a_ = g.uniform(.5, 1.35); fo.append((A([168*np.cos(t)*r, 136*np.sin(t)*r, z_])+a_*A([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1.3), (0, 0, -1.3)]), A([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], np.int32)))
+    out.append(('Foam', join(fo), None))
     B = [clean(*q[1].mesh(.5), 300) for q in out if q[0] in ('Body', 'ArmL', 'ArmR', 'Skirt', 'Head')]; V = np.concatenate([b[0] for b in B]); TV = np.concatenate([B[0][0], *[b[0][np.abs(b[0][:, 0]) < 185] for b in B[2:]]]); o = []
     SK = outer([(q[1], (b[0], b[1])) for q, b in zip([q for q in out if q[0] in ('Body', 'ArmL', 'ArmR', 'Skirt', 'Head')], B)][:1]+[(q[1], (b[0], b[1])) for q, b in zip([q for q in out if q[0] in ('Body', 'ArmL', 'ArmR', 'Skirt', 'Head')], B)][2:]); k_ = np.abs(SK[0][:, 0]) < 185; SK = (SK[0][k_], SK[1][k_], cKDTree(SK[0][k_])); T = Tiled(); ph = g.uniform(0, 6.28, 4)
     kind = lambda p: np.where(p[:, 2] < 92, 2, np.where(np.sin(p[:, 0]*.031+ph[0]+1.3*np.sin(p[:, 2]*.027+ph[1]))+np.sin(p[:, 1]*.036+ph[2]) > .95, 1, 0))      # 乾いた・藻の付いた・濡れた
@@ -205,7 +207,7 @@ def umibozu(d, trim, h=3.):
     for i, q in enumerate(onskin(TV, None, [(-94, -104, 560), (-92, -120, 450), (-88, -110, 340), (-86, -108, 232)], 5)): o += [ring(tuple(q+A([0, 0, 3.5-e*7.])), 6.4, 2., (i*2+e) % 2, 7, 3) for e in (0, 1)]
     out.append(('Chain', join(o), None)); o = []
     TP = Tiled()
-    for a_, b_, w in (((-126, -114, 128), (-10, -132, 176), 15), ((-96, -118, 186), (4, -134, 112), 14), ((80, -122, 218), (142, -84, 262), 15), ((96, -118, 252), (150, -70, 172), 13), ((150, 100, 152), (-46, 134, 236), 15), ((-86, 122, 250), (-98, 134, 110), 13), ((-118, 104, 246), (-134, 112, 118), 13), ((-52, 130, 232), (-56, 138, 196), 12)): a_, b_ = A(a_, float), A(b_, float); q_ = un((a_+b_)*[1, 1, 0]); plank(TP, a_+q_*3, b_+q_*3, w*1.12, 4.2, q_, g)
+    for a_, b_, w in (((-128, -112, 122), (-8, -136, 178), 17), ((-98, -120, 188), (-14, -138, 108), 15), ((74, -124, 200), (150, -76, 262), 17)): a_, b_ = A(a_, float), A(b_, float); q_ = un((a_+b_)*[1, 1, 0]); plank(TP, a_+q_*4, b_+q_*4, w, 5.6, q_, g)
     out.append(('Plank', TP.mesh(), None)); o = []; np.savez(f'{os.environ["WORK"]}/umi_tile.npz', Rope=T.tile()[0], RopeK=T.tile()[1], Plank=TP.tile()[0], PlankK=TP.tile()[1])
     N = np.concatenate([normals(*b) for b in B]); r1 = np.random.default_rng(12)
     tr = cKDTree(V)
@@ -217,13 +219,14 @@ def umibozu(d, trim, h=3.):
         i = np.flatnonzero(k); c0 = V[r1.choice(i, max(3, n//6))]; d_, _ = cKDTree(c0).query(V[i]); i = i[d_ < 20]; i = r1.choice(i, n, replace=len(i) < n)
         for j in i:
             w = w0*r1.choice((.42, .62, .85, 1.25), p=(.3, .32, .26, .12)); c, e = V[j], N[j]; l = l0+(l1-l0)*r1.random()**1.5; q = un(e*[1, 1, 0]+[1e-3, 0, 0]); sd = un(np.cross(q, [0, 0, 1.])); ph, am = r1.uniform(0, 6.28), r1.uniform(.6, 2.6); P = [c-e*2]
-            for u in (.22, .5, .78, 1.): P.append(off(c+q*(4+2*u+fl*(9+.20*l*u))-A([0, 0, l*u])+sd*am*np.sin(ph+u*5)))
-            o.append(tube([tuple(p) for p in P], (w*.5, w, w*.92, w*.62, .5), (1.4, 1.5, 1.3, 1., .4), tuple(q), 3, 4))
-            if r1.random() < .62:      # 枝分かれした小葉。親の葉と一枚の面でつなぎ、一緒に揺らす
-                u, sg = r1.uniform(.2, .55), r1.choice((-1, 1)); b_ = P[1]*(1-u)+P[3]*u; a_ = o.pop(); b2 = tube([tuple(b_), tuple(b_+sd*sg*w*1.0-A([0, 0, l*.13])+q*1.2), tuple(b_+sd*sg*w*1.5-A([0, 0, l*.36])+q*.8)], (w*.3, w*.62, .3), (.9, .9, .3), tuple(q), 3, 3); m_ = len(a_[0]); o.append((np.concatenate([a_[0], b2[0]]), np.concatenate([a_[1], b2[1]+m_, [[6, m_, m_+1]]])))
+            for u in (.12, .3, .5, .72, 1.): P.append(off(c+q*(5*min(1, u*5)+1.5*u+fl*(9+.20*l*u))-A([0, 0, l*u**1.25])+sd*am*(.4+1.5*u)*np.sin(ph+u*4)))
+            tw = r1.uniform(-1., 1.)*min(1, l/50); w = min(w, l*.10); o.append(blade(P, w*.62, q, tw))
+            if r1.random() < .55:      # 枝分かれした小葉。親の葉と一枚の面でつなぎ、一緒に揺らす
+                u, sg = r1.uniform(.2, .55), r1.choice((-1, 1)); b_ = P[1]*(1-u)+P[3]*u; a_ = o.pop(); b2 = blade([b_, b_+sd*sg*w*.8-A([0, 0, l*.12])+q*1.0, b_+sd*sg*w*1.3-A([0, 0, l*.28])+q*1., b_+sd*sg*w*1.2-A([0, 0, l*.46])+q*.6], w*.42, q, -tw, 4); m_ = len(a_[0]); o.append((np.concatenate([a_[0], b2[0]]), np.concatenate([a_[1], b2[1]+m_, [[8, m_, m_+1]]])))
     X, Y, Z = V.T; ax_ = np.abs(X); nr = cKDTree(ROPE).query(V)[0]      # 藻は少なく、縄の掛かった肩と、縄のまわりへ
     [weed((Z > 500) & (ax_ > 84) & (ax_ < 200) & (N[:, 2] > .05) & (nr < 24) & ((Y < 12) if q else (Y >= 12)), 84 if q else 34, 22, 100, 3.7, .30) for q in (1, 0)]; weed((Z > 545) & (ax_ > 150) & (ax_ < 212) & (N[:, 2] > .3), 24, 16, 62, 4.2); weed((Z > 330) & (Z < 520) & (ax_ < 150) & (nr < 13), 44, 18, 86, 3.); weed((ax_ > 240) & (Z > 250) & (Z < 400) & (N[:, 2] < .4) & (Y > -20), 52, 26, 92, 3.1); weed((ax_ > 185) & (ax_ < 252) & (Z > 240) & (Z < 340) & (N[:, 2] < .1), 44, 24, 88, 3.1); weed((Z > 186) & (Z < 236) & (ax_ < 160) & (np.hypot(X/150, Y/115) > .88), 62, 34, 118, 5.6, .5)
     out.append(('Weed', join(o), None)); BV, BF = join([B[i] for i in (0, 2, 3)]); BN = normals(BV, BF); ax_ = np.abs(BV[:, 0]); y_, z_ = BV[:, 1], BV[:, 2]      # フジツボ：小さい粒を、肩と腕に群れで固める
+    r1.bit_generator.state = {'bit_generator': 'PCG64', 'state': {'state': 275690409076647415426718114950701737472, 'inc': 141594020766391051164819261345714058667}, 'has_uint32': 1, 'uinteger': 736321884}      # 利用者が決めた並び。藻を直しても、貝は動かさない
     ok = ((z_ > 470) & (ax_ > 140) & (BN[:, 2] > -.3) | (ax_ > 236) & (z_ > 235) & (z_ < 480) & (BN[:, 0]*np.sign(BV[:, 0]) > .1) | (y_ > 70) & (z_ > 400) & (ax_ > 60)) & ~((ax_ < 150) & (y_ < -40)); i = np.flatnonzero(ok); c0 = [i[np.argmax(ax_[i])]]
     for _ in range(17): d_ = cKDTree(BV[c0]).query(BV[i])[0]; k_ = i[(d_ > 58)]; c0.append(r1.choice(k_)) if len(k_) else None
     it = []; tb = cKDTree(BV)      # 群れごとに、大きい一つ二つ・中くらい・こぼれた小粒

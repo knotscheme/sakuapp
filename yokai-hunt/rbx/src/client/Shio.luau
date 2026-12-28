@@ -61,7 +61,7 @@ function Shio.new(m: any): any
 		local a = Instance.new("Attachment")
 		a.Parent = host
 		local e = Instance.new("ParticleEmitter")
-		e.Texture, e.Rate, e.Lifetime, e.Speed = "rbxassetid://" .. tostring((Assets.img :: any).p_spark or 0), 9, NumberRange.new(0.35, 0.8), NumberRange.new(4, 11)
+		e.Texture, e.Rate, e.Lifetime, e.Speed = "rbxassetid://" .. tostring((Assets.img :: any).p_spark or 0), 18, NumberRange.new(0.35, 0.8), NumberRange.new(4, 11)
 		e.EmissionDirection, e.SpreadAngle, e.Acceleration, e.Drag = Enum.NormalId.Top, Vector2.new(46, 46), Vector3.new(0, -40, 0), 0.6
 		e.Size, e.Transparency, e.Color, e.LightInfluence = NumberSequence.new(0.34, 0.08), NumberSequence.new(0.35, 1), ColorSequence.new(FOAM), 1
 		e.Parent = a
