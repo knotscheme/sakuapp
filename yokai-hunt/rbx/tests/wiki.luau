@@ -1,7 +1,7 @@
 -- 攻略wikiの表を、ゲームの数字から書き出す: cd rbx && lune run tests/wiki.luau → ../wiki/*.txt（wikiwiki.jp の書き方）
 -- 公開済みの章（LAST）までの物だけを載せる。先の章・開発者だけの得物・合言葉は載せない
 local fs, lu = require("@lune/fs"), require("@lune/luau")
-local LAST = 5
+local LAST = 6
 local IMG = "&attachref(,button){画像を入れる};" -- 貼った後、ボタンから wiki/img の絵を入れる。置き場のURLは書かない（先の章の構成まで読めてしまう）
 local function load(n: string): any
 	local s = fs.readFile("src/shared/" .. n .. ".luau")
@@ -9,7 +9,7 @@ local function load(n: string): any
 end
 local F, B, Y, C = load("Forge"), load("Buff"), load("Yokai"), load("Config")
 local FOES = { { "katashiro", "gaki", "karakasa", "kamaitachi", "oni" }, { "mokugyo", "karasu", "datara", "tengu" }, { "kappa", "dorotabo", "gama", "ushioni" }, { "momen", "ningyo", "tsuchigumo", "jorogumo" }, { "chochin", "shamisen", "oboro", "honeonna" }, { "nunobito", "teshoji", "yanushi", "gashadokuro" } }
-local CH = { "第一章　約束", "第二章　異議なし", "第三章　二人分の膳", "第四章　糸の家", "第五章　知らぬが花" }
+local CH = { "第一章　約束", "第二章　異議なし", "第三章　二人分の膳", "第四章　糸の家", "第五章　知らぬが花", "第六章　裏ノ里（次の更新で公開）" }
 local BAR = { "第一章　約束", "第二章　異議なし", "第三章　二人分の膳" }
 local ok: { [string]: boolean }, from = {}, {} :: { [string]: { string } }
 local function foe(id: string) for k, n in F.drops[id] do ok[k] = true; from[k] = from[k] or {}; table.insert(from[k], Y.list[id].name .. "×" .. n) end end
@@ -22,7 +22,7 @@ local function cost(c: any): string?
 end
 local function put(n: string, s: string) fs.writeFile("../wiki/" .. n .. ".txt", s .. "\n"); print(n, #s) end
 
-local o = { "*刀一覧", IMG, "#contents", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|64|44|44|44|44||c", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
+local o = { "*刀一覧", IMG, "#contents", "''白障、無縁、紅蓮の刀は、次の更新で手に入るようになります。''", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|64|44|44|44|44||c", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
 local how, art = { "**入手方法", "|64|||c", "|~刀|~入手方法・必要な素材|~鍛える時の素材|h" }, { "**奥義と無双", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。", "|64|72|72||c", "|~刀|~奥義|~無双|~30秒間の効果|h" }
 for _, id in F.swordOrder do
 	local s = F.swords[id]
@@ -40,7 +40,7 @@ for lv = 0, F.top - 1 do local q = F.up("mumei", lv); m += q.kami; t += q.tama; 
 table.insert(up, `|合計|{m}|{t}|`)
 put("刀一覧", table.concat(o, "\n") .. "\n" .. table.concat(how, "\n") .. "\n" .. table.concat(up, "\n") .. "\n" .. table.concat(art, "\n"))
 
-local i = { "*素材一覧", "数は、難しさ「並」で一体を倒した時の個数です。「鬼」は約1.5倍、「地獄」は2倍になります。", "|~素材|~落とす妖怪|~使い道（刀）|~使い道（お守り）|h" }
+local i = { "*素材一覧", "''第六章の妖怪が落とす素材は、次の更新で手に入るようになります。''", "数は、難しさ「並」で一体を倒した時の個数です。「鬼」は約1.5倍、「地獄」は2倍になります。", "|~素材|~落とす妖怪|~使い道（刀）|~使い道（お守り）|h" }
 for _, k in F.itemOrder do if ok[k] then
 	local a, b = {}, {}
 	for _, id in F.swordOrder do local s = F.swords[id]; if s.cost[k] and cost(s.cost) then table.insert(a, s.name) end end
@@ -51,7 +51,7 @@ for _, k in F.itemOrder do if ok[k] then
 end end
 put("素材一覧", table.concat(i, "\n"))
 
-local c = { "*お守り一覧", "鍛冶屋で作れます。身に着けられるのは一つです。", "|~お守り|~効果|~素材|h" }
+local c = { "*お守り一覧", "''小さな灯籠、字の無い木札、白い面布、赤紐の鈴、小さな地蔵は、次の更新で作れるようになります。''", "鍛冶屋で作れます。身に着けられるのは一つです。", "|~お守り|~効果|~素材|h" }
 for _, id in F.charmOrder do local s = F.charms[id]; local q = cost(s.cost); if q then table.insert(c, `|{s.name}|{s.trait}|{q}|`) end end
 put("お守り一覧", table.concat(c, "\n"))
 
@@ -62,3 +62,20 @@ for n = 1, LAST do
 		table.insert(y, `|{Y.list[id].name}（{Y.list[id].yomi}）|{string.gsub(Y.list[id].hint, "\n", "")}|{table.concat(l, "&br;")}|`) end
 end
 put("妖怪一覧", table.concat(y, "\n"))
+
+-- 物語の人物と、道で拾う紙（ネタバレを含む）
+local T, L = load("Tale"), load("Letters")
+local NUM = { "一", "二", "三", "四", "五", "六", "七", "八", "九", "十" }
+local p = { "*登場人物", "#contents", "''各章の結末に触れています。''章を終えるごとに分かる事を、順に並べています。" }
+for _, q in T.folk do
+	local l = {}
+	for _, r in q.of do if r[1] <= LAST then table.insert(l, `|{r[1] == 0 and "はじめ" or "第" .. NUM[r[1]] .. "章の後"}|{string.gsub(r[2], "\n", "")}|`) end end
+	if #l > 0 then table.insert(p, "**" .. q.name .. "（" .. q.role .. "）"); for _, r in l do table.insert(p, r) end end
+end
+put("登場人物", table.concat(p, "\n"))
+local g = { "*手紙一覧", "#contents", "道で拾う紙と、残された字です。''謎解きの手がかりを含みます。''" }
+for n = 1, LAST do
+	table.insert(g, "**" .. CH[n]); table.insert(g, "|~名前|~場所|~書かれていた言葉|~名無しの見立て|h")
+	for _, k in L.order do local q = L.list[k]; if q.ch == n then table.insert(g, `|{q.name}|{q.at}|{string.gsub(q.a, "\n", "&br;")}|{string.gsub(string.gsub(q.b, "\n\n", "&br;"), "\n", "")}|`) end end
+end
+put("手紙一覧", table.concat(g, "\n"))
