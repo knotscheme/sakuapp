@@ -34,3 +34,8 @@ for n, l in W_.items():
     im = Image.new('RGB', (N*len(l)+4*(len(l)-1), N), (22, 28, 27))
     for i, (k, f) in enumerate(l): im.paste(bust(f) if k == 's' else book(f, k == 'd'), (i*(N+4), 0))
     save(im, 'p_'+n)
+# 刀：一本に一枚（抜いた刀と鞘）。名は頁の見出しに書くので、絵には入れない
+def sword(k):
+    p = Image.open(U+f'sword_{k}.png').convert('RGBA'); p = p.crop(p.getchannel('A').point(lambda v: 255*(v > 12)).getbbox()); s = min(744/p.width, 264/p.height); p = p.resize((round(p.width*s), round(p.height*s)), 3)
+    im = Image.new('RGB', (800, 320), (74, 86, 82)); im.paste(p, ((800-p.width)//2, (320-p.height)//2), p); save(im, 'sw_'+k)
+for k in 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen yuibi kyubi guren hatsuhi'.split(): sword(k)

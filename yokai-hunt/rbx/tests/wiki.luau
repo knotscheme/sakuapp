@@ -23,22 +23,21 @@ end
 local function put(n: string, s: string) fs.writeFile("../wiki/" .. n .. ".txt", s .. "\n"); print(n, #s) end
 
 local o = { "*刀一覧", IMG, "#contents", "''白障、無縁、紅蓮の刀は、次の更新で手に入るようになります。''", "数字は「無銘」を100とした目安です。+1鍛えるごとに攻撃が5上がり、+5まで鍛えられます。", "**能力", "|64|44|44|44|44||c", "|~刀|~攻撃|~崩し|~気|~速さ|~特徴|h" }
-local how, art = { "**入手方法", "|64|||c", "|~刀|~入手方法・必要な素材|~鍛える時の素材|h" }, { "**奥義と無双", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。", "|64|72|72||c", "|~刀|~奥義|~無双|~30秒間の効果|h" }
+local one = { "**一本ずつ", "奥義を放つと、自分と仲間全員に30秒間の効果がつきます。" } -- 絵は tools/wiki_img2.py の sw_*.jpg
 for _, id in F.swordOrder do
 	local s = F.swords[id]
 	local c = cost(s.cost)
 	if c and ok[s.main] and id ~= "pc" then
 		table.insert(o, `|{s.name}|{s.atk}|{s.post}|{s.gain}|{s.speed}|{s.trait}|`)
-		table.insert(how, `|{s.name}|{s.how or (c == "" and "最初から持っている") or c}|{F.items[s.main].name}＋玉鋼|`)
 		local b = {}
 		for _, k in B.blade[id] do table.insert(b, B.of[k].name .. "（" .. B.of[k].short .. "）") end
-		table.insert(art, `|{s.name}|{C.ougi.of[id].name}|{C.musou.of[id].name}|{table.concat(b, "&br;")}|`)
+		for _, l in { `***{s.name}`, `&attachref(sw_{id}.jpg);`, s.trait .. "。", `|~入手方法|{s.how or (c == "" and "最初から持っている") or c}|`, `|~鍛える素材|{F.items[s.main].name}＋玉鋼|`, `|~奥義|{C.ougi.of[id].name}|`, `|~無双|{C.musou.of[id].name}|`, `|~30秒間の効果|{table.concat(b, "&br;")}|` } do table.insert(one, l) end
 	end
 end
 local up, m, t = { "**鍛えるのに要る数", "|~段|~専用の素材|~玉鋼|h" }, 0, 0
 for lv = 0, F.top - 1 do local q = F.up("mumei", lv); m += q.kami; t += q.tama; table.insert(up, `|+{lv}→+{lv + 1}|{q.kami}|{q.tama}|`) end
 table.insert(up, `|合計|{m}|{t}|`)
-put("刀一覧", table.concat(o, "\n") .. "\n" .. table.concat(how, "\n") .. "\n" .. table.concat(up, "\n") .. "\n" .. table.concat(art, "\n"))
+put("刀一覧", table.concat(o, "\n") .. "\n" .. table.concat(up, "\n") .. "\n" .. table.concat(one, "\n"))
 
 local i = { "*素材一覧", "''第六章の妖怪が落とす素材は、次の更新で手に入るようになります。''", "数は、難しさ「並」で一体を倒した時の個数です。「鬼」は約1.5倍、「地獄」は2倍になります。", "|~素材|~落とす妖怪|~使い道（刀）|~使い道（お守り）|h" }
 for _, k in F.itemOrder do if ok[k] then

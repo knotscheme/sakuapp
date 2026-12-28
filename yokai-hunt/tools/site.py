@@ -1,5 +1,5 @@
 """自前の攻略サイト。wiki/*.txt（攻略wikiと同じ原稿）から一枚のページを組み立てる。  python tools/site.py 出力先
-答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流すだけ。"""
+答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流し、tools/site_check.js で全部のボタンを試す。"""
 import sys, os, re, html, shutil, glob, json
 from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__))+'/../'; OUT = sys.argv[1]; os.makedirs(OUT+'/img', exist_ok=True)
@@ -10,7 +10,7 @@ ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新':
       '素材一覧': 'materials', '妖怪一覧': 'yokai', '登場人物': 'cast', '手紙一覧': 'letters', '世界と真相': 'truth', 'FrontPage': 'top', **{c: f'ch{num(c)}' for c in CH}}
 FIRST = {'刀一覧': 'katana.jpg', '妖怪一覧': 'yokai.jpg', '正月の討伐　大獅子': 'raid.jpg', **{c: f'ch{num(c)}.jpg' for c in CH}} # 原稿で「画像を入れる」ボタンになっている所の絵
 STATE = lambda n: '' if n <= 5 else '次の更新' if n == 6 else '制作中' if n == 7 else '構想'
-ALT = dict(mv='動く様子', map='絵図', play='ゲームの画面', ch='章の絵', p='人物の絵')
+ALT = dict(mv='動く様子', map='絵図', play='ゲームの画面', ch='章の絵', p='人物の絵', sw='刀と鞘')
 used = set()
 def pic(n, cls=''):
     used.add(n); w, h = Image.open(R+'wiki/img/'+n).size; return f'<img {cls} src="img/{n}" width="{w}" height="{h}" loading="lazy" alt="{ALT.get(re.match("[a-z]+", n)[0], "画像")}">'
@@ -28,7 +28,7 @@ def table(rows):
     cell = lambda c, k='td': f'<{"th" if c[:1] == "~" else k}>{inline(c.lstrip("~"))}</{"th" if c[:1] == "~" else k}>'
     return f'<div class="scroll"><table class="{"stack" if head and n >= 4 and not num_ else ""}{" kv" if not head else ""}{" num" if num_ else ""}">' + (f'<thead><tr>{"".join(cell(c, "th") for c in cut(head[0]))}</tr></thead>' if head else '') + '<tbody>' + ''.join('<tr>'+''.join(cell(c) for c in cut(r))+'</tr>' for r in body) + '</tbody></table></div>'
 def page(name):
-    L = open(R+f'wiki/{name}.txt').read().split('\n'); o, toc, i, sec, spoil = [], [], 0, False, False; title = name
+    L = open(R+f'wiki/{name}.txt').read().split('\n'); o, toc, sub, i, sec, spoil = [], [], [], 0, False, False; title = name
     def close():
         nonlocal sec, spoil
         if sec: o.append('</div></details></section>' if spoil else '</section>')
@@ -41,7 +41,7 @@ def page(name):
         if m and len(m[1]) == 1: title = m[2]; continue
         if m and len(m[1]) == 2:
             close(); sec = True; spoil = 'ネタバレ' in m[2] and 'もっと' not in m[2]; k = f'{ID[name]}-{len(toc)+1}'; toc.append((k, m[2])); o.append(f'<section id="{k}" class="{"who" if name == "登場人物" else ""}"><h2>{inline(m[2])}</h2>'+('<details><summary>物語の内容を読む</summary><div>' if spoil else '')); continue
-        if m: o.append(f'<h3>{inline(m[2])}</h3>'); continue
+        if m: sub.append(m[2]); o.append(f'<h3 id="{ID[name]}-i{len(sub)}">{inline(m[2])}</h3>'); continue
         m = re.match(r'&attachref\(([^,)]*)[^;]*;$', l)
         if m:
             f = m[1] or FIRST.get(name)
@@ -54,9 +54,13 @@ def page(name):
         if l[0] == '|':
             k = [l]
             while i < len(L) and L[i][:1] == '|': k.append(L[i].strip()); i += 1
+            if sub and '名寄せ' in sub[-1] and k[0][:2] == '|~' and not k[0].endswith('h'): k = [x if 'color(red)' in x else re.sub(r'^(\|~[^|]+\|)(.+)\|$', r'\1&color(red){\2};|', x) for x in k] # 名寄せの答えも、押すまで隠す
             o.append(table(k)); continue
         o.append(f'<p>{inline(l)}</p>')
-    close(); b = ''.join(o); nav = '<nav class="toc" aria-label="このページの見出し">'+''.join(f'<a href="#{k}">{html.escape(re.sub("（.*", "", t))}</a>' for k, t in toc)+'</nav>' if len(toc) > 2 else ''
+    close(); b = ''.join(o)
+    if name == '刀一覧': # 能力の表の名から、その刀の絵へ飛べるように
+        for j, t in enumerate(sub, 1): b = b.replace(f'<tr><td>{t}</td>', f'<tr><td><a href="#swords-i{j}">{t}</a></td>', 1)
+    nav = '<nav class="toc" aria-label="このページの見出し">'+''.join(f'<a href="#{k}">{html.escape(re.sub("（.*", "", t))}</a>' for k, t in toc)+'</nav>' if len(toc) > 2 else ''
     b = b.replace('<!--toc-->', nav, 1).replace('<!--toc-->', ''); t = re.sub('【.+?】', '', title); st = re.search('【(.+?)】', title); m = re.match('(第.+?章)　(.+?)(（.+)?$', t)
     return f'<article id="{ID[name]}" data-t="{html.escape(name)}" hidden><h1>'+(f'<small>{m[1]}</small>{m[2]}<em>{(m[3] or "").strip("（）")}</em>' if m else html.escape(t))+(f'<mark>{st[1]}</mark>' if st else '')+f'</h1>{b}</article>'
 GROUP = [('まず読む', ['はじめに', '一日にやること', '次の更新']), ('章の攻略', CH), ('里と仲間', ['里の人々', '里でできること', 'お供一覧', '着せ替え']), ('催し', ['正月の討伐　大獅子']), ('一覧', ['刀一覧', 'お守り一覧', '素材一覧', '妖怪一覧']), ('物語（ネタバレ）', ['登場人物', '手紙一覧', '世界と真相'])]
