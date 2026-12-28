@@ -1,4 +1,8 @@
 {
+"abara.glb": {
+"h": "c645dc328bc23c22",
+"id": 113544640871653
+},
 "abara_color.jpg": {
 "h": "cfa157ef49ed336d",
 "id": 92556079561503
@@ -378,6 +382,10 @@
 "ground_rough.png": {
 "h": "7a404d42ac46bf1f",
 "id": 128410377923521
+},
+"guren.glb": {
+"h": "971808e6b42d6fcb",
+"id": 84170022691938
 },
 "guren_extra_color.jpg": {
 "h": "face090a63ec9fcc",
@@ -1031,6 +1039,10 @@
 "h": "6272d14ed78d28b7",
 "id": 111317636341923
 },
+"mamedanuki.glb": {
+"h": "6f83c6de88d97d57",
+"id": 138625288099749
+},
 "mamedanuki_color.jpg": {
 "h": "c75d7847e8760fb9",
 "id": 103419691736364
@@ -1151,6 +1163,10 @@
 "h": "dd0583039ceba460",
 "id": 80404866834149
 },
+"nekomata.glb": {
+"h": "827d25719541c54b",
+"id": 139705205699655
+},
 "nekomata_color.jpg": {
 "h": "3aa0bfb6ae51825b",
 "id": 107861805053174
@@ -1270,6 +1286,10 @@
 "oni_weapon_rough.png": {
 "h": "75950b8d26600321",
 "id": 76445309742255
+},
+"oniude.glb": {
+"h": "84eb2070903f7f6f",
+"id": 107193255740049
 },
 "oniude_color.jpg": {
 "h": "d0211ff4d313cf35",
@@ -2019,6 +2039,22 @@
 "h": "6fedd58c1c6840b7",
 "id": 136045094303414
 },
+"snd/vo_nanashi20.ogg": {
+"h": "c8718497b21935b8",
+"id": 76661320747190
+},
+"snd/vo_nanashi21.ogg": {
+"h": "ed1019e7e3435d04",
+"id": 117810933611316
+},
+"snd/vo_nanashi22.ogg": {
+"h": "f26e4c398db0c755",
+"id": 96487659377397
+},
+"snd/vo_nanashi23.ogg": {
+"h": "362512d3078a70ca",
+"id": 98738511994733
+},
 "snd/vo_nanashi3.ogg": {
 "h": "76bd1898cc2266b3",
 "id": 139752025079512
@@ -2499,6 +2535,10 @@
 "h": "9f66bcca19f5b11d",
 "id": 128836504168666
 },
+"sw_guren.glb": {
+"h": "419093b7dcafc55f",
+"id": 135412606598575
+},
 "sw_guren_color.png": {
 "h": "52b0003c82a25730",
 "id": 117185429726001
@@ -2639,6 +2679,10 @@
 "h": "f689ecd438dbc423",
 "id": 120433340180214
 },
+"sw_muen.glb": {
+"h": "3032a05092860d70",
+"id": 115942585434707
+},
 "sw_muen_color.png": {
 "h": "4acb4caf220a97b4",
 "id": 94616357243919
@@ -2714,6 +2758,10 @@
 "sw_shiranagashi_rough.png": {
 "h": "cccbf0b281a2c9ca",
 "id": 124837442340376
+},
+"sw_shirasawari.glb": {
+"h": "0d5b3cfcbd0c4786",
+"id": 133182232881070
 },
 "sw_shirasawari_color.png": {
 "h": "ac589bb83dde3472",
@@ -3018,6 +3066,10 @@
 "tengu_rough.png": {
 "h": "e296675ba1db50c0",
 "id": 132378973770666
+},
+"teshoji.glb": {
+"h": "2d3f83ecc6b39b7e",
+"id": 74852770813071
 },
 "teshoji_color.jpg": {
 "h": "42f791c2f3d01338",
@@ -4331,6 +4383,10 @@
 "h": "d6abf6dee0a48d66",
 "id": 82960657477158
 },
+"uragoromo.glb": {
+"h": "49218daf06336486",
+"id": 113576510634031
+},
 "uragoromo_extra_color.jpg": {
 "h": "d0185534ed5d0959",
 "id": 118073356300343
@@ -4430,6 +4486,10 @@
 "yanagi_rough.png": {
 "h": "82e39acc47535eac",
 "id": 75506027078161
+},
+"yanushi.glb": {
+"h": "c91956645cf168fa",
+"id": 99309324888166
 },
 "yanushi_color.jpg": {
 "h": "81a6950244fb30d0",
