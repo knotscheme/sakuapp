@@ -1041,8 +1041,132 @@ def guren():      # 紅蓮の刀。設計図 art/raw/guren_sword.jpg, guren_swor
     for sg in (1, -1): s.tube([(-.004+.0095*math.cos(t), sg*(s.sb(ze)*1.15*math.sqrt(max(.1, 1-((-.004+.0095*math.cos(t))/.028)**2))+.0006), ze+.017+.0085*math.sin(t)) for t in np.linspace(-.6, 1.55*PI, 17)], lambda q: .0022*(1-.5*q), 'iron', 6)
     tsume(s, (.0010, 0, E-.012), (-.35, 0, 1), .078, .0205, 'iron', (-1.05, 0, .10), 14, .74); return s
 #GUREN>
+#KAERI<
+def nuki(f, box, tol=7):      # 設計図から、暗い無地の外側を抜く。返り値は 絵(RGB 0〜1), 形
+    i = cv2.imread(f'{ROOT}/art/raw/{f}.jpg'); h, w = i.shape[:2]; m = np.zeros((h+2, w+2), np.uint8); b = cv2.GaussianBlur(i, (3, 3), 0)
+    for p in ((3, 3), (w-4, h-4), (3, h-4), (w-4, 3), (w//2, h//2)): cv2.floodFill(b, m, p, 0, (tol,)*3, (tol,)*3, 4 | (255 << 8) | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY)
+    k = (m[1:-1, 1:-1] == 0).astype(np.uint8); x0, y0, x1, y1 = box; q = np.zeros_like(k); q[y0:y1, x0:x1] = k[y0:y1, x0:x1]; return i[..., ::-1].astype(np.float32)/255, q
+def bleed(c, k):      # 形の外へ、いちばん近い色を広げる（継ぎ目に背景が出ない）
+    _, lb = cv2.distanceTransformWithLabels(1-k, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(k); t = np.zeros((lb.max()+1, 2), int); t[lb[ys, xs]] = np.c_[ys, xs]; q = t[lb]; return c[q[..., 0], q[..., 1]]
+def kiri(s, k, pos, uv, thick, cell, step=14, eps=.9, inset=2.5):      # 形をそのまま切り抜いた、両面の板。thick(x, y): 半分の厚み
+    from mathutils.geometry import delaunay_2d_cdt as cdt; from mathutils import Vector
+    out_ = lambda m, e: [cv2.approxPolyDP(c, e, True)[:, 0].astype(float) for c in cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0] if cv2.contourArea(c) > 12]
+    P, E_ = [], []; A_ = out_(k, eps); n0 = 0
+    for r in A_: b = len(P); P += [tuple(p) for p in r]; E_ += [(b+i, b+(i+1) % len(r)) for i in range(len(r))]
+    n0 = len(P); d = cv2.distanceTransform(k, cv2.DIST_L2, 5)
+    for r in out_((d > inset).astype(np.uint8), eps): b = len(P); P += [tuple(p) for p in r]; E_ += [(b+i, b+(i+1) % len(r)) for i in range(len(r))]
+    P += [(x+(step/2 if j % 2 else 0), y) for j, y in enumerate(range(0, k.shape[0], step)) for x in range(0, k.shape[1]-step, step) if d[y, min(k.shape[1]-1, int(x+(step/2 if j % 2 else 0)))] > inset+step*.45]
+    V, _, F, ov, *_ = cdt([Vector(p) for p in P], E_, [], 0, 1e-4); rim = [any(i < n0 for i in o) for o in ov]; F = [f for f in F if k[min(k.shape[0]-1, int(round(sum(V[i].y for i in f)/3))), min(k.shape[1]-1, int(round(sum(V[i].x for i in f)/3)))]]
+    n = len(V); h = [0. if rim[i] else thick(v.x, v.y) for i, v in enumerate(V)]; W = [(*pos(v.x, v.y, h[i])[:1], h[i], pos(v.x, v.y, h[i])[1]) for i, v in enumerate(V)]; back = {i: (i if rim[i] else n+i) for i in range(n)}; W += [(a, -b, c) for a, b, c in W]
+    FF = [tuple(f) for f in F]+[tuple(back[i] for i in reversed(f)) for f in F]; U = [uv(v.x, v.y) for v in V]*2; used = sorted({i for f in FF for i in f}); ix = {i: j for j, i in enumerate(used)}
+    return s.add([W[i] for i in used], [tuple(ix[i] for i in f) for f in FF], [[U[i] for i in f] for f in FF], cell, False)
+def kaeribi():      # 返り灯。海坊主の刀。設計図 art/raw/kaeribi_sword.jpg, kaeribi_sword_parts.jpg。+x=刃の側、背は砕ける波
+    u = .00098; Z = lambda x: (x-440)*u; L = Z(1298); s = Sword(0., L); n, f = noise(256, 256, 7, 7, 4), noise(256, 256, 40, 40, 3); y, x = yx(256, 256)
+    a_, b_ = noise(256, 256, 5, 5, 5), noise(256, 256, 22, 22, 4); q = np.clip((a_*.7+b_*.5-.60)*3.0, 0, 1); q2 = np.clip((b_-.60)*5, 0, 1)*q
+    s.tex('sabi', 0, (mix(mix(C('625853')[None, None]*(.75+.5*b_[..., None]), C('9a5636')[None, None]*(.7+.6*b_[..., None]), q), C('c47a4a')[None, None], q2*.6), a_*.5+b_*.9, .62+.2*q, .45*(1-q))); s.tex('wood', 1, t_wood(256, 256, 'c9bfae', '7a7064')); s.tex('nawa', 2, t_rope(256, 256, 'c0a478'))
+    a_, b_ = noise(256, 256, 4, 4, 5), noise(256, 256, 26, 26, 3); q = np.clip((a_-.45)*2.4, 0, 1); s.tex('cu', 3, (mix(C('6a3626')[None, None]*(.7+.6*b_[..., None]), C('a35a38')[None, None]*(.8+.4*b_[..., None]), q), a_*.4+b_*.6, .42+.2*b_, .60+0*a_)); s.tex('kai', 5, t_bone(256, 256, 'c2b9a2', '5a5344'))
+    q = np.clip(1.1-np.hypot(x-128, y-128)/120, 0, 1); s.tex('tama', 6, (mix(C('2c7a4a')[None, None]*np.ones((256, 256, 1)), C('8fd8a0')[None, None], q**1.5*.7), n*.2, n*0+.12, n*0+.1)); s.tex('fune', 7, t_wood(256, 256, '7a664e', '2e251b'))
+    pi_ = cv2.imread(f'{ROOT}/art/raw/kaeribi_sword_parts.jpg')[172:300, 1070:1190, ::-1].astype(np.float32)/255; g = cv2.resize(pi_, (256, 256), interpolation=cv2.INTER_CUBIC); g = np.rot90(g, 1); fl = np.clip(.10+1.05*np.exp(-((y-128)/62)**2-((x-105)/85)**2), 0, 1)
+    g = mix(mix(C('7a2c08')[None, None]*np.ones((256, 256, 1)), C('ff8a22')[None, None], st(.12, .55, fl*(.75+.5*n))), C('ffd468')[None, None], st(.70, 1.05, fl*(.8+.4*n))); s.tex('ember', 4, (g, n*0, n*0+.25, n*0))
+    # 刀身：波ごと、設計図の形に切り抜く
+    I, k = nuki('kaeribi_sword', (463, 84, 1301, 312)); nb, lb, sz, _ = cv2.connectedComponentsWithStats(k); k = (lb == 1+int(np.argmax(sz[1:, 4]))).astype(np.uint8)
+    top0 = 196; k[:, :530] = 0; k[212:, :566] = 0; X, Y = np.meshgrid(np.arange(I.shape[1]), np.arange(I.shape[0])); wv = lambda a: np.where(a < 530, top0, np.where(a < 548, 197, 206))
+    k[(X >= 452) & (X < 567) & (Y > wv(X)) & (Y < np.where(X < 484, 290, np.where(X < 512, 280, 280+24*np.clip((X-512)/30, 0, 1)**1.8)))] = 1; k = cv2.morphologyEx(k, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); k = cv2.morphologyEx(k, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); k[Y > np.interp(X, (440, 540, 700, 880, 1000, 1060, 1120, 1180, 1240, 1300), (305, 305, 304.5, 300, 291, 282, 268, 246, 206, 140))] = 0; ff = k.copy(); cv2.floodFill(ff, np.zeros((k.shape[0]+2, k.shape[1]+2), np.uint8), (0, 0), 1); k = k | (1-ff)
+    J = I.copy(); 
+    for a in range(450, 566): J[:, a] = I[:, 640]; J[270:312, a] = I[270:312, 580+(a % 40)]
+    gl = lambda a: float(np.interp(a, (560, 700, 850, 1000, 1095), (243, 241, 237.5, 228, 214.5)))      # 琥珀の玻璃の、芯の線
+    for a in range(450, 566): c_ = J[:, a]; c_[222:266] = np.array([np.interp(np.arange(222, 266), (222, 265), (c_[218, e], c_[268, e])) for e in range(3)]).T
+    J[180:274, 450:566] = (C('222838')*np.ones((94, 116, 3), np.float32))*(.90+.20*cv2.resize(noise(94, 116, 20, 5, 3), (116, 94))[..., None]); J[180:200, 450:536] *= 1.35; w_ = np.clip((X[180:216, 532:566]-532)/14, 0, 1)[..., None]*np.clip((216-Y[180:216, 532:566])/7, 0, 1)[..., None]; J[180:216, 532:566] = J[180:216, 532:566]*(1-w_)+I[180:216, 532:566]*w_; x0, x1, y0, y1 = 452, 1300, 86, 308; B = bleed(J, cv2.erode(k, np.ones((3, 3), np.uint8)))[y0:y1, x0:x1]; c = np.clip(cv2.resize(B, (1024, 256), interpolation=cv2.INTER_AREA)*1.12, 0, 1); hot = np.clip((c[..., 0]-c[..., 2]-.22)*3.2, 0, 1); hz = cv2.GaussianBlur(hot, (0, 0), 6); l = c.mean(-1); c = np.clip(mix(c, C('ffa030')[None, None], hot*.40)+C('8a3a08')*hz[..., None]*.30, 0, 1)
+    yy = np.linspace(y0, y1, 256)[:, None]*np.ones((1, 1024)); nami = st(212, 190, yy+np.interp(np.linspace(x0, x1, 1024), (900, 1100, 1300), (0, 18, 60))[None]*.6)*(l > .30); s.tex('blade', 'blade', (c, (l-cv2.GaussianBlur(l, (0, 0), 7))*1.1-hot*.3, .20+.16*(1-l)+.25*nami, .72*(1-hot)*(1-.85*nami)))
+    pos = lambda a, b, h=0: ((b-241)*u, Z(a)); uv = lambda a, b: ((b-y0)/(y1-y0), (a-x0)/(x1-x0)); d = cv2.distanceTransform(k, cv2.DIST_L2, 5); bot = np.array([np.nonzero(k[:, a])[0].max() if k[:, a].any() else 0 for a in range(k.shape[1])])
+    def th(a, b): i = min(k.shape[1]-1, int(a)); r = d[int(b), i]; w = .0066*(1-.45*max(0, (a-900)/400)); lo = max(0, bot[i]-b)/52; hi = min(1, (r/11))**.55; return w*max(.05, min(1., lo if lo < 1 else 1, hi))
+    kiri(s, k, pos, uv, th, 'blade', 16)
+    # 玻璃：九つに仕切られた琥珀。刃の両面で光る
+    sg_ = np.array([564, 607.5, 666, 722, 780, 839, 895.5, 952.5, 1010, 1064]); hw = 12.5
+    for a, b in zip(sg_, sg_[1:]):
+        for sd in (1, -1):
+            V, F, U = [], [], []; m = 5; sec = ((-1, 0), (-.92, .55), (-.5, .95), (0, 1.1), (.5, .95), (.92, .55), (1, 0))
+            for i in range(m): p = a+2+(b-a-4)*i/(m-1); e = .55 if i in (0, m-1) else 1; V += [((gl(p)+t*hw-241)*u, sd*(.0058*(1-.45*max(0, (p-900)/400))+.0040*q_*e), Z(p)) for t, q_ in sec]; U += [uv(p, gl(p)+t*(hw-3)) for t, _ in sec]
+            for i in range(m-1): F += [(i*7+j, i*7+j+1, i*7+j+8, i*7+j+7) for j in range(6)]
+            F += [tuple(range(7))[::-1], tuple((m-1)*7+j for j in range(7))]; s.add(V, F, [[U[i] for i in f_] for f_ in F], 'blade', False)
+    fr = lambda p, h=.0060: h*(1-.45*max(0, (p-900)/400))
+    for sd in (1, -1):
+        for t in (-1, 1): s.tube([((gl(p)+t*(hw+1.6)*(1 if p < 1062 else max(.0, (1098-p)/36))-241)*u, sd*fr(p, .0066), Z(p)) for p in [*np.linspace(560, 1062, 14), 1074, 1086, 1097]], .0021, 'sabi', 6)
+        for p in sg_: s.tube([((gl(p)+t*(hw+1)-241)*u, sd*(fr(p, .0058)+.0040*(1-t*t)+.0008), Z(p)) for t in (-1, -.5, 0, .5, 1)], .0019, 'sabi', 5)
+    s.nb = len(s.parts['Blade'])
+    # 鍔：四つ爪の錨。背と刃の側へ大きな爪、その左右へ小さな爪、刀の両面に矢の爪
+    s.sweep([s.oval(a, b, z, 24) for a, b, z in ((.030, .017, -.024), (.034, .021, -.022), (.036, .023, -.002), (.031, .018, .004))], 'sabi'); s.sweep([s.oval(a, b, z, 24) for a, b, z in ((.046, .0125, .002), (.048, .0145, .004), (.048, .0145, .020), (.046, .0125, .022))], 'sabi')
+    def tsume_(ph, R_, zt, r, dy=0.):      # 爪：付け根から外へ張り出し、切先の側へ曲がって、矢じりで終わる
+        e = np.array([math.cos(ph), math.sin(ph), 0]); a3 = np.array([0, 0, 1.]); P = np.array([e*.022+a3*-.012, e*R_*.55+a3*-.030, e*R_*1.02+a3*-.010, e*R_*1.06+a3*zt*.45, e*R_*.93+a3*zt*.62]); B_ = np.array([[math.comb(4, i)*(1-t)**(4-i)*t**i for i in range(5)] for t in np.linspace(0, 1, 15)]) @ P
+        s.tube(B_, lambda q: r*(1.25-.55*q), 'sabi', 6); dr = B_[-1]-B_[-2]; dr /= np.linalg.norm(dr); sd = np.cross(dr, np.cross(e, a3)); w = r*1.9; tip = B_[-1]+dr*r*4.4; N_ = np.cross(dr, sd)
+        V = [B_[-1]+dr*r*1.1+N_*r*.75, B_[-1]+dr*r*1.1-N_*r*.75, tip, B_[-1]+sd*w-dr*r*1.2, B_[-1]-sd*w-dr*r*1.2, B_[-1]+dr*r*-.2]; s.add([tuple(v) for v in V], [(0, 2, 3), (0, 4, 2), (1, 3, 2), (1, 2, 4), (0, 3, 5), (1, 5, 3), (0, 5, 4), (1, 4, 5)], [[(.2, .2), (.8, .5), (.5, .9)]]*8, 'sabi', False, False)
+    tsume_(0, .128, .082, .0118); tsume_(PI, .128, .082, .0118)
+    for a in (.50, -.50, PI-.50, PI+.50): tsume_(a, .096, .082, .0078)
+    for sd in (1, -1):
+        s.tube([(.001, sd*.021, -.012), (.001, sd*.0235, .010), (.001, sd*.0180, .050), (.001, sd*.0115, .096)], lambda q: .0112*(1-.42*q), 'sabi', 6, bend=False); V = [(0, sd*.0165, .096), (0, sd*.0065, .096), (.0005, sd*.0085, .131), (.019, sd*.0085, .084), (-.019, sd*.0085, .084)]; s.add(V, [(0, 2, 3), (0, 4, 2), (1, 3, 2), (1, 2, 4), (0, 3, 1), (0, 1, 4)], [[(.2, .2), (.8, .5), (.5, .9)]]*6, 'sabi', False, False)
+    g_ = np.random.default_rng(4)
+    def fuji(p, N_, r):      # フジツボ：口の開いた小さな山
+        N_ = np.array(N_, float); N_ /= np.linalg.norm(N_); a = np.cross(N_, (.3, .2, .9)); a /= np.linalg.norm(a); b = np.cross(N_, a); p = np.array(p, float); m = 7; s.sweep([[tuple(p+N_*r*h+(a*math.cos(t)+b*math.sin(t))*r*q) for t in (2*PI*i/m for i in range(m))] for h, q in ((-.4, 1.05), (.25, .92), (.85, .58), (.80, .34), (.30, .22))], 'kai', bend=False)
+    for a, r_ in ((.10, .0062), (-.08, .0048)): fuji((-.1215*math.cos(a), .010 if a > 0 else -.009, .028), (-.6, 1 if a > 0 else -1, 0), r_); fuji((.120*math.cos(a), .010 if a > 0 else -.009, .020), (.6, 1 if a > 0 else -1, 0), r_*.8)
+    # 柄：白い流木に、船の縄を荒く巻く
+    HL = .238; s.grip('wood', HL, .0186, .0150)
+    def maki(z0, z1, t, ph=0., sg=1, r=.0032): s.tube([((s.ha(z)+r*.7)*math.cos(a), sg*(s.hb(z)+r*.7)*math.sin(a), z) for a, z in ((ph+2*PI*t*q, z0+(z1-z0)*q) for q in np.linspace(0, 1, int(t*14)+2))], r, 'nawa', 6)
+    maki(-.030, -.050, 3); maki(-.050, -.108, 2, .4); maki(-.060, -.112, 1.5, 2.2, -1); maki(-.108, -.128, 3, .2); maki(-.128, -.200, 2.5, .8); maki(-.140, -.205, 1.5, .5, -1); maki(-.204, -.226, 3.3, 0)
+    s.tube([(.018, .006, -.046), (.030, .006, -.047), (.046, .004, -.044), (.060, .003, -.046)], .0030, 'nawa', 6); s.tube([(.058, .003, -.046), (.066, .003, -.046), (.072, .003, -.045)], lambda q: .0040*(1-.5*q), 'nawa', 6)
+    # 柄頭：海坊主の角灯。赤銅の籠の中で、火が燃える
+    z0 = -HL; ro = lambda r, z, nn=24: [(r*math.cos(2*PI*i/nn), r*math.sin(2*PI*i/nn), z0-z) for i in range(nn)]
+    s.sweep([ro(*q) for q in ((.021, -.010), (.0235, -.008), (.0235, .004), (.030, .006), (.034, .010), (.034, .016))], 'cu'); s.sweep([ro(*q) for q in ((.034, .014), (.0445, .015), (.046, .017), (.046, .022), (.044, .024), (.034, .024))], 'cu')
+    s.sweep([ro(r, z, 20) for r, z in ((.030, .023), (.0345, .025), (.0350, .060), (.0345, .096), (.030, .098))], 'ember'); s.sweep([ro(*q) for q in ((.034, .097), (.046, .098), (.0475, .100), (.0475, .105), (.045, .108), (.034, .120), (.022, .131), (.017, .133), (.017, .139), (.010, .142), (.004, .143))], 'cu')
+    for i in range(8): t = 2*PI*(i+.5)/8; s.tube([(.0425*math.cos(t), .0425*math.sin(t), z0-z) for z in (.020, .060, .102)], .0022, 'cu', 5); nail(s, .0466*math.cos(t), .0466*math.sin(t), z0-.0195, math.cos(t), math.sin(t), .0032, 'cu'); nail(s, .0238*math.cos(t), .0238*math.sin(t), z0+.002, math.cos(t), math.sin(t), .0026, 'cu') if i % 2 else None
+    for z in (.044, .076): s.tube([(.0440*math.cos(t), .0440*math.sin(t), z0-z) for t in np.linspace(0, 2*PI, 25)], .0021, 'cu', 5)
+    s.tube([(.0140*math.cos(t), 0, z0-.1465-.0085*math.sin(t)) for t in np.linspace(0, 2*PI, 17)], .0020, 'cu', 5); ball(s, (0, 0, z0-.146), .0058, 'cu', 8)
+    # 鞘：古い小舟。船板の胴、へさき、網、縄、浮き玉
+    s.to = 'Sheath'; I2, k2 = nuki('kaeribi_sword', (486, 398, 1303, 690)); Y0 = 556; X0, X1, V0, V1 = 484, 1304, 396, 692; P2 = lambda b: (b-Y0)*u; U2 = lambda a, b: ((b-V0)/(V1-V0), (a-X0)/(X1-X0))
+    top = lambda a: float(np.interp(a, (484, 540, 700, 860, 1000, 1060, 1120, 1180, 1220, 1250, 1300), (499, 501, 504, 503, 499, 492, 480, 466, 452, 436, 402))); bot2 = lambda a: float(np.interp(a, (484, 600, 760, 880, 1000, 1080, 1140, 1180, 1215, 1245, 1270, 1285, 1300), (625, 626, 627, 622, 615, 608, 596, 582, 558, 526, 486, 456, 406))); hb = lambda a: float(np.interp(a, (484, 560, 760, 960, 1120, 1220, 1270, 1300), (.026, .029, .031, .029, .023, .015, .0095, .006)))
+    kk = cv2.dilate(((cv2.absdiff(cv2.GaussianBlur(I2, (0, 0), 1.), np.zeros_like(I2)).max(-1) > .23)).astype(np.uint8), np.ones((3, 3), np.uint8)) & k2; J2 = I2.copy(); pl = np.zeros(k2.shape, np.uint8)
+    for a, b, r in ((615, 495, 25), (930, 608, 34), (970, 580, 24)): cv2.circle(pl, (a, b), r, 1, -1)
+    pl[398:492, 560:700] = 1; pl[:, :532] |= ((X[:, :532] < 530) & (np.abs(Y[:, :532]-Y0) < 140)).astype(np.uint8); by = np.array([bot2(a) for a in range(I2.shape[1])]); ty = np.array([top(a) for a in range(I2.shape[1])]); ins = ((Y > ty+1) & (Y < by-1) & (X > 486) & (X < 1302)).astype(np.uint8)
+    for a in range(484, 530): J2[:, a] = J2[:, 1040-a+60]      # 爪の下になる所は、先の板を写す
+    pl[:, :532] = 0; J2 = cv2.inpaint((np.clip(J2, 0, 1)*255).astype(np.uint8), pl & ins, 5, cv2.INPAINT_TELEA).astype(np.float32)/255; net = (k2 > 0) & (Y >= by-1) & (pl == 0) & (((X > 574) & (X < 735)) | ((X > 985) & (X < 1085))) & (I2.max(-1) > .27); net = net.astype(np.uint8)
+    C2 = bleed(J2, ((cv2.erode(ins, np.ones((3, 3), np.uint8)) | net) & (1-pl*(1-ins))).astype(np.uint8)); c = np.clip(cv2.resize(C2[V0:V1, X0:X1], (1024, 256), interpolation=cv2.INTER_AREA)*1.38, 0, 1); l = c.mean(-1); s.tex('saya', 'saya', (c, (l-cv2.GaussianBlur(l, (0, 0), 6))*2.0, .84-.1*l, l*0))
+    m = 26; sec = [(math.copysign(abs(math.cos(t))**(2/3.0), math.cos(t)), math.copysign(abs(math.sin(t))**(2/2.4), math.sin(t))) for t in (2*PI*i/m for i in range(m))]; al = np.r_[np.linspace(468, 1180, 35), np.linspace(1195, 1300, 14)]; V, F, U = [], [], []
+    for a in al:
+        tp, bt = top(a), bot2(a); V += [(P2((tp+bt)/2+(bt-tp)/2*p), hb(a)*q, Z(a)) for p, q in sec]; U += [U2(a, (tp+bt)/2+(bt-tp)/2*p*.97) for p, _ in sec]
+    for j in range(len(al)-1): F += [(j*m+i, j*m+(i+1) % m, (j+1)*m+(i+1) % m, (j+1)*m+i) for i in range(m)]
+    F += [tuple(range(m))[::-1], tuple((len(al)-1)*m+i for i in range(m))]; s.add(V, F, [[U[i] for i in f_] for f_ in F], 'saya', False)
+    obi = lambda a0, a1, k_=1.03, t0=0., t1=2*PI, nn=30, o=.0: [(P2((top(a)+bot2(a))/2)+((bot2(a)-top(a))/2*u*k_+o)*math.copysign(abs(math.cos(t))**(2/3.), math.cos(t)), (hb(a)*k_+o)*math.copysign(abs(math.sin(t))**(2/2.4), math.sin(t)), Z(a)) for t, a in ((t0+(t1-t0)*q, a0+(a1-a0)*q) for q in np.linspace(0, 1, nn))]
+    # 口金と、鋲で留めた鉄の帯。舟べりと、水押し（へさきの太い柱）
+    s.sweep([obi(a, a, k_, nn=29)[:-1] for a, k_ in ((470, .84), (462, .88), (463, 1.05), (497, 1.05), (499, .98))], 'sabi', bend=False, cap=False); s.sweep([obi(a, a, .87, nn=29)[:-1] for a in (466, 469)], 'blade', bend=False, v=(.02, .03), u=(.55, .56))
+    for sd in (1, -1):
+        for b in (512, 556, 602): nail(s, P2(b), sd*hb(480)*1.03, Z(480), 0, sd, .0052, 'sabi')
+        for a, b in ((797, 538), (825, 540), (848, 560), (793, 585), (822, 588), (888, 528), (1128, 530), (1128, 548), (1032, 520)): nail(s, P2(b), sd*hb(a)*.985, Z(a), 0, sd, .0030, 'sabi')
+        s.tube([(P2(top(a)+4), sd*(hb(a)*.62+.001), Z(a)) for a in np.linspace(516, 1262, 26)], .0040, 'fune', 6, 1.1)
+    st_ = [(1168, 586), (1200, 566), (1232, 540), (1256, 506), (1274, 470), (1287, 436), (1298, 402)]
+    for i_, (w, t) in enumerate(((.0105, .0125),)):
+        rr = []
+        for i, (a, b) in enumerate(st_): p = np.array([P2(b), Z(a)]); q0, q1 = st_[max(0, i-1)], st_[min(len(st_)-1, i+1)]; d_ = np.array([P2(q1[1])-P2(q0[1]), Z(q1[0])-Z(q0[0])]); d_ /= np.linalg.norm(d_); nn = np.array([d_[1], -d_[0]]); h_ = min(1, .45+.25*i); ww = w*(1+.35*i/6); rr.append([(p[0]+nn[0]*ww*e, t*h_*g__, p[1]+nn[1]*ww*e) for e, g__ in ((1, .7), (.7, 1), (-1, 1), (-1, -1), (.7, -1), (1, -.7))])
+        s.sweep(rr, 'fune', bend=False, smooth=False)
+    # 縄：三か所。斜めに交わる所もある
+    r = .0040
+    for a0, a1 in ((541, 548), (550, 556), (559, 566), (568, 560), (530, 574), (740, 746), (748, 754), (898, 906), (909, 916), (920, 926), (888, 942), (944, 890)): s.tube(obi(a0, a1, 1.0, .3, .3+2*PI, 30, r*.8), r, 'nawa', 6, bend=False)
+    def lin(L_, r_=.0030): s.tube([(P2(b), y_, Z(a)) for a, b, y_ in L_], r_, 'nawa', 6, bend=False)
+    lin([(562, 566, .034), (580, 590, .036), (600, 612, .035), (640, 632, .022), (690, 632, .012), (740, 622, .030)], .0024); lin([(770, 624, .020), (800, 640, .010), (832, 643, .006), (868, 630, .018), (892, 612, .032)], .0026); lin([(935, 520, .034), (931, 555, .037), (929, 582, .038)]); lin([(922, 520, .034), (926, 552, .037), (930, 580, .038)]); lin([(952, 520, .033), (964, 545, .036), (968, 566, .037)]); lin([(604, 499, .008), (590, 505, .024), (565, 520, .033)])
+    # 緑の浮き玉。網の紐がかかる
+    for a, b, r_, y_ in ((615, 495, 19, .012), (930, 610, 29, .047), (970, 581, 19, .043)):
+        o = np.array([P2(b), y_, Z(a)]); R_ = r_*u; ball(s, tuple(o), R_, 'tama', 12)
+        for t in (0, PI/3, 2*PI/3): e = np.array([0, math.cos(t), math.sin(t)]); s.tube([o+(np.array([1., 0, 0])*math.cos(q)+e*math.sin(q))*(R_+.0008) for q in np.linspace(0, 2*PI, 19)], .0014, 'nawa', 4, bend=False)
+        ball(s, tuple(o-[R_+.002, 0, 0]), .0042, 'nawa', 6)
+    # 垂れた網の切れ端（設計図の形のまま）
+    net = cv2.morphologyEx(net, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)); no = kiri(s, net, lambda a, b, h=0: (P2(b), Z(a)), U2, lambda a, b: .0011, 'saya', 12, 1.3, 1.2)
+    for v in no.data.vertices: q_ = max(0, v.co.x-.058); v.co.y += .024-q_*.18
+    # フジツボ：へさきに、びっしり
+    for a, b, r_ in ((1168, 491, 7), (1182, 485, 8), (1192, 477, 6), (1178, 502, 7), (1190, 494, 6), (1183, 517, 6), (1200, 487, 5), (1186, 535, 8), (1202, 531, 9), (1216, 540, 9), (1164, 543, 7), (1175, 553, 8), (1192, 552, 10), (1209, 559, 9), (1160, 566, 7), (1177, 569, 9), (1195, 571, 8), (1146, 577, 7), (1163, 582, 7), (1131, 584, 6), (1147, 592, 6), (1118, 592, 5), (1232, 515, 5), (1238, 498, 4), (1252, 500, 4), (1226, 553, 6), (1103, 588, 4), (527, 588, 6), (522, 598, 4)):
+        for sd in (1, -1):
+            t = ((b+(g_.uniform(-4, 4) if sd < 0 else 0))-(top(a)+bot2(a))/2)/((bot2(a)-top(a))/2); t = max(-.97, min(.97, t)); fuji((P2((top(a)+bot2(a))/2+(bot2(a)-top(a))/2*t), sd*hb(a)*(1-abs(t)**3.0)**(1/2.4)*.98, Z(a)), (t*abs(t)*.8, sd, 0), r_*u*1.05)
+    s.E = Z(1300); return s
+#KAERI>
 # ---- 書き出しと絵
-CLEAN = dict(guren=.10, muen=.25, shirasawari=.12, yatsuka=.20, wadachi=.30, yuibi=.14, hyoka=.08, kyubi=.12, hatsuhi=.16, hataori=.18, shiranagashi=.55, nureba=.1, mizukagami=.35)      # 汚しを控える刀
+CLEAN = dict(kaeribi=.14, guren=.10, muen=.25, shirasawari=.12, yatsuka=.20, wadachi=.30, yuibi=.14, hyoka=.08, kyubi=.12, hatsuhi=.16, hataori=.18, shiranagashi=.55, nureba=.1, mizukagami=.35)      # 汚しを控える刀
 def out(n):
     reset(); s = globals()[n](); M = {k: np.zeros((T, T, 3) if k in 'cn' else (T, T), np.float32) for k in 'cnrm'}; M['n'][:] = (.5, .5, 1)
     for k, (c, h, r, m) in s.atlas.items():
@@ -1054,12 +1178,12 @@ def out(n):
     for k, f in (('c', 'color'), ('n', 'normal'), ('r', 'rough'), ('m', 'metal')): a = (np.clip(M[k], 0, 1)*255+.5).astype(np.uint8); cv2.imwrite(f'{A}/sw_{n}_{f}.png', a[..., ::-1] if a.ndim == 3 else a)
     if n in FIT and n != 'hatsuhi':      # 鞘より幅の広い刃は、納めると隠す。柄と鍔だけの写しを作っておく
         s.parts['Hilt'] = []
-        for o in s.parts['Blade']:
+        for i_, o in enumerate(s.parts['Blade']):
             z = [v.co.z for v in o.data.vertices]
-            if max(z) < (.3 if n == 'yatsuka' else .13 if min(z) < -.015 else .035): c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); s.parts['Hilt'].append(c)
+            if (i_ >= s.nb) if n == 'kaeribi' else max(z) < (.3 if n == 'yatsuka' else .13 if min(z) < -.015 else .035): c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c); s.parts['Hilt'].append(c)
     if n == 'hatsuhi': mane(s)
-    if n == 'guren':      # 光る所（溶岩・鬼の目）だけを抜き出す
-        c = M['c']; h = np.clip((c[..., 0]-c[..., 2]-.30)*2.4, 0, 1)*(M['m'] < .6)*(c[..., 0] > .5); x, y, w, hh = s.cells['same']; h[y:y+hh, x:x+w] = 0; cv2.imwrite(f'{A}/sw_{n}_glow.png', (cv2.GaussianBlur(h.astype(np.float32), (0, 0), .8)*255).astype(np.uint8))
+    if n in ('guren', 'kaeribi'):      # 光る所（溶岩・鬼の目）だけを抜き出す
+        c = M['c']; h = np.clip((c[..., 0]-c[..., 2]-.30)*2.4, 0, 1)*(M['m'] < .6)*(c[..., 0] > .5); x, y, w, hh = s.cells['same' if n == 'guren' else 'cu']; h[y:y+hh, x:x+w] = 0; cv2.imwrite(f'{A}/sw_{n}_glow.png', (cv2.GaussianBlur(h.astype(np.float32), (0, 0), .8)*255).astype(np.uint8))
     O = {}
     for k, ps in s.parts.items():
         bpy.ops.object.select_all(action='DESELECT'); [p.select_set(True) for p in ps]; bpy.context.view_layer.objects.active = ps[0]; bpy.ops.object.join(); o = ps[0]; o.name = o.data.name = k; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); o.data.calc_loop_triangles(); V = np.array([v.co for v in o.data.vertices]); print(n, k, 'tris', len(o.data.loop_triangles), V.min(0).round(3), V.max(0).round(3), flush=True); O[k] = o
@@ -1068,7 +1192,7 @@ def out(n):
     bpy.ops.export_scene.gltf(filepath=f'{A}/sw_{n}.glb', use_selection=True, export_materials='NONE', export_tangents=False)
     if 'Hilt' in O: bpy.data.objects.remove(O.pop('Hilt'))
     return O
-YAW = 24; FIT = dict(guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
+YAW = 24; FIT = dict(kaeribi=(1.72, .20, -.16), guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
 def draw(n, O, w=1000, h=400, scale=1.30, at=(0, 0), f=None, spp=40):
     m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
     for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), *((('normal', None),) if n != 'mumei' else ())):
