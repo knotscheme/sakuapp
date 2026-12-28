@@ -10,7 +10,7 @@ Outfit.order = { "uragoromo", "kyubi", "guren", "shogatsu", "kaihatsu" }
 Outfit.of = {
 	uragoromo = { char = "nanashi", name = "裏衣", line = "裏の家から、着たまま帰ってきた衣。背の障子の向こうで、まだ誰かが手をついている。", model = "uragoromo", pass = 0, robux = 0, clear = 6 },
 	kyubi = { char = "nanashi", name = "九尾", line = "尾を九つに分けるまで、狐は千年を待つ。白い衣は、その千年を縫い込めた物。", model = "kyubi", pass = 2134094953, robux = 999 },
-	guren = { char = "nanashi", name = "紅蓮", line = "斬った鬼の火が、鎧に移ったまま消えない。歩いた跡が、しばらく燃えている。", model = "guren", pass = 0, robux = 999 },
+	guren = { char = "nanashi", name = "紅蓮", line = "斬った鬼の火が、鎧に移ったまま消えない。歩いた跡が、しばらく燃えている。", model = "guren", pass = 2134377282, robux = 999 },
 	shogatsu = { char = "nanashi", name = "初春の獅子", line = "初日の出を背に、山から下りてきた獅子の装い。鈴の音で、旧い年を払う。", model = "shogatsu", pass = 0, robux = 0, raid = true },
 	kaihatsu = { char = "kaihatsu", name = "開発者", line = "この里を、夜ごと書き足している者。刀は持たない。", model = "kaihatsu", pass = 0, robux = 0, dev = true, blade = "pc" },
 } :: { [string]: any }
