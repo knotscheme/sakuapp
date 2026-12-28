@@ -140,7 +140,7 @@ for y in np.arange(-147.6, -113.5, 1.28):
         i += 1
         if random.random() < .10: continue
         x = s_*(2.95+N_(0, .10)); put(random.choice(('Kui7', 'Kui7b', 'Kui7c')), x, y+N_(0, .12), -1.75, random.uniform(0, 360), N_(0, 3.2), 1.)
-PT['shell'] = (2.95, -147.6, SHELL)
+PT['shell'] = (2.4, -151.6, SHELL)
 for n_, x, y, a, t_ in (('Fune', -12.5, -139.5, 62, 7), ('FuneB', -9.2, -133.0, -58, -7), ('Fune', -19.5, -131, 80, -9), ('FuneB', 15.5, -140, -30, 8), ('FuneB', -24, -119, 100, 8), ('FuneB', 23, -96, 130, -10)): put(n_, x, y, land(x, y)+.05, a, t_)
 for x, y, a in ((-9.6, -146.6, 112),): L.append(('Fune', x, y, round(land(x, y)+.86, 2), a, 172, 1.))      # 伏せた舟
 TD = (-12.7, -15.0); zt = hy(TD[1]); put('Todai', *TD, zt-.15, 62); put('TodaiHi', *TD, zt-.15, 0); solid((*TD, zt, 0), (0, 0, 5), (6.6, 6.6, 11), 'House'); PT.update(todai=(TD[0], TD[1], zt+Zt+1.2), door=(TD[0]+4.4, TD[1]-2.2), namie=(3.6, -178.0), aite=(0, 60)); LIGHT.append((TD[0], TD[1], round(zt+Zt+1.3, 2), 30, 2.2)); put('IeB', TD[0]-5.6, TD[1]+4.4, zt-.2, 62, 0, .78); solid((TD[0]-5.6, TD[1]+4.4, zt, 62), (0, 0, 1.4), (5.2, 4.2, 3.2), 'House')
