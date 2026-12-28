@@ -289,11 +289,12 @@ if DRAW:
     pair = {'Torii': ('ToriiD',), **{f'Bamboo{k}': (f'Leaves{k}',) for k in range(3)}, 'Jizo': ('JizoB',), 'Logs': ('LogsT',)}
     gl = ([l for k in GROW for g in GROW[k] for l in g[0]] if os.environ.get('GROW') else [])+RAID[0]
     for n, x, y, z, yw, t, s in L3+gl:
+        if os.environ.get('EMPTY') and (n.startswith('Nobori') or n.startswith('Bamboo') and abs(x) < 7 and y < -26): continue
         for k in (G.get(n) or (n, *pair.get(n, ()))): o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
     v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24)).get(v, ((0, 0, 2), (0, 9, 2), 24))
     if os.environ.get('CAM'): c, t, lens = json.loads(os.environ['CAM'])
     for n, (x, y, a, b_) in NPC.items():
-        if not os.path.exists(f'{ROOT}/art/mesh/{n}.glb'): continue
+        if os.environ.get('EMPTY') or not os.path.exists(f'{ROOT}/art/mesh/{n}.glb'): continue      # EMPTY=1: 誰もいない里
         a0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/art/mesh/{n}.glb')
         for o in set(bpy.data.objects)-a0:
             if o.parent is None: o.location = (x, y, 0); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, math.atan2(a-x, -(b_-y))); o.scale = [k*dict(tomori=1.56, rokurota=1.70, hatsu=1.44, ibuki=1.7, tsuzuri=1.74, chiyo=1.57, kotaro=1.16, gensai=1.64, zenimaru=1.55, sumi=1.66, shiro=.69, itono=1.56, tanmonoya=1.58, kaihatsu=1.78, musume=1.2)[n]/max(.01, 1) if o.dimensions.z < 1.2 else k for k in o.scale]
@@ -301,4 +302,4 @@ if DRAW:
     for x, y, z, r_, br in LIT:
         if math.hypot(x-c[0], y-c[1]) < 34: l = bpy.data.lights.new('p', 'POINT'); l.energy = br*r_*3.2; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (x, y, z); bpy.context.collection.objects.link(o)
     light('AREA', (c[0]-8, c[1]+4, 26), (t[0], t[1], 0), 5200, (.70, .85, .95), 18); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 24
-    cull(); render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (900, 510), int(os.environ.get("SPP", 10)), (.13, .16, .17))
+    cull(); render(f'{os.environ["WORK"]}/village_{v}.jpg', c, t, lens, (1024, 576) if os.environ.get('EMPTY') else (900, 510), int(os.environ.get("SPP", 10)), (.13, .16, .17))

@@ -115,3 +115,8 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 座標：rbx/tests/maps.luau → json → tools/wiki_map.py（make(n, game=True) で題と凡例の無い絵）。いま第一章だけ。二〜五章と里が残り。
 - 作り方の案：通った升はサーバーが足元から記録し、章ごとに保存（Save.luau）。場所の名は絵に焼かず、着いたら出す（モヤで字が切れるため）。
 - 初めの案（札の左の丸ボタン）は、連の数字と、長い目当ての帯に重なるのでやめた。
+
+## 章の終わりの映像（After.luau）に足した「つなぎ」：未公開
+- 1・3・4・5章の最後に、次の舞台への一言と物を足した（中身は STAGES.md「次の舞台へ引っ張る物」）。新しい絵は ui/bg_sato.jpg（tools/rbx_sato_bg.py）で、まだ上げていない。
+- 模擬の通し再生は誤り 0。三章の鈴と絹糸（立体）の見た目は、実機でまだ見ていない。
+- 途中の一枚を撮る：STOP=秒 STUB=1 shots.sh 名=film:章+1:0

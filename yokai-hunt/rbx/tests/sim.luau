@@ -331,6 +331,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); player:SetAttribute("Seen", "katashiro,gaki,karakasa,oni,kamaitachi"); Hud.bookPick(tonumber(process.env.N) or 2); tick(0.2) end }
 		local function rich() for k, v in { Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
 		local G = env.require(clientDir.Gear)
+		local other
 		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
@@ -397,6 +398,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
 			Tome.watch(); local t0 = T
 			while not Af.on and T - t0 < 60 do tick(0.5) end
+			if process.env.STOP then Tome.shut(); Replay.on = false; Af.play(function() end, n - 1); tick(tonumber(process.env.STOP) or 1); other = Hud.gui.Parent:FindFirstChild("After"); return end -- 最後の場面だけを、途中で止めて撮る
 			ok("映像が始まる " .. q.name, Af.on and St_.n == math.max(1, q.film[1]) and (q.film[1] == 0 or workspace:FindFirstChild("Scene") ~= nil and map.Parent == nil and root().Anchored), string.format("%.1f秒 部品%d", T - t0, workspace:FindFirstChild("Scene") and #workspace:FindFirstChild("Scene"):GetChildren() or 0))
 			while Replay.on and T - t0 < 160 do tick(1) end
 			ok("見終えて、頁へ戻る " .. q.name, not Replay.on and Tome.at() == n and map.Parent == workspace and St_.n == 1 and not root().Anchored and lit.ClockTime == L0 and workspace:FindFirstChild("Scene") == nil, string.format("%.1f秒 %s", T - t0, table.concat({ tostring(Replay.on), Tome.at(), tostring(map.Parent == workspace), St_.n, tostring(root().Anchored), tostring(lit.ClockTime), tostring(L0), tostring(workspace:FindFirstChild("Scene")) }, " ")))
@@ -407,7 +409,6 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.tome = function() rich(); player:SetAttribute("Read", "paper,record"); player:SetAttribute("Cleared", process.env.BLADE == "0" and "" or "yakusoku,iginashi,futarizen"); tick(0.2); local Tm = env.require(clientDir.Tome); Tm.open(true); local k = tonumber(process.env.N) or 1; if k <= 4 then Hud.bookPick(k) else Tm.read((k - 5) // 4 + 1, (k - 5) % 4 + 1) end end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
-		local other
 		shots.load = function()
 			services.TeleportService.GetLocalPlayerTeleportData = function() return ({ { }, { chapter = "yakusoku" }, { home = true } })[tonumber(process.env.N) or 1] end
 			M_.PreloadAsync = function() task_.wait(0.3) end
