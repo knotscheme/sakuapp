@@ -13,10 +13,10 @@ def honoo(n=4, s=256):
     a, b, c = loop(5, 1), loop(9, 2), loop(18, 3); out = np.zeros((n*s, n*s, 4), np.uint8); y, x = np.mgrid[0:s, 0:s]/(s-1.); X, Y = (x-.5)*2, 1-y
     for k in range(n*n):
         t = k/(n*n); wx = ((look(b, x*.9, y*.55+t)-.5)*.42+(look(c, x, y*.5+t)-.5)*.16)*ss(Y, .10, .9); f = np.full((s, s), -1., np.float32)
-        for cx, wd, ht, sp, ph in ((0, .30, .98, 1, .0), (-.30, .20, .72, 1, .37), (.31, .21, .78, 1, .68), (-.52, .13, .46, 2, .15), (.53, .13, .44, 2, .52), (.12, .16, .90, 2, .81)):      # 尖った舌を束ねる。それぞれ伸び縮みする
-            g = ht*(.80+.20*np.sin(2*np.pi*(t*sp+ph))); v = np.clip((Y-.03)/g, 0, 1); w = wd*(1.05*(1-v)**.75*(.55+.9*v**.5)); q = 1-np.abs(X+wx-cx*(1-.55*v)-.10*np.sin(2*np.pi*(t*sp+ph)-v*4)*v)/(w+.004); f = np.maximum(f, np.clip(q, -1, 1)*(1-ss(v, .86, 1.)))
-        N = look(c, (x+wx)*.9, y*.45+t)*.6+look(b, x+wx, y*.4+t*2)*.4; body = f-(1-N)*.42*(.35+Y); al = ss(body, -.02, .34)*(1-ss(np.hypot(X/.95, (Y-.42)/.62), .80, 1.0)*.0)*ss(Y+.16*(1-X*X), .10, .30); h = np.clip(ss(body, .0, .85)*(1.08-.95*Y), 0, 1); i, j = divmod(k, n); edge = ss(np.minimum.reduce([x, y, 1-x, 1-y]), .0, .04)
-        out[i*s:i*s+s, j*s:j*s+s] = np.dstack([pal(.24+h*.72), al*edge*255]).clip(0, 255)
+        for cx, wd, ht, sp, ph in ((-.05, .22, .96, 1, .0), (-.38, .20, .66, 1, .37), (.36, .19, .80, 1, .68), (-.66, .15, .50, 2, .15), (.66, .14, .42, 2, .52), (.17, .15, .62, 2, .81), (-.20, .13, .80, 2, .30)):      # 尖った舌を束ねる。それぞれ伸び縮みする
+            g = ht*(.80+.20*np.sin(2*np.pi*(t*sp+ph))); v = np.clip((Y-.03)/g, 0, 1); w = wd*(1.05*(1-v)**.75*(.55+.9*v**.5)); q = 1-np.abs(X+wx-cx*(1-.18*v)-.10*np.sin(2*np.pi*(t*sp+ph)-v*4)*v)/(w+.004); f = np.maximum(f, np.clip(q, -1, 1)*(1-ss(v, .86, 1.)))
+        N = look(c, (x+wx)*.9, y*.45+t)*.6+look(b, x+wx, y*.4+t*2)*.4; body = f-(1-N)*.42*(.35+Y); al = ss(body, -.02, .34)*(1-ss(np.hypot(X/.95, (Y-.42)/.62), .80, 1.0)*.0)*ss(Y, .06, .46)**1.3; h = np.clip(ss(body, .02, 1.0)*(.92-.62*Y)*(.55+.45*ss(Y, .05, .40)), 0, 1); i, j = divmod(k, n); edge = ss(np.minimum.reduce([x, y, 1-x, 1-y]), .0, .04)
+        out[i*s:i*s+s, j*s:j*s+s] = np.dstack([pal(.26+h*.62), al*edge*255]).clip(0, 255)
     return out
 def ato(s=512):
     out = np.zeros((s, s*2, 4), np.float32); y, x = np.mgrid[0:s, 0:s]/(s-1.); Y = (y-.5)/.40

@@ -170,10 +170,10 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 
 
 ## 紅蓮（ぐれん。課金の着せ替え、id は guren）：いま製作中
-- 見本：art/raw の look_guren（完成画）、guren_front、guren_sideback、guren_head、guren_parts、guren_sheet。刀は guren_sword・guren_sword_parts、奥義の鬼の腕は oniude_look・oniude_parts・oniude_sheet（刀と腕の絵は、まだ開いて見ていない）。guren_head の横顔の無精ひげは描かない。籠手の鬼の顔は角が上、目貫は鬼の爪。
+- 見本：art/raw の look_guren（完成画）、guren_front、guren_sideback、guren_head、guren_parts、guren_sheet。刀は guren_sword・guren_sword_parts、奥義の鬼の腕は oniude_look・oniude_parts・oniude_sheet（刀：柄頭と鞘の先に鬼の爪、鍔に角二本、刃文が溶岩、鞘は割れた岩肌に荒縄。腕：指を開いた黒い岩の手に溶岩のひび、籠手に鬼の面と注連縄、根元は岩を割って生える。腕の絵の籠手の面は角が下向きに描かれているが、角を上にする）。guren_head の横顔の無精ひげは描かない。籠手の鬼の顔は角が上、目貫は鬼の爪。
 - **済んだ**：肩の鬼の面 `tools/guren_mask.py`、形 `guren_shape.py`、絵 `guren_make.py`、重み `guren_rig.py`、揺れ（dangle.py の GUREN）、書き出し art/rbx/guren.glb（133,494 面）、姿絵 19 枚、Outfit・World・Aura・検査への組み込み。模擬戦は着た状態で誤り 0。
 - **光る所**：`guren_glow.png` と `guren_extra_glow.png` を SurfaceAppearance の EmissiveMaskContent に載せる（rbx_upload.py が書く。強さは client/Guren.luau が脈打たせる）。実機では未確認。光らない時は、目を別の Neon の部品にする。
-- **効果** client/Guren.luau：燃える足跡（fx_ato）、角と肩の火の粉、刃の炎と、避けた時の炎の輪（fx_honoo。絵は `tools/honoo_fx.py`）。炎の輪は、たき火を並べたように見えない事。続いた炎の壁にする。
+- **効果** client/Guren.luau：燃える足跡（fx_ato）、角と肩の火の粉、刃の炎と、避けた時の炎の輪（fx_honoo。絵は `tools/honoo_fx.py`）。炎の輪は 22 枚を重ねた続いた火の壁（出来上がり。模擬戦で誤り 0、実機は未確認）。
 - **まだ**：刀 紅蓮の刀（モデル、技、奥義＝巨大な鬼の腕、自分だけの無双、バフ 3 つ）。課金の刀のバフの印は専用の絵なので、**印のプロンプトを利用者に渡す**。値段は 799〜999 の間で利用者に決めてもらい（いまは仮に 999）、ゲームパスを作って Outfit の pass に入れる。それまで画面には「支度中」と出る。
 - 見る道具：`$S/venv/bin/python $S/grc.py`（設計図と並べる → grc_all / all2 / up / lo）、`$S/grm.py 名.jpg run:.25:30 …`（動かす。出力は $S の中）、`$S/ring.py`（炎の輪と足跡）、`$S/skl.py`（送る絵の肌の所）。
 - **肌の絵の安全策**：衣装の書き出し（hero_export.py の FACE）で、布に隠れる黒い顔を別の場所へ移し、首・胸元・腕の肌は無地の四角にする。新しい衣装でも FACE に場所を足し、`skl.py` で見る。

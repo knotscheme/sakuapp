@@ -22,10 +22,10 @@ function Guren.flame(size: number): ParticleEmitter
 	return e
 end
 -- 立ちのぼる炎を一つ。sec で消える
-local function blaze(p: Vector3, size: number, sec: number)
+local function blaze(p: Vector3, size: number, sec: number, push: Vector3?)
 	local o, g, m = Fx.spot(p, sec + 0.3), Instance.new("BillboardGui"), Instance.new("ImageLabel")
 	g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(size, size), 0, 1.5, 220
-	g.StudsOffsetWorldSpace = Vector3.new(0, size * 0.40, 0)
+	g.StudsOffsetWorldSpace = Vector3.new(0, size * 0.34, 0)
 	m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize, m.ImageTransparency = 1, UDim2.fromScale(1, 1), id("fx_honoo"), Vector2.new(256, 256), 1
 	m.Parent, g.Parent = g, o
 	local t, seed = 0, math.random(0, 15)
@@ -36,7 +36,8 @@ local function blaze(p: Vector3, size: number, sec: number)
 			local k = ease(t / 0.08) * (1 - ease((t - sec * 0.45) / (sec * 0.55)))
 			m.ImageRectOffset, m.ImageTransparency = Vector2.new(n % 4 * 256, n // 4 * 256), 1 - 0.95 * k
 			local z = size * (0.55 + 0.45 * k)
-			g.Size = UDim2.fromScale(z, z)
+			g.Size = UDim2.fromScale(z * 1.25, z)
+			if push then o.Position = p + push * (1 - (1 - math.min(1, t / 0.34)) ^ 2) end -- 走る火
 		end
 	end)
 end
@@ -45,14 +46,16 @@ function Guren.ring(p: Vector3, dir: Vector3)
 	local v = Vector3.new(dir.X, 0, dir.Z)
 	v = v.Magnitude > 0.1 and v.Unit or Vector3.new(0, 0, -1)
 	local low = p + Vector3.new(0, 0.25, 0)
-	Fx.hoop(low, 0.35 * M, 1.55 * M, 0.42, 0.9, HOT)
-	Fx.hoop(low + Vector3.new(0, 0.15, 0), 0.2 * M, 1.05 * M, 0.34, 0.5, CORE)
-	for i = 1, 9 do
-		local a = i / 9 * math.pi * 2 + math.random() * 0.4
+	Fx.hoop(low, 0.3 * M, 1.35 * M, 0.40, 1.6, DEEP)
+	-- 炎を隙間なく重ねて、続いた火の壁にする。外へ押し広がる
+	local turn = math.random() * 6
+	for i = 1, 22 do
+		local a = i / 22 * math.pi * 2 + turn
 		local out = Vector3.new(math.cos(a), 0, math.sin(a))
-		task.delay(0.04 + (i % 3) * 0.03, blaze, p + out * (0.75 + 0.45 * math.random()) * M, (0.55 + 0.35 * math.random()) * M, 0.42 + 0.2 * math.random())
+		local tall = 0.5 + 0.22 * math.sin(a * 3 + turn) + 0.12 * math.random()
+		blaze(p + out * 0.45 * M, tall * M, 0.44 + 0.16 * math.random(), out * 0.62 * M)
 	end
-	for i = 1, 3 do task.delay(0.05 * i, blaze, p + v * i * 0.55 * M, (0.62 - 0.08 * i) * M, 0.5) end -- 走り抜けた筋
+	for i = 1, 3 do task.delay(0.05 * i, blaze, p + v * i * 0.42 * M, (0.50 - 0.07 * i) * M, 0.5, nil) end -- 走り抜けた筋
 	Fx.sparks(p + Vector3.new(0, 1.2, 0), 0.45)
 	Fx.sound("soul", Fx.spot(p, 2), 0.35, 0.72)
 end

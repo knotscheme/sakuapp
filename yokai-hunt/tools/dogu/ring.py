@@ -8,9 +8,14 @@ def one(clip,i,az,kind):
         z=int(z); t=cv2.resize(t,(z,z)); m=np.float32([[1,0,x-z/2],[0,1,y-z/2]]); t=cv2.warpAffine(t,m,(W2,H2)); al=t[...,3:]/255*.95; im[:]=im*(1-al*.75)+t[...,:3]*al*1.15
     c=P['Hips']*[1,1,0]; r=np.random.default_rng(3)
     if kind=='ring':
-        for rr,wd in((1.30,5),(.88,3)):
-            pts=np.array([pj(c+rr*MU*np.array([np.cos(t),np.sin(t),0])+[0,0,25]) for t in np.linspace(0,6.283,60)]); l=np.zeros((H2,W2),np.uint8); cv2.polylines(l,[pts.astype(np.int32)],True,255,wd,cv2.LINE_AA); l=cv2.GaussianBlur(l,(0,0),3)[...,None]/255; im[:]=im+l*np.array([48,132,255])
-        for k in range(9): t=k/9*6.283+r.random()*.4; q=(.75+.45*r.random())*MU; z=(.55+.35*r.random())*MU; x,y=pj(c+[np.cos(t)*q,np.sin(t)*q,z*.40]); n=r.integers(16); add(HO[n//4*256:n//4*256+256,n%4*256:n%4*256+256],x,y,z*sc)
+        l=np.zeros((H2,W2),np.uint8); pts=np.array([pj(c+1.2*MU*np.array([np.cos(t),np.sin(t),0])+[0,0,20]) for t in np.linspace(0,6.283,60)]); cv2.polylines(l,[pts.astype(np.int32)],True,255,16,cv2.LINE_AA); l=cv2.GaussianBlur(l,(0,0),9)[...,None]/255*.55; im[:]=im+l*np.array([14,34,196])
+        base=im.copy(); full=show(clip,i,az,None,sc,el,W2,H2).astype(np.float32); body=(np.abs(full-np.array([135,130,128])).max(2)>8)[...,None]; L=[]
+        for k in range(22): t=k/22*6.283+1; q=1.07*MU; z=(.5+.22*np.sin(t*3+1)+.12*r.random())*MU; L.append((np.array([np.cos(t)*q,np.sin(t)*q,z*.34]),z,r.integers(16)))
+        L.sort(key=lambda e_:-(e_[0]@[-np.sin(a),np.cos(a),0])); back=[e_ for e_ in L if e_[0]@[-np.sin(a),np.cos(a),0]>0]; fr_=[e_ for e_ in L if e_ not in back] if 0 else L[len(back):]
+        for g_,w_ in ((back,1),(fr_,0)):
+            for v_,z,n in g_:
+                x,y=pj(c+v_); t=cv2.resize(HO[n//4*256:n//4*256+256,n%4*256:n%4*256+256],None,fx=1.25,fy=1); z=int(z*sc); t=cv2.resize(t,(int(z*1.25),z)); m=np.float32([[1,0,x-z*.625],[0,1,y-z/2]]); t=cv2.warpAffine(t,m,(W2,H2)); al=t[...,3:]/255*.95; im[:]=im*(1-al*.75)+t[...,:3]*al*1.1
+            if w_: im[:]=np.where(body,base,im)
     else:
         for k in range(5):
             z=.27*MU; cc=c+[(-1)**k*.14*MU*.5,(.1+.52*k)*MU,2]; t=AT[:,(k%2)*512:(k%2)*512+512]; q=np.float32([pj(cc+np.array(v)*z/2) for v in((-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0))]); m=cv2.getPerspectiveTransform(np.float32([[0,0],[512,0],[512,512],[0,512]]),q); t=cv2.warpPerspective(t,m,(W2,H2)); al=t[...,3:]/255*(1-k*.17); im[:]=im*(1-al)+t[...,:3]*al*1.3
