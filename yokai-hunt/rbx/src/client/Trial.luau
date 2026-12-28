@@ -129,8 +129,8 @@ local function play(k: string) -- 一つの見せ場の手順
 		repeat c += 1; table.insert(L, { "slash", n }); n = S[n].next until n == C.first[id]
 		return c
 	end
-	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" or id == "hatsuhi" or BUD[id] or id == "pc" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
-	elseif k == "heavy" then if id == "hataori" or id == "hatsuhi" or BUD[id] or id == "pc" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
+	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or BUD[id] or id == "pc" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
+	elseif k == "heavy" then if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or BUD[id] or id == "pc" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
 		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
 	else L = { { "ougi" } }; caption(LABEL.ougi .. "　" .. C.ougi.of[id].name, HOW.ougi) end

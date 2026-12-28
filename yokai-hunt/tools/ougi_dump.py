@@ -1,7 +1,7 @@
 """奥義を、ゲームの本物の処理（Trial・Grand・Spirit…）で動かし、一コマずつの骨・光・部品を書き出す。S=作業の置き場 python tools/ougi_dump.py 刀 [はじめ 間隔 枚数]"""
 import sys, os, subprocess
 R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.0168', str(192 if b == 'hatsuhi' else int((FREE+.85)*30))][len(sys.argv)-2:])[:3]
-ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen yuibi kyubi guren hatsuhi'.split()
+ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen kaeribi yuibi kyubi guren hatsuhi'.split()
 SKIN = dict(kyubi='kyubi', guren='guren', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
 s = open(R+'../tools/dogu/gfs.sh').read(); s = s.split("s.replace(a,'''\n")[1].split("''' % (S,n)")[0]
 a = s.index('for p in pup do'); e = s.index('\n', a)
@@ -14,8 +14,9 @@ s = s.replace('k.FieldOfView = c.fov end end)', 'k.FieldOfView = c.fov end end)\
 u = 'im = im })'; assert s.count(u) == 1; s = s.replace(u, 'im = im, face = p.ClassName == "SurfaceGui" and p.Face and (tostring(p.Face.Name or p.Face)) or nil, s3 = v3(p.Parent.Size), cv = p.ClassName == "SurfaceGui" and p.CanvasSize and { p.CanvasSize.X, p.CanvasSize.Y } or nil })')
 u = 'gr = gr })'; assert s.count(u) == 1; s = s.replace(u, 'gr = gr, po = { ps and ps.X.Offset or 0, ps and ps.Y.Offset or 0 }, so = { sz and sz.X.Offset or 0, sz and sz.Y.Offset or 0 } })')
 s = s.replace('JSONEncode(all)', 'JSONEncode({ sw = SW[%r], f = all, name = env.require(shared.Config).ougi.of[%r].name })' % (b, b))
+s = s.replace('p.Attachment0 and p.Attachment0.Position and', 'p.Attachment0 and (rawget(p.Attachment0, "WorldPosition") or p.Attachment0.Position) and', 1).replace('local a, b = h * p.Attachment0.Position, p.Attachment1.Parent.CFrame * p.Attachment1.Position', 'local w0, w1 = rawget(p.Attachment0, "WorldPosition"), rawget(p.Attachment1, "WorldPosition"); local a, b = w0 or h * p.Attachment0.Position, w1 or p.Attachment1.Parent.CFrame * p.Attachment1.Position; local tk; if w0 and p.Transparency then tk = {}; for _, k in p.Transparency.Keypoints do table.insert(tk, { k.Time, k.Value }) end end', 1).replace('1, c and c.B or 1 }, t = tr })', '1, c and c.B or 1 }, t = tr, tk = tk })', 1) # 場所を世界で決めた光の帯（返り灯）
 m = open(R+'tests/sim.luau').read(); a = 'tick(tonumber(process.env.SEC) or 2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")'; assert m.count(a) == 1
 m = m.replace('G.pick(tonumber(process.env.BLADE) or 6); G.try();', 'G.pick(tonumber(process.env.BLADE) or 6); if process.env.SKIN ~= "" then player:SetAttribute("Skin", process.env.SKIN) end; G.try();'); f = R+f'tests/simo_{b}.luau'; open(f, 'w').write(m.replace(a, s))
-try: r = subprocess.run([S+'/lune/bin/lune', 'run', f'tests/simo_{b}.luau', '1', '30', '1', 'village', 'touch', 'new'], cwd=R, env={**os.environ, 'UI': 'trial', 'N': '4', 'BLADE': str(ORDER.index(b)+1), 'SKIN': SKIN, 'F0': F0, 'FD': FD, 'FC': FC, 'STUB': '1'}, capture_output=True, text=True, timeout=110)
+try: r = subprocess.run([S+'/lune/bin/lune', 'run', f'tests/simo_{b}.luau', '1', '30', '1', 'village', 'touch', 'new'], cwd=R, env={**os.environ, 'UI': 'trial', 'N': os.environ.get('N', '4'), **({'TRY': '1'} if b == 'kaeribi' else {}), 'BLADE': str(([x for x in ORDER if x != 'kaeribi'] if b != 'kaeribi' else ORDER).index(b)+1), 'SKIN': SKIN, 'F0': F0, 'FD': FD, 'FC': FC, 'STUB': '1'}, capture_output=True, text=True, timeout=110)
 finally: os.remove(f)
 print(b, (r.stdout+r.stderr).strip().split('\n')[-1][:300])

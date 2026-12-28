@@ -101,7 +101,9 @@ def frame(o):
     L = []; rot = lambda r: np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
     for q in o['bb']:
         if 'a' in q:
-            P, z = pj(np.array([q['a'], q['b']], float))
+            E_ = np.array([q['a'], q['b']], float); zz = -((E_-cp)@cR)[:, 2]
+            if q.get('tk') and zz.min() < .6 < zz.max(): j = int(zz.argmin()); E_[j] = E_[1-j]+(E_[j]-E_[1-j])*(zz[1-j]-.6)/(zz[1-j]-zz[j]) # 手前へ抜ける光は、目の前で切る
+            P, z = pj(E_)
             if (z > .5).all(): L.append((z.mean(), 'b', P, z, q))
         else:
             t, m = CF(q['cf'])
@@ -130,7 +132,8 @@ def frame(o):
         if k == 'b':
             d = P[1]-P[0]; l = np.linalg.norm(d)
             if l < 1e-3 or q['t'] >= .99: continue
-            s = np.array([-d[1], d[0]])/l; wd = [min(200, (q['w'][j] or .05)*f/z[j]/2) for j in (0, 1)]; G = np.ones((8, 64, 4), np.float32); G[..., :3] = np.clip(np.array(q['c'])[::-1], 0, 1); G[..., 3] = (1-q['t'])*np.array([.15, .5, .9, 1, 1, .9, .5, .15])[:, None]
+            s = np.array([-d[1], d[0]])/l; wd = [min(200 if not q.get('tk') else 900, (q['w'][j] or .05)*f/z[j]/2) for j in (0, 1)]; G = np.ones((8, 64, 4), np.float32); G[..., :3] = np.clip(np.array(q['c'])[::-1], 0, 1); G[..., 3] = (1-q['t'])*np.array([.15, .5, .9, 1, 1, .9, .5, .15])[:, None]
+            if q.get('tk'): K = np.array(q['tk']); G[..., 3] = np.array([.05, .3, .7, 1, 1, .7, .3, .05])[:, None]*(1-np.interp(np.linspace(0, 1, 64), K[:, 0], K[:, 1]))[None]
             put(G, np.array([P[0]+s*wd[0], P[1]+s*wd[1], P[1]-s*wd[1], P[0]-s*wd[0]]), z0)
         elif k == 'g':
             s = f/z[0]; bw, bh = q['size'][0]*s, q['size'][1]*s

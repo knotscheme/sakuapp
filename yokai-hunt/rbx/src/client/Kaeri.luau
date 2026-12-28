@@ -21,7 +21,7 @@ local function ray(host: Part): any
 end
 local function aim(q: any, from: Vector3, dir: Vector3, len: number, wide: number, see: number)
 	q.a.WorldPosition, q.b.WorldPosition = from + dir * 0.5, from + dir * len
-	q.r.Width0, q.r.Width1 = wide * 0.10, wide
+	q.r.Width0, q.r.Width1 = wide * 0.06, wide
 	q.r.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1 - see), NumberSequenceKeypoint.new(0.6, 1 - see * 0.45), NumberSequenceKeypoint.new(1, 1) })
 end
 -- 毎コマ。n: こもった灯り（八で満ちる）, chest: 胸の位置
@@ -45,16 +45,16 @@ function Kaeri.follow(key: any, n: number, chest: Vector3, dt: number)
 	if n <= 0 and a.k < 0.03 then a.host:Destroy(); live[key] = nil return end
 	a.host.Position = chest
 	a.lamp.Brightness, a.lamp.Range = 0.4 + 1.5 * a.k, 9 + 17 * a.k
-	for i, q in a.list do aim(q, chest, out(a.t * (1.1 + 0.9 * a.k) + i * math.pi), (1.3 + 2.5 * a.k) * M, (0.35 + 1.0 * a.k) * M, 0.16 + 0.46 * a.k) end
+	for i, q in a.list do aim(q, chest, out(a.t * (1.1 + 0.9 * a.k) + i * math.pi), (1.3 + 2.5 * a.k) * M, (0.35 + 0.65 * a.k) * M, 0.24 + 0.46 * a.k) end
 end
 function Kaeri.drop(key: any) local a = live[key]; if a then a.host:Destroy(); live[key] = nil end end
 -- 溜め斬り：灯台の光が、一周する。f: はじめに向く方, sec: 一周の秒
 function Kaeri.meguri(p: Vector3, f: Vector3, n: number, mine: boolean)
-	local k, far, sec = 0.5 + 0.5 * n / TOP, C.arts.meguri[3] * M, 0.46
+	local k, far, sec = 0.6 + 0.4 * n / TOP, C.arts.meguri[3] * M, 0.56
 	local h, l = Fx.spot(p, 1.6), Instance.new("PointLight")
 	l.Color, l.Shadows, l.Brightness, l.Range, l.Parent = CORE, false, 3 * k, 46 * k, h
 	local fan = {}
-	for i = 1, 9 do fan[i] = ray(h) end -- 一筋の光と、後を引く残り
+	for i = 1, 13 do fan[i] = ray(h) end -- 一筋の光と、後を引く残り
 	local at, low = math.atan2(-f.X, -f.Z), p - Vector3.new(0, 2.6, 0)
 	Fx.sound("swing_kaeribi", p, 1, 0.7); Fx.sound("hi_tobu", p, 0.8, 0.6); Fx.sound("bell", p, 0.5 * k, 0.8)
 	Fx.card(p, "burst", 9 * k, math.random(0, 360), CORE, 0.26, 1.7, 3, true)
@@ -66,9 +66,9 @@ function Kaeri.meguri(p: Vector3, f: Vector3, n: number, mine: boolean)
 			local turn = TAU * (1 - (1 - u) ^ 1.6)
 			local fade = 1 - math.clamp((t - sec) / 0.24, 0, 1)
 			for i, q in fan do
-				local lag = (i - 1) * 0.115
-				local see = (i == 1 and 0.95 or 0.60 * (1 - i / 11)) * k * fade * (turn > lag and 1 or 0)
-				aim(q, p, out(at + math.max(0, turn - lag)), far * (0.55 + 0.45 * math.min(1, t / 0.1)) * (i == 1 and 1 or 0.96), (i == 1 and 2.0 or 2.5) * M * k, see)
+				local lag = (i - 1) * 0.13
+				local see = (i == 1 and 1 or 0.80 * (1 - i / 15)) * k * fade * (turn > lag and 1 or 0)
+				aim(q, p, out(at + math.max(0, turn - lag)), far * (0.55 + 0.45 * math.min(1, t / 0.1)) * (i == 1 and 1 or 0.96), (i == 1 and 2.6 or 3.0) * M * k, see)
 			end
 			l.Brightness = 3 * k * fade
 			while next_ < 10 and turn >= next_ / 10 * TAU do -- 光の通った所から、波しぶきと灯が立つ
