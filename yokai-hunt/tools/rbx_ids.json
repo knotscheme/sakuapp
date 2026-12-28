@@ -3335,6 +3335,10 @@
 "h": "323287ba50d46fef",
 "id": 109187566161708
 },
+"ui/fx_hibi.png": {
+"h": "0e6d5264e98bf11d",
+"id": 73151171777803
+},
 "ui/fx_hinode.png": {
 "h": "319d6bcd0962ff56",
 "id": 94473553388882
@@ -3346,6 +3350,10 @@
 "ui/fx_hit.png": {
 "h": "e57c436312e7bfd2",
 "id": 88673782127753
+},
+"ui/fx_honoo.png": {
+"h": "8cc2d1b5b6ad4e9c",
+"id": 107256831550379
 },
 "ui/fx_kami.png": {
 "h": "d719b02d3981f043",
@@ -3371,6 +3379,14 @@
 "h": "671f8c6a4f1145f2",
 "id": 128215084246222
 },
+"ui/fx_shoji.png": {
+"h": "b91bb7fd7a2f8ada",
+"id": 88431588898936
+},
+"ui/fx_sl_guren.png": {
+"h": "4e4406420b4401b9",
+"id": 123742404496733
+},
 "ui/fx_sl_hataori.png": {
 "h": "d0297c4df8005494",
 "id": 130915424385457
@@ -3391,9 +3407,17 @@
 "h": "fa510493cf9de669",
 "id": 116081007487430
 },
+"ui/fx_sl_muen.png": {
+"h": "9ebdb21b3583d04e",
+"id": 111733238941872
+},
 "ui/fx_sl_nureba.png": {
 "h": "34ca39d0c3561353",
 "id": 130706865180035
+},
+"ui/fx_sl_shirasawari.png": {
+"h": "cdc3ddcd2d5bc438",
+"id": 128586458951104
 },
 "ui/fx_sl_wadachi.png": {
 "h": "2ef5e28ea988826e",
@@ -3438,6 +3462,10 @@
 "ui/fx_tsuki.png": {
 "h": "de7b2e1103cbe3e8",
 "id": 103266565533129
+},
+"ui/fx_tsume.png": {
+"h": "617e85c00565af7c",
+"id": 77127365993754
 },
 "ui/fx_wa.png": {
 "h": "fe92944efe132063",
@@ -3659,6 +3687,30 @@
 "h": "3853f9b27c6fadfe",
 "id": 129258164369288
 },
+"ui/irai_in.png": {
+"h": "0363123e25eb9c8c",
+"id": 85688677906372
+},
+"ui/irai_kami1.png": {
+"h": "badb9d714413d583",
+"id": 133765546557465
+},
+"ui/irai_kami2.png": {
+"h": "f08118960ed8f26f",
+"id": 124867906594722
+},
+"ui/irai_kami3.png": {
+"h": "27f8251edcbf72d0",
+"id": 107659309260685
+},
+"ui/irai_sumi1.png": {
+"h": "f7bf71cdf9894c60",
+"id": 140711528847953
+},
+"ui/irai_sumi3.png": {
+"h": "60b67969eeb46cf7",
+"id": 84439262379673
+},
 "ui/irai_sumi5.png": {
 "h": "5d6084e6f4c6ecb9",
 "id": 135425692472923
@@ -3690,6 +3742,10 @@
 "ui/items7.png": {
 "h": "feb44edc2b222b69",
 "id": 119621693669140
+},
+"ui/items8.png": {
+"h": "c41202305a2620c8",
+"id": 99699912336638
 },
 "ui/load_fog.png": {
 "h": "2d25948833d00a4c",
@@ -3791,6 +3847,14 @@
 "h": "8911c80e858c4737",
 "id": 138434412344675
 },
+"ui/mem_tsuzuri.png": {
+"h": "56524c287476a92b",
+"id": 94014359557634
+},
+"ui/otomo.png": {
+"h": "1a89467834036a2c",
+"id": 89840907410043
+},
 "ui/p_feather.png": {
 "h": "4fb28cf19f22aaad",
 "id": 140178079633554
@@ -3835,6 +3899,10 @@
 "h": "d07334af237afc35",
 "id": 140606356830285
 },
+"ui/sword_guren.png": {
+"h": "4fe86b2a2fc1941b",
+"id": 133188593740405
+},
 "ui/sword_hataori.png": {
 "h": "0830fff34f8dcf35",
 "id": 76157903508672
@@ -3859,6 +3927,10 @@
 "h": "7857e7176c11e77d",
 "id": 97995049167041
 },
+"ui/sword_muen.png": {
+"h": "9d3657a2595cf5a0",
+"id": 136487949508926
+},
 "ui/sword_mumei.png": {
 "h": "0a25c80e96a351a7",
 "id": 133846442026585
@@ -3874,6 +3946,10 @@
 "ui/sword_shiranagashi.png": {
 "h": "d1c48a11de9bba0e",
 "id": 120661612245837
+},
+"ui/sword_shirasawari.png": {
+"h": "011b6952818899f9",
+"id": 121238712758966
 },
 "ui/sword_tsujikaze.png": {
 "h": "4eb28abc3a1d8dc7",
@@ -3986,6 +4062,10 @@
 "ui/tale_e4.png": {
 "h": "106aaff95054b7ad",
 "id": 114805483703146
+},
+"ui/tale_f4.png": {
+"h": "c2593b357a83f3f6",
+"id": 111019564781220
 },
 "ui/tale_op1.png": {
 "h": "87eba760f867dd69",
@@ -4158,6 +4238,18 @@
 "uragoromo_extra_color.jpg": {
 "h": "d0185534ed5d0959",
 "id": 118073356300343
+},
+"uragoromo_extra_normal.png": {
+"h": "f424dc80a514a6e6",
+"id": 88586140976168
+},
+"uragoromo_extra_rough.png": {
+"h": "121caed4d1dd08e9",
+"id": 82781019904435
+},
+"uragoromo_normal.png": {
+"h": "1927e37436ef9a56",
+"id": 73966873186708
 },
 "ushioni.glb": {
 "h": "eff334a8cfffa84b",
