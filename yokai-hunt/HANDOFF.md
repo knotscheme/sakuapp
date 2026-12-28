@@ -3,6 +3,14 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと `GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
+## はじめに読む：引き継いだら、この順で（12/28 に更新）
+1. 環境：許可する接続先は apis.roblox.com、wikiwiki.jp、api.wikiwiki.jp、www.virvoxproject.com、zunko.jp。apis.roblox.com の鍵（x-api-key）と、環境変数 WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET は、利用者が環境の設定に入れ直す（チャットに書かせない）。
+2. 道具は、下の「5. 道具のそろえ方」。
+3. **公開は 12/29 04:30（日本時間）より後。** その前に `curl -s -H 'x-api-key: x' https://apis.roblox.com/assets/v1/assets/113194937046298` が普通に返る事を一度だけ見る。返らなければ何も送らず、利用者に https://www.roblox.com/ を開いて「続ける」を押したかを聞く。別の Roblox アカウントで代わりに上げない。公開中の番号が v91 より進んでいたら、前のアカウントが公開まで済ませている。
+4. 公開する物（全部できていて、模擬戦は誤り 0）：六章、刀 無縁・白障、回避とダッシュ、自動撮影、章の終わりの映像のつなぎ、ゲーム内の地図。`look` で全部の絵を目で見る → 一つずつ送る → `up.sh` → 審査 → 公開 → 実機 `ch=6` → 保存 → 報告。
+5. 公開したら、六章の wiki の頁（`tests/wiki.luau` の LAST を 6 に、絵図は map_ch6.jpg）。
+6. **次に作る物は 裏衣（六章クリアの着せ替え）。モデルはまだ手を付けていない。** 作り方は一番下。
+
 ## 0. 決まりごと（ユーザーが決めた。必ず守る）
 - **返事はいつも日本語。** 設定の操作を頼む時は、必ず直接の URL も付ける。
 - モデリングは全部 Claude。画像はユーザーが Gemini で作る。**人物・生き物を Claude が勝手に作らない。** まずプロンプトを渡し、画像を待つ。
@@ -32,7 +40,7 @@
 - [x] 無縁の Blade を 19600 面に減らした
 - [x] 技の絵 `tools/shiro_fx.py`（fx_sl_muen / fx_sl_shirasawari / fx_shoji / fx_te）と、地から生える肋骨 `tools/abara.py`（art/rbx/abara.glb）
 - [x] 動き・技・奥義・無双・音・検査への組み込み（client/Abara.luau、client/Shoji.luau。技の絵の確認は `bash tools/dogu/fxs.sh 名=N:刀番号:はじめ:間隔:枚数`）
-- [ ] 装備画面用の絵（kit_shot ×3 衣装）、送信、公開
+- [ ] 送信、公開（装備画面用の絵は作った）
 - 回避（六章と一緒に公開）：短押し＝避ける（息を 2 割使う。息切れ中は避けられない）、長押し＝避けずに駆ける。立ち止まっている時と斬っている途中は、押した瞬間に避ける
 - 六章クリアの着せ替えセット（ユーザーの希望）：案「裏衣（うらごろも・仮）」＋刀 白障。完成画は art/raw/look_uragoromo.jpg（ユーザー作の二枚目。一枚目 _v1 は「地味」で不採用）。背後に障子 6 枚が浮かび影の腕が伸びる。三面図 uragoromo_sheet・上半身 uragoromo_upper・部品 uragoromo_parts も揃った。いま製作中（右腕は全部の図で黒。上半身図の三体目の肌色は描き間違い）。鞘は刀の設計図のほうに合わせる
 
@@ -66,7 +74,7 @@
 ## 4. 新しい刀を足す時に直す所
 見本は `tools/dogu/e_wy.py`（轍・八握を足した時の全部の差分）。
 `shared/Config`（ougi.of / arts / musou.of / 太刀の表）・`shared/Buff`・`shared/Forge`（swords と swordOrder）・`client/Sounds`・`client/Styles`（St.<id> と筆の角の表）・`client/Spirit`（KIND / GIANT）・`client/Grand`（BOOM / start）・`client/Swing`（plant / scatter / VOICE）・`client/Trial`（WITH / BUD / COUNT）・`server/Main.server` の BUD・`server/World`（岩の爪のような部品）・`tools/styles.py`（CUT / guard / chain / SEAT。そのあと動きを書き出す）・`shared/Ruby` の読み・`tests/sim.luau` の刀の並び 2 か所・`tests/run.luau` のバフ 3 つの許し・装備の絵。
-刀の番号：1 mumei 2 shiranagashi 3 uemura 4 honeshigure 5 tsujikaze 6 yakusoku 7 nureba 8 yamaoroshi 9 mizukagami 10 yonaki 11 hataori 12 yatsuka 13 hyoka 14 wadachi 15 yuibi 16 kyubi 17 hatsuhi 18 pc。
+刀の番号：1 mumei 2 shiranagashi 3 uemura 4 honeshigure 5 tsujikaze 6 yakusoku 7 nureba 8 yamaoroshi 9 mizukagami 10 yonaki 11 hataori 12 yatsuka 13 hyoka 14 wadachi 15 shirasawari 16 muen 17 yuibi 18 kyubi 19 hatsuhi 20 pc。
 
 ## 5. 道具のそろえ方
 `tools/dogu/` に、作業場所（スクラッチ、以下 `$S`）の道具と動きの元データを入れてある。
@@ -109,13 +117,6 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 正月の討伐の服と刀「初日」：金歯 40・唐草 60・初日の欠片 20 ＋ 刀「約束」と「氷華」を +5。
 - 難しさの名は 並／鬼／地獄。世界中で遊べるようにするのが最後の目標。
 
-## ゲーム内の地図（見本まで。ゲームにはまだ入れていない）
-- 頼まれた仕様：通っていない所は黒いモヤ、自分の位置、仲間の位置。仲間が通っても、自分が通っていない所はモヤのまま。
-- 案：右上の「里へ帰る」の札を「地図」の札に替え、「里へ帰る」は地図の画面の右下へ移す（戦いの間は隠す）。モヤは紙の上に流れる墨の煙で、先の道は透けさせない。開くと全画面、自分を真ん中に、指で上下に動かす。見本は tools/map_mock.py。
-- 座標：rbx/tests/maps.luau → json → tools/wiki_map.py（make(n, game=True) で題と凡例の無い絵）。いま第一章だけ。二〜五章と里が残り。
-- 作り方の案：通った升はサーバーが足元から記録し、章ごとに保存（Save.luau）。場所の名は絵に焼かず、着いたら出す（モヤで字が切れるため）。
-- 初めの案（札の左の丸ボタン）は、連の数字と、長い目当ての帯に重なるのでやめた。
-
 ## 章の終わりの映像（After.luau）に足した「つなぎ」：未公開
 - 1・3・4・5章の最後に、次の舞台への一言と物を足した（中身は STAGES.md「次の舞台へ引っ張る物」）。新しい絵は ui/bg_sato.jpg（tools/rbx_sato_bg.py）で、まだ上げていない。
 - 模擬の通し再生は誤り 0。三章の鈴と絹糸（立体）の見た目は、実機でまだ見ていない。
@@ -128,3 +129,12 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 見る：STUB=1 shots.sh 名=chart:章:進み具合(0〜9、x は終えた後)。STUB=1 は、まだ上げていない ui の絵も手元の絵で写す。
 - まだ：実機の重さ（モヤの絵は一章ぶんで 300〜500 枚、動かすのは二つの枠だけ）。
 - 攻略wiki用の絵図は wiki/img/map_ch1〜6.jpg（6 は六章の公開後）。頁の「進み方」の上に置く。灯ノ里の絵図はまだ。
+- 地形を変えた時：`cd rbx && lune run tests/maps.luau <maps.json>` → `python3 tools/wiki_map.py <maps.json> <shippori-mincho 700 の font> game`（wiki 用は game の代わりに章の番号）。
+- wiki への絵図とプレイ画像の添付は、利用者に貼り付け文を渡した所。結果はまだ聞いていない。
+
+## 裏衣（うらごろも・仮）の作り方
+- 見本：art/raw/look_uragoromo.jpg（完成画）、uragoromo_sheet（正面・左斜め・背）、uragoromo_upper（正面・右斜め・左斜め・背）、uragoromo_parts。三面図の真ん中は横ではなく斜め。右腕は全部の図で、琥珀のひびが入った黒。
+- 形：裂けた袖の黒い羽織（右の二の腕に生成りの裏地）、腰から下は 8 枚ほどの長い裂け布で裏が灯る障子、墨の飛んだ生成りの着物と長い前垂れ、濃い灰の半襟、黒い帯と臙脂の組紐（輪・房・真鍮の鈴は左腰）、背で交わり左肩で結ぶ臙脂のたすき、左肩に壊れた障子の五枚重ね、右の前腕と手は黒、左の前腕は黒い巻き布、膝で絞る炭色の袴、黒い脛巻きと足袋、草履、裾の裂けた白い面布と白い紐。
+- 手順：nanashi_shape の着物を元に `uragoromo_shape.py` → `_make.py` → `_rig.py`（空 0）→ `hero_export.py` → `rbx_bones.py` → `kit_shot.py`。shogatsu_* の六本が見本。shogatsu の名が出る所（shared の Raid・Dangles・Assets・Forge・Outfit、server/World、client/Aura、tools の dangle・hero_export・kit_shot・rbx_bones）に足す。
+- 背の障子 6 枚と影の腕は client/Shoji.luau を使い回す。普段は半透明、斬撃と奥義で強く光り、カメラと主人公の間に来たら消える。影の腕は必ず障子から出す。
+- 六章を終えた人に無料（すでに終えた人にも）。見た目だけ。刀 白障も渡す。art/base/skin.png（肌だけの絵）は絶対に上げない。
