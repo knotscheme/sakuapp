@@ -36,6 +36,7 @@ T_z = lambda n, c, i: load(n)[7][c+'_T'][i][1, 2]
 
 def draw(a):
     n, c, i, az, W, H, go, at = a; P, N, F, U, Wt, tex, nm, an, J = load(n); TS = tex.shape[0]; V, M = posed(n, c, i); t = np.radians(az); el = np.radians(8); C = A([[1, 0, 0], [0, np.cos(el), -np.sin(el)], [0, np.sin(el), np.cos(el)]]) @ A([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]]); s = H/JA[n]; cz = JA[n]*.40+max(0, float(T_z(n, c, i))-JA[n]*.45)*(os.environ.get('FOLLOW') is not None); dist = 3600.
+    if len(at) == 4: cz, s = at[2], H/at[3]      # 寄り：(x, y, 高さ, 写る幅)
     def cam(X): q = (X-[at[0], at[1], cz]) @ C.T; f = dist/(dist+q[:, 1]); return np.stack([W/2+q[:, 0]*s*f, H*.52-q[:, 2]*s*f], 1), q[:, 1]
     L = nz(A([-.45, -.65, .75])); y = np.mgrid[0:H, 0:W][0]; im = np.full((H, W, 3), (62, 60, 54), np.float32)*(1.15-.5*np.abs(y/H-.45))[..., None]; g = JA[n]*.28; x0 = round(at[0]/g)*g
     for k in range(-6, 7):

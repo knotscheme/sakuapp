@@ -16,14 +16,14 @@ def skel(n, B, LIMB, SOFT):
         for k, p, q in (('Hips', 'Root', (0, 215, 430)), ('Spine', 'Hips', (0, 60, 440)), ('Chest', 'Spine', (0, -85, 440)), ('Neck', 'Chest', (0, -160, 490)), ('Head', 'Neck', (0, -200, 545))): B[k] = (p, q)
         for k in 'AB':
             for i, t in enumerate(TJ[k]): B[f'Tail{k}{i+1}'] = (f'Tail{k}{i}' if i else 'Hips', at(TAIL[k], t))
-            for i in (2, 3): SOFT[f'Tail{k}{i+1}'] = (at(TAIL[k], TJ[k][i+1] if i < 3 else .99), 120, 13, .0, 34)
+            for i in (1, 2, 3): SOFT[f'Tail{k}{i+1}'] = (at(TAIL[k], TJ[k][i+1] if i < 3 else .99), 110, 10, .0, (0, 20, 26, 32)[i])
         for s, g in LR:
             for k, p, q in (('FUpper', 'Chest', (66, -96, 345)), ('FLower', 'FUpper'+s, (64, -78, 215)), ('FPaw', 'FLower'+s, (57, -112, 54)), ('HUpper', 'Hips', (76, 215, 350)), ('HLower', 'HUpper'+s, (86, 200, 236)), ('HMeta', 'HLower'+s, (90, 288, 142)), ('HPaw', 'HMeta'+s, (89, 270, 44))): B[k+s] = (p, (g*q[0], q[1], q[2]))
             LIMB['f'+s] = ('FUpper'+s, 'FLower'+s, 'FPaw'+s, 'FElbow'+s, (0, 1, 0), [(0, -58, -54), (0, 20, -54)]); LIMB['b'+s] = ('HUpper'+s, 'HLower'+s, 'HMeta'+s, 'HKnee'+s, (0, -1, 0), [(0, -78, -142), (0, 10, -142)])
         return
     for k, p, q in (('Hips', 'Root', (0, 30, 330)), ('Spine', 'Hips', (0, 26, 450)), ('Chest', 'Spine', (0, 30, 590)), ('Neck', 'Chest', (0, 26, 745)), ('Head', 'Neck', (0, 14, 806)), ('Box', 'Hips', (190, 66, 432)), ('EndL', 'Chest', (12, -130, 688)), ('EndR', 'Chest', (-12, -130, 688))): B[k] = (p, q)
     for i, t in enumerate(TT): B[f'Tail{i+1}'] = (f'Tail{i}' if i else 'Hips', at(TANU, t))
-    SOFT['Tail3'] = (at(TANU, .98), 110, 12, .10, 30); SOFT['Box'] = ((190, 66, 360), 170, 9, .8, 14); SOFT['EndL'] = ((56, -128, 560), 140, 9, .5, 24); SOFT['EndR'] = ((-48, -128, 560), 140, 9, .5, 24)
+    B['Cape'] = ('Chest', (0, 130, 775)); SOFT['Cape'] = ((0, 178, 600), 120, 9, .35, 26); SOFT['Tail2'] = (at(TANU, TT[2]), 120, 10, .06, 24); SOFT['Tail3'] = (at(TANU, .98), 90, 8, .10, 32); SOFT['Box'] = ((190, 66, 360), 170, 9, .8, 14); SOFT['EndL'] = ((56, -128, 560), 140, 9, .5, 24); SOFT['EndR'] = ((-48, -128, 560), 140, 9, .5, 24)
     for s, g in LR:
         for k, p, q in (('Thigh', 'Hips', (96, 34, 290)), ('Shin', 'Thigh'+s, (105, 20, 180)), ('Foot', 'Shin'+s, (92, 58, 64)), ('UpperArm', 'Chest', (128, 30, 655)), ('Forearm', 'UpperArm'+s, (208, 22, 525)), ('Hand', 'Forearm'+s, (242, -24, 448))): B[k+s] = (p, (g*q[0], q[1], q[2]))
         LIMB['f'+s] = ('Thigh'+s, 'Shin'+s, 'Foot'+s, 'Knee'+s, (0, -1, 0), [(g*18, -112, -64), (g*4, 34, -64)]); LIMB['h'+s] = ('UpperArm'+s, 'Forearm'+s, 'Hand'+s, 'Elbow'+s, (g*.75, .5, -.45), None)
@@ -47,7 +47,7 @@ def weights(n, part, V, B, chain):
     x, y, z = V.T; W = {}; one = np.ones(len(V))
     def add(D, m):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
-    if part == 'Eyes': W['Head'] = one; return W
+    if part in ('Eyes', 'Whisk'): W['Head'] = one; return W
     if n == 'nekomata':
         if part in ('Collar', 'Shard'): W['Neck'] = one; return W
         lf = one.copy()
@@ -78,7 +78,9 @@ def weights(n, part, V, B, chain):
         th = st((330-z)/130); rs = st((x+26)/52)
         for s, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+s, 'Knee'+s), ('Shin'+s, None), ('Foot'+s, None)], B, (44, 16)), lf*th*m)
         lf = lf*(1-th)
-    trunk(lf); return W
+    trunk(lf)
+    if part == 'Scarf': k = st((772-z)/130)*st((y-24)/80); W = {q: v*(1-k) for q, v in W.items()}; W['Cape'] = k      # 背の布は、動くと遅れて揺れる
+    return W
 
 
 # ---------- 動き ----------

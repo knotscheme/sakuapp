@@ -24,6 +24,14 @@ def eyes(s, E, T, at, rad, dep, sq=(1.15, .85)):
     return ey
 
 
+def lids(s, ey, rad, dep, a, b, tilt, up=0., th=2.6):
+    """まぶた：眼球を覆う皮を盛り、目の形（横長の杏仁形）にだけ開ける"""
+    X, Y, Z = np.meshgrid(*[s.lo[i]+s.h*np.arange(s.n[i]) for i in range(3)], indexing='ij', sparse=True)
+    for p, g in ey:
+        q = np.sign(p[0]); c = p-g*dep; sd = np.cross(g, [0, 0, 1.])*-q; x, y, z = X-c[0], Y-c[1], Z-c[2]; r = np.sqrt(x*x+y*y+z*z); w = x*g[0]+y*g[1]+z*g[2]; u = x*sd[0]+y*sd[1]+z*sd[2]; v = z-up-tilt*u
+        k = np.maximum(3.5-np.abs(s.f-(r-rad-th)), 0)/3.5; f = np.minimum(s.f, r-rad-th)-k*k*3.5/4; e = (np.sqrt((u/a)**2+(np.abs(v)/b)**1.7)-1)*b; s.f = np.maximum(f, -np.maximum(np.maximum(e, rad-3.5-r), 4-w)).astype(np.float32)
+
+
 def eyeball(ey, rad, dep):
     F_ = field(); p = A([q[0] for q in ey]); e = F_(p.min(0)-rad*2, p.max(0)+rad*2, 1.4)
     for a, g in ey: e.ell(a-g*dep, (rad, rad, rad), 1, mir=False)
@@ -74,9 +82,9 @@ def neko():
         for i in range(6): y = -60+i*34; p = s.shoot((q*30, y, 330), (q*.2, 0, -1)); tuft(p, (0, .9, -.3), r.uniform(24, 34), 8, 13, .09)
     for i in range(16): p = s.shoot((0, -150, 420-i*9), ((-.6, 0, .6, -.3, .3)[i % 5], -1, -.05)); tuft(p, (0, .2, -1), r.uniform(30, 44), 6, 11, .05)
     # 顔の細かい所
-    T([(8, -351, 503, 5), (0, -353, 501, 7.5)], 4); ey = eyes(s, E, T, (42, -250, 548, .42), 17, 0)
+    T([(8, -351, 503, 5), (0, -353, 501, 7.5)], 4); ey = eyes(s, E, T, (42, -250, 548, .42), 17, 0); lids(s, ey, 19.5, 11.5, 17.5, 12., .20, .5)
     mo = [(0, -352, 494), (0, -350, 480), (12, -350, 473), (26, -338, 474), (38, -318, 480)]; mo = [A([p[0], s.shoot((p[0], -290, p[2]), (0, -1, 0))[1], p[2]]) for p in mo]; T([(*q, 2.4) for q in mo], 2.5, 4, sub=True)
-    ground(s); o.append(('Body', s, .90)); e = eyeball(ey, 19.5, 12.8); o.append(('Eyes', e, .03))
+    ground(s); o.append(('Body', s, .90)); e = eyeball(ey, 19.5, 11.5); o.append(('Eyes', e, .03)); o.append(('Whisk', whisk(s, True), None))
     c, P = cord(s, A([0, -178, 472.]), (0, -.76, -.65), 3., 4.5, 30, ((-150, -380, 340), (150, -20, 580)), 1.7, 2.8); k = P[np.argmin(P[:, 1]+P[:, 2])]; k = A([0, k[1], k[2]]); c.ell(k+[0, -4, -4], (10, 9, 11), 3, mir=False); c.tube([(*(k+[4, -4, -4]), 4), (*(k+[7, -6, -24]), 3.4)], 2, 3, mir=False); c.tube([(*(k+[-5, -4, -4]), 4), (*(k+[-9, -4, -17]), 3)], 2, 3, mir=False)
     o.append(('Collar', c, .05))
     # 欠けた染付の皿のかけら：平たい多角形
@@ -88,6 +96,16 @@ def neko():
 def outface(V, F):
     """閉じた小さな形の、面の向きを外へそろえる"""
     c = V.mean(0); N = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); return V, F[:, ::-1] if ((V[F].mean(1)-c)*N).sum() < 0 else F
+
+
+def whisk(s, cat):
+    """ひげ：細い毛を、頬から外へ"""
+    from fox import sweep, join
+    L = []
+    for q in (1, -1):
+        for i, (x, y, z, vx, vy, vz, l) in enumerate(((21, -330, 493, 1, .10, .26, 92), (26, -326, 488, 1, .16, .10, 104), (30, -320, 483, 1, .26, -.06, 100), (27, -318, 478, 1, .30, -.24, 82), (44, -286, 578, .55, .1, 1, 52)) if cat else ((22, -140, 828, 1, .28, .16, 62), (26, -134, 822, 1, .34, -.02, 74), (28, -126, 816, 1, .42, -.20, 66), (22, -130, 812, .9, .4, -.42, 50))):
+            p = s.shoot((0, y, z), (q, 0, 0)) if i < 4 else s.shoot((q*x, y, z), (0, -.4, 1)); v = A([q*vx, vy, vz]); v = v/np.linalg.norm(v); t = np.linspace(0, 1, 6)[:, None]; P = p-v*3+v*l*t+A([0, .16, -.26 if i < 4 else .1])*l*t*t; L.append(sweep(P, A([1.25, 1.2, 1.05, .85, .6, .25])*(1 if i < 4 else .6), 4))
+    return join(L)
 
 
 def save(n, s, ey, mo, **k): np.savez(f'{WK()}/{n}_pts.npz', eye=A([p for p, _ in ey]), gaze=A([g for _, g in ey]), mouth=A(mo), f=s.f.astype(np.float16), lo=s.lo, h=s.h, **k)
@@ -121,23 +139,23 @@ def tanuki():
     E((0, 8, 880), (126, 116, 106), 26, mir=False); E((68, -6, 838), (72, 78, 58), 30); T([(0, -72, 862, 66), (0, -122, 838, 46), (0, -161, 830, 27)], 26, mir=False); T([(17, -128, 824, 25), (13, -153, 822, 20)], 10); E((0, -118, 810), (32, 44, 17), 10, mir=False)
     T([(26, -86, 916, 16), (62, -72, 908, 15)], 24)
     for q in (1, -1):
-        s.tube([(q*72, 16, 920, 42), (q*88, 12, 948, 37), (q*97, 8, 970, 28), (q*101, 6, 986, 14)], 14, mir=False); s.tube([(q*85, -30, 940, 15), (q*93, -29, 954, 21), (q*99, -23, 973, 13)], 10, mir=False, sub=True)
+        s.tube([(q*72, 16, 920, 42), (q*88, 12, 948, 37), (q*97, 8, 970, 28), (q*101, 6, 986, 14)], 14, mir=False); s.tube([(q*90, -36, 956, 12), (q*95, -36, 963, 17), (q*99, -30, 975, 10)], 14, mir=False, sub=True)
     T(TANU, 26, mir=False)
     tuft = tufts(s); C = curve(TANU, 12); jobs = []
     for i in range(16, len(C)-6, 3):
         t = C[min(i+1, len(C)-1), :3]-C[i-1, :3]; t /= np.linalg.norm(t); a1 = np.cross(t, (1, 0, 0)); a1 /= np.linalg.norm(a1); a2 = np.cross(t, a1)
         for j in range(8): a = j*.785+i*.41; dr = a1*np.cos(a)+a2*np.sin(a); jobs.append((C[i, :3]+dr*C[i, 3]*.97, t, r.uniform(34, 48), r.uniform(9, 13), .10))
     for q in (1, -1):
-        for i, (z, y) in enumerate(((800, -24), (812, 6), (828, -16), (842, 14), (858, -2), (874, 22), (890, 8))): p = s.shoot((0, y, z), (q, .06, 0)); jobs.append((p, (q*.2, .55, -.8), r.uniform(44, 58), 7, .07))      # 頬の毛
+        for i, (z, y) in enumerate(((800, -24), (812, 6), (828, -16), (842, 14), (858, -2), (874, 22), (890, 8))): p = s.shoot((0, y, z), (q, .06, 0)); jobs.append((p, (q*.2, .55, -.8), r.uniform(34, 46), 5, .04))      # 頬の毛
         for i in range(16): a = i*2.4; z = 330-i*9; p = s.shoot((q*96, 26, z), (q*.9, np.cos(a), 0)); jobs.append((p, (0, .15, -1), r.uniform(36, 52), 6, .02))      # もも
         for i in range(9): z = 640-i*22; p = s.shoot((q*(140+i*9), 30, z), (q, .5*np.cos(i*1.9), 0)); jobs.append((p, (q*.35, 0, -1), r.uniform(36, 50), 6, .05))      # 腕
         for i in range(12): z = 560-i*17; p = s.shoot((0, 10, z), (q, .8*np.cos(i*1.7), 0)); jobs.append((p, (0, .1, -1), r.uniform(34, 48), 5, .01))      # 脇腹
     for i in range(20): p = s.shoot((0, 20, 600-i*13), (np.sin(i*2.4)*.6, 1, 0)); jobs.append((p, (0, .1, -1), r.uniform(36, 50), 6, .02))      # 背
     for i in range(12): p = s.shoot((0, 10, 270-i*4), (np.sin(i*2.4)*.7, -1, -.3)); jobs.append((p, (0, .1, -1), r.uniform(32, 44), 6, .02))
     for p, v, L, w, l in jobs: tuft(p, v, L, w, 13 if w > 8 else 8, l, (0, 0, -.15))
-    T([(11, -178, 836, 10), (0, -181, 834, 13)], 6); E((9, -191, 830), (5, 6, 4), 2.5, sub=True); ey = eyes(s, E, T, (37, -40, 879, .45), 13, 0, (1.2, .95))
+    T([(11, -178, 836, 10), (0, -181, 834, 13)], 6); E((9, -191, 830), (5, 6, 4), 2.5, sub=True); ey = eyes(s, E, T, (37, -40, 879, .45), 13, 0, (1.2, .95)); lids(s, ey, 14.5, 8.6, 13.5, 10.2, -.12, 0.)
     mo = [(0, -180, 822), (0, -174, 810), (14, -166, 804), (28, -146, 804), (38, -118, 810), (42, -98, 818)]; mo = [A([p[0], s.shoot((p[0], -70, p[2]), (0, -1, 0))[1] if i < 4 else p[1], p[2]]) if i < 4 else s.shoot((0, p[1], p[2]), (1, 0, 0)) for i, p in enumerate(mo)]; T([(*q, 2.6) for q in mo], 2.5, 4, sub=True)
-    ground(s); o.append(('Body', s, .80)); o.append(('Eyes', eyeball(ey, 14.5, 9.6), .03))
+    ground(s); o.append(('Body', s, .80)); o.append(('Eyes', eyeball(ey, 14.5, 8.6), .03)); o.append(('Whisk', whisk(s, False), None))
     # 藍の布：肩に沿わせ、襟元で結ぶ
     N, M = 96, 13; T_ = np.linspace(0, 2*np.pi, N, endpoint=False); fold = lambda x: np.minimum(x, 2*np.pi-x); top = np.interp(fold(T_), (0, .35, .9, 1.57, 2.4, np.pi), (704, 736, 786, 806, 822, 826)); low = np.interp(fold(T_), (0, .3, .9, 1.5, 2.0, 2.5, 2.9, np.pi), (678, 682, 690, 694, 676, 636, 606, 596)); jag = (fold(T_) > 1.9)*(6*np.sin(T_*13)+4*np.sin(T_*29+1)-16*np.exp(-((f_:=fold(T_))-2.62)**2/.004)); low = ndi.gaussian_filter1d(low, 1, mode='wrap')+jag
     R = np.zeros((N, M)); Z = np.zeros((N, M)); ax = A([0, 14.])
@@ -169,6 +187,66 @@ def tanuki():
 def build(n): return neko() if n == 'nekomata' else tanuki()
 
 
+def flow(n, pos, nor):
+    """毛の流れ：背は後ろへ、首と胸は下へ、尾は先へ、顔は鼻から外へ"""
+    from scipy.spatial import cKDTree
+    cat = n == 'nekomata'; x, y, z = pos.T; ax = np.abs(x); sm = lambda a, b, v: st((v-a)/(b-a)); mix = lambda a, b, w: a*(1-w[:, None])+b*w[:, None]; tl = tail_at(n, pos)
+    C = [curve(A(TAIL[k]), 10) for k in 'AB'] if cat else [curve(A(TANU), 12)]; fl = np.zeros_like(pos)
+    if cat:
+        fl += [0, .95, -.30]; fl = mix(fl, A([[0, .35, -.94]]), sm(-60, -190, y)*sm(300, 420, z)); fl = mix(fl, A([[0, .15, -.99]]), sm(290, 200, z)); nose = A([0, -366, 512]); hd = sm(-150, -215, y)*sm(470, 520, z)
+    else:
+        fl += [0, .10, -.99]; arm = sm(150, 185, ax)*sm(330, 380, z)*sm(700, 640, z); fl = mix(fl, np.c_[np.sign(x)*.42, -.1+0*x, -.9+0*x], arm); nose = A([0, -190, 846]); hd = sm(780, 812, z)
+    aw = pos-nose; aw /= np.linalg.norm(aw, axis=1)[:, None]+1e-6; fl = mix(fl, aw, hd); td = np.full(len(pos), 1e9)
+    for c_ in C: dd, ii = cKDTree(c_[:, :3]).query(pos); t_ = np.gradient(c_[:, :3], axis=0); t_ /= np.linalg.norm(t_, axis=1)[:, None]; k_ = (dd < c_[ii, 3]*1.5) & (tl > .2); fl[k_] = (t_[ii]+.35*(pos-c_[ii, :3])/45)[k_]; td = np.minimum(td, dd)
+    fl -= nor*(fl*nor).sum(1)[:, None]; fl /= np.linalg.norm(fl, axis=1)[:, None]+1e-6; return fl
+
+
+def tail_at(n, pos): x, y, z = pos.T; return st((y-300)/50)*(z > 120) if n == 'nekomata' else st((y-165)/35)*st((330-z)/40)
+
+
+def lock(P, V, N, L, w, lift, bend, th=.26, side=0.):
+    """先の尖った一房。根元は皮の下に沈め、腹がふくらみ、先が少し浮く → 点, 三角形, 先への割合, 横"""
+    V = V/np.linalg.norm(V); S_ = np.cross(V, N); S_ /= np.linalg.norm(S_); o, u = [], []
+    for t, r, h in ((0, .75, -.40), (.30, 1., .16), (1, .03, .0)):
+        c = P+V*L*t+N*(L*lift*t+w*h)+(bend+S_*side)*L*t*t
+        for a in (-1, 0, 1): o.append(c+S_*w*r*a+N*w*r*(th if a == 0 else -.10)); u.append((t, a))
+    o = A(o); f = np.vstack([[(j*3+k, j*3+k+1, (j+1)*3+k+1), (j*3+k, (j+1)*3+k+1, (j+1)*3+k)] for j in range(2) for k in range(2)]); q = np.cross(o[f[:, 1]]-o[f[:, 0]], o[f[:, 2]]-o[f[:, 0]]); return o, np.where((q @ N < 0)[:, None], f[:, ::-1], f)
+
+
+def coat(n, co, tri, uv, W, other, tris):
+    """体じゅうに、一房ずつ立てる毛束。絵は体と同じ物を、同じ場所から取る。付け根の骨に丸ごと従うので、曲げても伸びない
+    co: 体の点, tri: 三角形（点の番号）, uv: 三角形ごとの絵の座標 (m,3,2), W: 点ごとの骨の重み, other: ほかの部品の点"""
+    from scipy.spatial import cKDTree
+    from scipy import ndimage as ndi
+    cat = n == 'nekomata'; r = np.random.default_rng(21); a, b, c = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]; ar = np.linalg.norm(np.cross(b-a, c-a), axis=1); fn = np.cross(b-a, c-a)/(ar[:, None]+1e-9); vn = np.zeros_like(co); [np.add.at(vn, tri[:, k], fn*ar[:, None]) for k in range(3)]; vn /= np.linalg.norm(vn, axis=1)[:, None]+1e-9
+    m = 90000; fi = r.choice(len(tri), m, p=ar/ar.sum()); q = r.uniform(0, 1, (m, 2)); q = np.where(q.sum(1, keepdims=True) > 1, 1-q, q); ba = np.c_[1-q.sum(1), q]; p = np.einsum('ij,ijk->ik', ba, co[tri[fi]]); nn = np.einsum('ij,ijk->ik', ba, vn[tri[fi]]); nn /= np.linalg.norm(nn, axis=1)[:, None]+1e-9
+    x, y, z = p.T; ax = np.abs(x); tl = tail_at(n, p) > .5; L = np.zeros(m); w = np.zeros(m); li = np.full(m, .05); Z = np.load(f'{WK()}/{n}_pts.npz'); fv, lo, h = Z['f'].astype(np.float32), Z['lo'], float(Z['h']); deep = ndi.map_coordinates(fv, ((p+nn*26-lo)/h).T, order=1, mode='nearest') < 13      # 腋や股の奥には生やさない
+    def put(k, l, wi, lf=.05): L[k], w[k], li[k] = l, wi, lf
+    if cat:
+        head = (y < -165) & (z > 470+np.clip(-190-y, 0, 40)); put(~tl, 40, 4.6, .035); put((z < 330) & ~tl, 27, 3.8, .02); put(z < 80, 0, 0); put((y < -110) & (z > 300) & (z < 480) & (nn[:, 1] < .1), 50, 5.2, .06); put((nn[:, 2] < -.5) & (z > 180) & (z < 330) & ~tl, 42, 4.8, .07); put(tl, 36, 4.8, .07); put(head, 24, 3.4, .035); put(head & (y < -262), 0, 0); put((z > 612) & (y < -150), 0, 0); put(head & (ax > 72) & (z < 545) & (y > -262), 34, 4., .09); put((y < -262) & (z > 430), 0, 0)
+    else:
+        head = z > 775; arm = (ax > 150) & (z > 440) & (z < 700); put(~tl, 64, 7.2, .035); put(arm, 48, 5.6, .03); put((z < 210) & ~tl, 34, 4.8, .02); put((z < 80) | (ax > 214) & (z < 482) & (z > 330), 0, 0); put(tl, 78, 9., .09); put(head, 32, 4.4, .035); put(head & (y < -44), 0, 0); put(head & (z > 908) & (ax > 56), 0, 0); put(head & (ax > 84) & (z < 880) & (y > -44), 42, 4.6, .04)
+    ok = (L > 0) & ~deep & (cKDTree(other).query(p)[0] > (9 if cat else 17)); id_ = np.flatnonzero(ok); near = []; tr = {}; keep = []      # 詰め過ぎない間隔で散らす
+    G = 34.
+    for i in id_:
+        g_ = tuple((p[i]//G).astype(int)); d = max(L[i]*.27, w[i]*1.5); bad = False
+        for e in np.ndindex(3, 3, 3):
+            for j in tr.get((g_[0]+e[0]-1, g_[1]+e[1]-1, g_[2]+e[2]-1), ()):
+                if (p[i]-p[j]) @ (p[i]-p[j]) < d*d: bad = True; break
+            if bad: break
+        if not bad: tr.setdefault(g_, []).append(i); keep.append(i)
+    keep = A(keep)[:tris//8]; fl = flow(n, p[keep], nn[keep]); V, F, U, Wt = [], [], [], []; e1, e2 = b-a, c-a
+    for j, i in enumerate(keep):
+        k_ = r.uniform(.8, 1.25); v = fl[j]+r.normal(0, .11, 3); v = v-nn[i]*(v @ nn[i]); o, f = lock(p[i], v, nn[i], L[i]*k_, w[i]*r.uniform(.85, 1.2), li[i], A([0, 0, -.05]), side=r.normal(0, .13)); t = fi[i]; d = o-p[i]; g11, g12, g22 = e1[t] @ e1[t], e1[t] @ e2[t], e2[t] @ e2[t]; D = g11*g22-g12*g12+1e-9; d1, d2 = d @ e1[t], d @ e2[t]; J = np.stack([(g22*d1-g12*d2)/D, (g11*d2-g12*d1)/D], 1) @ np.stack([uv[t, 1]-uv[t, 0], uv[t, 2]-uv[t, 0]]); l_ = np.linalg.norm(J, axis=1).max(); J = J*min(1, .016/(l_+1e-9)); V.append(o); F.append(f+9*j); U.append(ba[i] @ uv[t]+J); Wt.append(np.repeat((ba[i] @ W[tri[t]])[None], 9, 0))
+    import cv2
+    im = cv2.GaussianBlur(cv2.imread(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), f'art/tex/{n}_color.jpg')), (0, 0), 2.).astype(float); T = im.shape[0]
+    for j, u_ in enumerate(U):      # 絵の切れ目をまたいで、ほかの所の色を拾った房は、根元の色だけを使う
+        px = im[np.clip(((1-u_[:, 1])*T).astype(int), 0, T-1), np.clip((u_[:, 0]*T).astype(int), 0, T-1)]; c0 = ba[keep[j]] @ uv[fi[keep[j]]]
+        if np.abs(px-im[int((1-c0[1])*T) % T, int(c0[0]*T) % T]).max() > 34: U[j] = c0+(u_-c0)*.08
+    print(n, '毛束', len(keep)); return np.vstack(V), np.vstack(F), np.clip(np.vstack(U), 0, 1), np.vstack(Wt)
+
+
+HGT = None
 # ---------- 絵 ----------
 def _tri(vol, p): from scipy import ndimage as ndi; return ndi.map_coordinates(vol, p.T % 127, order=1, mode='wrap')
 
@@ -216,14 +294,7 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         k_ = np.flatnonzero((pid == i) & ~good); gi = np.flatnonzero((pid == i) & good)
         if len(k_) and len(gi): gi = gi[::max(1, len(gi)//60000)]; _, ii = cKDTree(np.c_[pos[gi], nor[gi]*22]).query(np.c_[pos[k_], nor[k_]*22], k=8); raw[k_] = raw[gi][ii].mean(1)
     # 毛の流れ
-    C = [curve(A(TAIL[k]), 10) for k in 'AB'] if cat else [curve(A(TANU), 12)]; fl = np.zeros_like(pos)
-    if cat:
-        fl += [0, .95, -.30]; fl = mix(fl, A([[0, .35, -.94]]), sm(-60, -190, y)*sm(300, 420, z)); fl = mix(fl, A([[0, .15, -.99]]), sm(290, 200, z)); nose = A([0, -366, 512]); hd = sm(-150, -215, y)*sm(470, 520, z)
-    else:
-        fl += [0, .10, -.99]; arm = sm(150, 185, ax)*sm(330, 380, z)*sm(700, 640, z); fl = mix(fl, np.c_[np.sign(x)*.42, -.1+0*x, -.9+0*x], arm); nose = A([0, -190, 846]); hd = sm(780, 812, z)
-    aw = pos-nose; aw /= np.linalg.norm(aw, axis=1)[:, None]+1e-6; fl = mix(fl, aw, hd); td = np.full(len(pos), 1e9)
-    for c_ in C: dd, ii = cKDTree(c_[:, :3]).query(pos); t_ = np.gradient(c_[:, :3], axis=0); t_ /= np.linalg.norm(t_, axis=1)[:, None]; k_ = (dd < c_[ii, 3]*1.5) & (tl > .2); fl[k_] = (t_[ii]+.35*(pos-c_[ii, :3])/45)[k_]; td = np.minimum(td, dd)
-    fl -= nor*(fl*nor).sum(1)[:, None]; fl /= np.linalg.norm(fl, axis=1)[:, None]+1e-6; fl = fl+.26*np.sin(pos @ A([.053, .073, .036]))[:, None]*np.cross(nor, fl)
+    fl = flow(n, pos, nor); fl = fl+.26*np.sin(pos @ A([.053, .073, .036]))[:, None]*np.cross(nor, fl)
     r = np.random.default_rng(3); vol = ndi.gaussian_filter(r.standard_normal((128,)*3).astype(np.float32), .8, mode='wrap'); vol /= vol.std(); K = 1.25 if cat else 1.5
     def lic(p, L, m=11): q = sum(_tri(vol, (pos+fl*t)/p) for t in np.linspace(-L/2, L/2, m)); return q/q.std()
     a, b, e = lic(1.5*K, 22*K), lic(3.4*K, 40*K), lic(12*K, 60*K)
@@ -236,6 +307,7 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         q = pos[k_]+(fl[k_]*(b[k_]*7*K+a[k_]*3)[:, None] if nm == 'Body' else 0); D = [ndi.map_coordinates(v_, ((q-p0)/cell).T, order=1, mode='nearest') for v_ in acc]; low = np.stack(D[1:], 1)/np.maximum(D[0], 1e-4)[:, None]; low = np.where(D[0][:, None] > 1e-3, low, raw[k_]); dt = np.clip((raw[k_].mean(1)+8)/(low.mean(1)+8), .55, 1.6)**np.where(good[k_], .55 if nm == 'Body' else .9, 0); col[k_] = low*dt[:, None]
     ao = np.zeros(len(pos))
     for t, w in ((6, .3), (16, .35), (40, .35)): ao += w*np.clip(ndi.map_coordinates(fv, ((pos+nor*t-lo)/h).T, order=1, mode='nearest')/t, 0, 1)
+    global HGT; HGT = np.where(B, .55*b+.30*e+.30*a, 0)*(1-.55*(sm(-262, -290, y)*(z > 470) if cat else sm(-60, -110, y)*sm(790, 810, z)))
     lum = col.mean(1); L_ = np.clip(lum/150, .25, 1); body = col*(1+(.075*a+.075*b+.035*e)*(1.35-.6*L_))[:, None]*(1-.42*np.clip(1-ao, 0, 1))[:, None]
     ink = np.clip((-a-1.3)/.9, 0, 1)*np.clip(.55-.4*b, .1, .9); hi = np.clip((a-1.35)/.9, 0, 1)*np.clip(.5+.4*b, .1, .9); body = mix(body, body*.42, ink*.42); body = mix(body, body*1.25+18, hi*.55); col = np.where(B[:, None], body, col)
     ey, gz, mu = Z['eye'], Z['gaze'], Z['mouth']; ln = lambda p, r0, r1=1.6: np.clip((r0-p)/r1, 0, 1)
@@ -246,13 +318,14 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         ns = B*np.clip(1-(ax/(12.5+0*z)+np.abs(z-503)/9.5-1)*4, 0, 1)*(y < -332)*(z > 492); col = mix(col, A([92, 98, 134])*(.8+.4*np.clip(nor[:, 2], 0, 1))[:, None], ns); col = mix(col, A([[52, 46, 58.]]), B*np.exp(-((ax-7)/3.6)**2-((z-499)/2.6)**2)*(y < -332)*.9)
         for i in range(12): q = A([19+(i % 4)*7, 494-(i//4)*7+(i % 4)*1.5]); col = mix(col, A([[70, 74, 82.]]), np.exp(-((ax-q[0])/1.5)**2-((z-q[1])/1.5)**2)*(y < -300)*B*.3)
     else:
-        hdq = np.sqrt((x/126)**2+((y-8)/116)**2+((z-880)/106)**2); es = sm(1.02, 1.12, hdq)*sm(905, 925, z)*(ax > 50); ear = B & (es > 0); E_ = A([np.interp(z, (915, 930, 952, 973, 988), v_) for v_ in ((82, 85, 93, 99, 101), (3, 13, 21, 14, 3))]); hol = ear*np.clip((E_[1]-np.abs(ax-E_[0]))/6, 0, 1)*np.clip((-nor[:, 1]-.0)*4, 0, 1); hol = hol*es; col = mix(col, A([40, 46, 52])*(1+.12*a)[:, None], ear*es*(1-hol)*np.clip(.55+.5*nor[:, 1]+sm(955, 985, z)*.4, 0, .9)); col = mix(col, A([146, 172, 196])*(.74+.42*np.clip(ao, 0, 1)+.09*a+.07*b)[:, None], hol*.9)
+        hdq = np.sqrt((x/126)**2+((y-8)/116)**2+((z-880)/106)**2); es = sm(1.02, 1.12, hdq)*sm(905, 925, z)*(ax > 50); ear = B & (es > 0); E_ = A([np.interp(z, (915, 930, 952, 973, 988), v_) for v_ in ((84, 87, 94, 99, 101), (2, 12, 23, 18, 6))]); hol = ear*np.clip((E_[1]-np.abs(ax-E_[0]))/6, 0, 1)*np.clip((-nor[:, 1]-.0)*4, 0, 1); hol = hol*es; col = mix(col, A([40, 46, 52])*(1+.12*a)[:, None], ear*es*(1-hol)*np.clip(.55+.5*nor[:, 1]+sm(955, 985, z)*.4, 0, .9)); col = mix(col, A([152, 180, 206])*(.86+.34*np.clip(ao, 0, 1)+.09*a+.07*b)[:, None], hol*.9)
+        mu_ = (ax-60)*.94-(z-866)*.34; mv_ = (z-866)*.94+(ax-60)*.34; ms = B*np.clip((1.12-np.hypot(mu_/44, mv_/23)+.10*b)*3.2, 0, 1)*sm(-20, -44, y+np.clip(ax-70, 0, 40)*-.8)*(z > 820); col = mix(col, A([44, 52, 62])*(1+.13*a+.12*b)[:, None], ms*.78)      # 目のまわりの、黒い隈
         ns = B*np.clip((1.05-np.hypot(ax/20, (z-833)/15.5))*6, 0, 1)*(y < -160); col = mix(col, A([38, 38, 42])*(.75+.9*np.clip(nor[:, 2]-.2, 0, 1)+.05*a)[:, None], ns); col = mix(col, A([[12, 12, 14.]]), B*np.exp(-((ax-9)/4.6)**2-((z-829)/3.8)**2)*(y < -172))
         for i in range(12): q = A([20+(i % 4)*7, 826-(i//4)*7+(i % 4)*1.5]); col = mix(col, A([[44, 48, 56.]]), np.exp(-((ax-q[0])/1.6)**2-((z-q[1])/1.6)**2)*(y < -110)*B*.65)
     mm = curve(np.c_[mu, np.ones(len(mu))], 12)[:, :3]; dm = np.where(y < -300, cKDTree(mm[:, ::2]).query(np.c_[ax, z])[0], 99) if cat else cKDTree(mm).query(np.c_[ax, y, z])[0]; col = mix(col, A([[34, 36, 44.]]), ln(dm, 2.6 if cat else 4.8, 2.2 if cat else 2.4)*B*(np.where(ax > 20, .45, .7) if cat else .9))
     for p, gg in zip(ey, gz):      # 目のふち
-        q = pos-p; s_ = np.sign(p[0]); near = (np.linalg.norm(q, axis=1) < 46) & B; uu = (q @ np.cross(gg, [0, 0, 1.]))*-s_; vv = q[:, 2]-.12*uu; d = np.hypot(uu/(21 if cat else 17), vv/(14.5 if cat else 12.5)); col = mix(col, A([[20, 22, 26.]]), np.clip((1.14-d)/.2, 0, 1)*near); col = mix(col, A([[96, 104, 116.]]) if cat else A([[62, 70, 80.]]), np.exp(-((d-1.42)/.13)**2)*near*np.clip(-vv/8+.4, 0, 1)*.6)
-    k_ = nmz == 'Eyes'; R0, D0 = (19.5, 12.8) if cat else (14.5, 9.6)
+        q = pos-p; s_ = np.sign(p[0]); near = (np.linalg.norm(q, axis=1) < 46) & B; uu = (q @ np.cross(gg, [0, 0, 1.]))*-s_; vv = q[:, 2]-(.20 if cat else -.12)*uu; d = np.hypot(uu/(19 if cat else 15.5), vv/(13.5 if cat else 12)); col = mix(col, A([[20, 22, 26.]]), np.clip((1.14-d)/.2, 0, 1)*near); col = mix(col, A([[96, 104, 116.]]) if cat else A([[62, 70, 80.]]), np.exp(-((d-1.42)/.13)**2)*near*np.clip(-vv/8+.4, 0, 1)*.6)
+    k_ = nmz == 'Eyes'; R0, D0 = (19.5, 11.5) if cat else (14.5, 8.6)
     for p, gg in zip(ey, gz):
         m = np.flatnonzero(k_ & (np.sign(x) == np.sign(p[0]))); q = pos[m]-(p-gg*D0); q /= np.linalg.norm(q, axis=1)[:, None]; g2 = gg*[.55, 1, 1]; g2 /= np.linalg.norm(g2); an = np.degrees(np.arccos(np.clip(q @ g2, -1, 1))); sd = np.cross(g2, [0, 0, 1.]); sd /= np.linalg.norm(sd); up = np.cross(sd, g2); u_, v_ = np.degrees(q @ sd), np.degrees(q @ up)
         if cat:      # 琥珀の目と、縦の細い瞳
@@ -260,6 +333,7 @@ def paint(n, nmz, pos, nor, P, F, I, names, S):
         else: c_ = mix(np.zeros((len(m), 3))+[20, 32, 50], A([[9, 10, 13.]]), np.clip((22-an)/4, 0, 1)); c_ = mix(c_, A([[14, 18, 26.]]), np.clip((an-42)/8, 0, 1)); c_ += np.clip(-v_/40, 0, 1)[:, None]*A([10, 18, 28])*((an > 23) & (an < 44))[:, None]
         sd_ = np.sign(p[0]); lid = v_-(-.22 if cat else .18)*u_*sd_*-1; k2 = np.clip((lid-(31 if cat else 19))/4, 0, 1); k3 = np.clip((-v_-(34 if cat else 24))/5, 0, 1); c_ = mix(c_, A([[34, 37, 42.]]), np.maximum(k2, k3))
         hl = g2+A([-.18, 0, .32]); hl /= np.linalg.norm(hl); col[m] = mix(c_, A([[238, 242, 242.]]), np.clip((8.5-np.degrees(np.arccos(np.clip(q @ hl, -1, 1))))/3, 0, 1))
+    k_ = nmz == 'Whisk'; col[k_] = A([196, 200, 204]) if cat else A([120, 132, 144])
     if cat:
         k_ = nmz == 'Collar'; fr = _tri(vol, pos/1.8); col[k_] = (A([92, 79, 68])*(.55+.45*np.clip(nor[:, 2]*.5+.6, 0, 1)+.10*fr+.16*np.sin(np.arctan2(x, -(y+178))*52+z*.3))[:, None])[k_]
         k_ = nmz == 'Shard'; q = pos-Z['shard']; sk = np.zeros(len(pos)); u_, v_ = q[:, 0], q[:, 2]

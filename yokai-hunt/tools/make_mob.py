@@ -104,7 +104,7 @@ for v, k, fn in () if FX_ or OT_ else (('front', 'front', fx), ('left', 'side', 
     acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w
 col = acc/np.maximum(wt, 1e-5)[:, None]; good = wt > .012
 if FX_: fox_paint = __import__('fox' if n == 'kitsune' else 'lion').paint; col = fox_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
-if OT_: from otomo import paint as ot_paint; col = ot_paint(n, nmz_, pos, nor, P, F, I, names, S); good = np.ones(len(pos), bool)
+if OT_: from otomo import paint as ot_paint; col = ot_paint(n, nmz_, pos, nor, P, F, I, names, S); import otomo; good = np.ones(len(pos), bool)
 if n == 'shiro': from dog import paint as dog_paint; col = dog_paint(nmz_, pos, nor); good = np.ones(len(pos), bool)
 if n == 'tanmonoya':      # 袖の裏の白、襟に写った肌は、写し直す。物差しと巻き尺の色は、体へ広げない
     lu, sk = col.mean(1), col[:, 2]-col[:, 0]; b_ = nmz_ == 'Body'; sg_ = lambda a, b: np.linalg.norm(pos-np.array(a, float)-np.clip(((pos-np.array(a, float))@(np.array(b, float)-a))/np.sum((np.array(b, float)-a)**2), 0, 1)[:, None]*(np.array(b, float)-a), axis=1); rul = (sg_((26, -106, 704), (103, -104, 446)) < 17) & (pos[:, 1] < -60) | (sg_((-72, 106, 718), (78, 101, 494)) < 17) & (pos[:, 1] > 60)
@@ -272,7 +272,9 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
             if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8
     for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
-gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
+gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16)
+if OT_: q_ = np.zeros((T, T), np.float32); q_[on] = otomo.HGT; h = h*.6+q_*.040      # 毛束の盛り上がり
+gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
 nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
 if n in ('shishi', 'shishihead'): import lion; ro[on] = np.select([nmz == k for k in lion.ROUGH], [v+(gr[on]-.4)*-.12 for v in lion.ROUGH.values()], ro[on]).clip(.1, .95)
 if n == 'shishihead': np.savez(f'{WORK}/shishihead_x.npz', P=P, F=F, U=UV, I=I, names=names)

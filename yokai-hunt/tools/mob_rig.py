@@ -181,6 +181,17 @@ def main(n):
                 for q in v: g.add([int(q)], float(M[q, i]), 'REPLACE')
         for v in me.vertices: v.co = v.co*H
         o.parent = arm; m = o.modifiers.new('a', 'ARMATURE'); m.object = arm; print(n, o.name, len(tl))
+    if n in otomo_rig.OTOMO:      # 毛束：体と同じ絵を使い、付け根の骨に従う
+        import otomo; o = next(q for q in objs if q.name == 'Body'); me = o.data; co = A([v.co for v in me.vertices])/H; li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles]); uv = A([q.uv for q in me.uv_layers[0].data]); M0 = np.zeros((len(co), len(names))); vg = {g.index: names.index(g.name) for g in o.vertex_groups}
+        for v in me.vertices:
+            for g in v.groups: M0[v.index, vg[g.group]] = g.weight
+        v, f, u, w = otomo.coat(n, co, li[tl], uv[tl], M0, np.vstack([A([v.co for v in q.data.vertices])/H for q in objs if q is not o]), 14000 if n == 'mamedanuki' else 18600)
+        me = bpy.data.meshes.new('Coat'); me.from_pydata((v*H).tolist(), [], f.tolist()); me.uv_layers.new(name='UVMap').data.foreach_set('uv', u[f.ravel()].ravel().astype(np.float32)); me.materials.append(o.data.materials[0]); q_ = bpy.data.objects.new('Coat', me); bpy.context.scene.collection.objects.link(q_); [setattr(q, 'use_smooth', True) for q in me.polygons]
+        for i, k in enumerate(names):
+            if w[:, i].max() > .01:
+                g = q_.vertex_groups.new(name=k)
+                for e in np.flatnonzero(w[:, i] > .005): g.add([int(e)], float(w[e, i]), 'REPLACE')
+        q_.parent = arm; m = q_.modifiers.new('a', 'ARMATURE'); m.object = arm; P.append(v); F.append(f+base); U.append(u); Wt.append(w); base += len(v)
     X = np.zeros(base, np.float32)
     for k, v, f, u, w in (musume_rig.extra() if n == 'musume' else ch2_rig.extra(n) if n in EXTRA else []):      # 二枚目の絵を使う部品
         me = bpy.data.meshes.new('X_'+k); me.from_pydata((v*H).tolist(), [], f.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', u[f.ravel()].ravel().astype(np.float32)); o = bpy.data.objects.new('X_'+k, me); bpy.context.scene.collection.objects.link(o); [setattr(q, 'use_smooth', True) for q in me.polygons]; M = np.zeros((len(v), len(names)), np.float32)
