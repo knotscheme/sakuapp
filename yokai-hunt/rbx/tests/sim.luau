@@ -893,6 +893,13 @@ while T < start + LIMIT do
 				local w = V.new(mx - r.Position.X, 0, mz - r.Position.Z); if w.Magnitude < md then m, md, plan_ = o, w.Magnitude, q; v = w; e = me_ end
 			end end
 			if m and log.memo and not log.memoAt then log.memoAt = T - log.memo; print(log.memoAt > 9.5 and log.memoAt < 40 and "○" or "だめ", "手紙を閉じてから敵が出る", string.format("開いてから %.1f 秒（閉じたのは約9秒）", log.memoAt)) end
+			if CH == "wasurehama" and m and m:GetAttribute("Kind") == "umibozu" then -- 光が外れている間は、傷が付かない
+				local h, l = m:GetAttribute("HP"), m:GetAttribute("Lit") == 1
+				local u = log.umi or { hp = h, on = 0, all = 0, cut = 0, dark = 0 }; log.umi = u
+				u.all += 1; if l then u.on += 1 end
+				if h < u.hp then u.cut += 1; if not l and not u.last and not string.find(m:GetAttribute("Plan"), '"kneel"') then u.dark += 1; errors += 1; print("だめ 光の外で傷", u.hp, h) end end
+				u.hp, u.last = h, l
+			end
 			local goal
 			if CH and not bot then bot = require("./bot")({ Umi = env.require(shared.Umi), server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
@@ -1186,6 +1193,7 @@ print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.
 print("鬼の手", s(log.moves))
 print("依頼", player:GetAttribute("Irai"), env.require(clientDir.Irai).shown())
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
+if log.umi then print("海坊主 光の中", math.floor(log.umi.on / log.umi.all * 100) .. "%", "傷の回数", log.umi.cut, "光の外の傷", log.umi.dark) end
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
 if process.env.CH ~= "20" and process.env.CH ~= "7" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
 	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
