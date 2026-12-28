@@ -1098,6 +1098,7 @@ if process.args[5] == "touch" then
 	local function step(sec) T += sec; table.sort(queue, function(a, b) return a[1] < b[1] end); while queue[1] and queue[1][1] <= T do local q = table.remove(queue, 1); run(q[2], table.unpack(q[3], 1, q[3].n)) end end
 	local function expect(what, list, turn) local a = table.concat(got, " "); print(a == list and (turn == (spun ~= 0)) and "○" or "✗ 指", what, "[" .. a .. "]", spun); if not (a == list and turn == (spun ~= 0)) then errors += 1 end; got, spun = {}, 0 end
 	local function move(i, x) i.UserInputState = state.Change; i.Position += V.new(x, 0, 0); uis.TouchMoved.fire(i, true) end
+	step(4); got, spun = {}, 0 -- 時間切れの時に溜めていた分の「離す」を、先に片付ける
 	local i = finger(900, 520); uis.TouchStarted.fire(i, false); move(i, 130); on("dodge", i); move(i, 60); uis.TouchEnded.fire(i); expect("カメラの指が避けの上を通る", "", true)
 	Hud.peace(true)
 	i = finger(1035, 535); on("dodge", i); step(0.05); move(i, 40); uis.TouchEnded.fire(i); expect("平時、避けの上からなぞる", "", true)
