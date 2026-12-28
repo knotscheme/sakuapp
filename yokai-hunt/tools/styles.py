@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -147,4 +147,7 @@ def styles(B, g0):
     # 白障：障子の前に立つように足をそろえ、切先を静かに落とす。掬い、払い、袈裟、最後は紙を突き破るように深く突く
     g = guard('shirasawari', stance(B, g0, (-12, -108, -70), (.10, -.72, -.69), 1, 2, 1.0, -1, 0, -6), 4.6, 1.4, .9)
     chain('shirasawari', g, [(cast(False, .15, .60, RAKE2, -18, 0, 3, 1.12, 12, 28, (8, -4)), .15), (cast(True, .16, .60, SIDE2, -24, 0, 3, 1.12, 10, 28, (-2, 8)), .16), (cast(False, .17, .62, KESA, 22, 1, 4, 1.18, 14, 34, (-6, 12)), .16), (cast(False, .30, 1.10, STAB, 30, 0, 10, 1.44, 48, 66, (-4, 14)), .2)], 1.2)
+    # 紅蓮の刀：上段、火の構え。頭の上へ振りかぶり、燃える刃を天へ寝かせる。袈裟に落とし、横へ薙ぎ、地から掬い上げて、最後は跳んで叩き割る
+    g = guard('guren', stance(B, g0, (-20, -96, 168), (.10, .80, .59), 1, 26, 1.40, 1, 0, -6), 3.2, 1.9, 1.4)
+    chain('guren', g, [(cast(False, .17, .64, KESA, 24, 1, 8, 1.36, 24, 46, (-12, 18)), .17), (cast(True, .17, .62, SIDE2, -26, 0, 6, 1.32, 28, 40, (2, 10)), .16), (cast(False, .20, .74, LIFT, -20, 1, 9, 1.32, 50, 44, (24, -12)), .17), (cast(False, .46, 1.32, FALL, 8, 1, 16, 1.42, 44, 68, (-28, 44), kind=1, by=UP), .23)], 1.25)
     return C
