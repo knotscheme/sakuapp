@@ -1,5 +1,5 @@
 {
- "_": "送らない物。ng＝肌・体の形が写っている（直すまで送らない）。wait＝手・骨・死骸・血に見えるかもしれない（利用者が決めるまで送らない）。直したら、ここから消す",
+ "_": "送らない物。ng＝肌・体の形が写っている（直すまで送らない）。wait＝手・骨・死骸・血に見えるかもしれない（利用者が決めるまで送らない）。直したら、ここから消す。ng の5枚は 2026-12-28 に tools/muji.py で無地にした。利用者が一覧を見て「いい」と言ったら、ここから消して送る",
  "ng": [
   "guren_extra_color.jpg",
   "uragoromo_extra_color.jpg",
@@ -30,12 +30,5 @@
   "ui/fx_kizu.png",
   "ui/fx_te.png"
  ],
- "first": [
-  "yuka6_color.jpg",
-  "yuka6_normal.png",
-  "yuka6_rough.png",
-  "taku6_color.jpg",
-  "taku6_normal.png",
-  "taku6_rough.png"
- ]
+ "first": []
 }

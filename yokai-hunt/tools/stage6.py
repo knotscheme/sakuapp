@@ -61,12 +61,7 @@ def t_te():
 def t_ihai(): im = tile(raw6('tex_ita')); return grime(sat(im, .4)*A6(.40, .42, .46), .9), .95, 8
 for n_, f_ in (('kabe6', t_kabe), ('fusu6', t_fusu), ('tata6', t_tata), ('yuka6', t_yukan), ('nuno6', t_nuno), ('te6', t_te), ('ita6', t_ihai)): mk(n_, f_)
 mk('taku6', lambda: (tile(raw6('tex_ita'))*A6(.40, .46, .56), .72, 6)); mk('sode6', lambda: (sat(cv2.resize(tile(raw6('tex_cloth')), (S, S)), .3)*A6(.30, .27, .25), .97, 6)); HAND_ = (.565, .005, .77, .21)      # 素体の肌の絵のうち、手の所だけ（u0, v0, u1, v1）。体の写った絵は、送らない
-def t_hada():
-    a = cv2.imread(f'{ROOT}/art/base/skin.png').astype(np.float32); h, w = a.shape[:2]; u0, v0, u1, v1 = HAND_; a = cv2.resize(a[int((1-v1)*h):int((1-v0)*h), int(u0*w):int(u1*w)], (S, S), interpolation=cv2.INTER_CUBIC); a = cv2.bilateralFilter(a, 9, 18, 7)
-    sys.path.insert(0, f'{ROOT}/tools'); import body_base as B; _, _, uv, UV, _, _ = B.rig(); q = (np.asarray(uv, float)-(u0, v0))/((u1-u0), (v1-v0)); t = q[UV]; t = t[((t > -.02) & (t < 1.02)).all((1, 2)) & (np.asarray(uv, float)[UV][..., 1].max(1) < .19)]; m = np.zeros((S, S), np.uint8)
-    for p in t: cv2.fillConvexPoly(m, np.round(np.c_[p[:, 0]*S, (1-p[:, 1])*S]).astype(np.int32), 1)
-    n_, l_, st_, _ = cv2.connectedComponentsWithStats(m); m = (l_ == 1+st_[1:, 4].argmax()).astype(np.uint8); base = np.median(a[m > 0], 0); m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 4)[..., None]; a = a*m+base*(1-m)      # 手のまわりは、ただの肌の色
-    return sat(a, .72)*A6(.50, .54, .58)*(1+.035*nz6(2)+.03*nz6(9)), .85, 2
+def t_hada(): return np.zeros((S, S, 3), np.float32)+A6(68, 84, 112)+nz6(1.)*2.2, .85, 0      # 手の写った絵から取らない。無地（tools/muji.py と同じ）
 mk('hada6', t_hada)
 mk('tetsu6', lambda: ((np.zeros((S, S, 3), np.float32)+A6(26, 27, 28))*(1+.16*nz6(5)+.10*nz6(1.5))+A6(12, 22, 38)*np.clip(nz6(22)-1.1, 0, 1), .7, 5))
 mk('yami', lambda: (np.zeros((S, S, 3), np.float32)+A6(8, 6, 6)+nz6(6), 1., 0))

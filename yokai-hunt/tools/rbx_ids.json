@@ -2299,6 +2299,18 @@
 "h": "71069312049eff38",
 "id": 110416727539850
 },
+"sode6_color.jpg": {
+"h": "852ea2cb8c7502dc",
+"id": 116491783473202
+},
+"sode6_normal.png": {
+"h": "e473cddd91ac2318",
+"id": 73461203130329
+},
+"sode6_rough.png": {
+"h": "e3566d03ad5d4c6d",
+"id": 103056397247776
+},
 "stage2.glb": {
 "h": "76e59e0c150e121d",
 "id": 94868506892375
@@ -2839,6 +2851,18 @@
 "h": "e296675ba1db50c0",
 "id": 132378973770666
 },
+"tetsu6_color.jpg": {
+"h": "4f42cb50b30207ff",
+"id": 135302786100095
+},
+"tetsu6_normal.png": {
+"h": "fc2914a668878a32",
+"id": 101816432017103
+},
+"tetsu6_rough.png": {
+"h": "afbf6f08a4f15bd3",
+"id": 123745114744165
+},
 "thatch_color.jpg": {
 "h": "308808de00d0b391",
 "id": 121521433504744
@@ -3066,6 +3090,26 @@
 "ui/buffs.png": {
 "h": "130998127dbae95a",
 "id": 79857080004109
+},
+"ui/chart_6_1.png": {
+"h": "a9279dc3e455b977",
+"id": 112397294811701
+},
+"ui/chart_6_2.png": {
+"h": "07382d84acb4ee48",
+"id": 119155951942086
+},
+"ui/chart_6_3.png": {
+"h": "1affe7dcde2de4ab",
+"id": 70710297866168
+},
+"ui/chart_paper.jpg": {
+"h": "a9a03aec8e590d36",
+"id": 120983472127755
+},
+"ui/chart_set.png": {
+"h": "00915b69a4e97cfd",
+"id": 75015960538334
 },
 "ui/fuda.png": {
 "h": "5318a0dbf3fa8bfe",
@@ -3478,6 +3522,10 @@
 "ui/load_text3.png": {
 "h": "eac33c4602b8009d",
 "id": 105082830369283
+},
+"ui/load_text4.png": {
+"h": "87c470b48a2a00dc",
+"id": 111245082310620
 },
 "ui/load_torii.jpg": {
 "h": "72d8a9e6dddd3b91",

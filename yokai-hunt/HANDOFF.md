@@ -12,6 +12,8 @@
    - 送る前の `look` では、色の絵だけでなく **normal・rough・glow も**目で見る。体・顔の展開図の形が分かる物は送らない。最初の日は少しだけ送り、審査が通ってから次へ。
    - **2026-12-28：利用者が「解除できた」と言った。** ただし、この会話の環境「yokai-hunt」に鍵が無く、読み取りは 401（Invalid API Key）。**古い絵 3 つの archive はまだ。何も送っていない。** 鍵が入ったら、読み取り → archive から。
    - **2026-12-28：鍵が入り、読み取りは 200。** 古い 3 つの archive は 400 で断られた（Open Cloud で archive できるのは Audio・Decal・MeshPart・Video だけ。Image はできない）。3 つとも Active のまま。color は Rejected、normal と rough は Approved。同じ事をもう一度試さない。どうするかは利用者の返事待ち。絵はまだ一枚も送っていない。
+   - **送った所（2026-12-28）**：利用者の了解で、古い 3 つは残したまま送り始めた。床・卓の 6 枚と、緑の 12 枚（tetsu6・sode6・chart_paper・chart_set・chart_6_1〜3・load_text4）が全部 Approved。残りの緑は 179 枚（`python3 tools/rbx_list.py` から `rbx_hold.json` を引いた物）。一日に少しずつ、`rbx_slow.py` で一枚ずつ。
+   - **赤の 5 枚は `tools/muji.py` で無地に作り直した**（肌の所は四角だけ。模型の面と照らして、布や鎧は塗っていない）。hero_export.py を動かした後は必ず muji.py も動かす。利用者の「いい」待ち。黄の 21 枚も、大きい絵を見せて返事待ち。`ui/fx_te.png` の右上の手は中指を立てたように見えるので、描き直しを勧めた。
    - 送る絵は全部見た（七章を除いて絵 223・模型 12・音 13）。**送らない物は `tools/rbx_hold.json`**（`ng` 肌・手の形、`wait` 利用者が決めるまで、`first` 最初の日の 6 枚）。`rbx_upload.py` と `rbx_slow.py` は、そこにある物と七章を拒む。一覧は `python3 tools/rbx_list.py`。
    - **`hada6_color/rough` は「無地に直してある」のではなかった**：濃淡を強めると手の形と筋が残っている（元が skin.png）。`guren_extra_color`・`uragoromo_extra_color` にも、肌の手と頭の展開図が写っている。無地に作り直すまで送らない。
    - 順番（利用者の指示）：archive → 一覧を見せて「いい」を待つ → 一枚ずつ、審査に通ってから次 → 一つでも断られたら全部止めて知らせる → 全部通ったら、公開の前にもう一度知らせる。七章は公開に入れない。
