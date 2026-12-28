@@ -22,6 +22,9 @@ def skel(n, B, LIMB, SOFT):
         for a, b, p in zip(('UpperArm', 'Forearm', 'Hand', 'Fingers'), ('Chest', 'UpperArm', 'Forearm', 'Hand'), ((176, 4, 520), (230, 10, 382), (270, -42, 188), (276, -72, 122))): lr(a, b, p)
         for s, g in LR: LIMB['h'+s] = ('UpperArm'+s, 'Forearm'+s, 'Hand'+s, 'Elbow'+s, (g*.75, .6, -.2), None)
         SOFT['Lantern'] = ((0, -160, 330), 60, 5, .75, 28)
+        for k, q, t in (('F', (0, -108, 214), (0, -118, 110)), ('B', (0, 108, 214), (0, 118, 110))): B['Weed'+k] = ('Hips', q); SOFT['Weed'+k] = (t, 42, 5, .6, 22)
+        for s, g in LR:
+            for k, b, q, t in (('Weed', 'Hips', (142, 0, 214), (152, 0, 110)), ('WeedU', 'UpperArm'+s, (192, 8, 556), (206, 8, 470)), ('WeedW', 'Forearm'+s, (262, -8, 340), (268, -8, 250))): B[k+s] = (b, (g*q[0], *q[1:])); SOFT[k+s] = ((g*t[0], *t[1:]), 42, 5, .6, 30)
     if n == 'isonade':      # 前足二本で歩き、尾は宙に持ち上げて振る
         B.update(Hips=('Root', (0, 20, 212)), Chest=('Hips', (0, -50, 214)), Head=('Chest', (0, -190, 222)), Jaw=('Head', (0, -200, 184)))
         for i, (k, y, z) in enumerate(TAIL): B[k] = ('Hips' if i == 0 else TAIL[i-1][0], (0, y, z))
@@ -45,7 +48,9 @@ def skel(n, B, LIMB, SOFT):
 
 
 def weights(n, part, V, B, chain, segd):
+    V0 = V
     if part in ('Barn', 'Hole', 'Weed', 'Hooks') and n != 'funayurei': V = isle(V)
+    if n == 'umibozu' and part == 'Weed': key = np.unique(np.round(V, 2), axis=0, return_inverse=True)[1].ravel(); r_ = np.lexsort((-V0[:, 2], key)); top = r_[np.unique(key[r_], return_index=True)[1]]; V = V0[top][key]      # 垂れた先ではなく、根元の付いた所で骨を決める
     x, y, z = V.T; W = {}; one = np.ones(len(V)); s = part[-1]; J = lambda k: B[k][1]
     def add(D, m=1.):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
@@ -57,10 +62,15 @@ def weights(n, part, V, B, chain, segd):
         def arm(k, m):      # 肩は胸と溶け合わせる
             a = J('UpperArm'+k); d = (V-a) @ (lambda v: v/np.linalg.norm(v))(A([.62*(1 if k == 'L' else -1), 0, -.78])); r = st((d+78)/120)*m; add(chain(V, None, [('UpperArm'+k, 'Elbow'+k), ('Forearm'+k, None), ('Hand'+k, None), ('Fingers'+k, None)], B, (58, 34, 24)), r); add({'Chest': m-r})
         if part[:3] == 'Arm': arm(s, one)
-        elif part in ('Body', 'Net', 'Rope', 'Skirt'): body(one)
+        elif part in ('Body', 'Net', 'Chain', 'Rope', 'Skirt'): body(one)
         elif part in ('Barn', 'Hole', 'Weed'):
             ax = np.abs(x); on = np.zeros(len(V))
             d = segd(np.c_[ax, y, z], [(170, 4, 520), (230, 10, 382), (270, -42, 188)]); on = ((ax > 172) & (d < 105) & ~((z < 262) & (ax < 200)))*1.; [arm(k, on*(x*g > 0)) for k, g in LR]; body(1-on)
+            if part == 'Weed':      # 根元は体に付き、先へ行くほど遅れて揺れる
+                u = np.clip((V[:, 2]-V0[:, 2]-6)/80, 0, 1)**1.25*.95
+                for b in list(W): W[b] = W[b]*(1-u)
+                hp = (z < 240)*(1-on); th = np.abs(np.arctan2(np.abs(x), np.abs(y)*1.2)); f = st((th-.5)/.6); add({'WeedF': u*hp*(1-f)*(y < 0), 'WeedB': u*hp*(1-f)*(y >= 0)}); up = st((z-400)/60)*(1-hp)
+                for k, g in LR: a_ = (x*g > 0)*1.; add({'Weed'+k: u*hp*f*a_, 'WeedU'+k: u*up*a_, 'WeedW'+k: u*(1-hp-up)*a_})
         elif part in ('Head', 'Eye'): h = st((-y-20+.25*(z-560))/60) if part == 'Head' else one; W['Head'] = h; W['Neck'] = 1-h
         elif part in ('Lantern', 'Glass'): W['Lantern'] = one
         elif part == 'Water': W['Root'] = one

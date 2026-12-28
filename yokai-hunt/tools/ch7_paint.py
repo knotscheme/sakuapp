@@ -3,6 +3,7 @@ import os, cv2, numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 from sculpt import raster
+EXTRA7 = None      # paint が残す、凹凸と照り
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = np.array
 sw = lambda a, *p: np.any([np.char.startswith(a, q) for q in p], 0)
 # 絵, 向き（度。0 前・90 本人の左・180 後ろ）, 中心, 左右を返すか, 強さ
@@ -10,7 +11,7 @@ CAM = dict(umibozu=(('front', 0, 360, 0, 1.), ('side', 37, 332, 0, .8), ('side',
            isonade=(('front', 0, 290, 0, 1.), ('side', 90, 400, 0, 1.), ('side', 90, 400, 1, 1.), ('back', 180, 247, 0, .3)),
            funayurei=(('front', 0, 383, 0, 1.), ('side', 90, 365, 0, 1.), ('side', 90, 365, 1, .9), ('back', 180, 307, 0, 1.)),
            bakegani=(('front', 0, 350, 0, 1.), ('side', 90, 330, 0, 1.), ('side', 90, 330, 1, 1.), ('back', 180, 335, 0, 1.)))
-OWN = dict(umibozu=('Hole', 'Eye', 'Rope', 'Glass', 'Float', 'Net', 'Plank', 'Weed', 'Barn', 'Water'), isonade=('Hole', 'Eye', 'TeethU', 'TeethD', 'Tongue', 'Hooks', 'Rope', 'Barn'), funayurei=('Void', 'HatRope', 'Rope', 'Weed', 'Mino', 'Ladle', 'Obi'), bakegani=('Hole', 'Eye', 'Rope', 'Barn', 'Feeler'))
+OWN = dict(umibozu=('Hole', 'Eye', 'Rope', 'Glass', 'Float', 'Net', 'Chain', 'Plank', 'Weed', 'Barn', 'Water'), isonade=('Hole', 'Eye', 'TeethU', 'TeethD', 'Tongue', 'Hooks', 'Rope', 'Barn'), funayurei=('Void', 'HatRope', 'Rope', 'Weed', 'Mino', 'Ladle', 'Obi'), bakegani=('Hole', 'Eye', 'Rope', 'Barn', 'Feeler'))
 
 
 def crab_sheet(S):
@@ -83,15 +84,40 @@ def paint(n, nm, pos, nor, col, wt, S, c):
     def weed(k): col[k] = (A([22, 36, 36])*(1-noise(k, .06)[:, None])+A([28, 56, 60])*noise(k, .06)[:, None])*(.8+.4*noise(k, .4, 2))[:, None]
     if n == 'umibozu':
         cr = col[:, 2]-col[:, 0]; k = is_('Body', 'ArmL', 'ArmR'); m = k & ((cr > 17) & (lu > 34) | (lu > 150)); g_ = k & ~m & (cr < 12); heal(m & (wt < 9), g_)      # 絵の縄・灯籠・貝は、形で作った物に任せて、体からは消す
-        k = is_('Body', 'ArmL', 'ArmR', 'Head'); col[k] = col[k]*A([.92, .91, .90]); soft(k, 88, .5); w_ = np.clip((noise(k, .021, 3)-.52)*3, 0, 1)[:, None]*(~is_('Head')[k])[:, None]; col[k] = col[k]*(1-.18*w_)+A([26, 32, 32])*.18*w_
+        sk = is_('Body', 'ArmL', 'ArmR', 'Head', 'Skirt'); k = np.flatnonzero(is_('Body', 'ArmL', 'ArmR', 'Head')); hd = is_('Head')[k]; p = pos[k]; HGT = np.zeros(len(pos), np.float32); RO = np.full(len(pos), .82, np.float32)
+        # 肌：濡れた岩。絵の照りは色から抜き、ひび・皺・しみを足す。照るのは、上から垂れる濡れた筋だけ
+        l0 = col[k].mean(1, keepdims=True); col[k] = l0*A([1.03, 1.0, .95])*.75+col[k]*.25; soft(k, 38, .4); col[k] *= .50
+        warp = p+3.2*np.stack([np.sin(p[:, 1]*.11+p[:, 2]*.07), np.sin(p[:, 2]*.09+p[:, 0]*.08), np.sin(p[:, 0]*.10+p[:, 1]*.06)], 1)+1.1*np.stack([np.sin(p[:, 2]*.47+p[:, 1]*.3), np.sin(p[:, 0]*.43), np.sin(p[:, 1]*.51+p[:, 0]*.2)], 1); rg = np.random.default_rng(8)
+        def crack(sz, sc, wd):      # 細かく割れた網目。sc で縦横に伸ばす
+            q = warp*A(sc)/sz; c_ = q[rg.choice(len(q), min(len(q), 60000), replace=False)]; key = np.unique(np.floor(c_/.92).astype(int), axis=0, return_index=True)[1]; t = cKDTree(c_[key]+rg.uniform(-.2, .2, (len(key), 3))); d, i = t.query(q, 2); return np.exp(-((d[:, 1]-d[:, 0])/wd)**2), rg.random(len(key))[i[:, 0]]
+        c1, r1_ = crack(17., (1, 1, .72), .085); c2, r2_ = crack(6.6, (1, 1, .8), .13); br = noise(k, .035, 4); wr = np.clip(np.sin(p[:, 2]*.62+2.2*np.sin(p[:, 0]*.07+p[:, 1]*.05)+1.3*np.sin(p[:, 1]*.13))*1.4-.5, 0, 1)*np.clip((noise(k, .028, 7)-.45)*4, 0, 1)      # 関節や脇の皺
+        soft_ = np.where(hd, .62, 1.); ck = np.clip(c1*np.clip((br-.22)*2.4, .15, 1)+c2*.55*np.clip((noise(k, .05, 9)-.3)*2.6, 0, 1), 0, 1)*soft_
+        a_ = np.arctan2(p[:, 1], p[:, 0])*150+p[:, 0]*.6; fl = .5+.5*np.sin(a_*.21+1.8*np.sin(a_*.083)+.5*np.sin(p[:, 2]*.035)); wet = np.clip((fl-.70)/.16, 0, 1)*np.clip((noise(k, .024, 2)-.28)*3.4, 0, 1)*np.clip(1.15-np.abs(nor[k, 2])*.4, 0, 1)
+        sp = noise(k, .9, 3)*.5+noise(k, 2.1, 6)*.5; col[k] *= ((1-.58*ck)*(1-.24*wr)*(.86+.20*r1_)*(.92+.14*r2_)*(.86+.28*sp)*(1-.28*wet))[:, None]
+        alg = np.clip((noise(k, .021, 3)-.56)*3.4, 0, 1)*(~hd)*np.clip(nor[k, 2]*.7+.55, 0, 1); col[k] = col[k]*(1-.42*alg[:, None])+A([22, 33, 32])*(.7+.6*sp[:, None])*.42*alg[:, None]      # 薄い藻
+        salt = np.clip((r2_-.90)*10, 0, 1)*np.clip((br-.5)*4, 0, 1)*(~hd); col[k] += (A([26, 30, 30])*salt[:, None])*(sp[:, None])
+        grit = noise(k, 1.7, 11)*.5+noise(k, .75, 12)*.5; col[k] *= (.80+.40*grit)[:, None]; HGT[k] = 1.5*(1.5*(grit-.5)+1.1*(noise(k, .19, 13)-.5)-2.5*ck-.9*wr+.8*(r1_-.5)*soft_+.3*(r2_-.5)*soft_+.35*(sp-.5)); RO[k] = .80-.08*hd-.56*wet*(1-ck*.7)+.08*ck-.04*alg
         for i, (px, sg) in enumerate(((0, 1), (0, -1))): k = is_('Head') & (np.hypot((np.abs(X)-41)/24, (Z-610)/17) < 1.) & (Y < -180); col[k] *= .8 if i == 0 else 1
         k = is_('Eye'); r = np.hypot(np.abs(X[k])-41, Z[k]-609); col[k] = A([132, 142, 146])*(1.05-.35*np.clip(r/12, 0, 1)**2)[:, None]*(1-.16*np.exp(-((r-5.5)/1.2)**2))[:, None]
-        k = is_('Skirt'); col[k] = np.minimum(col[k]*.7, 74); f = np.clip((112-Z[k]+16*np.sin(X[k]*.08)+10*np.sin(Y[k]*.11))/50, 0, 1)[:, None]; st = np.clip(np.sin(np.arctan2(Y[k], X[k])*34+np.sin(Z[k]*.05)*2)*1.3-.75+(70-Z[k])/110, 0, 1)[:, None]; st = st*(.35+.9*noise(k, .23, 5))[:, None]; q = A([50, 44, 27])*(.75+.5*noise(k, .1, 1))[:, None]; q = q*(1-st*.7)+A([186, 186, 176])*st*.7; col[k] = col[k]*(1-f)+q*f
-        k = is_('Water'); a_ = np.arctan2(Y[k], X[k]); r_ = np.hypot(X[k]/170, Y[k]/138); hz = np.clip(Z[k]/100, 0, 1); wv = a_+.10*np.sin(r_*9+a_*3)+.05*np.sin(r_*21+a_*7); rid = 1-np.abs(np.sin(wv*13+1.3*np.sin(wv*5))); r2 = 1-np.abs(np.sin(wv*31+r_*8+2*np.sin(wv*9))); br = noise(k, .19, 5)*.6+noise(k, .47, 2)*.4      # 立ち上がる潮：筋は細く、切れ切れの泡
-        fo = np.clip(rid**7*1.5*(br-.22)*2+r2**9*(br-.34)*2.2, 0, 1)*(.45+.55*hz); fo = np.maximum(fo, np.clip((Z[k]-74+22*np.sin(a_*9)+14*np.sin(a_*23))/26, 0, 1)*np.clip((br-.42)*3, 0, .7)); fo = np.maximum(fo, np.exp(-((r_-1.44-.05*np.sin(a_*11))/.035)**2)*np.clip((br-.3)*3.4, 0, 1)*.9)[:, None]; dk = (.55+.75*np.clip(np.sin(wv*13+.8)*.5+.5, 0, 1)*(.6+.6*br))[:, None]; col[k] = A([50, 44, 26])*dk*(1-fo)+A([206, 208, 198])*fo
-        rope(is_('Rope'), (62, 92, 116)); tex(is_('Net'), 'tex_ito', 2., (64, 84, 98), .5); k = is_('Net') & (X < -80) & (Y < -100) & (Z > 230); col[k] = A([40, 52, 84])*(.7+.5*noise(k, .5))[:, None]; tex(is_('Plank'), 'tex_ita', 2.6, (42, 57, 74), .6); weed(is_('Weed')); barn(is_('Barn'))
+        k = is_('Skirt'); col[k] = np.minimum(col[k]*.62, 58); f = np.clip((150-Z[k]+16*np.sin(X[k]*.08)+10*np.sin(Y[k]*.11))/60, 0, 1)[:, None]; a_ = np.arctan2(Y[k]/138, X[k]/170); vs = .5+.5*np.sin(a_*118+2.4*np.sin(a_*19)+.4*np.sin(Z[k]*.06)); fo = np.clip((vs-.74)/.2, 0, 1)*np.clip((noise(k, .07, 3)-.3)*2.2, 0, 1)*np.clip((noise(k, .5, 5)-.25)*2, 0, 1)*f[:, 0]; col[k] = col[k]*(1-f)+A([22, 20, 9])*(.6+.6*noise(k, .1, 1))[:, None]*f; RO[k] = .76-.14*f[:, 0]; HGT[k] = .7*(noise(k, .5, 2)-.5)+1.6*(vs-.5)*f[:, 0]; col[k] = col[k]*(.7+.6*vs*f[:, 0]+.3*(1-f[:, 0]))[:, None]*(1-fo[:, None]*.7)+A([170, 176, 164])*fo[:, None]*.7; RO[k] += .3*fo
+        # 水：暗い青緑。落ちる筋の芯は暗く、縁と砕けた所だけ白い泡
+        k = is_('Water'); r_ = np.hypot(X[k]/170, Y[k]/138); a_ = np.arctan2(Y[k]/138, X[k]/170); fall = np.clip((Z[k]-9)/10, 0, 1); n1, n2, n3 = noise(k, .16, 5), noise(k, .47, 2), noise(k, 1.15, 8)
+        vs = .5+.5*np.sin(a_*92+2.1*np.sin(a_*17)+.5*np.sin(Z[k]*.045)); vein = np.clip((vs-.80)/.18, 0, 1)*np.clip((noise(k, .06, 3)-.34)*2.6, 0, 1); foam_f = np.clip(vein*.75*np.clip((n2-.3)*2.5, .1, 1)+np.clip((30-Z[k]+16*n1)/22, 0, 1)*np.clip((n2*.5+n3*.6-.60)*9, 0, 1), 0, 1)
+        lace = np.exp(-((np.abs(np.sin(r_*15+2.4*np.sin(a_*5+r_*4)+1.5*np.sin(a_*13))))/.16)**2)*np.clip((n1*.5+n2*.5-.40)*4, 0, 1); rim = np.exp(-((r_-1.18-.05*np.sin(a_*11))/.075)**2)*np.clip((n2*.55+n3*.55-.52)*8, 0, 1); foam_p = np.clip(lace*.55*np.clip((1.62-r_)/.3, .15, 1)+rim, 0, 1)
+        fo = (foam_f*fall+foam_p*(1-fall))[:, None]*(.55+.45*n3[:, None]); deep = A([25, 23, 9])*(.55+.55*n1+.22*(1-vs)*fall)[:, None]; deep = deep*(1-.25*np.clip((r_-1.2)/.4, 0, 1))[:, None]; col[k] = deep*(1-fo)+A([196, 200, 188])*fo; RO[k] = .36+.10*n2+.42*fo[:, 0]; HGT[k] = 1.1*(vs-.5)*fall+.8*fo[:, 0]+.5*(n2-.5)
+        # 縄・板・網：潮で黒ずみ、下ほど湿っている
+        damp = lambda k: np.clip(1.06-.34*np.clip((330-Z[k])/250, 0, 1)-.42*np.clip((noise(k, .045, 6)-.42)*2.4, 0, 1), .34, 1.05)
+        k = is_('Rope'); rope(k, (36, 50, 60)); d_ = damp(k); col[k] *= d_[:, None]; col[k] = col[k]*.86+A([18, 30, 26])*.14; RO[k] = .54+.30*d_; HGT[k] = .8*np.sin((X[k]+Y[k]*.8+Z[k]*1.1)*.75)
+        k = is_('Net'); tex(k, 'tex_ito', 2., (44, 58, 66), .5); col[k] *= damp(k)[:, None]; RO[k] = .76; k = is_('Chain'); col[k] = A([20, 27, 44])*(.6+.6*noise(k, .5))[:, None]; RO[k] = .82
+        k = is_('Plank'); tex(k, 'tex_ita', 2.6, (25, 33, 40), .8); d_ = damp(k); col[k] *= (d_*(.8+.4*noise(k, .3, 3)))[:, None]; mo = np.clip((noise(k, .09, 4)-.58)*4, 0, 1)[:, None]; col[k] = col[k]*(1-.5*mo)+A([18, 32, 27])*.5*mo; RO[k] = .50+.32*d_; t_ = tri('tex_ita', 2.6, k).mean(1); HGT[k] = np.clip(t_/t_.mean()-1, -.5, .5)*2
+        k = is_('Weed'); u_ = noise(k, .05, 1)[:, None]; b_ = noise(k, .5, 2)[:, None]; col[k] = (A([20, 38, 35])*(1-u_)+A([24, 60, 62])*u_)*(.55+.8*b_); RO[k] = .60-.12*b_[:, 0]; HGT[k] = .6*(b_[:, 0]-.5)
+        k = is_('Barn'); barn(k, (138, 156, 164)); col[k] *= (.72+.40*np.clip(np.sin(np.arctan2(nor[k, 1], nor[k, 0])*5+Z[k]*2.1), 0, 1)*.6+.2*noise(k, 1.3, 4))[:, None]; gr_ = np.clip((noise(k, .16, 5)-.5)*2.6, 0, 1)[:, None]*.42; col[k] = col[k]*(1-gr_)+A([44, 58, 58])*gr_; RO[k] = .86; k = is_('Hole'); col[k] = A([56, 67, 73]); RO[k] = .9
         k = is_('Float'); col[k] = A([74, 104, 68])*(.7+.5*np.clip(nor[k, 2]*.5+.5, 0, 1))[:, None]+A([70, 80, 70])*(np.clip(nor[k]@A([-.4, -.6, .7]), 0, 1)**14)[:, None]
-        k = is_('Lantern'); tex(k, 'tex_kumo', 2., (36, 50, 88), .5); col[k] *= (.7+.5*noise(k, .3))[:, None]; k = is_('Glass'); col[k] = A([112, 126, 126])*(.65+.4*noise(k, .08, 2)+.12*np.sin(X[k]*.6))[:, None]
+        k = is_('Float'); RO[k] = .34; col[k] = col[k]*.62
+        k = is_('Lantern'); L_ = A([0, -150, 330.]); tex(k, 'tex_kumo', 2., (20, 27, 44), .8); b_ = noise(k, .22, 3)[:, None]; e_ = noise(k, .9, 6)[:, None]; col[k] *= .62+.72*b_; w_ = np.clip((e_*.6+b_*.4-.60)*5, 0, 1)*.5; col[k] = col[k]*(1-w_)+A([24, 46, 84])*w_; RO[k] = .82+.1*e_[:, 0]; HGT[k] = 1.2*(e_[:, 0]-.5)
+        # 灯籠のガラス：曇り、煤と潮の汚れが、縁と下に溜まる
+        k = is_('Glass'); zz = (Z[k]-Z[k].min())/max(np.ptp(Z[k]), 1); n1, n2, n3 = noise(k, .07, 2), noise(k, .19, 5), noise(k, .6, 1); dirt = np.clip(1.25*(1-zz)**2+.9*np.clip((zz-.78)/.22, 0, 1)+1.5*(n1*.6+n2*.4-.46)+.25*(n3-.5), 0, 1)[:, None]; an = np.arctan2(Y[k]-Y[k].mean(), X[k])/(2*np.pi)*8; pane = np.maximum(1-np.abs((an+.5) % 1-.5)*2/.34, 1-np.min([np.abs(Z[k]-q) for q in (292, 330)], 0)/8.); pane = np.clip(pane+.7*(n2-.5), 0, 1); dirt = np.clip(dirt*.8+.62*pane[:, None], 0, 1); film = np.clip((noise(k, .31, 14)*.5+noise(k, 1.3, 15)*.5-.50)*7, 0, 1)[:, None]*np.clip(1.15-zz, .2, 1)[:, None]; col[k] = A([25, 34, 32])*(1-dirt*.6)+A([62, 78, 80])*film*.75*(1-dirt*.5); RO[k] = .10+.50*film[:, 0]+.22*dirt[:, 0]
+        k = is_('Eye'); RO[k] = .30; global EXTRA7; EXTRA7 = (HGT, RO)
     if n == 'isonade':
         k = is_('Body', 'Jaw', 'ArmL', 'ArmR'); m = k & (Y > 120) & (Y < 480) & (col[:, 2] > col[:, 0]*1.10) & (Z > 130); heal(m, k & ~m & (Y > 60) & (Y < 480) & (col[:, 0] > col[:, 2])); soft(k, 176, .4)
         k = is_('Body') & (Y < -205) & (Y > -372) & (Z < 212) & (nor[:, 2] < -.45) | is_('Jaw') & (nor[:, 2] > .45) & (Z > 168) & (Y < -196); d = np.clip((Y[k]+372)/130, 0, 1)[:, None]; col[k] = A([62, 62, 112])*(1-.72*d)*(.8+.3*noise(k, .2))[:, None]

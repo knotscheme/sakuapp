@@ -1,6 +1,7 @@
 """七章の妖怪の形：海坊主・磯撫で・船幽霊・化け蟹。ch6_shape.py と同じ単位と作り方（x=本人の左, y=奥, z=上。三面図の画素）。
 化け蟹の大きいハサミは本人の左（正面の絵で右、横の絵で手前、後ろの絵で左）。背は横の絵に合わせ、顔に見えない甲羅にする。"""
 from sculpt import *
+from scipy.spatial import cKDTree
 from ch3_shape import rough
 from ch4_shape import un
 from ch5_shape import P_, grid, box, bar
@@ -39,15 +40,15 @@ def blade(s, poly, t0, t1, root, ax=0, at=0., k=6):
 HOLES = []      # フジツボの口。黒く塗るため、別の部品にする
 
 
-def barnacles(V, F, pick, n, r, seed=0, gap=1.5):
+def barnacles(V, F, pick, n, r, seed=0, gap=1.5, K=8, size=None, mouth=.46):
     """フジツボ：面の上に、真ん中のへこんだ小さな山を並べる。pick(点, 向き) → 置いて良い所"""
     g = np.random.default_rng(seed); N = normals(V, F); i = np.flatnonzero(pick(V, N)); g.shuffle(i); C, R, o = [], [], []
     for j in i:
-        q = r*g.uniform(.45, 1.)**1.4
+        q = r*g.uniform(.45, 1.)**1.4 if size is None else size[j]*g.uniform(.72, 1.15)
         if C and (np.linalg.norm(A(C)-V[j], axis=1) < (A(R)+q)*gap*.72).any(): continue
-        C.append(V[j]); R.append(q); w = un(N[j]); u = un(np.cross(w, [.3, .5, .81])); v = np.cross(w, u); K = 8; a = np.arange(K)*2*np.pi/K+g.uniform(0, 1); c = np.cos(a)[:, None]*u+np.sin(a)[:, None]*v; b = V[j]-w*q*.2; h = q*g.uniform(.75, 1.); k = np.arange(K); e = (k+1) % K; rg = (1+.10*(-1)**k)[:, None]
-        P = np.concatenate([b+c*q*1.05*rg, b+c*q*.84*rg+w*(h*.62+q*.2), b+c*q*.46+w*(h+q*.2)]); o.append((P, A([t for l in (0, K) for t in np.concatenate([np.stack([l+k, l+e, l+K+e], 1), np.stack([l+k, l+K+e, l+K+k], 1)])], np.int32)))
-        HOLES.append((np.concatenate([b+c*q*.46+w*(h+q*.2), (b+w*h*.35)[None]]), np.stack([k, e, k*0+K], 1).astype(np.int32)))
+        C.append(V[j]); R.append(q); w = un(N[j]); u = un(np.cross(w, [.3, .5, .81])); v = np.cross(w, u); a = np.arange(K)*2*np.pi/K+g.uniform(0, 1); c = np.cos(a)[:, None]*u+np.sin(a)[:, None]*v; b = V[j]-w*q*.2; h = q*g.uniform(.75, 1.); k = np.arange(K); e = (k+1) % K; rg = (1+.10*(-1.)**k)[:, None]
+        P = np.concatenate([b+c*q*1.05*rg, b+c*q*.84*rg+w*(h*.62+q*.2), b+c*q*mouth+w*(h+q*.2)]); o.append((P, A([t for l in (0, K) for t in np.concatenate([np.stack([l+k, l+e, l+K+e], 1), np.stack([l+k, l+K+e, l+K+k], 1)])], np.int32)))
+        HOLES.append((np.concatenate([b+c*q*mouth+w*(h+q*.2), (b+w*h*.35)[None]]), np.stack([k, e, k*0+K], 1).astype(np.int32)))
         if len(C) >= n: break
     from mob_shape import join; return join(o)
 
@@ -149,11 +150,16 @@ def umibozu(d, trim, h=3.):
         C([p(244, -52, 172), p(214, -78, 134), p(202, -92, 98)], (20, 15.5, 11), 7); C([p(202, -92, 98), p(204, -96, 80)], (10.5, 4), 3); out.append(('Arm'+k, rough(s, ((44, 2.6), (20, 1.8)), 3+sg), .17))
     s = Field((-215, -180, 28), (215, 180, 262), 3.2)      # 腰から下：海藻と網の、裂けた裾。水へ溶ける
     s.loft([(0, 0, 32, 160, 126), (0, 0, 70, 157, 124), (0, 0, 120, 152, 120), (0, 0, 180, 147, 114), (0, 0, 240, 142, 110)], 8, mir=False, fold=15, nf=17, seed=4); out.append(('Skirt', rough(s, ((40, 4.), (16, 2.)), 9), .085))
-    a = np.linspace(0, 2*np.pi, 60, endpoint=False); V, F = [], []; rr = ((.93, 104), (1.03, 56), (1.17, 22), (1.34, 8), (1.54, 1.5)); w_ = np.convolve(np.r_[g.normal(size=60)]*1., np.ones(3)/3, 'same')      # 波立つ水ぎわ
-    for i, (r, z) in enumerate(rr): r = r*(1+.055*np.sin(a*9+.6)*(i in (1, 2))+.03*np.sin(a*14+2)*(i > 0)); V.append(np.stack([np.cos(a)*170*r*(1+.09*w_*(i > 1)), np.sin(a)*138*r*(1+.09*w_*(i > 1)), z+(13*np.sin(a*9)+8*np.sin(a*14+1))*(i in (0, 1))*(1-.6*i)+(i == 0)*w_*16], 1))
-    for i in range(4):
-        for j in range(60): p, q = i*60+j, i*60+(j+1) % 60; F += [(p, p+60, q+60), (p, q+60, q)]
-    out.append(('Water', (np.concatenate(V), A(F, np.int32)), None))
+    M_ = 96; a = np.linspace(0, 2*np.pi, M_, endpoint=False); V, F = [], []; w_ = np.convolve(np.r_[g.normal(size=M_)], np.ones(5)/2.2, 'same'); sp = np.clip(np.sin(a*13+1.7*np.sin(a*5)), 0, 1)**2*(.55+.45*np.sin(a*7+1))      # 水：縁が立ち、薄く広がる
+    for i, (r, z, u, v) in enumerate(((.90, 40, 34, 0), (.99, 26, 26, .03), (1.07, 10, 9, .05), (1.20, 5.5, 3, .05), (1.36, 3.2, 1.6, .06), (1.56, .6, 0, .10))): r = r*(1+v*w_+.02*np.sin(a*9+i)); V.append(np.stack([np.cos(a)*170*r, np.sin(a)*138*r, z+u*sp+(1.4*np.sin(a*17+i*2) if i in (3, 4) else 0)], 1))
+    for i in range(5):
+        for j in range(M_): p, q = i*M_+j, i*M_+(j+1) % M_; F += [(p, p+M_, q+M_), (p, q+M_, q)]
+    wat = [(np.concatenate(V), A(F, np.int32))]; R_ = lambda z: np.interp(z, (0, 32, 70, 120, 180, 240), (1.12, 1.045, 1.02, .985, .95, .92))
+    for i in range(124):      # 体から流れ落ちる細い筋。下で広がって、水面へ溶ける
+        t = i/124*2*np.pi+g.uniform(-.04, .04); z0 = g.choice((78, 104, 128, 150, 172), p=(.24, .26, .24, .16, .1))+g.uniform(-9, 9); wd = g.uniform(1.5, 4.6); dt = g.uniform(-.07, .07); fl = g.uniform(.03, .16); P = []
+        for u in (0, .22, .45, .68, .86, 1.): z = z0*(1-u)+3*u; r = R_(z)+.02+fl*u**4; q = t+dt*np.sin(u*4+i); P.append((157*np.cos(q)*r, 124*np.sin(q)*r, z))
+        wat.append(tube(P, (.6, wd*.6, wd*.8, wd, wd*1.7, wd*3.4), (.4, 1.4, 1.9, 2.3, 2.6, 1.2), (np.cos(t), np.sin(t), .1), 4, 7))
+    out.append(('Water', join(wat), None))
     B = [clean(*q[1].mesh(.5), 300) for q in out if q[0] in ('Body', 'ArmL', 'ArmR', 'Skirt', 'Head')]; V = np.concatenate([b[0] for b in B]); TV = np.concatenate([B[0][0], *[b[0][np.abs(b[0][:, 0]) < 185] for b in B[2:]]]); o = []
     rp = lambda P, r=6., off=2., on=True, n=6: o.append(pipe(onskin(TV, None, P, off) if on else P, r, n, None if not on else max(10, int(np.linalg.norm(np.diff(A(P, float), axis=0), axis=1).sum()/13))))
     kn = (0, -146, 446)      # 首に掛けた縄。胸の結び目で灯籠を吊る
@@ -176,19 +182,33 @@ def umibozu(d, trim, h=3.):
         for ax in (0, 1, 2): o.append(ring(c, r+1.2, 1.9, ax, 14, 3))
         o.append(pipe([A(c)+[0, 0, r], A(c)+[0, 4, r+22]], 2.2, 4, 3))
     def netq(P, nu, nv):      # 網：四隅の間に、体に沿わせて張る
-        a_, b_, c_, d_ = [A(q, float) for q in P]; G = A([[(a_*(1-u)+b_*u)*(1-v)+(d_*(1-u)+c_*u)*v for u in np.linspace(0, 1, nu)] for v in np.linspace(0, 1, nv)]); G = A([[onskin(TV, None, [q, q+A([.1, 0, 0])], 4)[0] for q in r] for r in G])
-        return [pipe([G[j, i], (G[j, i]+G[j+1, i+e])/2-[0, 0, 1.5], G[j+1, i+e]], 1.5, 3, 3) for j in range(nv-1) for i in range(nu) for e in (1, -1) if 0 <= i+e < nu]
-    o += netq(((30, -120, 400), (140, -50, 352), (138, -40, 270), (92, -100, 262)), 8, 6); o += netq(((132, 60, 350), (-60, 118, 520), (-110, 80, 420), (100, 90, 270)), 10, 6)
-    for i, q in enumerate(onskin(TV, None, [(-94, -104, 560), (-92, -120, 450), (-88, -110, 340), (-86, -108, 232)], 5)): o += [ring(tuple(q+A([0, 0, 3.5-e*7.])), 6.4, 2., (i*2+e) % 2, 7, 3) for e in (0, 1)]
+        a_, b_, c_, d_ = [A(q, float) for q in P]; G = A([[(a_*(1-u)+b_*u)*(1-v)+(d_*(1-u)+c_*u)*v for u in np.linspace(0, 1, nu)] for v in np.linspace(0, 1, nv)]); G = A([[onskin(TV, None, [q, q+A([.1, 0, 0])], 2.6)[0] for q in r] for r in G]); G = G+g.normal(size=G.shape)*[.5, .2, .5]
+        return [pipe([G[j, i], onskin(TV, None, [(G[j, i]+G[j+1, i+e])/2-[0, 0, 1.2], (G[j, i]+G[j+1, i+e])/2], 2.4)[0], G[j+1, i+e]], .85, 3, 3) for j in range(nv-1) for i in range(nu) for e in (1, -1) if 0 <= i+e < nu]
+    o += netq(((30, -120, 400), (140, -50, 352), (138, -40, 262), (84, -100, 256)), 10, 8); o += netq(((132, 60, 350), (-60, 118, 520), (-110, 80, 420), (100, 90, 270)), 12, 7); o += [pipe(onskin(TV, None, [(x, -100, 262), (x+3, -100, 236), (x+g.uniform(-9, 9), -100, 236-l)], 2.4), (.85, .8, .4), 3, 4) for x, l in ((90, 24), (99, 46), (108, 30), (118, 54), (127, 26))]
     out.append(('Net', join(o), None)); o = []
+    for i, q in enumerate(onskin(TV, None, [(-94, -104, 560), (-92, -120, 450), (-88, -110, 340), (-86, -108, 232)], 5)): o += [ring(tuple(q+A([0, 0, 3.5-e*7.])), 6.4, 2., (i*2+e) % 2, 7, 3) for e in (0, 1)]
+    out.append(('Chain', join(o), None)); o = []
     for a_, b_, w in (((-126, -114, 128), (-10, -132, 176), 15), ((-96, -118, 186), (4, -134, 112), 14), ((80, -122, 218), (142, -84, 262), 15), ((96, -118, 252), (150, -70, 172), 13), ((150, 100, 152), (-46, 134, 236), 15), ((-86, 122, 250), (-98, 134, 110), 13), ((-118, 104, 246), (-134, 112, 118), 13), ((-52, 130, 232), (-56, 138, 196), 12)): a_, b_ = A(a_, float), A(b_, float); o.append(bar([a_, a_*.6+b_*.4, b_], (w, w, w*.9), (4.5, 4.5, 3.5), up=(a_+b_)*[1, 1, 0], br=16, seed=len(o)))
     out.append(('Plank', join(o), None)); o = []
     N = np.concatenate([normals(*b) for b in B]); r1 = np.random.default_rng(12)
-    def weed(k, n, l0, l1, w=5.):
-        i = np.flatnonzero(k); i = r1.choice(i, n, replace=len(i) < n)
-        for j in i: c, e = V[j], N[j]; l = r1.uniform(l0, l1); q = un(e*[1, 1, 0]+[1e-3, 0, 0]); o.append(tube([tuple(c-e*2), tuple(c+q*5-A([0, 0, l*.4])), tuple(c+q*4+A([r1.uniform(-6, 6), r1.uniform(-4, 4), -l]))], (w, w*.85, .8), (1.6, 1.4, .6), tuple(q), 4, 4))
-    X, Y, Z = V.T; weed((Z > 556) & (np.abs(X) > 100) & (np.abs(X) < 206) & (N[:, 2] > .3), 110, 22, 62, 9); weed((np.abs(np.abs(X)-150) < 50) & (Y > 40) & (Z > 480) & (Z < 610), 34, 40, 90, 8); weed((np.abs(X) > 262) & (Z > 250) & (Z < 420) & (np.abs(N[:, 2]) < .6), 34, 26, 60, 7); weed((np.abs(X) > 185) & (np.abs(X) < 250) & (Z > 240) & (Z < 330) & (N[:, 2] < -.05), 16, 30, 70, 6); weed((Z > 190) & (Z < 232) & (np.abs(X) < 160) & (np.hypot(X/150, Y/115) > .9), 80, 50, 120, 9)
-    out.append(('Weed', join(o), None)); M = [join([B[i] for i in (0, 2, 3)])]
+    tr = cKDTree(V)
+    def off(p, m=3.):      # 体にめり込む所は、表へ押し出す
+        dd, j = tr.query(p, 4)
+        if dd[0] > 16: return p
+        n_ = un(N[j].mean(0)); h = (p-V[j].mean(0))@n_; return p+n_*max(0, m-h)
+    def weed(k, n, l0, l1, w=5.):      # 房にして垂らす。長い葉は波打つ
+        i = np.flatnonzero(k); c0 = V[r1.choice(i, max(4, n//7))]; d_, _ = cKDTree(c0).query(V[i]); i = i[d_ < 26]; i = r1.choice(i, n, replace=len(i) < n)
+        for j in i:
+            c, e = V[j], N[j]; l = l0+(l1-l0)*r1.random()**1.5; q = un(e*[1, 1, 0]+[1e-3, 0, 0]); sd = un(np.cross(q, [0, 0, 1.])); ph, am = r1.uniform(0, 6.28), r1.uniform(.6, 2.6); P = [c-e*2]
+            for u in (.22, .5, .78, 1.): P.append(off(c+q*(4+2*u)-A([0, 0, l*u])+sd*am*np.sin(ph+u*5)))
+            o.append(tube([tuple(p) for p in P], (w*.5, w, w*.92, w*.62, .5), (1.4, 1.5, 1.3, 1., .4), tuple(q), 3, 5))
+            if r1.random() < .62:      # 枝分かれした小葉。親の葉と一枚の面でつなぎ、一緒に揺らす
+                u, sg = r1.uniform(.2, .55), r1.choice((-1, 1)); b_ = P[1]*(1-u)+P[3]*u; a_ = o.pop(); b2 = tube([tuple(b_), tuple(b_+sd*sg*w*1.0-A([0, 0, l*.13])+q*1.2), tuple(b_+sd*sg*w*1.5-A([0, 0, l*.36])+q*.8)], (w*.3, w*.62, .3), (.9, .9, .3), tuple(q), 3, 3); m_ = len(a_[0]); o.append((np.concatenate([a_[0], b2[0]]), np.concatenate([a_[1], b2[1]+m_, [[6, m_, m_+1]]])))
+    X, Y, Z = V.T; ax_ = np.abs(X); weed((Z > 545) & (ax_ > 92) & (ax_ < 212) & (N[:, 2] > .25), 150, 34, 118, 6.5); weed((np.abs(ax_-150) < 56) & (Y > 40) & (Z > 480) & (Z < 610), 54, 50, 130, 6); weed((ax_ > 240) & (Z > 250) & (Z < 430) & (np.abs(N[:, 2]) < .7), 84, 40, 112, 5.5); weed((ax_ > 185) & (ax_ < 252) & (Z > 240) & (Z < 340) & (N[:, 2] < .1), 34, 40, 100, 5); weed((Z > 186) & (Z < 236) & (ax_ < 160) & (np.hypot(X/150, Y/115) > .88), 132, 66, 168, 6.5)
+    out.append(('Weed', join(o), None)); BV, BF = join([B[i] for i in (0, 2, 3)]); BN = normals(BV, BF); ax_ = np.abs(BV[:, 0]); y_, z_ = BV[:, 1], BV[:, 2]      # フジツボ：小さい粒を、肩と腕に群れで固める
+    ok = ((z_ > 470) & (ax_ > 140) & (BN[:, 2] > -.3) | (ax_ > 236) & (z_ > 235) & (z_ < 480) & (BN[:, 0]*np.sign(BV[:, 0]) > .1) | (y_ > 70) & (z_ > 400) & (ax_ > 60)) & ~((ax_ < 150) & (y_ < -40)); i = np.flatnonzero(ok); c0 = [i[np.argmax(ax_[i])]]
+    for _ in range(25): d_ = cKDTree(BV[c0]).query(BV[i])[0]; k_ = i[(d_ > 52)]; c0.append(r1.choice(k_)) if len(k_) else None
+    d_, w_ = cKDTree(BV[c0]).query(BV); rad = r1.uniform(17, 40, len(c0))[w_]; u_ = d_/rad; size = 9.6*(1-.62*np.clip(u_, 0, 1)); out.append(('Barn', barnacles(BV, BF, lambda V, N: ok & (u_ < 1), 350, 8., 5, 1.12, 6, size, .34), None)); return out
     out.append(('Barn', barnacles(*M[0], lambda V, N: ((V[:, 2] > 480) & (np.abs(V[:, 0]) > 150) & (V[:, 2] < 640) & (np.sin(V[:, 1]*.05+V[:, 2]*.04)+np.sin(V[:, 0]*.06) > .1)) | ((np.abs(V[:, 0]) > 244) & (V[:, 2] > 250) & (np.sin(V[:, 2]*.07+V[:, 1]*.03) > .3)) | ((V[:, 1] > 80) & (V[:, 2] > 380) & (np.abs(V[:, 0]) > 22) & (np.sin(V[:, 0]*.05+1)*np.sin(V[:, 2]*.045) > .45)), 150, 13., 5), None)); return out
 
 

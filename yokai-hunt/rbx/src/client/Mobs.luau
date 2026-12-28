@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
 local Lion = require(script.Parent:WaitForChild("Lion")) :: any
+local Shio = require(script.Parent:WaitForChild("Shio")) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
 local TOP = { karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
@@ -93,6 +94,7 @@ local function add(o: Instance): any
 	local spot = Fx.spot(Vector3.zero)
 	b.Parent = spot
 	m.bar, m.fill, m.spot = b, fill, spot
+	if kind == "umibozu" then m.shio = Shio.new(m) end
 	return m
 end
 -- 天井から吊る糸。from: 骨の名 / 上の端は、真上へ h
@@ -122,6 +124,7 @@ end
 local function drop(m: any)
 	if m.lines then m.lines.p:Destroy() end
 	if m.def.giant then Lion.drop(m) end
+	if m.shio then Shio.drop(m.shio) end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -249,6 +252,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.chest = m.top:Lerp(m.p:at("Hips").Position, 0.45)
 		m.spot.Position = m.top + Vector3.new(0, 1.6, 0)
 		if m.def.giant and m.alive then Lion.update(m, dt) end
+		if m.shio then Shio.step(m.shio, m, dt) end
 		local k = m.def.size
 		if k and not m.def.giant and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
 			m.tread = (m.tread or 0) + math.min(1, Vector3.new(m.cf.X - (m.px or m.cf.X), 0, m.cf.Z - (m.pz or m.cf.Z)).Magnitude / M)

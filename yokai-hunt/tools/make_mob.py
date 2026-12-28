@@ -22,7 +22,8 @@ for nm in d['names']:
             m = o.modifiers.new('d', 'DECIMATE'); m.ratio = k; bpy.ops.object.modifier_apply(modifier='d')
     objs.append(o)
 for o in objs: o.select_set(True)
-bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
+if n == 'umibozu': import uv7; uv7.layout(n, objs)
+else: bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
 P, N, UV, F, I = [], [], [], [], []; b = 0
 for q, o in enumerate(objs):
     me = o.data; me.calc_loop_triangles(); L = len(me.loops); co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); li = np.empty(L, np.int32); me.loops.foreach_get('vertex_index', li); uv = np.empty(L*2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); tl = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
@@ -286,8 +287,11 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16)
 if OT_: q_ = np.zeros((T, T), np.float32); q_[on] = otomo.HGT; h = h*.6+q_*.040      # 毛束の盛り上がり
+X7 = ch7_paint.EXTRA7 if n in CH7 else None
+if X7: q_ = np.zeros((T, T), np.float32); q_[on] = X7[0]; h = h*.35+q_*.075
 gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
 nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
+if X7: ro[on] = np.clip(X7[1], .1, .95)
 if n in ('shishi', 'shishihead'): import lion; ro[on] = np.select([nmz == k for k in lion.ROUGH], [v+(gr[on]-.4)*-.12 for v in lion.ROUGH.values()], ro[on]).clip(.1, .95)
 if n == 'shishihead': np.savez(f'{WORK}/shishihead_x.npz', P=P, F=F, U=UV, I=I, names=names)
 0
