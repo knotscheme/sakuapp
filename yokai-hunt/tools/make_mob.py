@@ -97,6 +97,10 @@ for v, k, fn in () if FX_ or OT_ or n in CH7 else (('front', 'front', fx), ('lef
         elif v != 'front': w = np.where((nmz_ == 'Body') & (pos[:, 1] > 56) & (pos[:, 2] > 440) | np.char.startswith(nmz_, 'Arm') & (v == 'left') & (pos[:, 1] > 52), 0, w)
         if v in ('left', 'right'): w = np.where(np.isin(nmz_, ('Body', 'ArmL', 'ArmR')) & (pos[:, 2] > 770) & (np.abs(pos[:, 0]) > 26), 0, w)      # 肩へ、横の絵の首と襟を写さない
         w = np.where(nmz_ == 'Sao', 0, w)
+    if n == 'namie':      # 横の絵の手と袖は、上着と前掛けへ写さない。首は襟へ、手拭いは髪へ写さない
+        if v in ('left', 'right'): b_ = nmz_ == 'Body'; w = np.where(b_ & (pos[:, 2] > 415) & (pos[:, 2] < 530) & (pos[:, 1] < 6) | b_ & (pos[:, 2] > 500) & (pos[:, 2] < 850) & (pos[:, 1] < 60) & (pos[:, 1] > -84) | b_ & (pos[:, 2] >= 835), 0, w)
+        if v == 'front': w = np.where((nmz_ == 'Body') & (np.abs(pos[:, 0]) > 104) & (pos[:, 2] > 415) & (pos[:, 2] < 600) & (pos[:, 1] > -40), w*.01, w)
+        if v in ('front', 'back'): w = np.where(np.isin(nmz_, ('Hair', 'Cloth')) & (np.abs(nor[:, 1]) < .45), w*.02, w)
     if n == 'banto' and v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 2] > 395) & (pos[:, 2] < 600) & (pos[:, 1] < 34), 0, w)      # 横の絵の手は、羽織へ写さない
     if n == 'tanmonoya' and v in ('left', 'right'):      # 横の絵の手と袖を前掛けへ、首の巻き尺を肩へ、写さない
         w = np.where((nmz_ == 'Body') & (pos[:, 2] > 395) & (pos[:, 2] < 850) & ((pos[:, 2] < 520) | (pos[:, 1] > -62)), w*.0005, w)
@@ -110,6 +114,8 @@ if n == 'shiro': from dog import paint as dog_paint; col = dog_paint(nmz_, pos, 
 if n == 'tanmonoya':      # 袖の裏の白、襟に写った肌は、写し直す。物差しと巻き尺の色は、体へ広げない
     lu, sk = col.mean(1), col[:, 2]-col[:, 0]; b_ = nmz_ == 'Body'; sg_ = lambda a, b: np.linalg.norm(pos-np.array(a, float)-np.clip(((pos-np.array(a, float))@(np.array(b, float)-a))/np.sum((np.array(b, float)-a)**2), 0, 1)[:, None]*(np.array(b, float)-a), axis=1); rul = (sg_((26, -106, 704), (103, -104, 446)) < 17) & (pos[:, 1] < -60) | (sg_((-72, 106, 718), (78, 101, 494)) < 17) & (pos[:, 1] > 60)
     good &= ~(b_ & (np.abs(pos[:, 0]) > 76) & (pos[:, 2] > 395) & (pos[:, 2] < 740) & (lu > 95) & (sk > -14) & ~rul & ~((pos[:, 2] > 570) & (pos[:, 2] < 618) & (sk > 34))); good &= ~(b_ & (pos[:, 2] > 838) & (sk > 6)); stick = b_ & ~rul & (sk > 22) & (pos[:, 2] > 440) & ~((pos[:, 2] > 570) & (pos[:, 2] < 618))
+if n == 'namie':      # 部品ごとに、その部品の色だけを残す（布は明るい生成り、髪は灰色）
+    lu, sk = col.mean(1), col[:, 2]-col[:, 0]; good &= ~((nmz_ == 'Cloth') & ((lu < 96) | (sk > 62))); good &= ~((nmz_ == 'Hair') & ((lu > 150) | (sk > 26))); good &= ~((nmz_ == 'Body') & (pos[:, 2] > 822) & (np.abs(pos[:, 0]) > 20) & (sk > 6)); good &= ~((nmz_ == 'Body') & (pos[:, 2] > 415) & (pos[:, 2] < 600) & (sk > 34) & (pos[:, 0] < 60))
 for q in range(len(names)):      # 見えない所は、同じ部品の近い面から借りる
     k = ido == q; gi = np.flatnonzero(k & good); bad = np.flatnonzero(k & ~good)
     if len(bad) == 0: continue
