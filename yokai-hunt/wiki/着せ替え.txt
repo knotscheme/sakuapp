@@ -9,15 +9,15 @@
 |裏衣（次の更新で）|第六章を終えると、もらえる|白障|
 |紅蓮（次の更新で）|999ロバックス|紅蓮の刀|
 
-付いてくる刀は、ほかの刀と同じように鍛えられます。能力は[[刀一覧]]にあります。
+付いてくる刀は、ほかの刀と同じように鍛えられます。能力は[[刀一覧]]に、ほかの刀の奥義は[[奥義一覧]]にあります。
 
 **旅の衣
 &attachref(mv_look_tabi.webp);
 霧の中で目を覚ました時から、着ていた物。
 
 ***刀「無銘」の奥義
-&attachref(mv_ougi_mumei.webp);
-二つの影が、同じ太刀をなぞる。
+&attachref(mv_og_mumei.webp);
+影とともに斬り重ね、最後に巨きな影が斬り下ろす。
 
 **九尾
 &attachref(mv_look_kyubi.webp);
@@ -31,15 +31,15 @@
 初日の出を背に、山から下りてきた獅子の装い。鈴の音で、旧い年を払う。
 
 ***刀「初日」の奥義
-&attachref(mv_ougi_hatsuhi.webp);
-夜明け前の闇の向こうから、陽が昇る。
+&attachref(mv_og_hatsuhi.webp);
+陽が昇り、大獅子が現れて吠える。
 
 **裏衣（次の更新で）
 &attachref(mv_look_uragoromo.webp);
 裏の家から、着たまま帰ってきた衣。背の障子の向こうで、まだ誰かが手をついている。
 
 ***刀「白障」の奥義
-&attachref(mv_ougi_shirasawari.webp);
+&attachref(mv_og_shirasawari.webp);
 四方の障子が閉まり、手の影が増えていく。
 
 **紅蓮（次の更新で）
@@ -47,7 +47,7 @@
 斬った鬼の火が、鎧に移ったまま消えない。歩いた跡が、しばらく燃えている。
 
 ***刀「紅蓮の刀」の奥義
-&attachref(mv_ougi_guren.webp);
+&attachref(mv_og_guren.webp);
 燃える腕が地を割って伸び、叩き潰す。
 
 **龍神と月蝕（構想）
