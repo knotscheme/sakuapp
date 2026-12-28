@@ -19,7 +19,7 @@ M['ch1'] = dict(src='Path', more='Arena', title='第一章　約束', sub='霧�
     pins=[(1, 0, -131, '木こりたちの跡', 13, -133), (2, 0, -104, '迷い竹（三つの分かれ道）', 11.5, -109), (3, -5, -56, '薪割り場', -21, -45.5), (4, -34, -62, '木こりの家', -38, -72.5), (5, 5.5, -64, '唐傘と、三本の斧', 15, -69), (6, 12, -43.5, '鎌鼬', 22.6, -47), (7, 9, -37.5, '名寄せ', 20.4, -34)],
     dots=[(-4.6, -127.2), (4.4, -130.4), (3.6, -123.6)], jizo=[(-7.2, -109.6), (1.6, -137.2), (5.4, -35.2)], start=(0, -164.5),
     dash=[((-11.8, -94.8), (-3, -82)), ((0, -89), (0, -81)), ((11.8, -94.8), (3, -82))])
-def make(n):
+def make(n, game=False): # game=True: 題と凡例の無い、ゲームの中で使う絵（2倍の大きさと、座標の合わせ方を返す）
     m = M[n]; P = D[m['src']]; r = np.random.default_rng(7); x0, x1, y0, y1 = m['box']; s = m['scale'] * K
     W, top = 800 * K, 150 * K; H = int((y1 - y0) * s) + top + 120 * K; ox = W / 2 - (x0 + x1) / 2 * s
     px = lambda x, y: (ox + x * s, top + (y1 - y) * s)
@@ -67,9 +67,11 @@ def make(n):
     for i, x, y, *_ in m['pins']:
         u, w = px(x, y); g.ellipse((u - 14 * K, w - 14 * K, u + 14 * K, w + 14 * K), fill=RED, outline=(244, 232, 206), width=2 * K); g.text((u, w), str(i), font=F(18), fill=(250, 240, 218), anchor='mm')
     u, w = px(*m['start']); tag(u, w + 14 * K, '入口', 19, RED)
+    if game: return im, px, s
     g.text((36 * K, 34 * K), m['title'], font=F(40), fill=INK); g.text((38 * K, 90 * K), m['sub'], font=F(19), fill=SUB)
     y = H - 46 * K; torii_x = 60 * K; jizo(torii_x, y + 4 * K); g.text((torii_x + 14 * K, y), '地蔵（傷と水が戻る）', font=F(17), fill=INK, anchor='lm'); dot(330 * K, y); g.text((345 * K, y), '調べる物', font=F(17), fill=INK, anchor='lm')
     for k in range(3): g.line(((470 + 13 * k) * K, y, (478 + 13 * k) * K, y), fill=(*INK, 190), width=2 * K)
     g.text((514 * K, y), '三回正しく選ぶと進める', font=F(17), fill=INK, anchor='lm')
     im = im.resize((W // K, H // K), Image.LANCZOS); im.save(f'{OUT}map_{n}.jpg', quality=88); print(n, im.size)
-for n in sys.argv[3:] or M: make(n)
+if __name__ == '__main__':
+    for n in sys.argv[3:] or M: make(n)
