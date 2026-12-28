@@ -9,7 +9,7 @@ CH.sort(key=num)
 ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新': 'next', '里の人々': 'people', '里でできること': 'village', 'お供一覧': 'pets', '着せ替え': 'outfits', '正月の討伐　大獅子': 'raid', '刀一覧': 'swords', '奥義一覧': 'ougi', 'お守り一覧': 'charms',
       '素材一覧': 'materials', '妖怪一覧': 'yokai', '登場人物': 'cast', '手紙一覧': 'letters', '世界と真相': 'truth', 'FrontPage': 'top', **{c: f'ch{num(c)}' for c in CH}}
 FIRST = {'刀一覧': 'katana.jpg', '妖怪一覧': 'yokai.jpg', '正月の討伐　大獅子': 'raid.jpg', **{c: f'ch{num(c)}.jpg' for c in CH}} # 原稿で「画像を入れる」ボタンになっている所の絵
-STATE = lambda n: '' if n <= 5 else '次の更新' if n == 6 else '制作中' if n == 7 else '構想'
+STATE = lambda n: '' if n <= 6 else '制作中' if n == 7 else '構想'
 ALT = dict(mv='動く様子', map='絵図', play='ゲームの画面', ch='章の絵', p='人物の絵', sw='刀と鞘')
 used = set(); mov = []
 MOV = lambda n: 'og_kyubi' if n == 'mv_kyubi.webp' else n[:-5].replace('mv_ogs_', 'og_') if n.startswith('mv_ogs_') else None # wiki では webp、サイトでは mp4 で見せる物
@@ -80,7 +80,7 @@ people = ''.join(f'<li>{pic(f"p_{p}.jpg")}<span>{n}</span></li>' for p, n in zip
 arts = ''.join(page(n) for _, l in GROUP for n in l)
 T = open(R+'tools/site_page.html').read()
 for k, v in dict(MENU=menu, CARDS=cards, LATER=later, PEOPLE=people, ARTS=arts).items(): T = T.replace('{{'+k+'}}', v)
-used |= {'mv_shishi.webp', 'mv_nekomata.webp', 'play_irai.jpg', 'isho.jpg', 'sw_muen.jpg', 'sw_yuibi.jpg', 'mv_look_guren.webp', 'mv_mamedanuki.webp'}
+used |= {'mv_shishi.webp', 'mv_nekomata.webp', 'play_irai.jpg', 'isho.jpg', 'sw_muen.jpg', 'sw_yuibi.jpg', 'mv_look_uragoromo.webp', 'mv_mamedanuki.webp'}
 for n in used: shutil.copy(R+'wiki/img/'+n, OUT+'/img/'+n)
 os.makedirs(OUT+'/mov', exist_ok=True)
 for n in set(mov):
