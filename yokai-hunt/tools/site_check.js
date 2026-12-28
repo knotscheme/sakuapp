@@ -8,7 +8,7 @@ async function run() {
   await p.goto(process.argv[2]);
   await p.waitForTimeout(500);
   console.log('討伐の残り日数', await p.textContent('#raidday'));
-  await p.tap('.go');
+  await p.tap('header a[href="#menu"]');
   await p.fill('#q', '牛鬼');
   await p.waitForTimeout(150);
   console.log('検索の結果', await p.locator('#hit li').count());
