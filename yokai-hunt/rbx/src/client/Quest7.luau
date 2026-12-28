@@ -70,6 +70,9 @@ return function(X: any): any
 	add("波江に声をかける", "話す", pt.namie, function()
 		Hud.say({ "浜の長、波江は、こちらを見ない。", "「……名なら、覚えております。村の者、みな」", "「あの人の名は、船が、覚えている。沖へ行くなら、潮の引いた間に」" }); look("namie")
 	end, step("mura"))
+	local book = { 6.6, -182.5 } -- 浜の家の前に、開いたままの帳面
+	Props.sheet(book[1], book[2], Stage.h(book[2]) + 0.05)
+	add("村の帳面を読む", "読む", book, function() Hud.letter("hamacho") end, step("mura", "shio"))
 	add("杭と、水面を見る", "見る", pt.shell, function()
 		look("kui")
 		Hud.menu("杭に、フジツボが付いている", "付いているのは、水に浸かる高さまで。その下は、つるりとしている", {
