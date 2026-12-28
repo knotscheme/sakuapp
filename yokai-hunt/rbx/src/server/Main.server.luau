@@ -1106,6 +1106,14 @@ if hunting then task.spawn(function() -- 進み具合を控える
 		elseif ph ~= "win" and ph ~= "lose" then Back.keep({ step = "wait" }) end
 	end
 end) end
+if hunting and Stage.n ~= Stage.raid then task.spawn(function() -- 地図：歩いた所を、人ごとに控える
+	while task.wait(0.4) do
+		for p, h in hunters do
+			local r = h.ready and rootOf(p)
+			if r then Save.walk(p, Stage.key(Stage.n), Stage.n, -r.Position.X / M, r.Position.Z / M) end
+		end
+	end
+end) end
 Run.Heartbeat:Connect(function(dt)
 	for p in hunters do -- 万一地面の下へ落ちたら、入口へ戻す
 		local r = rootOf(p)

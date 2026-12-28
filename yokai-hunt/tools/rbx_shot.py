@@ -3,11 +3,12 @@ import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ids = json.load(open(f'{R}/tools/rbx_ids.json')); by = {f'rbxassetid://{v["id"]}': k for k, v in ids.items()}; OX = 46
+for f in os.listdir(f'{R}/art/rbx/ui'): by.setdefault(f'rbxassetid://@{f.rsplit(".", 1)[0]}', f'ui/{f}')      # まだ上げていない絵（STUB=1）
 bg = Image.open(sys.argv[2]).convert('RGBA'); K = bg.width/844; cache = {}
 for d in json.load(open(sys.argv[1])):
     x, y, w, h = [v*K for v in d['b']]; x += OX*K; w, h = max(1, round(w)), max(1, round(h))
     if d['a'] <= .01: continue
-    if d['kind'] == 't': t = Image.new('RGBA', (w, h)); ImageDraw.Draw(t).text((0, 0), d['text'], font=ImageFont.truetype(os.environ.get('JFONT', '/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'), round(d['size']*K*.8)), fill=tuple(int(v*255) for v in d['c'])+(255,))
+    if d['kind'] == 't': t = Image.new('RGBA', (w, h)); mid = d.get('al', '').endswith('Center'); ImageDraw.Draw(t).text((w/2 if mid else 0, 0), d['text'], anchor='ma' if mid else 'la', font=ImageFont.truetype(os.environ.get('JFONT', '/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'), round(d['size']*K*.8)), fill=tuple(int(v*255) for v in d['c'])+(255,))
     elif d['kind'] == 'i' and d['id'] not in by: t = Image.new('RGBA', (w, h)); ImageDraw.Draw(t).ellipse((0, 0, w-1, h-1), fill=tuple(int(v*150) for v in d['c'])+(255,))
     elif d['kind'] == 'i':
         n = by[d['id']]; im = cache.setdefault(n, Image.open(f'{R}/art/rbx/{n}').convert('RGBA')); a, b, c, e = d['r'] if d['r'][2] else (0, 0, *im.size)

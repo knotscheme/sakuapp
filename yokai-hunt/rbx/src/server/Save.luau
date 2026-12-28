@@ -9,10 +9,11 @@ local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
+local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
-type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, read: { [string]: boolean } }
-local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {} } end
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean } }
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {}, map = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, pass: { [string]: boolean }?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
@@ -20,6 +21,7 @@ local function merge(a: any, b: any)
 	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
 	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
 	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
+	a.map = a.map or {}; for i, v in b.map or {} do a.map[i] = Chart.join(a.map[i] or "", v) end
 end
 local function empty(n: any): boolean for _, t in n do if next(t) ~= nil then return false end end return true end
 local store: any = nil
@@ -157,6 +159,15 @@ end
 function Save.read(p: Player, id: string)
 	local b = books[p]
 	if b and Letters.list[id] and not b.d.read[id] then add(p, { read = { [id] = true } }) end
+end
+-- 地図：その章で、自分が歩いた所。書き込みは、ほかの記録と一緒に（90 秒ごとと、出る時）
+function Save.walk(p: Player, id: string, n: number, x: number, y: number)
+	local b = books[p]
+	if not b then return end
+	local was = b.d.map[id] or ""
+	local s = Chart.mark(n, was, x, y)
+	if s ~= was then merge(b.d, { map = { [id] = s } }); merge(b.n, { map = { [id] = s } }) end
+	if p:GetAttribute("Chart") ~= s then p:SetAttribute("Chart", s) end
 end
 function Save.kill(p: Player, kind: string) add(p, { kills = { [kind] = 1 } }) end
 function Save.give(p: Player, list: { [string]: number }) add(p, { mat = list }) end

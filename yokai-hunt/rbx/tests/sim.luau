@@ -194,7 +194,7 @@ end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig = rig("shogatsu")
 local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi", "airobo" }
-if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function() return 1 end }) end end -- 絵と音を、まだ上げていない時の試し
+if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 local function film(ch) -- 頼まれた章の部品を、名前だけの箱で渡す
 	local f, n = new("Folder"), 0
@@ -256,10 +256,10 @@ local function dump(path: string, gui: any)
 				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
 				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = k.Rotation or 0, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
 			end
-			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
+			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", al = tostring(k.TextXAlignment), text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
 			local st = M_.FindFirstChildOfClass(k, "UIStroke")
 			if st and (st.Transparency or 0) < 1 then local i, t, a_ = st.Color, st.Thickness or 1, 1 - (st.Transparency or 0); for _, e in { { kx - t, ky - t, kw + 2 * t, t }, { kx - t, ky + kh, kw + 2 * t, t }, { kx - t, ky, t, kh }, { kx + kw, ky, t, kh } } do table.insert(out, { kind = "f", b = e, c = { i.R, i.G, i.B }, a = a_, rot = 0, clip = clip }) end end
-			walk(k, kx, ky, kw, kh, c, sc)
+			walk(k, kx, ky - (k.ClassName == "ScrollingFrame" and k.CanvasPosition and k.CanvasPosition.Y or 0), kw, kh, c, sc)
 		end
 	end
 	if gui.ScreenInsets == Enum.ScreenInsets.None then walk(gui, -46.5, 0, 844, H, nil, 1) else walk(gui, 0, 0, W, H, nil, 1) end -- 端まで使う画面は、切り欠きの下にも描く
@@ -418,6 +418,20 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			other:SetAttribute("V", 0.6); for _ = 1, (tonumber(process.env.AT) or 6) * 60 do tick(1.01 / 60); Run.RenderStepped.fire(1 / 60) end
 		end
 		local function guests() for i, n in { "さくら", "Taro_2010", "けんじ" } do local q = new("Player"); rawset(q, "UserId", 20 + i); rawset(q, "DisplayName", n); q.Name = n; rawset(q, "GetJoinData", function() return {} end); q:SetAttribute("Blade", ({ "yonaki", "nureba", "mumei" })[i]); table.insert(crowd, q) end end
+		shots.chart = function() -- 地図。N=章、BLADE=歩いた割合（0〜9、x は全部）、T=hunt で使う
+			local St_, D_, C_ = env.require(shared.Stage), env.require(shared.Chart), env.require(clientDir.Chart); local n = tonumber(process.env.N) or 1; St_.use(n); guests()
+			local c, s, w = D_.list[n], "", {}; local far = (tonumber(process.env.BLADE) or 9) / 9
+			local P0 = nil
+			for v = c.start[2], c.start[2] + (c.boss[2] - c.start[2]) * far, -2 do -- 紙の上を、入口から奥へ
+				local y = nil; for _, q in c.sect do local gy = c.y1 - v - q[6]; if not y and gy >= q[3] and gy <= q[4] and 0 >= q[1] and 0 <= q[2] then y = gy end end
+				if y then s = D_.mark(n, s, 0, y); P0 = { 0, y } end
+			end
+			player:SetAttribute("Chart", s); if process.env.BLADE == "x" then player:SetAttribute("Cleared", St_.key(n)) end
+			root().CFrame = rb.CFrame.new(0, 3, P0[2] * 3.2)
+			for i, q in crowd do if q ~= player then local ch = new("Model"); local r = new("Part"); r.Name = "HumanoidRootPart"; r.CFrame = rb.CFrame.new(i * 6 - 12, 3, (P0[2] + i * 5) * 3.2); r.Parent = ch; q.Character = ch end end
+			workspace.CurrentCamera.ViewportSize = rb.Vector2.new(844, 390)
+			if process.env.TAG then C_.tab(true) else C_.open(true) end
+		end
 		shots.room = function() guests(); rich(); tick(1)
 			local ME = tonumber(process.env.N) == 2 and { 21, 11, 22 } or { 11, 21, 22 }
 			State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = ME, ok = { false, tonumber(process.env.N) == 3, true } } })); tick(1); env.require(clientDir.Meet).open(); tick(0.5)
@@ -1069,5 +1083,12 @@ print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.
 print("鬼の手", s(log.moves))
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
+if process.env.CH ~= "20" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
+	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
+	local s, c, k, all = player:GetAttribute("Chart") or "", D_.list[St_.n], 0, 0
+	for i = 0, c.rows * c.cols - 1 do if string.sub(c.mask[i // c.cols + 1], i % c.cols + 1, i % c.cols + 1) ~= "0" then all += 1; if D_.has(s, i) then k += 1 end end end
+	C_.open(true); local on = Hud.choosing(); Run.RenderStepped.fire(1 / 60); C_.open(false)
+	print(k > 0 and on and not Hud.map and "○" or "✗", "地図", string.format("%d%% が晴れた", k * 100 // all)); if k == 0 or not on or Hud.map then errors += 1 end
+end
 print("エラー", errors, " 骨のずれ", maxErr < 0.05 and "なし" or maxErr)
 process.exit((errors > 0 or maxErr > 0.05) and 1 or 0)

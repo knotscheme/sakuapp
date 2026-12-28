@@ -6,6 +6,9 @@
 |~ボス|赤鬼|
 |~作れる刀|白流し、飢村、骨時雨、辻風、約束|
 
+**絵図
+&attachref(map_ch1.jpg);
+
 **進み方
 ***1. 木こりたちの跡
 &attachref(play_ch1_ato.jpg);

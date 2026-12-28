@@ -41,6 +41,7 @@ local Zoom = require(script.Parent:WaitForChild("Zoom"))
 Hud.zoom = Zoom.add
 local Movie, Book, After = require(script.Parent:WaitForChild("Movie")), require(script.Parent:WaitForChild("Book")), require(script.Parent:WaitForChild("After")) :: any
 local Tome = require(script.Parent:WaitForChild("Tome")) :: any
+local Chart = require(script.Parent:WaitForChild("Chart")) :: any
 local Way = require(script.Parent:WaitForChild("Way")) :: any
 local Gear, Name, Option, Talk = require(script.Parent:WaitForChild("Gear")), require(script.Parent:WaitForChild("Name")), require(script.Parent:WaitForChild("Option")) :: any, require(script.Parent:WaitForChild("Talk")) :: any
 local Style = require(script.Parent:WaitForChild("Styles")) :: any -- 刀ごとの見せ方
@@ -649,7 +650,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "ougi" then return
 	elseif k == "tell" then Hud.tip(a); task.delay(5, function() Hud.tip("") end)
 	elseif k == "movie" then -- 初めて出会う妖怪
-		Hud.menu(nil); Tome.shut(); Gear.open(nil)
+		Hud.menu(nil); Tome.shut(); Chart.shut(); Gear.open(nil)
 		Hud.press.attack(false); Hud.press.heavy(false); Dash.clear(); st.tap = nil -- 押したままの指を離した事にする
 		Movie.play(a, CFrame.new(Stage.at(b, c)), function()
 			Act:FireServer("seen")
@@ -1432,7 +1433,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90) -- 身支度は里だけ。狩りの間は、出さない
 		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)
-		Hud.exit(not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge")
+		do local on = not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge"; if Stage.n == Stage.raid then Hud.exit(on) else Chart.tab(on) end end -- 里へ帰るは、地図の中。一本道の討伐だけは、札のまま
 		cull(r, dt)
 	end
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける

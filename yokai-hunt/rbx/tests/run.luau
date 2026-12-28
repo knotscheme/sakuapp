@@ -159,5 +159,30 @@ do
 	ok(not all and R.check({ yakusoku = 5, hyoka = 5 }) and not R.check(nil), "替える条件は、二本とも＋5")
 end
 
+do -- 地図：升目の大きさ、部屋ごとの晴れ方、記録の足し合わせ
+	local D = load("src/shared/ChartData.luau")
+	local A = luau.load(luau.compile((string.gsub(fs.readFile("src/shared/Chart.luau"), "require%(script%.Parent:WaitForChild%(\"ChartData\"%)%)", "DATA"))), { debugName = "Chart", environment = { DATA = D }, injectGlobals = true })()
+	for i, c in D.list do
+		ok(#c.mask == c.rows and #c.mask[1] == c.cols and c.rows * D.cell >= c.high, "升目の数 " .. i)
+		for _, q in c.pins do ok(q[1] > 0 and q[1] < D.wide and q[2] > 0 and q[2] < c.high and string.sub(c.mask[q[2] // D.cell + 1], q[1] // D.cell + 1, q[1] // D.cell + 1) ~= "0", "印は、モヤのある所に " .. i .. q[3]) end
+		local gx, gy = c.start[1] + c.x0 - c.sect[#c.sect][5], c.y1 - c.start[2] - c.sect[#c.sect][6]
+		local u, v, k = A.lay(i, gx, gy)
+		ok(math.abs(u - c.start[1]) < 0.2 and math.abs(v - c.start[2]) < 0.2 and k == #c.sect, "入口の場所 " .. i)
+		local s = A.mark(i, "", gx, gy)
+		ok(#s == math.ceil(c.rows * c.cols / 4) and A.has(s, (v // D.cell) * c.cols + u // D.cell), "立った所が晴れる " .. i)
+		ok(A.mark(i, s, gx, gy) == s and A.join(s, s) == s and A.join("", s) == s and A.join(s, "") == s, "同じ所では変わらない " .. i)
+		local far = false
+		for j = 0, c.rows * c.cols - 1 do if A.has(s, j) and math.sqrt(((j % c.cols + 0.5) * D.cell - u) ^ 2 + ((j // c.cols + 0.5) * D.cell - v) ^ 2) > A.see + 0.01 then far = true end end
+		ok(not far, "遠くは晴れない " .. i)
+	end
+	for i, c in D.list do -- 大物の居る所に立てば、その印の所が晴れる
+		local b = c.boss; local gx, gy; for _, q in c.sect do local x, y = b[1] + c.x0 - q[5], c.y1 - b[2] - q[6]; if not gx and x >= q[1] and x <= q[2] and y >= q[3] and y <= q[4] then gx, gy = x, y end end
+		ok(gx and A.has(A.mark(i, "", gx, gy), (b[2] // D.cell) * c.cols + b[1] // D.cell), "大物の所 " .. i)
+	end
+	ok(A.join("10f", "2") == "30f" and A.join("8", "7") == "f", "足し合わせ")
+	local s = A.mark(5, "", 0, 28); local c = D.list[5]; local other = false -- 鏡の間に立っても、隣の部屋は晴れない
+	for j = 0, c.rows * c.cols - 1 do if A.has(s, j) and string.sub(c.mask[j // c.cols + 1], j % c.cols + 1, j % c.cols + 1) ~= "3" then other = true end end
+	ok(s ~= "" and not other, "隣の部屋は晴れない")
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

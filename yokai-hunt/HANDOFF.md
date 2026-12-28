@@ -120,3 +120,11 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 1・3・4・5章の最後に、次の舞台への一言と物を足した（中身は STAGES.md「次の舞台へ引っ張る物」）。新しい絵は ui/bg_sato.jpg（tools/rbx_sato_bg.py）で、まだ上げていない。
 - 模擬の通し再生は誤り 0。三章の鈴と絹糸（立体）の見た目は、実機でまだ見ていない。
 - 途中の一枚を撮る：STOP=秒 STUB=1 shots.sh 名=film:章+1:0
+
+## ゲーム内の地図：できた（未公開。公開前に絵を上げる）
+- 決まりごと shared/Chart.luau、升目と名 shared/ChartData.luau（tools/wiki_map.py game が書き出す）、画面 client/Chart.luau、記録 server/Save.luau の walk と map（章ごと 16 進。人ごと）。0.4 秒ごとにサーバーが場所を見て晴らす。章を終えると全部晴れる。
+- 上げる絵：ui/chart_<章>_<段>.png、chart_set.png、chart_paper.jpg、bg_sato.jpg。字「図」などの焼き直し（up.sh）も要る。
+- 右上の「里へ帰る」は「地図」に替わり、里へ帰るは地図の右下。鍵盤は M と、今まで通り H。獅子の討伐には地図が無く、里へ帰るの札のまま。
+- 見る：STUB=1 shots.sh 名=chart:章:進み具合(0〜9、x は終えた後)。STUB=1 は、まだ上げていない ui の絵も手元の絵で写す。
+- まだ：実機の重さ（モヤの絵は一章ぶんで 300〜500 枚、動かすのは二つの枠だけ）。
+- 攻略wiki用の絵図は wiki/img/map_ch1〜6.jpg（6 は六章の公開後）。頁の「進み方」の上に置く。灯ノ里の絵図はまだ。
