@@ -119,7 +119,7 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
         if len(b1) and len(g1) > 20: col[b1] = np.median(col[g1][cKDTree(pos[g1]).query(pos[b1], k=5)[1]], 1)*.9
         gi = gi[~stick[gi] & ~rul[gi]]; bad = b2
     if n in NPC5 and names[q] in ('Body', 'ArmL', 'ArmR'):      # 線画の黒と、襷などの白は、隠れた面へ広げない
-        l_ = col[gi].mean(1); lo_ = np.percentile(l_, 22); gi = gi[(l_ > lo_) & ~((pos[gi, 2] > 640) & (l_ > 150) & (col[gi, 2]-col[gi, 0] < 60) & (n in ('chiyo', 'zenimaru', 'sumi', 'tanmonoya')))]
+        l_ = col[gi].mean(1); lo_ = np.percentile(l_, 22); gi = gi[(l_ > lo_) & ~((pos[gi, 2] > 640) & (l_ > 150) & (col[gi, 2]-col[gi, 0] < 60) & (n in ('chiyo', 'zenimaru', 'sumi', 'tanmonoya', 'namie')))]
     gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
 if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
