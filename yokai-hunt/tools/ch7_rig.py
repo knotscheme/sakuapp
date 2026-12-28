@@ -4,6 +4,16 @@ A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('
 TAIL = (('Tail1', 120, 205), ('Tail2', 215, 192), ('Tail3', 310, 178), ('Tail4', 405, 162), ('Tail5', 470, 160))
 
 
+EDGES = None
+
+
+def isle(V):
+    """つながった一かけごとの中心。藻・貝・針を、途中で裂かずに一つの骨の組へ付ける"""
+    if EDGES is None or len(EDGES) == 0: return V
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    i = connected_components(coo_matrix((np.ones(len(EDGES)), EDGES.T), shape=(len(V),)*2))[1]; c = np.bincount(i); return np.stack([np.bincount(i, V[:, k])/c for k in range(3)], 1)[i]
+
+
 def skel(n, B, LIMB, SOFT):
     def lr(a, par, p):
         for k, s in LR: B[a+k] = (par+k if par+k in B else par, (s*p[0], p[1], p[2]))
@@ -35,6 +45,7 @@ def skel(n, B, LIMB, SOFT):
 
 
 def weights(n, part, V, B, chain, segd):
+    if part in ('Barn', 'Hole', 'Weed', 'Hooks') and n != 'funayurei': V = isle(V)
     x, y, z = V.T; W = {}; one = np.ones(len(V)); s = part[-1]; J = lambda k: B[k][1]
     def add(D, m=1.):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m

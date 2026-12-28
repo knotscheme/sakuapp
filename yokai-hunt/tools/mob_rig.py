@@ -177,7 +177,7 @@ def main(n):
         if p: b.parent = ar.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT')
     for o in objs:
-        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n in ('kamaitachi', 'mamedanuki', 'nekomata') and o.name == 'Body' or n in RIG2+RIG3 and o.name in ('Body', 'Head', 'ArmL', 'ArmR', 'LegL', 'LegR') else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
+        me = o.data; me.calc_loop_triangles(); co = A([v.co for v in me.vertices]); ch7_rig.EDGES = A([e.vertices[:] for e in me.edges]) if n in RIG7 else None; M = weights(n, o.name.split('.')[0], co, A([e.vertices[:] for e in me.edges]) if n in ('kamaitachi', 'mamedanuki', 'nekomata') and o.name == 'Body' or n in RIG2+RIG3 and o.name in ('Body', 'Head', 'ArmL', 'ArmR', 'LegL', 'LegR') else None); li = A([l.vertex_index for l in me.loops]); tl = A([t.loops for t in me.loop_triangles], np.int32); uv = A([q.uv for q in me.uv_layers[0].data], np.float32); P.append(co[li]); F.append(tl+base); U.append(uv); Wt.append(M[li]); base += len(li)
         for i, k in enumerate(names):
             v = np.flatnonzero(M[:, i])
             if len(v):

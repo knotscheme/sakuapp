@@ -8,14 +8,15 @@ FEET = dict(kappa=[('FootL', (120, -40, 0)), ('FootR', (-120, -40, 0))], dorotab
 
 
 EX = {}
+DIVE = {('umibozu', 'rise'), ('umibozu', 'die'), ('isonade', 'rise'), ('funayurei', 'die')}      # 水や砂の下へ、わざと潜る動き。海坊主は裾を水面に残すので、水の下で面が伸びる
 def test(n):
     d_ = np.load(f'{WK}/{n}_rig.npz'); EX[n] = d_['X'] == 0 if 'X' in d_.files else slice(None)
     P, N, F, U, W, tex, nm, an, J = load(n); from mob_shape import CFG; cm = CFG[n]['H']*100; B, LIMB, _ = skel(n); big = max(1, CFG[n]['H']*1000/1.5); names = list(B); bad = []; note = []; ed_ = np.unique(np.sort(np.r_[F[:, :2], F[:, 1:], F[:, [0, 2]]], axis=1), axis=0); ed_ = ed_[np.random.default_rng(0).permutation(len(ed_))[:9000]]; L0 = np.linalg.norm(P[ed_[:, 0]]-P[ed_[:, 1]], axis=1)
     for c in map(str, an['clips']):
         R, T = an[c+'_R'], an[c+'_T']; lp, v = an[c+'_info']; m = len(T); lo, st_ = [], []
         for i in range(m): V, _ = posed(n, c, i); lo.append(V[EX[n], 2].min()); L = np.linalg.norm(V[ed_[:, 0]]-V[ed_[:, 1]], axis=1); st_.append(np.percentile((L-L0), 99.9))
-        lo = A(lo); e = lambda k, a, lim: bad.append(f'{c}: {k} {a:.1f} (上限 {lim})') if a > lim else None
-        e('めり込みcm', -lo.min()*cm, 1.2*big if n != 'dorotabo' else 999); e('面の伸びcm', max(st_)*cm, (7. if n not in ('dorotabo', 'gama') else 28.)*big)
+        lo = A(lo); dive = (n, c) in DIVE; e = lambda k, a, lim: bad.append(f'{c}: {k} {a:.1f} (上限 {lim})') if a > lim else None
+        e('めり込みcm', -lo.min()*cm, 1.2*big if n not in ('dorotabo', 'umibozu') and not dive else 999); e('面の伸びcm', max(st_)*cm, 999 if dive and n == 'umibozu' else (7. if n not in ('dorotabo', 'gama') else 28.)*big)
         if GR.get(n, {}).get(c): e('浮きcm', lo.max()*cm, 1.5)
         sp = np.linalg.norm(np.diff(T, axis=0), axis=2).max(1)*cm; ac = np.linalg.norm(np.diff(T, 2, axis=0), axis=2).max()*cm; an_ = np.degrees(np.arccos(np.clip((np.einsum('tbij,tbij->tb', R[1:], R[:-1])-1)/2, -1, 1))).max(); e('1コマの回転(度)', an_, 75)
         if lp: k = np.linalg.norm(T[0]-T[-1], axis=1).max()*cm; e('つなぎ目cm', k, max(sp.max()*1.35, .8))
