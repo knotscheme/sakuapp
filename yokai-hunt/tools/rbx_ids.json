@@ -3747,6 +3747,10 @@
 "h": "8c8e083faba0a3dc",
 "id": 86502700819024
 },
+"ui/hero_mizukagami_guren.png": {
+"h": "80252fe5e6ff157e",
+"id": 106771252350287
+},
 "ui/hero_mizukagami_kyubi.png": {
 "h": "1a7f24ee6eab2895",
 "id": 127503542213097
@@ -3755,9 +3759,37 @@
 "h": "fcb291a0305558d7",
 "id": 107055361510722
 },
+"ui/hero_mizukagami_uragoromo.png": {
+"h": "2e5b6837885d6d67",
+"id": 103264096506980
+},
+"ui/hero_muen.png": {
+"h": "c4a07a7d52f9773c",
+"id": 100462958966707
+},
+"ui/hero_muen_guren.png": {
+"h": "630a00fec7ab282b",
+"id": 132364458661363
+},
+"ui/hero_muen_kyubi.png": {
+"h": "c9fc6aa72ec856e8",
+"id": 117182151706783
+},
+"ui/hero_muen_shogatsu.png": {
+"h": "349555ccfa933118",
+"id": 124764228073796
+},
+"ui/hero_muen_uragoromo.png": {
+"h": "6fa85520f61d797a",
+"id": 120425810547039
+},
 "ui/hero_mumei.png": {
 "h": "84f650bef81f2f98",
 "id": 108933843726213
+},
+"ui/hero_mumei_guren.png": {
+"h": "7ea283773f4fb67a",
+"id": 98111720116883
 },
 "ui/hero_mumei_kyubi.png": {
 "h": "0c05aaf2fc8a303a",
@@ -3767,9 +3799,17 @@
 "h": "43a3594c13620b3a",
 "id": 75470031242141
 },
+"ui/hero_mumei_uragoromo.png": {
+"h": "7993efa64af24845",
+"id": 78850467902011
+},
 "ui/hero_nureba.png": {
 "h": "3ab67ed8f9b10c29",
 "id": 109392008916412
+},
+"ui/hero_nureba_guren.png": {
+"h": "3d109db35215204d",
+"id": 116618411488614
 },
 "ui/hero_nureba_kyubi.png": {
 "h": "42b9d7b58e727969",
@@ -3779,6 +3819,10 @@
 "h": "782f9a192399f761",
 "id": 120018665694857
 },
+"ui/hero_nureba_uragoromo.png": {
+"h": "5d3904afb84eb603",
+"id": 91725279741146
+},
 "ui/hero_pc_kaihatsu.png": {
 "h": "ee3ed2ab8daa864c",
 "id": 125436849486912
@@ -3787,6 +3831,10 @@
 "h": "8b56c1e3d88e6153",
 "id": 84856823462347
 },
+"ui/hero_shiranagashi_guren.png": {
+"h": "c8ee854700c981a1",
+"id": 112441743006899
+},
 "ui/hero_shiranagashi_kyubi.png": {
 "h": "2bef28aa7a0b5703",
 "id": 99816573187226
@@ -3794,6 +3842,18 @@
 "ui/hero_shiranagashi_shogatsu.png": {
 "h": "34689f0af7c35562",
 "id": 107486325995663
+},
+"ui/hero_shiranagashi_uragoromo.png": {
+"h": "ddd03b13b20f19bc",
+"id": 89862509699815
+},
+"ui/hero_shirasawari.png": {
+"h": "07ff75b63c6be4d9",
+"id": 84438541331099
+},
+"ui/hero_shirasawari_guren.png": {
+"h": "72af4326b7fdc53f",
+"id": 138851199368992
 },
 "ui/hero_tsujikaze.png": {
 "h": "409bee8e68a477db",
