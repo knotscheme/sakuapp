@@ -1,6 +1,6 @@
 """自前の攻略サイト。wiki/*.txt（攻略wikiと同じ原稿）から一枚のページを組み立てる。  python tools/site.py 出力先
 答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流し、tools/site_check.js で全部のボタンを試す。"""
-import sys, os, re, html, shutil, glob, json
+import subprocess, sys, os, re, html, shutil, glob, json
 from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__))+'/../'; OUT = sys.argv[1]; os.makedirs(OUT+'/img', exist_ok=True)
 CH = [os.path.basename(f)[:-4] for f in glob.glob(R+'wiki/第*章*.txt')]; KAN = '一二三四五六七八九十'
@@ -11,8 +11,10 @@ ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新':
 FIRST = {'刀一覧': 'katana.jpg', '妖怪一覧': 'yokai.jpg', '正月の討伐　大獅子': 'raid.jpg', **{c: f'ch{num(c)}.jpg' for c in CH}} # 原稿で「画像を入れる」ボタンになっている所の絵
 STATE = lambda n: '' if n <= 5 else '次の更新' if n == 6 else '制作中' if n == 7 else '構想'
 ALT = dict(mv='動く様子', map='絵図', play='ゲームの画面', ch='章の絵', p='人物の絵', sw='刀と鞘')
-used = set()
+used = set(); mov = []
+MOV = lambda n: 'og_kyubi' if n == 'mv_kyubi.webp' else n[:-5].replace('mv_ogs_', 'og_') if n.startswith('mv_ogs_') else None # wiki では webp、サイトでは mp4 で見せる物
 def pic(n, cls=''):
+    if MOV(n): return f'<video src="mov/{MOV(n)}.mp4" poster="mov/{MOV(n)}.jpg" width="960" height="540" muted loop playsinline preload="none" aria-label="動く様子"></video>' if not mov.append(MOV(n)) else ''
     used.add(n); w, h = Image.open(R+'wiki/img/'+n).size; return f'<img {cls} src="img/{n}" width="{w}" height="{h}" loading="lazy" alt="{ALT.get(re.match("[a-z]+", n)[0], "画像")}">'
 def inline(t):
     t = html.escape(t, quote=False).replace('&amp;br;', '<br>')
@@ -80,4 +82,8 @@ T = open(R+'tools/site_page.html').read()
 for k, v in dict(MENU=menu, CARDS=cards, LATER=later, PEOPLE=people, ARTS=arts).items(): T = T.replace('{{'+k+'}}', v)
 used |= {'mv_shishi.webp', 'mv_nekomata.webp', 'play_irai.jpg', 'isho.jpg'}
 for n in used: shutil.copy(R+'wiki/img/'+n, OUT+'/img/'+n)
+os.makedirs(OUT+'/mov', exist_ok=True)
+for n in set(mov):
+    shutil.copy(R+f'wiki/mov/{n}.mp4', OUT+f'/mov/{n}.mp4'); at = '6' if n == 'og_kyubi' else str(round(.62*float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', R+f'wiki/mov/{n}.mp4'])), 2))
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', at, '-i', R+f'wiki/mov/{n}.mp4', '-frames:v', '1', '-q:v', '5', OUT+f'/mov/{n}.jpg'], check=True) # 動く前と、動かせない時に見せる絵
 open(OUT+'/index.html', 'w').write(T); print('頁', len(ID), '画像', len(os.listdir(OUT+'/img')), 'HTML', len(T.encode())//1024, 'KB', '全部', sum(os.path.getsize(f) for f in glob.glob(OUT+'/**/*.*', recursive=True))//1024, 'KB')

@@ -59,7 +59,7 @@ article h2{font-size:25px;margin:48px 0 12px;padding-bottom:8px;border-bottom:2p
 article h3{font-size:19px;margin:30px 0 8px}
 article p,article ul,article ol{margin:0 0 14px;max-width:44em}article li{margin-bottom:4px}article ul,article ol{padding-inline-start:1.5em}
 article a{color:#8f1d14;text-underline-offset:3px}
-figure{margin:0 0 18px}figure img{border-radius:4px;background:#2c3432}
+figure{margin:0 0 18px}figure img,figure video{border-radius:4px;background:#2c3432}figure video{display:block;width:100%;height:auto}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.toc a{padding:7px 13px;background:var(--kami2);border-radius:4px;color:var(--ink);text-decoration:none;font-size:15px}
 .scroll{overflow-x:auto;margin:0 0 18px}
 table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}
@@ -108,6 +108,8 @@ $('#x').onclick=()=>{location.hash=from};
 q.oninput=()=>{const s=q.value.trim();list.hidden=!!s;hit.replaceChildren();if(!s)return;
 for(const a of A)for(const b of a.querySelectorAll('h1,h2,h3,p,li,tr')){if(b.closest('details')||b.querySelector('.ans')||b.closest('thead'))continue;const t=[...(b.cells||[b])].map(c=>c.textContent).join('　');if(!t.includes(s))continue;const l=document.createElement('a'),h=document.createElement('b'),p=document.createElement('span'),li=document.createElement('li');l.href='#'+(b.closest('section')?.id||a.id);h.textContent=a.dataset.t;p.textContent=t.slice(0,70);l.append(h,p);li.append(l);hit.append(li);if(hit.children.length>39)return}
 if(!hit.children.length){const li=document.createElement('li');li.textContent='見つかりませんでした。短い言葉で試してください。';hit.append(li)}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,see=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:o})=>{if(!o)v.pause();else if(!calm)v.play().catch(e=>{if(e.name!=='AbortError')v.controls=true})}),{threshold:.35});
+for(const v of document.querySelectorAll('video')){v.muted=true;if(calm)v.controls=true;see.observe(v)}
 const d=Math.ceil((Date.UTC(2027,0,11,15)-Date.now())/864e5);$('#raidday').textContent=d>0?`2027年1月11日まで（あと${d}日）`:'この催しは終わりました';
 go();
 }</script></body></html>
