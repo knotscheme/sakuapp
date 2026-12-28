@@ -21,14 +21,14 @@ nt.links.new(img('color.jpg', 'sRGB'), b.inputs['Base Color']); nt.links.new(img
 top = V[:, 2].max(); cx, cz, wd = at or (0, top*.49, max(top*1.1*W/H, 1)); d = 9*wd; cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; f = np.array([np.sin(az), -np.cos(az), 0.]); r = np.array([np.cos(az), np.sin(az), 0.])
 from mathutils import Vector
 eye = r*cx+f*d+np.array([0, 0, cz+(.12 if not game else -.07)*d]); aim = r*cx+np.array([0, 0, cz])
-if game: d = 2.0*wd; eye = r*cx+f*d+np.array([0, 0, 1.9])
+if game: d = 1.15*wd; eye = r*cx+f*d+np.array([0, 0, 1.9])
 cam.location = eye.tolist(); cam.rotation_euler = Vector((aim-eye).tolist()).to_track_quat('-Z', 'Y').to_euler(); cam.data.sensor_fit = 'HORIZONTAL'; cam.data.lens = 36*np.linalg.norm(eye-aim)/wd; cam.data.clip_end = 2000
 def sun(v, e, rgb, ang): l = bpy.data.lights.new('s', 'SUN'); l.energy, l.color, l.angle = e, rgb, ang; o = bpy.data.objects.new('s', l); o.rotation_euler = Vector((-np.array(v)).tolist()).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']
 if not game:      # 設計図と同じ、曇りの撮影台
-    bg.inputs[0].default_value = (.80, .80, .79, 1); bg.inputs[1].default_value = .62; sun(r*-.45+f*.55+np.array([0, 0, .9]), 2.3, (1, .98, .95), .35); sun(r*.9+f*-.25+np.array([0, 0, .55]), 1.6, (.95, .98, 1), .25); sun(r*-.95+f*-.1+np.array([0, 0, .6]), 1.1, (.95, .98, 1), .25)
+    bg.inputs[0].default_value = (.80, .80, .79, 1); bg.inputs[1].default_value = .26; sun(r*-.45+f*.55+np.array([0, 0, .9]), 4.2, (1, .98, .95), .35); sun(r*.9+f*-.25+np.array([0, 0, .55]), 4.4, (.95, .98, 1), .25); sun(r*-.95+f*-.1+np.array([0, 0, .6]), 3.4, (.95, .98, 1), .25)
 else:      # 六章までの森と同じ霧の濃さに、海の夜の色
-    bg.inputs[0].default_value = (.052, .070, .078, 1); bg.inputs[1].default_value = .9; sun(r*.6+f*-.35+np.array([0, 0, .7]), .85, (.62, .78, .86), .2); sun(r*-.5+f*.8+np.array([0, 0, .5]), .16, (.8, .85, .85), .6)
+    bg.inputs[0].default_value = (.105, .128, .134, 1); bg.inputs[1].default_value = 1.; sun(r*.7+f*-.25+np.array([0, 0, .8]), 3.4, (.66, .82, .90), .2); sun(r*-.6+f*.8+np.array([0, 0, .7]), 1.1, (.86, .92, .92), .5)
     mg, bm, nn = mat('sea', (.004, .009, .011), .30); bp = nn.nodes.new('ShaderNodeBump'); ns = nn.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = .55; ns.inputs['Detail'].default_value = 5; tc = nn.nodes.new('ShaderNodeTexCoord'); nn.links.new(tc.outputs['Object'], ns.inputs['Vector']); nn.links.new(ns.outputs[0], bp.inputs['Height']); bp.inputs['Strength'].default_value = .55; nn.links.new(bp.outputs['Normal'], bm.inputs['Normal'])
     g = bpy.data.meshes.new('g'); g.from_pydata([(-400, -400, .02), (400, -400, .02), (400, 400, .02), (-400, 400, .02)], [], [(0, 1, 2, 3)]); g.materials.append(mg); sc.collection.objects.link(bpy.data.objects.new('g', g))
     sc.view_layers[0].use_pass_z = True

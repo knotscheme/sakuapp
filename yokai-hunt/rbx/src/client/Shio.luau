@@ -81,22 +81,24 @@ function Shio.step(s: any, m: any, dt: number)
 	if not on then return end
 	local mid = Vector3.new(hip.X, foot.Y, hip.Z)
 	local _, yaw = m.cf:ToOrientation()
+	local turn = CFrame.Angles(0, yaw, 0)
+	-- 体の断面は横に広い楕円（腰 2.66×2.2、足元 3.15×2.75 m）
+	local function oval(a: number, x: number, z: number): Vector3 return turn * Vector3.new(math.cos(a) * x, 0, math.sin(a) * z) end
 	for i, q in s.fall do
-		local a = q.r + yaw + math.sin(s.t * 0.7 + i) * 0.05
-		local v = Vector3.new(math.cos(a), 0, math.sin(a))
-		q.a.WorldCFrame = CFrame.fromMatrix(mid + v * 2.42 * M + Vector3.new(0, math.min(q.top, up - 0.6) * M, 0), -Vector3.yAxis, v)
-		q.b.WorldCFrame = CFrame.fromMatrix(mid + v * (3.0 + 0.12 * math.sin(s.t * 2.1 + i * 1.3)) * M + Vector3.new(0, 0.12 * M, 0), v, Vector3.yAxis)
+		local a = q.r + math.sin(s.t * 0.7 + i) * 0.05
+		local v = oval(a, 1, 1)
+		q.a.WorldCFrame = CFrame.fromMatrix(mid + oval(a, 2.66, 2.2) * M + Vector3.new(0, math.min(q.top, up - 0.6) * M, 0), -Vector3.yAxis, v)
+		q.b.WorldCFrame = CFrame.fromMatrix(mid + (oval(a, 3.15, 2.75) + v * 0.1 * math.sin(s.t * 2.1 + i * 1.3)) * M + Vector3.new(0, 0.12 * M, 0), v, Vector3.yAxis)
 	end
 	local rise = 0.09 + 0.03 * math.sin(s.t * 1.4)
 	for i, q in s.ring do
 		local a = q.r + s.t * 0.10
-		local v = Vector3.new(math.cos(a), 0, math.sin(a))
-		local along = Vector3.new(-math.sin(a), 0, math.cos(a))
-		q.a.WorldCFrame = CFrame.fromMatrix(mid + v * (3.5 + 0.14 * math.sin(s.t * 1.1 + i * 1.7)) * M + Vector3.new(0, rise * M, 0), along, Vector3.yAxis)
+		local along = (oval(a + 0.01, 3.7, 3.3) - oval(a, 3.7, 3.3)).Unit
+		q.a.WorldCFrame = CFrame.fromMatrix(mid + oval(a, 3.7, 3.3) * (1 + 0.035 * math.sin(s.t * 1.1 + i * 1.7)) * M + Vector3.new(0, rise * M, 0), along, Vector3.yAxis)
 	end
 	for i, q in s.spray do
 		local a = q.r + s.t * (0.5 + 0.1 * i)
-		q.a.WorldPosition = mid + Vector3.new(math.cos(a) * 2.8, 0.15, math.sin(a) * 2.8) * M
+		q.a.WorldPosition = mid + (oval(a, 3.2, 2.8) + Vector3.new(0, 0.15, 0)) * M
 	end
 end
 function Shio.drop(s: any) s.host:Destroy() end

@@ -196,15 +196,15 @@ def umibozu(d, trim, h=3.):
         dd, j = tr.query(p, 4)
         if dd[0] > 16: return p
         n_ = un(N[j].mean(0)); h = (p-V[j].mean(0))@n_; return p+n_*max(0, m-h)
-    def weed(k, n, l0, l1, w=5.):      # 房にして垂らす。長い葉は波打つ
+    def weed(k, n, l0, l1, w=5., fl=0.):      # 房にして垂らす。長い葉は波打つ
         i = np.flatnonzero(k); c0 = V[r1.choice(i, max(4, n//7))]; d_, _ = cKDTree(c0).query(V[i]); i = i[d_ < 26]; i = r1.choice(i, n, replace=len(i) < n)
         for j in i:
             c, e = V[j], N[j]; l = l0+(l1-l0)*r1.random()**1.5; q = un(e*[1, 1, 0]+[1e-3, 0, 0]); sd = un(np.cross(q, [0, 0, 1.])); ph, am = r1.uniform(0, 6.28), r1.uniform(.6, 2.6); P = [c-e*2]
-            for u in (.22, .5, .78, 1.): P.append(off(c+q*(4+2*u)-A([0, 0, l*u])+sd*am*np.sin(ph+u*5)))
+            for u in (.22, .5, .78, 1.): P.append(off(c+q*(4+2*u+fl*(9+.20*l*u))-A([0, 0, l*u])+sd*am*np.sin(ph+u*5)))
             o.append(tube([tuple(p) for p in P], (w*.5, w, w*.92, w*.62, .5), (1.4, 1.5, 1.3, 1., .4), tuple(q), 3, 5))
             if r1.random() < .62:      # 枝分かれした小葉。親の葉と一枚の面でつなぎ、一緒に揺らす
                 u, sg = r1.uniform(.2, .55), r1.choice((-1, 1)); b_ = P[1]*(1-u)+P[3]*u; a_ = o.pop(); b2 = tube([tuple(b_), tuple(b_+sd*sg*w*1.0-A([0, 0, l*.13])+q*1.2), tuple(b_+sd*sg*w*1.5-A([0, 0, l*.36])+q*.8)], (w*.3, w*.62, .3), (.9, .9, .3), tuple(q), 3, 3); m_ = len(a_[0]); o.append((np.concatenate([a_[0], b2[0]]), np.concatenate([a_[1], b2[1]+m_, [[6, m_, m_+1]]])))
-    X, Y, Z = V.T; ax_ = np.abs(X); weed((Z > 545) & (ax_ > 92) & (ax_ < 212) & (N[:, 2] > .25), 150, 34, 118, 6.5); weed((np.abs(ax_-150) < 56) & (Y > 40) & (Z > 480) & (Z < 610), 54, 50, 130, 6); weed((ax_ > 240) & (Z > 250) & (Z < 430) & (np.abs(N[:, 2]) < .7), 84, 40, 112, 5.5); weed((ax_ > 185) & (ax_ < 252) & (Z > 240) & (Z < 340) & (N[:, 2] < .1), 34, 40, 100, 5); weed((Z > 186) & (Z < 236) & (ax_ < 160) & (np.hypot(X/150, Y/115) > .88), 132, 66, 168, 6.5)
+    X, Y, Z = V.T; ax_ = np.abs(X); weed((Z > 545) & (ax_ > 92) & (ax_ < 212) & (N[:, 2] > .25), 150, 34, 118, 6.5); weed((np.abs(ax_-150) < 56) & (Y > 40) & (Z > 480) & (Z < 610), 54, 50, 130, 6); weed((ax_ > 240) & (Z > 250) & (Z < 430) & (np.abs(N[:, 2]) < .7), 84, 40, 112, 5.5); weed((ax_ > 185) & (ax_ < 252) & (Z > 240) & (Z < 340) & (N[:, 2] < .1), 34, 40, 100, 5); weed((Z > 186) & (Z < 236) & (ax_ < 160) & (np.hypot(X/150, Y/115) > .88), 104, 50, 140, 8., .5)
     out.append(('Weed', join(o), None)); BV, BF = join([B[i] for i in (0, 2, 3)]); BN = normals(BV, BF); ax_ = np.abs(BV[:, 0]); y_, z_ = BV[:, 1], BV[:, 2]      # フジツボ：小さい粒を、肩と腕に群れで固める
     ok = ((z_ > 470) & (ax_ > 140) & (BN[:, 2] > -.3) | (ax_ > 236) & (z_ > 235) & (z_ < 480) & (BN[:, 0]*np.sign(BV[:, 0]) > .1) | (y_ > 70) & (z_ > 400) & (ax_ > 60)) & ~((ax_ < 150) & (y_ < -40)); i = np.flatnonzero(ok); c0 = [i[np.argmax(ax_[i])]]
     for _ in range(25): d_ = cKDTree(BV[c0]).query(BV[i])[0]; k_ = i[(d_ > 52)]; c0.append(r1.choice(k_)) if len(k_) else None
