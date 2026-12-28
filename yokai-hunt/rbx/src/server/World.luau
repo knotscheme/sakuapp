@@ -100,7 +100,9 @@ local function dress(got: any, kits: { string }, mesh: any, town: boolean): { [s
 		if not arena then continue end
 		for _, p in arena:GetDescendants() do
 			if p:IsA("MeshPart") then
-				local n = string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
+				-- 形を写して作った部品（同じ座敷の左右など）は、読み込むと元の形の名になる。本当の名は親にある
+				local up = p.Parent and string.match(p.Parent.Name, "^(%w+)__")
+				local n = up and mesh[up] and up or string.match(p.Name, "^(%w+)__") or string.match(p.Name, "^(%w+)$")
 				if n and mesh[n] then
 					skin(p, mesh[n][1])
 					if mesh[n][1] == "glow" then p.Material, p.Color = Enum.Material.Neon, town and Color3.fromRGB(212, 100, 42) or Color3.fromRGB(255, 158, 78) end -- 障子や提灯の灯り
