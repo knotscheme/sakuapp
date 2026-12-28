@@ -20,6 +20,7 @@
 - 順番に作り、一つできるたびに検査→公開→保存→短く報告（許可を待たなくてよい、と言われている）。
 - 予定にない要素を足す時は、先に提案。盗み合う仕組みは入れない。
 - **体の肌が写った画像は、展開図でも絶対にアップロードしない。** 送る前に必ず全部を目で見る（下の `look`）。血・内臓・動物の死骸に見える絵もだめ。1 枚ずつ送り、審査を確かめる。
+- リポジトリは `/home/user/sakuapp` にある前提の道具が多い。場所が違う時は `grep -rl /home/user/sakuapp tools` で直す。
 - 解除コードは repo に書かない（repo は公開。`Codes.luau` にはハッシュだけ）。Roblox の鍵は触らない・聞かない。
 - ドラマの曲や録音は使わない（嘆きの声は自作の `tools/wail.py`）。外から取る物は、データだけを、中を見てから使う。
 - 使用量を抑える。サブエージェントは使わない。
@@ -108,7 +109,8 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 毎回の初め：`export S=…; export WORK=$S OMP_NUM_THREADS=2 PYTHONPATH=$S:tools`。
 - `$S/msg.sh "文"` は commit と push を**すぐ**行う（末尾の署名は自分の物に直す）。試しに走らせない。
 - 声：`docker run -d --name vv voicevox/voicevox_engine:cpu-latest` を立て、`VV=http://<その IP>:50021 $S/venv/bin/python tools/voice.py 名…`
-- 体・服・妖怪の途中のファイル（`*_rig.npz` `mob_*_hi.npz` など）は入れていない。`tools/<名>_shape/_make/_rig.py` や `S=$S bash $S/r5.sh <名>` で作り直せる。
+- 主人公の衣装・人物の途中のファイル（`*_parts` `*_rig`）は `tools/dogu/data/` にあり、`setup.sh` が戻す。妖怪の途中のファイルは大きいので入れていない。`$S/venv/bin/python tools/sheet_masks.py <名>`（設計図から型を取る）→ `S=$S SH=1 bash $S/r5.sh <名>` で作り直せる。
+- 2026-12-28 に、保存ずみの中身だけの空の場所で予行演習した：単体の検査 不合格 0、六章の模擬戦 誤り 0、裏衣の絵が元と全く同じ、妖怪（形代）の形も作り直せた。試していない物：rojo・lune・selene・venv を一から入れる所（同じ版を `setup.sh` に書いてある）。
 - 道具箱には使い終わった一度きりの物も混ざっている。`$S/six6/a.py`〜`j.py` と `e_*.py` は**もう当ててあるので走らせない**。
 
 ## 6. よく使う手順
