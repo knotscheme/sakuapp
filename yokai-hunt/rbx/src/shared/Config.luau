@@ -320,7 +320,7 @@ for k, v in {
 	(C.mobs :: any)[k] = v
 end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
-C.ch7 = false -- 七章を出すか。舞台まで揃うまでは、図鑑にも依頼にも出さない
+C.ch7 = true -- 七章を出すか。2026-12-29 から公開
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
