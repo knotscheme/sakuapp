@@ -14,7 +14,7 @@ for r in re.findall(r'\{ ([^{}]+) \}',t[t.index('solid = {'):t.index('light = {'
     if m<0: bad+=1; print('道にかかる',q[-1],x,y,round(m,2))
 for l in re.findall(r'\{ "(\w+)", ([-\d.]+), ([-\d.]+)',t[t.index('list = {'):]):
     x,y=float(l[1]),float(l[2])
-    if (x or y) and l[0][:3] not in ('Tam', 'Miz'):
+    if (x or y) and l[0][:3] not in ('Tam', 'Miz', 'Fun') or l[0][:4]=='Fune' and l[0]!='FuneM':
         m2+=1
         if sd(x,y)<-.3: bad+=1; print('道の中',l,round(sd(x,y),2))
 print('道の確認：固い物',n,'置物',m2,'不合格',bad)

@@ -203,6 +203,9 @@ if LOOK:
             else: o = K[k].copy()
             bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(tl), 4, 'X') @ Matrix.Scale(s, 4)
     if CH in (3, 7) and WATER is not None:
+        if CH == 7:
+            for n_, al_ in (('MizuMenMizu', .28),): m = K[n_].data.materials[0].copy(); K[n_].data.materials[0] = m; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Alpha'].default_value = al_; q.inputs['Specular IOR Level'].default_value = 0; [m.node_tree.links.remove(l_) for l_ in list(m.node_tree.links) if l_.to_socket == q.inputs['Roughness']]; q.inputs['Roughness'].default_value = 1      # 本番と同じに、水面を透かして見る（映り込みは使わない）
+            if os.environ.get('VIEW', '')[:4] == 'fune': WATER = -30; light('POINT', (PT['ike'][0]-1.5, PT['ike'][1]-1, PT['ike'][2]-1.6), (0, 0, -99), 60, (.75, .85, .9), .3)
         w = mesh("w", [(-70, -190, WATER), (70, -190, WATER), (70, 14 if CH == 3 else 400, WATER), (-70, 14 if CH == 3 else 400, WATER)], [(0, 1, 2, 3)]); m = bpy.data.materials.new('w'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (.012, .018, .018, 1); q.inputs['Roughness'].default_value = .12; q.inputs['Alpha'].default_value = .9; w.data.materials.append(m)
     for x, y, z, r, e, *cc in LIGHT:
         if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (.6, .75, .85), .1)

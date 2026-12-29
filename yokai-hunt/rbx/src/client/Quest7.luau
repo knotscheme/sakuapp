@@ -19,8 +19,14 @@ return function(X: any): any
 	local function flag(key: string, p: { number }, z: number) flags[key] = Hud.flag(Props.at(p[1], p[2], Stage.h(p[2]) + z), "") end
 
 	-------------------------------------------------- 海。渡るまでは、満ちて引いてを繰り返す
-	local sea = Props.water(CFrame.new(Props.at(0, 0, Umi.HIGH)), Vector3.new(700, 0.04, 700) * M)
-	sea.Transparency, sea.Color, sea.Reflectance = 0.12, rgb(44, 58, 64), 0.08
+	-- 船底の名を映す水たまりの下だけ、海をくり抜く（中の四角は、潮が高い時だけ張る）
+	local HOLE, ik = 6.8, pt.ike
+	local sea = {} :: { any }
+	for i, q in { { 0, (ik[2] - HOLE - 350) / 2, 700, ik[2] - HOLE + 350 }, { 0, (ik[2] + HOLE + 350) / 2, 700, 350 - ik[2] - HOLE }, { (ik[1] - HOLE - 350) / 2, ik[2], ik[1] - HOLE + 350, HOLE * 2 }, { (ik[1] + HOLE + 350) / 2, ik[2], 350 - ik[1] - HOLE, HOLE * 2 }, { ik[1], ik[2], HOLE * 2, HOLE * 2 } } do
+		local o = Props.water(CFrame.new(Props.at(q[1], q[2], Umi.HIGH)), Vector3.new(q[3], 0.04, q[4]) * M)
+		o.Transparency, o.Color, o.Reflectance = 0.12, rgb(44, 58, 64), 0.08
+		sea[i] = { o = o, x = q[1], y = q[2] }
+	end
 	local level = Umi.HIGH
 	local wet = Fx.sound("water", nil, 0.14, 0.6, true)
 
@@ -67,8 +73,12 @@ return function(X: any): any
 	end
 
 	-------------------------------------------------- 船底の名：前でじっと立つと、水が静まって、映る
+	-- 水の下に、上下を逆にした舟が沈めてある。水が揺れている間は濁らせ、静まると透かす
 	local utsuri = {} :: { BasePart }
-	for _, k in Stage.data.set.MizuNa do for _, o in X.map:GetChildren() do if o.Name == k and o:IsA("BasePart") then table.insert(utsuri, o) end end end
+	for _, k in Stage.data.set.MizuMen do for _, o in X.map:GetChildren() do if o.Name == k and o:IsA("BasePart") then table.insert(utsuri, o) end end end
+	for _, n in { "MizuMen", "Fuchi", "Soko", "FuneM", "HobashiraM", "KakutoHiM" } do for _, k in Stage.data.set[n] do for _, o in X.map:GetChildren() do if o.Name == k and o:IsA("BasePart") then o.CastShadow = false end end end end
+	local under = Instance.new("PointLight") -- 映った舟を照らす、水の下の灯り
+	under.Color, under.Range, under.Brightness, under.Shadows, under.Parent = rgb(196, 214, 224), 26, 0, false, Fx.spot(Props.at(ik[1] - 1.2, ik[2] - 0.8, ik[3] - 1.6))
 	local still, seenNa, told = 0, false, false
 	local function mizu(dt: number, r: BasePart)
 		local s = get("Step")
@@ -77,7 +87,8 @@ return function(X: any): any
 		if by and not told then told = true; Fx.sound("water", nil, 0.3, 1.2); Hud.tip("足もとの水が揺れて、何も映らない") end
 		local v = r.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
 		if by and v.Magnitude < 1.2 then still = math.min(1, still + dt / 2.6) elseif by then still = math.max(0, still - dt * 2.5) elseif s ~= "todai" then still = math.max(0, still - dt) end
-		local a = 1 - 0.88 * math.clamp((still - 0.25) / 0.75, 0, 1) ^ 1.5
+		local a = 0.04 + 0.70 * math.clamp((still - 0.2) / 0.8, 0, 1) ^ 1.4 + (still < 0.9 and by and 0.02 * math.sin(os.clock() * 7) or 0)
+		under.Brightness = 1.6 * still
 		for _, o in utsuri do if math.abs(o.Transparency - a) > 0.004 then o.Transparency = a end end
 		if still >= 1 and by and not seenNa then seenNa = true; look("mizu") end
 		if s == "fune" and still < 0.5 then seenNa = false end
@@ -201,7 +212,9 @@ return function(X: any): any
 		-- 潮
 		local want = get("Water") == "low" and Umi.LOW or Umi.level(now())
 		level += math.clamp(want - level, -dt * 0.5, dt * 0.5)
-		sea.CFrame = CFrame.new(Props.at(0, 0, level + math.sin(os.clock() * 0.6) * 0.012))
+		local top = level + math.sin(os.clock() * 0.6) * 0.012
+		for _, q in sea do q.o.CFrame = CFrame.new(Props.at(q.x, q.y, top)) end
+		sea[5].o.Transparency = level > ik[3] - 0.05 and 0.12 or 1
 		wet.Volume = 0.12 + 0.05 * math.sin(os.clock() * 0.5)
 		gaze(dt, r)
 		mizu(dt, r)
