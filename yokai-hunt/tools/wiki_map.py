@@ -32,6 +32,9 @@ M = {
  6: dict(src='Stage6', title='第六章　裏ノ里', sub='名の無い里', cx=0, top=-2, end=-242, sect=[((-5.6, 5.6, -136.6, -105), (0, -36), 1), ((-6.8, 6.8, -72.6, -59.4), (0, -66.3), 1), ((-1.75, 1.75, -38.3, 17.3), (0, -85.4), 1), ((-9.8, 9.8, 17.3, 36.8), (0, -85.4), 1), ((-24, 24, 88, 136), (0, -135.6)), (OUTDOOR[:3]+(-150,), (0, 0))], boss=(0, 110, 16.4, 'がしゃどくろ'), trees=dict(Bamboo='take'), start=(0, -234),
     kit=dict(Minka='roof', Machi='roof', Forge='roof', Tea='roof', Ie6='roof', Mon='wall'),
     pins=[(0, -212, '声の無い里', 20, 6), (0, -124, '六人の膳', 17, 0), (0, -67, '同じ座敷', 18, 0), (0, -10, '手の廊下', 15, 0), (0, 24, '家主', 19, 0), (0, 95, '名寄せ', 24, -4)], dots=[(-3, -205.4), (1.7, 98.4)], jizo=[]),
+ 7: dict(src='Stage7', title='第七章　覚えていた村', sub='忘れ浜', cx=0, top=67, end=-217, sect=[((-4.5, 4.5, 167.5, 176.5), (-29, -183), 1), (OUTDOOR[:3]+(140,), (0, 0))], boss=(0, 44, 18, '海坊主'), trees=dict(Matsu='kuwa', Reed='ashi'), water=(-160, 999), start=(0, -208),
+    kit=dict(Ie='roof', IeB='roof', Todai='roof', Fune='boat', FuneB='boat', Boulder='iwa', Iso='iwa', Saku='wall'),
+    pins=[(0, -181, '無言の漁村', 19, 4), (0, -130, '潮の道', 13, 0), (0, -98, '干潟の磯撫で', 25, 5), (0, -62, '船の墓場', -22, 0), (-8, -17, '返事のない灯', -10, 14), (0.2, 169.6, '名寄せ', 0, -9)], dots=[(3.6, -178), (2.4, -151.6), (8.4, -57.2), (-1.75, 171.9), (0.2, 171.4)], jizo=[], dash=[((-8.3, -17.2), (4.5, 169))], dashname='灯台を上がる'),
 }
 def lay(m, x, y):      # ゲームの座標 → 紙の座標（m）
     for q in m['sect']:
@@ -68,7 +71,7 @@ def make(n, game=False):
     if not game: pap *= (1-.30*np.exp(-e/34))[..., None]
     d, q = edge(W0, X, Y); d = d+noise(H, W, int(9*K), r)*.16; q = q+noise(H, W, int(4*K), r)*.03; o = np.minimum(d, q); far = np.clip(1-(o-3)/9, 0, 1); near = np.clip(1-(o-9)/5, 0, 1) if game else np.ones_like(o); wob = .75+.25*np.clip(noise(H, W, 30, r), -1, 1)
     out = (.13*near+.30*far*wob+.42*np.exp(-np.clip(o, 0, 99)/.55)); ink = np.array(INK, float); ground = pap.copy()
-    if m.get('water'): k = np.clip((o-.2)/1.5, 0, 1)*np.clip(1-(o-15)/12, 0, 1)*np.clip((8-Y)/6, 0, 1)*near; rip = np.clip(np.sin(Y*2.3+noise(H, W, 40, r)*2.2)*1.5-.75, 0, 1); ground = ground*(1-(k*.34)[..., None])+np.array([96, 116, 116.])*(k*.34)[..., None]-(rip*k*15)[..., None]; out *= 1-.42*k
+    if m.get('water'): k = np.clip((o-.2)/1.5, 0, 1)*np.clip(1-(o-15)/12, 0, 1)*np.clip(((m['water'] if isinstance(m['water'], tuple) else (0, 8))[1]-Y)/6, 0, 1)*(np.clip((Y-m['water'][0])/8, 0, 1) if isinstance(m['water'], tuple) else 1)*near; rip = np.clip(np.sin(Y*2.3+noise(H, W, 40, r)*2.2)*1.5-.75, 0, 1); ground = ground*(1-(k*.34)[..., None])+np.array([96, 116, 116.])*(k*.34)[..., None]-(rip*k*15)[..., None]; out *= 1-.42*k
     if m.get('web'): k = np.clip(1-np.abs(Y+104.4)/12.8, 0, 1)**.5*np.clip(o/1., 0, 1)*near; out = np.maximum(out, k*.86)
     a = np.where(o > 0, out, .05*np.exp(np.clip(o, -9, 0)/1.2)); a = a*(1 if game else np.clip(e/30, 0, 1)); im = ground*(1-a[..., None])+ink*a[..., None]
     im = Image.fromarray(np.clip(im, 0, 255).astype('uint8')); g = ImageDraw.Draw(im, 'RGBA')
@@ -160,12 +163,14 @@ def make(n, game=False):
     im = im.resize((W//K, H//K), Image.LANCZOS); im.save(f'{OUT}map_ch{n}.jpg', quality=88); print(n, im.size)
 def smoke(r, n=256):      # 墨のような煙の一かたまり
     Y, X = np.mgrid[-1:1:n*1j, -1:1:n*1j]; w = [noise(n, n, 40, r)*.10+noise(n, n, 18, r)*.05 for _ in 'xy']; d = np.hypot(X+w[0], Y+w[1]); return np.clip((1-d/.86)*2.1, 0, 1)**1.25*(1+.10*noise(n, n, 12, r))*np.clip((1-np.hypot(X, Y))*6, 0, 1)
-def game():
+def game(only=()):      # only: 絵を書く章（空なら全部）。番号の並びは、いつも全部の章を書く
     A = ROOT+'/art/rbx/ui/'; r = np.random.default_rng(3); T = '--!strict\n-- 地図の下書き（tools/wiki_map.py game が書き出す。手で直さない）。長さは m、左上が 0。\n-- sect: { ゲームの座標の枠 x0, x1, y0, y1, 紙の上でのずれ dx, dy }／mask: モヤの一升ごとに、どの枠の内か（0 は、モヤの無い所）\nreturn { wide = %g, cell = %g, tile = 1024, list = {\n' % (WIDE, CELL)
     for n, m in M.items():
         im, W0, x0, y1 = make(n, True); W, H = im.size; a = np.asarray(im).astype(float); Yp, Xp = np.mgrid[0:H, 0:W]; e = np.minimum(np.minimum(Xp, W-1-Xp), np.minimum(Yp, H-1-Yp)); al = np.clip(e/60, 0, 1)*255; k = math.ceil(H/1024)
         full = np.zeros((k*1024, 1024, 4), np.uint8); full[..., :3] = [int(v) for v in PAPER]; full[:H] = np.dstack([a, al]).astype(np.uint8)
-        for i in range(k): Image.fromarray(full[i*1024:(i+1)*1024]).save(f'{A}chart_{n}_{i+1}.png', optimize=True)
+        if only and n not in only: k0 = 0
+        else: k0 = k
+        for i in range(k0): Image.fromarray(full[i*1024:(i+1)*1024]).save(f'{A}chart_{n}_{i+1}.png', optimize=True)
         high = y1-m['end']; cols, rows = math.ceil(WIDE/CELL), math.ceil(high/CELL); mask = []
         boxes = [(q[0][0]+q[1][0], q[0][1]+q[1][0], q[0][2]+q[1][1], q[0][3]+q[1][1]) for q in m['sect']]
         for j in range(rows):
@@ -180,6 +185,7 @@ def game():
         pt = lambda x, y: (lambda u, v: (round(u-x0, 1), round(y1-v, 1)))(*lay(m, x, y)); b = m['boss']; big = lambda v: max(-9999, min(9999, v))
         T += f'\t[{n}] = {{ head = "{m["title"].split("　")[0]}", name = "{m["title"].split("　")[1]}", place = "{m["sub"]}", high = {high:g}, tiles = {k}, x0 = {x0:g}, y1 = {y1:g}, cols = {cols}, rows = {rows},\n\t\tsect = {{ '+', '.join('{ %g, %g, %g, %g, %g, %g }' % (*q[0], *q[1]) for q in m['sect'])+' },\n\t\tboss = { %g, %g, "%s" }, start = { %g, %g },\n\t\tpins = { ' % (*pt(b[0], b[1]), b[3], *pt(*m['start']))+', '.join('{ %g, %g, "%s", %g, %g }' % (*pt(x, y), t, dx, -dy) for x, y, t, dx, dy in m['pins'])+' },\n\t\tmask = { "'+'", "'.join(mask)+'" } },\n'; print(n, im.size, k, cols, rows)
     open(ROOT+'/rbx/src/shared/ChartData.luau', 'w').write(T+'} }\n')
+    if only: return
     # 煙三つ・灯りの丸／札の絵・自分の矢印・仲間の丸
     o = np.zeros((512, 1024, 4)); o[..., :3] = 255
     for i in range(3): o[:256, i*256:i*256+256, 3] = np.clip(smoke(r), 0, 1)*255
@@ -192,5 +198,5 @@ def game():
     # 画面いっぱいの和紙
     H, W = 576, 1024; r = np.random.default_rng(9); Y, X = np.mgrid[0:H, 0:W]; p = np.array(PAPER)+noise(H, W, 90, r)[..., None]*5+noise(H, W, 14, r)[..., None]*2.2+r.standard_normal((H, W, 1))*3; e = np.minimum(np.minimum(X, W-X), np.minimum(Y, H-Y)); p = p*(1-.34*np.exp(-e/46))[..., None]; Image.fromarray(np.clip(p, 0, 255).astype(np.uint8)).save(A+'chart_paper.jpg', quality=90)
 if __name__ == '__main__':
-    if 'game' in sys.argv: game()
+    if 'game' in sys.argv: game([int(a) for a in sys.argv[3:] if a.isdigit()]); sys.exit()
     for n in [int(a) for a in sys.argv[3:] if a.isdigit()] or ([] if 'game' in sys.argv else [1, 2, 3, 4, 5]): make(n)
