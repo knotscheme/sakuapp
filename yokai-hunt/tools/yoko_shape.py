@@ -172,9 +172,9 @@ def shoe():
 
 
 # ── 髪 ────────────────────────────────
-HR = table([(137.2, 3, 830, 846.0), (138, 22, 808, 861.0), (140.5, 32, 797, 868.0), (145, 40, 786, 875.0), (151, 49, 772, 884.0), (158, 58.5, 755, 893.0), (168, 70, 740, 902.0), (180, 79.5, 730, 910.0), (195, 85.5, 721.5, 915.5), (210, 89.5, 716.5, 919.0), (225, 93, 714, 922.5), (240, 95, 713.5, 923.0), (258, 95.5, 714, 924.3), (280, 94, 716, 925.5), (310, 95, 722, 926.1), (345, 98, 735, 929.0), (380, 98, 782, 933.0), (410, 97, 824, 940.0), (450, 92, 866, 952.0), (500, 87, 896, 959.0), (545, 78, 906, 958.0), (600, 64, 908, 953.0)])
-MAE = True
-EDGE = lambda y: np.interp(y, [204, 208, 214, 226, 240, 250, 258, 265, 270, 276, 288, 302, 320, 341, 369, 397, 419, 441, 474, 507, 540, 600], [700, 740, 760, 778, 790, 796, 802, 810, 820, 838, 856, 854, 852, 854, 862, 875, 893, 906, 917, 927, 933, 940])      # 髪の前の縁（設計図の横の絵：耳の下から、肩の後ろへ流れる）
+HR = table([(137.2, 3, 830, 846.0), (138, 22, 808, 861.0), (140.5, 32, 797, 868.0), (145, 40, 786, 875.0), (151, 49, 772, 884.0), (158, 58.5, 755, 893.0), (168, 70, 740, 902.0), (180, 79.5, 730, 910.0), (195, 85.5, 721.5, 915.5), (210, 89.5, 716.5, 919.0), (225, 93, 714, 922.5), (240, 95, 713.5, 923.0), (258, 95.5, 714, 924.3), (280, 94, 716, 925.5), (310, 95, 722, 926.1), (345, 98, 735, 929.0), (380, 101, 782, 932.0), (410, 104, 824, 938.0), (450, 105, 866, 949.0), (500, 104, 896, 957.0), (545, 100, 906, 960.0), (600, 88, 908, 959.0), (650, 78, 908, 958.0)])
+MAE = False
+EDGE = lambda y: np.interp(y, [204, 208, 214, 226, 240, 250, 258, 265, 270, 276, 288, 302, 320, 341, 369, 397, 419, 441, 474, 507, 540, 600], [700, 740, 760, 778, 790, 796, 802, 810, 820, 838, 856, 853, 850, 852, 859, 871, 888, 904, 918, 930, 937, 943])      # 髪の前の縁（設計図の横の絵：耳の下から、肩の後ろへ流れる）
 def shell(a, y, off=0.):
     """髪の外側の面。a=0 が前。y は顔の絵の高さ px"""
     w, f, b = np.moveaxis(HR(y), -1, 0); e = 2.12+.25*ss(y, 260, 420); x, yy = ring(a, w*Q, Y.HY(f), Y.HY(b), e); c = Y.HY((f+b)/2); d = np.stack([x, yy-c], -1); n = nz(d); p = np.stack([x, yy, Y.HZ(y)*np.ones_like(x)], -1); p[..., :2] += n*np.asarray(off)[..., None] if np.ndim(off) else n*off; return p
@@ -226,11 +226,11 @@ def hair(sol, skull):
         off += .32*(N[0] % 4); g_ = np.abs(CC-s0).argmin(); sw = (CC[g_]-s0)*46+rng.uniform(-1, 1)*1.6; y1 += CL[g_]
         t = np.linspace(0, 1, 46); yy = y0+(y1-y0)*t; wv = rng.uniform(-1, 1)*1.6; ph = rng.uniform(0, 6); G = []
         for y, tt in zip(yy, t):
-            a0 = am(y); s_ = np.clip(s0+drift*ss(tt, .35, 1.), -.97, .97); a = np.pi-s_*(np.pi-a0); d = hw*(1-.38*ss(tt, .62, 1.))/57; o = -.2+(off+.2)*ss(tt, 0, .16)+flick*ss(tt, .72, 1.)**2; p = shell(a+c4*d, np.full(4, y), o+1.1*(1-c4**2)); nx = 1-.05*ss(y, 400, 560); p[:, 0] = p[:, 0]*nx+wv*np.sin(tt*5+ph)*ss(tt, .3, 1.)+sw*ss(tt, .55, 1.)**2; G.append(p)
+            a0 = am(y); s_ = np.clip(s0+drift*ss(tt, .35, 1.), -.97, .97); a = np.pi-s_*(np.pi-a0); d = hw*(1-.22*ss(tt, .7, 1.))/57; o = -.2+(off+.2)*ss(tt, 0, .16)+flick*ss(tt, .72, 1.)**2; p = shell(a+c4*d, np.full(4, y), o+1.1*(1-c4**2)); nx = 1-.05*ss(y, 400, 560); p[:, 0] = p[:, 0]*nx+wv*np.sin(tt*5+ph)*ss(tt, .3, 1.)+sw*ss(tt, .55, 1.)**2; G.append(p)
         card(flow(behind(A(G), 3.6+off), 16), 0, s0, kd)
-    for i, s0 in enumerate(np.linspace(-.95, .95, 27)): back(s0, 170+rng.uniform(-22, 24) if abs(s0) < .8 else 302, 586+rng.uniform(-14, 18)-66*abs(s0)**1.6, 12.5, .5, i % 6, -.05*s0)
-    for i, s0 in enumerate(np.linspace(-.93, .93, 24)+rng.uniform(-.02, .02, 24)): back(s0, 208+rng.uniform(-36, 34) if abs(s0) < .8 else 306, 572+rng.uniform(-50, 34)-60*abs(s0)**1.6, 9., 1.8, (i*5+2) % 6, -.08*s0+rng.uniform(-.03, .03), rng.uniform(-.5, 1.5))
-    for i, s0 in enumerate(np.linspace(-.94, .94, 14)+rng.uniform(-.05, .05, 14)): back(s0, 250+rng.uniform(-20, 40)+56*(abs(s0) > .78), 556+rng.uniform(-60, 50)-40*abs(s0), 3.4, 3.1, 6+i % 2, rng.uniform(-.08, .08), rng.uniform(1., 5.))
+    for i, s0 in enumerate(np.linspace(-.95, .95, 27)): back(s0, 170+rng.uniform(-22, 24) if abs(s0) < .8 else 302, 630+rng.uniform(-10, 16)-50*abs(s0)**1.8, 12.5, .5, i % 6, -.05*s0)
+    for i, s0 in enumerate(np.linspace(-.93, .93, 24)+rng.uniform(-.02, .02, 24)): back(s0, 208+rng.uniform(-36, 34) if abs(s0) < .8 else 306, 618+rng.uniform(-34, 26)-48*abs(s0)**1.8, 9., 1.8, (i*5+2) % 6, -.08*s0+rng.uniform(-.03, .03), rng.uniform(-.5, 1.5))
+    for i, s0 in enumerate(np.linspace(-.94, .94, 14)+rng.uniform(-.05, .05, 14)): back(s0, 250+rng.uniform(-20, 40)+56*(abs(s0) > .78), 600+rng.uniform(-60, 40)-40*abs(s0), 3.4, 3.1, 6+i % 2, rng.uniform(-.08, .08), rng.uniform(1., 5.))
     # 胸の前へ垂れる束
     FS = fronts([p for p in PARTS if p['name'][:-2] in ('torso', 'sleeve', 'collar', 'tail', 'band') or p['name'] in ('torso', 'knot')])
     def lay(G, j): G = G.copy(); on = ss(772-G[..., 2], 0, 16); lim = FS(G[..., 0], G[..., 2]); lim = np.where(lim > 30, G[..., 1]+9, lim)-2.6-1.05*j; t = np.linspace(0, 1, len(G))[:, None]; fr = np.minimum(G[..., 1], lim); G[..., 1] = G[..., 1]*(1-on)+np.where(G[..., 1] > lim, lim, np.minimum(lim, G[..., 1]*.35+lim*.65))*on; return G
