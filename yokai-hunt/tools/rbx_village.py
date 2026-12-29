@@ -196,6 +196,7 @@ kit('Hammer', plank=[P_((0, 0, .12), (.03, .035, .46), .004)], iron=[box((0, 0, 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'village_dev.py')).read()); exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'village_raid.py')).read()); raid_kits(); dev_kits()
 new = [K[k] for k in K if k not in base]; print([(o.name, len(o.data.polygons)) for o in new]); assert tris(new) and max(tris([o]) for o in new) < 19900
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in new]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/village.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+import ura; ura.run(f'{OUT}/village.glb', ('indigo', 'shima', 'mono', 'torii'))      # 布の裏の面（無いと、反対側から消える）
 BV = {o.name: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for o in new}
 # ---------------- 置き場所
 L3, SOL, LIT = [], [], []; put = lambda n, x, y, z=0., yaw=0., tilt=0., s=1.: L3.append((n, round(x, 2), round(y, 2), round(z, 2), round(yaw % 360, 1), round(tilt, 1), round(s, 2)))
