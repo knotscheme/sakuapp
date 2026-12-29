@@ -66,7 +66,27 @@ return function(X: any): any
 		nami.p:update(dt, CFrame.new(p) * CFrame.Angles(0, nami.yaw, 0))
 	end
 
+	-------------------------------------------------- 船底の名：前でじっと立つと、水が静まって、映る
+	local utsuri = {} :: { BasePart }
+	for _, k in Stage.data.set.MizuNa do for _, o in X.map:GetChildren() do if o.Name == k and o:IsA("BasePart") then table.insert(utsuri, o) end end end
+	local still, seenNa, told = 0, false, false
+	local function mizu(dt: number, r: BasePart)
+		local s = get("Step")
+		local d = (r.Position - Props.at(pt.fune[1], pt.fune[2], 0)) * Vector3.new(1, 0, 1)
+		local by = s == "fune" and d.Magnitude < 3.2 * M
+		if by and not told then told = true; Fx.sound("water", nil, 0.3, 1.2); Hud.tip("足もとの水が揺れて、何も映らない") end
+		local v = r.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		if by and v.Magnitude < 1.2 then still = math.min(1, still + dt / 2.6) elseif by then still = math.max(0, still - dt * 2.5) elseif s ~= "todai" then still = math.max(0, still - dt) end
+		local a = 1 - 0.88 * math.clamp((still - 0.25) / 0.75, 0, 1) ^ 1.5
+		for _, o in utsuri do if math.abs(o.Transparency - a) > 0.004 then o.Transparency = a end end
+		if still >= 1 and by and not seenNa then seenNa = true; look("mizu") end
+		if s == "fune" and still < 0.5 then seenNa = false end
+	end
+
 	-------------------------------------------------- 調べる物
+	add("船底の字を見る", "見る", pt.fune, function()
+		Hud.say({ "船底に、白い字が残っている。……逆さで、読めない。", "舟が起きていた頃から、鏡に映したように、書いてある。" })
+	end, step("fune"))
 	add("波江に声をかける", "話す", pt.namie, function()
 		Hud.say({ "浜の長、波江は、こちらを見ない。", "「……名なら、覚えております。村の者、みな」", "「あの人の名は、船が、覚えている。沖へ行くなら、潮の引いた間に」" }); look("namie")
 	end, step("mura"))
@@ -88,7 +108,7 @@ return function(X: any): any
 			{ "手を離す", function() end },
 		})
 	end, function() return get("Step") == "todai" and #(get("Hi") or "") < 3 or get("Step") == "boss" and #Players:GetPlayers() > 1 end)
-	flag("namie", pt.namie, 2.0); flag("shell", pt.shell, 2.2); flag("door", pt.door, 2.3)
+	flag("namie", pt.namie, 2.0); flag("shell", pt.shell, 2.2); flag("door", pt.door, 2.3); flag("fune", pt.fune, 2.0)
 
 	-------------------------------------------------- 語り
 	local STEP: { [string]: { string } } = {
@@ -98,7 +118,8 @@ return function(X: any): any
 		funa = { "潮の匂いが、濃くなった。……柄杓の、音がする。" },
 		iso = { "水たまりが、内から、膨らんだ。" },
 		haka = { "干潟の先に、朽ちた船の影が見える。" },
-		todai = { "岬に、灯台が立っている。灯りは、消えていない。", "……守る者は、もう、いないのに。" },
+		fune = { "奥に、伏せたままの舟がある。船底に、字のような物が見える。" },
+		todai = { "水の中で、字が、正しい向きに戻った。……「灘吉」。", "岬に、灯台が立っている。灯りは、消えていない。", "……守る者は、もう、いないのに。" },
 		reply = {},
 		name = { "沖に、大きな影がある。", "返事は、あの夜に、届かなかった物だ。……名を、寄せよう。" },
 		last = { "灘吉。その名を、沖へ、持っていく。" },
@@ -130,6 +151,7 @@ return function(X: any): any
 				Fx.splash(Props.at(0, -149, Umi.level(now())), 1.2); Fx.sound("splash", nil, 0.7, 0.8)
 				Hud.say(y >= 2 and { "まだ、深い。", "フジツボの、いちばん下が、水から出るまで待つ。" } or { "足を入れると、波に、押し戻された。" })
 			end
+		elseif k == "k7_na" then Hud.tip(""); Fx.sound("bell", nil, 0.3, 0.8)
 		elseif k == "k7_hi" then flash = x == "S" and 0.35 or 1.1; Fx.sound("click", lamp, 0.8, x == "S" and 1.2 or 0.8)
 		elseif k == "k7_none" then Hud.say(x >= 2 and { "沖は、黙っている。", "柱の刻みは「短・長・短」。" } or { "沖は、黙っている。……合図が、違う。" })
 		elseif k == "k7_reply" then
@@ -156,7 +178,7 @@ return function(X: any): any
 			local s = get("Step")
 			if s == "boss" then if #Players:GetPlayers() > 1 and get("Keeper") ~= true then on.door = "灯り" end
 			elseif not X.foe() then
-				if s == "mura" then on.namie = "波江" elseif s == "shio" then on.shell = "杭" elseif s == "todai" then on.door = "灯台" end
+				if s == "mura" then on.namie = "波江" elseif s == "shio" then on.shell = "杭" elseif s == "fune" then on.fune = "伏せた舟" elseif s == "todai" then on.door = "灯台" end
 			end
 		end
 		for k, f in flags do f.set(on[k]) end
@@ -168,6 +190,7 @@ return function(X: any): any
 		elseif s == "shio" then Hud.guide("潮の道", late > 50 and "水面が、フジツボの下端まで下がった時に渡る" or "浜の杭を調べる")
 		elseif s == "watari" then Hud.guide("潮の道", "杭の間を、沖へ進む")
 		elseif s == "haka" then Hud.guide("干潟", "朽ちた船の方へ進む")
+		elseif s == "fune" then Hud.guide("船底の名", late > 60 and "舟の前の水たまりで、動かずに待つ" or late > 30 and "水が揺れている。静まれば、何かが映る" or "伏せた舟を調べる")
 		elseif s == "todai" then Hud.guide("返事のない灯　" .. #(get("Hi") or "") .. " / 3", late > 60 and "短・長・短の順に、灯す" or "灯台の灯りで、沖へ合図を送る")
 		elseif s == "name" then Hud.guide("名寄せ", late > 120 and "灯台守の灘吉。くじを引いた村の全員。すべての船が、帰ること" or "帳面を開き、三つの欄を埋める")
 		elseif s == "last" then Hud.guide("沖の岩", "灯台の先の、岩へ渡る")
@@ -181,6 +204,7 @@ return function(X: any): any
 		sea.CFrame = CFrame.new(Props.at(0, 0, level + math.sin(os.clock() * 0.6) * 0.012))
 		wet.Volume = 0.12 + 0.05 * math.sin(os.clock() * 0.5)
 		gaze(dt, r)
+		mizu(dt, r)
 		-- 光
 		local s = get("Step")
 		local fight = s == "boss" or s == "purge"

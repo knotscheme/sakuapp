@@ -202,6 +202,7 @@ return function(X: any): any
 				return use("shell", "One")
 			elseif s == "watari" then return { 0, -110 }
 			elseif s == "haka" then return { 0, -66 }
+			elseif s == "fune" then return { pt.fune[1], pt.fune[2] }
 			elseif s == "todai" then
 				local q = get("Hi")
 				if #q >= 3 then return nil end

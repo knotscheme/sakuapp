@@ -449,7 +449,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 	if n == 7 then
 		local Umi = require(Shared.Umi) :: any
 		Chapter.keys = { "Clues", "Water" }
-		Chapter.safe = { mura = true, shio = true, watari = true, haka = true, todai = true, name = true, last = true }
+		Chapter.safe = { mura = true, shio = true, watari = true, haka = true, fune = true, todai = true, name = true, last = true }
 		local tower = pt.todai
 		local beam, aim, hand, since, seen = 0, 0, -99, 0, 0 -- 今の向き, 回したい向き, 人が回した時刻, 海坊主が現れた時刻, 前の時刻
 		local function fresh() beam, aim, hand, since, seen = 0, 0, -99, 0, 0; put("Hi", ""); put("Beam", 0); put("Keeper", false) end
@@ -471,6 +471,10 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				put("Water", "low")
 				cast("k7_shio", true)
 				set("watari")
+			elseif s == "fune" and what == "mizu" and near("fune", x, y, 5) then -- 水が静まって、船底の名が映った
+				Chapter.clue("fune")
+				cast("k7_na")
+				set("todai")
 			elseif s == "todai" and (what == "hiS" or what == "hiL") and near("door", x, y, 5) then
 				if clock() - last < 0.5 then return end
 				last = clock()
@@ -516,7 +520,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			if s == "start" and far > -194 then set("mura")
 			elseif s == "watari" and far > -117 then set("funa"); waves("funa", { { "funayurei" }, { "funayurei", "funayurei" } }, 0, -99, 7, done("iso"))
 			elseif s == "iso" and get("Wave") == 0 and Chapter.quiet() then put("Wave", -1); waves("iso", { { "isonade" } }, 0, -94, 0, done("haka"))
-			elseif s == "haka" and far > -72 then set("kani"); waves("kani", { { "bakegani" }, { "bakegani", "funayurei" } }, 0, -61, 6, done("todai"))
+			elseif s == "haka" and far > -72 then set("kani"); waves("kani", { { "bakegani" }, { "bakegani", "funayurei" } }, 0, -61, 6, done("fune"))
 			elseif s == "last" and far > 27 then since = 0; fight("umibozu", 0, 47)
 			elseif (s == "boss" or s == "purge") and boss and not boss.dead then shine(boss, now, #spots > 1) end
 			return false
