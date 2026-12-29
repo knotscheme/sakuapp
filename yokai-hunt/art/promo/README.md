@@ -19,3 +19,9 @@
 - サムネイルとアイコンは広い年齢向け：流血、暴力の当たる瞬間、恐ろしい姿は不可。下の方に大事な字を置かない
 - `thumb2_kiru`・`thumb3_ougi` は「暴力の当たる瞬間」と見られるおそれがある。先に `thumb1`・`thumb4` だけを出す
 - https://create.roblox.com/docs/production/publishing/thumbnails ／ https://create.roblox.com/docs/production/promotion/ads-manager
+
+## 実機の画面録画（2026-12-29、利用者が撮影）
+- `sozai/play_akaoni_kyubi_72s.mp4`：九尾の装いで赤鬼と戦う通し。1920×888、30 コマ、ゲームの音つき、文字も編集も無し。
+  およその場所：0〜5 秒 鳥居をくぐる／9〜12 名札「赤鬼」と見切り／16〜22 見切り／24〜30 連撃／33〜37 奥義「千年狐」／37〜39 無双「狐の嫁入り」／46〜49 浄化の光／49〜57 九尾の立ち姿／59〜68 「祓い了」。
+- Roblox のゲームの頁に載せる動画は、これのような本物の画面で作る。
+- **動画の受け取り方は `tools/video_page/README.md`**（ページの元、つなぐ道具つき）。

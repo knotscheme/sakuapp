@@ -299,3 +299,4 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 ## 宣伝の素材（2026-12-29、別の会話で作った）
 - `art/promo/README.md` に一覧と、Roblox の広告・動画の決まり。アイコン・サムネイル 5 枚・冒頭の映像・紹介動画（横と縦）・文字の無い元の素材。Roblox へ上げるのは利用者。
 - wiki とサイトから紅蓮の「準備中」を外し、お供の「足あと探し」も wiki に書き込んだ。
+- 利用者がスマホで撮った動画を受け取る方法：`tools/video_page/README.md`。ページはアカウントごとに作り直す。最初に受け取った動画は `art/promo/sozai/play_akaoni_kyubi_72s.mp4`。
