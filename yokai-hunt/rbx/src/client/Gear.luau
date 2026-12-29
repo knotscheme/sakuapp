@@ -146,7 +146,7 @@ function drawForge()
 	local has = isS and lv ~= nil or not isS and owns(id)
 	sword.Visible = isS
 	if charm then charm:Destroy(); charm = nil end
-	if isS then sword.Image = "rbxassetid://" .. img["sword_" .. id]; sword.ImageColor3 = has and Color3.new(1, 1, 1) or Color3.fromRGB(176, 172, 168)
+	if isS then sword.Image = "rbxassetid://" .. (img["sword_" .. id] or 0); sword.ImageColor3 = has and Color3.new(1, 1, 1) or Color3.fromRGB(176, 172, 168)
 	else charm = Hud.icon(id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(436, 108), Size = at(170, 170), ZIndex = 42 }, forgeP) end
 	name:set(def.name)
 	plus:set(lv and lv > 0 and "+" .. lv or ""); plus.f.Position = UDim2.fromOffset(px(200) + name.w, px(14))
@@ -246,7 +246,7 @@ local function charmsOf(): { string } local l = {}; for _, k in Forge.charmOrder
 function drawKit()
 	local w, gear, mat = Forge.of(me), read("Gear"), read("Mat")
 	local def = Forge.swords[w.blade]
-	slotB.t:set(def.name .. (w.lv > 0 and " +" .. w.lv or "")); slotB.im.Image = "rbxassetid://" .. img["sword_" .. w.blade]
+	slotB.t:set(def.name .. (w.lv > 0 and " +" .. w.lv or "")); slotB.im.Image = "rbxassetid://" .. (img["sword_" .. w.blade] or 0)
 	slotC.t:set(w.charm ~= "" and Forge.charms[w.charm].name or "なし")
 	slotC.im.Visible = w.charm ~= ""
 	local skin = me:GetAttribute("Skin") or ""
@@ -358,7 +358,7 @@ function Gear.forged(id: string?, lv: number?)
 	done:show(0); said:show(0)
 	done.o.size = px((utf8.len(def.name) or 3) > 4 and 40 or 60)
 	done:set(def.name); said:set((lv or 0) > 0 and "鍛え上がった　+" .. lv or def.line or def.trait)
-	if isS then work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. img["sword_" .. id], Vector2.zero, Vector2.zero, at(600, 240)
+	if isS then work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. (img["sword_" .. id] or 0), Vector2.zero, Vector2.zero, at(600, 240)
 	else local s, x, y = Forge.pic(id); work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192), at(210, 210) end
 	work.ImageColor3 = isS and Color3.fromRGB(255, 96, 30) or Color3.fromRGB(150, 140, 130)
 	hot.ImageTransparency = isS and 0.45 or 1
