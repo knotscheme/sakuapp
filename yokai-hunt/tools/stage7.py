@@ -256,7 +256,7 @@ def toma():
     for x, y, z, s_ in ((.08, -.03, .13, .55), (.27, .03, .13, .55), (.18, .0, .32, .5)): c = w_(x, y, z); put('Ukidama', MA[0]+c[0], MA[1]+c[1], MA[2]+c[2], 30*x*10, 0, s_)
 toma(); [put(n_, *MA, -58 if n_ in ('Hidai', 'Futa', 'Hoya', 'TomaHi') else 0) for n_ in ('Toma', 'TomaAna', 'Hidai', 'Futa', 'Hoya', 'TomaHi', 'Tsukue', 'TomaRo', 'Tomamono')]
 SOLID.append((MA[0], MA[1], MA[2]-1., 0, 0, 12, 12, 2., 'Floor')); [solid((*MA, 45*i), (0, -RR*math.cos(math.pi/8)-.12, 1.6), (4.0, .3, 3.4), 'Wall') for i in range(8)]; solid((*MA, 0), (0, 0, .6), (1.15, 1.15, 1.3), 'Block'); solid((*MA, 0), (-2.75, .05, .3), (.95, 1.9, .6), 'Block'); solid((*MA, 0), (3.2, .5, .5), (.9, .8, 1.), 'Block'); solid((*MA, 0), (3.05, 2.35, .4), (.9, .8, .9), 'Block'); solid((*MA, 0), (-2.35, 2.35, .3), (.8, .7, .7), 'Block')
-LIGHT += [(MA[0]+.1, MA[1]-1.0, MA[2]+2.5, 15, 1.7), (MA[0], MA[1]+.9, MA[2]+1.6, 12, 1.0), (MA[0]-2.86, MA[1]+.55, MA[2]+.95, 7, .8)]; PT.update(hi=(MA[0]+.2, MA[1]-1.25), nisshi=(MA[0]-1.75, MA[1]-.1), kuji=(MA[0]-1.75, MA[1]+1.75), ana=(MA[0]+1.75, MA[1]-.75), ma=(MA[0], MA[1], MA[2]))
+LIGHT += [(MA[0]+.1, MA[1]-1.0, MA[2]+2.5, 17, 2.6), (MA[0], MA[1]+.9, MA[2]+1.6, 14, 1.7), (MA[0]-2.86, MA[1]+.55, MA[2]+.95, 7, .8)]; PT.update(hi=(MA[0]+.2, MA[1]-1.25), nisshi=(MA[0]-1.75, MA[1]-.1), kuji=(MA[0]-1.75, MA[1]+1.75), ana=(MA[0]+1.75, MA[1]-.75), ma=(MA[0], MA[1], MA[2]))
 # ---------- 並べる ----------
 def home(n, x, y, a, lamp=True):
     z = max(land(x, y), hy(y)-.1)-.02; put(n, x, y, z, a); W, D = (8.0, 5.8) if n == 'Ie' else (6.2, 5.0); solid((x, y, z, a), (0, 0, 1.6), (W+.3, D+.3, 4), 'House')
