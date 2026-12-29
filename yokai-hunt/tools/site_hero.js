@@ -25,7 +25,7 @@ gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer
 I.forEach((i,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
 const U=n=>gl.getUniformLocation(P,n);gl.uniform1i(U('a'),0);gl.uniform1i(U('k'),1);const uR=U('r'),uC=U('c'),uM=U('m'),uT=U('t'),uZ=U('z');
 let on=true,T=0,L=0,mx=0,my=0,tx=0,ty=0,raf=0;
-const size=()=>{const b=cv.getBoundingClientRect();if(!b.width)return;const s=Math.min(devicePixelRatio||1,1.5,1700/b.width);cv.width=b.width*s;cv.height=b.height*s;gl.viewport(0,0,cv.width,cv.height);const m=b.width/b.height<1.05;gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uC,m?.543:.452,m?.505:.52);gl.uniform1f(uZ,m?1.05:1.17)};
+const size=()=>{const b=cv.getBoundingClientRect();if(!b.width)return;const s=Math.min(devicePixelRatio||1,1.5,1700/b.width);cv.width=b.width*s;cv.height=b.height*s;gl.viewport(0,0,cv.width,cv.height);const m=b.width/b.height<1.05;gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uC,m?(b.width/b.height>.62?.5:.543):.452,m?.505:.52);gl.uniform1f(uZ,m?1.05:1.17)};
 const draw=x=>{raf=0;if(!on)return;if(x-L>30){T+=Math.min((x-L)/1e3,.1);L=x;mx+=(tx-mx)*.05;my+=(ty-my)*.05;gl.uniform2f(uM,mx+Math.sin(T*.21)*.004,my);gl.uniform1f(uT,T);gl.drawArrays(gl.TRIANGLES,0,3)}raf=requestAnimationFrame(draw)};
 new ResizeObserver(size).observe(cv);size();
 new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!raf)raf=requestAnimationFrame(draw)}).observe(cv);

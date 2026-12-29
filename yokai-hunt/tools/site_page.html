@@ -23,6 +23,7 @@ header.sky{background:linear-gradient(#0b0f10b3,#0b0f1000)}header{transition:bac
 #hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0f10b0,#0b0f1000 46%),linear-gradient(#0b0f1000 62%,var(--sumi))}
 #hero>div{position:relative;z-index:1;padding:72px max(20px,6vw) max(36px,6svh)}
 #hero h1{writing-mode:vertical-rl;font-size:min(29svh,24vw);font-weight:800;line-height:1;letter-spacing:.02em;margin:0 0 4svh -.04em;animation:arawa 2.4s .5s cubic-bezier(.2,.6,.2,1) both}
+#hero h1{position:relative;width:max-content}#hero h1 span{position:absolute;left:calc(100% + .13em);top:.07em;bottom:.09em;display:flex;justify-content:space-between;font-size:1em}#hero h1 i{font:500 max(.135em,14px)/1 "Shippori Mincho",serif;text-shadow:0 0 10px #0b0f10}
 @keyframes arawa{from{opacity:0;transform:translateY(-18px)}}
 #hero .go{gap:14px 28px}#hero .sub{padding:10px 0;background:none;color:var(--shiro);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -96,7 +97,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:1
 </style></head><body>
 <header class="sky"><a href="#top">禍狩 攻略帳</a><a class="go play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener" aria-label="Robloxで今すぐ遊ぶ">遊ぶ</a><a class="go" href="#menu">探す・目次</a></header>
 <div id="top">
-<div id="hero"><img src="img/hero.webp" alt="霧の竹林で、赤い鬼と向き合う剣士" fetchpriority="high"><canvas hidden aria-hidden="true"></canvas><div><h1>禍狩</h1><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a><a class="sub" href="#start">はじめての方へ</a></div></div></div>
+<div id="hero"><img src="img/hero.webp" alt="霧の竹林で、赤い鬼と向き合う剣士" fetchpriority="high"><canvas hidden aria-hidden="true"></canvas><div><h1 aria-label="禍狩 MAGAGARI">禍狩<span aria-hidden="true"><i>M</i><i>A</i><i>G</i><i>A</i><i>G</i><i>A</i><i>R</i><i>I</i></span></h1><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a><a class="sub" href="#start">はじめての方へ</a></div></div></div>
 <div class="w"><h2>章の攻略</h2><div id="cards">{{CARDS}}</div><ul id="later">{{LATER}}</ul></div>
 <div class="beni"><div class="w"><div><h2>正月の討伐　大獅子</h2><p id="raidday">2027年1月11日まで</p><p>脚を斬り続けて倒し、下りてきた顔を斬る。八人まで一緒に戦えます。</p><div class="go"><a href="#raid">倒し方と報酬</a></div></div><img src="img/mv_shishi.webp" alt="大獅子の動く様子" loading="lazy"></div></div>
 <div class="w" id="nx"><h2>新しく遊べるもの</h2><div class="tiles"><a href="#ch7"><img src="img/key7.jpg" alt="" loading="lazy"><b>第七章　覚えていた村</b>潮の引く間だけ、道が現れる浜</a><a href="#swords"><img class="ct" src="img/sw_kaeribi.jpg" alt="" loading="lazy"><b>新しい刀　返り灯</b>灯台の光が、ひと巡りする</a><a href="#outfits"><img src="img/mv_look_uragoromo.webp" alt="" loading="lazy"><b>着せ替え　裏衣</b>第六章を終えるともらえる</a><a href="#pets"><img src="img/mv_mamedanuki.webp" alt="" loading="lazy"><b>お供</b>豆狸と猫又が、狩りについてくる</a></div><p class="ln"><a href="#next">更新の内容をくわしく見る</a></p></div>
