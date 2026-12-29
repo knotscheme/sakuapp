@@ -2,7 +2,6 @@
  "_": "送らない物（名前で書く。番号で呼ばない）。ng＝送らない。wait＝利用者の返事待ち。last＝最後に送る。1つでも断られたら全部止めて知らせる。送る時は、ここから名前を消す",
  "ng": [],
  "wait": [
-  "ui/mem_namie.png",
   "ui/tale_g4.png"
  ],
  "last": [],
@@ -59,6 +58,7 @@
   "stage7.glb",
   "snd/roar_isonade.ogg",
   "snd/roar_umibozu.ogg",
-  "snd/surge.ogg"
+  "snd/surge.ogg",
+  "ui/mem_namie.png"
  ]
 }
