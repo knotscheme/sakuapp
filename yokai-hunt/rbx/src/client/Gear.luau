@@ -176,7 +176,7 @@ function drawForge()
 			local q, s, x, y = needs[n], Forge.pic(k)
 			local have = mat[k] or 0
 			q.f.Visible = true
-			q.im.Image, q.im.ImageRectOffset = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y)
+			q.im.Image, q.im.ImageRectOffset = "rbxassetid://" .. ((img :: any)[s] or 0), Vector2.new(x, y)
 			q.im.ImageColor3 = have >= want and Color3.new(1, 1, 1) or Color3.fromRGB(120, 112, 108)
 			q.t:set(have .. "/" .. want); q.t:color(have >= want and PAPER or BAD)
 		end
@@ -257,7 +257,7 @@ function drawKit()
 		figure.Image = pose
 	end
 	cord.Visible, hung.Visible = w.charm ~= "", w.charm ~= ""
-	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
+	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. ((img :: any)[s] or 0), Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
 	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
 	local tl = { def.trait, "奥義のバフ：" .. Buff.line(w.blade) }
@@ -359,7 +359,7 @@ function Gear.forged(id: string?, lv: number?)
 	done.o.size = px((utf8.len(def.name) or 3) > 4 and 40 or 60)
 	done:set(def.name); said:set((lv or 0) > 0 and "鍛え上がった　+" .. lv or def.line or def.trait)
 	if isS then work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. (img["sword_" .. id] or 0), Vector2.zero, Vector2.zero, at(600, 240)
-	else local s, x, y = Forge.pic(id); work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. (img :: any)[s], Vector2.new(x, y), Vector2.new(192, 192), at(210, 210) end
+	else local s, x, y = Forge.pic(id); work.Image, work.ImageRectOffset, work.ImageRectSize, work.Size = "rbxassetid://" .. ((img :: any)[s] or 0), Vector2.new(x, y), Vector2.new(192, 192), at(210, 210) end
 	work.ImageColor3 = isS and Color3.fromRGB(255, 96, 30) or Color3.fromRGB(150, 140, 130)
 	hot.ImageTransparency = isS and 0.45 or 1
 	task.spawn(function()

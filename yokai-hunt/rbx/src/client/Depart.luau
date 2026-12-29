@@ -144,7 +144,7 @@ function draw()
 		local s, u, v = Forge.pic(id)
 		local got = Depart.foe and Forge.drops[Depart.foe][id]
 		local on = not Depart.foe or got ~= nil
-		k.f.Image, k.f.ImageRectOffset, k.f.ImageTransparency = "rbxassetid://" .. img[s], Vector2.new(u, v), on and 0 or 0.78
+		k.f.Image, k.f.ImageRectOffset, k.f.ImageTransparency = "rbxassetid://" .. (img[s] or 0), Vector2.new(u, v), on and 0 or 0.78
 		k.plate.ImageTransparency = on and 0.25 or 0.75
 		k.t:set(Forge.items[id].name); k.t:show(on and 1 or 0.3)
 		k.n:set(got and many(got * C.level[lv].gift) or "")
