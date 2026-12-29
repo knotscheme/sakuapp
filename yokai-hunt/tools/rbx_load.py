@@ -8,9 +8,9 @@ def grade(a, sat, vig, con, gain):
     l = (a @ np.array([.3, .59, .11], np.float32))[..., None]; a = l+(a-l)*sat; a = np.clip((a-.30)*con+.30, 0, 1)*gain*(1-vig*np.clip(np.hypot((x-W/2)/(W*.6), (y-H/2)/(H*.62))[..., None]-.35, 0, 1)); n = G(rg.normal(0, 1, (H, W)).astype(np.float32), .7); return np.clip(a+(n/n.std())[..., None]*.014, 0, 1)
 def load(n): a = cv2.resize(cv2.imread(f'{R}/art/raw/{n}.jpg'), (W, H), interpolation=cv2.INTER_AREA)[..., ::-1].astype(np.float32)/255; return np.clip(a+(a-G(a, 1.2))*.35, 0, 1)
 def third():      # 後から足した場面と、三枚目の題字・助言（四章・五章・催しの討伐）。ほかの絵は書き換えない。python tools/rbx_load.py more
-    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith(('\tsando', '\thana', '\tura'))]
+    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith(('\tsando', '\thana', '\tura', '\thama'))]
     a = grade(load('raid_sando')**.96, .74, .5, 1.10, .98); st = rg.bit_generator.state
-    for nm, a in (('sando', a), ('hana', grade(load('key_ch5')**1.04, .80, .5, 1.12, .92)), ('ura', grade(load('key_ch6')**1.0, .78, .5, 1.12, .95))):
+    for nm, a in (('sando', a), ('hana', grade(load('key_ch5')**1.04, .80, .5, 1.12, .92)), ('ura', grade(load('key_ch6')**1.0, .78, .5, 1.12, .95)), ('hama', grade(load('key_ch7')**1.10, .78, .55, 1.12, .86))):
         cv2.imwrite(f'{O}/load_{nm}.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA)
         i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\t%s = "%s",' % (nm, ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3)))); open(q0, 'w').write('\n'.join(hz))
     rg.bit_generator.state = st; B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0)
@@ -26,8 +26,10 @@ def third():      # 後から足した場面と、三枚目の題字・助言（
     # 四枚目：六章から
     D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0); D1 = Image.new('L', (1024, 1024), 0); E = ImageDraw.Draw(D1)
     for i, c in enumerate('裏ノ里'): D.text((130, 84+i*142), c, font=B(132), fill=255, anchor='mm')
-    for i, c in enumerate('六章'): E.text((610, 60+i*62), c, font=M(50), fill=235, anchor='mm')
-    tips = ('灯りが消えたら、動くな。', '墨の椀には、口を付けるな。', '左右の座敷を、見比べろ。', '書けない名は、書かなくていい。')
+    for i, c in enumerate('覚えていた村'): D.text((330, 48+i*72), c, font=B(86), fill=255, anchor='mm')
+    for k, w in enumerate(('六章', '七章')):
+        for i, c in enumerate(w): E.text((610+k*130, 60+i*62), c, font=M(50), fill=235, anchor='mm')
+    tips = ('灯りが消えたら、動くな。', '墨の椀には、口を付けるな。', '左右の座敷を、見比べろ。', '書けない名は、書かなくていい。', 'フジツボの下端が出るまで、渡るな。', '読めない字は、水に映せ。', '柄杓を見たら、横へ離れろ。', '灯りの当たる間に、斬り込め。')
     [E.text((512, 492+i*48), t, font=f, fill=245, anchor='mm') for i, t in enumerate(tips)]; assert max(f.getlength(t) for t in tips) < 760
     m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
     Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text4.png')

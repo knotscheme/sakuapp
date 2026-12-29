@@ -1263,6 +1263,38 @@
 "h": "dd0583039ceba460",
 "id": 80404866834149
 },
+"nadakichi.glb": {
+"h": "c802e08fc9573555",
+"id": 125405801026434
+},
+"nadakichi_color.jpg": {
+"h": "c69cb43229dea8ff",
+"id": 117385878311653
+},
+"nadakichi_normal.png": {
+"h": "bedfe90d70745986",
+"id": 94885759999940
+},
+"nadakichi_rough.png": {
+"h": "16c8dee4a41e7447",
+"id": 110794835549397
+},
+"namie.glb": {
+"h": "33165136a59e188c",
+"id": 80807994003282
+},
+"namie_color.jpg": {
+"h": "89ed52794912c7ed",
+"id": 76618007222941
+},
+"namie_normal.png": {
+"h": "1043b12a3f37d17f",
+"id": 87801139931873
+},
+"namie_rough.png": {
+"h": "b4cc69cd60c2a93f",
+"id": 84732498568373
+},
 "nekomata.glb": {
 "h": "827d25719541c54b",
 "id": 139705205699655
@@ -4846,6 +4878,22 @@
 "ui/ui.png": {
 "h": "d6abf6dee0a48d66",
 "id": 82960657477158
+},
+"umibozu.glb": {
+"h": "cea518c6b74207f2",
+"id": 127770424070189
+},
+"umibozu_color.jpg": {
+"h": "4d00082bb6122f47",
+"id": 117242873463696
+},
+"umibozu_normal.png": {
+"h": "d3d97c6ee180f6cb",
+"id": 98619572309008
+},
+"umibozu_rough.png": {
+"h": "45f4c9ed09a25d5d",
+"id": 127213312008819
 },
 "uragoromo.glb": {
 "h": "49218daf06336486",

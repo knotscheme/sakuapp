@@ -45,7 +45,7 @@ Stage.steps = { {}, {
 -- 七章。Config.ch7 を立てるまでは、どこにも出さない
 if (C :: any).ch7 then
 	Stage.last = 7
-	Stage.ids[7], Stage.name[7], Stage.going[7], Stage.scene[7] = "wasurehama", { "第七章　覚えていた村", "忘れ浜" }, "忘れ浜へ", "load_marsh" -- 行き先の絵は、まだ無い
+	Stage.ids[7], Stage.name[7], Stage.going[7], Stage.scene[7] = "wasurehama", { "第七章　覚えていた村", "忘れ浜" }, "忘れ浜へ", "load_hama"
 	Stage.foes[7], Stage.boss[7], Stage.soul[7] = { "funayurei", "bakegani", "isonade", "umibozu" }, "umibozu", "灘吉"
 	Stage.steps[7] = {
 		start = { 0, -208 }, mura = { 0, -184 }, shio = { 0, -156 }, watari = { 0, -149 }, funa = { 0, -108 }, iso = { 0, -108 }, haka = { 0, -84 }, kani = { 0, -72 }, fune = { 2, -66 }, todai = { 1, -30 }, toma = { 0.2, 169.6 }, reply = { 0.2, 169.6 }, name = { 0.2, 169.6 }, last = { 0, -10 }, boss = { 0, 31 }, purge = { 0, 34 },

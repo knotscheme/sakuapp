@@ -2,20 +2,8 @@
  "_": "送らない物（名前で書く。番号で呼ばない）。ng＝送らない。wait＝利用者の返事待ち。last＝最後に送る。1つでも断られたら全部止めて知らせる。送る時は、ここから名前を消す",
  "ng": [],
  "wait": [
-  "namie.glb",
-  "namie_color.jpg",
-  "namie_normal.png",
-  "namie_rough.png",
   "ui/mem_namie.png",
-  "umibozu_color.jpg",
-  "umibozu_normal.png",
-  "umibozu_rough.png",
-  "ui/tale_g4.png",
-  "nadakichi.glb",
-  "nadakichi_color.jpg",
-  "nadakichi_normal.png",
-  "nadakichi_rough.png",
-  "umibozu.glb"
+  "ui/tale_g4.png"
  ],
  "last": [],
  "_7": "ok7＝七章のうち、目で見て安全とした物（2026-12-29、利用者の「同時進行で絵と模型送れない？」「慎重にね」を受けて）。ここに無い七章の物は送れない",
@@ -55,6 +43,22 @@
   "isonade_rough.png",
   "bakegani.glb",
   "isonade.glb",
-  "funayurei.glb"
+  "funayurei.glb",
+  "umibozu_color.jpg",
+  "umibozu_normal.png",
+  "umibozu_rough.png",
+  "umibozu.glb",
+  "namie_color.jpg",
+  "namie_normal.png",
+  "namie_rough.png",
+  "namie.glb",
+  "nadakichi_color.jpg",
+  "nadakichi_normal.png",
+  "nadakichi_rough.png",
+  "nadakichi.glb",
+  "stage7.glb",
+  "snd/roar_isonade.ogg",
+  "snd/roar_umibozu.ogg",
+  "snd/surge.ogg"
  ]
 }

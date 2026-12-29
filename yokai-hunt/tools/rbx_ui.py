@@ -16,7 +16,12 @@ kana = ''.join(chr(c) for c in [*range(0x3041, 0x3094), *range(0x30a1, 0x30f7), 
 chars = sorted(set(c for c in src if ord(c) > 0x2000 and c not in '　\n')|set(kana)|set('、。「」『』…・！？（）【】〜“”×／')|set(map(chr, range(0x21, 0x7f))))
 def lacks(font, cs):      # 書体に無い字は「☒」になる。その形と同じ字を探す
     ft = ImageFont.truetype(f'{F}/{font}', 40); pic = lambda c: bytes(ft.getmask(c)); no = pic(chr(0xFFFF)); return [c for c in cs if pic(c) == no]
+OLD = open(f'{ROOT}/rbx/src/shared/Glyph.luau').read()
+def keep(name, cs):      # 前に焼いた並びを保ち、新しい字だけを後ろへ足す（送り直す絵を減らす）
+    t = re.search(r'\b'+name[-1]+r' = \{ cell.*?map = \{(.*?)\} \}(?:,| \})', OLD, re.S).group(1); q = [(int(a), int(c), int(b), re.sub(r'\\(.)', r'\1', k)) for k, a, b, c in re.findall(r'\["((?:\\.|[^"\\])+)"\] = \{ (\d+), (\d+), (\d+),', t)]; o = [k for *_, k in sorted(q)]
+    n = [c for c in cs if c not in set(o)]; print(name, '前', len(o), '新しい字', len(n), ''.join(n)); return o+n
 def bake(name, font, size, cell, cs):
+    cs = keep(name, cs)
     assert not lacks(font, cs), f'書体に無い字: {lacks(font, cs)}'
     ft = ImageFont.truetype(f'{F}/{font}', size); n = 1024//cell; out = {}; pages = []
     for i, c in enumerate(cs):
