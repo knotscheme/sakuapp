@@ -394,6 +394,27 @@
    }
   },
   {
+   "name": "chart_7_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121205951821266"
+   }
+  },
+  {
+   "name": "chart_7_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127337156280005"
+   }
+  },
+  {
+   "name": "chart_7_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90428405622434"
+   }
+  },
+  {
    "name": "chart_paper",
    "className": "Decal",
    "properties": {
