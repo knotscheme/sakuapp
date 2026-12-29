@@ -10,4 +10,7 @@ def soft(im):
     s2 = s*(1-.62*en-.30*da); v2 = v*(1-.08*en)
     return cv2.cvtColor(np.clip(cv2.merge([h2 % 180, s2, v2]), 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)
 if __name__ == '__main__':
+    if sys.argv[1] == 'hito':      # 人物の粗さ：顔や手の形が浮かないように、平らへ寄せる（python tools/akami.py hito 名…）
+        for n in sys.argv[2:]: r = cv2.imread(f'{R}/art/rbx/{n}_rough.png', 0).astype(np.float32); cv2.imwrite(f'{R}/art/rbx/{n}_rough.png', cv2.GaussianBlur(np.clip(r.mean()+(r-r.mean())*.12, 0, 255), (0, 0), 6).astype(np.uint8))
+        sys.exit()
     for n in sys.argv[1:]: c = soft(cv2.imread(f'{R}/art/tex/{n}_color.jpg')); cv2.imwrite(f'{R}/art/rbx/{n}_color.jpg', cv2.resize(c, (1024, 1024), interpolation=cv2.INTER_AREA), [1, 94])
