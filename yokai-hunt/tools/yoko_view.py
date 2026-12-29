@@ -40,7 +40,7 @@ class Scene:
             fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); od = np.lexsort((-d[F].mean(1), fp, -np.round(dm[fp]/1.))); blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.im['hair'], light)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA).clip(0, 255).astype(np.uint8)
 def ref(im, q, cu, cv_, k, w, h, cx=0): R = cv2.imread(f'{ROOT}/art/raw/{im}'); sc = k*q; return cv2.warpAffine(R, np.float32([[sc, 0, w/2-cx*k-cu*sc], [0, sc, h/2-cv_*sc]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-def heads(s, out, k=3.3, w=470, h=760, cz=758): o = [np.vstack([s.shot(y, k, w, h, cz), ref('yoko_head.jpg', Y.Q, cu, 137+(905-cz)/Y.Q, k, w, h)]) for y, cu in ((0, 179.5), (20, 499), (90, 818.5), (180, 1160))]; cv2.imwrite(out, np.hstack(o))
+def heads(s, out, k=3.3, w=470, h=760, cz=758): o = [np.vstack([s.shot(y, k, w, h, cz), ref('yoko_head.jpg', Y.Q, cu, 137+(905-cz)/Y.Q, k, w, h)]) for y, cu in ((0, 179.5), (20, 505), (90, 818.5), (180, 1160))]; cv2.imwrite(out, np.hstack(o))
 def body(s, out, k=.95, w=400, h=880): o = [np.hstack([s.shot(y, k, w, h, 450), ref('yoko_sheet.jpg', Y.K, cu, 719-450/Y.K, k, w, h)]) for y, cu in ((0, 337), (90, 672), (180, 1016))]; cv2.imwrite(out, np.hstack(o))
 if __name__ == '__main__':
     W = os.environ['WORK']; s = Scene(W+'/yoko_parts.npz'); D = sys.argv[1]; heads(s, D+'/k_head.jpg'); body(s, D+'/k_body.jpg')
