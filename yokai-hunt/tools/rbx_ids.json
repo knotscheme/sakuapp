@@ -59,6 +59,22 @@
 "h": "2959d19e0d23a551",
 "id": 105186380198411
 },
+"bakegani.glb": {
+"h": "c85f8409b39ae33e",
+"id": 79336164584457
+},
+"bakegani_color.jpg": {
+"h": "9f0f91978dbd040e",
+"id": 108908254538483
+},
+"bakegani_normal.png": {
+"h": "68db37300bdea1d8",
+"id": 133960369348613
+},
+"bakegani_rough.png": {
+"h": "41848414ba270eb7",
+"id": 78021413905495
+},
 "bamboo_color.jpg": {
 "h": "cfb5c44f4aec6624",
 "id": 123427225761950
@@ -294,6 +310,10 @@
 "fuji_rough.png": {
 "h": "ee4837009d8b5628",
 "id": 115165310557372
+},
+"funayurei.glb": {
+"h": "a8fa9870cd3795f5",
+"id": 114986483324241
 },
 "funayurei_color.jpg": {
 "h": "269c47c539540b9f",
@@ -670,6 +690,22 @@
 "iso_rough.png": {
 "h": "92db18d4ff2a7665",
 "id": 136793619648612
+},
+"isonade.glb": {
+"h": "8664dcb2649375c1",
+"id": 102392027285590
+},
+"isonade_color.jpg": {
+"h": "b2ec8571b5ec13e9",
+"id": 87303501988691
+},
+"isonade_normal.png": {
+"h": "456c6868f814a669",
+"id": 117884853870777
+},
+"isonade_rough.png": {
+"h": "2ef6ac10fb4931cf",
+"id": 80512015499859
 },
 "ita6_color.jpg": {
 "h": "e84c042a518567aa",

@@ -7,12 +7,15 @@
   "namie_normal.png",
   "namie_rough.png",
   "ui/mem_namie.png",
-  "bakegani_color.jpg",
-  "isonade_color.jpg",
   "umibozu_color.jpg",
   "umibozu_normal.png",
   "umibozu_rough.png",
-  "ui/tale_g4.png"
+  "ui/tale_g4.png",
+  "nadakichi.glb",
+  "nadakichi_color.jpg",
+  "nadakichi_normal.png",
+  "nadakichi_rough.png",
+  "umibozu.glb"
  ],
  "last": [],
  "_7": "ok7＝七章のうち、目で見て安全とした物（2026-12-29、利用者の「同時進行で絵と模型送れない？」「慎重にね」を受けて）。ここに無い七章の物は送れない",
@@ -43,6 +46,15 @@
   "ui/book_bakegani.png",
   "ui/book_isonade.png",
   "ui/book_umibozu.png",
-  "ui/book_funayurei.png"
+  "ui/book_funayurei.png",
+  "bakegani_color.jpg",
+  "bakegani_normal.png",
+  "bakegani_rough.png",
+  "isonade_color.jpg",
+  "isonade_normal.png",
+  "isonade_rough.png",
+  "bakegani.glb",
+  "isonade.glb",
+  "funayurei.glb"
  ]
 }
