@@ -3367,6 +3367,10 @@
 "h": "e4aa09dbd99e5b53",
 "id": 110651717087082
 },
+"ui/book_bakegani.png": {
+"h": "bf7db3cd84e44038",
+"id": 134495157837340
+},
 "ui/book_chochin.png": {
 "h": "ae792f50394df37f",
 "id": 135960422124506
@@ -3378,6 +3382,10 @@
 "ui/book_dorotabo.png": {
 "h": "bc312b358b92f1b9",
 "id": 75964850823656
+},
+"ui/book_funayurei.png": {
+"h": "adf0b9de32971ca5",
+"id": 104396859065047
 },
 "ui/book_gaki.png": {
 "h": "b12c902f6620f8be",
@@ -3398,6 +3406,10 @@
 "ui/book_honeonna.png": {
 "h": "851080bfccf32005",
 "id": 114873103516147
+},
+"ui/book_isonade.png": {
+"h": "628f058a15d5c2e7",
+"id": 78437105708808
 },
 "ui/book_jorogumo.png": {
 "h": "26b960677aec2371",
@@ -3466,6 +3478,10 @@
 "ui/book_tsuchigumo.png": {
 "h": "1186b0d615be8fc5",
 "id": 136350600812412
+},
+"ui/book_umibozu.png": {
+"h": "1adca85f97c76b5b",
+"id": 94725381016180
 },
 "ui/book_ushioni.png": {
 "h": "479fad6eddfd84a9",
@@ -4206,6 +4222,10 @@
 "ui/items8.png": {
 "h": "c41202305a2620c8",
 "id": 99699912336638
+},
+"ui/items9.png": {
+"h": "88e31271d8020037",
+"id": 97832825193926
 },
 "ui/load_fog.png": {
 "h": "2d25948833d00a4c",
