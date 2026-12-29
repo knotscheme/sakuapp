@@ -184,7 +184,7 @@ return function(X: any): any
 				Hud.say(y >= 2 and { "まだ、深い。", "フジツボの、いちばん下が、水から出るまで待つ。" } or { "足を入れると、波に、押し戻された。" })
 			end
 		elseif k == "k7_na" then Hud.tip(""); Fx.sound("bell", nil, 0.3, 0.8)
-		elseif k == "k7_hi" then flash = x == "S" and 0.35 or 1.1; Fx.sound("click", inside() and room or lamp, 0.8, x == "S" and 1.2 or 0.8)
+		elseif k == "k7_hi" then flash = x == "S" and 0.35 or 1.1; Fx.sound("stamp", inside() and room or lamp, 0.8, x == "S" and 1.2 or 0.8)
 		elseif k == "k7_none" then Hud.say(x >= 2 and { "沖は、黙っている。", "日誌には「灯台より　短・長・短」とあった。" } or { "沖は、黙っている。……合図が、違う。" })
 		elseif k == "k7_reply" then
 			Hud.say({ "沖の闇で、灯りが、瞬いた。", "……長く。短く。長く。" })

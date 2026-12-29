@@ -379,7 +379,7 @@ end, open = function(c: any)
 	c.lamp, c.flash = Instance.new("PointLight"), 0
 	c.lamp.Color, c.lamp.Range, c.lamp.Brightness, c.lamp.Shadows, c.lamp.Parent = Color3.fromRGB(255, 206, 138), 7 * M, 1, false, o
 	c.host = o
-	local function beat(sec: number) c.flash = sec; Fx.sound("click", nil, 0.6, sec < 0.6 and 1.2 or 0.8) end
+	local function beat(sec: number) c.flash = sec; Fx.sound("stamp", nil, 0.6, sec < 0.6 and 1.2 or 0.8) end
 	c.at(0.1, function() c.cast("nadakichi", 0.2, 170.5, 0, 172) end)
 	c.at(1.0, function() c.say("nada1") end)
 	c.at(2.0, function() beat(0.35) end); c.at(3.0, function() beat(1.1) end); c.at(4.7, function() beat(0.35) end)
