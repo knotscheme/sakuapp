@@ -79,9 +79,10 @@ PEO = 'tomori rokurota hatsu tsuzuri chiyo ibuki sumi kotaro gensai zenimaru ito
 people = ''.join(f'<li>{pic(f"p_{p}.jpg")}<span>{n}</span></li>' for p, n in zip(PEO, PN))
 arts = ''.join(page(n) for _, l in GROUP for n in l)
 T = open(R+'tools/site_page.html').read()
-for k, v in dict(MENU=menu, CARDS=cards, LATER=later, PEOPLE=people, ARTS=arts).items(): T = T.replace('{{'+k+'}}', v)
+for k, v in dict(MENU=menu, CARDS=cards, LATER=later, HERO=open(R+'tools/site_hero.js').read(), PEOPLE=people, ARTS=arts).items(): T = T.replace('{{'+k+'}}', v)
 used |= {'mv_shishi.webp', 'mv_nekomata.webp', 'play_irai.jpg', 'isho.jpg', 'sw_muen.jpg', 'sw_kaeribi.jpg', 'sw_yuibi.jpg', 'mv_look_uragoromo.webp', 'mv_mamedanuki.webp'}
 for n in used: shutil.copy(R+'wiki/img/'+n, OUT+'/img/'+n)
+for n in ('hero.webp', 'hero_k.png'): shutil.copy(R+'art/site/'+n, OUT+'/img/'+n)
 os.makedirs(OUT+'/mov', exist_ok=True)
 for n in set(mov):
     shutil.copy(R+f'wiki/mov/{n}.mp4', OUT+f'/mov/{n}.mp4'); at = '6' if n == 'og_kyubi' else str(round(.62*float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', R+f'wiki/mov/{n}.mp4'])), 2))
