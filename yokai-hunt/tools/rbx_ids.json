@@ -2759,6 +2759,30 @@
 "h": "55b6422c2f8e5754",
 "id": 98458512711728
 },
+"sw_kaeribi.glb": {
+"h": "0049c9f3bf553c67",
+"id": 100599544111439
+},
+"sw_kaeribi_color.png": {
+"h": "e5319810840f520c",
+"id": 83173945510805
+},
+"sw_kaeribi_glow.png": {
+"h": "cb0b85ed4545a082",
+"id": 124975965239344
+},
+"sw_kaeribi_metal.png": {
+"h": "4dbfe676714b209e",
+"id": 97173074630315
+},
+"sw_kaeribi_normal.png": {
+"h": "692b2d00284d6ae5",
+"id": 118266995499523
+},
+"sw_kaeribi_rough.png": {
+"h": "c7514151b917384c",
+"id": 131376154206556
+},
 "sw_kyubi.glb": {
 "h": "0fb72cf68fc41641",
 "id": 85571282929133
@@ -3671,6 +3695,10 @@
 "h": "59637c89c06c6d89",
 "id": 125671094041352
 },
+"ui/fx_sl_kaeribi.png": {
+"h": "25cd232793e6acf8",
+"id": 112262386886935
+},
 "ui/fx_sl_kyubi.png": {
 "h": "a75e14cf1c23a4c7",
 "id": 110587594642098
@@ -4398,6 +4426,10 @@
 "ui/sword_hyoka.png": {
 "h": "e917e4cf117433cc",
 "id": 102876180753601
+},
+"ui/sword_kaeribi.png": {
+"h": "a23df3d86c31f66d",
+"id": 110300364311407
 },
 "ui/sword_kyubi.png": {
 "h": "76bd31f491707f6e",
