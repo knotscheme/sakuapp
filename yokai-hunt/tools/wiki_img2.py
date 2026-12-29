@@ -28,8 +28,8 @@ def bust(f): s = Image.open(R+f'art/raw/{f}_sheet.jpg').convert('RGB'); k = s.he
 def book(f, dark=False):
     p = Image.open(U+f'book_{f}.png').convert('RGBA'); p = p.crop(p.getchannel('A').point(lambda v: 255*(v > 12)).getbbox()); p.thumbnail((N-16, N-16), 3)
     im = Image.new('RGB', (N, N), (62, 74, 70)); im.paste(Image.new('RGB', p.size, (12, 14, 14)) if dark else p.convert('RGB'), ((N-p.width)//2, N-p.height-6), p.getchannel('A')); return im
-W_ = dict(nanashi=[('b', 'hero')], yasuke=[('b', 'oni')], enkei=[('s', 'enkei'), ('b', 'tengu')], sayo=[('s', 'sayo'), ('b', 'ushioni')], okinu=[('s', 'okinu'), ('b', 'jorogumo')], shino=[('s', 'shino'), ('b', 'honeonna')], kage=[('d', 'hero')], nadakichi=[('s', 'nadakichi'), ('b', 'umibozu')], namie=[('s', 'namie')])
-for n in 'tomori rokurota hatsu tsuzuri chiyo ibuki sumi kotaro gensai zenimaru itono ryonen otaki banto'.split(): W_[n] = [('s', n)]
+W_ = dict(nanashi=[('b', 'hero')], yasuke=[('b', 'oni')], enkei=[('s', 'enkei'), ('b', 'tengu')], sayo=[('s', 'sayo'), ('b', 'ushioni')], okinu=[('s', 'okinu'), ('b', 'jorogumo')], shino=[('s', 'shino'), ('b', 'honeonna')], kage=[('d', 'hero')], nadakichi=[('s', 'nadakichi'), ('b', 'umibozu')])
+for n in 'tomori rokurota hatsu tsuzuri chiyo ibuki sumi kotaro gensai zenimaru itono ryonen otaki banto namie'.split(): W_[n] = [('s', n)]
 for n, l in W_.items():
     im = Image.new('RGB', (N*len(l)+4*(len(l)-1), N), (22, 28, 27))
     for i, (k, f) in enumerate(l): im.paste(bust(f) if k == 's' else book(f, k == 'd'), (i*(N+4), 0))

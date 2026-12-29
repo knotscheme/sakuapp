@@ -69,8 +69,8 @@
 がしゃどくろが、上から手で叩き潰す。
 **返り灯「入り船」
 &attachref(sw_kaeribi.jpg);
-動画は、準備中です。
-海から灯台がせり上がり、光がめぐって、まわりをまとめて斬る。
+&attachref(mv_ogs_kaeribi.webp);
+夜の海から海坊主が立ち上がり、両の腕で叩き伏せる。
 **結灯「三十一の灯」
 &attachref(sw_yuibi.jpg);
 &attachref(mv_ogs_yuibi.webp);
