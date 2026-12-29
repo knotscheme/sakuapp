@@ -3,6 +3,8 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと **`LEARNED.md`（好み・失敗・コツの全部）**、`GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
+**いま相談中（2026-12-29）：二人目の主人公、昭和の女子高生。案は `SHOWA.md`。名前・出る章・刀・声・絵は、利用者の返事を待ってから作る。wiki にはまだ書かない。**
+
 ## はじめに読む：引き継いだら、この順で（2026-12-28 13:20 日本時間、最終）
 0. 新しいアカウントで利用者がする事：Claude に GitHub（knotscheme/sakuapp）をつなぐ → 下の接続先と鍵を入れた環境を作る → その環境で会話を始め、「枝 claude/relaxed-einstein-siyabu の yokai-hunt/HANDOFF.md と LEARNED.md を最初から最後まで読んで、続きを進めて」と送る。前のアカウントの定時の確認（公開の番）は、切り替える時に前の側で止める。
 1. 環境：許可する接続先は apis.roblox.com、wikiwiki.jp、api.wikiwiki.jp、www.virvoxproject.com、virvoxproject.com、zunko.jp、mocap.cs.cmu.edu（最後の一つは、人の動きの元データを取り直す時だけ）。apis.roblox.com の鍵（x-api-key）と、環境変数 WIKIWIKI_API_KEY_ID / WIKIWIKI_SECRET は、利用者が環境の設定に入れ直す（チャットに書かせない）。
