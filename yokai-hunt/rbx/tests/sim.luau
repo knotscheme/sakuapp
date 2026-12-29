@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "namie", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -218,7 +218,7 @@ task_.spawn(load("src/first/Loading.client.luau", first))
 task_.spawn(load("src/client/Main.client.luau", { Parent = clientDir }))
 ---------------------------------------------------------------- 進める
 local C, Rules = env.require(shared.Config), env.require(shared.Rules)
-if process.env.HP then C.mobs.shishi.hp = tonumber(process.env.HP) end -- 終わり方だけを早く見る
+if process.env.HP then C.mobs.shishi.hp = tonumber(process.env.HP); C.mobs.umibozu.hp = tonumber(process.env.HP) end -- 終わり方だけを早く見る
 if process.env.IRAI then -- 依頼を決め打ちにして、狩りの途中の数えと知らせを見る（IRAI=datara）
 	local L = env.require(shared.Irai); local a, b
 	for _, q in L.small do if q.k == process.env.IRAI then a = q end end; for _, q in L.big do if q.k == process.env.IRAI then b = q end end

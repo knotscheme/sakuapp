@@ -366,6 +366,34 @@ end, open = function(c: any)
 	c.at(26.8, function() c.say("nanashi24") end)
 	c.at(30.4, function() c.pose("tsuzuri", "idle"); c.text("綴は、帳面を閉じた。……その帳面の字が、半分、自分の字に見えた。", 5.4) end)
 end }
+-- 灘吉の昔の姿：灯台の最後の夜。返らない合図を待つうちに、迎えが来る。くじを、責めずに出ていく
+S[17] = { sec = 33, stay = true, base = 11, cam = function(t: number)
+	local p, l
+	if t < 8.0 then p, l = view(11, { 2.5, 169.5, 1.95 }, { -0.1, 171.6, 1.2 }, { 2.05, 169.2, 1.8 }, t / 8); return p, l, 52 end
+	if t < 15.4 then p, l = view(11, { 1.55, 171.6, 1.62 }, { 0.2, 170.5, 1.24 }, { 1.4, 171.5, 1.58 }, (t - 8) / 7.4); return p, l, 40 end
+	if t < 23.4 then p, l = view(11, { 1.95, 171.9, 1.66 }, { 0.25, 170.45, 1.22 }, { 1.75, 171.8, 1.6 }, (t - 15.4) / 8); return p, l, 40 end
+	p, l = view(11, { -1.6, 168.6, 1.75 }, { 0.3, 171.4, 1.2 }, { -2.0, 168.3, 1.95 }, (t - 23.4) / 9.6)
+	return p, l, 50
+end, open = function(c: any)
+	local o = Fx.spot(at(11, 0, 172, 1.4)) -- 合図のたびに、強くなる灯
+	c.lamp, c.flash = Instance.new("PointLight"), 0
+	c.lamp.Color, c.lamp.Range, c.lamp.Brightness, c.lamp.Shadows, c.lamp.Parent = Color3.fromRGB(255, 206, 138), 7 * M, 1, false, o
+	c.host = o
+	local function beat(sec: number) c.flash = sec; Fx.sound("click", nil, 0.6, sec < 0.6 and 1.2 or 0.8) end
+	c.at(0.1, function() c.cast("nadakichi", 0.2, 170.5, 0, 172) end)
+	c.at(1.0, function() c.text("灘吉「短く、長く、短く。……灯台は、ここだ」", 4.0) end)
+	c.at(2.0, function() beat(0.35) end); c.at(3.0, function() beat(1.1) end); c.at(4.7, function() beat(0.35) end)
+	c.at(8.4, function() c.turn("nadakichi", 2.4, 170.9, "look"); c.text("灘吉「いつもなら、返る。長く、短く、長く。……今夜は、返らない」", 5.6) end)
+	for i = 0, 5 do c.at(14.0 + i * 0.5, function() Fx.sound("step_wood", nil, 0.16 + i * 0.04, 0.8) end) end -- 下から、大勢の足音
+	c.at(15.8, function() c.turn("nadakichi", 1.75, 171.25, "talk"); c.text("灘吉「……印が付いたのは、俺の札か」", 3.0) end)
+	c.at(19.4, function() c.text("灘吉「そんな顔を、するな。……引いたのは、みな、同じだ」", 3.6) end)
+	c.at(23.8, function() c.turn("nadakichi", 0, 172, "bow"); Fx.sound("rustle", nil, 0.4, 0.8); c.text("灘吉「灯りは、消さないでくれ。まだ、帰る船がある」", 4.4) end)
+	c.at(28.6, function() c.leave("nadakichi"); Fx.sound("bell", nil, 0.35, 0.5) end)
+	c.at(29.4, function() c.text("灯りだけが、残った。", 2.6) end)
+end, frame = function(c: any, dt: number)
+	c.flash = math.max(0, c.flash - dt)
+	c.lamp.Brightness += ((c.flash > 0 and 5 or 1) - c.lamp.Brightness) * math.min(1, dt * 12)
+end, shut = function(c: any) if c.host then c.host:Destroy() end end }
 -- 七章の終わり：朝の浜。覚えていた者たちは、まだ、目を合わせない。帳面の最後の一行が、切り取られている
 S[7] = { sec = 38, base = 0, cam = function(t: number)
 	local p, l
@@ -529,6 +557,11 @@ function After.play(done: () -> (), key: number?)
 			g.Color, g.Range, g.Brightness, g.Shadows = l[2], 3.4 * M, 0, false
 			local o = Fx.spot(a.cf.Position); g.Parent = o
 			table.insert(a.lamp, { o, g, l[1], l[3] })
+		end
+		if who == "nadakichi" then -- 胸に提げた灯
+			local g, o = Instance.new("PointLight"), Fx.spot(a.cf.Position)
+			g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(255, 190, 110), 3 * M, 0, false, o
+			table.insert(a.lamp, { o, g, Vector3.new(0, 0.95, -0.55), 1.6 })
 		end
 		function a.drop() p:destroy(); for _, l in a.lamp do l[1]:Destroy() end end
 		c.folk[who] = a

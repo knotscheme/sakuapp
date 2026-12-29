@@ -3,7 +3,7 @@
 local RS, Players = game:GetService("ReplicatedStorage"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Umi = require(Shared.Config), require(Shared.Stage), require(Shared.Umi) :: any
-local Props = require(script.Parent:WaitForChild("Props"))
+local Props, After = require(script.Parent:WaitForChild("Props")), require(script.Parent:WaitForChild("After")) :: any
 local M = C.M
 local rgb = Color3.fromRGB
 local FIRE = rgb(255, 206, 138)
@@ -149,13 +149,16 @@ return function(X: any): any
 		todai = { "水の中で、字が、正しい向きに戻った。……「灘吉」。", "岬に、灯台が立っている。灯りは、消えていない。", "……守る者は、もう、いないのに。" },
 		toma = { "灯台の中だ。沖の闇が、四方に広がっている。", "机に、日誌が開いてある。茶は、とうに冷めている。" },
 		reply = {},
-		name = { "沖に、大きな影がある。", "返事は、あの夜に、届かなかった物だ。……名を、寄せよう。" },
+		name = {},
 		last = { "灘吉。その名を、沖へ、持っていく。" },
 	}
 	function Q.step(s: string)
 		if STEP[s] and #STEP[s] > 0 then Hud.say(STEP[s]) end
 		st.keep = false
-		if s == "boss" then
+		if s == "name" then
+			Hud.menu(nil); Hud.look(nil)
+			After.memory(function() Hud.say({ "沖に、大きな影がある。", "返事は、あの夜に、届かなかった物だ。", "帳面を開き、名を、寄せてみよう。" }) end)
+		elseif s == "boss" then
 			Fx.wail(0.5, true)
 			task.delay(4.6, function() if get("Step") == "boss" then Hud.title("海坊主", "", 2.4) end end)
 			task.delay(8, function() if get("Step") == "boss" then Hud.tip("灯台の光が当たっている間だけ、刃が通る") end end)
@@ -171,6 +174,7 @@ return function(X: any): any
 		end
 	end
 	local farOn = 0
+	local old: any = nil -- 祓った後に立つ、灘吉の昔の姿
 	function Q.warp(c: any) if c == "toma" then Fx.sound("step", nil, 0.5, 0.7); Fx.sound("wind_low", nil, 0.3, 0.8) end end
 	function Q.event(k: string, x: any, y: any)
 		if k == "k7_shio" then
@@ -195,8 +199,26 @@ return function(X: any): any
 		task.delay(4.5, function() if get("Step") == "start" and phase() == "path" then Hud.say({ "国でただ一つ、名を、忘れなかった村だという。" }) end end)
 	end
 	function Q.win()
-		Hud.say({ "灯籠の火が、静かに、小さくなった。", "灯台の灯りが、沖を、ひとめぐりする。" })
-		task.wait(8)
+		-- 灯籠の火が残り、灘吉の、昔の姿が立つ。頭を下げて、薄れて消える
+		local r = X.root()
+		if r and X.models:FindFirstChild("nadakichi") then
+			local x, y = -r.Position.X / M, r.Position.Z / M
+			y = y > 38 and y - 3.4 or y + 3.4 -- 沖の側。岩の先では、手前に
+			x = math.clamp(x, -1.8, 1.8)
+			local p = X.Puppet.new("nadakichi")
+			local at = Props.at(x, y, Stage.h(y))
+			local skin = {}
+			for _, o in p.model:GetDescendants() do if o:IsA("MeshPart") then table.insert(skin, o); o.Transparency = 1 end end
+			local o = Fx.spot(at + Vector3.new(0, 1 * M, 0))
+			local g = Instance.new("PointLight")
+			g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = FIRE, 5 * M, 0, false, o
+			p:play("idle")
+			old = { p = p, at = at, skin = skin, light = g, spot = o, v = 1, to = 0 }
+			task.delay(8.6, function() if old then old.p:play("bow", { restart = true, fade = 0.3 }) end end)
+			task.delay(13.4, function() if old then old.to = 1; for i = 0, 5 do Fx.motes("ash", old.at + Vector3.new(0, (0.3 + i * 0.26) * M, 0), Vector3.yAxis, 1) end end end)
+		end
+		Hud.say({ "灯籠の火が、静かに、小さくなった。", "灘吉「……船は、みな、帰ったか」", "名無し「灯りは、沖まで、見えていた」", "灯台の灯りが、沖を、ひとめぐりする。" })
+		task.wait(16.5)
 	end
 
 	-------------------------------------------------- 道しるべ
@@ -239,6 +261,14 @@ return function(X: any): any
 		sea[5].o.Transparency = level > ik[3] - 0.05 and 0.12 or 1
 		wet.Volume = 0.12 + 0.05 * math.sin(os.clock() * 0.5)
 		gaze(dt, r)
+		if old then
+			old.v += math.clamp(old.to - old.v, -dt / 1.4, dt / 1.4)
+			for _, o in old.skin do o.Transparency = old.v end
+			old.light.Brightness = 2.4 * (1 - old.v)
+			local v = (r.Position - old.at) * Vector3.new(1, 0, 1)
+			old.p:update(dt, v.Magnitude > 0.5 and CFrame.lookAt(old.at, old.at + v) or CFrame.new(old.at))
+			if old.v >= 1 and old.to == 1 then old.p:destroy(); old.spot:Destroy(); old = nil end
+		end
 		mizu(dt, r)
 		-- 光
 		local s = get("Step")
@@ -269,7 +299,9 @@ return function(X: any): any
 			end
 		end
 	end
-	function Q.reset() st.keep, st.litN = false, 0; flash, farOn = 0, 0 end
+	function Q.reset()
+		if old then old.p:destroy(); old.spot:Destroy(); old = nil end
+		st.keep, st.litN = false, 0; flash, farOn = 0, 0 end
 	Props.lights()
 	return Q
 end
