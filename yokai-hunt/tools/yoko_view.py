@@ -40,7 +40,18 @@ class Scene:
             fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); od = np.lexsort((-d[F].mean(1), fp, -np.round(dm[fp]/1.))); blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.im['hair'], light)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA).clip(0, 255).astype(np.uint8)
 def ref(im, q, cu, cv_, k, w, h, cx=0): R = cv2.imread(f'{ROOT}/art/raw/{im}'); sc = k*q; return cv2.warpAffine(R, np.float32([[sc, 0, w/2-cx*k-cu*sc], [0, sc, h/2-cv_*sc]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+CALM = dict(Thumb=[14, 4, 14, 14, 0], Index=[-7, 9, 15, 8], Middle=[-1, 12, 18, 9], Ring=[6, 15, 20, 10], Pinky=[14, 18, 21, 11])
+def calm(s, g=CALM, turn=-5.):
+    """力を抜いた手にする（見比べ用。立体そのものは変えない）"""
+    import json, body_base as B; R = B.rig(); V0, W, H5 = R[0], R[4], R[5]; bi = np.load(os.environ['WORK']+'/yoko_parts.npz')['bi']; sk = B.Skin(V0, W, H5, {}); D = {n: np.eye(3) for n in B.NAMES}; P = {n: np.array(sk.rest(n), float) for n in B.NAMES}; pt = np.zeros(len(s.V), int); pt[s.F.ravel()] = np.repeat(s.fp, 3)
+    for q in 'LR': D['Hand'+q] = B.axang(A([0, 1., 0]), turn*(1 if q == 'L' else -1)); sk.fingers(D, P, q, g)
+    for nm in ('hand_L', 'hand_R'):
+        k = np.flatnonzero(pt == s.names.index(nm)); b = bi[k]; m = nm[-1]; v = s.V[k]*(1 if m == 'L' else A([-1, 1, 1])); w = W[b]; s.V[k] = sk.skin(D, P, v if m == 'L' else v, w)*(1 if m == 'L' else A([-1, 1, 1]))
+        f = s.F[s.fp == s.names.index(nm)]; fn = np.cross(s.V[f[:, 1]]-s.V[f[:, 0]], s.V[f[:, 2]]-s.V[f[:, 0]]); _, iv = np.unique(np.round(v, 2), axis=0, return_inverse=True); iv = iv.ravel(); n = np.zeros((iv.max()+1, 3)); mp = np.full(len(s.V), 0); mp[k] = iv; [np.add.at(n, mp[f[:, j]], fn) for j in range(3)]; s.N[k] = nz(n)[iv]
+    return s
+
+
 def heads(s, out, k=3.3, w=470, h=760, cz=758): o = [np.vstack([s.shot(y, k, w, h, cz), ref('yoko_head.jpg', Y.Q, cu, 137+(905-cz)/Y.Q, k, w, h)]) for y, cu in ((0, 179.5), (20, 505), (90, 818.5), (180, 1160))]; cv2.imwrite(out, np.hstack(o))
-def body(s, out, k=.95, w=400, h=880): o = [np.hstack([s.shot(y, k, w, h, 450), ref('yoko_sheet.jpg', Y.K, cu, 719-450/Y.K, k, w, h)]) for y, cu in ((0, 337), (90, 672), (180, 1016))]; cv2.imwrite(out, np.hstack(o))
+def body(s, out, k=.95, w=440, h=880): o = [np.hstack([s.shot(y, k, w, h, 450), ref('yoko_sheet.jpg', Y.K, cu, 719-450/Y.K, k, w, h)]) for y, cu in ((0, 337), (90, 672), (180, 1016))]; cv2.imwrite(out, np.hstack(o))
 if __name__ == '__main__':
     W = os.environ['WORK']; s = Scene(W+'/yoko_parts.npz'); D = sys.argv[1]; heads(s, D+'/k_head.jpg'); body(s, D+'/k_body.jpg')
