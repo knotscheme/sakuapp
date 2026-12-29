@@ -449,7 +449,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 	if n == 7 then
 		local Umi = require(Shared.Umi) :: any
 		Chapter.keys = { "Clues", "Water" }
-		Chapter.safe = { mura = true, shio = true, watari = true, haka = true, fune = true, todai = true, name = true, last = true }
+		Chapter.safe = { mura = true, shio = true, watari = true, haka = true, fune = true, todai = true, toma = true, name = true, last = true }
 		local tower = pt.todai
 		local beam, aim, hand, since, seen = 0, 0, -99, 0, 0 -- 今の向き, 回したい向き, 人が回した時刻, 海坊主が現れた時刻, 前の時刻
 		local function fresh() beam, aim, hand, since, seen = 0, 0, -99, 0, 0; put("Hi", ""); put("Beam", 0); put("Keeper", false) end
@@ -475,7 +475,13 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				Chapter.clue("fune")
 				cast("k7_na")
 				set("todai")
-			elseif s == "todai" and (what == "hiS" or what == "hiL") and near("door", x, y, 5) then
+			elseif s == "todai" and what == "agaru" and near("door", x, y, 6) then -- 灯台の中へ
+				set("toma")
+				cast("warp", 0.2, 169.6, "toma")
+			elseif s == "toma" and what == "nisshi" and near("nisshi", x, y, 4) then got("nisshi"); Chapter.clue("nisshi")
+			elseif (s == "toma" or s == "name") and what == "kuji" and near("kuji", x, y, 4) then Chapter.clue("kuji")
+			elseif (s == "last" or s == "boss") and what == "oriru" and near("ana", x, y, 6) then cast("warp", -6.4, -17.4, "oriru")
+			elseif s == "toma" and (what == "hiS" or what == "hiL") and near("hi", x, y, 4) then
 				if clock() - last < 0.5 then return end
 				last = clock()
 				local q = get("Hi") .. string.sub(what, 3)
@@ -516,7 +522,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		end
 		function Chapter.tick(spots: { { number } }, now: number): boolean
 			local s, far = Chapter.step, -1e9
-			for _, q in spots do far = math.max(far, q[2]) end
+			for _, q in spots do if q[2] < 120 then far = math.max(far, q[2]) end end -- 灯台の中（y 172）は、数えない
 			if s == "start" and far > -194 then set("mura")
 			elseif s == "watari" and far > -117 then set("funa"); waves("funa", { { "funayurei" }, { "funayurei", "funayurei" } }, 0, -99, 7, done("iso"))
 			elseif s == "iso" and get("Wave") == 0 and Chapter.quiet() then put("Wave", -1); waves("iso", { { "isonade" } }, 0, -94, 0, done("haka"))

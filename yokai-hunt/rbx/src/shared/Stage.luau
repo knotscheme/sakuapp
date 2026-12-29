@@ -48,12 +48,12 @@ if (C :: any).ch7 then
 	Stage.ids[7], Stage.name[7], Stage.going[7], Stage.scene[7] = "wasurehama", { "第七章　覚えていた村", "忘れ浜" }, "忘れ浜へ", "load_marsh" -- 行き先の絵は、まだ無い
 	Stage.foes[7], Stage.boss[7], Stage.soul[7] = { "funayurei", "bakegani", "isonade", "umibozu" }, "umibozu", "灘吉"
 	Stage.steps[7] = {
-		start = { 0, -208 }, mura = { 0, -184 }, shio = { 0, -156 }, watari = { 0, -149 }, funa = { 0, -108 }, iso = { 0, -108 }, haka = { 0, -84 }, kani = { 0, -72 }, fune = { 2, -66 }, todai = { 1, -30 }, reply = { 1, -30 }, name = { 3, -27 }, last = { 0, -10 }, boss = { 0, 31 }, purge = { 0, 34 },
+		start = { 0, -208 }, mura = { 0, -184 }, shio = { 0, -156 }, watari = { 0, -149 }, funa = { 0, -108 }, iso = { 0, -108 }, haka = { 0, -84 }, kani = { 0, -72 }, fune = { 2, -66 }, todai = { 1, -30 }, toma = { 0.2, 169.6 }, reply = { 0.2, 169.6 }, name = { 0.2, 169.6 }, last = { 0, -10 }, boss = { 0, 31 }, purge = { 0, 34 },
 		gates = {
 			{ x = 0, y = -149.4, yaw = 0, on = { start = true, mura = true, shio = true }, ax = "y+", lim = -150.4, side = 9 },
 			{ x = 0, y = -81.4, yaw = 0, on = { watari = true, funa = true, iso = true }, ax = "y+", lim = -82.4, side = 9 },
 			{ x = 0, y = -47.4, yaw = 0, on = { haka = true, kani = true, fune = true }, ax = "y+", lim = -48.6, side = 9 },
-			{ x = 0, y = -7.4, yaw = 0, on = { todai = true, reply = true, name = true }, ax = "y+", lim = -8.6, side = 6 },
+			{ x = 0, y = -7.4, yaw = 0, on = { todai = true }, ax = "y+", lim = -8.6, side = 6 },
 		},
 	}
 end

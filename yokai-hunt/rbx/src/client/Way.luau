@@ -166,7 +166,7 @@ local GOAL: { any } = {
 	{ start = { 0, -150 }, field = { 0, -144 }, web = "webout", house = "door", kura = { 0, 38 }, stair = "kuraOut", loom = "peg", wish = "desk", last = "ladder" },
 	{ start = { 0, -184 }, street = { 0, -174 }, lamp = "fall", shami = { 0, -146 }, door = "door", hall = { 0, -74 }, oboro = { 0, -60 }, inn = "sham", guest = "kettle", mirror = "roomOut", snow = "oka", name = "tea", last = "call" },
 	{ start = { 0, -220 }, sato = "smith", ura = { 0, -197 }, door = "door", zen = "zen", rise = { 0, -120 }, zenOut = "zenOut", rooms = { 0, -62 }, rouka = { 0, 21 }, nushi = { 0, 27 }, kane = "bell2", hole = "hole", name = "dochou", last = { 0, 98.6 } },
-	{ start = { 0, -190 }, mura = "namie", shio = "shell", watari = { 0, -112 }, funa = { 0, -99 }, iso = { 0, -94 }, haka = { 0, -66 }, kani = { 0, -61 }, fune = "fune", todai = "door", last = { 0, 32 } },
+	{ start = { 0, -190 }, mura = "namie", shio = "shell", watari = { 0, -112 }, funa = { 0, -99 }, iso = { 0, -94 }, haka = { 0, -66 }, kani = { 0, -61 }, fune = "fune", todai = "door", toma = "hi", last = { 0, 32 } },
 }
 GOAL[20] = { start = { 0, -40 } }
 function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean, own: { number }?)

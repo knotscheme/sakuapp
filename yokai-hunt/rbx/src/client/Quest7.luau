@@ -49,7 +49,7 @@ return function(X: any): any
 	spot.Color, spot.Range, spot.Angle, spot.Brightness, spot.Face, spot.Shadows, spot.Parent = FIRE, 60, 44, 0, Enum.NormalId.Front, true, pool
 	local turn, power = 0, 0
 	local flash = 0 -- 合図を送っている間だけ、強く光る（残りの秒）
-	local far = Fx.spot(Props.at(0, 118, 3.2)) :: any -- 沖の闇で、返事をする灯
+	local far = Fx.spot(Props.at(66, 214, 7)) :: any -- 沖の闇で、返事をする灯
 	far.Shape, far.Material, far.Color, far.Size, far.Transparency = Enum.PartType.Ball, Enum.Material.Neon, FIRE, Vector3.one * 1.1 * M, 1
 	local farLight = Instance.new("PointLight")
 	farLight.Color, farLight.Range, farLight.Brightness, farLight.Parent = FIRE, 60, 0, far
@@ -111,17 +111,33 @@ return function(X: any): any
 			{ "もう少し、待つ", function() end },
 		})
 	end, step("shio"))
-	add("灯台の灯りを操る", "灯す", pt.door, function()
-		if get("Step") == "boss" then st.keep = not st.keep; Hud.tip(st.keep and "光の担当：見ている方へ、灯りが回る。海坊主を照らし続ける" or "灯りから離れた"); return end
-		Hud.menu("戸口の柱に、合図の刻みがある", "「灯台より　短・長・短」　その下の、船からの返事は「長・短・長」", {
+	add("灯台に上がる", "上がる", pt.door, function() look("agaru") end, step("todai"))
+	add("灯台の灯りを操る", "灯す", pt.door, function() st.keep = not st.keep; Hud.tip(st.keep and "光の担当：見ている方へ、灯りが回る。海坊主を照らし続ける" or "灯りから離れた") end, function() return get("Step") == "boss" and #Players:GetPlayers() > 1 end)
+	add("日誌を読む", "読む", pt.nisshi, function() Hud.letter("nisshi"); look("nisshi") end, step("toma", "name"))
+	add("くじの箱を見る", "見る", pt.kuji, function()
+		Hud.say({ "折った紙が、まだ残っている。……開いても、どれも白い。", "印の付いた一枚だけが、無い。", "壁に、名札の束。村の人数だけ、ある。皆が、引いたのだ。" }); look("kuji")
+	end, step("toma", "name"))
+	add("灯りを操る", "灯す", pt.hi, function()
+		Hud.menu("灯の前に、鉄の板が下りている", "取っ手を引く間だけ、光が沖へ出る", {
 			{ "短く、灯す", function() look("hiS") end },
 			{ "長く、灯す", function() look("hiL") end },
 			{ "手を離す", function() end },
 		})
-	end, function() return get("Step") == "todai" and #(get("Hi") or "") < 3 or get("Step") == "boss" and #Players:GetPlayers() > 1 end)
-	flag("namie", pt.namie, 2.0); flag("shell", pt.shell, 2.2); flag("door", pt.door, 2.3); flag("fune", pt.fune, 2.0)
+	end, function() return get("Step") == "toma" and #(get("Hi") or "") < 3 end)
+	add("灯台を下りる", "下りる", pt.ana, function() look("oriru") end, step("last", "boss"))
+	flag("namie", pt.namie, 2.0); flag("shell", pt.shell, 2.2); flag("door", pt.door, 2.3); flag("hi", pt.hi, 1.9); flag("nisshi", pt.nisshi, 1.3); flag("ana", pt.ana, 1.5); flag("fune", pt.fune, 2.0)
 
 	-------------------------------------------------- 語り
+	-- 灯りの間：しゃ光の板が上がる間だけ、光が沖へ出る
+	local ma = pt.ma
+	local room = Props.at(ma[1], ma[2], ma[3] + 1.45)
+	local AIM = Vector3.new(-math.sin(math.rad(58)), 0, math.cos(math.rad(58)))
+	local function inside(): boolean local s = get("Step"); return s == "toma" or s == "reply" or s == "name" end
+	local futa = {} :: { any }
+	for _, n in { "Futa", "Hoya" } do for _, k in Stage.data.set[n] do for _, o in X.map:GetChildren() do if o.Name == k and o:IsA("BasePart") then
+		if n == "Futa" then table.insert(futa, { o, o.CFrame }) else o.Transparency, o.CastShadow = 0.78, false end
+	end end end end
+	local raised = 0
 	local STEP: { [string]: { string } } = {
 		mura = { "漁の村だ。戸口に、人の気配がある。", "……誰も、目を合わせない。" },
 		shio = { "沖へ、杭の列が続いている。その間が、道らしい。", "今は、波の下だ。" },
@@ -131,6 +147,7 @@ return function(X: any): any
 		haka = { "干潟の先に、朽ちた船の影が見える。" },
 		fune = { "奥に、伏せたままの舟がある。船底に、字のような物が見える。" },
 		todai = { "水の中で、字が、正しい向きに戻った。……「灘吉」。", "岬に、灯台が立っている。灯りは、消えていない。", "……守る者は、もう、いないのに。" },
+		toma = { "灯台の中だ。沖の闇が、四方に広がっている。", "机に、日誌が開いてある。茶は、とうに冷めている。" },
 		reply = {},
 		name = { "沖に、大きな影がある。", "返事は、あの夜に、届かなかった物だ。……名を、寄せよう。" },
 		last = { "灘吉。その名を、沖へ、持っていく。" },
@@ -154,7 +171,7 @@ return function(X: any): any
 		end
 	end
 	local farOn = 0
-	function Q.warp(_: any) end
+	function Q.warp(c: any) if c == "toma" then Fx.sound("step", nil, 0.5, 0.7); Fx.sound("wind_low", nil, 0.3, 0.8) end end
 	function Q.event(k: string, x: any, y: any)
 		if k == "k7_shio" then
 			if x then Fx.sound("water", nil, 0.7, 0.8)
@@ -163,8 +180,8 @@ return function(X: any): any
 				Hud.say(y >= 2 and { "まだ、深い。", "フジツボの、いちばん下が、水から出るまで待つ。" } or { "足を入れると、波に、押し戻された。" })
 			end
 		elseif k == "k7_na" then Hud.tip(""); Fx.sound("bell", nil, 0.3, 0.8)
-		elseif k == "k7_hi" then flash = x == "S" and 0.35 or 1.1; Fx.sound("click", lamp, 0.8, x == "S" and 1.2 or 0.8)
-		elseif k == "k7_none" then Hud.say(x >= 2 and { "沖は、黙っている。", "柱の刻みは「短・長・短」。" } or { "沖は、黙っている。……合図が、違う。" })
+		elseif k == "k7_hi" then flash = x == "S" and 0.35 or 1.1; Fx.sound("click", inside() and room or lamp, 0.8, x == "S" and 1.2 or 0.8)
+		elseif k == "k7_none" then Hud.say(x >= 2 and { "沖は、黙っている。", "日誌には「灯台より　短・長・短」とあった。" } or { "沖は、黙っている。……合図が、違う。" })
 		elseif k == "k7_reply" then
 			Hud.say({ "沖の闇で、灯りが、瞬いた。", "……長く。短く。長く。" })
 			blink("LSL", function(sec: number) farOn = sec; Fx.sound("bell", far.Position, 0.35, 0.6) end)
@@ -183,13 +200,17 @@ return function(X: any): any
 	end
 
 	-------------------------------------------------- 道しるべ
+	local function known(): boolean return table.find(string.split(get("Clues") or "", ","), "nisshi") ~= nil end
+	local function high(): boolean local q = X.root and X.root(); return q ~= nil and q.Position.Z > 120 * M end
 	function Q.frame()
 		local on = {} :: { [string]: string }
 		if phase() == "path" then
 			local s = get("Step")
 			if s == "boss" then if #Players:GetPlayers() > 1 and get("Keeper") ~= true then on.door = "灯り" end
 			elseif not X.foe() then
-				if s == "mura" then on.namie = "波江" elseif s == "shio" then on.shell = "杭" elseif s == "fune" then on.fune = "伏せた舟" elseif s == "todai" then on.door = "灯台" end
+				if s == "mura" then on.namie = "波江" elseif s == "shio" then on.shell = "杭" elseif s == "fune" then on.fune = "伏せた舟" elseif s == "todai" then on.door = "灯台"
+				elseif s == "toma" then if not known() then on.nisshi = "日誌" else on.hi = "灯り" end
+				elseif (s == "last" or s == "boss") and high() then on.ana = "下りる" end
 			end
 		end
 		for k, f in flags do f.set(on[k]) end
@@ -202,9 +223,10 @@ return function(X: any): any
 		elseif s == "watari" then Hud.guide("潮の道", "杭の間を、沖へ進む")
 		elseif s == "haka" then Hud.guide("干潟", "朽ちた船の方へ進む")
 		elseif s == "fune" then Hud.guide("船底の名", late > 60 and "舟の前の水たまりで、動かずに待つ" or late > 30 and "水が揺れている。静まれば、何かが映る" or "伏せた舟を調べる")
-		elseif s == "todai" then Hud.guide("返事のない灯　" .. #(get("Hi") or "") .. " / 3", late > 60 and "短・長・短の順に、灯す" or "灯台の灯りで、沖へ合図を送る")
+		elseif s == "todai" then Hud.guide("返事のない灯", "灯台に上がる")
+		elseif s == "toma" then Hud.guide("返事のない灯　" .. #(get("Hi") or "") .. " / 3", late > 90 and "短・長・短の順に、灯す" or known() and "日誌の通りに、沖へ合図を送る" or "日誌を読む")
 		elseif s == "name" then Hud.guide("名寄せ", late > 120 and "灯台守の灘吉。くじを引いた村の全員。すべての船が、帰ること" or "帳面を開き、三つの欄を埋める")
-		elseif s == "last" then Hud.guide("沖の岩", "灯台の先の、岩へ渡る")
+		elseif s == "last" then Hud.guide("沖の岩", high() and "灯台を下りる" or "灯台の先の、岩へ渡る")
 		else Hud.guide(nil) end
 	end
 	local sent = 0
@@ -223,11 +245,14 @@ return function(X: any): any
 		local fight = s == "boss" or s == "purge"
 		flash = math.max(0, flash - dt); farOn = math.max(0, farOn - dt)
 		turn += ((fight and get("Beam") or 14 * math.sin(os.clock() * 0.22)) - turn) * math.min(1, dt * 6)
-		power += ((fight and 1 or flash > 0 and 1.5 or s == "todai" and 0.12 or 0.4) - power) * math.min(1, dt * 9)
+		power += ((fight and 1 or flash > 0 and 1.5 or inside() and 0 or 0.4) - power) * math.min(1, dt * 9)
 		local q = math.rad(turn)
 		local dir = Vector3.new(-math.sin(q), 0, math.cos(q)) -- 向きは塔から見た沖。x は左右が逆
 		local foot = Vector3.new(lamp.X, Stage.y(44 * M) + 1.5 * M, lamp.Z) + dir * 60 * M
-		b.WorldPosition = foot
+		if inside() then a.WorldPosition, b.WorldPosition = room + AIM * 0.5 * M, room + AIM * 60 * M else a.WorldPosition, b.WorldPosition = lamp, foot end
+		ray.Width0, ray.Width1 = (inside() and 0.35 or 0.8) * M, 9 * M
+		raised += ((flash > 0 and 1 or 0) - raised) * math.min(1, dt * 14)
+		for _, q in futa do q[1].CFrame = q[2] + Vector3.new(0, 0.42 * M * raised, 0) end
 		ray.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, math.clamp(1 - 0.55 * power, 0, 1)), NumberSequenceKeypoint.new(0.7, math.clamp(1 - 0.18 * power, 0, 1)), NumberSequenceKeypoint.new(1, 1) })
 		head.Brightness = 1 + 3 * power
 		pool.CFrame = CFrame.lookAt(foot - dir * 14 * M + Vector3.new(0, 7 * M, 0), foot)

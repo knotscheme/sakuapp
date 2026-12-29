@@ -25,6 +25,8 @@ L.list = {
 } :: { [string]: any }
 if require(script.Parent.Config).ch7 then -- 七章は、舞台がそろうまで出さない。最後の一行は、祓いの後の場面で見る
 	table.insert(L.order, "hamacho")
+	table.insert(L.order, "nisshi")
+	L.list.nisshi = { ch = 7, name = "灯台の日誌", at = "忘れ浜　灯台の中", a = "灯台より　短・長・短\n船より　長・短・長\n返事あらば　船は帰る", b = "どの日にも、二つの合図が、書き留めてある。\n最後の日だけ、船の返事の所が、空いている。\n次の頁は、破り取られていた。" }
 	L.list.hamacho = { ch = 7, name = "村の帳面", at = "忘れ浜　浜の家の前", a = "差し出した者の名\n一人ずつ　書き残す\n消すこと　ならず", b = "名が、一行ずつ、並んでいる。\nどれも、墨で塗られていない。\n紙の角だけが、手の跡で、黒くなっている。\n何度も、何度も、めくられた跡だ。" }
 end
 return L

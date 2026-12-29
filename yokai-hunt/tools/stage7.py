@@ -197,12 +197,12 @@ def toma():
     g = G_('ita', 'plank', 'straw'); v8 = [Vector((RR*math.cos(math.pi/8+i*math.pi/4), RR*math.sin(math.pi/8+i*math.pi/4), 0)) for i in range(8)]; q = np.random.default_rng(17); hx, hy_, hs = 1.95, -1.75, .62      # 床の口
     w = .30; k = int(2*RR/w)
     for i in range(k):      # 床板。口の所はあける
-        x = -RR+(i+.5)*w; e = min(RR*math.cos(math.pi/8), RR*math.cos(math.pi/8)*math.sqrt(2)-abs(x))
+        x = -RR+(i+.5)*w; e = min(RR*math.cos(math.pi/8), RR*math.cos(math.pi/8)*math.sqrt(2)-abs(x)+w*.6)
         for a, b in (((-e, hy_-hs), (hy_+hs, e)) if abs(x-hx) < hs else ((-e, e),)):
-            if b-a > .1: g['ita'].append(box((x, (a+b)/2, -.03+q.normal(0, .003)), (w-.012, b-a, .06), 'ita', 0, sc=1.7, along=1))
+            if b-a > .1: g['ita'].append(box((x, (a+b)/2, -.03+q.normal(0, .003)), (w+.002, b-a, .06), 'ita', 0, sc=1.7, along=1))
     for i in range(8):
         a, b = v8[i], v8[(i+1) % 8]; m = (a+b)/2; n = -m.normalized(); an = math.atan2((b-a).y, (b-a).x); L_ = (b-a).length; g['plank'].append(P_((a.x, a.y, 1.5), (.24, .24, 3.1), .015, (0, 0, math.pi/8+i*math.pi/4)))
-        for j in range(12): c = a.lerp(b, (j+.5)/12); g['ita'] += [box((c.x, c.y, z), (L_/12-.012, .045, h), 'ita', 0, (0, 0, an), 1.5) for z, h in ((.48, .96), (2.70, .60))]
+        for j in range(12): c = a.lerp(b, (j+.5)/12); g['ita'] += [box((c.x, c.y, z), (L_/12+.004, .045, h), 'ita', 0, (0, 0, an), 1.5) for z, h in ((.48, .96), (2.70, .60))]
         for z, d, h in ((1.0, .26, .10), (.10, .10, .16), (2.36, .16, .16), (3.02, .20, .18)): c = m+n*(.02 if d < .2 else .05); g['plank'].append(P_((c.x, c.y, z), (L_-.1, d, h), .01, (0, 0, an), along=0))
         g['plank'].append(tube([a*1.02+Vector((0, 0, 3.0)), Vector((a.x*.5, a.y*.5, 3.72)), Vector((0, 0, 4.35))], .085, 'plank', 6, 1.))
         g['plank'] += [tube([a*t+Vector((0, 0, 3.06+1.3*(1-t))), b*t+Vector((0, 0, 3.06+1.3*(1-t)))], .045, 'plank', 5, 1.) for t in (.72, .42)]
@@ -243,7 +243,7 @@ def toma():
     # くじの箱と、名札の束
     kx, ky = -2.35, 2.35; g['ita'] += [P_((kx, ky, .20), (.75, .55, .40), .01, (0, 0, .8), 0, 'ita', 1.4)]; g['plank'] += [box((kx, ky, .52), (.42, .42, .22), 'plank', .012, (0, 0, .5), .9, 0)]; g['tetsu6'].append(lathe(((.632, .005), (.634, .125)), 22, 'tetsu6', .5, (kx, ky))); g['plank'].append(lathe(((.625, .115), (.645, .125), (.645, .145), (.625, .15)), 22, 'plank', .5, (kx, ky)))
     for i in range(11): a = q.uniform(0, 6.28); r = q.uniform(0, .075); g['shoji'].append(box((kx+r*math.cos(a), ky+r*math.sin(a), .640+.004*i), (.055, .035, .003), 'shoji', 0, (q.normal(0, .25), q.normal(0, .25), a), .4))
-    for i in range(6): a = 2.42+(i-2.5)*.045; c = Vector((4.05*math.cos(a), 4.05*math.sin(a), 0)); g['ita'].append(box((c.x, c.y, 1.98-.02*(i % 3)), (.11, .018, .30), 'ita', .003, (q.normal(0, .06), q.normal(0, .10), a+math.pi/2), .8, 2)); g['straw'].append(tube([(c.x, c.y, 2.12), (4.05*math.cos(2.42), 4.05*math.sin(2.42), 2.32)], .006, 'straw', 4, .3))
+    for i in range(6): a = 2.75+(i-2.5)*.032; c = Vector((4.18*math.cos(a), 4.18*math.sin(a), 0)); g['ita'].append(box((c.x, c.y, 1.98-.02*(i % 3)), (.11, .018, .30), 'ita', .003, (q.normal(0, .06), q.normal(0, .10), a+math.pi/2), .8, 2)); g['straw'].append(tube([(c.x, c.y, 2.12), (4.18*math.cos(2.75), 4.18*math.sin(2.75), 2.32)], .006, 'straw', 4, .3))
     # 座布団と湯呑み、油の壺、綱と浮き玉の棚
     zx, zy = 1.55, 1.75; V = [[(zx+s*.33*(1-.05*abs(math.sin(t*2)))*(1.0/max(abs(math.cos(t)), abs(math.sin(t))))**.86*math.cos(t+.3), zy+s*.33*(1.0/max(abs(math.cos(t)), abs(math.sin(t))))**.86*math.sin(t+.3), z) for t in np.arange(32)*math.pi/16] for s, z in ((.05, .005), (.95, .01), (1.04, .055), (.95, .10), (.6, .125), (.2, .118), (.02, .095))]; o = fix(sweep('z', V, M('indigo'), cap=False)); cube(o, .7); g['indigo'].append(o)
     g['plank'].append(box((zx+.62, zy-.25, .02), (.30, .22, .025), 'plank', .004, (0, 0, -.3), .7)); g['iron'].append(lathe(((.035, .01), (.035, .035), (.12, .042), (.12, .036), (.05, .03)), 16, 'iron', .3, (zx+.64, zy-.24)))
@@ -254,9 +254,9 @@ def toma():
     g['straw'] += [tube([w_(-.22+.02*i+.012*math.sin(t*2), .15*math.sin(t)*1.05, .55+.24*math.cos(t)) for t in np.linspace(0, 6.283, 15)], .016, 'straw', 5, .3) for i in range(6)]
     build('Tomamono', g)
     for x, y, z, s_ in ((.08, -.03, .13, .55), (.27, .03, .13, .55), (.18, .0, .32, .5)): c = w_(x, y, z); put('Ukidama', MA[0]+c[0], MA[1]+c[1], MA[2]+c[2], 30*x*10, 0, s_)
-toma(); [put(n_, *MA) for n_ in ('Toma', 'TomaAna', 'Hidai', 'Futa', 'Hoya', 'TomaHi', 'Tsukue', 'TomaRo', 'Tomamono')]
+toma(); [put(n_, *MA, -58 if n_ in ('Hidai', 'Futa', 'Hoya', 'TomaHi') else 0) for n_ in ('Toma', 'TomaAna', 'Hidai', 'Futa', 'Hoya', 'TomaHi', 'Tsukue', 'TomaRo', 'Tomamono')]
 SOLID.append((MA[0], MA[1], MA[2]-1., 0, 0, 12, 12, 2., 'Floor')); [solid((*MA, 45*i), (0, -RR*math.cos(math.pi/8)-.12, 1.6), (4.0, .3, 3.4), 'Wall') for i in range(8)]; solid((*MA, 0), (0, 0, .6), (1.15, 1.15, 1.3), 'Block'); solid((*MA, 0), (-2.75, .05, .3), (.95, 1.9, .6), 'Block'); solid((*MA, 0), (3.2, .5, .5), (.9, .8, 1.), 'Block'); solid((*MA, 0), (3.05, 2.35, .4), (.9, .8, .9), 'Block'); solid((*MA, 0), (-2.35, 2.35, .3), (.8, .7, .7), 'Block')
-LIGHT += [(MA[0], MA[1], MA[2]+1.45, 13, 1.5), (MA[0]-2.86, MA[1]+.55, MA[2]+.95, 7, .8)]; PT.update(hi=(MA[0]+.2, MA[1]-1.25), nisshi=(MA[0]-1.75, MA[1]-.1), kuji=(MA[0]-1.75, MA[1]+1.75), ana=(MA[0]+1.75, MA[1]-.75), ma=(MA[0], MA[1], MA[2]))
+LIGHT += [(MA[0]+.1, MA[1]-1.0, MA[2]+2.5, 15, 1.7), (MA[0], MA[1]+.9, MA[2]+1.6, 12, 1.0), (MA[0]-2.86, MA[1]+.55, MA[2]+.95, 7, .8)]; PT.update(hi=(MA[0]+.2, MA[1]-1.25), nisshi=(MA[0]-1.75, MA[1]-.1), kuji=(MA[0]-1.75, MA[1]+1.75), ana=(MA[0]+1.75, MA[1]-.75), ma=(MA[0], MA[1], MA[2]))
 # ---------- 並べる ----------
 def home(n, x, y, a, lamp=True):
     z = max(land(x, y), hy(y)-.1)-.02; put(n, x, y, z, a); W, D = (8.0, 5.8) if n == 'Ie' else (6.2, 5.0); solid((x, y, z, a), (0, 0, 1.6), (W+.3, D+.3, 4), 'House')

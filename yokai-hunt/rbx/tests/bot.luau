@@ -89,7 +89,7 @@ return function(X: any): any
 		local q = pt[name]
 		B.want = name
 		if B.near then
-			if DBG and now() % 1 < 0.02 then print(name, B.x, B.y, now(), at, Hud.choosing(), Hud.reading()) end
+			if DBG and now() % 1 < 0.02 then print("BOT", name, B.x, B.y, now(), at, Hud.choosing(), Hud.reading()) end
 			local d = math.sqrt((B.x - q[1]) ^ 2 + (B.y - q[2]) ^ 2)
 			if d < 2.0 and now() > at then
 				at = now() + 0.9
@@ -203,13 +203,15 @@ return function(X: any): any
 			elseif s == "watari" then return { 0, -110 }
 			elseif s == "haka" then return { 0, -66 }
 			elseif s == "fune" then return { pt.fune[1], pt.fune[2] }
-			elseif s == "todai" then
+			elseif s == "todai" then return use("door")
+			elseif s == "toma" then
+				if not has("nisshi") then return use("nisshi") end
 				local q = get("Hi")
 				if #q >= 3 then return nil end
 				if #q == 0 and now() > at and Hud.choosing() then tries.hi = (tries.hi or 0) + 1 end
 				local word = (tries.hi or 0) <= 1 and "LLL" or "SLS" -- 一度は、間違える
-				return use("door", string.sub(word, #q + 1, #q + 1) == "S" and "One" or "Two")
-			elseif s == "last" then return { 0, 30 } end
+				return use("hi", string.sub(word, #q + 1, #q + 1) == "S" and "One" or "Two")
+			elseif s == "last" then if y > 120 then return use("ana") end return { 0, 30 } end
 			return nil
 		end
 		if s == "start" then return { 0, -122 }
