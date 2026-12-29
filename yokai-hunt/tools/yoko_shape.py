@@ -205,7 +205,7 @@ def hair(sol, skull):
     for y in ys:
         a = np.pi-s*(np.pi-am(y)); p = shell(a, np.full(kk, y), -.6-2.2*ss(y, 230, 300)*(1-0*y))
         if y >= 208:
-            k = ss(np.abs(s), .72, 1.); p[:, 0] *= 1-.10*k*(1-ss(y, 330, 400))-.10*k-.12*ss(y, 400, 480)
+            k = ss(np.abs(s), .72, 1.); p[:, 0] *= 1-.08*k*(1-ss(y, 270, 330))-.04*k-.12*ss(y, 400, 480)
             if y < 330: d, i = skull.t.query(p); q = skull.c[i]+skull.n[i]*1.2; m = ss(np.abs(s), .62+.28*ss(y, 262, 285), 1.)[:, None]*(1-ss(y, 300, 330)); p[:, :2] = (p*(1-m)+q*m)[:, :2]
         G.append(p)
     G = A(G); yf = np.interp(np.arange(kk), np.arange(0, kk, 1), 400+(56+34*rng.uniform(-1, 1, kk)+np.where(np.arange(kk) % 2, 46, -34)))
@@ -220,26 +220,33 @@ def hair(sol, skull):
     # 毛束の札。rows=道の点数, 横4点。kd は絵の種類
     N = [0]
     def card(G, kind, sv, kd, face=None): m, n = G.shape[:2]; put(f'fuda{N[0]:03d}', G, 'fuda', (10, 10), tex='hair', w='hair', face=face if face is not None else nz(G[m//3, n//2]-A([0, 6., G[m//3, n//2, 2]]))); PARTS[-1]['kd'] = kd; tag(kind, sv, G); N[0] += 1
-    c4 = np.linspace(-1, 1, 4)
+    c4 = np.linspace(-1, 1, 4); CC = np.linspace(-.92, .92, 11)+rng.uniform(-.05, .05, 11); CL = rng.uniform(-30, 26, 11)
+    def flow(G, m, sg=4.):
+        """細かく作った道を、折れ目が残らないようにならしてから m 段に取り直す"""
+        from scipy.ndimage import gaussian_filter1d as gf
+        q = gf(G, sg, axis=0, mode='nearest'); n = len(G); e = np.minimum(np.arange(n), n-1-np.arange(n))/(2*sg); e = ss(e, 0, 1)[:, None, None]; q = G*(1-e)+q*e; return q[np.round(np.linspace(0, n-1, m)).astype(int)]
     def back(s0, y0, y1, hw, off, kd, drift=0., flick=0.):
-        off += .32*(N[0] % 4); sw = rng.uniform(-1, 1)*3.2-1.5*s0
-        t = np.linspace(0, 1, 15); yy = y0+(y1-y0)*t; wv = rng.uniform(-1, 1)*1.6; ph = rng.uniform(0, 6); G = []
+        off += .32*(N[0] % 4); g_ = np.abs(CC-s0).argmin(); sw = (CC[g_]-s0)*46+rng.uniform(-1, 1)*1.6; y1 += CL[g_]
+        t = np.linspace(0, 1, 46); yy = y0+(y1-y0)*t; wv = rng.uniform(-1, 1)*1.6; ph = rng.uniform(0, 6); G = []
         for y, tt in zip(yy, t):
             a0 = am(y); s_ = np.clip(s0+drift*ss(tt, .35, 1.), -.97, .97); a = np.pi-s_*(np.pi-a0); d = hw*(1-.25*ss(tt, .7, 1.))/57; o = -.2+(off+.2)*ss(tt, 0, .16)+flick*ss(tt, .72, 1.)**2; p = shell(a+c4*d, np.full(4, y), o+1.1*(1-c4**2)); nx = 1-.16*ss(y, 400, 560); p[:, 0] = p[:, 0]*nx+wv*np.sin(tt*5+ph)*ss(tt, .3, 1.)+sw*ss(tt, .55, 1.)**2; G.append(p)
-        card(behind(A(G), 3.+off), 0, s0, kd)
+        card(flow(behind(A(G), 3.6+off), 16), 0, s0, kd)
     for i, s0 in enumerate(np.linspace(-.95, .95, 27)): back(s0, 206+rng.uniform(-8, 10) if abs(s0) < .8 else 266, 560+rng.uniform(-14, 34)-30*abs(s0)**3, 12.5, .5, i % 6, -.05*s0)
     for i, s0 in enumerate(np.linspace(-.93, .93, 24)+rng.uniform(-.02, .02, 24)): back(s0, 235+rng.uniform(-20, 20) if abs(s0) < .8 else 278, 545+rng.uniform(-50, 50)-30*abs(s0)**3, 9., 1.8, (i*5+2) % 6, -.08*s0+rng.uniform(-.03, .03), rng.uniform(-.5, 1.5))
     for i, s0 in enumerate(np.linspace(-.94, .94, 14)+rng.uniform(-.05, .05, 14)): back(s0, 250+rng.uniform(-20, 40), 500+rng.uniform(-60, 80), 3.4, 3.1, 6+i % 2, rng.uniform(-.08, .08), rng.uniform(1., 5.))
     # 胸の前へ垂れる束
     FS = fronts([p for p in PARTS if p['name'][:-2] in ('torso', 'sleeve', 'collar', 'tail', 'band') or p['name'] in ('torso', 'knot')])
-    def lay(G, j): G = G.copy(); on = ss(772-G[..., 2], 0, 16); lim = FS(G[..., 0], G[..., 2]); lim = np.where(lim > 30, G[..., 1]+9, lim)-1.5-1.05*j; t = np.linspace(0, 1, len(G))[:, None]; fr = np.minimum(G[..., 1], lim); G[..., 1] = G[..., 1]*(1-on)+np.where(G[..., 1] > lim, lim, np.minimum(lim, G[..., 1]*.35+lim*.65))*on; return G
+    def lay(G, j): G = G.copy(); on = ss(772-G[..., 2], 0, 16); lim = FS(G[..., 0], G[..., 2]); lim = np.where(lim > 30, G[..., 1]+9, lim)-2.6-1.05*j; t = np.linspace(0, 1, len(G))[:, None]; fr = np.minimum(G[..., 1], lim); G[..., 1] = G[..., 1]*(1-on)+np.where(G[..., 1] > lim, lim, np.minimum(lim, G[..., 1]*.35+lim*.65))*on; return G
     CP = spline([(76, 262, 893), (80, 292, 884), (82, 325, 868), (83, 356, 852), (85, 388, 836), (86, 425, 814), (87, 470, 795), (87, 515, 780), (86, 548, 768), (85, 582, 758)], 60)
     for sg in (1, -1):
         for j, (dx, dy, y1, hw, off, kd) in enumerate(((0, 4, 572, 14, 0, 0), (-6, -8, 548, 11, .5, 1), (7, 12, 560, 11, .7, 2), (-2, -10, 530, 9, 1.3, 3), (4, 2, 580, 9, 1.6, 4), (-12, -18, 510, 5, 2.1, 5), (13, 18, 520, 6, 2.1, 5), (0, -6, 592, 4, 2.6, 6))):
-            y1 += rng.uniform(-10, 10); y0 = 268+j*3; t = np.linspace(0, 1, 18); yy = y0+(y1-y0)*t; P = np.stack([np.interp(yy, CP[:, 1], CP[:, k]) for k in (0, 1, 2)], 1); ph = rng.uniform(0, 6); G = []
+            y1 += rng.uniform(-10, 10); y0 = 268+j*3; t = np.linspace(0, 1, 54); yy = y0+(y1-y0)*t; P = np.stack([np.interp(yy, CP[:, 1], CP[:, k]) for k in (0, 1, 2)], 1); ph = rng.uniform(0, 6); G = []
             for (x, y, u), tt in zip(P, t):
                 sp = ss(tt, .12, .5); q = ss(y, 330, 400); dr = nz(A([.25+.75*q, 1-.85*q])); w = hw*(.55+.45*ss(tt, 0, .25))*(1-.2*ss(tt, .7, 1.)); cx, cy = x+dx*sp+1.6*np.sin(tt*5+ph)*sp, u+dy*sp; no = A([dr[1], -dr[0]]); G.append(np.stack([(cx+c4*w/Q*dr[0])*Q+no[0]*(off+.9*(1-c4**2)), Y.HY(cx*0+cy-c4*w/Q*dr[1])+no[1]*(off+.9*(1-c4**2)), np.full(4, float(Y.HZ(y)))], 1))
-            G = lay(A(G), off*.8+.4*j); G[..., 0] *= sg; card(G, 1, sg*1., kd, face=(sg*.5, -.6, .2))
+            G = flow(lay(A(G), off*.8+.4*j), 24, 4.5)
+            for _ in range(2):      # 襟や肩に埋もれないよう、点と点の間も見て前へ出す
+                M_ = (G[1:]+G[:-1])/2; f = lambda q: np.where((q[..., 2] < 754) & (FS(q[..., 0], q[..., 2]) < 34), np.maximum(q[..., 1]-FS(q[..., 0], q[..., 2])+1.7+.55*j, 0), 0); d0, dm = f(G), f(M_); e = d0.copy(); e[1:] = np.maximum(e[1:], dm); e[:-1] = np.maximum(e[:-1], dm); e = np.maximum(e, (np.pad(e, ((0, 0), (1, 1)), 'edge')[:, :-2]+np.pad(e, ((0, 0), (1, 1)), 'edge')[:, 2:])/2); G[..., 1] -= e
+            G[..., 0] *= sg; card(G, 1, sg*1., kd, face=(sg*.5, -.6, .2))
         # 耳の前の細い束
         for j, (dx, y0, y1, hw, kd) in enumerate(((-9, 172, 292, 5.5, 2), (-5.5, 178, 330, 5, 0), (0, 186, 396, 6.6, 1), (.8, 196, 372, 6., 3), (2.5, 200, 345, 4.6, 5), (-3., 206, 380, 3.2, 6), (1.2, 196, 412, 2.4, 7))):
             t = np.linspace(0, 1, 12); yy = y0+(y1-y0)*t; P = spline([(61.5, 186, 762), (65, 214, 774), (66.8, 250, 784), (66.8, 295, 789), (65, 335, 789), (61, 370, 787), (56, 412, 784)], 50); P = np.stack([np.interp(yy, P[:, 1], P[:, k]) for k in (0, 1, 2)], 1); G = []
