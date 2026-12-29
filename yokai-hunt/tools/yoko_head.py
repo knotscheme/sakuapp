@@ -33,6 +33,7 @@ def jaw(P):
     t = np.clip((P[:, 1]-c)/24., -1, 0); wx = nw*np.sqrt(np.clip(1-t*t, 0, 1)); inn = np.where(P[:, 1] < nf, 0., wx)      # 首の横幅（この奥行きで）
     k = ss(d, .5, 11)*back*m; a = np.abs(P[:, 0]); low = ss(v, 366, 380); tgt = np.where(P[:, 1] < nf, a, np.minimum(a, np.maximum(inn, a*.55))); P[:, 0] = s*(a*(1-k)+tgt*k)
     q = ss(v, 372, 384); fr = nf+24-24*np.sqrt(np.clip(1-(np.abs(P[:, 0])/np.maximum(nw, 1))**2, 0, 1)); P[:, 1] += np.where(P[:, 1] < c, (fr-P[:, 1]), 0)*q      # 首の前は、横の絵の線まで下げる
+    lo = ss(v, 379, 386); P[:, 0] *= 1-.06*lo; P[:, 1] += 1.6*lo*(P[:, 1] < c)
     e = np.exp(-((d+2.5)/3.5)**2)*m*(1-ss(u, 812, 826))*ss(u, 768, 785); P[:, 0] += s*e*.9      # 角
     return P
 

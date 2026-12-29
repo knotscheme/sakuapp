@@ -49,7 +49,7 @@ def island(m, name, box, wh, sub=True):
 zc, xc, C_ = X0[FQ][:, :, 2], np.abs(X0[FQ][:, :, 0]), X0[FQ].mean(1); um = uv0[UV0].mean(1); hid = (C_[:, 2] > 846) & (C_[:, 1] > np.where(np.abs(C_[:, 0]) < 46, -22, -48)) | (C_[:, 1] > 26) & (C_[:, 2] > 765)      # 髪の下で見えない所は捨てる
 isl = (um[:, 0] > .62) & (um[:, 1] > .14) & (zc.min(1) > 690) & ~hid; u_ = np.c_[uv0[:, 0], 1-uv0[:, 1]][UV0[isl]].reshape(-1, 2); P.append(island(isl, 'head', (u_[:, 0].min(), u_[:, 0].max(), u_[:, 1].min(), u_[:, 1].max()), (1180, 1400)))
 nk = (um[:, 0] < .6) & (um[:, 1] > .86) & (zc.min(1) > 672) & (xc.max(1) < 52) & ~hid; u_ = np.c_[uv0[:, 0], 1-uv0[:, 1]][UV0[nk]].reshape(-1, 2); P.append(island(nk, 'neck', (u_[:, 0].min(), u_[:, 0].max(), u_[:, 1].min(), u_[:, 1].max()), (420, 320)))
-P[-2]['F'] = P[-2]['F'][P[-2]['V'][P[-2]['F']][:, :, 2].max(1) > 742]; P[-1]['F'] = P[-1]['F'][P[-1]['V'][P[-1]['F']][:, :, 2].max(1) > 742]
+for p in P[-2:]: q = p['V'][p['F']]; p['F'] = p['F'][(q[:, :, 2].max(1) > 766) | (q[:, :, 2].max(1) > 746) & (np.abs(q[:, :, 0]).max(1) < 31) & (q[:, :, 1].max(1) < 30)]
 for p in P[-2:]:      # 襟の中の胸元は、服より外へ出さない
     V = p['V']; m = V[:, 2] < Y.Z(166); lim = M.tfront(V[:, 0]/K, np.clip(Y.GY-V[:, 2]/K, 151, 300))+2.6; V[m, 1] = np.maximum(V[m, 1], lim[m]); V[m & (np.abs(V[:, 0]) > 30), 2] -= 2
 for n, v, f in M.eyes(X0, FQ):
