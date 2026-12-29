@@ -2191,6 +2191,10 @@
 "h": "4afad35077e2b465",
 "id": 81370096173085
 },
+"snd/vo_namie5.ogg": {
+"h": "bfd89b8b37fe914c",
+"id": 70460289159750
+},
 "snd/vo_nanashi1.ogg": {
 "h": "c89e686f2b0169da",
 "id": 126847440098187
@@ -2258,6 +2262,14 @@
 "snd/vo_nanashi24.ogg": {
 "h": "556630ec38dfe635",
 "id": 77649494483705
+},
+"snd/vo_nanashi25.ogg": {
+"h": "8f041056e9789dae",
+"id": 91471046589371
+},
+"snd/vo_nanashi26.ogg": {
+"h": "11bbe9902091a917",
+"id": 117974220538630
 },
 "snd/vo_nanashi3.ogg": {
 "h": "76bd1898cc2266b3",
@@ -2538,6 +2550,22 @@
 "snd/vo_tale_f4.ogg": {
 "h": "94b4683607215fc4",
 "id": 81557638975494
+},
+"snd/vo_tale_g1.ogg": {
+"h": "96164c8935fbd455",
+"id": 124934487640111
+},
+"snd/vo_tale_g2.ogg": {
+"h": "a4458124264c6806",
+"id": 118413728492865
+},
+"snd/vo_tale_g3.ogg": {
+"h": "c806166283ee3db3",
+"id": 139874297410101
+},
+"snd/vo_tale_g4.ogg": {
+"h": "288176e6fbaa731d",
+"id": 124489625706502
 },
 "snd/vo_tale_op1.ogg": {
 "h": "afec751cefdfec3f",
@@ -4455,6 +4483,10 @@
 "h": "1ec6d0015acf60c9",
 "id": 120956415750367
 },
+"ui/mem_namie.png": {
+"h": "5cf5a48a560bc53f",
+"id": 132652226987103
+},
 "ui/mem_okinu.png": {
 "h": "fa38bc50ccc4d399",
 "id": 137426479086446
@@ -4730,6 +4762,10 @@
 "ui/tale_g3.png": {
 "h": "3ee040c876d47b61",
 "id": 111083595546247
+},
+"ui/tale_g4.png": {
+"h": "a537b7def3f21d2c",
+"id": 106028350536074
 },
 "ui/tale_op1.png": {
 "h": "87eba760f867dd69",
