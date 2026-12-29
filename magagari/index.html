@@ -17,16 +17,18 @@ button,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;height:56px;padding:0 max(16px,4vw);background:var(--sumi)}
 header a:first-child{font:800 20px/1 "Shippori Mincho",serif;text-decoration:none;margin-inline-end:auto;padding:14px 0;white-space:nowrap}
 header .go{display:flex;align-items:center;text-decoration:none;height:44px;padding:0 16px;border:1px solid #58625e;border-radius:4px;background:none;cursor:pointer;white-space:nowrap}
-#hero{position:relative;min-height:min(78vh,680px);display:grid;align-items:end;background:#0d1110 url(img/hero.jpg) 62% 40%/cover}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#14181700 35%,#141817 100%)}
-#hero>div{position:relative;z-index:1;padding:0 max(16px,4vw) 28px;max-width:1240px;width:100%;margin:auto;margin-bottom:0}
-#hero h1{font-size:clamp(44px,9vw,84px);font-weight:800;line-height:1.05;margin:0 0 10px}
-#hero p{margin:0 0 20px;max-width:34em;font-size:17px;text-shadow:0 1px 8px #000}
+header.sky{background:linear-gradient(#0b0f10b3,#0b0f1000)}header{transition:background .3s}header.sky .go{background:#0b0f1080}
+#hero{position:relative;overflow:hidden;min-height:100svh;margin-top:-56px;display:flex;align-items:flex-end;background:#0b0f10}
+#hero img,#hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 50%}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0f10b0,#0b0f1000 46%),linear-gradient(#0b0f1000 62%,var(--sumi))}
+#hero>div{position:relative;z-index:1;padding:72px max(20px,6vw) max(36px,6svh)}
+#hero h1{writing-mode:vertical-rl;font-size:min(29svh,24vw);font-weight:800;line-height:1;letter-spacing:.02em;margin:0 0 4svh -.04em;animation:arawa 2.4s .5s cubic-bezier(.2,.6,.2,1) both}
+@keyframes arawa{from{opacity:0;transform:translateY(-18px)}}
+#hero .go{gap:14px 28px}#hero .sub{padding:10px 0;background:none;color:var(--shiro);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .go a{padding:11px 20px;border-radius:4px;background:var(--shu);color:#fff;font-weight:700;text-decoration:none}
 .go a+a{background:var(--shiro);color:var(--ink)}
-.go .play{font-size:21px;padding:14px 44px}.ln{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}.ln a{padding:10px 0;font-weight:700;text-underline-offset:5px;text-decoration-thickness:1px}body:has(#top:not([hidden])) header .play{display:none}
-#hero .hw{margin:12px 0 6px;font-size:15px}#hero .ln{margin:0}
+.go .play{font-size:21px;padding:14px 44px}.ln{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}.ln a{padding:10px 0;font-weight:700;text-underline-offset:5px;text-decoration-thickness:1px}header.sky .play{display:none}
 header .play{background:var(--shu);border-color:var(--shu);font-weight:700}
 #nx .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:20px 12px;margin-bottom:20px}#nx .tiles img{aspect-ratio:4/3;object-position:50% 30%}#nx .tiles a:last-child img{object-position:62% 50%}#nx .tiles .ct{object-fit:contain;object-position:50% 50%;background:#4a5751}
 .beni.ai{background:var(--sumi2)}#share{border:0;background:none;padding:10px 0;margin:0 0 6px;font-weight:700;color:var(--shiro);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -86,13 +88,15 @@ summary{cursor:pointer;background:var(--ink);color:var(--kami);padding:13px 18px
 #list a,#hit a{display:block;padding:9px 0;text-decoration:none;border-bottom:1px solid #333c39}#hit b{display:block}#hit span{font-size:14px;color:#c9c3b6}
 footer{padding:28px max(16px,4vw) 48px;font-size:14px;color:#c9c3b6;max-width:1240px;margin:auto}
 @media(max-width:360px){header{gap:6px}header .go{padding:0 10px}}
+@media(max-height:500px) and (orientation:landscape){#hero>div{padding-bottom:20px}#hero h1{font-size:23svh;margin-bottom:3svh}#hero .play{padding:10px 40px}}
+@media(max-aspect-ratio:21/20){#hero img,#hero canvas{height:84%;object-position:54% 50%}#hero::after{background:linear-gradient(90deg,#0b0f1080,#0b0f1000 45%),linear-gradient(#14181700 50%,#141817 84%)}#hero h1{font-size:min(27vw,19svh);margin-bottom:9svh}#hero .play,#hero .sub{flex:1 1 100%;text-align:center}}
 @media(max-width:600px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards span{font-size:17px;padding:34px 10px 8px}.who{grid-template-columns:110px minmax(0,1fr);gap:0 14px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid #c4b9a3}.stack td{display:block;border:0;padding:2px 0 2px 7.5em}.stack td::before{content:attr(data-l);float:left;margin-left:-7.5em;width:7em;color:var(--usu)}.stack td:first-child{padding:0 0 4px;font:700 18px/1.5 "Shippori Mincho",serif}.stack td:first-child::before{content:none}.who .kv td{display:block;width:auto;padding:2px 0}.who .kv td:first-child{border:0;color:var(--usu);padding-top:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header><a href="#top">禍狩 攻略帳</a><a class="go play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener" aria-label="Robloxで今すぐ遊ぶ">遊ぶ</a><a class="go" href="#menu">探す・目次</a></header>
+<header class="sky"><a href="#top">禍狩 攻略帳</a><a class="go play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener" aria-label="Robloxで今すぐ遊ぶ">遊ぶ</a><a class="go" href="#menu">探す・目次</a></header>
 <div id="top">
-<div id="hero"><div><h1>禍狩</h1><p>霧の中の里から、妖怪を祓いに行く。Robloxの和風ホラーアクション「禍狩 -MAGAGARI-」の公式攻略サイトです。</p><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a></div><p class="hw">Robloxが開きます。スマホとパソコンで、一人でも四人まででも遊べます。</p><p class="ln"><a href="#start">はじめての方へ</a><a href="#daily">一日にやること</a></p></div></div>
+<div id="hero"><img src="img/hero.webp" alt="霧の竹林で、赤い鬼と向き合う剣士" fetchpriority="high"><canvas hidden aria-hidden="true"></canvas><div><h1>禍狩</h1><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a><a class="sub" href="#start">はじめての方へ</a></div></div></div>
 <div class="w"><h2>章の攻略</h2><div id="cards"><a href="#ch1"><img src="img/key1.jpg" alt="" loading="lazy"><span><small>第一章</small>約束</span></a><a href="#ch2"><img src="img/key2.jpg" alt="" loading="lazy"><span><small>第二章</small>異議なし</span></a><a href="#ch3"><img src="img/key3.jpg" alt="" loading="lazy"><span><small>第三章</small>二人分の膳</span></a><a href="#ch4"><img src="img/key4.jpg" alt="" loading="lazy"><span><small>第四章</small>糸の家</span></a><a href="#ch5"><img src="img/key5.jpg" alt="" loading="lazy"><span><small>第五章</small>知らぬが花</span></a><a href="#ch6"><img src="img/key6.jpg" alt="" loading="lazy"><span><small>第六章</small>裏ノ里</span></a><a href="#ch7"><img src="img/key7.jpg" alt="" loading="lazy"><span><small>第七章</small>覚えていた村</span></a></div><ul id="later"><li><a href="#ch8"><small>第八章</small>湯けむりの客</a></li><li><a href="#ch9"><small>第九章</small>三十一軒目</a></li><li><a href="#ch10"><small>第十章</small>忘れなかった女</a></li><li><a href="#ch11"><small>第十一章</small>鬼の里</a></li><li><a href="#ch12"><small>第十二章</small>名を呼ぶ</a></li></ul></div>
 <div class="beni"><div class="w"><div><h2>正月の討伐　大獅子</h2><p id="raidday">2027年1月11日まで</p><p>脚を斬り続けて倒し、下りてきた顔を斬る。八人まで一緒に戦えます。</p><div class="go"><a href="#raid">倒し方と報酬</a></div></div><img src="img/mv_shishi.webp" alt="大獅子の動く様子" loading="lazy"></div></div>
 <div class="w" id="nx"><h2>新しく遊べるもの</h2><div class="tiles"><a href="#ch7"><img src="img/key7.jpg" alt="" loading="lazy"><b>第七章　覚えていた村</b>潮の引く間だけ、道が現れる浜</a><a href="#swords"><img class="ct" src="img/sw_kaeribi.jpg" alt="" loading="lazy"><b>新しい刀　返り灯</b>灯台の光が、ひと巡りする</a><a href="#outfits"><img src="img/mv_look_uragoromo.webp" alt="" loading="lazy"><b>着せ替え　裏衣</b>第六章を終えるともらえる</a><a href="#pets"><img src="img/mv_mamedanuki.webp" alt="" loading="lazy"><b>お供</b>豆狸と猫又が、狩りについてくる</a></div><p class="ln"><a href="#next">更新の内容をくわしく見る</a></p></div>
@@ -121,4 +125,39 @@ for(const v of document.querySelectorAll('video')){v.muted=true;if(calm)v.contro
 $('#share').onclick=async()=>{const u='https://knotscheme.github.io/sakuapp/magagari/';try{if(navigator.share)await navigator.share({title:'禍狩 -MAGAGARI-',text:'Robloxの和風ホラーアクション「禍狩」',url:u});else{await navigator.clipboard.writeText(u);$('#share').textContent='アドレスをコピーしました'}}catch(e){if(e.name!=='AbortError')$('#share').textContent=u}};
 const d=Math.ceil((Date.UTC(2027,0,11,15)-Date.now())/864e5);$('#raidday').textContent=d>0?`2027年1月11日まで（あと${d}日）`:'この催しは終わりました';
 go();
-}</script></body></html>
+}</script><script>// トップの竹林：奥行きに合わせてゆっくり近づき、霧が流れ、赤鬼が霧の奥から現れてはかすむ。動かせない時は、元の絵のまま
+{const H=document.querySelector('#hero'),im=H.querySelector('img'),cv=H.querySelector('canvas'),hd=document.querySelector('header');
+new IntersectionObserver(([e])=>hd.classList.toggle('sky',e.isIntersecting),{rootMargin:'-57px 0px 0px'}).observe(H);
+const gl=!matchMedia('(prefers-reduced-motion:reduce)').matches&&cv.getContext('webgl',{alpha:false,powerPreference:'low-power'});
+if(gl)(async()=>{try{
+const load=u=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=u}),I=await Promise.all([load('img/hero.webp'),load('img/hero_k.png')]);
+const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D a,k;uniform vec2 r,c,m;uniform float t,z;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float f(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}
+void main(){vec2 q=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y)/r,s=r.x/r.y>16./9.?vec2(1,r.y/r.x*16./9.):vec2(r.x/r.y*9./16.,1);vec2 u=c+(q-.5)*s/z,v=vec2(.515,.5);
+float d=texture2D(k,u).r;float go=1.-exp(-t*.45);for(int i=0;i<3;i++){d=texture2D(k,v+(u-v)*(1.+(1.-go)*.09*d)+m*d).r;}
+vec2 w=v+(u-v)*(1.+(1.-go)*.09*d)+m*d;w.x+=sin(t*.5+w.y*5.+w.x*9.)*.0011*smoothstep(.45,.0,w.y);
+vec3 o=texture2D(a,w).rgb;vec2 g=texture2D(k,w).rg;
+o=pow(o,vec3(.88))*1.12;
+float A=f(vec2(w.x*3.2-t*.035,w.y*4.+t*.012)),B=f(vec2(w.x*5.5+t*.05,w.y*9.-t*.01)+11.);
+float far=pow(1.-g.x,2.2),wave=.5-.5*cos(max(t-6.,0.)*.33);
+float F=far*(.10+.42*smoothstep(.35,.8,A));
+F+=g.y*(.92*exp(-t*.55)+.62*wave*smoothstep(.2,.7,A));
+F+=smoothstep(.45,.95,w.y)*(1.-g.x*.75)*.34*smoothstep(.42,.85,B);
+o=mix(o,vec3(.40,.47,.47)*(.75+.4*A),clamp(F,0.,.94));
+o+=(h(gl_FragCoord.xy+fract(t)*61.)-.5)*.028;
+gl_FragColor=vec4(o*min(1.,t*.9),1);}`]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(P,o)}
+gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+I.forEach((i,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)});
+const U=n=>gl.getUniformLocation(P,n);gl.uniform1i(U('a'),0);gl.uniform1i(U('k'),1);const uR=U('r'),uC=U('c'),uM=U('m'),uT=U('t'),uZ=U('z');
+let on=true,T=0,L=0,mx=0,my=0,tx=0,ty=0,raf=0;
+const size=()=>{const b=cv.getBoundingClientRect();if(!b.width)return;const s=Math.min(devicePixelRatio||1,1.5,1700/b.width);cv.width=b.width*s;cv.height=b.height*s;gl.viewport(0,0,cv.width,cv.height);const m=b.width/b.height<1.05;gl.uniform2f(uR,cv.width,cv.height);gl.uniform2f(uC,m?.543:.452,m?.505:.52);gl.uniform1f(uZ,m?1.05:1.17)};
+const draw=x=>{raf=0;if(!on)return;if(x-L>30){T+=Math.min((x-L)/1e3,.1);L=x;mx+=(tx-mx)*.05;my+=(ty-my)*.05;gl.uniform2f(uM,mx+Math.sin(T*.21)*.004,my);gl.uniform1f(uT,T);gl.drawArrays(gl.TRIANGLES,0,3)}raf=requestAnimationFrame(draw)};
+new ResizeObserver(size).observe(cv);size();
+new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!raf)raf=requestAnimationFrame(draw)}).observe(cv);
+if(matchMedia('(hover:hover)').matches)H.addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*-.012;ty=(e.clientY/innerHeight-.5)*-.006});
+cv.addEventListener('webglcontextlost',()=>{cv.hidden=true;im.style.opacity=1});
+raf=requestAnimationFrame(draw);cv.hidden=false;
+}catch(e){cv.hidden=true}})()}
+</script></body></html>
