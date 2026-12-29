@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>動画を送る</title>
+<meta name="claude:search" content="スマホで撮ったゲームの動画を選び、使う所を決めて送るページ。大きい動画は端末の中で分けて送る。黒い地に朱色のボタンの、動画アップロードの道具。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12100f;--pan:#211d1b;--ink:#f3ece2;--sub:#b9aea1;--red:#c8361f;--line:#4a403a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:24px 16px 60px}
+h1{font:700 34px/1.2 "Shippori Mincho","Hiragino Mincho ProN",serif;margin:0 0 8px}
+h2{font:700 21px/1.3 "Shippori Mincho","Hiragino Mincho ProN",serif;margin:28px 0 8px}
+p{margin:0 0 14px}.sub{color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+button,.pick{font:inherit;font-weight:700;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:10px 16px;cursor:pointer}
+.pick{display:grid;place-items:center;text-align:center;min-height:150px;border:2px dashed var(--red);font-size:19px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,input:focus-visible+.pick{outline:3px solid #f0b48a;outline-offset:3px}
+button:disabled{opacity:.45}
+video{width:100%;max-height:50vh;background:#000;border-radius:8px;display:block}
+progress{width:100%;height:12px;accent-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.row button{flex:1}
+#send{width:100%;background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+li{overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>動画を送る</h1>
+<p>撮った動画を選んで「送る」を押すだけです。見られるのは、あなたと、あなたのClaudeだけです。</p>
+<input type="file" id="file" accept="video/*">
+<label class="pick" for="file">動画を選ぶ</label>
+<p id="msg" role="status" style="margin-top:14px"></p>
+<progress id="prog" max="1" value="0" hidden aria-label="進み具合"></progress>
+<section id="work" hidden>
+<video id="v" controls playsinline preload="auto"></video>
+<p class="sub" style="margin-top:12px">長い動画は、使いたい所だけに絞れます。見たい所で止めて押してください。そのままなら全部送ります。</p>
+<div class="row"><button id="from">ここから</button><button id="to">ここまで</button><button id="reset">全部に戻す</button></div>
+<p id="range"></p>
+<button id="send">送る</button>
+</section>
+<section id="hist" hidden><h2>送った動画</h2><ul id="past"></ul></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),LIMIT=30*1024*1024,CAP=22*1024*1024,RATE=9e6;
+let seg=8; // 一回に送る秒数。録れた大きさを見て、上限を超えない長さに直していく
+let f=null,url='',a=0,b=0,D=0,busy=false,assets=null,db=null,ac=null,dest=null,sent=null;
+const say=t=>$('msg').textContent=t,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const once=(o,e,ms)=>new Promise((ok,ng)=>{const t=setTimeout(()=>ng(new Error('動画の読み込みが止まりました')),ms);o.addEventListener(e,()=>{clearTimeout(t);ok()},{once:true})});
+const whole=()=>a<.3&&b>D-.3;
+const direct=()=>whole()&&f.size<=LIMIT&&/^video\/(mp4|webm)$/.test(f.type);
+function show(){
+  const s=b-a;$('range').textContent=`送る範囲　${mmss(a)} 〜 ${mmss(b)}（${Math.round(s)}秒）`+(direct()?'':`　かかる時間は${Math.ceil(s*1.4/60)}分ほど`);
+  for(const i of['from','to','reset','send','file'])$(i).disabled=busy;$('send').textContent=busy?'送っています…':'送る'}
+$('file').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x||busy)return;f=x;sent=null;
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('work').hidden=false;$('send').disabled=true;say('動画を開いています…');
+  try{const p=once(v,'loadedmetadata',60000);v.src=url;v.load();await p;
+    if(!isFinite(v.duration)){const q=once(v,'seeked',9000);v.currentTime=1e7;await q.catch(()=>{})}
+    D=isFinite(v.duration)?v.duration:v.currentTime;a=0;b=D;say('');show()}
+  catch(x){say('この動画は開けませんでした。この画面の写真をClaudeに送ってください。')}};
+$('from').onclick=()=>{a=Math.min(v.currentTime,D-1);if(b<=a+1)b=D;sent=null;show()};
+$('to').onclick=()=>{b=Math.max(v.currentTime,1);if(b<=a+1)a=0;sent=null;show()};
+$('reset').onclick=()=>{a=0;b=D;sent=null;show()};
+async function up(x){for(let i=0;;i++){try{return await assets.upload(x)}catch(e){if(e&&e.code==='unsupported_type'||i>1)throw e;await wait(1500*(i+1))}}}
+const kind=()=>['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+// 一区切りを再生しながら録り直す。画面が隠れたら、その区切りをやり直す
+async function cut(from,to,done){
+  for(let n=0;n<4;n++){
+    while(document.hidden)await wait(300);
+    v.pause();if(Math.abs(v.currentTime-from)>.01){const p=once(v,'seeked',15000);v.currentTime=from;await p}
+    const k=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+    c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;
+    const x=c.getContext('2d',{alpha:false});x.drawImage(v,0,0,c.width,c.height);
+    const st=c.captureStream(60);if(dest)dest.stream.getAudioTracks().forEach(t=>st.addTrack(t));
+    const type=kind(),r=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:RATE,audioBitsPerSecond:160000}),buf=[];
+    let bad=false,run=true,size=0;const hid=()=>{if(document.hidden)bad=true};document.addEventListener('visibilitychange',hid);
+    r.ondataavailable=e=>{if(e.data.size){buf.push(e.data);size+=e.data.size}};r.onerror=()=>bad=true;
+    const draw=()=>{if(!run)return;x.drawImage(v,0,0,c.width,c.height);v.requestVideoFrameCallback?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw)};
+    r.start(1000);await v.play();draw();
+    let last=v.currentTime,still=0;
+    while(v.currentTime<to&&!v.ended&&!bad&&size<CAP){await wait(30);if(v.currentTime===last){if((still+=30)>8000)bad=true}else{still=0;last=v.currentTime}done((v.currentTime-a)/(b-a))}
+    v.pause();run=false;const end=v.currentTime,q=new Promise(r2=>r.onstop=r2);if(r.state!=='inactive'){r.stop();await q}
+    document.removeEventListener('visibilitychange',hid);st.getVideoTracks().forEach(t=>t.stop());
+    if(!bad&&buf.length)return {blob:new Blob(buf,{type:type.split(';')[0]}),end}}
+  throw new Error('途中で止まってしまいました。画面をつけたままにしてください')}
+$('send').onclick=async()=>{
+  if(busy||!f)return;busy=true;show();$('prog').hidden=false;$('prog').value=0;
+  try{
+    const d=direct();let over=0;
+    if(!d){ // 押した時の合図のうちに、音の道と再生の許しを取る
+      if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();dest=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(dest)}}
+      if(ac)ac.resume();await v.play();v.pause()}
+    await ready;if(!assets||!db)throw new Error('保存先につながりません。Claudeにログインした画面で開いてください');
+    sent=sent||{id:'v'+Date.now(),parts:[],at:a};
+    if(d){if(!sent.parts.length){say('送っています…（電波によって1〜2分かかります）');$('prog').removeAttribute('value');const r=await up(f);sent.parts.push({id:r.id,from:0,to:D,size:f.size,type:f.type})}}
+    else while(sent.at<b-.15){
+      const from=sent.at,n=sent.parts.length+1,all=n-1+Math.max(1,Math.ceil((b-from)/seg));
+      say(`${n}回目（全部で${all}回ほど）の準備をしています。画面はこのまま開いておいてください。`);
+      const r=await cut(from,Math.min(b,from+seg),x=>$('prog').value=Math.min(1,x));
+      const len=Math.max(.5,r.end-from);seg=Math.min(18,Math.max(1,len*CAP*.8/r.blob.size));
+      if(r.blob.size>LIMIT){if(++over>5)throw new Error('動画が細かすぎて分けられませんでした');continue} // 大きすぎた分は、短くして録り直す
+      say(`${n}回目（全部で${all}回ほど）を送っています…`);const u=await up(r.blob);
+      sent.parts.push({id:u.id,from,to:r.end,size:r.blob.size,type:r.blob.type});sent.at=r.end;if(v.ended)break}
+    await db.doc('videos/'+sent.id).set({at:Date.now(),name:f.name,w:v.videoWidth,h:v.videoHeight,sec:b-a,direct:d,parts:sent.parts});
+    sent=null;busy=false;$('work').hidden=true;v.removeAttribute('src');v.load();f=null;
+    say('送れました。Claudeの会話に「送った」と伝えてください。続けて別の動画も送れます。')
+  }catch(e){busy=false;say('送れませんでした：'+(e&&e.message||e)+'。もう一度「送る」を押すと、続きから送ります。')}
+  $('prog').hidden=true;$('file').disabled=busy;if(f)show();scrollTo(0,0)};
+const ready=(async()=>{if(!window.claude?.use)return;[assets,db]=await Promise.all([claude.use('assets'),claude.use('db')]);
+  if(db)db.collection('videos').onSnapshot(s=>{const r=s.docs.map(d=>d.data()).sort((p,q)=>q.at-p.at).slice(0,20);$('hist').hidden=!r.length;
+    $('past').replaceChildren(...r.map(o=>{const l=document.createElement('li'),d=new Date(o.at);l.textContent=`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}　${Math.round(o.sec)}秒　${o.name}`;return l}))},()=>{})})().catch(()=>{});
+}
+</script></body></html>
