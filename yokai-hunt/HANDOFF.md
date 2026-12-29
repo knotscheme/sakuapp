@@ -80,7 +80,7 @@
   - **まだ**：Roblox へは未送信（sw_kaeribi 一式・ui/sword_kaeribi・ui/fx_sl_kaeribi）。未送信なので、`World.luau` は ch7 の時だけこの部品を要る物に数える。実機は未確認。
 - **素材11種とお守り4種＝できた（2026-12-29。`Config.ch7` の時だけ出る）**：絵 `art/rbx/ui/items9.png`（`tools/rbx_items2.py`。未送信。番号が無い間は `or 0` で止まらない）、数字は `Forge.luau`。返り灯の素材も本物にした。新しい字 琥珀笠藻貝銛 は、**送る時に `rbx_ui.py` で焼き直す**（今焼くと、公開中の字の絵と番号がずれるので、まだ焼いていない）。
 - **ホームの動画**：`art/promo/2026-12/home_roblox_30s.mp4` を利用者が Roblox へ上げた（2026-12-29、審査待ち）。
-- **灘吉の人物＝形・色・動きができた。姿は利用者の返事待ち**（`npc5_shape.py` の nadakichi と `dogu()`＝縄 Nawa・灯 Toro・火屋 Hoya・油差しと手拭い Koshi、色は `make_mob.py`、動き idle/talk/walk/bow/look）。作り直しは `sheet_masks.py nadakichi` → `SH=1 bash $S/r5.sh nadakichi`。まだゲームには入れていない（`rbx_mob.py` → `rbx_bones.py` → `Set.folk` → 場面）。
+- **灘吉の人物＝形・色・動きができた。利用者の「目だけなおして」で、目元を設計図の絵のまま写す形に直した（彫りを浅く、頭の絵を 1.7 倍細かく）。目の返事待ち、ほかは良し**（`npc5_shape.py` の nadakichi と `dogu()`＝縄 Nawa・灯 Toro・火屋 Hoya・油差しと手拭い Koshi、色は `make_mob.py`、動き idle/talk/walk/bow/look）。作り直しは `sheet_masks.py nadakichi` → `SH=1 bash $S/r5.sh nadakichi`。まだゲームには入れていない（`rbx_mob.py` → `rbx_bones.py` → `Set.folk` → 場面）。
 - 次にやること：灘吉をゲームへ入れて、場面を作る。波江の声と七章の朗読。
 - **絵と模型の送信（2026-12-29。利用者の「同時進行で絵と模型送れない？」「慎重にね」）**：一組目 22 枚＝地面・岩・水・舟幽霊の質感・挿絵（`rbx_hold.json` の `ok7`。目で見て安全とした物だけ。`rbx_slow.py` で一枚ずつ）。`wait` は利用者に聞くまで送らない。stage7.glb と字の絵は、七章ができてから。 **二組目 5 枚（items9 と図鑑の妖怪4体。「問題なさそうなら送って」）も、27 枚すべて Approved。**
 - 前からある食い違い（七章とは無関係。変更前の版でも出る）：六章を `FROM=last` で模擬すると「✗ 指 平時、斬るを長押し」が1つ。離した知らせが二重に届く。まだ直していない。

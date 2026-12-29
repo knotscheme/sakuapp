@@ -24,6 +24,8 @@ for nm in d['names']:
 for o in objs: o.select_set(True)
 if n == 'umibozu': import uv7; uv7.layout(n, objs)
 else: bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
+if n == 'nadakichi':      # 顔の絵を細かくする：頭の割り付けだけ 1.7 倍にして、詰め直す
+    q = next(o for o in objs if o.name == 'Head').data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*1.7); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
 P, N, UV, F, I = [], [], [], [], []; b = 0
 for q, o in enumerate(objs):
     me = o.data; me.calc_loop_triangles(); L = len(me.loops); co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); li = np.empty(L, np.int32); me.loops.foreach_get('vertex_index', li); uv = np.empty(L*2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); tl = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
@@ -162,8 +164,9 @@ if n == 'sayo': k = (nmz == 'Hair') & ~red; g_ = col[k].mean(1, keepdims=True); 
 if n == 'tanmonoya':      # 首の後ろを回る巻き尺
     q_ = [np.array(v, float) for v in ((62, -40, 800), (56, -8, 830), (46, 40, 852), (24, 70, 846), (0, 78, 842))]; ap = pos*[0, 1, 1]+np.abs(pos)*[1, 0, 0]; dq = np.min([np.linalg.norm(ap-a_-np.clip((ap-a_)@(b_-a_)/np.sum((b_-a_)**2), 0, 1)[:, None]*(b_-a_), axis=1) for a_, b_ in zip(q_, q_[1:])], 0); k = (nmz == 'Body') & (dq < 8.5); col[k] = np.array([176, 200, 212])*(1-.55*np.clip((dq[k]-6.3)/2.2, 0, 1))[:, None]
 if n == 'nadakichi':
-    p = pos; ax_ = np.abs(p[:, 0]); ey_ = (nmz == 'Head') & (nor[:, 1] < -.2) & (p[:, 1] < -40); r_ = np.hypot(ax_-21, p[:, 2]-928.5); k = ey_ & (np.abs(p[:, 2]-930) < 10) & (np.abs(ax_-22) < 15); col[k] = col[k]*np.minimum(1, 142/np.maximum(col[k].mean(1), 1))[:, None]; k = ey_ & (np.abs(p[:, 2]-932.6) < 1.1) & (np.abs(ax_-21) < 11); col[k] = np.array([40., 46, 56]); k = ey_ & (r_ < 4.5) & (p[:, 2] < 932); col[k] = np.where(r_[k, None] < 2., np.array([14., 16, 18]), np.array([28., 38, 50])*(1.25-.09*r_[k, None])); k = ey_ & (np.hypot(ax_-19.4, p[:, 2]-930.4) < .8); col[k] = 165
-    zb_ = np.interp(ax_, (9, 18, 28, 38), (944, 948, 949, 944)); a_ = (ey_*np.clip((np.interp(ax_, (8, 14, 30, 39), (1.5, 3.6, 3.2, .8))-np.abs(p[:, 2]-zb_))/2.2, 0, 1)*(ax_ > 7)*(ax_ < 40))[:, None]; col = col*(1-a_*.7)+a_*.7*np.array([46., 50, 54])
+    # 目元は、前の絵だけをそのまま写す（横の絵や隣の色と混ぜると、目がにじむ）
+    p = pos; ax_ = np.abs(p[:, 0]); im = S['front'].astype(np.float32); x, y = fx(p); fr_ = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=3, mode='nearest') for i in range(3)], 1).clip(0, 255)
+    a_ = ((nmz == 'Head')*np.clip((43-ax_)/6, 0, 1)*np.clip((p[:, 2]-908)/6, 0, 1)*np.clip((957-p[:, 2])/6, 0, 1)*np.clip((-28-p[:, 1])/8, 0, 1))[:, None]; col = col*(1-a_)+a_*fr_
 if n in ('banto', 'nadakichi'):      # 髪：頭の面にも同じ筋を描き、生え際を一本ずつ乱して肌へ溶かす
     from npc5_shape import hair_line, hair_paint
     k = np.flatnonzero(np.isin(nmz, ('Hair', 'Head')) & (pos[:, 2] > 868)); p = pos[k]; hc, rag = hair_paint(p, *(((0, 62, 963),) if n == 'nadakichi' else ())); hc = hc if n == 'banto' else (hc.mean(0)+(hc-hc.mean(0))*.8)*1.25+18; hd_ = hair_line(p[:, 0], p[:, 1], p[:, 2]); ear = (nmz[k] == 'Head') & (np.abs(p[:, 0]) > 50) & (np.hypot((p[:, 1]-10)/15, (p[:, 2]-921)/20) < 1); keep = np.clip((np.maximum(np.abs(nor[k, 0]), nor[k, 1])-.62)/.2, 0, 1)*np.clip((p[:, 1]+16)/16, 0, 1)*np.clip((1000-p[:, 2])/10, 0, 1); hk = nmz[k] == 'Hair'; col[k[hk]] = np.minimum(col[k[hk]].mean(1, keepdims=True), 118)*np.array([.97, 1., 1.02]); a_ = np.where(nmz[k] == 'Hair', 1-.8*keep, np.clip((hd_+13*rag-6)/4.5, 0, 1)*.94*(~ear)*(p[:, 2] > 890))[:, None]; col[k] = col[k]*(1-a_)+hc*a_
