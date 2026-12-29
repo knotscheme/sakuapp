@@ -4,6 +4,7 @@
 - `icon_kyubi_512.png`：新しいアイコン
 - `thumb1_kyubi.jpg`〜`thumb5_musou.jpg`：サムネイル。1920×1080、並べる順。`thumb4_sato` は正月の旗が写るので 1 月 11 日より後は外す
 - `movie_hajimari_24s.mp4`：冒頭の物語
+- `play_roblox_26s.mp4`：**Roblox のゲームの頁に載せる動画**。遊ぶ画面とゲームの音だけ、最後に題字（26秒、1920×1080）
 - `pv_yoko.mp4`・`pv_tate.mp4`：紹介動画 約29秒（横 1920×1080、縦 1080×1920）。SNS・攻略サイト用
 
 ## sozai/（文字の無い元の素材）
