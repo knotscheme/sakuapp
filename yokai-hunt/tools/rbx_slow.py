@@ -1,5 +1,6 @@
 """変わった物を1つずつ上げ、審査に通ったのを見てから次へ進む。python3 tools/rbx_slow.py 名前…（絵は送る前に必ず目で見る）"""
-import json, os, subprocess, sys, time, rbx_upload as U
+import json, os, signal, subprocess, sys, time, rbx_upload as U
+signal.signal(signal.SIGTERM, lambda *_: sys.exit("外から止められた"))      # 途中で止められても、番号帳は書く
 no = [k for k in sys.argv[1:] if U.held(k)]
 if no: sys.exit(f'止めてある物が入っている。何も送らない：{no}（tools/rbx_hold.json）')
 LOG = '/tmp/rbx_sent.json'      # 送るたびの控え（保管庫の外）。記録の本体は、15 枚ごとと終わりに書いて push する
