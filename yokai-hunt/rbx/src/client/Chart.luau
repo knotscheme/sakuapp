@@ -151,7 +151,7 @@ tag.Position = UDim2.new(1, -px(10), 0, px(10))
 set(5, { Position = UDim2.new(0, px(Hud.touch and 30 or 22), 0.5, 0), Size = Ink.at(20, 20), ZIndex = 2 }, tag)
 function Chart.tab(on: boolean)
 	if not on then Chart.shut() end
-	on = on and not Hud.hush
+	on = on and not Hud.hush and Data.list[Stage.n] ~= nil -- 地図の無い所では、札も出さない
 	if tag.Visible ~= on then tag.Visible = on; Hud.comboSeat(on) end
 end
 function Chart.key() if shade.Visible then Chart.open(false) elseif tag.Visible and not Hud.choosing() then Chart.open(true) end end
