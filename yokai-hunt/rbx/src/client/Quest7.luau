@@ -99,7 +99,7 @@ return function(X: any): any
 		Hud.say({ "船底に、白い字が残っている。……逆さで、読めない。", "舟が起きていた頃から、鏡に映したように、書いてある。" })
 	end, step("fune"))
 	add("波江に声をかける", "話す", pt.namie, function()
-		Hud.say({ "浜の長、波江は、こちらを見ない。", "「……名なら、覚えております。村の者、みな」", "「あの人の名は、船が、覚えている。沖へ行くなら、潮の引いた間に」" }); look("namie")
+		Hud.say({ "浜の長、波江は、こちらを見ない。", "@namie1", "@namie2" }); look("namie")
 	end, step("mura"))
 	local book = { 6.6, -182.5 } -- 浜の家の前に、開いたままの帳面
 	Props.sheet(book[1], book[2], Stage.h(book[2]) + 0.05)
@@ -214,11 +214,11 @@ return function(X: any): any
 			g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = FIRE, 5 * M, 0, false, o
 			p:play("idle")
 			old = { p = p, at = at, skin = skin, light = g, spot = o, v = 1, to = 0 }
-			task.delay(8.6, function() if old then old.p:play("bow", { restart = true, fade = 0.3 }) end end)
-			task.delay(13.4, function() if old then old.to = 1; for i = 0, 5 do Fx.motes("ash", old.at + Vector3.new(0, (0.3 + i * 0.26) * M, 0), Vector3.yAxis, 1) end end end)
+			task.delay(10.4, function() if old then old.p:play("bow", { restart = true, fade = 0.3 }) end end)
+			task.delay(15.0, function() if old then old.to = 1; for i = 0, 5 do Fx.motes("ash", old.at + Vector3.new(0, (0.3 + i * 0.26) * M, 0), Vector3.yAxis, 1) end end end)
 		end
-		Hud.say({ "灯籠の火が、静かに、小さくなった。", "灘吉「……船は、みな、帰ったか」", "名無し「灯りは、沖まで、見えていた」", "灯台の灯りが、沖を、ひとめぐりする。" })
-		task.wait(16.5)
+		Hud.say({ "灯籠の火が、静かに、小さくなった。", "@nada6", "@nanashi25", "灯台の灯りが、沖を、ひとめぐりする。" })
+		task.wait(18.5)
 	end
 
 	-------------------------------------------------- 道しるべ

@@ -367,12 +367,12 @@ end, open = function(c: any)
 	c.at(30.4, function() c.pose("tsuzuri", "idle"); c.text("綴は、帳面を閉じた。……その帳面の字が、半分、自分の字に見えた。", 5.4) end)
 end }
 -- 灘吉の昔の姿：灯台の最後の夜。返らない合図を待つうちに、迎えが来る。くじを、責めずに出ていく
-S[17] = { sec = 33, stay = true, base = 11, cam = function(t: number)
+S[17] = { sec = 45.5, stay = true, base = 11, cam = function(t: number)
 	local p, l
-	if t < 8.0 then p, l = view(11, { 2.5, 169.5, 1.95 }, { -0.1, 171.6, 1.2 }, { 2.05, 169.2, 1.8 }, t / 8); return p, l, 52 end
-	if t < 15.4 then p, l = view(11, { 1.55, 171.6, 1.62 }, { 0.2, 170.5, 1.24 }, { 1.4, 171.5, 1.58 }, (t - 8) / 7.4); return p, l, 40 end
-	if t < 23.4 then p, l = view(11, { 1.95, 171.9, 1.66 }, { 0.25, 170.45, 1.22 }, { 1.75, 171.8, 1.6 }, (t - 15.4) / 8); return p, l, 40 end
-	p, l = view(11, { -1.6, 168.6, 1.75 }, { 0.3, 171.4, 1.2 }, { -2.0, 168.3, 1.95 }, (t - 23.4) / 9.6)
+	if t < 8.6 then p, l = view(11, { 2.5, 169.5, 1.95 }, { -0.1, 171.6, 1.2 }, { 2.05, 169.2, 1.8 }, t / 8.6); return p, l, 52 end
+	if t < 18.0 then p, l = view(11, { 1.55, 171.6, 1.62 }, { 0.2, 170.5, 1.24 }, { 1.4, 171.5, 1.58 }, (t - 8.6) / 9.4); return p, l, 40 end
+	if t < 31.4 then p, l = view(11, { 1.95, 171.9, 1.66 }, { 0.25, 170.45, 1.22 }, { 1.75, 171.8, 1.6 }, (t - 18) / 13.4); return p, l, 40 end
+	p, l = view(11, { -1.6, 168.6, 1.75 }, { 0.3, 171.4, 1.2 }, { -2.0, 168.3, 1.95 }, (t - 31.4) / 14.1)
 	return p, l, 50
 end, open = function(c: any)
 	local o = Fx.spot(at(11, 0, 172, 1.4)) -- 合図のたびに、強くなる灯
@@ -381,26 +381,26 @@ end, open = function(c: any)
 	c.host = o
 	local function beat(sec: number) c.flash = sec; Fx.sound("click", nil, 0.6, sec < 0.6 and 1.2 or 0.8) end
 	c.at(0.1, function() c.cast("nadakichi", 0.2, 170.5, 0, 172) end)
-	c.at(1.0, function() c.text("灘吉「短く、長く、短く。……灯台は、ここだ」", 4.0) end)
+	c.at(1.0, function() c.say("nada1") end)
 	c.at(2.0, function() beat(0.35) end); c.at(3.0, function() beat(1.1) end); c.at(4.7, function() beat(0.35) end)
-	c.at(8.4, function() c.turn("nadakichi", 2.4, 170.9, "look"); c.text("灘吉「いつもなら、返る。長く、短く、長く。……今夜は、返らない」", 5.6) end)
-	for i = 0, 5 do c.at(14.0 + i * 0.5, function() Fx.sound("step_wood", nil, 0.16 + i * 0.04, 0.8) end) end -- 下から、大勢の足音
-	c.at(15.8, function() c.turn("nadakichi", 1.75, 171.25, "talk"); c.text("灘吉「……印が付いたのは、俺の札か」", 3.0) end)
-	c.at(19.4, function() c.text("灘吉「そんな顔を、するな。……引いたのは、みな、同じだ」", 3.6) end)
-	c.at(23.8, function() c.turn("nadakichi", 0, 172, "bow"); Fx.sound("rustle", nil, 0.4, 0.8); c.text("灘吉「灯りは、消さないでくれ。まだ、帰る船がある」", 4.4) end)
-	c.at(28.6, function() c.leave("nadakichi"); Fx.sound("bell", nil, 0.35, 0.5) end)
-	c.at(29.4, function() c.text("灯りだけが、残った。", 2.6) end)
+	c.at(8.8, function() c.turn("nadakichi", 2.4, 170.9, "look"); c.say("nada2") end)
+	for i = 0, 5 do c.at(16.4 + i * 0.5, function() Fx.sound("step_wood", nil, 0.16 + i * 0.04, 0.8) end) end -- 下から、大勢の足音
+	c.at(19.0, function() c.turn("nadakichi", 1.75, 171.25, "talk"); c.say("nada3") end)
+	c.at(25.0, function() c.say("nada4") end)
+	c.at(31.8, function() c.turn("nadakichi", 0, 172, "bow"); Fx.sound("rustle", nil, 0.4, 0.8); c.say("nada5") end)
+	c.at(39.6, function() c.leave("nadakichi"); Fx.sound("bell", nil, 0.35, 0.5) end)
+	c.at(41.0, function() c.text("灯りだけが、残った。", 2.6) end)
 end, frame = function(c: any, dt: number)
 	c.flash = math.max(0, c.flash - dt)
 	c.lamp.Brightness += ((c.flash > 0 and 5 or 1) - c.lamp.Brightness) * math.min(1, dt * 12)
 end, shut = function(c: any) if c.host then c.host:Destroy() end end }
 -- 七章の終わり：朝の浜。覚えていた者たちは、まだ、目を合わせない。帳面の最後の一行が、切り取られている
-S[7] = { sec = 38, base = 0, cam = function(t: number)
+S[7] = { sec = 47, base = 0, cam = function(t: number)
 	local p, l
 	if t < 7.4 then p, l = view(0, { 0.4, -187.4, 2.3 }, { -1.0, -120, 6.0 }, { 0.6, -185.6, 2.05 }, t / 7.4); return p, l, 46 end
-	if t < 16.4 then p, l = view(0, { 2.95, -174.7, 1.6 }, { 3.1, -178, 1.42 }, { 3.1, -175.2, 1.56 }, (t - 7.4) / 9); return p, l, 38 end
-	if t < 24.6 then p, l = view(0, { 0.5, -177.5, 1.6 }, { 3.2, -177.6, 1.4 }, { 0.85, -177.5, 1.56 }, (t - 16.4) / 8.2); return p, l, 42 end
-	p, l = view(0, { 1.0, -174.6, 1.6 }, { 3.0, -178.4, 1.45 }, { -0.6, -170.4, 2.5 }, (t - 24.6) / 13.4)
+	if t < 21.4 then p, l = view(0, { 2.95, -174.7, 1.6 }, { 3.1, -178, 1.42 }, { 3.1, -175.2, 1.56 }, (t - 7.4) / 14); return p, l, 38 end
+	if t < 33.0 then p, l = view(0, { 0.5, -177.5, 1.6 }, { 3.2, -177.6, 1.4 }, { 0.85, -177.5, 1.56 }, (t - 21.4) / 11.6); return p, l, 42 end
+	p, l = view(0, { 1.0, -174.6, 1.6 }, { 3.0, -178.4, 1.45 }, { -0.6, -170.4, 2.5 }, (t - 33) / 14)
 	return p, l, 46
 end, open = function(c: any)
 	local L = game:GetService("Lighting") -- 夜が明ける
@@ -411,14 +411,14 @@ end, open = function(c: any)
 		c.cast("namie", 3.6, -178, 3.0, -150); c.cast("hero", 2.2, -176.6, 3.6, -178)
 		local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end
 	end)
-	for i = 0, 5 do c.at(0.3 + i * 6, function() Fx.sound("water", nil, 0.16, 0.6) end) end
+	for i = 0, 7 do c.at(0.3 + i * 6, function() Fx.sound("water", nil, 0.16, 0.6) end) end
 	c.at(1.0, function() c.text("夜が明けた。沖に、船の影は、無い。……波だけが、静かだ。", 5.0) end)
-	c.at(7.8, function() c.text("波江「……灯りが、返ってきました。あの夜から、初めて」", 4.0) end)
-	c.at(12.2, function() c.text("波江「くじは、村の全員で、引きました。……外れて、みな、ほっとしたのです」", 4.0) end)
-	c.at(16.8, function() c.text("名無し「灘吉。……名は、返した」", 3.2) end)
-	c.at(20.4, function() c.turn("namie", 0, -174, "idle"); c.text("波江「忘れた日は、ありません。……それでも、あの人は、帰りません」", 4.0) end)
-	c.at(25.0, function() Fx.sound("rustle", nil, 0.4, 0.8); c.text("村の帳面には、差し出された者の名が、消されずに、並んでいた。", 4.4) end)
-	c.at(30.0, function() Fx.sound("bell", nil, 0.4, 0.45); c.text("最後の一行だけが、切り取られている。……日付は、今年だった。", 5.6) end)
+	c.at(7.8, function() c.say("namie3") end)
+	c.at(13.6, function() c.say("namie4") end)
+	c.at(21.8, function() c.say("nanashi26") end)
+	c.at(26.4, function() c.turn("namie", 0, -174, "idle"); c.say("namie5") end)
+	c.at(33.6, function() Fx.sound("rustle", nil, 0.4, 0.8); c.text("村の帳面には、差し出された者の名が、消されずに、並んでいた。", 4.4) end)
+	c.at(39.0, function() Fx.sound("bell", nil, 0.4, 0.45); c.text("最後の一行だけが、切り取られている。……日付は、今年だった。", 5.6) end)
 end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
