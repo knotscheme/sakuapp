@@ -675,7 +675,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		end
 		if not Wardrobe.now() then Tomo.wait(dt, r, Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or me:GetAttribute("Going") ~= nil or not began or After.on or Replay.on or Movie.on or Trial.on or W.ride ~= nil) end
 		petting()
-		Tomo.trail(Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on)
+		Tomo.trail(Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on, V.npc.hatsu)
 		-- 目の前に来た提灯は透かす。視界をふさがない
 		for _, l in lamps do
 			local d = cam and (l.Position - cam.CFrame.Position).Magnitude / M or 99

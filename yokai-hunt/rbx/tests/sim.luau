@@ -490,11 +490,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		tick(2); ok("終えていない章のお供は、いない", next(To.home) == nil)
 		Act.OnServerEvent.fire(player, "tomo", "join", "mamedanuki"); Act.OnServerEvent.fire(player, "tomo", "ato", "mamedanuki"); tick(0.5); ok("章を終える前は、仲間にならない", player:GetAttribute("Tomos") == "" and player:GetAttribute("Ato") == "")
 		local function talkOut() for _ = 1, 40 do if not Hud.talking() then break end; key("Q"); tick(0.2) end; tick(0.8) end
+		local function flagAt(x, y) for _, f in Hud.flags do local d = f.part.Position - V.new(-x * 3.2, 0, y * 3.2); if f.on and (d * V.new(1, 0, 1)).Magnitude < 1 then return true end end return false end -- その場所の上に、旗が出ているか
 		local function hunt(id) -- 三つの跡をたどり、ハツに飯をもらう
 			local n = 0
 			for i, q in Ot.trail[id].at do root().CFrame = CF.new(-(q[1] + 0.6) * 3.2, 2.9, q[2] * 3.2); tick(0.6); if looked and string.find(looked, "足あと") then n += 1 end; key("Q"); talkOut(); if Ot.step(player:GetAttribute("Ato"), id) ~= i then print("跡", i, player:GetAttribute("Ato"), looked) end end
 			ok("足あとを、三つたどれる " .. id, n == 3 and Ot.step(player:GetAttribute("Ato"), id) == 3, player:GetAttribute("Ato")); ok("飯を渡すまでは、仲間にならない", To.home[id] ~= nil and (Act.OnServerEvent.fire(player, "tomo", "join", id) or true) and not string.find(player:GetAttribute("Tomos"), id))
-			root().CFrame = CF.new(-(V_.npc.hatsu[1] - 1.2) * 3.2, 2.9, V_.npc.hatsu[2] * 3.2); tick(0.6); key("Q"); talkOut(); ok("ハツから、飯をもらう", Ot.step(player:GetAttribute("Ato"), id) == 4, player:GetAttribute("Ato"))
+			root().CFrame = CF.new(0, 2.9, 20 * 3.2); tick(0.5); ok("跡の後は、ハツの上に旗", flagAt(V_.npc.hatsu[1], V_.npc.hatsu[2]))
+			root().CFrame = CF.new(-(V_.npc.hatsu[1] - 1.2) * 3.2, 2.9, V_.npc.hatsu[2] * 3.2); tick(0.6); key("Q"); talkOut(); ok("ハツから、飯をもらう", Ot.step(player:GetAttribute("Ato"), id) == 4, player:GetAttribute("Ato")); root().CFrame = CF.new(0, 2.9, 20 * 3.2); tick(0.8); ok("待っている者の旗が、遠くからでも出る", flagAt(Ot.of[id].spot[1], Ot.of[id].spot[2]) and not flagAt(V_.npc.hatsu[1], V_.npc.hatsu[2]))
 		end
 		Sv.win(player, St_.ids[1]); tick(1); ok("初めは、足あとだけ", To.home.mamedanuki == nil and To.atoOn == true); hunt("mamedanuki"); tick(0.5); ok("豆狸が、門のそばで待っている", To.home.mamedanuki ~= nil and To.home.mamedanuki.bag ~= nil and To.home.nekomata == nil)
 		root().CFrame = CF.new(-1.0 * 3.2, 2.9, -18.4 * 3.2); tick(0.5); local on = To.on; tick(2); ok("近づくと、場面が始まる", on and Hud.gui.Enabled == false)
@@ -511,7 +513,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		To.open("mamedanuki"); tick(0.3); ok("お供の画面が開く", Hud.deal == true and To.shown()); To.show("koma"); tick(0.2); To.close()
 		Act.OnServerEvent.fire(player, "tomo", "give", "koma"); tick(0.5); ok("思い出の品を渡せる", player:GetAttribute("Gave") == "koma" and Ot.bond("mamedanuki", "koma") == 1)
 		do local h = To.home.mamedanuki; local k = {}; for i = 1, 4 do k[i] = env.Instance.new("Part"); k[i].Name = "M_Kazari" .. i; k[i].Parent = h.p.model end; h.gave = nil; tick(0.2); ok("渡した品だけ、身に着ける", k[1].Transparency == 1 and k[2].Transparency == 0 and k[3].Transparency == 1 and k[4].Transparency == 1) end
-		Act.OnServerEvent.fire(player, "tomo", "with", "-"); tick(0.8); ok("里で待たせる", player:GetAttribute("Tomo") == "" and To.of(player) == nil and To.home.nekomata ~= nil)
+		Act.OnServerEvent.fire(player, "tomo", "with", "-"); tick(0.8); ok("里で待たせる", player:GetAttribute("Tomo") == "" and To.of(player) == nil and To.home.nekomata ~= nil); root().CFrame = CF.new(0, 2.9, -20 * 3.2); tick(0.8); ok("待たせている者の旗が、遠くからでも出る", flagAt(Ot.of.nekomata.rest[1], Ot.of.nekomata.rest[2]))
 		Act.OnServerEvent.fire(player, "tomo", "with", "mamedanuki"); tick(0.8); ok("連れて行く", To.of(player) ~= nil and To.of(player).id == "mamedanuki" and To.home.mamedanuki == nil)
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end

@@ -397,7 +397,7 @@ Otomo.ato = { 0, 0, "足あとを調べる", function()
 		task.delay(0.6, function() Otomo.held = false end)
 	end)
 end, 1.9, nil, "調べる", function() return Otomo.atoOn == true end } :: any
-function Otomo.trail(busy: boolean)
+function Otomo.trail(busy: boolean, hatsu: { number })
 	local id = Otomo.chase()
 	local n = id and stepOf(id) or 0
 	local q = id and O.trail[id]
@@ -422,7 +422,12 @@ function Otomo.trail(busy: boolean)
 		if not mark then mark = Hud.flag(Vector3.zero, "") end
 		mark.part.Position = xy(p[1], p[2]) + Vector3.new(0, 0.7 * M, 0)
 	end
-	if mark then mark.set(Otomo.atoOn and not busy and "小さな足あと" or nil, Color3.fromRGB(255, 206, 96)) end
+	local meal = q ~= nil and n == #q.at -- 跡をたどり終えたら、旗は飯を頼むハツの上へ移る
+	if meal then
+		if not mark then mark = Hud.flag(Vector3.zero, "") end
+		mark.part.Position = xy(hatsu[1], hatsu[2]) + Vector3.new(0, 2.15 * M, 0)
+	end
+	if mark then mark.set(not busy and (Otomo.atoOn and "小さな足あと" or meal and q.food .. "を頼む") or nil, Color3.fromRGB(255, 206, 96)) end
 end
 -- ハツに話しかけた時。飯を頼む番なら、その話をして true
 function Otomo.feed(over: () -> ()): boolean
@@ -469,10 +474,10 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		if s.p.clip and not s.p.clip.loop and s.p.time > s.p.clip.len - 0.35 then s.p:play(met and "sit" or id == "nekomata" and not s.stood and "sit" or "idle", { fade = 0.4 }) end
 		s.v = 0
 		s:draw(dt, was)
-		-- 目印：まだ会っていない者は里のどこからでも、待たせている者は近くで
+		-- 目印：まだ会っていない者は里のどこからでも、待たせている者は、誰も連れていなければどこからでも、連れていれば近くで
 		if not s.flag then s.flag = Hud.flag(s.pos, "") end
 		s.flag.part.Position = s.pos + Vector3.new(0, (q.tall + 0.35) * M, 0)
-		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and (stepOf(id) >= O.steps and "お供が待っている" or far < 9 and "腹を空かせている") or far < 16 and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
+		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and (stepOf(id) >= O.steps and "お供が待っている" or far < 9 and "腹を空かせている") or (now == "" or far < 16) and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
 		local bag = s.bag or cur and cur.s == s and cur.bag
 		if bag then
 			local h = s.p:at("Head") * CFrame.new(0, -0.05 * M, -0.18 * M)
