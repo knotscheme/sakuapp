@@ -19,6 +19,7 @@ CAP = [('Neck', (0, 30, 690), (0, 12, 775), 40.), ('Head', (0, -12, 815), (0, 18
 
 FU, SUKI = (1., .7, .4), 2.5; SUKI_U = 6.      # 節の先と真ん中で体に当てる。体から離す分（束の厚み。休みでそれより近い所は、休みの近さまで）
 OMOSA = 14000.      # 押されて横へ張った束を、重さで下ろす力
+LOW, KIZAMI = -28., .1      # 体の距離の表の、いちばん深い所と刻み
 OYA = .18      # 親の節につられる割合。大きいと、肩で押された束が横へ伸びたまま浮く
 suki = lambda q: SUKI_U if q[:4] == 'Ushi' else SUKI
 def rot(k, t): k = nz(A(k, float)); t = np.radians(t); K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K @ K
@@ -32,7 +33,7 @@ class Karada:
     def __init__(s, V, F, ok):
         import scipy.ndimage as ni; q = 2.5; lo = A([-170., -130, 500]); sh = (137, 121, 117); T = V[F[ok[F].all(1)]]; r = np.random.default_rng(1); ar = np.linalg.norm(np.cross(T[:, 1]-T[:, 0], T[:, 2]-T[:, 0]), axis=1); c = np.repeat(np.arange(len(T)), np.minimum(np.ceil(ar/2.).astype(int)+2, 400)); w = r.dirichlet((1, 1, 1), len(c)); P = np.einsum('ni,nij->nj', w, T[c]); i = np.round((P-lo)/q).astype(int); i = i[((i >= 0) & (i < sh)).all(1)]; g = np.zeros(sh, bool); g[tuple(i.T)] = 1; g |= g[::-1]
         g = ni.binary_dilation(g, iterations=2); g[:, :, 0] = 1; o = ni.binary_propagation(np.pad(np.zeros((sh[0]-2, sh[1]-2, 1), bool), ((1, 1), (1, 1), (sh[2]-1, 0)), constant_values=False) | (np.indices(sh)[0] == 0), mask=~g); o = ni.binary_dilation(o, iterations=2, mask=None); d = (ni.distance_transform_edt(o)-ni.distance_transform_edt(~o))*q
-        X = np.stack(np.meshgrid(np.arange(24), np.arange(34), np.arange(39), indexing='ij'), -1)*s.H+s.O; s.g = np.round(ni.map_coordinates(d, ((X-lo)/q).reshape(-1, 3).T, order=1, mode='nearest').reshape(X.shape[:3]), 1)
+        X = np.stack(np.meshgrid(np.arange(24), np.arange(34), np.arange(39), indexing='ij'), -1)*s.H+s.O; s.g = np.round(ni.map_coordinates(d, ((X-lo)/q).reshape(-1, 3).T, order=1, mode='nearest').reshape(X.shape[:3]), 1); s.g = LOW+KIZAMI*np.round((np.clip(s.g, LOW, -LOW)-LOW)/KIZAMI)      # ゲームへ渡す表と同じ刻みにそろえる
     def at(s, p):
         """→ 距離, 外向き"""
         sg = -1. if p[0] < 0 else 1.; u = (A([abs(p[0]), p[1], p[2]])-s.O)/s.H
