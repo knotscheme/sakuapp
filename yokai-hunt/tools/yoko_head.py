@@ -131,13 +131,14 @@ def jinchu(X, F):
     X = X.copy(); a, u, v = pos(X); d = np.interp(v, [316, 318, 320, 322, 324, 326, 328, 330, 332, 334, 336], [0, -.5, -1.3, -.9, 0, 1., 2.2, 2., 1.3, .4, 0]); X[:, 1] += Y.Q*d*(1+.25*ss(a, 1, 6))*(1-ss(a, 13, 21))*(X[:, 1] < -30); F = F[X[F][:, :, 2].min(1) > 735]; return lap(X, edges(F), (1-ss(a, 14, 22))*ss(v, 317, 321)*(1-ss(v, 328, 332))*(X[:, 1] < -30), 10, .3)
 
 
+HIRAKI = 5.4      # 耳の上のふちの開き。正面の設計図の耳の外の線（|x| 87.5px）に合わせた。耳たぶは動かさない
 def ear(X, P, F):
     """耳：雛形の自然な形をゆがめず、そのまま設計図の場所へ置く（横顔へ合わせる時に引っぱられて斜めになるため）"""
     F_ = F[P[F][:, :, 2].min(1) > 735]; c0 = A([-22.1, 821.6]); r = np.hypot((P[:, 1]-c0[0])/9.4, (P[:, 2]-c0[1])/17.6); sd = np.abs(P[:, 0]) > 34; c1 = A([float(Y.HY(839)), float(Y.HZ(286.5))]); X = X.copy()
     ring = sd & (r > 1.02) & (r < 1.25); core = 1-ss(r, 1.0, 1.42); core[~sd] = 0; k = 1.09; th = np.radians(4.)
     for sg in (1, -1):
         m = sd & (P[:, 0]*sg > 0); d = P[:, 1:]-c0; d = d*k; d[:, 1] *= 1.08; d = np.c_[d[:, 0]*np.cos(th)-d[:, 1]*np.sin(th), d[:, 0]*np.sin(th)+d[:, 1]*np.cos(th)]; q = m & ring; B0 = np.c_[P[q, 1:]-c0, np.ones(q.sum())]; f0 = np.linalg.lstsq(B0, P[q, 0]*sg, rcond=None)[0]      # 耳のつけ根の面
-        hd = m & (r > 1.35) & (r < 2.4); f1 = np.linalg.lstsq(np.c_[X[hd, 1:]-c1, np.ones(hd.sum())], X[hd, 0]*sg, rcond=None)[0]; up = P[:, 0]*sg-np.c_[P[:, 1:]-c0, np.ones(len(P))] @ f0; T = np.c_[np.zeros(len(P)), c1+d]; T[:, 0] = sg*(np.c_[d, np.ones(len(P))] @ f1+up*1.12+.2); w = (core*m)[:, None]; X = X*(1-w)+T*w
+        hd = m & (r > 1.35) & (r < 2.4); f1 = np.linalg.lstsq(np.c_[X[hd, 1:]-c1, np.ones(hd.sum())], X[hd, 0]*sg, rcond=None)[0]; up = P[:, 0]*sg-np.c_[P[:, 1:]-c0, np.ones(len(P))] @ f0; T = np.c_[np.zeros(len(P)), c1+d]; T[:, 0] = sg*(np.c_[d, np.ones(len(P))] @ f1+up*1.12+.2+HIRAKI*ss(d[:, 0], -7, 8)*ss(d[:, 1], -16, 3)*(1-.6*ss(d[:, 1], 6, 21))); w = (core*m)[:, None]; X = X*(1-w)+T*w
     a = ss(r, 1.0, 1.12)*(1-ss(r, 1.9, 2.6))*sd; return lap(X, edges(F_), a, 30, .5)
 
 
