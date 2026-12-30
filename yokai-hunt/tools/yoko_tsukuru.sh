@@ -1,0 +1,3 @@
+cd /home/user/sakuapp/yokai-hunt; S=/tmp/claude-0/s/077346794136/scratchpad; export WORK=$S/yoko/w; P=$S/venv/bin/python
+$P tools/yoko_head.py >/dev/null 2>&1; $P tools/yoko_make.py > $S/yoko/make.log 2>&1 || { tail -4 $S/yoko/make.log|cut -c1-300; echo MAKE_SIPPAI; exit 1; }
+$P tools/yoko_yokogami.py || echo YOKOGAMI_SIPPAI; $P tools/yoko_tone.py >/dev/null 2>&1; $P tools/yoko_iro.py 2>&1 | grep -v WARN; cp art/tex/yoko_face_color.jpg $S/yoko/face_mae.jpg; $P tools/yoko_kubi_iro.py; $P tools/yoko_atama.py; $P $S/yoko/nk.py $S/yoko/nk.jpg >/dev/null 2>&1 & $P $S/yoko/body.py >$S/yoko/body.log 2>&1 & wait
