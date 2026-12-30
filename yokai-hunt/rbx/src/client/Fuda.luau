@@ -15,7 +15,8 @@ local Fuda = { on = false, send = nil :: ((string) -> ())? }
 local gui = make("ScreenGui", { Name = "Fuda", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 4, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(10, 8, 7), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
 local box = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, Image = "rbxassetid://" .. ((Assets.img :: any).bg_note or 0), ZIndex = 2 }, root)
-text({ size = 16, align = 0, pos = at(116, 62) }, box):set("聞こえてくる、独り言")
+text({ size = 16, align = 0, pos = at(118, 50) }, box):set("聞こえてくる、独り言")
+text({ size = 11, align = 0, pos = at(118, 366), color = SOFT }, box):set("札を押すと、松・竹・梅と替わる")
 local pick, rows, cur, sent = table.create(#Yu.words, 0) :: { number }, {} :: { any }, 1, 0
 local told, call, callI, callT
 local function draw()
@@ -38,17 +39,17 @@ local function put(i: number, v: number)
 end
 for i, w in Yu.words do
 	local left = i <= 5
-	local x, y = left and 108 or 390, 84 + ((left and i or i - 5) - 1) * 54
+	local x, y = left and 108 or 390, 86 + ((left and i or i - 5) - 1) * 54
 	local b = make("TextButton", { Position = at(x, y), Size = at(246, 52), BackgroundColor3 = Color3.fromRGB(120, 88, 54), BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 4 }, box)
 	b.MouseEnter:Connect(function() b.BackgroundTransparency = 0.86 end)
 	b.MouseLeave:Connect(function() b.BackgroundTransparency = 1 end)
 	b.Activated:Connect(function() cur = i; put(i, pick[i] % 3 + 1) end)
 	local edge = make("Frame", { Size = at(3, 46), Position = at(0, 3), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 5, Visible = false }, b)
-	text({ size = 12.5, align = 0, wide = 188, lead = 1.3, pos = at(10, 5) }, b):set(w.t)
+	text({ size = 12.5, align = 0, wide = 188, lead = 1.3, pos = at(10, (utf8.len(w.t) or 0) > 14 and 9 or 18) }, b):set(w.t)
 	local seal = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -px(6), 0.5, 0), Size = at(32, 32), BorderSizePixel = 0, ZIndex = 5 }, b)
 	rows[i] = { edge = edge, seal = seal, t = text({ ruby = false, size = 18, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 6 }, seal) }
 end
-told = text({ size = 13, align = 0, lead = 1.35, wide = 136, pos = at(396, 312), color = RED }, box)
+told = text({ size = 12, align = 0, lead = 1.4, wide = 150, pos = at(398, 314), color = RED }, box)
 local function send()
 	if os.clock() - sent < 1.2 then return end
 	local s = ""
@@ -85,7 +86,7 @@ end
 function Fuda.count(n: number)
 	cur = 1 -- もう一度、上から
 	draw()
-	if n > 0 and n < #rows then told:set("湯気が、揺れた。\n九つの内、" .. ({ "一つ", "二つ", "三つ", "四つ", "五つ", "六つ", "七つ", "八つ" })[n]  .. "が、合っている") end
+	if n > 0 and n < #rows then told:set("湯気が、揺れた。\n合っているのは、" .. ({ "一つ", "二つ", "三つ", "四つ", "五つ", "六つ", "七つ", "八つ" })[n]) end
 	if n == 0 then told:set("一つも、合っていない") end
 	Fx.sound("bell", nil, 0.3, 0.6 + n * 0.05)
 end

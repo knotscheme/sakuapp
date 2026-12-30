@@ -369,7 +369,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			rich(); if process.env.BLADE == "18" then table.insert(env.require(shared.Forge).swordOrder, "pc"); player:SetAttribute("Gear", '{"mumei":0,"pc":0}') end; G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(tonumber(process.env.SEC) or 2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
 		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
-		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.fuda = function() -- 八章：独り言の帳面。N=1: 分け終えた所
+			local Fu = env.require(clientDir.Fuda); Fu.open(); tick(0.5)
+			if process.env.N == "1" then for i, w in env.require(shared.Yu).words do Hud.notePick(i == 3 and 1 or w.of) end; Fu.count(8) else for _, v in { 2, 1, 3 } do Hud.notePick(v) end end
+			tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Fuda")
+		end
 		shots.tomo = function() -- お供を選ぶ画面。N=1: 豆狸, 2: 猫又、BLADE=品
 			rich(); player:SetAttribute("Tomos", "mamedanuki,nekomata"); player:SetAttribute("Tomo", "mamedanuki"); player:SetAttribute("Ido", "nigiri,koma,suzu,temari,chawan"); player:SetAttribute("Gave", "nigiri,suzu"); tick(0.2)
 			local T = env.require(clientDir.Otomo); T.open(process.env.N == "2" and "nekomata" or "mamedanuki"); if process.env.BLADE and process.env.BLADE ~= "" then T.show(process.env.BLADE) end
