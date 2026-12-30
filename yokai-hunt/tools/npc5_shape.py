@@ -281,6 +281,7 @@ def fit(s, n, d, head=None):
         q = (Z > 300) & (Z < 612); a[q] = 0; b[Z > 425] = 0
     if n == 'genji' and head is None: a[(Z > 485) & (Z < 602) | (Z > 670) & (Z < 775)] = 0      # 帯の結びと守り袋は、体の厚みではない
     if n == 'mio' and head is None: a[(Z > 560) & (Z < 655)] = 0; b[Z > 425] = 0
+    if n == 'otama' and head is None: a[(Z > 560) & (Z < 682)] = 0; b[Z > 420] = 0      # 帯と蝶結びは、体の厚みではない
     if n == 'kotaro' and head is None: q = (Z > 575) & (Z < 712); b[q] = np.interp(Z[q], [575, 712], [b[np.flatnonzero(q)[0]-2], b[np.flatnonzero(q)[-1]+2]])
     k0, k1 = np.flatnonzero(ok)[[0, -1]]; a[:k0] = 0 if head is None else a[k0]; b[:k0] = 0 if head is None else b[k0]; a[k1:] = a[k1]; b[k1:] = b[k1]; a = G(a, 7); b = G(b, 7)
     for k in np.flatnonzero((np.abs(a) > .3) | (np.abs(b) > .3)):

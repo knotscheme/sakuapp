@@ -130,7 +130,7 @@ def inner(n, sleeve, a, ry):
     z = a[2]+(62 if n not in ('chiyo', 'rokurota') else 26); return np.array([np.interp(z, [q[0] for q in sleeve], [q[1] for q in sleeve])+14, np.interp(z, [q[0] for q in sleeve], [q[0] for q in ry]), z])
 
 
-def cuff_end(n, a, W): return a+(W-a)*.2 if n == 'chiyo' else W+(a-W)/np.linalg.norm(a-W)*({'genji': 72, 'mio': 62, 'okami': 62}.get(n, 36))
+def cuff_end(n, a, W): return a+(W-a)*.2 if n == 'chiyo' else W+(a-W)/np.linalg.norm(a-W)*({'genji': 72, 'mio': 62, 'otama': 62, 'okami': 62}.get(n, 36))
 
 
 def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):

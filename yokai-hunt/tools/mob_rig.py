@@ -123,8 +123,9 @@ def weights(n, part, V, E=None):
         c = NPC[n]['face'][0]
         if part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
         elif part in ('Hair', 'Cloth', 'Himo', 'Hachi') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
-        elif part in ('Koshi', 'Kagi', 'Hasami'): W['Hips'] = np.ones(len(V))
+        elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya', 'Mamori'): W['Chest'] = np.ones(len(V))
+        elif part == 'Musubi': W['Spine'] = np.ones(len(V))      # 背中の蝶結び
         elif part == 'Head': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
         else:
             lf = np.ones(len(V))

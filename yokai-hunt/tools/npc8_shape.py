@@ -5,8 +5,9 @@ from scipy.interpolate import CubicSpline
 A = np.array; mx = lambda L: __import__("functools").reduce(np.maximum, L)
 P8 = dict(okami=dict(CX=396, SY=240, BX=404, H=1.56/1044, tris=16400, rough=.86, face=(868, 1030, -72, 60, 53), eye=(22, 947), nose=(920, -78, 7), mouth=898, eyew=15),
           mio=dict(CX=396.5, SY=240, BX=405, H=1.55/1040, tris=16400, rough=.86, face=(871, 1030, -72, 60, 52), eye=(23, 950), nose=(920, -76, 7), mouth=901, eyew=15),
-          genji=dict(CX=397, SY=246, BX=384, H=1.66/1036, tris=18400, rough=.88, face=(862, 1024, -72, 60, 56), eye=(23, 946), nose=(917, -77, 9), mouth=897, eyew=16))
-EAR8 = dict(okami=(50, 14, 925), mio=(49, 12, 933), genji=(54, 17, 932))
+          genji=dict(CX=397, SY=246, BX=384, H=1.66/1036, tris=18400, rough=.88, face=(862, 1024, -72, 60, 56), eye=(23, 946), nose=(917, -77, 9), mouth=897, eyew=16),
+          otama=dict(CX=397, SY=246, BX=387, H=1.2/1038, tris=17600, rough=.86, face=(853, 1030, -72, 60, 60), eye=(29, 929), nose=(906, -79, 7), mouth=883, eyew=16))
+EAR8 = dict(okami=(50, 14, 925), mio=(49, 12, 933), genji=(54, 17, 932), otama=(62, 21, 919))
 HAND8 = dict(okami=((102, 14, 800), (178, 2, 665), (238, -30, 535)))
 LEG8 = dict(okami=((46, 0, 500), (50, -2, 285), (50, 14, 60), (6, -90, -58), (0, 26, -58), 130))
 ARM8 = dict(okami=([(451, 152, 7), (480, 149, 18), (505, 148, 25), (530, 153, 33), (550, 169, 49), (572, 188, 66), (600, 181, 63), (650, 163, 56), (700, 145, 47), (752, 124, 41), (808, 97, 34)], [(222, -14, 572), (238, -30, 535)], (250, -44, 507),
@@ -16,44 +17,52 @@ for q in (HAND8, LEG8): q['mio'] = q['okami']
 # 源次：灘吉から写して、袖と手の位置を合わせた
 HAND8['genji'] = ((106, 20, 806), (176, 14, 668), (236, -38, 534)); LEG8['genji'] = ((60, 0, 470), (66, 4, 262), (52, 22, 60), (4, -90, -58), (0, 32, -58), 24)
 ARM8['genji'] = ([(530, 174, 8), (546, 184, 24), (566, 196, 40), (588, 204, 54), (620, 188, 55), (660, 170, 52), (700, 154, 47), (750, 133, 42), (808, 103, 33)], [(222, -20, 578), (236, -38, 534)], (252, -54, 502), [(-2, 12), (0, 38), (2, 48), (6, 52), (14, 53), (20, 52), (24, 48), (24, 43), (26, 32)], 5, None, .1, 1.08)
-SIZE8 = dict(okami=.94, mio=.92, genji=1.08)
-GAIT8 = dict(okami=(1.10, 176, 18, .5), mio=(1.08, 190, 20, .6), genji=(1.28, 226, 20, .6))
-FOLD8 = dict(okami=(30, -152, 556), mio=(30, -146, 556)); FOLD8['genji'] = (0, 0, 0); BOW8 = dict(okami=5, mio=1, genji=2)
-HEADW = ('okami', 'mio', 'genji')      # 頭。お絹の骨組みを、三面図の目・鼻・口の高さへ合わせる
+# おたま：街の女の子（musume）から写した。胴・帯・蝶結び・足袋は同じ組み方で、寸法と柄だけ設計図に合わせる
+HAND8['otama'] = ((104, 20, 792), (180, 8, 655), (241, -34, 535)); LEG8['otama'] = ((48, 8, 480), (52, 4, 290), (53, 22, 92), (4, -98, -90), (0, 40, -90), 130)
+ARM8['otama'] = ([(433, 155, 7), (450, 153, 20), (480, 149, 32), (510, 149, 44), (530, 157, 52), (552, 169, 64), (570, 180, 76), (580, 180, 75), (610, 170, 65), (650, 156, 52), (700, 141, 41), (750, 123, 36), (802, 97, 30)], [(224, -14, 575), (241, -34, 535)], (258, -50, 500),
+                 [(30, 8), (32, 24), (40, 42), (34, 58), (20, 70), (15, 72), (14, 70), (14, 68), (14, 59), (16, 52), (20, 46), (22, 41), (22, 31)], 4, None, .12, .84)
+SIZE8 = dict(otama=.84, okami=.94, mio=.92, genji=1.08)
+GAIT8 = dict(otama=(.90, 214, 30, 1.), okami=(1.10, 176, 18, .5), mio=(1.08, 190, 20, .6), genji=(1.28, 226, 20, .6))
+FOLD8 = dict(otama=(25, -166, 556), okami=(30, -152, 556), mio=(30, -146, 556)); FOLD8['genji'] = (0, 0, 0); BOW8 = dict(otama=0, okami=5, mio=1, genji=2)
+HEADW = ('okami', 'mio', 'genji', 'otama')      # 頭。お絹の骨組みを、三面図の目・鼻・口の高さへ合わせる
 Z0 = (870, 873, 878, 886, 893, 901, 912, 926, 946, 970, 990, 1005, 1016)
 KAO = dict(okami=dict(z=((870, 896, 921, 951, 1016), (868, 896, 919, 947, 1026)), w=(8, 15, 23, 31.5, 37, 41, 44.5, 46.5, 48, 48.5, 46, 37, 14), dy=0, ear=(50, 14, 926)),
            mio=dict(z=((870, 896, 921, 951, 1016), (871, 899.5, 920, 950, 1026)), w=(8, 14.5, 21.5, 29.5, 35, 39, 42.5, 45, 47, 47.5, 45, 37, 14), dy=0, ear=(49, 12, 933)),
-           genji=dict(z=((870, 896, 921, 951, 1016), (862, 897, 918, 946, 1023)), w=(15, 25, 35, 42, 46, 48.5, 50, 51, 52, 52, 49, 40, 17), F=(-46, -55, -60, -62.5, -64, -65, -65.5, -66, -67.5, -67, -62, -51, -28), dy=0, ear=(53, 17, 932)))
+           genji=dict(z=((870, 896, 921, 951, 1016), (862, 897, 918, 946, 1023)), w=(15, 25, 35, 42, 46, 48.5, 50, 51, 52, 52, 49, 40, 17), F=(-46, -55, -60, -62.5, -64, -65, -65.5, -66, -67.5, -67, -62, -51, -28), dy=0, ear=(53, 17, 932)),
+           otama=dict(z=((870, 896, 921, 951, 1016), (853, 883.5, 906, 929, 1024)), w=(10, 19, 28.5, 38, 45.5, 50, 54, 57, 59.5, 61, 60, 50, 24), F=(-46, -54, -58.5, -62, -64, -66, -66.5, -66, -66.5, -71.5, -69, -58, -32), sx=1.28, dy=0, ear=(62, 21, 919)))
 # 生え際（横から見た、奥行き → 髪の下の端の高さ）
 HL8 = dict(okami=((-80, -61, -52, -42, -30, -20, -11, -4, 24, 29, 33, 90), (1003, 1001, 993, 981, 970, 954, 941, 938, 938, 914, 890, 884)),
            mio=((-80, -64, -59, -54, -47, -38, -26, -12, 0, 16, 22, 27, 33, 90), (1006, 1005, 997, 983, 965, 954, 947, 946, 945, 943, 932, 912, 890, 884)),
-           genji=((-80, -31, -27, -18, -14, -9, -3, 3, 26, 31, 37, 60, 90), (1100, 1004, 986, 966, 950, 930, 920, 942, 948, 926, 905, 896, 894)))
+           genji=((-80, -31, -27, -18, -14, -9, -3, 3, 26, 31, 37, 60, 90), (1100, 1004, 986, 966, 950, 930, 920, 942, 948, 926, 905, 896, 894)),
+           otama=((-90, -50, -40, -32, -26, -22, -19, -17.5, 6, 9, 12, 16, 22, 28, 30, 30.7, 31.5, 100), (956, 956, 951, 942, 928, 908, 880, 850, 850, 885, 922, 938, 941, 936, 924, 900, 850, 850)))
 
 
 # 横顔の線（設計図から測った、高さ → 奥行き）。鼻筋・鼻先・鼻の下
 HANA = dict(okami=((914, 917, 919.5, 923, 928, 934, 940, 946, 954, 964), (-69.5, -73, -75.4, -76.4, -74.8, -71.6, -68.6, -66.7, -66.3, -65)),
             mio=((914, 917, 919.5, 923, 928, 934, 940, 946, 954, 964), (-69.5, -73, -75.6, -76.4, -74.8, -71, -67.8, -65.9, -65.7, -65)),
-            genji=((911, 914, 917, 920.5, 925, 931, 937, 943, 951, 962), (-70, -73.5, -76, -77.4, -76, -73, -70.6, -68.6, -68.6, -69)))
+            genji=((911, 914, 917, 920.5, 925, 931, 937, 943, 951, 962), (-70, -73.5, -76, -77.4, -76, -73, -70.6, -68.6, -68.6, -69)),
+            otama=((899, 902, 905, 908, 912, 917, 923, 930, 937, 946), (-70, -74, -77, -78, -76, -72, -69, -67.3, -67.8, -70)))
 
 
 def hana(n, s):
     """鼻。横顔の線を峰にして、両脇へなだらかに下ろす。下は斜めに切り上げ、小鼻と鼻の穴を付ける"""
-    w = {'okami': 1.12, 'genji': 1.28}.get(n, 1.); dz = -3 if n == 'genji' else 0; sx_ = lambda a, b, k: np.maximum(a, b)+np.maximum(k-np.abs(a-b), 0)**2/(4*k)
+    w = {'okami': 1.12, 'genji': 1.28, 'otama': 1.02}.get(n, 1.); dz = {'genji': -3, 'otama': -14}.get(n, 0); sx_ = lambda a, b, k: np.maximum(a, b)+np.maximum(k-np.abs(a-b), 0)**2/(4*k)
     def f(x, y, z):
         R = np.interp(z, *HANA[n]); z = z-dz; rho = np.interp(z, (916, 924, 934, 946, 964), (5.4, 5.2, 3.6, 3.8, 6))*w; m = np.interp(z, (916, 926, 940, 964), (1.15, 1.25, 1.15, .8))/w
-        a = (R-rho+np.sqrt(rho**2+(m*x)**2)-y)/np.sqrt(1+m*m); return sx_(sx_(a, (916.-(y+70)*.22-z)*.9, 3.), np.maximum(z-962, y+44), 2.)
-    s._put(f, (-24, -82, 904), (24, -42, 966), 5., False); s.ell((9.4*w, -62.5, 920.6+dz), (4.1*w, 7.6, 5.4), 3.2); s.ell((4.9*w, -67.5, 914.2+dz), (2.1, 3.8, 2.0), 1.6, sub=True)
+        a = (R-rho+np.sqrt(rho**2+(m*x)**2)-y)/np.sqrt(1+m*m); return sx_(sx_(a, (916.-(y+70)*.22-z)*.9 if n != 'otama' else (914.5-(y+70)*.75-z)*.78, 3. if n != 'otama' else 6.), np.maximum(z-962, y+44), 2.)
+    s._put(f, (-24, -82, min(904, 904+dz+3)), (24, -42, 966+min(dz+3, 0)), 5., False); s.ell((9.4*w, -62.5, 920.6+dz), (4.1*w, 7.6, 5.4), 3.2); n == 'otama' or s.ell((4.9*w, -67.5, 914.2+dz), (2.1, 3.8, 2.0), 1.6, sub=True)
 
 
 def head8(n):
     k = KAO[n]; Z = lambda z: float(np.interp(z, *k['z'])); dy = k['dy']; s = Field((-100, -104, k['z'][1][0]-90), (100, 108, k['z'][1][-1]+16), 1.6)
-    q = lambda P: [(x, y+dy, Z(z)) for x, y, z in P]; E = lambda c, r, kk, **g: s.ell(q([c])[0], r, kk, **g)
+    sx = k.get('sx', 1.); q = lambda P: [(x*sx, y+dy, Z(z)) for x, y, z in P]; E = lambda c, r, kk, **g: s.ell(q([c])[0], r, kk, **g)
     F = k['F'] if 'F' in k else (-42, -49, -56, -60.5, -63, -64.5, -65, -65.5, -66, -68.5, -67, -60, -40); B = (-30, -27, -20, -9, 0, 9, 20, 34, 52, 62, 60, 50, 24)
     s.loft([(0, (a+b)/2+dy, Z(z), w, (b-a)/2) for z, w, a, b in zip(Z0, k['w'], F, B)], 4, p=2.15); s.cap((0, 27, Z(870)-84), (0, 7, Z(900)), *((40, 35) if n == 'genji' else (32, 28)), 7, .95)
-    E((22, -63, 951), (12.5, 4, 7.5), 9, sub=True); E((21.5, -50.5, 950.5), (12.5, 10.5, 7.2), 4); E((27, -46, 926), (14.5, 12, 13), 13)
+    n == 'otama' or E((22, -63, 951), (12.5, 4, 7.5), 9, sub=True); E((21.5, -50.5, 950.5), (12.5, 10.5, 7.2), 4); E((27, -46, 926), (14.5, 12, 13), 13)
     s.ell((0, -53.5, 982), (27, 13.5, 25), 14, mir=False); hana(n, s)      # 額の張りと、鼻
     s.path(q([(-17, -57.5, 899), (-7, -64, 902), (0, -64.5, 901), (7, -64, 902), (17, -57.5, 899)]), (1.5, 3., 3.2, 3., 1.5), 4); s.path(q([(-12, -59.5, 895), (0, -63, 893), (12, -59.5, 895)]), (1.7, 3.5, 1.7), 4)
     E((0, -51, 880), (13, 9, 8), 8, mir=False); x, y, z = k['ear']; s.ell((x-3, y, z), (6.5, 12, 14.5), 4, R=rot('z', -14)); s.ell((x+3, y-2, z+2), (3.3, 6, 8.5), 3, R=rot('z', -14), sub=True)
+    if n == 'otama': s.ell((x-1, y, z), (6.5, 11.5, 21), 4, R=rot('z', -14)); s.ell((x+4, y-2, z+3), (3.3, 6.5, 13), 3, R=rot('z', -14), sub=True)
     if n == 'genji':      # 眉の骨、頬骨、口ひげと顎ひげの厚み。大きな耳
         s.ell((19, -54, 959), (19, 10, 6.5), 11, R=rot('z', -14)); s.ell((36, -42, 926), (13, 13, 10), 12); s.ell((53, 17, 933), (6, 13, 20), 4, R=rot('z', -20)); s.ell((57, 14, 936), (3.2, 6, 11), 3, R=rot('z', -20), sub=True); s.path([(-24, -54, 896), (-10, -64.5, 905.5), (0, -66, 906.5), (10, -64.5, 905.5), (24, -54, 896)], (2, 3.4, 3, 3.4, 2), 4); s.ell((0, -52, 873), (20, 12, 11), 10, mir=False); s.ell((0, -3, 994), (49, 57, 31), 10, mir=False)
     return s
@@ -61,6 +70,8 @@ def head8(n):
 
 def hae(n, x, y, z):
     """生え際からの高さ。正なら髪"""
+    if n == 'otama':      # 切り下げ髪。前髪の先は細かく割れ、額がのぞく
+        fr_ = np.clip((-34-y)/8, 0, 1); a = np.abs(x); d = z-np.interp(y, *HL8[n])+np.clip(a-42, 0, 16)*.75*fr_-fr_*sum(h*np.exp(-((x-c_)/w_)**2) for c_, h, w_ in ((-25, 20, 2.4), (-9, 12, 1.8), (10, 14, 2.), (24, 18, 2.4), (-40, 9, 2), (39, 8, 2)))-fr_*.9*np.sin(x*.6); return np.maximum(d, np.minimum(y-19-(z-870)*.27, 903-z))      # 耳の下は、首のわきから後ろへ髪が戻る
     return z-np.interp(y+np.maximum(np.abs(x)-40, 0)*.35, *HL8[n])+(np.clip(np.abs(x)-3, 0, 26)*.55*np.clip((-46-y)/8, 0, 1) if n == 'mio' else 0)
 
 
@@ -77,6 +88,11 @@ def hair8(n, s, shell):
         X, Y, Z_ = np.meshgrid(*[(s.lo[i]+s.h*np.arange(s.n[i])).astype(np.float32) for i in range(3)], indexing='ij', sparse=True); d = hae(n, X, Y, Z_); s.f = s.f+7*np.clip((16-d)/16, 0, 1.4)**2*np.clip((-4-Y)/10, 0, 1)+2.6*np.exp(-(X/2.2)**2)*np.clip((20-Y)/20, 0, 1); s.f = np.minimum(o, np.maximum(s.f, -d)).astype(np.float32)
         w_ = lambda P, R_: (lambda u, v: s.path(np.stack([CubicSpline(u, A(P, float)[:, i])(v) for i in range(3)], 1).tolist(), tuple(np.interp(v, u, R_)), 1.2))(np.arange(len(P)), np.linspace(0, len(P)-1, 16))
         for g in (1, -1): w_([(g*43, -38, 972), (g*50, -27, 946), (g*52.5, -17, 922), (g*51, -13, 902), (g*46.5, -16, 882)], (2.6, 2.1, 1.7, 1.5, .8)); w_([(g*61, 12, 940), (g*63, 20, 914), (g*60, 23, 894), (g*55, 22, 876)], (2.0, 1.7, 1.5, .8))      # ほつれた後れ毛
+
+    if n == 'otama':      # あごの長さのおかっぱ。外の丸みを作り、顔の窓と耳の所を抜き、下は中を空ける
+        o = s.f.copy(); s.f[:] = 30.; D = [(0, 20, 860, 74, 58), (0, 20, 876, 82, 64), (0, 20, 888, 88, 72), (0, 20, 902, 91, 77), (0, 15, 922, 90, 84), (0, 9, 940, 87, 89), (0, 5, 960, 83.5, 89.5), (0, 3, 980, 79, 85), (0, 3, 1000, 71.5, 77), (0, 3, 1018, 56, 62), (0, 5, 1030, 37, 42), (0, 7, 1037, 17, 21), (0, 7, 1039, 6, 8)]
+        L(D, 3, p=2.35, fold=1.5, nf=38, seed=3); A_ = s.f.copy(); s.f[:] = 30.; L([(0, 8, 850, 57, 58), (0, 10, 880, 62, 63), (0, 10, 905, 63, 65), (0, 8, 926, 58, 58)], 2, p=2.15); B_ = s.f.copy()
+        X, Y, Z_ = np.meshgrid(*[(s.lo[i]+s.h*np.arange(s.n[i])).astype(np.float32) for i in range(3)], indexing='ij', sparse=True); t = np.arctan2(X, -(Y-10)); B_ = np.maximum(B_, np.where(Y > 16, Z_-884, -30.)); bot = np.interp(Y, (-20, 10, 30, 95), (870, 872, 871, 880))+np.maximum(np.abs(X)-60, 0)*.42+1.5*np.sin(t*23)+1.4*np.sin(t*41+1); s.f = np.minimum(o, mx([A_, -B_, -hae(n, X, Y, Z_), bot-Z_])).astype(np.float32)
 
     if n == 'genji':      # 月代を剃り、脇と後ろの髪だけを後ろの髷へ集める
         o = s.f.copy(); s.f[:] = 30.; L([(0, 41, 884, 22, 8), (0, 36, 894, 36, 18), (0, 24, 913, 49, 38), (0, 9, 934, 56, 57), (0, 2, 954, 58.5, 67), (0, 1, 976, 57, 66), (0, 2, 994, 52.5, 60), (0, 3, 1008, 44, 50), (0, 4, 1018, 30, 36)], 4, fold=.9, nf=34, seed=3)
@@ -99,6 +115,11 @@ def body8(n, s, shell, feet, band, on, flat, collar):
         L([(0, 0, 92, 108, 88), (0, -2, 112, 119, 95), (0, -3, 200, 118.5, 93), (0, -4, 300, 116, 88), (0, -5, 430, 114, 90), (0, -4, 520, 108, 91), (0, -6, 562, 99, 88), (0, -6, 590, 86, 78), (0, -6, 604, 85, 77)], 4, p=2.5, fold=3, nf=6, seed=3); on([(-78, 96), (-78, 200), (-80, 330), (-82, 470)], 4, 5)
         L([(0, -6, 590, 86, 78), (0, -6, 632, 87, 79), (0, -5, 656, 98, 90), (0, -5, 690, 100, 91), (0, -1, 740, 102, 90), (0, 7, 790, 98, 76), (0, 16, 828, 74, 54), (0, 27, 853, 44, 33), (0, 37, 868, 33, 21)], 5, p=2.45, fold=4, nf=7, seed=5)
         feet(s, 50, 12, 14, 21, .22)
+    if n == 'otama':
+        L([(0, 0, 118, 121, 99), (0, -1, 160, 121, 100), (0, -2, 300, 119, 95), (0, -3, 430, 116, 92), (0, -3, 500, 110, 90), (0, -2, 560, 98, 88), (0, -2, 584, 90, 82)], 4, p=2.5, fold=3.4, nf=6, seed=3); on([(-72, 126), (-73, 260), (-74, 400), (-78, 465)], 4, 5)
+        L([(0, 0, 66, 108, 88), (0, 0, 150, 110, 90)], 2) if 0 else None; X, Y, Z_ = np.meshgrid(*[(s.lo[i]+s.h*np.arange(s.n[i])).astype(np.float32) for i in range(3)], indexing='ij', sparse=True); hem = 126+24*(np.abs(X)/120)**2.4+7*(np.abs(Y)/100)**3; s.f = np.maximum(s.f, hem-Z_).astype(np.float32)
+        s._put(lambda x, y, z: np.maximum((np.sqrt((x/106)**2+(y/85)**2)-1)*85, z-hem_(x, y)-22), (-110, -90, 110), (110, 90, 190), 2, True)
+        L([(0, -2, 566, 88, 80), (0, -2, 650, 88, 80), (0, -1, 676, 100, 92), (0, 0, 696, 103, 94), (0, 4, 740, 103, 91), (0, 11, 785, 100, 79), (0, 20, 820, 80, 60), (0, 30, 844, 48, 38), (0, 38, 858, 36, 23)], 5, p=2.45, fold=4, nf=7, seed=5)
     if n == 'genji':      # 灘吉から写した。股引・脚絆・仕事着
         L([(49, 23, 62, 24, 27), (50, 22, 100, 27, 30), (54, 20, 145, 34, 38), (57, 18, 184, 38.5, 43), (59, 14, 212, 37, 43)], 5, fold=1.6, nf=5, seed=3)
         for a, b, k in ((82, 96, 0), (92, 104, 1), (108, 126, 0), (128, 148, 1), (134, 152, 0), (166, 186, 1), (180, 194, 0), (190, 200, 1)): m = (a+b)/2; r = np.interp(m, (62, 100, 145, 184), (24, 27, 34, 38.5)); c_ = np.interp(m, (62, 100, 145, 184), (49, 50, 54, 57)); y_ = np.interp(m, (62, 145, 184), (23, 20, 18)); s.path([(c_+(r+.6)*np.sin(t), y_-(r*1.11+.6)*np.cos(t), a+(b-a)*(.5+.5*np.sin(t+k*np.pi))) for t in np.linspace(0, 6.283, 20)], 2.6, 2, mir=True)
@@ -107,6 +128,25 @@ def body8(n, s, shell, feet, band, on, flat, collar):
         shell(s, lambda: L([(0, 2, 398, 139, 112), (0, 2, 420, 137, 112), (0, 1, 480, 129, 108), (0, -1, 530, 116, 98), (0, -3, 556, 103, 86), (0, -3, 600, 97, 82)], 4, p=2.6, jag=5, fold=5, nf=9, seed=6), lambda x, y, z: np.where((np.abs(x) > 80) & (z < 470), 4-np.abs(y-14)-(z-398)*.05, np.where((y < 0) & (z < 450), 1.5-np.abs(x+73)-(z-398)*.02, -30.)))
         L([(0, -3, 552, 98, 82), (0, -3, 600, 98, 82)], 3, p=2.5)
         L([(0, -2, 594, 97, 82), (0, -1, 606, 108, 92), (0, 0, 628, 118, 100), (0, 3, 700, 114, 100), (0, 9, 760, 112, 90), (0, 16, 806, 100, 68), (0, 24, 836, 78, 52), (0, 32, 858, 50, 38), (0, 38, 872, 40, 26)], 5, p=2.45, fold=4.5, nf=8, seed=5)
+
+
+def gyo(s, T, ax, k=2., p=2.3, mir=True):
+    """断面を並べた塊（街の女の子の足袋と蝶結びの作り方）。ax の軸に沿って T の行 [位置, 横, 半幅, 縦, 半幅] をつなぐ"""
+    T = A(sorted(T), float); i, j = [(1, 2), (0, 2), (0, 1)][ax]; f_ = [pchip(T[:, 0], T[:, q]) for q in range(1, 5)]
+    for g in ((1, -1) if mir else (1,)):
+        def fn(*P):
+            P = [P[0]*g, *P[1:]]; u = np.clip(P[ax], T[0, 0], T[-1, 0]); a, ra, b, rb = [q(u) for q in f_]; return np.maximum(((np.abs((P[i]-a)/ra)**p+np.abs((P[j]-b)/rb)**p)**(1/p)-1)*np.minimum(ra, rb), np.abs(P[ax]-(T[0, 0]+T[-1, 0])/2)-(T[-1, 0]-T[0, 0])/2)
+        lo, hi = np.zeros(3), np.zeros(3); lo[ax], hi[ax] = T[0, 0], T[-1, 0]; lo[i], hi[i] = (T[:, 1]-T[:, 2]).min(), (T[:, 1]+T[:, 2]).max(); lo[j], hi[j] = (T[:, 3]-T[:, 4]).min(), (T[:, 3]+T[:, 4]).max()
+        if g < 0: lo[0], hi[0] = -hi[0], -lo[0]
+        s._put(fn, lo-3, hi+3, k, False)
+
+
+def hako(s, c, h, k=1.5, r=2., mir=True):
+    """角の丸い箱"""
+    for g in ((1, -1) if mir else (1,)): c_ = A([c[0]*g, c[1], c[2]]); s._put(lambda x, y, z: np.sqrt(sum(np.maximum(np.abs(q-c_[i])-h[i]+r, 0)**2 for i, q in enumerate((x, y, z))))-r, c_-A(h)-3, c_+A(h)+3, k, False)
+
+
+hem_ = lambda x, y: 126+24*(np.abs(x)/120)**2.4+7*(np.abs(y)/100)**3      # おたまの裾の線
 
 
 class Kawa:
@@ -152,13 +192,17 @@ def eri(K, n):
     """襟を、一枚の布の帯として作る。n：女将・澪は白い下襟つき、源次は胸の開いた仕事着"""
     w = 13. if n != 'genji' else 12.; s = Field((-84, -128, 556), (84, 84, 900), 1.6); y = lambda x, z, e: K.y(x, z)-e
     S = [((-14, 55.5, 866), (0, .4, -.92)), ((0, 57, 866), (0, .4, -.92)), ((30, 50, 866), (.4, .3, -.85)), ((47, 28, 863), (.75, .15, -.62)), ((51, 5, 855), (.85, 0, -.52)), ((47, -17, 842), (.88, -.15, -.45))]
-    F = dict(okami=[(38, 822), (24, 794), (6, 762), (-14, 728), (-26, 700)], mio=[(38, 820), (23, 790), (4, 752), (-17, 712), (-34, 672), (-42, 642)], genji=[(42, 822), (32, 794), (19, 762), (-2, 722), (-26, 680), (-47, 640), (-60, 600)])[n]
-    B = dict(okami=[(38, 822), (24, 794), (8, 766)], mio=[(38, 820), (23, 790), (8, 762)], genji=[(42, 822), (32, 794), (17, 758), (4, 734)])[n]
+    if n == 'otama': S = [((a*.86, b+3, c-2), q) for (a, b, c), q in S]
+    F = dict(otama=[(46, 826), (31, 800), (12, 767), (-10, 731), (-32, 694), (-42, 676)], okami=[(38, 822), (24, 794), (6, 762), (-14, 728), (-26, 700)], mio=[(38, 820), (23, 790), (4, 752), (-17, 712), (-34, 672), (-42, 642)], genji=[(42, 822), (32, 794), (19, 762), (-2, 722), (-26, 680), (-47, 640), (-60, 600)])[n]
+    B = dict(otama=[(46, 826), (31, 800), (14, 770)], okami=[(38, 822), (24, 794), (8, 766)], mio=[(38, 820), (23, 790), (8, 762)], genji=[(42, 822), (32, 794), (17, 758), (4, 734)])[n]
     for g, Q, e in ((-1, B, 1.5), (1, F, 3.6)): P = [(g*a, b, c) for (a, b, c), _ in S]+[(g*x, y(g*x, z, e), z) for x, z in Q]; U = [(g*a, b, c) for _, (a, b, c) in S]+[(g*.85, -.1, -.52)]*len(Q); obi_tape(s, P, U, w, 2.6)
     o = [('Eri', s, .12)]
     if n == 'genji': return o
     s = Field((-60, -118, 740), (60, 76, 900), 1.5); S = [((-12, 49, 877), (0, .3, -.95)), ((0, 50, 877), (0, .3, -.95)), ((23, 44, 877), (.3, .3, -.9)), ((36, 25, 873), (.6, .15, -.75)), ((39, 3, 864), (.75, 0, -.65)), ((35, -18, 850), (.85, -.1, -.5))]      # 下の白い襟
-    for g, Q, e in ((-1, [(27, 828), (14, 802), (2, 780)], 0.), (1, [(27, 828), (14, 802), (0, 778), (-6, 766)], 1.)): P = [(g*(a+4.5*uz*ux/np.hypot(ux, uy)), b+4.5*uz*uy/np.hypot(ux, uy), c-4.5*np.hypot(ux, uy)) for (a, b, c), (ux, uy, uz) in S]+[(g*x, y(g*x, z, e), z) for x, z in Q]; U = [(g*a, b, c) for _, (a, b, c) in S]+[(g*.85, -.1, -.52)]*len(Q); obi_tape(s, P, U, 8.5, 2.)
+    w0 = [(29, 836), (15, 811), (4, 793)] if n == 'otama' else [(27, 828), (14, 802), (2, 780)]
+    if n == 'otama': S = [((a*.92, b+3, c-3), q) for (a, b, c), q in S]
+    for g, Q, e in ((-1, w0, 0.), (1, w0[:2]+([(0, 787), (-6, 775)] if n == 'otama' else [(0, 778), (-6, 766)]), 1.)):
+        e += 1.8*(n == 'otama'); P = [(g*(a+4.5*uz*ux/np.hypot(ux, uy)), b+4.5*uz*uy/np.hypot(ux, uy), c-4.5*np.hypot(ux, uy)) for (a, b, c), (ux, uy, uz) in S]+[(g*x, y(g*x, z, e), z) for x, z in Q]; U = [(g*a, b, c) for _, (a, b, c) in S]+[(g*.85, -.1, -.52)]*len(Q); obi_tape(s, P, U, 8.5, 2.)
     return o+[('Juban', s, .08)]
 
 
@@ -236,6 +280,7 @@ def dogu8(n, parts, shell):
         s.ell((0, 82, 891), (6, 4.5, 6), 1.5, mir=False); o.append(('Himo', s, .05))
         from npc_shape import feet; feet(d['Body'], 50, 12, 14, 21, .22); q_ = d['Body']; q_.f = np.maximum(q_.f, (.7-q_.lo[2]-q_.h*np.arange(q_.n[2]))[None, None, :].astype(np.float32)); o.append(('Waraji', waraji(q_, 50, 12), .09))
     if n == 'genji': o += dogu_genji(d)
+    if n == 'otama': o += dogu_otama(d)
     return o
 
 
@@ -277,6 +322,53 @@ def dogu_genji(d):
     o.append(('Koshi', s, .16)); return o
 
 
+def geta(cx):
+    """二枚歯の下駄。角ばった物なので、面を直に組む"""
+    V, F = [], []
+    def kaku(P, z0, z1, e=1.6):      # P: 上から見た輪郭。上下の角を少し落とす
+        P = A(P, float); c = P.mean(0); n_ = len(P); q = c+(P-c)*(1-e/np.abs(P-c).max(0)); b = sum(map(len, V)); V.append(np.concatenate([np.c_[R, np.full(n_, z)] for R, z in ((q, z0), (P, z0+e), (P, z1-e), (q, z1))])); f = []
+        for k in range(3):
+            for i in range(n_): j = (i+1) % n_; f += [(b+k*n_+i, b+k*n_+j, b+(k+1)*n_+j), (b+k*n_+i, b+(k+1)*n_+j, b+(k+1)*n_+i)]
+        for i in range(1, n_-1): f += [(b, b+i+1, b+i), (b+3*n_, b+3*n_+i, b+3*n_+i+1)]
+        F.append(f)
+    for g in (1, -1):
+        def rr(w, y0, y1, c): a = [(w-c, y0), (w, y0+c), (w, y1-c), (w-c, y1), (-w+c, y1), (-w, y1-c), (-w, y0+c), (-w+c, y0)]; return [(g*cx+x, y) for x, y in a]
+        kaku(rr(36.5, -86, 66, 9), 21, 38); kaku(rr(33, -44, -25, 1.5), 0, 22); kaku(rr(33, 24, 43, 1.5), 0, 22)
+    return np.concatenate(V), A(sum(F, []))
+
+
+def dogu_otama(d):
+    """おたまの持ち物：帯と紐、背中の蝶結び、飴の紙袋、足袋、赤い鼻緒の下駄"""
+    o = []; s = Field((-112, -116, 556), (112, 104, 684), 1.7)      # 帯。四段の折りと、茶色の紐
+    s.loft([(0, -1, 572, 97.5, 91), (0, -1, 620, 96.5, 90.5), (0, -1, 670, 97, 91)], 3, p=2.5, fold=1., nf=9, seed=2); X, Y, Z_ = np.meshgrid(*[(s.lo[i]+s.h*np.arange(s.n[i])).astype(np.float32) for i in range(3)], indexing='ij', sparse=True)
+    s.f = (s.f-1.7*np.abs(np.sin((Z_-574+4*np.sin(X*.03))*np.pi/24))).astype(np.float32); o.append(('Obi', s, .11))
+    s = Field((-116, -122, 594), (116, 108, 646), 1.3); e = lambda t, z, h=.4: ((98.5+h)*np.sign(np.sin(t))*np.abs(np.sin(t))**.86, -1-(92.5+h)*np.sign(np.cos(t))*np.abs(np.cos(t))**.86, z)
+    for a, w in ((9, 3.9), (-9, 3.9)): s.path([e(t, 619+a*np.clip(np.abs(np.sin(t))*1.5, .1, 1)) for t in np.linspace(0, 6.283, 60)], w, .8)
+    K = Kawa([s]); y = K.y(0, 619)-1; s.path([(-14, y+3, 612), (-5, y-3, 616), (6, y-4, 623), (14, y+2, 627)], (4, 6, 6, 4), 1.5); s.path([(-12, y+1, 623), (0, y-4, 619), (12, y+1, 613)], (4, 5, 4), 1.2); o.append(('Shime', s, .07))
+    B = Kawa([d['Body'], o[0][1]]); y0 = B.y(0, 620, True)      # 蝶結び（街の女の子の羽根・垂れ・結び目を、設計図の大きさへ）
+    s = Field((-132, y0-14, 436), (132, y0+62, 676), 1.6)
+    gyo(s, [(8, y0+20, 9, 632, 14), (24, y0+24, 16, 626, 28), (46, y0+28, 21, 608, 46), (68, y0+30, 23, 594, 53), (88, y0+28, 21, 592, 46), (106, y0+24, 15, 594, 33), (117, y0+20, 9, 598, 18), (122, y0+18, 4, 599, 8)], 0, 2)
+    for g in (1, -1):      # 輪の、下を向いた口
+        s.path([(g*24, y0+44, 606), (g*42, y0+50, 578), (g*62, y0+50, 552)], (3, 7, 8), 4); s.cap((g*30, y0+52, 596), (g*62, y0+56, 556), 3, 7.5, 3, mir=False, sub=True); s.path([(g*28, y0+42, 634), (g*50, y0+52, 622), (g*70, y0+52, 604)], (2, 3, 1.5), 4, mir=False); s.cap((g*32, y0+50, 640), (g*62, y0+56, 617), 2, 3, 3, mir=False, sub=True)
+        def ta(x, y, z, g=g):      # 垂れ
+            x = x*g; q = 606-z; xi, xo = 13+q*.075, 40+q*.33; yc = y0+13+q*.13+3.5*np.sin((x-xi)/(xo-xi+1)*8+.6); return mx([np.abs(y-yc)-3.4, xi-x, x-xo, np.interp(x, (24, 60, 74, 92), (444, 448, 462, 469))-z, z-612])
+        s._put(ta, (min(g*10, g*100), y0-8, 438), (max(g*10, g*100), y0+52, 616), 1., False)
+    hako(s, (0, y0+6, 588), (17, 5, 22), 1.5, 3, False); gyo(s, [(603, 0, 19, y0+30, 14), (612, 0, 24, y0+32, 19), (634, 0, 27, y0+33, 21), (652, 0, 28, y0+31, 19), (662, 0, 23, y0+27, 12)], 2, 2, 2.6, False)
+    for x in (-13, 0, 13): s.cap((x, y0+55, 656), (x*.55, y0+55, 616), 2.2, 1.2, 4, mir=False, sub=True)
+    o.append(('Musubi', s, .20))
+    K = Kawa([d['Body'], o[0][1]]); B = Kawa([o[0][1], o[1][1]]); yb = min(K.y(x, z) for x, z in ((62, 460), (62, 540), (90, 500), (80, 560)))-10; s = Field((36, yb-34, 432), (158, yb+52, 646), 1.4)      # 飴の紙袋
+    up = (.34, 1, 0); a, b = A([98., yb+6, 452]), A([84., yb+3, 556]); plate(s, a, b, 37, 8, 1.2, up); plate(s, b-A([-1.9, 0, 14]), b+A([-1.0, 0, 8]), 34, 6.5, 1.5, up); u = un_(b-a)
+    for x0, x1 in ((58, 80), (64, 87)): s.path([(x0+4, B.y(x0+4, 640)-1, 640), (x0+2, B.y(x0+2, 631)-3, 631), (x0+6, B.y(x0+6, 606)-3, 606), ((x0+x1)/2+3, min(B.y(76, 590)-4, yb-4), 582), (x1, yb-9, 556), (x1+1, yb-10, 540)], 2.1, .7)
+    s.ell((84, yb-10, 541), (5, 3.5, 5), 1.5, mir=False); o.append(('Fukuro', s, .07))
+    s = Field((-104, -96, 30), (104, 68, 152), 1.4); x = 54      # 足袋とすね
+    s.cap((x-1, 24, 150), (x-1, 23, 100), 20.5, 19.5, 2); gyo(s, [(94, x-1, 21.3, 23, 23), (104, x-1, 22, 23, 23.5), (110, x-1, 21.8, 23, 23.3)], 2, 4, 2.)
+    gyo(s, [(-81, x+5, 11, 45, 8), (-76, x+5, 20, 47, 12), (-64, x+4, 27, 49, 15), (-44, x+3, 30, 52, 18.5), (-22, x+1, 28, 57, 23.5), (-4, x, 25, 64, 31), (12, x-1, 23.5, 72, 37), (32, x-1, 22.5, 72, 37), (44, x-1, 18, 62, 27), (50, x-1, 10, 54, 17)], 1, 8, 2.15); s.cap((x-1, -84, 60), (x+1, -58, 70), 3.6, 3., 5, sub=True); s.cap((x-1, -88, 44), (x-1, -80, 60), 4., 3.6, 4, sub=True); s.f = np.maximum(s.f, (36.-s.lo[2]-s.h*np.arange(s.n[2]))[None, None, :].astype(np.float32)); q = s
+    o += [('Ashi', q, .13), ('Geta', geta(x+4), None)]
+    s = Field((-106, -92, 30), (106, 60, 92), 1.2)      # 鼻緒
+    for P in ([(0, -58, 66), (13, -46, 66), (26, -24, 60), (30, -4, 46), (30, 6, 37)], [(0, -58, 66), (-12, -46, 66), (-23, -26, 62), (-27, -6, 48), (-27, 4, 37)]): s.path(snug(q, [(x+a, b, c) for a, b, c in P], 3.2), (4.4, 5.6, 6.2, 6, 5.2) and 5.2, 1.5, mir=True)
+    s.path([(x, -58, 69), (x, -64, 61), (x, -67, 40)], 3.8, 1.5, mir=True); o.append(('Hanao', s, .06)); return o
+
+
 # ---------- 色 ----------
 def seg(p, P):
     P = A(P, float); return np.min([np.linalg.norm(p-a-np.clip((p-a)@(b-a)/((b-a)@(b-a)), 0, 1)[:, None]*(b-a), axis=1) for a, b in zip(P, P[1:])], 0)
@@ -284,7 +376,7 @@ def seg(p, P):
 
 def view8(n, v, nm, pos, nor, x, y, w):
     """どの絵を、どの部品のどこへ写すか"""
-    X, Y, Z = pos.T; ax = np.abs(X); sd = v in ('left', 'right'); body, arm = nm == 'Body', np.char.startswith(nm, 'Arm'); w = np.where(np.isin(nm, ('Eri', 'Juban', 'Ashi', 'Waraji', 'Mamori', 'Hachi', 'Koshi')), 0, w)
+    c_ = P8[n]; X, Y, Z = pos.T; ax = np.abs(X); sd = v in ('left', 'right'); body, arm = nm == 'Body', np.char.startswith(nm, 'Arm'); w = np.where(np.isin(nm, ('Eri', 'Juban', 'Ashi', 'Waraji', 'Mamori', 'Hachi', 'Koshi', 'Shime', 'Geta', 'Hanao')), 0, w)
     if n == 'genji':
         if sd: w = np.where(body & (Z > 205) & (Y > -84) | body & (Z > 830) | (nm == 'Obi') | arm & (ax < 112) & (Z > 700), 0, w)
         else: w = np.where((nm == 'Obi') & (v == 'back') & (X < -84), 0, w)
@@ -299,6 +391,14 @@ def view8(n, v, nm, pos, nor, x, y, w):
             if v == 'front': w = np.where(np.isin(nm, ('Body', 'ArmL', 'ArmR')) & (seg(np.c_[ax, Z], [(105, 690), (104, 740), (94, 800), (76, 850)]) < 13), 0, w); x = np.where(np.isin(nm, ('Body', 'ArmL')) & (X > 78) & (X < 132) & (Z > 712) & (Z < 846), 2*(x-X)-x, x); w = np.where((nm != 'Obi') & (np.min([seg(q, [a, b]) for a, b, _ in TAGS], 0) < 21) | np.isin(nm, ('Mae', 'Body')) & (X > 60) & (X < 118) & (Z > 540) & (Z < 612), 0, w)
             else: w = np.where(np.isin(nm, ('Body', 'ArmL', 'ArmR')) & (seg(np.c_[ax, Z], [(-6, 780), (40, 820), (70, 850)]) < 13) | np.isin(nm, ('Body', 'ArmL', 'ArmR')) & (seg(np.c_[ax, Z], [(0, 786), (60, 736), (104, 696)]) < 14), 0, w); w = np.where((nm == 'Hair') & (Z > 978) & (Z < 1026) & (ax < 40) & (Y < 72), 0, w); w = np.where(arm & (ax < 128) & (Z < 700), 0, w); w = np.where((nm == 'Obi') & ((Z < 576) & (np.abs(X) > 76)), 0, w)
             w = np.where((nm == 'Hair') & (np.abs(nor[:, 1]) < .45), w*.02, w)
+    if n == 'otama':
+        cl = np.isin(nm, ('Body', 'ArmL', 'ArmR')); w = np.where((nm == 'Fukuro') & (v != 'front') | (nm == 'Musubi') & (v == 'front'), 0, w)
+        if sd: k = body & (Z > 395) & (Z < 640) & (Y > -84); y = np.where(k, y+2*(Z-395), y); w = np.where(k, np.clip(np.abs(nor[:, 0]), 0, 1)**3*((X > 0) == (v == 'left')), w); w = np.where(body & ~k & ((Z > 395) & (Y > -62) | (Z > 830) | (Z > 625)), 0, w); w = np.where((nm == 'Obi') & (Y > -46), 0, w); w = np.where(cl & (Z > 770) & (ax > 26) & ~(arm & (ax > 112)), 0, w)
+        elif v == 'front':      # 紙袋に隠れた所は、下の布と、反対の袖を借りる
+            k = body & (X > 40) & (X < 146) & (Z > 434) & (Z < 572); y = np.where(k, y+142, y); w = np.where(k, np.clip(-nor[:, 1], 0, 1)**3, w); k = (nm == 'ArmL') & (X < 152) & (Z < 572); x = np.where(k, 2*c_['CX']-x, x)
+            k = (nm == 'Obi') & (X > 46) & (X < 92) & (Z < 642); x = np.where(k, 2*c_['CX']-x, x); w = np.where((nm == 'Obi') & (np.abs(Z-619) < 15), w*.02, w)
+        else: k = body & (Z > 438) & (Z < 668) & (ax < 126); y = np.where(k, y+np.where(Z > 560, 250, 134), y); w = np.where(k, np.clip(nor[:, 1], 0, 1)**3, w); w = np.where((nm == 'Obi') | arm & (ax < 128) & (Z < 700), 0, w)
+        w = np.where((nm == 'Hair') & (v in ('front', 'back')) & (np.abs(nor[:, 1]) < .4), w*.05, w); e_ = (np.abs(nor[:, 0])-np.abs(nor[:, 1])*1.05)*(1 if sd else -1); w = np.where(cl, w**1.5*np.clip(e_/.10+.5, 0, 1), w)      # 桜の柄が二重に写らないように、絵の境をはっきり分ける
     if n == 'mio':
         cl = np.isin(nm, ('Body', 'ArmL', 'ArmR')); w = np.where(np.isin(nm, ('Kushi', 'Hasami', 'Fusa', 'Himo', 'Waraji')) | body & (Z < 90), 0, w)
         if sd: k = body & (Z > 395) & (Z < 640) & (Y > -82); y = np.where(k, y+2*(Z-395), y); w = np.where(k, np.clip(np.abs(nor[:, 0]), 0, 1)**3*((X > 0) == (v == 'left')), w); w = np.where(body & ~k & ((Z > 395) & (Y > -62) | (Z > 830) | (Z > 625)), 0, w); w = np.where((nm == 'Obi') & (Y > -50), 0, w); w = np.where(cl & (Z > 770) & (ax > 26) & ~(arm & (ax > 112)), 0, w)
@@ -331,8 +431,9 @@ def paint8(n, nm, pos, nor, col, S, g, c, ROOT):
         sm = lambda I, x: np.stack([ndi.map_coordinates(I[..., i], [g-Z, x], order=1, mode='nearest') for i in range(3)], 1); st_ = lambda x: (lambda u: u*u*(3-2*u))(np.clip(x, 0, 1))
         wf = np.maximum.reduce([st_((26-ax)/8)*st_((-40-Y)/8), st_((-nor[:, 1]-.30)/.40), st_((-46-Y)/12)*st_((hw-2-ax)/8)])[:, None]; skin = np.median(fr[hd & (Y < -40) & (Z > c['mouth']+8) & (Z < ez-14) & (ax > 12) & (ax < 32)], 0); neck = st_((ch+4-Z)/8+(Y+50)/60*(Z < ch+20))[:, None]
         q = sm(fc, X+c['CX'])*wf+sm(sc, Y+c['SY'])*(1-wf); e_ = (st_((ax-28)/8)*st_((-Y-14)/14)*st_((ez-9-Z)/8)*st_((Z-ch-8)/10)*(.75 if n == 'mio' else 0.5 if n == 'genji' else .35))[:, None]; q = q*(1-e_)+e_*skin*np.clip(1.0-.10*np.clip((ax-36)/12, 0, 1), 0, 1)[:, None]; nk = skin*(np.clip(.96-.26*np.clip((Z-ch+34)/34, 0, 1)*np.clip((-Y+8)/40, 0, 1), .6, 1)*(.98+.04*nz))[:, None]; u_ = (st_((29-ax)/6)*st_((-nor[:, 1]-.3)/.3)*(Z < ch-(14 if n == 'genji' else 0)))[:, None]; nk = nk*(1-u_)+fr*u_; q = q*(1-neck)+nk*neck
-        ear = hd & (ax > hw-3) & (np.hypot((Y-k['ear'][1])/15, (Z-k['ear'][2])/18) < 1.15); e = np.hypot((Y-k['ear'][1]+1)/7, (Z-k['ear'][2]-1)/11); q = np.where(ear[:, None], skin*(.66+.32*np.clip((e-.45)/.5, 0, 1)-.10*np.exp(-((e-1.25)/.12)**2))[:, None], q)
-        d = hae(n, X, Y, Z); rag = np.sin(X*2.1+Z*.35)*np.sin(Y*1.7+Z*.5+1)+.6*np.sin(X*.9+Y*1.1); h_ = (np.clip((d-1+1.6*rag)/4.5, 0, 1)*(Y < 20)*(~ear)+(Y >= 20)*np.clip((Z-(ch+30))/6, 0, 1)*(~ear)).clip(0, 1)[:, None]*.94; h_ = h_*np.clip((saka(X, Y)-Z+.4*rag)/4, 0, 1)[:, None] if n == 'genji' else h_; q = q*(1-h_)+A([44, 47, 50])*(.8+.3*nz)[:, None]*h_; col[hd] = q[hd]
+        ear = hd & (ax > hw-3) & (np.hypot((Y-k['ear'][1])/15, (Z-k['ear'][2])/(18 if n != 'otama' else 23)) < 1.15); e = np.hypot((Y-k['ear'][1]+1)/7, (Z-k['ear'][2]-1)/11); q = np.where(ear[:, None], skin*(.66+.32*np.clip((e-.45)/.5, 0, 1)-.10*np.exp(-((e-1.25)/.12)**2))[:, None], q)
+        if n == 'otama': raw = sm(S['side'].astype(np.float32), Y+c['SY']); f = (ear*st_((np.abs(nor[:, 0])-.15)/.3)*st_((raw.mean(1)-105)/30))[:, None]; q = q*(1-f)+raw*f
+        d = hae(n, X, Y, Z); rag = np.sin(X*2.1+Z*.35)*np.sin(Y*1.7+Z*.5+1)+.6*np.sin(X*.9+Y*1.1); h_ = (np.clip((d-1+1.6*rag)/4.5, 0, 1)*(Y < 20)*(~ear)+(Y >= 20)*np.clip((Z-(ch+30))/6, 0, 1)*(~ear)).clip(0, 1)[:, None]*.94; h_ = h_*np.clip((saka(X, Y)-Z+.4*rag)/4, 0, 1)[:, None] if n == 'genji' else h_*(st_((Z-872)/16)*(Y > -17)*(Y < 60))[:, None] if n == 'otama' else h_; q = q*(1-h_)+A([44, 47, 50])*(.8+.3*nz)[:, None]*h_; col[hd] = q[hd]
     if n == 'genji': col = paint_genji(nm, pos, nor, col, S, g, c, fr, nz)
     if n == 'okami':
         from npc5_shape import hair_paint; k = nm == 'Hair'; hc, rg = hair_paint(pos[k], (0, 66, 988.)); q = col[k].mean(1); q = np.where(col[k][:, 2]-col[k][:, 0] > 12, 60, np.clip(q, 40, 96)); col[k] = A([13, 14, 14.])+hc*1.16*(.80+.42*(q/64-.6)).clip(.7, 1.25)[:, None]; k = k & (np.hypot(X/35, (Z-990)/33) < 1) & (Y > 62); col[k] = A([56, 59, 62])*(.82+.34*np.sin(X[k]*.42+.4*np.sin(Z[k]*.1))**2+.30*np.exp(-((Z[k]-998)/8)**2)+.08*nz[k])[:, None]
@@ -359,10 +460,32 @@ def paint8(n, nm, pos, nor, col, S, g, c, ROOT):
         ib = S['back'].astype(np.float32); bk = np.stack([ndi.map_coordinates(ib[..., i], [g-Z, c['BX']-X], order=1, mode='nearest') for i in range(3)], 1); q = np.char.startswith(nm, 'Arm')*np.clip((Z-668)/10, 0, 1)*np.clip((126-ax)/8, 0, 1)
         for J, sg in ((fr, -1), (bk, 1)): f = (q*np.clip((sg*nor[:, 1]-.12)/.25, 0, 1)*(ax > (0 if sg < 0 else 54)))[:, None]; col = col*(1-f)+J*f      # 袖の付け根
         f = (np.clip((Z-770)/18, 0, 1)*np.clip((ax-74)/8, 0, 1)*np.clip((nor[:, 2]-.22)/.25, 0, 1)*cu)[:, None]; col = col*(1-f)+f*cl*(1.06+.06*(nz-.5))[:, None]
+    if n == 'otama': col = paint_otama(nm, pos, nor, col, S, g, c, fr, nz)
     if n != 'genji':      # 襟は、絵の柄が取れる所だけ写し、ほかは布の色。白い下襟
         k = nm == 'Eri'; cl = np.median(col[body & (Y > 40) & (Z > 640) & (Z < 800)], 0)*(1.05 if n == 'mio' else 1.0); q = fr[k]; f = (np.clip((-nor[k, 1]-.45)/.2, 0, 1)*np.clip((60-np.abs(q-cl).sum(1))/25, 0, 1)*np.clip((815-Z[k])/20, 0, 1))[:, None]; col[k] = (cl*(1-f)+q*f)*(.97+.06*nz[k])[:, None]
         k = nm == 'Juban'; col[k] = A([190, 204, 212])*(.92+.08*nz[k])[:, None]
     return np.clip(col, 0, 255)
+
+
+def paint_otama(nm, pos, nor, col, S, g, c, fr, nz):
+    """おたま：髪に写った肌、帯の後ろ、紙袋の脇、足袋と下駄は、それぞれの色で描く"""
+    from npc5_shape import hair_paint
+    X, Y, Z = pos.T; ax = np.abs(X); st = lambda u: (lambda v: v*v*(3-2*v))(np.clip(u, 0, 1)); body = nm == 'Body'
+    k = nm == 'Hair'; hc, rg = hair_paint(pos[k], (0, 12, 1034.)); q = col[k]; bad = np.maximum(st((q[:, 2]-q[:, 0]-24)/12), st((-nor[k, 2]-.45)/.3))[:, None]; col[k] = q*(1-bad)+(A([14, 14, 16.])+hc*A([.72, .74, .78]))*bad
+    cl = np.median(col[body & (Y > 40) & (Z > 690) & (Z < 800)], 0); lu, sk = col.mean(1), col[:, 2]-col[:, 0]
+    k = body & (Z > 815) & (((lu > 150) | (lu < 62) | (sk < 34)) & (ax > 30) | (Y > 14) & (Z > 838) ); col[k] = cl*(.95+.10*nz[k])[:, None]
+    f0 = np.median(fr[(nm == 'Head') & (Y < -50) & (Z > 895) & (Z < 915) & (ax > 26) & (ax < 40)], 0); u = (body*(Y < 34)*st((np.interp(Z, (780, 800, 830, 850), (0, 12, 30, 44))-ax)/4)*(Z > 780))[:, None]; col = col*(1-u)+f0*(.86-.10*np.clip((Z-820)/40, 0, 1)+.03*nz)[:, None]*u      # 襟の間の、首もと
+    cu = np.isin(nm, ('Body', 'ArmL', 'ArmR')); f = (st((Z-770)/18)*np.clip((ax-74)/8, 0, 1)*np.clip((nor[:, 2]-.3)/.25, 0, 1)*cu)[:, None]; col = col*(1-f)+f*cl*(1.03+.06*(nz-.5))[:, None]
+    ds = seg(np.c_[ax, Y, Z], [(216, -6, 592), (241, -34, 535), (258, -50, 500)]); f = (np.char.startswith(nm, 'Arm')*(Z < 604)*st((54-ds)/22)*np.maximum(st((col[:, 1]/(col[:, 2]+1)-.50)/.12), st((48-lu)/20)))[:, None]; col = col*(1-f)+f*cl*(.93-.40*st((-nor[:, 2]-.05)/.6)+.05*nz)[:, None]      # 袖口に写った手の色
+    ye = np.median(col[(nm == 'Obi') & (nor[:, 1] < -.8) & (np.abs(Z-655) < 8)], 0); k = nm == 'Obi'; f = np.maximum(st((nor[k, 1]+.75)/.25), st((19-np.abs(Z[k]-619))/4))[:, None]; fold = np.abs(np.sin((Z[k]-574+4*np.sin(X[k]*.03))*np.pi/24)); col[k] = col[k]*(1-f)+f*ye*(.80+.24*fold**.6+.05*nz[k]+.04*np.sin(Z[k]*1.3))[:, None]*(1-.35*st((575-Z[k])/3)-.3*st((Z[k]-667)/3))[:, None]
+    k = nm == 'Shime'; col[k] = A([62, 104, 142])*(.82+.10*nz[k]+.16*np.sin(X[k]*.8+Z[k]*1.1)*.5+.22*np.clip(nor[k, 2], -.6, 1))[:, None]
+    k = nm == 'Fukuro'; pa = np.median(col[k & (nor[:, 1] < -.8) & (Z < 540)], 0); f = (st((nor[k, 1]+.75)/.25)*(Z[k] < 566))[:, None]; col[k] = col[k]*(1-f)+f*pa*(.84+.06*nz[k]+.05*np.sin(Z[k]*.11+Y[k]*.2)+.12*np.clip(nor[k, 2], 0, 1))[:, None]; k = k & ((Z > 566) | (np.hypot(X-84, Z-541) < 7) & (Y < np.median(Y[k])-6)); e = (nm == 'Fukuro') & (Z < 566) & (col[:, 2] > col[:, 1]*1.45); col[e] = pa*(.80+.08*nz[e])[:, None]; col[k] = A([84, 112, 134])*(.80+.26*np.sin(Z[k]*1.4+X[k]))[:, None]
+    k = nm == 'Musubi'; bd = k & (lu > 66) & (col[:, 1] < col[:, 2]*.56); my = np.median(col[k & (nor[:, 1] > .6)], 0); col[bd] = my*(.72+.10*nz[bd]+.16*np.clip(nor[bd, 1], -1, 1))[:, None]
+    sk_ = np.median(fr[(nm == 'Head') & (Y < -50) & (Z > 895) & (Z < 915) & (ax > 26) & (ax < 40)], 0)      # 足袋とすね
+    k = nm == 'Ashi'; h = Z[k]; wr = np.exp(-((h-98+2*np.sin(X[k]*.12))/1.5)**2)+np.exp(-((h-88-2*np.sin(Y[k]*.1))/1.3)**2)*.7; cleft = np.exp(-((ax[k]-53-np.clip(-Y[k]-58, 0, 40)*-.02)/1.5)**2)*(Y[k] < -60); seam = np.exp(-((ax[k]-54)/.9)**2)*(Y[k] < 10)*(Y[k] > -56)*.30; C = A([214, 222, 228])*(.90+.10*np.clip(nor[k, 2], -.5, 1)+.03*nz[k]-.12*wr*(h > 80)-.14*st((h-92)/10))[:, None]*(1-.62*cleft-seam*.6)[:, None]; C[h > 111.5] = (sk_*A([.86, .88, .92])*(.94-.18*st((h-118)/20)+.04*nz[k])[:, None])[h > 111.5]; C[np.abs(h-111.5) < 1.2] *= .72; col[k] = C
+    k = nm == 'Geta'; gr = .5+.5*np.sin((X[k]*.55+1.6*np.sin(Y[k]*.045+X[k]*.1))*1.0); col[k] = A([84, 128, 164])*(.86+.10*gr+.06*nz[k]+.10*np.clip(nor[k, 2], -1, 1)-.16*(Z[k] < 21))[:, None]
+    k = nm == 'Hanao'; col[k] = A([54, 58, 164])*(.84+.10*nz[k]+.18*np.clip(nor[k, 2], -.6, 1))[:, None]
+    return col
 
 
 def paint_genji(nm, pos, nor, col, S, g, c, fr, nz):

@@ -236,7 +236,7 @@ def folk(n):
     if n in FREE: b.update(FREE[n])
     elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
     else: a = to(f[0]+10, f[1]+8, f[2]+8); b.update({'hL': (*a, 0), 'hR': rt((a[0]-4, a[1]-25, a[2]+9)), 'hLw': 1, 'hRw': 1, 'hLo': (-.88, -.16, -.44, .10, .95, -.30), 'hRo': (.88, -.20, -.42, -.10, .95, -.30)})      # 手のひらは体へ向け、甲を前に
-    if n in ('okami', 'mio'): a = to(f[0]+36, f[1]+4, f[2]+16); b.update({'hL': (*a, 0), 'hR': rt((a[0]-2, a[1]-19, a[2]+5)), 'hLo': (-.80, -.10, -.60, .10, .95, -.24), 'hRo': (.84, -.14, -.54, -.10, .95, -.24)})      # 右の手を、左の手の甲へ重ねる（手首で交わらせない）
+    if n in ('okami', 'mio', 'otama'): a = to(f[0]+(36 if n != 'otama' else 31), f[1]+4, f[2]+16); b.update({'hL': (*a, 0), 'hR': rt((a[0]-2, a[1]-19, a[2]+5)), 'hLo': (-.80, -.10, -.60, .10, .95, -.24), 'hRo': (.84, -.14, -.54, -.10, .95, -.24)})      # 右の手を、左の手の甲へ重ねる（手首で交わらせない）
     def idle(p):
         br = sin(2*p); lk = st((p-.30)/.05)*(1-st((p-.52)/.06)); l2 = st((p-.70)/.05)*(1-st((p-.88)/.06)); q = {'move': (3.2*sin(p, .1), 0, 0), 'Hips': (0, .5*sin(p, .1), .8*sin(p, .3)), 'Spine': (.5*br, 0, 0), 'Chest': (-1.*br, -.4*sin(p, .1), 0), 'Head': (.7*br+2*lk, 1.5*l2, 15*lk-11*l2)}
         if n != 'rokurota' and n not in FREE: q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})

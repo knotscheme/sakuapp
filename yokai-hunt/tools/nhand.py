@@ -57,8 +57,15 @@ def field(n, wrist, hand, sl, bw):
     s.f = np.minimum.reduce(out); return s, (M, W, k, F, P)      # 指どうしは、くっつけない
 
 
+def kodomo(v, f):
+    """子どもの手：骨ばった所をならし、少しふっくらさせる（街の女の子の手と同じやり方）"""
+    E = np.unique(np.sort(np.r_[f[:, :2], f[:, 1:], f[:, ::2]], 1), axis=0); c = np.bincount(E.ravel(), minlength=len(v))[:, None]+1e-9
+    for _ in range(26): v = v+(np.stack([np.bincount(E[:, 0], v[E[:, 1], i], len(v))+np.bincount(E[:, 1], v[E[:, 0], i], len(v)) for i in range(3)], 1)/c-v)*.5
+    return v+normals(v, f)*.9
+
+
 def hands(n, wrist, hand, sl, bw):
-    s, (M, W, k, F, P) = field(n, wrist, hand, sl, bw); v, f = clean(*s.mesh(.55), 300); V = (v*k) @ M.T+W; return [('HandL', (V, f), 1.), ('HandR', (V*[-1, 1, 1], f[:, ::-1]), 1.)]
+    s, (M, W, k, F, P) = field(n, wrist, hand, sl, bw); v, f = clean(*s.mesh(.55), 300); v = kodomo(v, f) if n == 'otama' else v; V = (v*k) @ M.T+W; return [('HandL', (V, f), 1.), ('HandR', (V*[-1, 1, 1], f[:, ::-1]), 1.)]
 
 
 def paint(n, arg, nm, pos, nor, base):
