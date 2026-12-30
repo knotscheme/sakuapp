@@ -8,7 +8,7 @@ from ch3_shape import CH3, LEGS
 from ch4_shape import CH4
 from ch5_shape import CH5; from ch6_shape import CH6; import ch6_paint; from ch7_shape import CH7; import ch7_paint
 from npc_shape import NPC as NPC_
-from npc5_shape import NPC5; from npc8_shape import P8, view8, paint8
+from npc5_shape import NPC5; from npc8_shape import P8, view8, paint8, clean8
 from scipy.spatial import cKDTree
 import nhand
 n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n in ('kitsune', 'shishi', 'shishihead'); OT_ = n in ('mamedanuki', 'nekomata'); S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
@@ -42,7 +42,7 @@ fx = lambda p: (p[:, 0]+c['CX'], g-p[:, 2]); sx = lambda p: (p[:, 1]+c['SY'], g-
 if n in CH7: yy_, xx_ = np.nonzero(on); ch7_paint.TEX = np.stack([(xx_+.5)/T, 1-(yy_+.5)/T], 1)
 if n in CH7: acc, wt = ch7_paint.project(n, pos, nor, nmz_, P, F, I, names, S, g)
 for v, k, fn in () if FX_ or OT_ or n in CH7 else (('front', 'front', fx), ('left', 'side', sx), ('right', 'side', sx), ('back', 'back', bx)):
-    im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 or n in CH6 else 4); ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
+    im = load(S[k], S['m_'+k], 9 if n == 'shiro' else 7 if n in CH3 or n in ('tsuchigumo', 'jorogumo') else 5 if n in CH4 or n in CH5 or n in CH6 else 4); im = clean8(n, k, S, im) if n in P8 else im; ax, s_, sd = VIEWS[v]; uv, dep = project(P.astype(float), v, 1., W_, 1090); dep = np.where(I == names.index('Tongue'), 1e6, dep) if n == 'gama' else dep; zb, _, _ = raster(uv, dep, F, np.zeros((len(P), 1)), W_, 1090); quv, qd = project(pos.astype(float), v, 1., W_, 1090); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [quv[:, 1], quv[:, 0]], order=1, mode='nearest')
     vis = np.clip(1-(qd-z-6)/6, 0, 1); face = np.clip(-sd*nor[:, 1-ax], 0, 1); w = np.clip((face-.10)/.9, 0, 1)**(3 if v in ('front', 'back') else 3.4)*vis
     if n == 'kamaitachi':      # 体の長い獣：胴は横の絵、顔の正面だけ前の絵。刃と尾も横から
         y = pos[:, 1]; w *= {'front': np.where(np.abs(nor[:, 0]) < .8, np.clip((-110-y)/60, .003, 1), .003), 'back': np.clip((y-190)/60, .003, 1)*(pos[:, 2] > 205)}.get(v, 1.)

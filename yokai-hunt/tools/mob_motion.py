@@ -248,10 +248,15 @@ def folk(n):
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
     if n in GAIT: C['walk'] = stroll(n)
+    if n == 'mio':      # 結んだ髪は、少し遅れて揺れる
+        i0, t0, w0 = idle, talk, C['walk'][1]
+        idle = lambda p: {**i0(p), 'Kami1': (.8*sin(2*p, .2), 0, 1.2*sin(p, .2)), 'Kami2': (1.*sin(2*p, .32), 0, 1.6*sin(p, .32))}; talk = lambda p: {**t0(p), 'Kami1': (-.5*t0(p)['Head'][0], 0, 1.2*sin(p, .15)), 'Kami2': (0, 0, 1.6*sin(p, .28))}
+        C['idle'] = (6., idle, 0); C['talk'] = (3.6, talk, 0); C['walk'] = (C['walk'][0], lambda p: {**w0(p), 'Kami1': (1.5+1.6*sin(2*p, .35), 0, 3.4*sin(p, .42)), 'Kami2': (1.8*sin(2*p, .50), 0, 4.2*sin(p, .55))}, C['walk'][2])
     if n in ('enkei', 'ryonen', 'otaki', 'sayo', 'shino', 'banto', 'namie', 'nadakichi', *P8):      # 深く頭を下げ、しばらく上げない
         def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
         def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
         if n in FREE: b0 = bend; bend = lambda p: {k: v for k, v in b0(p).items() if k not in ('hL', 'hR')}
+        if n == 'mio': b1, l1 = bend, look; bend = lambda p: {**b1(p), 'Kami1': (-1.7*b1(p)['Head'][0], 0, 1.5*sin(p, .2)), 'Kami2': (0, 0, 2*sin(p, .3))}; look = lambda p: {**l1(p), 'Kami1': (-.95*l1(p)['Head'][0]-.6*l1(p)['Neck'][0], 0, -.3*l1(p)['Head'][2]), 'Kami2': (0, 0, -.2*l1(p)['Head'][2])}
         C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
     if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む
         def work(p):
