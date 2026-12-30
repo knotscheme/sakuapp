@@ -45,7 +45,8 @@ class Scene:
             n = nz(q_[..., 2:5].astype(float)); n = np.where((n[..., 1] > 0)[..., None], n*A([-1, -1, -1]), n); l = 1-light+light*(.45+.85*np.clip(-n[..., 1]*.7+n[..., 2]*.45-n[..., 0]*.3, 0, 1)); col[..., :3] *= l[..., None]; return z, m, col, f
         o = vis & ~hair; z, m, col, _ = layer(s.F[o], s.ft[o]); out[m] = col[m][:, :3]; zb = np.where(m, z, 1e9); F, ft = s.F[hair & vis], s.ft[hair & vis]
         if len(F):      # 奥から順に重ねる
-            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); od = np.lexsort((-d[F].mean(1), fp, -np.round(dm[fp]/1.))); blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.mip(), light)
+            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); us = np.isin(fp, [i for i, n in enumerate(s.names) if n == 'fuda_us']); dk = np.where(us, d[F].mean(1)-14, dm[fp]); od = np.lexsort((-d[F].mean(1), fp, -np.round(dk/1.)))      # 後ろ髪の表は、毛束の後に描く（ゲームでも三角形の順を毛束の後にする）
+            blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.mip(), light)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA).clip(0, 255).astype(np.uint8)
 def ref(im, q, cu, cv_, k, w, h, cx=0): R = cv2.imread(f'{ROOT}/art/raw/{im}'); sc = k*q; return cv2.warpAffine(R, np.float32([[sc, 0, w/2-cx*k-cu*sc], [0, sc, h/2-cv_*sc]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 CALM = dict(Thumb=[14, 4, 14, 14, 0], Index=[-7, 9, 15, 8], Middle=[-1, 12, 18, 9], Ring=[6, 15, 20, 10], Pinky=[14, 18, 21, 11])
