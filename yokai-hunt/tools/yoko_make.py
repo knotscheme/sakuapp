@@ -207,5 +207,8 @@ if ps:
         if 'kd' in p: x, y, w, h_ = box[p['kd']]; p['px'] = np.c_[x+p['UV'][:, 0]*(w-1), y+p['UV'][:, 1]*(h_-1)]
     save('hair', np.dstack([np.clip(C, 0, 255), Al*255]), np.full((T, T), .46), Hg, np.ones((T, T), bool))
 
+for p in P:      # 頭のてっぺんの丸み：肩の角（中心から34〜58px）が設計図より約3px低く、上が平らに見えていた
+    if p['name'].startswith(('fuda', 'hair', 'bangs')):
+        x_, y_, v_ = np.abs(p['V'][:, 0])/Q, p['V'][:, 1]/Q, 137+(905-p['V'][:, 2])/Q; p['V'][:, 2] += Q*ss(y_, -38, 0)*(1-ss(v_, 156, 186))*(3.*ss(x_, 28, 41)*(1-.45*ss(x_, 50, 66))+1.3*np.exp(-((x_-19)/7.)**2)-.9*np.exp(-(x_/6.)**2))
 off = np.cumsum([0]+[len(p['V']) for p in P]); cat = lambda k: np.concatenate([p[k] for p in P]); np.savez(f'{WORK}/yoko_parts{"_"+"_".join(ONLY) if ONLY else ""}.npz', V=cat('V'), F=np.concatenate([p['F']+o for p, o in zip(P, off)]).astype(np.int32), N=cat('N'), uv=cat('px')/T, part=np.concatenate([np.full(len(p['V']), i) for i, p in enumerate(P)]), fpart=np.concatenate([np.full(len(p['F']), i) for i, p in enumerate(P)]), hang=np.concatenate([p.get('hang', np.full((len(p['V']), 3), -1.)) for p in P]), bi=np.concatenate([p.get('bi', np.full(len(p['V']), -1)) for p in P]), names=[p['name'] for p in P], w=[p['w'] for p in P], tex=[p['tex'] for p in P], mat=[p['mat'] for p in P])
 from collections import Counter; k = Counter(); [k.update({p['tex']: len(p['F'])}) for p in P]; print(dict(k), sum(k.values()))
