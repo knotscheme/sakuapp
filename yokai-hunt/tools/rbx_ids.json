@@ -59,6 +59,18 @@
 "h": "2959d19e0d23a551",
 "id": 105186380198411
 },
+"bakedanuki_color.jpg": {
+"h": "dc98230621ba87bf",
+"id": 94216426276272
+},
+"bakedanuki_normal.png": {
+"h": "bacad301d6ae7217",
+"id": 83923425650159
+},
+"bakedanuki_rough.png": {
+"h": "1c2d57ae772c5d78",
+"id": 115508871626689
+},
 "bakegani.glb": {
 "h": "c85f8409b39ae33e",
 "id": 79336164584457
@@ -4114,6 +4126,26 @@
 "ui/hero_hyoka_uragoromo.png": {
 "h": "0b8020e69e4ff6bd",
 "id": 77378038998345
+},
+"ui/hero_kaeribi.png": {
+"h": "d28d28480adaf97b",
+"id": 103929865634455
+},
+"ui/hero_kaeribi_guren.png": {
+"h": "a04cd38b4ca09cbd",
+"id": 86474355882675
+},
+"ui/hero_kaeribi_kyubi.png": {
+"h": "dfaee75062539164",
+"id": 88497590082984
+},
+"ui/hero_kaeribi_shogatsu.png": {
+"h": "203c953f600858ff",
+"id": 114663592987462
+},
+"ui/hero_kaeribi_uragoromo.png": {
+"h": "3e33ce082782e6ad",
+"id": 123353545051961
 },
 "ui/hero_kyubi.png": {
 "h": "4d7a75509c60d83e",
