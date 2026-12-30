@@ -1,3 +1,9 @@
-cd /home/user/sakuapp/yokai-hunt; S=/tmp/claude-0/s/077346794136/scratchpad; export WORK=$S/yoko/w; P=$S/venv/bin/python
-$P tools/yoko_head.py >/dev/null 2>&1; $P tools/yoko_make.py > $S/yoko/make.log 2>&1 || { tail -4 $S/yoko/make.log|cut -c1-300; echo MAKE_SIPPAI; exit 1; }
-$P tools/yoko_yokogami.py || echo YOKOGAMI_SIPPAI; $P tools/yoko_tone.py >/dev/null 2>&1; $P tools/yoko_iro.py 2>&1 | grep -v WARN; cp art/tex/yoko_face_color.jpg $S/yoko/face_mae.jpg; $P tools/yoko_kubi_iro.py; $P tools/yoko_atama.py; $P $S/yoko/nk.py $S/yoko/nk.jpg >/dev/null 2>&1 & $P $S/yoko/body.py >$S/yoko/body.log 2>&1 & wait
+# 陽子の作り直し。一段が2分を超えないよう二つに分けてある。A を終えてから B（顔の絵は A で作り直すので、B だけを二度動かさない）
+# 使い方：WORK=作業の場所 PY=python bash tools/yoko_tsukuru.sh A ／ 続けて B
+cd "$(dirname "$0")/.."; P=${PY:-python3}
+if [ "$1" = A ]; then
+  $P tools/yoko_head.py >/dev/null 2>&1 && $P tools/yoko_make.py > $WORK/make.log 2>&1 || { tail -4 $WORK/make.log | cut -c1-300; echo SIPPAI; exit 1; }
+  $P tools/yoko_soto.py naosu yoko_parts && $P tools/yoko_yokogami.py || { echo SIPPAI; exit 1; }
+else
+  $P tools/yoko_tone.py >/dev/null 2>&1 && $P tools/yoko_iro.py 2>&1 | grep -v WARN && $P tools/yoko_kubi_iro.py && $P tools/yoko_atama.py && $P tools/yoko_soto.py naosu yoko_final && $P tools/yoko_me.py >/dev/null || { echo SIPPAI; exit 1; }
+fi
