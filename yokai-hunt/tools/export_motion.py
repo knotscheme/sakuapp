@@ -29,7 +29,7 @@ def lead(G, D_, E, m=np.pi*1.1):
 
 
 def run(who):
-    R = Rig(who); H = SK[who]['H']; out = f'{ROOT}/rbx/src/shared/Motion/{who}'; os.makedirs(out, exist_ok=True); only = [a for a in sys.argv[2:]]; names = R.names+['Weapon']+(['Saya'] if who == 'hero' else []); info = []
+    R = Rig(who); H = SK[who]['H']; out = os.environ.get('DASU') or f'{ROOT}/rbx/src/shared/Motion/{who}'; os.makedirs(out, exist_ok=True); only = [a for a in sys.argv[2:]]; names = R.names+['Weapon']+(['Saya'] if who == 'hero' else []); info = []
     for n, (S, lp, v) in (pickle.load(open(os.environ['MOTION'], 'rb')) if who == 'hero' and 'MOTION' in os.environ else ALL[who]()).items():
         if only and n not in only: continue
         hip = np.array([q['hip'] for q in S]); r = gs(hip[:, :2], 1. if lp else 4., axis=0, mode='wrap' if lp else 'nearest'); r = np.zeros_like(r)+r.mean(0) if lp else r; r0 = r[0] if not lp else r[0]

@@ -26,7 +26,7 @@ local function clipOf(who: string, name: string): any
 	local c = cache[k]
 	if not c then
 		local raw = require(Shared.Motion[who][name])
-		c = { n = raw.n, loop = raw.loop, speed = raw.speed, root = raw.root, buf = Lib.decode(raw.data), len = raw.n / 30 }
+		c = { n = raw.n, loop = raw.loop, speed = raw.speed, root = raw.root, buf = Lib.open(raw, require(Shared.Motion[who])), len = raw.n / 30 }
 		cache[k] = c
 	end
 	return c
