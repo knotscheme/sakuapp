@@ -141,6 +141,23 @@ def ear(X, P, F):
     a = ss(r, 1.0, 1.12)*(1-ss(r, 1.9, 2.6))*sd; return lap(X, edges(F_), a, 30, .5)
 
 
+def futae(X):
+    """上まぶた：まつ毛の線と二重の線の間を、ふっくら前へ出す（目じり側が斜めに倒れ、奥の目のまぶたがつぶれて見えた）"""
+    X = X.copy(); a, u, v = pos(X); c = np.interp(a, [24, 29, 34, 40, 45, 50, 56], [260.5, 259, 258.4, 259.3, 260.8, 263.4, 266.5]); t = v-c; X[:, 1] -= Y.Q*2.2*np.exp(-(t/np.where(t > 0, 3.2, 7.))**2)*ss(a, 26, 40)*(1-ss(a, 52, 60))*(X[:, 1] < -20); return X
+
+
+HOHO_V = [256, 262, 268, 274, 280, 286, 292, 298, 304, 310, 316, 322, 328, 334, 340, 346, 352, 358, 364, 371]
+HOHO_D = [0, .6, 2.4, 3.8, 4.4, 4.2, 3.5, 2.6, 2.2, 2, 2.2, 2.3, 2.4, 2.3, 2.4, 2.4, 2.2, 1.4, .6, 0]      # 斜め42度の設計図より、頬の線が外へ出ていた量
+def kokkaku(X):
+    """斜めから見た奥の頬の線：正面と22度の線は合っていて、その間の頬の角だけが丸く張っていた。42度の外の線の所を中心に、設計図の線まで引く"""
+    X = X.copy()
+    for _ in range(3):
+        a, u, v = pos(X); h = a*.743-(u-744)*.669; iv = np.arange(250, 379, 3.); f = X[:, 1] < 10; m = np.array([h[f & (np.abs(v-z) < 4)].max() for z in iv]); t = a*.669+(u-744)*.743
+        t0 = np.array([t[f & (np.abs(v-z) < 4) & (h > q-.8)].mean() for z, q in zip(iv, m)]); t0 = ni1(t0); s_ = t-np.interp(v, iv, t0); w = np.exp(-(s_/np.where(s_ > 0, 9., 13.))**2)*np.interp(v, HOHO_V, HOHO_D)/3*(X[:, 1] < 10)*ss(h-np.interp(v, iv, m), -22, -8)*ss(np.hypot((a-37)/17, (v-270)/11), 1.02, 1.5)*Y.Q; X[:, 0] -= np.sign(X[:, 0])*.743*w; X[:, 1] += .669*w
+    return X
+def ni1(x): from scipy.ndimage import gaussian_filter1d as g; return g(x, 2., mode='nearest')
+
+
 def head():
     P, F, uv, UV, *_ = B.load(); s = np.stack([bx(SIDE[:, 0]), bz(SIDE[:, 1])], 1); t = np.stack([Y.HY(SIDE[:, 2]), Y.HZ(SIDE[:, 3])], 1); f = RBF(s, t-s, kernel='thin_plate_spline', smoothing=.3); X = P.copy()
     X[:, 1:] += f(np.stack([np.clip(P[:, 1], -100, 60), np.clip(P[:, 2], 738, 900)], 1)); b = FRONT[:, :2]; y0 = np.full(len(b), -72.); a = np.abs(b[:, 0]-380); y0[a > 100] = -35; y0[a > 140] = -10; y0[b[:, 1] > 570] = -25
@@ -152,7 +169,7 @@ def head():
         if it in (0, 3): print('奥行きのずれ', [round(v[2], 1) for v in q], '真ん中', [round(v[2], 1) for v in m[::3]])
         R = A(m+q+[(x*sg, z, 0.) for x in (48, 60) for z in (750, 790, 830, 870) for sg in (1,)]); R = R[np.isfinite(R[:, 2])]; o = R[:, 0] > 0; R = np.r_[R, R[o]*[-1, 1, 1]]; h = RBF(R[:, :2], R[:, 2], kernel='linear', smoothing=1.2)
         d = np.clip(h(np.stack([X[:, 0], np.clip(X[:, 2], 755, 885)], 1)), -14, 14); X[:, 1] += d*(1-ss(X[:, 1], -46, -16))*ss(X[:, 2], 748, 764)*(1-ss(X[:, 2], 868, 892))
-    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(megasira(mabuta(jinchu(rin(oku(young(N.bone(S_[-1]), F)), F), F), F)), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
+    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(kokkaku(futae(megasira(mabuta(jinchu(rin(oku(young(N.bone(S_[-1]), F)), F), F), F)))), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
 
 
 if __name__ == '__main__':
