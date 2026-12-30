@@ -33,7 +33,22 @@ def third():      # 後から足した場面と、三枚目の題字・助言（
     [E.text((512, 492+i*48), t, font=f, fill=245, anchor='mm') for i, t in enumerate(tips)]; assert max(f.getlength(t) for t in tips) < 760
     m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
     Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text4.png')
+def fourth():      # 五枚目：八章と、陽子編の一章。FONTS=… python tools/rbx_load.py yu（ほかの絵は書き換えない）
+    q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith('\tyu')]; rg = np.random.default_rng(8); a = grade(load('key_ch8')**1.0, .78, .5, 1.12, .95)
+    cv2.imwrite(f'{O}/load_yu.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA)
+    i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\tyu = "%s",' % ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3))); open(q0, 'w').write('\n'.join(hz))
+    B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0 = Image.new('L', (1024, 1024), 0); D = ImageDraw.Draw(D0); D1 = Image.new('L', (1024, 1024), 0); E = ImageDraw.Draw(D1)
+    for px, w, g, z in ((130, '席のない教室', 72, 86), (330, '湯けむりの客', 72, 86)):
+        for i, c in enumerate(w): D.text((px, 48+i*g), c, font=B(z), fill=255, anchor='mm')
+    for k, w in enumerate(('一章', '八章')):
+        for i, c in enumerate(w): E.text((610+k*130, 60+i*62), c, font=M(50), fill=235, anchor='mm')
+    tips = ('日に焼けていない床が、席の跡。', '人の数と、影の数を、くらべろ。', '土曜の授業は、四時間目まで。', '自分の名には、返事をするな。', '灯が倒れたら、その反対へ。', '曇った鏡にだけ、出る字がある。', '湯気の出ない茶釜を、斬れ。', '湯が光ったら、畳の上へ。')
+    f = M(36); [E.text((512, 492+i*48), t, font=f, fill=245, anchor='mm') for i, t in enumerate(tips)]; assert max(f.getlength(t) for t in tips) < 760
+    n = sum(cv2.resize(rg.random((40*k, 40*k)).astype(np.float32), (1024, 1024), interpolation=cv2.INTER_CUBIC)/k for k in (1, 2, 4))/1.75
+    m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
+    Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text5.png')
 import sys
+if sys.argv[1:] == ['yu']: fourth(); sys.exit()
 if sys.argv[1:] == ['more']: third(); sys.exit()
 t = load('key_thumb'); m = np.exp(-(((x-528)/80)**2+((y-256)/144)**2)**1.5)[..., None]*.22; t = t*(1-m)+G(t, 32)*1.08*m
 S = dict(oni=grade(t**.86, .62, .5, 1.12, 1.0), torii=grade(load('forest_key'), .66, .62, 1.14, .84), shrine=grade(load('ui_shrine')**.88, .72, .4, 1.08, 1.05),

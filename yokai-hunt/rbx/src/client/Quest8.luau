@@ -177,7 +177,7 @@ return function(X: any): any
 
 	-------------------------------------------------- 調べる物
 	add("女将に声をかける", "話す", { 2.7, -175.2 }, function()
-		Hud.say({ "「ようこそ。……お連れさまは、もう、お着きですよ。」", "連れなど、いない。", "「お客さまは、みな、ご自分のお名前だけが、書けません。」", "「宿帳は、そちらに。」" }); look("okami")
+		Hud.say({ "@okami1", "連れなど、いない。", "@okami2", "@okami3" }); look("okami")
 	end, step("choba"))
 	add("宿帳を読む", "読む", { 2.7, -173.9 }, function()
 		if not has("okami") then Hud.say({ "先に、女将へ、ひと声かけよう。" }) return end
@@ -205,7 +205,7 @@ return function(X: any): any
 	local function talk(i: number)
 		local side = i == 1 and "左の綴" or "右の綴"
 		local list = {}
-		for k, q in Yu.twin do table.insert(list, { q.q, function() Hud.say({ side .. "「" .. (get("Nise") == i and q.fake or q.real) .. "」" }) end }) end
+		for k, q in Yu.twin do table.insert(list, { q.q, function() if Hud.speak then Hud.speak(get("Nise") == i and q.vf or q.vr) end; Hud.say({ side .. "「" .. (get("Nise") == i and q.fake or q.real) .. "」" }) end }) end
 		table.insert(list, { "おまえが、偽物だ", function() if get("Step") == "futari" then look("nise" .. i) end end })
 		Hud.menu(side, "二人とも、同じ顔で、こちらを見ている", list)
 	end
@@ -307,17 +307,17 @@ return function(X: any): any
 		elseif k == "real" then
 			Fx.hit(1.2); Hud.flash(rgb(236, 236, 230), 0.45); Fx.sound("break", nil, 0.7, 0.8)
 			Hud.tip("本物だ。いまだ、斬り込め"); task.delay(4, function() Hud.tip("") end)
-		elseif k == "k8_zeni" then Hud.say({ "「おっちゃん！　おいらだよ、銭丸だよ！」", "化け狸が、目を丸くして、尻もちをついた。" })
-		elseif k == "k8_gomen" then Hud.say({ "化け狸は、蓋を脱いで、頭を下げた。", "「……客を、守っていたんだ。あいつらの名が、もう、これ以上、消えねえように。」", "襖が、一枚、開いた。" })
-		elseif k == "k8_wake" then Fuda.count(a); if a >= #Yu.words then task.delay(1.4, Fuda.close); Fx.sound("bell", nil, 0.5, 1.1) end
+		elseif k == "k8_zeni" then Hud.say({ "@zeni1", "化け狸が、目を丸くして、尻もちをついた。" })
+		elseif k == "k8_gomen" then Hud.say({ "化け狸は、蓋を脱いで、頭を下げた。", "@tanuki1", "襖が、一枚、開いた。" })
+		elseif k == "k8_wake" then Fuda.count(a); if a >= #Yu.words then task.delay(1.4, function() Fuda.close(); Hud.letter("tefuda") end); Fx.sound("bell", nil, 0.5, 1.1) end
 		elseif k == "k8_nise" then
 			Fx.sound("break", nil, 0.9, 1.2); Hud.flash(rgb(230, 238, 240), 0.4)
-			Hud.say(a and { "話していない事を、知っていた。", "偽物の顔に、ひびが、走った。" } or { "「……違います。わたしは、ここに。」", "後ろの綴が、音もなく、笑った。" })
+			Hud.say(a and { "話していない事を、知っていた。", "偽物の顔に、ひびが、走った。" } or { "@tsuzuri4", "後ろの綴が、音もなく、笑った。" })
 			later(3.6, "kagami", function() Hud.tip("鏡は、直前に見せた技を返す。弱い技を見せて、溜め斬りで割る") end)
 			later(10, "kagami", function() Hud.tip("") end)
 		elseif k == "k8_hibi" then Fx.sound("break", nil, 0.9, 1.4); Hud.tip("鏡に、ひびが入った。いまだ、斬り込め"); task.delay(3, function() Hud.tip("") end)
 		elseif k == "k8_you" then
-			Hud.say({ "見たことのない、灰色の着物の娘が、うずくまっている。", "ずっと聞こえていた声は、言葉だった。……誰にも、届いていなかっただけだ。", "胸の名札は、墨に濡れて、「陽」の一字しか、読めない。", "「……およう」", "娘が、顔を上げた。", "「いま……呼んで、くれたの？」" })
+			Hud.say({ "見たことのない、灰色の着物の娘が、うずくまっている。", "ずっと聞こえていた声は、言葉だった。……誰にも、届いていなかっただけだ。", "胸の名札は、墨に濡れて、「陽」の一字しか、読めない。", "@nanashi27", "娘が、顔を上げた。", "@yoko1" })
 			Fx.sound("suzu", nil, 0.5, 1)
 		elseif k == "k8_na" then
 			local q = Yu.souls[Yu.order[a] or ""]
@@ -330,6 +330,7 @@ return function(X: any): any
 			if b and q then
 				if tag[a] then tag[a].gone = true; tag[a].b.Visible = false end
 				Hud.flash(rgb(240, 238, 228), 0.35); Fx.sound("bell", nil, 0.9, 1.1); Fx.wail(0.5)
+				if Hud.speak then Hud.speak(({ mio = "nanashi30", genji = "nanashi31", otama = "nanashi32" })[a]) end -- 名を呼ぶ
 				Hud.title(q.name, "鵺の影から、離れた", 2.2)
 				local m; for _, e in X.Mobs.list do if e.kind == "nue" then m = e end end
 				if m then for i = 0, 3 do Fx.motes("ash", m.cf.Position + Vector3.new(0, 2 + i * 1.6, 0), UP, 2) end end
@@ -356,21 +357,22 @@ return function(X: any): any
 		table.insert(okuri, { p = f, cf = v.Magnitude > 0.1 and CFrame.lookAt(p, p + v) * CFrame.Angles(0, math.pi, 0) or CFrame.new(p), skin = skin, v = 1, to = 0, name = model })
 	end
 	local function send_(name: string) for _, q in okuri do if q.name == name and q.to == 0 then q.to = 1; for i = 0, 5 do Fx.motes("ash", q.cf.Position + Vector3.new(0, (0.3 + i * 0.26) * M, 0), UP, 1) end end end end
+	local function hush(most: number) local t = 0; task.wait(0.2); while t < most and Hud.talking() do t += task.wait(0.1) end; task.wait(0.4) end -- 台詞が終わるまで待つ
 	function Q.win()
 		Hud.menu(nil)
 		local r = X.root()
 		local at = r and r.Position or Props.at(0, 40, 1)
 		local f = Props.at(math.clamp(-at.X / M, -4, 4), math.clamp(at.Z / M + 3, 30, 54), 0.22)
 		for i, n in { "genji", "mio", "otama" } do rise(n, f + Vector3.new((i - 2) * 1.3 * M, 0, 0), at) end
-		Hud.say({ "源次「……橋は、まだ、架かってるかい」", "渡ってきた、と答えると、大工は、照れたように、頭をかいた。" })
-		task.wait(8.5)
+		Hud.say({ "@genji1", "渡ってきた、と答えると、大工は、照れたように、頭をかいた。" })
+		hush(12)
 		send_("genji")
-		Hud.say({ "おたま「ねえ、もう、いい？」", "見つけた、と言うと、小さな下駄の音が、駆けていった。" })
-		task.wait(7.5)
+		Hud.say({ "@otama1", "見つけた、と言うと、小さな下駄の音が、駆けていった。" })
+		hush(12)
 		send_("otama")
 		local w = get("Kotoba") or 0
-		Hud.say(w == 2 and { "もう、待たなくていい。", "澪「……そう。では、髪は、自分で梳きますね」", "澪は、櫛を、左の手に、持ち直した。" } or { "待っている人が、いる。", "澪「……はい。右から、梳いてもらう、約束なのです」", "澪は、櫛を、胸に、しまった。" })
-		task.wait(11)
+		Hud.say(w == 2 and { "@nanashi28", "@mio1", "澪は、櫛を、左の手に、持ち直した。" } or { "@nanashi29", "@mio2", "澪は、櫛を、胸に、しまった。" })
+		hush(19)
 		send_("mio")
 		task.wait(1.6)
 	end

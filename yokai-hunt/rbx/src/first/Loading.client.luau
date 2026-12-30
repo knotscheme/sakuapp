@@ -8,7 +8,7 @@ local Haze, Img = require(First:WaitForChild("Haze")) :: any, require(First:Wait
 -- どこへ行く所か：はじめ＝竹林の鬼と題字、狩りへ＝鳥居と章の名、狩りから里へ＝社
 local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
 data = ok and typeof(data) == "table" and data or {}
-local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
+local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", yukemuri = "yu", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any
@@ -50,15 +50,16 @@ local function cut(x: number, y: number, w: number, h: number, props: { [string]
 end
 local more = scene == "stair" or scene == "marsh" -- 二章からの題字と助言は、もう一枚の方
 local new = scene == "silk" or scene == "hana" or scene == "sando" -- 四章からは、三枚目
-local ura = scene == "ura" or scene == "hama" -- 六章からは、四枚目
-local sheet = ura and Img.text4 or new and Img.text3 or more and Img.text2 or Img.text
+local yu = scene == "yu" and Img.text5 ~= nil -- 八章からは、五枚目
+local ura = scene == "ura" or scene == "hama" or scene == "yu" -- 六章からは、四枚目
+local sheet = yu and Img.text5 or ura and Img.text4 or new and Img.text3 or more and Img.text2 or Img.text
 local inks = {} -- 絵が届いてから、ふっと浮かぶ物
 local side = scene == "shrine" and 0.80 or scene == "oni" and 0.235 or 0.14
-local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 }, silk = { 40, 4, 180, 470 }, hana = { 250, 4, 160, 470 }, sando = { 450, 4, 160, 470 }, ura = { 40, 4, 180, 470 }, hama = { 250, 4, 160, 470 } } :: any)[scene]
+local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 }, silk = { 40, 4, 180, 470 }, hana = { 250, 4, 160, 470 }, sando = { 450, 4, 160, 470 }, ura = { 40, 4, 180, 470 }, hama = { 250, 4, 160, 470 }, yu = { 250, 4, 160, 470 } } :: any)[scene]
 local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
 title.Image = sheet
 table.insert(inks, title)
-if scene == "torii" or more or scene == "silk" or scene == "hana" or ura then table.insert(inks, cut(scene == "hama" and 706 or (scene == "stair" or ura) and 576 or scene == "marsh" and 706 or scene == "silk" and 666 or scene == "hana" and 796 or 696, 24, 68, 140, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
+if scene == "torii" or more or scene == "silk" or scene == "hana" or ura then table.insert(inks, cut((scene == "hama" or scene == "yu") and 706 or (scene == "stair" or ura) and 576 or scene == "marsh" and 706 or scene == "silk" and 666 or scene == "hana" and 796 or 696, 24, 68, 140, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
 local tip = cut(120, 468, 784, 48, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
 local credit = cut(40, 850, 944, 81, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.fromScale(0.9, 0.078) }) -- 声の表記。三行とも出す
 local barF = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.89), Size = UDim2.new(0.44, 0, 0, 9), BackgroundTransparency = 1, ZIndex = 6 }, gui)
@@ -94,7 +95,7 @@ end
 arrive({ title }, function()
 	show(credit, 0.45, 1)
 	for i, o in inks do task.delay((i - 1) * 0.5, function() if not fading then show(o, 0, 1.3) end end) end
-	if scene ~= "oni" then tips((scene == "marsh" or scene == "hana" or scene == "hama") and 4 or scene == "sando" and 8 or 0, scene == "sando" and 3 or (more or new or ura) and 4 or 8) return end
+	if scene ~= "oni" then tips((scene == "marsh" or scene == "hana" or scene == "hama" or scene == "yu") and 4 or scene == "sando" and 8 or 0, scene == "sando" and 3 or (more or new or ura) and 4 or 8) return end
 	while os.clock() - start < 6 do task.wait(0.1) end -- 起動した時は、景色と題字だけ。長く掛かる時に限って、帯を出す
 	if turn == 1 and not gui:GetAttribute("Done") then tips(0, 8) end
 end)
