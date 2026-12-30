@@ -10,7 +10,7 @@ for _, n in { "Village", "Arena", "Path", "Stage2", "Stage3", "Stage4", "Stage5"
 	for k, p in d.pt or {} do pt[k] = { p[1], p[2], p[3] } end
 	local set = {}
 	for k, l in d.set or {} do set[k] = {}; for _, m in l do if d.mesh[m] then table.insert(set[k], d.mesh[m]) end end end
-	o[n] = { clear = d.clear, corr = d.corr, solid = d.solid, list = d.list, pt = pt, npc = d.npc, set = set, mesh = d.mesh, forks = d.forks, marks = d.marks }
+	o[n] = { clear = d.clear, corr = d.corr, solid = d.solid, list = d.list, pt = pt, npc = d.npc, set = set, mesh = d.mesh, forks = d.forks, marks = d.marks, shima = d.shima }
 end
 if type(o.Arena.list) ~= "table" then o.Arena.list = load("Arena") end -- ボスの広場は、置物の並びだけの表
 fs.writeFile(pr.args[1], serde.encode("json", o))

@@ -2,7 +2,7 @@
   python3 tools/wiki_map.py <maps.json> <Shippori Mincho 700 font> [章 …]  → wiki/img/map_*.jpg（攻略wiki用。題・番号・凡例つき）
   python3 tools/wiki_map.py <maps.json> <font> game → art/rbx/ui/chart_<章>_<段>.png と rbx/src/shared/ChartData.luau（ゲームの中の地図。名と印は、着いてから画面で出す）
 離れた場所にある部屋（蔵の中・井戸の底など）は、sect で一枚の紙の上に寄せて並べる。"""
-import sys, json, math, os, numpy as np
+import sys, json, math, os, random, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, zoom
 D = json.load(open(sys.argv[1])); FONT = sys.argv[2]; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = ROOT+'/wiki/img/'
@@ -35,6 +35,9 @@ M = {
  7: dict(src='Stage7', title='第七章　覚えていた村', sub='忘れ浜', cx=0, top=67, end=-217, sect=[((-4.5, 4.5, 167.5, 176.5), (-29, -183), 1), (OUTDOOR[:3]+(140,), (0, 0))], boss=(0, 44, 18, '海坊主'), trees=dict(Matsu='kuwa', Reed='ashi'), water=(-160, 999), start=(0, -208),
     kit=dict(Ie='roof', IeB='roof', Todai='roof', Fune='boat', FuneB='boat', Boulder='iwa', Iso='iwa', Saku='wall'),
     pins=[(0, -181, '無言の漁村', 19, 4), (0, -130, '潮の道', 13, 0), (0, -98, '干潟の磯撫で', 25, 5), (0, -62, '船の墓場', -22, 0), (-8, -17, '返事のない灯', -10, 14), (0.2, 169.6, '名寄せ', 0, -9)], dots=[(3.6, -178), (2.4, -151.6), (8.4, -57.2), (-1.75, 171.9), (0.2, 171.4)], jizo=[], dash=[((-8.3, -17.2), (4.5, 169))], dashname='灯台を上がる'),
+ 8: dict(src='Stage8', title='第八章　湯けむりの客', sub='霧の湯治宿', cx=0, top=-26, end=-214, sect=[((-7, 7, -178, -164), (0, 0), 1), ((-13, 13, -153, -127), (0, -8)), ((-7.5, 7.5, -108.5, -87), (0, -24), 1), ((-6.9, 6.9, -75, -66.8), (0, -32.5), 1), ((-6.5, 6.5, -44.5, -31.5), (0, -51), 1), ((-2.8, 2.8, -18.1, -11.9), (0, -60.6), 1), ((-11.5, 11.5, 25, 61), (0, -93.6), 1), (OUTDOOR[:3]+(-160,), (0, 0))], boss=(0, 43, 0, '鵺'), start=(0, -206.6), water=(-204, -193), trees=dict(Matsu='kuwa'),
+    kit=dict(), steps=[(0, -204, -193.2)], yu=[(0, -90.1, 10.5, 5.3), (0, 43, 22.6, 35.6)],
+    pins=[(0, -172, '帳場', 14, 0), (0, -140, '同じ廊下', 20, 4), (0, -97, '湯気の宿帳', 18, 0), (0, -71, '三つの客間', 17, 0), (0, -38, '二人の綴', 15, 0), (0, -15, '名札の無い部屋', 14, 0)], dots=[(3.3, -174.2), (-5.6, -104.4), (-4.6, -70.8), (0.2, -70.8), (5.4, -70.8)], jizo=[]),      # 八章から先は、ゲームの中の地図だけ（wiki には描かない）
 }
 def lay(m, x, y):      # ゲームの座標 → 紙の座標（m）
     for q in m['sect']:
@@ -85,6 +88,10 @@ def make(n, game=False):
                 while v < b: g.line((u, v, min(rr, u+w), v), fill=(*INK, 70), width=K); v += w*1.9
                 u += w; i += 1
         g.rectangle((l, t, rr, b), outline=(*INK, 235), width=int(2.6*K))
+    for x, y, w, h in m.get('yu', []):      # 湯：波の筋と、浮いた畳
+        (l, t), (rr, b) = px(x-w/2, y+h/2), px(x+w/2, y-h/2); g.rectangle((l, t, rr, b), fill=(108, 126, 120, 205), outline=(*INK, 200), width=int(1.4*K)); z = random.Random(int(h*10))
+        for _ in range(int(w*h/3.2)): u, v, q = z.uniform(l+3*K, rr-2*s), z.uniform(t+3*K, b-3*K), z.uniform(.7, 1.7)*s; g.line([(u+q*i/6, v+math.sin(i*1.05)*.10*s) for i in range(7)], fill=(*INK, 70), width=K)
+        for a_, b_, c_, d_ in (P.get('shima') or []) if h > 30 else []: (l, t), (rr, b) = px(a_-c_/2, b_+d_/2), px(a_+c_/2, b_-d_/2); l, rr = max(l, px(x-w/2, 0)[0]), min(rr, px(x+w/2, 0)[0]); g.rectangle((l, t, rr, b), fill=(182, 158, 112, 255), outline=(*INK, 220), width=int(1.4*K)); g.line(((l+rr)/2, t, (l+rr)/2, b) if c_ > d_ else (l, (t+b)/2, rr, (t+b)/2), fill=(*INK, 90), width=K)
     items = [(t[0], *lay(m, t[1], t[2]), t[4], t[6] if len(t) > 6 else 1) for t in P['list']+(D[m['more']]['list'] if m.get('more') else []) if isinstance(t, list) and isinstance(t[0], str)]
     # 石段
     for x, a_, b_ in m.get('steps', []):
@@ -165,7 +172,9 @@ def smoke(r, n=256):      # 墨のような煙の一かたまり
     Y, X = np.mgrid[-1:1:n*1j, -1:1:n*1j]; w = [noise(n, n, 40, r)*.10+noise(n, n, 18, r)*.05 for _ in 'xy']; d = np.hypot(X+w[0], Y+w[1]); return np.clip((1-d/.86)*2.1, 0, 1)**1.25*(1+.10*noise(n, n, 12, r))*np.clip((1-np.hypot(X, Y))*6, 0, 1)
 def game(only=()):      # only: 絵を書く章（空なら全部）。番号の並びは、いつも全部の章を書く
     A = ROOT+'/art/rbx/ui/'; r = np.random.default_rng(3); T = '--!strict\n-- 地図の下書き（tools/wiki_map.py game が書き出す。手で直さない）。長さは m、左上が 0。\n-- sect: { ゲームの座標の枠 x0, x1, y0, y1, 紙の上でのずれ dx, dy }／mask: モヤの一升ごとに、どの枠の内か（0 は、モヤの無い所）\nreturn { wide = %g, cell = %g, tile = 1024, list = {\n' % (WIDE, CELL)
+    old = open(ROOT+'/rbx/src/shared/ChartData.luau').read(); had = {int(s[2:s.index(']')]): s for s in old[old.index('list = {\n')+9:old.rindex('} }')].replace('\n\t[', '\n\0\t[').split('\0')}
     for n, m in M.items():
+        if only and n not in only and n in had: T += had[n]; continue      # 頼まれた章だけ描く。ほかの章は、前の並びのまま
         im, W0, x0, y1 = make(n, True); W, H = im.size; a = np.asarray(im).astype(float); Yp, Xp = np.mgrid[0:H, 0:W]; e = np.minimum(np.minimum(Xp, W-1-Xp), np.minimum(Yp, H-1-Yp)); al = np.clip(e/60, 0, 1)*255; k = math.ceil(H/1024)
         full = np.zeros((k*1024, 1024, 4), np.uint8); full[..., :3] = [int(v) for v in PAPER]; full[:H] = np.dstack([a, al]).astype(np.uint8)
         if only and n not in only: k0 = 0

@@ -46,6 +46,12 @@ return function(X: any): any
 	for i = -1, 1, 2 do steam(i * 4, 40 + i * 6, 0.2, Vector3.new(6, 14, 0.1), 5, 2.4, UP, 0.35, 6, 0.80) end -- 奥座敷の湯
 	for i, x in { -4.6, 0, 4.6 } do steam(x, -70.8, 0.1, Vector3.new(3, 2, 0.1), 1.6, 1.2, UP, 0.2, 5, 0.86) end
 
+	do -- 飴の壺の、硝子の胴（飴と蓋は、舞台の部品）
+		local o = Fx.spot(Props.at(6.63, -68.42, 1.862)) :: any
+		o.Shape, o.Material, o.Color, o.Transparency, o.Reflectance = Enum.PartType.Cylinder, Enum.Material.Glass, rgb(206, 224, 216), 0.70, 0.06
+		o.Size = Vector3.new(0.226, 0.19, 0.19) * M
+		o.CFrame = CFrame.new(Props.at(6.63, -68.42, 1.862)) * CFrame.Angles(0, 0, math.rad(90))
+	end
 	-------------------------------------------------- 水。舞台の板は隠し、画面が張る
 	local function grab(n: string): { any }
 		local l = {}
