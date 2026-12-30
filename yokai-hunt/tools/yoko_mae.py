@@ -27,7 +27,7 @@ def layer(HEAD, seed=5, vj=243.):
         if b-a < .3: continue
         g = np.flatnonzero((base > a-1) & (base < b+1)); g = g if len(g) else [np.abs(base-(a+b)/2).argmin()]; c = np.clip(base[g], a, b); hw = max((b-a)/len(g)/2, .4)
         for x in r.permutation(np.linspace(a+.12, b-.12, max(6, int((b-a)*8)))):
-            j = np.abs(c-x-r.normal(0, .3)).argmin(); tu, tv = tp[g[j]]; sl = np.interp(x, mid, sl_); q = (x-c[j])/hw; L = (tv-vj)*(1-.2*min(abs(q), 1.6)**1.4)*r.uniform(.9, 1.03); u1 = tu+q*.3+r.normal(0, .2)-(1-L/(tv-vj))*(tu-x)*.45
+            j = np.abs(c-x-r.normal(0, .3)).argmin(); tu, tv = tp[g[j]]; sl = np.interp(x, mid, sl_); q = (x-c[j])/hw; L = (tv-vj)*(1.06-.46*min(abs(q), 1.4)**1.25)*r.uniform(.9, 1.03); u1 = tu+q*.12+r.normal(0, .1)-(1-L/(tv-vj))*(tu-x)*.45
             P1 = np.array([x+sl*L*.45, vj+L*.45]); q_ = ((1-t)**2)[:, None]*[x, vj]+(2*t*(1-t))[:, None]*P1+(t**2)[:, None]*[u1, vj+L]; q_ = np.r_[[[x-sl*1.2, vj-1.2]], q_]; pt = np.round(np.c_[q_[:, 0]-U0, q_[:, 1]-V0+3]*K*8).astype(np.int32); g_ = float(r.normal(0, .1)-.08*abs(q))
-            for i0, i1, m in ((0, 24, 4), (24, 34, 3), (34, 40, 2)): cv2.polylines(sh, [pt[i0:i1+1]], 0, g_, m, cv2.LINE_AA, 3); cv2.polylines(al, [pt[i0:i1+1]], 0, 1., m, cv2.LINE_AA, 3)
+            for i0, i1, m in ((0, 22, 4), (22, 30, 3), (30, 36, 2), (36, 40, 1)): cv2.polylines(sh, [pt[i0:i1+1]], 0, g_, m, cv2.LINE_AA, 3); cv2.polylines(al, [pt[i0:i1+1]], 0, 1., m, cv2.LINE_AA, 3)
     return cv2.GaussianBlur(al, (0, 0), .8), cv2.GaussianBlur(sh, (0, 0), 1.2)
