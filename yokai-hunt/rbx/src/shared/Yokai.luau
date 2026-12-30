@@ -5,6 +5,7 @@ export type Shot = { [string]: any }
 local Y = {}
 Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
 if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
+if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -163,6 +164,11 @@ Y.list = {
 			{ clip = "rise", sec = 3.9, from = { 0.9, 0.2, 2.7 }, to = { 0.6, 0.3, 2.4 }, sound = "splash", vol = 1, fov = 50 },
 			{ clip = "roar", sec = 4.2, stop = 1.7, from = { 0.45, 0.25, 3.3 }, to = { 0.35, 0.3, 3.0 }, voice = true, fov = 56, turn = 12, name = true },
 		} },
+	-- 八章。登場の映像（shots）は、模型と動きがゲームに入ってから足す。無い間は、映像を飛ばす
+	akaname = { name = "垢嘗め", yomi = "あかなめ", line = "誰もいない湯殿の、最後の客", text = "人の寝静まった湯殿に来て、残った垢を嘗めていく。\nきれいにすれば、来なくなる。来なくなると、少しさびしい。", hint = "濡れた床を滑って、背中へ回る。湯桶を割ると床が乾き、しばらく滑れない。" },
+	bakedanuki = { name = "化け狸", yomi = "ばけだぬき", line = "化けてでも、守りたかった宿", text = "湯治宿に住み着いた、古い狸。\n名を失くした客が、これ以上消えないように、表の戸を閉めていた。", hint = "茶釜が三つに増えたら、湯気の出ていない物が本物。腹を打つ音の輪は、離れてかわす。" },
+	ungaikyo = { name = "雲外鏡", yomi = "うんがいきょう", line = "見た物を、少しだけ違えて返す鏡", text = "百年、人の顔を映し続けた鏡。\n映した相手になりすますが、見えない所まで、知りすぎている。", hint = "直前に見せた技を返す。弱い技を見せておいて、溜め斬りで割る。" },
+	nue = { name = "鵺", yomi = "ぬえ", line = "三人ぶんの、行き場のない声", text = "猿の腕、虎の体、蛇の尾。\n別々の年に名を失くした三人が、湯けむりの中で、ひとつに混ざった。\nどの動きにも、誰かの癖が、残っている。", hint = "左の腕の薙ぎは澪、湯を避ける跳びは源次、低い払いはおたま。動きを見て、名を呼ぶ。外すと、雷が落ちる。" },
 	chochin = { name = "提灯お化け", yomi = "ちょうちんおばけ", line = "軒に戻れなくなった、灯り", text = "花街の、軒から落ちた提灯。\n灯の無い夜がこわくて、人の灯を、喰いに来る。", hint = "口の奥が明るくなったら、火を吐く。横へ回って斬る。",
 		shots = {
 			{ clip = "idle", sec = 1.9, from = { 0.9, 0.5, 2.0 }, to = { 0.6, 0.6, 1.7 }, sound = "rustle", fov = 42 },

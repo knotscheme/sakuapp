@@ -261,7 +261,7 @@ return function(X: any): any
 			later(20, "boss", function() Hud.tip("") end)
 		elseif s == "purge" then
 			Hud.tip("膝をついた鵺に近づき、最後の一太刀で祓う（斬る）")
-			later(2.4, "purge", function()
+			later(0.9, "purge", function()
 				if (get("Kotoba") or 0) ~= 0 then return end
 				Hud.menu("煙の中で、澪が、こちらを見ている", "櫛を、左の手で、握っている", {
 					{ "待っている人が、いる", function() look("koto1") end },
@@ -335,7 +335,7 @@ return function(X: any): any
 		clear()
 		later(4.5, "start", function() Hud.say({ "切り取られた紙の裏に、湯治宿の判があった。", "橋の先に、灯りが見える。……誰か、泊まっている。" }) end)
 	end
-	-- 送り：三人が、元の姿で立つ。澪には、選んだ言葉が届く。最後に、廊下の端の、面の剣士
+	-- 送り：三人が、元の姿で立つ。澪には、選んだ言葉が届く。面の剣士は、章の終わりの場面で（After）
 	local okuri = {} :: { any }
 	local function rise(model: string, p: Vector3, face: Vector3)
 		if not X.models:FindFirstChild(model) then return end
@@ -363,15 +363,7 @@ return function(X: any): any
 		Hud.say(w == 2 and { "もう、待たなくていい。", "澪「……そう。では、髪は、自分で梳きますね」", "澪は、櫛を、左の手に、持ち直した。" } or { "待っている人が、いる。", "澪「……はい。右から、梳いてもらう、約束なのです」", "澪は、櫛を、胸に、しまった。" })
 		task.wait(11)
 		send_("mio")
-		-- 廊下の端
-		local far = f + Vector3.new(0, 0, 9 * M)
-		rise("oboro_hito", far, at)
-		Hud.say({ "湯気の向こうに、白い面の剣士が、立っている。", "腰に、赤い組紐と、小さな鈴。……枕元にあった物と、同じ結び方だ。" })
-		Fx.sound("suzu1", nil, 0.4, 0.9)
-		task.wait(9)
-		send_("oboro_hito")
-		Hud.say({ "何も言わずに、剣士は、湯気の中へ、消えた。" })
-		task.wait(4)
+		task.wait(1.6)
 	end
 
 	-------------------------------------------------- 道しるべ

@@ -1010,6 +1010,8 @@ function setPhase(ph: string)
 				Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 			end
 			for p, h in hunters do if h.ready then for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.key(Stage.n) .. (i > 1 and "_" .. i or "")) end end end
+			local koto = State:GetAttribute("Kotoba") or 0 -- 八章：澪にかけた言葉。はじめに選んだ方を、十二章まで覚えておく
+			if Stage.n == 8 and koto > 0 then for p, h in hunters do if h.ready and not Save.won(p, "koto1") and not Save.won(p, "koto2") then Save.win(p, "koto" .. koto) end end end
 			local ids = {}
 			for id in roster do table.insert(ids, id) end
 			Back.clear(ids); Back.keep(nil, true); roster, gone = {}, {} -- 終わった狩りへは、戻らない

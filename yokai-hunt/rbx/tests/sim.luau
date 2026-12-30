@@ -949,7 +949,7 @@ while T < start + LIMIT do
 					if F == "last" then all ..= ",dochou" end
 				end
 				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
-				if CH == 8 then all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
+				if CH == 8 then State:SetAttribute("Nise", 1); State:SetAttribute("Wave", 0); all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)

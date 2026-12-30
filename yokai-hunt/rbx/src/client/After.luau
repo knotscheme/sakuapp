@@ -420,6 +420,36 @@ end, open = function(c: any)
 	c.at(33.6, function() Fx.sound("rustle", nil, 0.4, 0.8); c.text("村の帳面には、差し出された者の名が、消されずに、並んでいた。", 4.4) end)
 	c.at(39.0, function() Fx.sound("bell", nil, 0.4, 0.45); c.text("最後の一行だけが、切り取られている。……日付は、今年だった。", 5.6) end)
 end }
+-- 八章の終わり：もう迷わない廊下の先に、面の剣士。腰の組紐は、枕元の物と、同じ結び方
+S[8] = { sec = 45, base = 0, cam = function(t: number)
+	local p, l
+	if t < 9.4 then p, l = view(0, { 0.5, -147.6, 1.75 }, { 0, -133, 1.2 }, { 0.35, -145.0, 1.62 }, t / 9.4); return p, l, 46 end
+	if t < 17.6 then p, l = view(0, { 0.25, -141.4, 1.5 }, { 0, -133.4, 1.3 }, { 0.2, -139.8, 1.46 }, (t - 9.4) / 8.2); return p, l, 34 end
+	if t < 25.0 then p, l = view(0, { -0.95, -135.3, 1.05 }, { 0.1, -133.4, 0.98 }, { -0.75, -135.5, 1.0 }, (t - 17.6) / 7.4); return p, l, 34 end
+	p, l = view(0, { -1.0, -142.0, 1.55 }, { 0.6, -144.4, 1.38 }, { -1.25, -141.6, 1.6 }, (t - 25) / 20)
+	return p, l, 42
+end, open = function(c: any)
+	c.at(0.1, function()
+		c.cast("oboro_hito", 0, -133.4, 0, -145)
+		if not c.folk.oboro_hito then -- 模型が届くまでは、一章と同じ影
+			local a = at(0, 0, -133.4, 0)
+			c.kage, c.to = shade(CFrame.lookAt(a, a - Vector3.zAxis)), 0
+		end
+	end)
+	c.at(1.0, function() c.text("四つ角の灯は、もう、傾いていない。", 3.4) end)
+	c.at(5.0, function() Fx.sound("suzu1", nil, 0.35, 0.9); c.text("……鈴の音が、ひとつ、した。", 3.2) end)
+	c.at(10.0, function() c.text("廊下の端に、白い面の剣士が、立っている。", 3.8) end)
+	c.at(14.4, function() c.text("刀に、手をかけてはいない。ただ、澪の消えた方を、見ている。", 3.0) end)
+	c.at(18.0, function() c.text("腰に、赤い組紐。枕元に置かれていた物と、同じ結び方だ。", 4.2) end)
+	c.at(22.6, function() c.to = 1; c.leave("oboro_hito"); Fx.sound("rustle", nil, 0.3, 0.7) end)
+	c.at(24.8, function() c.cast("yoko", 0.9, -144.8, -0.6, -143.6); c.cast("hero", -0.2, -145.4, 0.9, -144.8); local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end end)
+	c.at(25.6, function() c.text("およう「……あの紐。わたしの髪のと、おんなじ結び方」", 4.2) end)
+	c.at(30.6, function() c.text("誰に結んでもらったのかは、およう自身も、思い出せない。", 4.4) end)
+	c.at(36.0, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("宿を出ると、谷の向こうに、灯ノ里の灯が見えた。……門が、閉まりかけている。", 6.6) end)
+end, frame = function(c: any, dt: number)
+	local k = c.kage
+	if k then k.fade(math.clamp(k.v + math.clamp(c.to - k.v, -dt / 1.2, dt / 1.2), 0, 1)); k.step(dt) end
+end, shut = function(c: any) if c.kage then c.kage.done(); c.kage = nil end end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

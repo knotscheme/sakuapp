@@ -190,6 +190,7 @@ function Save.win(p: Player, id: string)
 	add(p, { won = { [id] = true } })
 	task.spawn(Save.flush, p)
 end
+function Save.won(p: Player, id: string): boolean local b = books[p]; return b ~= nil and b.d.won[id] == true end
 -- 拾って読んだ紙
 function Save.read(p: Player, id: string)
 	local b = books[p]
