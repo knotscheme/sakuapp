@@ -1,6 +1,6 @@
 """八章の妖怪の骨組みと重み。ch7_rig.py から呼ばれる（mob_rig.py は変えなくてよい）"""
 import numpy as np
-A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama')
+A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama', 'ungaikyo')
 SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -266, 280), (0, -266, 130))      # 舌の節
 
 
@@ -19,6 +19,12 @@ def skel(n, B, LIMB, SOFT):
         for i, (k, m) in enumerate(((420, 26), (400, 30), (370, 34), (340, 38), (300, 44))): t = SHITA[i+2] if i < 4 else (0, -284, 20); SOFT[f'Tongue{i+2}'] = (t, k, 19-i*.8, .06, m)
     if n == 'kama':      # 蓋は Head。左右の輪は揺れる
         B.update(Hips=('Root', (0, 0, 200)), Head=('Hips', (0, 0, 424)), WaL=('Hips', (298, 0, 344)), WaR=('Hips', (-298, 0, 344))); SOFT.update(WaL=((312, 0, 254), 140, 7, .85, 40), WaR=((-312, 0, 254), 140, 7, .85, 40))
+    if n == 'ungaikyo':      # 鏡は Head。MabU は上まぶた、Hitomi は瞳（どちらも滑らせる）
+        B.update(Hips=('Root', (0, 12, 440)), Spine=('Hips', (0, 20, 530)), Chest=('Spine', (0, 26, 630)), Head=('Chest', (0, -34, 688)), MabU=('Head', (0, -74, 716)), Hitomi=('Head', (3, -72, 694)))
+        for a, b, p in (('UpperArm', 'Chest', (118, 16, 650)), ('Forearm', 'UpperArm', (156, -8, 510)), ('Hand', 'Forearm', (176, -34, 385)), ('Sode', 'Forearm', (160, -24, 400))): lr(a, b, p)
+        for s, g in LR: SOFT['Sode'+s] = ((g*168, -28, 205), 70, 8, .45, 40)
+        for k, x, y in (('FL', 84, -58), ('FR', -84, -58), ('BL', 84, 92), ('BR', -84, 92)): B['Hem'+k] = ('Hips', (x, y, 350)); SOFT['Hem'+k] = ((x*1.15, y*1.2, 60), 46, 6, .55, 38)
+        B.update(Kata=('Chest', (0, 118, 560)), FusaA=('Hips', (-74, -72, 440)), FusaB=('Hips', (48, -84, 440)), FusaD=('Chest', (-68, 138, 560)), FusaE=('Hips', (48, 98, 440))); SOFT.update(Kata=((0, 150, 410), 60, 7, .5, 36), FusaA=((-74, -72, 270), 110, 6, .8, 40), FusaB=((50, -84, 250), 100, 6, .8, 40), FusaD=((-66, 150, 300), 80, 5, .8, 44), FusaE=((50, 104, 270), 110, 6, .8, 40))
     if n == 'bakedanuki':
         import ch7_shape; from ch8_shape import BK_J as J, BK_TAIL as T
         B.update(Hips=('Root', (0, 20, 310)), Spine=('Hips', (0, 16, 400)), Chest=('Spine', (0, 20, 520)), Neck=('Chest', (0, 12, 680)), Head=('Neck', (0, 0, 724)), Hat=('Head', (0, 0, 836)), Hara=('Spine', (0, 10, 455)))
@@ -50,6 +56,26 @@ def weights(n, part, V, B, chain, segd):
             for k, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+k, 'Knee'+k), ('Shin'+k, None), ('Foot'+k, None)], B, (34, 18)), th*m)
             nk = st((z-705)/40)*st((-y-30)/50); c = st((z-436)/56); sp = st((z-388)/50); W['Neck'] = lf*nk; lf = lf*(1-nk); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
     if n == 'kama': W[{'Hat': 'Head', 'WaL': 'WaL', 'WaR': 'WaR'}.get(part, 'Hips')] = one
+    if n == 'ungaikyo':
+        def hem(x, y, m):      # 裾を四つの骨へ
+            l, b = st((x+50)/100), st((y-10+50)/100)
+            for k, w in (('FL', l*(1-b)), ('FR', (1-l)*(1-b)), ('BL', l*b), ('BR', (1-l)*b)): W['Hem'+k] = W.get('Hem'+k, 0)+m*w
+        if part in ('Frame', 'Glass', 'Ita'): W['Head'] = one
+        elif part == 'Hitomi': W['Hitomi'] = one
+        elif part == 'Lid': u = np.clip(1-((x-3)/69)**2, 0, 1); zu = 680+18*u**.8; k = (z > 679)*np.clip(1-(z-zu)/(34+20*u), 0, 1)*np.clip((1+18*u**.8+20*u**1.25)/39, 0, 1); W['MabU'] = k; W['Head'] = 1-k
+        elif part[:4] == 'Sode' or part == 'Hire' and 0: k = st((420-z)/80); add(chain(V, None, [('UpperArm'+s, 'Forearm'+s), ('Forearm'+s, None)], B, (60,)), 1-k); up = st((np.abs(x)-184)/14)*st((z-315)/40); W['Hand'+s] = k*up; W['Sode'+s] = k*(1-up)
+        elif part == 'Robe':
+            k = st((430-z)/170); hem(x, y, k); lf = 1-k; c = st((z-545)/80); sp = st((z-440)/80); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
+        elif part == 'Cape': k = st((590-z)/130)*st((y-20)/50); W['Kata'] = k; W['Chest'] = 1-k
+        elif part == 'Rope':
+            c = ch7_rig.isle(V); cx, cy, cz = c.T; bk = (cy > 60) & (cz > 470); d = (cx < -40) & (cy > 100) & (cz < 600) & (cz > 250); e = (cx > 20) & (cy > 60) & (cz < 425) & (cz > 200); a = (cx < -40) & (cy < 0) & (cz < 425) & (cz > 230); b = (cx > 20) & (cx < 76) & (cy < 0) & (cz < 425) & (cz > 200); lo = cz < 200; k = st((450-z)/60); ch = bk & ~d
+            for nm, m, t, p in (('FusaA', a, 446, 'Hips'), ('FusaB', b, 446, 'Hips'), ('FusaE', e, 446, 'Hips'), ('FusaD', d, 600, 'Chest')): q = m*st((t-z)/60); W[nm] = q; W[p] = W.get(p, 0)+m*1.-q
+            hem(x, y, lo*1.); W['Chest'] = W['Chest']+ch; W['Hips'] = W['Hips']+(~(a | b | d | e | lo | ch))*1.
+        else:
+            c = ch7_rig.isle(V); sd = (np.abs(c[:, 0]) > 148) & (c[:, 2] > 135) & (part == 'Hire')
+            for k, g in (('L', 1), ('R', -1)): m = sd & (c[:, 0]*g > 0); h = c[:, 2] > 270; W['Hand'+k] = (m & h)*1.; W['Sode'+k] = (m & ~h)*1.
+            hem(c[:, 0], c[:, 1], (~sd)*st((430-(c[:, 2] if part != 'Nawa' else z))/170))
+            W['Hips'] = np.maximum(0, 1-sum(W.values()))
     if n == 'bakedanuki':
         if part == 'Fur':
             V = ch7_rig.isle(V); x, y, z = V.T; t = (y > 150) & (z < 400); h = z > 692; a = (np.abs(x) > 188) & (z > 330) & ~h & ~t; q = [('Tail', t), ('Head', h), ('ArmL', a & (x > 0)), ('ArmR', a & (x < 0)), ('Body', ~t & ~h & ~a)]

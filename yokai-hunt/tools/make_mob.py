@@ -312,7 +312,7 @@ if OT_: q_ = np.zeros((T, T), np.float32); q_[on] = otomo.HGT; h = h*.6+q_*.040 
 X7 = ch7_paint.EXTRA7 if n in CH7 else None
 if X7: q_ = np.zeros((T, T), np.float32); q_[on] = X7[0]; h = h*.35+q_*.075
 gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0)/8, cv2.Sobel(h, cv2.CV_32F, 0, 1)/8; e = ndi.binary_erosion(on, iterations=2); gx[~e] = gy[~e] = 0
-nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro = np.clip(ro, .08, .95)
+nm = np.stack([-gx*6, gy*6, np.ones_like(gx)], 2); nm = nm/np.linalg.norm(nm, axis=2, keepdims=True)*.5+.5; ro = np.full((T, T), c['rough'], np.float32)+(gr-.4)*.2; ro[on] = np.where(nmz == 'Eyes', .16, ro[on]); ro[on] = np.where(nmz == 'Eye', .12 if n != 'gama' else .4, np.where(np.char.startswith(nmz, 'Sickle'), .45, np.where(nmz == 'Bells', .5, ro[on]))); ro[on] = np.where(np.isin(nmz, ('Glass', 'Hitomi', 'Lid')), .2, ro[on]) if n == 'ungaikyo' else ro[on]; ro = np.clip(ro, .08, .95)
 if X7: ro[on] = np.clip(X7[1], .1, .95)
 if n in ('shishi', 'shishihead'): import lion; ro[on] = np.select([nmz == k for k in lion.ROUGH], [v+(gr[on]-.4)*-.12 for v in lion.ROUGH.values()], ro[on]).clip(.1, .95)
 if n == 'shishihead': np.savez(f'{WORK}/shishihead_x.npz', P=P, F=F, U=UV, I=I, names=names)

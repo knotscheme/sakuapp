@@ -4,8 +4,8 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 A = np.array; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAM8 = dict(akaname=(('front', 0, 388, 0, 1.), ('side', 67, 380, 0, 1.), ('side', 67, 380, 1, .8), ('back', 180, 335, 0, 1.)),
-            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)), kama=())
-OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'), kama=('Kama', 'WaL', 'WaR', 'Hat'))
+            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)), kama=(), ungaikyo=(('front', 0, 388, 0, 1.), ('side', 64, 317, 0, .9), ('side', 64, 317, 1, .7), ('back', 180, 297, 0, 1.)))
+OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'), kama=('Kama', 'WaL', 'WaR', 'Hat'), ungaikyo=('Glass', 'Hitomi', 'Lid', 'Rope', 'Nawa', 'Weed', 'Hire'))
 
 
 def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
@@ -23,6 +23,11 @@ def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
         if k == 'side':
             w = zero(soft & hit(('s_oke', 's_zeni', 's_nawa', 's_te'))); w = zero((nm == 'ArmR') if not mir else (nm == 'ArmL')); w = zero(np.isin(nm, ('Head', 'Lid', 'Nose')) & (np.abs(X) < 30), .1); w = zero(np.isin(nm, ('GetaL', 'FootL')) & bool(mir) | np.isin(nm, ('GetaR', 'FootR')) & (not mir)); w = zero((nm == 'Body') & (Z < 300) & hit(('s_suso',))); w = zero((nm == 'Coat') & (np.abs(X) < 60))
         if k == 'back': w = zero(soft & hit(('b_oke', 'b_nawa'))); w = zero(np.isin(nm, ('Head', 'Lid', 'Nose')) & (Z > 742)); w = zero((nm == 'Body') & (Z > 268)); w = zero((nm == 'Body') & (np.abs(X) < 76)); w = zero((nm == 'Coat') & (Z < 300) & (np.abs(X) < 70))
+    if n == 'ungaikyo':
+        fr = np.isin(nm, ('Frame', 'Ita'))
+        if k == 'side': w = zero((nm == 'SodeR') if not mir else (nm == 'SodeL')); w = zero(fr & (np.abs(nor[:, 1]) > .5), .02); w = zero(nm == 'Ita'); w = zero(np.isin(nm, ('Robe', 'Cape')) & (np.abs(nor[:, 1]) > .8), .15)
+        if k == 'front': w = zero(nm == 'Cape'); w = zero((nm == 'Robe') & (Z > 480)); w = zero((nm == 'Frame') & (Z < 560) & (np.hypot(X, Z-688) > 236))
+        if k == 'back': w = zero(fr & (Z < 725) & (np.abs(X) < 150)); w = zero((nm == 'Robe') & (Z > 440))
     return w, x, y
 
 
@@ -78,6 +83,26 @@ def paint(n, nm, pos, nor, col, wt, S, c):
         k = is_('GetaL', 'GetaR'); wood(k, (56, 72, 92), X[k]*.8+Z[k]*.9, Y[k]*1.2); col[k] *= (.72+.28*np.clip((Z[k]-20)/22, 0, 1))[:, None]
         k = is_('Eye'); p = pos[k]; r = np.hypot(np.abs(p[:, 0])-38.5, p[:, 2]-780); q = np.where((r < 4.6)[:, None], A([8, 10, 12.]), np.where((r < 8.2)[:, None], A([16, 30, 46.]), A([30, 36, 40.]))); gl = np.hypot(np.abs(p[:, 0])-38.5+np.sign(p[:, 0])*2.6, p[:, 2]-783.5) < 1.9; col[k] = np.where(gl[:, None], A([205, 210, 212.]), q)
         k = is_('Nose'); l_ = col[k].mean(1, keepdims=True); col[k] = l_*A([.98, 1., 1.03])*.95
+    if n == 'ungaikyo':
+        from ch8_shape import ug_ropes, UG_Z, UG_C, UG_S; cr = col.max(1)-col.min(1); red = col[:, 2] > col[:, 0]+15; gray = (cr < 12) & (lu > 120) | (lu > 150) | (Z < 270) & is_('Robe', 'SodeL', 'SodeR') & ((cr < 16) & (lu > 70) | (lu < 38))
+        k = is_('Robe', 'Cape', 'SodeL', 'SodeR'); z_ = [q[2] for q in UG_C[::-1]]; cy = np.interp(Z, z_, [q[1] for q in UG_C[::-1]]); zs = [q[2] for q in UG_S[::-1]]; so = is_('SodeL', 'SodeR'); cx = np.where(so, np.sign(X)*np.interp(Z, zs, [q[0] for q in UG_S[::-1]]), 0); cy = np.where(so, np.interp(Z, zs, [q[1] for q in UG_S[::-1]]), np.where(is_('Cape'), 30, cy))
+        inn = k & (nor[:, 0]*(X-cx)+nor[:, 1]*(Y-cy) < 0); bad = k & ~inn & ((wt < .04) | gray | red | (col[:, 1] > col[:, 0]-2) & (cr > 8) | (lu < 16)); heal(bad, k & ~bad & ~inn, 16, True); w_ = np.clip((Z-110)/170, 0, 1); col[inn] = (A([42, 27, 31])*(.75+.3*np.sin(Z[inn]*.05+X[inn]*.11)**2)[:, None])
+        k = k & ~inn; l_ = col[k].mean(1, keepdims=True); t_ = tri('tex_ito', 1.6, k).mean(1); col[k] = (col[k]*.8+l_*A([1.16, .80, .94])*.2)*(np.clip(t_/t_.mean(), .6, 1.4)**.35)[:, None]
+        cu = so & ~inn & (Z < 392) & (np.abs(X) > 196); col[cu] = col[cu]*.55+A([74, 78, 88])*.45*(.8+.4*noise8(pos[cu]*.06))[:, None]; sh = is_('Robe') & (Y > 20) & (Z > 372); col[sh] *= (1-.42*np.clip((Z[sh]-372)/50, 0, 1))[:, None]
+        # 額縁と裏板
+        k = is_('Frame'); fr_ = nor[:, 1] < .3; bad = k & fr_ & ((wt < .03) | gray | (col[:, 0] > col[:, 2]+6)); heal(bad, k & fr_ & ~bad, 12, True); b = k & ~fr_; bm = ndi.binary_erosion(S['m_back'], iterations=5); bi = S['back'].astype(np.float32); bi = bi[tuple(ndi.distance_transform_edt(~bm, return_distances=False, return_indices=True))]; zf = np.where(Z[b] < 692, 1384-Z[b], Z[b]); col[b] = np.stack([ndi.map_coordinates(bi[..., i], [float(S['ground'])-zf, 297-X[b]], order=1, mode='nearest') for i in range(3)], 1)
+        k = is_('Ita'); hz = k & (np.abs(X) < 158) & ((np.abs(Z-772) < 11) | (np.abs(Z-682) < 11) | (np.abs(Z-590) < 11)) & (Y > -40) & (Y < -26); wood(k, (50, 68, 86), X[k]*1.1, Z[k]); wood(hz, (54, 72, 90), Z[hz]*1.1, X[hz]); e_ = np.abs(((X[k]+17.5)/35) % 1-.5); j = np.flatnonzero(k); s_ = (Y[j] < -36) & (np.hypot(X[j], Z[j]-UG_Z) < 154); col[j[s_]] *= (1-.6*np.clip((e_[s_]-.43)/.06, 0, 1))[:, None]
+        # 鏡の面：正面の絵をそのまま。瞳は下半分を上へ折り返して丸くし、白目は瞳の無い色で埋める
+        im = S['front'].astype(np.float32); im = im[tuple(ndi.distance_transform_edt(~ndi.binary_fill_holes(S['m_front']), return_distances=False, return_indices=True))]; g_ = float(S['ground']); sm = lambda x, z: np.stack([ndi.map_coordinates(im[..., i], [g_-z, 388+x], order=1, mode='nearest') for i in range(3)], 1)
+        k = is_('Glass'); x, z = X[k], Z[k]; c_ = sm(x, z); r = np.hypot(x-3, z-694); u = np.clip(1-((x-3)/69)**2, 0, 1); ey = (z < 680+27*u**.8) & (z > 680-24*u**1.25); ex = np.abs(x-3)/69; c_[ey] = A([142, 150, 154])*(1.0-.42*ex[ey]-.40*np.clip((z[ey]-682)/16, 0, 1))[:, None]; hi = c_.mean(1); c_[hi > 176] *= ((176+(hi[hi > 176]-176)*.35)/hi[hi > 176])[:, None]; col[k] = c_
+        k = is_('Hitomi'); x, z = X[k], Z[k]; r = np.hypot(x-3, z-694); dz = -np.maximum(np.abs(z-694), .62*r); dx = np.sign(x-3+1e-6)*np.sqrt(np.maximum(r*r-dz*dz, 0)); c_ = sm(3+dx, 692+dz*.80); c_ *= (np.where(r < 9, .42, 1)*np.where(r > 23.5, .72, 1)*(1-.42*np.clip((z-688)/12, 0, 1)))[:, None]; col[k] = c_
+        k = is_('Lid'); col[k] = sm(X[k], np.where(Z[k] > 680, Z[k]+1.5, Z[k]+1))
+        # 組紐：撚りの溝
+        k = is_('Rope'); p = pos[k]; best = np.full(len(p), 1e9); sh = np.ones(len(p))
+        for P, r_, e_ in ug_ropes():
+            q = np.concatenate([np.linspace(a, b, 8, endpoint=False) for a, b in zip(P[:-1], P[1:])]); T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; d, i = cKDTree(q).query(p); a = np.cross(T, [.03, .05, 1.]); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(T, a); f = np.arctan2(((p-q[i])*b[i]).sum(1), ((p-q[i])*a[i]).sum(1)); s_ = L[i]+((p-q[i])*T[i]).sum(1); w = np.abs(np.sin((3*f-2*np.pi*s_/17)/2)); m = d/r_ < best; best[m] = (d/r_)[m]; sh[m] = (.34+.74*w**.55+.06*np.sin(s_*1.7+f*9))[m]
+        tas = best > 1.45; sh[tas] = (.70+.34*np.sin(p[tas, 0]*2.1+p[tas, 1]*1.9)); col[k] = A([50, 56, 112])*sh[:, None]*(.86+.2*noise8(p*.05))[:, None]
+        k = is_('Nawa'); col[k] = A([36, 44, 58])*(.75+.4*np.sin((X+Y)[k]*.8+Z[k]*.6)**2)[:, None]; k = is_('Weed'); col[k] = A([42, 56, 60])*(.62+.5*noise8(pos[k]*.07))[:, None]; k = is_('Hire'); col[k] = A([64, 44, 54])*(.7+.4*noise8(pos[k]*.06))[:, None]
     if n == 'kama':      # 蓋は、化け狸の後ろの絵の笠から。胴の鉄も、同じ笠の肌を継いで作る
         from ch7_paint import quilt; from ch8_shape import BK_HAT, KM_Z; im = S['back'].astype(np.float32); ms = ndi.binary_erosion(S['m_back'], iterations=6); im = im[tuple(ndi.distance_transform_edt(~ms, return_distances=False, return_indices=True))]; g = float(S['ground'])
         k = is_('Hat'); q = pos[k]-A([0, 0, KM_Z]); und = (nor[k]*(q+A([0, 0, 60.]))).sum(1) < 0; r = np.linalg.norm(q[:, :2], axis=1); p = q.copy(); p[:, 1] = np.abs(p[:, 1]); m = np.minimum(1, 196/np.maximum(r, 1)); p[:, :2] *= m[:, None]; p[:, 2] = np.where(r > 196, np.maximum(p[:, 2], 18), p[:, 2]); t = np.radians(BK_HAT[1]); w = np.c_[p[:, 0], p[:, 1]*np.cos(t)+p[:, 2]*np.sin(t), p[:, 2]*np.cos(t)-p[:, 1]*np.sin(t)]+BK_HAT[0]

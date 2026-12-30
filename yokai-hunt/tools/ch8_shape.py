@@ -4,7 +4,8 @@ from ch7_shape import *
 from ch7_shape import pipe, barnacles, rough, un, P_, grid
 CH8 = dict(akaname=dict(CX=388, SY=380, BX=335, H=1.4/915, tris=10000, rough=.42, tex=2048),
            bakedanuki=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=10800, rough=.86, tex=2048),
-           kama=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=6000, rough=.62, tex=1024))      # 茶釜：絵は無い。笠（蓋）を化け狸と共に使う
+           kama=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=6000, rough=.62, tex=1024),
+           ungaikyo=dict(CX=388, SY=317, BX=297, H=2.1/912, tris=11000, rough=.8, tex=2048))      # 茶釜：絵は無い。笠（蓋）を化け狸と共に使う
 BUILD8 = {}
 
 
@@ -249,4 +250,97 @@ def kama(d, trim, h=2.6):
     out.append(('Hat', hat8((0, 0, KM_Z)), None)); return out
 
 
-BUILD8.update(akaname=akaname, bakedanuki=bakedanuki, kama=kama)
+# ---------- 雲外鏡（「横」の絵は 64 度から。鏡の楕円の細さから計算した）。手は無く、宙に浮く ----------
+UG_Z, UG_R = 688., 154.      # 鏡の面の中心の高さと半径
+UG_C = [(0, 30, 738, 44, 30), (0, 36, 722, 60, 38), (0, 36, 706, 76, 46), (0, 33, 684, 104, 54), (0, 28, 640, 128, 64), (0, 24, 600, 134, 70), (0, 14, 520, 116, 80), (0, 2, 450, 98, 82), (0, 4, 400, 110, 90), (0, 8, 300, 119, 100), (0, 18, 200, 132, 114), (0, 32, 110, 142, 132), (0, 42, 20, 148, 146)]
+UG_S = [(116, 18, 668, 26, 40), (124, 14, 640, 34, 48), (138, 8, 595, 36, 52), (158, -10, 500, 40, 54), (172, -26, 420, 50, 56), (177, -36, 372, 54, 58), (166, -34, 300, 44, 52), (168, -30, 245, 34, 42), (170, -28, 200, 16, 24)]
+UG_K = [(380, 430, 480, 560, 620, 660, 700, 722), (132, 130, 128, 142, 152, 142, 108, 78), (156, 140, 124, 98, 84, 72, 58, 48), (34, 30, 27, 26, 28, 32, 38, 38)]      # 肩掛け：高さ, 幅, 奥行き, 中心
+ug_y = lambda r: -68-8*(1-(np.asarray(r)/156.)**2)      # 鏡の面のふくらみ
+
+
+def ug_on(a, z, off=0.):
+    """着物の上の点。a=0 が前、+ が本人の左"""
+    q = A(sorted(UG_C, key=lambda t: t[2]), float); cy, rx, ry = [float(pchip(q[:, 2], q[:, i])(np.clip(z, q[0, 2], q[-1, 2]))) for i in (1, 3, 4)]; return A([(rx+off)*np.sin(a), cy-(ry+off)*np.cos(a), z])
+
+
+def ug_ropes():
+    """組紐の芯の道筋・太さ・房の付く端。色の撚りも、ここから計算する"""
+    f = lambda P, m: pchip(np.linspace(0, 1, len(P)), A(P, float))(np.linspace(0, 1, m)); o = []
+    for z, w in ((458, 0.), (441, 1.3)): o.append((A([ug_on(t, z+4*np.sin(2*t+w), 7) for t in np.linspace(0, 2*np.pi, 40)]), 7.5, None))
+    o.append((f([ug_on(-.72, 452, 12), ug_on(-.74, 420, 13), ug_on(-.72, 370, 11), ug_on(-.70, 318, 10)], 12), 7, 1)); o.append((f([ug_on(.50, 452, 13), ug_on(.52, 420, 15), ug_on(.50, 350, 12), ug_on(.46, 300, 11)], 12), 7, 1))
+    o.append((f([ug_on(.62, 452, 12), ug_on(.86, 410, 14), ug_on(1.02, 362, 14), ug_on(1.12, 346, 14), ug_on(1.20, 366, 13), ug_on(1.16, 420, 12), ug_on(1.0, 455, 11)], 16), 6.5, None)); o.append((f([ug_on(-.6, 440, 13), ug_on(-.2, 424, 14), ug_on(.2, 426, 14), ug_on(.5, 444, 13)], 10), 6.5, None))
+    o.append((f([ug_on(.40, 456, 11), ug_on(.52, 470, 15), ug_on(.64, 456, 18), ug_on(.52, 440, 17), ug_on(.42, 454, 13)], 10), 7.5, None))
+    o.append((f([(80, -84, 250), (88, -92, 200), (93, -94, 150), (94, -92, 112)], 9), 6, 1))      # 裾の中から垂れる、長い一本
+    B = lambda x, z, off=10: (lambda w, b, c: A([x, c+(b+off)*np.sqrt(max(0, 1-(x/(w+off))**2)), z]))(*[float(np.interp(z, UG_K[0], q)) for q in UG_K[1:]])      # 背中：肩掛けの上
+    kn = B(-73, 632, 24); o.append((f([B(118, 676), B(104, 640), B(60, 606), B(8, 598), B(-36, 610), kn], 20), 7.5, None)); o.append((f([kn, B(-92, 668), B(-104, 698, 14), A([-104, -8, 702])], 9), 7.5, None)); o.append((f([kn, B(-108, 652), B(-122, 676, 14), A([-126, 0, 690])], 9), 7.5, None)); o.append((f([B(118, 676), A([126, 0, 690])], 4), 7.5, None))
+    o.append((f([kn, B(-60, 580, 26), B(-20, 520, 26), B(24, 478, 20)], 14), 7, None)); o.append((f([kn, B(-70, 590, 27), B(-68, 500, 30), A([-68, 142, 420]), A([-66, 148, 352])], 18), 7, 1)); o.append((f([ug_on(np.pi-.50, 452, 12), ug_on(np.pi-.50, 400, 13), ug_on(np.pi-.48, 322, 12)], 10), 7, 1))
+    o.append((f([kn+A([12, -4, 6]), kn+A([2, 9, 14]), kn+A([-13, 6, 3]), kn+A([-4, 9, -13]), kn+A([11, 7, -5]), kn+A([12, -2, 6])], 12), 8, None)); return o
+
+
+def ungaikyo(d, trim, h=2.3):
+    from mob_shape import join, tube, vol
+    out = []; g = np.random.default_rng(21); im = d['front'].astype(np.float32).mean(2); G = float(d['ground']); vo = lambda v, f: (v, f if vol(v, f) > 0 else f[:, ::-1])
+    # 額縁：輪郭と透かしは正面の絵、彫りの高低は絵の明るさから
+    m = ndi.binary_fill_holes(d['m_front'][:, :]) & True; m = d['m_front'].astype(bool); zz, xx = np.mgrid[:m.shape[0], :m.shape[1]]; R_ = np.hypot(xx-388, G-zz-UG_Z); up = m & (G-zz > 590); up |= R_ < 196; lo_ = up[::-1]; T = np.zeros_like(up); k = int(round(2*(G-UG_Z))); r_ = np.arange(m.shape[0]); src = k-r_; ok = (src >= 0) & (src < m.shape[0]); fl = np.zeros_like(up); fl[r_[ok]] = up[src[ok]]; T = np.where(G-zz > 596, up, fl) & (R_ < 240)
+    T = ndi.binary_opening(T, iterations=1); sd = ndi.gaussian_filter(ndi.distance_transform_edt(T)-ndi.distance_transform_edt(~T), .8); L = ndi.gaussian_filter(im, 2.4)-ndi.gaussian_filter(im, 15); L = ndi.gaussian_filter(np.clip(L, -30, 34)*T*(sd > 5), 1.2)*.17
+    s = Field((-234, -112, 444), (234, -34, 936), 2.); X, Y, Z = np.meshgrid(*[s.lo[i]+s.h*np.arange(s.n[i]) for i in range(3)], indexing='ij', sparse=True); r = np.hypot(X, Z-UG_Z); co = [np.broadcast_arrays(G-Z, X+388)[i][:, 0, :] for i in (0, 1)]; e = ndi.map_coordinates(sd, co, order=1, mode='nearest')[:, None, :]; b = ndi.map_coordinates(L, co, order=1, mode='nearest')[:, None, :]
+    pr = np.interp(r, (150, 156, 161, 166, 171, 178, 192, 208, 226), (6, 13, 16, 13, 5, 10, 16, 15, 6))+b*np.clip((r-168)/8, .25, 1)*np.clip((234-r)/12, 0, 1); s.f = np.maximum.reduce(np.broadcast_arrays(-e*.8, (151-r)*.9, -(Y+68+pr)*.72, Y+46-3*np.clip((190-r)/30, 0, 1))).astype(np.float32); out.append(('Frame', s, .355))
+    # 鏡の面：ゆるくふくらむ一枚
+    n_, rr = 40, (156, 118, 78, 40, 0.); v = [(q*np.sin(t), ug_y(q), UG_Z+q*np.cos(t)) for q in rr[:-1] for t in np.arange(n_)*2*np.pi/n_]+[(0, ug_y(0), UG_Z)]; f = [t_ for i in range(3) for j in range(n_) for a, b_, c, e_ in ((i*n_+j, i*n_+(j+1) % n_, (i+1)*n_+(j+1) % n_, (i+1)*n_+j),) for t_ in ((a, b_, c), (a, c, e_))]+[(3*n_+j, 3*n_+(j+1) % n_, 4*n_) for j in range(n_)]
+    face = lambda v, f: (lambda v, f: (v, np.where((np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]])[:, 1] > 0)[:, None], f[:, ::-1], f)))(A(v, float), A(f, np.int32)); out.append(('Glass', face(v, f), None))
+    ro = lambda x, z: np.hypot(x, z-UG_Z); v = [(3+q*np.sin(t), ug_y(ro(3+q*np.sin(t), 694+q*np.cos(t)))-3, 694+q*np.cos(t)) for q in (26, 13) for t in np.arange(20)*2*np.pi/20]+[(3, ug_y(6)-3.2, 694)]; f = [t_ for j in range(20) for t_ in ((j, (j+1) % 20, 20+(j+1) % 20), (j, 20+(j+1) % 20, 20+j), (20+j, 20+(j+1) % 20, 40))]; out.append(('Hitomi', face(v, f), None))      # 瞳：まぶたの下を滑る
+    xs = np.linspace(-66, 72, 23); u = np.clip(1-((xs-3)/69)**2, 0, 1); zu, zl = 680+18*u**.8, 680-20*u**1.25; v, f = [], []      # まぶた：上は瞬きで下りる
+    for e0, e1 in ((zu, 684+52*u**.7), (zl, 678-36*u**.8)):
+        o = len(v)
+        for q in (0, .33, .66, 1.):
+            for x, a, b_ in zip(xs, e0, e1): z = a+(b_-a)*q; v.append((x, ug_y(ro(x, z))-(6.4-5.*q), z))
+        f += [t_ for i in range(3) for j in range(22) for a, b_, c, e_ in ((o+i*23+j, o+i*23+j+1, o+(i+1)*23+j+1, o+(i+1)*23+j),) for t_ in ((a, b_, c), (a, c, e_))]
+    out.append(('Lid', face(v, f), None))
+    # 裏板：丸い縁・縦の板・桟と柱
+    def bx(c, r):
+        V = A([(c[0]+a*r[0], c[1]+b*r[1], c[2]+q*r[2]) for a in (-1, 1) for b in (-1, 1) for q in (-1, 1)], float); return vo(V, A([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)], np.int32))
+    o = [pipe([(162*np.sin(t), -38, UG_Z+162*np.cos(t)) for t in np.linspace(0, 2*np.pi, 33)], 8.5, 5, 33)]
+    for i in range(9): x = (i-4)*35.; l = np.sqrt(max(162**2-(abs(x)+4)**2, 900)); o.append(bx((x, -45+g.uniform(-1.5, 1.5), UG_Z), (17, 6, l)))
+    o += [bx((0, -33, 772), (134, 6, 10)), bx((0, -33, 682), (156, 6, 10)), bx((78, -19, 700), (9, 9, 98)), bx((-78, -19, 700), (9, 9, 98)), bx((0, -33, 590), (120, 6, 10))]; out.append(('Ita', join(o), None))
+    fuchi = []
+    # 着物：手の無い、空の一枚。裾は裂けて垂れる
+    def tear(a, n, lo, hi, seed, p=1.6):
+        q = np.random.default_rng(seed); u = (a/(2*np.pi) % 1)*n; i = np.floor(u).astype(int) % n; t = np.abs(u-np.floor(u)-.5)*2; l = q.uniform(*lo, n)[i]; tp = q.uniform(*hi, n+1); j = np.where(u-np.floor(u) < .5, i, (i+1) % n); return l+(tp[j]-l)*t**p
+    s = Field((-172, -124, 14), (172, 208, 748), h); s.loft(UG_C, 6, mir=False, p=2.1); X, Y, Z = grid(s); cy = np.interp(Z, [q[2] for q in UG_C[::-1]], [q[1] for q in UG_C[::-1]]); a = np.arctan2(X, -(Y-cy)); w = np.clip((440-Z)/160, 0, 1); s.f = s.f+w*(6*np.sin(a*8+.6+Z*.004)+3.4*np.sin(a*17+2)); q = np.clip((Z-470)/60, 0, 1)*np.clip((690-Z)/40, 0, 1); s.f = s.f+q*2.4*np.sin(a*7+Z*.05)
+    flow(s, 3.2, (22, 22, 120), 3, (.12, 0)); flow(s, 1.5, (11, 11, 64), 4); s.f = s.f-3.2*np.exp(-((X-(-16+(400-Z)*.05))/3.)**2)*(Y < 0)*(Z < 445)*0; s.f = s.f+3.5*np.exp(-((X+14)/2.6)**2)*(Y < 0)*(Z < 445)      # 前の合わせ目
+    s.f = np.maximum(s.f, -(s.f+6.5)); s.f = np.maximum(s.f, (Z-732)*.9); hem = tear(a+.1, 23, (34, 128), (150, 240), 5)+tear(a, 61, (0, 0), (0, 34), 6, 2.); s.f = np.maximum(s.f, (hem-Z)*.7); s.f = np.maximum(s.f, np.where((Y < 14) & (Z > 520), (Y+34)*-.8, -30.)); out.append(('Robe', s, .30)); suso = clean(*s.mesh(.5), 300)[0]      # 鏡の裏に当たる前身頃は切る
+    # 肩掛け：背から垂れる、破れた上の一枚
+    s = Field((-180, -40, 372), (180, 222, 726), h); s.loft([(0, c_, z_, w_, b_) for z_, w_, b_, c_ in zip(*UG_K)], 5, mir=False, p=2.1); X, Y, Z = grid(s); a = np.arctan2(X, Y-30); s.f = s.f+np.clip((700-Z)/120, 0, 1)*(4.5*np.sin(a*9+1+Z*.01)+2.4*np.sin(a*19)); flow(s, 2.6, (20, 20, 90), 8, (.2, 0)); s.f = np.maximum(s.f, -(s.f+5.5)); s.f = np.maximum(s.f, (Z-712)*.9)
+    a_ = np.abs(a); hem = np.interp(a_, (0, .5, 1., 1.4, 1.8, 2.4), (430, 420, 470, 540, 590, 640))+tear(a, 21, (-44, 6), (10, 64), 9); s.f = np.maximum(s.f, (hem-Z)*.75); s.f = np.maximum(s.f, (12-Y-np.clip((Z-640)*.3, 0, 30))*.8)
+    for x, z, w_, l in ((34, 520, 5, 26), (-20, 476, 9, 20), (-86, 500, 6, 22), (70, 470, 8, 16), (-44, 560, 3, 18)): s.f = np.maximum(s.f, np.where(Y > 60, 5-np.hypot((X-x)*5/w_, (Z-z)*5/l), -30.))
+    out.append(('Cape', s, .13))
+    for sg, k in ((1, 'L'), (-1, 'R')):      # 袖：袂が長く垂れ、外の下へ口が開く。中は空
+        s = Field((min(sg*80, sg*244), -112, 178), (max(sg*80, sg*244), 82, 690), h); C = [(sg*q[0], *q[1:]) for q in UG_S]; s.loft(C, 6, mir=False, p=2.2); X, Y, Z = grid(s); ax = sg*X; cx, cy = [np.interp(Z, [q[2] for q in UG_S[::-1]], [q[i] for q in UG_S[::-1]]) for i in (0, 1)]; a = np.arctan2(ax-cx, -(Y-cy)); s.f = s.f+np.clip((640-Z)/200, 0, 1)*(3.6*np.sin(a*5+Z*.012+sg)+2*np.sin(a*11)); flow(s, 2.6, (18, 18, 100), 12+sg, (.2*sg, 0)); s.f = np.maximum(s.f, -(s.f+6))
+        ed = 366-(ax-196)*.22+2.5*np.sin(a*7)+1.5*np.sin(a*17); ins = 180+(Z-200)*.12+2*np.sin(Z*.09)+1.5*np.sin(Z*.23); s.f = np.maximum(s.f, np.minimum((ed-Z)*.85, (ax-ins)*.85)); hem = 196+np.abs(ax-172)*1.1+tear(a, 11, (0, 8), (6, 26), 14+sg); s.f = np.maximum(s.f, (hem-Z)*.7); out.append(('Sode'+k, s, .085)); fuchi.append((sg, clean(*s.mesh(.5), 300)[0]))
+    # 組紐と房
+    o = []
+    for P, r_, e_ in ug_ropes():
+        o.append(pipe(P, r_, 5, len(P) if len(P) < 30 else 32))
+        if e_:
+            c = P[-1]; o.append(pipe([c+A([0, 0, 6]), c, c-A([0, 0, 9])], (8, 12, 9.5), 7, 3))
+            for i in range(7): t = i*2*np.pi/6; q = 0 if i == 6 else 1; L = 56+g.uniform(-6, 8); o.append(pipe([c+A([q*4*np.cos(t), q*4*np.sin(t), -6]), c+A([q*11*np.cos(t), q*11*np.sin(t), -L*.5]), c+A([q*17*np.cos(t)+g.uniform(-3, 3), q*15*np.sin(t), -L])], (5.6, 6., 1.), 4, 3))
+    out.append(('Rope', join(o), None)); o = []
+    for a0, a1, z0, z1, sag in ((-.95, -.1, 190, 170, 60), (-.2, .75, 160, 176, 46), (1.0, 2.0, 180, 170, 54), (2.2, 3.3, 170, 180, 52), (3.4, 4.5, 176, 170, 56), (4.4, 5.3, 170, 186, 40)): o.append(pipe([ug_on(a0+(a1-a0)*t, z0+(z1-z0)*t-4*sag*t*(1-t), 1) for t in np.linspace(0, 1, 9)], 4.6, 5, 13))      # 裾にからむ、黒ずんだ縄
+    out.append(('Nawa', join(o), None)); o = []
+    def strand(c0, L0, w0, back, n, am=11):
+        for _ in range(n):
+            c = c0+g.normal(size=3)*[6, 6, 5]; l = min(L0*g.uniform(.6, 1.), c[2]-12); ph = g.uniform(0, 6.28); P = [c+A([am*np.sin(ph+u*6.5)*u**.5, back*u*u+am*.5*np.cos(ph+u*4)*u, -l*u]) for u in np.linspace(0, 1, 6)]; a_ = g.uniform(0, 3.14); o.append(tube([tuple(p) for p in P], tuple(w0*A([.6, 1., .75, 1.1, .65, .12])), (1.5, 1.8, 1.5, 1.7, 1.2, .4), (np.cos(a_), np.sin(a_), .05), 3, 8))
+    for x, y, z, L, b in ((-44, -66, 250, 226, 14), (-40, -60, 200, 176, 14), (36, -70, 190, 176, 12), (-100, -20, 180, 120, 20), (104, -10, 180, 110, 24), (66, 90, 190, 150, 50), (-50, 100, 190, 160, 64), (10, 116, 190, 150, 96), (96, 70, 176, 130, 40), (-100, 60, 176, 126, 30)): strand(A([x, y, z], float), L, 5., b, 4 if x < 0 and y < 0 else 3)
+    strand(A([-30, 128, 176.]), 142, 6., 104, 3); out.append(('Weed', join(o), None)); o = []
+    def tip(V, x, y, r=9): q = V[np.hypot(V[:, 0]-x, V[:, 1]-y) < r]; return q[q[:, 2].argmin()]+A([0, 0, 6]) if len(q) else None      # 布の端の、いちばん低い所から下げる
+    for i in range(30):
+        a_ = i*2*np.pi/30+g.uniform(-.06, .06); q = ug_on(a_, 90, -3); q = tip(suso, *q[:2], 14)
+        if q is not None: strand(q, g.uniform(50, 100), 3.8, 60*max(0, -np.cos(a_))+6, 1, 4)
+    for sg, V in fuchi:
+        for x, y in ((158, -44), (172, -28), (182, -14), (216, -60), (222, -34), (214, -8)):
+            q = tip(V, sg*x, y, 16)
+            if q is not None: strand(q, g.uniform(30, 56), 2.6, 4, 1, 3)
+    out.append(('Hire', join(o), None)); return out
+
+
+BUILD8.update(akaname=akaname, bakedanuki=bakedanuki, kama=kama, ungaikyo=ungaikyo)
