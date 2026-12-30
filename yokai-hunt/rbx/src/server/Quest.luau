@@ -534,6 +534,137 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 八章：同じ廊下・湯気の宿帳・三つの客間・二人の綴・鵺
+	if n == 8 then
+		local Yu = require(Shared.Yu) :: any
+		local rng = Random.new()
+		Chapter.keys = { "Clues", "Fork", "Sen", "Na" }
+		Chapter.safe = { choba = true, rouka = true, yudono = true, kyaku = true, futari = true, you = true, name = true, last = true }
+		local hold, thunder = 0, 0
+		local function lamp() put("Way", Yu.next(get("Way") or "", rng:NextNumber())) end
+		local function fresh() hold, thunder = 0, 0; put("Fork", 0); put("Way", "F"); put("Sen", ""); put("Kumori", false); put("Nise", 0); put("Na", 1); put("Hikari", 0); put("Kotoba", 0); (Mobs :: any).dryTo, (Mobs :: any).soft = 0, nil end
+		fresh()
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Chapter.mend = function(s: string)
+			if s == "rouka" then lamp() elseif s == "yudono" then put("Sen", "") elseif s == "futari" then put("Nise", rng:NextInteger(1, 2)) end
+		end
+		-- 名寄せは三人分。一人ずつ、頁をめくる
+		function Chapter.name(a: any): number
+			local q = Story.notes[get("Na")]
+			if Chapter.step ~= "name" or typeof(a) ~= "table" or not q then return -1 end
+			local k = 0
+			for i, e in q.note do if a[i] == e.ok then k += 1 end end
+			if k == #q.note then
+				cast("k8_na", get("Na"))
+				if get("Na") >= #Story.notes then set("last") else put("Na", get("Na") + 1) end
+			end
+			return k
+		end
+		local function bolt() -- 湯が光り、少し後に落ちる。畳の上なら、当たらない
+			if thunder > clock() then return end
+			thunder = clock() + Yu.THUNDER + 0.8
+			put("Hikari", clock() + Yu.THUNDER)
+			cast("k8_hikari")
+		end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "choba" and what == "okami" and near("okami", x, y) then got("okami")
+			elseif s == "choba" and what == "yado" and near("yado", x, y) and has("okami") then
+				Chapter.clue("yado")
+				lamp()
+				set("rouka")
+				cast("warp", pt.tsuji[1], pt.tsuji[2] - 6, "rouka")
+			elseif what == "oke" and (near("oke1", x, y) or near("oke2", x, y)) and clock() > ((Mobs :: any).dryTo or 0) then -- 湯桶を割ると、床が乾く
+				(Mobs :: any).dryTo = clock() + 14
+				cast("k8_oke")
+			elseif s == "yudono" and what == "tekagami" and near("tekagami", x, y) then got("tekagami")
+			elseif s == "yudono" and (what == "sen1" or what == "sen2") and near(what, x, y) then
+				local i = string.sub(what, 4)
+				if string.find(get("Sen"), i) then return end
+				put("Sen", get("Sen") .. i)
+				cast("k8_sen", tonumber(i))
+				if #get("Sen") >= 2 then later(5, function() put("Kumori", true) end) end
+			elseif s == "yudono" and what == "kagami" and near("kagami", x, y, 5) and get("Kumori") then
+				Chapter.clue("kagami")
+				set("tanuki")
+				waves("tanuki", { { "bakedanuki" } }, pt.yudono[1], pt.yudono[2], 0, function() cast("k8_gomen"); done("kyaku")() end)
+			elseif s == "kyaku" and string.sub(what, 1, 5) == "wake:" and near("fuda", x, y, 5) then
+				if clock() - last < 0.8 then return end
+				last = clock()
+				local k = Yu.sorted(string.sub(what, 6))
+				if k < 0 then return end
+				if k < #Yu.words then missed += 1 end
+				cast("k8_wake", k, missed)
+				if k < #Yu.words then return end
+				Chapter.clue("wake")
+				put("Nise", rng:NextInteger(1, 2))
+				later(3.0, function() set("futari") end)
+			elseif s == "futari" and (what == "nise1" or what == "nise2") and near("futari", x, y, 6) then
+				local ok = tonumber(string.sub(what, 5)) == get("Nise")
+				if ok then Chapter.clue("nise") end
+				;(Mobs :: any).soft = ok and 0.62 or nil
+				cast("k8_nise", ok)
+				set("kagami")
+				waves("kagami", { { "ungaikyo" } }, pt.futari[1], pt.futari[2], 0, done("you"))
+			elseif s == "you" and what == "you" and near("you", x, y) then
+				Chapter.clue("you")
+				cast("k8_you")
+				later(1.0, function() calm(6.0, function() set("name") end) end)
+			elseif s == "boss" and string.sub(what, 1, 3) == "na:" then
+				local id = string.sub(what, 4)
+				if not Yu.souls[id] or clock() - last < 1.4 then return end
+				last = clock()
+				local r = Mobs.call(id, hold > 1 and Yu.GRACE.many or Yu.GRACE.solo)
+				if not r then return end
+				cast("k8_yobu", id, r == "ok")
+				if r ~= "ok" then missed += 1; bolt() end
+			elseif s == "purge" and (what == "koto1" or what == "koto2") and get("Kotoba") == 0 then put("Kotoba", tonumber(string.sub(what, 5))) end
+		end
+		function Chapter.tick(spots: { { number } }, now: number): boolean
+			local s = Chapter.step
+			if s == "start" then
+				for _, q in spots do if q[2] > pt.choba[2] - 2 then set("choba"); break end end
+			elseif s == "rouka" and get("Wave") == 0 and now > hold and Chapter.quiet() then
+				for _, q in spots do
+					local e = Yu.exit(pt.tsuji, q[1], q[2])
+					if not e then continue end
+					hold = now + 1.6
+					local ok = e == get("Way")
+					local k = ok and get("Fork") + 1 or 0
+					if not ok then missed += 1 end
+					put("Fork", k)
+					if k >= Yu.TURNS then
+						Chapter.clue("rouka")
+						hold = 0
+						set("yudono")
+						cast("warp", pt.yudono0[1], pt.yudono0[2], "yudono")
+						return false
+					end
+					lamp()
+					cast("k8_michi", ok, k, missed)
+					cast("warp", ok and pt.tsuji[1] or pt.choba[1], ok and pt.tsuji[2] - 6 or pt.choba[2], ok and "rouka" or "modoru")
+					if ok then
+						put("Wave", -1)
+						calm(1.2, function() waves("rouka", { k == 1 and { "akaname" } or { "akaname", "akaname" } }, pt.tsuji[1], pt.tsuji[2] + 2, 3, function() heal(); put("Wave", 0) end) end)
+					end
+					break
+				end
+			elseif s == "last" then
+				for _, q in spots do if q[2] > pt.oku[2] - 14 then hold = #spots; thunder = 0; fight("nue", pt.oku[1], pt.oku[2]); break end end
+			elseif s == "boss" then
+				hold = #spots
+				local h = get("Hikari")
+				if h > 0 and now >= h then
+					put("Hikari", 0)
+					for _, q in spots do if q[2] > pt.oku[2] - 20 and not Yu.dry(pt.shima, q[1], q[2]) and Chapter.hurt then Chapter.hurt(q[1], q[2], 14) end end
+				end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
 	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
 	Chapter.mend = function(s: string)

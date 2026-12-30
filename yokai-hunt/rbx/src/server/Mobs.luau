@@ -105,6 +105,7 @@ local function attack(m: any, i: number, ex: any?)
 	local r, dist, yaw = nearest(m, a.far)
 	local s = a.speed * (m.rage and 1.16 or 1) * Mobs.level.speed
 	m.attacking = true
+	if a.soul then m.sign, m.signTo = a.soul, clock() + a.stop / s end -- 八章：この動きの持ち主
 	local p = ex or {}
 	if m.def.giant and not p.yaw1 then -- 見上げる体は、振りの間に大きくは回らない。腹の下にいる人を追って、独楽のように回らない
 		local _, _, cur = where(m)
@@ -422,11 +423,40 @@ local function reveal(m: any)
 	fakes(m, true)
 	m.cut += 1
 	m.attacking = false
-	m.react = { "kneel", F.jorogumo.fall, 0.62 }
-	m.open = clock() + F.jorogumo.fall
-	m.landed = clock() + F.jorogumo.fall
+	local fall = (F :: any)[m.kind].fall
+	m.react = { "kneel", fall, 0.62 }
+	m.open = clock() + fall
+	m.landed = clock() + fall
 	post(m, -F.posture)
 	cast("real", m.uid)
+end
+---------------------------------------------------------------- 化け狸：煙の後に、同じ茶釜が三つ。本物だけ、蓋から湯気が出ない
+local function kama(m: any)
+	start(m, "bake")
+	if not wait(m, 0.7) then return end
+	m.up = true
+	m.o:SetAttribute("Air", true)
+	if not wait(m, 0.7) then m.up = false; m.o:SetAttribute("Air", false) return end
+	local r = m.def.area
+	local a0, list = rng:NextNumber(0, 6.28), {}
+	for i = 1, 3 do local a = a0 + i * 2.094; list[i] = { r[1] + math.cos(a) * 3.6, r[2] + math.sin(a) * 3.6 } end
+	m.kage = {}
+	for i = 2, 3 do
+		local q = Mobs.spawn("kama", list[i][1], list[i][2], 0)
+		q.owner = m
+		q.o:SetAttribute("Yuge", true)
+		table.insert(m.kage, q)
+	end
+	m.plan = { clip = "kama", t0 = clock(), x = -list[1][1] * M, z = list[1][2] * M, yaw0 = 0, yaw1 = 0, lock = 0, s = 1, id = 0 }
+	start(m, "kama")
+	m.up = false
+	m.o:SetAttribute("Air", false)
+	m.trick = clock() + F.bakedanuki.sec
+	cast("k8_kama", m.uid)
+	wait(m, F.bakedanuki.sec)
+	if m.dead or m.over then return end
+	if m.trick then m.trick = nil; fakes(m, false); attack(m, m.def.boo) end -- 見つけられなかった：腹を打って、おどかす
+	m.landed = clock()
 end
 -- 骨女の打掛：翻すと、姿が消える。雪に残る足あとと、爪弾く音だけが、居場所を告げる
 local function veil(m: any)
@@ -533,6 +563,7 @@ end
 
 local function brain(m: any)
 	local d = m.def
+	if d.still then start(m, d.still) return end -- 偽の茶釜。斬られるまで、座っているだけ
 	if d.fake then
 		local o = C.mobs.jorogumo.attacks[4]
 		start(m, "drop", { yaw1 = m.plan.yaw1 })
@@ -578,9 +609,20 @@ local function brain(m: any)
 		end
 		if m.kind == "honeonna" and m.hp < m.max * 0.85 and clock() - m.landed > F.honeonna.every * (m.hid and 1 or 0.3) then m.hid = true; veil(m) continue end
 		if m.kind == "gashadokuro" and m.hp < m.max * 0.85 and clock() - m.landed > F.gashadokuro.every * (m.hid and 1 or 0.3) then m.hid = true; m.quiet = m.cut; hush(m) continue end
+		if m.kind == "bakedanuki" then
+			if not m.half and m.hp < m.max * 0.5 then -- 銭丸の声に、一度だけ化けそこなう
+				m.half = true
+				cast("k8_zeni", m.uid)
+				m.react = { "kneel", F.bakedanuki.fall, 0.62 }
+				m.open = clock() + F.bakedanuki.fall
+				m.landed = clock() + F.bakedanuki.fall
+				continue
+			end
+			if m.hp < m.max * 0.85 and clock() - m.landed > F.bakedanuki.every * (m.hid and 1 or 0.3) then m.hid = true; kama(m) continue end
+		end
 		local can, sum = {}, 0
 		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
-			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= a.range[1] and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) then sum += a.w; table.insert(can, { i, sum }) end end
+			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= a.range[1] and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) and Mobs.may(m, a) then sum += a.w; table.insert(can, { i, sum }) end end
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
@@ -603,6 +645,36 @@ local function brain(m: any)
 		end
 	end
 end
+-- 八章：その動きを、いま使えるか。soul: 名を呼ばれて離れた人の動きは、二度と出ない／echo: 鏡は、見せられた技だけを返す／wet: 床が乾いている間は、滑れない
+function Mobs.may(m: any, a: any): boolean
+	if a.soul and m.freed and m.freed[a.soul] then return false end
+	if a.echo and a.echo ~= (m.seen or "karui") then return false end
+	if a.wet and clock() < ((Mobs :: any).dryTo or 0) then return false end
+	return true
+end
+-- 鵺に、名を呼ぶ。grace: 動きが終わってから、間に合う秒。返り値："ok" 離れた・"miss" 違う・nil 鵺がいない
+function Mobs.call(name: string, grace: number): string?
+	for _, m in Mobs.live do
+		if not m.def.souls or m.over or m.dead then continue end
+		m.freed = m.freed or {}
+		if m.freed[name] or m.sign ~= name or clock() > (m.signTo or 0) + grace then return "miss" end
+		m.freed[name] = true
+		m.sign, m.signTo = nil, 0
+		local n = 0
+		for _ in m.freed do n += 1 end
+		m.o:SetAttribute("Freed", n)
+		m.hp = math.max(math.floor(m.hp - m.max * F.nue.cut), 1)
+		m.o:SetAttribute("HP", m.hp)
+		m.cut += 1
+		m.attacking = false
+		m.react = { "kneel", F.nue.fall, 0.7 }
+		m.open = clock() + F.nue.fall
+		m.nextA = clock() + F.nue.fall + 0.4
+		post(m, -F.posture)
+		return "ok"
+	end
+	return nil
+end
 function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	uid += 1
 	local def = C.mobs[kind]
@@ -615,7 +687,8 @@ function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	m.crowd = math.max(1, #targets())
 	if def.fell then m.need = def.fell.need * (1 + 0.55 * (m.crowd - 1)) * Mobs.level.hp end
 	m.plan.yaw1 = m.plan.yaw0
-	o:SetAttribute("HP", hp)
+	if def.crack and (Mobs :: any).soft then m.hp = math.floor(hp * (Mobs :: any).soft); (Mobs :: any).soft = nil; o:SetAttribute("Ware", true) end -- 八章：見抜かれた鏡は、割れて始まる
+	o:SetAttribute("HP", m.hp)
 	o:SetAttribute("Max", hp)
 	start(m, "idle")
 	Mobs.live[uid] = m
@@ -639,6 +712,12 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		if v.Magnitude > 0.01 and (v.Unit.X * dx + v.Unit.Z * dz) > 0.2 then
 			if heavy then m.shield = 0; m.react = { "broken", 2.2, 1 }; m.open = clock() + 2.2; m.cut += 1 else blocked = true; dmg = math.ceil(dmg * m.def.guard) end
 		end
+	end
+	if m.def.still then -- 空の茶釜だった
+		local o = m.owner
+		if o and o.kage then local i = table.find(o.kage, m); if i then table.remove(o.kage, i) end end
+		fakes({ kage = { m } }, true)
+		return 0, false, false
 	end
 	if m.def.fake then -- 影だった。糸が弾ける
 		if not m.burst then m.burst = true; m.cut += 1; m.react = nil end
@@ -665,7 +744,17 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	end
 	local open = clock() < (m.open or 0) and (not fell or face)
 	if open then dmg = math.floor(dmg * C.boss.weak) end
+	if m.def.crack then -- 鏡：軽い技を返している隙に、溜め斬り
+		local weak = a and a.echo == "karui" and heavy
+		m.seen = ougi and "ougi" or heavy and "tame" or "karui"
+		if weak and not open then m.hp -= dmg; if m.hp > 0 then m.o:SetAttribute("HP", m.hp); cast("k8_hibi", m.uid); Mobs.kneel(m) return dmg, false, false end; m.hp += dmg end
+	end
 	m.hp -= dmg
+	if m.def.souls then -- 鵺：三人とも離れるまでは、倒れない
+		local n = 0
+		for _ in m.freed or {} do n += 1 end
+		if n < 3 then m.hp = math.max(m.hp, math.ceil(m.max * F.nue.low)) end
+	end
 	m.o:SetAttribute("HP", math.max(0, m.hp))
 	if m.hp <= 0 and m.def.boss then -- 大物は、膝をついて、祓われるのを待つ
 		m.over = true

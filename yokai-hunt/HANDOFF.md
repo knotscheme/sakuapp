@@ -14,6 +14,9 @@
 - **顔の立体の直し（いちばん新しい）**：①六方向の絵の468点から前後のずれを一度に解いて足す（`tools/yoko_toku.py` → `tools/yoko_oku.json` → `yoko_head.py` の `oku()`）②正面のエラは `rin()` ③目の横のえぐれを埋め、頬骨の出を弱めた（`young()` の me・w）④目玉が平らな板だったので丸くし（`tama()`）、まぶたをかぶせ、眉尻〜まぶたの外側のくぼみ約4pxを丸く張らせた（`mabuta()`）⑤耳の後ろから前へ垂らす束を、首の横を覆う幅のある束に（`yoko_shape.py` の CP・us）。
 - 斜めの設計図は、首が1〜2度かしいで、1〜2%大きく描かれている。そのまま重ねると目が2〜3pxずれて見える。`tools/yoko_awase.py` は絵を起こしてから並べる。22・28・42度の目の残りは、起こした後でだいたい1px（42度の奥の上まぶたが1.4px）。68・74度は最大2.7px。68度の絵と42度の絵は、奥の目の大きさが互いに合わない（立体では両方に合わせられない）。
 - **八章と陽子の一章（2026-12-30、いちばん新しい）**：利用者「名無し編の八章と、およう一章も進めて、必要な素材のプロンプトもお願い」。
+- **八章と陽子編一章の筋は、利用者が決めた（「その筋で作り始めて」）。**
+- できた：八章のサーバー側の仕掛け（`shared/Yu.luau`＝決まり、`Quest.luau` の n == 8、`Mobs.luau` の kama・may・call・鏡、`Story.luau` の8番目）。`Config.ch8 = false` の間は、どこにも出ない。確かめは `cd rbx && lune run tests/yu.luau`（敵の表・場所の点は、検査の中の仮の物）。
+- まだ：八章の舞台 `Stage8`（要る点 pt＝choba okami yado tsuji oke1 oke2 yudono0 yudono tekagami sen1 sen2 kagami fuda futari you oku、畳の島 shima）、画面側 `Quest8.luau`（合図 k8_* を受ける。名寄せの帳面は Na の頁ごとに `Story[8].notes` を出すよう `Note.luau` を直す）、`Config.mobs` の akaname・bakedanuki・kama・ungaikyo・nue の数字（動きができてから）、選んだ言葉 Kotoba の保存、After の場面、手紙、音。
 - 八章の絵の二組目（化け狸の直し・雲外鏡・女将・澪・源次・おたま）を受け取り、`art/raw/` に置いた。`tools/sheet_masks.py` に八体の切り出しを足した。
 - できた：垢嘗めの形と色（`tools/ch8_shape.py`・`tools/ch8_paint.py`、19440面）。並べる絵は `python tools/cmp7.py akaname`。利用者の返事待ち。
 - 三組目のプロンプト（朧・帳場・同じ廊下・三つの客間・小道具・雲居の完成画）を渡した。

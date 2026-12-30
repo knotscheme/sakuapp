@@ -211,10 +211,10 @@ do -- 依頼板：毎日三枚。遊べる章の物だけ・続けて同じ物�
 end
 do -- 章の段ごとに、戻る場所がある（無いと、途中から入った人が章の入口に出て、閉じた道の向こうで詰まる）
 	local St, q = fs.readFile("src/shared/Stage.luau"), fs.readFile("src/server/Quest.luau")
-	local at, rows = { [4] = "momen = {", [5] = "shami = {", [6] = "rouka = {" }, {}
+	local at, rows = { [4] = "momen = {", [5] = "shami = {", [6] = "zenOut = {", [7] = "watari = {", [8] = "yudono = {" }, {}
 	for l in string.gmatch(St, "[^\n]+") do for c, k in at do if string.find(l, k, 1, true) and string.find(l, "start = {", 1, true) then rows[c] = l end end end
-	for c = 4, 6 do
-		local a_ = string.find(q, "\n\tif n == " .. c .. " then") :: number; local b = string.find(q, "\n\tif n == ", a_ + 5) or #q; local part, seen = string.sub(q, a_, b), 0
+	for c = 4, 8 do
+		local a_ = string.find(q, "\n\tif n == " .. c .. " then") :: number; local b = string.find(q, "\n\t%-%-%-%-%-", a_ + 5) or #q; local part, seen = string.sub(q, a_, b), 0
 		for _, f in { 'set%("(%w+)"%)', 'done%("(%w+)"%)' } do for k in string.gmatch(part, "[^%w]" .. f) do seen += 1; ok(string.find(rows[c], "[ {]" .. k .. " = {") ~= nil, c .. "章の段に、戻る場所が無い " .. k) end end
 		ok(seen > 8, c .. "章の段を読めていない")
 	end

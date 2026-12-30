@@ -57,6 +57,17 @@ if (C :: any).ch7 then
 		},
 	}
 end
+-- 八章。Config.ch8 を立てるまでは、どこにも出さない
+if (C :: any).ch8 then
+	Stage.last = 8
+	Stage.ids[8], Stage.name[8], Stage.going[8], Stage.scene[8] = "yukemuri", { "第八章　湯けむりの客", "霧の湯治宿" }, "霧の湯治宿へ", "load_yu"
+	Stage.next[7] = Stage.name[8]
+	Stage.foes[8], Stage.boss[8], Stage.soul[8] = { "akaname", "bakedanuki", "ungaikyo", "nue" }, "nue", "澪・源次・おたま"
+	Stage.steps[8] = {
+		start = { 0, -206 }, choba = { 0, -174 }, rouka = { 0, -146 }, yudono = { 0, -112 }, tanuki = { 0, -108 }, kyaku = { 0, -72 }, futari = { 0, -44 }, kagami = { 0, -40 }, you = { 0, -20 }, name = { 0, -14 }, last = { 0, 2 }, boss = { 0, 24 }, purge = { 0, 26 },
+		gates = {},
+	}
+end
 -- 催しの討伐の舞台。章とは別の番号に置き、章の並び（ids）には入れない
 Stage.raid = 20
 do
