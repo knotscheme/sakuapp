@@ -214,7 +214,7 @@ FREE = {'ibuki': {'UpperArmL': (3, 12, 0), 'UpperArmR': (3, -12, 0), 'ForearmL':
 GAIT = dict(nadakichi=(1.26, 226, 20, .6), namie=(1.18, 222, 22, .6), banto=(1.32, 184, 15, .4), shino=(1.16, 204, 18, .5), tanmonoya=(1.12, 200, 18, .5), ibuki=(1.02, 300, 34, 1.), tsuzuri=(1.16, 235, 20, .5), itono=(1.12, 235, 24, .7), okinu=(1.14, 190, 18, .4), chiyo=(1.12, 235, 22, .6), kotaro=(.70, 316, 54, 1.3), gensai=(1.42, 172, 14, .4), zenimaru=(1.06, 268, 30, .9), sumi=(1.04, 296, 32, .9))      # 歩き：一周の秒、歩幅、足の上がり、体の振り
 
 
-from npc8_shape import GAIT8, FOLD8, BOW8, P8; GAIT.update(GAIT8)
+from npc8_shape import GAIT8, FOLD8, BOW8, P8; GAIT.update(GAIT8); FREE['genji'] = {'UpperArmL': (2, 7, 0), 'UpperArmR': (2, -7, 0), 'ForearmL': (-11, 4, 0), 'ForearmR': (-11, -4, 0)}
 
 
 def stroll(n):
@@ -256,6 +256,7 @@ def folk(n):
         def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
         def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
         if n in FREE: b0 = bend; bend = lambda p: {k: v for k, v in b0(p).items() if k not in ('hL', 'hR')}
+        if n == 'genji': b2 = bend; bend = lambda p: (lambda q: {**q, 'UpperArmL': (-2.6*q['Hips'][0], 0, 0), 'UpperArmR': (-2.6*q['Hips'][0], 0, 0), 'ForearmL': (-.8*q['Hips'][0], 0, 0), 'ForearmR': (-.8*q['Hips'][0], 0, 0)})(b2(p))      # 腕は、真下へ垂れる
         if n == 'mio': b1, l1 = bend, look; bend = lambda p: {**b1(p), 'Kami1': (-1.7*b1(p)['Head'][0], 0, 1.5*sin(p, .2)), 'Kami2': (0, 0, 2*sin(p, .3))}; look = lambda p: {**l1(p), 'Kami1': (-.95*l1(p)['Head'][0]-.6*l1(p)['Neck'][0], 0, -.3*l1(p)['Head'][2]), 'Kami2': (0, 0, -.2*l1(p)['Head'][2])}
         C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
     if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む

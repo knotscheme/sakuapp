@@ -31,6 +31,17 @@ for q, o in enumerate(objs):
     me = o.data; me.calc_loop_triangles(); L = len(me.loops); co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); li = np.empty(L, np.int32); me.loops.foreach_get('vertex_index', li); uv = np.empty(L*2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); tl = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
     P.append(co[li]); N.append(normals(co.astype(float), li[tl])[li]); UV.append(uv.reshape(-1, 2)); F.append(tl+b); I.append(np.full(L, q, float)); b += L
 P, N, UV, F, I = [np.concatenate(a) for a in (P, N, UV, F, I)]; F = F.astype(np.int32); print(n, '三角形', len(F), {o.name: len(o.data.polygons) for o in objs})
+if n in P8:      # 割り付けが重なった小さな面は、よその色が出て黒い三角に見える。すぐ隣のきちんとした面の色を借りる
+    uv_ = np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1).astype(float); pc, uc = P[F].mean(1), uv_[F].mean(1); bad = np.zeros(len(F), bool)
+    for _ in range(3):
+        _, at, fid = raster(uv_, np.zeros(len(P)), F[~bad], np.c_[P].astype(float), T, T)
+        for w_ in ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3)):
+            w_ = np.array(w_)/sum(w_); q = np.einsum('i,fij->fj', w_, uv_[F]).round().astype(int).clip(0, T-1); p_ = np.einsum('i,fij->fj', w_, P[F]); bad |= (fid[q[:, 1], q[:, 0]] >= 0) & (np.linalg.norm(at[q[:, 1], q[:, 0], :3]-p_, axis=1) > 9)
+    fi = I[F[:, 0]]; d1, d2 = uv_[F[:, 1]]-uv_[F[:, 0]], uv_[F[:, 2]]-uv_[F[:, 0]]; ar_ = np.abs(d1[:, 0]*d2[:, 1]-d1[:, 1]*d2[:, 0]); big = ~bad & (ar_ > 3)
+    for q in np.unique(fi[bad]): k = np.flatnonzero(bad & (fi == q)); g_ = np.flatnonzero(big & (fi == q)); UV[F[k]] = (UV[F[g_]].mean(1)[cKDTree(pc[g_]).query(pc[k])[1]])[:, None]+np.array([[0, 0], [.2, 0], [0, .2]])/T
+    b = 0
+    for o in objs: L = len(o.data.loops); o.data.uv_layers[0].data.foreach_set('uv', UV[b:b+L].astype(np.float32).ravel()); b += L
+    print('隣の色を借りた面', int(bad.sum()))
 _, at, fid = raster(np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1).astype(float), np.zeros(len(P)), F, np.c_[P, N, I].astype(float), T, T); on = fid >= 0; pos, nor, ido = at[..., :3][on], at[..., 3:6][on], at[..., 6][on].round().astype(int); nor /= np.linalg.norm(nor, axis=1, keepdims=True)+1e-9; names = [o.name for o in objs]
 
 
@@ -297,13 +308,13 @@ if n == 'katashiro':      # 顔の円盤は正面の絵だけ
 if n == 'enkei':      # 脇の黒い染みを、まわりの衣の色で埋める
     b_ = (nmz_ == 'Body') & (np.abs(pos[:, 0]) > 52) & (pos[:, 2] > 585) & (pos[:, 2] < 790) & (pos[:, 1] < 60); k = b_ & (ndi.uniform_filter1d(col.mean(1), 1) < 44); gi = np.flatnonzero(b_ & (col.mean(1) > 58))[::2]; dd, ii = cKDTree(np.c_[pos[gi]*[1, 1, .5], nor[gi]*8]).query(np.c_[pos[k]*[1, 1, .5], nor[k]*8], k=6, workers=1); col[k] = np.median(col[gi][ii], 1); print('染み', int(k.sum()))
 if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色だけを取り、手の形に合わせて塗る
-    k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65 if n != 'namie' else f_*.93; print('手の肌', base.round())
+    k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65 if n not in ('namie', 'genji') else f_*.93; print('手の肌', base.round())
     from npc_shape import cuff_end; h_ = d['hands'].item()['a']; e_, a_, b_ = [np.array(q, float) for q in h_[0]]; w_ = (b_+np.array(h_[1], float))/2; q_ = cuff_end(n, a_, w_)
     if n not in ('rokurota', 'ibuki'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
         ax = (q_-a_)/np.linalg.norm(q_-a_)
         for nm_, sg in (('ArmL', 1), ('ArmR', -1)):
             k0 = np.flatnonzero(nmz_ == nm_); p = pos[k0]*[sg, 1, 1]; N_ = nor[k0]*[sg, 1, 1]; u = (p-q_) @ ax; r = p-q_-u[:, None]*ax; rr = np.linalg.norm(r, axis=1); cu = (rr < 29) & (u > -58) & (u < 30); src = k0[~((np.linalg.norm(p-a_-((p-a_) @ ax)[:, None]*ax, axis=1) < 34) & (u > -70)) & (p[:, 2] > a_[2]-20)]
-            q_n = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-6); sk_ = ((q_n(col[k0]) @ q_n(base)) > .9965) & (col[k0].mean(1) > base.mean()*.62) & (u > -75) & (rr < 75) & ~cu      # 袖に写り込んだ、三面図の手の肌
+            q_n = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-6); sk_ = ((q_n(col[k0]) @ q_n(base)) > .9965) & (col[k0].mean(1) > base.mean()*.62) & (u > -75) & (rr < 75) & ~cu & (n != 'genji')      # 袖に写り込んだ、三面図の手の肌
             src = np.setdiff1d(src, k0[sk_])
             if sk_.sum() and len(src): dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[pos[k0[sk_]], nor[k0[sk_]]*12], k=5, workers=1); col[k0[sk_]] = np.median(col[src][::2][ii], 1)
             if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8

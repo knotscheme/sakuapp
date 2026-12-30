@@ -61,7 +61,7 @@ def paint(n, arg, nm, pos, nor, base):
     """base: 肌の色 (BGR)。くぼみを暗く、関節と指先を赤く、爪、手の甲の筋、筆の濃淡"""
     s, (M, W, k, F, P) = field(n, *arg); sg = A([1. if nm == 'HandL' else -1., 1, 1]); q = ((pos*sg-W) @ M)/k; N = (nor*sg) @ M; ins = (s.f < 0).astype(np.float32); occ = 0
     for r, w in ((2.4, .45), (5.5, .55)): g = ((q+N*r*.55-s.lo)/s.h).T; occ = occ+w*ndi.map_coordinates(ndi.gaussian_filter(ins, r/s.h), g, order=1, mode='nearest')
-    ao = np.clip(1.34-occ*1.35, .34, 1.08); old = n in ('hatsu', 'gensai', 'tomori', 'otaki', 'rokurota', 'enkei', 'banto', 'namie', 'nadakichi', 'okami'); red = np.zeros(len(q)); nail = red.copy(); line = red.copy()
+    ao = np.clip(1.34-occ*1.35, .34, 1.08); old = n in ('hatsu', 'gensai', 'tomori', 'otaki', 'rokurota', 'enkei', 'banto', 'namie', 'nadakichi', 'okami', 'genji'); red = np.zeros(len(q)); nail = red.copy(); line = red.copy()
     for (p, r, nn) in F:
         for j, w, a in ((0, 1.3, .9), (1, 1., .9), (2, .8, .6)): d = q-(p[j]+nn[min(j, 2)]*r*.9); red = np.maximum(red, a*np.exp(-(d**2).sum(1)/(r*w)**2)); t = nz(p[min(j+1, 3)]-p[max(j-1, 0)]); x = np.abs(((q-p[j]) @ t)); side = np.linalg.norm(q-p[j], axis=1) < r*1.5; line = np.maximum(line, (j > 0)*side*np.exp(-(x/.75)**2)*(.55 if old else .3))
         t = nz(p[3]-p[2]); b = nn[2]; b = nz(b-t*(b@t)); c = np.cross(t, b); d = q-(p[3]-t*r*.35); nail = np.maximum(nail, ss((1-(np.abs(d@t/(r*.78))**2.6+np.abs(d@c/(r*.60))**2.6))*2.2)*((d@b) > r*.18)); red = np.maximum(red, .5*np.exp(-((q-p[3])**2).sum(1)/(r*1.1)**2))
