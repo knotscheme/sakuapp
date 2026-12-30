@@ -17,6 +17,8 @@
 - **八章と陽子編一章の筋は、利用者が決めた（「その筋で作り始めて」）。**
 - できた：八章のサーバー側の仕掛け（`shared/Yu.luau`＝決まり、`Quest.luau` の n == 8、`Mobs.luau` の kama・may・call・鏡、`Story.luau` の8番目）。`Config.ch8 = false` の間は、どこにも出ない。確かめは `cd rbx && lune run tests/yu.luau`（敵の表・場所の点は、検査の中の仮の物）。
 - できた：垢嘗めの形・色・骨（`tools/ch8_rig.py`）・動き7つ（`tools/ch8_motion.py`：待つ・追う・舌で打つ・舌で薙ぐ・濡れた床を滑る・ひるむ・還る）。**利用者が「決まり」とした。形と動きは変えない。**ゲームへの書き出し（`rbx_mob.py`・`rbx_bones.py`）はまだ。
+- **四組目は4枚届いた（小道具 `ch8_kodougu`・刀 `kumoi_sword`（描き直しの三枚目）・素材 `ui_items9`・点呼 `tenko_sheet`）。まだなのは、四つ脚・陽子の教室・「雲居」の部品図（プロンプトは渡した）。** 雲居は、雲・稲妻・上の切っ先を刀の側（Blade）だけに作る。鞘（Sheath）は背の開いた、中が空の樋。留め金は背をまたがせない（抜く時に雲とぶつかる）。
+- 途中：八章の画面側 `Quest8.luau`・`Fuda.luau`・`Note.luau` の頁めくりを書いた。**検査はまだ**（次：`tests/sim.luau`・`bot.luau` に8章を足して通す。字の絵 Glyph に無い字が多い → `tools/rbx_ui.py` で足す）。
 - 三組目の絵のうち、朧（`oboro_hito_sheet`）・帳場（`key_ch8_choba`）・同じ廊下（`key_ch8_rouka`）・三つの客間（`key_ch8_kyaku`）が届いた。**四組目を渡した（2026-12-30、`art_prompts.md` の末尾）：八章の小道具・刀「雲居」の完成画・素材とお守り15種・点呼・四つ脚・陽子の教室。届くのを待つ間は、八章の画面側（`Quest8.luau`）を作る。**
 - できた・**利用者が「決まり」とした（形は変えない）**：八章の舞台の形（`tools/stage8.py`→`Stage8.luau`・`stage8.glb`。絵は `tools/e8.py` の `e8` 襖の墨絵・`ishi8` 濡れた石畳・`tata8` 畳の3組だけ新しい。**まだ送っていない**）。部屋は一つずつ離れた箱で、暗転（cast "warp"）でつなぐ。戻された帳場からは、奥の暗い口（pt.guchi）で廊下へ帰れる。奥座敷の畳の島は `Stage8.shima`、上の敵は `Stage.lift` で持ち上げる。下見は `VIEW=yu KEEP=1 … rbx_stage.py 8 --look`（VIEWS＝soto choba tsuji yu kyaku matsu futari you oku。KEEP=1 は書き出さない）。`tests/yu.luau` が、仕掛けの点まで歩いて届くかも見る。
 - まだ（八章）：舞台を Roblox に送る（利用者の許しの後）、水・湯気・鏡の曇り・行灯の傾き・動く栓の見せ方（部品 Yu8・YuOku8・Kagami8・Sen8A/B・Tomo8 を別にしてある）、雲外鏡の大鏡、画面側 `Quest8.luau`（合図 k8_* を受ける。名寄せの帳面は Na の頁ごとに `Story[8].notes` を出すよう `Note.luau` を直す）、`Config.mobs` の akaname・bakedanuki・kama・ungaikyo・nue の数字（動きができてから）、選んだ言葉 Kotoba の保存、After の場面、手紙、音。
