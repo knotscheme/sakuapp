@@ -12,7 +12,7 @@ for t,yaw,k,cz,cx,r in L:
     m=np.abs(s.shot(yaw,k,W,H,cz,cx,aa=1).astype(int)-228).max(2)>8; d=r.max(2)<130; c=(W/2,H/2-5); o=[]
     for a in A_:
         g=np.radians(a); rr=np.arange(60,330.); x=c[0]+rr*np.sin(g); y=c[1]-rr*np.cos(g); ok=(x>=0)&(x<W-1)&(y>=0)&(y<H-1); xi,yi=x[ok].astype(int),y[ok].astype(int); M=m[yi,xi]; D=cv2.blur(d[yi,xi].astype(np.float32)[None],(5,1)).ravel()>.7; edge=ok.sum(); a1=np.flatnonzero(M); b1=np.flatnonzero(D); o.append('--' if len(b1)==0 or len(a1)==0 or b1[-1]>edge-6 or a1[-1]>edge-6 else round(float(a1[-1]-b1[-1])/q,1))
-    print(t.rjust(3),o); c_,s_=np.cos(np.radians(yaw)),np.sin(np.radians(yaw)); OUT+=[[float(np.sin(np.radians(a))*c_),float(np.sin(np.radians(a))*s_),float(np.cos(np.radians(a))),q_,.5 if t=='82' else 1.] for a,q_ in zip(A_,o) if q_!='--']
+    print(t.rjust(3),o); c_,s_=np.cos(np.radians(yaw)),np.sin(np.radians(yaw)); OUT+=[[float(np.sin(np.radians(a))*c_),float(np.sin(np.radians(a))*s_),float(np.cos(np.radians(a))),q_-.5,.5 if t=='82' else 1.] for a,q_ in zip(A_,o) if q_!='--']
 
 # --tasu：いまの差を tools/yoko_sen.json に積む。yoko_make.py が、髪をその分だけ頭の中心から出し入れする
 if '--tasu' in sys.argv:

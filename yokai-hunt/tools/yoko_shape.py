@@ -206,11 +206,11 @@ def amax(y, e, b0=0.):
 
 def matsuge(X, F):
     """まつげ：まぶたの穴の縁（上）に沿って、前へ・目じり側ほど外へ長く反る細い帯（1本ずつの毛は虫の足のように見え、遠くでちらつく）。横から見た時に目の線が立つ"""
-    L_ = A([(24.5, 266.), (29, 264.4), (34, 263.9), (40, 265.), (45, 266.7), (48, 268.4), (50, 269.7)]); v = 137+(905-X[:, 2])/Q; f = X[:, 1] < -15
+    L_ = A([(24.5, 266.), (29, 264.4), (34, 263.9), (40, 265.), (45, 266.7), (48, 268.4), (50, 269.5), (52.6, 270.2)]); v = 137+(905-X[:, 2])/Q; f = X[:, 1] < -15
     for sg in (1, -1):
         dy = [X[f & (np.hypot(X[:, 0]*sg/Q-a_, v-v_) < 2.6), 1] for a_, v_ in L_]; top = np.c_[L_[:, 0]*Q, [d.min() if len(d) else np.nan for d in dy], Y.HZ(L_[:, 1])]; top = top[np.isfinite(top[:, 1])]; assert len(top) > 5, len(top); xs = np.linspace(top[0, 0], top[-1, 0], 15)[1:]
-        xs = np.linspace(top[0, 0], top[-1, 0], 25); k = np.linspace(0, 1, 25); P0 = np.stack([xs, PC(top[:, 0], top[:, 1])(xs)-.12, PC(top[:, 0], top[:, 2])(xs)-.25], 1); L = (.22+.95*k**.8)*(1-.85*ss(k, .62, 1.))*(1-.08*(np.arange(25) % 2)); d0 = np.stack([.05+.42*k, -np.ones(25), 0*k-.10], 1); d0 /= np.linalg.norm(d0, axis=1)[:, None]
-        G = np.stack([P0+d0*(L*t)[:, None]+A([0, 0, 1.])*(L*t*t*.42)[:, None] for t in (0, .5, 1.)], 0); G[..., 0] *= sg; put('matsuge_'+('L' if sg > 0 else 'R'), G, 'fuda', (10, 10), tex='hair', w='head', face=(0, -.4, 1)); PARTS[-1].update(kd=0, UV=np.broadcast_to(A([.5, .45]), (75, 2)).copy(), hang=np.c_[np.full(75, 3), np.zeros(75), 137+(905-G[..., 2].ravel())/Q])
+        xs = np.linspace(top[0, 0], top[-1, 0], 25); k = np.linspace(0, 1, 25); P0 = np.stack([xs, PC(top[:, 0], top[:, 1])(xs)-.12, PC(top[:, 0], top[:, 2])(xs)-.25], 1); L = (.25+1.35*np.exp(-((k-.56)/.27)**2))*(1-.16*(np.arange(25) % 3 == 1))*(1-ss(k, .8, 1.)*.6); d0 = np.stack([.05+.42*k, -np.ones(25), 0*k-.10], 1); d0 /= np.linalg.norm(d0, axis=1)[:, None]
+        G = np.stack([P0+d0*(L*t)[:, None]+A([0, 0, 1.])*(L*t*t*.24)[:, None] for t in (0, .5, 1.)], 0); G[..., 0] *= sg; put('matsuge_'+('L' if sg > 0 else 'R'), G, 'fuda', (10, 10), tex='hair', w='head', face=(0, -.4, 1)); PARTS[-1].update(kd=0, UV=np.broadcast_to(A([.5, .45]), (75, 2)).copy(), hang=np.c_[np.full(75, 3), np.zeros(75), 137+(905-G[..., 2].ravel())/Q])
 
 
 def hair(sol, skull):
