@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -964,6 +964,7 @@ while T < start + LIMIT do
 			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then
 				d = md / C.M
+				if process.env.PLAN and plan_.id ~= log.planId then log.planId = plan_.id; print("手順", math.floor(T), plan_.clip, m:GetAttribute("HP"), string.format("%.1fm", d), m:GetAttribute("Gone") or "") end
 				if CH == "yukemuri" and step == "boss" then bot.call(plan_, e) end
 				local lim = m:GetAttribute("Kind") == "shishi" and env.require(clientDir.Mobs).list[m] -- 見上げる相手：脚か、下りてきた顔へ
 				if lim and lim.top then

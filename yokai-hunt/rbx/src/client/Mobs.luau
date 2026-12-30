@@ -6,6 +6,7 @@ local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(S
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
 local Lion = require(script.Parent:WaitForChild("Lion")) :: any
 local Shio = require(script.Parent:WaitForChild("Shio")) :: any
+local Nue = require(script.Parent:WaitForChild("Nue")) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
 local TOP = { karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
@@ -87,6 +88,7 @@ local function show(m: any, h: any)
 		local p = ground(m.plan.tx, m.plan.tz)
 		if m.kind == "tsuchigumo" then Fx.web(p, h.r * M, SILK, h.to - h.from + 0.9); Fx.sound("rustle", p, 1, 0.8) elseif h.poison then Fx.venom(p, h.r * M, 1.6) elseif m.def.attacks[m.plan.attack].whirl then Fx.splash(p, 1.6) else Fx.mudhand(p, h.r * M) end
 	end
+	if h.kind == "circle" and m.plan.attack and m.def.attacks[m.plan.attack].bolt then Nue.bolt(ground(at.X + dx * h.at * M, at.Z + dz * h.at * M)); Fx.hit(1.1) end
 	local _ = dx + dz
 end
 
@@ -103,6 +105,7 @@ local function add(o: Instance): any
 	b.Parent = spot
 	m.bar, m.fill, m.spot = b, fill, spot
 	if kind == "umibozu" then m.shio = Shio.new(m) end
+	if m.def.souls then m.nue = Nue.new(m) end
 	return m
 end
 -- 雲外鏡のひび：鏡の面に貼り付いた、青白い細い筋。割れると広がる（骨 Head から見た位置、m）
@@ -159,6 +162,7 @@ local function drop(m: any)
 	clear(m)
 	if m.def.giant then Lion.drop(m) end
 	if m.shio then Shio.drop(m.shio) end
+	if m.nue then Nue.drop(m.nue) end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -297,6 +301,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.spot.Position = m.top + Vector3.new(0, 1.6, 0)
 		if m.def.giant and m.alive then Lion.update(m, dt) end
 		if m.shio then Shio.step(m.shio, m, dt) end
+		if m.nue then Nue.step(m.nue, m) end
 		local k = m.def.size
 		if k and not m.def.giant and not m.def.float and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
 			m.tread = (m.tread or 0) + math.min(1, Vector3.new(m.cf.X - (m.px or m.cf.X), 0, m.cf.Z - (m.pz or m.cf.Z)).Magnitude / M)

@@ -15,6 +15,7 @@ return function(C: any, Motion: any)
 	lend("ungaikyo", "datara", { name = "雲外鏡", area = { 0, -36, 6 }, crack = true, flinch = 1e9, react = { kneel = { "kneel", 3.4, 1 } } })
 	if C.mobs.ungaikyo.like then for i, k in { "karui", "tame", "ougi" } do C.mobs.ungaikyo.attacks[i].echo = k; C.mobs.ungaikyo.attacks[i].range = { 0, 99 } end end
 	lend("nue", "datara", { name = "鵺", hp = 5200, area = { 0, 43, 9 }, boss = true, souls = true, flinch = 1e9, react = { kneel = { "kneel", 3.4, 1 } } })
+	if not C.mobs.nue.like then return end
 	for i, k in { "mio", "genji", "otama" } do C.mobs.nue.attacks[i].soul = k; C.mobs.nue.attacks[i].range = { 0, 99 } end
 	local last = copy(C.mobs.nue.attacks[2]); last.soul = nil; last.w = 1; last.range = { 0, 99 }; table.insert(C.mobs.nue.attacks, last)
 end

@@ -112,6 +112,23 @@ local function attack(m: any, i: number, ex: any?)
 		local w = dist < m.def.under and 0.1 or a.breath and 0.9 or 0.5
 		p.yaw1 = cur + math.clamp(Rules.wrap(yaw - cur), -w, w)
 	end
+	if a.isle and r then -- 鵺の虎：湯に触れない。狙う人にいちばん近い畳を選んで、そこへ跳ぶ
+		local tx, ty = -r.Position.X / M, r.Position.Z / M
+		local bx, by, bd
+		for _, q in (Stage.path :: any).shima or {} do
+			local w, h = math.max(q[3] / 2 - 0.5, 0), math.max(q[4] / 2 - 0.5, 0)
+			local ix, iy = math.clamp(tx, q[1] - w, q[1] + w), math.clamp(ty, q[2] - h, q[2] + h)
+			local kx, ky = keep(m, ix, iy)
+			local far = (ix - tx) ^ 2 + (iy - ty) ^ 2
+			if (kx - ix) ^ 2 + (ky - iy) ^ 2 < 0.04 and (not bd or far < bd) then bx, by, bd = ix, iy, far end
+		end
+		if bx then
+			local x, z = where(m)
+			local vx, vz = -bx * M - x, by * M - z
+			dist = math.sqrt(vx * vx + vz * vz) / M + (bd < 1 and 0 or a.leap)
+			if dist > a.leap + 0.6 then p.yaw1 = Rules.yawTo(vx, vz) end
+		end
+	end
 	p.attack, p.yaw1, p.lock, p.s = i, p.yaw1 or yaw, a.lock, s
 	if a.v then
 		p.v, p.delay, p.dur = a.v, a.delay / s, a.dur / s
@@ -627,7 +644,7 @@ local function brain(m: any)
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
-			for _, q in can do if roll <= q[2] then if d.giant then m.lastI = q[1] end; attack(m, q[1]); break end end
+			for _, q in can do if roll <= q[2] then if d.giant then m.lastI = q[1] end; if m.cry and not d.attacks[q[1]].soul then m.cry = nil end; attack(m, q[1]); break end end
 			m.nextA = clock() + rng:NextNumber(1.3, 2.6) * Mobs.level.pace * (m.rage and 0.35 or d.big and 0.6 or 1)
 		elseif d.guard and dist < 3 and rng:NextNumber() < 0.5 then
 			start(m, "guard", { yaw1 = yaw, lock = 0.25 })
@@ -648,7 +665,7 @@ local function brain(m: any)
 end
 -- 八章：その動きを、いま使えるか。soul: 名を呼ばれて離れた人の動きは、二度と出ない／echo: 鏡は、見せられた技だけを返す／wet: 床が乾いている間は、滑れない
 function Mobs.may(m: any, a: any): boolean
-	if a.soul and m.freed and m.freed[a.soul] then return false end
+	if a.soul and (m.freed and m.freed[a.soul] or clock() < (m.cry or 0)) then return false end
 	if a.echo and a.echo ~= (m.seen or "karui") then return false end
 	if a.wet and clock() < ((Mobs :: any).dryTo or 0) then return false end
 	return true
@@ -664,7 +681,10 @@ function Mobs.call(name: string, grace: number): string?
 		local n = 0
 		for _ in m.freed do n += 1 end
 		m.o:SetAttribute("Freed", n)
+		m.o:SetAttribute("Gone", (n > 1 and (m.o:GetAttribute("Gone") .. ",") or "") .. name)
 		m.hp = math.max(math.floor(m.hp - m.max * F.nue.cut), 1)
+		if n >= 3 then m.hp = math.min(m.hp, math.floor(m.max * F.nue.rest)) end -- 三人が離れたら、残りはわずか
+		m.cry = clock() + F.nue.fall + F.nue.cry -- 離れた後は、まず泣いて、両の拳を落とす
 		m.o:SetAttribute("HP", m.hp)
 		m.cut += 1
 		m.attacking = false

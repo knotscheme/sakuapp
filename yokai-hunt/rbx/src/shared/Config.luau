@@ -329,8 +329,16 @@ for k, v in {
 		attacks = {
 			{ clip = "naguri", speed = 1, lock = 0.50, stop = 2.0, range = { 0, 2.8 }, w = 4, echo = "karui", hits = { { kind = "arc", from = 0.60, to = 0.76, r = 2.4, ang = 75, dmg = 12, parry = true }, { kind = "arc", from = 1.08, to = 1.24, r = 2.5, ang = 75, dmg = 13, parry = true } } }, -- 右の袖、左の袖
 			{ clip = "tobi", speed = 1, lock = 0.58, stop = 2.1, range = { 2.4, 12 }, w = 3, echo = "karui", hits = { { kind = "body", from = 0.70, to = 1.10, r = 1.05, dmg = 15, parry = true } } }, -- 縁を立てて、滑って突く
-			{ clip = "tataki", speed = 1, lock = 1.05, stop = 2.8, range = { 0, 3.6 }, w = 4, echo = "tame", hits = { { kind = "spot", from = 1.26, to = 1.38, r = 1.5, at = 0.9, dmg = 22 }, { kind = "ring", from = 1.32, to = 1.74, r = 3.8, speed = 10, dmg = 11, slam = 1.5 } } }, -- 高く浮き、鏡ごと倒れ込む
+			{ clip = "tataki", speed = 1, lock = 1.05, stop = 2.8, range = { 0, 3.6 }, w = 4, echo = "tame", hits = { { kind = "circle", from = 1.26, to = 1.38, r = 1.5, at = 0.9, dmg = 22 }, { kind = "ring", from = 1.32, to = 1.74, r = 3.8, speed = 10, dmg = 11, slam = 1.5 } } }, -- 高く浮き、鏡ごと倒れ込む
 			{ clip = "hikari", speed = 1, lock = 1.06, stop = 3.0, range = { 0, 13 }, w = 4, echo = "ougi", light = 1.06, hits = { { kind = "lines", from = 1.40, to = 1.74, n = 3, spread = 24, len = 11, speed = 42, width = 0.62, dmg = 20 } } }, -- 目を見開くと、三筋の光
+		} },
+	-- 鵺：猿の腕（澪）・虎の跳び（源次）・蛇の尾（おたま）。名を呼ばれて離れた動きは、二度と出ない。最後に残るのは、立ち上がって両の拳を落とす、泣き声だけの技
+	nue = { name = "鵺", hp = 9800, body = 0.85, move = "run", v = 2.4, near = 2.7, gain = 95, flinch = 1e9, big = true, boss = true, souls = true, born = "roar", bornSec = 3.1, low = "Hips", area = { 0, 43, 9 }, react = { parry = { "hit", 0.9, 1 }, kneel = { "kneel", 3.4, 1 } },
+		attacks = {
+			{ clip = "ude", speed = 1, lock = 0.84, stop = 2.25, range = { 0, 3.8 }, w = 4, soul = "mio", hits = { { kind = "arc", from = 1.03, to = 1.28, r = 3.5, ang = 75, dmg = 18, parry = true } } }, -- 左の手だけで、外から内へ薙ぐ
+			{ clip = "tobi", speed = 1, lock = 0.60, stop = 2.45, range = { 0, 14 }, w = 4, soul = "genji", v = 6, leap = 1.2, delay = 0.86, dur = 0.54, high = { 0.96, 1.26 }, isle = true, hits = { { kind = "body", from = 1.24, to = 1.42, r = 1.6, dmg = 20 }, { kind = "ring", from = 1.38, to = 1.80, r = 4.0, speed = 11, dmg = 11, slam = 1.8 } } }, -- 湯に触れず、いちばん近い畳へ跳ぶ
+			{ clip = "haku", speed = 1, lock = 0.60, stop = 2.40, range = { 0, 3.8 }, w = 4, soul = "otama", hits = { { kind = "ring", from = 1.20, to = 1.62, r = 3.5, speed = 9, dmg = 15 } } }, -- 伏せて一回り。蛇の尾が、足元だけを払う。跳べば、下を抜ける
+			{ clip = "naki", speed = 1, lock = 1.30, stop = 2.9, range = { 0, 4.6 }, w = 2, water = true, bolt = true, hits = { { kind = "circle", from = 1.66, to = 1.78, r = 1.7, at = 2.4, dmg = 24 }, { kind = "ring", from = 1.70, to = 2.20, r = 5.2, speed = 11, dmg = 12, slam = 2.0 } } },
 		} },
 	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
 	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 13.4, 8.4 },
@@ -344,10 +352,10 @@ end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
 C.ch7 = true -- 七章を出すか。2026-12-29 から公開
 C.ch8 = false -- 八章を出すか。舞台と妖怪がそろうまで、どこにも出さない
-C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08 }, poison = 2 }
+C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5, ungaikyo = 1.3 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5, ungaikyo = 1.3, nue = 1.5 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6
