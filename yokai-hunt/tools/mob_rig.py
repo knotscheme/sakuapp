@@ -50,6 +50,7 @@ def skel(n):
             for a, b, p in zip(('Thigh', 'Shin', 'Foot'), ('Hips', 'Thigh', 'Shin'), l[:3]): lr(B, a, b, p)
             for s, g in LR: LIMB['f'+s] = ('Thigh'+s, 'Shin'+s, 'Foot'+s, 'Knee'+s, (0, -1, 0), [(g*l[3][0], *l[3][1:]), (g*l[4][0], *l[4][1:])])
     if n == 'mio': B['Kami1'] = ('Head', (0, 66, 888)); B['Kami2'] = ('Kami1', (0, 98, 770))      # 結んで垂らした髪
+    if n == 'oboro_hito': B['Kami1'] = ('Head', (0, 66, 922)); B['Kami2'] = ('Kami1', (0, 90, 850))
     if n == 'karakasa':
         B.update(Hips=('Root', (0, 8, 500)), Core=('Hips', (0, 6, 520)), Thigh=('Hips', (0, 8, 500)), Shin=('Thigh', (-2, 10, 285)), Foot=('Shin', (0, 16, 92)), Lid=('Core', (0, -2, 958)), Eye=('Lid', (0, -92, 706)))
         LIMB['f'] = ('Thigh', 'Shin', 'Foot', 'Knee', (0, -1, 0), [(0, -122, -92), (0, 38, -92)])
@@ -110,7 +111,7 @@ def weights(n, part, V, E=None):
     elif n == 'shiro': W = dog.weights(part, V, B, chain)
     elif n == 'kitsune': W = fox.weights(part, V, B, chain)
     elif n == 'shishi': W = lion.weights(part, V, B, chain)
-    elif part in ('ArmL', 'ArmR') or n in NPC and part in ('HandL', 'HandR'):
+    elif part in ('ArmL', 'ArmR') or n in NPC and part in ('HandL', 'HandR', 'KoteL', 'KoteR'):
         s = part[-1]; c = [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)]
         if n != 'katashiro' and n not in NPC: c.append(('Fingers'+s, None))
         add(chain(V, None, c, B, {'katashiro': (34, 62), 'tomori': (44, 16), 'hatsu': (44, 16), 'rokurota': (34, 16)}.get(n, (44, 16)) if part[0] == 'A' else (44, 24) if n == 'katashiro' or n in NPC else (22, 13, 12)))
@@ -122,8 +123,8 @@ def weights(n, part, V, E=None):
     elif n in NPC:
         c = NPC[n]['face'][0]
         if part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
-        elif part in ('Hair', 'Cloth', 'Himo', 'Hachi') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
-        elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro'): W['Hips'] = np.ones(len(V))
+        elif part in ('Hair', 'Cloth', 'Himo', 'Hachi', 'Men') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
+        elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro', 'Katana', 'Kumi'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya', 'Mamori'): W['Chest'] = np.ones(len(V))
         elif part == 'Musubi': W['Spine'] = np.ones(len(V))      # 背中の蝶結び
         elif part == 'Head': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h

@@ -6,7 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import raster, normals, ndi
 from mob_rig import *
-WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(otama=1300, nadakichi=1300, namie=1300, umibozu=1250, isonade=1250, funayurei=1350, bakegani=1000, mamedanuki=1150, nekomata=900, nunobito=1350, teshoji=1350, yanushi=1350, gashadokuro=1250, airobo=1250, banto=1660, shishi=1500, katashiro=1300, kitsune=1150, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, momen=1400, ningyo=1250, tsuchigumo=1000, jorogumo=950, ushioni=1200, enkei=1300, ryonen=1350, otaki=1350, sayo=1300); from collections import defaultdict; JA = defaultdict(lambda: 1300, JA); C_ = {}
+WK = os.environ['WORK']; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); JA = dict(oboro_hito=1350, otama=1300, nadakichi=1300, namie=1300, umibozu=1250, isonade=1250, funayurei=1350, bakegani=1000, mamedanuki=1150, nekomata=900, nunobito=1350, teshoji=1350, yanushi=1350, gashadokuro=1250, airobo=1250, banto=1660, shishi=1500, katashiro=1300, kitsune=1150, gaki=1150, karakasa=1560, kamaitachi=980, tomori=1250, rokurota=1300, hatsu=1300, karasu=1400, mokugyo=1100, datara=1500, tengu=1750, kappa=1350, dorotabo=1250, gama=1100, momen=1400, ningyo=1250, tsuchigumo=1000, jorogumo=950, ushioni=1200, enkei=1300, ryonen=1350, otaki=1350, sayo=1300); from collections import defaultdict; JA = defaultdict(lambda: 1300, JA); C_ = {}
 
 
 def load(n):

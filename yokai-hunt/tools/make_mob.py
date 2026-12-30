@@ -25,7 +25,11 @@ for o in objs: o.select_set(True)
 if n == 'umibozu': import uv7; uv7.layout(n, objs)
 else: bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
 if n == 'nadakichi' or n in P8:      # 顔の絵を細かくする：頭の割り付けだけ 1.7 倍にして、詰め直す
-    q = next(o for o in objs if o.name == 'Head').data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*1.7); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
+    q = next(o for o in objs if o.name == ('Head' if n != 'oboro_hito' else 'Men')).data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*(1.7 if n != 'oboro_hito' else 2.6)); 
+    if n == 'oboro_hito':
+        for o in objs:
+            if o.name in ('Hair', 'Fusa'): q = o.data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*1.45)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
 P, N, UV, F, I = [], [], [], [], []; b = 0
 for q, o in enumerate(objs):
     me = o.data; me.calc_loop_triangles(); L = len(me.loops); co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); li = np.empty(L, np.int32); me.loops.foreach_get('vertex_index', li); uv = np.empty(L*2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); tl = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
@@ -310,7 +314,7 @@ if n == 'enkei':      # 脇の黒い染みを、まわりの衣の色で埋め�
 if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色だけを取り、手の形に合わせて塗る
     k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65 if n not in ('namie', 'genji') else f_*.93; print('手の肌', base.round())
     from npc_shape import cuff_end; h_ = d['hands'].item()['a']; e_, a_, b_ = [np.array(q, float) for q in h_[0]]; w_ = (b_+np.array(h_[1], float))/2; q_ = cuff_end(n, a_, w_)
-    if n not in ('rokurota', 'ibuki'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
+    if n not in ('rokurota', 'ibuki', 'oboro_hito'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
         ax = (q_-a_)/np.linalg.norm(q_-a_)
         for nm_, sg in (('ArmL', 1), ('ArmR', -1)):
             k0 = np.flatnonzero(nmz_ == nm_); p = pos[k0]*[sg, 1, 1]; N_ = nor[k0]*[sg, 1, 1]; u = (p-q_) @ ax; r = p-q_-u[:, None]*ax; rr = np.linalg.norm(r, axis=1); cu = (rr < 29) & (u > -58) & (u < 30); src = k0[~((np.linalg.norm(p-a_-((p-a_) @ ax)[:, None]*ax, axis=1) < 34) & (u > -70)) & (p[:, 2] > a_[2]-20)]
@@ -320,9 +324,24 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
             if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8
             if n in nhand.SIZE8:      # 塗り直した所の境目のギザギザを、まわりとならす
                 nb = (rr < 80) & (u > -100) & (u < 50); g_ = k0[nb]; X_ = np.c_[pos[g_], nor[g_]*7]; dd, ii = cKDTree(X_[::3]).query(X_, k=22, workers=1); w_n = np.exp(-(dd/4)**2)[..., None]+1e-6; av_ = (col[g_[::3]][ii]*w_n).sum(1)/w_n.sum(1); mx = lambda m: (lambda f: 4*f*(1-f))(m[nb][::3][ii].mean(1)); e_w = np.clip(1.6*np.maximum(mx(cu | sk_), mx(i_)), 0, 1)[:, None]; col[g_] = col[g_]*(1-e_w)+av_*e_w
+    if n == 'oboro_hito': base = np.array([119, 142, 178.])
     if n == 'genji': print('手の色', base); base = np.array([106, 141, 192.])      # 日に焼けた手
     for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
-img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
+img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255)
+if n == 'oboro_hito':      # 画素より細い三角へ、自分の部品の色を敷く（隣の部品の色がにじむのを防ぐ）
+    from scipy.spatial import cKDTree
+    uv_ = np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1); on0 = on.copy(); fc = uv_[F].mean(1).round().astype(int).clip(0, T-1); own = np.zeros((T, T), '<U8'); own[on] = nmz_; nmF = np.array([str(names[int(k_)]) for k_ in I[F[:, 0]]]); bad_ = np.flatnonzero(own[fc[:, 1], fc[:, 0]] != nmF); print('細い三角', len(bad_))
+    for q_ in set(nmF[bad_]):
+        k_ = nmz_ == q_; b_ = bad_[nmF[bad_] == q_]
+        if not k_.any(): continue
+        c_ = col[k_][cKDTree(pos[k_]).query(P[F[b_]].mean(1))[1]]
+        for f_i, cc in zip(b_, c_):
+            t3 = uv_[F[f_i]]; w_ = np.linspace(0, 1, int(np.ptp(t3, 0).max()*2)+3)
+            for a_, b2 in ((0, 1), (1, 2), (2, 0)):
+                pt = (t3[a_]*(1-w_[:, None])+t3[b2]*w_[:, None]); ix = np.concatenate([np.floor(pt), np.ceil(pt)]).astype(int).clip(0, T-1); ok = ~on0[ix[:, 1], ix[:, 0]]; img[ix[ok, 1], ix[ok, 0]] = cc; on[ix[ok, 1], ix[ok, 0]] = True
+    on2_, on = on, on0
+else: on2_ = on
+i = ndi.distance_transform_edt(~on2_, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16)
 if OT_: q_ = np.zeros((T, T), np.float32); q_[on] = otomo.HGT; h = h*.6+q_*.040      # 毛束の盛り上がり
 X7 = ch7_paint.EXTRA7 if n in CH7 else None
