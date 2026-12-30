@@ -3,7 +3,7 @@
 使う： import yoko_me; V2 = yoko_me.pose(V, blink=0..1（負は見開き）, yaw=度（+は本人の左へ）, pitch=度（+は上へ）)
 """
 import os, sys, json; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT+'/tools')
-import numpy as np, yoko_sk as Y
+import numpy as np, yoko_sk as Y, yoko_head as H
 from scipy.ndimage import gaussian_filter1d as gf
 A = np.array; Q = Y.Q; ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); FN = ROOT+'/tools/yoko_me.json'
 VV = lambda z: 137+(905-z)/Q; ZZ = lambda v: 905-(np.asarray(v, float)-137)*Q
@@ -16,7 +16,7 @@ def height(V, F, a0=8., a1=66., v0=236., v1=300., n=10):
 
 
 # 絵の中の目の縁（px）。穴の外の、肌に描いた目頭・目じりまで含める
-TOP = A([(18, 276.2), (20.5, 272.), (22.5, 268.2), (24.5, 266.), (29, 264.4), (34, 263.9), (40, 265.), (45, 266.9), (48, 269.), (50, 270.4), (52.6, 271.4)]); LOW = A([(18, 276.4), (22.5, 276.), (30, 276.), (36, 276.3), (42, 276.2), (45, 275.3), (48, 273.4), (50, 272.), (52.6, 271.5)])
+TOP = A([(17.2, 276.2), (19.4, 272.6), (21.2, 269.8), (23.2, 267.4), (25.5, 265.6), (29, 264.4), (34, 263.9), (40, 265.), (45, 266.9), (48, 269.), (50, 270.4), (52.6, 271.4)]); LOW = A([(17.2, 276.4), (22.5, 276.), (30, 276.), (36, 276.3), (42, 276.2), (45, 275.3), (48, 273.4), (50, 272.), (52.6, 271.5)])
 top = lambda a: np.interp(a, *TOP.T); low = lambda a: np.interp(a, *LOW.T)
 
 
@@ -26,7 +26,7 @@ def turn(u, g):
 
 
 def build(npz):
-    K = np.load(npz); V, F, names, part, fp = K['V'].astype(float), K['F'], list(K['names']), K['part'], K['fpart']; ih = names.index('head'); a, v, y = np.abs(V[:, 0])/Q, VV(V[:, 2]), V[:, 1]/Q; W = {k: np.zeros(len(V)) for k in ('E', 'U', 'D')}; sd = np.where(V[:, 0] >= 0, 1, -1)
+    K = np.load(npz); V, F, names, part, fp = K['V'].astype(float), K['F'], list(K['names']), K['part'], K['fpart']; ih = names.index('head'); a, v, y = np.abs(V[:, 0])/Q, VV(V[:, 2]), V[:, 1]/Q; W = {k: np.zeros(len(V)) for k in ('E', 'U', 'D')}; sd = np.where(V[:, 0] >= 0, 1, -1); a = H.modosu(a, sd)
     fh = F[fp == ih]; fh = fh[(V[fh][:, :, 1].max(1) < -18)]; H_ = height(V, fh); at = np.linspace(18, 52.6, 140); yt = A([np.nanmin(H_[max(int((q-236)*10)-14, 0):int((q-236)*10)-1, int((x-8)*10)]) for x, q in zip(at, top(at))]); yt = gf(yt, 3)      # 縁のすぐ上の肌の深さ
     up = .14; gap = low(at)-top(at); G = gap.max(); m = (at > 24) & (at < 50); k = float(os.environ.get('KATA', .28)); c = np.median(yt[m]-k*at[m]); b = np.arctan(k); R = 12.5      # 軸は、まぶたの縁が顔に沿って後ろへ回る向きに傾ける
     d = dict(up=up*G, b=float(b), c=[0., float((c+R)*Q), float(ZZ(270.5))]); cen = A(d['c']); u = axis(b, 1); P0 = np.c_[at*Q, yt*Q, ZZ(top(at))]; goal = ZZ(low(at)-up*gap+1.1*ss(gap, 0, 3)); need = P0[:, 2]-goal
@@ -39,12 +39,12 @@ def build(npz):
     g_ = np.interp(a, at, gap/G); W['D'][hd] = (g_*np.where(v > L, 1-ss(v-L, .6, 11), 0)+g_*np.where(v <= L, s_, 0))[hd]
     mt = np.isin(part, [names.index(x) for x in ('matsuge_L', 'matsuge_R')]); W['U'][mt] = e_(a[mt])
     for x in ('eye_L', 'eye_R'): W['E'][part == names.index(x)] = 1
-    t_ = W['U']+W['D']; f = np.maximum(t_, 1); W['U'] /= f; W['D'] /= f; d['e'] = [32.*Q, (-73.9+R)*Q, float(ZZ(269.6))]; return d, W, sd
+    t_ = W['U']+W['D']; f = np.maximum(t_, 1); W['U'] /= f; W['D'] /= f; d['ex'] = [32.*Q, 34.6*Q]; d['e'] = [32.*Q, (-73.9+R)*Q, float(ZZ(269.6))]; return d, W, sd
 
 
 def eye_move(d, yaw, pitch, s):
     """目玉：中心で回し、目頭・目じりがまぶたを突き抜けない分だけ奥へ下げる"""
-    out = yaw*s; back = d['bo']*max(out, 0)+d['bi']*max(-out, 0)+d['bp']*abs(pitch); yr = yaw if out > 0 else yaw*.45; return turn(A([0, 0, 1.]), yr) @ turn(axis(d['b'], s), -pitch), A(d['e'])*[s, 1, 1], A([12.5*Q*np.sin(np.radians(yaw-yr)), back*Q, 0])      # 鼻の方を見る目は、半分は横へずらす（回すと目じり側が前へ突き出る）
+    out = yaw*s; back = d['bo']*max(out, 0)+d['bi']*max(-out, 0)+d['bp']*abs(pitch); yr = yaw if out > 0 else yaw*.45; return turn(A([0, 0, 1.]), yr) @ turn(axis(d['b'], s), -pitch), A([d['ex'][s < 0]*s, *d['e'][1:]]), A([12.5*Q*np.sin(np.radians(yaw-yr)), back*Q, 0])      # 鼻の方を見る目は、半分は横へずらす（回すと目じり側が前へ突き出る）
 
 
 def pose(V, blink=0., yaw=0., pitch=0., rig=None, right=None):
@@ -73,15 +73,16 @@ def paint(face, x, z):
         k = np.where(x >= 0, 1, -1) == s
         if not k.any(): continue
         a, v = np.abs(x[k])/Q, VV(z[k]); at = lambda a_, v_: face.at(face.F, Y.HF+s*a_, v_, face.f0); ca, cv_, r = iris(face, s); c = at(a, v); rr = np.hypot(a-ca, v-cv_); g = np.radians(np.r_[np.arange(-5, 50, 5), np.arange(130, 186, 5)]); pr = np.stack([np.median(at(ca+q*np.cos(g), cv_+q*np.sin(g)), 0) for q in np.arange(0, 9.1, .25)]); ir = np.stack([np.interp(rr, np.arange(0, 9.1, .25), pr[:, j]) for j in range(3)], 1)
-        ac = np.clip(a, 22.8, 49.); wh = at(ac, np.clip(v, top(ac)+.7, low(ac)-.5)); e = ss(rr, r+.1, r+.9)[:, None]; side = at(np.where(ac > ca, np.maximum(ac, ca+r+1.6), np.minimum(ac, ca-r-1.2)), np.clip(v, 268.5, 274.)); down = ss(v-low(a), -.8, .6)[:, None]*(np.abs(a-ca) < r+1.6)[:, None]; wh = wh*(1-down)+side*down; base = ir*(1-e)+wh*e      # 見えない所は、縁の色をそのまま外へ延ばす
-        see = ss(v-top(a), -.6, .4)*ss(low(a)-v, -.4, .5)*ss(a, 21.4, 22.6)*(1-ss(a, 49.5, 51.5)); out[k] = c*see[:, None]+base*(1-see[:, None]); print('黒目', s, round(ca, 1), round(cv_, 1), round(r, 1))
+        ac = np.clip(a, 19.6, 49.); wh = at(ac, np.clip(v, top(ac)+.7, low(ac)-.5)); e = ss(rr, r+.1, r+.9)[:, None]; a0, a = a, H.modosu(a, s); at_ = at; at = lambda a_, v_: at_(H.zure(a_, s), v_); ca0, ca = ca, float(H.modosu(A([ca]), s)[0]); ac = np.clip(a, 18.6, 49.); wh = at(ac, np.clip(v, top(ac)+.7, low(ac)-.5)); side = at(np.where(ac > ca, np.maximum(ac, ca+r+1.6), np.minimum(ac, ca-r-1.2)), np.clip(v, 268.5, 274.)); down = ss(v-low(a), -.8, .6)[:, None]*(np.abs(a-ca) < r+1.6)[:, None]; wh = wh*(1-down)+side*down; base = ir*(1-e)+wh*e      # 見えない所は、縁の色をそのまま外へ延ばす
+        see = ss(v-top(a), -.6, .4)*ss(low(a)-v, -.4, .5)*ss(a, 16.6, 17.6)*(1-ss(a, 49.5, 51.5)); out[k] = c*see[:, None]+base*(1-see[:, None]); print('黒目', s, round(ca0, 1), round(cv_, 1), round(r, 1))
     return out
 
 
 def pierce(V, d, W, sd, npz, **kw):
     """目玉がまぶたより前へ出ている量（px）。出ていなければ負"""
-    K = np.load(npz); F, fp, nm = K['F'], K['fpart'], list(K['names']); o = pose(V, rig=(d, W, sd), **kw); fh = F[fp == nm.index('head')]; fh = fh[V[fh][:, :, 1].max(1) < -18]; r = []; ac, vc = np.meshgrid(8+(np.arange(580)+.5)/10, 236+(np.arange(640)+.5)/10); hole = (ac > 21.6) & (ac < 50) & (vc > top(ac)-.9) & (vc < low(ac)+.7) if kw.get('blink', 0) <= 0 else (vc > low(ac)-3) & (vc < low(ac)+.7)      # 穴の内側の壁は数えない
-    for s, x in ((1, 'eye_L'), (-1, 'eye_R')): P = o*A([s, 1, 1]); a = height(P, fh); b = height(P, F[fp == nm.index(x)]); b[hole] = np.nan; r.append(np.nanmax(a-b)); i = np.unravel_index(np.nanargmax(a-b), a.shape); r.append((round(8+i[1]/10, 1), round(236+i[0]/10, 1)))
+    K = np.load(npz); F, fp, nm = K['F'], K['fpart'], list(K['names']); o = pose(V, rig=(d, W, sd), **kw); fh = F[fp == nm.index('head')]; fh = fh[V[fh][:, :, 1].max(1) < -18]; r = []; ac, vc = np.meshgrid(8+(np.arange(580)+.5)/10, 236+(np.arange(640)+.5)/10); ax = ac      # 穴の内側の壁は数えない
+    for s, x in ((1, 'eye_L'), (-1, 'eye_R')):
+        ac = H.modosu(ax, s); hole = (ac > 17.) & (ac < 50) & (vc > top(ac)-.9) & (vc < low(ac)+.7) if kw.get('blink', 0) <= 0 else (vc > low(ac)-3) & (vc < low(ac)+.7); P = o*A([s, 1, 1]); a = height(P, fh); b = height(P, F[fp == nm.index(x)]); b[hole] = np.nan; r.append(np.nanmax(a-b)); i = np.unravel_index(np.nanargmax(a-b), a.shape); r.append((round(8+i[1]/10, 1), round(236+i[0]/10, 1)))
     return r
 
 

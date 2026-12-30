@@ -108,6 +108,24 @@ def mabuta(X, F):
     a, u, v = pos(X); r = np.hypot((a-35.5)/15.5, (v-270.5)/9.5); w = (1-ss(r, .95, 1.75))*fr; t = (tama(a, v)-.7)*Y.Q; X[:, 1] = X[:, 1]*(1-w)+np.minimum(X[:, 1], t)*w; return lap(X, edges(F), ss(r, .98, 1.15)*(1-ss(r, 1.5, 2.1))*fr*(v < 292), 6, .5)
 
 
+def zure(a, s):
+    """設計図の目は左右で同じ形ではない：本人の右目（s<0）は、目頭が約2.8px 外にある。左目の座標 a → 絵の座標"""
+    return a+np.where(np.asarray(s) < 0, 2.8*(1-ss(a, 22, 38))*ss(a, 6, 17), 0)
+
+
+def modosu(a, s):
+    """zure の逆：絵の座標 → 左目の座標"""
+    b = a
+    for _ in range(12): b = b-(zure(b, s)-a)
+    return b
+
+
+def megasira(X):
+    """目頭：穴の鼻側の縁を、絵のまつ毛の線の内側まで広げる。穴の外に描いた目頭は動かず、黒目がそこへ入ると切れて消えて見えた。左右の目の形の違いも、ここで合わせる"""
+    X = X.copy(); a, u, v = pos(X); f = X[:, 1] < -18; to = np.interp(v, [266, 268.2, 270, 272, 274, 276.2], [22.4, 22.2, 21., 19.8, 18.6, 17.6]); d = (22.4-to)*(1-ss(v, 276.4, 283))*f; k = np.where(a < 22.4, 1-ss(22.4-a, 0, 13), 1-ss(a-22.4, 0, 7)); b = a-d*k
+    b = b+(zure(b, X[:, 0])-b)*ss(v, 250, 264)*(1-ss(v, 277, 290))*f; m = np.abs(b-a) > 1e-9; X[m, 1] += ((tama(b, v)-tama(a, v))*Y.Q)[m]; X[m, 0] = (np.sign(X[:, 0])*b*Y.Q)[m]; return X
+
+
 def jinchu(X, F):
     """鼻と唇の間：唇のすぐ上が段になって張り出し、その上が谷に見えていた（鼻と口が沈んで見える）。鼻の下から唇まで、なだらかにつなぐ"""
     X = X.copy(); a, u, v = pos(X); d = np.interp(v, [316, 318, 320, 322, 324, 326, 328, 330, 332, 334, 336], [0, -.5, -1.3, -.9, 0, 1., 2.2, 2., 1.3, .4, 0]); X[:, 1] += Y.Q*d*(1+.25*ss(a, 1, 6))*(1-ss(a, 13, 21))*(X[:, 1] < -30); F = F[X[F][:, :, 2].min(1) > 735]; return lap(X, edges(F), (1-ss(a, 14, 22))*ss(v, 317, 321)*(1-ss(v, 328, 332))*(X[:, 1] < -30), 10, .3)
@@ -134,7 +152,7 @@ def head():
         if it in (0, 3): print('奥行きのずれ', [round(v[2], 1) for v in q], '真ん中', [round(v[2], 1) for v in m[::3]])
         R = A(m+q+[(x*sg, z, 0.) for x in (48, 60) for z in (750, 790, 830, 870) for sg in (1,)]); R = R[np.isfinite(R[:, 2])]; o = R[:, 0] > 0; R = np.r_[R, R[o]*[-1, 1, 1]]; h = RBF(R[:, :2], R[:, 2], kernel='linear', smoothing=1.2)
         d = np.clip(h(np.stack([X[:, 0], np.clip(X[:, 2], 755, 885)], 1)), -14, 14); X[:, 1] += d*(1-ss(X[:, 1], -46, -16))*ss(X[:, 2], 748, 764)*(1-ss(X[:, 2], 868, 892))
-    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(mabuta(jinchu(rin(oku(young(N.bone(S_[-1]), F)), F), F), F), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
+    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(megasira(mabuta(jinchu(rin(oku(young(N.bone(S_[-1]), F)), F), F), F)), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
 
 
 if __name__ == '__main__':
