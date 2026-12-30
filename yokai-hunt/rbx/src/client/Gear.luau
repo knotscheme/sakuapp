@@ -251,7 +251,7 @@ function drawKit()
 	slotC.im.Visible = w.charm ~= ""
 	local skin = me:GetAttribute("Skin") or ""
 	slotS.t:set((Outfit.of[skin] or Outfit.plain).name)
-	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_" .. w.blade] or img.book_hero)
+	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_mumei" .. (skin ~= "" and "_" .. skin or "")] or img.hero_mumei) -- 絵の無い刀の時も、着ている衣は変えない
 	if figure.Image ~= pose then
 		if figure.Image ~= "" then figure.ImageTransparency = 0.7; game:GetService("TweenService"):Create(figure, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play() end
 		figure.Image = pose

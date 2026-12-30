@@ -27,17 +27,16 @@ return function(X: any): any
 		p.play = function(self: any, n: string, o: any?) play(self, n == "talk" and "idle" or n, o) end -- 話す時は、パソコンを閉じて抱える
 		return p
 	end
-	-- 刀掛けの結灯。鞘に納めて掛けておく。もう持っている人には、空の刀掛け
+	-- 刀掛けの結灯。鞘に納めて掛けておく。もう持っている人にも、同じ形の控えが見える
 	local laid: { any } = {}
 	local KAKE = CFrame.new(at(RACK[1], RACK[2], 0)) * CFrame.Angles(0, math.rad(RACK[3]), 0)
 	local REST = KAKE * CFrame.fromMatrix(Vector3.new(0, 1.045 * M, 0), -Vector3.yAxis, Vector3.new(-1, 0, 0), -Vector3.zAxis) * CFrame.new(Vector3.new(-0.02, -0.20, 0) * M)
 	local function lay()
 		local rack = RS:WaitForChild("Models"):FindFirstChild("Swords")
-		local has = me:GetAttribute("Gift") == true
-		if has and (Q.asking or Q.on) then return end -- 受け取る場面で使う。終わったら、消す
+		if #laid > 0 and (Q.asking or Q.on) then return end -- 受け取る場面で使う。終わったら、掛け直す
 		for _, o in laid do o.o:Destroy() end
 		laid = {}
-		if has or not rack then return end
+		if not rack then return end
 		for _, n in { "Blade", "Hilt", "Sheath" } do
 			local s, b = rack:FindFirstChild("yuibi_" .. n), Swords.yuibi and Swords.yuibi[n]
 			if not s or not b then continue end
@@ -184,7 +183,7 @@ return function(X: any): any
 		return CFrame.lookAt(MID + (FRONT * (2.7 - 0.8 * k) + LONG * (0.55 - 0.45 * k) + Vector3.yAxis * (0.75 - 0.25 * k)) * M, look)
 	end
 	Q.look = { RACK[1], RACK[2], "刀掛けを見る", function()
-		Hud.say(me:GetAttribute("Gift") and { "空の刀掛けだ。", "灯りの跡だけが、うっすらと残っている。" } or { "「結灯」。鍔の格子の奥で、小さな灯りが揺れている。", "開発者に声を掛ければ、もらえるらしい。" })
+		Hud.say(me:GetAttribute("Gift") and { "「結灯」と、同じ形の一本。", "次の人のために、掛け直してあるらしい。" } or { "「結灯」。鍔の格子の奥で、小さな灯りが揺れている。", "開発者に声を掛ければ、もらえるらしい。" })
 	end, 1.7, nil, "見る" }
 	return Q
 end

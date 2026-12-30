@@ -76,7 +76,7 @@ end
 local LIFE = 1.9
 -- 身に着けている間の火。step(dt, root, 見えるか, 近いか, 戦いの最中か, 速さ m/s)
 function Guren.wear(p: any): any
-	local s: any = { list = {}, feet = {}, next = 1, t = math.random() * 9, skins = {} }
+	local s: any = { list = {}, feet = {}, next = 1, t = math.random() * 9 }
 	for i = 1, 8 do s.list[i] = print_() end
 	s.tips = {}
 	for k, q in { { "Head", 52 }, { "Head", -52 }, { "UpperArmL", 0 }, { "UpperArmR", 0 } } do
@@ -86,15 +86,12 @@ function Guren.wear(p: any): any
 		e.Size, e.Speed, e.Lifetime = NumberSequence.new(k < 3 and 0.13 or 0.17, 0), NumberRange.new(0.6, 2.6), NumberRange.new(0.5, 1.2)
 		s.tips[k] = { o = o, e = e, bone = q[1], x = q[2] }
 	end
-	for _, o in p.model and p.model:GetDescendants() or {} do if o:IsA("SurfaceAppearance") then table.insert(s.skins, o) end end
 	function s.step(dt: number, root: CFrame, see: boolean, rich: boolean, fight: boolean, speed: number, jump: boolean)
 		s.t += dt
-		-- ひびの脈：ゆっくり明るみ、斬り結ぶ間は速く強い
+		-- ひびの脈：ゆっくり明るみ、斬り結ぶ間は速く強い。灯りだけを脈打たせる。
+		-- 質感（SurfaceAppearance の EmissiveStrength）は毎コマ替えない。替えるたびに部品が描き直しになり、間に合わない部品が後ろへ取り残されて、残像のように見える
 		s.beat = (s.beat or 0) + dt * (fight and 4.2 or 1.7)
-		if rich then
-			local k = (fight and 2.7 or 1.9) + 0.65 * math.sin(s.beat) + 0.2 * math.sin(s.t * 7.3)
-			for _, o in s.skins do (o :: any).EmissiveStrength = k end
-		end
+		s.glow = (fight and 0.85 or 0.55) + 0.22 * math.sin(s.beat) + 0.06 * math.sin(s.t * 7.3)
 		for k, q in s.tips do
 			q.o.CFrame = p:at(q.bone) * CFrame.new(k < 3 and Vector3.new(q.x, 176, 80) * U * Vector3.new(1, 1, -1) or Vector3.new(0, 0.05 * M, 0))
 			q.e.Enabled = see and rich and not (fight and k > 2)

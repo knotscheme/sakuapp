@@ -165,7 +165,7 @@ function Aura.step(self: any, dt: number, root: CFrame)
 		if n > 0 then self.lick:Emit(math.min(n, self.fire and 7 or 5)) end
 	end
 	if self.doors then self.doors.step(dt, root, near and 0 or 1, far, fight and sp > 9 and sp < 70, jump) end
-	if self.fire then self.fire.step(dt, root, on, rich, fight, speed, jump); return end
+	if self.fire then self.fire.step(dt, root, on, rich, fight, speed, jump); self.lamp.Brightness = self.fire.glow; return end
 	-- 鈴：走る間は数歩に一度だけ小さく、止まる時に一つ。戦いの間はもっと小さく
 	if speed > 2.6 and p.name == "run" or fight and speed > 2.6 then
 		self.stride += speed * dt
