@@ -83,7 +83,7 @@
     - ゲーム側：衣の一つ `Outfit.of.yoko`（`who = "yoko"` なら骨組みも動きも陽子になる。これからの陽子の服も、who を付けて足すだけ）。`Config.ch8` が立っている時だけ出て、八章を終えた人が使える（`clear = 8`）。Puppet が Nuno と Nagare を動かす（45より遠い人は三コマに一度）。歩きの早さは `Puppet.pace` が動きの speed から出す。
     - 検査：`STUB=1 CH=8 HUMAN=1 YOKO=1 BLADE=… FROM=last|futari lune run tests/sim.luau 0 45 1 x touch`（陽子の姿で八章を通す。エラー0・骨のずれなし・15000コマの切り替えで伸び縮み0.57mm）。
     - 雲居の型も陽子で解いた（`yoko_ugoki.py kumoi` → `yoko_dasu.py`、120本）。
-  - 途中：陽子の絵と模型の14個は `rbx_hold.json` の wait（利用者の許し待ち。顔と手の肌が写るため）。実機は未確認。ほかの刀を持った姿絵はまだ（無い間は無銘の姿絵が出る）。
+  - 途中：陽子の絵と模型の14個は、利用者の「おようも一つずつ慎重に送って」（2026-12-30）で、八章の声の後に続けて送っている（順は服→髪→姿絵→顔→模型。通った物は `rbx_ids.json` にある）。実機は未確認。ほかの刀を持った姿絵はまだ（無い間は無銘の姿絵が出る）。
   - 次：許しが出たら一つずつ送る → 番号を組み込む → 陽子編一章（絵「四つ脚」「陽子の教室」待ち）。
 - **陽子の体の骨と関節（いちばん新しい）**
   - できた所：①重み `tools/yoko_rig.py`（骨179本、点ごと4本まで。「場所」だけで決めるので、重なった部品が離れない）②名無しの動き23本を陽子の骨で解き直し `tools/yoko_ugoki.py 0|1|2`（並行可。→ $WORK/yoko_ugoki.pkl。手は柄を離れない）③指の握り `tools/yoko_poze.py nigiri` → art/base/yoko_grips.json ④スカートとスカーフの布 `tools/yoko_nuno.py`（16列×3節＋2×2節。脚の表へ押し出す・裾は返らない・床より下へ行かない）⑤見る道具 `yoko_poze.py e 出力.jpg 動き:秒:向き …`、`mp4`、検査 `ken 動き…`（脚がスカートの外へ出た点を全コマで数える。今は走り・歩き・構え・三の太刀・登るが 0、一の太刀の出だし 15点・回避 3点・膝立ち 9点）。
@@ -409,7 +409,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 ## 紅蓮（ぐれん。課金の着せ替え、id は guren）：できた（未公開）
 - 見本：art/raw の look_guren（完成画）、guren_front、guren_sideback、guren_head、guren_parts、guren_sheet。刀は guren_sword・guren_sword_parts、奥義の鬼の腕は oniude_look・oniude_parts・oniude_sheet（刀：柄頭と鞘の先に鬼の爪、鍔に角二本、刃文が溶岩、鞘は割れた岩肌に荒縄。腕：指を開いた黒い岩の手に溶岩のひび、籠手に鬼の面と注連縄、根元は岩を割って生える。腕の絵の籠手の面は角が下向きに描かれているが、角を上にする）。guren_head の横顔の無精ひげは描かない。籠手の鬼の顔は角が上、目貫は鬼の爪。
 - **済んだ**：肩の鬼の面 `tools/guren_mask.py`、形 `guren_shape.py`、絵 `guren_make.py`、重み `guren_rig.py`、揺れ（dangle.py の GUREN）、書き出し art/rbx/guren.glb（133,494 面）、姿絵 19 枚、Outfit・World・Aura・検査への組み込み。模擬戦は着た状態で誤り 0。
-- **光る所**：`guren_glow.png` と `guren_extra_glow.png` を SurfaceAppearance の EmissiveMaskContent に載せる（rbx_upload.py が書く。強さは client/Guren.luau が脈打たせる）。実機では未確認。光らない時は、目を別の Neon の部品にする。
+- **光る所**：`guren_glow.png` と `guren_extra_glow.png` を SurfaceAppearance の EmissiveMaskContent に載せる（rbx_upload.py が書く。強さは毎コマ替えない。灯りだけ client/Guren.luau が脈打たせる）。実機では未確認。光らない時は、目を別の Neon の部品にする。
 - **効果** client/Guren.luau：燃える足跡（fx_ato）、角と肩の火の粉、刃の炎と、避けた時の炎の輪（fx_honoo。絵は `tools/honoo_fx.py`）。炎の輪は 22 枚を重ねた続いた火の壁（出来上がり。模擬戦で誤り 0、実機は未確認）。
 - **刀 紅蓮の刀（id guren、一覧の 19 番）：できた**（未公開）。モデル `tools/swords.py guren`、通常の太刀＝溶岩の弧（fx_sl_guren）と連なる炎・残る溶けた傷（fx_kizu）、締め＝地割れ（fx_hibi）、溜め斬り＝火柱と鬼の爪（fx_tsume）。client/Homura.luau（割れ目・傷・爪）と Guren.luau（炎）。
 - **鬼の腕：できた**（未公開）。`tools/oniude.py`（shape → bake → motion → glb。film で動きを見る）。形は手＋前腕（M_Body、絵 oniude）と籠手・縄・岩（M_Extra、絵 oniude_extra）。client/Ude.luau が動かす：無双「焦熱」＝二本が払い・つかみ、締めは大きな一本が叩き潰す（当たりは太刀の 0.38 秒後。HIT の表が動きの当たり時刻。視点の手前には立たない）。奥義「業火の拳」＝斬るたびに地割れが増え、8 m の腕が開いて握って落ちる（Grand の BOOM.guren → Ude.boom）。
