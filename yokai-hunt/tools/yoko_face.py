@@ -46,7 +46,7 @@ class Face:
         """前髪に隠れた眉を、見えている色で描く"""
         rng = np.random.default_rng(3)
         for g in (-1, 1):
-            u = (s.X-Y.HF)*g; t = np.clip((u-15.5)/38, 0, 1); c = 249.6-1.*np.sin(t*np.pi*.7)+4.*ss(t, .55, 1.); h = 3.7*(1-ss(t, .62, 1.)*.6)*(.8+.2*ss(t, 0, .18)); n = cv2.GaussianBlur(rng.normal(0, 1, s.X.shape).astype(np.float32), (0, 0), 5, sigmaY=1.); n /= n.std(); k = (1-ss(np.abs(s.V-c)/h, .62, 1.12))*ss(u, 13, 21)*(1-ss(u, 47, 54.5))*np.clip(.93+.05*n, 0, .97); s.f = s.f*(1-k[..., None])+A([44, 46, 55.])*k[..., None]
+            u = (s.X-Y.HF)*g; t = np.clip((u-15.5)/38, 0, 1); c = 249.9-.7*np.sin(t*np.pi*.7)+1.6*ss(t, .55, 1.); h = 3.75*(1-ss(t, .7, 1.)*.45)*(.8+.2*ss(t, 0, .18)); n = cv2.GaussianBlur(rng.normal(0, 1, s.X.shape).astype(np.float32), (0, 0), 5, sigmaY=1.); n /= n.std(); k = (1-ss(np.abs(s.V-c)/h, .42, 1.25))*ss(u, 13, 21)*(1-ss(u, 47, 54.5))*np.clip(.93+.015*n, 0, .97); s.f = s.f*(1-k[..., None])+A([40, 41, 49.])*k[..., None]
     def at(s, i, u, v, o): return np.stack([mc(i[..., c], [(v-o[1])*U4+1.5, (u-o[0])*U4+1.5], order=1, mode='nearest') for c in range(3)], 1)
     def __call__(s, p, n):
         x, y, z = p.T; v = Y.HY(0)*0+137+(905-z)/Q; a = np.abs(x)/Q; f, fl = s.at(s.f, Y.HF+x/Q, v, s.f0), s.at(s.fl, Y.HF+x/Q, v, s.f0); us = Y.HS_+y/Q; d, dl = s.at(s.s, us, v, s.s0), s.at(s.sl, us, v, s.s0); vi = np.clip((v-100)*U4, 0, len(s.gain[0])-1).astype(int); r = ss(x, -14, 14)[:, None]; g = s.gain[0][vi]*(1-r)+s.gain[1][vi]*r; ear = ss(us, 812, 822); g = g*(1-ear[:, None])+ear[:, None]; d, dl = d*g, dl*g
