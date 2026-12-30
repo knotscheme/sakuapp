@@ -6,7 +6,8 @@ local bad, n = 0, 0
 local function ok(v: boolean, msg: string) n += 1; if not v then bad += 1; if bad < 20 then print("  ✗", msg) end end end
 local D = load("src/shared/Nunos.luau", {})
 local shared = { Nunos = "data", WaitForChild = function(s) return s end }
-local M = load("src/client/Nuno.luau", { Vector3 = V, CFrame = CF, game = { GetService = function() return shared end }, require = function() return D end })
+local function wrap() local src = "local game, require, Vector3, CFrame = ...\n" .. fs.readFile("src/client/Nuno.luau"); return luau.load(luau.compile(src, { optimizationLevel = 2 }), { debugName = "nuno", codegenEnabled = true })({ GetService = function() return shared end }, function() return D end, V, CF) end
+local M = wrap()
 local ref = serde.decode("json", fs.readFile("tests/nuno_ref.json"))
 local m = 3.4
 local u = m / D.unit
