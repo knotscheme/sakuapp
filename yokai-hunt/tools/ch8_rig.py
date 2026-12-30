@@ -1,6 +1,6 @@
 """八章の妖怪の骨組みと重み。ch7_rig.py から呼ばれる（mob_rig.py は変えなくてよい）"""
 import numpy as np
-A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama', 'ungaikyo', 'nue')
+A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('tenko', 'akaname', 'bakedanuki', 'kama', 'ungaikyo', 'nue')
 NU_T = ((0, 226, 372), (0, 283, 245), (-3, 316, 98), (-56, 389, 17), (-120, 346, 14), (-160, 264, 14), (-236, 206, 18))      # 蛇の尾の節
 SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -266, 280), (0, -266, 130))      # 舌の節
 

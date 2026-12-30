@@ -487,3 +487,4 @@ def nue(d, trim, h=2.6):
 
 
 BUILD8.update(akaname=akaname, bakedanuki=bakedanuki, kama=kama, ungaikyo=ungaikyo, nue=nue)
+from tenko_shape import tenko, CXY; CH8['tenko'] = CXY; BUILD8['tenko'] = tenko      # 陽子編一章の「点呼」
