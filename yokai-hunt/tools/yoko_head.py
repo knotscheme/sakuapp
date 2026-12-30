@@ -23,7 +23,7 @@ NECK = A([(355, 789, 39.5), (367, 790, 39.5), (377, 796, 39.5), (390, 801, 40.5)
 
 def under(P):
     """あごの線からどれだけ下か（px, 線より上は負）。耳たぶより後ろは首"""
-    u, v = Y.HS_+P[:, 1]/Y.Q, 137+(905-P[:, 2])/Y.Q; a = np.abs(P[:, 0])/Y.Q; j = np.interp(u, JAW[:, 0], JAW[:, 1]); f = np.interp(a, [0, 14, 25, 33, 41], [373.5, 370.5, 365, 358, 350]); j = np.where(u < 765, np.maximum(j, f), j); return v-j
+    u, v = Y.HS_+P[:, 1]/Y.Q, 137+(905-P[:, 2])/Y.Q; a = np.abs(P[:, 0])/Y.Q; j = np.interp(u, JAW[:, 0], JAW[:, 1]); f = np.interp(a, [0, 14, 25, 33, 41], [373.5, 370.5, 365, 358, 350]); j = np.where(u < 765, np.maximum(j, f), j); m = (np.interp(u+3, JAW[:, 0], JAW[:, 1])-np.interp(u-3, JAW[:, 0], JAW[:, 1]))/6; return (v-j)/np.sqrt(1+(m*ss(u, 800, 812))**2)      # エラから耳たぶへは線が立つので、線からの近さで測る
 
 
 def jaw(P):
@@ -58,7 +58,7 @@ def head():
         if it in (0, 3): print('奥行きのずれ', [round(v[2], 1) for v in q], '真ん中', [round(v[2], 1) for v in m[::3]])
         R = A(m+q+[(x*sg, z, 0.) for x in (48, 60) for z in (750, 790, 830, 870) for sg in (1,)]); R = R[np.isfinite(R[:, 2])]; o = R[:, 0] > 0; R = np.r_[R, R[o]*[-1, 1, 1]]; h = RBF(R[:, :2], R[:, 2], kernel='linear', smoothing=1.2)
         d = np.clip(h(np.stack([X[:, 0], np.clip(X[:, 2], 755, 885)], 1)), -14, 14); X[:, 1] += d*(1-ss(X[:, 1], -46, -16))*ss(X[:, 2], 748, 764)*(1-ss(X[:, 2], 868, 892))
-    X = mild(X, F); return X, F, uv, UV
+    import yoko_naname as N; X = N.bone(N.fit(mild(X, F), F)); return X, F, uv, UV
 
 
 if __name__ == '__main__':

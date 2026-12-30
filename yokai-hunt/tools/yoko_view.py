@@ -6,12 +6,14 @@ from sculpt import raster
 A = np.array; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9)
 import numba
 @numba.njit(cache=True)
-def blend(out, zb, xy, d, uv, nr, F, im, light):
+def blend(out, zb, xy, d, uv, nr, F, ims, light):
     """奥から順に三角形を塗り重ねる（透ける毛）"""
-    Hh, Ww = zb.shape; T = im.shape[0]
+    Hh, Ww = zb.shape; T0 = ims[0].shape[0]
     for t in range(len(F)):
         a, b, c = F[t]; x0, y0 = xy[a]; x1, y1 = xy[b]; x2, y2 = xy[c]; D = (x1-x0)*(y2-y0)-(x2-x0)*(y1-y0)
         if abs(D) < 1e-9: continue
+        ux = ((uv[b, 0]-uv[a, 0])*(y2-y0)-(uv[c, 0]-uv[a, 0])*(y1-y0))/D; uy = ((uv[c, 0]-uv[a, 0])*(x1-x0)-(uv[b, 0]-uv[a, 0])*(x2-x0))/D; vx = ((uv[b, 1]-uv[a, 1])*(y2-y0)-(uv[c, 1]-uv[a, 1])*(y1-y0))/D; vy = ((uv[c, 1]-uv[a, 1])*(x1-x0)-(uv[b, 1]-uv[a, 1])*(x2-x0))/D
+        r_ = max(ux*ux+vx*vx, uy*uy+vy*vy)*T0*T0; lv = min(max(int(.5*np.log2(max(r_, 1e-6))+.5), 0), len(ims)-1); im = ims[lv]; T = im.shape[0]      # 遠い時は小さくした絵を使う（ゲームと同じ）
         for j in range(max(0, int(np.ceil(min(y0, y1, y2)))), min(Hh-1, int(max(y0, y1, y2)))+1):
             for i in range(max(0, int(np.ceil(min(x0, x1, x2)))), min(Ww-1, int(max(x0, x1, x2)))+1):
                 w1 = ((i-x0)*(y2-y0)-(x2-x0)*(j-y0))/D; w2 = ((x1-x0)*(j-y0)-(i-x0)*(y1-y0))/D; w0 = 1-w1-w2
@@ -28,6 +30,12 @@ class Scene:
         k = np.load(npz); s.V, s.F, s.N, s.uv, s.fp = k['V'].astype(float), k['F'], k['N'].astype(float), k['uv'], k['fpart']; s.tex = [str(x) for x in k['tex']]; s.names = [str(x) for x in k['names']]; s.im = {}; s.nm = {}
         for t in set(s.tex): e = 'png' if t == 'hair' else 'jpg'; i = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_color.{e}', -1).astype(np.float32); s.im[t] = i if i.shape[2] == 4 else np.dstack([i, np.full(i.shape[:2], 255, np.float32)]); s.nm[t] = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_normal.png').astype(np.float32)[..., ::-1]/127.5-1
         s.ft = A(s.tex)[s.fp]
+    def mip(s):
+        if not hasattr(s, '_mip'):
+            i = s.im['hair']; o = [i]
+            for _ in range(4): p = i.copy(); p[..., :3] *= p[..., 3:]/255+1e-3; q = cv2.resize(p, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); q[..., :3] /= q[..., 3:]/255+1e-3; q = np.ascontiguousarray(q); o.append(q); i = q
+            s._mip = tuple(np.ascontiguousarray(q.astype(np.float32)) for q in o)
+        return s._mip
     def shot(s, yaw, k, w, h, cz, cx=0., light=.35, V=None, N=None, pitch=0., bg=228, aa=2, lay=6):
         V = s.V if V is None else V; N = s.N if N is None else N; k, W, H = k*aa, w*aa, h*aa; a, b = np.radians(yaw), np.radians(pitch); c, q = np.cos(a), np.sin(a); R = A([[c, q, 0], [-q, c, 0], [0, 0, 1]]); Rp = A([[1, 0, 0], [0, np.cos(b), np.sin(b)], [0, -np.sin(b), np.cos(b)]]); R = Rp @ R; P = (V-[0, 0, cz]) @ R.T; M = N @ R.T; xy = np.c_[(P[:, 0]-cx)*k+W/2+.00137, H/2-P[:, 2]*k+.00171]; d = P[:, 1]
         fn = np.cross(P[s.F[:, 1]]-P[s.F[:, 0]], P[s.F[:, 2]]-P[s.F[:, 0]]); hair = s.ft == 'hair'; vis = (fn[:, 1] < 0) | hair; at = np.c_[s.uv, M].astype(float); out = np.full((H, W, 3), float(bg), np.float32); zb = np.full((H, W), 1e9)
@@ -37,7 +45,7 @@ class Scene:
             n = nz(q_[..., 2:5].astype(float)); n = np.where((n[..., 1] > 0)[..., None], n*A([-1, -1, -1]), n); l = 1-light+light*(.45+.85*np.clip(-n[..., 1]*.7+n[..., 2]*.45-n[..., 0]*.3, 0, 1)); col[..., :3] *= l[..., None]; return z, m, col, f
         o = vis & ~hair; z, m, col, _ = layer(s.F[o], s.ft[o]); out[m] = col[m][:, :3]; zb = np.where(m, z, 1e9); F, ft = s.F[hair & vis], s.ft[hair & vis]
         if len(F):      # 奥から順に重ねる
-            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); od = np.lexsort((-d[F].mean(1), fp, -np.round(dm[fp]/1.))); blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.im['hair'], light)
+            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); od = np.lexsort((-d[F].mean(1), fp, -np.round(dm[fp]/1.))); blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.mip(), light)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA).clip(0, 255).astype(np.uint8)
 def ref(im, q, cu, cv_, k, w, h, cx=0): R = cv2.imread(f'{ROOT}/art/raw/{im}'); sc = k*q; return cv2.warpAffine(R, np.float32([[sc, 0, w/2-cx*k-cu*sc], [0, sc, h/2-cv_*sc]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 CALM = dict(Thumb=[14, 4, 14, 14, 0], Index=[-7, 9, 15, 8], Middle=[-1, 12, 18, 9], Ring=[6, 15, 20, 10], Pinky=[14, 18, 21, 11])
