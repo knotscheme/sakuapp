@@ -4,6 +4,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Rules = require(Shared:WaitForChild("Config")), require(Shared:WaitForChild("Rules"))
+local Yu = require(Shared:WaitForChild("Yu"))
 local M = C.M
 local Stage = { n = 1, path = require(Shared:WaitForChild("Path")) :: any, P = C.path :: any, data = nil :: any }
 Stage.last = 6
@@ -64,7 +65,7 @@ if (C :: any).ch8 then
 	Stage.next[7] = Stage.name[8]
 	Stage.foes[8], Stage.boss[8], Stage.soul[8] = { "akaname", "bakedanuki", "ungaikyo", "nue" }, "nue", "澪・源次・おたま"
 	Stage.steps[8] = {
-		start = { 0, -206 }, choba = { 0, -174 }, rouka = { 0, -146 }, yudono = { 0, -112 }, tanuki = { 0, -108 }, kyaku = { 0, -72 }, futari = { 0, -44 }, kagami = { 0, -40 }, you = { 0, -20 }, name = { 0, -14 }, last = { 0, 2 }, boss = { 0, 24 }, purge = { 0, 26 },
+		start = { 0, -206 }, choba = { 0, -174.6 }, rouka = { 0, -146 }, yudono = { 0, -106.8 }, tanuki = { 0, -105.6 }, kyaku = { 0, -73.4 }, futari = { 0, -42.4 }, kagami = { 0, -42 }, you = { 0, -16.4 }, name = { 0, -16 }, last = { 0, 27 }, boss = { 0, 28.4 }, purge = { 0, 28.4 },
 		gates = {},
 	}
 end
@@ -110,6 +111,11 @@ function Stage.h(y: number): number
 		if y <= b[1] then return a[2] + (b[2] - a[2]) * (y - a[1]) / (b[1] - a[1]) end
 	end
 	return q[#q][2]
+end
+-- 浮いた畳の上なら、その分だけ高い（m）
+function Stage.lift(x: number, y: number): number
+	local l = Stage.data and (Stage.data :: any).shima
+	return l and Yu.dry(l, x, y) and 0.22 or 0
 end
 -- 世界の Z（stud）から、地面の Y（stud）
 function Stage.y(z: number): number return Stage.data and Stage.h(z / M) * M or 0 end

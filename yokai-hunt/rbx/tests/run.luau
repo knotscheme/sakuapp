@@ -215,7 +215,7 @@ do -- 章の段ごとに、戻る場所がある（無いと、途中から入�
 	for l in string.gmatch(St, "[^\n]+") do for c, k in at do if string.find(l, k, 1, true) and string.find(l, "start = {", 1, true) then rows[c] = l end end end
 	for c = 4, 8 do
 		local a_ = string.find(q, "\n\tif n == " .. c .. " then") :: number; local b = string.find(q, "\n\t%-%-%-%-%-", a_ + 5) or #q; local part, seen = string.sub(q, a_, b), 0
-		for _, f in { 'set%("(%w+)"%)', 'done%("(%w+)"%)' } do for k in string.gmatch(part, "[^%w]" .. f) do seen += 1; ok(string.find(rows[c], "[ {]" .. k .. " = {") ~= nil, c .. "章の段に、戻る場所が無い " .. k) end end
+		for _, f in { 'set%("(%w+)"%)', 'done%("(%w+)"' } do for k in string.gmatch(part, "[^%w]" .. f) do seen += 1; ok(string.find(rows[c], "[ {]" .. k .. " = {") ~= nil, c .. "章の段に、戻る場所が無い " .. k) end end
 		ok(seen > 8, c .. "章の段を読めていない")
 	end
 end

@@ -28,7 +28,8 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			if Chapter.run == id then f() end
 		end)
 	end
-	local function done(step: string): () -> () return function() heal(); put("Wave", 0); set(step) end end
+	local function move(p: string) cast("warp", pt[p][1], pt[p][2], p) end -- 部屋が離れている章：暗転して、次の部屋の入り口へ
+	local function done(step: string, p: string?): () -> () return function() heal(); put("Wave", 0); set(step); if p then move(p) end end end
 	local function has(id: string): boolean return table.find(string.split(get("Clues"), ","), id) ~= nil end
 	local function got(id: string): boolean -- 一つ見つけた。初めてなら true
 		if has(id) then return false end
@@ -557,7 +558,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			for i, e in q.note do if a[i] == e.ok then k += 1 end end
 			if k == #q.note then
 				cast("k8_na", get("Na"))
-				if get("Na") >= #Story.notes then set("last") else put("Na", get("Na") + 1) end
+				if get("Na") >= #Story.notes then set("last"); move("oku0") else put("Na", get("Na") + 1) end
 			end
 			return k
 		end
@@ -588,7 +589,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			elseif s == "yudono" and what == "kagami" and near("kagami", x, y, 5) and get("Kumori") then
 				Chapter.clue("kagami")
 				set("tanuki")
-				waves("tanuki", { { "bakedanuki" } }, pt.yudono[1], pt.yudono[2], 0, function() cast("k8_gomen"); done("kyaku")() end)
+				waves("tanuki", { { "bakedanuki" } }, pt.yudono[1], pt.yudono[2], 0, function() cast("k8_gomen"); done("kyaku", "kyaku0")() end)
 			elseif s == "kyaku" and string.sub(what, 1, 5) == "wake:" and near("fuda", x, y, 5) then
 				if clock() - last < 0.8 then return end
 				last = clock()
@@ -599,14 +600,14 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				if k < #Yu.words then return end
 				Chapter.clue("wake")
 				put("Nise", rng:NextInteger(1, 2))
-				later(3.0, function() set("futari") end)
+				later(3.0, function() set("futari"); move("futari0") end)
 			elseif s == "futari" and (what == "nise1" or what == "nise2") and near("futari", x, y, 6) then
 				local ok = tonumber(string.sub(what, 5)) == get("Nise")
 				if ok then Chapter.clue("nise") end
 				;(Mobs :: any).soft = ok and 0.62 or nil
 				cast("k8_nise", ok)
 				set("kagami")
-				waves("kagami", { { "ungaikyo" } }, pt.futari[1], pt.futari[2], 0, done("you"))
+				waves("kagami", { { "ungaikyo" } }, pt.futari[1], pt.futari[2], 0, done("you", "you0"))
 			elseif s == "you" and what == "you" and near("you", x, y) then
 				Chapter.clue("you")
 				cast("k8_you")
@@ -627,6 +628,8 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				for _, q in spots do if q[2] > pt.choba[2] - 2 then set("choba"); break end end
 			elseif s == "rouka" and get("Wave") == 0 and now > hold and Chapter.quiet() then
 				for _, q in spots do
+					local g = pt.guchi -- 帳場へ戻された人は、奥の暗い口から、また廊下へ
+					if math.abs(q[1] - g[1]) < 2.2 and math.abs(q[2] - g[2]) < 1.1 then hold = now + 1.6; cast("warp", pt.tsuji[1], pt.tsuji[2] - 6, "rouka"); break end
 					local e = Yu.exit(pt.tsuji, q[1], q[2])
 					if not e then continue end
 					hold = now + 1.6
@@ -657,7 +660,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				local h = get("Hikari")
 				if h > 0 and now >= h then
 					put("Hikari", 0)
-					for _, q in spots do if q[2] > pt.oku[2] - 20 and not Yu.dry(pt.shima, q[1], q[2]) and Chapter.hurt then Chapter.hurt(q[1], q[2], 14) end end
+					for _, q in spots do if q[2] > pt.oku[2] - 20 and not Yu.dry((Stage.path :: any).shima, q[1], q[2]) and Chapter.hurt then Chapter.hurt(q[1], q[2], 14) end end
 				end
 			end
 			return false

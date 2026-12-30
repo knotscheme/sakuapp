@@ -172,12 +172,12 @@ sm = lambda t: (lambda q: q*q*(3-2*q))(max(0., min(1., t)))
 wob = lambda x, y: math.sin(x*.21+1)*math.sin(y*.17)+.6*math.sin(x*.5+y*.33)+.3*math.sin(x*1.1-y*.9)
 exec(open(f'{ROOT}/tools/stage{CH}.py').read())
 objs = [K[k] for k in K]; print('部品', len(objs), '三角', tris(objs), '置いた数', len(L))
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; SHOTS = json.loads(os.environ.get('SHOTS', 'null'))      # 場面のカメラ割りを確かめる時は、舞台を書き出さない
-if not SHOTS: bpy.ops.export_scene.gltf(filepath=f'{OUT}/stage{CH}.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; SHOTS = json.loads(os.environ.get('SHOTS', 'null')); KEEP = SHOTS or os.environ.get('KEEP')      # 場面のカメラ割りを確かめる時は、舞台を書き出さない
+if not KEEP: bpy.ops.export_scene.gltf(filepath=f'{OUT}/stage{CH}.glb', use_selection=True, export_image_format='NONE', export_animations=False)
 BB = {k: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for k, o in K.items()}
 num = lambda v: '{ '+', '.join(f'"{q}"' if isinstance(q, str) else f'{q:.3f}'.rstrip('0').rstrip('.') for q in v)+' }'
-o = [f'-- tools/rbx_stage.py {CH} が作る（m・度）。list: 組, x, y(奥), z(高さ), 向き, 傾き, 大きさ／solid: x, y, z, 向き, 傾き, 幅, 奥行き, 高さ, 名前', 'return {', 'clear = { '+', '.join(map(num, CLEAR))+' },', 'corr = { '+', '.join(map(num, CORR))+' },', 'high = { '+', '.join(map(num, H))+' },', 'set = {']+[f'{k} = {num(v)},' for k, v in SETS.items()]+['},', 'mesh = {']+[f'{k} = {num([o_.name.split("__")[1].split(".")[0], *BB[k][0], *BB[k][1]])},' for k, o_ in K.items()]+['},', 'solid = {']+[num(q)+',' for q in SOLID]+['},', 'light = {']+[num(q)+',' for q in LIGHT]+['},', 'pt = {']+[f'{k} = {num(v)},' for k, v in PT.items()]+['},', 'list = {']+[num(q)+',' for q in L]+['} }']
-if not SHOTS: open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
+o = [f'-- tools/rbx_stage.py {CH} が作る（m・度）。list: 組, x, y(奥), z(高さ), 向き, 傾き, 大きさ／solid: x, y, z, 向き, 傾き, 幅, 奥行き, 高さ, 名前', 'return {', 'clear = { '+', '.join(map(num, CLEAR))+' },', 'corr = { '+', '.join(map(num, CORR))+' },', 'high = { '+', '.join(map(num, H))+' },', 'set = {']+[f'{k} = {num(v)},' for k, v in SETS.items()]+['},', 'mesh = {']+[f'{k} = {num([o_.name.split("__")[1].split(".")[0], *BB[k][0], *BB[k][1]])},' for k, o_ in K.items()]+['},', 'solid = {']+[num(q)+',' for q in SOLID]+['},', 'light = {']+[num(q)+',' for q in LIGHT]+['},', 'pt = {']+[f'{k} = {num(v)},' for k, v in PT.items()]+['},', 'list = {']+[num(q)+',' for q in L]+['},']+globals().get('EXTRA', [])+['}']
+if not KEEP: open(f'{ROOT}/rbx/src/shared/Stage{CH}.luau', 'w').write('\n'.join(o)+'\n')
 if LOOK:
     for o in objs: o.location = (0, 0, -300)
     b = type('B', (), {'objects': []}); HB = f'{os.environ["WORK"]}/hero.blend'
@@ -213,6 +213,13 @@ if LOOK:
     if CH == 4 and c[1] > 20: [light('AREA', (x_, c[1]+dy_, 5.2), (x_*.6, c[1]+dy_+2, 0), 420, (.72, .84, .90), 7) for dy_ in (4, 13) for x_ in (-4, 4)]      # 屋内の明るさ（本番の Ambient の代わり）
     if CH == 5 and -100 < c[1] < 50: [light('AREA', (0, c[1]+dy_, 6.0 if c[1] < -30 else 3.0), (0, c[1]+dy_+.1, 0), 700 if c[1] < -30 else 130, (1, .80, .62), 8 if c[1] < -30 else 4) for dy_ in (4, 14, 26)[:3 if c[1] < -30 else 2]]
     if CH == 6 and c[1] > -160: h_ = 7.6 if c[1] > 90 else 5.6 if c[1] > 15 else 2.7; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 420 if h_ > 5 else 70, (.82, .84, .80), 7 if h_ > 5 else 2.5) for dy_ in (2, 8, 15)]
+    if CH == 8:
+        for n_, al_ in (('Yu8Mizu', .55), ('YuOku8Mizu', .45), ('Sawa8Mizu', .6), ('Kagami8Mizu', 1.)): m = K[n_].data.materials[0].copy(); K[n_].data.materials[0] = m; q = m.node_tree.nodes['Principled BSDF']; [m.node_tree.links.remove(l_) for l_ in list(m.node_tree.links) if l_.to_socket == q.inputs['Base Color']]; q.inputs['Base Color'].default_value = (.10, .17, .13, 1) if n_ == 'Yu8Mizu' else (.16, .17, .15, 1) if n_ == 'Kagami8Mizu' else (.02, .03, .035, 1); q.inputs['Alpha'].default_value = al_; q.inputs['Roughness'].default_value = .35 if n_ == 'Kagami8Mizu' else .08
+        for m in list(mats.values()):      # 本番の Ambient の代わり：自分の色で、うっすら光らせる
+            if m.name.split('.')[0] in ('glow', 'mizu'): continue
+            q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
+            if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .30 if c[1] > -178 else .10
+        if c[1] > -178: h_ = 4.2 if c[1] > 20 or c[1] < -104 and c[1] > -115 else 2.55; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 260 if h_ > 4 else 60, (.82, .86, .84), 6 if h_ > 4 else 2.4) for dy_ in ((3, 11, 20) if h_ > 4 else (1.5, 6, 10))]
     if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
         o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
         for o in nw:

@@ -12,7 +12,7 @@ local TOP = { karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
 local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
-local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage.y(z), z) end
+local function ground(x: number, z: number): Vector3 return Vector3.new(x, Stage.y(z) + Stage.lift(-x / M, z / M) * M, z) end
 -- 攻撃が、目に見える形で届く：風の筋・飛沫・地を打つ波・舌
 local function show(m: any, h: any)
 	local dx, dz = Rules.dir(m.face)
@@ -163,7 +163,8 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.slip *= math.exp(-dt * 10)
 		local _, cy = m.cf:ToOrientation()
 		m.yaw = os.clock() - m.born < 0.1 and y or cy + Rules.wrap(y - cy) * math.min(1, dt * 14)
-		local flat = CFrame.new(x + m.slip.X, Stage.y(z + m.slip.Z), z + m.slip.Z) * CFrame.Angles(0, m.yaw, 0)
+		m.lift = (m.lift or 0) + (Stage.lift(-(x + m.slip.X) / M, (z + m.slip.Z) / M) * M - (m.lift or 0)) * math.min(1, dt * 12)
+		local flat = CFrame.new(x + m.slip.X, Stage.y(z + m.slip.Z) + m.lift, z + m.slip.Z) * CFrame.Angles(0, m.yaw, 0)
 		m.cf = flat
 		-- 井戸の壁：腹を壁へ向けて貼り付く。走る時は壁に沿い、毒を落とす時は頭を下へ
 		local w = m.plan.wall

@@ -4,7 +4,7 @@ local function load(n: string): any
 	return lu.load(fs.readFile("src/shared/" .. n .. ".luau"), { debugName = n, environment = { require = function(x) return load(x) end, script = { Parent = setmetatable({}, { __index = function(_, k) return k end }) } } :: any })()
 end
 local o = {}
-for _, n in { "Village", "Arena", "Path", "Stage2", "Stage3", "Stage4", "Stage5", "Stage6", "Stage7" } do
+for _, n in { "Village", "Arena", "Path", "Stage2", "Stage3", "Stage4", "Stage5", "Stage6", "Stage7", "Stage8" } do
 	local d = load(n)
 	local pt = {}
 	for k, p in d.pt or {} do pt[k] = { p[1], p[2], p[3] } end
