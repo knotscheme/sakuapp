@@ -11,6 +11,7 @@ local Glitch, Toro = part("Glitch"), part("Toro")
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Ude = require(script.Parent:WaitForChild("Ude")) :: any
 local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
+local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
@@ -64,6 +65,12 @@ function Grand.start(q: any)
 		to(0.3, -0.45, 0.26, -0.22, Color3.fromRGB(150, 184, 214), 0.35)
 		local w, g = Kaeri.tower(q.mid), Spirit.giant(q.blade, y)
 		q.big = { stop = function() w.stop(); if g then g.stop() end end, rise = function(low: Vector3, yaw: number, left: number) if g then g.rise(low, yaw, left) end end }
+		return
+	end
+	if q.blade == "kumoi" and q.mid then -- 頭の上に黒雲が渦を巻き、稲光の中に、鵺の影が立つ
+		to(0.3, -0.45, 0.30, -0.24, Color3.fromRGB(164, 186, 224), 0.35)
+		local w, g = Sanju.sky(q.mid), Spirit.giant(q.blade, y)
+		q.big = { stop = function() w.stop(); if g then g.stop() end end, rise = function(low: Vector3, yaw: number, left: number) if g then g.rise(low, yaw, left) end end, hand = function(n: number) if n % 2 == 0 then Sanju.bolt(q.mid + Vector3.new(math.cos(n * 2.1), 0, math.sin(n * 2.1)) * 8 - Vector3.new(0, 2.8, 0), 0.7) end end }
 		return
 	end
 	if q.blade == "yatsuka" then q.ware = {}; to(0.3, -0.35, 0.26, -0.14, Color3.fromRGB(228, 200, 158), 0.25) end -- 土けむりの中で、足元が割れていく
@@ -244,6 +251,17 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		for i = -2, 2 do Fx.slash(CFrame.lookAt(q.mid + side * i * 1.6, q.mid + side * i * 1.6 + f), 80 + i * 9, 14 - math.abs(i) * 2, 5, i % 2 == 0 and q.y.color or q.y.hot, 0.55, i % 2 == 0, q.y.ink, q.y.core, q.y.tex) end
 		Kaeri.meguri(low + Vector3.new(0, 3.4, 0), f, 8, false)
 		Fx.sound("splash", nil, 1, 0.55); Fx.sound("slam", nil, 0.9, 0.7); Fx.sound("bell", nil, 0.6, 0.7)
+	end,
+	kumoi = function(q, low, f) -- 猿・虎・蛇が三方から噛み合い、雷が輪になって落ちる
+		local side = f:Cross(Vector3.yAxis)
+		Fx.geyser(low, 1.9, q.y.core, q.y.hot)
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.8, 0), 2, 34 - i * 8, 0.85, 1.4 - i * 0.3, i == 1 and q.y.core or q.y.hot) end
+		for i = -1, 1 do Fx.slash(CFrame.lookAt(q.mid + side * i * 1.8, q.mid + side * i * 1.8 + f), 62 + i * 34, 15, 5, i == 0 and Color3.fromRGB(255, 140, 46) or q.y.hot, 0.55, i == 1, q.y.ink, q.y.core, q.y.tex) end
+		around(8, 9, function(d, i) task.delay(0.05 + 0.03 * i, function() if not q.off then Fx.motes("soot", low + d, Vector3.yAxis, 2.4); Fx.dust(low + d, 1) end end) end)
+		Fx.rocks(low, 16, 1.3); Fx.motes("ember", q.mid, Vector3.yAxis, 3)
+		for i = 0, 3 do Fx.fissure(low, CFrame.Angles(0, i * math.pi / 2 + 0.4, 0):VectorToWorldSpace(f), 4 * 3.2, 46) end
+		Fx.sound("ji_wareru", nil, 1, 0.7); Fx.sound("break", nil, 0.9, 0.55); Fx.sound("slam", nil, 1, 0.6); Fx.sound("v_nue", nil, 0.7, 0.8)
+		Sanju.boom(low, function() return q.off == true end)
 	end,
 	muen = function(q, low, f) -- 立っていた肋骨が、いちどに閉じて噛み砕き、弔われた火が昇る
 		for _, h in q.ware or {} do if h.shut then h.shut() end end

@@ -11,10 +11,11 @@ local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
+local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any -- 雲居の、猿・虎・蛇
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", kumoi = "nue", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
 local Homura = require(script.Parent:WaitForChild("Homura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
@@ -47,6 +48,7 @@ function Swing.release(r: any, y: any, name: string, s: any, lv: number, on: boo
 		Homura.wave(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * k, arc[3] * (on and 1.2 or 1), y.life + 0.05, arc[4], (s.last or heavy) and 1.35 or 1, feet.Y)
 		if s.last then Homura.split(r.Position + look * 1.2, look, on and 4.6 or 3.4, on and 1.2 or 1); Fx.sound("honoo_wareru", r, 0.8); Fx.hit(0.6) end
 	end
+	if y.sanju and not heavy then Sanju.swing(r, s.step or 1, on) end
 	if y.crows and (s.last or lv > 1) then Fx.crows(r.Position + look * 2, on and 6 or 3, look) end
 	if y.gust then Fx.gust(r.Position + look * 1.5, look, (s.last and 7 or 4.5) * M, 60); if s.last then Fx.hoop(feet, 1.5, 11, 0.45, 0.5, y.color); Fx.dust(feet + look * 4, 1.2); Fx.rocks(feet + look * 4, 3, 0.5) end end
 	if y.ripple then Fx.hoop(feet + Vector3.new(0, 0.15, 0), 0.8, s.last and 8 or 5, 0.55, 0.22, y.hot); if s.last then Fx.splash(feet + look * 3, 0.7) end end

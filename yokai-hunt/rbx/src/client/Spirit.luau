@@ -57,6 +57,8 @@ local KIND: { [string]: any } = {
 		home = function(_, _) return Vector3.new(-2.35, 0, 0.45) end, rise = Vector3.new(0, -1.6, 0.4), at = { { "sweep", 1.24, 1.9, 0.9, 0.5 }, { "bite", 1.02, 1.8, 0.8, 0.4 }, { "slam", 1.25, 1.9, 1.1, 0.6 } } },
 	kaeribi = { who = "umibozu", n = 1, size = 0.78, idle = "idle", wake = { "rise", 1.6, 1.6 }, fill = { 14, 52, 74, 0.55 }, smoke = 4, hit = 0.38, -- 足元の海から半身を起こし、薙ぎ、叩きつける
 		home = function(_, t) return Vector3.new(-2.3, 0.04 * math.sin(t * 1.4), 0.45) end, rise = Vector3.new(0, -2.0, 0), at = { { "sweep", 1.44, 2.1, 0.8, 0 }, { "slam", 1.42, 2.1, 0.8, 0 }, { "slam", 1.42, 2.0, 1.0, 0 } } },
+	kumoi = { who = "nue", n = 1, size = 0.74, idle = "idle", wake = { "roar", 0.5, 1.4 }, fill = { 26, 34, 58, 0.55 }, smoke = 5, hit = 0.38, foot = { "run", "run", 0, 7, 5.5, 1.8 }, -- 黒雲を引いて横に並び、左の腕で薙ぎ、伏せて尾で払い、両の拳を落とす
+		home = function(_, _) return Vector3.new(-2.25, 0, 0.4) end, rise = Vector3.new(0, 0, 1.8), at = { { "ude", 1.15, 1.9, 0.9, 0.5 }, { "haku", 1.35, 2.0, 0.8, 0.4 }, { "naki", 1.70, 2.2, 1.0, 0.5 } } },
 	pc = { who = "airobo", n = 1, size = 1.25, idle = "idle", wake = { "idle", 0, 1 }, fill = { 0, 220, 255, 0.90 }, smoke = 1.2, alpha = 1, hit = 0.38, one = true, -- 肩ごしに浮き、大太刀で薙ぐ
 		home = function(_, t) return Vector3.new(-1.75, 0.22 + 0.10 * math.sin(t * 1.9), 0.75) end, rise = Vector3.new(0, 3.2, 0.6), at = { { "cut", 0.82, 1.6, 1.0, 0.5 }, { "sweep", 0.88, 1.7, 1.0, 0.5 }, { "slash", 1.76, 2.0, 1.0, 0.4 } } },
 	hatsuhi = { who = "shishi", n = 1, size = 3.6, beast = true, lion = true, aim = 0.80, idle = "idle", wake = { "roar", 0.5, 1.5 }, fill = { 255, 150, 84, 0.88 }, smoke = 4, alpha = 0.96, hit = 0.38, foot = { "walk", "run", 4, 10, 10, 5.4 }, -- 横に控え、噛む・前足・たてがみで打つ
@@ -507,6 +509,7 @@ local GIANT = {
 	yatsuka = { "erupt", 0.74, 2.3, "Head", 0, 180 }, -- 地の底から跳ね上がって、のしかかる
 	muen = { "slam", 1.25, 3.1, "HandR", 0, 180 }, -- 見上げるがしゃどくろが、両の手で叩き潰す
 	kaeribi = { "slam", 1.42, 2.6, "HandR", 0, 180 }, -- 夜の海から海坊主が立ち、両の腕で叩き伏せる
+	kumoi = { "naki", 1.70, 2.5, "HandR", 0, 180 }, -- 黒い雲の下に鵺がそびえ、両の拳と雷を落とす
 	pc = { "slash", 1.81, 3.7, "Sword", 1.25, 180 }, -- 相手の向こうにそびえ、頭上から一刀
 } :: { [string]: any }
 -- 九尾の衣の大狐：主人公の背後から頭上を越えて跳びかかり、噛む。刀の妖怪とは向かい合わせに来る

@@ -519,8 +519,23 @@ local function dawn(p: Player, h: any, name: string)
 		h.heat = math.min(a[1], (h.heat or 0) + (on and way(p).dawn or 1)); p:SetAttribute("Heat", h.heat)
 	end
 end
--- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
+-- 雲居：三太刀が、猿(1)・虎(2)・蛇(4) を一つずつ溜め、溜め斬り（無双の間は締めの太刀も）で、溜まった物が同時に前へ走る。三つ揃っていれば、斬った相手へ雷が落ちる
 local prick: (Player, { Vector3 }, number) -> ()
+local function sanju(p: Player, h: any, name: string, pos: Vector3)
+	local s, a = (C.slash :: any)[name], C.arts.sanju
+	if not s or Forge.of(p).blade ~= "kumoi" then return end
+	local go = name == "heavy" or clock() < h.musou and s.last
+	if s.step and s.of == "kumoi" then h.heat = bit32.bor(h.heat or 0, 2 ^ (s.step - 1)) end
+	local m = h.heat or 0
+	if not go then if p:GetAttribute("Heat") ~= m then p:SetAttribute("Heat", m) end return end
+	if m < 1 then return end
+	h.heat = 0; p:SetAttribute("Heat", 0)
+	Fx:FireAllClients("sanju", p, m, nil, pos)
+	local n = m % 2 + m // 2 % 2 + m // 4
+	task.delay(0.20, function() if hunters[p] == h then sweep(p, "dawn", a[1] * n, a[2], 0.72) end end)
+	if n == 3 then task.delay(a[4], function() if hunters[p] == h then prick(p, { pos }, a[3]) end end) end
+end
+-- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
 local bud = 0
 local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware, muen = C.arts.onibi, shirasawari = C.arts.kage, guren = C.arts.yakedo } -- 斬った所に残る物。椿・灯籠・轍・地割れ
 local function camellia(p: Player, h: any, name: string, pos: Vector3)
@@ -581,7 +596,7 @@ function bossDamage(p: Player, name: string, part: string, pos: Vector3, amount:
 	bug(p, h, name, "boss", pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "reel", "body", pos, d) end end)
 	if s then kindle(p, h, 1, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "nine", "body", pos, d) end end) end
 	if s then flare(p, h, s, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "flare", "body", pos, d) end end) end
-	if s then dawn(p, h, name); camellia(p, h, name, pos); leap(p, h, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "tomo", "body", pos, d) end end) end
+	if s then dawn(p, h, name); sanju(p, h, name, pos); camellia(p, h, name, pos); leap(p, h, pos, function(d) if State:GetAttribute("Phase") == "fight" then bossDamage(p, "tomo", "body", pos, d) end end) end
 	if (name == "venom" or name == "tsubaki" and (amount or 0) > 40 or name == "dawn" or name == "gale" or name == "nine" or name == "reel") and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + 9 * g.post) end
 	if s and plan.clip ~= "kneel" then boss.posture = math.min(C.boss.posture, boss.posture + (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s.posture) * g.post) end
 	if part == "horn" and boss.horns.L >= 0 then
@@ -707,7 +722,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	if not blocked and not dead then bug(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then kindle(p, h, 1, pos, function(d) local q = Mobs.live[id] and m or r and Mobs.near(r.Position); if q then local x, z = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if s and not blocked then flare(p, h, s, pos, function(d) local q = Mobs.live[id] and m; if q then local x, z = Mobs.where(q); strike(p, "flare", q.uid, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
-	if s and not blocked then dawn(p, h, name); camellia(p, h, name, pos) end
+	if s and not blocked then dawn(p, h, name); sanju(p, h, name, pos); camellia(p, h, name, pos) end
 	if s and not blocked and not dead then leap(p, h, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "tomo", id, d, Vector3.new(x, Stage.y(z) + 0.9 * M, z)) end end) end
 	if dead then gain(h, m.def.gain, p); count(m.kind) end
 	show(p, h)
