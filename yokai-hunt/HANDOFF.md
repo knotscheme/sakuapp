@@ -27,6 +27,8 @@
   - 次：鵺 → 雲居。`tests/mobs8.luau` の仮の体は、本物の数字が入った名から自然に外れる。
 - 化け狸：形・色・骨・動き10種：`tools/ch8_shape.py`・`ch8_paint.py`・`ch8_rig.py`・`ch8_motion.py`。設計図の「横」は70度から見た絵。約2万面。技は hara（腹鼓。輪は 1.66 秒）・kasa（笠を外して薙ぐ。1.10〜1.35 秒）・shiri（尻から落ちる。1.36 秒）、bake（0.7 秒で煙）・kama・kneel（尻もち）・die（降参。笠を胸に抱えて頭を下げる）。笠の持ち替えは `ch8_motion.hold8`。コマの確かめは `WORK=… python tools/dogu/koma8.py bakedanuki 動き 向き 秒,秒`。
   - 設計図どうしの食い違い：手桶は前の絵では手の前、横と後ろの絵では手の後ろ。横と後ろに合わせた（前から見ると手に半分隠れる）。
+- **途中：鵺の模型（2026-12-30。形・色・骨・動き10本まで。利用者の「決まり」待ち。ゲームへはまだ入れていない）**：`tools/ch8_shape.py`・`ch8_paint.py`・`ch8_rig.py`・`ch8_motion.py` の `nue`。動き：idle・run・ude（澪）・tobi（源次）・haku（おたま）・naki（最後の声）・roar・hit・kneel・die。設計図と違う所：蛇の頭は本人の右側（正面と後ろの絵に合わせた）、煙は粒で出す予定、髪の束がやや太い。
+  - 決まったら：`tools/rbx_mob.py nue`（約29000面なので SPLIT で網を2つに）→ `rbx_bones.py`・`tests/sim.luau`・`World.luau`・`rbx_list.py`・`Config.mobs`・`C.size`（naki の立ち上がりを奥座敷の天井と合わせる）→ `tests/mobs8.luau` の鵺の所を `if C.mobs.nue.like` で囲む → 雷と煙の粒 → 検査。動画は `tools/ch7_movie.py nue 0`〜`2` を並行で。
 - **できた：八章の画面側（2026-12-30。模擬で、帳場から鵺・送り・結果・終わりの場面まで通る。Roblox の実機は未確認）**：`Quest8.luau`（湯気・火の倒れる灯・栓と湯・曇る鏡の字・二人の綴・陽子の部屋・名を呼ぶ札・湯の光と雷・三人の見送り）、`Fuda.luau`（独り言の帳面）、`Note.luau` の頁めくり、`After` の `S[8]`、手紙2つ、図鑑の文、素材11とお守り4（`items10`）、澪への言葉の記録（`won` の koto1・koto2。はじめに選んだ方）。
 - 確かめ方：`CH=8 STUB=1 HUMAN=1 FROM=段 lune run tests/sim.luau 0 秒 1 x touch`。妖怪は `tests/mobs8.luau` が別の章の体を借りる。帳面の絵は `UI=fuda N=1`。
 - まだ（八章の画面側）：**字の絵を焼き直していない**（新しい字：明朝47・筆28・名乗り8。`rbx_ui.py` を動かすと送る絵が変わるので、八章の絵を送る時に一緒に）。語りの章（`Tale`）、地図（`ChartData`）、登場の映像（`Yokai` の shots。無い間は飛ばす）、声、専用の音、読み込みの絵、刀「雲居」の数字と技。
