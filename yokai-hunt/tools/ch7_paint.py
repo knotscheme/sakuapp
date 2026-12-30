@@ -12,8 +12,8 @@ CAM = dict(umibozu=(('front', 0, 360, 0, 1.), ('side', 37, 332, 0, .8), ('side',
            isonade=(('front', 0, 290, 0, 1.), ('side', 90, 400, 0, 1.), ('side', 90, 400, 1, 1.), ('back', 180, 247, 0, .3)),
            funayurei=(('front', 0, 383, 0, 1.), ('side', 90, 365, 0, 1.), ('side', 90, 365, 1, .9), ('back', 180, 307, 0, 1.)),
            bakegani=(('front', 0, 350, 0, 1.), ('side', 90, 330, 0, 1.), ('side', 90, 330, 1, 1.), ('back', 180, 335, 0, 1.)))
-CAM.update(akaname=(('front', 0, 388, 0, 1.), ('side', 67, 380, 0, 1.), ('side', 67, 380, 1, .8), ('back', 180, 335, 0, 1.)))
 OWN = dict(umibozu=('Hole', 'Eye', 'Rope', 'Glass', 'Float', 'Net', 'Chain', 'Plank', 'Weed', 'Barn', 'Water', 'Foam', 'WebL', 'WebR'), isonade=('Hole', 'Eye', 'TeethU', 'TeethD', 'Tongue', 'Hooks', 'Rope', 'Barn'), funayurei=('Void', 'HatRope', 'Rope', 'Weed', 'Mino', 'Ladle', 'Obi'), bakegani=('Hole', 'Eye', 'Rope', 'Barn', 'Feeler'))
+import ch8_paint; CAM.update(ch8_paint.CAM8); OWN.update(ch8_paint.OWN8)      # 八章
 
 
 def crab_sheet(S):
@@ -49,6 +49,7 @@ def quilt(src, w, h, p=46, seed=4):
 
 
 def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
+    if n in ch8_paint.CAM8: return ch8_paint.tune(n, k, deg, mir, nm, pos, nor, w, x, y)
     X, Y, Z = pos.T; zero = lambda c, v=0.: np.where(c, w*v, w)
     if n == 'umibozu':
         if k == 'side': w = zero((nm == 'Lantern') & bool(mir)); w = zero((nm == 'Head') & bool(mir), .2); w = zero(np.isin(nm, ('Body', 'Skirt')) & bool(mir) & (X > -60)); w = zero((nm == 'Body') & (np.abs(X-10) < 74) & (Y < -40) & (Z < 440), .0); w = zero(sw(nm, 'ArmL') & (Z < 260) & bool(mir))
@@ -72,6 +73,7 @@ def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
 
 
 def paint(n, nm, pos, nor, col, wt, S, c):
+    if n in ch8_paint.CAM8: return ch8_paint.paint(n, nm, pos, nor, col, wt, S, c)
     X, Y, Z = pos.T; is_ = lambda *a: np.isin(nm, a); lu = col.mean(1); g = np.random.default_rng(1)
     def tri(f, s, k):
         t = cv2.imread(f'{ROOT}/art/raw/{f}.jpg').astype(np.float32); h, w = t.shape[:2]; p = pos[k]; b = np.abs(nor[k])**4; b /= b.sum(1, keepdims=True); return sum(t[(np.round(p[:, j]*s).astype(int) % h), (np.round(p[:, i]*s+37*a).astype(int) % w)]*b[:, a:a+1] for a, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))))
