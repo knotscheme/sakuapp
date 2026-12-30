@@ -6,11 +6,12 @@ A = np.array; nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9);
 RETSU, TAKASA = 16, (518., 418., 312., 197.)      # 列の数、節の高さ
 MODORI, TEIKOU = (150., 62., 40.), (11., 8., 6.5)      # 戻る強さ・空気の抵抗（上の節→下の節）
 TARE = (.35, .7, .9)      # 腰が傾いた時に、真下へ垂れる割合
-ASHI = [('Thigh', 'Shin', 47., 41.), ('Shin', 'Foot', 41., 26.)]      # 脚の太さ＋布の厚み
-FU = (1., .5); WIND = 1.6
+ASHI = [('Thigh', 'Shin', 47., 52.), ('Shin', 'Foot', 52., 26.)]      # 脚の太さ＋布の厚み。膝は、深く曲げると皿が前へ出る分だけ太く
+FU = (1., .66, .33); WIND = 1.6
 HIROGARI = (1.6, 2.4, 3.)      # となりの列との幅の上限（休みの何倍まで）。ひだが開く分、裾ほど広がる
 KAGIRI = (84., 68., 36.)      # 真下からの傾きの限り（度）。裾が上へ返らないように
 JI = 5.      # 床に置いた布の高さ
+SHIAGE = True
 SUNE = .35      # すねは膝のすぐ下だけ当てる（裾は膝下まで）
 HINERI = (.95, .85, .72)      # 腰のひねりに、布が付いて回る割合（上の節→裾）。無いと、素早く振り向いた時に前の布が横へ残り、脚だけが前に出る
 SUKA = {'SukaL': ('tail_L', 'tailb_L'), 'SukaR': ('tail_R', 'tailb_R')}
@@ -62,19 +63,23 @@ class Nuno:
         dy = (yw-s.yaw[0]+np.pi) % (2*np.pi)-np.pi; o_ = s.yaw[1]
         for j in range(3): a_ = dy*HINERI[j]; r_ = A([[np.cos(a_), -np.sin(a_), 0], [np.sin(a_), np.cos(a_), 0], [0, 0, 1]]); s.x[:, j] = (s.x[:, j]-o_) @ r_.T+o_; s.v[:, j] = s.v[:, j] @ r_.T
         s.yaw = yw, Ph.copy(); p0 = s.p; x, v = s.x, s.v; ks, cs = A(MODORI)[None, :, None], A(TEIKOU)[None, :, None]; fl = 1+.5*np.sin(s.clock*6.1+s.th*1.7)+.3*np.sin(s.clock*10.7+s.th*3.1); F = -vel*WIND*fl[:, None, None]
+        def osu(y, top, j):      # 脚：布の節の先・真ん中・となりの列との間を、脚の表側へ。どれだけ深く入っても、必ず表へ戻る
+            for A0, B0, r1, r2, lm, um in caps:
+                e = B0-A0
+                for o_, f, g_, l_ in lm:
+                    q = top+(y[:, j]-top)*f; q = (q+np.roll(q, -1, 0))/2 if g_ else q; u = np.clip((q-A0) @ e/(e @ e), 0, 1); w = q-A0-u[:, None]*e; t = (w*o_).sum(1); lt = np.linalg.norm(w-t[:, None]*o_, axis=1); rr = np.minimum(r1+(r2-r1)*u, l_[:, j]); t = np.clip(np.sqrt(np.maximum(rr*rr-lt*lt, 0))-t, 0, None)*(lt < rr)*(u < um); t = np.minimum(t, 30.)[:, None]*o_/f
+                    y[:, j] += t
+                    if g_: y[:, j] += np.roll(t, 1, 0)
         for it in range(sub):
             p = p0+(X[:, 0]-p0)*(it+1)/sub; up = np.concatenate([p[:, None], x[:, :-1]], 1); v = (v+(F+(up+g-x)*ks)*h)*np.exp(-cs*h); y = x+v*h
             for _ in range(3):
                 for j in range(3):
                     top = p if j == 0 else y[:, j-1]; d = nz(y[:, j]-top); y[:, j] = top+d*s.L[:, j, None]
-                    for A0, B0, r1, r2, lm, um in caps:      # 脚：布の節の先・真ん中・となりの列との間を、脚の表側へ。どれだけ深く入っても、必ず表へ戻る
-                        e = B0-A0
-                        for o_, f, g_, l_ in lm:
-                            q = top+(y[:, j]-top)*f; q = (q+np.roll(q, -1, 0))/2 if g_ else q; u = np.clip((q-A0) @ e/(e @ e), 0, 1); w = q-A0-u[:, None]*e; t = (w*o_).sum(1); lt = np.linalg.norm(w-t[:, None]*o_, axis=1); rr = np.minimum(r1+(r2-r1)*u, l_[:, j]); t = np.clip(np.sqrt(np.maximum(rr*rr-lt*lt, 0))-t, 0, None)*(lt < rr)*(u < um); t = np.minimum(t, 30.)[:, None]*o_/f
-                            y[:, j] += t
-                            if g_: y[:, j] += np.roll(t, 1, 0)
+                    osu(y, top, j)
                     e = np.roll(y[:, j], -1, 0)-y[:, j]; n = np.linalg.norm(e, axis=1); wd = s.wd[:, j+1]; t = n-np.clip(n, wd*.42, wd*HIROGARI[j]); e = e/(n[:, None]+1e-6)*t[:, None]*.5; y[:, j] += e; y[:, j] -= np.roll(e, 1, 0)
                     d = nz(y[:, j]-top); u = (d*oh).sum(1); d = nz(d+oh*np.maximum(-.3-u, 0)[:, None]); ca = np.cos(lim[:, j]); m = -d[:, 2] < ca; hv = nz(d*[1, 1, 0]); d = np.where(m[:, None], hv*np.sqrt(1-ca*ca)[:, None]-ca[:, None]*A([0, 0, 1.]), d); y[:, j] = top+d*s.L[:, j, None]
+            if SHIAGE:      # 幅と角度の決まりで少し戻された分を、もう一度押し出す
+                for j in range(3): osu(y, p if j == 0 else y[:, j-1], j)
             y[..., 2] = np.maximum(y[..., 2], JI)      # 地面の下へは行かない（裾は床に広がる）
             nv = (y-x)/h; m0, m1 = np.linalg.norm(nv, axis=2), np.linalg.norm(v, axis=2); v = nv*np.minimum(1, (m1+1e-6)/(m0+1e-6))[..., None]; x = y
         s.x, s.v, s.p = x, v, X[:, 0].copy(); N = np.concatenate([X[:, :1], x], 1); R = frame(np.diff(N, axis=1), (np.roll(N, -1, 0)-np.roll(N, 1, 0))[:, 1:]) @ np.swapaxes(s.R0, -1, -2)
