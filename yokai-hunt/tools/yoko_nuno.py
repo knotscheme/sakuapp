@@ -8,10 +8,11 @@ MODORI, TEIKOU = (150., 62., 40.), (11., 8., 6.5)      # 戻る強さ・空気�
 TARE = (.35, .7, .9)      # 腰が傾いた時に、真下へ垂れる割合
 ASHI = [('Thigh', 'Shin', 47., 41.), ('Shin', 'Foot', 41., 26.)]      # 脚の太さ＋布の厚み
 FU = (1., .5); WIND = 1.6
-HIROGARI = (1.25, 1.6, 1.9)      # となりの列との幅の上限（休みの何倍まで）。ひだが開く分、裾ほど広がる
+HIROGARI = (1.6, 2.4, 3.)      # となりの列との幅の上限（休みの何倍まで）。ひだが開く分、裾ほど広がる
 KAGIRI = (84., 68., 36.)      # 真下からの傾きの限り（度）。裾が上へ返らないように
 JI = 5.      # 床に置いた布の高さ
 SUNE = .35      # すねは膝のすぐ下だけ当てる（裾は膝下まで）
+HINERI = (.95, .85, .72)      # 腰のひねりに、布が付いて回る割合（上の節→裾）。無いと、素早く振り向いた時に前の布が横へ残り、脚だけが前に出る
 SUKA = {'SukaL': ('tail_L', 'tailb_L'), 'SukaR': ('tail_R', 'tailb_R')}
 
 
@@ -57,8 +58,10 @@ class Nuno:
         for k, sg in (('L', 1), ('R', -1)):      # 後ろへ蹴った足の側は、裾の限りも緩める
             d = nz(P['Foot'+k]-P['Shin'+k]); a_ = np.degrees(np.arccos(np.clip(-d[2], -1, 1))); g_ = (o0[:, 1] > .3) & (o0[:, 0]*sg > -.45) & (d @ (Rh @ A([0, 1., 0])) > 0); lim[g_, 2] = np.maximum(lim[g_, 2], np.radians(min(a_, 78.)))
         oh = nz(o0 @ Rh.T*[1, 1, 0])      # 布が体の方へ折れ返らないようにする向き
-        if s.x is None: s.x = X[:, :1]+np.cumsum(g, 1); s.v = np.zeros_like(s.x); s.p = X[:, 0].copy()
-        p0 = s.p; x, v = s.x, s.v; ks, cs = A(MODORI)[None, :, None], A(TEIKOU)[None, :, None]; fl = 1+.5*np.sin(s.clock*6.1+s.th*1.7)+.3*np.sin(s.clock*10.7+s.th*3.1); F = -vel*WIND*fl[:, None, None]
+        if s.x is None: s.x = X[:, :1]+np.cumsum(g, 1); s.v = np.zeros_like(s.x); s.p = X[:, 0].copy(); s.yaw = yw, Ph.copy()
+        dy = (yw-s.yaw[0]+np.pi) % (2*np.pi)-np.pi; o_ = s.yaw[1]
+        for j in range(3): a_ = dy*HINERI[j]; r_ = A([[np.cos(a_), -np.sin(a_), 0], [np.sin(a_), np.cos(a_), 0], [0, 0, 1]]); s.x[:, j] = (s.x[:, j]-o_) @ r_.T+o_; s.v[:, j] = s.v[:, j] @ r_.T
+        s.yaw = yw, Ph.copy(); p0 = s.p; x, v = s.x, s.v; ks, cs = A(MODORI)[None, :, None], A(TEIKOU)[None, :, None]; fl = 1+.5*np.sin(s.clock*6.1+s.th*1.7)+.3*np.sin(s.clock*10.7+s.th*3.1); F = -vel*WIND*fl[:, None, None]
         for it in range(sub):
             p = p0+(X[:, 0]-p0)*(it+1)/sub; up = np.concatenate([p[:, None], x[:, :-1]], 1); v = (v+(F+(up+g-x)*ks)*h)*np.exp(-cs*h); y = x+v*h
             for _ in range(3):

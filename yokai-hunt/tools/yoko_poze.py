@@ -58,14 +58,20 @@ def nigiri():
     json.dump(G, open(GR, 'w'))
 
 
-def ken(s, S, lp, v, nm, step=1):
+def ken(s, S, lp, v, nm, step=1, e=None):
     """全コマで、脚の点がスカートの外へ出ていないか（近い布の点の、外向きの側にあるか）"""
     from scipy.spatial import cKDTree
     V = s.sc.V; lg = np.flatnonzero(np.isin(s.nm, ('leg_L', 'leg_R')) & (V[:, 2] > 215)); o = []; T = (len(S)-1)/FPS; n = s.nu.X.shape[0]; ia = np.arange(n*6)/6.; ja = np.arange(0, 3.001, .125); i0, fi = np.floor(ia).astype(int) % n, ia % 1; j0 = np.minimum(ja.astype(int), 2); fj = ja-j0
+    G = A([A(q['grip'], float)+nz(A(q['dir'], float))*330 for q in S]); hi = int(np.linalg.norm(np.diff(G, axis=0), axis=1)[:int(1.6*FPS)].argmax()); im, bad = [None, None], -1; bt = 0
     for i, q, (X, N) in s.run(S, 0, T if not lp else min(T, 1.2), lp, v):
         if i % step: continue
         K = np.concatenate([s.nu.p[:, None], s.nu.x], 1); Q = K[i0]*(1-fi)[:, None, None]+K[(i0+1) % n]*fi[:, None, None]; Q = Q[:, j0]*(1-fj)[None, :, None]+Q[:, np.minimum(j0+1, 3)]*fj[None, :, None]      # 布の大きな面を細かい点に
         nr = nz(np.cross(np.roll(Q, -1, 0)-np.roll(Q, 1, 0), np.gradient(Q, axis=1))); nr = nr*np.sign((nr*(Q-Q.mean(0, keepdims=True))).sum(2).mean()); d, j = cKDTree(Q.reshape(-1, 3)).query(X[lg]); t = ((X[lg]-Q.reshape(-1, 3)[j])*nr.reshape(-1, 3)[j]).sum(1); ok = (j % len(ja) > 0) & (j % len(ja) < len(ja)-1); t = np.where(ok, t, -9.); o.append((i, int((t > 3.).sum()), float(t.max())))
+        if e is not None and i == hi: im[0] = s.draw(X, N, q, 25, .4, 270, 400, 400)
+        if e is not None and (o[-1][1], o[-1][2]) > (bad, bt) and (o[-1][1] > 0 or i == 0): bad, bt = o[-1][1:]; im[1] = s.draw(X, N, q, 25, .4, 270, 400, 400); im[1][:3] = (60, 60, 200) if bad > 0 else 228
+    if e is not None:
+        for k, x in enumerate(im): cv2.putText(x, f'{nm} {(hi, int(A(o)[:, 1].argmax()))[k]/FPS:.2f}'+(f' {max(bad, 0)}' if k else ''), (4, 14), 0, .42, (60, 60, 60), 1, cv2.LINE_AA)
+        e += im
     o = A(o); w = o[o[:, 1].argmax()]; print(f'{nm:10} コマ{len(o):4} 出たコマ {int((o[:, 1] > 0).sum()):4}  最も多い {int(w[1]):4}点（{w[0]/FPS:.2f}秒） 最も深い {o[:, 2].max():.1f}u', flush=True)
 
 
@@ -74,6 +80,8 @@ if __name__ == '__main__':
     mo = pickle.load(open(os.environ.get('UGOKI', WORK+'/yoko_ugoki.pkl'), 'rb')); s = Ningyo(); out = sys.argv[2]; K, CZ = float(os.environ.get('KK', .62)), float(os.environ.get('CZ', 400))
     if sys.argv[1] == 'ken':
         for n in sys.argv[2:]: S, lp, v = mo[n]; ken(s, S, lp, v, n)
+    elif sys.argv[1] == 'hyo':      # 一つの型につき、振りの最中と、一番脚が出たコマ（赤い線）を並べる：hyo 出力.jpg 名前の先頭…
+        o = []; [ken(s, *mo[n], n, 1, o) for n in mo if n.startswith(tuple(sys.argv[3:]))]; o += [np.full_like(o[0], 228)]*(-len(o) % 10); cv2.imwrite(out, np.vstack([np.hstack(o[i:i+10]) for i in range(0, len(o), 10)]))
     elif sys.argv[1] == 'e':
         o = []
         for a in sys.argv[3:]:
