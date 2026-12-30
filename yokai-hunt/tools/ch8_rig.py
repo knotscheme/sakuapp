@@ -1,6 +1,6 @@
 """八章の妖怪の骨組みと重み。ch7_rig.py から呼ばれる（mob_rig.py は変えなくてよい）"""
 import numpy as np
-A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki')
+A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama')
 SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -266, 280), (0, -266, 130))      # 舌の節
 
 
@@ -17,6 +17,8 @@ def skel(n, B, LIMB, SOFT):
         B.update(HemF=('Hips', (0, -46, 390)), HemB=('Hips', (0, 150, 390)), Brush=('Hips', (134, 62, 408)), Tag=('Hips', (-112, 132, 396)))
         SOFT.update(HemF=((0, -50, 220), 70, 8, .7, 40), HemB=((0, 160, 215), 60, 7, .6, 40), Brush=((158, 62, 320), 90, 7, .7, 30), Tag=((-114, 134, 300), 80, 6, .8, 30))
         for i, (k, m) in enumerate(((420, 26), (400, 30), (370, 34), (340, 38), (300, 44))): t = SHITA[i+2] if i < 4 else (0, -284, 20); SOFT[f'Tongue{i+2}'] = (t, k, 19-i*.8, .06, m)
+    if n == 'kama':      # 蓋は Head。左右の輪は揺れる
+        B.update(Hips=('Root', (0, 0, 200)), Head=('Hips', (0, 0, 424)), WaL=('Hips', (298, 0, 344)), WaR=('Hips', (-298, 0, 344))); SOFT.update(WaL=((312, 0, 254), 140, 7, .85, 40), WaR=((-312, 0, 254), 140, 7, .85, 40))
     if n == 'bakedanuki':
         import ch7_shape; from ch8_shape import BK_J as J, BK_TAIL as T
         B.update(Hips=('Root', (0, 20, 310)), Spine=('Hips', (0, 16, 400)), Chest=('Spine', (0, 20, 520)), Neck=('Chest', (0, 12, 680)), Head=('Neck', (0, 0, 724)), Hat=('Head', (0, 0, 836)), Hara=('Spine', (0, 10, 455)))
@@ -47,6 +49,7 @@ def weights(n, part, V, B, chain, segd):
             rs = st((x+26)/52); th = st((400-z)/90)*st((np.abs(x)-14+np.clip(345-z, 0, 60))/50); lf = one-th
             for k, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+k, 'Knee'+k), ('Shin'+k, None), ('Foot'+k, None)], B, (34, 18)), th*m)
             nk = st((z-705)/40)*st((-y-30)/50); c = st((z-436)/56); sp = st((z-388)/50); W['Neck'] = lf*nk; lf = lf*(1-nk); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
+    if n == 'kama': W[{'Hat': 'Head', 'WaL': 'WaL', 'WaR': 'WaR'}.get(part, 'Hips')] = one
     if n == 'bakedanuki':
         if part == 'Fur':
             V = ch7_rig.isle(V); x, y, z = V.T; t = (y > 150) & (z < 400); h = z > 692; a = (np.abs(x) > 188) & (z > 330) & ~h & ~t; q = [('Tail', t), ('Head', h), ('ArmL', a & (x > 0)), ('ArmR', a & (x < 0)), ('Body', ~t & ~h & ~a)]

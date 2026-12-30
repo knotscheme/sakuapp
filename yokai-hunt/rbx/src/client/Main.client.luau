@@ -1435,7 +1435,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			elseif step == "start" then Hud.guide("稽古おわり", "鳥居をくぐり、奥へ進む")
 			else Quest.head(step) end
 			local big = nil
-			for _, m in Mobs.list do if m.def.big and m.alive then big = m end end
+			for _, m in Mobs.list do if m.def.big and m.alive and not m.def.still then big = m end end
 			if big then Hud.boss(true, big.hp, big.o:GetAttribute("Max"), big.o:GetAttribute("Post") or 0, 1, big.def.name, big.def.boss); st.bigBar = true elseif st.bigBar then st.bigBar = false; Hud.boss(false, 1, 1, 0, 1) end
 			if Quest.frame then Quest.frame() end
 			explore(r)

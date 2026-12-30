@@ -4,8 +4,8 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 A = np.array; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAM8 = dict(akaname=(('front', 0, 388, 0, 1.), ('side', 67, 380, 0, 1.), ('side', 67, 380, 1, .8), ('back', 180, 335, 0, 1.)),
-            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)))
-OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'))
+            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)), kama=())
+OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'), kama=('Kama', 'WaL', 'WaR', 'Hat'))
 
 
 def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
@@ -78,6 +78,15 @@ def paint(n, nm, pos, nor, col, wt, S, c):
         k = is_('GetaL', 'GetaR'); wood(k, (56, 72, 92), X[k]*.8+Z[k]*.9, Y[k]*1.2); col[k] *= (.72+.28*np.clip((Z[k]-20)/22, 0, 1))[:, None]
         k = is_('Eye'); p = pos[k]; r = np.hypot(np.abs(p[:, 0])-38.5, p[:, 2]-780); q = np.where((r < 4.6)[:, None], A([8, 10, 12.]), np.where((r < 8.2)[:, None], A([16, 30, 46.]), A([30, 36, 40.]))); gl = np.hypot(np.abs(p[:, 0])-38.5+np.sign(p[:, 0])*2.6, p[:, 2]-783.5) < 1.9; col[k] = np.where(gl[:, None], A([205, 210, 212.]), q)
         k = is_('Nose'); l_ = col[k].mean(1, keepdims=True); col[k] = l_*A([.98, 1., 1.03])*.95
+    if n == 'kama':      # 蓋は、化け狸の後ろの絵の笠から。胴の鉄も、同じ笠の肌を継いで作る
+        from ch7_paint import quilt; from ch8_shape import BK_HAT, KM_Z; im = S['back'].astype(np.float32); ms = ndi.binary_erosion(S['m_back'], iterations=6); im = im[tuple(ndi.distance_transform_edt(~ms, return_distances=False, return_indices=True))]; g = float(S['ground'])
+        k = is_('Hat'); q = pos[k]-A([0, 0, KM_Z]); und = (nor[k]*(q+A([0, 0, 60.]))).sum(1) < 0; r = np.linalg.norm(q[:, :2], axis=1); p = q.copy(); p[:, 1] = np.abs(p[:, 1]); m = np.minimum(1, 196/np.maximum(r, 1)); p[:, :2] *= m[:, None]; p[:, 2] = np.where(r > 196, np.maximum(p[:, 2], 18), p[:, 2]); t = np.radians(BK_HAT[1]); w = np.c_[p[:, 0], p[:, 1]*np.cos(t)+p[:, 2]*np.sin(t), p[:, 2]*np.cos(t)-p[:, 1]*np.sin(t)]+BK_HAT[0]
+        c_ = np.stack([ndi.map_coordinates(im[..., i], [g-w[:, 2], 302-w[:, 0]], order=1, mode='nearest') for i in range(3)], 1)*.82; c_[und] = A([40, 44, 50])*(.55+.45*np.clip(r[und]/218, 0, 1))[:, None]; col[k] = c_
+        k = is_('Kama'); q = pos[k]; zk = Z[k]; wq = q+22*np.sin(q[:, [1, 2, 0]]*.031+1.3)+9*np.sin(q[:, [2, 0, 1]]*.083); n0, n1, n2 = noise8(wq*.012), .6*noise8(wq*.019+7)+.4*noise8(wq*.047+2), noise8(wq*.10+3); c_ = A([62, 64, 68])*(.62+.42*n0+.22*n1+.16*n2)[:, None]      # 古い鋳物の黒い肌
+        a = np.arctan2(q[:, 1], q[:, 0]); u = a*54/np.pi; row = (zk-248)/17.5; u2 = u+.5*(np.floor(row) % 2); dt = np.hypot((u2-np.round(u2))*2.1, (row-np.floor(row)-.5)*2.1); up = (row-np.floor(row)-.5); z_ = np.clip((zk-252)/8, 0, 1)*np.clip((352-zk)/8, 0, 1)*(np.hypot(q[:, 0], q[:, 1]) > 200); c_ *= (1+z_*(np.where(dt < 1, .30+.75*up, -.30)))[:, None]      # 霰：上が明るく、間が暗い
+        rs = np.clip((n1-.50)/.28, 0, 1)*(.20+.80*np.exp(-((zk-224)/26)**2)+.55*np.clip((80-zk)/60, 0, 1)+.35*np.exp(-((zk-368)/14)**2)); rs = np.clip(rs, 0, 1)[:, None]*.62; c_ = c_*(1-rs)+c_*A([.60, .88, 1.38])*rs
+        so = np.clip((150-Z[k])/110, 0, 1)[:, None]; c_ = c_*(1-.42*so); inn = (np.hypot(X[k], Y[k]) < 189) & (Z[k] > 368); c_[inn] = A([22, 24, 27]); lo = (nor[k, 2] < -.5) & (Z[k] > 200); c_[lo] *= .7; col[k] = c_
+        k = is_('WaL', 'WaR'); col[k] = A([48, 56, 66])*(.75+.4*noise8(pos[k]*.09))[:, None]
     return col
 
 

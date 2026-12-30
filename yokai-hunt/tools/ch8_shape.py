@@ -3,7 +3,8 @@
 from ch7_shape import *
 from ch7_shape import pipe, barnacles, rough, un, P_, grid
 CH8 = dict(akaname=dict(CX=388, SY=380, BX=335, H=1.4/915, tris=10000, rough=.42, tex=2048),
-           bakedanuki=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=10800, rough=.86, tex=2048))
+           bakedanuki=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=10800, rough=.86, tex=2048),
+           kama=dict(CX=389, SY=282, BX=302, H=2.3/944, tris=6000, rough=.62, tex=1024))      # 茶釜：絵は無い。笠（蓋）を化け狸と共に使う
 BUILD8 = {}
 
 
@@ -143,8 +144,17 @@ def coin(c, d, R=21, seg=12):
 def belt8(t, k=0.): c = np.cos(t); return A([(175+k)*np.sin(t), 3-(182+k)*c, np.interp(c, (-1, -.3, .2, 1), (426, 420, 412, 374))])
 
 
+def hat8(at, tilt=0.):
+    """笠＝茶釜の蓋。縁は反り、三か所欠ける。化け狸と茶釜で、同じ物を使う（見分けの手がかりにしない）"""
+    from mob_shape import vol
+    o_, i_ = [(218, -4), (219, 4), (200, 17), (178, 37), (146, 59), (112, 74), (81, 84), (80, 94), (70, 100), (14, 104), (12, 113), (22, 117), (24, 124), (17, 130), (0, 132)], [(0, 86), (70, 80), (130, 57), (180, 22), (204, -2), (218, -4)]
+    def wob(t, r, z):
+        k = 1+(.012*np.sin(3*t+.5)+.008*np.sin(5*t+2))*(r > 90); z += (r/218)**4*(3*np.sin(2*t+1)+2*np.sin(5*t)); bite = sum(np.exp(-((((t-q+np.pi) % (2*np.pi))-np.pi)/.055)**2) for q in (2.55, 5.6, .95)); return (r*k-(16*bite if r > 205 else 0), z)
+    v, f = lathe(i_+o_[1:], 30, wob); R = rot('x', -tilt); R = R if (R @ A([0, 0, 1.]))[1] >= 0 else R.T; f = f if vol(v, f) > 0 else f[:, ::-1]; return v @ R.T+A(at, float), f
+
+
 def bakedanuki(d, trim, h=2.3):
-    from mob_shape import join, tube
+    from mob_shape import join, tube, vol
     out = []; g = np.random.default_rng(18); fu = []
     # 胴・足：腹は丸く前へ出し、胸との境に一本のくびれ
     s = Field((-215, -205, 30), (215, 215, 775), h); E = s.ell
@@ -202,11 +212,8 @@ def bakedanuki(d, trim, h=2.3):
     for z, r in ((26, 55.5), (-42, 50.5)): ho.append(pipe([c0+M @ A([r*np.sin(t), -r*np.cos(t), z]) for t in np.linspace(0, 2*np.pi, 21)], 4.4, 4, 21))
     out.append(('Hoop', join(ho), None)); E1, E2 = [c0+M @ A([52*np.sin(t), -52*np.cos(t), 71]) for t in (1.35, 1.35+np.pi)]
     o += [pipe([E1+A([0, 0, -6]), E1+A([0, -6, 10]), (E1+belt8(1.55, 16))/2+A([4, 0, -4]), belt8(1.55, 15)], 5, 5, 8), pipe([E2+A([0, 0, -6]), E2+A([0, 4, 8]), (E2+belt8(2.05, 16))/2+A([4, 2, -4]), belt8(2.05, 15)], 5, 5, 8)]; out.append(('Cord', join(o), None))
-    # 笠：錆びた茶釜の蓋。縁は反り、二か所欠ける
-    o_, i_ = [(218, -4), (219, 4), (200, 17), (178, 37), (146, 59), (112, 74), (81, 84), (80, 94), (70, 100), (14, 104), (12, 113), (22, 117), (24, 124), (17, 130), (0, 132)], [(0, 86), (70, 80), (130, 57), (180, 22), (204, -2), (218, -4)]
-    def wob(t, r, z):
-        k = 1+(.012*np.sin(3*t+.5)+.008*np.sin(5*t+2))*(r > 90); z += (r/218)**4*(3*np.sin(2*t+1)+2*np.sin(5*t)); bite = sum(np.exp(-((((t-q+np.pi) % (2*np.pi))-np.pi)/.055)**2) for q in (2.55, 5.6, .95)); return (r*k-(16*bite if r > 205 else 0), z)
-    v, f = lathe(i_+o_[1:], 30, wob); R = rot('x', -BK_HAT[1]); R = R if (R @ A([0, 0, 1.]))[1] > 0 else R.T; from mob_shape import vol; f = f if vol(v, f) > 0 else f[:, ::-1]; out.append(('Hat', (v @ R.T+BK_HAT[0], f), None))
+    # 笠：錆びた茶釜の蓋
+    out.append(('Hat', hat8(BK_HAT[0], BK_HAT[1]), None))
     # 足と下駄
     for sg, k in ((1, 'L'), (-1, 'R')):
         p = P_(sg); s = Field((min(sg*50, sg*210), -135, 44), (max(sg*50, sg*210), 95, 150), 1.9); s.path([p(102, 38, 112), p(102, 44, 78)], (36, 34), 14); s.path([p(100, 52, 74), p(114, -10, 76), p(130, -62, 66)], (30, 34, 26), 16); s.ell(p(132, -52, 64), (46, 34, 20), 14, mir=False); tp = ((97, -88), (120, -102), (144, -100), (167, -80))
@@ -223,4 +230,23 @@ def bakedanuki(d, trim, h=2.3):
     return out
 
 
-BUILD8.update(akaname=akaname, bakedanuki=bakedanuki)
+# ---------- 茶釜（化け狸が化けた物と、空の偽物。形は三つとも同じ） ----------
+KM_Z = 424.      # 蓋の縁の高さ
+
+
+def kama(d, trim, h=2.6):
+    from mob_shape import join
+    s = Field((-350, -350, -4), (350, 350, 470), h); out = []
+    P = [(0, 0, 44, 120, 120), (0, 0, 62, 190, 190), (0, 0, 110, 256, 256), (0, 0, 180, 290, 290), (0, 0, 236, 298, 298), (0, 0, 300, 284, 284), (0, 0, 352, 246, 246), (0, 0, 384, 212, 212), (0, 0, 402, 200, 200), (0, 0, 432, 202, 202)]
+    s.loft(P, 6, mir=False, p=2.); s.loft([(0, 0, 210, 318, 318), (0, 0, 216, 336, 336), (0, 0, 226, 338, 338), (0, 0, 234, 312, 312)], 12, mir=False, p=2.)      # 羽
+    for t in (0, 2.094, 4.189): c, n = np.cos(t+np.pi/2), np.sin(t+np.pi/2); s.path([(c*196, n*196, 88), (c*228, n*228, 44), (c*222, n*222, 6)], (40, 27, 22), 18)
+    X, Y, Z = grid(s); a = np.arctan2(Y, X); R = np.hypot(X, Y); u = a*54/np.pi; row = (Z-248)/17.5; k = np.clip((Z-252)/8, 0, 1)*np.clip((352-Z)/8, 0, 1); u2 = u+.5*(np.floor(row) % 2); dot = np.clip(1-np.hypot((u2-np.round(u2))*2.1, (row-np.floor(row)-.5)*2.1), 0, 1); s.f = s.f-(k*dot**.7*5.5).astype(np.float32)      # 霰（あられ）の粒
+    s.f = s.f+2.4*np.exp(-((Z-243)/2.6)**2)+1.8*np.exp(-((Z-361)/2.4)**2)
+    for sg in (1, -1): s.path([(sg*250, -26, 326), (sg*292, -20, 340), (sg*296, 0, 344), (sg*292, 20, 340), (sg*250, 26, 326)], (18, 16, 16, 16, 18), 9)      # 鐶付
+    s.f = np.maximum(s.f, -(s.f+13)) if 0 else s.f; s.loft([(0, 0, 330, 150, 150), (0, 0, 380, 180, 180), (0, 0, 445, 186, 186)], 3, mir=False) if 0 else None
+    s._put(lambda x, y, z: np.maximum(np.hypot(x, y)-186, 372-z), (-186, -186, 372), (186, 186, 470), 3, True); s.f = np.maximum(s.f, (1.-Z)); rough(s, ((60, 1.2), (24, .9)), 31); out.append(('Kama', s, .72))
+    for sg, k_ in ((1, 'L'), (-1, 'R')): out.append(('Wa'+k_, pipe([(sg*(303+9*np.cos(t)), 44*np.sin(t), 300+46*np.cos(t)) for t in np.linspace(0, 2*np.pi, 23)], 7.5, 6, 23), None))
+    out.append(('Hat', hat8((0, 0, KM_Z)), None)); return out
+
+
+BUILD8.update(akaname=akaname, bakedanuki=bakedanuki, kama=kama)

@@ -298,6 +298,9 @@ return function(X: any): any
 			Fx.sound("creak", Props.at(6.9, -101.6 + (a - 1) * 3.9, 2), 0.8, 0.8); Fx.sound("splash", nil, 0.4, 0.7)
 			if #(get("Sen") or "") < 2 then Hud.say({ "栓が、重く回った。湯が、流れ込む。", "……まだ、足りない。" }) else Hud.say({ "湯気が、浴場いっぱいに、満ちていく。" }) end
 		elseif k == "k8_kama" then Hud.tip("煙が晴れると、茶釜が三つ。……湯気の出ていない物が、一つ"); task.delay(6, function() Hud.tip("") end)
+		elseif k == "real" then
+			Fx.hit(1.2); Hud.flash(rgb(236, 236, 230), 0.45); Fx.sound("break", nil, 0.7, 0.8)
+			Hud.tip("本物だ。いまだ、斬り込め"); task.delay(4, function() Hud.tip("") end)
 		elseif k == "k8_zeni" then Hud.say({ "「おっちゃん！　おいらだよ、銭丸だよ！」", "化け狸が、目を丸くして、尻もちをついた。" })
 		elseif k == "k8_gomen" then Hud.say({ "化け狸は、蓋を脱いで、頭を下げた。", "「……客を、守っていたんだ。あいつらの名が、もう、これ以上、消えねえように。」", "襖が、一枚、開いた。" })
 		elseif k == "k8_wake" then Fuda.count(a); if a >= #Yu.words then task.delay(1.4, Fuda.close); Fx.sound("bell", nil, 0.5, 1.1) end

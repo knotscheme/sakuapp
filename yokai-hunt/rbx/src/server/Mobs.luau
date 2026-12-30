@@ -386,6 +386,7 @@ local function fakes(m: any, burst: boolean)
 			Mobs.live[q.uid] = nil
 			Mobs.count -= 1
 			local x, z = where(q)
+			if q.def.still then start(q, "die"); task.delay(0.78, function() q.o:Destroy() end) continue end -- 空の茶釜：蓋が跳ねて、煙になる
 			cast("thread", Vector3.new(x, Stage.y(z), z), burst)
 			q.o:Destroy()
 		end
@@ -424,7 +425,7 @@ local function reveal(m: any)
 	m.cut += 1
 	m.attacking = false
 	local fall = (F :: any)[m.kind].fall
-	m.react = { "kneel", fall, 0.62 }
+	m.react = { "kneel", fall, m.kind == "bakedanuki" and 1 or 0.62 }
 	m.open = clock() + fall
 	m.landed = clock() + fall
 	post(m, -F.posture)
@@ -613,7 +614,7 @@ local function brain(m: any)
 			if not m.half and m.hp < m.max * 0.5 then -- 銭丸の声に、一度だけ化けそこなう
 				m.half = true
 				cast("k8_zeni", m.uid)
-				m.react = { "kneel", F.bakedanuki.fall, 0.62 }
+				m.react = { "kneel", F.bakedanuki.fall, 1 }
 				m.open = clock() + F.bakedanuki.fall
 				m.landed = clock() + F.bakedanuki.fall
 				continue
@@ -786,7 +787,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		Mobs.count -= 1
 		m.o:SetAttribute("Dead", true)
 		start(m, "die", { yaw1 = m.plan.yaw1, s = m.def.big and 1 or 1.25 })
-		task.delay(m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
+		task.delay(m.def.yield and 6.5 or m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
 		return dmg, false, true
 	end
 	if m.def.boss then

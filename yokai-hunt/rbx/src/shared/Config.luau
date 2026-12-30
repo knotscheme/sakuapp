@@ -310,6 +310,20 @@ for k, v in {
 			{ clip = "wave", speed = 1, lock = 1.20, stop = 3.1, range = { 2.0, 14 }, w = 3, water = true, hits = { { kind = "lines", from = 1.68, to = 2.68, n = 1, spread = 0, len = 9, speed = 9, width = 2.0, dmg = 17, slam = 1.4 } } }, -- 津波。横へ走って抜ける
 			{ clip = "uzu", speed = 1, lock = 0.90, stop = 3.8, range = { 2.0, 16 }, w = 2, water = true, whirl = 0.95, hits = { { kind = "spot", from = 2.10, to = 3.10, r = 2.3, dmg = 14, bind = 0.8 } } }, -- 潮渦。足元に渦が見えたら、離れる
 		} },
+	-- 鵺の宿。濡れた床を滑る舌・笠を薙ぐ狸・空の茶釜
+	akaname = { name = "垢嘗め", hp = 340, body = 0.40, move = "run", v = 2.4, near = 2.0, gain = 12, flinch = 100, low = "Hips",
+		attacks = {
+			{ clip = "lick", speed = 1, lock = 0.62, stop = 1.75, range = { 0, 2.6 }, w = 3, hits = { { kind = "arc", from = 0.78, to = 0.98, r = 2.4, ang = 32, dmg = 12, parry = true } } },
+			{ clip = "sweep", speed = 1, lock = 0.66, stop = 2.0, range = { 0, 2.4 }, w = 2, hits = { { kind = "arc", from = 0.84, to = 1.16, r = 2.2, ang = 95, dmg = 11, parry = true } } },
+			{ clip = "slide", speed = 1, lock = 0.56, stop = 2.2, range = { 2.0, 4.6 }, w = 4, wet = true, hits = { { kind = "body", from = 0.88, to = 1.42, r = 0.95, dmg = 13, parry = true } } }, -- 床が濡れている間だけ。脇を抜けて、背後へ回る
+		} },
+	bakedanuki = { name = "化け狸", hp = 4300, body = 0.62, move = "run", v = 1.5, near = 2.4, gain = 56, flinch = 860, big = true, mid = true, low = "Hips", yield = true, boo = 3, area = { 0, -100, 5.6 }, react = { hit = { "hit", 0.8, 1 }, parry = { "kneel", 3.4, 1.5 }, kneel = { "kneel", 5.2, 1 } },
+		attacks = {
+			{ clip = "kasa", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 1.10, to = 1.36, r = 2.5, ang = 95, dmg = 17, parry = true } } }, -- 笠を外し、右から左へ薙ぐ
+			{ clip = "shiri", speed = 1, lock = 0.60, stop = 2.9, range = { 2.2, 8.0 }, w = 3, v = 5, leap = 1.4, delay = 0.70, dur = 0.66, high = { 0.80, 1.24 }, hits = { { kind = "body", from = 1.32, to = 1.44, r = 1.5, dmg = 19 }, { kind = "ring", from = 1.36, to = 1.80, r = 3.8, speed = 11, dmg = 11, slam = 1.8 } } },
+			{ clip = "hara", speed = 1, lock = 0.90, stop = 2.6, range = { 0, 5.2 }, w = 3, hits = { { kind = "ring", from = 1.66, to = 2.16, r = 4.6, speed = 11, dmg = 13, slam = 0.9 } } }, -- 腹鼓。二つ目の音で、輪が広がる
+		} },
+	kama = { name = "茶釜", hp = 1, body = 0.66, move = "idle", v = 0, near = 1, gain = 0, flinch = 1e9, big = true, still = "kama", low = "Hips", attacks = {} },
 	-- 絡新婦の影：天井から糸で吊られた、中身の無い写し。斬ると、糸になって弾ける
 	kage = { name = "", like = "jorogumo", fake = true, hp = 9999, body = 0.92, move = "walk", v = 1.5, near = 2.7, gain = 0, flinch = 1e9, big = true, low = "Hips", area = { 0, 150, 13.4, 8.4 },
 		attacks = {
@@ -325,7 +339,7 @@ C.ch8 = false -- 八章を出すか。舞台と妖怪がそろうまで、どこ
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6

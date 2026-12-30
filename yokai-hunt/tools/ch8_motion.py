@@ -98,4 +98,12 @@ def hold8(M, Q):
     return Q
 
 
-SPEC8 = dict(akaname=akaname, bakedanuki=bakedanuki)
+def chagama():
+    """茶釜：湯が沸くように、蓋がかすかに鳴る。本物も偽物も、同じ動き（見分けは湯気だけ）"""
+    b = {'move': (0, 0, 0), 'Headp': (0, 0, 0)}
+    def kama(p): a = up_(p, .30, .46, .03)+.7*up_(p, .72, .82, .02); return {'Hips': (.5*sin(2*p), .4*sin(p), 0), 'Head': (2.2*a*sin(26*p), 2.6*a*sin(22*p, .2), 0), 'Headp': (0, 0, 3+3*a*sin(30*p))}
+    die = {'move': K(0, S0, .10, (0, 26, 16), .26, (0, 40, 0), .8, (0, 40, 0)), 'Hips': K(0, S0, .10, (-13, 0, 6), .28, (5, 0, 0), .42, (-3, 0, 0), .8, S0), 'Headp': K(0, S0, .12, (0, 30, 90), .24, (10, 60, 150), .40, (16, 60, 60), .50, (16, 40, 10), .8, (0, 0, 0)), 'Head': K(0, S0, .24, (-36, 14, 40), .5, (6, 0, 30), .8, (0, 0, 24))}
+    return b, dict(idle=(4.0, kama, 0), kama=(4.0, kama, 0), die=(.8, die))
+
+
+SPEC8 = dict(akaname=akaname, bakedanuki=bakedanuki, kama=chagama)

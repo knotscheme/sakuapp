@@ -122,6 +122,8 @@ local function strings(m: any, bones: { string }, h: number, w: number, alpha: n
 	end
 end
 local function drop(m: any)
+	if m.def.still or m.def.yield then Fx.dust(m.cf.Position, 1.5); Fx.sound("rustle", m.cf.Position, 0.9, 0.7) end
+	if m.tan then m.tan:destroy() end
 	if m.lines then m.lines.p:Destroy() end
 	if m.def.giant then Lion.drop(m) end
 	if m.shio then Shio.drop(m.shio) end
@@ -142,6 +144,11 @@ local function read(m: any, now: number)
 		m.slip = v.Magnitude < 12 and v or Vector3.zero
 	end
 	m.cues = {}
+	if m.kind == "bakedanuki" and (p.clip == "kama") ~= (m.tan ~= nil) then -- 化ける：体ごと、偽物と同じ茶釜に替える。的の高さでも見分けられない
+		if m.tan then m.p:destroy(); m.p, m.tan = m.tan, nil; m.p.model.Parent = workspace
+		else m.tan = m.p; m.tan.model.Parent = nil; m.p = Puppet.new("kama", C.mobs.kama.size) end
+		Fx.dust(m.cf.Position, 1.6); Fx.sound("rustle", m.cf.Position, 1, 0.7)
+	end
 	m.p:play(p.clip, { from = p.from, fade = m.def.giant and (p.clip == "die" and 0.9 or p.from and 0 or 0.2) or (p.clip == "hit" or p.clip == "die" or p.clip == "broken") and 0.06 or 0.16, speed = p.s })
 	m.sprayed = false
 	if m.def.size and (p.clip == "roar" or not m.cried and p.clip ~= "idle") then -- 大物は、姿を見せた時と怒った時に、腹に響く声で吠える
@@ -192,7 +199,10 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			if m.def.fake then -- 影は、糸に引かれて、かくかくと動く
 				m.jerk = (m.jerk or 0) + dt
 				if m.jerk >= 0.085 then m.p:update(m.jerk, m.cf); m.jerk = 0 end
-			else m.p:update(dt, m.cf) end
+			elseif m.kind == "bakedanuki" and m.up then -- 煙に巻かれて、姿が消えている
+				if not m.gone then m.gone = true; Fx.dust(m.cf.Position, 2.2); Fx.sound("rustle", m.cf.Position, 1.1, 0.6) end
+				m.p:update(dt, m.cf * CFrame.new(0, -900, 0))
+			else m.gone = nil; m.p:update(dt, m.cf) end
 		end
 		if m.kind == "ningyo" and m.alive then -- 倒れている間、残った糸が光る。もう一度斬る印
 			local low = o:GetAttribute("Down") == true
@@ -272,7 +282,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			if m.def.giant then -- 深く頭を垂れてから、青い火に包まれる
 				local q = m.p
 				task.delay(m.def.rest, function() if q.model.Parent then Fx.burn(q.model, function() return { q:at("Hips").Position, q:at("Head").Position, q:at("Chest").Position, q:at("FPawL").Position, q:at("FPawR").Position, q:at("Rump").Position } end, 7, 4) end end)
-			else Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, (m.def.boss and 2.4 or m.def.big and 1.6 or 0.9) * (m.def.size or 1), m.def.boss and 4.0 or m.def.big and 3.3 or 2.2) end
+			elseif not m.def.yield then Fx.burn(m.p.model, function() return { m.p:at("Hips").Position, m.top or m.cf.Position, m.p:at(low).Position - Vector3.new(0, 0.8, 0) } end, (m.def.boss and 2.4 or m.def.big and 1.6 or 0.9) * (m.def.size or 1), m.def.boss and 4.0 or m.def.big and 3.3 or 2.2) end
 		end
 		local a = m.plan.attack and m.def.attacks[m.plan.attack]
 		if a and a.spray and e > a.spray and e < a.spray + 0.7 and m.alive then -- 口から吐く毒の霧
@@ -322,7 +332,7 @@ function Mobs.pick(p: Vector3, cur: any): any
 	local best, bd = nil, (cur and (cur.def.sight or cur.def.boss and 30) or 15) * M
 	for _, m in Mobs.list do
 		if m.alive and m.top and not m.over and not m.veil then
-			local d = Vector3.new(m.cf.X - p.X, 0, m.cf.Z - p.Z).Magnitude * (m == cur and 0.55 or 1)
+			local d = Vector3.new(m.cf.X - p.X, 0, m.cf.Z - p.Z).Magnitude * (m == cur and not m.tan and not m.def.still and 0.55 or 1)
 			if d < bd or m.def.sight and d < m.def.sight * M and not best then best, bd = m, d end
 		end
 	end

@@ -137,7 +137,7 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
         gi = gi[~stick[gi] & ~rul[gi]]; bad = b2
     if n in NPC5 and names[q] in ('Body', 'ArmL', 'ArmR'):      # 線画の黒と、襷などの白は、隠れた面へ広げない
         l_ = col[gi].mean(1); lo_ = np.percentile(l_, 22); gi = gi[(l_ > lo_) & ~((pos[gi, 2] > 640) & (l_ > 150) & (col[gi, 2]-col[gi, 0] < 60) & (n in ('chiyo', 'zenimaru', 'sumi', 'tanmonoya', 'namie')))]
-    gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
+    if len(gi): gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
 if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
     lu = col.mean(1); sk = col[:, 2]-col[:, 0]; red = (n == 'sayo') & (pos[:, 1] > 84) & (np.abs(pos[:, 0]) < 32) | (n == 'tanmonoya') & (pos[:, 1] > 64) & (pos[:, 2] > 936) & (np.abs(pos[:, 0]) < 40); hr = nmz == 'Hair'; k1 = hr & ~red & (sk > (64 if n == 'gensai' else 16)); ey = NPC_[n]['eye']; k2 = (nmz == 'Head') & (sk < 24) & (lu < 118) & (np.abs(pos[:, 0]) > ey[0]+(20 if n == 'sayo' else 24)) & (pos[:, 2] > NPC_[n]['face'][0]+4)

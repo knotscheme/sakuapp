@@ -31,7 +31,7 @@ CFG.update(OTOMO)
 
 
 def sheet(n):
-    d = np.load(f'{os.environ["WORK"]}/sheets/{n}.npz'); return {k: d[k] for k in d.files}
+    d = np.load(f'{os.environ["WORK"]}/sheets/{dict(kama="bakedanuki").get(n, n)}.npz'); return {k: d[k] for k in d.files}
 
 
 def sdf(m): return ndi.distance_transform_edt(m)-ndi.distance_transform_edt(~m)
