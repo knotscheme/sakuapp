@@ -286,6 +286,7 @@ def build(n):
         if n == 'karakasa': Q = [ribs(q) for q in Q]
         if 'wing' in base: Q = [wingq(q) for q in Q]
         if n == 'datara': Q = hold(M, Q)
+        if n == 'bakedanuki': from ch8_motion import hold8; Q = hold8(M, Q)
         R, T = M.bake(Q, lp, wind=v[2]/1400 if lp else 0); out[c+'_R'], out[c+'_T'], out[c+'_info'] = R.astype(np.float32), T.astype(np.float32), A([lp, v[2] if lp else 0], float)
     np.savez(f'{os.environ["WORK"]}/{n}_anim.npz', names=M.names, clips=list(C), **out); return n, {c: len(out[c+'_R']) for c in C}
 

@@ -29,7 +29,7 @@ def crab_sheet(S):
 
 def project(n, pos, nor, nm, P, F, I, names, S, g):
     if n == 'bakegani': S = crab_sheet(S)
-    acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); own = np.isin(nm, OWN[n]); fl = ~np.isin(I.round().astype(int), [names.index(q) for q in OWN[n] if q in names]); F2 = F[fl[F[:, 0]]] if n in ('umibozu', 'isonade', 'bakegani') else F
+    acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); own = np.isin(nm, OWN[n]); fl = ~np.isin(I.round().astype(int), [names.index(q) for q in OWN[n] if q in names]); F2 = F[fl[F[:, 0]]] if n in ('umibozu', 'isonade', 'bakegani', 'bakedanuki') else F
     for k, deg, cx, mir, a in CAM[n]:
         t = np.radians(deg); c, s = np.cos(t), np.sin(t); m = A([-1, 1, 1.]) if mir else A([1, 1, 1.]); im, ms = S[k], ndi.binary_erosion(S['m_'+k], iterations=5); im = im[tuple(ndi.distance_transform_edt(~ms, return_distances=False, return_indices=True))].astype(np.float32); W_ = 1500
         def cam(p): q = p*m; return np.stack([W_/2+q[:, 0]*c+q[:, 1]*s, 1070-q[:, 2]], 1), q[:, 1]*c-q[:, 0]*s

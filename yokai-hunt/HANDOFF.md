@@ -18,6 +18,9 @@
 - できた：八章のサーバー側の仕掛け（`shared/Yu.luau`＝決まり、`Quest.luau` の n == 8、`Mobs.luau` の kama・may・call・鏡、`Story.luau` の8番目）。`Config.ch8 = false` の間は、どこにも出ない。確かめは `cd rbx && lune run tests/yu.luau`（敵の表・場所の点は、検査の中の仮の物）。
 - できた：垢嘗めの形・色・骨（`tools/ch8_rig.py`）・動き7つ（`tools/ch8_motion.py`：待つ・追う・舌で打つ・舌で薙ぐ・濡れた床を滑る・ひるむ・還る）。**利用者が「決まり」とした。形と動きは変えない。**ゲームへの書き出し（`rbx_mob.py`・`rbx_bones.py`）はまだ。
 - **四組目は4枚届いた（小道具 `ch8_kodougu`・刀 `kumoi_sword`（描き直しの三枚目）・素材 `ui_items9`・点呼 `tenko_sheet`）。まだなのは、四つ脚・陽子の教室。「雲居」の部品図は届いた（`kumoi_sword_parts` が届いた）。** 雲居は、雲・稲妻・上の切っ先を刀の側（Blade）だけに作る。鞘（Sheath）は背の開いた、中が空の樋。留め金は背をまたがせない（抜く時に雲とぶつかる）。
+- **化け狸：形・色・骨・動き10種ができた（2026-12-30。利用者の決まり待ち。ゲームへの書き出しと送信はまだ）**：`tools/ch8_shape.py`・`ch8_paint.py`・`ch8_rig.py`・`ch8_motion.py`。設計図の「横」は70度から見た絵。約2万面。技は hara（腹鼓。輪は 1.66 秒）・kasa（笠を外して薙ぐ。1.10〜1.35 秒）・shiri（尻から落ちる。1.36 秒）、bake（0.7 秒で煙）・kama・kneel（尻もち）・die（降参。笠を胸に抱えて頭を下げる）。笠の持ち替えは `ch8_motion.hold8`。コマの確かめは `WORK=… python tools/dogu/koma8.py bakedanuki 動き 向き 秒,秒`。
+  - 設計図どうしの食い違い：手桶は前の絵では手の前、横と後ろの絵では手の後ろ。横と後ろに合わせた（前から見ると手に半分隠れる）。
+  - 次：決まったら、茶釜（kama）の形、`rbx_mob.py`・`rbx_bones.py` で書き出し、`Config.mobs.bakedanuki`。
 - **できた：八章の画面側（2026-12-30。模擬で、帳場から鵺・送り・結果・終わりの場面まで通る。Roblox の実機は未確認）**：`Quest8.luau`（湯気・火の倒れる灯・栓と湯・曇る鏡の字・二人の綴・陽子の部屋・名を呼ぶ札・湯の光と雷・三人の見送り）、`Fuda.luau`（独り言の帳面）、`Note.luau` の頁めくり、`After` の `S[8]`、手紙2つ、図鑑の文、素材11とお守り4（`items10`）、澪への言葉の記録（`won` の koto1・koto2。はじめに選んだ方）。
 - 確かめ方：`CH=8 STUB=1 HUMAN=1 FROM=段 lune run tests/sim.luau 0 秒 1 x touch`。妖怪は `tests/mobs8.luau` が別の章の体を借りる。帳面の絵は `UI=fuda N=1`。
 - まだ（八章の画面側）：**字の絵を焼き直していない**（新しい字：明朝47・筆28・名乗り8。`rbx_ui.py` を動かすと送る絵が変わるので、八章の絵を送る時に一緒に）。語りの章（`Tale`）、地図（`ChartData`）、登場の映像（`Yokai` の shots。無い間は飛ばす）、声、専用の音、読み込みの絵、刀「雲居」の数字と技。

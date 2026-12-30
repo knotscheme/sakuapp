@@ -4,8 +4,8 @@ from preview_mob import *
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
 import glob
-JP = dict(umibozu='海坊主', isonade='磯撫で', funayurei='船幽霊', bakegani='化け蟹', akaname='垢嘗め')
-CL = dict(idle='待つ', walk='進む', run='追う', slam='叩き落とす', sweep='薙ぐ', wave='津波を送る', uzu='渦を呼ぶ', roar='声の無い叫び', rise='現れる', hit='ひるむ', kneel='崩れる（隙）', die='還る', bite='噛みつく', swipe='針の尾で薙ぐ', leap='飛びかかる', scoop='水を撒く', swing='柄杓で打つ', snip='挟む', guard='殻に籠もる', broken='殻を割られる', lick='舌で打つ', slide='濡れた床を滑る')
+JP = dict(umibozu='海坊主', isonade='磯撫で', funayurei='船幽霊', bakegani='化け蟹', akaname='垢嘗め', bakedanuki='化け狸')
+CL = dict(hara='腹鼓', kasa='笠で薙ぐ', shiri='尻から落ちる', bake='化ける', kama='茶釜の中（丸くなる）', idle='待つ', walk='進む', run='追う', slam='叩き落とす', sweep='薙ぐ', wave='津波を送る', uzu='渦を呼ぶ', roar='声の無い叫び', rise='現れる', hit='ひるむ', kneel='崩れる（隙）', die='還る', bite='噛みつく', swipe='針の尾で薙ぐ', leap='飛びかかる', scoop='水を撒く', swing='柄杓で打つ', snip='挟む', guard='殻に籠もる', broken='殻を割られる', lick='舌で打つ', slide='濡れた床を滑る')
 n = sys.argv[1]; W_, H_ = 640, 480; ft = ImageFont.truetype(sorted(glob.glob('/usr/share/fonts/**/*CJK*', recursive=True)+glob.glob('/usr/share/fonts/**/*ipag*', recursive=True)+glob.glob(ROOT+'/**/*.ttf', recursive=True)+glob.glob(ROOT+'/**/*.otf', recursive=True))[0], 22)
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W_}x{H_}', '-r', '15', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', f'{WK}/mv7_{n}.mp4'], stdin=subprocess.PIPE)
 an = load(n)[7]; cs = list(map(str, an['clips'])); cs = [c for c in ('rise', *cs) if c in cs]; cs = list(dict.fromkeys(cs)); hi = [str(x) for x in an['names']].index('Hips')
