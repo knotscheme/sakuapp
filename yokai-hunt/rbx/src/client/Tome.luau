@@ -205,8 +205,27 @@ end, function(f)
 	}
 end)
 
+---------------------------------------------------------------- つながりの図
+pages.web = sheet(L + 6, W - L - 6)
+text({ size = 26, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(10)) }, pages.web):set("つながり")
+text({ size = 11, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(140), px(23)), color = RED }, pages.web):set(Hud.touch and "指で動かす。二本の指で大きく。丸を押す" or "引いて動かす。輪で大きく。丸を押す")
+lists.web = require(script.Parent:WaitForChild("Web") :: any).new({ make = make, px = px, text = text, img = img, done = done, word = word, page = pages.web, w = W - L - 6, h = H, live = function() return shade.Visible and pages.web.Visible and not read.Visible end })
+do
+	local x = 16
+	for _, q in { { "家族", RED, 3 }, { "知り合い", DARK, 1.4 }, { "まだ分からない", FADE, 0 }, { "妖怪にされた人", RED, -1 } } do
+		if q[3] > 0 then make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(px(x), px(H - 15)), Size = UDim2.fromOffset(px(20), px(q[3])), BackgroundColor3 = q[2], BorderSizePixel = 0, ZIndex = 43 }, pages.web)
+		elseif q[3] == 0 then for k = 0, 2 do make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(px(x + k * 8), px(H - 15)), Size = UDim2.fromOffset(px(4), px(2)), BackgroundColor3 = q[2], BorderSizePixel = 0, ZIndex = 43 }, pages.web) end
+		else
+			local o = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(px(x + 5), px(H - 15)), Size = UDim2.fromOffset(px(13), px(13)), BackgroundTransparency = 1, ZIndex = 43 }, pages.web)
+			make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, o); make("UIStroke", { Color = RED, Thickness = px(2) }, o)
+		end
+		local t = text({ size = 11, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(x + 25), px(H - 22)) }, pages.web):set(q[1])
+		x += 25 + t.w / px(1) + 14
+	end
+end
+button("全体", W - L - 6 - 78, 8, 68, pages.web, INK, function() Fx.sound("paper", nil, 0.3); lists.web.all() end, 32)
 ---------------------------------------------------------------- 表紙の札
-local TABS = { { "tale", "物語" }, { "yokai", "妖怪図鑑" }, { "letter", "手紙" }, { "folk", "人物" } }
+local TABS = { { "tale", "物語" }, { "yokai", "妖怪図鑑" }, { "letter", "手紙" }, { "folk", "人物" }, { "web", "つながり" } }
 function show(k: string)
 	if k == "yokai" then
 		if #Yokai.order == 0 then return end
@@ -251,7 +270,7 @@ function Hud.letter(id: string)
 	if Tome.keep then Tome.keep(id) end
 end
 for _, k in { "Cleared", "Read", "Admin" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not read.Visible then show(now) end end) end
-Tome.read = open
+Tome.read, Tome.web = open, lists.web
 function Tome.at(): number return read.Visible and shade.Visible and cur or 0 end -- いま読んでいる章
 -- 戦いが始まった時など、どの頁からでも閉じる
 function Tome.shut() Book.back = nil; if Book.on() then Book.open(false) end; if shade.Visible then Tome.open(false) end end

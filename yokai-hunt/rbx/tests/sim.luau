@@ -270,6 +270,7 @@ local function dump(path: string, gui: any)
 			local kw, kh = z.X.Scale * w + z.X.Offset * sc, z.Y.Scale * h + z.Y.Offset * sc
 			if us then kw, kh = (z.X.Scale * w + z.X.Offset * k0) * us.Scale, (z.Y.Scale * h + z.Y.Offset * k0) * us.Scale end
 			local kx, ky = x + p.X.Scale * w + p.X.Offset * k0 - a.X * kw, y + p.Y.Scale * h + p.Y.Offset * k0 - a.Y * kh
+			local uc = M_.FindFirstChildOfClass(k, "UICorner"); local cn = uc and uc.CornerRadius and uc.CornerRadius.Scale * math.min(kw, kh) + uc.CornerRadius.Offset * k0 or nil
 			local own, f, r1 = k.Rotation or 0, xf, (r0 or 0) + (k.Rotation or 0)
 			if own ~= 0 then local mx, my, t = kx + kw / 2, ky + kh / 2, math.rad(own); f = function(u, v) u, v = mx + (u - mx) * math.cos(t) - (v - my) * math.sin(t), my + (u - mx) * math.sin(t) + (v - my) * math.cos(t); if xf then return xf(u, v) end; return u, v end end
 			local bx, by = kx, ky; if f then local u, v = f(kx + kw / 2, ky + kh / 2); bx, by = u - kw / 2, v - kh / 2 end
@@ -279,10 +280,10 @@ local function dump(path: string, gui: any)
 			if ug then gr = { rot = ug.Rotation or 0, c = {}, a = {} }
 				for _, q in ug.Color and ug.Color.Keypoints or {} do table.insert(gr.c, { q.Time, q.Value.R, q.Value.G, q.Value.B }) end
 				for _, q in ug.Transparency and ug.Transparency.Keypoints or {} do table.insert(gr.a, { q.Time, q.Value }) end end
-			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = r1, clip = c, g = gr }) end
+			if (k.BackgroundTransparency or 0) < 1 and k.BackgroundColor3 then local i = k.BackgroundColor3; table.insert(out, { kind = "f", b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.BackgroundTransparency or 0), rot = r1, clip = c, g = gr, cn = cn }) end
 			if (k.ClassName == "ImageLabel" or k.ClassName == "ImageButton") and k.Image and k.Image ~= "" then
 				local q, s_, i = k.ImageRectOffset or rb.Vector2.new(), k.ImageRectSize or rb.Vector2.new(), k.ImageColor3 or rb.Color3.new(1, 1, 1)
-				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = r1, clip = c, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
+				table.insert(out, { kind = "i", id = k.Image, r = { q.X, q.Y, s_.X, s_.Y }, b = { bx, by, kw, kh }, c = { i.R, i.G, i.B }, a = 1 - (k.ImageTransparency or 0), rot = r1, clip = c, cn = cn, fit = k.ScaleType and tostring(k.ScaleType) or "", tile = k.TileSize and { k.TileSize.X.Scale, k.TileSize.Y.Scale } or nil })
 			end
 			if k.ClassName == "TextLabel" and (k.Text or "") ~= "" then local i = k.TextColor3; table.insert(out, { kind = "t", al = tostring(k.TextXAlignment), text = k.Text, size = k.TextSize, b = { kx, ky, kw, kh }, c = { i.R, i.G, i.B }, a = 1, rot = 0 }) end
 			local st = M_.FindFirstChildOfClass(k, "UIStroke")
@@ -444,6 +445,23 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		player:SetAttribute("Cleared", was); tick(0.2)
 		end
 		shots.tome = function() rich(); player:SetAttribute("Read", "paper,record"); player:SetAttribute("Cleared", process.env.BLADE == "0" and "" or "yakusoku,iginashi,futarizen"); tick(0.2); local Tm = env.require(clientDir.Tome); Tm.open(true); local k = tonumber(process.env.N) or 1; if k <= 4 then Hud.bookPick(k) else Tm.read((k - 5) // 4 + 1, (k - 5) % 4 + 1) end end
+		shots.web = function() rich(); player:SetAttribute("Cleared", process.env.CL or "yakusoku,iginashi,futarizen"); tick(0.2); local Tm = env.require(clientDir.Tome); Tm.open(true); Hud.bookPick(5); local function ease() for _ = 1, 90 do Run.RenderStepped.fire(1 / 60) end end; if process.env.WHO then Tm.web.pick(process.env.WHO); ease() elseif process.env.N == "0" then Tm.web.all(); ease() end end
+		shots.webtest = function() -- 指：なぞる・つまむ・端・押す・閉じている間は動かない
+			shots.web(); local w, U = env.require(clientDir.Tome).web, services.UserInputService; local TT, bad_ = Enum.UserInputType.Touch, 0; w.view.AbsolutePosition = rb.Vector2.new(0, 0)
+			local function say(a, good, x) if not good then bad_ += 1 end; print(good and "○" or "✗", a, x or "") end
+			local function new(x, y) return { UserInputType = TT, Position = rb.Vector3.new(x, y, 0), UserInputState = Enum.UserInputState.Begin } end
+			local function mv(i, x, y) i.Position = rb.Vector3.new(x, y, 0); U.InputChanged.fire(i, true) end
+			local _, s0, x0, y0 = w.at(); local a = new(200, 120); U.InputBegan.fire(a, true); mv(a, 180, 120); mv(a, 150, 110); U.InputEnded.fire(a, true); local n1, s1, x1, y1 = w.at()
+			say("なぞると動く", math.abs(x1 - x0 + 50) < 1.5 and math.abs(y1 - y0 + 10) < 1.5 and s1 == s0 and n1 == nil, string.format("%.1f %.1f", x1 - x0, y1 - y0))
+			local p, q = new(150, 120), new(250, 120); U.InputBegan.fire(p, true); U.InputBegan.fire(q, true); mv(p, 125, 120); mv(q, 275, 120); local _, s2, x2 = w.at(); say("広げると大きく", math.abs(s2 / s1 - 1.5) < 0.02, s2 / s1); say("指の間は動かない", math.abs((200 - x2) / s2 - (200 - x1) / s1) < 1.5)
+			mv(p, 199, 120); mv(q, 201, 120); local _, s3 = w.at(); say("縮めても、全体まで", s3 > 0.2 and s3 < s0, s3); U.InputEnded.fire(p, true); U.InputEnded.fire(q, true); say("二本の後は、押した事にならない", w.at() == nil)
+			local b = new(200, 120); U.InputBegan.fire(b, true); for _ = 1, 40 do mv(b, 5000, 5000); mv(b, 200, 120) end; U.InputEnded.fire(b, true); local _, s4, x4, y4 = w.at(); say("端で止まる", x4 == x4 and math.abs(x4) < 3000 and math.abs(y4) < 3000)
+			w.all(); for _ = 1, 120 do Run.RenderStepped.fire(1 / 60) end; local _, s5, x5, y5 = w.at(); local t = new(x5, y5); U.InputBegan.fire(t, true); U.InputEnded.fire(t, true); say("丸を押すと、その人", w.at() == "名無し", tostring(w.at()))
+			for _ = 1, 120 do Run.RenderStepped.fire(1 / 60) end; local e = new(10, 250); U.InputBegan.fire(e, true); U.InputEnded.fire(e, true); say("外を押すと閉じる", w.at() == nil, tostring(w.at()))
+			env.require(clientDir.Tome).open(false); local _, s6, x6 = w.at(); local g = new(200, 120); U.InputBegan.fire(g, true); mv(g, 100, 120); U.InputEnded.fire(g, true); local _, _, x7 = w.at(); say("閉じている間は動かない", x6 == x7)
+			for ch = 0, 8 do player:SetAttribute("Cleared", table.concat({ "yakusoku", "iginashi", "futarizen", "itonoie", "shiranuga", "uranosato", "wasurehama", "yukemuri" }, ",", 1, ch)); tick(0.1); env.require(clientDir.Tome).open(true); Hud.bookPick(5); local k, l = 0, 0; for _, o in w.node do if o.met then k += 1 end end; for _, o in w.ties do if o.on then l += 1 end end; print(ch .. "章", "出会った", k, "線", l) end
+			print("つながりの検査 不合格", bad_)
+		end
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots.load = function()

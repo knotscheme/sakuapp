@@ -23,6 +23,7 @@ for d in json.load(open(sys.argv[1])):
         if g['c']: K_ = np.array(g['c']); A[..., :3] *= np.stack([sh(np.interp(v, K_[:, 0], K_[:, i])) for i in (1, 2, 3)], -1)
         if g['a']: K_ = np.array(g['a']); A[..., 3] *= 1-sh(np.interp(v, K_[:, 0], K_[:, 1]))
         t = Image.fromarray((A*255).astype(np.uint8), 'RGBA')
+    if d.get('cn'): m = Image.new('L', (w*4, h*4), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w*4-1, h*4-1), min(d['cn']*K, min(w, h)/2)*4, fill=255); from PIL import ImageChops; t.putalpha(ImageChops.multiply(t.getchannel('A'), m.resize((w, h), Image.LANCZOS)))
     if d['rot']: q = t.rotate(-d['rot'], Image.BICUBIC, expand=True); x -= (q.width-w)/2; y -= (q.height-h)/2; t = q
     if d.get('clip'):
         a, b, c, e = [v*K for v in d['clip']]; a += OX*K; c += OX*K; m = Image.new('L', t.size, 0); m.paste(255, (max(0, round(a-x)), max(0, round(b-y)), max(0, round(c-x)), max(0, round(e-y)))); t.putalpha(Image.composite(t.getchannel('A'), Image.new('L', t.size, 0), m))

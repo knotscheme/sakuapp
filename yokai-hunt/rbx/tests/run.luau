@@ -219,5 +219,17 @@ do -- 章の段ごとに、戻る場所がある（無いと、途中から入�
 		ok(seen > 8, c .. "章の段を読めていない")
 	end
 end
+do -- つながりの図：人がそろう・線の両端がいる・丸が重ならない・字が全部、焼いてある
+	local Kz, Gl, talk = load("src/shared/Kizuna.luau"), load("src/shared/Glyph.luau"), fs.readFile("src/shared/Tale.luau")
+	local at: { any }, known: { [string]: boolean } = {}, {}
+	local out8 = string.find(fs.readFile("src/shared/Config.luau"), "\nC.ch8 = false", 1, true) == nil -- 八章を出すまでは、八章だけの字は焼いていなくてよい
+	local function word_(s: string) for _, c in utf8.codes(s) do ok(Gl.m.map[utf8.char(c)] ~= nil or not out8 and string.find("澪梅", utf8.char(c), 1, true) ~= nil, "つながりの図の、焼いていない字 " .. s) end end
+	for name, q in Kz.node do ok(string.find(talk, 'name = "' .. name .. '"', 1, true) ~= nil, "人物の頁にいない " .. name); known[name] = true; word_(name); table.insert(at, { name, q.x, q.y, q.d or 54 }) end
+	for name in string.gmatch(talk, '{ name = "([^"]+)", img') do ok(known[name] == true, "つながりの図にいない " .. name) end
+	for _, q in Kz.kin do ok(known[q.of] == true, "縁者の元 " .. q.name); word_(q.name); table.insert(at, { q.name, q.x, q.y, 40 }) end
+	for _, q in Kz.kin do known[q.name] = true end
+	for i, a in at do for j = i + 1, #at do local b = at[j]; ok(math.abs(a[2] - b[2]) > (a[4] + b[4]) / 2 + 6 or math.abs(a[3] - b[3]) > (a[4] + b[4]) / 2 + 24, "丸が重なる " .. a[1] .. " " .. b[1]) end end
+	for _, t in Kz.tie do ok(known[t[1]] and known[t[2]], "線の先がいない " .. t[1] .. " " .. t[2]); word_(t[3]) end
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)
