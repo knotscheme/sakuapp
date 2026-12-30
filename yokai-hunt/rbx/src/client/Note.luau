@@ -5,6 +5,9 @@ local RS, Tween = game:GetService("ReplicatedStorage"), game:GetService("TweenSe
 local Shared = RS:WaitForChild("Shared")
 local Assets = require(Shared.Assets)
 local Room: any = require(Shared.Story)[require(Shared.Stage).n] or { clues = {}, note = {} } -- 催しの討伐には、名寄せが無い
+local pages: { any }? = Room.notes -- 八章：三人分。一人ずつ、頁をめくる
+local page = 1
+if pages then Room = { clues = Room.clues, note = pages[1].note } end
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Type")) :: any, require(script.Parent:WaitForChild("Fx")) :: any
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local State, Act = RS:WaitForChild("State"), RS:WaitForChild("Net"):WaitForChild("Act")
@@ -33,17 +36,17 @@ local function button(x: number, y: number, w: number, h: number, parent: Instan
 end
 -- 右の頁
 text({ size = 27, font = "b", align = 0, pos = at(396, 40) }, box):set("名寄せ")
-text({ size = 12, align = 0, pos = at(484, 53), color = SOFT }, box):set("その人を、呼び戻す")
+local whose = text({ size = 12, align = 0, pos = at(484, 53), color = SOFT }, box):set(pages and pages[1].room .. "の、客" or "その人を、呼び戻す")
 local rows: { any } = {}
 local function choose(i: number) open = open ~= i and i or nil; Fx.sound("paper", nil, 0.5, 1.1); draw() end
 for i, q in Room.note do
 	local y = 82 + (i - 1) * 74
 	button(390, y, 242, 66, box, function() choose(i) end)
 	local mark = make("Frame", { Position = at(390, y + 6), Size = at(3, 54), BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 5, Visible = false }, box)
-	text({ size = 13, align = 0, pos = at(400, y + 2), color = SOFT }, box):set(q.ask)
+	local ask = text({ size = 13, align = 0, pos = at(400, y + 2), color = SOFT }, box):set(q.ask)
 	local a = text({ fit = 224, size = 19, align = 0, pos = at(400, y + 31) }, box)
 	make("Frame", { Position = at(400, y + 58), Size = at(224, 1), BackgroundColor3 = SOFT, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 4 }, box)
-	rows[i] = { mark = mark, a = a }
+	rows[i] = { mark = mark, a = a, ask = ask }
 end
 local told = text({ size = 13, align = 0, lead = 1.35, wide = 150, pos = at(396, 312), color = RED }, box)
 local call = button(540, 312, 96, 40, box, function() (Note :: any).send() end)
@@ -112,8 +115,20 @@ function Note.count(n: number)
 	told:set(Room.blank and "墨が、紙に染みて、消えた。\n……ここに、書ける名は、ない" or n == 0 and "霧は、動かない。\n一つも、合っていない" or n == 1 and "霧が、わずかに揺れた。\n一つは、合っている" or "霧が、退きかけた。\n二つは、合っている")
 	Fx.sound("bell", nil, 0.3, 0.6 + n * 0.12)
 end
+-- 頁をめくる。答えは、まっさらに戻る
+function Note.turn(i: number)
+	if not pages or not pages[i] then return end
+	page, Room.note = i, pages[i].note
+	answer, open = { 0, 0, 0 }, nil
+	whose:set(pages[i].room .. "の、客")
+	for k, r in rows do r.ask:set(Room.note[k].ask) end
+	told:set("")
+	if Hud.note then Fx.sound("paper", nil, 0.8, 0.8); draw() end
+end
 function Note.open()
 	if Hud.note then return end
+	local na = State:GetAttribute("Na")
+	if pages and na and na ~= page then Note.turn(na) end
 	open = nil
 	for k = 1, 3 do if answer[k] == 0 then open = k break end end
 	if open == 1 then open = nil end -- はじめは手がかりから
@@ -132,6 +147,6 @@ local function shutNote() -- 六章：名は、どこにも残っていない。
 end
 Note.shut = shutNote
 shut.Activated:Connect(shutNote)
-function Note.reset() answer = { 0, 0, 0 }; Note.close() end
+function Note.reset() answer = { 0, 0, 0 }; Note.turn(1); Note.close() end
 State:GetAttributeChangedSignal("Clues"):Connect(function() if Hud.note then draw() end end)
 return Note

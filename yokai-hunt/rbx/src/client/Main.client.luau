@@ -678,6 +678,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 			end
 		end
 	elseif k == "saved" then Hud.flash(Color3.fromRGB(236, 230, 214), 0.7); Fx.sound("bell", nil, 0.6, 1.3); Hud.tip("懐の文が、破れた。……まだ、倒れない"); task.delay(4, function() Hud.tip("") end)
+	elseif k == "named" and Quest.named then Quest.named() -- 三人分を、一人ずつ呼び戻す章
 	elseif k == "named" then
 		Note.close()
 		Fx.sound("bell", nil, 0.9, 0.8); Hud.flash(Color3.fromRGB(240, 238, 228), 0.35)
