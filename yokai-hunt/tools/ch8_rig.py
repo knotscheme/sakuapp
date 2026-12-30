@@ -1,6 +1,7 @@
 """八章の妖怪の骨組みと重み。ch7_rig.py から呼ばれる（mob_rig.py は変えなくてよい）"""
 import numpy as np
-A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama', 'ungaikyo')
+A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('akaname', 'bakedanuki', 'kama', 'ungaikyo', 'nue')
+NU_T = ((0, 226, 372), (0, 283, 245), (-3, 316, 98), (-56, 389, 17), (-120, 346, 14), (-160, 264, 14), (-236, 206, 18))      # 蛇の尾の節
 SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -266, 280), (0, -266, 130))      # 舌の節
 
 
@@ -25,6 +26,15 @@ def skel(n, B, LIMB, SOFT):
         for s, g in LR: SOFT['Sode'+s] = ((g*168, -28, 205), 70, 8, .45, 40)
         for k, x, y in (('FL', 84, -58), ('FR', -84, -58), ('BL', 84, 92), ('BR', -84, 92)): B['Hem'+k] = ('Hips', (x, y, 350)); SOFT['Hem'+k] = ((x*1.15, y*1.2, 60), 46, 6, .55, 38)
         B.update(Kata=('Chest', (0, 118, 560)), FusaA=('Hips', (-74, -72, 440)), FusaB=('Hips', (48, -84, 440)), FusaD=('Chest', (-68, 138, 560)), FusaE=('Hips', (48, 98, 440))); SOFT.update(Kata=((0, 150, 410), 60, 7, .5, 36), FusaA=((-74, -72, 270), 110, 6, .8, 40), FusaB=((50, -84, 250), 100, 6, .8, 40), FusaD=((-66, 150, 300), 80, 5, .8, 44), FusaE=((50, 104, 270), 110, 6, .8, 40))
+    if n == 'nue':      # 腕は、地に突く前脚（f）。後ろ脚は b。尾は七つの節
+        import ch7_shape; from ch8_shape import NU_J as J
+        B.update(Hips=('Root', (0, 160, 385)), Spine=('Hips', (0, 62, 430)), Chest=('Spine', (0, -50, 500)), Neck=('Chest', (0, -170, 612)), Head=('Neck', (0, -236, 636)))
+        for a, b, p in (('UpperArm', 'Chest', J['sh']), ('Forearm', 'UpperArm', J['el']), ('Hand', 'Forearm', J['wr']), ('Fingers', 'Hand', (190, -234, 60)), ('Thigh', 'Hips', J['hip']), ('Shin', 'Thigh', J['kn']), ('Meta', 'Shin', J['ho']), ('Paw', 'Meta', J['an'])): lr(a, b, p)
+        for i, p in enumerate(NU_T): B[f'Tail{i+1}'] = (f'Tail{i}' if i else 'Hips', p)
+        for s, g in LR: LIMB['f'+s] = ('UpperArm'+s, 'Forearm'+s, 'Hand'+s, 'Elbow'+s, (0, 1, 0), [(0, -62, -122), (0, 8, -122)]); LIMB['b'+s] = ('Thigh'+s, 'Shin'+s, 'Meta'+s, 'Knee'+s, (0, -1, 0), [(0, -90, -112), (0, 0, -112)])
+        for i, (k, m) in enumerate(((300, 26), (280, 34), (260, 40), (240, 44), (240, 44))): SOFT[f'Tail{i+2}'] = (NU_T[i+2], k, 17-i*.6, .30, m)
+        B.update(Hige=('Head', (0, -334, 528)), KamiL=('Head', (68, -284, 604)), KamiR=('Head', (-68, -284, 604)), KamiB=('Chest', (0, -80, 690)), HemF=('Hips', (0, 6, 350)), HemL=('Hips', (118, 96, 440)), HemR=('Hips', (-118, 96, 440)), Nawa=('Hips', (46, -2, 352)))
+        SOFT.update(Hige=((0, -338, 420), 90, 7, .7, 40), KamiL=((74, -276, 480), 90, 7, .7, 36), KamiR=((-74, -276, 480), 90, 7, .7, 36), KamiB=((0, 30, 640), 70, 7, .15, 26), HemF=((0, 8, 170), 60, 7, .75, 44), HemL=((132, 100, 270), 60, 7, .7, 36), HemR=((-132, 100, 270), 60, 7, .7, 36), Nawa=((62, -6, 236), 90, 6, .85, 44))
     if n == 'bakedanuki':
         import ch7_shape; from ch8_shape import BK_J as J, BK_TAIL as T
         B.update(Hips=('Root', (0, 20, 310)), Spine=('Hips', (0, 16, 400)), Chest=('Spine', (0, 20, 520)), Neck=('Chest', (0, 12, 680)), Head=('Neck', (0, 0, 724)), Hat=('Head', (0, 0, 836)), Hara=('Spine', (0, 10, 455)))
@@ -55,6 +65,34 @@ def weights(n, part, V, B, chain, segd):
             rs = st((x+26)/52); th = st((400-z)/90)*st((np.abs(x)-14+np.clip(345-z, 0, 60))/50); lf = one-th
             for k, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+k, 'Knee'+k), ('Shin'+k, None), ('Foot'+k, None)], B, (34, 18)), th*m)
             nk = st((z-705)/40)*st((-y-30)/50); c = st((z-436)/56); sp = st((z-388)/50); W['Neck'] = lf*nk; lf = lf*(1-nk); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
+    if n == 'nue':
+        def dou(x, y, z, m=1.):      # 胴：前から、胸・背・腰
+            c = st((40-y)/100); h = st((y-62)/84)
+            for k, w in (('Chest', c), ('Spine', (1-c)*(1-h)), ('Hips', (1-c)*h)): W[k] = W.get(k, 0)+w*m
+        arm = lambda V, s: chain(V, None, [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None)], B, (44, 20))
+        if part[:3] == 'Arm': add(arm(V, s))
+        elif part == 'SodeL': add(arm(V, 'L'))
+        elif part[:4] == 'Hand': f = st((70-z)/20)*(np.abs(x) > 148); add(arm(V, s), 1-f); W['Fingers'+s] = W.get('Fingers'+s, 0)+f
+        elif part == 'Tufts':
+            c = ch7_rig.isle(V)
+            for k, g in LR: add(arm(c, k), (c[:, 0]*g > 0)*1.)
+        elif part in ('Head', 'Eye', 'Lid'): W['Head'] = one
+        elif part == 'Hebime': W['Tail7'] = one
+        elif part == 'Tail': add(chain(V, None, [(f'Tail{i+1}', None) for i in range(7)], B, (40, 50, 40, 26, 30, 26)))
+        elif part == 'Tume': W['PawL'] = (x > 0)*1.; W['PawR'] = (x < 0)*1.
+        elif part in ('Hair', 'Ke'):
+            c = V if part == 'Hair' else ch7_rig.isle(V); cx, cy, cz = c.T; h = st((-cy-150)/90); ch = st((cy+150)/90)*(1-h); hg = kl = kr = kb = 0*x
+            if part == 'Ke': hg = (cy < -298)*(cz < 560)*(np.abs(cx) < 50)*st((534-z)/70); q = (cz < 620)*(cy < -230)*(hg == 0)*st((600-z)/90)*(1-(cy < -298)*(cz < 560)*(np.abs(cx) < 50)); kl = q*(cx > 0); kr = q*(cx < 0); kb = (cy > -110)*st((y+90)/110)*.9
+            f = 1-hg-kl-kr-kb; W.update(Head=f*h, Chest=f*ch, Neck=f*(1-h-ch), Hige=hg, KamiL=kl, KamiR=kr, KamiB=kb)
+        elif part == 'Rope': c = ch7_rig.isle(V); nw = (c[:, 2] < 352)*(np.abs(c[:, 0]) < 90)*(c[:, 1] < 20)*(np.abs(x) < 90)*st((352-z)/14); dou(x, y, z, 1-nw); W['Nawa'] = nw
+        elif part in ('Skirt', 'Aka'):
+            zt = np.clip(424+(y-60)*1.41, 335, 500); k = st((zt-z)/130)*(.92 if part == 'Skirt' else .5)*st((150-y)/60); f = st((78-np.abs(x))/40)*st((70-y)/50); L = k*(1-f); th = L*.35; W['HemF'] = k*f; W['HemL'] = (L-th)*(x > 0); W['HemR'] = (L-th)*(x <= 0); W['ThighL'] = th*(x > 0); W['ThighR'] = th*(x <= 0); dou(x, y, z, 1-k)
+        elif part == 'Body':
+            rs = st((x+22)/44); th = st((372-z)/120)*st((np.abs(x)+np.clip(290-z, 0, 60)*.8)/62)
+            for k, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+k, 'Knee'+k), ('Shin'+k, None), ('Meta'+k, None), ('Paw'+k, None)], B, (38, 18, 16)), th*m)
+            dou(x, y, z, 1-th)
+        else:
+            up = st((np.abs(x)-108)/56)*st((z-500)/60)*st((40-y)/60)*.62*(part != 'Mune'); W['UpperArmL'] = up*(x > 0); W['UpperArmR'] = up*(x <= 0); dou(x, y, z, 1-up)
     if n == 'kama': W[{'Hat': 'Head', 'WaL': 'WaL', 'WaR': 'WaR'}.get(part, 'Hips')] = one
     if n == 'ungaikyo':
         def hem(x, y, m):      # 裾を四つの骨へ

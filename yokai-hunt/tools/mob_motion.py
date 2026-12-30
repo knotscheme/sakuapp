@@ -57,11 +57,11 @@ class Mob:
 
     def bake(s, Q, loop, wind=0., opt=()):
         """全コマを解き、布や尾を遅らせ、地面に沈まないよう持ち上げる"""
-        s.opt = opt; n = len(Q); st_ = {}; out = [None]*n; dt = 1/FPS/4
+        s.opt = opt; s.yw = 0.; n = len(Q); st_ = {}; out = [None]*n; dt = 1/FPS/4
         class Soft:
             def __init__(o, k): o.k = k; t, o.ks, o.c, o.h, o.mx = s.SOFT[k]; o.r = A(t, float)-s.j[k]; o.l = np.linalg.norm(o.r); o.x = None
             def __call__(o, P, Dp):
-                d0 = nz(Dp @ o.r); d = nz(d0*(1-o.h)+nz(o.r)*o.h+A([0, wind*o.h, 0]))
+                d0 = nz(Dp @ o.r); d = nz(d0*(1-o.h)+nz(o.r if s.yw == 0 or o.k[0] != 'T' else _eul((0, 0, s.yw)) @ o.r)*o.h+A([0, wind*o.h, 0]))
                 if s.n == 'shishi' and o.k in ('BC', 'BL', 'BR'): f_ = -Dp[:, 1]; d = nz(d+f_*[1, 1, 0]*max(0, -f_[2])*2.4)      # 首が下がったら、鈴は胸の布から離れて垂れる
                 T = P+d*o.l
                 if o.x is None: o.x = T.copy(); o.v = np.zeros(3); o.P = P.copy()
@@ -74,12 +74,12 @@ class Mob:
                 if s.n == 'shishi' and o.k[0] in 'KB':      # 前垂れも鈴も、地面に刺さらずに、地に寝る
                     g_ = 62 if o.k in ('BC', 'BL', 'BR') else 40; z_ = np.clip((g_-P[2])/o.l, -.98, .55)
                     if e[2] < z_: h_ = np.hypot(e[0], e[1])+1e-9; k_ = np.sqrt(1-z_*z_)/h_; e = nz(A([e[0]*k_, e[1]*k_, z_])); o.x = P+e*o.l
-                if (s.n == 'kamaitachi' or s.n == 'akaname' and o.k[0] == 'T' and o.k != 'Tag') and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
+                if (s.n == 'kamaitachi' or s.n == 'nue' and o.k[0] == 'T' or s.n == 'akaname' and o.k[0] == 'T' and o.k != 'Tag') and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
                 return np.stack([swing(d0, e, c) for c in Dp.T], 1)
         so = {k: Soft(k) for k in s.SOFT}; lift = np.zeros(n); gr = A([q.get('ground', np.zeros(1))[0] for q in Q])
         for r in range(3 if loop else 1):
             if not loop: [s.solve(Q[0], so) for _ in range(45)]      # 揺れが落ち着いた所から始める
-            for i, q in enumerate(Q): out[i] = s.solve(q, so)
+            for i, q in enumerate(Q): s.yw = float(q.get('yaw', np.zeros(1))[0]) if s.n == 'nue' else 0.; out[i] = s.solve(q, so)
         sink = 'sink' in Q[0]      # 地面の下へ潜る動き
         for i, (D, P) in enumerate(out):
             if sink: continue
