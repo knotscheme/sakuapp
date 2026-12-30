@@ -44,7 +44,7 @@ def pack(ps):
 P, X0, FQ, uv0, UV0 = M.everything(); P = list(P); KW = np.load(os.environ.get('COMMON', WORK+'/../../common.npz')); V0 = B.rig()[0]; print('服と髪', len(P), sum(len(p['F']) for p in P))
 def island(m, name, box, wh, sub=True):
     P_, G, C = YF.subdiv(X0, FQ[m], np.c_[uv0[:, 0], 1-uv0[:, 1]], UV0[m]); P_ = H.jaw(P_)
-    E_ = np.sort(np.concatenate([G[:, [i, (i+1) % 4]] for i in range(4)]), 1); e_, n_ = np.unique(E_, axis=0, return_counts=True); fx = np.zeros(len(P_), bool); fx[e_[n_ == 1].ravel()] = 1; a_, u_, v_ = H.pos(P_); d_ = H.under(P_); P_ = H.lap(P_, e_, ss(d_, .5, 4)*ss(u_, 768, 784)*(1-ss(u_, 846, 866))*ss(v_, 312, 320)*(1-ss(v_, 392, 408))*~fx, 70, .3)      # エラの下から首：波打たないようにならす
+    E_ = np.sort(np.concatenate([G[:, [i, (i+1) % 4]] for i in range(4)]), 1); e_, n_ = np.unique(E_, axis=0, return_counts=True); fx = np.zeros(len(P_), bool); fx[e_[n_ == 1].ravel()] = 1; a_, u_, v_ = H.pos(P_); d_ = H.under(P_); P_ = H.lap(P_, e_, ss(d_, 2., 7)*ss(u_, 768, 784)*(1-ss(u_, 866, 880))*ss(v_, 316, 326)*(1-ss(v_, 392, 408))*~fx, 60, .3)      # エラの下から首：波打たないようにならす
     key = np.c_[np.repeat(G.reshape(-1, 1), 1, 1), np.round(C.reshape(-1, 2)*2e4)]; k, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); g = inv.ravel().reshape(-1, 4); U = (C.reshape(-1, 2)[i]-[box[0], box[2]])/[box[1]-box[0], box[3]-box[2]]; V = P_[k[:, 0].astype(int)]; F = np.r_[g[:, [0, 1, 2]], g[:, [0, 2, 3]]]; n = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); c = V[F].mean(1)-[0, 5, 815]
     if (n*c*[1, 1, .2]).sum() < 0: F = F[:, ::-1]
     return dict(name=name, V=V, F=F, UV=U, mat=name, tex='face', wh=wh, w='head')
@@ -67,6 +67,8 @@ for p in P: p['key'] = p.get('mir', p['name']); p['N'] = crease(p['V'], p['F'], 
 for p in P:
     if p['name'] in ('head', 'neck', 'mune'):      # 首の継ぎ目：面の向きをそろえて、境目を見せない
         k = ss(-p['V'][:, 2], -770, -758)*(1-ss(-p['V'][:, 2], -738, -728)); k = k[:, None]*(1 if p['name'] != 'mune' else 1); n = nz(np.c_[p['V'][:, 0]/26, (p['V'][:, 1]-8)/24, np.zeros(len(p['V']))]); p['N'] = nz(p['N']*(1-k)+n*k)
+    if p['name'] in ('head', 'neck'):      # あごの線の下から首：頭と首の二つの部品で、面の向きをそろえる
+        d_ = H.under(p['V']); a_, u_, v_ = H.pos(p['V']); k = (ss(d_, 2.5, 9)*ss(u_, 776, 792)*ss(v_, 318, 328)*(1-ss(v_, 386, 400)))[:, None]; n = nz(np.c_[p['V'][:, 0]/26, (p['V'][:, 1]-10)/26, np.full(len(p['V']), -.06)]); p['N'] = nz(p['N']*(1-k)+n*k)
     if p['name'] == 'hair': c = p['V'][p['F']].mean(1); p['F'] = p['F'][~((c[:, 1] < -28) & (np.abs(c[:, 0]) < 47) & (c[:, 2] < 886))]      # 前髪のすき間から見える額は空ける
 if ONLY: P = [p for p in P if p['tex'] in ONLY]
 
@@ -112,7 +114,7 @@ def paint(p, at):
         if mt == 'head':      # もみあげの生え際：髪の下の肌へ、毛の流れで色を入れて、はげて見えないようにする
             v_ = 137+(905-V[:, 2])/Q; u_ = 808+(V[:, 1]-float(Y.HY(808)))/Q; uf = np.interp(v_, [190, 200, 225, 248, 268, 285, 304], [757, 759, 765, 777, 794, 806, 816]); t_ = u_-uf+.25*(v_-250); ke = .5+.5*np.sin(t_*2.1+1.3*np.sin(t_*.73+v_*.05)); m_ = ss(u_-uf, -2, 7)*(1-ss(u_, 812, 820))*(1-ss(v_, 254+12*ke, 270+20*ke))*(np.abs(V[:, 0]) > 30)*ss(v_, 185, 200); c = c*(1-(.94*m_*(.72+.28*ke))[:, None])+(A(c.mean(0))*0+A([30., 28, 27]))*(.94*m_*(.72+.28*ke))[:, None]
         if mt == 'mune': X_ = np.abs(V[:, 0]); Z_ = V[:, 2]; cb = Z_-(727.8+.10*(X_-6)+.004*np.maximum(X_-14, 0)**2); e_ = ss(X_, 3, 8); c = c*(1+(.07*line(cb-.6, 1.8)*e_-.13*line(cb-4.2, 2.6)*ss(X_, 9, 16)-.12*line(cb+3.4, 2.4)*e_-.14*line(X_, 4.)*line(Z_-731, 4.2)+.04*line(X_-6-9.5*np.clip((Z_-731)/16, 0, 1.6), 2.2)*ss(Z_, 729, 734)*(1-ss(Z_, 746, 754))-.06*line(X_-10.5-9.5*np.clip((Z_-731)/16, 0, 1.6), 2.6)*ss(Z_, 731, 737)*(1-ss(Z_, 746, 754)))[:, None]*A([1.1, 1., .75]))
-        if mt != 'head': vn = 137+(905-V[:, 2])/Q; c = c*(1-(.17*(1-ss(vn, 366, 402-.45*np.abs(V[:, 0])/Q))*(1-ss(V[:, 1], -4, 14)))[:, None]*A([1.15, 1.05, .8]))      # あごの落とす影
+        if mt != 'head': vn = 137+(905-V[:, 2])/Q; c = c*(1-(.17*(1-ss(vn, 366, 402-.45*np.abs(V[:, 0])/Q))*(1-ss(V[:, 1], -4, 14))*(1-.75*ss(np.abs(V[:, 0])/Q, 20, 34)))[:, None]*A([1.15, 1.05, .8]))      # あごの落とす影
         C = put(c); q = C.mean(2).astype(np.float32); H_ = (cv2.GaussianBlur(q, (0, 0), 1)-cv2.GaussianBlur(q, (0, 0), 6))*.004; R[:] = .62; lp = scal(((np.abs(V[:, 0]) < 13) & (V[:, 2] > Y.HZ(349)) & (V[:, 2] < Y.HZ(329)) & (V[:, 1] < -38)).astype(float)); R -= .2*cv2.GaussianBlur(lp.astype(np.float32), (0, 0), 3)
     elif mt == 'eye':
         ea, ev = np.abs(V[:, 0])/Q, 137+(905-V[:, 2])/Q; er = np.hypot((ea-35.5)/15.5, (ev-270.5)/9.5); C = put((__import__('yoko_me').paint if n[:3] == 'eye' else YF.eye_paint)(FACE, V[:, 0], V[:, 2])*(1 if n[:3] != 'eye' else (1-.2*(1-ss(ev, 262.5, 268.5))*(1-ss(er, .7, .9)))[:, None]*A([.97, .98, 1.]))); R[:] = .22 if n[:3] == 'eye' else .7
