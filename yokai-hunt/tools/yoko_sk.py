@@ -6,7 +6,7 @@ A = np.array; K = 905/679; Q = K*.453; GY = 719.; CXF, CXS, CXB = 337., 672., 10
 Z = lambda v: (GY-A(v, float))*K; X = lambda u: (A(u, float)-CXF)*K; Y = lambda u: (A(u, float)-CXS)*K      # 全身の絵 → 体
 HZ = lambda v: 905-(A(v, float)-137)*Q; HX = lambda u: (A(u, float)-HF)*Q; HY = lambda u: (A(u, float)-HS_)*Q      # 顔の絵 → 体
 B0 = {n: (b[0], A(b[1], float), A(b[2], float)) for n, b in S.SK['hero']['bones'].items()}
-P = dict(UpperArm=(74, 9, 703), Forearm=(137, 13, 586), Hand=(205, 3, 471), Thigh=(44, 1, 455), Shin=(38, 14, 262), Foot=(32, 22, 60))
+P = dict(UpperArm=(69.5, 9, 703), Forearm=(132.5, 13, 586), Hand=(200.5, 3, 471), Thigh=(44, 1, 455), Shin=(38, 14, 262), Foot=(32, 22, 60))
 
 
 def seg(p, a0, b0, a1, b1):
