@@ -11,8 +11,8 @@ def ugoki(t):
     root = np.array([2.2*np.sin(a/2)*wa+2.*np.sin(b/2)*ru, 0, 3.*np.cos(a)*wa+8.*np.cos(b)*ru]); lean = 2*wa+9*ru; Rb = rz(3*np.sin(a/2)*wa+6*np.sin(b/2)*ru) @ rx(lean); root = root+np.array([0, 0, 520.])-Rb @ [0, 0, 520.]      # 腰から、前（-y）へ傾く
     n = n-.7*lean+1.2*np.sin(a)*wa+2.5*np.sin(b)*ru; return rz(y*.35) @ rx(n*.35), rz(y*.65) @ rx(n*.65) @ ry(k), root, Rb, np.array([0, -(1.4*wa+5.2*ru), 0])
 if __name__ == '__main__':
-    i0, n = int(sys.argv[2]), int(sys.argv[3]); st = int(sys.argv[4]) if len(sys.argv) > 4 else 1; d = sys.argv[1]+'_f'; os.makedirs(d, exist_ok=True); s = v.Scene(os.environ['WORK']+'/yoko_final.npz'); m = K.Kami(os.environ['WORK']+'/yoko_final.npz')
+    i0, n = int(sys.argv[2]), int(sys.argv[3]); st = int(sys.argv[4]) if len(sys.argv) > 4 else 1; d = sys.argv[1]+'_f'; os.makedirs(d, exist_ok=True); KO = [int(q) for q in os.environ.get('KO', '').split(',') if q]; s = v.Scene(os.environ['WORK']+'/yoko_final.npz'); m = K.Kami(os.environ['WORK']+'/yoko_final.npz')
     for f in range(N):
         k_, a_, ro, Rb, ve = ugoki(f/FPS); T = m.step(1/FPS, k_, a_, ro, Rb, ve)
-        if f % (n*st) != i0*st: continue
+        if (f not in KO[i0::n]) if KO else f % (n*st) != i0*st: continue
         V, Nn = m.skin(T, ro); V = V+ro; cv2.imwrite(f'{d}/{f:04d}.png', cv2.hconcat([s.shot(q, 2.35, 540, 760, 730, c, V=V, N=Nn, aa=2) for q, c in ((42, 0.), (205, 0.))]))
