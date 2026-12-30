@@ -231,6 +231,7 @@ def hair(sol, skull):
     def behind(G, o=3.4): G = G.copy(); q = BS(G[..., 0], G[..., 2])+o; k = ss(760-G[..., 2], 0, 22); G[..., 1] = np.where(q > G[..., 1], G[..., 1]*(1-k)+q*k, G[..., 1]); return G
     rng = np.random.default_rng(7); amx = {}; am = lambda y: amx.setdefault(round(float(y), 1), amax(min(y, 540), float(Y.HY(EDGE(min(y, 540)))))) if y >= 160 else 0.
     tag = lambda kind, sv, G: PARTS[-1].update(hang=np.c_[np.full(G.shape[0]*G.shape[1], kind), np.broadcast_to(sv, G.shape[:2]).ravel(), 137+(905-G[..., 2].ravel())/Q])
+    SUSO = 358.      # 地の髪は襟より上で終わらせる（長いと、首を振った時に襟の内側へ突き出る。下は毛束が覆う）
     ys = np.r_[136.6, 136.9, 137.5, 138.4, 139.6, 141.1, 142.9, 145, 147, 149, 151.5, 154, 157, 160, 163.5, 167, 171, 175, 179.5, 184, 189, 194, 199, 204, 208, 214, 226, 240, 250, 258, 265, 270, 276, 288, 302, 320, 340, 362, 384, 406, 425, 442, 456]; r = np.r_[np.linspace(0, .9, 22), .96, 1.]; s = np.unique(np.r_[-r, r]); kk = len(s); G = []
     for y in ys:
         a = np.pi-s*(np.pi-am(y)); p = shell(a, np.full(kk, y), .8-2.6*ss(y, 240, 300)-2.4*ss(y, 146, 162)*(1-ss(np.abs(a), 1.15, 1.3))*ss(np.abs(a), .45, .6)*(1-ss(y, 262, 275))-1.2*ss(y, 170, 205)*(1-ss(y, 262, 275))*ss(np.abs(a), .6, .85)*(1-ss(np.abs(a), 1.7, 2.1)))
@@ -238,11 +239,11 @@ def hair(sol, skull):
             k = ss(np.abs(s), .72, 1.)*ss(y, 205, 236); p[:, 0] *= (1-.08*k*(1-ss(y, 270, 330))-.04*k)*min(haba(y), 1.)*(1-.03*ss(y, 262, 300))
             if y < 330: d, i = skull.t.query(p); q = skull.c[i]+skull.n[i]*(1.2-4.2*ss(y, 262, 270)*(1-ss(y, 296, 312))); m = ss(np.abs(s), .62+.28*ss(y, 262, 285), 1.)[:, None]*(1-ss(y, 300, 330))*ss(y, 205, 232); p[:, :2] = (p*(1-m)+q*m)[:, :2]
         G.append(p)
-    G = A(G); yf = np.interp(np.arange(kk), np.arange(0, kk, 1), 400+(56+34*rng.uniform(-1, 1, kk)+np.where(np.arange(kk) % 2, 46, -34)))
+    G = A(G); yf = np.interp(np.arange(kk), np.arange(0, kk, 1), SUSO+(15+5*rng.uniform(-1, 1, kk)+np.where(np.arange(kk) % 2, 6, -5)))
     for i, y in enumerate(ys):      # 地の髪の下の縁は、房ごとに長さを変えて尖らせる
-        if y > 400: G[i, :, 2] = Y.HZ(400+(y-400)*(yf-400)/56)
+        if y > SUSO: G[i, :, 2] = Y.HZ(SUSO+(y-SUSO)*(yf-SUSO)/(456-SUSO))
     w_ = (ss(np.abs(s), .72, 1.)[None]*(ss(ys, 284, 304)*(1-ss(ys, 325, 384)))[:, None]); G[..., 0] *= 1-.17*w_; G[..., 1] += 6*w_      # 耳たぶの下で縁が急に張り出して角になるのを、なだらかに
-    G = behind(oku(G), .8); q_ = nz(G[..., :2]-A([0, 5.])); G[..., :2] -= q_*(5.5*ss(ys, 396, 425))[:, None, None]; v = (ys-137)/(456-137); G0 = G; G = np.concatenate([np.broadcast_to(G[0].mean(0)+A([0, 0, .15]), (1,)+G[0].shape), G]); v = np.r_[v[0]-.0005, v]; put('hair', G, 'hair', (1000, 860), tex='extra', w='hair', uv=np.stack(np.broadcast_arrays(np.linspace(0, 1, kk)[None], v[:, None]), 2)); tag(0, s, G); G = G0      # 一段目は、てっぺんの穴をふさぐ
+    G = behind(oku(G), .8); q_ = nz(G[..., :2]-A([0, 5.])); G[..., :2] -= q_*(7.5*ss(ys, 345, 425))[:, None, None]; v = (ys-137)/(456-137); G0 = G; G = np.concatenate([np.broadcast_to(G[0].mean(0)+A([0, 0, .15]), (1,)+G[0].shape), G]); v = np.r_[v[0]-.0005, v]; put('hair', G, 'hair', (1000, 860), tex='extra', w='hair', uv=np.stack(np.broadcast_arrays(np.linspace(0, 1, kk)[None], v[:, None]), 2)); tag(0, s, G); G = G0      # 一段目は、てっぺんの穴をふさぐ
     j = np.r_[0, np.arange(1, kk-1, 2), kk-1]; g = G[np.searchsorted(ys, 240)-0:, j].copy(); e_ = np.ones(len(j)); e_[[0, -1]] = 0; g[..., :2] -= nz(g[..., :2]-A([0, 5.]))*(2.4*e_)[None, :, None]; g[-1] = G[-1, j]; put('hair_in', g, 'hairin', (200, 120), tex='extra', w='hair', face='in'); tag(0, s[j], g)
     # 前髪：正面の絵の毛先をそのまま写す網
     yb = np.r_[150, 154, 158, 163, 168, 174, 180, 186, 193, 199, 205, 211, 217, 223, 229, 235, 241, 247, 253, 260, 270]; a = np.linspace(-1.22, 1.22, 41); G = []
@@ -356,6 +357,13 @@ def narasu():
 NANA_V = [150, 158, 166, 174, 182, 190, 198, 206, 214, 222, 230, 238, 246, 254, 262, 270, 278, 286, 294, 302, 318]
 NANA_22 = [54, 45.5, 38.6, 32.8, 28, 24, 20.8, 18.4, 16.8, 15.8, 15.3, 15.3, 15.7, 16.4, 17.2, 18, 18.7, 19.4, 20.1, 21.2, 23.8]      # 斜めの設計図（22度と42度）の、奥側の髪の外の線（1コマの横位置）
 NANA_42 = [56.5, 46.3, 38.3, 31.8, 26.4, 22, 18.3, 15.5, 13.6, 12.5, 12, 12, 12.6, 13.7, 15.2, 16.8, 18.4, 19.8, 21.2, 23, 25]
+def suso():
+    """地の髪の裾（耳たぶより下）を、毛束の内側へ引っこめる。毛束とほぼ同じ面にあると、裾の線が後ろ髪の表に細いキズのように透ける"""
+    for p in PARTS:
+        if p['name'] in ('hair', 'hair_in'):
+            V = p['V']; vv = 137+(905-V[:, 2])/Q; ax = np.abs(V[:, 0]); k = ss(vv, 316, 356); V[:, 2] += 14*ss(ax, 34, 46)*ss(vv, 325, 385); q = nz(V[:, :2]-A([0, 6.])); V[:, :2] -= q*(7.5*k)[:, None]
+
+
 def naname(skull):
     """斜め（22〜42度）のコブと、正面の外の線のガタつきを消す。髪を「高さ×頭のまわりの角度」のなめらかな一枚の伸び縮みで動かす（束ごとに押し引きすると破れるので、しない）"""
     import scipy.ndimage as ni; gf, g2, mc = ni.gaussian_filter1d, ni.gaussian_filter, ni.map_coordinates
@@ -407,6 +415,7 @@ def chest():
     a = np.linspace(-np.pi, np.pi, 81); zz = np.linspace(757, 711, 29); G = []
     for z in zz: w, f, b = neck_ring(z); x, y = ring(a, w, f, b, 2.1); y = y-sakotsu(x, z)*(y < 5)+(y < 5)*5*(1-ss(z, 712, 719)); G.append(np.stack([x, y, np.full(81, float(z))], 1))
     put('mune', A(G), 'mune', (420, 200), tex='face', w='neck')
+    an_ = np.linspace(0, 2*np.pi, 25); put('eriura', A([[(np.cos(t)*72*r_, 8+np.sin(t)*42*r_, 706.) for t in an_] for r_ in (.02, .5, .9)]+[[(np.cos(t)*62, 8+np.sin(t)*36, 706+h_*float(ss(np.sin(t), -.55, -.25))) for t in an_] for h_ in (8., 23.)]), 'eriin', (60, 40), w='torso', face=(0, 0, 1.))      # 襟の内側から、服の中の向こうが透けて見えないためのふた
 
 
 NR = A([(790, 24.4, -11.4, 33), (773, 24.6, -11.4, 33.5), (764, 24.8, -11.2, 34), (757, 25.6, -10.6, 34), (751, 27.6, -10., 34), (746, 30.8, -9.6, 33.5), (740, 36, -9.8, 32), (734, 41.5, -11.5, 32), (727, 46, -16.5, 31), (720, 48.5, -25, 30), (712, 49, -37.5, 29), (702, 49, -46, 28)])
@@ -431,7 +440,7 @@ def eyes(X, F):
 def everything():
     PARTS.clear(); X, F, uv, UV = H.head(); t, a, b = jacket(); sol = Solid([t, a, b]); c = collar(sol); full = Solid([t, a, b, c, PARTS[-1]]); tie(sol); tag(); skirt(); legs(); chest(); Fh = F[(X[F][:, :, 2].min(1) > 735)]; T = np.r_[Fh[:, [0, 1, 2]], Fh[:, [0, 2, 3]]]; T = T[np.abs(X[T][:, :, 0]).max(1) < 46.5]; sk = Solid([dict(V=X, F=T)])
     if (sk.n*(sk.c-[0, 0, 820])).sum() < 0: sk.n *= -1
-    hair(full, sk); himo(); narasu(); naname(sk); matsuge(X, F); t['F'] = t['F'][t['V'][t['F']][:, :, 2].min(1) < Y.Z(166)]; return PARTS, X, F, uv, UV
+    hair(full, sk); himo(); narasu(); naname(sk); suso(); matsuge(X, F); t['F'] = t['F'][t['V'][t['F']][:, :, 2].min(1) < Y.Z(166)]; return PARTS, X, F, uv, UV
 
 
 if __name__ == '__main__':

@@ -17,9 +17,10 @@ HIMO = {'SageA': ('sage_a',), 'SageB': ('sage_b',), 'Suzu': ('suzu',)}
 CAP = [('Neck', (0, 30, 690), (0, 12, 775), 40.), ('Head', (0, -12, 815), (0, 18, 838), 47.)]
 
 
-FU, SUKI = (1., .7, .4), 2.5      # 節の先と真ん中で体に当てる。体から離す分（束の厚み。休みでそれより近い所は、休みの近さまで）
+FU, SUKI = (1., .7, .4), 2.5; SUKI_U = 6.      # 節の先と真ん中で体に当てる。体から離す分（束の厚み。休みでそれより近い所は、休みの近さまで）
 OMOSA = 14000.      # 押されて横へ張った束を、重さで下ろす力
 OYA = .18      # 親の節につられる割合。大きいと、肩で押された束が横へ伸びたまま浮く
+suki = lambda q: SUKI_U if q[:4] == 'Ushi' else SUKI
 def rot(k, t): k = nz(A(k, float)); t = np.radians(t); K = A([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K @ K
 def between(a, b):
     c = np.cross(a, b); s = np.linalg.norm(c); return np.eye(3) if s < 1e-9 else rot(c/s, np.degrees(np.arctan2(s, a @ b)))
@@ -64,7 +65,7 @@ class Kami:
             m = np.isin(wn, ps); v = V[m]; top, bot = v[v[:, 2] > v[:, 2].max()-3].mean(0), v[v[:, 2] < v[:, 2].min()+3].mean(0); s.bone.append(q); s.up[q] = 'Head'; s.a[q], s.b[q] = top, bot; s.k[q], s.c[q], s.lim[q] = (70, 3.4, 55) if q != 'Suzu' else (150, 3., 35); g = np.where(m, ss(top[2]-z, 0, 6), 0); W[q] = g; W['Head'] = W['Head']-g
         s.hair = list(s.up); s.W = np.stack([W[q] for q in s.bone]).clip(0); s.W /= s.W.sum(0); s.x, s.v, s.p = {}, {}, {}; s.root0 = None; s.clock = 0.
         s.free = {q: [np.linalg.norm(s.b[q]-s.near(A(a, float), A(b, float), s.b[q])) for _, a, b, r in CAP] for q in s.hair}
-        s.kd = Karada(V, k['F'], np.isin(wn, ['torso', 'collar', 'sleeve']) | (part == 'neck') | (part == 'mune')); s.lim_ = {q: [min(s.kd.at(s.a[q]+(s.b[q]-s.a[q])*f)[0]-.3, SUKI) for f in FU] for q in s.hair}
+        s.kd = Karada(V, k['F'], np.isin(wn, ['torso', 'collar', 'sleeve']) | (part == 'neck') | (part == 'mune')); s.lim_ = {q: [min(s.kd.at(s.a[q]+(s.b[q]-s.a[q])*f)[0]-.3, suki(q)) for f in FU] for q in s.hair}
         s.J = {'Chest': A([0, 0, 0.]), 'Neck': KUBI, 'Head': ATAMA, **{q: s.a[q] for q in s.hair}}
 
     @staticmethod
@@ -87,7 +88,7 @@ class Kami:
                     if g < rr: y = p+nz(y+w/(g+1e-6)*(rr-g)-p)*l
                 for fu, lm in zip(FU, s.lim_[q]):
                     e = p+(y-p)*fu; g, n = s.kd.at(Rb.T @ (e-root))
-                    lm = min(SUKI, lm+.3*np.linalg.norm(Rb.T @ (e-root)-s.a[q]-(s.b[q]-s.a[q])*fu))      # 休みの所から動いた分だけ、体から離す
+                    lm = min(suki(q), lm+.3*np.linalg.norm(Rb.T @ (e-root)-s.a[q]-(s.b[q]-s.a[q])*fu))      # 休みの所から動いた分だけ、体から離す
                     if g < lm: y = p+nz(y+Rb @ n*(lm-g)/fu-p)*l
                 nv = (y-x)/h; m0, m1 = np.linalg.norm(nv), np.linalg.norm(v); v = nv*min(1, (m1+1e-6)/(m0+1e-6)); x = y
             s.x[q], s.v[q], s.p[q] = x, v, piv; T[q] = (between(nz(R2 @ L), nz(x-piv)) @ R2, piv)

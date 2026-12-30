@@ -29,7 +29,7 @@ class Scene:
     def __init__(s, npz):
         k = np.load(npz); s.V, s.F, s.N, s.uv, s.fp = k['V'].astype(float), k['F'], k['N'].astype(float), k['uv'], k['fpart']; s.tex = [str(x) for x in k['tex']]; s.names = [str(x) for x in k['names']]; s.im = {}; s.nm = {}
         for t in set(s.tex): e = 'png' if t == 'hair' else 'jpg'; i = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_color.{e}', -1).astype(np.float32); s.im[t] = i if i.shape[2] == 4 else np.dstack([i, np.full(i.shape[:2], 255, np.float32)]); s.nm[t] = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_normal.png').astype(np.float32)[..., ::-1]/127.5-1
-        s.ft = A(s.tex)[s.fp]
+        s.ft = A(s.tex)[s.fp]; pt = k['part']; s.ushi = [i for i, n in enumerate(s.names) if n[:4] == 'fuda' and n[4:].isdigit() and k['hang'][pt == i][0, 0] == 0]      # 後ろの毛束
     def mip(s):
         if not hasattr(s, '_mip'):
             i = s.im['hair']; o = [i]
@@ -45,7 +45,7 @@ class Scene:
             n = nz(q_[..., 2:5].astype(float)); n = np.where((n[..., 1] > 0)[..., None], n*A([-1, -1, -1]), n); l = 1-light+light*(.45+.85*np.clip(-n[..., 1]*.7+n[..., 2]*.45-n[..., 0]*.3, 0, 1)); col[..., :3] *= l[..., None]; return z, m, col, f
         o = vis & ~hair; z, m, col, _ = layer(s.F[o], s.ft[o]); out[m] = col[m][:, :3]; zb = np.where(m, z, 1e9); F, ft = s.F[hair & vis], s.ft[hair & vis]
         if len(F):      # 奥から順に重ねる
-            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); us = np.isin(fp, [i for i, n in enumerate(s.names) if n == 'fuda_us']); dk = np.where(us, d[F].mean(1)-14, dm[fp]); od = np.lexsort((-d[F].mean(1), fp, -np.round(dk/1.)))      # 後ろ髪の表は、毛束の後に描く（ゲームでも三角形の順を毛束の後にする）
+            fp = s.fp[hair & vis]; dm = np.bincount(fp, d[F].mean(1))/np.maximum(np.bincount(fp), 1); us = np.isin(fp, [i for i, n in enumerate(s.names) if n == 'fuda_us']); uk = np.isin(fp, s.ushi); dk = np.where(us, np.minimum(d[F].mean(1)-14, dm[fp[uk]].min()-1 if uk.any() else 1e9), dm[fp]); ok_ = ~us | (fn[hair & vis][:, 1] < 0); F, fp, dk = F[ok_], fp[ok_], dk[ok_]; od = np.lexsort((-d[F].mean(1), fp, -np.round(dk/1.)))      # 後ろ髪の表は、毛束の後に描く（ゲームでも三角形の順を毛束の後にし、裏は描かない）
             blend(out, zb, xy, d, s.uv.astype(float), M, F[od].astype(np.int64), s.mip(), light)
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_AREA).clip(0, 255).astype(np.uint8)
 def ref(im, q, cu, cv_, k, w, h, cx=0): R = cv2.imread(f'{ROOT}/art/raw/{im}'); sc = k*q; return cv2.warpAffine(R, np.float32([[sc, 0, w/2-cx*k-cu*sc], [0, sc, h/2-cv_*sc]]), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
