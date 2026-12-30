@@ -32,6 +32,14 @@ local function show(m: any, h: any)
 		if h.kind == "ring" then Fx.ring(p, h.r * M, (h.to - h.from) / m.plan.s) end
 		if Stage.n == 3 and m.kind ~= "ushioni" or m.plan.attack and m.def.attacks[m.plan.attack].water then Fx.splash(p, h.slam) end
 		if m.kind == "tsuchigumo" and m.plan.clip == "erupt" then Fx.rocks(p, 9, 1.2); Fx.hit(1) end
+	elseif h.kind == "lines" and m.def.attacks[m.plan.attack].light then -- 鏡の目から放つ、三筋の光
+		local eye = m.p:at("Hitomi").Position
+		for i = 1, h.n do
+			local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+			local tip = ground(at.X, at.Z) + Vector3.new(lx, 0, lz) * h.len * M + Vector3.new(0, 1.6, 0)
+			Fx.streak(eye, tip, 2.1, Color3.fromRGB(96, 178, 190), 0.5); Fx.streak(eye, tip, 0.8, Color3.fromRGB(232, 250, 250), 0.42)
+		end
+		Fx.impact(eye, Vector3.new(dx, 0, dz), 1, Color3.fromRGB(170, 230, 236)); Fx.sound("break", m.spot, 0.6, 1.7); Fx.sound("swing_heavy", m.spot, 0.9, 1.5); Fx.hit(0.7)
 	elseif h.kind == "lines" and h.pull then -- 指先から放つ、三筋の絹糸。張って、手元へ引き戻す
 		local hand = m.p:at("HandR").Position
 		for i = 1, h.n do
@@ -97,6 +105,29 @@ local function add(o: Instance): any
 	if kind == "umibozu" then m.shio = Shio.new(m) end
 	return m
 end
+-- 雲外鏡のひび：鏡の面に貼り付いた、青白い細い筋。割れると広がる（骨 Head から見た位置、m）
+local HIBI = { { -0.06, 0.17, -0.21, 0.27 }, { -0.21, 0.27, -0.20, 0.35 }, { -0.21, 0.27, -0.32, 0.25 }, { 0.08, -0.12, 0.20, -0.21 }, { 0.20, -0.21, 0.20, -0.31 }, { 0.20, -0.21, 0.33, -0.17 }, { -0.10, -0.11, -0.17, -0.22 }, { -0.17, -0.22, -0.28, -0.22 }, { -0.17, -0.22, -0.13, -0.33 }, { 0.10, 0.14, 0.19, 0.28 }, { 0.10, 0.14, 0.33, 0.12 } }
+local function hibi(m: any, dt: number)
+	if not m.hibi then
+		m.hibi, m.ware = {}, 0
+		for i in HIBI do
+			local p = Fx.spot(Vector3.zero) :: any
+			p.Material, p.Color, p.Transparency = Enum.Material.Neon, Color3.fromRGB(150, 226, 232), 0.15
+			m.hibi[i] = p
+		end
+	end
+	m.ware = math.min(1, m.ware + dt / 0.35)
+	local h, k = m.p:at("Head"), m.p.m
+	for i, q in HIBI do
+		local a, b = Vector3.new(q[1], q[2], 0), Vector3.new(q[3], q[4], 0)
+		local u = math.clamp(m.ware * 2 - (i % 3 == 1 and 0 or 1), 0, 1)
+		local z = function(v: Vector3): Vector3 return Vector3.new(v.X, v.Y, -0.084 - 0.020 * (1 - (v.Magnitude / 0.36) ^ 2)) end -- 鏡のふくらみに沿わせる
+		local s, e = h * (z(a) * k), h * (z(a:Lerp(b, math.max(u, 0.01))) * k)
+		m.hibi[i].Size = Vector3.new(0.012 * k, 0.006 * k, (e - s).Magnitude)
+		m.hibi[i].CFrame = CFrame.lookAt(s, e, h.LookVector)
+	end
+end
+local function clear(m: any) if m.hibi then for _, p in m.hibi do p:Destroy() end; m.hibi = nil end end
 -- 天井から吊る糸。from: 骨の名 / 上の端は、真上へ h
 local function strings(m: any, bones: { string }, h: number, w: number, alpha: number)
 	if not m.lines then
@@ -125,6 +156,7 @@ local function drop(m: any)
 	if m.def.still or m.def.yield then Fx.dust(m.cf.Position, 1.5); Fx.sound("rustle", m.cf.Position, 0.9, 0.7) end
 	if m.tan then m.tan:destroy() end
 	if m.lines then m.lines.p:Destroy() end
+	clear(m)
 	if m.def.giant then Lion.drop(m) end
 	if m.shio then Shio.drop(m.shio) end
 	m.p:destroy()
@@ -204,6 +236,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 				m.p:update(dt, m.cf * CFrame.new(0, -900, 0))
 			else m.gone = nil; m.p:update(dt, m.cf) end
 		end
+		if m.def.crack then if m.alive and o:GetAttribute("Ware") then hibi(m, dt) else clear(m) end end
 		if m.kind == "ningyo" and m.alive then -- 倒れている間、残った糸が光る。もう一度斬る印
 			local low = o:GetAttribute("Down") == true
 			m.glow = (m.glow or 0) + ((low and 1 or 0) - (m.glow or 0)) * math.min(1, dt * 6)
@@ -265,7 +298,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		if m.def.giant and m.alive then Lion.update(m, dt) end
 		if m.shio then Shio.step(m.shio, m, dt) end
 		local k = m.def.size
-		if k and not m.def.giant and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
+		if k and not m.def.giant and not m.def.float and (p_walk[m.plan.clip] or m.plan.v and m.kind == "tengu" and not m.up) and m.alive then -- 大きな足音
 			m.tread = (m.tread or 0) + math.min(1, Vector3.new(m.cf.X - (m.px or m.cf.X), 0, m.cf.Z - (m.pz or m.cf.Z)).Magnitude / M)
 			if m.tread > 0.85 * k and not w then m.tread = 0; Fx.sound("oni_step", m.cf.Position, 0.5, m.kind == "ushioni" and 1.15 or 0.95); Fx.hit(0.2); Fx.dust(m.cf.Position, 0.7) end
 		end
@@ -292,6 +325,16 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			if not m.sprayed then m.sprayed = true; Fx.sound("spit", m.spot, 1) end
 			m.puff = (m.puff or 0) - dt
 			if m.puff <= 0 then m.puff = 0.07; Fx.spray(j, dir, (m.plan.wall and 1.3 or 1) * (m.def.size and 1.4 or 1)) end
+		end
+		if a and a.light and e > a.light and not m.sprayed and m.alive then -- 光の通る筋が、先に細く見える
+			m.sprayed = true
+			local h = a.hits[1]
+			for i = 1, h.n do
+				local lx, lz = Rules.dir(Rules.lineYaw(m.face, i, h.n, h.spread))
+				local g = ground(m.cf.X, m.cf.Z) + Vector3.new(0, 0.25, 0)
+				Fx.string(g + Vector3.new(lx, 0, lz) * 0.8 * M, g + Vector3.new(lx, 0, lz) * h.len * M, 0.28, Color3.fromRGB(150, 220, 228), (h.from - a.light) / m.plan.s + 0.1)
+			end
+			Fx.sound("suzu", m.spot, 0.7, 0.7)
 		end
 		if a and a.whirl and e > a.whirl and not m.sprayed and m.plan.tx and m.alive then -- 足元に、潮渦の口が開く。噛む前に見える
 			m.sprayed = true

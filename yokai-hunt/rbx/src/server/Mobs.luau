@@ -748,7 +748,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 	if m.def.crack then -- 鏡：軽い技を返している隙に、溜め斬り
 		local weak = a and a.echo == "karui" and heavy
 		m.seen = ougi and "ougi" or heavy and "tame" or "karui"
-		if weak and not open then m.hp -= dmg; if m.hp > 0 then m.o:SetAttribute("HP", m.hp); cast("k8_hibi", m.uid); Mobs.kneel(m) return dmg, false, false end; m.hp += dmg end
+		if weak and not open then m.hp -= dmg; if m.hp > 0 then m.o:SetAttribute("HP", m.hp); m.o:SetAttribute("Ware", true); cast("k8_hibi", m.uid); Mobs.kneel(m) return dmg, false, false end; m.hp += dmg end
 	end
 	m.hp -= dmg
 	if m.def.souls then -- 鵺：三人とも離れるまでは、倒れない
