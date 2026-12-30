@@ -1,0 +1,85 @@
+"""陽子に動きをつける：骨 → 指 → 髪・スカート・スカーフ → 肌と服。
+python tools/yoko_poze.py nigiri                       指の握りを解く → art/base/yoko_grips.json
+python tools/yoko_poze.py e 出力.jpg 動き:秒[:向き] …    一コマずつの絵
+python tools/yoko_poze.py mp4 出力.mp4 動き 秒 [向き]     動画"""
+import os, sys, json, pickle, subprocess, numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import yoko_sk; yoko_sk.shiage()
+import body_base as B, yoko_rig as R, yoko_view as VW
+from yoko_nuno import Nuno
+from yoko_kami import Kami
+from anim import Rig
+A = np.array; nz = VW.nz; WORK = os.environ['WORK']; ROOT = B.ROOT; GR = ROOT+'/art/base/yoko_grips.json'; FPS = 30
+
+
+class Ningyo:
+    def __init__(s):
+        s.npz = WORK+'/yoko_final.npz'; s.sc = VW.Scene(s.npz); k = np.load(WORK+'/yoko_rig.npz'); s.W = k['W']; s.names = [str(n) for n in k['names']]; s.pt = np.load(s.npz)['part']; s.nm = A(s.sc.names)[s.pt]; s.rig = Rig('hero'); _, s.H = R.hand5(); s.sk = B.Skin(s.sc.V, None, s.H, None); s.G = json.load(open(GR if os.path.exists(GR) else ROOT+'/art/base/grips.json')); s.G['relax'] = B.RELAX
+        s.nz_ = [np.flatnonzero(s.W[:, i] > 0) for i in range(len(s.names))]; s.reset()
+
+    def reset(s): s.nu = Nuno(s.sc.V, s.nm); s.ka = Kami(s.npz); s.Jr = {**B.J}; s.rest = [s.nu.rest(n) if n[:4] in ('Suso', 'Suka') else s.ka.a[n] if n in s.ka.a else s.sk.rest(n) for n in s.names]
+
+    def pose(s, q, dt=1/FPS, v=0., sim=True):
+        D, P = s.rig.solve(q); s.sk.extra(D, P, *B.hands_for(q, s.G)); J = s.Jr; f = nz(q['Rh'] @ A([0, -1., 0])*[1, 1, 0]); vel = f*v; s.nu.step(D, P, J, dt, vel)
+        T = s.ka.step(dt, D['Chest'].T @ D['Neck'], D['Neck'].T @ D['Head'], P['Chest']-D['Chest'] @ J['Chest'], D['Chest'], vel/532.)
+        for n in s.ka.hair: D[n], P[n] = T[n]
+        s.D, s.P = D, P; return s.skin()
+
+    def skin(s):
+        V, N = s.sc.V, s.sc.N; X, M = np.zeros_like(V), np.zeros_like(N)
+        for i, n in enumerate(s.names):
+            k = s.nz_[i]
+            if len(k): w = s.W[k, i, None]; X[k] += w*((V[k]-s.rest[i]) @ s.D[n].T+s.P[n]); M[k] += w*(N[k] @ s.D[n].T)
+        return X, nz(M)
+
+    def run(s, S, t0, t1, lp, v):
+        """t0 秒から t1 秒まで。始める前に、揺れる物を落ち着かせる"""
+        s.reset(); n = len(S); g = lambda i: S[i % n] if lp else S[min(max(i, 0), n-1)]; a, b = int(round(t0*FPS)), int(round(t1*FPS)); c = min(a, 25) if not lp else 40
+        for _ in range(0 if lp else 25): s.pose(g(a-c))
+        for i in range(a-c, b+1):
+            r = s.pose(g(i), v=v)
+            if i >= a: yield i, g(i), r
+
+    def draw(s, X, N, q, yaw, k=.62, w=420, h=640, cz=None, at=None, aa=2, blade=True):
+        c = A([q['hip'][0], q['hip'][1], 0]) if at is None else A(at, float); X = X-c*[1, 1, 0]; im = s.sc.shot(yaw, k, w, h, 440 if cz is None else cz, V=X, N=N, aa=aa)
+        if blade and q.get('hold', 1) > 0: s.katana(im, q, c*[1, 1, 0], yaw, k, w, h, 440 if cz is None else cz)
+        return im
+
+    def katana(s, im, q, c, yaw, k, w, h, cz):
+        """刀は細い線で重ねる（場所の確かめ用。手前後ろは見ない）"""
+        a = np.radians(yaw); R_ = A([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]]); f = lambda p: tuple(int(round(t)) for t in ((R_ @ (p-c))[0]*k+w/2, h/2-((p-c)[2]-cz)*k)); G, d = s.rig.G, s.rig.d
+        ov = im.copy(); cv2.line(ov, f(G-d*88), f(G+d*20), (60, 40, 30), max(1, int(15*k)), cv2.LINE_AA); cv2.line(ov, f(G+d*20), f(G+d*385), (190, 170, 150), max(1, int(6*k)), cv2.LINE_AA); im[:] = (im*.45+ov*.55).astype(np.uint8)
+
+
+def nigiri():
+    H = R.hand5()[1]; BV, W = B.rig()[0], B.rig()[4]; c = B.J['HandL']; m = W[:, [B.N_(n+'L') for n in B.FING+['Hand']]].sum(1) > .5; V = np.where(m[:, None], c+(BV-c)*yoko_sk.TE, 1e4); W = W*m[:, None]; loc = lambda x: (x-B.CEN) @ B.M; hd = W[:, B.N_('HandL')] > .5; print('手のひらと柄のすき間', B.edist(loc(V[hd]), 7., 9.4).min().round(2))
+    G = dict(relax=B.RELAX, flat=B.FLAT)
+    for nm, a, b, want, th in (('main', 7., 9.4, dict(Index=(2, .9), Middle=(1, .1), Ring=(0, -.2), Pinky=(0, -.3)), ((12.5, -3, 13), 4)), ('sup', 7., 9.4, dict(Index=(2, .5), Middle=(1, 0), Ring=(0, -.2), Pinky=(0, -.3)), ((12.5, -3, 12), 4)), ('saya', 6.8, 10.4, dict(Index=(2, .5), Middle=(1, .2), Ring=(0, .1), Pinky=(0, .1)), ((4, -12, 28), 5))): print('──', nm); G[nm] = B.solve(V, W, H, a, b, want, th, B.SEED)
+    json.dump(G, open(GR, 'w'))
+
+
+def ken(s, S, lp, v, nm, step=1):
+    """全コマで、脚の点がスカートの外へ出ていないか（近い布の点の、外向きの側にあるか）"""
+    from scipy.spatial import cKDTree
+    V = s.sc.V; lg = np.flatnonzero(np.isin(s.nm, ('leg_L', 'leg_R')) & (V[:, 2] > 215)); o = []; T = (len(S)-1)/FPS; n = s.nu.X.shape[0]; ia = np.arange(n*6)/6.; ja = np.arange(0, 3.001, .125); i0, fi = np.floor(ia).astype(int) % n, ia % 1; j0 = np.minimum(ja.astype(int), 2); fj = ja-j0
+    for i, q, (X, N) in s.run(S, 0, T if not lp else min(T, 1.2), lp, v):
+        if i % step: continue
+        K = np.concatenate([s.nu.p[:, None], s.nu.x], 1); Q = K[i0]*(1-fi)[:, None, None]+K[(i0+1) % n]*fi[:, None, None]; Q = Q[:, j0]*(1-fj)[None, :, None]+Q[:, np.minimum(j0+1, 3)]*fj[None, :, None]      # 布の大きな面を細かい点に
+        nr = nz(np.cross(np.roll(Q, -1, 0)-np.roll(Q, 1, 0), np.gradient(Q, axis=1))); nr = nr*np.sign((nr*(Q-Q.mean(0, keepdims=True))).sum(2).mean()); d, j = cKDTree(Q.reshape(-1, 3)).query(X[lg]); t = ((X[lg]-Q.reshape(-1, 3)[j])*nr.reshape(-1, 3)[j]).sum(1); ok = (j % len(ja) > 0) & (j % len(ja) < len(ja)-1); t = np.where(ok, t, -9.); o.append((i, int((t > 3.).sum()), float(t.max())))
+    o = A(o); w = o[o[:, 1].argmax()]; print(f'{nm:10} コマ{len(o):4} 出たコマ {int((o[:, 1] > 0).sum()):4}  最も多い {int(w[1]):4}点（{w[0]/FPS:.2f}秒） 最も深い {o[:, 2].max():.1f}u', flush=True)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'nigiri': nigiri(); sys.exit()
+    mo = pickle.load(open(os.environ.get('UGOKI', WORK+'/yoko_ugoki.pkl'), 'rb')); s = Ningyo(); out = sys.argv[2]; K, CZ = float(os.environ.get('KK', .62)), float(os.environ.get('CZ', 400))
+    if sys.argv[1] == 'ken':
+        for n in sys.argv[2:]: S, lp, v = mo[n]; ken(s, S, lp, v, n)
+    elif sys.argv[1] == 'e':
+        o = []
+        for a in sys.argv[3:]:
+            a = a.split(':'); S, lp, v = mo[a[0]]; t = float(a[1]); *_, (i, q, (X, N)) = s.run(S, t, t, lp, v); im = s.draw(X, N, q, float(a[2]) if len(a) > 2 else 20, K, cz=CZ); cv2.putText(im, ':'.join(a), (6, 18), 0, .5, (60, 60, 60), 1, cv2.LINE_AA); o.append(im)
+        c = int(os.environ.get('COLS', 4)); o += [np.full_like(o[0], 228)]*(-len(o) % c); cv2.imwrite(out, np.vstack([np.hstack(o[i:i+c]) for i in range(0, len(o), c)]))
+    else:
+        S, lp, v = mo[sys.argv[3]]; T = float(sys.argv[4]); yw = float(sys.argv[5]) if len(sys.argv) > 5 else 25; pr = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '420x640', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+        for i, q, (X, N) in s.run(S, 0, T, lp, v): pr.stdin.write(s.draw(X, N, q, yw, K, cz=CZ).tobytes())
+        pr.stdin.close(); pr.wait()

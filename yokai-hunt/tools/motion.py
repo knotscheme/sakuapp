@@ -436,7 +436,7 @@ def hero():
     bend(q, [(0, (0, 0, 0)), (.8, (5, 0, 4)), (1.5, (-3, 0, -2)), (2.0, (-4, 2, 6)), (2.4, (-3, 0, 0)), (3.4, (0, 0, 0))]); C['lift_cloth'] = q, False, 0
     C['jump'] = leap(B, i0), False, 0; C['boundR'] = bound(B, C['run'][0], 'R'), False, 0; C['boundL'] = bound(B, C['run'][0], 'L'), False, 0
     C['climb'] = climb(B, i0), True, 0; C['mantle'] = mantle(B, i0), False, 0; C['cling'] = hold(B, cling(B, i0), 2.0, 2.2, 2.), True, 0
-    if os.environ.get('STY', 'none') != 'none': C = {n: c for n, c in C.items() if n.startswith(os.environ['STY'])}
+    if os.environ.get('STY', 'none') != 'none': C = {n: c for n, c in C.items() if n.startswith(tuple(os.environ['STY'].split(',')))}
     for n, (S, lp, v) in C.items():
         B.R.cut = n not in ('draw', 'sheathe', 'down', 'parry'); B.R.bake(S, lp); simulate(B, S, lp, (0, v*2.2, 0) if v else (0, 0, 0)); drape(B, S, lp, v)
         if n == 'lift_cloth':
