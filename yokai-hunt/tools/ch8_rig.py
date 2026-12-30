@@ -63,7 +63,7 @@ def weights(n, part, V, B, chain, segd):
         if part in ('Frame', 'Glass', 'Ita'): W['Head'] = one
         elif part == 'Hitomi': W['Hitomi'] = one
         elif part == 'Lid': u = np.clip(1-((x-3)/69)**2, 0, 1); zu = 680+18*u**.8; k = (z > 679)*np.clip(1-(z-zu)/(34+20*u), 0, 1)*np.clip((1+18*u**.8+20*u**1.25)/39, 0, 1); W['MabU'] = k; W['Head'] = 1-k
-        elif part[:4] == 'Sode' or part == 'Hire' and 0: k = st((420-z)/80); add(chain(V, None, [('UpperArm'+s, 'Forearm'+s), ('Forearm'+s, None)], B, (60,)), 1-k); up = st((np.abs(x)-184)/14)*st((z-315)/40); W['Hand'+s] = k*up; W['Sode'+s] = k*(1-up)
+        elif part[:4] == 'Sode' or part == 'Hire' and 0: k = st((420-z)/80); add(chain(V, None, [('UpperArm'+s, None), ('Forearm'+s, None)], B, (60,)), 1-k); up = st((np.abs(x)-184)/14)*st((z-315)/40); W['Hand'+s] = k*up; W['Sode'+s] = k*(1-up)
         elif part == 'Robe':
             k = st((430-z)/170); hem(x, y, k); lf = 1-k; c = st((z-545)/80); sp = st((z-440)/80); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
         elif part == 'Cape': k = st((590-z)/130)*st((y-20)/50); W['Kata'] = k; W['Chest'] = 1-k

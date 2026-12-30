@@ -26,7 +26,7 @@ def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
     if n == 'ungaikyo':
         fr = np.isin(nm, ('Frame', 'Ita'))
         if k == 'side': w = zero((nm == 'SodeR') if not mir else (nm == 'SodeL')); w = zero(fr & (np.abs(nor[:, 1]) > .5), .02); w = zero(nm == 'Ita'); w = zero(np.isin(nm, ('Robe', 'Cape')) & (np.abs(nor[:, 1]) > .8), .15)
-        if k == 'front': w = zero(nm == 'Cape'); w = zero((nm == 'Robe') & (Z > 480)); w = zero((nm == 'Frame') & (Z < 560) & (np.hypot(X, Z-688) > 236))
+        if k == 'front': w = zero(nm == 'Cape'); w = zero((nm == 'Robe') & (Z > 448)); w = zero(np.isin(nm, ('SodeL', 'SodeR')) & (np.hypot(X, Z-688) < 228)); w = zero((nm == 'Frame') & (Z < 560) & (np.hypot(X, Z-688) > 236))
         if k == 'back': w = zero(fr & (Z < 725) & (np.abs(X) < 150)); w = zero((nm == 'Robe') & (Z > 440))
     return w, x, y
 
@@ -84,7 +84,7 @@ def paint(n, nm, pos, nor, col, wt, S, c):
         k = is_('Eye'); p = pos[k]; r = np.hypot(np.abs(p[:, 0])-38.5, p[:, 2]-780); q = np.where((r < 4.6)[:, None], A([8, 10, 12.]), np.where((r < 8.2)[:, None], A([16, 30, 46.]), A([30, 36, 40.]))); gl = np.hypot(np.abs(p[:, 0])-38.5+np.sign(p[:, 0])*2.6, p[:, 2]-783.5) < 1.9; col[k] = np.where(gl[:, None], A([205, 210, 212.]), q)
         k = is_('Nose'); l_ = col[k].mean(1, keepdims=True); col[k] = l_*A([.98, 1., 1.03])*.95
     if n == 'ungaikyo':
-        from ch8_shape import ug_ropes, UG_Z, UG_C, UG_S; cr = col.max(1)-col.min(1); red = col[:, 2] > col[:, 0]+15; gray = (cr < 12) & (lu > 120) | (lu > 150) | (Z < 270) & is_('Robe', 'SodeL', 'SodeR') & ((cr < 16) & (lu > 70) | (lu < 38))
+        from ch8_shape import ug_ropes, UG_Z, UG_C, UG_S; cr = col.max(1)-col.min(1); red = col[:, 2] > col[:, 0]+15; gray = (cr < 12) & (lu > 120) | (lu > 150) | (Z < 270) & is_('Robe', 'SodeL', 'SodeR') & ((cr < 16) & (lu > 70) | (lu < 38)) | (Z > 440) & ~is_('Frame', 'Ita') & (cr < 18) & (lu > 70)
         k = is_('Robe', 'Cape', 'SodeL', 'SodeR'); z_ = [q[2] for q in UG_C[::-1]]; cy = np.interp(Z, z_, [q[1] for q in UG_C[::-1]]); zs = [q[2] for q in UG_S[::-1]]; so = is_('SodeL', 'SodeR'); cx = np.where(so, np.sign(X)*np.interp(Z, zs, [q[0] for q in UG_S[::-1]]), 0); cy = np.where(so, np.interp(Z, zs, [q[1] for q in UG_S[::-1]]), np.where(is_('Cape'), 30, cy))
         inn = k & (nor[:, 0]*(X-cx)+nor[:, 1]*(Y-cy) < 0); bad = k & ~inn & ((wt < .04) | gray | red | (col[:, 1] > col[:, 0]-2) & (cr > 8) | (lu < 16)); heal(bad, k & ~bad & ~inn, 16, True); w_ = np.clip((Z-110)/170, 0, 1); col[inn] = (A([42, 27, 31])*(.75+.3*np.sin(Z[inn]*.05+X[inn]*.11)**2)[:, None])
         k = k & ~inn; l_ = col[k].mean(1, keepdims=True); t_ = tri('tex_ito', 1.6, k).mean(1); col[k] = (col[k]*.8+l_*A([1.16, .80, .94])*.2)*(np.clip(t_/t_.mean(), .6, 1.4)**.35)[:, None]

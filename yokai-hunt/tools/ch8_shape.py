@@ -293,7 +293,7 @@ def ungaikyo(d, trim, h=2.3):
     for e0, e1 in ((zu, 684+52*u**.7), (zl, 678-36*u**.8)):
         o = len(v)
         for q in (0, .33, .66, 1.):
-            for x, a, b_ in zip(xs, e0, e1): z = a+(b_-a)*q; v.append((x, ug_y(ro(x, z))-(6.4-5.*q), z))
+            for x, a, b_ in zip(xs, e0, e1): z = a+(b_-a)*q; v.append((x, ug_y(ro(x, z))-(8.6-7.4*q**2), z))
         f += [t_ for i in range(3) for j in range(22) for a, b_, c, e_ in ((o+i*23+j, o+i*23+j+1, o+(i+1)*23+j+1, o+(i+1)*23+j),) for t_ in ((a, b_, c), (a, c, e_))]
     out.append(('Lid', face(v, f), None))
     # 裏板：丸い縁・縦の板・桟と柱
