@@ -1,7 +1,22 @@
 {
  "_": "送らない物（名前で書く。番号で呼ばない）。ng＝送らない。wait＝利用者の返事待ち。last＝最後に送る。1つでも断られたら全部止めて知らせる。送る時は、ここから名前を消す",
  "ng": [],
- "wait": [],
+ "wait": [
+  "ui/hero_mumei_yoko.png",
+  "yoko.glb",
+  "yoko_color.jpg",
+  "yoko_extra_color.jpg",
+  "yoko_extra_normal.png",
+  "yoko_extra_rough.png",
+  "yoko_face_color.jpg",
+  "yoko_face_normal.png",
+  "yoko_face_rough.png",
+  "yoko_hair_color.png",
+  "yoko_hair_normal.png",
+  "yoko_hair_rough.png",
+  "yoko_normal.png",
+  "yoko_rough.png"
+ ],
  "last": [],
  "_7": "ok7＝七章のうち、目で見て安全とした物（2026-12-29、利用者の「同時進行で絵と模型送れない？」「慎重にね」を受けて）。ここに無い七章の物は送れない",
  "ok7": [

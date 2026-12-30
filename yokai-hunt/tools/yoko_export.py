@@ -68,10 +68,18 @@ for t in ('body', 'face', 'extra', 'hair'):
         fill = lambda ids: [cv2.fillConvexPoly(g_, np.round(uv[f]*[w, h]).astype(np.int32), 255) for f in F[np.isin(fp, ids)]] and g_
         g_ = np.zeros((h, w), np.uint8)
         if t == 'face':
-            hd = [i for i in of('face') if pn[i] in ('mune', 'neck')]; m = cv2.dilate(fill(hd), np.ones((9, 9), np.uint8)) > 0; im = im.astype(np.float32); c = np.median(im[m], 0); im[m] = c; im = im.clip(0, 255).astype(np.uint8); g_ = np.zeros((h, w), np.uint8)
+            # 首の下（襟から見える所）は、鎖骨の影を消す：首と合わせて「高さだけで決まる色」にするので、形は写らず、境目も出ない
+            from sculpt import raster; i_ = [pn.index('neck'), pn.index('mune')]; q = np.isin(fp, i_); z, r, f_ = raster(uv*w-.5, np.zeros(len(uv)), F[q].astype(np.int32), V[:, 2:3], w, h); on = f_ >= 0; Zz = r[..., 0]; mu = on & (np.isin(fp[q], i_[1:])[np.maximum(f_, 0)]); T = im.astype(np.float32); zs = np.arange(700, 782, 2.)
+            pick = lambda c: np.median(T[c], 0) if c.sum() > 40 else [np.nan]*3; pr = A([pick(on & (np.abs(Zz-x) < 2) & (mu if x < 752 else ~mu)) for x in zs]); ok = ~np.isnan(pr[:, 0]); pr = np.stack([np.interp(zs, zs[ok], pr[ok, j]) for j in range(3)], 1); import scipy.ndimage as ni; pr = ni.gaussian_filter1d(pr, 4, axis=0, mode='nearest')
+            k_ = np.where(mu, 1., np.clip((775-Zz)/18, 0, 1))[..., None]; C_ = np.stack([np.interp(Zz, zs, pr[:, j]) for j in range(3)], -1); T = np.where(on[..., None], T*(1-k_)+C_*k_, T); g = on.astype(np.uint8); d = cv2.dilate(g, np.ones((9, 9), np.uint8)) > 0; bl = cv2.GaussianBlur(T*g[..., None], (0, 0), 4)/(cv2.GaussianBlur(g.astype(np.float32), (0, 0), 4)[..., None]+1e-4); T[d & ~on] = bl[d & ~on]; im = T.clip(0, 255).astype(np.uint8); c = pr[5]; MUNE = mu
+        if t == 'face':      # 目のまわりの、見えない所の赤茶を消す（目の絵だけが赤い中に浮いて見えないように）
+            y0, y1, x0, x1 = [int(v_*h) for v_ in (.36, .535, .83, .985)]; q = im[y0:y1, x0:x1].astype(np.float32); u_ = q.mean(2, keepdims=True); k_ = np.clip((120-q.max(2, keepdims=True))/40, 0, 1)*.75; im[y0:y1, x0:x1] = q*(1-k_)+u_*k_
         m = cv2.dilate(fill(of(t)), np.ones((25, 25), np.uint8)); im[m == 0] = (70, 72, 74) if t != 'face' else c
     cv2.imwrite(f'{OUT}/yoko{s}_color.{e}', im, [1, 95] if e == 'jpg' else [])
-    for a in ('normal', 'rough'): cv2.imwrite(f'{OUT}/yoko{s}_{a}.png', cv2.resize(cv2.imread(f'{ROOT}/art/tex/yoko_{t}_{a}.png'), (1024, 1024), interpolation=cv2.INTER_AREA))
+    for a in ('normal', 'rough'):
+        q = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_{a}.png')
+        if t == 'face' and a == 'normal': q[cv2.dilate(cv2.resize(MUNE.astype(np.uint8), q.shape[1::-1], interpolation=cv2.INTER_NEAREST), np.ones((9, 9), np.uint8)) > 0] = (255, 128, 128)
+        cv2.imwrite(f'{OUT}/yoko{s}_{a}.png', cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA))
 # 指の曲がりの表（名無しと同じ並び）
 C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)
 for g in ('relax', 'sup', 'saya', 'main'):
