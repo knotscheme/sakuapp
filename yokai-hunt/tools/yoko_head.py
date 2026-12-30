@@ -47,6 +47,44 @@ def mild(X, F, it=16):
     k = 1-ss(z, 800, 830); X[:, 0] = X[:, 0]*(1-k*.8)+x0*k*.8; return X      # あごの幅は設計図のまま
 
 
+def edges(F): return np.unique(np.sort(np.concatenate([F[:, [i, (i+1) % 4]] for i in range(4)]), 1), axis=0)
+
+
+def lap(X, E, w, it, back=0.):
+    """となりの点との平均へ寄せる。w=点ごとの強さ"""
+    n = np.maximum(np.bincount(E.ravel(), minlength=len(X)), 1)[:, None]; X = X.copy()
+    for _ in range(it):
+        for l in (.6, -back): q = np.zeros_like(X); np.add.at(q, E[:, 0], X[E[:, 1]]); np.add.at(q, E[:, 1], X[E[:, 0]]); X += (q/n-X)*(w*l)[:, None]*(l != 0)
+    return X
+
+
+def pos(X): return np.abs(X[:, 0])/Y.Q, Y.HS_+X[:, 1]/Y.Q, 137+(905-X[:, 2])/Y.Q
+
+
+def calm(D, X, F):
+    """動かした量を、顔の横（こめかみ・ほおの横）ではなだらかにする。面のつなぎ目に折れ目を作らない"""
+    F = F[X[F][:, :, 2].min(1) > 735]; a, u, v = pos(X); return lap(D, edges(F), ss(a, 47, 58)*ss(v, 215, 235)*(1-ss(v, 372, 392)), 30)
+
+
+def young(X, F):
+    """若い顔の張り：目の下のたるみの段・口の横の折れをならし、口の横の頬を奥へ引いて、頬の高い所を目の下へ置く"""
+    F = F[X[F][:, :, 2].min(1) > 735]; E = edges(F); a, u, v = pos(X); fr = 1-ss(u, 800, 815); X = X.copy()
+    X[:, 1] += Y.Q*fr*(5.*np.exp(-((v-336)/17.)**2)*ss(a, 20, 36)*(1-ss(a, 58, 70))-1.2*np.exp(-((v-293)/11.)**2-((a-38)/14.)**2))
+    bag = ss(v, 281.5, 286)*(1-ss(v, 304, 314))*ss(a, 13, 20)*(1-ss(a, 60, 68))*fr; X = lap(X, E, bag, 40, .62)
+    side = ss(a, 24.5, 29)*(1-ss(a, 60, 72))*ss(v, 300, 318)*(1-ss(v, 360, 372))*fr; X = lap(X, E, side, 30, .62)
+    temp = ss(a, 55, 62)*ss(v, 215, 235)*(1-ss(v, 350, 365))*(1-ss(u, 806, 818)); return lap(X, E, temp, 40, .62)
+
+
+def ear(X, P, F):
+    """耳：雛形の自然な形をゆがめず、そのまま設計図の場所へ置く（横顔へ合わせる時に引っぱられて斜めになるため）"""
+    F_ = F[P[F][:, :, 2].min(1) > 735]; c0 = A([-22.1, 821.6]); r = np.hypot((P[:, 1]-c0[0])/9.4, (P[:, 2]-c0[1])/17.6); sd = np.abs(P[:, 0]) > 34; c1 = A([float(Y.HY(839)), float(Y.HZ(286.5))]); X = X.copy()
+    ring = sd & (r > 1.02) & (r < 1.25); core = 1-ss(r, 1.0, 1.42); core[~sd] = 0; k = 1.09; th = np.radians(4.)
+    for sg in (1, -1):
+        m = sd & (P[:, 0]*sg > 0); d = P[:, 1:]-c0; d = d*k; d = np.c_[d[:, 0]*np.cos(th)-d[:, 1]*np.sin(th), d[:, 0]*np.sin(th)+d[:, 1]*np.cos(th)]; q = m & ring; B0 = np.c_[P[q, 1:]-c0, np.ones(q.sum())]; f0 = np.linalg.lstsq(B0, P[q, 0]*sg, rcond=None)[0]      # 耳のつけ根の面
+        hd = m & (r > 1.35) & (r < 2.4); f1 = np.linalg.lstsq(np.c_[X[hd, 1:]-c1, np.ones(hd.sum())], X[hd, 0]*sg, rcond=None)[0]; up = P[:, 0]*sg-np.c_[P[:, 1:]-c0, np.ones(len(P))] @ f0; T = np.c_[np.zeros(len(P)), c1+d]; T[:, 0] = sg*(np.c_[d, np.ones(len(P))] @ f1+up*1.12+.2); w = (core*m)[:, None]; X = X*(1-w)+T*w
+    a = ss(r, 1.0, 1.12)*(1-ss(r, 1.9, 2.6))*sd; return lap(X, edges(F_), a, 30, .5)
+
+
 def head():
     P, F, uv, UV, *_ = B.load(); s = np.stack([bx(SIDE[:, 0]), bz(SIDE[:, 1])], 1); t = np.stack([Y.HY(SIDE[:, 2]), Y.HZ(SIDE[:, 3])], 1); f = RBF(s, t-s, kernel='thin_plate_spline', smoothing=.3); X = P.copy()
     X[:, 1:] += f(np.stack([np.clip(P[:, 1], -100, 60), np.clip(P[:, 2], 738, 900)], 1)); b = FRONT[:, :2]; y0 = np.full(len(b), -72.); a = np.abs(b[:, 0]-380); y0[a > 100] = -35; y0[a > 140] = -10; y0[b[:, 1] > 570] = -25
@@ -58,7 +96,7 @@ def head():
         if it in (0, 3): print('奥行きのずれ', [round(v[2], 1) for v in q], '真ん中', [round(v[2], 1) for v in m[::3]])
         R = A(m+q+[(x*sg, z, 0.) for x in (48, 60) for z in (750, 790, 830, 870) for sg in (1,)]); R = R[np.isfinite(R[:, 2])]; o = R[:, 0] > 0; R = np.r_[R, R[o]*[-1, 1, 1]]; h = RBF(R[:, :2], R[:, 2], kernel='linear', smoothing=1.2)
         d = np.clip(h(np.stack([X[:, 0], np.clip(X[:, 2], 755, 885)], 1)), -14, 14); X[:, 1] += d*(1-ss(X[:, 1], -46, -16))*ss(X[:, 2], 748, 764)*(1-ss(X[:, 2], 868, 892))
-    import yoko_naname as N; X = N.bone(N.fit(mild(X, F), F)); return X, F, uv, UV
+    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(young(N.bone(S_[-1]), F), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
 
 
 if __name__ == '__main__':
