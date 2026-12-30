@@ -8,7 +8,7 @@ from ch3_shape import CH3, LEGS
 from ch4_shape import CH4
 from ch5_shape import CH5; from ch6_shape import CH6; import ch6_paint; from ch7_shape import CH7; import ch7_paint
 from npc_shape import NPC as NPC_
-from npc5_shape import NPC5
+from npc5_shape import NPC5; from npc8_shape import P8, view8, paint8
 from scipy.spatial import cKDTree
 import nhand
 n = sys.argv[1]; WORK = os.environ['WORK']; c = CFG[n]; T = c.get('tex', 1024 if n != 'kamaitachi' else 2048); t0 = time.time(); d = np.load(f'{WORK}/mob_{n}_hi.npz', allow_pickle=True); FX_ = n in ('kitsune', 'shishi', 'shishihead'); OT_ = n in ('mamedanuki', 'nekomata'); S = {} if FX_ else sheet(n); g = 0 if FX_ else S['ground']
@@ -24,7 +24,7 @@ for nm in d['names']:
 for o in objs: o.select_set(True)
 if n == 'umibozu': import uv7; uv7.layout(n, objs)
 else: bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
-if n == 'nadakichi':      # 顔の絵を細かくする：頭の割り付けだけ 1.7 倍にして、詰め直す
+if n == 'nadakichi' or n in P8:      # 顔の絵を細かくする：頭の割り付けだけ 1.7 倍にして、詰め直す
     q = next(o for o in objs if o.name == 'Head').data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*1.7); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
 P, N, UV, F, I = [], [], [], [], []; b = 0
 for q, o in enumerate(objs):
@@ -109,6 +109,7 @@ for v, k, fn in () if FX_ or OT_ or n in CH7 else (('front', 'front', fx), ('lef
         sd_ = v in ('left', 'right'); b_ = nmz_ == 'Body'; gear_ = np.isin(nmz_, ('Nawa', 'Toro', 'Hoya', 'Koshi'))
         if sd_: w = np.where(b_ & (pos[:, 2] > 375) & (pos[:, 1] < (62 if v else 0)) | b_ & (pos[:, 2] > 835), 0, w)
         if v == 'right': w = np.where(gear_ & (nmz_ != 'Toro') & (nmz_ != 'Hoya'), 0, w)
+    if n in P8: x, y, w = view8(n, v, nmz_, pos, nor, x, y, w)
     if n == 'banto' and v in ('left', 'right'): w = np.where((nm_ == 'Body') & (pos[:, 2] > 395) & (pos[:, 2] < 600) & (pos[:, 1] < 34), 0, w)      # 横の絵の手は、羽織へ写さない
     if n == 'tanmonoya' and v in ('left', 'right'):      # 横の絵の手と袖を前掛けへ、首の巻き尺を肩へ、写さない
         w = np.where((nmz_ == 'Body') & (pos[:, 2] > 395) & (pos[:, 2] < 850) & ((pos[:, 2] < 520) | (pos[:, 1] > -62)), w*.0005, w)
@@ -139,7 +140,8 @@ for q in range(len(names)):      # 見えない所は、同じ部品の近い面
         l_ = col[gi].mean(1); lo_ = np.percentile(l_, 22); gi = gi[(l_ > lo_) & ~((pos[gi, 2] > 640) & (l_ > 150) & (col[gi, 2]-col[gi, 0] < 60) & (n in ('chiyo', 'zenimaru', 'sumi', 'tanmonoya', 'namie')))]
     if len(gi): gi = gi[::3]; dd, ii = cKDTree(np.c_[pos[gi], nor[gi]*14]).query(np.c_[pos[bad], nor[bad]*14], k=5, workers=1); w = 1/(dd+1.5)**2; col[bad] = (col[gi][ii]*w[..., None]).sum(1)/w.sum(1)[:, None]*.92
 nmz = np.array(names)[ido]
-if 'Hair' in names and n in NPC_:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
+if n in P8: col = paint8(n, nmz, pos, nor, col, S, g, c, ROOT)
+if 'Hair' in names and n in NPC_ and n not in P8:      # 髪に写った肌の色、肌に写った髪の色を、それぞれ同じ部品の色で埋める
     lu = col.mean(1); sk = col[:, 2]-col[:, 0]; red = (n == 'sayo') & (pos[:, 1] > 84) & (np.abs(pos[:, 0]) < 32) | (n == 'tanmonoya') & (pos[:, 1] > 64) & (pos[:, 2] > 936) & (np.abs(pos[:, 0]) < 40); hr = nmz == 'Hair'; k1 = hr & ~red & (sk > (64 if n == 'gensai' else 16)); ey = NPC_[n]['eye']; k2 = (nmz == 'Head') & (sk < 24) & (lu < 118) & (np.abs(pos[:, 0]) > ey[0]+(20 if n == 'sayo' else 24)) & (pos[:, 2] > NPC_[n]['face'][0]+4)
     k2 |= (nmz == 'Head') & (pos[:, 1] > -22) & (lu < 70) & (pos[:, 2] > NPC_[n]['face'][0]+4)
     k2 |= (n != 'nadakichi') & (nmz == 'Head') & (np.abs(pos[:, 0]) > ey[0]+8) & (pos[:, 1] > NPC_[n]['face'][2]+16) & ((lu < 140) | (sk < 36)) & (pos[:, 2] > NPC_[n]['face'][0]-12) & (pos[:, 2] < ey[1]-14)
@@ -326,7 +328,7 @@ for fn, slot in ((f'{n}_color.jpg', 'Base Color'), (f'{n}_rough.jpg', 'Roughness
     else: nt.links.new(t.outputs[0], bs.inputs[slot])
 for o in objs: o.data.materials.clear(); o.data.materials.append(mat)
 bpy.ops.wm.save_as_mainfile(filepath=f'{WORK}/mob_{n}.blend')
-if n in CH7: np.savez(f'{WORK}/tex7_{n}.npz', P=P, F=F, U=UV, N=N, I=I, names=names)      # tools/cmp7.py が、三面図と並べて見る
+if n in CH7 or n in P8: np.savez(f'{WORK}/tex7_{n}.npz', P=P, F=F, U=UV, N=N, I=I, names=names)      # tools/cmp7.py が、三面図と並べて見る
 # 確認用の絵：絵を貼った形を4方向から
 tx = img; q = []; W = 1400 if n == 'kamaitachi' else 640
 for deg in (0, -50, -90, 180, 130):

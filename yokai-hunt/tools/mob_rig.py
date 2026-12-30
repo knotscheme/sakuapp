@@ -118,8 +118,8 @@ def weights(n, part, V, E=None):
             W['Chest'] = r
     elif n in NPC:
         c = NPC[n]['face'][0]
-        if part in ('Hair', 'Cloth'): W['Head'] = np.ones(len(V))
-        elif part == 'Koshi': W['Hips'] = np.ones(len(V))
+        if part in ('Hair', 'Cloth', 'Kushi'): W['Head'] = np.ones(len(V))
+        elif part in ('Koshi', 'Kagi'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya'): W['Chest'] = np.ones(len(V))
         elif part == 'Head': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
         else:

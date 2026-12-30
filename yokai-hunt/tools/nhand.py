@@ -3,7 +3,8 @@
 import numpy as np
 from sculpt import *
 A = np.array; nz = lambda v: v/(np.linalg.norm(v)+1e-9); ss = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1))
-SIZE = dict(nadakichi=1.03, rokurota=1.13, zenimaru=1.05, tomori=.95, hatsu=.93, okinu=.94, itono=.94, chiyo=.95, otaki=.92, sayo=.90, kotaro=.93, sumi=.95, tanmonoya=.94, shino=.94, banto=.98, namie=.95)
+from npc8_shape import SIZE8
+SIZE = dict(**SIZE8, nadakichi=1.03, rokurota=1.13, zenimaru=1.05, tomori=.95, hatsu=.93, okinu=.94, itono=.94, chiyo=.95, otaki=.92, sayo=.90, kotaro=.93, sumi=.95, tanmonoya=.94, shino=.94, banto=.98, namie=.95)
 TRIS = 820; H = .85
 # 付け根 (u, v, w), 長さ, 太さ, 付け根・中・先の曲がり（度）, 横への開き（度）
 FING = [((50, 17.5, -1), 38, 6.0, (12, 22, 14), 5), ((53, 6, -2.4), 43, 6.2, (15, 25, 15), 1), ((50.5, -5.6, -1.8), 40, 5.9, (19, 28, 16), -3), ((45, -16.2, .4), 31, 5.2, (24, 30, 17), -8)]
@@ -60,7 +61,7 @@ def paint(n, arg, nm, pos, nor, base):
     """base: 肌の色 (BGR)。くぼみを暗く、関節と指先を赤く、爪、手の甲の筋、筆の濃淡"""
     s, (M, W, k, F, P) = field(n, *arg); sg = A([1. if nm == 'HandL' else -1., 1, 1]); q = ((pos*sg-W) @ M)/k; N = (nor*sg) @ M; ins = (s.f < 0).astype(np.float32); occ = 0
     for r, w in ((2.4, .45), (5.5, .55)): g = ((q+N*r*.55-s.lo)/s.h).T; occ = occ+w*ndi.map_coordinates(ndi.gaussian_filter(ins, r/s.h), g, order=1, mode='nearest')
-    ao = np.clip(1.34-occ*1.35, .34, 1.08); old = n in ('hatsu', 'gensai', 'tomori', 'otaki', 'rokurota', 'enkei', 'banto', 'namie', 'nadakichi'); red = np.zeros(len(q)); nail = red.copy(); line = red.copy()
+    ao = np.clip(1.34-occ*1.35, .34, 1.08); old = n in ('hatsu', 'gensai', 'tomori', 'otaki', 'rokurota', 'enkei', 'banto', 'namie', 'nadakichi', 'okami'); red = np.zeros(len(q)); nail = red.copy(); line = red.copy()
     for (p, r, nn) in F:
         for j, w, a in ((0, 1.3, .9), (1, 1., .9), (2, .8, .6)): d = q-(p[j]+nn[min(j, 2)]*r*.9); red = np.maximum(red, a*np.exp(-(d**2).sum(1)/(r*w)**2)); t = nz(p[min(j+1, 3)]-p[max(j-1, 0)]); x = np.abs(((q-p[j]) @ t)); side = np.linalg.norm(q-p[j], axis=1) < r*1.5; line = np.maximum(line, (j > 0)*side*np.exp(-(x/.75)**2)*(.55 if old else .3))
         t = nz(p[3]-p[2]); b = nn[2]; b = nz(b-t*(b@t)); c = np.cross(t, b); d = q-(p[3]-t*r*.35); nail = np.maximum(nail, ss((1-(np.abs(d@t/(r*.78))**2.6+np.abs(d@c/(r*.60))**2.6))*2.2)*((d@b) > r*.18)); red = np.maximum(red, .5*np.exp(-((q-p[3])**2).sum(1)/(r*1.1)**2))

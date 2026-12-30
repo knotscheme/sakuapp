@@ -18,7 +18,12 @@ LEG = dict(nadakichi=((52, 0, 470), (60, 0, 278), (58, 30, 60), (4, -90, -58), (
            kotaro=((62, 14, 440), (78, 14, 262), (80, 40, 60), (0, -90, -58), (0, 32, -58), 24), zenimaru=((66, 4, 460), (80, 12, 275), (80, 42, 60), (0, -90, -58), (0, 32, -58), 24), sumi=((60, 8, 470), (76, 10, 278), (80, 40, 60), (0, -90, -58), (0, 32, -58), 24))
 
 
+import npc8_shape as N8      # 八章の人たち
+NPC5.update(N8.P8); EAR.update(N8.EAR8); HAND.update(N8.HAND8); LEG.update(N8.LEG8)
+
+
 def hair5(n, s, shell):
+    if n in N8.P8: N8.hair8(n, s, shell); return
     E, L = s.ell, s.loft; face_ = lambda top, w: (lambda x, y, z: np.where(z < top-np.abs(x)*w, np.maximum(-y-10-np.maximum(np.abs(x)-54, 0)*1.6, -40.), -40.))
     if n == 'chiyo':
         shell(s, lambda: L([(0, 46, 892, 42, 34), (0, 30, 920, 62, 50), (0, 14, 958, 67, 74), (0, 8, 995, 62, 76), (0, 8, 1020, 46, 58), (0, 10, 1036, 24, 34)], 5, fold=1.8, nf=17, seed=2), face_(1012, .62))
@@ -93,6 +98,7 @@ def body5(n, shell, feet):
         for u in np.linspace(-w+4, w-4, m_): s.f[:] = o; on([(x+u, z) for x, z in q], 5, 2, 2.5); L_.append(s.f.copy())
         s.f = np.minimum.reduce(L_)
     def collar(x0, z1, y1, x1, z2, y2, w=9): on([(-40, z1-20), (-24, z1-66), (12, (z1+z2)/2+20)], (w, w, w*.8), 5, 2); on([(40, z1-20), (26, z1-62), (0, (z1+z2)/2+14), (x1, z2)], (w, w, w, w*.85), 5, 2.5)
+    if n in N8.P8: N8.body8(n, s, shell, feet, band, on, flat, collar); s.f = np.maximum(s.f, (.7-s.lo[2]-s.h*np.arange(s.n[2]))[None, None, :].astype(np.float32)); return s
     def strap(x):      # 草鞋の緒
         s.path([(x-24, 48, 60), (x+2, 4, 46), (x+24, -44, 28)], 4.2, 3, mir=True); s.path([(x+26, 46, 60), (x+4, -4, 40), (x-14, -36, 26)], 4.2, 3, mir=True)
         for z in (62, 74): s.path([(x+24*np.sin(t), 48-27*np.cos(t), z) for t in np.linspace(0, 6.283, 16)], 3.8, 2, mir=True)
@@ -244,6 +250,8 @@ ARM = dict(
     zenimaru=([(522, 156, 22), (545, 176, 50), (572, 187, 67), (620, 176, 60), (680, 159, 52), (740, 140, 45), (805, 106, 30)], W_, H_, [(56, 24), (44, 50), (38, 58), (36, 60), (36, 56), (36, 50), (38, 34)], 5, None, .03, 1.08),
     sumi=([(520, 144, 12), (546, 162, 42), (578, 184, 66), (620, 173, 58), (680, 157, 48), (740, 137, 43), (812, 102, 28)], W_, H_, [(56, 14), (44, 44), (34, 55), (32, 56), (34, 52), (36, 46), (38, 32)], 5, None, .03, .97))
 
+ARM.update(N8.ARM8)
+
 
 def hair_line(x, y, z):
     """番頭の生え際。正なら髪の側（三面図から測った線）"""
@@ -269,6 +277,8 @@ def fit(s, n, d, head=None):
     ok = ~np.isnan(T[:, 0]); a = np.zeros(len(Z)); b = np.zeros(len(Z)); a[ok] = np.clip(T[ok, 2]-T[ok, 0], -22, 22); b[ok] = np.clip(T[ok, 3]-T[ok, 1], -22, 22)
     if head is not None: a[:] = 0
     if n == 'shino' and head is None: q = Z > 455; b[q] = 0; a[Z > 560] *= .5      # 背の三味線は、体の厚みではない
+    if n == 'okami' and head is None:      # 前掛けと、お太鼓・垂れた袖は、体の厚みではない
+        q = (Z > 300) & (Z < 612); a[q] = 0; b[Z > 425] = 0
     if n == 'kotaro' and head is None: q = (Z > 575) & (Z < 712); b[q] = np.interp(Z[q], [575, 712], [b[np.flatnonzero(q)[0]-2], b[np.flatnonzero(q)[-1]+2]])
     k0, k1 = np.flatnonzero(ok)[[0, -1]]; a[:k0] = 0 if head is None else a[k0]; b[:k0] = 0 if head is None else b[k0]; a[k1:] = a[k1]; b[k1:] = b[k1]; a = G(a, 7); b = G(b, 7)
     for k in np.flatnonzero((np.abs(a) > .3) | (np.abs(b) > .3)):
