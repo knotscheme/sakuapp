@@ -177,7 +177,7 @@ MAE = False
 EDGE = lambda y: np.interp(y, [204, 208, 214, 226, 240, 250, 258, 265, 270, 276, 288, 302, 320, 341, 369, 397, 419, 441, 474, 507, 540, 600], [700, 740, 760, 778, 790, 796, 802, 810, 820, 838, 856, 853, 850, 852, 859, 871, 888, 904, 918, 930, 937, 943])      # 髪の前の縁（設計図の横の絵：耳の下から、肩の後ろへ流れる）
 def shell(a, y, off=0.):
     """髪の外側の面。a=0 が前。y は顔の絵の高さ px"""
-    w, f, b = np.moveaxis(HR(y), -1, 0); e = 2.12+.25*ss(y, 260, 420); x, yy = ring(a, w*Q, Y.HY(f), Y.HY(b), e); c = Y.HY((f+b)/2); d = np.stack([x, yy-c], -1); n = nz(d); p = np.stack([x, yy, Y.HZ(y)*np.ones_like(x)], -1); p[..., :2] += n*np.asarray(off)[..., None] if np.ndim(off) else n*off; return p
+    w, f, b = np.moveaxis(HR(y), -1, 0); e = 1.84+.53*ss(y, 236, 420); x, yy = ring(a, w*Q, Y.HY(f), Y.HY(b), e); c = Y.HY((f+b)/2); d = np.stack([x, yy-c], -1); n = nz(d); p = np.stack([x, yy, Y.HZ(y)*np.ones_like(x)], -1); p[..., :2] += n*np.asarray(off)[..., None] if np.ndim(off) else n*off; return p
 
 
 def fronts(ps, sg=1):
@@ -227,7 +227,7 @@ def hair(sol, skull):
         off += .32*(N[0] % 4); g_ = np.abs(CC-s0).argmin(); sw = (CC[g_]-s0)*46+rng.uniform(-1, 1)*1.6; y1 += CL[g_]
         t = np.linspace(0, 1, 60); yy = y0+(y1-y0)*(.62*t+.38*t**2); wv = rng.uniform(-1, 1)*1.6; ph = rng.uniform(0, 6); G = []
         for y, tt in zip(yy, t):
-            a0 = ac(y); s_ = np.clip(s0+drift*ss(tt, .35, 1.), -.97, .97); a = np.pi-s_*(np.pi-a0); d = hw*(1-.22*ss(tt, .7, 1.))/57; o = -.2+(off+.2)*ss(tt, 0, .16)+flick*ss(tt, .72, 1.)**2; p = shell(a+c4*d, np.full(4, y), o+1.1*(1-c4**2)); nx = 1-.05*ss(y, 400, 560); p[:, 0] = p[:, 0]*nx+wv*np.sin(tt*5+ph)*ss(tt, .3, 1.)+sw*ss(tt, .55, 1.)**2; G.append(p)
+            a0 = ac(y); s_ = np.clip(s0+drift*ss(tt, .35, 1.), -.97, .97); a = np.pi-s_*(np.pi-a0); d = hw*(1-.22*ss(tt, .7, 1.))/57; o = -1.6+(off+1.6)*ss(tt, 0, .13)+flick*ss(tt, .72, 1.)**2; p = shell(a+c4*d, np.full(4, y), o+1.1*(1-c4**2)); nx = 1-.05*ss(y, 400, 560); p[:, 0] = p[:, 0]*nx+wv*np.sin(tt*5+ph)*ss(tt, .3, 1.)+sw*ss(tt, .55, 1.)**2; G.append(p)
         card(flow(behind(A(G), 3.6+off), 20), 0, s0, kd)
     for i, s0 in enumerate(np.linspace(-.95, .95, 27)): back(s0, 141+rng.uniform(0, 5), 630+rng.uniform(-10, 16)-50*abs(s0)**1.8, 12.5, .5, i % 6, -.05*s0)
     for i, s0 in enumerate(np.linspace(-.93, .93, 24)+rng.uniform(-.02, .02, 24)): back(s0, 150+rng.uniform(-8, 26), 618+rng.uniform(-34, 26)-48*abs(s0)**1.8, 9., 1.8, (i*5+2) % 6, -.08*s0+rng.uniform(-.03, .03), rng.uniform(-.5, 1.5))
@@ -251,7 +251,7 @@ def hair(sol, skull):
         # こめかみ：分け目から下り、耳の上を回って、後ろの髪へ合わさる束
         an = lambda v, u: amax(max(v, 150.), float(Y.HY(u))); W0 = [(36, 143), (40, 166), (770, 198), (786, 232), (812, 252), (838, 260), (858, 284), (868, 322), (874, 372)]; W1 = [(80, 143), (81, 166), (822, 190), (836, 214), (850, 236), (863, 258), (872, 286), (878, 322), (882, 372)]; NT = 11
         for j, k in enumerate(np.r_[np.linspace(0, 1, NT), .12, .33, .52, .71]):
-            P = [((np.radians(a0*(1-k)+a1*k), v0*(1-k)+v1*k) if i < 2 else (an(v0*(1-k)+v1*k, a0*(1-k)+a1*k), v0*(1-k)+v1*k)) for i, ((a0, v0), (a1, v1)) in enumerate(zip(W0, W1))]; P = spline(P, 54)[:, :2]; thin = j >= NT; off = 1.1+.22*(j % 5)+(1.5 if thin else 0); C_ = A([shell(A([a]), A([v]), off)[0] for a, v in P]); C_[:, 0] *= 1-.02*ss(P[:, 1], 262, 300); T_ = nz(np.gradient(C_, axis=0)); no = nz(np.c_[C_[:, 0], C_[:, 1]-7, (C_[:, 2]-835)*.35]); sd = nz(np.cross(T_, no)); t = np.linspace(0, 1, 54); w = (3. if thin else 8.2)*(.45+.55*ss(t, 0, .3))*(1-.45*ss(t, .75, 1.)); G = C_[:, None]+sd[:, None]*(c4[None, :, None]*w[:, None, None])+no[:, None]*(.8*(1-c4**2))[None, :, None]
+            P = [((np.radians(a0*(1-k)+a1*k), v0*(1-k)+v1*k) if i < 2 else (an(v0*(1-k)+v1*k, a0*(1-k)+a1*k), v0*(1-k)+v1*k)) for i, ((a0, v0), (a1, v1)) in enumerate(zip(W0, W1))]; P = spline(P, 54)[:, :2]; thin = j >= NT; off = 1.2+.10*(j % 5)+(.9 if thin else 0); C_ = A([shell(A([a]), A([v]), off)[0] for a, v in P]); C_[:, 0] *= 1-.02*ss(P[:, 1], 262, 300); T_ = nz(np.gradient(C_, axis=0)); no = nz(np.c_[C_[:, 0], C_[:, 1]-7, (C_[:, 2]-835)*.35]); sd = nz(np.cross(T_, no)); t = np.linspace(0, 1, 54); w = (3. if thin else 8.2)*(.45+.55*ss(t, 0, .3))*(1-.45*ss(t, .75, 1.)); G = C_[:, None]+sd[:, None]*(c4[None, :, None]*w[:, None, None])+no[:, None]*(.8*(1-c4**2))[None, :, None]
             G = flow(G, 18, 2.); G[..., 0] *= sg; card(G, 0, sg*.96, 6+j % 2 if thin else j % 6, face=(sg, .1, .3))
         # もみあげの、細いおくれ毛
         for j, P in enumerate(([(803, 243), (809, 268), (813, 290), (813, 312)], [(809, 246), (815, 270), (819, 292), (820, 303)], [(797, 240), (803, 262), (806, 282), (805, 297)])):
@@ -265,10 +265,10 @@ def hair(sol, skull):
 
 def himo():
     """赤い組紐と鈴（本人の左）"""
-    def on(u, v, off=1.4):      # 横の絵の点を、髪の面の上へ
+    def on(u, v, off=4.6):      # 横の絵の点を、髪の面の上へ
         a = np.linspace(.05, np.pi-.05, 400); p = shell(a, np.full(400, float(v)), off); return p[np.abs(p[:, 1]-float(Y.HY(u))).argmin()]
     cord = lambda n, P, m=22, r=1.55, w='himo': put(n, tube(spline(P, m), np.full(m, r), 7), 'himo', (int(12*m), 44), tex='extra', w=w); kx = on(845, 243)[0]-1.2; k = lambda u, v, d=0.: A([kx+d, float(Y.HY(u)), float(Y.HZ(v))])
-    cord('himo_a', [on(786, 190, -1.5), on(797, 203), on(812, 220), on(829, 234), k(845, 243)]); cord('himo_b', [on(870, 197, -1.5), on(868, 210), on(861, 228), k(845, 243)]); r = [on(786, 190, -2.6), on(797, 203, -1.9), on(808, 216, -1.9), on(816, 225, -2.8)]; cord('himo_r', [p*[-1, 1, 1] for p in r], 14)
+    cord('himo_a', [on(782, 184, .8), on(797, 203), on(812, 220), on(829, 234), k(845, 243)]); cord('himo_b', [on(871, 194, 1.2), on(868, 210), on(861, 228), k(845, 243)]); r = [on(786, 190, .8), on(797, 203, 3.6), on(808, 216, 3.6), on(816, 225, .8)]; cord('himo_r', [p*[-1, 1, 1] for p in r], 14)
     cord('wa_a', [k(845, 243), k(828, 248, 3), k(818, 259, 5), k(821, 271, 5.5), k(832, 268, 4.5), k(840, 255, 3), k(845, 244, 1.5)], 26, w='wa'); cord('wa_b', [k(845, 243), k(862, 245, 4), k(876, 254, 7), k(879, 265, 8), k(869, 268, 7), k(857, 257, 4.5), k(846, 245, 1.5)], 26, w='wa')
     cord('sage_a', [k(845, 246, 2), k(845, 256, 3.2), k(845.5, 280, 4.2), k(846, 305, 5), k(847, 326, 5.6)], 26, w='sage_a'); cord('sage_b', [k(847, 246, 2), k(857, 266, 5), k(859.5, 285, 7), k(864, 302, 8), k(868, 315, 9)], 22, w='sage_b')
     a = np.linspace(0, 1, 9); S = lambda n, c, d, R, H_, mat, wh, w: put(n, tube([c+A(d)*h for h in H_], R, 11), mat, wh, tex='extra', w=w)
