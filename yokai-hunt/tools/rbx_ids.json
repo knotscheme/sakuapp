@@ -2083,6 +2083,10 @@
 "h": "5785cce1b4ee1d50",
 "id": 113080650284589
 },
+"snd/lick.ogg": {
+"h": "0dbada9f69a1371c",
+"id": 73560561139394
+},
 "snd/mokugyo.ogg": {
 "h": "313357935fa8ba30",
 "id": 110101027755609
@@ -3763,6 +3767,14 @@
 "h": "e4aa09dbd99e5b53",
 "id": 110651717087082
 },
+"ui/book_akaname.png": {
+"h": "3c6364d18aa24183",
+"id": 128577746475918
+},
+"ui/book_bakedanuki.png": {
+"h": "d6f46bbd1b99bfd8",
+"id": 76520270885181
+},
 "ui/book_bakegani.png": {
 "h": "bf7db3cd84e44038",
 "id": 134495157837340
@@ -3843,6 +3855,10 @@
 "h": "9859efbfde656c1e",
 "id": 85776568312630
 },
+"ui/book_nue.png": {
+"h": "67e0121fedd27870",
+"id": 111068365989495
+},
 "ui/book_nunobito.png": {
 "h": "bc39d2146fc79a32",
 "id": 125344111930123
@@ -3878,6 +3894,10 @@
 "ui/book_umibozu.png": {
 "h": "1adca85f97c76b5b",
 "id": 94725381016180
+},
+"ui/book_ungaikyo.png": {
+"h": "e0660808d502b59f",
+"id": 79019426885382
 },
 "ui/book_ushioni.png": {
 "h": "479fad6eddfd84a9",
@@ -4731,6 +4751,10 @@
 "h": "67aef2534f959cba",
 "id": 76544710541226
 },
+"ui/load_text5.png": {
+"h": "e97e37bb570f0a08",
+"id": 131234137571742
+},
 "ui/load_torii.jpg": {
 "h": "72d8a9e6dddd3b91",
 "id": 133350136321450
@@ -4738,6 +4762,10 @@
 "ui/load_ura.jpg": {
 "h": "53c1c6d82c309fd7",
 "id": 73571646999648
+},
+"ui/load_yu.jpg": {
+"h": "5d9880c7175bb2d9",
+"id": 112826034951516
 },
 "ui/mem_banto.png": {
 "h": "3b3b6713edcc2b0a",
@@ -4747,6 +4775,10 @@
 "h": "ad033afd0b65d2f1",
 "id": 127259726906346
 },
+"ui/mem_genji.png": {
+"h": "1dbbd168e8017555",
+"id": 88641794685023
+},
 "ui/mem_hatsu.png": {
 "h": "67cb0ad899acb24b",
 "id": 96302366883919
@@ -4755,9 +4787,17 @@
 "h": "1ec6d0015acf60c9",
 "id": 120956415750367
 },
+"ui/mem_mio.png": {
+"h": "3ec9a822f2449281",
+"id": 80398576678633
+},
 "ui/mem_namie.png": {
 "h": "5cf5a48a560bc53f",
 "id": 132652226987103
+},
+"ui/mem_okami.png": {
+"h": "c8f59e9e4a60bf80",
+"id": 109220298615748
 },
 "ui/mem_okinu.png": {
 "h": "fa38bc50ccc4d399",
@@ -4766,6 +4806,10 @@
 "ui/mem_otaki.png": {
 "h": "bdb2aa562fd3e6e1",
 "id": 98957648479495
+},
+"ui/mem_otama.png": {
+"h": "1012d60dc2f02a2c",
+"id": 86398088990286
 },
 "ui/mem_rokurota.png": {
 "h": "6517e9fcef5f1270",
@@ -5042,6 +5086,22 @@
 "ui/tale_g4.png": {
 "h": "a537b7def3f21d2c",
 "id": 106028350536074
+},
+"ui/tale_h1.png": {
+"h": "a60a3f48b0d5f296",
+"id": 70571545451256
+},
+"ui/tale_h2.png": {
+"h": "4de78c122b1bec49",
+"id": 112963852940586
+},
+"ui/tale_h3.png": {
+"h": "dde8033c82b49ee0",
+"id": 126565539146656
+},
+"ui/tale_h4.png": {
+"h": "b66eb4cf11695f4a",
+"id": 116941440372442
 },
 "ui/tale_op1.png": {
 "h": "87eba760f867dd69",
