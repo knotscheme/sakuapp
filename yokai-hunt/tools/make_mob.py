@@ -328,18 +328,19 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
     if n == 'genji': print('手の色', base); base = np.array([106, 141, 192.])      # 日に焼けた手
     for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255)
-if n == 'oboro_hito':      # 画素より細い三角へ、自分の部品の色を敷く（隣の部品の色がにじむのを防ぐ）
+if n in P8:      # 画素より細い三角へ、自分の部品の色を敷く（隣の部品の色がにじむのを防ぐ）
     from scipy.spatial import cKDTree
-    uv_ = np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1); on0 = on.copy(); fc = uv_[F].mean(1).round().astype(int).clip(0, T-1); own = np.zeros((T, T), '<U8'); own[on] = nmz_; nmF = np.array([str(names[int(k_)]) for k_ in I[F[:, 0]]]); bad_ = np.flatnonzero(own[fc[:, 1], fc[:, 0]] != nmF); print('細い三角', len(bad_))
+    uv_ = np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1); on2_ = on.copy(); fc = uv_[F].mean(1).round().astype(int).clip(0, T-1); own = np.zeros((T, T), '<U12'); own[on] = nmz_; nmF = np.array([str(names[int(k_)]) for k_ in I[F[:, 0]]]); bad_ = np.flatnonzero(own[fc[:, 1], fc[:, 0]] != nmF); print('細い三角', len(bad_))
     for q_ in set(nmF[bad_]):
         k_ = nmz_ == q_; b_ = bad_[nmF[bad_] == q_]
         if not k_.any(): continue
-        c_ = col[k_][cKDTree(pos[k_]).query(P[F[b_]].mean(1))[1]]
-        for f_i, cc in zip(b_, c_):
-            t3 = uv_[F[f_i]]; w_ = np.linspace(0, 1, int(np.ptp(t3, 0).max()*2)+3)
-            for a_, b2 in ((0, 1), (1, 2), (2, 0)):
-                pt = (t3[a_]*(1-w_[:, None])+t3[b2]*w_[:, None]); ix = np.concatenate([np.floor(pt), np.ceil(pt)]).astype(int).clip(0, T-1); ok = ~on0[ix[:, 1], ix[:, 0]]; img[ix[ok, 1], ix[ok, 0]] = cc; on[ix[ok, 1], ix[ok, 0]] = True
-    on2_, on = on, on0
+        L_ = np.ptp(uv_[F[b_]], axis=1).max(1); w_ = np.linspace(0, 1, int(min(L_.max(), 200)*2)+3)[None, :, None]; px, ps = [], []
+        for a_, b2 in ((0, 1), (1, 2), (2, 0)):
+            u0, u1, p0, p1 = uv_[F[b_, a_]][:, None], uv_[F[b_, b2]][:, None], P[F[b_, a_]][:, None], P[F[b_, b2]][:, None]; pt, p3 = (u0*(1-w_)+u1*w_).reshape(-1, 2), (p0*(1-w_)+p1*w_).reshape(-1, 3)
+            for f_ in (np.floor, np.ceil): px.append(f_(pt).astype(int).clip(0, T-1)); ps.append(p3)
+        px, ps = np.concatenate(px), np.concatenate(ps); ok = ~on[px[:, 1], px[:, 0]]; px, ps = px[ok], ps[ok]
+        if not len(px): continue
+        _, i_ = np.unique(px[:, 1]*T+px[:, 0], return_index=True); px, ps = px[i_], ps[i_]; img[px[:, 1], px[:, 0]] = img[on][np.flatnonzero(k_)[cKDTree(pos[k_]).query(ps)[1]]]; on2_[px[:, 1], px[:, 0]] = True
 else: on2_ = on
 i = ndi.distance_transform_edt(~on2_, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16)

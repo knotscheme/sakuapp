@@ -50,7 +50,7 @@ def skel(n):
             for a, b, p in zip(('Thigh', 'Shin', 'Foot'), ('Hips', 'Thigh', 'Shin'), l[:3]): lr(B, a, b, p)
             for s, g in LR: LIMB['f'+s] = ('Thigh'+s, 'Shin'+s, 'Foot'+s, 'Knee'+s, (0, -1, 0), [(g*l[3][0], *l[3][1:]), (g*l[4][0], *l[4][1:])])
     if n == 'mio': B['Kami1'] = ('Head', (0, 66, 888)); B['Kami2'] = ('Kami1', (0, 98, 770))      # 結んで垂らした髪
-    if n == 'oboro_hito': B['Kami1'] = ('Head', (0, 66, 922)); B['Kami2'] = ('Kami1', (0, 90, 850))
+    if n == 'oboro_hito': B['Kami1'] = ('Head', (0, 66, 922)); B['Kami2'] = ('Kami1', (0, 90, 850)); __import__('npc8_oboro').hone(B, SOFT)      # 髪・鈴・房・裾・袖・鞘は、遅れて揺れる
     if n == 'karakasa':
         B.update(Hips=('Root', (0, 8, 500)), Core=('Hips', (0, 6, 520)), Thigh=('Hips', (0, 8, 500)), Shin=('Thigh', (-2, 10, 285)), Foot=('Shin', (0, 16, 92)), Lid=('Core', (0, -2, 958)), Eye=('Lid', (0, -92, 706)))
         LIMB['f'] = ('Thigh', 'Shin', 'Foot', 'Knee', (0, -1, 0), [(0, -122, -92), (0, 38, -92)])
@@ -120,9 +120,11 @@ def weights(n, part, V, E=None):
             for q in list(W): W[q] = W[q]*k
             W['Chest'] = r
             if n in P8 and part[0] == 'A': W['Forearm'+s] = W['Forearm'+s]+W.pop('Hand'+s)      # 袖は手の骨に付けない（袖の先が、手に引かれて伸びる）
+            if n == 'oboro_hito' and part[0] == 'A': k = __import__('npc8_oboro').sode_w(V, a, b); W = {q: v*(1-k) for q, v in W.items()}; W['Sode'+s] = k
     elif n in NPC:
         c = NPC[n]['face'][0]
-        if part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
+        if n == 'oboro_hito' and part in ('Katana', 'Kumi'): W.update(__import__('npc8_oboro').omomi(part, V))
+        elif part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
         elif part in ('Hair', 'Cloth', 'Himo', 'Hachi', 'Men') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
         elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro', 'Katana', 'Kumi'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya', 'Mamori'): W['Chest'] = np.ones(len(V))
@@ -136,6 +138,7 @@ def weights(n, part, V, E=None):
                 for s, m in (('L', rs), ('R', 1-rs)): add(chain(V, None, [('Thigh'+s, 'Knee'+s), ('Shin'+s, None), ('Foot'+s, None)], B, (60, 20)), lf*th*m)
                 lf = lf*(1-th)
             W['Hips'] = W.get('Hips', 0)+lf
+            if n == 'oboro_hito': __import__('npc8_oboro').suso(part, V, W)
     elif n in ('katashiro', 'gaki'):
         if part == 'Bowl': W['Bowl'] = np.ones(len(V))
         else:

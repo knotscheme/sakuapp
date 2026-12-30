@@ -63,9 +63,9 @@ def body(s, shell):
     for a, b, k in ((64, 74, 1), (80, 94, 0), (90, 102, 1), (106, 124, 0), (126, 146, 1), (132, 152, 0), (164, 184, 1), (178, 194, 0), (190, 200, 1)): m = (a+b)/2; r, c, y = [np.interp(m, (58, 100, 145, 184), q) for q in ((25, 26, 33, 36.5), (50, 50, 54, 57), (26, 25, 22, 19))]; s.path([(c+(r+.6)*np.sin(t), y-(r*1.12+.6)*np.cos(t), a+(b-a)*(.5+.5*np.sin(t+k*np.pi))) for t in T], 2.7, 2, mir=True)      # 脚絆の巻き
     L([(57, 14, 204, 38, 45), (57, 10, 224, 51, 56), (57, 6, 250, 48.5, 56), (57, 2, 285, 52, 60), (57, 0, 320, 52, 64), (54, 0, 450, 56, 80)], 8, p=2.35, fold=6, nf=7, seed=4)
     shell(s, lambda: L([(0, 0, 400, 105, 93), (0, 0, 480, 105, 93), (0, 0, 572, 101, 82)], 4, p=2.5, jag=13, fold=3, nf=9, seed=6), lambda x, y, z: np.where((y < 0) & (z < 446), (446-z)*.20-np.abs(x+32+(446-z)*.1), -30.))      # 着物の裾
-    q = tmp(lambda: L([(0, 5, 300, 157, 118), (0, 5, 340, 151, 113.5), (0, 4, 380, 143, 108), (0, 3, 440, 133, 102.5), (0, 3, 500, 123, 98), (0, 1, 560, 112, 88.5), (0, 0, 590, 107, 84), (0, 0, 616, 107, 84)], 4, p=2.5, jag=20, fold=5, nf=10, seed=11))      # 羽織の裾
-    op = np.minimum(np.minimum(X-ER(Z), EL(Z)-X), np.where(Z < 408, 34., -30.)-Y); bs = np.minimum((446-Z)*.15-np.abs(X), Y-20); sl = np.minimum((462-Z)*.075-np.abs(Y-31), np.abs(X)-70); hem = 304+30*np.clip((np.abs(X)-84)/68, 0, 1)**1.5-Z      # 前の開き、後ろと脇の切れ目
-    add(np.maximum.reduce([q, op, bs, sl, np.broadcast_to(hem, q.shape)]))
+    q = tmp(lambda: L([(0, 5, 262, 160, 121), (0, 5, 300, 157, 118), (0, 5, 340, 151, 113.5), (0, 4, 380, 143, 108), (0, 3, 440, 133, 102.5), (0, 3, 500, 123, 98), (0, 1, 560, 112, 88.5), (0, 0, 590, 107, 84), (0, 0, 616, 107, 84)], 4, p=2.5, fold=5, nf=10, seed=11))      # 羽織の裾
+    op = np.minimum(np.minimum(X-ER(Z), EL(Z)-X), np.where(Z < 408, 34., -30.)-Y); bs = np.minimum((446-Z)*.15-np.abs(X), Y-20); sl = np.minimum((462-Z)*.075-np.abs(Y-31), np.abs(X)-70); an = np.arctan2(Y-5, X); hem = 305+30*np.clip((np.abs(X)-84)/68, 0, 1)**1.5+13*np.abs(np.sin(an*6.5+.7))**5+5*np.sin(an*19+1)+2.5*np.sin(an*43)-Z      # 前の開き、後ろと脇の切れ目
+    add(np.maximum.reduce([q, op, bs, sl, np.minimum(-(q+7.5), 470-Z), np.broadcast_to(hem, q.shape)]))
     k = [(0, 0, 566, 102, 80), (0, 0, 612, 102, 81), (0, 1, 630, 107, 90), (0, 2, 660, 108, 92), (0, 4, 700, 107, 91), (0, 8, 740, 106, 87), (0, 16, 780, 101, 74), (0, 23, 820, 90, 58), (0, 28, 844, 70, 44), (0, 34, 862, 48, 31), (0, 38, 874, 39, 24)]; L(k, 3, p=2.45, fold=3, nf=8, seed=5)      # 着物
     C = [(0, 0, 604, 107, 84), (0, 1, 616, 108, 86), (0, 2, 632, 114, 97), (0, 2, 660, 114.5, 99), (0, 4, 700, 113, 98), (0, 8, 740, 112, 93.5), (0, 16, 780, 108, 80.5), (0, 23, 820, 97, 64.5), (0, 28, 844, 77, 49), (0, 34, 862, 54, 36), (0, 39, 876, 43, 26)]; q = tmp(lambda: L(C, 3, p=2.45, fold=4, nf=8, seed=7)); add(np.maximum(q, np.minimum(np.minimum(X-ER(Z), EL(Z)-X), -Y)))
     q = tmp(lambda: L([(0, 2, 500, 124, 99), (0, 1, 540, 120, 98.5), (0, 0, 585, 117.5, 98.5), (0, 1, 625, 116.5, 99.5), (0, 2, 660, 115, 99.5), (0, 4, 690, 112, 96)], 3, p=2.5, fold=2.4, nf=8, seed=7)); add(np.maximum(q, np.maximum(X-ER(Z), Y+30)))      # 帯の上に垂れた、右の身頃
@@ -156,6 +156,8 @@ def paint(nm, pos, nor, col, S, g, c, fr, nz):
     k = nm == 'Obi'; col[k] = A([50, 56, 61])*(.86+.16*np.sin(Z[k]*.62+np.sin(X[k]*.04)*2.4)+.12*nz[k]+.20*np.clip(nor[k, 2], -.6, .8))[:, None]
     for s_ in ('KoteL', 'KoteR'): k = nm == s_; col[k] = A([43, 45, 47])*(.88+.18*np.sin(Z[k]*.8+X[k]*.35)*np.sin(Y[k]*.2)+.16*nz[k]+.18*np.clip(nor[k, 2], -.6, .8))[:, None]
     ins = arm & (sode_d(X, Y, Z) > -33); ay = np.interp(Z, [q[0] for q in ARM[0]], [q[1] for q in ARM[0]]); ry_ = np.interp(Z, [q[0] for q in ARM[0]], [q[0] for q in ARM[3]]); inn = ins & (((ax-ay)*np.sign(X)*nor[:, 0]+(Y-ry_)*nor[:, 1]) < -4); col[inn] = cl*(.34+.06*nz[inn])[:, None]; f = ins*(~inn)*st((sode_d(X, Y, Z)+20+6*np.sin(Y*.3))/14)*.6; col = mixc(col, A([70, 82, 92])*(.82+.20*n2+.12*nz)[:, None], f)      # 袖の内と、すれた口
+    k = body & (nor[:, 2] < -.55) & (Z > 292) & (Z < 352) & (np.hypot(X/150, Y/112) < 1.02); col[k] = cl*(.42+.06*nz[k])[:, None]      # 羽織の裏の影
+    rx, ry = np.interp(Z, (300, 380, 440, 500, 560), (157, 143, 133, 123, 112)), np.interp(Z, (300, 380, 440, 500, 560), (118, 108, 102.5, 98, 88.5)); ou = np.c_[X/rx**2, (Y-3)/ry**2]; ou /= np.linalg.norm(ou, axis=1, keepdims=True)+1e-9; e_ = (np.abs(X/rx)**2.5+np.abs((Y-3)/ry)**2.5)**.4; k = body & (Z > 292) & (Z < 530) & (e_ > .80) & ((nor[:, :2]*ou).sum(1) < .30) | body & (Z > 298) & (Z < 470) & (np.abs(Y+30) < 10) & (nor[:, 1] < -.55); col[k] = cl*(.40+.08*nz[k])[:, None]
     # 髪
     N = lambda s, m, sd_: np.interp(s*m % 512, np.arange(513), np.r_[(lambda q: np.r_[q, q[:1]])(np.random.default_rng(sd_).random(512))]); str_ = lambda s: .44*N(s, 40, 1)+.40*N(s, 22, 2)+.16*N(s, 9, 3)
     pj, bg = col.copy(), np.clip((col[:, 2]-col[:, 0]-30)/14, 0, 1)
@@ -178,3 +180,57 @@ def paint(nm, pos, nor, col, S, g, c, fr, nz):
 
 
 def e8N(f, z): return f(z)
+
+
+# ---------- 骨：遅れて揺れる物（先, ばね, 減衰, 垂れやすさ, 最大角） ----------
+def hone(B, SOFT):
+    SOFT.update(Kami1=((0, 90, 850), 170, 15, .14, 16), Kami2=((0, 103, 780), 120, 11, .2, 24))
+    def b(k, par, p, tip, *s): B[k] = (par, p); SOFT[k] = (tip, *s)
+    b('Suzu', 'Hips', (49, -90, 588), (51, -100, 470), 120, 5, .95, 26); b('Tama', 'Hips', (101, -62, 556), (110, -56, 478), 130, 7, .9, 26); b('Saya', 'Hips', (85, -81, 616), (216, 222, 300), 260, 16, .02, 4)
+    for s, g in (('L', 1), ('R', -1)): b('SusoF'+s, 'Hips', (g*84, -62, 560), (g*106, -88, 316), 85, 9, .55, 20); b('SusoB'+s, 'Hips', (g*56, 74, 560), (g*78, 104, 316), 85, 9, .55, 20); b('Sode'+s, 'Forearm'+s, (g*178, 12, 664), (g*202, 14, 536), 120, 9, .35, 16)
+
+
+def omomi(part, V):
+    x, y, z = V.T
+    if part == 'Katana': return {'Saya': np.ones(len(V))}
+    a = st((594-z)/40)*(x < 76); b = st((556-z)/30)*(x >= 76)*(z < 556); return {'Suzu': a, 'Tama': b, 'Hips': 1-a-b}
+
+
+def suso(part, V, W):
+    """羽織の裾を、切れ目で分かれた4枚として揺らす。残りの半分は脚に付いて動く"""
+    if part not in ('Body', 'Kubi'): return
+    x, y, z = V.T; Z = (300, 340, 380, 440, 500, 560, 590); rx, ry, cy = [np.interp(z, Z, q) for q in ((157, 151, 143, 133, 123, 112, 107), (118, 113.5, 108, 102.5, 98, 88.5, 84), (5, 5, 4, 3, 3, 1, 0))]
+    e = (np.abs(x/rx)**2.5+np.abs((y-cy)/ry)**2.5)**.4; k = st((e-.88)/.05)*(1-(y < 0)*(x > ER(z)+2)*(x < EL(z)-2)) if part == 'Body' else 1.; k = k*st((566-z)/150)*(z > 292)*.93; wx = np.where(z > 446, 34, 3.); wy = np.where(z > 462, 34, 3.); l = np.where(y < 0, x > 0, st((x+wx)/(2*wx))); f = st((31-y+wy)/(2*wy))
+    for q in list(W): W[q] = W[q]*(1-k)
+    for n, w in (('SusoFL', l*f), ('SusoFR', (1-l)*f), ('SusoBL', l*(1-f)), ('SusoBR', (1-l)*(1-f))): W[n] = k*w
+
+
+def sode_w(V, a, b):
+    u = (b-a)/np.linalg.norm(b-a); d = V-b; h = d@u; r = np.linalg.norm(d-h[:, None]*u, axis=1); return .75*st((h+10)/90)*st((r-20)/24)
+
+
+# ---------- 歩き：名無しの歩きの関節の表（tools/motion.py の GAIT）を、朧の脚の長さで解き直す ----------
+def aruki(J, sec=1.10):
+    from motion import GAIT as HG; from scipy.interpolate import PchipInterpolator as PI; from scipy.ndimage import gaussian_filter1d as gs
+    hj, kj, fj = [A(J[k], float) for k in ('ThighL', 'ShinL', 'FootL')]; Lt, Ls = np.linalg.norm(kj-hj), np.linalg.norm(fj-kj); N = 240; ph = np.arange(N)/N; g = np.linspace(0, 1, 11); G = HG['walk']; c = {k: PI(np.r_[g-1, g[1:], g[1:]+1], np.r_[G[k], G[k][1:], G[k][1:]]) for k in ('hip', 'knee', 'ank')}; legs = {}
+    for k, o in (('L', 0), ('R', .5)):
+        q = (ph+o) % 1; th, kn, an = [np.radians(c[i](q)) for i in ('hip', 'knee', 'ank')]; sh = th-kn; ft = sh+an; y = -(Lt*np.sin(th)+Ls*np.sin(sh)); z = -(Lt*np.cos(th)+Ls*np.cos(sh)); f = lambda py, pz: (y+py*np.cos(ft)+pz*np.sin(ft), z+pz*np.cos(ft)-py*np.sin(ft)); legs[k] = (y, z, ft, [f(28., -56), f(-30., -56), f(-84., -56)])
+    ys, zs = [np.stack([p[i] for k in 'LR' for p in legs[k][3]]) for i in (0, 1)]; low = zs.argmin(0); h = gs(-zs.min(0), N*.022, mode='wrap'); vy = A([(np.roll(ys[l], -1)[i]-np.roll(ys[l], 1)[i])/2*N/sec for i, l in enumerate(low)]); v = gs(vy, N*.03, mode='wrap'); sp = v.mean(); dy = -np.cumsum(v-sp)*sec/N; dy -= dy.mean(); at = lambda q, p: float(np.interp((p % 1)*N, np.arange(N+1), np.r_[q, q[0]]))
+    def walk(p):
+        w = 2*np.pi*p; H, Y = at(h, p), at(dy, p); q = {'move': (6*np.sin(w+.25), Y, H-hj[2]), 'Hips': (.5, 2.4*np.sin(w+.15), -5*np.cos(w)), 'Spine': (0, -.8*np.sin(w), 3*np.cos(w-.25)), 'Chest': (-.5+1.0*np.cos(2*w-.6), -1.2*np.sin(w-.1), 7*np.cos(w-.25)), 'Neck': (0, 0, -1.5*np.cos(w-.25)), 'Head': (.5-.8*np.cos(2*w-1.), -.4*np.sin(w-.3), -3.5*np.cos(w-.25))}
+        for k, sg in (('L', 1), ('R', -1)):
+            y, z, ft = [at(i, p) for i in legs[k][:3]]; q['f'+k] = (-17*sg, y+Y+hj[1]-fj[1], max(z+H, 0)-fj[2], -np.degrees(ft)); s = -sg*np.cos(w-.12); u = .5+.5*s
+            a_ = np.degrees(np.arctan2(-y, -z)); q['SusoF'+k] = (-.80*max(a_, 0)-1.5, 0, 0); q['SusoB'+k] = (-.75*min(a_, 0)+1.5, 0, 0)      # 裾は、出した脚に押される
+            if k == 'L': q['Suzu'] = q['Tama'] = (-.42*max(a_, 0), 0, 0)
+            f, e0, e1 = (17, 6, 20) if k == 'R' else (9, 10, 7); q['UpperArm'+k] = (3-f*s, 0, 0); q['Forearm'+k] = (-e0-e1*u, 0, 0); q['Hand'+k] = (-4*np.cos(w-.7)*-sg, 0, 0)      # 右はよく振り、左は鞘のそばで静か
+        return q
+    return sec, walk, sp
+
+
+def himo(to, idle):
+    """八章の終わりの寄り：左手が組紐に触れ、少しうつむき、離すと鈴が揺れる（5.4秒）"""
+    def f(p):
+        t = p*5.4; u = st((t-.25)/1.35)*(1-st((t-3.35)/1.45)); h = st((t-.7)/1.2)*(1-st((t-3.7)/1.4)); a = to(112, -134-22*np.sin(np.pi*u)*(u < 1), 548); s = max(t-3.45, 0); k = np.exp(-s*1.5)*np.sin(s*9.)*(s > 0)
+        q = {**idle(p*0), 'hL': (*a, 0), 'hLw': u, 'hLo': tuple(A([0.205, -0.377, -0.903, -0.953, 0.197, 0.232])*(1-u)+A([-.86, -.22, -.46, .06, .93, -.36])*u), 'Head': (13*h, 0, 5*h), 'Neck': (6*h, 0, 2*h), 'Chest': (1.5*h, 0, 3*h), 'UpperArmL': (-12*u, -4*u, 0), 'Suzu': (-7*k-5*u, 5*k, 0), 'Tama': (-3*k, 0, 0)}
+        return q
+    return 5.4, f, 0
