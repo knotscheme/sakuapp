@@ -887,6 +887,18 @@
 "h": "9a62cf924f0294f6",
 "id": 112024561864506
 },
+"kama_color.jpg": {
+"h": "1f615fde1eba8534",
+"id": 138348151724757
+},
+"kama_normal.png": {
+"h": "db9341ade6623c4e",
+"id": 118159030012395
+},
+"kama_rough.png": {
+"h": "e42acae10c3b6838",
+"id": 87137772805189
+},
 "kamaitachi.glb": {
 "h": "7f5405d689562bbc",
 "id": 77491505519229
@@ -2959,6 +2971,26 @@
 "h": "c7514151b917384c",
 "id": 131376154206556
 },
+"sw_kumoi_color.png": {
+"h": "315253cd6e2c7172",
+"id": 89780965472251
+},
+"sw_kumoi_glow.png": {
+"h": "5b8b395db99e2a6e",
+"id": 108343759304274
+},
+"sw_kumoi_metal.png": {
+"h": "4c0e24bc326b38ec",
+"id": 103198824919301
+},
+"sw_kumoi_normal.png": {
+"h": "f0a937547faaf90b",
+"id": 115395024045345
+},
+"sw_kumoi_rough.png": {
+"h": "8c4211a4f3772038",
+"id": 71911050896784
+},
 "sw_kyubi.glb": {
 "h": "0fb72cf68fc41641",
 "id": 85571282929133
@@ -3899,6 +3931,10 @@
 "h": "25cd232793e6acf8",
 "id": 112262386886935
 },
+"ui/fx_sl_kumoi.png": {
+"h": "35fa621aee67a0c2",
+"id": 118673857991314
+},
 "ui/fx_sl_kyubi.png": {
 "h": "a75e14cf1c23a4c7",
 "id": 110587594642098
@@ -4642,6 +4678,10 @@
 "ui/sword_kaeribi.png": {
 "h": "a23df3d86c31f66d",
 "id": 110300364311407
+},
+"ui/sword_kumoi.png": {
+"h": "0522f6ad44f6af18",
+"id": 78822926306052
 },
 "ui/sword_kyubi.png": {
 "h": "76bd31f491707f6e",
