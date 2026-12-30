@@ -26,11 +26,11 @@ def taba(w, h):
     from scipy.interpolate import PchipInterpolator as PC
     X, Y_ = np.meshgrid((np.arange(w)+.5)/w*300, (np.arange(h)+.5)/h*900); al = np.zeros((h, w))
     def ke(ya, xa, yb, xb, so=2.2): a, c = PC(ya, xa)(np.clip(Y_, ya[0], ya[-1])), PC(yb, xb)(np.clip(Y_, yb[0], yb[-1])); return np.clip((X-a)/so+.5, 0, 1)*np.clip((c-X)/so+.5, 0, 1)*(Y_ < min(ya[-1], yb[-1]))
-    al = np.maximum(al, ke([0, 330, 410, 480, 550, 620, 668], [12, 12, 20, 58, 108, 166, 203], [0, 60, 140, 200, 260, 330, 400, 450, 520, 590, 668], [286, 268, 226, 186, 154, 134, 128, 134, 154, 178, 204]))
-    al = np.maximum(al, ke([300, 420, 520, 600, 700, 742], [118, 124, 152, 184, 224, 240], [300, 420, 520, 600, 700, 742], [126, 136, 163, 193, 230, 240.5]))
-    al = np.maximum(al, ke([400, 480, 560, 640], [40, 62, 122, 190], [400, 480, 560, 640], [60, 78, 132, 190.5]))
-    al = np.maximum(al, .85*ke([230, 330, 430, 520, 590], [160, 141, 141, 160, 184], [230, 330, 430, 520, 590], [166, 146, 145.5, 163.5, 184.5]))
-    return al*ss(Y_, 18, 80)*(1-ss(np.abs(X/150-1), .88, .97)*(Y_ < 300))
+    # 面そのものが設計図の形なので、抜きは縁の毛羽と、先の分かれだけ
+    al = np.maximum(al, ke([0, 130, 170, 235, 300, 480, 640, 757], [8, 8, 9, 10, 10, 12, 14, 60], [0, 330, 420, 560, 690, 750], [292, 288, 246, 236, 218, 150]))
+    al = np.maximum(al, ke([360, 470, 600, 700, 745], [250, 262, 258, 246, 215], [360, 470, 600, 700, 745], [292, 291, 287, 268, 216]))
+    al = np.maximum(al, .9*ke([200, 480, 757], [252, 272, 268], [200, 480, 757], [262, 277, 269]))
+    return al*ss(Y_, 18, 80)*(1-ss(np.abs(X/150-1), .9, .985)*(Y_ < 300))
 def proj(V, i):
     yaw, c = C.VIEW[i]; a = np.radians(yaw); X = np.abs(V[..., 0])*np.cos(a)+V[..., 1]*np.sin(a); return ((X-float(Y.HY(744))*np.sin(a))*C.SC+c), 305+(float(Y.HZ(270.5))-V[..., 2])*C.SC
 if __name__ == '__main__':
@@ -38,11 +38,11 @@ if __name__ == '__main__':
     for n, (x, y, w, h) in (('fuda_ne1', (1338, 4, 396, 852)), ('fuda_ta1', (1744, 4, 298, 852))):
         j = int(np.flatnonzero(nm == n)[0]); F = d['F'][d['fpart'] == j]; u, iv = np.unique(F, return_inverse=True); px = d['uv'][u]*2048-A([x, y]); _, at, f = raster(px.astype(float), np.zeros(len(u)), iv.reshape(-1, 3).astype(np.int32), d['V'][u].astype(float), w, h); V = cv2.inpaint(np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8), 1, 0)*0 if False else at[..., :3]; on = f >= 0
         vv = 137+(905-V[..., 2])/Y.Q; uu = 808+(V[..., 1]-float(Y.HY(808)))/Y.Q; az = np.degrees(np.arctan2(np.abs(V[..., 0])/58, -(V[..., 1]-7)/66)); s = {}
-        for i in PN: p, q = proj(V, i); p = p-(6.4*ss(vv, 225, 285) if n == 'fuda_ta1' else 0); mx, my = ((p+.5)*K-.5).astype(np.float32), ((q+.5)*K-.5).astype(np.float32); s[i] = [cv2.remap(z.astype(np.float32), mx, my, 1, borderMode=1) for z in PN[i]]+[p, q]
+        for i in PN: p, q = proj(V, i); mx, my = ((p+.5)*K-.5).astype(np.float32), ((q+.5)*K-.5).astype(np.float32); s[i] = [cv2.remap(z.astype(np.float32), mx, my, 1, borderMode=1) for z in PN[i]]+[p, q]
         if n == 'fuda_ne1':
             k = ss(az, 58, 74); c = s[5][0]*(1-k[..., None])+s[6][0]*k[..., None]; m = s[5][1]*(1-k)+s[6][1]*k; al = np.ones_like(vv)
             fr = np.interp(vv, *SIDE_F); r_ = np.random.default_rng(8); jt = cv2.GaussianBlur(r_.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 1.6, sigmaY=60); fr = fr+.7*jt/jt.std()*ss(vv, 215, 240)*(1-ss(vv, 275, 296)); al = al*np.where(vv < 205, 1, ss(uu, fr-2., fr+4.+2.*jt/jt.std().clip(.1))); cv_ = np.interp(uu, *SIDE_B)+.7*jt/jt.std(); al = al*(1-ss(vv, cv_-5, cv_+1.5)); g_ = np.exp(-((np.arange(w)[None]*.19+jt*3) % 1-.5)**2/.05); al = al*(1-ss(vv, 256, 296)*(.45+.45*g_)); q_ = (.7*(1-m)*ss(vv, 214, 230))[..., None]; c = c*(1-q_)+A([44., 42, 43])*(.8+.4*g_[..., None])*q_      # 耳の前の尖りは、細い毛がまばらになって肌へ溶ける; al = al*ss(az, 28, 40)*ss(vv, 146.5, 156)*(1-ss(az, 98, 116))*(1-ss(vv, 296, 306)*ss(uu, 806, 812))
         else:
-            k = 0; c = s[5][0]; m = s[5][1]; e = np.linspace(-1, 1, w)[None]; al = taba(w, h)
+            k = 0; c = s[6][0]; m = s[6][1]; e = np.linspace(-1, 1, w)[None]; al = taba(w, h); r_ = np.random.default_rng(9); jt = cv2.GaussianBlur(r_.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 1.6, sigmaY=70); q_ = np.maximum(1-cv2.erode(m.astype(np.float32), np.ones((9, 9))), ss(vv, 325, 350))[..., None]; c = c*(1-q_)+A([45., 43, 44])*(1+.16*np.clip(jt/jt.std(), -2, 2))[..., None]*q_      # 設計図に髪が写っていない所と毛先は、髪の色で埋める
         al = np.where(on, al, 0); cv2.imwrite(os.environ['WORK']+f'/dbg_{n}.png', np.hstack([c, np.repeat(al[..., None]*255, 3, 2), np.repeat(s[5][2][..., None], 3, 2)])); T[y:y+h, x:x+w] = np.dstack([c, al*255])
     cv2.imwrite(fn, np.clip(T, 0, 255).astype(np.uint8))
