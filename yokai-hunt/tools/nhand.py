@@ -6,22 +6,26 @@ A = np.array; nz = lambda v: v/(np.linalg.norm(v)+1e-9); ss = lambda x: (lambda 
 from npc8_shape import SIZE8
 SIZE = dict(**SIZE8, nadakichi=1.03, rokurota=1.13, zenimaru=1.05, tomori=.95, hatsu=.93, okinu=.94, itono=.94, chiyo=.95, otaki=.92, sayo=.90, kotaro=.93, sumi=.95, tanmonoya=.94, shino=.94, banto=.98, namie=.95)
 TRIS = 820; H = .85
+tris = lambda n: 1500 if n in SIZE8 else TRIS
 # 付け根 (u, v, w), 長さ, 太さ, 付け根・中・先の曲がり（度）, 横への開き（度）
 FING = [((50, 17.5, -1), 38, 6.0, (12, 22, 14), 5), ((53, 6, -2.4), 43, 6.2, (15, 25, 15), 1), ((50.5, -5.6, -1.8), 40, 5.9, (19, 28, 16), -3), ((45, -16.2, .4), 31, 5.2, (24, 30, 17), -8)]
 THUMB = [(9, 11, 6), (30, 24.5, 11.5), (50, 30, 14), (66, 30, 16.5)]
+# 八章の人：指をそろえ、まっすぐ気味に垂らす（曲げて開くと、幽霊の手に見える）
+FING8 = [((46, 18, -1.2), 45, 6.5, (8, 16, 10), 1.5), ((48.5, 6, -2.4), 50, 6.7, (10, 18, 11), .3), ((46.5, -6, -1.8), 47, 6.4, (13, 20, 12), -1), ((42, -17, .2), 37, 5.6, (17, 22, 13), -3)]
+THUMB8 = [(9, 11, 6), (27, 21, 13), (44, 25, 19), (59, 23, 23)]
 
 
-def fingers():
+def fingers(n_=None):
     """[(付け根, 第二関節, 第一関節, 指先), 太さ, 甲の向き]"""
     o = []
-    for b, L, r, bend, sp in FING:
+    for b, L, r, bend, sp in (FING8 if n_ in SIZE8 else FING):
         p = [A(b, float)]; a = 0.; s = np.radians(sp); n = []
         for k, d in zip((.46, .30, .24), bend): a += np.radians(d); t = A([np.cos(a)*np.cos(s), np.cos(a)*np.sin(s), np.sin(a)]); n.append(nz(A([np.sin(a), 0, -np.cos(a)]))); p.append(p[-1]+t*L*k)
         o.append((p, r, n))
     return o
 
 
-def roll(n): return 0 if n == 'rokurota' else 18 if n in ('ibuki', 'kotaro', 'sumi') else 55      # 休みの姿勢で、手のひらを後ろへ向けておく角度（手を重ねた時の、前腕のねじれを減らす）
+def roll(n): return 0 if n == 'rokurota' else 12 if n in SIZE8 else 18 if n in ('ibuki', 'kotaro', 'sumi') else 55      # 休みの姿勢で、手のひらを後ろへ向けておく角度（手を重ねた時の、前腕のねじれを減らす）
 
 
 def frame(n, wrist, hand, sl):
@@ -36,9 +40,9 @@ def field(n, wrist, hand, sl, bw):
     C(e_, q, 13*big, 13*big, 6)
     for e in (-1, 1): C(q+A([0, e*4.5, 0]), m+A([0, e*4.2, 0]), 12.6*big, 11.6*big, 5); C(m+A([0, e*4.2, 0]), A([2, e*4.6, 0]), 11.6*big, 8.6, 5)
     C((-8, -9, -4), (-3, -9.4, -4.4), 4.2, 3.6, 4)      # 小指側のくるぶし
-    F = fingers()
+    F = fingers(n)
     for i, (p, r, _) in enumerate(F): v0 = (7.5, 2.6, -2.6, -7.6)[i]; C((3, v0, -.8), p[0]-A([4, 0, -.4]), 7.6, r+1.9, 6)      # 甲の骨
-    C((12, 13, 7), (34, 20.5, 8.5), 9.4, 8.0, 6); C((12, -10.5, 5.5), (36, -14.5, 5), 8.2, 6.6, 6); C((44, 13, 4.5), (41, -11, 4.8), 6.2, 5.6, 6)      # 親指の付け根・小指側・指の付け根のふくらみ
+    C((12, 13, 7), (34, 20.5, 8.5) if n not in SIZE8 else (30, 18, 11), 9.4, 8.0, 6); C((12, -10.5, 5.5), (36, -14.5, 5), 8.2, 6.6, 6); C((44, 13, 4.5), (41, -11, 4.8), 6.2, 5.6, 6)      # 親指の付け根・小指側・指の付け根のふくらみ
     pal = s.f.copy()
     mix = lambda a, b, kk: np.minimum(a, b)-(np.maximum(kk-np.abs(a-b), 0)/kk)**2*kk/4
     def ray(P, R, bone):
@@ -49,7 +53,7 @@ def field(n, wrist, hand, sl, bw):
     out = []
     for p, r, nn in F:
         f = ray(p, [r*1.06, r, r*.90, r*.74], nn[2]); f = mix(pal, f, 4.5); out.append(f)
-    P = [A(q_, float) for q_ in THUMB]; out.append(mix(pal, ray(P, [9.2, 7.6, 6.7, 5.0], nz(A([-.35, .6, -.7]))), 6.))
+    P = [A(q_, float) for q_ in (THUMB8 if n in SIZE8 else THUMB)]; out.append(mix(pal, ray(P, [9.2, 7.6, 6.7, 5.0], nz(A([-.35, .6, -.7]))), 6.))
     s.f = np.minimum.reduce(out); return s, (M, W, k, F, P)      # 指どうしは、くっつけない
 
 

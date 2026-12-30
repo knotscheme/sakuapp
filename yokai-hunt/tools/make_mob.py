@@ -17,7 +17,7 @@ for nm in d['names']:
     v, f, w = d['v_'+nm], d['f_'+nm], float(d['w_'+nm]); o = mesh(str(nm), v, f.tolist()); bpy.context.view_layer.objects.active = o; o.select_set(True)
     if w > 0:
         for _ in range(3):
-            k = (c['tris']*w if not (n in NPC_ and nm in ('HandL', 'HandR')) else nhand.TRIS)/len(o.data.polygons)
+            k = (c['tris']*w if not (n in NPC_ and nm in ('HandL', 'HandR')) else nhand.tris(n))/len(o.data.polygons)
             if k > .97: break
             m = o.modifiers.new('d', 'DECIMATE'); m.ratio = k; bpy.ops.object.modifier_apply(modifier='d')
     objs.append(o)
@@ -318,6 +318,9 @@ if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色�
             src = np.setdiff1d(src, k0[sk_])
             if sk_.sum() and len(src): dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[pos[k0[sk_]], nor[k0[sk_]]*12], k=5, workers=1); col[k0[sk_]] = np.median(col[src][::2][ii], 1)
             if cu.sum() and len(src): t = pos[k0[cu]]-ax*[sg, 1, 1]*62; dd, ii = cKDTree(np.c_[pos[src][::2], nor[src][::2]*12]).query(np.c_[t, nor[k0[cu]]*12], k=3, workers=1); col[k0[cu]] = col[src][::2][ii].mean(1); i_ = cu & ((N_*r).sum(1) < 0); col[k0[i_]] *= .38; ed_ = cu & ~i_ & (u > -4); col[k0[ed_]] *= .8
+            if n in nhand.SIZE8:      # 塗り直した所の境目のギザギザを、まわりとならす
+                nb = (rr < 80) & (u > -100) & (u < 50); g_ = k0[nb]; X_ = np.c_[pos[g_], nor[g_]*7]; dd, ii = cKDTree(X_[::3]).query(X_, k=22, workers=1); w_n = np.exp(-(dd/4)**2)[..., None]+1e-6; av_ = (col[g_[::3]][ii]*w_n).sum(1)/w_n.sum(1); mx = lambda m: (lambda f: 4*f*(1-f))(m[nb][::3][ii].mean(1)); e_w = np.clip(1.6*np.maximum(mx(cu | sk_), mx(i_)), 0, 1)[:, None]; col[g_] = col[g_]*(1-e_w)+av_*e_w
+    if n == 'genji': print('手の色', base); base = np.array([106, 141, 192.])      # 日に焼けた手
     for nm_ in ('HandL', 'HandR'): k = nmz_ == nm_; col[k] = nhand.paint(n, d['hands'].item()['a'], nm_, pos[k], nor[k], base)
 img = np.zeros((T, T, 3), np.float32); img[on] = np.clip(col, 0, 255); i = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True); img = img[tuple(i)]
 gr = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)/255; h = np.clip((gr-ndi.gaussian_filter(gr, 9))+.5*(ndi.gaussian_filter(gr, .8)-ndi.gaussian_filter(gr, 3)), -.16, .16)

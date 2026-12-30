@@ -236,13 +236,15 @@ def folk(n):
     if n in FREE: b.update(FREE[n])
     elif n == 'rokurota': b.update({'UpperArmL': (4, 13, 0), 'UpperArmR': (4, -13, 0), 'ForearmL': (-14, 4, 0), 'ForearmR': (-14, -4, 0)})
     else: a = to(f[0]+10, f[1]+8, f[2]+8); b.update({'hL': (*a, 0), 'hR': rt((a[0]-4, a[1]-25, a[2]+9)), 'hLw': 1, 'hRw': 1, 'hLo': (-.88, -.16, -.44, .10, .95, -.30), 'hRo': (.88, -.20, -.42, -.10, .95, -.30)})      # 手のひらは体へ向け、甲を前に
+    if n in ('okami', 'mio'): a = to(f[0]+36, f[1]+4, f[2]+16); b.update({'hL': (*a, 0), 'hR': rt((a[0]-2, a[1]-19, a[2]+5)), 'hLo': (-.80, -.10, -.60, .10, .95, -.24), 'hRo': (.84, -.14, -.54, -.10, .95, -.24)})      # 右の手を、左の手の甲へ重ねる（手首で交わらせない）
     def idle(p):
         br = sin(2*p); lk = st((p-.30)/.05)*(1-st((p-.52)/.06)); l2 = st((p-.70)/.05)*(1-st((p-.88)/.06)); q = {'move': (3.2*sin(p, .1), 0, 0), 'Hips': (0, .5*sin(p, .1), .8*sin(p, .3)), 'Spine': (.5*br, 0, 0), 'Chest': (-1.*br, -.4*sin(p, .1), 0), 'Head': (.7*br+2*lk, 1.5*l2, 15*lk-11*l2)}
         if n != 'rokurota' and n not in FREE: q.update({'hL': (3*sin(p, .1), 0, 1.6*br, 0), 'hR': (3*sin(p, .1), 0, 1.6*br, 0)})
         return q
     def talk(p):
         nod = max(0, np.sin(2*np.pi*3*p))*st(p/.1)*(1-st((p-.85)/.1)); g = st((p-.12)/.12)*(1-st((p-.62)/.16)); q = idle(p*0); q['Head'] = (3.4*nod, 2*g, 3*sin(p)); q['Chest'] = (1.2*nod, 0, 2.5*g)
-        if n in FREE: q.update({'UpperArmR': (-10*g, 6*g, 0), 'ForearmR': (-62*g+7*nod, 0, 16*g), 'HandR': (0, 0, 30*g)})
+        if n == 'genji': q.update({'UpperArmR': (-14*g, 4*g, 0), 'ForearmR': (-58*g+7*nod, 0, 12*g), 'HandR': (8*g, 0, 0)})      # 手首は垂らさない
+        elif n in FREE: q.update({'UpperArmR': (-10*g, 6*g, 0), 'ForearmR': (-62*g+7*nod, 0, 16*g), 'HandR': (0, 0, 30*g)})
         elif n == 'rokurota': q['UpperArmR'] = (-16*g, 0, 0); q['ForearmR'] = (-44*g+4*nod, 0, 8*g)
         else: q['hR'] = (-15*g, -26*g, 9*g+4*nod, 0); q['hRo'] = (-.10*g, -.42*g, .20*g, .30*g, -.12*g, .28*g)      # 話す手は、指を前へ、手のひらは内へ向けて少し開く
         return q
@@ -256,7 +258,7 @@ def folk(n):
         def bend(p): u = st((p-.06)/.24)*(1-st((p-.70)/.26)); return {'move': (0, 14*u, -4*u), 'Hips': (10*u, 0, 0), 'Spine': (13*u, 0, 0), 'Chest': (12*u+.6*sin(2*p), 0, 0), 'Neck': (8*u, 0, 0), 'Head': (12*u, 0, 0), 'hL': (0, -34*u, -70*u, 0), 'hR': (0, -34*u, -70*u, 0)}
         def look(p): u = st((p-.10)/.18)*(1-st((p-.80)/.18)); q = idle(p); q['Head'] = (-13*u, 3*u, 10*u); q['Neck'] = (-7*u, 0, 5*u); q['Chest'] = (-3*u, 0, 3*u); return q      # 顔を上げて、遠くを見る
         if n in FREE: b0 = bend; bend = lambda p: {k: v for k, v in b0(p).items() if k not in ('hL', 'hR')}
-        if n == 'genji': b2 = bend; bend = lambda p: (lambda q: {**q, 'UpperArmL': (-2.6*q['Hips'][0], 0, 0), 'UpperArmR': (-2.6*q['Hips'][0], 0, 0), 'ForearmL': (-.8*q['Hips'][0], 0, 0), 'ForearmR': (-.8*q['Hips'][0], 0, 0)})(b2(p))      # 腕は、真下へ垂れる
+        if n == 'genji': b2 = bend; bend = lambda p: (lambda q: {**q, 'UpperArmL': (-1.5*q['Hips'][0], 0, 0), 'UpperArmR': (-1.5*q['Hips'][0], 0, 0), 'ForearmL': (-.5*q['Hips'][0], 0, 0), 'ForearmR': (-.5*q['Hips'][0], 0, 0)})(b2(p))      # 腕は、真下へ垂れる
         if n == 'mio': b1, l1 = bend, look; bend = lambda p: {**b1(p), 'Kami1': (-1.7*b1(p)['Head'][0], 0, 1.5*sin(p, .2)), 'Kami2': (0, 0, 2*sin(p, .3))}; look = lambda p: {**l1(p), 'Kami1': (-.95*l1(p)['Head'][0]-.6*l1(p)['Neck'][0], 0, -.3*l1(p)['Head'][2]), 'Kami2': (0, 0, -.2*l1(p)['Head'][2])}
         C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
     if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む

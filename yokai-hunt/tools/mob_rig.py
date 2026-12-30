@@ -3,6 +3,7 @@
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); nz = lambda v: v/(np.linalg.norm(v)+1e-9)
+from npc8_shape import P8
 from npc_shape import NPC
 import ch2_rig
 from ch2_rig import RIG2, EXTRA
@@ -117,6 +118,7 @@ def weights(n, part, V, E=None):
             a, b = B['UpperArm'+s][1], B['Forearm'+s][1]; k = st(((V-a) @ nz(b-a)+60)/150); r = 1-k
             for q in list(W): W[q] = W[q]*k
             W['Chest'] = r
+            if n in P8 and part[0] == 'A': W['Forearm'+s] = W['Forearm'+s]+W.pop('Hand'+s)      # 袖は手の骨に付けない（袖の先が、手に引かれて伸びる）
     elif n in NPC:
         c = NPC[n]['face'][0]
         if part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
