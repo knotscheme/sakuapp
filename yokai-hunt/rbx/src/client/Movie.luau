@@ -73,6 +73,7 @@ skipB.Activated:Connect(Movie.skip)
 function Movie.play(kind: string, base: CFrame, done: ((boolean?) -> ())?)
 	close()
 	local q = Yokai.list[kind]
+	if not q or not q.shots then if done then done(true) end return end -- 図鑑にまだ無い妖怪
 	run += 1
 	Movie.on = true
 	Hud.film(true)

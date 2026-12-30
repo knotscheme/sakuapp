@@ -177,7 +177,7 @@ return function(X: any): any
 		if not has("okami") then Hud.say({ "先に、女将へ、ひと声かけよう。" }) return end
 		Hud.letter("yadocho"); look("yado")
 	end, step("choba"))
-	for i, k in { "oke1", "oke2" } do add("湯桶を割る", "割る", pt[k], function() Fx.sound("crack", Props.at(pt[k][1], pt[k][2], 0.3), 0.8, 1.1); look("oke") end, function() return get("Step") == "rouka" and get("Wave") ~= 0 end) end
+	for i, k in { "oke1", "oke2" } do add("湯桶を割る", "割る", pt[k], function() Fx.sound("crack", Props.at(pt[k][1], pt[k][2], 0.3), 0.8, 1.1); look("oke") end, function() return get("Step") == "rouka" and (get("Wave") or 0) ~= 0 end) end
 	add("割れた手鏡を見る", "見る", { -5.6, -102.9 }, function()
 		Hud.say({ "錆びた、手鏡だ。何も、映らない。", "……息がかかった所だけ、誰かの指の跡が、浮いて、消えた。" }); look("tekagami")
 	end, step("yudono"))
@@ -193,7 +193,7 @@ return function(X: any): any
 	add("大工道具と、守りを見る", "見る", { 1.2, -69.4 }, function() st.saw = (st.saw or "") .. "2"; Hud.say({ "竹の間。よく使い込んだ、鉋と、鑿。", "机に、木の守り。裏に「水除け」。……泳げない者が、持つ物だ。" }) end, ROOM)
 	add("小さな下駄を見る", "見る", { 5.6, -70.6 }, function() st.saw = (st.saw or "") .. "3"; Hud.say({ "梅の間。手のひらに載るほどの、小さな下駄。" }) end, ROOM)
 	add("棚の壺を見る", "見る", { 6.5, -68.5 }, function() st.saw = (st.saw or "") .. "3"; Hud.say({ "棚の上に、飴の壺。子どもには、届かない高さだ。" }) end, ROOM)
-	add("九つの独り言を、聞き分ける", "聞く", pt.fuda, function() Fuda.open() end, function() return get("Step") == "kyaku" and get("Wave") == 0 end)
+	add("九つの独り言を、聞き分ける", "聞く", pt.fuda, function() Fuda.open() end, function() return get("Step") == "kyaku" and (get("Wave") or 0) == 0 end)
 	Fuda.send = function(s: string) look("wake:" .. s) end
 	-- 二人の綴：三つの問い。知りすぎている方が、偽物
 	local function talk(i: number)
@@ -388,7 +388,7 @@ return function(X: any): any
 					if not has("tekagami") then on.te = "手鏡" end
 					for i = 1, 2 do if not string.find(get("Sen") or "", tostring(i), 1, true) then on["sen" .. i] = "栓" end end
 				end
-			elseif s == "kyaku" and get("Wave") == 0 then
+			elseif s == "kyaku" and (get("Wave") or 0) == 0 then
 				on.fuda = "独り言"
 				local w = st.saw or ""
 				if not string.find(w, "1") then on.matsu = "松の間" end; if not string.find(w, "2") then on.take = "竹の間" end; if not string.find(w, "3") then on.ume = "梅の間" end
@@ -404,7 +404,7 @@ return function(X: any): any
 		elseif s == "choba" then Hud.guide("帳場", has("okami") and "宿帳を読む" or "女将に、声をかける")
 		elseif s == "rouka" then Hud.guide("同じ廊下　" .. (get("Fork") or 0) .. " / " .. Yu.TURNS, late > 80 and "灯の火が倒れている方の、反対へ曲がる" or late > 30 and "湯気は、湯のある方から流れてくる" or "四つ角の灯を見て、曲がる")
 		elseif s == "yudono" then Hud.guide("湯気の宿帳", get("Kumori") == true and "曇った鏡を見る" or (has("tekagami") or late > 50) and "栓を二つ開けて、湯を満たす" or "浴場を調べる")
-		elseif s == "kyaku" and get("Wave") == 0 then Hud.guide("混ざった三人", late > 120 and "左の手の人。水の怖い人。背の低い子" or #(st.saw or "") >= 3 and "廊下の紙で、九つの独り言を分ける" or "三つの間の、忘れ物を見る")
+		elseif s == "kyaku" and (get("Wave") or 0) == 0 then Hud.guide("混ざった三人", late > 120 and "左の手の人。水の怖い人。背の低い子" or #(st.saw or "") >= 3 and "廊下の紙で、九つの独り言を分ける" or "三つの間の、忘れ物を見る")
 		elseif s == "futari" then Hud.guide("二人の綴", late > 60 and "まだ話していない事を、知っている方が、偽物" or "二人に、同じ事を聞く")
 		elseif s == "you" then Hud.guide("名札の無い部屋", "声の主に、声をかける")
 		elseif s == "name" then Hud.guide("名寄せ　" .. (get("Na") or 1) .. " / 3", late > 180 and "差し出した者：澪は連れ合い、源次は大工の仲間、おたまは村の大人" or "帳面を開き、三人の名を、一人ずつ寄せる")

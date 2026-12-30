@@ -59,4 +59,5 @@ if __name__ == '__main__':
     import sys
     v = [sheet('ui_items2', 'items2', False), sheet('ui_items3', 'items3', True), sheet('ui_items4', 'items4', False), sheet('ui_items5', 'items5', False)]; v.append(sheet('ui_items6', 'items7', False)); menpu(); raid('ui_items_raid', 'items6'); v.append(sheet('ui_items7', 'items8', False))      # items8: 井戸の思い出の品
     v.append(sheet('ui_items8', 'items9', False, 1400))      # 七章
+    v.append(sheet('ui_items9', 'items10', False, 1400))     # 八章
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))

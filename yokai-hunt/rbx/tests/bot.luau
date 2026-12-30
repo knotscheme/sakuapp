@@ -88,6 +88,7 @@ return function(X: any): any
 	local function use(name: string, choice: string?): any
 		local q = pt[name]
 		B.want = name
+		if not q then error("点が無い " .. name) end
 		if B.near then
 			if DBG and now() % 1 < 0.02 then print("BOT", name, B.x, B.y, now(), at, Hud.choosing(), Hud.reading()) end
 			local d = math.sqrt((B.x - q[1]) ^ 2 + (B.y - q[2]) ^ 2)
@@ -100,6 +101,19 @@ return function(X: any): any
 	end
 	local has = function(k: string): boolean return table.find(string.split(State:GetAttribute("Clues") or "", ","), k) ~= nil end
 	local get = function(k: string): any return State:GetAttribute(k) end
+	if Stage.n == 8 then
+		for k, q in { b_okami = { 2.7, -175.2 }, b_yado = { 2.7, -173.9 }, b_te = { -5.6, -102.9 }, b_kagami = { -6.4, -101.8 }, b_hin1 = { -3.4, -69.4 }, b_hin2 = { 1.2, -69.4 }, b_hin3 = { 5.6, -70.6 }, b_hin4 = { 6.5, -68.5 }, b_nise1 = { -2.2, -35.9 }, b_nise2 = { 2.2, -35.9 } } do pt[k] = q end
+	end
+	function B.answer(): { number } local l = {}; for i, q in X.Story[8].notes[get("Na")].note do l[i] = q.ok end; return l end
+	local heard = nil
+	function B.call(plan: any, e: number) -- 鵺の動きを見て、名の札を押す。一度は、違う名を呼ぶ
+		local a = plan.attack and C.mobs.nue.attacks[plan.attack]
+		if not a or not a.soul or heard == plan.id or e < 0.7 then return end
+		heard = plan.id
+		local i = table.find(X.Yu.order, a.soul)
+		if not tries.boo then tries.boo = true; i = i % 3 + 1 end
+		key(({ "One", "Two", "Three" })[i])
+	end
 	-- 次に行く所。戦っていない時に呼ぶ
 	function B.go(x: number, y: number): { number }?
 		if Stage.n == 20 then return y < -58 and { 0, -55 } or { 0, -20 } end
@@ -116,7 +130,7 @@ return function(X: any): any
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
 				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
 				elseif Stage.n == 6 then key("Q") -- 三つとも白いまま、閉じる
-				else X.name(Stage.n == 7 and { 2, 3, 1 } or Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+				else X.name(Stage.n == 8 and B.answer() or Stage.n == 7 and { 2, 3, 1 } or Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
 			end
 			return nil
 		end
@@ -192,6 +206,41 @@ return function(X: any): any
 			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
 			return nil
 		end
+		if Stage.n == 8 then
+			local WORD = { "One", "Two", "Three", "Four" }
+			if s == "start" then return { 0, -174 }
+			elseif s == "choba" then return use(has("okami") and "b_yado" or "b_okami")
+			elseif s == "rouka" then
+				if get("Wave") ~= 0 then return nil end
+				if y < -160 then return pt.guchi end
+				local w = get("Way")
+				if not tries.miss then if y > -130 or math.abs(x) > 7 then tries.miss = true end; for _, k in X.Yu.WAYS do if k ~= w then w = k; break end end end -- 一度は、間違える
+				local e = X.Yu.exits[w]
+				if math.abs(x) > 2 and w == "F" or y < -144 then return { 0, -140.0 - (y < -144 and 2 or 0) } end
+				return { pt.tsuji[1] + e[1], pt.tsuji[2] + e[2] }
+			elseif s == "yudono" then
+				if not has("tekagami") then return use("b_te") end
+				for i = 1, 2 do if not string.find(get("Sen"), tostring(i)) then return use("sen" .. i) end end
+				return get("Kumori") and use("b_kagami") or nil
+			elseif s == "kyaku" then
+				for i = 1, 4 do local k = "b_hin" .. i; if not tries[k] then local was = at; local q = use(k); if at ~= was then tries[k] = true end; return q end end
+				if Hud.note then
+					if now() > at then
+						at = now() + 1.4
+						for _, w in X.Yu.words do key(WORD[tries.wake and w.of or 1]) end
+						key("Four"); tries.wake = true
+					end
+					return nil
+				end
+				return use("fuda")
+			elseif s == "futari" then
+				local good = "b_nise" .. get("Nise")
+				if Hud.choosing() and now() > at then tries.q = (tries.q or 0) + 1 end
+				return use(good, tries.q == 1 and "One" or tries.q == 2 and "Three" or "Four")
+			elseif s == "you" then return not has("you") and use("you") or nil
+			elseif s == "last" then return { 0, 33 } end
+			return nil
+		end
 		if Stage.n == 7 then
 			if get("Wave") ~= 0 then return nil end
 			if s == "start" then return { 0, -186 }
@@ -233,7 +282,7 @@ return function(X: any): any
 	-- ボスが手の届かない所にいる時
 	function B.high(x: number, y: number): { number }?
 		B.x, B.y, B.near = x, y, true
-		if Stage.n == 7 then return nil end
+		if Stage.n >= 7 then return nil end
 		if Stage.n == 2 then return use((x - pt.bangi1[1]) ^ 2 + (y - pt.bangi1[2]) ^ 2 < (x - pt.bangi2[1]) ^ 2 + (y - pt.bangi2[2]) ^ 2 and "bangi1" or "bangi2") end
 		if Stage.n == 4 then local c = y < 60 and 40 or 150; local r = y < 60 and 5.5 or 8; local k = math.atan2(y - c, x) + 0.7; return { math.cos(k) * r, c + math.sin(k) * r } end -- 足を止めず、回り込む
 		return use("pit_" .. ({ "yanagi", "hashi", "ido", "yashiro" })[get("Verse")])

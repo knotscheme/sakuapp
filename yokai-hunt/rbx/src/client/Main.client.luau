@@ -663,6 +663,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		Movie.play(a, CFrame.new(Stage.at(b, c)), function()
 			Act:FireServer("seen")
 			camPos, camLook = nil, nil
+			if not require(Shared.Yokai).list[a] then return end
 			Hud.tip("妖怪図鑑に「" .. require(Shared.Yokai).list[a].name .. "」を記した"); task.delay(4, function() Hud.tip("") end)
 		end)
 	elseif k == "count" then Note.count(a)

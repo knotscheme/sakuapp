@@ -102,7 +102,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -193,9 +193,10 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
-local MOBS = { "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
+local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
-if process.env.CH == "7" or process.env.TRY then env.require(shared.Config).ch7 = true end
+if process.env.CH == "7" or process.env.CH == "8" or process.env.TRY then env.require(shared.Config).ch7 = true end
+if process.env.CH == "8" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）
 	local C_, sv = env.require(shared.Config), env.require(serverDir.Mobs); local sp, to = sv.spawn, {}
@@ -919,7 +920,7 @@ while T < start + LIMIT do
 				u.hp, u.last = h, l
 			end
 			local goal
-			if CH and not bot then bot = require("./bot")({ Umi = env.require(shared.Umi), server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and not bot then bot = require("./bot")({ Story = env.require(shared.Story), Yu = env.require(shared.Yu), Umi = env.require(shared.Umi), server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
 				local CH = tonumber(process.env.CH)
@@ -948,14 +949,17 @@ while T < start + LIMIT do
 					if F == "last" then all ..= ",dochou" end
 				end
 				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
+				if CH == 8 then all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
 			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
+			elseif CH == "yukemuri" and step == "purge" and env.require(clientDir.Hud).choosing() then if T > nextAct then key("Two"); nextAct = T + 0.6 end
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 4.5 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then
 				d = md / C.M
+				if CH == "yukemuri" and step == "boss" then bot.call(plan_, e) end
 				local lim = m:GetAttribute("Kind") == "shishi" and env.require(clientDir.Mobs).list[m] -- 見上げる相手：脚か、下りてきた顔へ
 				if lim and lim.top then
 					local q, w = env.require(clientDir.Mobs).lion.reach(lim, r.Position)
@@ -1214,7 +1218,7 @@ print("依頼", player:GetAttribute("Irai"), env.require(clientDir.Irai).shown()
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
 if log.umi then print("海坊主 光の中", math.floor(log.umi.on / log.umi.all * 100) .. "%", "傷の回数", log.umi.cut, "光の外の傷", log.umi.dark) end
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
-if process.env.CH ~= "20" and process.env.CH ~= "7" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
+if process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
 	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
 	local s, c, k, all = player:GetAttribute("Chart") or "", D_.list[St_.n], 0, 0
 	for i = 0, c.rows * c.cols - 1 do if string.sub(c.mask[i // c.cols + 1], i % c.cols + 1, i % c.cols + 1) ~= "0" then all += 1; if D_.has(s, i) then k += 1 end end end

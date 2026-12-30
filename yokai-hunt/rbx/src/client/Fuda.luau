@@ -83,6 +83,8 @@ function Fuda.open()
 	Fx.sound("paper", nil, 0.8, 0.9)
 end
 function Fuda.count(n: number)
+	cur = 1 -- もう一度、上から
+	draw()
 	if n > 0 and n < #rows then told:set("湯気が、揺れた。\n九つの内、" .. ({ "一つ", "二つ", "三つ", "四つ", "五つ", "六つ", "七つ", "八つ" })[n]  .. "が、合っている") end
 	if n == 0 then told:set("一つも、合っていない") end
 	Fx.sound("bell", nil, 0.3, 0.6 + n * 0.05)
