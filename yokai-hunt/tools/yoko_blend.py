@@ -26,12 +26,12 @@ def chijime(R, a, b, c, x0, u=1.0685, K=4):
     """設計図の絵の頭を、立体と同じだけ（yoko_atama.py の 0.93）首の付け根から小さくする。線をそのまま重ねて比べられる"""
     import cv2; zz = np.linspace(600, 960, 2000); t = np.clip((zz-715)/60, 0, 1); f = 1-.07*t*t*(3-2*t); zo = 752+(zz-752)*f; yy, xx = np.mgrid[0:266*K, 0:(b-a)*K]; z1 = 905-((yy+.5)/K+250-257)*u; z = np.interp(z1, zo, zz); g = np.interp(z, zz, f); X = ((xx+.5)/K+a-c)*u; X = x0+(X-x0)/g; mx = X/u+c-.5; return cv2.remap(R[:, a:b], (mx-a).astype(np.float32), ((905-z)/u+257-.5).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 def dasu(out):
-    import bpy, cv2; bpy.ops.wm.read_factory_settings(use_empty=True); d, nm, G = yomu(WORK+'/yoko_final.npz'); sc = bpy.context.scene; col = {}
+    import bpy, cv2; bpy.ops.wm.read_factory_settings(use_empty=False); [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; [bpy.data.collections.remove(c) for c in list(bpy.data.collections)]; d, nm, G = yomu(WORK+'/yoko_final.npz'); sc = bpy.context.scene; col = {}
     for ok, n in ((1, 'なおす所（髪とひも）'), (0, 'さわらない所（顔・服）'), (2, '設計図（真正面・真横・真後ろで見える）')): col[ok] = bpy.data.collections.new(n); sc.collection.children.link(col[ok])
     mats = {}
     for t in ('hair', 'extra', 'face', 'body'):
-        m = bpy.data.materials.new('絵_'+t); m.use_nodes = True; nt = m.node_tree; b = [x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'][0]; i = nt.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{ROOT}/art/tex/yoko_{t}_color.'+('png' if t == 'hair' else 'jpg')); i.image.pack(); nt.links.new(i.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .6
-        if t == 'hair': nt.links.new(i.outputs['Alpha'], b.inputs['Alpha'])
+        m = bpy.data.materials.new('絵_'+t); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); out_ = nt.nodes.new('ShaderNodeOutputMaterial'); b = nt.nodes.new('ShaderNodeEmission'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mix = nt.nodes.new('ShaderNodeMixShader'); mix.inputs[0].default_value = 1; nt.links.new(tr.outputs[0], mix.inputs[1]); nt.links.new(b.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out_.inputs[0]); i = nt.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{ROOT}/art/tex/yoko_{t}_color.'+('png' if t == 'hair' else 'jpg')); i.image.pack(); nt.links.new(i.outputs['Color'], b.inputs['Color'])
+        if t == 'hair': nt.links.new(i.outputs['Alpha'], mix.inputs[0])
         nt.nodes.active = i; mats[t] = m
     for (g, ok), ps in G.items():
         v, iv, rep = awase(d, ps); lut = np.full(len(d['V']), -1); lut[v] = iv; fk = np.isin(d['fpart'], ps); F = d['F'][fk]; f = lut[F]; good = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); F, f = F[good], f[good]; tx = d['tex'].astype(str)[d['fpart'][fk][good]]
@@ -41,6 +41,10 @@ def dasu(out):
     for n, (c, a, b, y) in P.items():
         fn = f'{WORK}/sekkei_{y}.png'; cv2.imwrite(fn, chijime(R, a, b, c, {0: 0, 90: 10, 180: 0, 270: -10}[y])); im = bpy.data.images.load(fn); im.pack(); im.name = '設計図_'+n; o = bpy.data.objects.new('設計図_'+n, None); col[2].objects.link(o); o.empty_display_type = 'IMAGE'; o.data = im; w, h = (b-a)*u*SC, 266*u*SC; o.empty_display_size = max(w, h); th = np.radians(y); mx = ((a+b)/2-c)*u*SC; o.location = (mx*np.cos(th), mx*np.sin(th), (905-(383-257)*u)*SC); o.rotation_euler = (np.pi/2, 0, th)
         o.empty_image_depth = 'BACK'; o.empty_image_side = 'FRONT'; o.show_empty_image_perspective = False; o.use_empty_image_alpha = True; o.color[3] = .6; o.hide_select = True
+    # 開いた時から色つき・髪は透ける・真正面・設計図が後ろに出る（色なしの表示では髪がただの板に見えて直せない）
+    from mathutils import Euler, Vector; sc.view_settings.view_transform = 'Standard'
+    for a in [a for s in bpy.data.screens for a in s.areas if a.type == 'VIEW_3D']:
+        v = a.spaces.active; v.shading.type = 'MATERIAL'; v.shading.color_type = 'TEXTURE'; v.overlay.show_floor = v.overlay.show_axis_x = v.overlay.show_axis_y = v.overlay.show_cursor = v.overlay.show_relationship_lines = False; q = v.region_3d; q.view_perspective = 'ORTHO'; q.view_rotation = Euler((np.pi/2, 0, 0)).to_quaternion(); q.view_location = Vector((0, 0, 1.6)); q.view_distance = .9
     sc.world = bpy.data.worlds.new('w'); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out), compress=True); print({g: len(x) for (g, _), x in G.items()}, os.path.getsize(out)//1024, 'KB')
 def modosu(fn):
     """元の点の番号で引き当て、書き出した時の位置（moto_ichi）との差を部品ごとにしまう（前の手の直しへ足す）"""
