@@ -358,6 +358,9 @@ def bakegani(d, trim, h=2.6):
 
 
 BUILD7 = dict(isonade=isonade, umibozu=umibozu, funayurei=funayurei, bakegani=bakegani)
+def _hachi():      # 八章の妖怪も、同じ道具で作る
+    from ch8_shape import CH8, BUILD8; CH7.update(CH8); BUILD7.update(BUILD8)
+if __name__ != '__main__': _hachi()
 
 
 def build(n, d):
