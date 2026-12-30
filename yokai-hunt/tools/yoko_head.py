@@ -88,9 +88,11 @@ def oku(X):
     return X
 
 
-def rin(X):
+def rin(X, F):
     """正面のあごの線：口の高さは設計図より細く、あごの脇は太くて角ばっていた。丸い弧へ寄せる"""
-    X = X.copy(); a, u, v = pos(X); d = np.interp(v, [312, 320, 328, 333, 340, 344, 348, 356, 361, 365, 372], [0, .4, 1.1, 1.5, 1.1, .2, -.5, -1.5, -.9,  .3, 0]); w = np.interp(v, [316, 324, 332, 340, 348, 356, 364, 372], [60, 56.3, 52.3, 47.9, 42.7, 36.1, 22.1, 12]); X[:, 0] += np.sign(X[:, 0])*Y.Q*d*ss(a/w, .45, .95)*(1-ss(u, 815, 835))*(1-ss(v, 372, 378)); return X
+    X = X.copy(); a, u, v = pos(X); d = np.interp(v, [312, 320, 328, 333, 340, 344, 348, 356, 361, 365, 372], [0, .4, 1.1, 1.5, 1.1, .2, -.5, -1.5, -.9,  .3, 0]); w = np.interp(v, [316, 324, 332, 340, 348, 356, 364, 372], [60, 56.3, 52.3, 47.9, 42.7, 36.1, 22.1, 12]); X[:, 0] += np.sign(X[:, 0])*Y.Q*d*ss(a/w, .45, .95)*(1-ss(u, 815, 835))*(1-ss(v, 372, 378))
+    a, u, v = pos(X); t = np.degrees(np.arctan2(a, v-340)); r = np.hypot(a, v-340); k = np.interp(t, [0, 10, 20, 30, 40, 47, 52, 57, 62, 68, 77], [.1, .75, 1.25, 1., .9, 1.3, 2.5, 2.5, 2., 1., 0])*ss(r, 19, 31)*(1-ss(u, 800, 826))*Y.Q      # あごの先：両脇が細く、尖って見えていた。広く丸く
+    X[:, 0] += np.sign(X[:, 0])*k*np.sin(np.radians(t)); X[:, 2] -= k*np.cos(np.radians(t)); F = F[X[F][:, :, 2].min(1) > 735]; return lap(X, edges(F), ss(t, 24, 38)*(1-ss(t, 64, 80))*ss(r, 14, 22)*(1-ss(r, 42, 52))*(1-ss(u, 788, 806)), 30, .5)
 
 
 def tama(a, v):
@@ -104,6 +106,11 @@ def mabuta(X, F):
     # 眉の骨：真ん中から眉尻・こめかみまで、丸く前へ張る（眉尻からまぶたの外側が4px奥へくぼんでいた）。v232・248・260 の三段の面
     k = [0, 14, 22, 28, 36, 44, 50, 56, 62]; m = [PC(k, q)(np.clip(a, 0, 62)) for q in ([90., 86., 83., 80.3, 75.6, 70., 65.6, 60.6, 55.], [87., 85.4, 82.9, 80.2, 75.9, 70.8, 67., 63., 57.], [84., 82., 79.4, 78.4, 75.6, 70.3, 66.4, 62.4, 57.])]; z_ = np.clip(v, 232, 260); y_ = np.where(z_ < 248, m[0]+(m[1]-m[0])*ss(z_, 232, 248), m[1]+(m[2]-m[1])*ss(z_, 248, 260)); w = ss(v, 208, 232)*(1-ss(v, 262, 270))*ss(a, 20, 30)*(1-ss(a, 57, 62))*fr; X[:, 1] -= w*np.maximum(X[:, 1]+y_*Y.Q, 0); X = lap(X, edges(F), ss(a, 24, 30)*(1-ss(a, 58, 64))*ss(v, 212, 230)*(1-ss(v, 256, 262))*fr, 8, .5)
     a, u, v = pos(X); r = np.hypot((a-35.5)/15.5, (v-270.5)/9.5); w = (1-ss(r, .95, 1.75))*fr; t = (tama(a, v)-.7)*Y.Q; X[:, 1] = X[:, 1]*(1-w)+np.minimum(X[:, 1], t)*w; return lap(X, edges(F), ss(r, .98, 1.15)*(1-ss(r, 1.5, 2.1))*fr*(v < 292), 6, .5)
+
+
+def jinchu(X, F):
+    """鼻と唇の間：唇のすぐ上が段になって張り出し、その上が谷に見えていた（鼻と口が沈んで見える）。鼻の下から唇まで、なだらかにつなぐ"""
+    X = X.copy(); a, u, v = pos(X); d = np.interp(v, [316, 318, 320, 322, 324, 326, 328, 330, 332, 334, 336], [0, -.5, -1.3, -.9, 0, 1., 2.2, 2., 1.3, .4, 0]); X[:, 1] += Y.Q*d*(1+.25*ss(a, 1, 6))*(1-ss(a, 13, 21))*(X[:, 1] < -30); F = F[X[F][:, :, 2].min(1) > 735]; return lap(X, edges(F), (1-ss(a, 14, 22))*ss(v, 317, 321)*(1-ss(v, 328, 332))*(X[:, 1] < -30), 10, .3)
 
 
 def ear(X, P, F):
@@ -127,7 +134,7 @@ def head():
         if it in (0, 3): print('奥行きのずれ', [round(v[2], 1) for v in q], '真ん中', [round(v[2], 1) for v in m[::3]])
         R = A(m+q+[(x*sg, z, 0.) for x in (48, 60) for z in (750, 790, 830, 870) for sg in (1,)]); R = R[np.isfinite(R[:, 2])]; o = R[:, 0] > 0; R = np.r_[R, R[o]*[-1, 1, 1]]; h = RBF(R[:, :2], R[:, 2], kernel='linear', smoothing=1.2)
         d = np.clip(h(np.stack([X[:, 0], np.clip(X[:, 2], 755, 885)], 1)), -14, 14); X[:, 1] += d*(1-ss(X[:, 1], -46, -16))*ss(X[:, 2], 748, 764)*(1-ss(X[:, 2], 868, 892))
-    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(mabuta(rin(oku(young(N.bone(S_[-1]), F))), F), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
+    import yoko_naname as N; S_ = [X]; S_.append(mild(X, F)); f_ = N.fit(S_[-1], F); S_.append(S_[-1]+calm(f_-S_[-1], X, F)); S_.append(ear(mabuta(jinchu(rin(oku(young(N.bone(S_[-1]), F)), F), F), F), P, F)); np.savez(os.environ['WORK']+'/steps.npz', *S_, F=F) if os.environ.get('STEPS') else 0; return S_[-1], F, uv, UV
 
 
 if __name__ == '__main__':
