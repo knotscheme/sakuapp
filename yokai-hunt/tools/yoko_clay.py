@@ -1,6 +1,6 @@
-# 斜めの顔を大きく見る：左=立体 中=形だけ（粘土） 右=設計図。角度とずれは、設計図の目・鼻・口・耳の位置から解いた値（22, 28, 42, 52 度）。python tools/yoko_clay.py 出力.jpg 番目…（0,4,5,6）
+# 斜めの顔を大きく見る：左=立体 中=形だけ（粘土） 右=設計図。角度とずれは、設計図の目・鼻・口・耳の位置から解いた値（22, 28, 42, 68, 74 度。後ろの二つは鼻から顎の輪郭で決めた）。python tools/yoko_clay.py 出力.jpg 番目…（0,4,5,6）
 import sys,os; sys.path.insert(0,'tools'); import yoko_view as v, yoko_sk as Y, cv2, numpy as np
-VIEW={0:(21.7,70.6),4:(27.9,64.1),5:(41.9,51.7),6:(52.4,35.5)}; SC=.87/Y.Q
+VIEW={0:(21.7,70.6),4:(27.9,64.1),5:(41.9,51.7),6:(68.,37.),7:(74.,33.6)}; SC=.87/Y.Q
 def cam(i,W,Z,ox=80): yaw,c=VIEW[i]; return yaw,SC*Z,(ox-c)/SC+float(Y.HY(744))*np.sin(np.radians(yaw))
 def zc(oy,mid=305.): return float(Y.HZ(270.5))-(oy-mid)/SC      # 目の高さ（設計図 305）を合わせる
 def ref(R,i,W,H,Z,ox,oy): return cv2.warpAffine(R[:,i*168:i*168+168],np.float32([[Z,0,W/2-ox*Z],[0,Z,H/2-oy*Z]]),(W,H),flags=cv2.INTER_CUBIC,borderValue=(228,)*3)
