@@ -23,7 +23,8 @@
   - 画面：`client/Mobs.luau` が、plan が `kama` の間だけ化け狸の体を茶釜に差し替える（`m.tan` に元の体）。体力欄は偽物を拾わず、狙いの印も本物に吸い付かない。空の茶釜は蓋が跳ねてから煙で消える。化け狸は降参なので燃やさない（`yield`）。
   - 数字（`Config.mobs` の akaname・bakedanuki・kama、大きさは `C.size`）は仮。実機で遊んで直す。
   - 確かめ：run 15954・yu 151・wiki 6745 不合格0、通し 4・5・7・8章（rouka・yudono は化け狸を倒すまで）エラー0。実機は未確認。
-  - 次：雲外鏡 → 鵺 → 雲居。`tests/mobs8.luau` の仮の体は、本物の数字が入った名から自然に外れる。
+  - 雲外鏡：形・色・骨・動き10本ができた（19240面。`ch8_shape`・`ch8_paint`・`ch8_rig`・`ch8_motion`）。利用者の決まり待ち。動き：idle run naguri（袖の二度打ち）tobi（滑って突く）= 軽い技の返し、tataki（鏡で叩き伏せる）= 溜め斬りの返し、hikari（目の光）= 奥義の返し、kneel hit die rise。まだ：`rbx_mob.py` の書き出し、`Config.mobs`（crack・echo・area・react）、`World`・`tests/sim.luau` の BONES・`rbx_bones`・`rbx_list` への名前。die と kneel と tataki は床の下へ沈む（着物が床に隠れる）。
+  - 次：雲外鏡の書き出しとつなぎ込み → 鵺 → 雲居。`tests/mobs8.luau` の仮の体は、本物の数字が入った名から自然に外れる。
 - 化け狸：形・色・骨・動き10種：`tools/ch8_shape.py`・`ch8_paint.py`・`ch8_rig.py`・`ch8_motion.py`。設計図の「横」は70度から見た絵。約2万面。技は hara（腹鼓。輪は 1.66 秒）・kasa（笠を外して薙ぐ。1.10〜1.35 秒）・shiri（尻から落ちる。1.36 秒）、bake（0.7 秒で煙）・kama・kneel（尻もち）・die（降参。笠を胸に抱えて頭を下げる）。笠の持ち替えは `ch8_motion.hold8`。コマの確かめは `WORK=… python tools/dogu/koma8.py bakedanuki 動き 向き 秒,秒`。
   - 設計図どうしの食い違い：手桶は前の絵では手の前、横と後ろの絵では手の後ろ。横と後ろに合わせた（前から見ると手に半分隠れる）。
 - **できた：八章の画面側（2026-12-30。模擬で、帳場から鵺・送り・結果・終わりの場面まで通る。Roblox の実機は未確認）**：`Quest8.luau`（湯気・火の倒れる灯・栓と湯・曇る鏡の字・二人の綴・陽子の部屋・名を呼ぶ札・湯の光と雷・三人の見送り）、`Fuda.luau`（独り言の帳面）、`Note.luau` の頁めくり、`After` の `S[8]`、手紙2つ、図鑑の文、素材11とお守り4（`items10`）、澪への言葉の記録（`won` の koto1・koto2。はじめに選んだ方）。

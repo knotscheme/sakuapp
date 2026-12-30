@@ -255,6 +255,8 @@ UG_Z, UG_R = 688., 154.      # 鏡の面の中心の高さと半径
 UG_C = [(0, 30, 738, 44, 30), (0, 36, 722, 60, 38), (0, 36, 706, 76, 46), (0, 33, 684, 104, 54), (0, 28, 640, 128, 64), (0, 24, 600, 134, 70), (0, 14, 520, 116, 80), (0, 2, 450, 98, 82), (0, 4, 400, 110, 90), (0, 8, 300, 119, 100), (0, 18, 200, 132, 114), (0, 32, 110, 142, 132), (0, 42, 20, 148, 146)]
 UG_S = [(116, 18, 668, 26, 40), (124, 14, 640, 34, 48), (138, 8, 595, 36, 52), (158, -10, 500, 40, 54), (172, -26, 420, 50, 56), (177, -36, 372, 54, 58), (166, -34, 300, 44, 52), (168, -30, 245, 34, 42), (170, -28, 200, 16, 24)]
 UG_K = [(380, 430, 480, 560, 620, 660, 700, 722), (132, 130, 128, 142, 152, 142, 108, 78), (156, 140, 124, 98, 84, 72, 58, 48), (34, 30, 27, 26, 28, 32, 38, 38)]      # 肩掛け：高さ, 幅, 奥行き, 中心
+UG_MB = [(-68, -50, -40, -30, -10, 10, 30, 45, 60, 74), (677, 685, 690, 694.5, 697.5, 697.5, 694.5, 688, 681.5, 677)], [(-68, -48, -30, -15, 0, 15, 30, 45, 58, 74), (676, 675, 667, 662.5, 660.5, 662, 666, 673, 677, 676)]      # 上まぶたの縁と、下まぶたの縁：設計図から測った
+ug_zu, ug_zl = [lambda x, q=q: np.interp(x, *q) for q in UG_MB]
 ug_y = lambda r: -68-8*(1-(np.asarray(r)/156.)**2)      # 鏡の面のふくらみ
 
 
@@ -288,9 +290,9 @@ def ungaikyo(d, trim, h=2.3):
     # 鏡の面：ゆるくふくらむ一枚
     n_, rr = 40, (156, 118, 78, 40, 0.); v = [(q*np.sin(t), ug_y(q), UG_Z+q*np.cos(t)) for q in rr[:-1] for t in np.arange(n_)*2*np.pi/n_]+[(0, ug_y(0), UG_Z)]; f = [t_ for i in range(3) for j in range(n_) for a, b_, c, e_ in ((i*n_+j, i*n_+(j+1) % n_, (i+1)*n_+(j+1) % n_, (i+1)*n_+j),) for t_ in ((a, b_, c), (a, c, e_))]+[(3*n_+j, 3*n_+(j+1) % n_, 4*n_) for j in range(n_)]
     face = lambda v, f: (lambda v, f: (v, np.where((np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]])[:, 1] > 0)[:, None], f[:, ::-1], f)))(A(v, float), A(f, np.int32)); out.append(('Glass', face(v, f), None))
-    ro = lambda x, z: np.hypot(x, z-UG_Z); v = [(3+q*np.sin(t), ug_y(ro(3+q*np.sin(t), 694+q*np.cos(t)))-3, 694+q*np.cos(t)) for q in (26, 13) for t in np.arange(20)*2*np.pi/20]+[(3, ug_y(6)-3.2, 694)]; f = [t_ for j in range(20) for t_ in ((j, (j+1) % 20, 20+(j+1) % 20), (j, 20+(j+1) % 20, 20+j), (20+j, 20+(j+1) % 20, 40))]; out.append(('Hitomi', face(v, f), None))      # 瞳：まぶたの下を滑る
-    xs = np.linspace(-66, 72, 23); u = np.clip(1-((xs-3)/69)**2, 0, 1); zu, zl = 680+18*u**.8, 680-20*u**1.25; v, f = [], []      # まぶた：上は瞬きで下りる
-    for e0, e1 in ((zu, 684+52*u**.7), (zl, 678-36*u**.8)):
+    ro = lambda x, z: np.hypot(x, z-UG_Z); v = [(2+q*np.sin(t), ug_y(ro(2+q*np.sin(t), 695+q*np.cos(t)))-1.6, 695+q*np.cos(t)) for q in (26, 13) for t in np.arange(20)*2*np.pi/20]+[(2, ug_y(7)-1.8, 695)]; f = [t_ for j in range(20) for t_ in ((j, (j+1) % 20, 20+(j+1) % 20), (j, 20+(j+1) % 20, 20+j), (20+j, 20+(j+1) % 20, 40))]; out.append(('Hitomi', face(v, f), None))      # 瞳：まぶたの下を滑る
+    xs = np.linspace(-68, 74, 23); u = np.clip(1-((xs-3)/71)**2, 0, 1); zu = ug_zu(xs); v, f = [], []      # まぶた：上は瞬きで下りる
+    for e0, e1 in ((zu, 682+54*u**.7),):
         o = len(v)
         for q in (0, .33, .66, 1.):
             for x, a, b_ in zip(xs, e0, e1): z = a+(b_-a)*q; v.append((x, ug_y(ro(x, z))-(8.6-7.4*q**2), z))
@@ -316,7 +318,7 @@ def ungaikyo(d, trim, h=2.3):
     out.append(('Cape', s, .13))
     for sg, k in ((1, 'L'), (-1, 'R')):      # 袖：袂が長く垂れ、外の下へ口が開く。中は空
         s = Field((min(sg*80, sg*244), -112, 178), (max(sg*80, sg*244), 82, 690), h); C = [(sg*q[0], *q[1:]) for q in UG_S]; s.loft(C, 6, mir=False, p=2.2); X, Y, Z = grid(s); ax = sg*X; cx, cy = [np.interp(Z, [q[2] for q in UG_S[::-1]], [q[i] for q in UG_S[::-1]]) for i in (0, 1)]; a = np.arctan2(ax-cx, -(Y-cy)); s.f = s.f+np.clip((640-Z)/200, 0, 1)*(3.6*np.sin(a*5+Z*.012+sg)+2*np.sin(a*11)); flow(s, 2.6, (18, 18, 100), 12+sg, (.2*sg, 0)); s.f = np.maximum(s.f, -(s.f+6))
-        ed = 366-(ax-196)*.22+2.5*np.sin(a*7)+1.5*np.sin(a*17); ins = 180+(Z-200)*.12+2*np.sin(Z*.09)+1.5*np.sin(Z*.23); s.f = np.maximum(s.f, np.minimum((ed-Z)*.85, (ax-ins)*.85)); hem = 196+np.abs(ax-172)*1.1+tear(a, 11, (0, 8), (6, 26), 14+sg); s.f = np.maximum(s.f, (hem-Z)*.7); out.append(('Sode'+k, s, .085)); fuchi.append((sg, clean(*s.mesh(.5), 300)[0]))
+        ed = 366-(ax-196)*.22+2.5*np.sin(a*7)+1.5*np.sin(a*17); ins = 182+44*np.clip((Z-235)/130, 0, 1.1)**1.3+2*np.sin(Z*.09)+1.5*np.sin(Z*.23)+np.clip(Y-cy, 0, 30)*.25; s.f = np.maximum(s.f, np.minimum((ed-Z)*.85, (ax-ins)*.85)); hem = 196+np.abs(ax-172)*1.1+tear(a, 11, (0, 8), (6, 26), 14+sg); s.f = np.maximum(s.f, (hem-Z)*.7); out.append(('Sode'+k, s, .085)); fuchi.append((sg, clean(*s.mesh(.5), 300)[0]))
     # 組紐と房
     o = []
     for P, r_, e_ in ug_ropes():

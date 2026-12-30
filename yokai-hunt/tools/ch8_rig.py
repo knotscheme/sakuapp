@@ -60,10 +60,12 @@ def weights(n, part, V, B, chain, segd):
         def hem(x, y, m):      # 裾を四つの骨へ
             l, b = st((x+50)/100), st((y-10+50)/100)
             for k, w in (('FL', l*(1-b)), ('FR', (1-l)*(1-b)), ('BL', l*b), ('BR', (1-l)*b)): W['Hem'+k] = W.get('Hem'+k, 0)+m*w
+        def sode(V, s):
+            x, z = V[:, 0], V[:, 2]; k = st((420-z)/80); q = {a: w*(1-k) for a, w in chain(V, None, [('UpperArm'+s, None), ('Forearm'+s, None)], B, (60,)).items()}; up = st((np.abs(x)-184)/14)*st((z-315)/40); q['Hand'+s] = k*up; q['Sode'+s] = k*(1-up); return q
         if part in ('Frame', 'Glass', 'Ita'): W['Head'] = one
         elif part == 'Hitomi': W['Hitomi'] = one
-        elif part == 'Lid': u = np.clip(1-((x-3)/69)**2, 0, 1); zu = 680+18*u**.8; k = (z > 679)*np.clip(1-(z-zu)/(34+20*u), 0, 1)*np.clip((1+18*u**.8+20*u**1.25)/39, 0, 1); W['MabU'] = k; W['Head'] = 1-k
-        elif part[:4] == 'Sode' or part == 'Hire' and 0: k = st((420-z)/80); add(chain(V, None, [('UpperArm'+s, None), ('Forearm'+s, None)], B, (60,)), 1-k); up = st((np.abs(x)-184)/14)*st((z-315)/40); W['Hand'+s] = k*up; W['Sode'+s] = k*(1-up)
+        elif part == 'Lid': from ch8_shape import ug_zu, ug_zl; u = np.clip(1-((x-3)/71)**2, 0, 1); zu = ug_zu(x); k = np.clip(1-(z-zu)/(30+20*u), 0, 1)*np.clip((zu-ug_zl(x)+1)/39, 0, 1); W['MabU'] = k; W['Head'] = 1-k
+        elif part[:4] == 'Sode': W.update(sode(V, s))
         elif part == 'Robe':
             k = st((430-z)/170); hem(x, y, k); lf = 1-k; c = st((z-545)/80); sp = st((z-440)/80); W['Chest'] = lf*c; lf = lf*(1-c); W['Spine'] = lf*sp; W['Hips'] = lf*(1-sp)
         elif part == 'Cape': k = st((590-z)/130)*st((y-20)/50); W['Kata'] = k; W['Chest'] = 1-k
@@ -73,7 +75,12 @@ def weights(n, part, V, B, chain, segd):
             hem(x, y, lo*1.); W['Chest'] = W['Chest']+ch; W['Hips'] = W['Hips']+(~(a | b | d | e | lo | ch))*1.
         else:
             c = ch7_rig.isle(V); sd = (np.abs(c[:, 0]) > 148) & (c[:, 2] > 135) & (part == 'Hire')
-            for k, g in (('L', 1), ('R', -1)): m = sd & (c[:, 0]*g > 0); h = c[:, 2] > 270; W['Hand'+k] = (m & h)*1.; W['Sode'+k] = (m & ~h)*1.
+            top = V.copy()      # 糸は、布に付いた根元と同じ重み
+            if sd.any():
+                u_, iv = np.unique(np.round(c, 3), axis=0, return_inverse=True); iv = iv.ravel()
+                for i in np.unique(iv[sd]): m = iv == i; top[m] = V[m][V[m][:, 2].argmax()]
+                for k, g in (('L', 1), ('R', -1)):
+                    for a, w in sode(top, k).items(): W[a] = W.get(a, 0)+w*(sd & (c[:, 0]*g > 0))
             hem(c[:, 0], c[:, 1], (~sd)*st((430-(c[:, 2] if part != 'Nawa' else z))/170))
             W['Hips'] = np.maximum(0, 1-sum(W.values()))
     if n == 'bakedanuki':
