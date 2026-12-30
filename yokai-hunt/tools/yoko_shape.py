@@ -209,8 +209,8 @@ def matsuge(X, F):
     L_ = A([(24.5, 266.), (29, 264.4), (34, 263.9), (40, 265.), (45, 266.7), (48, 268.4), (50, 269.5), (52.6, 270.2)]); v = 137+(905-X[:, 2])/Q; f = X[:, 1] < -15
     for sg in (1, -1):
         dy = [X[f & (np.hypot(X[:, 0]*sg/Q-a_, v-v_) < 2.6), 1] for a_, v_ in L_]; top = np.c_[L_[:, 0]*Q, [d.min() if len(d) else np.nan for d in dy], Y.HZ(L_[:, 1])]; top = top[np.isfinite(top[:, 1])]; assert len(top) > 5, len(top); xs = np.linspace(top[0, 0], top[-1, 0], 15)[1:]
-        xs = np.linspace(top[0, 0], top[-1, 0], 25); k = np.linspace(0, 1, 25); P0 = np.stack([xs, PC(top[:, 0], top[:, 1])(xs)-.12, PC(top[:, 0], top[:, 2])(xs)-.25], 1); L = (.25+1.35*np.exp(-((k-.56)/.27)**2))*(1-.16*(np.arange(25) % 3 == 1))*(1-ss(k, .8, 1.)*.6); d0 = np.stack([.05+.42*k, -np.ones(25), 0*k-.10], 1); d0 /= np.linalg.norm(d0, axis=1)[:, None]
-        G = np.stack([P0+d0*(L*t)[:, None]+A([0, 0, 1.])*(L*t*t*.24)[:, None] for t in (0, .5, 1.)], 0); G[..., 0] *= sg; put('matsuge_'+('L' if sg > 0 else 'R'), G, 'fuda', (10, 10), tex='hair', w='head', face=(0, -.4, 1)); PARTS[-1].update(kd=0, UV=np.broadcast_to(A([.5, .45]), (75, 2)).copy(), hang=np.c_[np.full(75, 3), np.zeros(75), 137+(905-G[..., 2].ravel())/Q])
+        xs = np.linspace(top[0, 0], top[-1, 0], 25); k = np.linspace(0, 1, 25); P0 = np.stack([xs, PC(top[:, 0], top[:, 1])(xs)-.12, PC(top[:, 0], top[:, 2])(xs)-.25], 1); L = (.25+1.1*np.exp(-((k-.56)/.27)**2))*(1-.16*(np.arange(25) % 3 == 1))*(1-ss(k, .8, 1.)*.6); d0 = np.stack([.05+.42*k, -np.ones(25), 0*k-.10], 1); d0 /= np.linalg.norm(d0, axis=1)[:, None]
+        G = np.stack([P0+(A([.3, 1.7, .1])+A([.5, 3.9, -.1])*ss(k, .35, .85)[:, None])*ss(k, 0, .12)[:, None]]+[P0+d0*(L*t)[:, None]+A([0, 0, 1.])*(L*t*t*.24)[:, None] for t in (0, .5, 1.)], 0); G[..., 0] *= sg; put('matsuge_'+('L' if sg > 0 else 'R'), G, 'fuda', (10, 10), tex='hair', w='head', face=(0, -.4, 1)); PARTS[-1].update(kd=0, UV=np.broadcast_to(A([.5, .45]), (100, 2)).copy(), hang=np.c_[np.full(100, 3), np.zeros(100), 137+(905-G[..., 2].ravel())/Q])
 
 
 def hair(sol, skull):
@@ -327,7 +327,7 @@ def eyes(X, F):
     """まぶたの奥の目の玉の前と、唇の合わせ目の奥"""
     T = tris(X); o = []
     for g in (-1, 1):
-        cx, cz = g*36*Q, float(Y.HZ(270.8)); a, b = np.meshgrid(np.linspace(-1, 1, 19), np.linspace(-1, 1, 9)); P = np.stack([cx+a*11.2, H.tama(np.abs(cx+a*11.2)/Q, 137+(905-(cz+b*6.4))/Q)*Q, cz+b*6.4], 2); i = quads(9, 19); B_ = P.copy(); B_[..., 1] = np.maximum(P[..., 1]+1.2, (-73.+(np.abs(P[..., 0])/Q-22)*.36+2.6)*Q); o.append(('eye_'+'LR'[g < 0], np.r_[P.reshape(-1, 3), B_.reshape(-1, 3)], np.r_[i, i+9*19]))      # 後ろの一枚は、まぶたとの間から向こうが透けないための裏当て
+        cx, cz = g*36*Q, float(Y.HZ(270.8)); a, b = np.meshgrid(np.sort(np.r_[-1.34, -1.22, -1.1, np.linspace(-1, 1, 22)]*g), np.linspace(-1, 1, 13)); P = np.stack([cx+a*13.6, H.tama(np.abs(cx+a*13.6)/Q, 137+(905-(cz+b*8.6))/Q)*Q, cz+b*8.6], 2); i = quads(13, 25); B_ = P.copy(); B_[..., 1] = np.maximum(P[..., 1]+1.2, (-73.+(np.abs(P[..., 0])/Q-22)*.36+2.6)*Q); o.append(('eye_'+'LR'[g < 0], np.r_[P.reshape(-1, 3), B_.reshape(-1, 3)], np.r_[i, i+13*25]))      # 後ろの一枚は、まぶたとの間から向こうが透けないための裏当て
     a, b = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 5)); yy = A([np.nanmin([front(X, T, x*13.4, float(Y.HZ(338))+e) for e in (2.4, -2.4)]) for x in np.linspace(-1, 1, 17)]); P = np.stack([a*12.6, yy[None]+3.2+2*b*b+a*0, float(Y.HZ(338))+b*2.2], 2); o.append(('mouth', P.reshape(-1, 3), quads(5, 17))); return o
 
 
