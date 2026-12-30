@@ -31,6 +31,10 @@
 "h": "6c985f45c3128fbb",
 "id": 127549316974552
 },
+"akaname.glb": {
+"h": "7db329b9833e2aa0",
+"id": 125171477391820
+},
 "akaname_color.jpg": {
 "h": "88a88f095ad270a8",
 "id": 118819686491042
@@ -70,6 +74,10 @@
 "ashi_rough.png": {
 "h": "2959d19e0d23a551",
 "id": 105186380198411
+},
+"bakedanuki.glb": {
+"h": "b6ee7c64db6479d5",
+"id": 118640373087217
 },
 "bakedanuki_color.jpg": {
 "h": "dc98230621ba87bf",
@@ -422,6 +430,10 @@
 "gashadokuro_rough.png": {
 "h": "6e348fff6eb59eba",
 "id": 110352134851463
+},
+"genji.glb": {
+"h": "3f9667a297efd785",
+"id": 95227166453425
 },
 "genji_color.jpg": {
 "h": "efe8b192bf964d2f",
@@ -923,6 +935,10 @@
 "h": "9a62cf924f0294f6",
 "id": 112024561864506
 },
+"kama.glb": {
+"h": "222f138e865f514a",
+"id": 136800536422607
+},
 "kama_color.jpg": {
 "h": "1f615fde1eba8534",
 "id": 138348151724757
@@ -1227,6 +1243,10 @@
 "h": "f82fe07e227f62f2",
 "id": 139863242327319
 },
+"mio.glb": {
+"h": "90cc7c4ce1c68cdf",
+"id": 135096611421220
+},
 "mio_color.jpg": {
 "h": "ba7e49fe0c1dc30d",
 "id": 126159489456529
@@ -1411,6 +1431,10 @@
 "h": "5cef616fc85ea135",
 "id": 107584147546335
 },
+"nue.glb": {
+"h": "a860f9aa1d349665",
+"id": 131303879611765
+},
 "nue_color.jpg": {
 "h": "554a5681c2ca7787",
 "id": 96836120575725
@@ -1459,6 +1483,10 @@
 "h": "17f877e31f7087e3",
 "id": 102403830799526
 },
+"oboro_hito.glb": {
+"h": "5c30963d7c718e02",
+"id": 121511859773666
+},
 "oboro_hito_color.jpg": {
 "h": "97b4d1eeff117bdf",
 "id": 88836356182483
@@ -1490,6 +1518,10 @@
 "oka_rough.png": {
 "h": "a048845cdca6fa62",
 "id": 99941567800393
+},
+"okami.glb": {
+"h": "acda0e773e913cb2",
+"id": 80540981802318
 },
 "okami_color.jpg": {
 "h": "f3f9b6b3e6d96893",
@@ -1602,6 +1634,10 @@
 "otaki_rough.png": {
 "h": "910818e410043cd2",
 "id": 111083096931003
+},
+"otama.glb": {
+"h": "78fd3950a50db9e7",
+"id": 74101514913800
 },
 "otama_color.jpg": {
 "h": "526735cb04df0b7c",
@@ -3066,6 +3102,10 @@
 "sw_kaeribi_rough.png": {
 "h": "c7514151b917384c",
 "id": 131376154206556
+},
+"sw_kumoi.glb": {
+"h": "abbbdb0331a8a0eb",
+"id": 125477495218167
 },
 "sw_kumoi_color.png": {
 "h": "315253cd6e2c7172",
@@ -5202,6 +5242,10 @@
 "umibozu_rough.png": {
 "h": "45f4c9ed09a25d5d",
 "id": 127213312008819
+},
+"ungaikyo.glb": {
+"h": "f28a8f91a094e71e",
+"id": 129139483766722
 },
 "ungaikyo_color.jpg": {
 "h": "e9865976c5bb9227",
