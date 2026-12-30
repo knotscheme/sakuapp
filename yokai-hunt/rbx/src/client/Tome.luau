@@ -192,6 +192,8 @@ local function word(i: number): string? local s = nil :: string?; for _, q in Ta
 lists.folk = list("folk", "人物", #Tale.folk, function(i) return word(i) and Tale.folk[i].name or nil end, function(i, v)
 	local q, s = Tale.folk[i], word(i)
 	v.p.Image = img(q.img)
+	local hero = string.sub(q.img, 1, 5) == "hero_" -- 姿絵は周りの余白が広いので、人の所だけを出す
+	v.p.ImageRectOffset, v.p.ImageRectSize = Vector2.new(hero and 104 or 0, hero and 108 or 0), Vector2.new(hero and 440 or 0, hero and 608 or 0)
 	v.p.ImageColor3, v.p.ImageTransparency = (s and not q.shade) and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), s and 0 or 0.7
 	v.n:set(s and q.name or "？？？"); v.r:set(s and q.role or ""); v.b:set(s or "まだ、知らない。")
 end, function(f)

@@ -175,3 +175,5 @@ def nue():
 
 
 SPEC8 = dict(akaname=akaname, bakedanuki=bakedanuki, kama=chagama, ungaikyo=ungaikyo, nue=nue)
+def tenko(): import tenko_rig; return tenko_rig.motion(K, sin, up_, LRk)
+SPEC8['tenko'] = tenko

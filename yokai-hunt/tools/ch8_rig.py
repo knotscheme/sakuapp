@@ -8,6 +8,7 @@ SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -26
 def skel(n, B, LIMB, SOFT):
     def lr(a, par, p):
         for k, s in LR: B[a+k] = (par+k if par+k in B else par, (s*p[0], p[1], p[2]))
+    if n == 'tenko': import tenko_rig; tenko_rig.skel(B, LIMB, SOFT)
     if n == 'akaname':
         import ch7_shape; from ch8_shape import AK_J as J      # ch7_shape を先に（互いに読み合うため）
         B.update(Hips=('Root', (0, 60, 370)), Spine=('Hips', (0, 56, 415)), Chest=('Spine', (0, 40, 470)), Neck=('Chest', (0, -80, 706)), Head=('Neck', (0, -130, 730)))
@@ -49,6 +50,7 @@ def weights(n, part, V, B, chain, segd):
     import ch7_rig; x, y, z = V.T; W = {}; one = np.ones(len(V)); s = part[-1]; J = lambda k: B[k][1]
     def add(D, m=1.):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
+    if n == 'tenko': import tenko_rig; return tenko_rig.weights(part, V, ch7_rig.isle)
     if n == 'akaname':
         if part[:3] == 'Arm': add(chain(V, None, [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None), ('Fingers'+s, None)], B, (30, 15, 12)))
         elif part == 'Tongue': add(chain(V, None, [(f'Tongue{i+1}', None) for i in range(6)], B, (22, 60, 64, 66, 66)))
