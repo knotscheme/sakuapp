@@ -148,6 +148,7 @@ def paint(nm, pos, nor, col, S, g, c, fr, nz):
     hid = np.max([st((27-seg(q2, [(26, 708), (86, 612)]))/6), st((34-np.hypot(X-86, Z-614))/6), st((20-seg(q2, [(42, 612), (42, 520), (50, 470)]))/6), st((26-np.hypot(X-51, Z-470))/6), st((8-np.abs(Z-566))/4)*(Z < 590)], 0)*(X > ER(Z)+2)*(X < EL(Z)+3); t = sm('back', np.clip(-X*.6, -70, 70), np.clip(Z, 460, 990)-np.where(Z > 560, 0, 0)); t = t*(kf/kb); col = mixc(col, t*(.96+.08*nz)[:, None], body*(~back)*hid*(Z > 402))
     zc = np.where((Z > 560) & (Z < 624), np.where(Z > 592, 626+(Z-592)*.3, 558-(592-Z)*.3), Z); f = body*(Z > 330)*st((.74-np.abs(nor[:, 1]))/.3); xs = 22+np.abs((Y+150) % 132-66); col = mixc(col, sm('back', -xs, zc)*(.96+.08*nz)[:, None], f); col = mixc(col, sm('back', np.clip(X, -90, 90), zc), body*back*st((36-np.abs(Z-592))/5)*(Z > 540))      # 脇と、帯の跡
     f = body*(Z <= 330)*(Z > 205)*st((.8-np.abs(nor[:, 1]))/.3); col = mixc(col, sm('front', np.sign(X)*np.clip(62+Y*.5, 26, 96), np.minimum(Z, 296)), f)      # 袴の脇
+    f = body*(Z > 262)*(Z < 470)*((np.abs(X/150)**2.5+np.abs((Y-3)/112)**2.5)**.4 < .80)*st((Z-262)/44)*(~back)*st((ax-46)/14); col = mixc(col, sm('front', np.sign(X)*(34+14*np.sin(Y*.05+Z*.02)), np.clip(Z, 262, 470)), f)      # 羽織に隠れた袴（歩くと見える）
     cl = np.median(col[body & back & (Z > 640) & (Z < 740)], 0); lu, sk = col.mean(1), col[:, 2]-col[:, 0]; k = (body & (Z > 205) | arm) & ((lu > 128) | (sk > 44)); k |= body & (Z > 826) & (Y > -10); col[k] = cl*(.90+.14*nz[k])[:, None]
     u = (body*(Y < 30)*st((np.interp(Z, (780, 803, 828, 858), (0, 8, 19, 36))-ax)/4)*(Z > 779))[:, None]; col = col*(1-u)+SKIN*(.71+.04*nz)[:, None]*u      # 襟の間の胸もと
     f = (arm | body)*st((Z-778)/18)*np.clip((ax-70)/10, 0, 1)*np.clip((nor[:, 2]-.35)/.25, 0, 1); n2 = .5+.5*np.sin(X*.23+Y*.11)*np.sin(Y*.19-X*.05); col = mixc(col, A([72, 82, 92])*(.84+.20*n2+.10*nz)[:, None], f*.45)      # 肩の継ぎ当て
@@ -230,7 +231,7 @@ def aruki(J, sec=1.10):
 def himo(to, idle):
     """八章の終わりの寄り：左手が組紐に触れ、少しうつむき、離すと鈴が揺れる（5.4秒）"""
     def f(p):
-        t = p*5.4; u = st((t-.25)/1.35)*(1-st((t-3.35)/1.45)); h = st((t-.7)/1.2)*(1-st((t-3.7)/1.4)); a = to(112, -134-22*np.sin(np.pi*u)*(u < 1), 548); s = max(t-3.45, 0); k = np.exp(-s*1.5)*np.sin(s*9.)*(s > 0)
+        t = p*5.4; u = st((t-.25)/1.35)*(1-st((t-3.35)/1.45)); h = st((t-.7)/1.2)*(1-st((t-3.7)/1.4)); a = to(100, -139-20*np.sin(np.pi*u)*(u < 1), 556); s = max(t-3.45, 0); k = np.exp(-s*1.5)*np.sin(s*9.)*(s > 0)
         q = {**idle(p*0), 'hL': (*a, 0), 'hLw': u, 'hLo': tuple(A([0.205, -0.377, -0.903, -0.953, 0.197, 0.232])*(1-u)+A([-.86, -.22, -.46, .06, .93, -.36])*u), 'Head': (13*h, 0, 5*h), 'Neck': (6*h, 0, 2*h), 'Chest': (1.5*h, 0, 3*h), 'UpperArmL': (-12*u, -4*u, 0), 'Suzu': (-7*k-5*u, 5*k, 0), 'Tama': (-3*k, 0, 0)}
         return q
     return 5.4, f, 0

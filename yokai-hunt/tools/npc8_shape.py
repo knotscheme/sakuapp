@@ -248,10 +248,11 @@ def dogu8(n, parts, shell):
         for P in ([(-7, 580), (-24, 552), (-37, 530)], [(7, 580), (26, 546), (31, 518)]): P = q(P, 3); obi_tape(s, P, [(1, 0, .45 if P[0][0] > 0 else -.45)]*3, 9, 3.4)
         s.path(q([(-111, 497), (-110, 412), (-52, 406), (-51, 490)], .6), 2, 1.5)      # 物入れの縫い目
         o.append(('Mae', s, .11))
-        s = Field((-106, -110, 536), (106, 128, 702), 1.8); B = d['Body']; L = s.loft      # 帯・お太鼓・帯締め・帯揚げ
+        s = Field((-112, -114, 536), (112, 128, 704), 1.8); B = d['Body']; L = s.loft      # 帯・お太鼓・帯締め・帯揚げ
         L([(0, -6, 603, 100, 91), (0, -6, 686, 101, 92)], 2.5, p=2.5, fold=1.2, nf=9, seed=2)
-        s.path([(101*np.sin(t), -6-92*np.cos(t), 690+3*np.cos(t*3)) for t in np.linspace(0, 6.283, 40)], 6, 3); s.path([(103*np.sin(t), -6-94*np.cos(t), 641+1.5*np.sin(t*2)) for t in np.linspace(0, 6.283, 40)], 5, 1.5); s.path([(11*np.cos(a), -103, 641+7*np.sin(a)) for a in np.linspace(0, 6.283, 18)], 3.6, 1.2); s.path([(-15, -100, 645), (-3, -106, 643), (6, -106, 638), (16, -100, 636)], 4, 1.2)
+        s.path([(102.5*np.sin(t), -6-93.5*np.cos(t), 690+3*np.cos(t*3)) for t in np.linspace(0, 6.283, 40)], 7.5, 3); s.path([(103*np.sin(t), -6-94*np.cos(t), 641+1.5*np.sin(t*2)) for t in np.linspace(0, 6.283, 40)], 5, 1.5); s.path([(11*np.cos(a), -103, 641+7*np.sin(a)) for a in np.linspace(0, 6.283, 18)], 3.6, 1.2); s.path([(-15, -100, 645), (-3, -106, 643), (6, -106, 638), (16, -100, 636)], 4, 1.2)
         s._put(lambda x, y, z: np.linalg.norm(np.stack(np.broadcast_arrays(np.maximum(np.abs(x)-66, 0), np.maximum(np.abs(y-93+(z-636)**2*.0035)-13, 0), np.maximum(np.abs(z-638)-42, 0))), axis=0)-8, (-80, 60, 578), (80, 124, 696), 3); s._put(lambda x, y, z: np.linalg.norm(np.stack(np.broadcast_arrays(np.maximum(np.abs(x)-68, 0), np.maximum(np.abs(y-88)-3, 0), np.maximum(np.abs(z-565)-20, 0))), axis=0)-5, (-80, 60, 536), (80, 104, 600), 1.5)
+        X_, Y_, Z_ = np.meshgrid(*[B.lo[i]+B.h*np.arange(B.n[i]) for i in range(3)], indexing='ij', sparse=True); B.f = np.maximum(B.f, np.minimum(((np.abs(X_/92)**2.5+np.abs((Y_+6)/82)**2.5)**.4-1)*80, np.minimum(Z_-616, 688-Z_))).astype(np.float32)      # 帯の下の着物は細くして、帯から突き出さない
         o.append(('Obi', s, .13))
         K = Kawa([d['Body'], d['ArmL'], d['ArmR']]); s = Field((-128, -140, 680), (138, 140, 900), 1.6)      # 襷
         for g in (1, -1):
@@ -451,6 +452,7 @@ def paint8(n, nm, pos, nor, col, S, g, c, ROOT):
         if n == 'otama': raw = sm(S['side'].astype(np.float32), Y+c['SY']); f = (ear*st_((np.abs(nor[:, 0])-.15)/.3)*st_((raw.mean(1)-105)/30))[:, None]; q = q*(1-f)+raw*f
         d = hae(n, X, Y, Z); rag = np.sin(X*2.1+Z*.35)*np.sin(Y*1.7+Z*.5+1)+.6*np.sin(X*.9+Y*1.1); h_ = (np.clip((d-1+1.6*rag)/4.5, 0, 1)*(Y < 20)*(~ear)+(Y >= 20)*np.clip((Z-(ch+30))/6, 0, 1)*(~ear)).clip(0, 1)[:, None]*.94; h_ = h_*np.clip((saka(X, Y)-Z+.4*rag)/4, 0, 1)[:, None] if n == 'genji' else h_*(st_((Z-872)/16)*(Y > -17)*(Y < 60))[:, None] if n == 'otama' else h_; q = q*(1-h_)+A([44, 47, 50])*(.8+.3*nz)[:, None]*h_; col[hd] = q[hd]
     if n == 'genji': col = paint_genji(nm, pos, nor, col, S, g, c, fr, nz)
+    mixc = lambda a, b, f: a*(1-np.asarray(f, float)[:, None])+b*np.asarray(f, float)[:, None]
     if n == 'okami':
         from npc5_shape import hair_paint; k = nm == 'Hair'; hc, rg = hair_paint(pos[k], (0, 66, 988.)); q = col[k].mean(1); q = np.where(col[k][:, 2]-col[k][:, 0] > 12, 60, np.clip(q, 40, 96)); col[k] = A([13, 14, 14.])+hc*1.16*(.80+.42*(q/64-.6)).clip(.7, 1.25)[:, None]; k = k & (np.hypot(X/35, (Z-990)/33) < 1) & (Y > 62); col[k] = A([56, 59, 62])*(.82+.34*np.sin(X[k]*.42+.4*np.sin(Z[k]*.1))**2+.30*np.exp(-((Z[k]-998)/8)**2)+.08*nz[k])[:, None]
         tan = lambda k, b, s_=.16: A(b, float)*(.92+s_*np.sin(Z[k]*.9+3*np.sin(X[k]*.05))*.5+.10*nz[k]+.10*np.clip(nor[k, 2], -1, 1))[:, None]
@@ -463,6 +465,8 @@ def paint8(n, nm, pos, nor, col, S, g, c, ROOT):
         k = np.isin(nm, ('Body', 'ArmL', 'ArmR')); f = (np.clip((Z-770)/18, 0, 1)*np.clip((ax-74)/8, 0, 1)*np.clip((nor[:, 2]-.22)/.25, 0, 1)*k)[:, None]; col = col*(1-f)+f*cl*(1.12+.06*(nz-.5))[:, None]      # 肩の上は、絵の端の線が伸びるので無地に
         k = np.char.startswith(nm, 'Arm') & (Z < 620) & (sk > 40); col[k] = cl*(.72+.08*nz[k])[:, None]
         k = (nm == 'Mae') & ((lu < 34) | (sk > 6)); g_ = np.median(col[(nm == 'Mae') & (Y < -80)], 0); col[k] = g_*(.92+.14*nz[k])[:, None]
+        f = (nm == 'Mae')*np.clip((X-48)/16, 0, 1)*np.clip((Z-392)/20, 0, 1)*np.clip((612-Z)/8, 0, 1); col = mixc(col, g_*(.93+.05*np.sin(X*.09+np.sin(Z*.015)*2)+.10*nz)[:, None], f)      # 木札と手の跡
+        k = np.char.startswith(nm, 'Arm') & (Z < 720); f = col.mean(1); lo = cl.mean()*.58; col[k & (f < lo)] = cl*(.60+.06*nz[k & (f < lo)])[:, None]      # 袖の黒い点
     if n == 'mio':
         from npc5_shape import hair_paint; k = nm == 'Hair'; hc, rg = hair_paint(pos[k], (0, 60, 893.)); q = np.clip(col[k].mean(1), 28, 84); part = np.exp(-(X[k]/1.3)**2)*np.clip((Z[k]-1004)/6, 0, 1)*np.clip((14-Y[k])/12, 0, 1); hc = A([6, 6, 7.])+hc*A([.86, .88, .92])*(.80+.42*(q/52-.6)).clip(.7, 1.3)[:, None]; col[k] = hc*(1-.55*part[:, None])+A([92, 118, 148])*.55*part[:, None]
         k = nm == 'Fusa'; a = X[k]/np.interp(Z[k], (592, 640, 680, 725, 820, 886), (5, 23, 36, 40, 28, 12)); u = a+.02*np.sin(Z[k]*.03); st = .5+.5*np.sin(u*46+2*np.sin(u*9)); st2 = .5+.5*np.sin(u*19+1.3); col[k] = A([36, 38, 42])*(.62+.42*st+.30*st2+.35*np.exp(-((Z[k]-800+14*np.sin(u*7))/34)**2)*st2+.08*nz[k])[:, None]
