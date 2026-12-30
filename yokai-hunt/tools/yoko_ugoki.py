@@ -35,16 +35,20 @@ def aruki(o):
     G = motion.GAIT
     G['aruki'] = dict(hip=(18, 15, 8, 0, -8, -14, -7, 8, 18, 22, 19), knee=(3, 11, 9, 4, 4, 13, 38, 62, 57, 24, 4), ank=(1, -5, 2, 4, 7, 3, -15, -3, 5, 5, 1), st=.61, lift=0)
     G['haya'] = dict(hip=(24, 20, 11, 0, -12, -19, -11, 9, 24, 30, 26), knee=(4, 15, 13, 5, 5, 16, 44, 66, 57, 21, 4), ank=(2, -5, 3, 6, 9, 0, -19, -7, 1, 3, 2), st=.56, lift=0)
+    G['kake'] = dict(hip=(34, 28, 11, -11, -26, -26, -5, 28, 50, 52, 43), knee=(17, 36, 38, 24, 18, 52, 95, 108, 88, 46, 20), ank=(5, 14, 21, 6, -22, -24, -14, -2, 4, 6, 5), st=.33, lift=1)
     B = motion.Body('hero')
-    for n, k, a in (('walk', 'aruki', (.98, 1., 1, 7, 6, 7, 11, (15, 13, 12), 0, .75, (.30, .17))), ('brisk', 'haya', (.76, 1., 4, 8, 6, 6, 9, (22, 24, 20), 0, .8, (.29, .17)))):
+    for n, k, a in (('walk', 'aruki', (.98, 1., 1, 7, 6, 7, 11, (15, 13, 12), 0, .75, (.30, .17))), ('brisk', 'haya', (.76, 1., 4, 8, 6, 6, 9, (22, 24, 20), 0, .8, (.29, .17))), ('run', 'kake', (.5334, 1., 13, 11, 5, 4, 9, (30, 80, 20), 4, 1.1, (.34, .24)))):
         if n not in o: continue
         S, v = motion.gait(B, k, *a)
         for i, q in enumerate(S):
             w = 2*np.pi*i/len(S)
             for h, sg in (('L', 1), ('R', -1)):
                 q['F'+h] = axang(A([0, 0, 1.]), -sg*3.) @ q['F'+h]; q['k'+h] = nz(A([-sg*.06, -1, .1])); f = -sg*np.cos(w-.12); a_ = nz(q['a'+h])      # つま先はまっすぐ、膝は少し内へ
+                if n == 'run': q['u'+h] = nz(q['u'+h]+A([0, .22, 0])); q['a'+h] = nz(a_+A([-sg*(.30+.12*f), .10, .16*f])); continue      # ひじを曲げ、手は胸の前から腰の横まで小さく
                 q['a'+h] = nz(a_+A([sg*(.10 if f < 0 else .10-.16*f), 0, 0]))
-        o[n] = motion.sheathed(B, S, 0.), True, v
+        motion.sheathed(B, S, 0.)
+        if n == 'run': [q.update(curl2=52.) for q in S]      # 走る時は、手を軽く丸める
+        o[n] = S, True, v
 
 
 KUMI = ('idle,walk,brisk,run,guard,dodge,hurt', 'draw,sheathe,slash,heavy,parry', 'down,fallen,lift,jump,bound,climb,mantle,cling')      # 三つに分けて同時に解ける。残り（刀ごとの型）は名前を渡す
