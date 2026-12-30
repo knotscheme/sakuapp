@@ -5,5 +5,5 @@ if [ "$1" = A ]; then
   $P tools/yoko_head.py >/dev/null 2>&1 && $P tools/yoko_make.py > $WORK/make.log 2>&1 || { tail -4 $WORK/make.log | cut -c1-300; echo SIPPAI; exit 1; }
   $P tools/yoko_soto.py naosu yoko_parts && $P tools/yoko_yokogami.py || { echo SIPPAI; exit 1; }
 else
-  $P tools/yoko_tone.py >/dev/null 2>&1 && $P tools/yoko_iro.py 2>&1 | grep -v WARN && $P tools/yoko_kubi_iro.py && $P tools/yoko_atama.py && $P tools/yoko_soto.py naosu yoko_final && $P tools/yoko_me.py >/dev/null || { echo SIPPAI; exit 1; }
+  $P tools/yoko_tone.py >/dev/null 2>&1 && $P tools/yoko_iro.py 2>&1 | grep -v WARN && $P tools/yoko_kubi_iro.py && $P tools/yoko_atama.py && $P tools/yoko_soto.py naosu yoko_final && $P tools/yoko_blend.py kakeru && $P tools/yoko_me.py >/dev/null || { echo SIPPAI; exit 1; }
 fi
