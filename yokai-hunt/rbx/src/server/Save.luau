@@ -32,7 +32,7 @@ local function empty(n: any): boolean for _, t in n do if next(t) ~= nil then re
 local store: any = nil
 pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magagari1") end)
 -- 着せ替え：ゲームパスで持つ。その人物を持っていない人には売らず、着せもしない
-function Save.char(_p: Player, char: string): boolean return char == "nanashi" end -- いまは、誰もが持っているナナシだけ
+function Save.char(_p: Player, char: string): boolean return char == "nanashi" or char == "yoko" end -- 名無しは初めから。陽子は、衣の方の「章を終えたか」で決まる
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
 	if b and o and o.dev then return b.admin == true or b.d.code.dev == true end -- 管理者と、開発者のコードを使った人だけ

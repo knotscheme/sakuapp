@@ -5,6 +5,8 @@ local Shared = RS:WaitForChild("Shared")
 local C, Lib = require(Shared.Config), require(Shared.MotionLib)
 local Swords = require(Shared.Swords)
 local Hands = require(Shared.Hands)
+local HandsYoko = require(Shared.HandsYoko) :: any
+local Nagare, Nuno = require(script.Parent:WaitForChild("Nagare")) :: any, require(script.Parent:WaitForChild("Nuno")) :: any
 local Outfit, Dangle = require(Shared.Outfit), require(script.Parent:WaitForChild("Dangle")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = require(script.Parent:WaitForChild("Blaze")) :: any
@@ -36,8 +38,10 @@ Puppet.load = clipOf
 -- size: 大きさ（奥義の巨きな妖怪）
 -- skin: 着せ替え（shared/Outfit）。骨組みと動きは同じで、模型だけが替わる
 function Puppet.new(who: string, size: number?, skin: string?): any
+	local def = skin and skin ~= "" and Outfit.of[skin]
+	local wear = def and RS:WaitForChild("Models"):FindFirstChild(def.model)
+	if wear and def.who then who = def.who end -- 骨組みも動きも別の人（陽子）
 	local info = require(Shared.Motion[who])
-	local wear = skin and skin ~= "" and Outfit.of[skin] and RS:WaitForChild("Models"):FindFirstChild(Outfit.of[skin].model)
 	local model = (wear or RS:WaitForChild("Models"):WaitForChild(who)):Clone() :: Model
 	local self = setmetatable({ who = who, names = info.names, count = #info.names, index = {}, X = {}, snap = {}, fade = 0, fadeT = 0, clip = nil, time = 0, speed = 1, model = model, list = {}, world = {}, freeze = 0, root = CFrame.identity }, Puppet)
 	self.m = M * (size or 1)
@@ -50,6 +54,8 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 	for _, k in { "L", "R" } do rest["Sh" .. k] = rest["UpperArm" .. k] end -- 肩の間の骨。肩掛けがここから垂れる
 	if wear and Outfit.of[skin].dev then self.role = skin end
 	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m); self.aura = Aura.new(self, skin) end
+	self.hands = who == "yoko" and HandsYoko or Hands
+	if who == "yoko" then self.flow, self.late = { Nuno.new(rest, self.m), Nagare.new(rest, self.m) }, 0 end -- スカートとスカーフ、髪
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
 	for _, b in model:GetDescendants() do if b:IsA("Bone") and not bones[b.Name] then bones[b.Name] = b end end
@@ -153,6 +159,7 @@ local JOINT = { { "Sh", "Chest", "UTwA", "UpperArm" }, { "Hip", "Hips", "Thigh",
 local DIGIT = { "Thumb", "Index", "Middle", "Ring", "Pinky" }
 local function between(self: any)
 	local X, ix, Y, m = self.X, self.index, self.extra, self.m
+	local Hands = self.hands
 	for _, k in { "L", "R" } do
 		for _, j in JOINT do
 			local a = X[ix[j[2] .. k] or ix[j[2]]]
@@ -241,6 +248,16 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
+	if self.flow then -- 遠くの人は、三コマに一度だけ解く
+		self.late += dt
+		self.tick = (self.tick or 0) + 1
+		local cam = workspace.CurrentCamera
+		local far = away or cam and (cam.CFrame.Position - root.Position).Magnitude > 45
+		local go = not far or self.tick % 3 == 0 or dt == 0
+		local get, put = function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end
+		for _, f in self.flow do f:step(go and self.late or 0, root, get, put) end
+		if go then self.late = 0 end
+	end
 	local gl = self.glitch
 	if gl then -- バグ：高さごとに、横へずれる。一秒に二十回だけ、かくかくと
 		gl.left -= dt; gl.at -= dt
@@ -297,6 +314,8 @@ function Puppet.at(self: any, n: string): CFrame
 	end
 	return self.root * self.X[i]
 end
+-- その速さ（m/s）で足が滑らない、動きの早さ
+function Puppet.pace(self: any, name: string, v: number): number return v / clipOf(self.who, own(self, name)).speed end
 function Puppet.done(self: any): boolean return not self.clip.loop and self.time >= self.clip.len end
 function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; if self.kami then self.kami:destroy() end; self.model:Destroy() end
 return Puppet

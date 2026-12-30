@@ -266,7 +266,7 @@ function Climb.pose(self: any, p: any, drawn: boolean): (any, boolean)
 		self.drawn = drawn
 		if not a.clip then -- 走りの、いま浮いている足から選ぶ。足が入れ替わらず、一歩が伸びたように見える
 			local n = p.name
-			local f = (n == "run" and p.time / 0.6 or n == "brisk" and p.time / 0.8 or p.legN == "run" and (p.legT or 0) / 0.6 or 0.8) % 1
+			local f = ((n == "run" or n == "brisk") and p.time / p.clip.len or p.legN == "run" and (p.legT or 0) / 0.6 or 0.8) % 1
 			a.clip = a.run and (f >= 0.5 and "boundR" or "boundL") or "jump"
 		end
 		-- 上がる速さから、宙のどこにいるかを決める（高い所から落ちる時は、着く手前の形で待つ）
@@ -275,7 +275,7 @@ function Climb.pose(self: any, p: any, drawn: boolean): (any, boolean)
 		if a.land then
 			if a.run and a.go and not drawn then -- 着いた足から、そのまま駆け続ける
 				local k = (a.sp or 0) > 3.7 and "run" or "brisk"
-				p:play(k, { from = a.clip == "boundR" and 0 or k == "run" and 0.3 or 0.4, restart = true, fade = 0.1 })
+				p:play(k, { from = a.clip == "boundR" and 0 or 0.5 * p.load(p.who, k).len, restart = true, fade = 0.1 })
 				return nil, true
 			end
 			if a.clip ~= "jump" and not drawn then a.clip = "jump" end -- 駆けて跳んで、着いて止まる

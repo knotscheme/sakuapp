@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -193,6 +193,7 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
+local YOKO = process.env.CH == "8" and rig("yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
 local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.TRY then env.require(shared.Config).ch7 = true end
@@ -211,7 +212,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
@@ -229,6 +230,16 @@ if process.env.IRAI then -- 依頼を決め打ちにして、狩りの途中の�
 end
 if process.args[4] == "wrong" or process.env.HURT then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
+if process.env.YOKO then -- 陽子の姿で遊ぶ
+	local Sv = env.require(serverDir.Save); local own = Sv.own
+	Sv.own = function(p, id) return id == "yoko" or own(p, id) end
+	task_.spawn(function()
+		for i = 1, 40 do
+			if player:GetAttribute("Skin") == "yoko" then print("陽子の姿になった", i); break end
+			Sv.equip(player, "skin", "yoko"); task_.wait(0.5)
+		end
+	end)
+end
 local log = { hits = {}, moves = {}, parry = 0, hurt = 0, act = {} }
 RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent:Connect(function(k, a, b, c) if k == "nine" or k == "buff" then log[k] = (log[k] or 0) + 1; if k == "buff" then log.gift = player:GetAttribute("Buffs") end end; if k == "cut" then log.hits[b] = (log.hits[b] or 0) + 1; if c == "horn" then log.horn = (log.horn or 0) + 1 end elseif k == "parry" then log.parry += 1 elseif k == "hurt" then log.hurt += b; log.kind = log.kind or {}; log.kind[c] = (log.kind[c] or 0) + 1 elseif k == "warp" then log["warp" .. c] = (log["warp" .. c] or 0) + 1 elseif k == "ougi" then log[k] = (log[k] or 0) + 1; log.musou = math.max(log.musou or 0, a:GetAttribute("Musou") - T) elseif k == "horn" or k == "crash" or k == "break" then log[k] = (log[k] or 0) + 1 end end)
 local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false) end
@@ -1168,9 +1179,9 @@ if process.args[5] == "touch" then
 end
 ---------------------------------------------------------------- 骨の合わせ方の検査
 local Puppet = env.require(clientDir.Puppet)
-for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
-	local p = Puppet.new(n); maxErr = math.max(maxErr, p.err)
-	p:play(n == "hero" and "slash1" or n == "oni" and "slam" or "die"); p.time = 0.6
+for _, n in { "hero", YOKO and "yoko" or "oni", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
+	local p = Puppet.new(n == "yoko" and "hero" or n, nil, n == "yoko" and n or nil); maxErr = math.max(maxErr, p.err)
+	p:play((n == "hero" or n == "yoko") and "slash1" or n == "oni" and "slam" or "die"); p.time = 0.6
 	local root = CF.new(10, 0, -7) * CF.Angles(0, 1, 0)
 	p:update(0, root)
 	local worst = 0
@@ -1181,8 +1192,10 @@ for _, n in { "hero", "oni", "katashiro", "gaki", "karakasa", "kamaitachi" } do
 end
 -- 動きが切り替わる途中でも、腕と脚の長さが変わらず、右手が柄を離れないか（全ての構え × 全ての動き）
 do
-	local p, clips = Puppet.new("hero"), {}
-	for n in shared.Motion.hero do if type(n) == "string" and not string.find(n, "^_") and not string.find(n, "_blade$") and type(shared.Motion.hero[n]) == "table" and shared.Motion.hero[n]._path and n ~= "init" then table.insert(clips, n) end end
+	local MINE = process.env.YOKO and "yoko" or "hero"
+	local p, clips = Puppet.new("hero", nil, process.env.YOKO and "yoko" or nil), {}
+	p.flow = nil -- 布と髪は別の検査（nuno・nagare）で見る
+	for n in shared.Motion[MINE] do if type(n) == "string" and not string.find(n, "^_") and not string.find(n, "_blade$") and type(shared.Motion[MINE][n]) == "table" and shared.Motion[MINE][n]._path and n ~= "init" then table.insert(clips, n) end end
 	local LIMB = {}; for _, k in { "L", "R" } do for _, q in { { "UpperArm", "Forearm" }, { "Forearm", "Hand" }, { "Thigh", "Shin" }, { "Shin", "Foot" } } do table.insert(LIMB, { q[1] .. k, q[2] .. k }) end end
 	local function lens(X) local o = {}; for i, q in LIMB do o[i] = (X[p.index[q[1]]].Position - X[p.index[q[2]]].Position).Magnitude / 3.2 * 1000 end; return o end
 	local bad, old, grip, cnt, why = 0, 0, 0, 0, {}

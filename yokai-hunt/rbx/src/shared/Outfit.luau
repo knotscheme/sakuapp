@@ -14,4 +14,9 @@ Outfit.of = {
 	shogatsu = { char = "nanashi", name = "初春の獅子", line = "初日の出を背に、山から下りてきた獅子の装い。鈴の音で、旧い年を払う。", model = "shogatsu", pass = 0, robux = 0, raid = true },
 	kaihatsu = { char = "kaihatsu", name = "開発者", line = "この里を、夜ごと書き足している者。刀は持たない。", model = "kaihatsu", pass = 0, robux = 0, dev = true, blade = "pc" },
 } :: { [string]: any }
+-- 陽子（およう）：骨組みも動きも別の人なので、who を持つ。八章を終えた人が使える。八章と一緒に出す
+if (require(script.Parent.Config) :: any).ch8 then
+	table.insert(Outfit.order, 1, "yoko")
+	Outfit.of.yoko = { char = "yoko", who = "yoko", name = "セーラー服", line = "百年あとの学び舎の服。名札は、墨で塗りつぶされている。", model = "yoko", pass = 0, robux = 0, clear = 8 }
+end
 return Outfit
