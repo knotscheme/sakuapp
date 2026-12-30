@@ -4,8 +4,14 @@ from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
 A = np.array; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAM8 = dict(akaname=(('front', 0, 388, 0, 1.), ('side', 67, 380, 0, 1.), ('side', 67, 380, 1, .8), ('back', 180, 335, 0, 1.)),
-            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)), kama=(), ungaikyo=(('front', 0, 388, 0, 1.), ('side', 64, 317, 0, .9), ('side', 64, 317, 1, .7), ('back', 180, 297, 0, 1.)))
-OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'), kama=('Kama', 'WaL', 'WaR', 'Hat'), ungaikyo=('Glass', 'Hitomi', 'Lid', 'Rope', 'Nawa', 'Weed', 'Hire'))
+            bakedanuki=(('front', 0, 389, 0, 1.), ('side', 70, 282, 0, 1.), ('side', 70, 282, 1, .8), ('back', 180, 302, 0, 1.)), kama=(), ungaikyo=(('front', 0, 388, 0, 1.), ('side', 64, 317, 0, .9), ('side', 64, 317, 1, .7), ('back', 180, 297, 0, 1.)),
+            nue=(('front', 0, 366, 0, 1.), ('side', 75, 400, 0, 1.), ('side', 75, 400, 1, .8), ('back', 180, 250, 0, 1.)))
+OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye', 'Rope', 'Cord', 'Fur', 'Whisk', 'ClawL', 'ClawR', 'NailL', 'NailR', 'StrapL', 'StrapR', 'Coin', 'Hoop', 'Pail'), kama=('Kama', 'WaL', 'WaR', 'Hat'), ungaikyo=('Glass', 'Hitomi', 'Lid', 'Rope', 'Nawa', 'Weed', 'Hire'), nue=('Eye', 'Hebime', 'Tume', 'Rope'))
+
+
+def lift(n, d, z):
+    """見下ろしで描かれた絵：奥（d が大きい）ほど上へずれる。足元で大きく、胸から上は無い"""
+    return (.15*d+33)*np.clip((450-z)/350, 0, 1) if n == 'nue' else 0.
 
 
 def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
@@ -28,6 +34,12 @@ def tune(n, k, deg, mir, nm, pos, nor, w, x, y):
         if k == 'side': w = zero((nm == 'SodeR') if not mir else (nm == 'SodeL')); w = zero(fr & (np.abs(nor[:, 1]) > .5), .02); w = zero(nm == 'Ita'); w = zero(np.isin(nm, ('Robe', 'Cape')) & (np.abs(nor[:, 1]) > .8), .15)
         if k == 'front': w = zero(nm == 'Cape'); w = zero((nm == 'Robe') & (Z > 448)); w = zero(np.isin(nm, ('SodeL', 'SodeR')) & (np.hypot(X, Z-688) < 228)); w = zero((nm == 'Frame') & (Z < 560) & (np.hypot(X, Z-688) > 236))
         if k == 'back': w = zero(fr & (Z < 725) & (np.abs(X) < 150)); w = zero((nm == 'Robe') & (Z > 440))
+    if n == 'nue':
+        hd = np.isin(nm, ('Head', 'Lid'))
+        if k == 'front': w = zero(hd, 3.); w = zero(np.isin(nm, ('Haori', 'Robe')) & (Y > -60)); w = zero((nm == 'Body') & (Z > 285)); w = zero((nm == 'Tail'))
+        if k == 'side':
+            w = zero((nm == 'ArmR') | (nm == 'HandR') if not mir else (nm == 'ArmL') | (nm == 'HandL')); w = zero((nm == 'ArmR') & (Z > 380)); w = zero(hd & (np.abs(X) < 32), .05); w = zero(np.isin(nm, ('Robe',)) & (Y < 30)); w = zero(np.isin(nm, ('Haori', 'SodeL')) & bool(mir)); w = zero((nm == 'Body') & ((X < 0) != bool(mir))); w = zero((nm == 'Body') & (Z > 330) & (Y < 128)); w = zero((nm == 'Tail') & (Z < 280))
+        if k == 'back': w = zero(hd); w = zero((nm == 'Tail') & (Z < 280)); w = zero((nm == 'Body') & (np.abs(X) < 26) & (Z < 385)); w = zero(np.isin(nm, ('Mune',)))
     return w, x, y
 
 
@@ -105,6 +117,42 @@ def paint(n, nm, pos, nor, col, wt, S, c):
             q = np.concatenate([np.linspace(a, b, 8, endpoint=False) for a, b in zip(P[:-1], P[1:])]); T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; d, i = cKDTree(q).query(p); a = np.cross(T, [.03, .05, 1.]); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(T, a); f = np.arctan2(((p-q[i])*b[i]).sum(1), ((p-q[i])*a[i]).sum(1)); s_ = L[i]+((p-q[i])*T[i]).sum(1); w = np.abs(np.sin((3*f-2*np.pi*s_/17)/2)); m = d/r_ < best; best[m] = (d/r_)[m]; sh[m] = (.34+.74*w**.55+.06*np.sin(s_*1.7+f*9))[m]
         tas = best > 1.45; sh[tas] = (.70+.34*np.sin(p[tas, 0]*2.1+p[tas, 1]*1.9)); col[k] = A([50, 56, 112])*sh[:, None]*(.86+.2*noise8(p*.05))[:, None]
         k = is_('Nawa'); col[k] = A([36, 44, 58])*(.75+.4*np.sin((X+Y)[k]*.8+Z[k]*.6)**2)[:, None]; k = is_('Weed'); col[k] = A([42, 56, 60])*(.62+.5*noise8(pos[k]*.07))[:, None]; k = is_('Hire'); col[k] = A([64, 44, 54])*(.7+.4*noise8(pos[k]*.06))[:, None]
+    if n == 'nue':
+        from ch8_shape import nu_ropes, NU_TAIL, NU_TR; from scipy.interpolate import PchipInterpolator as pchip; cr = col.max(1)-col.min(1); rb = col[:, 2]-col[:, 0]; bg = (lu > 172) & (cr < 14); n8 = noise8
+        import ch7_paint; from ch7_paint import quilt; g_ = float(S['ground']); cut = lambda v, x0, x1, z0, z1: S[v][int(g_-z1):int(g_-z0), x0:x1]
+        QX = {}
+        def nuri(m, key, src, f=1., mu=None, own=None):      # 絵の切れ端を継いだ布や毛で、写らない所を塗る
+            if not m.any(): return
+            uv = np.clip((ch7_paint.TEX*2048).astype(int), 0, 2047); im_ = np.zeros((2, 2048, 2048), np.float32); im_[0, uv[:, 1], uv[:, 0]] = m; im_[1, uv[:, 1], uv[:, 0]] = np.isin(nm, np.unique(nm[m])) if own is None else own; w = cv2.GaussianBlur(im_[0], (0, 0), 7)/np.maximum(cv2.GaussianBlur(im_[1], (0, 0), 7), 1e-4); w = np.clip((w[uv[:, 1], uv[:, 0]]-.24)/.34, 0, 1)*(im_[1][uv[:, 1], uv[:, 0]] > 0); old = col.copy(); m = w > 0      # まだらにならないよう、境目をぼかす
+            q = QX.setdefault(key, quilt(src, 420, 420, 44)); q = q if mu is None else q*(A(mu)/q.mean((0, 1))); p = pos[m]; b = np.abs(nor[m])**4; b /= b.sum(1, keepdims=True); col[m] = sum(q[(np.round(p[:, j]) % 420).astype(int), (np.round(p[:, i]+37*a) % 420).astype(int)]*b[:, a:a+1] for a, (i, j) in enumerate(((1, 2), (0, 2), (0, 1))))*(f if np.isscalar(f) else f[m][:, None]); col[m] = old[m]*(1-w[m, None])+col[m]*w[m, None]; print('継いだ', key, int(m.sum()))
+        TT = lambda q: q.transpose(1, 0, 2); AO = [TT(cut('back', 262, 316, 488, 560)), cut('front', 338, 386, 262, 330)]; CHA = [cut('back', 92, 160, 560, 628), cut('side', 402, 450, 500, 590)]; AKA = [cut('side', 476, 524, 368, 424)]; KE = [cut('front', 178, 226, 260, 380), cut('front', 500, 548, 220, 330)]
+        dim = np.clip(.86+.16*nor[:, 2], .6, 1.)
+        k = is_('Body'); bad = k & ((wt < .04) | bg | (rb > np.where(Z > 300, 17, 30)) | (rb < -4) | (Z > 300) & (Y < 150) & (lu < 60) & (cr > 14)); lo = bad & (Z < 120); heal(lo, k & ~bad, 14, True); bad &= ~lo; q = pos[bad]; st = np.sin((q[:, 1]*.95-q[:, 2]*.42+np.abs(q[:, 0])*.35)*.27+1.2*np.sin(q[:, 2]*.03+q[:, 0]*.02)); col[bad] = np.where((st > .42)[:, None], A([58, 60, 62.]), A([124, 132, 138.]))*(.84+.28*n8(q*A([.5, .5, .07])))[:, None]
+        for q in ('ArmL', 'ArmR'): k = is_(q); bad = k & ((wt < .04) | bg | (cr < 14) & (lu > 140) | (rb < -1) | (rb > 26) & (Z > 150) | (Z > 380) & ((lu < 52) | (rb > 21))); nuri(bad, 'ke', KE, dim)
+        k = is_('HandL', 'HandR'); bad = k & ((wt < .04) | bg | (rb < 4) | (lu > 128)); heal(bad, k & ~bad, 12, True)
+        k = is_('Tufts'); bad = k & ((wt < .10) | bg | (rb < -6)); heal(bad, is_('ArmL', 'ArmR'), 6)
+        k = is_('Head', 'Lid'); bad = k & ((wt < .03) | bg); heal(bad, k & ~bad, 10, True)
+        k = is_('Hair', 'Ke'); bad = k & ((wt < .05) | (lu > 118) | (cr > 26) | (rb < -5) | (rb > 9)); heal(bad, k & ~bad, 14); col[k] = np.minimum(38+(col[k]-38)*1.3, 92+(col[k]-92)*.35)
+        k = is_('Robe'); bad = k & ((wt < .05) | bg | (rb > -4) | (lu < 34)); nuri(bad, 'ao', AO, dim)
+        k = is_('SodeL'); a_ = X-np.interp(Z, (356, 480, 606), (200, 188, 172)); b_ = Y-np.interp(Z, (356, 480, 606), (-100, -114, -128)); inn = k & (nor[:, 0]*a_+nor[:, 1]*b_ < 0); bad = k & ~inn & ((wt < .05) | bg | (rb > 0) | (lu < 34)); nuri(bad, 'ao', AO, dim, own=k & ~inn); col[inn] = A([44, 36, 32])
+        k = is_('Haori'); bad = k & ((wt < .05) | bg | (rb < 14) | (lu < 40)); nuri(bad, 'cha', CHA, dim)
+        k = is_('Skirt'); inn = k & (nor[:, 0]*X+nor[:, 1]*(Y-190) < 0); bad = k & ~inn & ((wt < .05) | bg | (rb > 4) | (lu > 104) | (lu < 36) | (cr < 13) & (lu > 58)); nuri(bad, 'ao', AO, .92, own=k & ~inn); nuri(inn, 'ao', AO, .5, own=inn); m = k & (Z < 230); w_ = (np.clip((230-Z[m])/90, 0, 1)*.55*n8(pos[m]*.05+3))[:, None]; col[m] = col[m]*(1-w_)+A([52, 62, 68])*w_
+        k = is_('Aka'); inn = k & (nor[:, 0]*X+nor[:, 1]*(Y-150) < 0); bad = k & ~inn & ((wt < .05) | bg | (rb < 30)); nuri(bad, 'aka', AKA, 1., own=k & ~inn); nuri(inn, 'aka', AKA, .5, own=inn)
+        k = is_('Mune'); col[k] = A([44, 54, 66])*(.45+.5*n8(pos[k]*A([.10, .05, .02])))[:, None]*(1-.35*np.clip((Z[k]-460)/60, 0, 1))[:, None]
+        k = is_('Eye'); q = pos[k]; r = np.hypot(np.abs(q[:, 0])-27, q[:, 2]-639); col[k] = np.where((r < 3.4)[:, None], A([8, 9, 12.]), np.where((r < 8.6)[:, None], A([18, 27, 40.]), A([40, 46, 60.]))); gl = np.hypot(np.abs(q[:, 0])-27+np.sign(q[:, 0])*2.2, q[:, 2]-640) < 1.3; j = np.flatnonzero(k); col[j[gl]] = A([150, 156, 162])
+        col[is_('Tume')] = A([54, 62, 68])*(.7+.4*np.clip(nor[is_('Tume'), 2], 0, 1))[:, None]
+        # 縄：芯の道筋から、撚りの溝を計算する
+        k = is_('Rope'); p = pos[k]; best = np.full(len(p), 1e9); sh = np.ones(len(p))
+        for P, r_, _ in nu_ropes():
+            P = A(P, float); u = np.linspace(0, 1, len(P)); q = A([pchip(u, P[:, i])(np.linspace(0, 1, 300)) for i in range(3)]).T; T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; d, i = cKDTree(q).query(p); a = np.cross(T, [.03, .05, 1.]); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(T, a); f = np.arctan2(((p-q[i])*b[i]).sum(1), ((p-q[i])*a[i]).sum(1)); s_ = L[i]+((p-q[i])*T[i]).sum(1); w = np.abs(np.sin((2*f-2*np.pi*s_/19)/2)); m = d < best; best[m] = d[m]; sh[m] = (.36+.72*w**.55+.06*np.sin(s_*1.7+f*9))[m]
+        col[k] = A([62, 78, 90])*sh[:, None]*(.8+.3*n8(p*.05))[:, None]
+        # 蛇の尾：虎の縞から、だんだん黒い鱗へ
+        k = is_('Tail'); p = pos[k]; P = A(NU_TAIL, float); u = np.linspace(0, 1, len(P)); q = A([pchip(u, P[:, i])(np.linspace(0, 1, 900)) for i in range(3)]).T; T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; d, i = cKDTree(q).query(p); up = np.where((L[i] < 330)[:, None], A([0, 1., .2]), A([0, 0, 1.])); up = up-T[i]*(up*T[i]).sum(1, keepdims=True); up /= np.linalg.norm(up, axis=1)[:, None]; sd = np.cross(T[i], up); f = np.arctan2(((p-q[i])*sd).sum(1), ((p-q[i])*up).sum(1)); s_ = L[i]+((p-q[i])*T[i]).sum(1)
+        r0 = np.interp(s_, L, pchip(u, NU_TR)(np.linspace(0, 1, 900))); v = f*2.55; w_ = s_/9.; a, b = v+w_/2, v-w_/2; a, b = np.abs(a-np.round(a)), np.abs(b-np.round(b)); e = np.maximum(a, b)*2; back = np.clip(1.15-np.abs(f)/2.2, 0, 1)      # 鱗：菱の目
+        sc = (A([44, 45, 43])*back[:, None]+A([74, 84, 86])*(1-back[:, None]))*(1.18-.75*np.clip((e-.62)/.38, 0, 1)**1.5+.35*np.clip(.5-e, 0, 1))[:, None]*(.85+.3*n8(p*.07))[:, None]
+        hdm = s_ > L[-1]-34; top = np.clip((p[:, 2]-23)/9, 0, 1); hc = (A([42, 50, 52])*top[:, None]+A([78, 104, 118])*(1-top[:, None]))*(.8+.35*n8(p*.22))[:, None]; lip = np.abs(p[:, 2]-20) < 1.3; hc[lip] *= .35; m = np.clip((s_-(L[-1]-46))/22, 0, 1)[:, None]; sc = sc*(1-m)+hc*m
+        st = np.sin(s_*.27+.9*np.cos(f)+.5*np.sin(f*3)); fur = np.where((st > .15)[:, None], A([40, 42, 42.]), A([126, 134, 138.]))*(.82+.3*n8(p*A([.5, .5, .06])))[:, None]; bw = np.clip((s_-86+14*np.sin(f*5))/46, 0, 1)[:, None]; col[k] = fur*(1-bw)+sc*.78*bw
+        k = is_('Hebime'); q = pos[k]; r = np.hypot(q[:, 1]-118, q[:, 2]-30.5); col[k] = np.where((r < 1.7)[:, None], A([10, 10, 10.]), A([206, 214, 216.]))
     if n == 'kama':      # 蓋は、化け狸の後ろの絵の笠から。胴の鉄も、同じ笠の肌を継いで作る
         from ch7_paint import quilt; from ch8_shape import BK_HAT, KM_Z; im = S['back'].astype(np.float32); ms = ndi.binary_erosion(S['m_back'], iterations=6); im = im[tuple(ndi.distance_transform_edt(~ms, return_distances=False, return_indices=True))]; g = float(S['ground'])
         k = is_('Hat'); q = pos[k]-A([0, 0, KM_Z]); und = (nor[k]*(q+A([0, 0, 60.]))).sum(1) < 0; r = np.linalg.norm(q[:, :2], axis=1); p = q.copy(); p[:, 1] = np.abs(p[:, 1]); m = np.minimum(1, 196/np.maximum(r, 1)); p[:, :2] *= m[:, None]; p[:, 2] = np.where(r > 196, np.maximum(p[:, 2], 18), p[:, 2]); t = np.radians(BK_HAT[1]); w = np.c_[p[:, 0], p[:, 1]*np.cos(t)+p[:, 2]*np.sin(t), p[:, 2]*np.cos(t)-p[:, 1]*np.sin(t)]+BK_HAT[0]

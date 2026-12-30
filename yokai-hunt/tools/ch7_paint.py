@@ -29,12 +29,12 @@ def crab_sheet(S):
 
 def project(n, pos, nor, nm, P, F, I, names, S, g):
     if n == 'bakegani': S = crab_sheet(S)
-    acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); own = np.isin(nm, OWN[n]); fl = ~np.isin(I.round().astype(int), [names.index(q) for q in OWN[n] if q in names]); F2 = F[fl[F[:, 0]]] if n in ('umibozu', 'isonade', 'bakegani', 'bakedanuki', 'ungaikyo') else F
+    acc = np.zeros((len(pos), 3), np.float32); wt = np.zeros(len(pos), np.float32); own = np.isin(nm, OWN[n]); fl = ~np.isin(I.round().astype(int), [names.index(q) for q in OWN[n] if q in names]); F2 = F[fl[F[:, 0]]] if n in ('umibozu', 'isonade', 'bakegani', 'bakedanuki', 'ungaikyo', 'nue') else F
     for k, deg, cx, mir, a in CAM[n]:
         t = np.radians(deg); c, s = np.cos(t), np.sin(t); m = A([-1, 1, 1.]) if mir else A([1, 1, 1.]); im, ms = S[k], ndi.binary_erosion(S['m_'+k], iterations=5); im = im[tuple(ndi.distance_transform_edt(~ms, return_distances=False, return_indices=True))].astype(np.float32); W_ = 1500
-        def cam(p): q = p*m; return np.stack([W_/2+q[:, 0]*c+q[:, 1]*s, 1070-q[:, 2]], 1), q[:, 1]*c-q[:, 0]*s
+        def cam(p): q = p*m; d_ = q[:, 1]*c-q[:, 0]*s; return np.stack([W_/2+q[:, 0]*c+q[:, 1]*s, 1070-q[:, 2]-ch8_paint.lift(n, d_, q[:, 2])], 1), d_
         uv, d = cam(P.astype(float)); zb = raster(uv, d, F2[:, ::-1] if mir else F2, np.zeros((len(P), 1)), W_, 1090)[0]; q, qd = cam(pos.astype(float)); z = ndi.map_coordinates(ndi.minimum_filter(zb, 3), [q[:, 1], q[:, 0]], order=1, mode='nearest')
-        N_ = nor*m; face = np.clip(-N_[:, 1]*c+N_[:, 0]*s, 0, 1); w = np.clip((face-.12)/.88, 0, 1)**2.6*np.clip(1-(qd-z-7)/7, 0, 1)*a; x, y = q[:, 0]-W_/2+cx, g-pos[:, 2]; w, x, y = tune(n, k, deg, mir, nm, pos, nor, w, x, y); w = np.where(own, 0, w)
+        N_ = nor*m; face = np.clip(-N_[:, 1]*c+N_[:, 0]*s, 0, 1); w = np.clip((face-.12)/.88, 0, 1)**2.6*np.clip(1-(qd-z-7)/7, 0, 1)*a; x, y = q[:, 0]-W_/2+cx, g-(1070-q[:, 1]); w, x, y = tune(n, k, deg, mir, nm, pos, nor, w, x, y); w = np.where(own, 0, w)
         acc += np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1)*w[:, None]; wt += w.astype(np.float32)
     return acc, wt
 
