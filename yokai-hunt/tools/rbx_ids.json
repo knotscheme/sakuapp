@@ -411,6 +411,18 @@
 "h": "6e348fff6eb59eba",
 "id": 110352134851463
 },
+"genji_color.jpg": {
+"h": "efe8b192bf964d2f",
+"id": 126171272720973
+},
+"genji_normal.png": {
+"h": "e6686e77291023b4",
+"id": 71370709307273
+},
+"genji_rough.png": {
+"h": "273b306c7a99b097",
+"id": 129632076699718
+},
 "gensai.glb": {
 "h": "bfb2bd46e9b7a6e3",
 "id": 128267141481327
@@ -1203,6 +1215,18 @@
 "h": "f82fe07e227f62f2",
 "id": 139863242327319
 },
+"mio_color.jpg": {
+"h": "ba7e49fe0c1dc30d",
+"id": 126159489456529
+},
+"mio_normal.png": {
+"h": "46f1b23b397ff89f",
+"id": 102486715555245
+},
+"mio_rough.png": {
+"h": "caa2a3b2ab98bb61",
+"id": 105871888648404
+},
 "mizu_color.jpg": {
 "h": "ec3cc8a66345d4c8",
 "id": 94425123206197
@@ -1411,6 +1435,18 @@
 "h": "17f877e31f7087e3",
 "id": 102403830799526
 },
+"oboro_hito_color.jpg": {
+"h": "97b4d1eeff117bdf",
+"id": 88836356182483
+},
+"oboro_hito_normal.png": {
+"h": "cd4838be1f2c04fd",
+"id": 130256571749722
+},
+"oboro_hito_rough.png": {
+"h": "d94d0f85a9aa60e7",
+"id": 102777982458475
+},
 "oboro_normal.png": {
 "h": "6139bd12964a5ae6",
 "id": 92025738675721
@@ -1430,6 +1466,18 @@
 "oka_rough.png": {
 "h": "a048845cdca6fa62",
 "id": 99941567800393
+},
+"okami_color.jpg": {
+"h": "f3f9b6b3e6d96893",
+"id": 105840482621401
+},
+"okami_normal.png": {
+"h": "1542957ecc16cd4a",
+"id": 87264083437808
+},
+"okami_rough.png": {
+"h": "71849f6ba6a95de1",
+"id": 120321735075678
 },
 "okinu.glb": {
 "h": "5e5350f38d1a8f4e",
@@ -1530,6 +1578,18 @@
 "otaki_rough.png": {
 "h": "910818e410043cd2",
 "id": 111083096931003
+},
+"otama_color.jpg": {
+"h": "526735cb04df0b7c",
+"id": 91481270640402
+},
+"otama_normal.png": {
+"h": "80653fe11242e70e",
+"id": 80574018865997
+},
+"otama_rough.png": {
+"h": "274dcd5103f7f78e",
+"id": 130376342770019
 },
 "path.glb": {
 "h": "4b8f5be0542a71be",
