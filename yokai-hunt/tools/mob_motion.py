@@ -74,7 +74,7 @@ class Mob:
                 if s.n == 'shishi' and o.k[0] in 'KB':      # 前垂れも鈴も、地面に刺さらずに、地に寝る
                     g_ = 62 if o.k in ('BC', 'BL', 'BR') else 40; z_ = np.clip((g_-P[2])/o.l, -.98, .55)
                     if e[2] < z_: h_ = np.hypot(e[0], e[1])+1e-9; k_ = np.sqrt(1-z_*z_)/h_; e = nz(A([e[0]*k_, e[1]*k_, z_])); o.x = P+e*o.l
-                if s.n == 'kamaitachi' and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
+                if (s.n == 'kamaitachi' or s.n == 'akaname' and o.k[0] == 'T' and o.k != 'Tag') and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
                 return np.stack([swing(d0, e, c) for c in Dp.T], 1)
         so = {k: Soft(k) for k in s.SOFT}; lift = np.zeros(n); gr = A([q.get('ground', np.zeros(1))[0] for q in Q])
         for r in range(3 if loop else 1):
@@ -276,7 +276,7 @@ def eul(r): r = np.asarray(r, float); return r if r.shape == (3, 3) else _eul(r)
 
 
 def build(n):
-    if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4); from ch5_motion import SPEC5; from ch6_motion import SPEC6; SPEC.update(SPEC5); SPEC.update(SPEC6); from ch7_motion import SPEC7; SPEC.update(SPEC7)
+    if n not in SPEC: from ch3_motion import SPEC3; from ch4_motion import SPEC4; SPEC.update(SPEC3); SPEC.update(SPEC4); from ch5_motion import SPEC5; from ch6_motion import SPEC6; SPEC.update(SPEC5); SPEC.update(SPEC6); from ch7_motion import SPEC7; SPEC.update(SPEC7); from ch8_motion import SPEC8; SPEC.update(SPEC8)
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     if n == 'airobo': import airobo_rig; SPEC[n] = airobo_rig.spec
     if n == 'musume': import musume_rig; SPEC[n] = musume_rig.spec

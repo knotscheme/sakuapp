@@ -16,6 +16,8 @@
 - **八章と陽子の一章（2026-12-30、いちばん新しい）**：利用者「名無し編の八章と、およう一章も進めて、必要な素材のプロンプトもお願い」。
 - **八章と陽子編一章の筋は、利用者が決めた（「その筋で作り始めて」）。**
 - できた：八章のサーバー側の仕掛け（`shared/Yu.luau`＝決まり、`Quest.luau` の n == 8、`Mobs.luau` の kama・may・call・鏡、`Story.luau` の8番目）。`Config.ch8 = false` の間は、どこにも出ない。確かめは `cd rbx && lune run tests/yu.luau`（敵の表・場所の点は、検査の中の仮の物）。
+- できた：垢嘗めの形・色・骨（`tools/ch8_rig.py`）・動き7つ（`tools/ch8_motion.py`：待つ・追う・舌で打つ・舌で薙ぐ・濡れた床を滑る・ひるむ・還る）。利用者の感想待ち。ゲームへの書き出し（`rbx_mob.py`・`rbx_bones.py`）はまだ。
+- 三組目の絵のうち、朧（`oboro_hito_sheet`）・帳場（`key_ch8_choba`）・同じ廊下（`key_ch8_rouka`）・三つの客間（`key_ch8_kyaku`）が届いた。**まだ届いていない：16 小道具、17 刀「雲居」の完成画。**
 - まだ：八章の舞台 `Stage8`（要る点 pt＝choba okami yado tsuji oke1 oke2 yudono0 yudono tekagami sen1 sen2 kagami fuda futari you oku、畳の島 shima）、画面側 `Quest8.luau`（合図 k8_* を受ける。名寄せの帳面は Na の頁ごとに `Story[8].notes` を出すよう `Note.luau` を直す）、`Config.mobs` の akaname・bakedanuki・kama・ungaikyo・nue の数字（動きができてから）、選んだ言葉 Kotoba の保存、After の場面、手紙、音。
 - 八章の絵の二組目（化け狸の直し・雲外鏡・女将・澪・源次・おたま）を受け取り、`art/raw/` に置いた。`tools/sheet_masks.py` に八体の切り出しを足した。
 - できた：垢嘗めの形と色（`tools/ch8_shape.py`・`tools/ch8_paint.py`、19440面）。並べる絵は `python tools/cmp7.py akaname`。利用者の返事待ち。

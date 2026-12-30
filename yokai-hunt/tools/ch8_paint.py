@@ -29,11 +29,12 @@ def paint(n, nm, pos, nor, col, wt, S, c):
     if n == 'akaname':
         cr = col.max(1)-col.min(1); gray = (cr < 10) & (lu > 150) | (cr < 15) & (lu > 88) & (Z < 130)      # 地の色を拾った所
         sk = is_('Body', 'ArmL', 'ArmR', 'Head', 'Lid'); warm = (col[:, 2] > col[:, 1]+14) & is_('Body') & ((Z > 330) | (Z > 262) & (Y > 0))      # 胴に写った板と縄
-        bad = sk & ((wt < .05) | gray | warm | (is_('Body') & (Z > 300) & (lu < 34))); heal(bad, sk & ~bad, 14, True)
-        h = is_('Hood'); inn = h & (((nor*(pos-A([0, -140, 760])))[:, :2].sum(1)) < 0); bad = h & ((wt < .06) | (lu < 70) | (col[:, 1] > col[:, 2]+3)) & ~inn; heal(bad, h & ~bad & ~inn, 18); col[inn] = A([92, 108, 118])*(.45+.35*np.clip((Z[inn]-600)/300, 0, 1))[:, None]
+        bad = sk & ((wt < .05) | gray | warm | (is_('Body') & (Z > 300) & (lu < 34)) | (is_('Body') & (Z < 110) & (lu < 62))); heal(bad, sk & ~bad, 14, True)
+        l_ = col.mean(1); q = sk & (l_ > 118); col[q] *= ((118+(l_[q]-118)*.25)/l_[q])[:, None]      # 白く光った所を、肌の色へ戻す
+        h = is_('Hood'); inn = h & (((nor*(pos-A([0, -140, 760])))[:, :2].sum(1)) < 0) & ~((Z > 840) & (nor[:, 2] > .3)); bad = h & ((wt < .06) | (lu < 70) | (col[:, 1] > col[:, 2]+3)) & ~inn; heal(bad, h & ~bad & ~inn, 18); col[inn] = A([92, 108, 118])*(.45+.35*np.clip((Z[inn]-600)/300, 0, 1))[:, None]
         k = is_('Skirt'); inn = k & ((nor[:, 0]*X+nor[:, 1]*(Y-56)) < 0); b = k & ((wt < .06) | gray | (col[:, 1] > col[:, 2]+5) | (lu > 96) | (col[:, 2] > col[:, 0]+26)); heal(b, k & ~b, 10, True); col[inn] *= .5
         k = is_('Tongue'); b = k & ((wt < .06) | gray); heal(b, k & ~b); m = k & (Z > 100); col[m] = col[m]*.75+A([84, 84, 112])*.25
-        k = is_('Barrel'); th = np.arctan2(X[k], -(Y[k]-2)); i_ = np.round(th/(2*np.pi/23)); wood(k, (54, 72, 92), X[k]*.75+Y[k]*.6+i_*7, Z[k]+i_*61, (.80+.30*np.abs(np.sin(i_*12.9)))[:, None]); j = np.flatnonzero(k); e = np.clip((Z[k]-430)/70, .55, 1); col[j] *= e[:, None]; r = (nor[k, 0]*X[k]+nor[k, 1]*(Y[k]-2)) < 0; col[j[r]] *= .5
+        k = is_('Barrel'); th = np.arctan2(X[k], -(Y[k]-2)); i_ = np.round(th/(2*np.pi/23)); wood(k, (68, 91, 113), X[k]*.75+Y[k]*.6+i_*7, Z[k]+i_*61, (.80+.30*np.abs(np.sin(i_*12.9)))[:, None]); j = np.flatnonzero(k); e = np.clip((Z[k]-400)/60, .7, 1); col[j] *= e[:, None]; r = (nor[k, 0]*X[k]+nor[k, 1]*(Y[k]-2)) < 0; col[j[r]] *= .5
         k = is_('Rope'); t = tri('tex_ito', 2.4, k).mean(1); col[k] = A([76, 99, 118])*(np.clip(t/t.mean(), .5, 1.5)**.6*(.78+.34*np.sin((X[k]+Y[k]*.8+Z[k]*1.2)*.75)))[:, None]
         k = is_('Tag') & ((wt < .12) | gray); wood(k, (92, 134, 168), X[k]+Y[k], Z[k]); k = is_('Wood'); wood(k, (58, 82, 106), X[k]*.6+Y[k]*1.2, Z[k]); k = is_('Brush'); col[k] = A([62, 94, 118])*(.72+.5*np.clip((X[k]-172)/40, 0, 1)+.18*np.sin(Y[k]*2.1+Z[k]*1.7))[:, None]
         k = is_('Eye'); p = pos[k]; r = np.hypot(np.abs(p[:, 0])-42, p[:, 2]-781); q = np.where((r < 7.5)[:, None], A([16, 22, 30.]), A([118, 142, 150.])); col[k] = np.where(((r >= 7.5) & (r < 10))[:, None], A([34, 58, 74.]), q)*(1-.3*np.clip((p[:, 2]-784)/8, 0, 1))[:, None]

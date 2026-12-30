@@ -1,6 +1,7 @@
 """七章の妖怪の骨組みと重み。mob_rig.py から使う。"""
 import numpy as np
 A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG7 = ('umibozu', 'isonade', 'funayurei', 'bakegani')
+import ch8_rig; RIG7 += ch8_rig.RIG8      # 八章も、同じ口から入る
 TAIL = (('Tail1', 120, 205), ('Tail2', 215, 192), ('Tail3', 310, 178), ('Tail4', 405, 162), ('Tail5', 470, 160))
 
 
@@ -15,6 +16,7 @@ def isle(V):
 
 
 def skel(n, B, LIMB, SOFT):
+    if n in ch8_rig.RIG8: return ch8_rig.skel(n, B, LIMB, SOFT)
     def lr(a, par, p):
         for k, s in LR: B[a+k] = (par+k if par+k in B else par, (s*p[0], p[1], p[2]))
     if n == 'umibozu':      # 足は無い。腰から下は潮に溶け、水ぎわだけが地に残る
@@ -48,6 +50,7 @@ def skel(n, B, LIMB, SOFT):
 
 
 def weights(n, part, V, B, chain, segd):
+    if n in ch8_rig.RIG8: return ch8_rig.weights(n, part, V, B, chain, segd)
     V0 = V
     if part in ('Barn', 'Hole', 'Weed', 'Hooks') and n != 'funayurei': V = isle(V)
     if n == 'umibozu' and part == 'Weed': key = np.unique(np.round(V, 2), axis=0, return_inverse=True)[1].ravel(); r_ = np.lexsort((-V0[:, 2], key)); top = r_[np.unique(key[r_], return_index=True)[1]]; V = V0[top][key]      # 垂れた先ではなく、根元の付いた所で骨を決める
