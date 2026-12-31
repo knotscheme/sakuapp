@@ -564,3 +564,5 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 名札のアイコンの絵が6枚届いた（`art/raw/ui_na_{kaji,kimono,teawase,omen,mon,otomo}.jpg`）。`tools/rbx_nafuda.py` で一枚（`ui/nafuda.png`、192px・横5つ）にまとめる。まだ書き出していない（道の公開が先）。残り2つ（昇降口 kutsu・祭り場）の絵が来たら、まとめて見せて送る。
 - 利用者「検査が通ったら道を先に公開して」→ sato13 が通ったら公開してよい。
 - 昇降口（kutsu）と正月の討伐（shishi）の絵も届き、アイコンは8つそろった（切り抜きは `$S/nafuda.png`、`tools/rbx_nafuda.py` で作り直せる）。送る許し待ち。獅子頭は赤い顔と歯がある事を伝えてある。
+- sato13 で1つ不合格：ずらしたシロが井戸の近くを歩き、「井戸」より「シロをなでる」が先に出た → シロ（-4.4,4.8）と散歩道、豆狸の寝場所を直し、sato14 で通し直し中。通ったら道だけ先に公開。
+- 名札のアイコン `ui/nafuda.png` は審査に通った（番号 102472935853267）。組み込みは `$S/na.py`（Hud の `NAFUDA`・`q.mark`、Village・Duel・Home・Fest・Otomo）で、写しでは検査済み。道の公開の後に当てる→`rbx_upload.py`→検査→公開は利用者に聞く。
