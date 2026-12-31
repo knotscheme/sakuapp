@@ -6,7 +6,7 @@ for _, k in { "math", "string", "table", "ipairs", "pairs" } do env[k] = ({ math
 local S = luau.load(fs.readFile("src/shared/Shiai.luau"), { environment = env })() :: any
 local own = #V.solid
 S.lay(V)
-local om = luau.load(fs.readFile("src/shared/Omen.luau"), { environment = setmetatable({ script = { Parent = {} }, require = function() return { omen = true } end }, { __index = setmetatable({ Vector2 = { new = function() end } }, { __index = env }) }) })() :: any
+local om = luau.load(fs.readFile("src/shared/Omen.luau"), { environment = setmetatable({ Vector2 = { new = function() end }, script = { Parent = {} }, require = function() return { omen = true } end }, { __index = env }) })() :: any
 om.lay(V) -- お面屋の屋台も、道をふさがないか見る
 local bad = 0
 local function ok(n: string, v: boolean) if not v then bad += 1; print("✗", n) end end
