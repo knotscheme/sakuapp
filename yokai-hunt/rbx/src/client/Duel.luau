@@ -48,7 +48,7 @@ return function(o: any): any
 
 	---------------------------------------------------------------- 画面
 	local W = Hud.touch and 400 or 560
-	local gui = make("ScreenGui", { Name = "Duel", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
+	local gui = make("Frame", { Name = "Duel", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 	local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(Hud.touch and 0.54 or 0.5, 0, 0, px(Hud.touch and 8 or 18)), Size = UDim2.fromOffset(px(W), px(60)), BackgroundTransparency = 1 }, gui)
 	local side: { any } = {}
 	local BW = (W - 70) / 2
@@ -87,7 +87,7 @@ return function(o: any): any
 			q.name.Text = names[i]
 			q.v = hp[i] / Shiai.hp
 			q.hp.Size = UDim2.fromScale(q.v, 1)
-			for k, e in q.pips do e.ImageColor3, e.ImageTransparency = k <= w[i] and Ink.GOLD or Ink.INK, k <= w[i] and 0 or 0.4 end
+			for k, e in q.pips do e.ImageColor3, e.ImageTransparency = k <= w[i] and Ink.GOLD or Color3.fromRGB(96, 90, 82), k <= w[i] and 0 or 0.35 end
 		end
 		clock:set(left and tostring(math.max(0, math.ceil(left))) or "")
 	end
@@ -183,7 +183,7 @@ return function(o: any): any
 		st.mode, st.name, st.buffer, st.hold, st.kick, st.safe = "free", "", nil, nil, Vector3.zero, 0
 		Hud.menu(nil); Hud.look(nil); Hud.guide(nil)
 		for k, f in PRESS do was[k] = Hud.press[k]; Hud.press[k] = f end
-		Hud.duel(true)
+		Hud.duel(true); o.tabs(false)
 		Dash.clear(); Dash.v, Dash.out = 1, false
 		quit.t:set(Hud.touch and "やめる" or "H　やめる")
 	end
@@ -192,7 +192,7 @@ return function(o: any): any
 		D.on = false
 		if st.fx then st.fx.stop(); st.fx = nil; Hud.charge(nil) end
 		for k in PRESS do Hud.press[k] = was[k] or function() end end -- 指を離すのが後になっても、困らない
-		Hud.duel(false); Hud.breath(1, false)
+		Hud.duel(false); Hud.breath(1, false); o.tabs(true)
 		st.mode, st.name, st.buffer = "free", "", nil
 		local a = actors[me]
 		if a then a.p.freeze, a.p.speed = 0, 1 end
@@ -644,7 +644,7 @@ return function(o: any): any
 		local far = r and ((r.Position - mid) * XZ).Magnitude / M or 99
 		flag.set(not busy and not D.on and far < 26 and far > 3 and (d and "手合わせをしている" or "手合わせの場") or nil)
 		local watch = d ~= nil and (D.on or far < 16 and not busy)
-		gui.Enabled = (watch or kage ~= nil) and not hide
+		gui.Visible = (watch or kage ~= nil) and not hide
 		corner.Visible = D.on and not (d and d.ph == "over")
 		if kage then
 			paint({ me.DisplayName, "影" }, kage.hp, kage.w, kage.ph == "fight" and Shiai.sec - (os.clock() - kage.at) or kage.ph == "ready" and Shiai.sec or nil)

@@ -198,7 +198,7 @@ local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", 
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
-if process.env.DUEL then env.require(shared.Config).duel = true end
+if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
@@ -533,6 +533,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			rich(); player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Mat", '{"kami":29,"tsume":3,"hone":6,"abura":12,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12,"zeni":640}')
 			player:SetAttribute("Sujis", "yuki,waka"); player:SetAttribute("Suji", "waka"); M_.GetServerTimeNow = function() return 1800000000 + T end
 			local X = env.require(clientDir.Mise); X.open(); X.page(({ "buy", "sell", "suji" })[(tonumber(process.env.N) or 0) + 1])
+		end
+		shots.duel = function() -- 手合わせ。N=0: 選ぶ 1: 影と 2: 決まり 3: 申し込まれた 4: 人と
+			local Sh, n = env.require(shared.Shiai), tonumber(process.env.N) or 0
+			root().CFrame = CF.new(-Sh.gate[1] * 3.2, 2.9, Sh.gate[2] * 3.2); tick(0.6)
+			local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "さくら"; rawset(p2, "GetJoinData", function() return {} end)
+			if n == 0 or n >= 3 then p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5); p2.Character.HumanoidRootPart.CFrame = root().CFrame * CF.new(3, 0, 0); tick(0.4) end
+			if n == 0 then key("Q"); tick(0.3)
+			elseif n == 1 then key("Q"); key("One"); tick(5.4); click(1); tick(0.9)
+			elseif n == 2 then key("Q"); key("Two"); tick(0.3)
+			elseif n == 3 then Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5)
+			else Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5); key("One"); tick(4.5); p2.Character.HumanoidRootPart.CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 5, root().Position); tick(0.1); click(1); tick(0.6); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"w":%[0,0%]', '"w":[1,0]'))); tick(0.3) end
 		end
 		shots.ban = function() -- 番付。N=0: 速さ 1: 祓った数 2: 誰もいない
 			local X, k = env.require(clientDir.Banzuke), tonumber(process.env.N) or 0

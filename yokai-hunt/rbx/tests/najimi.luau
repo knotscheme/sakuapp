@@ -112,4 +112,21 @@ do
 	for id, o in Outfit.of do ok(Maga.can(id) == (o.pass > 0 and not o.dev), "替えられる装い " .. id) end
 	ok(Save.shop(p, "sell", "maga", 1) == nil or not Save.shop(p, "sell", "maga", 1), "銭丸には売れない")
 end
+do -- 手合わせ：どの刀・どちらの人でも、振り続けた時の強さがそろう
+	local Sh, C, O = req("shared/Shiai"), req("shared/Config"), req("shared/Outfit")
+	local lo, hi, l = 1e9, 0, {}
+	for id in Forge.swords do
+		local n = C.first[id]
+		ok(n ~= nil and C.slash[n] ~= nil, "型がある " .. id)
+		if not n or not C.slash[n] then continue end
+		for _, skin in { "", "yoko" } do
+			local h, q = O.hito(skin), Forge.stats(id, 0, "").speed
+			local x, d, t = n, 0, 0
+			repeat local s = C.slash[x]; local v = Sh.dmg(id, x, 0, h.hand, q); ok(v >= 3 and v <= 30, "一太刀の重さ " .. x .. " " .. v); d += v; t += s.cancel / (s.speed * q * h.speed); x = s.next until x == n or not x
+			local r = d / t; lo, hi = math.min(lo, r), math.max(hi, r); table.insert(l, string.format("%s%s %.1f", id, skin == "" and "" or "+", r))
+			ok(Sh.may(id, n) and not Sh.may(id, id == "mumei" and "uemura_1" or "slash1"), "差している刀の型だけ " .. id)
+		end
+	end
+	print("手合わせの強さ（一秒あたり）", string.format("%.1f〜%.1f", lo, hi)); ok(hi / lo < 1.12, "刀の差は一割ほど " .. table.concat(l, " "))
+end
 print("検査", n, "不合格", bad); pr.exit(bad > 0 and 1 or 0)

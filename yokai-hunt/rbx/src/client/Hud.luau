@@ -407,7 +407,7 @@ function Hud.look(s: string?, word: string?)
 	local pad = Hud.pad
 	local on = s ~= nil and not shade.Visible and not (pad and pad.attack.held) -- 斬っている指の下では、すり替えない
 	talkB.Visible = on
-	if pad and not Hud.inTown then for _, n in { "attack", "parry", "musou" } do pad[n].o.Visible = not on end end
+	if pad and not Hud.inTown and not Hud.arena then for _, n in { "attack", "parry", "musou" } do pad[n].o.Visible = not on end end
 	if not on then return end
 	talkW:set(word or "調べる"); capT:set((touch and "" or "Q　") .. s)
 	capF.Size = UDim2.fromOffset(capT.w + px(40), px(32))
@@ -561,6 +561,7 @@ function Hud.town()
 end
 -- 里の試合場で手合わせをする間だけ、斬・見切・避と、息の棒を出す
 function Hud.duel(on: boolean)
+	Hud.arena = on
 	if not on then Hud.town(); Hud.calm = true; return end
 	Hud.inTown = false
 	me.Visible = true

@@ -64,6 +64,12 @@ for i, a in { 24, 336 } do -- 入り口の幟
 	local x, y = p(a, 8.4)
 	table.insert(S.list, { i == 1 and "NoboriA" or "NoboriB", x, y, 0, i == 1 and 0 or 180, 0, 1.12 })
 end
+for i = 0, 2 do table.insert(S.list, { "Street", X, Y, 0.002 + i * 0.004, i * 60 + 15, 0, 1.12 }) end -- 輪の中は、掃いた土
+for i = 0, 25 do -- まわりの竹。並びは決まっている
+	local a, k = 100 + i * 6.2, i * 7 % 5
+	local x, y = p(a + (k - 2) * 1.3, 10.1 + k * 0.75)
+	table.insert(S.list, { "Bamboo" .. i % 3, x, y, -0.05, i * 77 % 360, (k - 2) * 1.6, 0.92 + k * 0.06 })
+end
 S.clear = { { X, Y, S.out } }
 S.corr = { { 0, -23, 0, -34.6, 1.7 }, { 0, -34.6, X, Y, 1.7 } } -- 門をくぐり、左へ折れる
 S.gate = { X + 7.2, Y + 0.6 } -- 「一騎打ち」を選ぶ所

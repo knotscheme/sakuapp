@@ -294,11 +294,12 @@ if DRAW:
         def far_(x, y, a, b, c, d): u = max(0, min(1, ((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2))); return math.hypot(x-a-(c-a)*u, y-b-(d-b)*u)
         L3 = [l for l in L3 if not (l[0].startswith('Bamboo') and (math.hypot(l[1]-SX, l[2]-SY) < 9.4 or far_(l[1], l[2], 0, -23, 0, -34.6) < 2.4 or far_(l[1], l[2], 0, -34.6, SX, SY) < 2.4))]
         L3 += [('Kagari', *c_(a, 8.3), 0, a, 0, 1) for a in (48, 138, 222, 312)]+[('Saku', *c_(a, 8.5), 0, a+90, 0, 1) for a in (73, 95, 117, 159, 180, 201, 243, 265, 287)]+[('NoboriA', *c_(24, 8.4), 0, 0, 0, 1.12), ('NoboriB', *c_(336, 8.4), 0, 180, 0, 1.12)]
+        L3 += [('Street', SX, SY, .002+i*.004, i*60+15, 0, 1.12) for i in range(3)]+[(f'Bamboo{i%3}', *c_(100+i*6.2+(i*7%5-2)*1.3, 10.1+i*7%5*.75), -.05, i*77%360, (i*7%5-2)*1.6, .92+i*7%5*.06) for i in range(26)]
         LIT += [(*c_(a, 8.3), 1.75, 24, 1.9) for a in (48, 138, 222, 312)]
         for i in range(36):
             if i not in (0, 18): bpy.ops.mesh.primitive_cylinder_add(radius=.085, depth=.98, location=(*c_(i*10, 6.12), .02), rotation=(math.pi/2, 0, math.radians(i*10))); m = bpy.data.materials.get('Tawara_') or bpy.data.materials.new('Tawara_'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.21, .14, .055, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; bpy.context.object.data.materials.append(m)
     for n, x, y, z, yw, t, s in L3+gl:
-        if os.environ.get('EMPTY') and (n.startswith('Nobori') or n.startswith('Bamboo') and abs(x) < 7 and y < -26): continue
+        if os.environ.get('EMPTY') and not os.environ.get('SHIAI') and (n.startswith('Nobori') or n.startswith('Bamboo') and abs(x) < 7 and y < -26): continue
         for k in (G.get(n) or (n, *pair.get(n, ()))): o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
     v = os.environ.get('VIEW', 'a'); c, t, lens = dict(a=((1.2, 6.5, 2.6), (0, -20, 1.8), 24), b=((-1.5, -9.5, 2.2), (-8.6, -6.2, 1.2), 24), c=((1.0, 1.4, 2.2), (8.6, -2.0, 1.3), 24), d=((.6, 12, 2.4), (0, 32, 2.0), 24), e=((1.5, -14, 2.4), (-.6, -25, 2.6), 24)).get(v, ((0, 0, 2), (0, 9, 2), 24))
     if os.environ.get('CAM'): c, t, lens = json.loads(os.environ['CAM'])

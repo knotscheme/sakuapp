@@ -478,7 +478,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
 	for _, l in Taiko.look do table.insert(LOOK, l) end
-	local Duel = (require(script.Parent:WaitForChild("Duel")) :: any)({ Hud = Hud, Fx = Fx, Act = Act, FxR = FxR, State = State, Puppet = Puppet, actors = actors, root = root, ready = function() return began and not (After.on or Replay.on or Movie.on or Trial.on or Tomo.on or Dev.on) end }) -- 門の外の試合場
+	local Duel = (require(script.Parent:WaitForChild("Duel")) :: any)({ Hud = Hud, Fx = Fx, Act = Act, FxR = FxR, State = State, Puppet = Puppet, actors = actors, root = root, tabs = function(on: boolean) Tome.tab(on, 10); Gear.tab(on, 50); Option.tab(on, 90); if on then Tomo.tab(true, 130) else Tomo.tab(false, 130) end end, ready = function() return began and not (After.on or Replay.on or Movie.on or Trial.on or Tomo.on or Dev.on) end }) -- 門の外の試合場
 	if Duel.look then table.insert(LOOK, Duel.look) end
 	function Fest.go() -- 祭り場の門：催しの討伐へ
 		local function raid() Depart.open(send, Stage.raid) end
