@@ -667,6 +667,18 @@
 "h": "88edbb584e4bae69",
 "id": 137661491510762
 },
+"hi21_color.jpg": {
+"h": "4ac16ad26475d4de",
+"id": 128700481008597
+},
+"hi21_normal.png": {
+"h": "274cd6ae08fadc62",
+"id": 93597649833214
+},
+"hi21_rough.png": {
+"h": "0b3b508d4fd19e69",
+"id": 71174555991513
+},
 "higata_color.jpg": {
 "h": "d94a8cda7cb6a073",
 "id": 125445783838796
@@ -1347,6 +1359,18 @@
 "h": "781e6b975da9c7d1",
 "id": 111532600882736
 },
+"maku21_color.jpg": {
+"h": "ca98fce8eb641fa7",
+"id": 140150366100693
+},
+"maku21_normal.png": {
+"h": "7756b9fa7435c11c",
+"id": 115368608556325
+},
+"maku21_rough.png": {
+"h": "617d75dc673a9355",
+"id": 130690612599471
+},
 "mamedanuki.glb": {
 "h": "6f83c6de88d97d57",
 "id": 138625288099749
@@ -1446,6 +1470,18 @@
 "momen_rough.png": {
 "h": "5fc384698c0a0f70",
 "id": 140002106332807
+},
+"momiji21_color.png": {
+"h": "7ecf4cd8e88937c3",
+"id": 125194290224736
+},
+"momiji21_normal.png": {
+"h": "9260f1386c8c5b98",
+"id": 83692100386942
+},
+"momiji21_rough.png": {
+"h": "69a759878ea28780",
+"id": 108811498237254
 },
 "mono_color.jpg": {
 "h": "895f85c7331f0c7a",
@@ -1838,6 +1874,18 @@
 "raidflag_src.png": {
 "h": "f6e596bd17bbe8d1",
 "id": 95316277264791
+},
+"renga21_color.jpg": {
+"h": "a9e9f9b9730f5590",
+"id": 101361727353345
+},
+"renga21_normal.png": {
+"h": "bf2b43608d99b226",
+"id": 75662532374352
+},
+"renga21_rough.png": {
+"h": "8e7260633b02bc8c",
+"id": 84867571422568
 },
 "rings_color.jpg": {
 "h": "3db18804d6c74647",
