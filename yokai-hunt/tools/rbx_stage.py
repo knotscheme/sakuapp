@@ -220,18 +220,18 @@ if LOOK:
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .30 if c[1] > -178 else .10
         if c[1] > -178: h_ = 4.2 if c[1] > 20 or c[1] < -104 and c[1] > -115 else 2.55; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 260 if h_ > 4 else 60, (.82, .86, .84), 6 if h_ > 4 else 2.4) for dy_ in ((3, 11, 20) if h_ > 4 else (1.5, 6, 10))]
-    if CH == 21:      # 校舎：本番の Ambient の代わりに、自分の色で、うっすら光らせる。窓の霧は明るい
+    if CH in (21, 22):      # 校舎：本番の Ambient の代わりに、自分の色で、うっすら光らせる。窓の霧は明るい
         for m in list(mats.values()):
             if m.name.split('.')[0] == 'glow': continue
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = {'mado21': .62, 'chichi21': .35}.get(m.name.split('.')[0], .30)
         for q_ in (-1, 1): light('AREA', (c[0]+q_*1.2, c[1]+(3 if t[1] > c[1] else -3), 2.6), (c[0]+q_*1.2, t[1], 0), 70, (.90, .93, .92), 2.4)
-        if c[1] > 30:      # 外は霧。遠いほど、灰色に溶ける
+        if c[1] > (425 if CH == 22 else 30):      # 外は霧。遠いほど、灰色に溶ける
             for m in list(mats.values()):
                 nt = m.node_tree; ou = next((n_ for n_ in nt.nodes if n_.type == 'OUTPUT_MATERIAL'), None)
-                if ou and ou.inputs[0].links: s0 = ou.inputs[0].links[0].from_socket; cd = nt.nodes.new('ShaderNodeCameraData'); mt_ = nt.nodes.new('ShaderNodeMath'); mt_.operation = 'MULTIPLY'; mt_.inputs[1].default_value = -.026; ex_ = nt.nodes.new('ShaderNodeMath'); ex_.operation = 'EXPONENT'; em_ = nt.nodes.new('ShaderNodeEmission'); em_.inputs[0].default_value = (.36, .40, .41, 1); mx_ = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(cd.outputs['View Distance'], mt_.inputs[0]); nt.links.new(mt_.outputs[0], ex_.inputs[0]); nt.links.new(ex_.outputs[0], mx_.inputs[0]); nt.links.new(em_.outputs[0], mx_.inputs[1]); nt.links.new(s0, mx_.inputs[2]); nt.links.new(mx_.outputs[0], ou.inputs[0]); al_ = [(q_, l_, l_.from_socket) for q_ in nt.nodes if q_.type == 'BSDF_PRINCIPLED' for l_ in q_.inputs['Alpha'].links]
+                if ou and ou.inputs[0].links: s0 = ou.inputs[0].links[0].from_socket; cd = nt.nodes.new('ShaderNodeCameraData'); mt_ = nt.nodes.new('ShaderNodeMath'); mt_.operation = 'MULTIPLY'; mt_.inputs[1].default_value = -.026; ex_ = nt.nodes.new('ShaderNodeMath'); ex_.operation = 'EXPONENT'; em_ = nt.nodes.new('ShaderNodeEmission'); em_.inputs[0].default_value = (.36, .40, .41, 1) if CH == 21 else (.10, .13, .16, 1); mx_ = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(cd.outputs['View Distance'], mt_.inputs[0]); nt.links.new(mt_.outputs[0], ex_.inputs[0]); nt.links.new(ex_.outputs[0], mx_.inputs[0]); nt.links.new(em_.outputs[0], mx_.inputs[1]); nt.links.new(s0, mx_.inputs[2]); nt.links.new(mx_.outputs[0], ou.inputs[0]); al_ = [(q_, l_, l_.from_socket) for q_ in nt.nodes if q_.type == 'BSDF_PRINCIPLED' for l_ in q_.inputs['Alpha'].links]
                 if ou and ou.inputs[0].links and al_: q_, l_, fr_ = al_[0]; nt.links.remove(l_); q_.inputs['Alpha'].default_value = 1; tr_ = nt.nodes.new('ShaderNodeBsdfTransparent'); m2 = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(fr_, m2.inputs[0]); nt.links.new(tr_.outputs[0], m2.inputs[1]); nt.links.new(mx_.outputs[0], m2.inputs[2]); nt.links.new(m2.outputs[0], ou.inputs[0])      # 透ける葉は、透けた所まで霧で塗らない
-            light('SUN', (0, 0, 60), (12, 20, 0), 1.0, (.86, .92, .95), 1.2)
+            light('SUN', (0, 0, 60), (12, 20, 0), 1.0 if CH == 21 else .25, (.86, .92, .95), 1.2)
         elif c[1] < -170: [light('AREA', (0, KD[1]+y_, 5.8), (0, KD[1]+y_+.1, 0), 420, (.90, .92, .90), 8) for y_ in (-6, 5)]
     if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
         o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
@@ -260,4 +260,4 @@ if LOOK:
                     l_ = bpy.data.lights.new('l', 'POINT'); l_.energy = e_; l_.color = c_; l_.shadow_soft_size = .3; ol = bpy.data.objects.new('l', l_); bpy.context.collection.objects.link(ol); ol.location = (x+dx*1.4*(1 if a_ > 0 else -.9)-dy*a_, y+dy*1.4*(1 if a_ > 0 else -.9)+dx*a_, B_+h_); hold.append(ol)
             cull(); render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
         sys.exit()
-    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.36, .40, .41) if CH == 21 and c[1] > 30 else (.20, .24, .24))
+    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.36, .40, .41) if CH == 21 and c[1] > 30 else (.10, .13, .16) if CH == 22 else (.20, .24, .24))
