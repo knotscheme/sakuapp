@@ -1,6 +1,6 @@
 """八章の妖怪の骨組みと重み。ch7_rig.py から呼ばれる（mob_rig.py は変えなくてよい）"""
 import numpy as np
-A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('yotsuashi', 'tenko', 'akaname', 'bakedanuki', 'kama', 'ungaikyo', 'nue')
+A = np.array; st = lambda x: (lambda t: t*t*(3-2*t))(np.clip(x, 0, 1)); LR = (('L', 1), ('R', -1)); RIG8 = ('kageboshi', 'yotsuashi', 'tenko', 'akaname', 'bakedanuki', 'kama', 'ungaikyo', 'nue')
 NU_T = ((0, 226, 372), (0, 283, 245), (-3, 316, 98), (-56, 389, 17), (-120, 346, 14), (-160, 264, 14), (-236, 206, 18))      # 蛇の尾の節
 SHITA = ((0, -236, 712), (0, -300, 688), (0, -291, 566), (0, -277, 430), (0, -266, 280), (0, -266, 130))      # 舌の節
 
@@ -9,6 +9,7 @@ def skel(n, B, LIMB, SOFT):
     def lr(a, par, p):
         for k, s in LR: B[a+k] = (par+k if par+k in B else par, (s*p[0], p[1], p[2]))
     if n == 'yotsuashi': import yotsuashi_rig; yotsuashi_rig.skel(B, LIMB, SOFT)
+    if n == 'kageboshi': import kageboshi_rig; kageboshi_rig.skel(B, LIMB, SOFT)
     if n == 'tenko': import tenko_rig; tenko_rig.skel(B, LIMB, SOFT)
     if n == 'akaname':
         import ch7_shape; from ch8_shape import AK_J as J      # ch7_shape を先に（互いに読み合うため）
@@ -52,6 +53,7 @@ def weights(n, part, V, B, chain, segd):
     def add(D, m=1.):
         for k, v in D.items(): W[k] = W.get(k, 0)+v*m
     if n == 'yotsuashi': import yotsuashi_rig; return yotsuashi_rig.weights(part, V, ch7_rig.isle)
+    if n == 'kageboshi': import kageboshi_rig; return kageboshi_rig.weights(part, V, ch7_rig.isle)
     if n == 'tenko': import tenko_rig; return tenko_rig.weights(part, V, ch7_rig.isle)
     if n == 'akaname':
         if part[:3] == 'Arm': add(chain(V, None, [('UpperArm'+s, 'Elbow'+s), ('Forearm'+s, None), ('Hand'+s, None), ('Fingers'+s, None)], B, (30, 15, 12)))

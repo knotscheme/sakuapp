@@ -177,5 +177,7 @@ def nue():
 SPEC8 = dict(akaname=akaname, bakedanuki=bakedanuki, kama=chagama, ungaikyo=ungaikyo, nue=nue)
 def tenko(): import tenko_rig; return tenko_rig.motion(K, sin, up_, LRk)
 SPEC8['tenko'] = tenko
+def kageboshi(): import kageboshi_rig; return kageboshi_rig.motion(globals())
+SPEC8['kageboshi'] = kageboshi
 def yotsuashi(): import yotsuashi_rig; return yotsuashi_rig.motion(globals())
 SPEC8['yotsuashi'] = yotsuashi

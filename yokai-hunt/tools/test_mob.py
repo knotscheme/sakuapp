@@ -8,7 +8,7 @@ FEET = dict(kappa=[('FootL', (120, -40, 0)), ('FootR', (-120, -40, 0))], dorotab
 
 
 EX = {}
-DIVE = {('tenko', 'rise'), ('tenko', 'die'), ('umibozu', 'rise'), ('umibozu', 'die'), ('isonade', 'rise'), ('funayurei', 'die')}      # 水や砂の下へ、わざと潜る動き。海坊主は裾を水面に残すので、水の下で面が伸びる
+DIVE = {('kageboshi', 'rise'), ('kageboshi', 'die'), ('tenko', 'rise'), ('tenko', 'die'), ('umibozu', 'rise'), ('umibozu', 'die'), ('isonade', 'rise'), ('funayurei', 'die')}      # 水や砂の下へ、わざと潜る動き。海坊主は裾を水面に残すので、水の下で面が伸びる
 def test(n):
     d_ = np.load(f'{WK}/{n}_rig.npz'); EX[n] = d_['X'] == 0 if 'X' in d_.files else slice(None)
     P, N, F, U, W, tex, nm, an, J = load(n); from mob_shape import CFG; cm = CFG[n]['H']*100; B, LIMB, _ = skel(n); big = max(1, CFG[n]['H']*1000/1.5); names = list(B); bad = []; note = []; ed_ = np.unique(np.sort(np.r_[F[:, :2], F[:, 1:], F[:, [0, 2]]], axis=1), axis=0); ed_ = ed_[np.random.default_rng(0).permutation(len(ed_))[:9000]]; L0 = np.linalg.norm(P[ed_[:, 0]]-P[ed_[:, 1]], axis=1)

@@ -31,7 +31,9 @@ def plank(c, u, v, hw, hh, t, r=14, n=3, bend=0., bend2=0.):
     F = [q for i in range(len(L)-1) for j in range(m) for a, b, c_, d in ((i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j),) for q in ((a, b, c_), (a, c_, d))]
     # 面は、中の帯を渡して張る（反りが出るように）
     from scipy.spatial import Delaunay
-    k = 5 if bend or bend2 else 1; g = [(x, y) for x in np.linspace(-.7, .7, k) for y in np.linspace(-.6, .6, 3 if k > 1 else 1)]; g = A(g)*[hw, hh] if k > 1 else np.zeros((1, 2)); T = Delaunay(np.r_[P*((hw-3)/hw), g]).simplices
+    k = 5 if bend or bend2 else 1; g = [(x, y) for x in np.linspace(-.7, .7, k) for y in np.linspace(-.6, .6, 3 if k > 1 else 1)]; g = A(g)*[hw, hh] if k > 1 else np.zeros((1, 2))
+    try: T = Delaunay(np.r_[P*((hw-3)/hw), g]).simplices
+    except Exception: T = A([(i, (i+1) % m, m) for i in range(m)])      # 円に乗る形は、真ん中から扇に張る
     for s, z in ((0, -t), (len(L)-1, t)):
         b0 = len(V); V += [f(p, z) for p in g]
         for t_ in T:
