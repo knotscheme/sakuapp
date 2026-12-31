@@ -266,7 +266,7 @@ def folk(n):
         if n in ('genji', 'oboro_hito'): b2 = bend; bend = lambda p: (lambda q: {**q, 'UpperArmL': (-1.5*q['Hips'][0], 0, 0), 'UpperArmR': (-1.5*q['Hips'][0], 0, 0), 'ForearmL': (-.5*q['Hips'][0], 0, 0), 'ForearmR': (-.5*q['Hips'][0], 0, 0)})(b2(p))      # 腕は、真下へ垂れる
         if n == 'mio': b1, l1 = bend, look; bend = lambda p: {**b1(p), 'Kami1': (-1.7*b1(p)['Head'][0], 0, 1.5*sin(p, .2)), 'Kami2': (0, 0, 2*sin(p, .3))}; look = lambda p: {**l1(p), 'Kami1': (-.95*l1(p)['Head'][0]-.6*l1(p)['Neck'][0], 0, -.3*l1(p)['Head'][2]), 'Kami2': (0, 0, -.2*l1(p)['Head'][2])}
         C['bow'] = (5.4, bend, 0); C['look'] = (5., look, 0)
-        if n == 'oboro_hito': C['himo'] = __import__('npc8_oboro').himo(to, idle)
+        if n == 'oboro_hito': C['himo'] = __import__('npc8_oboro').himo(to, idle); C['musubu'] = __import__('npc8_oboro').musubu(to, idle)
     if n == 'rokurota':      # 左手の鋏で鉄を押さえ、右手の槌を振り下ろす。三つ打って、一つ休む
         def work(p):
             q4 = p*4; i, u = int(q4), q4 % 1; up = st(u/.42)*(1-st((u-.42)/.13)) if i < 3 else .10*np.sin(np.pi*u); hit = np.exp(-((u-.57)/.05)**2)*(i < 3)

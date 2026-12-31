@@ -453,25 +453,53 @@ end, frame = function(c: any, dt: number)
 	local k = c.kage
 	if k then k.fade(math.clamp(k.v + math.clamp(c.to - k.v, -dt / 1.2, dt / 1.2), 0, 1)); k.step(dt) end
 end, shut = function(c: any) if c.kage then c.kage.done(); c.kage = nil end end }
--- 陽子編一章の終わり：霧の竹林。名無しを呼び続ける声から、言葉が一つずつ消え、最後に、あの声だけが残る
-S[21] = { sec = 42, base = 0, cam = function(t: number)
+-- 陽子編一章の終わり：霧の竹林。呼び続ける声から、言葉が一つずつ消える。ほどけた髪を、誰かの手が結び直し（誰の手かは、明かさない）、宿の灯の下へ。八章で見つかる、あの部屋で終わる
+S[21] = { sec = 62, base = 0, cam = function(t: number)
 	local p, l
-	if t < 14 then p, l = view(0, { 1.5, 139.2, 1.5 }, { 0.2, 136.0, 1.25 }, { 1.1, 138.6, 1.45 }, t / 14); return p, l, 40 end
-	if t < 28 then p, l = view(0, { -1.5, 134.2, 1.3 }, { 0.2, 136.6, 1.3 }, { -1.1, 134.8, 1.3 }, (t - 14) / 14); return p, l, 34 end
-	p, l = view(0, { 0.4, 139.8, 1.7 }, { 0.2, 136.0, 1.2 }, { 0.8, 144.6, 2.6 }, (t - 28) / 14)
+	if t < 11 then p, l = view(0, { 1.5, 139.2, 1.5 }, { 0, 136.0, 1.25 }, { 1.1, 138.6, 1.45 }, t / 11); return p, l, 40 end
+	if t < 21 then p, l = view(0, { -1.5, 134.2, 1.3 }, { 0.2, 136.6, 1.3 }, { -1.1, 134.8, 1.3 }, (t - 11) / 10); return p, l, 34 end
+	if t < 31.4 then p, l = view(0, { -0.02, 137.42, 0.98 }, { -0.09, 136.7, 1.05 }, { 0.02, 137.36, 0.99 }, (t - 21) / 10.4); return p, l, 23 end
+	if t < 40 then p, l = view(0, { -0.7, 133.4, 1.15 }, { 0.45, 143, 1.25 }, { -0.5, 134.0, 1.2 }, (t - 31.4) / 8.6); return p, l, 40 end
+	if t < 54 then p, l = view(0, { 1.9, 198.6, 1.15 }, { 0.1, 200.6, 0.75 }, { 2.1, 198.2, 1.25 }, (t - 40) / 14); return p, l, 42 end
+	p, l = view(0, { 0.4, 139.8, 1.7 }, { 0.2, 136.0, 1.2 }, { 0.8, 144.6, 2.6 }, (t - 54) / 8)
 	return p, l, 44
 end, open = function(c: any)
-	c.at(0.1, function() c.cast("yoko", 0.2, 136.0, 0.4, 143) end)
-	c.at(1.0, function() c.text("「ねえ。どこ。……返事を、して」", 3.6) end)
-	c.at(5.4, function() c.text("「さっきの人。白い着物の。名前を、聞けなかった人」", 4.2) end)
-	c.at(10.4, function() c.text("「わたし、ようこ。はやせ、ようこ。……聞こえて　る？」", 4.4) end)
-	c.at(15.4, function() Fx.sound("splash", nil, 0.3, 0.5); c.text("「ど　　い　の。……へん　を、　て」", 4.0) end)
-	c.at(20.0, function() Fx.sound("splash", nil, 0.3, 0.45); c.text("「　　　　……　　　　　ぁ」", 3.4) end)
-	c.at(24.0, function() c.text("「…………ぁ」", 2.6) end)
-	c.at(27.0, function() Fx.wail(0.7) end)
-	c.at(30.4, function() c.text("言葉は、みんな、無くなった。声だけが、残った。", 4.2) end)
-	c.at(35.6, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("霧竹の森で、白い着物の人が、目を覚ます。……一日目の、朝。", 5.4) end)
-end }
+	local function yoko(x: number, y: number, fx: number, fy: number)
+		if c.folk.yoko then c.folk.yoko.drop(); c.folk.yoko = nil end
+		c.cast("yoko", x, y, fx, fy)
+	end
+	c.at(0.1, function() yoko(0, 136.0, 0, 143) end)
+	c.at(0.8, function() c.text("「ねえ。どこ。……返事を、して」", 3.0) end)
+	c.at(4.2, function() c.text("「さっきの、白い着物の人。名前を、聞けなかった人」", 3.4) end)
+	c.at(8.0, function() c.text("「わたし、ようこ。……聞こえて　る？」", 3.2) end)
+	c.at(11.8, function() Fx.sound("splash", nil, 0.3, 0.5); c.text("「ど　　い　の。……へん　を、　て」", 3.2) end)
+	c.at(15.6, function() Fx.sound("splash", nil, 0.3, 0.45); c.text("「　　　　……　　　　　ぁ」", 3.0) end)
+	c.at(20.7, function() c.blink() end)
+	c.at(20.95, function() c.pose("yoko", "fallen"); c.cast("oboro_hito", -0.50, 136.70, 1, 136.70) end)
+	c.at(21.4, function() c.text("髪が、ほどけていた。……誰かの手が、そっと、触れた。", 4.2) end)
+	c.at(22.2, function() c.pose("oboro_hito", "musubu"); Fx.sound("rustle", nil, 0.3, 0.8) end) -- 7.4秒。4.4秒で締まる
+	c.at(26.7, function() Fx.sound("suzu1", nil, 0.45, 0.9) end)
+	c.at(27.2, function() c.text("鈴が、ひとつ、鳴った。", 3.0) end)
+	c.at(29.6, function() c.leave("oboro_hito") end)
+	c.at(31.3, function()
+		if c.folk.oboro_hito then c.folk.oboro_hito.drop(); c.folk.oboro_hito = nil end
+		local p = Fx.spot(at(0, 0.9, 147, 1.5)) -- 霧の奥の、宿の灯
+		local g = Instance.new("PointLight"); g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(255, 170, 90), 16 * M, 0, false, p
+		p.Shape, p.Size, p.Material, p.Color, p.Transparency = Enum.PartType.Ball, Vector3.one * 0.26 * M, Enum.Material.Neon, Color3.fromRGB(255, 186, 110), 1
+		c.hi = { p, g }
+		ease(p, 3, { Transparency = 0.1 }); ease(g, 3, { Brightness = 1.8 })
+	end)
+	c.at(31.9, function() c.text("顔を上げると、誰も、いなかった。", 3.0) end)
+	c.at(35.4, function() c.text("霧の奥に、宿の灯が、ひとつ。", 3.2) end)
+	c.at(39.7, function() c.blink() end)
+	c.at(39.95, function() yoko(0.1, 200.2, -0.4, 205); c.pose("yoko", "fallen") end)
+	c.at(40.8, function() c.text("名札の無い部屋。……ここで、待っていれば、来てくれる。", 4.4) end)
+	c.at(45.8, function() c.text("言葉は、みんな、無くなった。声だけが、残った。", 4.0) end)
+	c.at(48.0, function() Fx.wail(0.7) end)
+	c.at(53.7, function() c.blink() end)
+	c.at(53.95, function() if c.folk.yoko then c.folk.yoko.drop(); c.folk.yoko = nil end; if c.hi then c.hi[1].Transparency, c.hi[2].Brightness = 1, 0 end end)
+	c.at(54.8, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("霧竹の森で、白い着物の人が、目を覚ます。……一日目の、朝。", 5.6) end)
+end, shut = function(c: any) if c.hi then c.hi[1]:Destroy(); c.hi = nil end end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

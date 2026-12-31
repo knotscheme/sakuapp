@@ -248,6 +248,11 @@ if LOOK:
             for o_ in hold: bpy.data.objects.remove(o_)
             hold = []
             for n, clip, u, x, y, dx, dy in q.get('folk', ()):
+                if n == 'yoko':      # 陽子は、tools/yoko_shita.py が書いた形を読む
+                    k_ = np.load(f'{os.environ["WORK"]}/after_yoko.npz'); me = bpy.data.meshes.new('f'); me.from_pydata(k_[f'{clip}_{u}'].tolist(), [], k_['F'].tolist()); ul = me.uv_layers.new(); ul.data.foreach_set('uv', k_['uv'][k_['F'].ravel()].ravel().astype('float32')); ts = list(dict.fromkeys(k_['ft'].tolist())); me.polygons.foreach_set('material_index', np.array([ts.index(t_) for t_ in k_['ft']], np.int32)); [setattr(z_, 'use_smooth', True) for z_ in me.polygons]
+                    for t_ in ts:
+                        m = bpy.data.materials.new('y'); m.use_nodes = True; nt = m.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(f'{OUT}/yoko{"" if t_ == "body" else "_"+t_}_color.{"png" if t_ == "hair" else "jpg"}'); p_ = nt.nodes['Principled BSDF']; nt.links.new(ti.outputs[0], p_.inputs['Base Color']); p_.inputs['Roughness'].default_value = .8; t_ == 'hair' and nt.links.new(ti.outputs[1], p_.inputs['Alpha']); me.materials.append(m)
+                    o_ = bpy.data.objects.new('f', me); bpy.context.collection.objects.link(o_); o_.location = (x, y, B_); o_.rotation_euler = (0, 0, math.atan2(dx, -dy)); hold.append(o_); continue
                 P_v, _, F_v, U_v, *_ = pm.load(n); im = f'{ROOT}/art/tex/{n}_color.jpg'; H_ = pm.CFG_H(n); fr = int(u*(len(pm.load(n)[7][clip+'_R'])-1)); V_ = pm.posed(n, clip, fr)[0]*H_; me = bpy.data.meshes.new('f'); me.from_pydata(V_.tolist(), [], F_v.tolist()); ul = me.uv_layers.new(); ul.data.foreach_set('uv', U_v[F_v.ravel()].ravel().astype('float32')); o_ = bpy.data.objects.new('f', me); bpy.context.collection.objects.link(o_); [setattr(z_, 'use_smooth', True) for z_ in me.polygons]
                 m = bpy.data.materials.new('f'); m.use_nodes = True; nt = m.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(im); nt.links.new(ti.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value = .85; me.materials.append(m)
                 o_.location = (x, y, B_); o_.rotation_euler = (0, 0, math.atan2(dx, -dy)); hold.append(o_)

@@ -123,7 +123,7 @@ do
 	ok(#src > 100, "画面側")
 end
 -------------------------------------------------- 通し
-Ch.over = function() Ch.ended = true end
+Ch.owari = function() Ch.ended = true end
 local function step(s: string, why: string) ok(Ch.step == s, why .. "（今は " .. Ch.step .. "）") end
 local function beside(q: any) stand(q[1], q[2] + 0.5) end
 stand(1, -153); go(1); step("start", "始まり"); stand(0, -145.7); go(1); step("seki", "教室へ"); ok(me[1] == pt.kyosi[1], "教室の戸の前へ移る")

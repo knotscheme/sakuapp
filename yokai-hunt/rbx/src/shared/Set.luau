@@ -9,7 +9,7 @@ local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-
 -- 読み込む模型の組
 function Set.kits(ch: number): { string } if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } if ch == 21 then return { "yoko" } end return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } if ch == 21 then return { "yoko", "oboro_hito" } end return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end

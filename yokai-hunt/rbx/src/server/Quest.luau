@@ -776,7 +776,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				Chapter.clue("taore")
 				set("hiku")
 				cast("y1_na")
-				later(1.0, function() calm(3.0, function() if Chapter.over then Chapter.over() end end) end)
+				later(1.0, function() calm(3.0, function() if Chapter.owari then Chapter.owari() end end) end)
 			end
 		end
 		function Chapter.tick(spots: { { number } }, now: number): boolean
