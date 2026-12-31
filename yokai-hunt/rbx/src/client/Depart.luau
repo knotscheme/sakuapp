@@ -3,10 +3,12 @@
 local RS, Players, Run = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("RunService")
 local Shared = RS:WaitForChild("Shared")
 local Assets, Stage, Forge, Yokai, C = require(Shared.Assets), require(Shared.Stage), require(Shared.Forge), require(Shared.Yokai), require(Shared.Config)
+local Najimi = require(Shared.Najimi) :: any
+local Act = RS:WaitForChild("Net"):WaitForChild("Act")
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
 local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
 local me, img = Players.LocalPlayer, Assets.img :: any
-local Depart = { go = nil :: ((string, string, number) -> ())?, chapter = 1, level = 1, foe = nil :: string? }
+local Depart = { go = nil :: ((string, string, number) -> ())?, chapter = 1, level = 1, view = "fit", foe = nil :: string? }
 local W, H, L = 690, 344, 164 -- L: 右の面の左端
 local gui = make("ScreenGui", { Name = "Depart", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 3, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
@@ -64,10 +66,30 @@ for i = 1, 6 do
 	local big = make("Frame", { Position = at(5, 5), Size = at(34, 18), BackgroundColor3 = Ink.RED, BorderSizePixel = 0, ZIndex = 8 }, o)
 	Ink.text({ ruby = false, size = 11, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 9 }, big):set("大物")
 	local q: any = { o = o, edge = edge, f = f, t = t, big = big, haze = haze }
-	o.Activated:Connect(function() Depart.foe = Depart.foe ~= q.kind and q.kind or nil; Fx.sound("paper", nil, 0.35, 1.2); draw() end)
+	o.Activated:Connect(function() Depart.foe = Depart.foe ~= q.kind and q.kind or nil; if Depart.foe then Depart.view = "mat" end; Fx.sound("paper", nil, 0.35, 1.2); draw() end)
 	cards[i] = q
 end
-label("手に入る素材", 188)
+-- 下の段は、二つの見出しで切り替える：主によく効く刀と、手に入る素材
+local heads: { any } = {}
+for i, q in { { "fit", "効く刀" }, { "mat", "手に入る素材" } } do
+	local o = make("TextButton", { Position = at(L + (i - 1) * 84 - 6, 180), Size = at(i == 1 and 78 or 116, 26), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6 }, box)
+	local t = Ink.text({ ruby = false, size = 13, align = 0, pos = at(6, 8), z = 6 }, o):set(q[2])
+	local u = make("Frame", { Position = at(6, 23), Size = at(i == 1 and 39 or 78, 1.5), BackgroundColor3 = Ink.GOLD, BorderSizePixel = 0, ZIndex = 6 }, o)
+	o.Activated:Connect(function() Depart.view = q[1]; Fx.sound("paper", nil, 0.35); draw() end)
+	heads[i] = { o = o, t = t, u = u, k = q[1] }
+end
+local fits: { any } = {}
+for i = 1, 4 do
+	local w = (W - L - 18) / 4
+	local o = make("TextButton", { Position = at(L + (i - 1) * (w + 6), 210), Size = at(w, 72), BackgroundColor3 = Color3.fromRGB(10, 10, 12), BackgroundTransparency = 0.3, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true, ZIndex = 5 }, box)
+	local edge = make("UIStroke", { Color = Ink.GOLD, Thickness = 1.5, Transparency = 0.75, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
+	local f = make("ImageLabel", { Position = at(2, 0), Size = at(w - 4, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 6 }, o)
+	local t = Ink.text({ ruby = false, size = 14, align = 0, anchor = Vector2.new(0, 1), pos = UDim2.new(0, px(7), 1, -px(6)), z = 7 }, o)
+	local s = Ink.text({ ruby = false, size = 11, align = 1, anchor = Vector2.new(1, 1), pos = UDim2.new(1, -px(7), 1, -px(7)), z = 7 }, o)
+	local q: any = { o = o, edge = edge, f = f, t = t, s = s }
+	o.Activated:Connect(function() if q.can then Fx.sound("sheathe", nil, 0.6); Act:FireServer("equip", "blade", q.id) end end)
+	fits[i] = q
+end
 local hint = Ink.text({ ruby = false, size = 11, align = 1, anchor = Vector2.new(1, 0), pos = at(W, 190), color = Ink.DIM, z = 6 }, box)
 local COLS, CW = 6, (W - L) / 6
 local mats: { any } = {}
@@ -140,7 +162,7 @@ function draw()
 	table.sort(order, function(a, b) return (table.find(Forge.itemOrder, a) or 0) + (a == "tama" and 99 or 0) < (table.find(Forge.itemOrder, b) or 0) + (b == "tama" and 99 or 0) end) -- どの妖怪も落とす玉鋼は、終わりに
 	for i, k in mats do
 		local id = order[i]
-		k.o.Visible = id ~= nil
+		k.o.Visible = id ~= nil and Depart.view == "mat"
 		if not id then continue end
 		local s, u, v = Forge.pic(id)
 		local got = Depart.foe and Forge.drops[Depart.foe][id]
@@ -152,7 +174,23 @@ function draw()
 		local two = k.t.h > px(16)
 		k.t.f.Position, k.n.f.Position = at(37, got and (two and -2 or 5) or two and 5 or 11), at(37, two and 23 or 19)
 	end
-	hint:set(Depart.foe and "一体を祓うごとに" or "妖怪を選ぶと、落とす物が分かる")
+	hint:set(Depart.view == "fit" and "主への傷が、一倍半になる。押すと、腰に差す" or Depart.foe and "一体を祓うごとに" or "妖怪を選ぶと、落とす物が分かる")
+	for _, h in heads do local on = Depart.view == h.k; h.t:color(on and Ink.GOLD or Ink.DIM); h.u.Visible = on end
+	local gear = game:GetService("HttpService"):JSONDecode(me:GetAttribute("Gear") or "{}")
+	local j = 0
+	if Depart.view == "fit" then
+		for _, id in Najimi.works[Stage.boss[n]] or {} do
+			if not table.find(Forge.swordOrder, id) then continue end -- まだ開いていない章の刀
+			j += 1
+			local q, has, worn = fits[j], gear[id] ~= nil, me:GetAttribute("Blade") == id
+			q.o.Visible, q.id, q.can = true, id, has and not worn
+			q.f.Image, q.f.ImageColor3, q.f.ImageTransparency = "rbxassetid://" .. (img["sword_" .. id] or 0), has and Color3.new(1, 1, 1) or Color3.fromRGB(150, 148, 146), has and 0 or 0.45
+			q.t:set(Forge.swords[id].name); q.t:color(worn and Ink.GOLD or has and Ink.PAPER or Ink.DIM)
+			q.s:set(worn and "装備中" or has and "" or "まだ無い"); q.s:color(worn and Ink.GOLD or Ink.DIM)
+			q.edge.Transparency = worn and 0 or 0.75
+		end
+	end
+	for i = j + 1, 4 do fits[i].o.Visible = false end
 	for i, b in levels do
 		b.set(true, i == lv and Ink.RED or Ink.INK)
 		b.done:set(C.beaten(me:GetAttribute("Cleared"), Stage.key(n), i) and "済" or "")
@@ -160,7 +198,7 @@ function draw()
 end
 function Depart.open(go: (string, string, number) -> (), first: number?) -- first: 初めに見せる章（催しの討伐、陽子編）
 	Depart.go = go
-	Depart.foe = nil
+	Depart.foe, Depart.view = nil, "fit"
 	local n = 1
 	for i = 1, count do if open(i) then n = i end end -- いちばん新しい章から見せる
 	Depart.chapter = first or n
@@ -171,5 +209,6 @@ end
 function Depart.close() gui.Enabled, Hud.depart = false, false end
 -- 数字の鍵：1〜3 難しさ、4 一人で行く、5 部屋を作る、6 閉じる
 function Depart.pick(i: number) if levels[i] then Depart.level = i; draw() elseif i == 4 then leave("solo") elseif i == 5 then leave("make") elseif i == 6 then Depart.close() end end
+me:GetAttributeChangedSignal("Blade"):Connect(function() if gui.Enabled then draw() end end)
 Hud.departPick = Depart.pick
 return Depart

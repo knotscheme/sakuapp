@@ -260,5 +260,32 @@ do -- 鞘に納めた時、鍔と鞘の口の間が空かない（どの刀も�
 	end
 	ok(k >= 23, "測った刀の数 " .. k)
 end
+do -- 効く刀・馴染みと宿す・今日の刀
+	local env = { math = math, string = string, table = table, typeof = typeof, tonumber = tonumber }
+	local N = require("@lune/luau").load(fs.readFile("src/shared/Najimi.luau"), { debugName = "Najimi", environment = env })()
+	local fo, cf = fs.readFile("src/shared/Forge.luau"), fs.readFile("src/shared/Config.luau")
+	local ids, bosses, used = {}, 0, {}
+	for id, r in string.gmatch(fo, "\n\t(%w+) = {( name = [^\n]*trait = [^\n]*)") do if string.find(r, " len = ", 1, true) then ids[id] = r end end
+	for k, l in N.works do
+		bosses += 1
+		ok(string.find(cf, "\t" .. k .. " = { name", 1, true) or k == "oni" or k == "shishi", "知らない主 " .. k)
+		local free = 0
+		for _, id in l do ok(ids[id] and N.soul[id], `{k} の効く刀 {id}`); used[id] = true; if ids[id] and not string.find(ids[id], "outfit", 1, true) then free += 1 end end
+		ok(#l <= 4 and free >= 2, k .. " は、買う刀だけになっている")
+	end
+	ok(bosses == 10, "主の数 " .. bosses)
+	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id], id .. " の効く相手がいない") end
+	local base = {}
+	for k in string.gmatch(string.match(fo, "export type Stats = (%b{})") :: string, "(%w+): number") do base[k] = 1 end
+	for id, q in N.soul do for _, m in { q.mul or {}, q.add or {} } do for k in m do ok(base[k], `{id} の力 {k} は、刀の力に無い`) end end end
+	local s = N.apply(table.clone(base), "mumei,mumei,yatsuka,muen")
+	ok(math.abs(s.atk - 1.03) < 1e-6 and math.abs(s.guard - 0.95) < 1e-6 and s.hp == 1, "宿せるのは二つまで、同じ刀は一度")
+	local all = {}; for id in N.soul do table.insert(all, id) end; table.sort(all)
+	local a, b, seen_, kinds = N.pick(100, 5, all), N.pick(100, 5, all), {}, 0
+	ok(#a == 3 and table.concat(a) == table.concat(b) and a[1] ~= a[2] and a[2] ~= a[3], "今日の刀")
+	for d = 1, 60 do for _, k in N.pick(20000 + d, 77, all) do if not seen_[k] then seen_[k] = true; kinds += 1 end end end
+	ok(kinds >= 22, "今日の刀が偏っている " .. kinds)
+	ok(#N.pick(1, 1, { "mumei" }) == 1, "無銘だけの人")
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

@@ -86,11 +86,12 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	Act.OnServerEvent:Connect(function(p, name, what, id, deep)
 		local f = folk[p]
 		if not f then return end
-		if (name == "forge" or name == "equip") and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then
+		if (name == "forge" or name == "equip" or name == "yado") and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then
 			local now = os.clock()
 			if now - (f.forged or 0) < 0.3 then return end
 			f.forged = now
 			if name == "equip" then Save.equip(p, what, id) return end
+			if name == "yado" then Save.yado(p, what, id) return end
 			if not near(p, V.npc.rokurota, home and home.kaji, 8) then return end
 			local got, lv = Save.forge(p, what, id)
 			Fx:FireClient(p, "forged", got, lv)

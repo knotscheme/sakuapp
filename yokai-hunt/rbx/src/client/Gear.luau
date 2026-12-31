@@ -2,6 +2,7 @@
 -- 鍛冶場（打つ・鍛える・守りを作る）と、身支度（装備・力・持ち物）
 local RS, Players, Http, Tween = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
+local Najimi = require(Shared.Najimi) :: any
 local Outfit, Buff = require(Shared.Outfit), require(Shared.Buff)
 local Forge, Assets, C = require(Shared.Forge), require(Shared.Assets), require(Shared.Config)
 local Hud, Type, Fx = require(script.Parent:WaitForChild("Hud")), require(script.Parent:WaitForChild("Type")), require(script.Parent:WaitForChild("Fx"))
@@ -111,6 +112,55 @@ local chosen: () -> string = function(): string return (tab == "sword" and Forge
 -- 選んだ刀を、藁人形で試す（打っていない刀も）
 local try = button(566, 164, 122, 38, forgeP, function() Gear.try() end)
 try.t:set("試し斬り"); try.t:color(GOLD)
+-- 宿す：馴染み切った刀の力を、選んだ刀へ二つまで。押すたびに、宿す・外す
+local put = button(526, 122, 122, 38, forgeP, function() Gear.souls(true) end)
+put.t:set("宿す"); put.t:color(GOLD)
+local soulP = make("TextButton", { Position = at(-6, -8), Size = at(702, 380), BackgroundColor3 = Color3.fromRGB(14, 12, 12), BackgroundTransparency = 0.04, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 46 }, forgeP)
+local soulH = text({ size = 22, font = "b", align = 0, pos = at(16, 12), z = 48 }, soulP)
+text({ ruby = false, size = 12, align = 0, pos = at(16, 44), color = DIM, z = 48 }, soulP):set("刀を差して妖怪を祓うと、なじむ。なじみ切ると、その力をほかの刀へ宿せる。元の刀は、無くならない。")
+local soulF = roll(12, 68, 680, 278, soulP); soulF.ZIndex = 47
+local sr: { any } = {}
+for i = 1, #Forge.swordOrder do
+	local o = make("TextButton", { Position = at(0, (i - 1) * 42), Size = at(668, 40), BackgroundColor3 = Color3.fromRGB(26, 22, 21), BackgroundTransparency = 0.2, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 47 }, soulF)
+	local a = text({ ruby = false, size = 16, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(12), 0.5, 0), z = 48 }, o)
+	local b = text({ ruby = false, size = 13, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(124), 0.5, 0), z = 48 }, o)
+	local c = text({ ruby = false, size = 13, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(12), 0.5, 0), z = 48 }, o)
+	local bar = make("Frame", { Position = at(500, 18), Size = at(80, 4), BackgroundColor3 = Color3.fromRGB(60, 54, 50), BorderSizePixel = 0, ZIndex = 47 }, o)
+	local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 48 }, bar)
+	local q: any = { o = o, a = a, b = b, c = c, bar = bar, fill = fill, id = "" }
+	o.Activated:Connect(function() if q.can then Fx.sound("anvil", nil, 0.5, 1.2); Act:FireServer("yado", chosen(), q.id) end end)
+	sr[i] = q
+end
+local soulX = button(600, 8, 92, 34, soulP, function() Gear.souls(false) end)
+soulX.t:set("戻る"); soulX.o.ZIndex = 48; for _, d in soulX.o:GetDescendants() do if d:IsA("GuiObject") then d.ZIndex += 7 end end
+function Gear.souls(on: boolean) Fx.sound("paper", nil, 0.4); soulP.Visible = on; if on then drawForge() end end
+local function drawSoul(id: string, has: boolean)
+	put.o.Visible = has and Najimi.soul[id] ~= nil
+	if not put.o.Visible then soulP.Visible = false end
+	local on, na, gear = Najimi.read(read("Yados")[id]), read("Naji"), read("Gear")
+	put.t:set("宿す　" .. #on .. "／" .. Najimi.slots)
+	if not soulP.Visible then return end
+	soulH:set(Forge.swords[id].name .. "に宿す　" .. #on .. "／" .. Najimi.slots)
+	local l = {}
+	for _, k in Forge.swordOrder do if k ~= id and gear[k] ~= nil and Najimi.soul[k] then table.insert(l, k) end end
+	local function rank(k: string): number return (table.find(on, k) and 1000 or 0) + (na[k] or 0) end -- 宿した物・馴染んだ物を、上に
+	local at_ = {}; for i, k in l do at_[k] = i end
+	table.sort(l, function(a, b) local x, y = rank(a), rank(b); return x > y or x == y and at_[a] < at_[b] end)
+	soulF.CanvasSize = UDim2.fromOffset(0, px(#l * 42))
+	for i, q in sr do
+		local k = l[i]
+		q.o.Visible = k ~= nil
+		if not k then continue end
+		local v, yes = na[k] or 0, table.find(on, k) ~= nil
+		local full = v >= Najimi.full or me:GetAttribute("Admin") == true
+		q.id, q.can = k, yes or full and #on < Najimi.slots
+		q.a:set(Forge.swords[k].name); q.a:color(yes and GOLD or full and PAPER or DIM)
+		q.b:set(Najimi.soul[k].say); q.b:color((yes or full) and PAPER or DIM)
+		q.c:set(yes and "宿している" or full and (#on < Najimi.slots and "宿す" or "二つまで") or v .. "／" .. Najimi.full); q.c:color(yes and GOLD or q.can and PAPER or DIM)
+		q.bar.Visible, q.fill.Size = not yes and not full, UDim2.fromScale(v / Najimi.full, 1)
+		q.o.BackgroundColor3 = yes and Color3.fromRGB(70, 22, 18) or Color3.fromRGB(26, 22, 21)
+	end
+end
 local go = button(548, 302, 140, 42, forgeP, function()
 	if waiting then return end
 	waiting = true
@@ -153,6 +203,7 @@ function drawForge()
 	from:set(isS and (id == "mumei" and "はじめから腰にある刀" or def.how or def.from .. "の素材で打つ") or "身に付けられる守りは、一つ")
 	line:set(isS and def.line or ""); trait:set(def.trait)
 	power_.Visible, try.o.Visible = isS, isS
+	drawSoul(id, isS and has)
 	for i, q in gifts do
 		local b = isS and Buff.blade[id] and Buff.blade[id][i]
 		q.b.Visible, q.id = b ~= nil and b ~= false, b or ""
@@ -286,7 +337,7 @@ function drawKit()
 		if not k then continue end
 		local worn = k == w.blade or k == w.charm
 		q.t:set((room == "blade" and Forge.swords or Forge.charms)[k].name .. (room == "blade" and gear[k] > 0 and " +" .. gear[k] or "")); q.t:color(worn and GOLD or PAPER)
-		q.b:set(worn and "装備中" or "")
+		q.b:set((room == "blade" and table.find(string.split(me:GetAttribute("Kyo") or "", ","), k) and "素材二倍　" or "") .. (worn and "装備中" or ""))
 		q.ink.ImageColor3 = worn and Color3.fromRGB(70, 22, 18) or INK
 	end
 	if not bag and #l == 0 then iFrom:set("まだ一つも無い。六郎太に作ってもらえる。") elseif not bag and not Gear.town then iName:set(""); iFrom:set("") end
@@ -310,6 +361,7 @@ function Gear.open(v: string?)
 	back.Image = "rbxassetid://" .. (v == "forge" and img.bg_forge or img.bg_room)
 	Fx.sound("paper", nil, 0.6)
 	room, item = "bag", nil
+	soulP.Visible = false
 	if v == "forge" then local i = tab == "sword" and table.find(Forge.swordOrder, me:GetAttribute("Blade") or ""); pick = i or 1 end
 	draw()
 end
@@ -335,9 +387,9 @@ function Gear.try()
 	local gear = read("Gear")
 	Trial.open(chosen(), function(id: string): boolean return gear[id] ~= nil end, function(id: string) pick = table.find(Forge.swordOrder, id) or pick; if shade.Visible then drawForge() end end)
 end
-function Gear.tabTo(k: string) tab, pick = k, 1; draw() end
+function Gear.tabTo(k: string) soulP.Visible = false; tab, pick = k, 1; draw() end
 function Gear.slot(k: string) room = k; draw() end
-for _, k in { "Mat", "Gear", "Charms", "Blade", "BladeLv", "Charm", "Skin", "Loaded" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not playing then draw() end end) end
+for _, k in { "Mat", "Gear", "Charms", "Blade", "BladeLv", "Charm", "Skin", "Loaded", "Yados", "Naji" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible and not playing then draw() end end) end
 
 ---------------------------------------------------------------- 打ち上がり：三度の槌、火花、名乗り
 local stage = make("TextButton", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, shade)

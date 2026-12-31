@@ -22,6 +22,8 @@ local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim
 local fit = make("UIScale", { Scale = 1 }, box)
 Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(190, 0), z = 45 }, box):set("依頼板")
 local left = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 2), z = 45 }, box)
+Ink.text({ ruby = false, size = 12, align = 0, pos = at(2, 2), color = Ink.GOLD, z = 45 }, box):set("今日の刀　素材が二倍")
+local kyo = Ink.text({ ruby = false, size = 14, align = 0, pos = at(2, 19), z = 45 }, box)
 local bonus = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 21), color = Ink.GOLD, z = 45 }, box)
 local function now(): number return workspace:GetServerTimeNow() end
 local wait_ = 0
@@ -81,6 +83,9 @@ local function draw()
 	local r = List.read(me:GetAttribute("Irai"), now())
 	local s = Well.left(now())
 	left:set(r and (s >= 3600 and "あと" .. s // 3600 .. "時間で、貼り替え" or "あと" .. math.max(1, s // 60) .. "分で、貼り替え") or "……貼り替えている")
+	local kl = {}
+	for _, k in string.split(me:GetAttribute("Kyo") or "", ",") do if Forge.swords[k] then table.insert(kl, Forge.swords[k].name) end end
+	kyo:set(table.concat(kl, "・"))
 	for i, c in cards do
 		local o = r and r.list[i]
 		c.f.Visible = o ~= nil
@@ -131,5 +136,15 @@ function Irai.toast(i: number, v: number)
 	note:set(shown); note:color(v >= o.q.n and Ink.GOLD or Ink.PAPER); note:fade(1, 0.2)
 	if v >= o.q.n then Fx.sound("suzu", nil, 0.35, 1.1) end
 	task.delay(v >= o.q.n and 4 or 2.2, function() if turn == t then note:fade(0, 0.5) end end)
+end
+-- 刀が馴染み切った知らせ
+function Irai.tame(k: string)
+	if not Forge.swords[k] then return end
+	turn += 1
+	local t = turn
+	shown = Forge.swords[k].name .. "が、なじんだ。鍛冶場で、ほかの刀に宿せる"
+	note:set(shown); note:color(Ink.GOLD); note:fade(1, 0.2)
+	Fx.sound("kin", nil, 0.4, 1.1)
+	task.delay(6, function() if turn == t then note:fade(0, 0.5) end end)
 end
 return Irai

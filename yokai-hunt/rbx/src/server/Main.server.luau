@@ -4,6 +4,7 @@
 local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
 local Shared = RS.Shared
 local C, Rules, A, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge), require(Shared.Buff)
+local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local M = C.M
 local rng = Random.new()
 local clock = function() return workspace:GetServerTimeNow() end
@@ -426,6 +427,8 @@ end
 -- 白流し：避けた直後の、最初の一太刀だけ強い
 local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): number
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
+	local g_ = Forge.of(p) :: any
+	if Najimi.fits(g_.blade, who == "boss" and "oni" or Mobs.live[who] and Mobs.live[who].kind) then base *= Najimi.dmg end -- 効く刀
 	if name ~= "ougi" and rng:NextNumber() < Forge.of(p).crit then base *= 1.5 end -- 会心
 	if clock() < (h.bloom or 0) then base *= Forge.of(p).bloom end -- 椿の飾り：見切ったあとの、五秒
 	if name ~= "ougi" then base *= Forge.of(p).hand end -- 人の持ち味：一太刀の重さ
@@ -435,11 +438,16 @@ local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): nu
 		h.pile = h.prey == who and clock() - h.preyAt < 5 and math.min(C.arts.pile[2], h.pile + 1) or 0
 		h.prey, h.preyAt = who, clock()
 		if h.pile >= 2 then Fx:FireAllClients("pile", p, h.pile, nil, pos) end
-		return base * (1 + C.arts.pile[1] * h.pile)
+		base *= 1 + C.arts.pile[1] * h.pile
 	end
-	if Forge.of(p).blade ~= "shiranagashi" or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return base end
+	if g_.pile and C.slash[name] then -- 濡羽を宿した刀：同じ相手を斬り続けると、少しずつ深く
+		h.pile = h.prey == who and clock() - h.preyAt < 5 and math.min(g_.pile[2], h.pile + 1) or 0
+		h.prey, h.preyAt = who, clock()
+		base *= 1 + g_.pile[1] * h.pile
+	end
+	if g_.blade ~= "shiranagashi" and (g_.after or 1) <= 1 or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return base end
 	h.spent = h.lastDodge
-	return 1.5 * base
+	return (g_.blade == "shiranagashi" and 1.5 or 1) * (g_.after or 1) * base
 end
 -- 夜泣き：太刀ごとに毒が回り、溜まり切ると弾ける
 local function venom(p: Player, h: any, name: string, who: any, pos: Vector3, again: (number) -> ())
@@ -709,9 +717,15 @@ local function count(kind: string) -- 祓った数と、素材
 		local got = table.clone(Forge.drops[kind])
 		if kind == "oni" and State:GetAttribute("HornBroken") then got.tsuno += 1 end
 		for k, v in got do local n = v * LV.gift; got[k] = math.floor(n) + (rng:NextNumber() < n % 1 and 1 or 0) end -- 難しいほど、実りが多い
+		local big = kind == "oni" or C.mobs[kind].big == true
+		if Save.lucky(p) then for k, v in got do got[k] = v * Najimi.gift end end -- 今日の刀：素材が二倍
+		local full = Save.tame(p, big)
+		if full then Fx:FireClient(p, "najimi", full) end
 		Save.give(p, got)
 		Fx:FireClient(p, "got", got)
 		if Forge.of(p).blade == "uemura" and not h.down and kind ~= "oni" then h.hp = math.min(topOf(p), h.hp + (C.mobs[kind].big and 40 or 8)); show(p, h) end -- 飢村：祓うたびに満ちる
+		local eat = (Forge.of(p) :: any).eat
+		if eat and not h.down then h.hp = math.min(topOf(p), h.hp + eat[big and 2 or 1]); show(p, h) end -- 飢村を宿した刀
 	end
 end
 local strike: (Player, string, number, number, Vector3) -> ()

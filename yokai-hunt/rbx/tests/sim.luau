@@ -370,10 +370,14 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	if process.env.UI then -- 画面を絵にする（UI=book など）
 		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); player:SetAttribute("Seen", "katashiro,gaki,karakasa,oni,kamaitachi"); Hud.bookPick(tonumber(process.env.N) or 2); tick(0.2) end }
-		local function rich() for k, v in { Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
+		local function rich() for k, v in { Kyo = "shiranagashi,honeshigure,mumei", Mat = '{"kami":9,"tsume":3,"hone":6,"abura":2,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12}', Gear = '{"mumei":2,"shiranagashi":1,"honeshigure":0}', Charms = "kakewan", Charm = "kakewan", Blade = "shiranagashi", BladeLv = 1, Kills = '{"gaki":14,"oni":2}' } do player:SetAttribute(k, v) end end
 		local G = env.require(clientDir.Gear)
 		local other
 		shots.forge = function() rich(); G.open("forge"); G.pick(tonumber(process.env.N) or 6) end
+		shots.yado = function() -- 刀に力を宿す画面。N=1: 二つ宿した所
+			rich(); player:SetAttribute("Gear", '{"mumei":2,"shiranagashi":1,"honeshigure":0,"yakusoku":3,"nureba":0,"yamaoroshi":0,"kumoi":0,"uemura":1}'); player:SetAttribute("Naji", '{"mumei":50,"yakusoku":50,"nureba":23,"uemura":50,"yamaoroshi":7}')
+			player:SetAttribute("Yados", process.env.N == "1" and '{"shiranagashi":"yakusoku,uemura"}' or "{}"); G.open("forge"); if process.env.BLADE ~= "0" then G.souls(true) end
+		end
 		shots.charm = function() rich(); G.open("forge"); local H = Hud.gui; for _, o in M_.GetDescendants(H) do if o.ClassName == "TextButton" and rawget(o, "_tab") then end end; G.tabTo("charm"); G.pick(tonumber(process.env.N) or 1) end
 		shots.forged = function() rich(); G.open("forge"); G.forged("yakusoku", 0) end
 		shots.kit = function() rich(); G.open("kit"); if process.env.SKIN then player:SetAttribute("Skin", process.env.SKIN) end; local b, c = process.env.BLADE, process.env.N; if b and b ~= "" then player:SetAttribute("Gear", `\{"mumei":2,"{b}":1}`); player:SetAttribute("Blade", b) end; if c and c ~= "" then player:SetAttribute("Charms", c); player:SetAttribute("Charm", c) end; tick(0.3) end

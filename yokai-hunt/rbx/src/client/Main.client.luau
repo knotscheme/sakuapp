@@ -605,6 +605,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "tomo" then Tomo.fx(a, b, d)
 	elseif k == "result" then st.result = a
 	elseif k == "got" then Hud.got(a)
+	elseif k == "najimi" then (require(script.Parent:WaitForChild("Irai")) :: any).tame(a)
 	elseif k == "irai" then (require(script.Parent:WaitForChild("Irai")) :: any).toast(a, b)
 	elseif k == "buff" then -- 奥義の恵み：全員の足元から、使った刀の色の光が昇る
 		local y = Style.of(a)

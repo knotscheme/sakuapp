@@ -3,6 +3,7 @@
 local F = {}
 local Buff = require(script.Parent.Buff)
 local Outfit = require(script.Parent.Outfit)
+local Najimi = require(script.Parent.Najimi) :: any
 -- icon: 素材の絵の並び（横5・縦3、左上から）。16 からは二章の絵（items2）、31 からは三章（items3）、46 からは四章（items4）
 F.items = {
 	kami = { name = "煤けた形代", from = "形代", icon = 1 }, tsume = { name = "餓鬼の爪", from = "餓鬼", icon = 2 }, hone = { name = "傘の骨", from = "唐傘", icon = 3 },
@@ -150,6 +151,7 @@ function F.stats(id: string?, lv: number?, charm: string?): Stats
 end
 function F.of(p: Player): Stats
 	local s: any = F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?)
+	Najimi.apply(s, p:GetAttribute("Yado")) -- 刀に宿した力
 	local t = Outfit.hito(p:GetAttribute("Skin") :: string?) -- 人の持ち味
 	s.speed *= t.speed; s.hand = t.hand
 	local b = Buff.sum(p) -- 奥義の恵み

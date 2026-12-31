@@ -12,6 +12,7 @@ local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
 local Ido, Otomo = require(game:GetService("ReplicatedStorage").Shared.Ido), require(game:GetService("ReplicatedStorage").Shared.Otomo) :: any
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
+local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
@@ -80,7 +81,7 @@ local function show(p: Player)
 	if skin ~= "" and Outfit.of[skin].blade then blade = Outfit.of[skin].blade end -- 開発者は、いつもパソコン
 	p:SetAttribute("Seen", table.concat(l, ","))
 	local kl = {}
-	for k, v in d.kills do if string.sub(k, 1, 1) ~= "#" then kl[k] = v end end
+	for k, v in d.kills do if string.sub(k, 1, 1) ~= "#" and string.sub(k, 1, 1) ~= "@" then kl[k] = v end end
 	p:SetAttribute("Kills", Http:JSONEncode(kl))
 	p:SetAttribute("Irai", board(d)) -- 今日の依頼と、進み具合
 	p:SetAttribute("Mat", Http:JSONEncode(d.mat))
@@ -88,6 +89,17 @@ local function show(p: Player)
 	p:SetAttribute("Charms", table.concat(c, ","))
 	p:SetAttribute("BladeLv", gear[blade] or 0)
 	p:SetAttribute("Charm", d.use.charm and d.charm[d.use.charm] and d.use.charm or "")
+	local na, ya, own = {}, {}, {} -- 馴染み・宿した力・今日の刀
+	for k in gear do
+		table.insert(own, k)
+		local v = math.min(d.kills["@" .. k] or 0, Najimi.full)
+		if v > 0 then na[k] = v end
+		local y = table.concat(Najimi.read(d.use["yado_" .. k]), ",")
+		if y ~= "" then ya[k] = y end
+	end
+	p:SetAttribute("Naji", Http:JSONEncode(na)); p:SetAttribute("Yados", Http:JSONEncode(ya))
+	p:SetAttribute("Yado", ya[blade] or "")
+	p:SetAttribute("Kyo", table.concat(Najimi.pick(Ido.day(os.time()), p.UserId, own), ","))
 	p:SetAttribute("Blade", blade)
 	local o = {}
 	for _, k in Outfit.order do if Save.own(p, k) then table.insert(o, k) end end
@@ -248,6 +260,36 @@ function Save.claim(p: Player, i: number): { [string]: number }?
 	add(p, { mat = list, use = { iraigot = day .. ":" .. taken(b.d, day) .. i } })
 	task.spawn(Save.flush, p)
 	return list
+end
+-- 差している刀が馴染む。満ちた時だけ、その刀の名を返す
+function Save.tame(p: Player, big: boolean): string?
+	local b, k = books[p], p:GetAttribute("Blade") or ""
+	if not b or not Najimi.soul[k] then return nil end
+	local was = b.d.kills["@" .. k] or 0
+	if was >= Najimi.full then return nil end
+	local n = math.min(big and Najimi.big or Najimi.small, Najimi.full - was)
+	add(p, { kills = { ["@" .. k] = n } })
+	return was + n >= Najimi.full and k or nil
+end
+-- 馴染み切った刀の力 soul を、刀 id に宿す。宿していれば外す。二つまで。元の刀は無くならない
+function Save.yado(p: Player, id: string, soul: string): boolean
+	local b = books[p]
+	if not b or not b.ok or not Najimi.soul[soul] or not Najimi.soul[id] or id == soul or not (id == "mumei" or may(p, id) and (b.d.gear[id] or Forge.swords[id].outfit)) then return false end
+	local l = Najimi.read(b.d.use["yado_" .. id])
+	local i = table.find(l, soul)
+	if i then table.remove(l, i)
+	elseif #l >= Najimi.slots or not b.admin and (b.d.kills["@" .. soul] or 0) < Najimi.full then return false
+	else table.insert(l, soul) end
+	add(p, { use = { ["yado_" .. id] = table.concat(l, ",") } })
+	task.spawn(Save.flush, p)
+	return true
+end
+-- 今日の刀を差しているか（日が替わっていれば、選び直す）
+function Save.lucky(p: Player): boolean
+	if not books[p] then return false end
+	local own = {}
+	for k in Http:JSONDecode(p:GetAttribute("Gear") or "{}") do table.insert(own, k) end
+	return table.find(Najimi.pick(Ido.day(os.time()), p.UserId, own), p:GetAttribute("Blade") or "") ~= nil
 end
 function Save.give(p: Player, list: { [string]: number }) add(p, { mat = list }) end
 -- 刀を打つ・鍛える・守りを作る。できた時は、名前と段を返す
