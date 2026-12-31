@@ -191,7 +191,7 @@ end, function(f)
 		b = text({ size = 15, lead = 1.6, ink = true, anchor = Vector2.new(0.5, 0), wide = 272, color = Color3.fromRGB(70, 54, 42) }, f),
 	}
 end)
-local function word(i: number): string? local s = nil :: string?; for _, q in Tale.folk[i].of do if done() >= q[1] then s = q[2] end end; return s end
+local function word(i: number): string? local s = nil :: string?; for _, q in Tale.folk[i].of do if done() >= q[1] and (not q[3] or can({ key = q[3] })) then s = q[2] end end; return s end
 lists.folk = list("folk", "人物", #Tale.folk, function(i) return word(i) and Tale.folk[i].name or nil end, function(i, v)
 	local q, s = Tale.folk[i], word(i)
 	v.p.Image = img(q.img)
@@ -212,7 +212,7 @@ end)
 pages.web = sheet(L + 6, W - L - 6)
 text({ size = 26, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(10)) }, pages.web):set("つながり")
 text({ size = 11, ruby = "all", align = 0, ink = true, pos = UDim2.fromOffset(px(140), px(23)), color = RED }, pages.web):set(Hud.touch and "指で動かす。二本の指で大きく。丸を押す" or "引いて動かす。輪で大きく。丸を押す")
-lists.web = require(script.Parent:WaitForChild("Web") :: any).new({ make = make, px = px, text = text, img = img, done = done, word = word, page = pages.web, w = W - L - 6, h = H, live = function() return shade.Visible and pages.web.Visible and not read.Visible end })
+lists.web = require(script.Parent:WaitForChild("Web") :: any).new({ make = make, px = px, text = text, img = img, done = done, open = can, word = word, page = pages.web, w = W - L - 6, h = H, live = function() return shade.Visible and pages.web.Visible and not read.Visible end })
 do
 	local x = 16
 	for _, q in { { "家族", RED, 3 }, { "知り合い", DARK, 1.4 }, { "まだ分からない", FADE, 0 }, { "妖怪にされた人", RED, -1 } } do

@@ -283,7 +283,7 @@ function W.new(c: any): any
 	function o.draw()
 		local n = c.done()
 		for name, q in node do
-			local met = if q.kin then c.word(folk[q.kin]) ~= nil and n >= node[q.kin].q.ch else c.word(folk[name]) ~= nil and n >= (if q.q.ch >= 6 then 0 else q.q.ch)
+			local met = if q.kin then c.word(folk[q.kin]) ~= nil and n >= node[q.kin].q.ch and (not q.q.key or c.open({ key = q.q.key })) else c.word(folk[name]) ~= nil and n >= (if q.q.ch >= 6 then 0 else q.q.ch)
 			q.met = met
 			q.here = q.kin == nil or met
 			q.rim.BackgroundColor3 = not met and Color3.fromRGB(140, 120, 92) or q.q.was and RED or INK
