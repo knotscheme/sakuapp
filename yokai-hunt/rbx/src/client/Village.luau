@@ -780,6 +780,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		task.delay(0.6, function() if Home.on then Hud.title("霧の校舎", "おかえり", 4) else Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end end)
 		task.delay(9, function() -- 依頼板に、受け取れる礼がある時の一言
 			while Hud.choosing() or Hud.reading() or Hud.talking() or After.on do task.wait(0.5) end
+			-- 陽子編が開いたことを知らせる。一度終えるまで、里へ来るたびに一言だけ
+			if Home.may() and not Home.on and not table.find(cleared(), Stage.key(Stage.yo1)) and not me:GetAttribute("Going") then Hud.tip("里の祠の奥に、灯りのついた窓が見える"); Fx.sound("bell", nil, 0.3, 0.8); task.wait(7); Hud.tip("") end
 			if Irai.due() and not Irai.on() and not me:GetAttribute("Going") then Hud.tip("依頼板で、礼を受け取れる"); task.delay(6, function() Hud.tip("") end) end
 		end)
 		task.spawn(function() -- 落ちた狩りがあれば、戻るかを聞く

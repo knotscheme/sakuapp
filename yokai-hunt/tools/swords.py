@@ -81,14 +81,14 @@ class Sword:
         o = s.add(V, F, UV, cell, False, True); return o
     def grip(s, core, HL=.255, a0=.0158, b0=.011):
         s.HL = HL; s.ha = lambda z: a0-.0016*math.sin(PI*min(1, max(0, -z/HL))); s.hb = lambda z: s.ha(z)*b0/a0; s.sweep([s.oval(s.ha(z), s.hb(z), z) for z in np.linspace(-HL, -.010, 24)], core)
-    def ito(s, cell, turns=13, hw=.0052, both=True, lift=1., z0=-.022, z1=None, flat=False):
+    def ito(s, cell, turns=13, hw=.0052, both=True, lift=1., z0=-.022, z1=None, flat=False, hiro=0.):      # hiro: 刃と棟の側で帯を広げ、菱を真ん中だけに残す
         z1 = z1 or -s.HL+.020
         for sg in ((1, -1) if both else (1,)):
             for ph in ((0, PI) if both else (0,)):
                 rr = []; M = turns*(12 if both else 22); tr = turns/2 if both else turns
                 for j in range(M+1):
                     q = j/M; z = z0+(z1-z0)*q; a = sg*2*PI*tr*q+ph; ov = (.0011+.0009*(.5+.5*sg*math.cos(2*a)))*lift if both else .0016*lift
-                    sec = [((s.ha(z)+ov*l+.0002)*math.cos(a), (s.hb(z)+ov*l+.0002)*math.sin(a), z+d*hw) for d, l in (((-1, 0), (-.6, 1), (0, 1.25), (.6, 1), (1, 0)) if not flat else ((-1.05, .3), (-.8, .8), (.1, 1.2), (.9, 1.7), (1.08, .2)))]; rr.append(sec if sg > 0 else sec[::-1])
+                    sec = [((s.ha(z)+ov*l+.0002)*math.cos(a), (s.hb(z)+ov*l+.0002)*math.sin(a), z+d*hw*(1+hiro*math.cos(a)**2)) for d, l in (((-1, 0), (-.6, 1), (0, 1.25), (.6, 1), (1, 0)) if not flat else ((-1.05, .3), (-.8, .8), (.1, 1.2), (.9, 1.7), (1.08, .2)))]; rr.append(sec if sg > 0 else sec[::-1])
                 s.sweep(rr, cell, cap=False, closed=False)
     def cap(s, cell, k=1.): HL = s.HL; s.sweep([s.oval(.0178, .0128, z) for z in (-.024, -.023, -.009, -.008)], cell); s.sweep([s.oval(.0178*q*k, .0128*q*k, z) for q, z in ((.45, -HL-.009), (.80, -HL-.0075), (.97, -HL-.003), (1, -HL+.003), (1, -HL+.013), (.96, -HL+.014))], cell)
     def habaki(s, cell, a=.0170, b=.0056, h=.026): s.sweep([s.oval(a, b, z) for z in (-.002, 0, h-.002, h)], cell)
@@ -1362,14 +1362,18 @@ def mukaebi():      # 迎え火。狐火の衣装の刀。設計図 art/raw/muka
     e0 = 936; tp[e0:967] = np.interp(np.arange(e0, 967), (e0, 966), (tp[e0], 178.2)); bt[e0:967] = np.interp(np.arange(e0, 967), (e0, 942, 948, 954, 960, 966), (bt[e0], 204.4, 199.6, 193.4, 186.2, 178.8))
     k = np.zeros(l.shape, np.uint8)
     for a in range(334, 967): k[int(round(tp[a])):int(round(bt[a]))+1, a] = 1
-    J = I.copy(); J[:, 334:368] = I[:, 368:402][:, ::-1]; x0, x1, y0, y1 = 328, 972, 170, 256; B = bleed(J, cv2.erode(k, np.ones((4, 4), np.uint8)))[y0:y1, x0:x1]; c = e_fu(cv2.resize(B, (1024, 256), interpolation=cv2.INTER_CUBIC), .35); red = np.clip((c[..., 0]-c[..., 2]-.07)*4.2, 0, 1); c = mix(c*1.10, C('ff4a26')[None, None], red*.45); l = c.mean(-1); s.hot = red
+    x0, x1 = 328, 972; X_ = np.linspace(x0, x1, 1024); Xs = np.where(X_ < 368, 736-X_, X_); ix = np.arange(1024); t_, b__ = np.interp(Xs, ix, g1(tp, 2)), np.interp(Xs, ix, g1(bt, 2)); q = np.linspace(.05, .94, 256)[:, None]; B = np.clip(cv2.remap(I, np.tile(Xs, (256, 1)).astype(np.float32), (b__+(t_-b__)*q).astype(np.float32), cv2.INTER_CUBIC), 0, 1)      # 刃を真っすぐに伸ばして写す（背の線がぎざぎざにならない）
+    c = e_fu(B, .35); red = np.clip((c[..., 0]-c[..., 2]-.07)*4.2, 0, 1); c = mix(c*1.10, C('ff5a30')[None, None], red*.16); l = c.mean(-1); s.hot = red
     s.tex('blade', 'blade', (np.clip(c, 0, 1), (l-cv2.GaussianBlur(l, (0, 0), 6))*.5*(1-red), .20+.10*red, .80*(1-red)))
-    def th(a, b): i = min(1023, int(a)); return .0056*(1-.40*max(0, (a-480)/487))*max(.04, min(1., (bt[i]-b)/22, .55+(b-tp[i])/12))
-    kiri(s, k, lambda a, b, h=0: ((b-AX)*u, Z(a)), lambda a, b: ((b-y0)/(y1-y0), (a-x0)/(x1-x0)), th, 'blade', 12, .8, 1.6, True)
+    N_ = 96; A_ = np.r_[np.linspace(334, 930, N_-24), np.linspace(932, 966, 24)]; sd = [(0, 0), (.16, .30), (.42, .80), (.62, 1), (.70, .80), (.82, .78), (.93, .86), (1., .55)]; sec = sd+[(q, -h_) for q, h_ in sd[-1:0:-1]]; V, F, U = [], [], []
+    for a in A_:
+        t_, b__ = np.interp(a, ix, tp), np.interp(a, ix, bt); w = .0054*(1-.40*max(0, (a-480)/487))*min(1, (b__-t_)/20)**.7
+        for q, h_ in sec: b = b__+(t_-b__)*q; V.append(((b-AX)*u, h_*w, Z(a))); U.append((q, (a-x0)/(x1-x0)))
+    m = len(sec); F = [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(N_-1) for j in range(m)]+[tuple(range(m))[::-1], tuple((N_-1)*m+j for j in range(m))]; s.add(V, F, [[U[i] for i in f] for f in F], 'blade', False)
     zc = np.linspace(0, Z(944), 60); mid = g1(np.interp(zc/u+X0_, np.arange(1024), (tp+bt)/2)-AX, 4, mode='nearest')*u; mid -= mid[0]*np.clip(1-zc/.06, 0, 1); sl = (mid[-1]-mid[-8])/(zc[-1]-zc[-8]); hz, hx = [Z(a) for a in (60, 100, 190, 280, 325)], [(b-AX)*u for b in (190, 197, 210.5, 221.5, 224)]
     s.curve = lambda z: float(np.interp(z, hz, hx)) if z < 0 else float(np.interp(z, zc, mid)) if z <= zc[-1] else float(mid[-1]+sl*(z-zc[-1])); W = lambda a, b, w=0.: ((b-AX)*u, w, Z(a))      # 絵の点 → 模型の点
     # 色
-    s.tex('iron', 0, (mix(C('35343a')[None, None]*(.72+.6*b_[..., None]), C('66646a')[None, None]*(.8+.4*b_[..., None]), np.clip((a_-.45)*2.2, 0, 1)), a_*.5+b_*.7, .42+.2*b_, .75+0*a_)); s.tex('ito', 2, t_ito('a3212a', .66)); s.tex('same', 3, t_same('ecdcb4', '9c8456')); s.tex('gold', 7, (C('b4913f')[None, None]*(.6+.6*b_[..., None]), b_*.6, .34+.2*b_, .85+0*a_))
+    s.tex('iron', 0, (mix(C('35343a')[None, None]*(.72+.6*b_[..., None]), C('66646a')[None, None]*(.8+.4*b_[..., None]), np.clip((a_-.45)*2.2, 0, 1)), a_*.5+b_*.7, .42+.2*b_, .75+0*a_)); s.tex('ito', 2, t_ito('d0303a', .72)); s.tex('same', 3, t_same('ecdcb4', '9c8456')); s.tex('gold', 7, (C('b4913f')[None, None]*(.6+.6*b_[..., None]), b_*.6, .34+.2*b_, .85+0*a_))
     q = np.mod((x/256+y/256)*2, 1); f_ = np.abs(q-.5)*2; cr = np.mod(np.floor((x/256+y/256)*2), 2); fz = noise(256, 256, 40, 12, 3); c = mix(C('b02a30')[None, None]*np.ones((256, 256, 1)), C('ead9c6')[None, None], cr)*(.50+.50*(1-f_**3))[..., None]*(.86+.25*fz[..., None]); s.tex('himo', 1, (c, (1-f_**2)*1.1+.2*fz, .80+0*x, 0*x))
     c = e_fu(cv2.resize(P_[114:182, 735:794], (256, 256), interpolation=cv2.INTER_CUBIC), .6); red = np.clip((c[..., 0]-c[..., 2]-.12)*4, 0, 1); c = mix(c*1.25, C('d8371c')[None, None], red*.55); s.tex('haba', 4, (np.clip(c, 0, 1), red*.8+.2*b_, .40+0*x, .6*(1-red))); s.men = red
     c = e_fu(cv2.resize(P_[54:234, 58:234], (256, 256), interpolation=cv2.INTER_CUBIC), .8); l = c.mean(-1); s.tex('tsuba', 5, (np.clip(c*1.45, 0, 1), l*1.6, .40+.1*b_, .72+0*x)); s.tex('men', 6, kitsune_men())
@@ -1383,9 +1387,9 @@ def mukaebi():      # 迎え火。狐火の衣装の刀。設計図 art/raw/muka
     for i in range(1, n_): k[(lab == i) & (sts[i, 4] < 500)] = 1
     ks = .133/690; o = kiri(s, k, lambda a, b, h=0: ((b-366)*ks, (344-a)*ks), lambda a, b: (b/720, a/704), lambda a, b: .0052 if (a-344)**2/92**2+(b-366)**2/168**2 < 1.05 or (a-344)**2/322**2+(b-366)**2/330**2 > .86 else .0038, 'tsuba', 40, 1.6, 4., True)
     for v in o.data.vertices: cx, cy, cz = v.co; v.co = (cx, cz, cy+.0040)
-    s.sweep([s.oval(a, b, z, 28) for a, b, z in ((.0268, .0165, .0085), (.0278, .0175, .0094), (.0278, .0175, .0112), (.0264, .0162, .0120))], 'gold')
+    s.sweep([s.oval(a, b, z, 28) for a, b, z in ((.0252, .0135, .0085), (.0260, .0142, .0094), (.0260, .0142, .0112), (.0250, .0132, .0120))], 'gold')
     # 柄
-    HL = .286; s.grip('same', HL, .0246, .0176); s.ito('ito', 12, .0054, True, 1.35, -.034, -HL+.010); e_ = lambda a0, a1: s.sweep([s.oval(a*1.05, b*1.08, z) for a, b, z in ((.0240, .0170, a0), (.0258, .0190, a0+.0015), (.0262, .0194, a0+.004), (.0255, .0188, (a0+a1)/2), (.0262, .0194, a1-.004), (.0258, .0190, a1-.0015), (.0240, .0170, a1))], 'iron'); e_(-.031, -.001); e_(-HL-.008, -HL+.006)
+    HL = .286; s.grip('same', HL, .0246, .0176); s.ito('ito', 12, .0054, True, 1.05, -.036, -HL+.012, hiro=1.05); e_ = lambda a0, a1: s.sweep([s.oval(a*1.05, b*1.08, z) for a, b, z in ((.0240, .0170, a0), (.0258, .0190, a0+.0015), (.0262, .0194, a0+.004), (.0255, .0188, (a0+a1)/2), (.0262, .0194, a1-.004), (.0258, .0190, a1-.0015), (.0240, .0170, a1))], 'iron'); e_(-.031, -.001); e_(-HL-.008, -HL+.006)
     s.sweep([s.oval(.0222*q, .0156*q, z) for q, z in ((1.02, -HL-.006), (.98, -HL-.022), (.86, -HL-.031), (.60, -HL-.0365), (.2, -HL-.038))], 'same')
     # 柄頭：狐の尾。背の側を流れて、先が跳ね上がる
     P = np.array([W(104, 184), W(92, 177.5), W(80, 174), W(69, 176), W(60, 181.5), W(52, 185), W(46, 183.5), W(41, 177)]); t = np.linspace(0, 1, len(P)); from scipy.interpolate import CubicSpline as CS; P = CS(t, P)(np.linspace(0, 1, 22)); rt = lambda q: float(np.interp(q, (0, .15, .42, .62, .80, .93, 1), (.0085, .0122, .0142, .0118, .0072, .0036, .0004)))
@@ -1398,12 +1402,12 @@ def mukaebi():      # 迎え火。狐火の衣装の刀。設計図 art/raw/muka
         for i in range(3): ball(s, (0, sg*(s.hb(-.0890)+.0016), -.0890-.0178*i), .0068, 'iron', 9, (1.25, .55, .95))      # 目貫
         ball(s, (0, sg*(s.hb(-.07)+.0010), -.0712), .0042, 'gold', 9, (1, .7, 1)); ball(s, (0, sg*(s.hb(-.14)+.0008), -.1420), .0034, 'iron', 8, (1, .7, 1))
         # 狐の面：縁と鍔にまたがる。額は背の側（-x）
-        M_, N_ = 17, 15; V, F, U = [], [], []; hw, hh = .0118, .0205
-        def wd(v): return float(np.interp(v, (0, .12, .27, .33, .45, .60, .75, .88, 1), (.86, .84, .90, .97, 1., .95, .74, .44, .16)))
+        M_, N_ = 17, 15; V, F, U = [], [], []; hw, hh = .0138, .0212
+        def wd(v): return float(np.interp(v, (0, .12, .27, .33, .45, .60, .75, .88, 1), (.86, .84, .90, .98, 1., .97, .84, .60, .26)))
         for i in range(M_):
             v = i/(M_-1)
             for j in range(N_):
-                w_ = -1+2*j/(N_-1); ear = float(np.interp(abs(w_), (0, .34, .50, .82, 1), (.27, .25, .10, .0, .13))); v2 = ear+(1-ear)*v; ww = wd(v2)*w_; dm = max(0, 1-(ww*.98)**2)**.5*(1-.55*abs(v2*2-1.1)**2.4); nose = math.exp(-((v2-.80)/.10)**2-(ww/.26)**2)*.0042+math.exp(-((v2-.62)/.17)**2-(ww/.14)**2)*.0018; V.append((-hh+2*hh*v2, sg*(.0196+.0074*max(0, dm)+nose-(.0028 if min(i, j, M_-1-i, N_-1-j) == 0 else 0)), -.0145+sg*hw*ww)); U.append((v2, .5+.5*ww))
+                w_ = -1+2*j/(N_-1); ear = float(np.interp(abs(w_), (0, .34, .50, .82, 1), (.27, .25, .10, .0, .13))); v2 = ear+(1-ear)*v; ww = wd(v2)*w_; dm = max(0, 1-(ww*.98)**2)**.5*(1-.55*abs(v2*2-1.1)**2.4); nose = math.exp(-((v2-.80)/.10)**2-(ww/.26)**2)*.0042+math.exp(-((v2-.62)/.17)**2-(ww/.14)**2)*.0018; V.append((-hh+2*hh*v2, sg*(.0196+.0074*max(0, dm)+nose-(.0028 if min(i, j, M_-1-i, N_-1-j) == 0 else 0)), -.0150+hw*ww)); U.append((v2, .5+.5*ww))
         F = [(i*N_+j, i*N_+j+1, (i+1)*N_+j+1, (i+1)*N_+j) for i in range(M_-1) for j in range(N_-1)]; s.add(V, F, [[U[t] for t in f] for f in F], 'men')
     # 紅白の撚り紐。縞は、面ごとに一撚りずつ回す
     def yori(P, r, bend=False, pit=.026, n=8):
@@ -1420,11 +1424,9 @@ def mukaebi():      # 迎え火。狐火の衣装の刀。設計図 art/raw/muka
     # 鞘：罅の入った白漆に、墨と朱の炎
     tpS = ((232, 454.5), (469, 460.8), (592, 458.6), (718, 448.6), (813, 436.8), (908, 423.4), (933, 419), (971, 413.5)); btS = ((232, 506.5), (469, 513.2), (592, 510.2), (718, 501.4), (813, 487.4), (908, 472.4), (933, 467.4), (971, 457.4))
     c = unroll('mukaebi_sword_parts', tpS, btS, 224, 972, True)[..., ::-1]/255; c = cv2.resize(c, (1024, 256), interpolation=cv2.INTER_AREA); col = lambda a: int((a-224)/748*1024); a, b = col(288), col(446); w_ = col(596)-b; src = c[:, b:b+w_]; f = src[:, ::-1]; f = np.concatenate([f, src, f], 1)[:, w_-(b-a)%w_ if 0 else 0:][:, :b-a]; f = f[:, ::1]; c[:, a:b] = f; bl = np.linspace(0, 1, 14)[None, :, None]; c[:, a-14:a] = c[:, a-14:a]*(1-bl)+c[:, a:a+14][:, ::-1]*bl
-    crm = c[:, col(470):col(585)].mean((1, 2)); g_ = np.clip(crm[90:170].mean()/np.maximum(crm, .05), .85, 3.2); keep = np.interp(np.arange(1024), (col(700), col(900)), (1, .25)); c = c*(1+(g_[:, None]-1)*keep[None])[..., None]; c = e_fu(np.clip(c*1.02, 0, 1), .55); l = c.mean(-1); s.tex('saya', 'saya', (c, (l-cv2.GaussianBlur(l, (0, 0), 3))*1.2, .26+.08*noise(256, 1024, 5, 20, 4), 0*l))
+    crm = c[:, col(470):col(585)].mean((1, 2)); g_ = np.clip(crm[90:170].mean()/np.maximum(crm, .05), .85, 3.2); keep = np.interp(np.arange(1024), (col(700), col(900)), (1, .25)); c = c*(1+(g_[:, None]-1)*keep[None])[..., None]; c = e_fu(np.clip(c*1.02, 0, 1), .55); l = c.mean(-1); s.tex('saya', 'saya', (c, (l-cv2.GaussianBlur(l, (0, 0), 3))*1.2, .26+.08*noise(256, 1024, 5, 20, 4), np.interp(np.arange(1024), (col(918), col(924)), (0, .6))[None]+0*l))
     s.saya('saya', .0368, .0184, .0300, .0150, 32, lambda t, q: 1., s.L+.020, 48); s.sweep([s.oval(s.sa(z)*k_, s.sb(z)*k_, z, cx=-.001) for z, k_ in ((.0120, .80), (.0108, .86), (.0106, 1.05), (.0125, 1.07), (.0225, 1.07), (.0235, 1.04))], 'iron')
-    E = s.E; s.sweep([s.oval(s.sa(z)*k_, s.sb(z)*k_, z, cx=-.001) for z, k_ in ((E-.058, 1.0), (E-.0575, 1.055), (E-.012, 1.055), (E-.004, 1.03), (E+.001, .92), (E+.003, .5))], 'iron')
-    for sd in (1, -1):      # 石突きの、炎の先のような雲形
-        for a, z, r in ((-.017, E-.063, .0105), (-.006, E-.057, .0080), (.016, E-.064, .0105), (.005, E-.057, .0080)): s.sweep([[(a+r*k_*math.cos(t), sd*(s.sb(z)*math.sqrt(max(.05, 1-((a+r*k_*math.cos(t)+.001)/s.sa(z))**2))+h), z+r*k_*math.sin(t)) for t in (2*PI*i/12 for i in range(12))][::-sd] for k_, h in ((1.05, -.002), (1., .0012), (.1, .0016))], 'iron')
+    E = s.E; s.sweep([s.oval(s.sa(z)*k_, s.sb(z)*k_, z, 32, cx=-.001) for z, k_ in ((E-.0585, 1.0), (E-.0575, 1.055), (E-.030, 1.058), (E-.012, 1.055), (E-.004, 1.03), (E+.001, .92), (E+.003, .5))], 'saya', v=(1-.0585/E, 1))      # 石突き：絵の雲形の透かしを、そのまま写す
     # 下げ緒：紅白の縄を三巻きずつ、前で斜めに交わし、背で蝶に結ぶ
     zm = .140; r = .0052; on_ = lambda t, z, h=0.: ((s.sa(z)+r*.8+h)*math.cos(t)-.001, (s.sb(z)+r*.8+h)*math.sin(t), z)
     for i in range(3):
