@@ -1249,7 +1249,7 @@ function explore(r: BasePart)
 	Hud.look(best and not Hud.choosing() and best[3] or nil, best and (best[6] or string.find(best[3], "読む") and "読む") or nil)
 end
 -- 遠くの竹や石は、霧で見えないので外しておく（スマホを軽くする）
-local rows: { [number]: { Instance } }, shown: { [number]: boolean }, cullT = {}, {}, 0
+local rows: { [number]: { Instance } }, shown: { [number]: boolean }, cullT, cullF = {}, {}, 0, nil :: any
 for _, p in map:GetChildren() do
 	if p:IsA("MeshPart") and p.Name ~= "Ground" and p.Name ~= "PathG" and p.Name ~= "PathW" and p.Name ~= "Notch" and math.max(p.Size.X, p.Size.Z) < 13 * M then
 		local k = math.floor(p.Position.Z / M / 10)
@@ -1259,10 +1259,11 @@ for _, p in map:GetChildren() do
 	end
 end
 function cull(r: BasePart, dt: number)
+	local film = After.on and After.at -- 章の終わりの場面は、自分から遠い所も映す。映す所の景色を、一度に出す
 	cullT -= dt
-	if cullT > 0 then return end
-	cullT = 0.25
-	local z, n = r.Position.Z / M / 10, 0
+	if cullT > 0 and not (film and (not cullF or (film - cullF).Magnitude > 4 * M)) then return end
+	cullT, cullF = 0.25, film
+	local z, n = (film or r.Position).Z / M / 10, film and -1e3 or 0
 	for k, list in rows do
 		local want = math.abs(k + 0.5 - z) < (Stage.n == Stage.raid and 13 or 5.4)
 		if want ~= shown[k] and n < 3 then

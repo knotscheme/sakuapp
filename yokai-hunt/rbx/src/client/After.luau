@@ -429,6 +429,10 @@ S[8] = { sec = 45, base = 0, cam = function(t: number)
 	p, l = view(0, { -1.0, -142.0, 1.55 }, { 0.6, -144.4, 1.38 }, { -1.25, -141.6, 1.6 }, (t - 25) / 20)
 	return p, l, 42
 end, open = function(c: any)
+	local L = game:GetService("Lighting") -- 奥座敷の嵐の青から、廊下の灯りの色へ戻す
+	local air = L:FindFirstChildOfClass("Atmosphere") :: any
+	L.Ambient, L.OutdoorAmbient = Color3.fromRGB(50, 46, 42), Color3.fromRGB(40, 38, 36)
+	if air then air.Color, air.Decay = Color3.fromRGB(120, 110, 98), Color3.fromRGB(56, 48, 42) end
 	c.at(0.1, function()
 		c.cast("oboro_hito", 0, -133.4, 0, -145)
 		if not c.folk.oboro_hito then -- 模型が届くまでは、一章と同じ影
@@ -445,7 +449,7 @@ end, open = function(c: any)
 	c.at(20.1, function() c.pose("oboro_hito", "idle") end)
 	c.at(18.0, function() c.text("腰に、赤い組紐。枕元に置かれていた物と、同じ結び方だ。", 4.2) end)
 	c.at(22.6, function() c.to = 1; c.leave("oboro_hito"); Fx.sound("rustle", nil, 0.3, 0.7) end)
-	c.at(24.8, function() c.cast("yoko", 0.9, -144.8, -0.6, -143.6); c.cast("hero", -0.2, -145.4, 0.9, -144.8); local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end end)
+	c.at(24.8, function() c.cast("yoko", 0.9, -144.8, -0.6, -143.6); for _, o in c.folk.yoko and c.folk.yoko.p.model:GetDescendants() or {} do if o:IsA("BasePart") and (string.find(o.Name, "^M_Weapon") or string.find(o.Name, "^M_Saya")) then o.Transparency = 1 end end; c.cast("hero", -0.2, -145.4, 0.9, -144.8); local a = c.folk.hero; if a then a.p:play("idle", { fade = 0 }) end end)
 	c.at(25.6, function() c.say("yoko2") end)
 	c.at(31.0, function() c.text("誰に結んでもらったのかは、およう自身も、思い出せない。", 4.4) end)
 	c.at(36.0, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("宿を出ると、谷の向こうに、灯ノ里の灯が見えた。……門が、閉まりかけている。", 6.6) end)
@@ -592,7 +596,7 @@ local function finish(c: any)
 	-- 次の章の名を残して、帰る
 	local card = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 9 }, gui)
 	After.card = card
-	local nx = Stage.next[Stage.n]
+	local nx = Stage.next[Stage.n] or { "", "" }
 	Type.new(card, { size = px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.36), color = Color3.fromRGB(158, 152, 140), z = 10, alpha = 0 }):set("つづく"):fade(1, 1.0)
 	Type.new(card, { size = px(40), font = "b", ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.48), color = PAPER, z = 10, alpha = 0 }):set(nx[1]):fade(1, 1.2, 0.09)
 	Type.new(card, { size = px(16), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.60), color = Color3.fromRGB(214, 172, 96), z = 10, alpha = 0 }):set(nx[2]):fade(1, 1.6)
@@ -670,6 +674,7 @@ function After.play(done: () -> (), key: number?)
 	cur = c
 	black.BackgroundTransparency = 0
 	gui.Enabled, skipB.Visible, Hud.gui.Enabled = true, true, false
+	After.at = s.cam(0) -- 映す所。自分から遠い場面でも、そこの景色を出しておく（Main の cull）
 	s.open(c)
 	ease(black, 1.4, { BackgroundTransparency = 1 })
 	_ = id
@@ -692,6 +697,7 @@ Run:BindToRenderStep("After", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	local n = os.clock() * 0.5
 	local cam = workspace.CurrentCamera
 	cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, fov
+	After.at = p
 	cam.CFrame = CFrame.lookAt(p, l) * CFrame.Angles(math.noise(n, 1) * 0.008, math.noise(n, 2) * 0.008, 0)
 	if c.t > c.s.sec - 1 and not c.out then c.out = true; ease(black, 0.9, { BackgroundTransparency = 0 }) end
 	if c.t >= c.s.sec then finish(c) end

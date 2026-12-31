@@ -105,7 +105,7 @@ local function attack(m: any, i: number, ex: any?)
 	local r, dist, yaw = nearest(m, a.far)
 	local s = a.speed * (m.rage and 1.16 or 1) * Mobs.level.speed
 	m.attacking = true
-	if a.soul then m.sign, m.signTo = a.soul, clock() + a.stop / s end -- 八章：この動きの持ち主
+	if a.soul then m.sign, m.signTo = a.soul, clock() + a.stop / s; m.o:SetAttribute("Sign", m.signTo + (#targets() > 1 and 1.3 or 2.4)) end -- 八章：この動きの持ち主。画面へは、名を呼べる間だけを知らせる（誰かは伝えない）
 	local p = ex or {}
 	if m.def.giant and not p.yaw1 then -- 見上げる体は、振りの間に大きくは回らない。腹の下にいる人を追って、独楽のように回らない
 		local _, _, cur = where(m)
@@ -692,6 +692,7 @@ function Mobs.call(name: string, grace: number): string?
 		if m.freed[name] or m.sign ~= name or clock() > (m.signTo or 0) + grace then return "miss" end
 		m.freed[name] = true
 		m.sign, m.signTo = nil, 0
+		m.o:SetAttribute("Sign", 0)
 		local n = 0
 		for _ in m.freed do n += 1 end
 		m.o:SetAttribute("Freed", n)

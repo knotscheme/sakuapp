@@ -1041,7 +1041,7 @@ while T < start + LIMIT do
 					if F == "last" then all ..= ",dochou" end
 				end
 				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
-				if CH == 8 then State:SetAttribute("Nise", 1); State:SetAttribute("Wave", 0); all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
+				if CH == "yukemuri" then State:SetAttribute("Nise", 1); State:SetAttribute("Wave", 0); all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
 				if CH == 21 then State:SetAttribute("Wave", 0); all = F == "seki" and "geta" or "geta,seki"; if F == "kage" or F == "hoso" or F == "last" or F == "ie" or F == "hokora" or F == "edo" then all ..= ",utsu" end; if F ~= "hoso" and F ~= "kage" and string.find(all, "utsu") then all ..= ",kane" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
@@ -1190,6 +1190,10 @@ while T < start + LIMIT do
 	for _, f in steps do run(coroutine.create(f), 1 / 60) end
 	Run.Heartbeat.fire(1 / 60); Run.RenderStepped.fire(1 / 60)
 	local cover = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"); if cover then log.cover = T - start end
+	if process.env.YOBU and State:GetAttribute("Step") == "boss" then -- 鵺の名札の画面を絵にする（YOBU=1 呼べる時 / 0 待つ時）
+		for _, m in env.require(clientDir.Mobs).list do local g = m.o:GetAttribute("Sign"); if g and (g - workspace:GetServerTimeNow() > 1.2) == (process.env.YOBU == "1") and (log.yobu or 0) > 40 then dump("/tmp/ui" .. process.env.YOBU .. ".json", env.require(clientDir.Hud).gui); print("絵"); process.exit(0) end end
+		log.yobu = (log.yobu or 0) + 1
+	end
 	if finish and T > finish + 5 then -- 結果の画面を見終えて「帰る」を押す
 		local X = env.require(clientDir.Result)
 		local g = player:FindFirstChild("PlayerGui"):FindFirstChild("Result")
@@ -1198,10 +1202,15 @@ while T < start + LIMIT do
 			if X.again and not player:GetAttribute("Again") and (log.pushed or 0) < T - 6 then log.pushed = T; X.again() end
 			if State:GetAttribute("Phase") == "path" then print("もう一度", "段", State:GetAttribute("Step"), "結果から", T - finish, "画面が残る", g.Enabled, "移動", #trips, "体力", player:GetAttribute("HP"), "手がかり", State:GetAttribute("Clues") or "", State:GetAttribute("Traces") or "", "エラー", errors); process.exit(0) end
 		elseif X.go then X.go() end
+		if CH == "yukemuri" and env.require(clientDir.After).on and T - finish > 50 and not log.film then -- 八章の終わり：映す廊下の景色が、出ているか
+			log.film = 0
+			for _, o in workspace:GetDescendants() do if o:IsA("BasePart") and math.abs(o.Position.Z / C.M + 140) < 16 and o.Name ~= "Block" and o.Name ~= "House" and o.Name ~= "Floor" then log.film += 1 end end
+			print("廊下の部品", log.film, log.film < 5 and "だめ" or "")
+		end
 		local Af = env.require(clientDir.After); if Af.on then log.after = math.max(log.after or 0, T - finish) end
 		if (State:GetAttribute("Leave") or 0) > 0 and not log.left then log.left = T - finish end
 	end
-	if finish and T > finish + (process.env.AGAIN and 110 or CH and 85 or 76) then break end
+	if finish and T > finish + (process.env.AGAIN and 110 or CH == "yukemuri" and 100 or CH and 85 or 76) then break end
 end
 if process.args[5] == "touch" then
 	local Hud = env.require(clientDir.Hud)
@@ -1307,6 +1316,7 @@ print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry,
 print("ロード画面が消えた時刻(秒)", log.cover, "動けるようになった時刻", log.held, "残っているか", player:FindFirstChild("PlayerGui"):FindFirstChild("Loading") ~= nil)
 print("分かれ道 正", log.warpright, "誤", log.warpwrong, "抜けた", log.warpthrough)
 do local t = {}; for n, c in lvs do table.insert(t, { n, c }) end; table.sort(t, function(a, b) return a[1] < b[1] end); local q = {}; for _, v in t do table.insert(q, v[1] .. "×" .. v[2]) end; print("溜め斬りの傷", table.concat(q, " ")) end
+if finish and CH == "yukemuri" and block > 1e9 - 1 then print("だめ 章の終わりの場面から、帰れない") end
 print("続きの場面", log.after); print("結果の画面が出るまで", log.res, "帰るまで", log.left)
 print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.ougi, "奥義から無双が終わるまでの秒", log.musou)
 print("鬼の手", s(log.moves))

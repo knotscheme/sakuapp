@@ -428,6 +428,11 @@ def hero():
     for k, sg, a, b, h in (('R', -1, 150, 95, 26), ('L', 1, 60, 60, 200)):
         s0 = P_['UpperArm'+k]; E, W = ik(s0, A([*(P_['Hips'][:2]+fw[:2]*(a+60)+sd[:2]*sg*b), h]), *B.R.len['UpperArm'+k], De['Chest'] @ A([sg*.6, .5, -.2])); q['u'+k], q['a'+k] = nz(E-s0), nz(W-E)
     C['fallen'] = hold(B, q, 4.0, 1.2, 1.6), True, 0
+    # うずくまる（八章の、名札の無い部屋）：同じ膝つきから、背を丸め、両手で前の膝を抱えて、顔を伏せる
+    q = {k: (v.copy() if hasattr(v, 'copy') else v) for k, v in q.items()}; bend([q], [(0, (20, 0, 0))]); De, P_ = B.R.solve(q); kn, ft = P_['ShinL'], P_['FootL']; fw = q['Rh'] @ -Y; fw[2] = 0; fw = nz(fw); sd = np.cross(Z, fw); q['curl2'] = 26.
+    for k, sg, up, o in (('R', -1, 40, 62), ('L', 1, 96, 78)):      # 左の手が上、右の手が下。袖の上で重なる
+        s0 = P_['UpperArm'+k]; E, W = ik(s0, kn+(ft-kn)*.30+fw*(o)+sd*sg*22+Z*(up-40), *B.R.len['UpperArm'+k], De['Chest'] @ A([sg*.9, .1, -.4])); q['u'+k], q['a'+k] = nz(E-s0), nz(W-E)
+    C['uzuku'] = hold(B, q, 4.0, 1.2, 2.4), True, 0
     # 顔布をめくる
     q = [dict(x) for x in hold(B, i0, 3.4, 1.4)]; hd = lambda t: track([(0, 0), (.35, 0), (.85, 1), (1.05, 1), (1.45, 1.), (2.35, 1), (2.85, 0), (3.4, 0)], [t])[0, 0]
     for i, c in enumerate(q):

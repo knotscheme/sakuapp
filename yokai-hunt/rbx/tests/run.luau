@@ -238,5 +238,10 @@ do -- 人の持ち味：速さと重さを掛けて、どちらもほぼ同じ�
 	ok(q.yoko and q.yoko[1] == 1.12 and q.yoko[2] == 0.9 and math.abs(q.yoko[1] * q.yoko[2] - 1) < 0.02, "陽子の持ち味")
 end
 
+do -- どの章も、終わりに「つづく」の行き先がある。人は、来る人の方を向く（前は -z）
+	local st = fs.readFile("src/shared/Stage.luau")
+	for i = 1, 8 do ok(string.find(st, "Stage.next[" .. i .. "] = ", 1, true) ~= nil or (string.match(st, "Stage%.next = (%b{})") or "") ~= "" and i <= 6, "つづくの行き先が無い章 " .. i) end
+	ok(not string.find(fs.readFile("src/client/Quest8.luau"), "atan2(v.X, v.Z)", 1, true), "人の向きが、前後逆")
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

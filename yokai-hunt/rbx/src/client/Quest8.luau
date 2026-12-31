@@ -159,7 +159,7 @@ return function(X: any): any
 		if folk[key] or not X.models:FindFirstChild(model) then return end
 		local p = X.Puppet.new(model)
 		p:play(clip or "idle")
-		folk[key] = { p = p, at = Props.at(x, y, z), yaw = math.pi, turn = true }
+		folk[key] = { p = p, at = Props.at(x, y, z), yaw = 0, turn = true } -- 0 は、来る人の方（手前）を向く
 	end
 	local function leave(key: string) local q = folk[key]; if q then q.p:destroy(); folk[key] = nil end end
 	local function gather(dt: number, r: BasePart)
@@ -167,10 +167,19 @@ return function(X: any): any
 		if s == "start" or s == "choba" or s == "rouka" then stand("okami", "okami", pt.okami[1] + 0.35, pt.okami[2], 0) else leave("okami") end
 		if s == "futari" then stand("nise1", "tsuzuri", -2.2, -34.6, 0); stand("nise2", "tsuzuri", 2.2, -34.6, 0) else leave("nise1"); leave("nise2") end
 		if s == "kagami" then leave(get("Nise") == 1 and "nise1" or "nise2") end
-		if s == "you" or s == "name" then stand("you", "yoko", pt.you[1], pt.you[2] + 0.9, 0) else leave("you") end
+		if s == "you" or s == "name" then 
+			stand("you", "yoko", pt.you[1], pt.you[2] + 0.9, 0, "uzuku")
+			local q = folk.you
+			if q and not q.bare then -- 横を向いて、膝を抱えている。刀は、まだ持っていない
+				q.bare, q.turn, q.yaw = true, false, -1.2
+				for _, o in q.p.model:GetDescendants() do if o:IsA("BasePart") and (string.find(o.Name, "^M_Weapon") or string.find(o.Name, "^M_Saya")) then o.Transparency = 1 end end
+				if s == "name" and not Hud.talking() then st.kao = true end
+			end
+			if q and st.kao and not q.turn then q.turn = true; q.p:play("idle", { fade = 0.9 }) end -- 顔を上げて、立ち、こちらを向く
+		else leave("you"); st.kao = nil end
 		for k, q in folk do
 			local v = (r.Position - q.at) * Vector3.new(1, 0, 1)
-			if q.turn and v.Magnitude > 0.5 and v.Magnitude < 9 * M then q.yaw += math.clamp((math.atan2(v.X, v.Z) - q.yaw + math.pi) % (2 * math.pi) - math.pi, -dt * 1.6, dt * 1.6) end
+			if q.turn and v.Magnitude > 0.5 and v.Magnitude < 9 * M then q.yaw += math.clamp((math.atan2(-v.X, -v.Z) - q.yaw + math.pi) % (2 * math.pi) - math.pi, -dt * 1.6, dt * 1.6) end
 			q.p:update(dt, CFrame.new(q.at) * CFrame.Angles(0, q.yaw, 0))
 		end
 	end
@@ -218,7 +227,8 @@ return function(X: any): any
 	Props.sheet(pt.fuda[1], pt.fuda[2], 0.03)
 
 	-------------------------------------------------- 名を呼ぶ札：鵺と戦う間だけ、画面の下に並ぶ
-	local tags = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -Hud.px(74)), Size = UDim2.fromOffset(Hud.px(318), Hud.px(48)), BackgroundTransparency = 1, Visible = false }, Hud.gui)
+	local tags = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -Hud.px(74)), Size = UDim2.fromOffset(Hud.px(320), Hud.px(56)), BackgroundTransparency = 1, Visible = false }, Hud.gui)
+	local ask = Type.new(tags, { ruby = false, size = Hud.px(15), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 0, -Hud.px(5)), color = rgb(236, 226, 204), z = 5 })
 	local tag: { [string]: any } = {}
 	local called = 0
 	local function call(id: string)
@@ -228,9 +238,10 @@ return function(X: any): any
 		look("na:" .. id)
 	end
 	for i, id in Yu.order do
-		local b = Hud.make("TextButton", { Position = UDim2.fromOffset(Hud.px((i - 1) * 108), 0), Size = UDim2.fromOffset(Hud.px(102), Hud.px(48)), BackgroundColor3 = rgb(62, 46, 32), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, tags)
+		local b = Hud.make("TextButton", { Position = UDim2.fromOffset(Hud.px((i - 1) * 108), 0), Size = UDim2.fromOffset(Hud.px(104), Hud.px(56)), BackgroundColor3 = rgb(62, 46, 32), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, tags)
 		local edge = Hud.make("Frame", { Position = UDim2.new(0, 0, 1, -Hud.px(3)), Size = UDim2.new(1, 0, 0, Hud.px(3)), BackgroundColor3 = rgb(150, 118, 70), BorderSizePixel = 0, ZIndex = 4 }, b)
-		local t = Type.new(b, { ruby = false, size = Hud.px(19), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.48), color = rgb(236, 226, 204), z = 5 })
+		local t = Type.new(b, { ruby = false, size = Hud.px(19), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.34), color = rgb(236, 226, 204), z = 5 })
+		Type.new(b, { ruby = false, size = Hud.px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.74), color = rgb(222, 190, 128), z = 5 }):set(Yu.souls[id].kuse) -- その人の癖。鵺の動きと見比べる
 		t:set((Hud.touch and "" or i .. "　") .. Yu.souls[id].name)
 		tag[id] = { b = b, t = t, edge = edge, gone = false }
 		b.Activated:Connect(function() call(id) end)
@@ -255,14 +266,18 @@ return function(X: any): any
 		last = { "湯の沈んだ、奥の座敷だ。", "空が、割れている。" },
 	}
 	function Q.step(s: string)
-		if STEP[s] then Hud.say(STEP[s]) end
+		if STEP[s] and s ~= "name" then Hud.say(STEP[s]) end
 		if s ~= "kyaku" then Fuda.close() end
-		if s == "name" then Note.turn(get("Na") or 1)
+		if s == "name" then
+			task.spawn(function() -- 話し終えてから、帳面を開く（娘が顔を上げる所を、隠さない）
+				while Hud.talking() do task.wait(0.1) end
+				if get("Step") == "name" then Hud.say(STEP.name); Note.turn(get("Na") or 1) end
+			end)
 		elseif s == "boss" then
 			clear()
 			Fx.wail(0.6, true)
 			later(4.6, "boss", function() Hud.title("鵺", "", 2.4) end)
-			later(8, "boss", function() Hud.tip("三つの動きは、三人の癖だ。動きを見て、その人の名を呼ぶ") end)
+			later(8, "boss", function() Hud.tip("鵺は、三人が混ざった姿。動きを見て、合う名の札を押す") end)
 			later(15, "boss", function() Hud.tip("湯が光ったら、畳の上へ") end)
 			later(20, "boss", function() Hud.tip("") end)
 		elseif s == "purge" then
@@ -317,7 +332,7 @@ return function(X: any): any
 			later(10, "kagami", function() Hud.tip("") end)
 		elseif k == "k8_hibi" then Fx.sound("break", nil, 0.9, 1.4); Hud.tip("鏡に、ひびが入った。いまだ、斬り込め"); task.delay(3, function() Hud.tip("") end)
 		elseif k == "k8_you" then
-			Hud.say({ "見たことのない、灰色の着物の娘が、うずくまっている。", "ずっと聞こえていた声は、言葉だった。……誰にも、届いていなかっただけだ。", "胸の名札は、墨に濡れて、「陽」の一字しか、読めない。", "@nanashi27", "娘が、顔を上げた。", "@yoko1" })
+			Hud.say({ "見たことのない、灰色の着物の娘が、うずくまっている。", "ずっと聞こえていた声は、言葉だった。……誰にも、届いていなかっただけだ。", "胸の名札は、墨に濡れて、「陽」の一字しか、読めない。", "@nanashi27", "娘が、顔を上げた。", "@yoko1" }, function() st.kao = true end, function(i) if i >= 5 then st.kao = true end end)
 			Fx.sound("suzu", nil, 0.5, 1)
 		elseif k == "k8_na" then
 			local q = Yu.souls[Yu.order[a] or ""]
@@ -332,11 +347,12 @@ return function(X: any): any
 				Hud.flash(rgb(240, 238, 228), 0.35); Fx.sound("bell", nil, 0.9, 1.1); Fx.wail(0.5)
 				if Hud.speak then Hud.speak(({ mio = "nanashi30", genji = "nanashi31", otama = "nanashi32" })[a]) end -- 名を呼ぶ
 				Hud.title(q.name, "鵺の影から、離れた", 2.2)
+				Hud.tip("ひざをついた。いまだ、斬り込め"); task.delay(3.4, function() Hud.tip("") end)
 				local m; for _, e in X.Mobs.list do if e.kind == "nue" then m = e end end
 				if m then for i = 0, 3 do Fx.motes("ash", m.cf.Position + Vector3.new(0, 2 + i * 1.6, 0), UP, 2) end end
 			elseif tag[a] then
 				tag[a].edge.BackgroundColor3 = rgb(170, 40, 28)
-				task.delay(0.8, function() tag[a].edge.BackgroundColor3 = rgb(150, 118, 70) end)
+				task.delay(0.8, function() st.can = nil end)
 			end
 		end
 	end
@@ -354,7 +370,7 @@ return function(X: any): any
 		for _, o in f.model:GetDescendants() do if o:IsA("MeshPart") then table.insert(skin, o); o.Transparency = 1 end end
 		f:play("idle")
 		local v = (face - p) * Vector3.new(1, 0, 1)
-		table.insert(okuri, { p = f, cf = v.Magnitude > 0.1 and CFrame.lookAt(p, p + v) * CFrame.Angles(0, math.pi, 0) or CFrame.new(p), skin = skin, v = 1, to = 0, name = model })
+		table.insert(okuri, { p = f, cf = v.Magnitude > 0.1 and CFrame.lookAt(p, p + v) or CFrame.new(p), skin = skin, v = 1, to = 0, name = model })
 	end
 	local function send_(name: string) for _, q in okuri do if q.name == name and q.to == 0 then q.to = 1; for i = 0, 5 do Fx.motes("ash", q.cf.Position + Vector3.new(0, (0.3 + i * 0.26) * M, 0), UP, 1) end end end end
 	local function hush(most: number) local t = 0; task.wait(0.2); while t < most and Hud.talking() do t += task.wait(0.1) end; task.wait(0.4) end -- 台詞が終わるまで待つ
@@ -400,6 +416,19 @@ return function(X: any): any
 		end
 		for k, f in flags do f.set(on[k]) end
 		tags.Visible = phase() == "path" and s == "boss" and not Hud.choosing()
+		if tags.Visible then -- 呼べる間だけ、札が明るくなる。誰かは、動きを見て選ぶ
+			local m, left = nil, false
+			for _, e in X.Mobs.list do if e.kind == "nue" then m = e end end
+			for _, q in tag do if not q.gone then left = true end end
+			local to = m and m.alive and m.o:GetAttribute("Sign") or 0
+			local can = left and workspace:GetServerTimeNow() < to
+			if can ~= st.can or left ~= st.left then
+				st.can, st.left = can, left
+				ask:set(not left and "" or can and "いまの動きは、だれ？　名を呼ぶ" or "動きを見て、合う名を呼ぶ")
+				ask:color(can and rgb(255, 214, 128) or rgb(200, 192, 174))
+				for _, q in tag do q.b.BackgroundTransparency = can and 0 or 0.45; q.b.BackgroundColor3 = can and rgb(104, 62, 26) or rgb(62, 46, 32); q.edge.BackgroundColor3 = can and rgb(255, 206, 110) or rgb(150, 118, 70) end
+			end
+		end
 	end
 	function Q.head(s: string)
 		local late = os.clock() - (st.stepAt or 0)

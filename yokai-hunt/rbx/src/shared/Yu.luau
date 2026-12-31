@@ -43,7 +43,7 @@ Yu.twin = {
 	{ q = "わたしの目のことを聞く", real = "……その話は、まだ、しないでください", fake = "布の下では、村の人たちが、笑って手を振っていました。あの日のまま", vr = "tw3r", vf = "tw3f" },
 }
 -- 鵺の三つの動きと、呼ぶ名
-Yu.souls = { mio = { name = "澪", sign = "左の腕だけで薙ぐ" }, genji = { name = "源次", sign = "湯に触れず、跳ぶ" }, otama = { name = "おたま", sign = "腰より低い所を払う" } } :: { [string]: any }
+Yu.souls = { mio = { name = "澪", sign = "左の腕だけで薙ぐ", kuse = "左の手で薙ぐ" }, genji = { name = "源次", sign = "湯に触れず、跳ぶ", kuse = "畳から畳へ跳ぶ" }, otama = { name = "おたま", sign = "腰より低い所を払う", kuse = "足もとを払う" } } :: { [string]: any }
 Yu.order = { "mio", "genji", "otama" }
 Yu.GRACE = { solo = 2.4, many = 1.3 } -- 動きが終わってから、名を呼べる間（秒）
 Yu.THUNDER = 1.25 -- 湯が光ってから、雷が落ちるまで
