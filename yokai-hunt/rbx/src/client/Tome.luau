@@ -26,6 +26,10 @@ local function sheet(x: number, w: number): any
 	return f
 end
 local function done(): number return me:GetAttribute("Admin") == true and Stage.last or Stage.done(me:GetAttribute("Cleared")) end
+local function can(c: any): boolean -- 読めるか。番号の無い章（陽子編）は、終えた印で見る
+	if c.key then return me:GetAttribute("Admin") == true or table.find(string.split(tostring(me:GetAttribute("Cleared") or ""), ","), c.key) ~= nil end
+	return done() >= c.need
+end
 local function img(n: string): string return "rbxassetid://" .. (Assets.img[n] or 0) end
 local tabs, pages, now = {}, {}, "tale"
 local show: (string) -> ()
@@ -41,16 +45,15 @@ for i, c in Tale.list do
 	local y = (i - 1) * 66
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(6), px(y)), Size = UDim2.fromOffset(px(432), px(60)), BackgroundColor3 = Color3.fromRGB(214, 202, 172), BackgroundTransparency = 0.25, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 42 }, roll)
 	local p = make("ImageLabel", { Position = UDim2.fromOffset(px(4), px(1)), Size = UDim2.fromOffset(px(72), px(58)), BackgroundTransparency = 1, Image = img("tale_" .. c.pages[#c.pages].v), ZIndex = 43 }, o)
-	local a = text({ size = 13, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(10)), color = RED }, o):set(i == 1 and "序章" or "第" .. c.no .. "章")
+	local a = text({ size = 13, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(10)), color = RED }, o):set(c.head or i == 1 and "序章" or "第" .. c.no .. "章")
 	local b = text({ size = 22, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(27)) }, o)
 	local d = text({ size = 13, ruby = false, align = 1, ink = true, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(16), 0.5, 0), color = FADE }, o)
 	o.Activated:Connect(function() open(i) end)
 	rows[i] = { o = o, p = p, a = a, b = b, d = d }
 end
 local function drawTale()
-	local k = done()
 	for i, c in Tale.list do
-		local on, r = k >= c.need, rows[i]
+		local on, r = can(c), rows[i]
 		r.b:set(on and c.name or "？？？"); r.b:color(on and DARK or FADE)
 		r.d:set(on and "読む" or "この章を終えると、記される"); r.d:color(on and RED or FADE)
 		r.p.ImageColor3, r.p.ImageTransparency = on and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), on and 0 or 0.72
@@ -97,7 +100,7 @@ function turn(n: number)
 	leaf = n
 	local q = c.pages[n]
 	plate.Image = img("tale_" .. q.v)
-	rHead:set((cur == 1 and "序章" or "第" .. c.no .. "章") .. "　" .. c.name .. "　　" .. n .. " / " .. #c.pages)
+	rHead:set((c.head or cur == 1 and "序章" or "第" .. c.no .. "章") .. "　" .. c.name .. "　　" .. n .. " / " .. #c.pages)
 	rName:set(q.t)
 	rBody:set(q.s)
 	rLeft:set(n == #c.pages and c.left or "")
@@ -127,7 +130,7 @@ for _, o in read:GetDescendants() do if o:IsA("GuiObject") and o.ZIndex < 46 the
 function open(i: number, n: number?)
 	local c = Tale.list[i]
 	if not c then return end
-	if done() < c.need then Fx.sound("rustle", nil, 0.3) return end
+	if not can(c) then Fx.sound("rustle", nil, 0.3) return end
 	cur = i
 	read.Visible = true
 	turn(n or 1)

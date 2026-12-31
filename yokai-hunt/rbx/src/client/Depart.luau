@@ -35,7 +35,7 @@ for n = 1, count do table.insert(ALL, n) end
 if Stage.name[Stage.yo1] then table.insert(ALL, Stage.yo1) end -- 陽子編一章
 table.insert(ALL, Stage.raid) -- 催しの討伐は、祭り場の門から開いた時だけ並ぶ
 for _, n in ALL do
-	local o = make("ImageButton", { Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. img[Stage.scene[n]], ZIndex = 5 }, list)
+	local o = make("ImageButton", { Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. (img[Stage.scene[n]] or img.load_yu), ZIndex = 5 }, list)
 	local edge = make("UIStroke", { Color = Ink.GOLD, Thickness = 1.5, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 	local s = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 6 }, o)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.72) }) }, s)
@@ -114,7 +114,7 @@ function draw()
 		k.t:color(on and Ink.GOLD or Ink.PAPER)
 	end
 	list.CanvasSize = at(0, y * 68)
-	bg.Image = "rbxassetid://" .. img[Stage.scene[n]]
+	bg.Image = "rbxassetid://" .. (img[Stage.scene[n]] or img.load_yu)
 	title:set(Stage.name[n][1]); place:set(Stage.name[n][2])
 	place.f.Position = at(L + 27 * (utf8.len(Stage.name[n][1]) or 0) + 14, 13)
 	-- 妖怪。大物は、幅を広く取り、会うまでは影だけ

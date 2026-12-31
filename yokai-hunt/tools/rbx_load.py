@@ -47,7 +47,13 @@ def fourth():      # 五枚目：八章と、陽子編の一章。FONTS=… pyth
     n = sum(cv2.resize(rg.random((40*k, 40*k)).astype(np.float32), (1024, 1024), interpolation=cv2.INTER_CUBIC)/k for k in (1, 2, 4))/1.75
     m0 = np.asarray(D0).astype(np.float32)/255*np.clip((n-.08)*4, .8, 1); m1 = np.asarray(D1).astype(np.float32)/255; c = np.clip(m0+m1, 0, 1); sh = np.clip(G(m0, 16)*.75+G(m1, 5)*1.3+G(m1, 1.6)*.6, 0, .85); a = c+sh*(1-c); rgb = np.where(a > 0, c/np.maximum(a, 1e-4), 0)[..., None]*np.array([232, 227, 215])
     Image.fromarray(np.dstack([rgb, a*255]).clip(0, 255).astype(np.uint8)).save(f'{O}/load_text5.png')
+def fifth():      # 陽子編一章：校舎の外（字は五枚目の「席のない教室」）。python tools/rbx_load.py y1
+    s = cv2.imread(f'{R}/art/raw/key_y1_soto.jpg')[128:128+280, 2:2+498]; a = cv2.resize(cv2.bilateralFilter(s, 5, 14, 3), (W, H), interpolation=cv2.INTER_LANCZOS4)[..., ::-1].astype(np.float32)/255; a = np.clip(a+(a-G(a, 1.6))*.6, 0, 1)
+    a = grade(a**.92, .72, .5, 1.12, 1.); a = np.clip(a+G(np.random.default_rng(21).normal(0, .022, a.shape[:2]).astype(np.float32), .7)[..., None], 0, 1)
+    cv2.imwrite(f'{O}/load_y1.jpg', (a[..., ::-1]*255+.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90]); q = cv2.resize(G(a, 11), (20, 64), interpolation=cv2.INTER_AREA); q0 = f'{R}/rbx/src/first/Haze.luau'; hz = [l for l in open(q0).read().split('\n') if not l.startswith('\ty1')]
+    i = next(k for k, l in enumerate(hz) if l.startswith('}')); hz.insert(i, '\ty1 = "%s",' % ''.join('%02x%02x%02x' % tuple(int(v*255) for v in p) for p in q.reshape(-1, 3))); open(q0, 'w').write('\n'.join(hz))
 import sys
+if sys.argv[1:] == ['y1']: fifth(); sys.exit()
 if sys.argv[1:] == ['yu']: fourth(); sys.exit()
 if sys.argv[1:] == ['more']: third(); sys.exit()
 t = load('key_thumb'); m = np.exp(-(((x-528)/80)**2+((y-256)/144)**2)**1.5)[..., None]*.22; t = t*(1-m)+G(t, 32)*1.08*m

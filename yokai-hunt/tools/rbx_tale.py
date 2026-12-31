@@ -42,7 +42,8 @@ P = dict(
  c1=lambda: bg('village_ch3', .62, .5, 1.0), c2=lambda: bg('kura_ch3', .55, .5, 1.0), c3=lambda: new('c3') or bg('well_ch3', .52, .5, 1.0), d1=lambda: new('d1'), d2=lambda: new('d2'), d3=lambda: new('d3'), d4=lambda: new('d4'), **{k: (lambda k=k: new(k)) for k in ('e1', 'e2', 'e3', 'e4', 'f2', 'f3')},
  f1=lambda: mist(sky(new('f1'), bg('temple_summit', .5, .3, 1.4), .22, (1.12, 1.0, .92), .46), .5, .75, .10, 4), f4=lambda: mist(sky(new('f4'), bg('key_thumb', .08, .3, 1.7), 1.0, (1.02, 1.0, .98)), .42, .75, .34, 6), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20),
  g1=lambda: bg('key_ch7', .98, .62, 1.35), g2=lambda: bg('key_ch7', .36, 1.0, 1.5), g3=lambda: mist(bg('key_ch7', .24, .30, 1.9), .7, 1.1, .35, 7), g4=umi,
- h1=lambda: mist(bg('key_ch8', .5, .5, 1.0), .72, 1.1, .3, 9), h2=lambda: bg('key_ch8_yu', .22, .5, 1.25), h3=lambda: bg('key_ch8_kyaku', .5, .5, 1.0), h4=nue)
+ h1=lambda: mist(bg('key_ch8', .5, .5, 1.0), .72, 1.1, .3, 9), h2=lambda: bg('key_ch8_yu', .22, .5, 1.25), h3=lambda: bg('key_ch8_kyaku', .5, .5, 1.0), h4=nue,
+    i1=lambda: bg('key_y1_kyoshitsu', .52, .52, 1.12), i2=lambda: bg('key_y1_shashin', .27, .5, 1.42), i3=lambda: bg('key_y1_kodo', .5, .5, 1.0), i4=lambda: mist(bg('key_y1_hokora_ie', .25, .55, 1.42), .72, 1.1, .3, 12))
 NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3', 'f4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)

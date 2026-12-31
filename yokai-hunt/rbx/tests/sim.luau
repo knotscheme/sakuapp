@@ -199,7 +199,7 @@ if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "i
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
-if process.env.TRY == "yugane" then env.require(shared.Config).yo1 = true end
+if process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
 if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
@@ -441,9 +441,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.film = function() -- 書き物から、章の映像を見直す（UI=film N=1〜4）
 		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
 		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
-		player:SetAttribute("Cleared", table.concat(St_.ids, ",")); tick(0.2)
+		player:SetAttribute("Cleared", table.concat(St_.ids, ",") .. ",yo1"); tick(0.2)
 		for n, q in env.require(shared.Tale).list do
-			if n ~= tonumber(process.env.N) then continue end
+			if n ~= tonumber(process.env.N) and not (q.key and process.env.N == "21") then continue end
 			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
 			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
 			Tome.watch(); local t0 = T

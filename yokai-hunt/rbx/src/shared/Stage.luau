@@ -74,7 +74,7 @@ end
 Stage.yo1 = 21
 if (C :: any).yo1 then
 	local n = Stage.yo1
-	Stage.name[n], Stage.going[n], Stage.scene[n] = { "陽子編　一章　席のない教室", "霧の校舎" }, "霧の校舎へ", "load_yu"
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "陽子編　一章　席のない教室", "霧の校舎" }, "霧の校舎へ", "load_y1"
 	Stage.next[n] = { "第一章　約束", "霧竹の森" }
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "yotsuashi", "kageboshi", "tenko" }, "tenko", ""
 	Stage.steps[n] = {

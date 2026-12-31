@@ -8,7 +8,7 @@ local Haze, Img = require(First:WaitForChild("Haze")) :: any, require(First:Wait
 -- どこへ行く所か：はじめ＝竹林の鬼と題字、狩りへ＝鳥居と章の名、狩りから里へ＝社
 local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
 data = ok and typeof(data) == "table" and data or {}
-local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", yukemuri = "yu", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
+local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", yukemuri = "yu", yo1 = "y1", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any
@@ -50,12 +50,12 @@ local function cut(x: number, y: number, w: number, h: number, props: { [string]
 end
 local more = scene == "stair" or scene == "marsh" -- 二章からの題字と助言は、もう一枚の方
 local new = scene == "silk" or scene == "hana" or scene == "sando" -- 四章からは、三枚目
-local yu = scene == "yu" and Img.text5 ~= nil -- 八章からは、五枚目
-local ura = scene == "ura" or scene == "hama" or scene == "yu" -- 六章からは、四枚目
+local yu = (scene == "yu" or scene == "y1") and Img.text5 ~= nil -- 八章からは、五枚目
+local ura = scene == "ura" or scene == "hama" or scene == "yu" or scene == "y1" -- 六章からは、四枚目
 local sheet = yu and Img.text5 or ura and Img.text4 or new and Img.text3 or more and Img.text2 or Img.text
 local inks = {} -- 絵が届いてから、ふっと浮かぶ物
 local side = scene == "shrine" and 0.80 or scene == "oni" and 0.235 or 0.14
-local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 }, silk = { 40, 4, 180, 470 }, hana = { 250, 4, 160, 470 }, sando = { 450, 4, 160, 470 }, ura = { 40, 4, 180, 470 }, hama = { 250, 4, 160, 470 }, yu = { 250, 4, 160, 470 } } :: any)[scene]
+local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 }, silk = { 40, 4, 180, 470 }, hana = { 250, 4, 160, 470 }, sando = { 450, 4, 160, 470 }, ura = { 40, 4, 180, 470 }, hama = { 250, 4, 160, 470 }, yu = { 250, 4, 160, 470 }, y1 = { 40, 4, 180, 470 } } :: any)[scene]
 local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
 title.Image = sheet
 table.insert(inks, title)
