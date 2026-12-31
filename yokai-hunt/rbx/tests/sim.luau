@@ -572,7 +572,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		for i = 1, 8 do Sv.win(player, St_.ids[i]) end; tick(0.5); if Hud.choosing() then Hud.menu(nil) end
 		local day = Lit.ClockTime
 		put({ 0, 30.2 }); key("Q"); ok("祠で、行き先が出る", Hud.choosing()); key("Two"); tick(1.5); ok("やめると、里のまま", y() < 40 and not Ho.on)
-		key("Q"); key("One"); tick(3); ok("校舎の裏へ出る", Ho.on and y() > 429 and Lit.ClockTime == L_[22][4], string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
+		key("Q"); key("One"); tick(3); ok("校舎は、里と同じくらい明るい", Lit.Ambient.R > 0.33 and Lit.OutdoorAmbient.R > 0.45 and Lit:FindFirstChild("Color").Contrast < 0.05); ok("校舎の裏へ出る", Ho.on and y() > 429 and Lit.ClockTime == L_[22][4], string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
 		local function walk(p, near) -- 当たりの中へ入らずに、道のり（足元の光と同じ計算）で歩く
 			local W_ = env.require(clientDir.Way); local a, f, list = T, {}, {}
 			local gx, gy = math.round(p[1] / W_.cell), math.round(p[2] / W_.cell); local function id(i, j) return i * 10000 + j end

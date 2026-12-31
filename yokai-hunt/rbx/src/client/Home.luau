@@ -35,13 +35,16 @@ local NIGHT = 22
 local day: any = nil
 local function sky(on: boolean)
 	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: any
+	local tone = Lighting:FindFirstChild("Color") :: any
 	if not air or on == (day ~= nil) then return end
 	if on then
 		day = { air = {}, sky = {} }
 		for _, k in { "Density", "Offset", "Color", "Decay", "Glare", "Haze" } do day.air[k] = air[k] end
 		for _, k in { "ClockTime", "Brightness", "Ambient", "OutdoorAmbient" } do day.sky[k] = (Lighting :: any)[k] end
 		Set.sky(air, Lighting, NIGHT)
+		if tone then day.con = tone.Contrast; tone.Contrast = 0.03 end -- 濃さを強めたままだと、夜は暗い所が真っ黒に潰れる
 	else
+		if tone and day.con then tone.Contrast = day.con end
 		for k, v in day.air do air[k] = v end
 		for k, v in day.sky do (Lighting :: any)[k] = v end
 		day = nil
@@ -53,11 +56,17 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 	local stove: PointLight
 	for i, l in D.light do
 		local g = Instance.new("PointLight")
-		g.Color, g.Range, g.Brightness, g.Shadows = i == 1 and Color3.fromRGB(255, 120, 52) or Color3.fromRGB(255, 186, 112), l[4], l[5], false
+		g.Color, g.Range, g.Brightness, g.Shadows = i == 1 and Color3.fromRGB(255, 120, 52) or Color3.fromRGB(255, 186, 112), l[4] * 1.8, l[5] * 1.25, false
 		g.Parent = Fx.spot(at(l[1], l[2], l[3]))
 		if i == 1 then stove = g end
 	end
 	x.puff(Fx.spot(at(PT.yuge[1], PT.yuge[2], PT.yuge[3])), 2.4, 1.0, Color3.fromRGB(222, 220, 214), 0.84, 1.8, 0.8) -- やかんの湯気
+	-- 自分の周りの、淡い月明かり。どこに立っても、足元と自分の姿が見えるように
+	local moon = Fx.spot(at(0, 430, 2.6))
+	do
+		local g = Instance.new("PointLight")
+		g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(196, 210, 236), 26, 0.7, false, moon
+	end
 	local flag = Hud.flag(at(PT.to[1], PT.to[2], 2.2), "")
 	local moving = false
 	function Home.go(there: boolean)
@@ -117,6 +126,9 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 		sky(Home.on and not away)
 		flag.set(Home.on and not busy and not near and "昇降口　狩りへ" or nil)
 		if not Home.on then return end
+		local c = me.Character
+		local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if r then moon.CFrame = CFrame.new(r.Position + Vector3.new(0, 5, 0)) end
 		stove.Brightness = 0.9 + 0.35 * math.noise(os.clock() * 4, 3) + 0.2 * math.noise(os.clock() * 11, 5)
 		if not heard and not busy and not Hud.talking() then
 			wait += dt
