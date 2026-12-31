@@ -35,7 +35,7 @@ def head():
     for nm, ps, n_ in (('Head', ('head', 'mouth'), 11500), ('Me', ('eye_L', 'eye_R'), 2304)):
         V, F, _, _ = yoko(ps); V = narasu(V) if nm == 'Head' else V; me = bpy.data.meshes.new('h'); me.from_pydata(V.tolist(), [], F.tolist()); o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o); b = bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b, verts=b.verts, dist=.02)
         if nm == 'Head': b.verts.ensure_lookup_table(); kd = fuchi(A([v.co for v in b.verts])); bmesh.ops.delete(b, geom=[v for v, q in zip(b.verts, kd) if q < 8], context='VERTS')      # あごの下と耳の後ろの縁は、首と一続きの肌（Kubi）が受け持つ
-        b.to_mesh(me); b.free(); v = np.array([q.co for q in me.vertices]); g = o.vertex_groups.new(name='g'); w = 1-(np.abs(np.abs(v[:, 0])-22) < 19)*(np.abs(v[:, 2]-946) < 12)*(v[:, 1] < -12)-.8*np.exp(-(v[:, 0]/24)**4-((v[:, 2]-908)/24)**4)*(v[:, 1] < -30)
+        b.to_mesh(me); b.free(); v = np.array([q.co for q in me.vertices]); g = o.vertex_groups.new(name='g'); w = 1-(1-st((np.hypot((np.abs(v[:, 0])-22)/25, (v[:, 2]-946)/17)-.72)/.6))*(v[:, 1] < -8)-.8*np.exp(-(v[:, 0]/24)**4-((v[:, 2]-908)/24)**4)*(v[:, 1] < -30)
         for i, q in enumerate(w.clip(0, 1)): g.add([i], float(q), 'REPLACE')
         bpy.context.view_layer.objects.active = o; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1., n_/len(me.polygons)); m.use_symmetry = False
         if nm == 'Head': m.vertex_group = 'g'; m.vertex_group_factor = 1.5
@@ -46,14 +46,24 @@ def head():
 MIMI = lambda x, y, z: (np.abs(x) > 46.5+np.clip(z-950, 0, 9)*.1) & (y > -5) & (z > 913)      # 耳
 
 
+def hoho(p):
+    """頬・こめかみ・口の横の重み（目・眉・鼻・口・耳は 0）。面と色を、なめらかにする所"""
+    x, y, z = A(p, float).T; a = np.abs(x); e = np.hypot((a-23)/np.where(a > 23, 13, 19), (z-946)/np.where(z > 946, 11, 13)); e = e+1.5*st((y+44)/12); m = np.hypot(a/18.5, (z-901)/9.5); mi = np.hypot(np.maximum(-4-y, 0), np.maximum(913-z, 0))
+    return st((a-11)/7)*st((e-1)/.28)*st((m-1)/.24)*st((z-868)/10)*st((985-z)/12)*np.where(MIMI(x, y, z), 0, np.where(a > 43, st((mi-1)/6), 1))*st((14-y)/10)
+
+
 def fuchi(p):
     """頭の面の、下と後ろの縁からの近さ（耳は遠い扱い）"""
     from scipy.spatial import cKDTree
     global _FU
     if '_FU' not in globals():
-        V, F, _, _ = yoko(('head',)); _, i, r = np.unique(np.round(V/.02).astype(int), axis=0, return_index=True, return_inverse=True); V = V[i]; F = r.ravel()[F]; e, c = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0, return_counts=True); q = V[e[c == 1]].mean(1); q = q[(q[:, 2] < 962) & (q[:, 1] > -27)]; T_ = cKDTree(q); o = V.copy(); w = st((30-T_.query(V)[0])/14)*st((V[:, 1]+34)/14)*~MIMI(*V.T)*(V[:, 2] < 935); w[np.unique(e[c == 1])] = 0
+        V, F, _, _ = yoko(('head',)); _, i, r = np.unique(np.round(V/.02).astype(int), axis=0, return_index=True, return_inverse=True); V = V[i]; F = r.ravel()[F]; e, c = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0, return_counts=True); q = V[e[c == 1]].mean(1); q = q[(q[:, 2] < 962) & (q[:, 1] > -27)]; T_ = cKDTree(q); o = V.copy(); w = st((30-T_.query(V)[0])/14)*st((V[:, 1]+34)/14)*~MIMI(*V.T)*(V[:, 2] < 935); w2 = hoho(V); w2[np.unique(e[c == 1])] = 0; w[np.unique(e[c == 1])] = 0
         from scipy.sparse import coo_matrix; n = len(V); M = coo_matrix((np.ones(2*len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); dg = np.asarray(M.sum(1)).clip(1)
-        for _ in range(45): V = V+(np.asarray(M @ V)/dg-V)*.5*w[:, None]
+        w = w*np.maximum(st((-(V[:, 2]-np.interp(V[:, 1], (-60, -40, -23, -10, 0, 12), (872, 876, 886, 899, 912, 918))))/5), st((V[:, 1]-10)/6)); w[np.unique(e[c == 1])] = 0      # えらの角より上は、陽子の形のまま
+        for k_ in range(30): V = V+(np.asarray(M @ V)/dg-V)*(.5 if k_ % 2 == 0 else -.45)*w[:, None]
+        for k_ in range(24): V = V+(np.asarray(M @ V)/dg-V)*(.5 if k_ % 2 == 0 else -.52)*w2[:, None]      # 縮まないならし
+        a, z_ = np.abs(V[:, 0]), V[:, 2]; w3 = st((a-35.6)/2.4)*st((47.5-a)/3)*st((z_-931)/6)*st((963-z_)/6)*(V[:, 1] < -14)*~MIMI(*V.T)
+        for _ in range(110): V = V+(np.asarray(M @ V)/dg-V)*.5*w3[:, None]      # 目尻の横の凹みを、まわりの高さまで埋める
         _FU = (V, F, T_, cKDTree(o))      # えらの下のでこぼこを、ならす
     d = _FU[2].query(p)[0]; return np.where(MIMI(*A(p).T), 99., d)
 
@@ -82,11 +92,21 @@ def kubi():
 def awase(P, N, part):
     """顔と首の境の、面の向きをそろえる（境で陰が割れないように）。part: 点ごとの部品の名"""
     from scipy.spatial import cKDTree
+    N = N.copy()      # 頬は、軽くする前の面から、なだらかな向きを引く
+    fuchi(np.zeros((1, 3))); V, F = _FU[:2]; c = V[F].mean(1); cr = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); g = ~MIMI(*c.T); c, cr = c[g], cr[g]; k = np.flatnonzero(part == 'Head'); q = hoho(P[k]); k = k[q > 0]; q = q[q > 0][:, None]; d, j = cKDTree(c).query(P[k].astype(float), k=260, workers=2); t = (cr[j]*np.exp(-(d/6.5)**2)[..., None]).sum(1); t /= np.linalg.norm(t, axis=1, keepdims=True)+1e-9; t *= np.sign((t*N[k]).sum(1, keepdims=True)); m = N[k]*(1-q)+t*q; N[k] = m/np.linalg.norm(m, axis=1, keepdims=True)
     k = np.flatnonzero(np.isin(part, ('Head', 'Kubi')) & (P[:, 2] < 972) & (P[:, 1] > -45) & (P[:, 2] > 840)); k = k[~MIMI(*P[k].T.astype(float))]; hd = part[k] == 'Head'; p = P[k].astype(float); u, i = np.unique(np.round(p*20).astype(int), axis=0, return_index=True)
     b = np.where(hd, cKDTree(p[~hd]).query(p)[0], cKDTree(p[hd]).query(p)[0]); w = st((13-b)/9)[:, None]; m = N[k].astype(float)
     for _ in range(3):
         t = cKDTree(p[i]); d, j = t.query(p, k=14, workers=2); g = np.exp(-(d/5.5)**2)[..., None]; q = (m[i][j]*g).sum(1); q /= np.linalg.norm(q, axis=1, keepdims=True)+1e-9; m = m*(1-w)+q*w; m /= np.linalg.norm(m, axis=1, keepdims=True)+1e-9
     N = N.copy(); N[k] = m; return N
+
+
+def hoho_iro(p, q):
+    """頬の色むらを取る。まわりの肌の大きな色へ寄せ、細かい質感だけ残す"""
+    from scipy.spatial import cKDTree
+    w = np.maximum(hoho(p)*st((fuchi(p)-9)/12), st((p[:, 2]-957)/7)*st((9-np.abs(p[:, 0]))/3)*(p[:, 1] < 0)); w = np.maximum(w, st((p[:, 2]-966)/6)*(p[:, 1] < 0)); k = np.flatnonzero(w > .02); r = np.random.default_rng(5); g = r.choice(np.flatnonzero(w > .5), 9000); G, C = p[g].astype(float), q[g]; b = r.choice(9000, 1500, replace=False); t = np.zeros_like(C)
+    for i in range(0, 9000, 1500): d = ((G[i:i+1500, None]-G[b][None])**2).sum(2); e = np.exp(-d/18**2); t[i:i+1500] = e @ C[b]/e.sum(1, keepdims=True)
+    T_ = cKDTree(G); d, j = T_.query(p[k], k=48, workers=2); e = np.exp(-(d/4)**2)+1e-9; e = (e/e.sum(1, keepdims=True))[..., None]; o = q.copy(); f = w[k, None]; o[k] = q[k]*(1-f)+((t[j]*e).sum(1)+(q[k]-(C[j]*e).sum(1))*.5)*f; return o
 
 
 def mayu(a, left, z):
@@ -229,8 +249,9 @@ def paint(nm, pos, nor, col, S, g, c, fr, nz):
     hd = np.isin(nm, ('Head', 'Kubi')); q = hada(pos[hd], ('head', 'mouth')); x, y, z = pos[hd].T; a = np.abs(x); l = q.mean(1); sk0 = np.median(q[(z > 915) & (z < 930) & (a > 26) & (a < 38) & (y < -30)], 0)
     f = np.maximum(st((z-950)/9)*st((980-z)/8)*(y < -20)*st((l < 0)+st((a-7)/3)+st((sk0.mean()*.97-l)/6)), st((l < 128)*st((z-930)/8)*(a > 32)*(a < 62)*(y > -48)*1.)*(np.hypot((y-4)/16, (z-943)/24) > 1.05)); f = np.maximum(f, st((z-972)/4)*(l < 150)); q = q*(1-f[:, None])+sk0*(1.0+.015*nz[hd])[:, None]*f[:, None]      # 陽子の眉と、こめかみに描いた髪を肌へ戻す
     l = q.mean(1); f = (st((y+52)/12)*st((np.interp(y, (-60, -40, -23, -10, -3, 3, 22), (867, 874, 889, 904, 919, 922, 924))+9-z)/6)*st((sk0.mean()*.97-l)/8)*~MIMI(x, y, z))[:, None]; q = q*(1-f)+sk0*.97*f      # あごの縁に描いた濃い線を消す
+    h_ = nm[hd] == 'Head'; q[h_] = hoho_iro(pos[hd][h_], q[h_])
     b_ = mayu(a, x > 0, z)*(y < -20); q = q*(1-b_[:, None])+A([46, 52, 62])*b_[:, None]
-    fo = np.exp(-(seg2(a, z, (14, 921), (22, 908))/2.6)**2)*.05*(y < -30)+np.exp(-(seg2(a, z, (15, 936), (31, 935))/2.0)**2)*.09*(y < -30); q = q*(1-fo[:, None]*A([1., .9, .7])); f = st((np.interp(y, (-60, -40, 0, 22), (867, 873, 897, 906))+5-z)/14); f = np.maximum(f, st((y-8)/9)*~MIMI(x, y, z))[:, None]; q = q*(1-f)+f*kubi_iro(sk0, y, z, nz[hd]); m_ = momi(a, x > 0, y, z); an = np.arctan2(z-925, y-54); m_ = np.maximum(m_, st((y-np.interp(z, (884, 892, 899, 905, 912, 935), (62, 40, 31, 27.5, 24, 19.5))+3+1.0*np.sin(an*230)+.8*np.sin(an*97+1)+.6*np.sin(an*41))/6)*.85*(z > 880)*np.where(y > 54, st((z-893)/8), 1)*~MIMI(x, y, z))[:, None]; q = q*(1-m_)+A([34, 35, 38])*m_; col[hd] = q*A([1., 1.005, 1.01])      # 口の脇と、目の下の、ごく薄い線
+    fo = np.exp(-(seg2(a, z, (14, 921), (22, 908))/2.6)**2)*.05*(y < -30)+np.exp(-(seg2(a, z, (15, 936), (31, 935))/2.0)**2)*.09*(y < -30); q = q*(1-fo[:, None]*A([1., .9, .7])); f = st((np.interp(y, (-60, -40, 0, 22), (867, 873, 897, 906))+3-z)/10); f = np.maximum(f, st((y-8)/9)*~MIMI(x, y, z))[:, None]; q = q*(1-f)+f*kubi_iro(sk0, y, z, nz[hd]); m_ = momi(a, x > 0, y, z); an = np.arctan2(z-925, y-54); m_ = np.maximum(m_, st((y-np.interp(z, (884, 892, 899, 905, 912, 935), (62, 40, 31, 27.5, 24, 19.5))+3+1.0*np.sin(an*230)+.8*np.sin(an*97+1)+.6*np.sin(an*41))/6)*.85*(z > 880)*np.where(y > 54, st((z-893)/8), 1)*~MIMI(x, y, z))[:, None]; q = q*(1-m_)+A([34, 35, 38])*m_; col[hd] = q*A([1., 1.005, 1.01])      # 口の脇と、目の下の、ごく薄い線
     k = hd; ks = seg3(np.c_[ax[k], Y[k], Z[k]], [(33, 12, 904), (25.5, 1, 880), (19, -13, 858), (11, -23, 838), (6, -28, 824)]); sh = .018*np.exp(-(ks/8)**2)-.022*np.exp(-((ks-13)/7)**2)*(Y[k] < 14)-.06*st((ax[k]-20)/12)*(Y[k] < 24)-.07*np.exp(-(np.hypot(X[k]/6, (Z[k]-828)/7))**2)*(Y[k] < -10); sh = sh*st((np.interp(Y[k], (-60, -40, 0, 22), (867, 873, 893, 900))-Z[k])/16); col[k] *= (1+sh[:, None]*A([1.25, 1.05, .8]))      # 筋の明るみと、わきの影
     k = nm == 'Me'; col[k] = hada(pos[k], ('eye_L', 'eye_R'))
     k = nm == 'Hair'; hc, _ = hair_paint(pos[k], (0, 52, 927.)); q = np.clip(lu[k], 28, 84); part = np.exp(-((X[k]-PX)/.8)**2)*np.clip((Z[k]-1004)/6, 0, 1)*np.clip((6-Y[k])/12, 0, 1); hc = A([10, 10, 10.])+hc*A([.98, .95, .92])*(.80+.42*(q/52-.6)).clip(.7, 1.3)[:, None]; col[k] = hc*(1-.5*part[:, None])+A([26, 30, 36])*.5*part[:, None]
