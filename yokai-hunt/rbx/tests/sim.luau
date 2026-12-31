@@ -541,7 +541,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		for i = 1, 8 do Sv.win(player, St_.ids[i]) end; tick(0.5); if Hud.choosing() then Hud.menu(nil) end
 		local day = Lit.ClockTime
 		put({ 0, 30.2 }); key("Q"); ok("祠で、行き先が出る", Hud.choosing()); key("Two"); tick(1.5); ok("やめると、里のまま", y() < 40 and not Ho.on)
-		key("Q"); key("One"); tick(3); ok("校舎の裏へ出る", Ho.on and y() > 430 and Lit.ClockTime == L_[22][4], string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
+		key("Q"); key("One"); tick(3); ok("校舎の裏へ出る", Ho.on and y() > 429 and Lit.ClockTime == L_[22][4], string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
 		local function walk(p, near) -- 当たりの中へ入らずに、道のり（足元の光と同じ計算）で歩く
 			local W_ = env.require(clientDir.Way); local a, f, list = T, {}, {}
 			local gx, gy = math.round(p[1] / W_.cell), math.round(p[2] / W_.cell); local function id(i, j) return i * 10000 + j end
@@ -561,7 +561,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			return false
 		end
 		local P = D22.pt
-		tick(6); ok("放送が一度流れる", Hud.talking()); for _ = 1, 20 do if not Hud.talking() then break end key("Q"); tick(0.3) end
+		tick(6); ok("放送が一度流れる", Hud.talking()); for _ = 1, 20 do if not Hud.talking() then break end key("Q"); tick(0.3) end; Hud.menu(nil)
 		for _, q in { { "掲示板", P.kei, 1.0, "依頼板", function() return env.require(clientDir.Irai).on() end, function() env.require(clientDir.Irai).close() end }, { "作業台", P.kaji, 1.0, "作業台", function() return Hud.gear == true end, function() Gr.open(nil) end },
 			{ "棚", P.zukan, 1.0, "図鑑", function() return env.require(clientDir.Book).on() end, function() env.require(clientDir.Book).close() end }, { "書き物", P.fumi, 0.9, "書き物", function() return Hud.book == true end, function() env.require(clientDir.Tome).open(false) end },
 			{ "姿見", P.sugata, 0.9, "姿見", function() return env.require(clientDir.Wardrobe).now() ~= nil end, function() env.require(clientDir.Wardrobe).close() end } } do

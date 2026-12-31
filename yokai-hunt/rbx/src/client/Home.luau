@@ -21,7 +21,7 @@ Home.live = true
 Home.gate = PT.to
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
 -- 歩ける所。壁や棚は当たりで止まるので、ここは大きく囲むだけ
-Home.path = { clear = {}, corr = { { 2.2, 396, 2.2, 420, 8 }, { 0, 424, 0, 433, 7.4 } } }
+Home.path = { clear = { { 0, 396, 5 } }, corr = { { 3.6, 396, 3.6, 420, 6.4 }, { 0, 431.6, 0, 433, 7.4 } } }
 Home.solid = D.solid
 function Home.keep(x: number, y: number, m: number): (number, number) return Rules.keep(Home.path, x, y, m) end
 function Home.floor(v: Vector3): number -- 畳の間は、一段高い
@@ -69,7 +69,7 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 			local c = me.Character
 			local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if r and not me:GetAttribute("Going") then
-				r.CFrame = CFrame.new(there and at(0, 432.4, 0) or at(0, 29.4, 0)) * CFrame.new(0, 2.9, 0)
+				r.CFrame = CFrame.new(there and at(0, 430.8, 0) or at(0, 28.6, 0)) * CFrame.new(0, 2.9, 0)
 				r.AssemblyLinearVelocity = Vector3.zero
 			end
 			task.wait(0.3)
