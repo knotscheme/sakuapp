@@ -324,7 +324,7 @@ if n == 'enkei':      # 脇の黒い染みを、まわりの衣の色で埋め�
 if n in NPC_ and 'HandL' in names:      # 手：前の絵の手から肌の色だけを取り、手の形に合わせて塗る
     k = np.isin(nmz_, ('HandL', 'HandR')) & (nor[:, 1] < -.3); im = load(S['front'], S['m_front']); x, y = fx(pos[k]); q = np.stack([ndi.map_coordinates(im[..., i], [y, x], order=1, mode='nearest') for i in range(3)], 1); lo_ = np.percentile(pos[k][:, 2], 45); q = q[(pos[k][:, 2] < lo_) & (q[:, 2]-q[:, 0] > 26)]; l_ = q.mean(1); q = q[(l_ > np.percentile(l_, 55)) & (l_ < np.percentile(l_, 95))]; base = np.median(q, 0); k = (nmz_ == 'Head') & (nor[:, 1] < -.5); f_ = col[k]; f_ = f_[(f_[:, 2]-f_[:, 0] > 26) & (f_.mean(1) > np.percentile(f_.mean(1), 50))]; f_ = np.median(f_, 0); base = base*.35+f_*base.mean()/f_.mean()*.65 if n not in ('namie', 'genji') else f_*.93; print('手の肌', base.round())
     from npc_shape import cuff_end; h_ = d['hands'].item()['a']; e_, a_, b_ = [np.array(q, float) for q in h_[0]]; w_ = (b_+np.array(h_[1], float))/2; q_ = cuff_end(n, a_, w_)
-    if n not in ('rokurota', 'ibuki', 'oboro_hito'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
+    if n not in ('rokurota', 'ibuki', 'oboro_hito', 'menya'):      # 袖口の布は、すぐ上の袖の色を写す。口の内側は暗く
         ax = (q_-a_)/np.linalg.norm(q_-a_)
         for nm_, sg in (('ArmL', 1), ('ArmR', -1)):
             k0 = np.flatnonzero(nmz_ == nm_); p = pos[k0]*[sg, 1, 1]; N_ = nor[k0]*[sg, 1, 1]; u = (p-q_) @ ax; r = p-q_-u[:, None]*ax; rr = np.linalg.norm(r, axis=1); cu = (rr < 29) & (u > -58) & (u < 30); src = k0[~((np.linalg.norm(p-a_-((p-a_) @ ax)[:, None]*ax, axis=1) < 34) & (u > -70)) & (p[:, 2] > a_[2]-20)]

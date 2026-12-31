@@ -130,7 +130,7 @@ def inner(n, sleeve, a, ry):
     z = a[2]+(62 if n not in ('chiyo', 'rokurota') else 26); return np.array([np.interp(z, [q[0] for q in sleeve], [q[1] for q in sleeve])+14, np.interp(z, [q[0] for q in sleeve], [q[0] for q in ry]), z])
 
 
-def cuff_end(n, a, W): return a+(W-a)*.2 if n == 'chiyo' else W+(a-W)/np.linalg.norm(a-W)*({'genji': 72, 'mio': 62, 'otama': 62, 'okami': 62, 'oboro_hito': 96}.get(n, 36))
+def cuff_end(n, a, W): return a+(W-a)*.2 if n == 'chiyo' else W+(a-W)/np.linalg.norm(a-W)*({'genji': 72, 'mio': 62, 'otama': 62, 'okami': 62, 'oboro_hito': 96, 'menya': 80}.get(n, 36))
 
 
 def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
@@ -141,10 +141,11 @@ def arms(n, d, trim, sleeve, wrist, hand, ry, fold, cuff=None, sl=0., bw=1.):
         s.loft([(sg*cx, cy, z, rx, r) for (z, cx, rx), (cy, r) in zip(sleeve, ry)], 4, mir=False, p=2.5, fold=fold, nf=6, seed=4)
         z_, (cx_, _), (cy_, r_) = sleeve[-1][0], sleeve[-1][1:], ry[-1]; s.ell((sg*(cx_-4), cy_, z_-6), (sleeve[-1][2]+16, r_+4, 30), 10, R=rot('y', sg*32), mir=False); s.ell((sg*(cx_-34), cy_, z_+18), (34, r_*.8, 22), 12, R=rot('y', sg*24), mir=False)      # 肩の丸み
         if n == 'oboro_hito': from npc8_oboro import sode; sode(s)
+        if n == 'menya': from npc8_menya import sode; sode(s)
         if cuff: s.loft([(sg*cuff[0], cuff[1], z, r*cuff[2]/46, r) for z, r in ((622, 45), (634, 51), (662, 52), (676, 45))], 5, mir=False, p=2.4, fold=3)
         if n in NPC4: extra_arm(n, s, sg)
         a, b = [np.array(q, float) for q in wrist]; W = (b+np.array(hand, float))/2; e = inner(n, sleeve, a, ry); s = trim(s, n, d, ('front',), 3.)
-        if n not in ('rokurota', 'ibuki', 'oboro_hito'):      # 袖口：前腕を包む筒と、その口（絵の輪郭で切り落とさない）
+        if n not in ('rokurota', 'ibuki', 'oboro_hito', 'menya'):      # 袖口：前腕を包む筒と、その口（絵の輪郭で切り落とさない）
             q = cuff_end(n, a, W); m = np.array([sg, 1, 1.]); s.path([e*m, (a+(e-a)*.25)*m, q*m], (21, 21, 23), 9); o_ = (W-q)/np.linalg.norm(W-q); s.cap((q-o_*15)*m, (q+o_*26)*m, 15.5, 19, 2., mir=False, sub=True)
         out.append((nm, s, .15))
     HANDS[n] = ((tuple(e), *wrist), hand, sl, bw); from nhand import hands      # 手は、指を分けて別に彫る
