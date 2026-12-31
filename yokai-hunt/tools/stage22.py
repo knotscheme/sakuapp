@@ -115,7 +115,7 @@ for j, z in enumerate((1.95, 1.45)):      # 道具掛け（右の壁）
     for i in range(9): x = 3.62+i*.23; L_ = r.uniform(.24, .36); g['kosi21'].append(tube([(x, 8.16, z-.02), (x, 8.16, z-L_)], .014, 'kosi21', 5)); (B(g, (x, 8.16, z-.03), (.12, .035, .04), 'iron') if (i+j) % 3 == 0 else B(g, (x, 8.16, z-L_-.07), (.035 if (i+j) % 3 == 1 else .07, .010, .16), 'iron', 2))
 [B(g, (X1-.16, 8.95+i*.09, .75+.1*(i % 3)), (.05, .07, 1.5+.2*(i % 3)), 'kosi21', 2, (0, .06, 0)) for i in range(5)]
 gs = GG(); [B(gs, (r.gauss(0, .55), r.gauss(0, .55), .006), (.05, .012, .008), 'straw', 0, (r.uniform(-.4, .4), 0, r.uniform(0, 3))) for i in range(26)]; bl('Kuzu22', gs); [put('Kuzu22', x, OY+y, 0, a) for x, y, a in ((BX+.9, BY+.3, 0), (BX-.9, BY-.6, 120), (BX+.2, BY-1.5, 230))]
-put('Shinai21', BX+.30, OY+BY-.35, .892, 84)      # 作業台の竹刀
+put('Shinai21', BX+.425, OY+BY-.30, .892, 90)      # 作業台の竹刀
 bl('Kosaku22', g); put('Kosaku22', 0, OY, 0); den22(5.9, 12.2, True, 13, 1.3); kabe_solid(8, 16, 12.6)
 # ---------------- 図書室 y 16〜24：奥と右の壁に本棚、左に霧の窓と目録の箱、真ん中に机
 g = heya22(16, 24, [], 20.2, 303, True); g2 = GG(); r = random.Random(303)
