@@ -2,7 +2,7 @@
 python3 tools/rbx_list.py … 名前だけ ／ python3 tools/rbx_list.py <出力の置き場> … 種類ごとに並べた絵も作る（目で見る用。「見た」印は付けない）"""
 import glob, hashlib, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = f'{ROOT}/art/rbx'
-CH7 = re.compile(r'(^|/|_)(bakegani|funayurei|isonade|umibozu|namie|nadakichi|higata|mizu|fuji|iso|oka|stage7|surge|fx_nagare|items9|items10|items11|akaname|bakedanuki|kama|ungaikyo|nue|yotsuashi|yugane|stage8|\w*21|okami|mio|genji|otama|oboro_hito|e8|ishi8|tata8)(_|\.|$)')
+CH7 = re.compile(r'(^|/|_)(bakegani|funayurei|isonade|umibozu|namie|nadakichi|higata|mizu|fuji|iso|oka|stage7|surge|fx_nagare|items9|items10|items11|akaname|bakedanuki|kama|ungaikyo|nue|yotsuashi|tenko|yugane|stage8|\w*21|okami|mio|genji|otama|oboro_hito|e8|ishi8|tata8)(_|\.|$)')
 def fresh():
     ids = json.load(open(f'{ROOT}/tools/rbx_ids.json')); r = []
     for p in sorted(glob.glob(f'{A}/*.*')+glob.glob(f'{A}/snd/*.ogg')+glob.glob(f'{A}/ui/*.png')+glob.glob(f'{A}/ui/*.jpg')):

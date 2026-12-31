@@ -201,6 +201,7 @@ local function hurt(p: Player, dmg: number, kind: string)
 	show(p, h)
 	Fx:FireAllClients("hurt", p, dmg, kind)
 end
+Chapter.over = function() if State:GetAttribute("Phase") == "path" then setPhase("win") end end -- 祓いの無い章の、終わり
 Chapter.hurt = function(x: number, y: number, dmg: number) -- 仕掛けの傷：その所に立っている人へ
 	for p, h in hunters do
 		local r = rootOf(p)

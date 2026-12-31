@@ -103,6 +103,15 @@ return function(X: any): any
 	end
 	local has = function(k: string): boolean return table.find(string.split(State:GetAttribute("Clues") or "", ","), k) ~= nil end
 	local get = function(k: string): any return State:GetAttribute(k) end
+	if Stage.n == 21 then
+		for k, q in { b_geta = { -3.9, -148.9 }, b_to = { 4.1, -122.2 }, b_modoru = { 1.1, -94.9 }, b_hami = { 0.95, -87.4 }, b_seki1 = { -1.70, -118.85 }, b_seki2 = { -3.6, -122.1 }, b_shitsu = { 0, -62.6 }, b_kao = { pt.kao[1], pt.kao[2] - 1 }, b_kane = { pt.kane[1], pt.kane[2] - 0.9 }, b_hokora = { pt.hokora[1] + 0.4, pt.hokora[2] }, b_taore = { pt.taore[1], pt.taore[2] - 1 } } do pt[k] = q end
+	end
+	function B.hai() -- 点呼：呼び終えたら、人の名にだけ返事をする。一度だけ、自分の名にも
+		local n = State:GetAttribute("Yobu") or ""
+		if n == "" or workspace_() < State:GetAttribute("YobuAt") + X.Kosha.CHAR * 3 + 0.4 then return end
+		if X.Kosha.own(n) and tries.own then return end
+		if now() > (tries.hai or 0) then tries.hai = now() + 1; if X.Kosha.own(n) then tries.own = true end; key("One") end
+	end
 	if Stage.n == 8 then
 		for k, q in { b_okami = { 2.7, -175.2 }, b_yado = { 2.7, -173.9 }, b_te = { -5.6, -102.9 }, b_kagami = { -6.4, -101.8 }, b_hin1 = { -3.4, -69.4 }, b_hin2 = { 1.2, -69.4 }, b_hin3 = { 5.6, -70.6 }, b_hin4 = { 6.5, -68.5 }, b_nise1 = { -2.2, -35.9 }, b_nise2 = { 2.2, -35.9 } } do pt[k] = q end
 	end
@@ -206,6 +215,37 @@ return function(X: any): any
 				return use(good)
 			elseif s == "rouka" then return { 0, 22 }
 			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
+			return nil
+		end
+		if Stage.n == 21 then
+			if s == "kane" then tries.go = true end
+			if get("Wave") ~= 0 then return nil end
+			if s == "start" then return has("geta") and { 0, -145.7 } or use("b_geta")
+			elseif s == "seki" then
+				if get("Motsu") == "1" then
+					if y > -106 then return use("b_modoru") end
+					if not tries.seki then local was = at; local q = use("b_seki2"); if at ~= was then tries.seki = true end; return q end -- 一度は、間違える
+					return use("b_seki1")
+				end
+				return use(y > -106 and "b_hami" or "b_to")
+			elseif s == "deru" then return use("b_to")
+			elseif s == "shitsu" then return use("b_shitsu")
+			elseif s == "shashin" then
+				if has("utsu") then return nil end
+				if Hud.note then
+					if now() > at then at = now() + 1.5; if tries.utsu then X.Act("utsu:1-3") else tries.utsu = true; X.Act("utsu:2-2") end end
+					return nil
+				end
+				return use("b_kao")
+			elseif s == "hoso" then
+				if has("kane") then return nil end
+				local n = get("Kane")
+				if n >= 4 and tries.go then return nil end -- 一度目は五つ、二度目は四つ
+				return use("b_kane")
+			elseif s == "last" then return { 0, -195.5 }
+			elseif s == "ie" then return not has("haha") and use("haha") or nil
+			elseif s == "hokora" then return not has("henji") and use("b_hokora", "One") or nil
+			elseif s == "edo" then return use("b_taore") end
 			return nil
 		end
 		if Stage.n == 8 then

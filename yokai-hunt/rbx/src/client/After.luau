@@ -453,6 +453,25 @@ end, frame = function(c: any, dt: number)
 	local k = c.kage
 	if k then k.fade(math.clamp(k.v + math.clamp(c.to - k.v, -dt / 1.2, dt / 1.2), 0, 1)); k.step(dt) end
 end, shut = function(c: any) if c.kage then c.kage.done(); c.kage = nil end end }
+-- 陽子編一章の終わり：霧の竹林。名無しを呼び続ける声から、言葉が一つずつ消え、最後に、あの声だけが残る
+S[21] = { sec = 42, base = 0, cam = function(t: number)
+	local p, l
+	if t < 14 then p, l = view(0, { 1.5, 139.2, 1.5 }, { 0.2, 136.0, 1.25 }, { 1.1, 138.6, 1.45 }, t / 14); return p, l, 40 end
+	if t < 28 then p, l = view(0, { -1.5, 134.2, 1.3 }, { 0.2, 136.6, 1.3 }, { -1.1, 134.8, 1.3 }, (t - 14) / 14); return p, l, 34 end
+	p, l = view(0, { 0.4, 139.8, 1.7 }, { 0.2, 136.0, 1.2 }, { 0.8, 144.6, 2.6 }, (t - 28) / 14)
+	return p, l, 44
+end, open = function(c: any)
+	c.at(0.1, function() c.cast("yoko", 0.2, 136.0, 0.4, 143) end)
+	c.at(1.0, function() c.text("「ねえ。どこ。……返事を、して」", 3.6) end)
+	c.at(5.4, function() c.text("「さっきの人。白い着物の。名前を、聞けなかった人」", 4.2) end)
+	c.at(10.4, function() c.text("「わたし、ようこ。はやせ、ようこ。……聞こえて　る？」", 4.4) end)
+	c.at(15.4, function() Fx.sound("splash", nil, 0.3, 0.5); c.text("「ど　　い　の。……へん　を、　て」", 4.0) end)
+	c.at(20.0, function() Fx.sound("splash", nil, 0.3, 0.45); c.text("「　　　　……　　　　　ぁ」", 3.4) end)
+	c.at(24.0, function() c.text("「…………ぁ」", 2.6) end)
+	c.at(27.0, function() Fx.wail(0.7) end)
+	c.at(30.4, function() c.text("言葉は、みんな、無くなった。声だけが、残った。", 4.2) end)
+	c.at(35.6, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("霧竹の森で、白い着物の人が、目を覚ます。……一日目の、朝。", 5.4) end)
+end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

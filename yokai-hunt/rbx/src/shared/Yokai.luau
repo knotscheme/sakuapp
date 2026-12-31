@@ -6,7 +6,7 @@ local Y = {}
 Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
 if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
-if (require(script.Parent.Config) :: any).yo1 then table.insert(Y.order, #Y.order, "yotsuashi") end -- 陽子編一章
+if (require(script.Parent.Config) :: any).yo1 then for _, k in { "yotsuashi", "tenko" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編一章
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -171,6 +171,11 @@ Y.list = {
 			{ clip = "idle", sec = 1.9, from = { -0.67, 0.5, 1.41 }, to = { -0.44, 0.6, 1.18 }, sound = "water", vol = 0.4, fov = 42 },
 			{ clip = "slide", sec = 1.7, from = { 1.26, 0.4, 2.07 }, to = { 0.96, 0.5, 1.85 }, sound = "splash", vol = 0.6, fov = 50 },
 			{ clip = "lick", sec = 3.6, stop = 0.5, from = { 0.33, 0.6, 2.15 }, to = { 0.26, 0.7, 1.92 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	tenko = { name = "点呼", yomi = "てんこ", line = "返事を、待っている", text = "焼けた出席簿の頁、割れた黒板、教室の電灯。\n呼ばれなくなった名を、一人ずつ、呼び続けている。\n返事をしてもらえた名は、静かに、消えていく。", hint = "人の名を呼んだら、返事をすると静まる。\n自分の名には、返事をしてはいけない。",
+		shots = {
+			{ clip = "rise", sec = 2.6, from = { 0.8, 0.3, 2.6 }, to = { 0.6, 0.5, 2.2 }, sound = "rustle", vol = 0.6, fov = 46 },
+			{ clip = "yobu", sec = 3.6, from = { 0.5, 0.5, 2.6 }, to = { 0.34, 0.62, 1.9 }, voice = true, fov = 46, turn = 14, name = true },
 		} },
 	yotsuashi = { name = "四つ脚", yomi = "よつあし", line = "片づけられた、誰かの席", text = "使う子のいなくなった机と椅子が、寄り集まって獣の形になった。\n座ってほしくて、追いかけてくる。", hint = "低く縮んだら、跳んで噛む合図。横へかわすか、口が閉じる時に見切る。",
 		shots = {

@@ -1,7 +1,7 @@
 --!strict
 -- 章ごとの手がかりと、名寄せの問い。id はサーバーが見つけた物として記す名
 local Room = require(script.Parent.Room)
-return {
+local S = {
 	{ clues = Room.clues, note = Room.note },
 	{
 		clues = {
@@ -119,3 +119,14 @@ return {
 		note = {},
 	},
 } :: { any }
+-- 陽子編一章。名寄せは無い
+S[21] = {
+	clues = {
+		{ "geta", "下駄箱", "わたしの名前だけが、無い。" },
+		{ "seki", "濃い床", "机は、ここにあった。日が、焼き残した形で、わかる。" },
+		{ "utsu", "集合写真", "影が、一つ多い。後ろの列、左から三人目。" },
+		{ "kane", "下校の鐘", "土曜は、四時間目まで。" },
+	},
+	note = {},
+}
+return S

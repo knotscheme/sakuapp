@@ -668,6 +668,140 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 陽子編一章「席のない教室」：無い席 → 四つ脚 → 写っていない人 → 下校の鐘 → 点呼 → 帰り道 → 江戸の霧
+	if n == Stage.yo1 then
+		local Kosha = require(Shared.Kosha) :: any
+		local rng = Random.new()
+		Chapter.keys = { "Clues" }
+		Chapter.safe = { seki = true, deru = true, shitsu = true, shashin = true, hoso = true, last = true, ie = true, hokora = true, edo = true }
+		local ring, calls, nextAt, said = 0, 0, 0, ""
+		local function fresh() ring, calls, nextAt, said = 0, 0, 0, ""; put("Motsu", ""); put("Kane", 0); put("Yobu", ""); put("YobuAt", 0) end
+		fresh()
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Chapter.mend = function(s: string) if s == "hoso" then put("Kane", 0) end end
+		Mobs.beaten = function(m: any) -- 祓いの一太刀は無い。頁がほどけて、静かになる
+			if m ~= Chapter.boss then return end
+			Chapter.fightSec = math.floor(clock() - Chapter.fightAt)
+			put("Yobu", "")
+			set("shizu")
+			later(2.6, function() Mobs.finish(m); cast("y1_shizu") end)
+			later(8.5, function() heal(); calm(0.5, function() set("ie"); move("ie") end) end)
+		end
+		function Chapter.purged() end
+		local function kane() -- 最後の一打から少し待って、数える
+			local mine = ring
+			later(Kosha.WAIT, function()
+				if ring ~= mine or Chapter.step ~= "hoso" then return end
+				local k = get("Kane")
+				if k ~= Kosha.bells then missed += 1; put("Kane", 0); cast("y1_kane", 0, missed) return end
+				Chapter.clue("kane")
+				cast("y1_kane", -1)
+				later(3.2, function() heal(); set("last"); move("kodo") end)
+			end)
+		end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "start" and what == "geta" and near("start", x, y, 9) then got("geta")
+			elseif s == "seki" and what == "to" and near("kyosi", x, y, 5) then move("rouka")
+			elseif s == "seki" and what == "modoru" and near("rouka", x, y, 5) then move("kyosi")
+			elseif s == "seki" and what == "hami" and near("hami", x, y) and get("Motsu") ~= "1" then put("Motsu", "1")
+			elseif s == "seki" and string.match(what, "^seki%d$") and get("Motsu") == "1" then
+				local i = tonumber(string.sub(what, 5)) :: number
+				local q = Kosha.seats[i]
+				if not q or (q[1] - x) ^ 2 + (q[2] - y) ^ 2 > 12 then return end
+				put("Motsu", "")
+				local ok = i == Kosha.seat
+				if not ok then missed += 1; cast("y1_seki", false, missed) return end
+				Chapter.clue("seki")
+				set("deru")
+				cast("y1_seki", true)
+			elseif s == "deru" and what == "to" and near("kyosi", x, y, 5) then
+				set("rouka")
+				move("rouka")
+				put("Wave", -1)
+				waves("rouka", { { "yotsuashi" }, { "yotsuashi", "yotsuashi" } }, 0, -80, 1.6, done("shitsu"))
+			elseif s == "shitsu" and what == "shitsu" and y > -66 then set("shashin"); move("shashin")
+			elseif s == "shashin" and string.sub(what, 1, 5) == "utsu:" and near("kao", x, y, 6) then
+				local r, i = Kosha.utsu(string.sub(what, 6))
+				if not r or clock() - last < 0.8 then return end
+				last = clock()
+				local ok = Kosha.empty(r, i)
+				if not ok then missed += 1 end
+				cast("y1_utsu", ok, missed)
+				if not ok then return end
+				Chapter.clue("utsu")
+				later(5.5, function() calm(0.6, function() if Chapter.step == "shashin" then set("hoso"); move("hoso") end end) end)
+			elseif s == "hoso" and (what == "koyomi" or what == "jikan") then got(what)
+			elseif s == "hoso" and what == "kane" and near("kane", x, y, 5) and get("Wave") == 0 and not has("kane") then
+				if clock() - last < 0.45 then return end
+				last = clock()
+				ring += 1
+				put("Kane", get("Kane") + 1)
+				cast("y1_kane", get("Kane"))
+				if get("Kane") <= Kosha.bells then kane() return end
+				missed += 1 -- 五つ目：まだ授業が続く。廊下の机が、起き上がる
+				put("Wave", -1)
+				later(1.6, function()
+					put("Kane", 0)
+					set("kane")
+					move("rouka")
+					waves("kane", { { "yotsuashi", "yotsuashi" } }, 0, -80, 1.6, done("hoso", "hoso"))
+				end)
+			elseif s == "boss" and what == "hai" then
+				local name = get("Yobu")
+				if name == "" or clock() > get("YobuAt") + Kosha.sec(name) + 0.4 then return end
+				put("Yobu", "")
+				nextAt = clock() + rng:NextNumber(10, 14)
+				if Kosha.own(name) then -- 自分の名に、返事をしてしまった
+					missed += 1
+					cast("y1_hai", false, name)
+					Mobs.yobu("hiku", 2.2)
+					local bx, bz = Mobs.where(boss)
+					cast("pull", Vector3.new(bx, 0, bz))
+					if Chapter.hurt then Chapter.hurt(x, y, 16) end
+				else
+					cast("y1_hai", true, name)
+					Mobs.yobu("kneel", C.foe.tenko.fall, true)
+				end
+			elseif s == "ie" and what == "haha" and near("haha", x, y) then
+				Chapter.clue("haha")
+				cast("y1_haha")
+				later(1.0, function() calm(4.0, function() set("hokora") end) end)
+			elseif s == "hokora" and what == "henji" and near("hokora", x, y, 5) then
+				Chapter.clue("henji")
+				cast("y1_henji")
+				later(4.6, function() set("edo"); move("edo") end)
+			elseif s == "edo" and what == "taore" and near("taore", x, y) then
+				Chapter.clue("taore")
+				set("hiku")
+				cast("y1_na")
+				later(1.0, function() calm(3.0, function() if Chapter.over then Chapter.over() end end) end)
+			end
+		end
+		function Chapter.tick(spots: { { number } }, now: number): boolean
+			local s = Chapter.step
+			if s == "start" then
+				for _, q in spots do if q[2] > -146.1 and math.abs(q[1]) < 1.6 then heal(); set("seki"); move("kyosi"); break end end
+			elseif s == "last" then
+				for _, q in spots do if q[2] > -196.5 then nextAt = 0; fight("tenko", pt.tenko[1], pt.tenko[2]); break end end
+			elseif s == "boss" and boss then
+				local name = get("Yobu")
+				if name ~= "" then
+					if now > get("YobuAt") + Kosha.sec(name) + 0.5 then put("Yobu", ""); cast("y1_kiku", Kosha.own(name), name); nextAt = now + rng:NextNumber(8, 12) end
+				elseif nextAt == 0 then nextAt = now + 9 -- 現れて、一息ついてから
+				elseif now > nextAt and Mobs.yobu("yobu", 3.0) then
+					calls += 1
+					said = Kosha.call(calls, boss.hp < boss.max * Kosha.LOW, said, rng:NextNumber(), rng:NextNumber())
+					put("YobuAt", now)
+					put("Yobu", said)
+				end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
 	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
 	Chapter.mend = function(s: string)

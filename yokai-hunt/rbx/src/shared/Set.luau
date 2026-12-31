@@ -9,7 +9,7 @@ local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-
 -- 読み込む模型の組
 function Set.kits(ch: number): { string } if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } if ch == 21 then return { "yoko" } end return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
@@ -63,6 +63,7 @@ Set.air = {
 	{ 0.52, Color3.fromRGB(122, 130, 136), Color3.fromRGB(58, 66, 74), 18.4, 0.7, Color3.fromRGB(38, 42, 47), Color3.fromRGB(58, 66, 76) }, -- 谷あいの宿。白い湯気と、夜の霧
 } :: { any }
 Set.air[20] = { 0.30, Color3.fromRGB(92, 108, 140), Color3.fromRGB(34, 42, 66), 4.6, 1.5, Color3.fromRGB(52, 60, 82), Color3.fromRGB(88, 102, 138) } -- 夜明け前の、澄んだ雪の山。明けていく所は、各自の画面が動かす
+Set.air[21] = { 0.52, Color3.fromRGB(150, 146, 138), Color3.fromRGB(84, 82, 82), 17.5, 0.9, Color3.fromRGB(50, 50, 52), Color3.fromRGB(80, 82, 86) } -- 秋の夕方。町の見えない、薄く黄ばんだ霧
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = q[1], 0, q[2], q[3], 0, 3.2

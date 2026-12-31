@@ -331,6 +331,14 @@ for k, v in {
 			{ clip = "tsume", speed = 1, lock = 0.62, stop = 1.75, range = { 0, 2.4 }, w = 3, hits = { { kind = "arc", from = 0.76, to = 0.98, r = 2.2, ang = 75, dmg = 12, parry = true } } },
 			{ clip = "tobi", speed = 1, lock = 0.62, stop = 2.1, range = { 1.8, 4.6 }, w = 4, hits = { { kind = "body", from = 0.84, to = 1.20, r = 1.05, dmg = 14, parry = true } } },
 		} },
+	-- 点呼：人の名を呼んだら返事をして静める。自分の名には、返事をしない（呼ぶ・引き寄せるは Quest と Kosha が決める）
+	tenko = { name = "点呼", hp = 9200, body = 0.55, move = "run", v = 2.3, near = 2.6, gain = 95, flinch = 1e9, big = true, boss = true, yobu = true, float = true, born = "rise", bornSec = 3.0, low = "Hips", area = { 0, -189, 8.2 }, react = { parry = { "hit", 0.8, 1 }, kneel = { "kneel", 3.8, 1 } },
+		attacks = {
+			{ clip = "nagi", speed = 1, lock = 0.80, stop = 2.1, range = { 0, 3.4 }, w = 4, hits = { { kind = "arc", from = 0.92, to = 1.12, r = 3.0, ang = 95, dmg = 16, parry = true } } }, -- 指し棒を、床すれすれに薙ぐ
+			{ clip = "tsuki", speed = 1, lock = 0.84, stop = 2.0, range = { 1.6, 5.6 }, w = 4, v = 5, delay = 0.90, dur = 0.22, hits = { { kind = "arc", from = 0.94, to = 1.12, r = 3.3, ang = 26, dmg = 18, parry = true } } },
+			{ clip = "kane", speed = 1, lock = 1.10, stop = 2.7, range = { 0, 6 }, w = 3, hits = { { kind = "ring", from = 1.26, to = 1.72, r = 4.4, speed = 10, dmg = 10 }, { kind = "ring", from = 1.80, to = 2.30, r = 4.8, speed = 10, dmg = 10 } } }, -- 胸の鐘を二度振る。音の輪が二つ
+			{ clip = "tataki", speed = 1, lock = 1.10, stop = 3.0, range = { 0, 4.4 }, w = 3, v = 4, delay = 1.14, dur = 0.20, hits = { { kind = "circle", from = 1.32, to = 1.44, r = 1.7, at = 2.0, dmg = 22 }, { kind = "ring", from = 1.36, to = 1.86, r = 4.2, speed = 11, dmg = 11, slam = 1.6 } } },
+		} },
 	bakedanuki = { name = "化け狸", hp = 4300, body = 0.62, move = "run", v = 1.5, near = 2.4, gain = 56, flinch = 860, big = true, mid = true, low = "Hips", yield = true, boo = 3, area = { 0, -100, 5.6 }, react = { hit = { "hit", 0.8, 1 }, parry = { "kneel", 3.4, 1.5 }, kneel = { "kneel", 5.2, 1 } },
 		attacks = {
 			{ clip = "kasa", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 1.10, to = 1.36, r = 2.5, ang = 95, dmg = 17, parry = true } } }, -- 笠を外し、右から左へ薙ぐ
@@ -367,10 +375,10 @@ end
 C.ch7 = true -- 七章を出すか。2026-12-29 から公開
 C.ch8 = false -- 八章を出すか。舞台と妖怪がそろうまで、どこにも出さない
 C.yo1 = false -- 陽子編一章「席のない教室」を出すか。八章の後
-C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
+C.foe = { tenko = { fall = 5.2 }, posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
-C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5, ungaikyo = 1.3, nue = 1.5 } :: { [string]: number }
+C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5, ungaikyo = 1.3, nue = 1.5, tenko = 1.35 } :: { [string]: number }
 do
 	local function grow(k: number, a: any)
 		local soft = 1 + (k - 1) * 0.6

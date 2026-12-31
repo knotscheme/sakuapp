@@ -69,6 +69,18 @@ if (C :: any).ch8 then
 		gates = {},
 	}
 end
+-- 陽子編一章。章の並び（ids）には入れない。Config.yo1 を立てるまでは、どこにも出さない
+Stage.yo1 = 21
+if (C :: any).yo1 then
+	local n = Stage.yo1
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "陽子編　一章　席のない教室", "霧の校舎" }, "霧の校舎へ", "load_yu"
+	Stage.next[n] = { "第一章　約束", "霧竹の森" }
+	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "yotsuashi", "tenko" }, "tenko", ""
+	Stage.steps[n] = {
+		start = { 1, -153.4 }, seki = { 3.6, -122.2 }, deru = { 3.6, -122.2 }, rouka = { 0, -94.6 }, shitsu = { 0, -70 }, shashin = { 1.2, -46.6 }, hoso = { 1.2, -28.4 }, kane = { 0, -94.6 }, last = { 0, -201 }, boss = { 0, -200 }, shizu = { 0, -198 }, ie = { 1.2, 44 }, hokora = { -0.6, 72 }, edo = { 0, 137.5 }, hiku = { 0, 138.5 },
+		gates = {},
+	}
+end
 -- 催しの討伐の舞台。章とは別の番号に置き、章の並び（ids）には入れない
 Stage.raid = 20
 do
@@ -78,7 +90,7 @@ do
 	Stage.steps[n] = { start = { 0, -149 }, boss = { 0, -36 }, purge = { 0, -14 }, gates = {} }
 end
 -- 終えた印の名。章は章の名、討伐は催しの名
-function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or Stage.ids[n] end
+function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or Stage.ids[n] end
 -- 章を選ぶ。二度呼んでもよい
 function Stage.use(n: number)
 	n = Stage.steps[n] and n or 1
@@ -90,6 +102,7 @@ function Stage.use(n: number)
 end
 -- その章へ行けるか。cleared: 終えた章（, 区切り）
 function Stage.open(n: number, cleared: any, admin: any): boolean
+	if n == Stage.yo1 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), Stage.ids[8] or "-") ~= nil) end
 	if n == 1 or admin == true then return n <= Stage.last end
 	return n <= Stage.last and table.find(string.split(tostring(cleared or ""), ","), Stage.ids[n - 1]) ~= nil
 end
@@ -99,7 +112,7 @@ function Stage.done(cleared: any): number
 	for i, id in Stage.ids do if table.find(l, id) then k = i end end
 	return k
 end
-function Stage.of(id: any): number return id == "raid_shishi" and Stage.raid or table.find(Stage.ids, id) or 1 end
+function Stage.of(id: any): number return id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or table.find(Stage.ids, id) or 1 end
 -- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
 function Stage.h(y: number): number
 	local d = Stage.data

@@ -671,6 +671,20 @@ function Mobs.may(m: any, a: any): boolean
 	return true
 end
 -- 鵺に、名を呼ぶ。grace: 動きが終わってから、間に合う秒。返り値："ok" 離れた・"miss" 違う・nil 鵺がいない
+-- 点呼：呼ぶ・静まる・引き寄せる。その動きに移れたら true
+function Mobs.yobu(clip: string, sec: number, open: boolean?): boolean
+	for _, m in Mobs.live do
+		if not m.def.yobu then continue end
+		if m.over or m.dead or m.react or not open and m.plan.clip == "kneel" then return false end
+		m.cut += 1
+		m.attacking = false
+		m.react = { clip, sec, 1 }
+		m.nextA = clock() + sec + 0.4
+		if open then m.open = clock() + sec; post(m, -F.posture) end
+		return true
+	end
+	return false
+end
 function Mobs.call(name: string, grace: number): string?
 	for _, m in Mobs.live do
 		if not m.def.souls or m.over or m.dead then continue end

@@ -770,7 +770,7 @@ local function onPhase()
 	lastPhase = p
 	if p == "path" then
 		judged = {}
-		Result.first = Stage.n ~= Stage.raid and not table.find(string.split(me:GetAttribute("Cleared") or "", ","), Stage.ids[Stage.n]) -- 終わりの短い場面は、初めての時だけ
+		Result.first = Stage.n ~= Stage.raid and not table.find(string.split(me:GetAttribute("Cleared") or "", ","), Stage.key(Stage.n)) -- 終わりの短い場面は、初めての時だけ
 		st.purged, st.skipLesson = false, false
 		st.seen, st.note, st.hint = {}, false, false
 		Note.reset()
