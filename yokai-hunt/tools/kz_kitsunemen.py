@@ -5,7 +5,7 @@ im = zu('kitsunemen', 20, 130, 510, 460); bk = zu('kitsunemen', 505, 130, 765, 4
 HAN = [(0, 151), (30, 151), (52, 153), (70, 143), (88, 118), (108, 84), (128, 57), (146, 43), (161, 39), (178, 47), (191, 74), (203, 118), (212, 170), (221, 235), (228, 310), (231, 390), (229, 450), (221, 512), (205, 568), (180, 622), (148, 672), (108, 716), (66, 742), (30, 752), (0, 754)]
 h = curve(HAN, 58); h[0, 0] = h[-1, 0] = 0; RIN = np.r_[h, (h[1:-1]*(-1, 1))[::-1]]
 # 目の穴：前の絵の、白く抜けた所
-g = im[330:500, int(CX):int(CX)+230].astype(int); k = (g.min(2) > 236).astype(np.uint8); n, lb, st, ct = cv2.connectedComponentsWithStats(k); j = max((i for i in range(1, n) if 40 < ct[i][0] < 190 and st[i][0] > 0), key=lambda i: st[i][4]); c = max(cv2.findContours((lb == j).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0].astype(float); c = c+(int(CX)-CX, 330); print('目', st[j], len(c))
+g = im[330:500, int(CX):int(CX)+230].astype(int); k = (g.min(2) > 190).astype(np.uint8); n, lb, st, ct = cv2.connectedComponentsWithStats(k); j = lb[425-330, 115]; c = max(cv2.findContours((lb == j).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len)[:, 0].astype(float); c = c+(int(CX)-CX, 330); print('目', st[j], len(c))
 z = c[:, 0]+1j*c[:, 1]; f = np.fft.fft(z); f[12:-12] = 0; z = np.fft.ifft(f); s = np.r_[0, np.cumsum(abs(np.diff(z)))]; q = np.linspace(0, s[-1], 27)[:-1]; ME = np.c_[np.interp(q, s, z.real), np.interp(q, s, z.imag)]
 # 奥行きの目印（|u|, v, d）。横の絵で、同じ点を読んだ物
 MID = [(151, 150), (175, 178), (200, 202), (250, 236), (300, 261), (350, 274), (400, 279), (440, 283), (470, 291), (500, 311), (530, 342), (558, 366), (585, 378), (608, 372), (635, 356), (660, 347), (690, 338), (715, 306), (735, 240), (752, 135)]
