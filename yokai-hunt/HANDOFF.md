@@ -516,7 +516,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **狐火の残り（2026-12-31、利用者「おようの狐火先にお願い」「狐火さきね」）**：姿絵 `ui/hero_mukaebi_kitsunebi.png` もできた（`FUKU=kitsune WORK=…/yoko/w python tools/yoko_kit.py mukaebi`。`Outfit.of.kitsunebi.pose` が指す）。写しで `kitsunebi=true` にして run・yoko・HOME_・`TRY=mukaebi OMEN=1`（飾りとの合わせ）は不合格 0。送っていない物は15個（絵13・模型2：`yoko_kitsune*`・`sw_mukaebi*`・`ui/{sword_mukaebi,fx_sl_mukaebi,fx_mukae,fx_mukaehi,hero_mukaebi_kitsunebi}.png`）。**残り：①形と演出の決まり ②もらい方 ③15個の送信の許し → 一つずつ審査 ④組み込み・`C.kitsunebi=true`・里の通し ⑤利用者の言葉で公開。**
 - **狐火の作り直し（2026-12-31 利用者「ナナシの九尾と同じくらいの迫力がほしい」「もっと早く大きく動いて」「見た目九尾とは違うよね？」→「お願い」）。審査へは、動画を見て決めてもらうまで送らない**：
   - できた：**火狐 `client/Hikitsune.luau`**（狐の面をかぶった、火だけの狐。尾は一本。狐の骨だけ借りて模型は見せず、`fx_mukae` 左上の長い火の舌を骨に沿って伸ばす。`mukae_fx.naga()`）。無双＝二匹が駆けて噛みつく（`Spirit` の KIND.mukaebi）。奥義＝斬るたびに小さな火狐が駆け抜け、最後に大きな面が割れて（`Mukaebi.open`）大きな火狐が跳び出す（`Spirit.giant` / `leap` の red）。四太刀目と溜め斬りでも駆け出す。型は四連 2.44秒→約1.8秒で書き出し済み、判定（Config）・弧と奥義の時刻（Styles）も合わせた。
-  - **演出と動きは、この形で決まり（利用者「おけ」）**。絵10枚と模型2個は送信済み・全部通過。残り3枚（`sw_mukaebi_color`・`ui/sword_mukaebi`・`ui/hero_mukaebi_kitsunebi`）は、刃先の赤が血に見えるおそれがあるので、橙の火の色に直した（`swords.py` out の mukaebi）。次：この3枚を送る許し（`chui` に止めてある）→ 組み込み → もらい方 → 里の通し → 利用者の言葉で公開。
+  - **演出と動きは、この形で決まり（利用者「おけ」）**。絵10枚と模型2個は送信済み・全部通過。残り3枚は、刃先の赤が血に見えるおそれがあるので橙の火の色に直し（`swords.py` out の mukaebi）、送信済み・通過。15個の番号は Assets へ組み込み済み（`C.kitsunebi` はまだ false）。次 → もらい方 → 里の通し → 利用者の言葉で公開。
 - 模擬：`TAG=_c|（無し）|_m N=2|4|5 python tools/ougi_dump.py mukaebi`。`TRY=mukaebi` は陽子の狐火の衣で動く。まだ送っていない絵は、sim が手元の名で渡す。
 - 夕鐘の店の絵 `ui/sword_yugane.png` もできた（未送信）。
 - 読み：八章と陽子編の読みの無い所 301 → 3（残りは、わざと読めない「陽」）。
@@ -602,3 +602,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **札の模型2と柄9は審査に通り、組み込み済み。`C.omen=true`**（12/31、利用者「お願い」）。一つ目・鬼は送らず、怖くない絵に描き直すプロンプトを渡した（絵待ち。番号が入ると店に自動で並ぶ）。「バラして送る」は審査のごまかしになるのでしない。残り：里の通し（sato18）→ 利用者の「公開して」を待って公開。
 - 一つ目は描き直しの絵に替えた（とぼけた丸い目）。鬼の描き直しは「鬼ダサい」で使わない。元の鬼を送るかは返事待ち（獅子頭が通っているので見込みは高めと伝えた）。
 - **版118を公開**（お面屋：札11・飾り6。sato18 エラー0 だめ0、利用者「2枚とも一つずつ送って、通ったら公開して」）。実機未確認：本人のキャラの札（rbxthumb）、店の飾りの小さな模型、屋台の札（SurfaceGui）、動いた時の突き抜け。次：およう二章の筋（SHOWA.md の末尾）を見せて返事待ち。
+
+## お面屋の直し（2026-12-31、利用者「右のがぞが出ない、狐のお面の色がない」）
+- **右の札が空だった**：画面側から `SurfaceAppearance.ColorMap` は読めない（読むと止まる）。絵の番号は `Assets.img["kz_名"]` から渡すように直した。模擬も同じ所で止まるようにし、「右の札に、飾りが映る 7/7」の検査を足した。
+- **狐の面の模様が無かった**：模型の面が裏返しで、裏側の絵が見えていた。椿・べっ甲も大半、笠と黒猫のずきんは紐・鈴・耳が裏返し。`python tools/omote.py 名…` で返した（形・UV は同じ）。**直した5つ（kz_kitsunemen・tsubaki・bekko・ichimegasa・nekozukin の glb）は、送り直す許し待ち**（`wait`）。通るまでは公開の番人が止める。

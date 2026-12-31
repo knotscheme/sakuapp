@@ -688,6 +688,20 @@
    }
   },
   {
+   "name": "fx_mukae",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71894005915287"
+   }
+  },
+  {
+   "name": "fx_mukaehi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104057937268608"
+   }
+  },
+  {
    "name": "fx_musou",
    "className": "Decal",
    "properties": {
@@ -783,6 +797,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://111733238941872"
+   }
+  },
+  {
+   "name": "fx_sl_mukaebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73785683642695"
    }
   },
   {
@@ -1231,6 +1252,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://120425810547039"
+   }
+  },
+  {
+   "name": "hero_mukaebi_kitsunebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76773837237611"
    }
   },
   {
@@ -2218,6 +2246,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://136487949508926"
+   }
+  },
+  {
+   "name": "sword_mukaebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131803176928285"
    }
   },
   {

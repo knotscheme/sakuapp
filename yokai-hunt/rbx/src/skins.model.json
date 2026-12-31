@@ -1746,6 +1746,18 @@
    }
   },
   {
+   "name": "sw_mukaebi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94310092178515",
+    "NormalMap": "rbxassetid://81427262381432",
+    "RoughnessMap": "rbxassetid://116129883482735",
+    "MetalnessMap": "rbxassetid://77333850544319",
+    "EmissiveMaskContent": "rbxassetid://116292236216212",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
    "name": "sw_nureba",
    "className": "SurfaceAppearance",
    "properties": {
@@ -2257,6 +2269,15 @@
     "NormalMap": "rbxassetid://78635398831961",
     "RoughnessMap": "rbxassetid://80777294432194",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "yoko_kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://128168818006187",
+    "NormalMap": "rbxassetid://128255036378335",
+    "RoughnessMap": "rbxassetid://114841468302287"
    }
   },
   {

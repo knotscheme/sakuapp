@@ -79,6 +79,7 @@ local function world(b): any local p = b._parent; if p.ClassName == "Bone" then 
 Obj.__index = function(o, k)
 	if M_[k] then return M_[k] end
 	if k == "Parent" then return rawget(o, "_parent") end
+	if o.ClassName == "SurfaceAppearance" and k == "ColorMap" then error("ColorMap は、画面からもサーバーからも読めない") end -- 本物と同じ
 	if k == "CFrame" and PARTS[o.ClassName] then return o._cf end
 	if k == "Position" and PARTS[o.ClassName] then return o._cf.Position end
 	if o.ClassName == "Bone" and (k == "WorldPosition" or k == "WorldCFrame") then local w = world(o); return k == "WorldCFrame" and w or w.Position end
@@ -223,7 +224,7 @@ rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) retu
 		local kz = new("Folder"); kz.Name = "Kz"
 		for n, q in { men = "M_Men", men_kao = "M_MenKao" } do local m = rig("men"); m.Name = n; local p = new("MeshPart"); p.Name = q; p._cf = m:FindFirstChild("RootPart")._cf; p.Parent = m; m.Parent = kz end
 		for _, q in env.require(shared.Omen).page("nanashi") do local s = new("SurfaceAppearance"); s.Name = "men_" .. q.id; s.Parent = kz end
-		for _, b in env.require(shared.Kz) do for _, w in b do if type(w) == "table" and w.m then local p = new("MeshPart"); p.Name = w.m; p.Parent = kz end end end
+		for _, b in env.require(shared.Kz) do for _, w in b do if type(w) == "table" and w.m then local p = new("MeshPart"); p.Name = w.m; local sa = new("SurfaceAppearance"); sa.Parent = p; p.Parent = kz end end end
 		kz.Parent = f
 		local Y_ = f:FindFirstChild("yoko") or YOKO; if Y_ then for _, n in { "M_HairB1", "M_HairF1", "M_HairF2" } do local p = new("MeshPart"); p.Name = n; p.Transparency = 0; p.Parent = Y_ end end
 	end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
@@ -582,6 +583,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		root().CFrame = CF.new(-(O.npc[1] + 0.5) * 3.2, 2.9, (O.npc[2] - 0.8) * 3.2); tick(1)
 		ok("お面屋の案内が出る", looked ~= nil and string.find(looked, "お面屋") ~= nil, looked)
 		W.open(function() end, true); tick(0.3); ok("店が開く", W.now() ~= nil)
+		do local n, want = 0, 0 -- 右の札：およう用の品が、小さな模型で映る
+			for _, q in O.page("yoko") do for _, w in KZ[q.id] do if type(w) == "table" and w.m then want += 1 end end end
+			for _, v in W.now().p and player:GetDescendants() or {} do if v.ClassName == "ViewportFrame" and v.CurrentCamera then for _, m in v:GetChildren() do if m.ClassName == "MeshPart" and string.find(m.TextureID or "", "%d%d%d%d") or string.find(m.TextureID or "", "@kz_") then n += 1 end end end end
+			ok("右の札に、飾りが映る", n == want and n > 0, n .. "/" .. want) end
 		buy("heno"); ok("銭が足りないと、買えない", att("Kzs") == "", att("Kzs"))
 		Sv.give(player, { zeni = 3000, maga = 31 }); tick(0.3)
 		W.go(); tick(0.1); W.go(); tick(0.4); ok("続けて触れただけでは、買えない", att("Kzs") == "", att("Kzs")); tick(5)

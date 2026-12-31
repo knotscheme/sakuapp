@@ -94,7 +94,8 @@ local function mini()
 			if not src then continue end
 			local p = src:Clone() :: MeshPart
 			local s = p:FindFirstChildOfClass("SurfaceAppearance")
-			if s then p.TextureID = s.ColorMap; s:Destroy() end
+			if s then s:Destroy() end
+			p.TextureID = "rbxassetid://" .. tostring(Assets.img[w.m] or 0) -- 質感（SurfaceAppearance）の番号は、画面側からは読めない
 			if string.find(w.m, "_nuno$") then p.Transparency = 0.5 end
 			p.Size = Vector3.new(w.r[1], w.r[2], w.r[3]) * 10
 			p.CFrame = CFrame.new(Vector3.new(w.r[4], w.r[5], w.r[6]) * 10)
@@ -234,10 +235,10 @@ function Omenya.open(done: () -> (), shop: boolean?)
 	lamp(Vector3.new(0.6, 2.6, 1.7), Color3.fromRGB(150, 196, 226), 1.6, 20)
 	Trial.on = true
 	Hud.gui.Enabled, gui.Enabled, back.Enabled = false, true, true
-	reach(); mini()
+	reach()
 	Hud.film(true)
 	Fx.sound("rustle", nil, 0.7)
-	dress(); face()
+	dress(); face(); mini()
 end
 function Omenya.now(): any return cur end
 function Omenya.key(k: any): boolean

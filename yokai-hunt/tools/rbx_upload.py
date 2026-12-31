@@ -61,7 +61,8 @@ if __name__ == '__main__':
     if err: sys.exit('\n'.join(err[:4])+f'\n失敗 {len(err)}')
     n = lambda k: os.path.splitext(os.path.basename(k))[0]; g = lambda e: ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.endswith(e))
     MEN = lambda k: k.startswith('men_') and k.endswith('_color.jpg')      # お面屋の札の柄。画面と屋台の札にも使う
-    u = ', '.join(f'["{n(k).removesuffix("_color") if MEN(k) else n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/') or MEN(k))
+    KZ = lambda k: k.startswith('kz_') and not k.endswith('.glb')      # およう用の飾りの絵。お面屋の小さな札に使う（画面からは、質感の番号を読めない）
+    u = ', '.join(f'["{n(k).removesuffix("_color") if MEN(k) or KZ(k) else n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/') or MEN(k) or KZ(k))
     open(f'{ROOT}/rbx/src/shared/Assets.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ models = {{ {g(".glb")} }}, snd = {{ {g(".ogg")} }}, img = {{ {u} }} }}\n')
     q = ', '.join(f'{x} = "rbxassetid://{ids[f"ui/load_{x}.{e}"]["id"]}"' for x, e in (('oni', 'jpg'), ('torii', 'jpg'), ('shrine', 'jpg'), ('stair', 'jpg'), ('marsh', 'jpg'), ('silk', 'jpg'), ('hana', 'jpg'), ('ura', 'jpg'), ('hama', 'jpg'), ('sando', 'jpg'), ('yu', 'jpg'), ('y1', 'jpg'), ('fog', 'png'), ('text', 'png'), ('text2', 'png'), ('text3', 'png'), ('text4', 'png'), ('text5', 'png')) if f"ui/load_{x}.{e}" in ids)
     open(f'{ROOT}/rbx/src/first/Image.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ {q} }}\n')
