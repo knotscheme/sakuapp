@@ -594,6 +594,34 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		ok("里でも歩ける", go(0, 20, 1))
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end
+	if process.env.TAIKO then -- 太鼓：TAIKO=1
+		local list = {}; for _, l in V_.list do if l[1] == "Taiko" then table.insert(list, l) end end
+		for n, l in list do
+			local a = math.rad(l[5]); local dx, dy = math.sin(a), -math.cos(a); if dx * (V_.raid.x - l[2]) + dy * (V_.raid.y - l[3]) < 0 then dx, dy = -dx, -dy end
+			root().CFrame = CF.new(-(l[2] + dx * 1.9) * 3.2, 2.9, (l[3] + dy * 1.9) * 3.2); tick(0.4)
+			ok("叩くが出る " .. n, looked ~= nil and string.find(looked, "太鼓") ~= nil, looked)
+			local near_, up = -9, 0
+			for k = 1, 4 do
+				uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Q, UserInputType = Enum.UserInputType.Keyboard }, false)
+				for _ = 1, 10 do
+					tick(1 / 30)
+					for _, q in M_.GetDescendants(env.workspace) do
+						if q.ClassName == "Part" and math.abs(q.Size.X - 1.28) < 1e-3 then
+							for _, e in { -0.64, 0.64 } do
+								local t = q.CFrame * env.Vector3.new(e, 0, 0); local m = (-t.X / 3.2 - l[2]) * dx + (t.Z / 3.2 - l[3]) * dy
+								near_ = math.max(near_, 0.75 - m); up = math.max(up, t.Y / 3.2)
+							end
+						end
+					end
+				end
+			end
+			print("ばちの先が皮へ入る深さ(m)", near_, "いちばん高い所", up)
+			ok("ばちが皮へ届く " .. n, near_ > -0.06 and near_ < 0.08 and up > 1.9)
+		end
+		tick(1.4); local left = 0; for _, q in M_.GetDescendants(env.workspace) do if q.ClassName == "Part" and math.abs(q.Size.X - 1.28) < 1e-3 then left += 1 end end
+		ok("やめると、ばちをしまう", left == 0, left); local fl = 0; for _, q in M_.GetDescendants(env.workspace) do if q.ClassName == "Part" and q.Shape == env.Enum.PartType.Ball and q.Material == env.Enum.Material.Neon then fl += 1 end end; print("灯籠の芯", fl)
+		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+	end
 	if process.env.TOMO then -- お供：待っている → 近づくと場面 → 仲間 → ついて来る・待たせる・品を渡す
 		local To, Sv, St_, Ot = env.require(clientDir.Otomo), env.require(serverDir.Save), env.require(shared.Stage), env.require(shared.Otomo)
 		tick(2); ok("終えていない章のお供は、いない", next(To.home) == nil)

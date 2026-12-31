@@ -52,6 +52,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		g.Color, g.Range, g.Brightness, g.Shadows = Color3.fromRGB(255, 162, 84), l[4], l[5], false
 		g.Parent = Fx.spot(at(l[1], l[2], l[3]))
 	end
+	for _, l in V.list :: any do if l[1] == "Toro" then Fx.hibukuro(at(l[2], l[3], l[4] + 1.33 * l[7]), l[7]) end end -- 石灯籠の中の火
 	local fire = Fx.spot(at(V.forge[1], V.forge[2], 1.0))
 	local fireL = Instance.new("PointLight")
 	fireL.Color, fireL.Range, fireL.Brightness, fireL.Parent = Color3.fromRGB(255, 112, 44), 26, 2.4, fire
@@ -470,8 +471,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Home.start({ Hud = Hud, Fx = Fx, puff = puff, gate = gate, irai = LOOK[2][4], Gear = Gear, Tome = Tome, Book = Book })
 		for _, l in Home.look do table.insert(LOOK, l) end
 	end
+	local actors: { [Player]: any } = {}
+	local Taiko = (require(script.Parent:WaitForChild("Taiko")) :: any)({ at = at, Fx = Fx, Act = Act, FxR = FxR, actors = actors }) -- 祭り場の太鼓
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
+	for _, l in Taiko.look do table.insert(LOOK, l) end
 	function Fest.go() -- 祭り場の門：催しの討伐へ
 		local function raid() Depart.open(send, Stage.raid) end
 		if Meet.mine() then Meet.open() return end
@@ -575,7 +579,6 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	UIS.WindowFocusReleased:Connect(function() Dash.clear(); stick = Vector2.zero end)
 
 	---------------------------------------------------------------- 毎コマ
-	local actors: { [Player]: any } = {}
 	local flat = Home.floor -- 里の地面は平ら。校舎の畳だけ、一段高い
 	local function drop(p: Player)
 		local a = actors[p]
@@ -649,9 +652,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
 			local held
 			if p == me then _, held = W:pose(a.p, false) else _, held = Climb.other(a, a.p, q, p:GetAttribute("Perch"), false, dt) end
-			if held then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = a.p:pace("run", sp) }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = a.p:pace("brisk", sp) }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = a.p:pace("walk", sp) }) else a.p:play("idle", { fade = 0.28 }) end
+			if held or Taiko.pose(a, sp, dt) then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = a.p:pace("run", sp) }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = a.p:pace("brisk", sp) }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = a.p:pace("walk", sp) }) else a.p:play("idle", { fade = 0.28 }) end
 			local g = q.CFrame * CFrame.new(0, -2.8, 0)
 			a.p:update(dt, g)
+			Taiko.hold(a)
 			if not Wardrobe.now() then Tomo.follow(p, g, sp, dt, flat, false) end
 			for n, f in a.foot do
 				local y = a.p:at(n).Position.Y - g.Position.Y
@@ -723,6 +727,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		gateFlag.set(not Home.on and not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
 		Meet.step(); Trade.step(r, busy)
 		Fest.step(dt, x, y, busy)
+		Taiko.step(dt)
 		Talk.step(not busy and not Hud.reading())
 		local questAt, quest = Tomo.goal(V.npc.hatsu)
 		if busy then Hud.guide(nil)

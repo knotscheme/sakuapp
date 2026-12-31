@@ -21,6 +21,8 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
 	local RAID = Stage.key(Stage.raid) -- 催しの討伐も、章と同じ門出の仕組みを通る
+	local drums: { any } = {}
+	for _, l in (V :: any).list do if l[1] == "Taiko" then table.insert(drums, { l[2], l[3] }) end end
 	local function near(p: Player, a: { number }, b: { number }?, m: number): boolean -- 里の場所か、校舎の同じ役目の場所のそばにいるか
 		local r = rootOf(p)
 		if not r then return false end
@@ -96,6 +98,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not near(p, V.npc.rokurota, home and home.kaji, 8) then return end
 			local got, lv = Save.forge(p, what, id)
 			Fx:FireClient(p, "forged", got, lv)
+			return
+		end
+		if name == "taiko" and typeof(what) == "number" and (id == "L" or id == "R") then -- 祭り場の太鼓：ほかの人にも見せる
+			local now, d = os.clock(), drums[what]
+			if not d or now - (f.taiko or -9) < 0.15 or not near(p, d, nil, 3.2) then return end
+			f.taiko = now
+			for _, q in Players:GetPlayers() do if q ~= p then Fx:FireClient(q, "taiko", p, what, id) end end
 			return
 		end
 		if name == "ban" and typeof(what) == "string" then -- 番付を見る

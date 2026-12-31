@@ -52,7 +52,7 @@ function P.lamps()
 		if l[1] == "Toro" then
 			local g = Instance.new("PointLight")
 			g.Color, g.Range, g.Brightness = Color3.fromRGB(255, 168, 84), 13, 0.9
-			g.Parent = Fx.spot(at(l[2], l[3], l[4] + 1.33 * l[7]))
+			g.Parent = Fx.hibukuro(at(l[2], l[3], l[4] + 1.33 * l[7]), l[7])
 		end
 	end
 end

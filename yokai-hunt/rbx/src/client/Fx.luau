@@ -131,6 +131,20 @@ function Fx.spot(p: Vector3, life: number?): Part
 	if life then Debris:AddItem(o, life) end
 	return o
 end
+-- 石灯籠の中の火：格子の間から見える、小さな炎。k: 灯籠の大きさ。消すのは、親（返す部品）ごと
+function Fx.hibukuro(p: Vector3, k: number): Part
+	local o = Fx.spot(p)
+	local f = Instance.new("Part") -- 火袋の中を明るく満たす芯
+	f.Shape, f.Anchored, f.CanCollide, f.CanQuery, f.CanTouch, f.CastShadow = Enum.PartType.Ball, true, false, false, false, false
+	f.Size, f.Position, f.Material, f.Color, f.Transparency = Vector3.one * 0.62 * k, p, Enum.Material.Neon, Color3.fromRGB(255, 150, 62), 0.15
+	f.Parent = o
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Rate, e.Lifetime, e.Speed, e.EmissionDirection = "rbxasset://textures/particles/fire_main.dds", 7, NumberRange.new(0.4, 0.7), NumberRange.new(0.3, 0.6), Enum.NormalId.Top
+	e.Size, e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7 * k), NumberSequenceKeypoint.new(1, 0.15 * k) }), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.4, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	e.Color, e.LightEmission, e.LightInfluence, e.Rotation, e.LockedToPart = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(244, 110, 40)), 1, 0, NumberRange.new(-20, 20), true
+	e.Parent = o
+	return o
+end
 -- 宙に浮く絵を一枚。at, cell: 絵の中の切り出し, size: 大きさ(stud。横縦), lamp: 灯りの届く先（無ければ灯らない）。set(所, 明るさ, 傾き, 大きさの倍)
 function Fx.pic(name: string, at: Vector2, cell: Vector2, size: Vector2, bright: number, lamp: number?, color: Color3?): any
 	local o = Fx.spot(Vector3.new(0, -500, 0))

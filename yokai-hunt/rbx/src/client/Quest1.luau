@@ -244,7 +244,7 @@ return function(X: any): any
 		if l[1] == "Toro" then
 			local fork = l[3] > -110 and l[3] < -90
 			local q = Vector3.new(-l[2] * M, 1.33 * l[7] * M, l[3] * M)
-			local f = Fx.spot(q)
+			local f = Fx.hibukuro(q, l[7])
 			local g = Instance.new("PointLight")
 			g.Color, g.Range, g.Brightness, g.Parent = Color3.fromRGB(255, 168, 84), fork and 24 or 13, fork and 2.2 or 0.9, f
 			local b = Instance.new("BillboardGui")

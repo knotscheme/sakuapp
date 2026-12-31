@@ -439,6 +439,18 @@ def hero():
         t = i/FPS; w = hd(t); r = B.R; up = track([(0, 0), (.95, 0), (1.45, 1), (2.35, 1), (2.7, 0), (3.4, 0)], [t])[0, 0]; hp = B.chest(c)+c['Rc'] @ (r.j['Head']-r.j['Chest']-B.sho); tg = hp+c['Rk'] @ A([26, -118, -14+66*up]); sh = B.chest(c)+c['Rc'] @ (r.j['UpperArmL']-r.j['Chest']-B.sho)
         E, W = ik(sh, tg, *r.len['UpperArmL'], c['Rc'] @ A([.75, .1, -.7])); u0, a0 = nz(c['uL']), nz(c['aL']); c['uL'] = nz(u0*(1-w)+nz(E-sh)*w+A([.15, -.35, 0])*w*(1-w)); c['aL'] = nz(a0*(1-w)+nz(W-E)*w+A([.1, -.5, .2])*w*(1-w)); c['curl2'] = 30+45*min(1, w*1.2); c['up'] = up; c['lw'] = float(1-np.clip(w*2.2, 0, 1)); c['hold'] = 0.
     bend(q, [(0, (0, 0, 0)), (.8, (5, 0, 4)), (1.5, (-3, 0, -2)), (2.0, (-4, 2, 6)), (2.4, (-3, 0, 0)), (3.4, (0, 0, 0))]); C['lift_cloth'] = q, False, 0
+    # 太鼓を叩く（里の祭り場）：両手にばちを握る。片手を頭の上まで振りかぶり、肩から落とす。もう片手は胸の前で待つ。値: (ばちを握る所, ばちの先の向き)。x は体の外側が +
+    for hit, o in (('R', 'L'), ('L', 'R')):
+        q = [dict(x) for x in hold(B, i0, .8, .6)]; sg = -1 if hit == 'R' else 1; ts = np.arange(len(q))/FPS; r = B.R; r.mem = {}
+        bend(q, [(0, (0, 0, 0)), (.15, (-5, 0, sg*7)), (.28, (7, 0, -sg*7)), (.42, (4, 0, -sg*3)), (.8, (0, 0, 0))])
+        wg, wd = (104, -172, -84), (-.30, -.70, .62); kg = {hit: [(0, wg), (.15, (146, -52, 168)), (.19, (142, -50, 176)), (.285, (80, -216, -2)), (.36, (88, -196, 24)), (.8, wg)], o: [(0, wg), (.2, (106, -164, -90)), (.4, (104, -178, -74)), (.8, wg)]}
+        kd = {hit: [(0, wd), (.15, (-.12, .30, .94)), (.19, (-.12, .34, .93)), (.285, (-.20, -.93, .30)), (.36, (-.22, -.80, .56)), (.8, wd)], o: [(0, wd), (.8, wd)]}
+        for i, c in enumerate(q):
+            F = M.rz(M.yaw_of(c['Rc'] @ -Y)); c.update(lw=0., hold=1., two=1., curl2=74.); c['bachi'] = {}
+            for k in 'LR':
+                m_ = A([1 if k == 'L' else -1, 1, 1]); g = B.chest(c)+F @ (track(kg[k], ts[i:i+1])[0]*m_); d = nz(F @ (track(kd[k], ts[i:i+1])[0]*m_)); U = B.chest(c)+c['Rc'] @ (r.j['UpperArm'+k]-r.j['Chest']-B.sho)
+                f, el, _ = r.search(k, U, g, d, c['Rc'], B.chest(c)-c['Rc'] @ B.sho, r.mem.get(k)); r.mem[k] = (f, el); Rw = r.hand(k, d, f); c['ov'+k] = (g+Rw @ r.wl, Rw @ r.M[k].T, el, 1.); c['bachi'][k] = (g, d)
+        r.mem = {}; C['taiko'+hit] = q, False, 0
     C['jump'] = leap(B, i0), False, 0; C['boundR'] = bound(B, C['run'][0], 'R'), False, 0; C['boundL'] = bound(B, C['run'][0], 'L'), False, 0
     C['climb'] = climb(B, i0), True, 0; C['mantle'] = mantle(B, i0), False, 0; C['cling'] = hold(B, cling(B, i0), 2.0, 2.2, 2.), True, 0
     if os.environ.get('STY', 'none') != 'none': C = {n: c for n, c in C.items() if n.startswith(tuple(os.environ['STY'].split(',')))}

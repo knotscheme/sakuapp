@@ -59,6 +59,9 @@ class Ningyo:
             for w_, (V_, N_, F_, i_) in s.kt.items():
                 O, M_ = fr[w_]; n0 = len(X); X = np.vstack([X, V_ @ M_.T+O-c*[1, 1, 0]]); N = np.vstack([N, N_ @ M_.T]); sc.F = np.vstack([sc.F, F_+n0]); sc.fp = np.r_[sc.fp, np.full(len(F_), sc.fp[0])]; sc.ft = np.r_[sc.ft.astype('U8'), [f'kat{x}' for x in i_]]; sc.uv = np.vstack([sc.uv, np.full((len(V_), 2), .5)]).astype(sc.uv.dtype)
             for i, x in enumerate(((196, 192, 186), (52, 70, 84), (46, 40, 40), (30, 28, 34))): sc.im[f'kat{i}'] = np.full((8, 8, 4), (*x, 255), np.float32); sc.nm[f'kat{i}'] = np.full((8, 8, 3), (255, 128, 128), sc.nm['body'].dtype)
+        for g, d in q.get('bachi', {}).values():      # 太鼓のばち：太さ3cm、長さ40cm。握りから先へ33cm
+            e1 = nz(np.cross(d, [.3, .5, .81])); e2 = np.cross(d, e1); t = np.arange(12)*np.pi/6; ri = np.cos(t)[:, None]*e1+np.sin(t)[:, None]*e2; n0 = len(X); X = np.vstack([X, g+d*176+ri*8-c*[1, 1, 0], g-d*37+ri*8-c*[1, 1, 0]]); N = np.vstack([N, ri, ri]); i_ = np.arange(12); j_ = (i_+1) % 12; F_ = np.vstack([np.c_[i_, i_+12, j_], np.c_[j_, i_+12, j_+12], np.c_[i_, j_, i_*0], np.c_[j_+12, i_+12, i_*0+12]])
+            sc.F = np.vstack([sc.F, F_+n0]); sc.fp = np.r_[sc.fp, np.full(len(F_), sc.fp[0])]; sc.ft = np.r_[sc.ft.astype('U8'), ['bachi']*len(F_)]; sc.uv = np.vstack([sc.uv, np.full((24, 2), .5)]).astype(sc.uv.dtype); sc.im['bachi'] = np.full((8, 8, 4), (104, 158, 196, 255), np.float32); sc.nm['bachi'] = np.full((8, 8, 3), (255, 128, 128), sc.nm['body'].dtype)
         im = sc.shot(yaw, k, w, h, 440 if cz is None else cz, V=X, N=N, aa=aa); sc.F, sc.fp, sc.ft, sc.uv = old; return im
 
 
