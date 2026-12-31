@@ -1450,6 +1450,9 @@ def out(n):
             c = np.clip(c, 0, 1); me = np.clip(np.asarray(m, np.float32), 0, 1)[..., None]*np.ones((hh, w, 1), np.float32); l = (c @ np.array([.3, .59, .11]))[..., None]; g = noise(hh, w, 3, 3*w/hh, 5); H = np.asarray(h, np.float32); cav = np.clip((cv2.GaussianBlur(H, (0, 0), 5)-H)*2.2, 0, 1)[..., None]; dirt = np.clip((g-.40)*2.4, 0, 1)[..., None]
             c = (l+(c-l)*(.9 if n in CLEAN else .72))*(.80+.12*me); c = c*(1-dirt*(.50-.30*me)*(CLEAN.get(n, 1)))*(1-.55*cav); c = c+C('2a1f16')*dirt*.10*(1-me)*CLEAN.get(n, 1); r = np.clip(r, 0, 1)+.16*dirt[..., 0]
         M['c'][sl] = np.clip(c, 0, 1); M['n'][sl] = nn*.5+.5; M['r'][sl] = np.clip(r, .05, 1); M['m'][sl] = np.clip(m, 0, 1)
+    if n == 'mukaebi':      # 刃の赤は、血に見えないよう、火で熱した鋼の色（橙 → 黄 → 白）にする
+        x, y, w, hh = s.cells['blade']; q = M['c'][y:y+hh, x:x+w]; k_ = np.clip((q[..., 0]-q[..., 1]-.05)*4.5, 0, 1); k_ = np.maximum(cv2.GaussianBlur(k_, (0, 0), 1.2), np.clip(s.hot, 0, 1)*.9); l = q @ np.array([.3, .59, .11]); v = np.clip(.30+.75*np.clip(s.hot, 0, 1)*np.clip(l*1.6, .35, 1)+.25*l, 0, 1)
+        o = np.dstack([np.interp(v, (0, .35, .65, 1), z) for z in ((.90, 1., 1., 1.), (.36, .47, .62, .86), (.10, .10, .16, .46))]); M['c'][y:y+hh, x:x+w] = q*(1-k_[..., None])+o*k_[..., None]
     for k, f in (('c', 'color'), ('n', 'normal'), ('r', 'rough'), ('m', 'metal')): a = (np.clip(M[k], 0, 1)*255+.5).astype(np.uint8); cv2.imwrite(f'{A}/sw_{n}_{f}.png', a[..., ::-1] if a.ndim == 3 else a)
     if n in FIT and n not in ('hatsuhi', 'kumoi'):      # 鞘より幅の広い刃は、納めると隠す。柄と鍔だけの写しを作っておく
         s.parts['Hilt'] = []

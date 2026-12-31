@@ -3751,6 +3751,26 @@
 "h": "df68890684cdf222",
 "id": 87594884307407
 },
+"sw_mukaebi.glb": {
+"h": "8b2946c9e8491e41",
+"id": 80804253132166
+},
+"sw_mukaebi_glow.png": {
+"h": "7943e6b950b9b2d0",
+"id": 116292236216212
+},
+"sw_mukaebi_metal.png": {
+"h": "ba5cbe75a8fa2eee",
+"id": 77333850544319
+},
+"sw_mukaebi_normal.png": {
+"h": "0532b1088492a01e",
+"id": 81427262381432
+},
+"sw_mukaebi_rough.png": {
+"h": "79e9d4cae31bf9ee",
+"id": 116129883482735
+},
 "sw_nureba.glb": {
 "h": "c83b51ab682f4068",
 "id": 101737783908291
@@ -4707,6 +4727,14 @@
 "h": "4a53582d58ab588b",
 "id": 97849337813253
 },
+"ui/fx_mukae.png": {
+"h": "edc4b266669383f9",
+"id": 71894005915287
+},
+"ui/fx_mukaehi.png": {
+"h": "75c2b22c17239d81",
+"id": 104057937268608
+},
 "ui/fx_musou.png": {
 "h": "0de318d83ee2cbb5",
 "id": 107509268133734
@@ -4762,6 +4790,10 @@
 "ui/fx_sl_muen.png": {
 "h": "9ebdb21b3583d04e",
 "id": 111733238941872
+},
+"ui/fx_sl_mukaebi.png": {
+"h": "5d351119e0cf5c42",
+"id": 73785683642695
 },
 "ui/fx_sl_nureba.png": {
 "h": "34ca39d0c3561353",
@@ -6218,6 +6250,22 @@
 "yoko_hair_rough.png": {
 "h": "ae14ab0c120205a1",
 "id": 80777294432194
+},
+"yoko_kitsune.glb": {
+"h": "a137d60e832ce020",
+"id": 112315406327659
+},
+"yoko_kitsune_color.jpg": {
+"h": "8896166f793c2002",
+"id": 128168818006187
+},
+"yoko_kitsune_normal.png": {
+"h": "ce2c923f1fdae41e",
+"id": 128255036378335
+},
+"yoko_kitsune_rough.png": {
+"h": "af2d74301f7c45d4",
+"id": 114841468302287
 },
 "yoko_normal.png": {
 "h": "a4e8bea83ba2c85e",
