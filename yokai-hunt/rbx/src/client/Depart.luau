@@ -42,6 +42,7 @@ for _, n in ALL do
 	local s = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 6 }, o)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.72) }) }, s)
 	local a, b = string.match(Stage.name[n][1], "^(.-)　(.+)$")
+	if n ~= Stage.raid then a = (n == Stage.yo1 and "およう編　" or "ナナシ編　") .. (a or "") end
 	Ink.text({ ruby = false, size = 11, align = 0, pos = at(9, 10), color = Ink.GOLD, z = 7 }, o):set(a or "")
 	local t = Ink.text({ ruby = false, size = 17, align = 0, pos = at(9, 28), z = 7 }, o):set(b or Stage.name[n][1])
 	o.Activated:Connect(function() if Depart.chapter ~= n then Depart.chapter, Depart.foe = n, nil; Fx.sound("paper", nil, 0.4); draw() end end)
@@ -127,7 +128,8 @@ function draw()
 	local raid = n == Stage.raid
 	for j = #ALL, 1, -1 do -- 新しい章を、上に
 		local i = ALL[j]
-		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and open(i), i == n
+		local yoko = i == Stage.yo1 -- 陽子編は校舎の昇降口から、名無しの章は里の門から
+		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and yoko == Depart.yoko and open(i), i == n
 		k.o.Visible = can
 		if not can then continue end
 		k.o.Position = at(2, 2 + y * 68); y += 1
@@ -137,8 +139,8 @@ function draw()
 	end
 	list.CanvasSize = at(0, y * 68)
 	bg.Image = "rbxassetid://" .. (img[Stage.scene[n]] or img.load_yu)
-	title:set(Stage.name[n][1]); place:set(Stage.name[n][2])
-	place.f.Position = at(L + 27 * (utf8.len(Stage.name[n][1]) or 0) + 14, 13)
+	title:set(Stage.name[n][1]); place:set((n ~= Stage.raid and n ~= Stage.yo1 and "ナナシ編　" or "") .. Stage.name[n][2])
+	place.f.Position = UDim2.fromOffset(px(L) + title.w + px(12), px(13)) -- 題の、本当の幅の右
 	-- 妖怪。大物は、幅を広く取り、会うまでは影だけ
 	local foes = Stage.foes[n]
 	local unit = (W - L - (#foes - 1) * 6) / (#foes + 0.55)
@@ -201,7 +203,7 @@ function Depart.open(go: (string, string, number) -> (), first: number?) -- firs
 	Depart.foe, Depart.view = nil, "fit"
 	local n = 1
 	for i = 1, count do if open(i) then n = i end end -- いちばん新しい章から見せる
-	Depart.chapter = first or n
+	Depart.chapter, Depart.yoko = first or n, first ~= nil and first == Stage.yo1
 	draw()
 	gui.Enabled, Hud.depart = true, true
 	Fx.sound("paper", nil, 0.6)

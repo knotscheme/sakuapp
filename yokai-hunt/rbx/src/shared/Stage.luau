@@ -63,7 +63,7 @@ if (C :: any).ch8 then
 	Stage.last = 8
 	Stage.ids[8], Stage.name[8], Stage.going[8], Stage.scene[8] = "yukemuri", { "第八章　湯けむりの客", "霧の湯治宿" }, "霧の湯治宿へ", "load_yu"
 	Stage.next[7] = Stage.name[8]
-	Stage.next[8] = { "陽子編　一章　席のない教室", "霧の校舎" } -- 章の終わりの「つづく」。無いと、そこで止まる
+	Stage.next[8] = { "一章　席のない教室", "およう編　霧の校舎" } -- 章の終わりの「つづく」。無いと、そこで止まる
 	Stage.foes[8], Stage.boss[8], Stage.soul[8] = { "akaname", "bakedanuki", "ungaikyo", "nue" }, "nue", "澪・源次・おたま"
 	Stage.steps[8] = {
 		start = { 0, -206 }, choba = { 0, -174.6 }, rouka = { 0, -146 }, yudono = { 0, -106.8 }, tanuki = { 0, -105.6 }, kyaku = { 0, -73.4 }, futari = { 0, -42.4 }, kagami = { 0, -42 }, you = { 0, -16.4 }, name = { 0, -16 }, last = { 0, 27 }, boss = { 0, 28.4 }, purge = { 0, 28.4 },
@@ -74,7 +74,7 @@ end
 Stage.yo1 = 21
 if (C :: any).yo1 then
 	local n = Stage.yo1
-	Stage.name[n], Stage.going[n], Stage.scene[n] = { "陽子編　一章　席のない教室", "霧の校舎" }, "霧の校舎へ", "load_y1"
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "一章　席のない教室", "およう編　霧の校舎" }, "霧の校舎へ", "load_y1"
 	Stage.next[n] = { "第一章　約束", "霧竹の森" }
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "yotsuashi", "kageboshi", "tenko" }, "tenko", ""
 	Stage.steps[n] = {

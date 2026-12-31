@@ -202,6 +202,12 @@ function World.build(mode: string, chapter: number?)
 		f.Name = "Home"
 		Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = home.list, sets = home.set }, nil, function() end)
 		for _, b in home.solid do block(f, CFrame.new(at(b[1], b[2], b[3])) * CFrame.Angles(0, math.rad(b[4]), 0) * CFrame.Angles(-math.rad(b[5]), 0, 0), Vector3.new(b[6], b[8], b[7]) * M, b[9]) end
+		local fine, why = pcall(function() -- 校舎の横の壁・屋根・まわりの地面と木。飾りなので、しくじっても里は止めない
+			local kakoi = require(Shared.Kakoi22) :: any
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = kakoi.wood, sets = home.set }, nil, function() end)
+			kakoi.build(f, function(n) return kit[n] end, mesh)
+		end)
+		if not fine then warn("校舎の囲い", why) end
 		f.Parent = map
 	end
 	if town then

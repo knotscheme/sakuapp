@@ -625,7 +625,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		dt = math.min(dt, 0.1)
 		local r, h = root()
-		if Home.sense(r) then camPos = nil; ways() end
+		if Home.sense(r) then
+			camPos = nil
+			ways()
+			for _, f in folk do f.flag.set(nil) end -- 里の人の名札を、校舎に残さない
+		end
 		-- 自分：里の道の内側だけを歩く
 		if r and h and Duel.on then Duel.control(r, h, dt)
 		elseif r and h then

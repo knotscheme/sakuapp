@@ -37,7 +37,6 @@ local show: (string) -> ()
 ---------------------------------------------------------------- 物語：目次
 pages.tale = sheet(L + 6, W - L - 6)
 text({ size = 26, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(14)) }, pages.tale):set("物語")
-text({ size = 14, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(86), px(25)), color = RED }, pages.tale):set(Tale.part)
 local roll = make("ScrollingFrame", { Position = UDim2.fromOffset(px(8), px(56)), Size = UDim2.fromOffset(px(448), px(H - 62)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = px(4), ScrollBarImageColor3 = RED, CanvasSize = UDim2.fromOffset(0, px(#Tale.list * 66)), ScrollingDirection = Enum.ScrollingDirection.Y, ZIndex = 42 }, pages.tale)
 local rows: { any } = {}
 local open: (number, number?) -> ()
@@ -45,7 +44,7 @@ for i, c in Tale.list do
 	local y = (i - 1) * 66
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(6), px(y)), Size = UDim2.fromOffset(px(432), px(60)), BackgroundColor3 = Color3.fromRGB(214, 202, 172), BackgroundTransparency = 0.25, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 42 }, roll)
 	local p = make("ImageLabel", { Position = UDim2.fromOffset(px(4), px(1)), Size = UDim2.fromOffset(px(72), px(58)), BackgroundTransparency = 1, Image = img("tale_" .. c.pages[#c.pages].v), ZIndex = 43 }, o)
-	local a = text({ size = 13, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(10)), color = RED }, o):set(c.head or i == 1 and "序章" or "第" .. c.no .. "章")
+	local a = text({ size = 13, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(10)), color = RED }, o):set(c.head or "ナナシ編　" .. (i == 1 and "序章" or "第" .. c.no .. "章"))
 	local b = text({ size = 22, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(90), px(27)) }, o)
 	local d = text({ size = 13, ruby = false, align = 1, ink = true, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(16), 0.5, 0), color = FADE }, o)
 	o.Activated:Connect(function() open(i) end)
@@ -100,7 +99,7 @@ function turn(n: number)
 	leaf = n
 	local q = c.pages[n]
 	plate.Image = img("tale_" .. q.v)
-	rHead:set((c.head or cur == 1 and "序章" or "第" .. c.no .. "章") .. "　" .. c.name .. "　　" .. n .. " / " .. #c.pages)
+	rHead:set((c.head or "ナナシ編　" .. (cur == 1 and "序章" or "第" .. c.no .. "章")) .. "　" .. c.name .. "　　" .. n .. " / " .. #c.pages)
 	rName:set(q.t)
 	rBody:set(q.s)
 	rLeft:set(n == #c.pages and c.left or "")
