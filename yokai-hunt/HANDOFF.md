@@ -516,7 +516,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **狐火の残り（2026-12-31、利用者「おようの狐火先にお願い」「狐火さきね」）**：姿絵 `ui/hero_mukaebi_kitsunebi.png` もできた（`FUKU=kitsune WORK=…/yoko/w python tools/yoko_kit.py mukaebi`。`Outfit.of.kitsunebi.pose` が指す）。写しで `kitsunebi=true` にして run・yoko・HOME_・`TRY=mukaebi OMEN=1`（飾りとの合わせ）は不合格 0。送っていない物は15個（絵13・模型2：`yoko_kitsune*`・`sw_mukaebi*`・`ui/{sword_mukaebi,fx_sl_mukaebi,fx_mukae,fx_mukaehi,hero_mukaebi_kitsunebi}.png`）。**残り：①形と演出の決まり ②もらい方 ③15個の送信の許し → 一つずつ審査 ④組み込み・`C.kitsunebi=true`・里の通し ⑤利用者の言葉で公開。**
 - **狐火の作り直し（2026-12-31 利用者「ナナシの九尾と同じくらいの迫力がほしい」「もっと早く大きく動いて」「見た目九尾とは違うよね？」→「お願い」）。審査へは、動画を見て決めてもらうまで送らない**：
   - できた：**火狐 `client/Hikitsune.luau`**（狐の面をかぶった、火だけの狐。尾は一本。狐の骨だけ借りて模型は見せず、`fx_mukae` 左上の長い火の舌を骨に沿って伸ばす。`mukae_fx.naga()`）。無双＝二匹が駆けて噛みつく（`Spirit` の KIND.mukaebi）。奥義＝斬るたびに小さな火狐が駆け抜け、最後に大きな面が割れて（`Mukaebi.open`）大きな火狐が跳び出す（`Spirit.giant` / `leap` の red）。四太刀目と溜め斬りでも駆け出す。型は四連 2.44秒→約1.8秒で書き出し済み、判定（Config）・弧と奥義の時刻（Styles）も合わせた。
-  - 次：動画の返事 → 「この形で決まりか」「絵13枚と模型2個を一つずつ送ってよいか」→ もらい方。
+  - **演出と動きは、この形で決まり（利用者「おけ」）**。次：「絵13枚と模型2個を一つずつ送ってよいか」の返事 → 送信 → 組み込み → もらい方 → 里の通し → 利用者の言葉で公開。
 - 模擬：`TAG=_c|（無し）|_m N=2|4|5 python tools/ougi_dump.py mukaebi`。`TRY=mukaebi` は陽子の狐火の衣で動く。まだ送っていない絵は、sim が手元の名で渡す。
 - 夕鐘の店の絵 `ui/sword_yugane.png` もできた（未送信）。
 - 読み：八章と陽子編の読みの無い所 301 → 3（残りは、わざと読めない「陽」）。
