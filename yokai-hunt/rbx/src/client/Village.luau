@@ -4,6 +4,8 @@ local Players, RS, UIS, Run, Lighting = game:GetService("Players"), game:GetServ
 local Shared = RS:WaitForChild("Shared")
 local C, Rules, V, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Village), require(Shared.Stage)
 local M = C.M
+local Shiai = require(Shared.Shiai) :: any
+Shiai.lay(V) -- 門の外の試合場を、里の地図に足す
 local me = Players.LocalPlayer
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
 
@@ -476,6 +478,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
 	for _, l in Taiko.look do table.insert(LOOK, l) end
+	local Duel = (require(script.Parent:WaitForChild("Duel")) :: any)({ Hud = Hud, Fx = Fx, Act = Act, FxR = FxR, State = State, Puppet = Puppet, actors = actors, root = root, ready = function() return began and not (After.on or Replay.on or Movie.on or Trial.on or Tomo.on or Dev.on) end }) -- 門の外の試合場
+	if Duel.look then table.insert(LOOK, Duel.look) end
 	function Fest.go() -- 祭り場の門：催しの討伐へ
 		local function raid() Depart.open(send, Stage.raid) end
 		if Meet.mine() then Meet.open() return end
@@ -552,6 +556,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	UIS.InputBegan:Connect(function(i, used)
 		if After.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return then After.skip() end return end
 		if not began then return end
+		if Duel.on and not Hud.choosing() then if not used or i.UserInputType ~= Enum.UserInputType.Keyboard or i.KeyCode == Enum.KeyCode.Space then if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = true end; Duel.key(i, true) end return end
 		if Dev.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonB or i.KeyCode == Enum.KeyCode.ButtonA or i.KeyCode == Enum.KeyCode.Return or USE[i.KeyCode] then Dev.next() end return end
 		if Tomo.on then if i.KeyCode == Enum.KeyCode.Space or i.KeyCode == Enum.KeyCode.ButtonB then Tomo.key(false) elseif USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.Return then Tomo.key(true) end return end
 		if Trial.on then if i.UserInputType == Enum.UserInputType.Keyboard or i.UserInputType == Enum.UserInputType.Gamepad1 then if not Wardrobe.key(i.KeyCode) then Trial.key(i.KeyCode) end end return end
@@ -570,7 +575,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if JUMP[i.KeyCode] then Hud.press.jump(true) return end
 		if not used and USE[i.KeyCode] or i.KeyCode == Enum.KeyCode.ButtonA then Hud.press.look(true) end
 	end)
-	UIS.InputEnded:Connect(function(i) if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = false end; if JUMP[i.KeyCode] then Hud.press.jump(false) end end)
+	UIS.InputEnded:Connect(function(i) if Duel.on then Duel.key(i, false) end; if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.ButtonL3 then Dash.sprint = false end; if JUMP[i.KeyCode] then Hud.press.jump(false) end end)
 	UIS.InputChanged:Connect(function(i)
 		if i.UserInputType == Enum.UserInputType.MouseMovement then if not Hud.choosing() then local k = Option.turn(); yaw -= i.Delta.X * 0.0042 * k; pitch -= i.Delta.Y * 0.0035 * k end
 		elseif i.KeyCode == Enum.KeyCode.Thumbstick2 then stick = i.Position.Magnitude > 0.15 and Vector2.new(i.Position.X, i.Position.Y) or Vector2.zero end
@@ -622,7 +627,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local r, h = root()
 		if Home.sense(r) then camPos = nil; ways() end
 		-- 自分：里の道の内側だけを歩く
-		if r and h then
+		if r and h and Duel.on then Duel.control(r, h, dt)
+		elseif r and h then
 			local dir = h.MoveDirection
 			local busy = Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
 			h.AutoRotate = false
@@ -636,7 +642,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Hud.grip(not W.ride and #Climb.ladders > 0 and (W:near(r.Position)) ~= nil)
 			local x, y = -r.Position.X / M, r.Position.Z / M
 			local nx, ny
-			if Home.on then nx, ny = Home.keep(x, y, 0.35) else nx, ny = Rules.keep(V, x, y, 0.35) end
+			if Home.on then nx, ny = Home.keep(x, y, 0.35) else nx, ny = Rules.keep(V, x, y, 0.35); if Duel.keep then nx, ny = Duel.keep(nx, ny) end end
 			if not W.ride and (nx ~= x or ny ~= y) then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
 		end
 		-- みんなの体
@@ -650,6 +656,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			a.p:wield(p:GetAttribute("Blade") or "mumei")
 			Name.follow(a, p, q, false)
 			local sp = q.Anchored and 0 or (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M
+			if Duel.body(p, a, q, dt) then continue end
 			local held
 			if p == me then _, held = W:pose(a.p, false) else _, held = Climb.other(a, a.p, q, p:GetAttribute("Perch"), false, dt) end
 			if held or Taiko.pose(a, sp, dt) then elseif sp > 3.7 then a.p:play("run", { fade = 0.2, speed = a.p:pace("run", sp) }) elseif sp > 1.9 then a.p:play("brisk", { fade = 0.22, speed = a.p:pace("brisk", sp) }) elseif sp > 0.2 then a.p:play("walk", { fade = 0.22, speed = a.p:pace("walk", sp) }) else a.p:play("idle", { fade = 0.28 }) end
@@ -695,6 +702,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			end
 		end
 		if not Wardrobe.now() and not Home.on then Tomo.wait(dt, r, Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or me:GetAttribute("Going") ~= nil or not began or After.on or Replay.on or Movie.on or Trial.on or W.ride ~= nil) end
+		Duel.step(dt, r, Hud.choosing() or Hud.reading() or not began, After.on or Replay.on or Movie.on or Trial.on or Wardrobe.now() or Home.on or Hud.book == true)
 		petting()
 		Tomo.trail(Home.on or Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on, V.npc.hatsu)
 		-- 目の前に来た提灯は透かす。視界をふさがない
@@ -716,10 +724,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			if d < l[5] and d / l[5] * w < bd and (not l[8] or l[8]()) then best, bd = l, d / l[5] * w end
 		end
 		if talking and (folk[talking].pos - r.Position).Magnitude > 5 * M then local f = folk[talking]; talking = nil; f.p:play(f.rest, { fade = 0.4 }); Hud.say({}) end
-		local mate = not best and Trade.near(r)
+		local mate = not best and not Duel.on and Trade.near(r)
 		if mate then best = { 0, 0, "取引を申し込む", function() Trade.ask(mate) end, 1, nil, "取引" } end
+		if Duel.on then best = nil end
 		spotted = best
-		local busy = Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
+		local busy = Duel.on or Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
@@ -742,11 +751,17 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		-- 視点
 		yaw -= stick.X * dt * 2.6 * Option.turn()
 		pitch = math.clamp(pitch + stick.Y * dt * 1.8, math.rad(-50), math.rad(35))
+		local aim = Duel.on and Duel.aim()
+		if aim then
+			local v = aim - r.Position
+			yaw += Rules.wrap(Rules.yawTo(v.X, v.Z) - yaw) * math.min(1, dt * 5)
+			pitch += (math.rad(-7) - pitch) * math.min(1, dt * 3)
+		end
 		local rot = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 		local head = r.Position + Vector3.new(0, 2.1, 0)
 		local z = Zoom.step(dt)
 		local side = math.min(1, z)
-		local want = head + rot * Vector3.new(1.9 * side, 1.2 * side, 11 * z)
+		local want = head + rot * Vector3.new((aim and 2.6 or 1.9) * side, 1.2 * side, (aim and 13 or 11) * z)
 		local ray = workspace:Raycast(head, want - head, rayP)
 		if ray and ray.Instance.Name ~= "Block" then want = head + (ray.Position - head) * 0.92 end
 		if want.Y < 0.8 then want = Vector3.new(want.X, 0.8, want.Z) end
@@ -755,7 +770,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Zoom.body(actors[me] and actors[me].p.model)
 		camPos = camPos and not Zoom.first and (camPos :: Vector3).Magnitude < 1e5 and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 		cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 66
-		cam.CFrame = CFrame.lookAt(camPos :: Vector3, want + rot.LookVector * 20)
+		cam.CFrame = CFrame.lookAt(camPos :: Vector3, aim and head:Lerp(aim, 0.45) + rot.RightVector or want + rot.LookVector * 20)
+		if aim then Duel.shake(cam, dt) end
 		local shot = Tomo.view(dt) -- お供が仲間になる場面
 		if shot then cam.CFrame, cam.FieldOfView = shot, 48; camPos = nil end
 		shot = Dev.view(dt) -- 開発者から、結灯を受け取る場面

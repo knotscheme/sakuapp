@@ -559,6 +559,16 @@ function Hud.town()
 	me.Visible = false
 	for n, q in Hud.pad or {} do q.o.Visible = n == "jump" or n == "dodge"; if n == "dodge" then q.word:set("走") end end
 end
+-- 里の試合場で手合わせをする間だけ、斬・見切・避と、息の棒を出す
+function Hud.duel(on: boolean)
+	if not on then Hud.town(); Hud.calm = true; return end
+	Hud.inTown = false
+	me.Visible = true
+	hpB.b.Visible, kiB.b.Visible = false, false
+	for n, q in Hud.pad or {} do q.o.Visible = n == "attack" or n == "parry" or n == "dodge"; if n == "dodge" then q.word:set("避") end end
+	Hud.peace(false)
+	Hud.calm = false
+end
 -- 溜め：刀の下に三つの刻み。段が上がるたびに、色が変わる
 local cg = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.80 or 0.76), Size = UDim2.fromOffset(px(150), px(7)), Visible = false })
 local cgs = {}

@@ -2,7 +2,7 @@
 -- 模型を読み込み、広場を組み立てる
 local RS, Insert, Lighting = game:GetService("ReplicatedStorage"), game:GetService("InsertService"), game:GetService("Lighting")
 local Shared = RS.Shared
-local Set, Otomo = require(Shared.Set), require(Shared.Otomo) :: any
+local Set, Otomo, Shiai = require(Shared.Set), require(Shared.Otomo) :: any, require(Shared.Shiai) :: any
 local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), require(Shared.Assets), require(Shared.Path), require(Shared.Village)
 local Swords, House, Room, Stage = require(Shared.Swords), require(Shared.House), require(Shared.Room), require(Shared.Stage)
 local M = C.M
@@ -161,6 +161,7 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
+	if town then Shiai.lay(V) end -- 門の外の試合場を、里の地図に足す
 	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
@@ -211,6 +212,16 @@ function World.build(mode: string, chapter: number?)
 			f.Name = "Dress"
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = { { "Dress", D.at[1], D.at[2], D.at[3], 0, 0, 1 } }, sets = D.set }, nil, function() end)
 			f.Parent = RS
+		end
+		if (C :: any).duel then -- 門の外の試合場
+			local f = Instance.new("Folder")
+			f.Name = "Shiai"
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = Shiai.list, sets = V.set }, nil, function() end)
+			for _, w in Shiai.tawara() do -- 土に半分うずめた、藁の俵
+				local p = block(f, CFrame.new(at(w[1], w[2], 0.02)) * CFrame.Angles(0, math.rad(w[3]), 0) * CFrame.Angles(0, math.pi / 2, 0), Vector3.new(0.98, 0.17, 0.17) * M, "Tawara")
+				p.Shape, p.Transparency, p.Color, p.Material, p.CanCollide, p.CanQuery = Enum.PartType.Cylinder, 0, Color3.fromRGB(126, 104, 66), Enum.Material.Fabric, false, false
+			end
+			f.Parent = map
 		end
 		for k, g in V.grow :: any do -- 章を終えるごとに増える露店や灯り。見せるかどうかは、画面が決める
 			local f = Instance.new("Folder")

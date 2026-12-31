@@ -10,6 +10,7 @@ local Market = game:GetService("MarketplaceService")
 local Raid = require(game:GetService("ReplicatedStorage").Shared.Raid)
 local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
+local Shiai = require(game:GetService("ReplicatedStorage").Shared.Shiai) :: any
 local Ido, Otomo = require(game:GetService("ReplicatedStorage").Shared.Ido), require(game:GetService("ReplicatedStorage").Shared.Otomo) :: any
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Zeni, Ban, Yokai = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(game:GetService("ReplicatedStorage").Shared.Yokai) :: any
@@ -459,6 +460,23 @@ function Save.total(p: Player): number
 	local b, n = books[p], 0
 	if b then for k, v in b.d.kills do local c = string.sub(k, 1, 1); if c ~= "#" and c ~= "@" then n += v end end end
 	return n
+end
+-- 一騎打ちの結果。同じ相手とは、勝ちも負けも一日に三回まで数える。数えた時は、これまでの勝ちの数を返す
+function Save.duel(p: Player, who: number, won: boolean, now: number): number?
+	local b = books[p]
+	if not b or not b.ok then return nil end
+	local day, l, seen, n = Ido.day(now), {}, false, 0
+	local d, rest = string.match(b.d.use.duel or "", "^(%d+);(.*)$")
+	for u, w, o in string.gmatch(tonumber(d) == day and rest or "", "(-?%d+):(%d+):(%d+)") do
+		local x, y = tonumber(w) :: number, tonumber(o) :: number
+		if tonumber(u) == who then seen = true; if won then x += 1; n = x else y += 1; n = y end end
+		if #l < 60 then table.insert(l, u .. ":" .. x .. ":" .. y) end
+	end
+	if not seen then n = 1; table.insert(l, who .. (won and ":1:0" or ":0:1")) end
+	if n > Shiai.day then return nil end
+	local total = (tonumber(b.d.use.katsu) or 0) + (won and 1 or 0)
+	add(p, { use = { duel = day .. ";" .. table.concat(l, ","), katsu = tostring(total) } })
+	return total
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

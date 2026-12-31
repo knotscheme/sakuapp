@@ -4,6 +4,8 @@ local Players, RS, Run, Http = game:GetService("Players"), game:GetService("Repl
 local Shared = RS.Shared
 local C, V, Stage, Raid = require(Shared.Config), require(Shared.Village) :: any, require(Shared.Stage), require(Shared.Raid)
 local M = C.M
+local Shiai = require(Shared.Shiai) :: any
+Shiai.lay(V)
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
 local Banzuke, Ban = require(script.Parent.Banzuke), require(game:GetService("ReplicatedStorage").Shared.Ban) :: any
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
@@ -86,6 +88,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	end
 	local function tell(p: Player, s: string) Fx:FireClient(p, "tell", s) end
 	local quit = require(script.Parent.Trade)(Act, Fx, rootOf)
+	local yield: (Player) -> () = (C :: any).duel and (require(script.Parent.Duel) :: any)(Act, Fx, State, World, rootOf) or function() end
 	Act.OnServerEvent:Connect(function(p, name, what, id, deep)
 		local f = folk[p]
 		if not f then return end
@@ -260,7 +263,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	end)
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do task.spawn(join, p) end
-	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p); quit(p); Save.leave(p) end)
+	Players.PlayerRemoving:Connect(function(p) folk[p] = nil; drop(p); quit(p); yield(p); Save.leave(p) end)
 	State:SetAttribute("Phase", "village")
 	show()
 	Run.Heartbeat:Connect(function()

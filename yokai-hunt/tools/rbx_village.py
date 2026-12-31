@@ -289,6 +289,14 @@ if DRAW:
     for o in list(K.values()): o.location = (0, 0, -100)
     pair = {'Torii': ('ToriiD',), **{f'Bamboo{k}': (f'Leaves{k}',) for k in range(3)}, 'Jizo': ('JizoB',), 'Logs': ('LogsT',)}
     gl = ([l for k in GROW for g in GROW[k] for l in g[0]] if os.environ.get('GROW') else [])+RAID[0]
+    if os.environ.get('SHIAI'):      # 門の外の試合場（rbx/src/shared/Shiai.luau と同じ置き方）を足して見る
+        SX, SY = -7.4, -37; c_ = lambda a, d: (SX+math.cos(math.radians(a))*d, SY+math.sin(math.radians(a))*d)
+        def far_(x, y, a, b, c, d): u = max(0, min(1, ((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2))); return math.hypot(x-a-(c-a)*u, y-b-(d-b)*u)
+        L3 = [l for l in L3 if not (l[0].startswith('Bamboo') and (math.hypot(l[1]-SX, l[2]-SY) < 9.4 or far_(l[1], l[2], 0, -23, 0, -34.6) < 2.4 or far_(l[1], l[2], 0, -34.6, SX, SY) < 2.4))]
+        L3 += [('Kagari', *c_(a, 8.3), 0, a, 0, 1) for a in (48, 138, 222, 312)]+[('Saku', *c_(a, 8.5), 0, a+90, 0, 1) for a in (73, 95, 117, 159, 180, 201, 243, 265, 287)]+[('NoboriA', *c_(24, 8.4), 0, 0, 0, 1.12), ('NoboriB', *c_(336, 8.4), 0, 180, 0, 1.12)]
+        LIT += [(*c_(a, 8.3), 1.75, 24, 1.9) for a in (48, 138, 222, 312)]
+        for i in range(36):
+            if i not in (0, 18): bpy.ops.mesh.primitive_cylinder_add(radius=.085, depth=.98, location=(*c_(i*10, 6.12), .02), rotation=(math.pi/2, 0, math.radians(i*10))); m = bpy.data.materials.get('Tawara_') or bpy.data.materials.new('Tawara_'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.21, .14, .055, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; bpy.context.object.data.materials.append(m)
     for n, x, y, z, yw, t, s in L3+gl:
         if os.environ.get('EMPTY') and (n.startswith('Nobori') or n.startswith('Bamboo') and abs(x) < 7 and y < -26): continue
         for k in (G.get(n) or (n, *pair.get(n, ()))): o = K[k].copy(); bpy.context.collection.objects.link(o); o.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yw), 4, 'Z') @ Matrix.Rotation(math.radians(t), 4, 'X') @ Matrix.Scale(s, 4)
