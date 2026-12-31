@@ -92,7 +92,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 	local function land(d: Match, i: number, name: string, lv: number, at: number, id: number, r: number)
 		if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" then return end
 		local a, b = d.one[i], d.one[3 - i]
-		local kind, dmg = "hit", 0
+		local kind, dmg, more = "hit", 0, 0
 		local blade, _, hand = stats(a.p)
 		if at - b.dodge < b.slip and at - b.dodge > -Shiai.grace then kind = "dodge"
 		elseif at < b.safe then return
@@ -100,12 +100,21 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 		else
 			dmg = Shiai.dmg(blade, name, lv, hand, Forge.stats(blade, 0, "").speed)
 			if at - b.parry < Shiai.late and at - b.parry > 0 and not (name == "heavy" and lv == 3) then kind = "block"; dmg = math.max(1, math.floor(dmg * Shiai.block + 0.5)) end
+			if kind == "hit" then dmg, more = Shiai.split(blade, name, dmg) end
 			d.hp[3 - i] = math.max(0, d.hp[3 - i] - dmg)
 			b.safe = clock() + Shiai.safe
 			if kind == "hit" then b.live = false end -- 打たれた太刀は、続かない
 		end
 		Fx:FireAllClients("duel_hit", a.p, b.p, kind, dmg, name, lv)
 		if d.hp[3 - i] <= 0 then point(d, i) elseif dmg > 0 then show() end
+		if more < 1 or d.ph ~= "fight" then return end
+		Fx:FireAllClients("duel_art", a.p, b.p, blade) -- 刀の技が、少し遅れて追う
+		task.delay(Shiai.late2, function()
+			if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" or clock() - b.dodge < b.slip then return end
+			d.hp[3 - i] = math.max(0, d.hp[3 - i] - more)
+			Fx:FireAllClients("duel_hit", a.p, b.p, "art", more, name, lv)
+			if d.hp[3 - i] <= 0 then point(d, i) else show() end
+		end)
 	end
 	Act.OnServerEvent:Connect(function(p, name, what, id, x)
 		if name ~= "duel" or typeof(what) ~= "string" then return end

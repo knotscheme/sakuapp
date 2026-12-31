@@ -228,6 +228,36 @@ return function(o: any): any
 		local _, stop = Swing.bite(r, Style.of(p), name, S[name], lv, false, pos, false, function() return (pup:at("Weapon") * CFrame.new(0, 0.45 * M, 0)).Position end, p == me and Hud.flash or function() end)
 		pup.freeze = stop * 0.7
 	end
+	-- 刀の技（追い討ち）。r: 使い手の体, d: 相手の胸。見た目は、狩りの時と同じ物を使う
+	local artN = 0
+	local BUD = { hyoka = true, yuibi = true, wadachi = true, yatsuka = true, muen = true, shirasawari = true, guren = true, mukaebi = true }
+	local function art(r: BasePart, d: Vector3, blade: string, mine: boolean)
+		local p = r.Position
+		local v = (d - p) * XZ
+		local f = v.Magnitude > 0.1 and v.Unit or r.CFrame.LookVector
+		local foot = Vector3.new(0, 2.8, 0)
+		local function late(sec: number, go: () -> ()) task.delay(math.max(0, Shiai.late2 - sec), go) end
+		if blade == "tsujikaze" then late(0.2, function() Swing.wind(p, f, 3, mine) end)
+		elseif blade == "yakusoku" then late(0.1, function() Swing.crack(p, f, mine) end)
+		elseif blade == "honeshigure" then for i = 0, 2 do late(i * 0.08, function() Swing.rain(d) end) end
+		elseif blade == "nureba" then late(0, function() Swing.pile(d, 8, Style.nureba) end)
+		elseif blade == "yamaoroshi" then late(0.05, function() Swing.gale(p, mine, 0.7) end)
+		elseif blade == "mizukagami" then Swing.shadow(p + r.CFrame.RightVector * 6 - foot, Vector3.new(d.X, p.Y, d.Z) - foot, Shiai.late2, mine)
+		elseif blade == "yonaki" then late(0.12, function() Swing.burst(d, mine) end)
+		elseif blade == "hataori" then for i = 1, 3 do Swing.thread(d, i, 3) end; late(0.16, function() Swing.reel(d, 5, mine) end)
+		elseif blade == "kyubi" then Swing.nine(CFrame.new(p) * r.CFrame.Rotation, p, d, mine)
+		elseif blade == "hatsuhi" then late(0.14, function() Swing.dawn(p, f, 6, mine) end)
+		elseif blade == "kaeribi" then late(0.2, function() part("Kaeri").meguri(p, f, 6, mine) end)
+		elseif blade == "yugane" then late(0.2, function() part("Yugane").geko(p, f, 6, mine) end)
+		elseif blade == "kumoi" then late(0.3, function() part("Sanju").go(p, f, 1 + artN % 2 * 2, d, mine) end)
+		elseif blade == "pc" then late(0.05, function() part("Glitch").crash(d, 6, mine) end)
+		elseif BUD[blade] then -- 残した跡が、相手へ牙をむく
+			local keys = {}
+			for i = 1, 3 do keys[i] = "duel" .. artN .. "_" .. i; Swing.plant(keys[i], d + Vector3.new(math.cos(i * 2.1) * 2.2, i * 0.7 - 1.4, math.sin(i * 2.1) * 2.2), blade) end
+			if blade == "hyoka" then late(0.12, function() Swing.scatter(keys, true, mine) end) else late(0.24, function() Swing.scatter(keys, true, mine, d, function() return p end, blade) end) end
+		end
+		artN += 1
+	end
 	-- 自分の一太刀が、相手に触れた
 	local function touch(r: BasePart, pup: any, pos: Vector3)
 		st.done = true
@@ -432,6 +462,23 @@ return function(o: any): any
 		if i == 1 then st.mode, st.name = "down", "down"; actors[me].p:play("down", { fade = 0.1, restart = true }) else shadePlay("down") end
 		Hud.title(i == 1 and "取られた" or "一本", "", 1.6)
 	end
+	local function follow(i: number, more: number) -- 締めの太刀のあと、刀の技が追う。i: 受ける側（1 自分、2 影）
+		local k, r = kage, root()
+		if more < 1 or not r then return end
+		local n = k.r
+		art(i == 2 and r or k.spot, i == 2 and k.p:at("Chest").Position or actors[me].p:at("Chest").Position, me:GetAttribute("Blade") or "mumei", i == 2)
+		task.delay(Shiai.late2, function()
+			local q = root()
+			if kage ~= k or k.r ~= n or k.ph ~= "fight" or not q then return end
+			local t = os.clock()
+			if i == 2 and t - k.dodgeT < Shiai.dodge or i == 1 and t - st.dodgeT < (st.slip or 0) then return end
+			local pos = i == 2 and k.p:at("Chest").Position or actors[me].p:at("Chest").Position
+			k.hp[i] = math.max(0, k.hp[i] - more)
+			Fx.impact(pos, Vector3.yAxis, 0.8, Style.of(me).hot); Fx.sound("cut", pos, 0.6)
+			if i == 1 then Fx.sound("hurt", q, 0.6); Hud.flash(nil, 0.35); Fx.hit(0.7) end
+			if k.hp[i] <= 0 then lose(i) end
+		end)
+	end
 	local function shadeDmg(name: string, lv: number): number return Shiai.dmg(Forge.stats(me:GetAttribute("Blade"), 0, "").blade, name, lv, Outfit.hito(me:GetAttribute("Skin")).hand, Forge.stats(me:GetAttribute("Blade"), 0, "").speed) end
 	function D.cut(pos: Vector3) -- 自分の太刀が、影に触れた
 		local k, r = kage, root()
@@ -440,12 +487,12 @@ return function(o: any): any
 		local t = os.clock()
 		if t - k.dodgeT < Shiai.dodge or t < k.safe then return end
 		if t - k.parryT < Shiai.pc then clash("parry", pos); knocked(k.cf.Position, "parry", 0); k.think = 0.05 return end
-		local dmg = shadeDmg(st.name, st.lv)
+		local dmg, more = Shiai.split(me:GetAttribute("Blade") or "mumei", st.name, shadeDmg(st.name, st.lv))
 		k.hp[2] = math.max(0, k.hp[2] - dmg)
 		k.safe = t + Shiai.safe
 		bitten(me, r, a.p, st.name, st.lv, pos); Hud.combo(st.name == "heavy" or S[st.name].last)
 		k.kick = r.CFrame.LookVector * (dmg > 28 and 34 or 18)
-		if k.hp[2] <= 0 then lose(2) else shadePlay("hurt"); k.think = 0.35 + 0.3 * math.random() end
+		if k.hp[2] <= 0 then lose(2) else shadePlay("hurt"); k.think = 0.35 + 0.3 * math.random(); follow(2, more) end
 	end
 	local function struck(pos: Vector3) -- 影の太刀が、自分に触れた
 		local k, r = kage, root()
@@ -456,10 +503,12 @@ return function(o: any): any
 		local dmg = shadeDmg(k.n, k.lv or 1)
 		local block = t - st.parryT < Shiai.late and not (k.n == "heavy" and k.lv == 3)
 		if block then dmg = math.max(1, math.floor(dmg * Shiai.block + 0.5)) end
+		local more = 0
+		if not block then dmg, more = Shiai.split(me:GetAttribute("Blade") or "mumei", k.n, dmg) end
 		k.hp[1] = math.max(0, k.hp[1] - dmg)
 		st.safe = t + Shiai.safe
 		if block then clash("block", pos); knocked(k.cf.Position, "block", dmg) else bitten(me, k.spot, k.p, k.n, k.lv or 0, pos) end
-		if k.hp[1] <= 0 then lose(1) elseif not block then knocked(k.cf.Position, "hit", dmg) end
+		if k.hp[1] <= 0 then lose(1) elseif not block then knocked(k.cf.Position, "hit", dmg); follow(1, more) end
 	end
 	local function shadow(dt: number)
 		local k, r = kage, root()
@@ -585,6 +634,9 @@ return function(o: any): any
 		elseif k == "duel_won" then
 			if typeof(b) ~= "table" and typeof(b) == "number" and b > 0 then Hud.got({ zeni = b }) end
 			if kind == nil then say("同じ相手とは、今日はもう数えない", 5) elseif a == true then say("これまでに、" .. kind .. "回取った", 5) end
+		elseif k == "duel_art" then
+			local x, y = actors[a], actors[b]
+			if x and y and x.root and y.root then art(x.root, y.p:at("Chest").Position, kind, a == me) end
 		elseif k == "duel_hit" then
 			local x, y = actors[a], actors[b]
 			if not x or not y or not x.root or not y.root then return end
@@ -593,6 +645,9 @@ return function(o: any): any
 				clash("parry", x.p:at("HandR").Position:Lerp(y.p:at("HandR").Position, 0.5))
 				if b == me then Hud.flash(Color3.fromRGB(255, 240, 210), 0.75); Fx.hit(0.8); st.good = true; st.t = math.max(st.t, 0.42); y.p.freeze = 0.12 end
 				if a == me then knocked(y.root.Position, "parry", 0) else x.arcAt, x.last, x.free = nil, "hurt", os.clock() + 0.55; x.p:play("hurt", { fade = 0.05, speed = 1, restart = true }) end
+			elseif kind == "art" then
+				Fx.impact(pos, Vector3.yAxis, 0.8, Style.of(a).hot); Fx.sound("cut", pos, 0.6)
+				if b == me then st.kick = (y.root.Position - x.root.Position) * XZ * 0.8; Fx.sound("hurt", y.root, 0.6); Hud.flash(nil, 0.35); Fx.hit(0.7) end
 			elseif kind == "block" then clash("block", pos); if b == me then knocked(x.root.Position, "block", dmg) end
 			elseif kind == "hit" then
 				if a ~= me or not st.felt then bitten(a, x.root, x.p, name, lv, pos) end

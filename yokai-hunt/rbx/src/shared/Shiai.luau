@@ -43,6 +43,15 @@ function S.dmg(blade: string, name: string, lv: number, hand: number, quick: num
 	if not s then return 0 end
 	return math.max(1, math.floor(s.dmg * cycle(blade) / quick * hand + 0.5))
 end
+-- 刀の技（追い討ち）：締めの太刀が当たると、少し遅れてその刀の技が追う。傷は締めの太刀から分けるので、足した強さは同じ
+S.late2 = 0.42 -- 技が届くまで。この間に避ければ、当たらない
+local PLAIN: { [string]: boolean } = { mumei = true, shiranagashi = true, uemura = true } -- 狩りでも、追い討ちの技を持たない刀
+function S.split(blade: string, name: string, dmg: number): (number, number)
+	local s = C.slash[name]
+	if not s or not s.last or name == "heavy" or PLAIN[blade] then return dmg, 0 end
+	local k = math.floor(dmg * 0.3 + 0.5)
+	return dmg - k, k
+end
 -- いまの刀で出せる太刀か
 function S.may(blade: string, name: string): boolean
 	local s = C.slash[name]

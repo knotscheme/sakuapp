@@ -633,6 +633,23 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local function r2() return p2.Character.HumanoidRootPart end
 			r2().CFrame = root().CFrame * CF.new(3, 0, 0); tick(0.4)
 			local function st() local s = State:GetAttribute("Duel"); return s ~= "" and serde.decode("json", s) or nil end
+			if process.env.DUEL == "waza" then -- 刀の技：全部の刀で、受けて減る・避ければ減らない
+				Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.4); key("One"); tick(4); local i = st().who[1] == player.UserId and 1 or 2
+				for b in env.require(shared.Forge).swords do
+					local n = env.require(shared.Config).first[b]; for _ = 1, 8 do if env.require(shared.Config).slash[n].last then break end; n = env.require(shared.Config).slash[n].next end
+					local out, plain = {}, b == "mumei" or b == "shiranagashi" or b == "uemura"
+					for k = 1, 2 do
+						if st().ph ~= "fight" then local z = T; while T - z < 12 and st() and st().ph ~= "fight" do tick(0.2) end end
+						if not st() then Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.4); key("One"); tick(4) end
+						player:SetAttribute("Blade", b); r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 1.6 * 3.2, root().Position); tick(0.9)
+						local s = env.require(shared.Config).slash[n]; local h0, e0 = st().hp[3 - i], errors
+						Act.OnServerEvent.fire(player, "duel", "act", n); tick(s.from / s.speed + 0.05); Act.OnServerEvent.fire(player, "duel", "hit", n); tick(0.2); local h1 = st().hp[3 - i]
+						if k == 2 then Act.OnServerEvent.fire(p2, "duel", "act", "dodge") end; tick(0.5); out[k] = string.format("%d+%d", h0 - h1, h1 - st().hp[3 - i]); out[k + 2] = h1 - st().hp[3 - i]; out[k + 4] = h0 - h1; tick(0.6); if errors > e0 then print("技のエラー", b) end
+					end
+					ok("技 " .. b, out[5] > 0 and (plain and out[3] == 0 or not plain and out[3] > 0) and out[4] == 0, out[1] .. " 避 " .. out[2])
+				end
+				print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+			end
 			key("Q"); key("One"); tick(0.4); ok("返事を待つ間は、始まらない", st() == nil)
 			Act.OnServerEvent.fire(p2, "duel", "yes"); tick(0.4); ok("受けると、始まる", st() ~= nil and st().ph == "ready" and player:GetAttribute("Duel") == 22 and p2:GetAttribute("Duel") == player.UserId)
 			local function face(m) r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * m * 3.2, root().Position) end
