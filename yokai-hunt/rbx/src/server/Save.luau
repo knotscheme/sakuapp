@@ -18,6 +18,7 @@ local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: an
 local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
 local C, Dan = require(game:GetService("ReplicatedStorage").Shared.Config) :: any, require(game:GetService("ReplicatedStorage").Shared.Dan) :: any
 local Maga = require(game:GetService("ReplicatedStorage").Shared.Maga) :: any
+local Omen = require(game:GetService("ReplicatedStorage").Shared.Omen) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean } }
@@ -118,6 +119,12 @@ local function show(p: Player)
 	for _, k in Outfit.order do if Save.own(p, k) then table.insert(o, k) end end
 	p:SetAttribute("Skins", table.concat(o, ","))
 	p:SetAttribute("Skin", skin)
+	if Omen.on then -- お面屋：持っている品と、二人がそれぞれ着けている物
+		local kl = {}
+		for _, q in Omen.list do if d.code["kz_" .. q.id] then table.insert(kl, q.id) end end
+		p:SetAttribute("Kzs", table.concat(kl, ","))
+		for k, a in { kzn = "KzN", kzy = "KzY" } do p:SetAttribute(a, d.use[k] and d.code["kz_" .. d.use[k]] and d.use[k] or "") end
+	end
 	local w = {}
 	for k in d.won do table.insert(w, k) end
 	p:SetAttribute("Cleared", table.concat(w, ","))
@@ -435,6 +442,34 @@ function Save.shop(p: Player, what: string, id: string, n: number): { [string]: 
 		return {}
 	end
 	return nil
+end
+-- お面屋：買う・着ける・外す。一人が着けられるのは一つだけなので、着けると前の物は外れる。できた時だけ true
+-- what: "buy" 買ってそのまま着ける, "wear" 着ける, "off" 外す（id は、だれの分か）
+function Save.omen(p: Player, what: string, id: string): boolean
+	local b = books[p]
+	if not Omen.on or not b or not b.ok then return false end
+	local d, slot = b.d, { nanashi = "kzn", yoko = "kzy" }
+	if what == "off" then
+		if not slot[id] or (d.use[slot[id]] or "") == "" then return false end
+		add(p, { use = { [slot[id]] = "" } })
+		return true
+	end
+	local q = Omen.of[id]
+	if not q then return false end
+	local own = d.code["kz_" .. id] == true
+	if what == "wear" and own then add(p, { use = { [slot[q.who]] = id } }) return true end
+	if what ~= "buy" or own then return false end
+	local pay = {}
+	if q.maga then
+		if not Maga.on or Maga.have(d) < q.maga then return false end
+		pay.maga = -q.maga
+	else
+		if (d.mat.zeni or 0) < q.cost then return false end
+		pay.zeni = -q.cost
+	end
+	add(p, { mat = pay, code = { ["kz_" .. id] = true }, use = { [slot[q.who]] = id } })
+	task.spawn(Save.flush, p)
+	return true
 end
 -- 番付：自分のいちばん速い記録（百分の一秒）を控える。縮めた時だけ true
 function Save.best(p: Player, id: string, v: number): boolean

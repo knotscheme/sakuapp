@@ -574,7 +574,7 @@ return function(o: any): any
 	function D.shade(on: boolean)
 		if on and not kage then
 			local p = Puppet.new("hero", nil, me:GetAttribute("Skin"))
-			p:wield(me:GetAttribute("Blade") or "mumei")
+			p:wield(me:GetAttribute("Blade") or "mumei"); p:deck((require(Shared.Omen) :: any).now(me), me.UserId)
 			local g = Instance.new("Highlight")
 			g.DepthMode, g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency = Enum.HighlightDepthMode.Occluded, Color3.fromRGB(10, 12, 20), 0.12, Color3.fromRGB(150, 176, 206), 0.25
 			g.Parent = p.model

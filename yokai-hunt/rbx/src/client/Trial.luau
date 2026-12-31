@@ -149,7 +149,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire, cur.weave, cur.heat, cur.hana = false, nil, nil, {}, 0, nil, nil, 0, 0, 0, {}
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
-	cur.p:wield(cur.id)
+	cur.p:wield(cur.id); cur.p:deck((require(Shared.Omen) :: any).now(game:GetService("Players").LocalPlayer, cur.p.skin or ""), game:GetService("Players").LocalPlayer.UserId)
 	cur.p:play(Style[cur.id].guard, { fade = 0, restart = true })
 end
 local function start(q: any)

@@ -7,6 +7,7 @@ local C, A, Assets, Path, V = require(Shared.Config), require(Shared.Arena), req
 local Swords, House, Room, Stage = require(Shared.Swords), require(Shared.House), require(Shared.Room), require(Shared.Stage)
 local M = C.M
 local World = {}
+local Men, Omen = require(script.Parent:WaitForChild("Omen")) :: any, require(Shared.Omen) :: any
 
 local function at(x: number, y: number, z: number): Vector3
 	return Vector3.new(-x, z, y) * M -- 制作時の座標（奥=+y, 上=+z）から
@@ -136,11 +137,13 @@ function World.build(mode: string, chapter: number?)
 	local who = { "hero" }
 	for n in Wear do table.insert(who, n) end
 	if town then for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume" } do table.insert(who, n) end end
+	if town and Omen.on then table.insert(who, "menya") end
 	for _, n in Otomo.order do table.insert(who, n) end -- お供
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
 	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "mukaebi" or X.kitsunebi) then table.insert(need, "sw_" .. id) end end
+	for _, n in Men.need() do table.insert(need, n) end -- 札と飾りは、狩りの間も着けたまま
 	table.insert(need, "tsume") -- 八握の、岩の爪
 	table.insert(need, "abara") -- 無縁の、肋骨
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)
@@ -149,6 +152,7 @@ function World.build(mode: string, chapter: number?)
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
 	people(got, who, models)
+	Men.box(got, models, skin)
 	-- 打った刀：形の違う五本。寸法は表のとおりに合わせ、主人公の刀の骨に乗せる
 	local rack = Instance.new("Folder")
 	rack.Name = "Swords"
@@ -168,7 +172,7 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
-	if town then Shiai.lay(V) end -- 試合場を、里の地図に足す
+	if town then Shiai.lay(V); Omen.lay(V) end -- 試合場とお面屋を、里の地図に足す
 	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
@@ -204,6 +208,7 @@ function World.build(mode: string, chapter: number?)
 		return
 	end
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
+	Men.stall(map, models:FindFirstChild("Kz"), at)
 	if home then
 		local f = Instance.new("Folder")
 		f.Name = "Home"

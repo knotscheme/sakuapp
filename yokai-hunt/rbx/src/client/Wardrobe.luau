@@ -76,6 +76,9 @@ if #page("yoko") > 0 then
 	end
 end
 
+-- お面屋の品を着け替える。終わって戻ると、同じ衣の前に立っている
+if (require(Shared.Omen) :: any).on then button("お面・飾り", UDim2.new(1, -px(112 + #tabs * 104), 0, px(14)), Vector2.new(1, 0), 112, 36, function() Wardrobe.deck() end) end
+
 -- 勾玉で替える。押し間違えないように、二度押して替える
 local swap = button("", UDim2.new(0.5, px(62), 1, -px(62)), Vector2.new(0.5, 1), 250, 36, function() Wardrobe.swap() end)
 Hud.purse("maga", px(22), px(4), px(28), swap.o).ZIndex = 4
@@ -164,7 +167,7 @@ local function dress()
 	if cur.p then cur.p:destroy() end
 	cur.p = Puppet.new("hero", nil, cur.id ~= "" and cur.id or nil)
 	local b = bladeOf(cur.id)
-	cur.p:wield(b)
+	cur.p:wield(b); cur.p:deck((require(Shared.Omen) :: any).now(me, cur.id), me.UserId)
 	for _, l in cur.lights do if l:GetAttribute("B") then (l:FindFirstChildOfClass("PointLight") :: any).Brightness = l:GetAttribute("B") * (cur.id == "kyubi" and 0.42 or 1) end end -- 白い衣は、強い灯で模様が飛ぶ
 	cur.p:play(cur.out and Style[b].guard or "idle", { fade = 0, restart = true })
 end
@@ -221,6 +224,12 @@ function Wardrobe.ougi()
 	local id, done = cur.id, cur.done
 	Wardrobe.close(true)
 	Trial.open(bladeOf(id), function(b: string): boolean return Forge.swords[b].outfit == nil or owned(Forge.swords[b].outfit) end, function() Wardrobe.open(done, id) end, id, "ougi")
+end
+function Wardrobe.deck()
+	if not cur then return end
+	local id, done = cur.id, cur.done
+	Wardrobe.close(true)
+	part("Omenya").open(function() Wardrobe.open(done, id) end)
 end
 function Wardrobe.close(quiet: boolean?)
 	local c = cur

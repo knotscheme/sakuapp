@@ -11,6 +11,7 @@ local Outfit, Dangle = require(Shared.Outfit), require(script.Parent:WaitForChil
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = require(script.Parent:WaitForChild("Blaze")) :: any
 local Kami = require(script.Parent:WaitForChild("Kami")) :: any
+local Kzari = require(script.Parent:WaitForChild("Kzari")) :: any
 local M = C.M
 local HERE = Shared.Motion:WaitForChild("hero")
 -- 人物ごとの動き。同じ名の「人物_動き」があれば、そちらを使う（開発者はパソコンを抱えて走る）
@@ -71,7 +72,7 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 	end
 	local fit = frame(rest[L], rest[R], rest[H], rest[P]) * frame(bones[L].WorldPosition, bones[R].WorldPosition, bones[H].WorldPosition, bones[P].WorldPosition):Inverse()
 	fit = fit:Orthonormalize()
-	self.pivot = fit * model:GetPivot()
+	self.pivot, self.fit = fit * model:GetPivot(), fit
 	-- 親が先に来るように並べる
 	local function depth(o: Instance): number local d, q = 0, o.Parent; while q and q ~= model do d += 1; q = q.Parent end; return d end
 	local all = {}
@@ -233,6 +234,8 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	if self.sway then self.sway(X, dt) end -- お供の尾と布：動きに遅れて揺れる
 	self.root = root
 	self.model:PivotTo(root * self.pivot)
+	if self.kzWant ~= self.kz then self.kz = self.kzWant; Kzari.put(self, self.kz or "", self.kzUser) end -- お面屋の品
+	for _, q in self.kzHead or {} do q[1].CFrame = root * X[self.index.Head] * q[2] end
 	if self.arms then
 		for _, q in self.arms do q[1].CFrame = root * X[q[2]] * q[3] end
 		if self.hilt then -- 幅の広い刃は、鞘に納まっている間は隠す
@@ -306,6 +309,8 @@ function Puppet.wield(self: any, id: string)
 		if n == "Hilt" then self.hilt = p elseif n == "Blade" then self.edge = p end
 	end
 end
+-- お面屋の品を着ける（"" は外す）。次のコマで付く。user は、本人のキャラの札に映す人
+function Puppet.deck(self: any, id: string, user: number?) self.kzWant, self.kzUser = id ~= "" and id or nil, user end
 -- 骨の関節の、いまの位置（世界）
 local ELSE = { Head = { "Eye", "Face", "Crown" }, Chest = { "Body" }, Spine = { "Body" }, HandL = { "WheelL" }, HandR = { "WheelR" }, FootL = { "WheelL" }, FootR = { "WheelR" } } -- 人の形でない物は、近い骨で代わりにする
 function Puppet.at(self: any, n: string): CFrame

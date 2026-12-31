@@ -60,7 +60,8 @@ if __name__ == '__main__':
     json.dump(ids, open(DB, 'w'), indent=0, sort_keys=True)
     if err: sys.exit('\n'.join(err[:4])+f'\n失敗 {len(err)}')
     n = lambda k: os.path.splitext(os.path.basename(k))[0]; g = lambda e: ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.endswith(e))
-    u = ', '.join(f'["{n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/'))
+    MEN = lambda k: k.startswith('men_') and k.endswith('_color.jpg')      # お面屋の札の柄。画面と屋台の札にも使う
+    u = ', '.join(f'["{n(k).removesuffix("_color") if MEN(k) else n(k)}"] = {v["id"]}' for k, v in sorted(ids.items()) if k.startswith('ui/') or MEN(k))
     open(f'{ROOT}/rbx/src/shared/Assets.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ models = {{ {g(".glb")} }}, snd = {{ {g(".ogg")} }}, img = {{ {u} }} }}\n')
     q = ', '.join(f'{x} = "rbxassetid://{ids[f"ui/load_{x}.{e}"]["id"]}"' for x, e in (('oni', 'jpg'), ('torii', 'jpg'), ('shrine', 'jpg'), ('stair', 'jpg'), ('marsh', 'jpg'), ('silk', 'jpg'), ('hana', 'jpg'), ('ura', 'jpg'), ('hama', 'jpg'), ('sando', 'jpg'), ('yu', 'jpg'), ('y1', 'jpg'), ('fog', 'png'), ('text', 'png'), ('text2', 'png'), ('text3', 'png'), ('text4', 'png'), ('text5', 'png')) if f"ui/load_{x}.{e}" in ids)
     open(f'{ROOT}/rbx/src/first/Image.luau', 'w').write(f'-- tools/rbx_upload.py が書く\nreturn {{ {q} }}\n')
@@ -73,5 +74,5 @@ if __name__ == '__main__':
     ch.append({'name': 'kz_ichimegasa_nuno', 'className': 'SurfaceAppearance', 'properties': {'ColorMap': im['kz_ichimegasa_nuno'], 'AlphaMode': 'Transparency'}})      # 市女笠の透ける布
     json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
     # 画面と効果の絵は、部品としても入れておく。番号だけだと、公開の時に「このゲームが使う絵」と数えられない
-    json.dump({'className': 'Folder', 'children': [{'name': n(k), 'className': 'Decal', 'properties': {'Texture': f'rbxassetid://{v["id"]}'}} for k, v in sorted(ids.items()) if k.startswith('ui/')]}, open(f'{ROOT}/rbx/src/images.model.json', 'w'), indent=1)
+    json.dump({'className': 'Folder', 'children': [{'name': n(k), 'className': 'Decal', 'properties': {'Texture': f'rbxassetid://{v["id"]}'}} for k, v in sorted(ids.items()) if k.startswith('ui/') or MEN(k)]}, open(f'{ROOT}/rbx/src/images.model.json', 'w'), indent=1)
     json.dump({'className': 'Folder', 'children': ch}, open(f'{ROOT}/rbx/src/skins.model.json', 'w'), indent=1); print('模型', g('.glb'), '質感', len(ch))

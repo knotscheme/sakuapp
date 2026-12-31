@@ -7,6 +7,7 @@ local Hud = require(script.Parent:WaitForChild("Hud"))
 game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(m, 1, 220)) end)
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
 local C, Rules, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Forge), require(Shared.Buff)
+local Omen = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Omen")) :: any
 local Zeni = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Zeni")) :: any
 local M, S = C.M, C.slash
 local Stage = require(Shared.Stage)
@@ -1350,7 +1351,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			local held = false
 			if st.mode == "free" or W.air then legs, held = W:pose(a.puppet, st.drawn or st.mode ~= "free") end
 			if not held then legs = locomote(a, q, dt, st.drawn, st.mode == "free") end
-			a.puppet:wield(p:GetAttribute("Blade") or "mumei")
+			a.puppet:wield(p:GetAttribute("Blade") or "mumei"); a.puppet:deck(Omen.now(p, a.skin), p.UserId)
 			a.tilt = nil
 			if st.mode == "act" and st.name == "dodge" then legs = dash(a, q, st.dir, st.t) end
 		else
@@ -1380,7 +1381,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			local calm, held = os.clock() > (a.free or 0) and not p:GetAttribute("Down"), false
 			if calm then legs, held = Climb.other(a, a.puppet, q, p:GetAttribute("Perch"), p:GetAttribute("Drawn") == true, dt) end
 			if not held then legs = locomote(a, q, dt, p:GetAttribute("Drawn") == true, calm) end
-			a.puppet:wield(p:GetAttribute("Blade") or "mumei")
+			a.puppet:wield(p:GetAttribute("Blade") or "mumei"); a.puppet:deck(Omen.now(p, a.skin), p.UserId)
 			a.tilt = nil
 			local went = a.prevP and (q.Position - a.prevP) * Vector3.new(1, 0, 1) or Vector3.zero
 			if os.clock() - a.dash < 0.4 and went.Magnitude > 0.02 then legs = dash(a, q, went.Unit, os.clock() - a.dash) end

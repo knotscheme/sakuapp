@@ -6,6 +6,8 @@ local C, V, Stage, Raid = require(Shared.Config), require(Shared.Village) :: any
 local M = C.M
 local Shiai = require(Shared.Shiai) :: any
 Shiai.lay(V)
+local Omen = require(game:GetService("ReplicatedStorage").Shared.Omen) :: any
+Omen.lay(V)
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
 local Banzuke, Ban = require(script.Parent.Banzuke), require(game:GetService("ReplicatedStorage").Shared.Ban) :: any
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
@@ -129,6 +131,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if now - (f.zeni or -9) < 0.12 or what ~= "suji" and not near(p, V.npc.zenimaru, nil, 9) then return end -- 太刀筋の色は、身支度からも替えられる
 			f.zeni = now
 			Fx:FireClient(p, "zeni", what, Save.shop(p, what, id, deep))
+			return
+		end
+		if name == "omen" and typeof(what) == "string" and typeof(id) == "string" and #id < 24 then -- お面屋。買うのは店の前だけ、着け替えはどこでも
+			local now = os.clock()
+			if not Omen.on or now - (f.omen or -9) < 0.12 or what == "buy" and not near(p, V.npc.menya, nil, 9) then return end
+			f.omen = now
+			Fx:FireClient(p, "omen", what, Save.omen(p, what, id), id)
 			return
 		end
 		if name == "gift" then -- 開発者：コミュニティに入っている人へ、結灯を一本
