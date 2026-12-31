@@ -201,7 +201,7 @@ if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
-if process.env.ZENI or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
+if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）
@@ -397,7 +397,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
 			rich(); if process.env.BLADE == "18" then table.insert(env.require(shared.Forge).swordOrder, "pc"); player:SetAttribute("Gear", '{"mumei":0,"pc":0}') end; G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(tonumber(process.env.SEC) or 2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
-		shots.dress = function() rich(); player:SetAttribute("Skins", "kyubi"); G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
+		shots.dress = function() rich(); player:SetAttribute("Skins", process.env.MAGA and "" or "kyubi"); if process.env.MAGA then player:SetAttribute("Mat", '{"maga":' .. process.env.MAGA .. "}") end; G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); for _ = 1, tonumber(process.env.N) or 0 do Wd.step(1) end; tick(0.5); if (process.env.OSU or "") ~= "" then Wd.swap(); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.fuda = function() -- 八章：独り言の帳面。N=1: 分け終えた所
 			local Fu = env.require(clientDir.Fuda); Fu.open(); tick(0.5)

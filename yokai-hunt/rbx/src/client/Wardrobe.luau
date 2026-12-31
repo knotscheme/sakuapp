@@ -5,6 +5,7 @@ local RS, Run, UIS, Players = game:GetService("ReplicatedStorage"), game:GetServ
 local Shared = RS:WaitForChild("Shared")
 local C, Outfit, Assets, Dress = require(Shared.Config), require(Shared.Outfit), require(Shared.Assets), require(Shared.Dress)
 local Forge, Buff = require(Shared.Forge), require(Shared.Buff)
+local Maga = require(Shared.Maga) :: any
 local M = C.M
 local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 local Hud, Type, Fx, Puppet, Trial, Style = part("Hud"), part("Type"), part("Fx"), part("Puppet"), part("Trial"), part("Styles")
@@ -60,6 +61,11 @@ local sword = button("刀を抜く", UDim2.new(0.5, px(214), 1, -px(14)), Vector
 button("奥義を見る", UDim2.new(0.5, -px(97), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
 
+-- 勾玉で替える。押し間違えないように、二度押して替える
+local swap = button("", UDim2.new(0.5, px(62), 1, -px(62)), Vector2.new(0.5, 1), 250, 36, function() Wardrobe.swap() end)
+local sure = 0
+local function maga(): number local ok, t = pcall(function() return game:GetService("HttpService"):JSONDecode(me:GetAttribute("Mat") or "{}") end); return ok and t.maga or 0 end
+
 -- 衣の札。その衣を着た姿の絵と名
 local CW, CH = 80, 97
 local rack = make("ScrollingFrame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(12), 0, px(58)), Size = UDim2.new(0, px(CW + 6), 1, -px(72)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.fromOffset(0, #LIST * px(CH + 8)), ZIndex = 3 }, gui) :: ScrollingFrame
@@ -97,6 +103,17 @@ local function face()
 	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
+	local gem = sell and Maga.can(id)
+	swap.o.Visible = gem
+	state.f.Position = UDim2.new(0.5, px(62), 1, -px(gem and 104 or 62))
+	if gem then
+		local n = maga()
+		local on2 = n >= Maga.cost
+		if not on2 then sure = 0 end
+		swap.t:set(sure > 0 and "もう一度押すと替わる" or on2 and "まが玉" .. Maga.cost .. "で替える" or "まが玉　" .. n .. "／" .. Maga.cost)
+		swap.t:color(on2 and PAPER or DIM)
+		swap.ink.ImageColor3 = on2 and Color3.fromRGB(22, 62, 50) or INK
+	end
 	for i, c in cards do
 		local here = c.id == id
 		c.o.Visible = shown(c.id)
@@ -130,7 +147,7 @@ local function dress()
 end
 function Wardrobe.pick(id: string)
 	if not cur or cur.id == id then return end
-	cur.id = id
+	cur.id = id; sure = 0
 	cur.yaw, cur.v, cur.idle = 0.3, 0, 0 -- 着替えたら、正面から見せる
 	Fx.sound("rustle", nil, 0.7)
 	dress(); face()
@@ -154,6 +171,18 @@ function Wardrobe.go()
 	local id = cur.id
 	if owned(id) then if (me:GetAttribute("Skin") or "") ~= id then Fx.sound("rustle", nil, 0.9); Act:FireServer("equip", "skin", id) end
 	elseif Outfit.of[id].pass > 0 then Act:FireServer("equip", "buy", id) end
+end
+function Wardrobe.swap()
+	if not cur or owned(cur.id) or not Maga.can(cur.id) or maga() < Maga.cost then return end
+	if sure == 0 then
+		sure = os.clock(); face()
+		local at = sure
+		task.delay(4, function() if sure == at then sure = 0; if cur then face() end end end)
+	elseif os.clock() - sure > 0.3 then -- 続けて触れただけでは、替わらない
+		sure = 0
+		Fx.sound("rustle", nil, 0.9)
+		Act:FireServer("equip", "maga", cur.id)
+	end
 end
 -- 奥義を見る：稽古場へ移り、終わって戻ると、同じ衣の前に立っている
 function Wardrobe.ougi()
@@ -230,7 +259,7 @@ UIS.InputChanged:Connect(function(i)
 	elseif i.KeyCode == Enum.KeyCode.Thumbstick2 and math.abs(i.Position.X) > 0.15 then cur.v, cur.idle = i.Position.X * 3, 0 end
 end)
 UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then hold = nil end end)
-for _, k in { "Skin", "Skins" } do me:GetAttributeChangedSignal(k):Connect(function() if cur then face() end end) end
+for _, k in { "Skin", "Skins", "Mat" } do me:GetAttributeChangedSignal(k):Connect(function() if cur then face() end end) end
 Run:BindToRenderStep("Wardrobe", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if not cur then return end
 	dt = math.min(dt, 0.1)

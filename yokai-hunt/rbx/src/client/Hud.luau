@@ -704,6 +704,14 @@ local function icon(id: string, props: { [string]: any }, parent: Instance): any
 end
 Hud.icon = icon
 Hud.haul = {} :: { [string]: number }
+-- 素材でない物（銭・勾玉）の絵。絵がまだ無い間は、色の丸
+local PURSE: { [string]: any } = { zeni = { Color3.fromRGB(150, 112, 58), 0, "銭" }, maga = { Color3.fromRGB(74, 150, 118), 384, "まが玉" } }
+local function purse(id: string, x: number, y: number, s: number, parent: Instance): any
+	local q, im = PURSE[id], (Assets.img :: any).items12
+	if im then return make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. im, ImageRectOffset = Vector2.new(q[2], 0), ImageRectSize = Vector2.new(192, 192), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent) end
+	return pic("disc", { Position = UDim2.fromOffset(x + s * 0.15, y + s * 0.15), Size = UDim2.fromOffset(s * 0.7, s * 0.7), ImageColor3 = q[1], ZIndex = 2 }, parent)
+end
+Hud.purse = purse
 function Hud.got(list: { [string]: number })
 	local n = 0
 	if (Hud.mates or 0) > 0 then -- 仲間がいる時は、その下に絵と数だけを一行で（視界と指の邪魔をしない）
@@ -715,7 +723,12 @@ function Hud.got(list: { [string]: number })
 			text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 25, 0.5, 0), z = 2 }, f):set("×" .. list[id])
 			n += 1
 		end
-		if list.zeni then text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 4, 0.5, 0), color = Color3.fromRGB(214, 172, 96), z = 2 }, f):set("銭 " .. list.zeni) end
+		for _, id in { "maga", "zeni" } do
+			if not list[id] then continue end
+			purse(id, n * 46, 0, 24, f)
+			text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 25, 0.5, 0), color = Color3.fromRGB(214, 172, 96), z = 2 }, f):set("×" .. list[id])
+			n += 1
+		end
 		if Hud.gotRow then Hud.gotRow:Destroy() end
 		Hud.gotRow = f
 		task.delay(3.2, function() if Hud.gotRow == f then f:Destroy(); Hud.gotRow = nil end end)
@@ -723,17 +736,17 @@ function Hud.got(list: { [string]: number })
 	end
 	local left = touch and px(20) or px(26)
 	local order: { string } = table.clone(Forge.itemOrder)
-	table.insert(order, 1, "zeni") -- 銭は、いちばん上に
+	table.insert(order, 1, "zeni"); table.insert(order, 1, "maga") -- 勾玉と銭は、いちばん上に
 	for _, id in order do
 		local c = list[id]
 		if not c then continue end
-		if id ~= "zeni" then Hud.haul[id] = (Hud.haul[id] or 0) + c end
+		if not PURSE[id] then Hud.haul[id] = (Hud.haul[id] or 0) + c end
 		n += 1
 		task.delay(n * 0.28, function()
 			local f = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -px(210), touch and 0.62 or 0.7, 0), Size = UDim2.fromOffset(px(200), px(36)) })
 			local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.2, ZIndex = 1 }, f)
-			local im = id == "zeni" and pic("disc", { Position = UDim2.fromOffset(px(21), px(6)), Size = UDim2.fromOffset(px(24), px(24)), ImageColor3 = Color3.fromRGB(150, 112, 58), ZIndex = 2 }, f) or icon(id, { Position = UDim2.fromOffset(px(16), px(1)), Size = UDim2.fromOffset(px(34), px(34)), ZIndex = 2 }, f)
-			local t = text({ size = 14, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(56), 0.5, 0), z = 2 }, f):set(id == "zeni" and "銭　" .. c .. "文" or Forge.items[id].name .. "　×" .. c)
+			local im = PURSE[id] and purse(id, px(16), px(1), px(34), f) or icon(id, { Position = UDim2.fromOffset(px(16), px(1)), Size = UDim2.fromOffset(px(34), px(34)), ZIndex = 2 }, f)
+			local t = text({ size = 14, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(56), 0.5, 0), z = 2 }, f):set(id == "zeni" and "銭　" .. c .. "文" or (PURSE[id] and PURSE[id][3] or Forge.items[id].name) .. "　×" .. c)
 			for _, q in got do q.y += px(38); Tween:Create(q.f, TweenInfo.new(0.2), { Position = UDim2.new(0, left, touch and 0.62 or 0.7, -q.y) }):Play() end
 			local e = { f = f, y = 0 }
 			table.insert(got, e)

@@ -4,6 +4,7 @@
 local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
 local Shared = RS.Shared
 local C, Rules, A, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge), require(Shared.Buff)
+local Maga = require(game:GetService("ReplicatedStorage").Shared.Maga) :: any
 local Zeni, Ban, Banzuke = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(script.Parent.Banzuke)
 local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local M = C.M
@@ -1049,7 +1050,14 @@ function setPhase(ph: string)
 				local x, z = where()
 				Fx:FireAllClients("purged", Vector3.new(x, 0, z))
 			end
-			for p, h in hunters do if h.ready then for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.key(Stage.n) .. (i > 1 and "_" .. i or "")) end end end
+			for p, h in hunters do
+				if not h.ready then continue end
+				local had = Save.maga(p)
+				for i = 1, State:GetAttribute("Level") do Save.win(p, Stage.key(Stage.n) .. (i > 1 and "_" .. i or "")) end
+				if Maga.on and State:GetAttribute("Level") >= 3 and rng:NextNumber() < Maga.rare then Save.give(p, { maga = 1 }) end -- 地獄の主が、まれに落とす
+				local n = Save.maga(p) - had
+				if n > 0 then Fx:FireClient(p, "got", { maga = n }) end
+			end
 			local koto = State:GetAttribute("Kotoba") or 0 -- 八章：澪にかけた言葉。はじめに選んだ方を、十二章まで覚えておく
 			if Stage.n == 8 and koto > 0 then for p, h in hunters do if h.ready and not Save.won(p, "koto1") and not Save.won(p, "koto2") then Save.win(p, "koto" .. koto) end end end
 			local ids = {}

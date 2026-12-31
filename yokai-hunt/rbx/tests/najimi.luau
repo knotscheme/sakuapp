@@ -24,6 +24,7 @@ for _, k in { "math", "string", "table", "utf8", "tostring", "tonumber", "pairs"
 local rb = require("@lune/roblox"); for _, k in { "Vector3", "CFrame", "Color3", "Vector2" } do rawset(env, k, (rb :: any)[k]) end
 rawset(env, "Random", { new = function() return { NextNumber = function() return 0.5 end, NextInteger = function(_, a) return a end } end })
 rawset(env, "workspace", { GetAttribute = function() return nil end, WaitForChild = function() return nil end, GetServerTimeNow = function() return os.time() end })
+req("shared/Config").maga = true
 local Save, Forge, Najimi = req("server/Save"), req("shared/Forge"), req("shared/Najimi")
 local at: any = {}
 local p: any = { UserId = 7, SetAttribute = function(_, k, v) at[k] = v end, GetAttribute = function(_, k) return at[k] end }
@@ -93,4 +94,22 @@ for i, v in { 500, 300, 900 } do p.UserId = i; Bz.post(p, "t_2_1", v); Bz.post(p
 local l = Bz.list("t_2_1"); ok(#l == 3 and l[1][1] == 2 and l[1][3] == 300 and l[3][3] == 900 and l[1][2] == "n2", "速い順")
 l = Bz.list("kills"); ok(l[1][3] == 900 and l[3][3] == 300, "多い順")
 ok(Bz.list("nanika") == nil, "無い番付")
+-- 勾玉
+do
+	local Maga, Stage, Outfit = req("shared/Maga"), req("shared/Stage"), req("shared/Outfit")
+	local all: any = {}; for i = 1, 8 do for lv = 1, 3 do all[Stage.ids[i] .. (lv > 1 and "_" .. lv or "")] = true end end
+	ok(Maga.earned(all) == 80 and Maga.earned({}) == 0 and Maga.earned({ koto1 = true, raid_shishi = true, yo1 = true }) == 0, "章の分は、合わせて80")
+	Save.leave(p); p.UserId = 9; stored.u9 = { won = { [Stage.ids[1]] = true } }; at = {}; Save.load(p)
+	ok(Save.maga(p) == 2 and json("Mat").maga == 2, "前に終えた人にも付く")
+	Save.win(p, Stage.ids[1]); ok(Save.maga(p) == 2, "二度目は付かない")
+	Save.win(p, Stage.ids[1] .. "_2"); Save.win(p, Stage.ids[1] .. "_3"); ok(Save.maga(p) == 10, "鬼と地獄")
+	Save.give(p, { maga = 139 }); Save.equip(p, "maga", "guren"); ok(not Save.own(p, "guren") and Save.maga(p) == 149, "149では替えられない")
+	Save.give(p, { maga = 1 })
+	for _, id in { "uragoromo", "shogatsu", "kaihatsu", "yoko", "nashi" } do Save.equip(p, "maga", id); ok(Save.maga(p) == 150, "課金の装いの他は、替えられない " .. id) end
+	Save.equip(p, "maga", "guren"); ok(Save.own(p, "guren") and Save.maga(p) == 0 and at.Skin == "guren", "150で紅蓮と替わり、すぐ着る")
+	Save.give(p, { maga = 150 }); Save.equip(p, "maga", "guren"); ok(Save.maga(p) == 150, "持っている物には、使わない")
+	Save.flush(p); Save.leave(p); at = {}; Save.load(p); ok(Save.own(p, "guren") and Save.maga(p) == 150 and stored.u9.mat.maga == 140, "入り直しても同じ")
+	for id, o in Outfit.of do ok(Maga.can(id) == (o.pass > 0 and not o.dev), "替えられる装い " .. id) end
+	ok(Save.shop(p, "sell", "maga", 1) == nil or not Save.shop(p, "sell", "maga", 1), "銭丸には売れない")
+end
 print("検査", n, "不合格", bad); pr.exit(bad > 0 and 1 or 0)

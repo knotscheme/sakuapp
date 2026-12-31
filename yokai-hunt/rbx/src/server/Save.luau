@@ -15,6 +15,7 @@ local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Zeni, Ban, Yokai = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(game:GetService("ReplicatedStorage").Shared.Yokai) :: any
 local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
+local Maga = require(game:GetService("ReplicatedStorage").Shared.Maga) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
 type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean } }
@@ -38,7 +39,7 @@ function Save.char(_p: Player, char: string): boolean return char == "nanashi" o
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
 	if b and o and o.dev then return b.admin == true or b.d.code.dev == true end -- 管理者と、開発者のコードを使った人だけ
-	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or o.clear ~= nil and b.d.won[Stage.ids[o.clear]] == true or b.pass ~= nil and b.pass[id] == true)
+	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.d.code["maga_" .. id] == true or o.clear ~= nil and b.d.won[Stage.ids[o.clear]] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
 local function may(p: Player, id: string): boolean local s = Forge.swords[id]; return s ~= nil and (s.outfit == nil or not (Outfit.of :: any)[s.outfit].dev and Save.own(p, s.outfit)) end -- 開発者の道具は、その姿の時だけ
@@ -85,7 +86,9 @@ local function show(p: Player)
 	for k, v in d.kills do if string.sub(k, 1, 1) ~= "#" and string.sub(k, 1, 1) ~= "@" then kl[k] = v end end
 	p:SetAttribute("Kills", Http:JSONEncode(kl))
 	p:SetAttribute("Irai", board(d)) -- 今日の依頼と、進み具合
-	p:SetAttribute("Mat", Http:JSONEncode(d.mat))
+	local mat = table.clone(d.mat)
+	mat.maga = Maga.on and Maga.have(d) or nil
+	p:SetAttribute("Mat", Http:JSONEncode(mat))
 	p:SetAttribute("Gear", Http:JSONEncode(gear))
 	p:SetAttribute("Charms", table.concat(c, ","))
 	p:SetAttribute("BladeLv", gear[blade] or 0)
@@ -211,6 +214,7 @@ function Save.win(p: Player, id: string)
 	add(p, { won = { [id] = true } })
 	task.spawn(Save.flush, p)
 end
+function Save.maga(p: Player): number local b = books[p]; return b and Maga.on and Maga.have(b.d) or 0 end
 function Save.won(p: Player, id: string): boolean local b = books[p]; return b ~= nil and b.d.won[id] == true end
 -- 拾って読んだ紙
 function Save.read(p: Player, id: string)
@@ -338,6 +342,10 @@ function Save.equip(p: Player, slot: string, id: string)
 		local n = {}
 		for k, v in Raid.cost do n[k] = -v end
 		add(p, { mat = n, code = { ["raid_" .. id] = true } })
+		task.spawn(Save.flush, p)
+	elseif slot == "maga" and Maga.can(id) and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then -- 勾玉と、課金の装いを替える
+		if b.pass == nil or Maga.have(b.d) < Maga.cost then return end -- 持っているかを確かめ終える前は、替えない（二重に払わせない）
+		add(p, { mat = { maga = -Maga.cost }, code = { ["maga_" .. id] = true }, use = { skin = id } })
 		task.spawn(Save.flush, p)
 	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
 end

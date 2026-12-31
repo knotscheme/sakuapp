@@ -3,7 +3,7 @@
 local Forge, Ido, C = require(script.Parent.Forge) :: any, require(script.Parent.Ido) :: any, require(script.Parent.Config) :: any
 local I = {}
 I.reach = 6 -- 板の前（m）
-I.bonus = { tama = 5, zeni = C.zeni and 80 or nil } -- 三つとも納めた礼
+I.bonus = { tama = 5, zeni = C.zeni and 80 or nil, maga = C.maga and 1 or nil } -- 三つとも納めた礼
 -- ch: その章を遊べる人にだけ出る ／ n: 一度の狩りで足りる数
 I.small = {
 	{ k = "katashiro", ch = 1, n = 6, who = "千代", text = "白い紙が、川を上って来るの。\n……薬草を、摘みに行けない。" },

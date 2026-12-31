@@ -110,7 +110,7 @@ local function draw()
 		put(c.gift, List.gift(o.q))
 	end
 	local last = r and r.all and not r.bonus
-	bonus:set(not r and "" or r.bonus and "今日の頼みは、片付いた" or "三つ納めると、玉鋼" .. List.bonus.tama .. (List.bonus.zeni and "と" .. List.bonus.zeni .. "文" or "つ"))
+	bonus:set(not r and "" or r.bonus and "今日の頼みは、片付いた" or (List.bonus.maga and "三つで玉鋼" or "三つ納めると、玉鋼") .. List.bonus.tama .. (List.bonus.zeni and "・" .. List.bonus.zeni .. "文" or List.bonus.maga and "" or "つ") .. (List.bonus.maga and "・まが玉" or ""))
 	bonusB.o.Visible = last == true
 	local a = Hud.gui.AbsoluteSize -- 小さな画面では縮め、大きな画面では板いっぱいに
 	fit.Scale = math.clamp(math.min(a.X / px(W + 14), a.Y / px(H + 10)), 0.6, 1.3)
