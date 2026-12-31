@@ -111,6 +111,7 @@ function turn(n: number)
 		if y + (n == #c.pages and c.left and rLeft.h or 0) < px(H - 96) then break end
 	end
 	pB.o.Visible, nB.o.Visible = n > 1, n < #c.pages
+	vB.o.Visible = Assets.snd["vo_tale_" .. q.v] ~= nil -- 声の無い章は、字だけ
 	Fx.sound("paper", nil, 0.4)
 end
 vB = button("声で聴く", 412, H - 90, 106, read, Color3.fromRGB(58, 40, 26), function() if reading then hush() else speak() end end, 40)

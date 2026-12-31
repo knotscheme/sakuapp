@@ -675,6 +675,15 @@
    }
   },
   {
+   "name": "kageboshi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83053433334446",
+    "NormalMap": "rbxassetid://139302850833639",
+    "RoughnessMap": "rbxassetid://129101932974497"
+   }
+  },
+  {
    "name": "kaihatsu",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1864,6 +1873,15 @@
     "ColorMap": "rbxassetid://109284102281239",
     "NormalMap": "rbxassetid://118129970963197",
     "RoughnessMap": "rbxassetid://132378973770666"
+   }
+  },
+  {
+   "name": "tenko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103757156954096",
+    "NormalMap": "rbxassetid://98917678349761",
+    "RoughnessMap": "rbxassetid://79538664989021"
    }
   },
   {

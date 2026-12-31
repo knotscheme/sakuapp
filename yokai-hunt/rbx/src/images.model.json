@@ -149,6 +149,13 @@
    }
   },
   {
+   "name": "book_kageboshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108180825439635"
+   }
+  },
+  {
    "name": "book_kamaitachi",
    "className": "Decal",
    "properties": {
@@ -251,6 +258,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://118717681020301"
+   }
+  },
+  {
+   "name": "book_tenko",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://93059121942664"
    }
   },
   {
@@ -737,6 +751,13 @@
    }
   },
   {
+   "name": "fx_sl_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124352177190125"
+   }
+  },
+  {
    "name": "fx_sl_yuibi",
    "className": "Decal",
    "properties": {
@@ -811,6 +832,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://105688348450809"
+   }
+  },
+  {
+   "name": "fx_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99192991980566"
    }
   },
   {
@@ -1822,6 +1850,13 @@
    }
   },
   {
+   "name": "load_y1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108238509130632"
+   }
+  },
+  {
    "name": "load_yu",
    "className": "Decal",
    "properties": {
@@ -2186,6 +2221,13 @@
    }
   },
   {
+   "name": "sword_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104971310316184"
+   }
+  },
+  {
    "name": "sword_yuibi",
    "className": "Decal",
    "properties": {
@@ -2414,6 +2456,34 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://116941440372442"
+   }
+  },
+  {
+   "name": "tale_i1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82157694175630"
+   }
+  },
+  {
+   "name": "tale_i2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73626397171770"
+   }
+  },
+  {
+   "name": "tale_i3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://77579735308139"
+   }
+  },
+  {
+   "name": "tale_i4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92305767986091"
    }
   },
   {
