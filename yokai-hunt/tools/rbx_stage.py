@@ -208,7 +208,7 @@ if LOOK:
             if os.environ.get('VIEW', '')[:4] == 'fune': WATER = -30; light('POINT', (PT['ike'][0]-1.5, PT['ike'][1]-1, PT['ike'][2]-1.6), (0, 0, -99), 60, (.75, .85, .9), .3)
         w = mesh("w", [(-70, -190, WATER), (70, -190, WATER), (70, 14 if CH == 3 else 400, WATER), (-70, 14 if CH == 3 else 400, WATER)], [(0, 1, 2, 3)]); m = bpy.data.materials.new('w'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (.012, .018, .018, 1); q.inputs['Roughness'].default_value = .12; q.inputs['Alpha'].default_value = .9; w.data.materials.append(m)
     for x, y, z, r, e, *cc in LIGHT:
-        if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (1, .10, .06) if cc[0] == 'aka' else (.6, .75, .85), .1)
+        if math.hypot(x-c[0], y-c[1]) < 40: light('POINT', (x, y, z), (x, y, z-1), 26*e*r/8, (1, .62, .32) if not cc else (1, .10, .06) if cc[0] == 2 else (.6, .75, .85), .1)
     light('AREA', (c[0]-8, c[1]+12, c[2]+26), (t[0], t[1], t[2]), 9000, (.80, .92, .95), 18); light('AREA', (c[0]+3, c[1]-4, c[2]+6), tuple(t), 420, (.85, .93, 1), 5)
     if CH == 4 and c[1] > 20: [light('AREA', (x_, c[1]+dy_, 5.2), (x_*.6, c[1]+dy_+2, 0), 420, (.72, .84, .90), 7) for dy_ in (4, 13) for x_ in (-4, 4)]      # 屋内の明るさ（本番の Ambient の代わり）
     if CH == 5 and -100 < c[1] < 50: [light('AREA', (0, c[1]+dy_, 6.0 if c[1] < -30 else 3.0), (0, c[1]+dy_+.1, 0), 700 if c[1] < -30 else 130, (1, .80, .62), 8 if c[1] < -30 else 4) for dy_ in (4, 14, 26)[:3 if c[1] < -30 else 2]]
@@ -226,7 +226,12 @@ if LOOK:
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = {'mado21': .62, 'chichi21': .35}.get(m.name.split('.')[0], .30)
         for q_ in (-1, 1): light('AREA', (c[0]+q_*1.2, c[1]+(3 if t[1] > c[1] else -3), 2.6), (c[0]+q_*1.2, t[1], 0), 70, (.90, .93, .92), 2.4)
-        if c[1] > -10: [light('AREA', (0, KD[1]+y_, 5.8), (0, KD[1]+y_+.1, 0), 420, (.90, .92, .90), 8) for y_ in (-6, 5)]
+        if c[1] > 30:      # 外は霧。遠いほど、灰色に溶ける
+            for m in list(mats.values()):
+                nt = m.node_tree; ou = next((n_ for n_ in nt.nodes if n_.type == 'OUTPUT_MATERIAL'), None)
+                if ou and ou.inputs[0].links: s0 = ou.inputs[0].links[0].from_socket; cd = nt.nodes.new('ShaderNodeCameraData'); mt_ = nt.nodes.new('ShaderNodeMath'); mt_.operation = 'MULTIPLY'; mt_.inputs[1].default_value = -.034; ex_ = nt.nodes.new('ShaderNodeMath'); ex_.operation = 'EXPONENT'; em_ = nt.nodes.new('ShaderNodeEmission'); em_.inputs[0].default_value = (.36, .40, .41, 1); mx_ = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(cd.outputs['View Distance'], mt_.inputs[0]); nt.links.new(mt_.outputs[0], ex_.inputs[0]); nt.links.new(ex_.outputs[0], mx_.inputs[0]); nt.links.new(em_.outputs[0], mx_.inputs[1]); nt.links.new(s0, mx_.inputs[2]); nt.links.new(mx_.outputs[0], ou.inputs[0])
+            light('SUN', (0, 0, 60), (12, 20, 0), 1.0, (.86, .92, .95), 1.2)
+        elif c[1] > -10: [light('AREA', (0, KD[1]+y_, 5.8), (0, KD[1]+y_+.1, 0), 420, (.90, .92, .90), 8) for y_ in (-6, 5)]
     if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
         o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
         for o in nw:
@@ -249,4 +254,4 @@ if LOOK:
                     l_ = bpy.data.lights.new('l', 'POINT'); l_.energy = e_; l_.color = c_; l_.shadow_soft_size = .3; ol = bpy.data.objects.new('l', l_); bpy.context.collection.objects.link(ol); ol.location = (x+dx*1.4*(1 if a_ > 0 else -.9)-dy*a_, y+dy*1.4*(1 if a_ > 0 else -.9)+dx*a_, B_+h_); hold.append(ol)
             cull(); render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
         sys.exit()
-    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.20, .24, .24))
+    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, (900, 510), int(os.environ.get('SPP', 8)), (.36, .40, .41) if CH == 21 and c[1] > 30 else (.20, .24, .24))
