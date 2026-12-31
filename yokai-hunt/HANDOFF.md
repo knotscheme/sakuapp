@@ -595,3 +595,4 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
   - 検査：`OMEN=1 STUB=1 … sim.luau 1 30 1 village touch won`、画面 `sc.sh omen 0〜4`、屋台の下見 `tools/omen_look.py`（上の検査が書く /tmp/omen.json）。
   - 次：利用者の許し → 札の模型2と柄11を一つずつ送る（**一つ目・鬼は chui。確かめてから**）→ `rbx_upload.py`（柄は Assets.img の `men_名` にも入る）→ `C.omen=true` → 検査 → 言葉があれば公開。送らない柄が出たら `Omen.list` と `Omen.fuda` から外す。
   - 実機未確認：rbxthumb の札、飾りの札の小さな模型（ViewportFrame）、動いた時の突き抜け。
+- **札の模型2と柄9は審査に通り、組み込み済み。`C.omen=true`**（12/31、利用者「お願い」）。一つ目・鬼は送らず、怖くない絵に描き直すプロンプトを渡した（絵待ち。番号が入ると店に自動で並ぶ）。「バラして送る」は審査のごまかしになるのでしない。残り：里の通し（sato18）→ 利用者の「公開して」を待って公開。

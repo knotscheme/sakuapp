@@ -1035,6 +1035,69 @@
    }
   },
   {
+   "name": "men_heno",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109216018102053"
+   }
+  },
+  {
+   "name": "men_hyottoko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://75005618430877"
+   }
+  },
+  {
+   "name": "men_jibun",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127375048039332"
+   }
+  },
+  {
+   "name": "men_kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138831921099422"
+   }
+  },
+  {
+   "name": "men_mike",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://82758068521523"
+   }
+  },
+  {
+   "name": "men_nemui",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_ryu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://81461435591197"
+   }
+  },
+  {
+   "name": "men_tsuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112138846418735"
+   }
+  },
+  {
+   "name": "men_ume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133503922888862"
+   }
+  },
+  {
    "name": "menya",
    "className": "SurfaceAppearance",
    "properties": {

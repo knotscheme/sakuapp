@@ -2,6 +2,69 @@
  "className": "Folder",
  "children": [
   {
+   "name": "men_heno_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109216018102053"
+   }
+  },
+  {
+   "name": "men_hyottoko_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75005618430877"
+   }
+  },
+  {
+   "name": "men_jibun_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127375048039332"
+   }
+  },
+  {
+   "name": "men_kitsune_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138831921099422"
+   }
+  },
+  {
+   "name": "men_mike_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82758068521523"
+   }
+  },
+  {
+   "name": "men_nemui_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_ryu_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81461435591197"
+   }
+  },
+  {
+   "name": "men_tsuki_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112138846418735"
+   }
+  },
+  {
+   "name": "men_ume_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133503922888862"
+   }
+  },
+  {
    "name": "bg_forge",
    "className": "Decal",
    "properties": {
