@@ -1,5 +1,5 @@
 """（下の方で men_kao.glb も作る：本人のキャラの札の、丸い所だけの布。絵は遊ぶ時に Roblox の顔写真を貼る）
-名無しの札（面布）を替えるための、薄い布の模型 → art/rbx/men.glb。主人公の札の布だけを写し、2.5mm 手前へ重ねる。骨は Head・Cloth・Cloth2 だけ（画面側で主人公の同じ骨の動きを写す）。
+名無しの札（面布）を替えるための、薄い布の模型 → art/rbx/men.glb。主人公の札の布だけを写し、4mm 手前へ重ねる。骨は Head・Cloth・Cloth2 だけ（画面側で主人公の同じ骨の動きを写す）。
 絵は 1 枚＝札 1 枚（tools/men_gara.py の柄）。5着の衣で共通。裏衣の札は 2cm 長いので、裾を少し伸ばす。python tools/men_nuno.py --e（--e は送る絵も）"""
 import bpy, os, sys, numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); HONE = ('Head', 'Cloth', 'Cloth2')
@@ -8,7 +8,7 @@ s = bpy.data.objects['M_Extra1']; m = s.data; arm = next(o for o in bpy.data.obj
 V = np.array([v.co for v in m.vertices])@M[:3, :3].T+M[:3, 3]; nam = {g.index: g.name for g in s.vertex_groups}
 P = [p for p in m.polygons if all(uv[i, 0] > .7285 and uv[i, 1] < .375 for i in p.loop_indices)]; F = np.array([list(p.vertices) for p in P]); UV = np.array([[uv[i] for i in p.loop_indices] for p in P]); u, iv = np.unique(F, return_inverse=True); f = iv.reshape(-1, 3); v = V[u].copy(); n = np.zeros_like(v); g = np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]])
 for k in range(3): np.add.at(n, f[:, k], g)
-n /= np.linalg.norm(n, axis=1, keepdims=True); assert n[:, 1].mean() < -.5; sh = v+n*.0025; sh[:, 0] = (sh[:, 0]+.001)*1.022-.001; q = np.clip((1.45-sh[:, 2])/(1.45-sh[:, 2].min()), 0, 1); sh[:, 2] -= q*.021
+n /= np.linalg.norm(n, axis=1, keepdims=True); assert n[:, 1].mean() < -.5; sh = v+n*.004; sh[:, 0] = (sh[:, 0]+.001)*1.022-.001; q = np.clip((1.45-sh[:, 2])/(1.45-sh[:, 2].min()), 0, 1); sh[:, 2] -= q*.021
 k = len(v); X = np.vstack([sh, sh-n*.0006]); G = np.vstack([f, f[:, ::-1]+k]); lo, hi = np.array([1494/2048, 2/2048]), np.array([2011/2048, 763/2048]); t = np.clip((UV-lo)/(hi-lo), .004, .996); T = np.vstack([t, t[:, ::-1]]); T[..., 1] = 1-T[..., 1]
 W = np.array([[next((g.weight for g in m.vertices[a].groups if nam[g.group] == h), 0) for h in HONE] for a in u]); assert W.sum(1).min() > .5; W /= W.sum(1, keepdims=True)
 from men_gara import maru, W as GW, H as GH
