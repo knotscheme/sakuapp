@@ -4,7 +4,7 @@
 "ui/y1_shugo.jpg",
 "ui/y1_shugo_mie.jpg"
 ],
-"wait": ["yoko.glb", "menmise.glb", "kz_kitsunemen.glb", "kz_kitsunemen_color.jpg", "kz_tsubaki.glb", "kz_tsubaki_color.jpg", "kz_bekko.glb", "kz_bekko_color.jpg", "kz_daruma.glb", "kz_daruma_color.jpg", "kz_ichimegasa.glb", "kz_ichimegasa_color.jpg", "kz_nekozukin.glb", "kz_nekozukin_color.jpg", "kz_ichimegasa_nuno.glb", "kz_ichimegasa_nuno.png"],
+"wait": ["menmise.glb"],
 "_menya": "menya.glb・menya_color.jpg・menya_normal.png・menya_rough.png は 2026-12-31 に絵を見せ、利用者が「絵送って」。送る許しあり",
 "_taiko": "snd/taiko.ogg は 2026-12-31 に利用者が見本を聞いて「太鼓お願い」。送る許しあり",
 "last": [],
@@ -377,5 +377,6 @@
 "snd/vo_tale_i4.ogg": "女の子の声の語り（合成の声。警告の文に「未成年者の音声」がある）"
 },
 "_chui": "注意のある物。ここに名がある物は送れない。利用者へ注意の中身を必ず伝え、それでも送ると言われた時だけ外す（2026-12-31、利用者「再開していいけど、注意が出たら通さず必ず報告して」）",
+"_8r": "おようの模型 yoko.glb（髪の光を受ける向きの直し）と、飾り6つの模型7・絵7（kz_*）。2026-12-31、姿を見せて、利用者の「おようと飾りを一つずつ慎重に送って」",
 "_8q": "点呼の模型（指は灰色。2026-12-31、注意を伝えて姿を見せ、利用者の「それでいこ」）"
 }
