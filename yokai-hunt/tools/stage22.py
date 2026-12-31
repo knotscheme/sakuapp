@@ -11,7 +11,7 @@ if need('yoru21'): a = cv2.imread(f'{OUT}/mado21_color.jpg').astype(np.float32);
 if need('renga21'):      # 煤けた煉瓦
     y_, x_ = np.mgrid[0:S, 0:S]; nh = 12; hh = S/nh; j = (y_/hh).astype(int); xx = (x_+(j % 2)*S/12) % S; i = (xx/(S/6)).astype(int); r = np.random.default_rng(221); t_ = r.uniform(.72, 1.18, (nh, 6))[np.minimum(j, nh-1), np.minimum(i, 5)]; e_ = np.minimum(np.minimum(xx % (S/6), S/6-xx % (S/6)), np.minimum(y_ % hh, hh-y_ % hh)); k = np.clip((e_-S*.006)/(S*.006), 0, 1)[..., None]
     save('renga21', (np.array([48, 62, 104.])*t_[..., None]*k+np.array([70, 76, 80.])*(1-k))*(1+.12*nz(4)+.16*nz(50))[..., None], .92, 7)
-if need('tatami21'): a = cv2.imread(f'{OUT}/tatami_color.jpg').astype(np.float32); f = cv2.GaussianBlur(a, (0, 0), 40); save('tatami21', a/f*(np.array([78, 118, 136.])*.80+f*.16), .95, 4)      # 手入れされた畳
+if need('tatami21'): a = cv2.imread(f'{OUT}/tatami_color.jpg').astype(np.float32); f = cv2.GaussianBlur(a, (0, 0), 11); save('tatami21', a/f*(np.array([78, 118, 136.])*.80+f*.16), .95, 4)      # 手入れされた畳
 if need('hi21'): save('hi21', np.array([30, 96, 214.])*(1+.5*nz(20)+.3*nz(6))[..., None], .9, 2)      # おき火
 if need('hon21'):      # 本の背。八色を横に並べる。金の筋が二本
     c = np.zeros((S, S, 3), np.float32); w = S//8
