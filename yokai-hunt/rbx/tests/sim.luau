@@ -613,6 +613,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		W.open(function() end); tick(0.2); W.pick("daruma"); tick(0.2); local z = mat("zeni"); W.go(); tick(0.5); W.go(); tick(0.5); ok("身支度からは、買えない", mat("zeni") == z); W.close(); tick(0.3)
 		root().CFrame = CF.new(0, 2.9, -20 * 3.2); tick(0.5); RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("omen", "buy", "daruma"); tick(0.5); ok("店から離れて、買えない", mat("zeni") == z)
 		RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("omen", "wear", "oni"); tick(0.5); ok("持っていない物は、着けられない", att("KzN") == "jibun")
+		do -- 屋台の品の並び。下見は tools/omen_look.py
+			local map = new("Folder"); env.require(serverDir.Omen).stall(map, RS.Models:FindFirstChild("Kz"), function(x, y, z) return V.new(-x, z, y) * 3.2 end)
+			local f, l = map:FindFirstChild("Omenya"), {}
+			for _, o in f:GetChildren() do local c = o:FindFirstChildOfClass("Decal"); table.insert(l, { n = o.Name, cf = { o.CFrame:GetComponents() }, s = { o.Size.X, o.Size.Y, o.Size.Z }, d = c and c.Texture or nil }) end
+			fs.writeFile("/tmp/omen.json", serde.encode("json", l)); ok("屋台に品が並ぶ", #l > 40, #l)
+		end
 		player:SetAttribute("Skin", "yoko"); tick(0.5); player:SetAttribute("Skin", "guren"); tick(0.5); player:SetAttribute("Skin", "kaihatsu"); tick(0.5); player:SetAttribute("Skin", ""); tick(0.5)
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end

@@ -591,3 +591,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **札の布の模型**：`tools/men_nuno.py --e` → `art/rbx/men.glb`（骨 Head・Cloth・Cloth2。5着共通で合う）・`men_kao.glb`（本人のキャラを貼る丸い布。TextureID に rbxthumb）・`men_*_color.jpg` 11柄。全部 `wait`（未送信。一つ目と鬼は必ず確かめる）。大波は絵待ち。
 - 作る順（お面屋の仕組み）：`shared/Kazari.luau`（品の表・着け方）→ `client/Kazari.luau`（人形に付ける）→ `server/Save.luau`（use.men / use.kz、code.kz_*）→ 里の屋台・店主・名札 → `client/Omenya.luau`（店の画面。名無し用・およう用）→ 検査。`C.omen=false` で作り、絵が通ったら true。
 - **版117を公開**（おようの髪がオレンジに光る直し。sato16 エラー0 だめ0、run・yoko 合格）。
+- **お面屋の仕組みができた（`C.omen=false`、まだ公開していない）**：品の表 `shared/Omen.luau`（屋台の場所と並びも）、飾りの置き方 `shared/Kz.luau`（`tools/kz_hyou.py` が書く）、人形に着ける `client/Kzari.luau`（`Puppet.deck`）、店の画面 `client/Omenya.luau`（買うのは屋台から、着け替えは着物の画面の「お面・飾り」からも）、模型と屋台 `server/Omen.luau`、買う・着ける・外す `Save.omen`（`code.kz_*`・`use.kzn/kzy`、属性 Kzs/KzN/KzY）。店主の話は全章ぶん。
+  - 検査：`OMEN=1 STUB=1 … sim.luau 1 30 1 village touch won`、画面 `sc.sh omen 0〜4`、屋台の下見 `tools/omen_look.py`（上の検査が書く /tmp/omen.json）。
+  - 次：利用者の許し → 札の模型2と柄11を一つずつ送る（**一つ目・鬼は chui。確かめてから**）→ `rbx_upload.py`（柄は Assets.img の `men_名` にも入る）→ `C.omen=true` → 検査 → 言葉があれば公開。送らない柄が出たら `Omen.list` と `Omen.fuda` から外す。
+  - 実機未確認：rbxthumb の札、飾りの札の小さな模型（ViewportFrame）、動いた時の突き抜け。
