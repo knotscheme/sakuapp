@@ -321,15 +321,15 @@ function Trial.close()
 	Trial.on = false
 	c.done(c.id)
 end
--- owned: 持っている刀か, done: 閉じた時（最後に見ていた刀）, skin: 着せる衣（無ければ今の衣）, tab: 始めに見せる場面
-function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> (), skin: string?, tab: string?)
+-- owned: 持っている刀か, done: 閉じた時（最後に見ていた刀）, skin: 着せる衣（無ければ今の衣）, tab: 始めに見せる場面, suji: 太刀筋の色（無ければ、いま使っている色）
+function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> (), skin: string?, tab: string?, suji: string?)
 	if cur or not Trial.stage then return end
 	local base = Trial.stage()
 	local q = build(base)
 	local p = Puppet.new("hero", nil, skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin"))
 	local r = Fx.spot(base.Position)
 	cur = { id = id, base = base, p = p, r = r, folder = q.folder, dummy = q.dummy, doll = q.doll, lights = q.lights, owned = owned, done = done, wait = {}, drag = 0, spin = 0, dark = 1, n = 0, tab = "all",
-		trail = Fx.trail(1, PAPER, 0.16), idle = 0, quick = (require(Shared.Outfit) :: any).hito(skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin")).speed }
+		trail = Fx.trail(1, PAPER, 0.16), idle = 0, dye = (require(Shared.Zeni) :: any).dye(suji or game:GetService("Players").LocalPlayer:GetAttribute("Suji") or ""), quick = (require(Shared.Outfit) :: any).hito(skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin")).speed }
 	local g = Instance.new("Highlight")
 	g.FillTransparency, g.OutlineTransparency, g.DepthMode, g.Enabled, g.Parent = 0.78, 0.1, Enum.HighlightDepthMode.Occluded, false, p.model
 	cur.glow = g
@@ -387,7 +387,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	Yugane.follow(KEY, cur.id == "yugane" and cur.heat or 0, p:at("Chest").Position, dt)
 	if cur.glow.Enabled ~= cur.hot then cur.glow.Enabled = cur.hot; if cur.aura then cur.aura:Destroy(); cur.aura = nil end; if cur.hot then cur.aura = Fx.aura(r, y.hot, y.deep) end end
 	cur.glow.FillColor, cur.glow.OutlineColor = y.deep, y.hot
-	cur.trail.trail.Color, cur.trail.trail.Lifetime = ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)
+	cur.trail.trail.Color, cur.trail.trail.Lifetime = cur.dye and ColorSequence.new(cur.dye.c, cur.dye.hot) or ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)
 	local w = p:at("Weapon")
 	local t0, t1 = w * Vector3.new(0, 0.207 * M, 0), w * Vector3.new(0, (Forge.swords[cur.id].len - 0.06) * M, 0)
 	local sp = cur.tip and (t1 - cur.tip).Magnitude / M / math.max(dt, 0.004) or 0

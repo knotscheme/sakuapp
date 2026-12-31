@@ -607,6 +607,33 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		ok("里でも歩ける", go(0, 20, 1))
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end
+	if process.env.HANASHI then -- 里の人と話せるか。章を進めるごとに、一人ずつ
+		local Np, src = V_.npc, require("@lune/fs").readFile("src/client/Village.luau")
+		local a = string.find(src, "local LINES", 1, true); local lines = require("@lune/luau").load("return " .. string.match(string.sub(src, a, (string.find(src, "-- 着物屋の女主人。", a, true)) - 1), "= (.+)$"))()
+		local ids = env.require(shared.Stage).ids
+		ok("話が、最後の章まである", #lines == #ids, #lines)
+		for ch = 0, #ids do for n in Np do if n ~= "musume" and n ~= "kaihatsu" and n ~= "tanmonoya" and (n ~= "itono" or ch >= 4) then
+			local q = lines[ch] and lines[ch][n]; if not (q and #q > 0 and #q[1] > 0) then ok("話がある " .. ch .. " " .. n, false) end
+		end end end
+		for _, ch in (process.env.HANASHI == "2" and { 0, 6 } or { 7, 8 }) do
+			player:SetAttribute("Cleared", table.concat(ids, ",", 1, ch) .. ",sayo_told,kinu_told"); tick(0.6)
+			for _, n in { "tomori", "tsuzuri", "chiyo", "hatsu", "zenimaru", "rokurota", "itono", "tanmonoya" } do
+				if n == "itono" and ch < 4 then continue end
+				local q = Np[n]; local d = math.sqrt((q[3] - q[1]) ^ 2 + (q[4] - q[2]) ^ 2)
+				root().CFrame = CF.new(-(q[1] + (q[3] - q[1]) / d * 0.9) * 3.2, 2.9, (q[2] + (q[4] - q[2]) / d * 0.9) * 3.2); tick(0.5)
+				local k, see = #said, looked; key("Q"); if Hud.choosing() then key("Two") end; tick(0.3)
+				ok(ch .. "章の後 " .. n .. " と話せる", #said > k and Hud.talking(), tostring(see) .. " " .. tostring(said[k + 1]))
+				for _ = 1, 12 do if not Hud.talking() then break end; key("Q"); tick(0.2) end
+				root().CFrame = CF.new(0, 2.9, -11 * 3.2); tick(0.6); Hud.menu(nil)
+			end
+		end
+		do -- 太刀筋の色：買う前に試せて、身支度からも開ける
+			local Ms, Tr = env.require(clientDir.Mise), env.require(clientDir.Trial)
+			Ms.open("suji"); tick(0.3); Ms.try("beni"); tick(1.5); ok("色を試せる", Tr.on); tick(1); Tr.close(); tick(0.3); ok("閉じると、店へ戻る", not Tr.on and Ms.on()); Ms.close()
+			env.require(shared.Config).zeni = true; player:SetAttribute("Suji", ""); root().CFrame = CF.new(0, 2.9, -20 * 3.2); player:SetAttribute("Loaded", true)
+		end
+		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+	end
 	if process.env.DUEL then -- 手合わせ：DUEL=kage（影と）・hito（人と） [YOKO=1] [BLADE=刀]
 		local Sh = env.require(shared.Shiai)
 		if process.env.YOKO then player:SetAttribute("Skin", "yoko") end

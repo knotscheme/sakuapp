@@ -262,6 +262,34 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			hatsu = { { "ハツ「六本目の団子が、毎朝、無くなるんだよ」", "ハツ「気味が悪い？　いいや。……食べてくれるなら、焼くさ」" }, { "ハツ「あんたの手、まだ黒いねえ」", "ハツ「いいよ、そのままで。団子の味は、変わらないから」" } },
 			itono = { { "糸乃「袖の裏まで、墨が。……これは、繕えません」", "糸乃「でも、柄にすることは、できます。四つ目の、柄に」" }, { "糸乃「名前の残っていない人の分は、どうやって織ればいいんでしょう」", "糸乃「……無地、ですね。きっと。いちばん、いい糸で」" } },
 		},
+		{ -- 七章の後：忘れ浜の話。帳面の最後の一行は、切り取られていた
+			tomori = { { "燈「……おかえり。潮の、匂いがするわ」", "燈「みんな覚えていて、それでも、目を合わせないのね」" }, { "燈「帳面の、最後の一行が、無かったそうね」", "燈「……今年の日付なら。まだ、間に合うかもしれない」" } },
+			rokurota = { { "六郎太「潮を浴びたな。……刃を、よこせ」", "六郎太「潮は、鉄を食う。放っておくと、芯まで行く」" }, { "六郎太「覚えている村、か」", "六郎太「覚えていても、飯は冷める。……それでも、忘れるよりは、いい」" } },
+			ibuki = { { "伊吹「海、見たのか。いいなあ。おれ、まだ見たことがないんだ」", "伊吹「で、どっちが怖かった。海と、村の人と」" }, { "伊吹「沖の灯りが、返事をしたんだってな」", "伊吹「おれも門から、灯りを振ってみた。……返事は、まだ無い」" } },
+			tsuzuri = { { "綴「忘れなかった村の帳面は、よく出来ていました」", "綴「一行、切られていた所を、除けば」" }, { "綴「紙の切り口が、新しい。刃物は、よく研いであります」", "綴「……誰が切ったか、ですか。まだ、書けません」" } },
+			chiyo = { { "千代「眠れない人に、薬は出せるの」", "千代「でも、覚えていて眠れない人には、何を出せばいいのかしら」" }, { "千代「灘吉さんは、返事を待っていたのね」", "千代「待つのは、体に毒よ。……人のことは、言えないけれど」" } },
+			kotaro = { { "小太郎「海坊主、でっかかった？　屋根より？」", "小太郎「いいなあ。おれも、灯台の灯り、回してみたい」" }, { "小太郎「短く、長く、短く。……な、合ってる？」", "小太郎「返事は、長く、短く、長く、だろ。おれ、覚えたぞ」" } },
+			gensai = { { "玄斎「忘れなんだ村は、どうであった」", "玄斎「……そうか。覚えていても、同じか」" }, { "玄斎「くじを引いた者の名も、残してあったと聞く」", "玄斎「わしらの里には、それが無い。……無い、という事に、なっておる」" } },
+			zenimaru = { { "銭丸「干物を仕入れてきやしたぜ。……誰も、まけろと言わねえ村でしたがね」", "銭丸「目を見ねえ商いは、どうも、落ち着かねえ」" }, { "銭丸「帰り道で、紙の切れ端を拾いやしてね」", "銭丸「裏に、湯治宿の判。……旦那、湯は、お好きで？」" } },
+			sumi = { { "澄「灯台は、灯りが一つで、いいな。数え間違えない」", "澄「うちは、今夜も三十一だ」" }, { "澄「合図を送り続けた者が、いたのか」", "澄「門番と、同じだ。来ると思って、点けておく」" } },
+			hatsu = { { "ハツ「おや、潮の匂い。今日の団子は、多めに焼こうかね」", "ハツ「しょっぱい思いは、もう、してきたんだろ」" }, { "ハツ「覚えてるのに、目を合わせないなんて、つらいねえ」", "ハツ「あたしは、忘れっぽくて、いいのか、悪いのか」" } },
+			itono = { { "糸乃「袖が、潮で、こわばっています。洗って、縫い直しますね」", "糸乃「波の柄は、足しません。……もう、十分でしょう」" }, { "糸乃「覚えているだけでは、だめなんですね」", "糸乃「でも、覚えていてくれたから、灘吉さんは、帰れたんです」" } },
+			shiro = { { "シロが、手の匂いをかいで、くしゃみをした。", "潮の匂いは、好きではないらしい。" }, { "シロは、北の方を向いて、座っている。", "呼ぶと、少し遅れて、振り返った。" } },
+		},
+		{ -- 八章の後：おようが里に来る
+			tomori = { { "燈「……おかえり。湯の匂いと、もう一人、知らない匂い」", "燈「おようさん、というのね。帰る所が、見つかるといいわ」" }, { "燈「あの子、髪の紐を、大事そうに触るの」", "燈「……いえ。どこかで、見た結び方だと、思っただけ」" } },
+			rokurota = { { "六郎太「娘が、炉の前で、ずっと火を見ていた」", "六郎太「寒いのか、と聞いた。……帰り方を忘れた、と言った」" }, { "六郎太「橋を架けた男の話を、聞いた。源次、といったか」", "六郎太「いい仕事は、残る。名も、残してやれ」" } },
+			ibuki = { { "伊吹「おようって子、足が速いな！　門まで、おれが負けた」", "伊吹「あの短い草履みたいなの、どこで売ってるんだ」" }, { "伊吹「門がさ、おまえが帰ると、閉まりかけてるんだ」", "伊吹「おれは、触ってないぞ。……誰に言っても、笑われるけど」" } },
+			tsuzuri = { { "綴「わたしの偽物が、いたそうですね。……どちらが、皮肉でしたか」", "綴「見分けてくださって、どうも。次も、お願いします」" }, { "綴「昭和、という年号は、どの帳面にもありません」", "綴「無いものは、書けない。……でも、あの子は、ここにいます」" } },
+			chiyo = { { "千代「おようさん、どこも悪くないわ。熱も、傷も無い」", "千代「ただ、名を呼ぶと、少し遅れて、返事をするの」" }, { "千代「湯治宿の三人は、もう、休めたのね」", "千代「……よかった。本当の薬は、そういう物かもしれないわ」" } },
+			kotaro = { { "小太郎「およう姉ちゃん、学校ってとこに、通ってたんだって」", "小太郎「みんなで字を書くんだってさ。おれも行きたい！」" }, { "小太郎「かくれんぼ、おたまって子も、好きだったの？」", "小太郎「じゃあ、次は、おれが見つけてやる。絶対」" } },
+			gensai = { { "玄斎「よその者が、また一人、増えたか」", "玄斎「……追い出せとは、言うておらん。名は、聞いたのか」" }, { "玄斎「門は、里を守るために、閉めるものじゃ」", "玄斎「……誰から守っておるのか、近ごろ、分からんようになった」" } },
+			zenimaru = { { "銭丸「湯治宿の狸の旦那とは、いい商いができやしたぜ」", "銭丸「……お代が木の葉だったのに気づいたのは、里へ着いてからでね」" }, { "銭丸「おようさんの銭、見せてもらいやしたがね」", "銭丸「知らねえ字と、知らねえ花。……偽物にしちゃ、出来が良すぎる」" } },
+			sumi = { { "澄「門を閉めた覚えは、無い。だが、朝には、閉まりかけている」", "澄「内から、押した跡がある」" }, { "澄「おようが、灯りを数えてくれた。三十一、だそうだ」", "澄「……わたしだけじゃ、なかった」" } },
+			hatsu = { { "ハツ「おようちゃんに、団子をあげたらね、泣いちまって」", "ハツ「懐かしい味だって。……うちの団子、そんなに遠くまで行ったのかね」" }, { "ハツ「一人増えたのに、団子の数は、ぴったりなんだよ」", "ハツ「はじめから、あの子の分も、焼いてたみたいにね」" } },
+			itono = { { "糸乃「おようさんの服の縫い目、とても小さくて、そろっています」", "糸乃「人の手じゃないみたい。……でも、裾の直しだけは、手縫いでした」" }, { "糸乃「裾を直したのは、きっと、お母さんですね」", "糸乃「同じ糸は、ありません。だから、ほどかずに、置いておきます」" } },
+			shiro = { { "シロが、おようの足もとで、丸くなって寝ている。", "初めて会うはずなのに、もう、慣れている。" }, { "シロは、閉まりかけた門の前で、低くうなった。", "向こうには、誰もいない。" } },
+		},
 	}
 	-- 着物屋の女主人。着せ替えの店は、はじめから開いている
 	local CLOTH = {
@@ -277,6 +305,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Ido, Tomo, Irai = require(script.Parent:WaitForChild("Ido")) :: any, require(script.Parent:WaitForChild("Otomo")) :: any, require(script.Parent:WaitForChild("Irai")) :: any
 	local Mise, Banzuke = require(script.Parent:WaitForChild("Mise")) :: any, require(script.Parent:WaitForChild("Banzuke")) :: any
 	local NAME = { musume = "女の子", kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
+	-- 店の人：名札に何の店かを金の字で出し、遠くからも見えるようにする。{ 札, 近づいた時の言葉, ボタン }
+	local SHOP: { [string]: { string } } = { rokurota = { "鍛冶場　六郎太", "鍛冶場を使う", "打つ" }, tanmonoya = { "着物屋", "着物屋をのぞく", "見る" } }
+	if C.zeni then SHOP.zenimaru = { "銭の店　銭丸", "銭の店で、売り買いする", "見る" } end
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, musume = 1.4, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
 	local function live(n: string)
@@ -290,6 +321,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = rest, n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
 	for n in V.npc :: any do if n ~= "itono" then live(n) end end
+	if SHOP.zenimaru then folk.zenimaru.flag.mark("taba") end
 	local talking: string? = nil
 	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
 	local BEATS: { [string]: { any } } = {
@@ -412,7 +444,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if n == "hatsu" and Tomo.feed(function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end) then talking = n; f.p:play("talk", { fade = 0.3, restart = true }) return end
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
-		local lines = n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or LINES[far()][n]
+		local lines = n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or (LINES[math.min(far(), #LINES)] :: any)[n]
 		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n
@@ -689,7 +721,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local was = f.p.time
 			f.p:update(dt, CFrame.new(f.pos) * CFrame.Angles(0, f.yaw, 0))
 			if f.p.name == "talk" and f.p.time > f.p.clip.len - 0.4 and talking == n then f.p:play("idle", { fade = 0.4 }) end
-			f.flag.set(far < 9 and talking ~= n and not Hud.under(f.flag.part.Position) and NAME[n] or nil)
+			f.flag.set(far < (SHOP[n] and 18 or 9) and talking ~= n and not Hud.under(f.flag.part.Position) and (SHOP[n] and SHOP[n][1] or NAME[n]) or nil, SHOP[n] and Color3.fromRGB(255, 206, 96) or nil)
 			if n == "rokurota" then
 				local w = f.p:at("HandR") * CFrame.new(0, -0.075 * M, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
 				for _, o in hammer do o[1].CFrame = w * o[2]; o[1].Transparency = f.p.name == "work" and 0 or 1 end
@@ -734,7 +766,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		spotted = best
 		local busy = Duel.on or Hud.choosing() or me:GetAttribute("Going") or not began or After.on or Replay.on or Tomo.on or Dev.on
 		local on = best and talking and best[6] == talking
-		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
+		Hud.look(best and not busy and (on and "続きを聞く" or SHOP[best[6]] and SHOP[best[6]][2] or best[3]) or nil, best and (on and "次へ" or SHOP[best[6]] and SHOP[best[6]][3] or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
 		if not Wardrobe.now() then Home.step(dt, Movie.on or Trial.on, busy, best ~= nil and best[3] == "狩りへ出る") end -- 着せ替えの間は、向こうが空を決める
 		gateFlag.set(not Home.on and not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)

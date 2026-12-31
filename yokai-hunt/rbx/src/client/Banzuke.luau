@@ -13,8 +13,8 @@ local W, H, L = 690, 344, 168
 local shade = make("TextButton", { Name = "Banzuke", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(12, 11, 12), BackgroundTransparency = 0.04, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 50 })
 local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, ZIndex = 51 }, shade)
 local function lift(o: any) for _, d in o:GetDescendants() do if d:IsA("GuiObject") and d.ZIndex < 51 then d.ZIndex += 51 end end end
-Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(0, 0), z = 55 }, box):set("番付")
-local head = Ink.text({ ruby = false, size = 15, align = 0, pos = at(L, 8), color = Ink.GOLD, z = 55 }, box)
+Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(140, 0), z = 55 }, box):set("番付") -- 左上は Roblox のボタンが重なる
+local head = Ink.text({ ruby = false, size = 15, align = 0, pos = at(208, 8), color = Ink.GOLD, z = 55 }, box)
 local chapter, level = 1, 1 -- chapter 0: 祓った数
 local pick: () -> ()
 local waiting = false -- 返事を待っている

@@ -676,6 +676,11 @@ function Hud.flag(p: Vector3, s: string): any
 		t:show(v and 0 or 1)
 		dot.Position = v and UDim2.fromScale(0.5, 0.5) or UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0)
 	end
+	function q.mark(id: string) -- 点の代わりに、銭の絵
+		dot.BackgroundTransparency = 1
+		local o = (Hud :: any).purse(id, 0, 0, px(26), dot)
+		o.AnchorPoint, o.Position, o.Rotation, o.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, -px(3), 0.5, px(3)), -45, 3
+	end
 	table.insert(Hud.flags, q)
 	function q.set(v: string?, c: Color3?)
 		g.Enabled, q.on = v ~= nil and not Hud.filming, v ~= nil

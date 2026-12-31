@@ -126,7 +126,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		end
 		if name == "zeni" and typeof(what) == "string" and typeof(id) == "string" and #id < 24 and typeof(deep) == "number" then -- 銭丸の店
 			local now = os.clock()
-			if now - (f.zeni or -9) < 0.12 or not near(p, V.npc.zenimaru, nil, 9) then return end
+			if now - (f.zeni or -9) < 0.12 or what ~= "suji" and not near(p, V.npc.zenimaru, nil, 9) then return end -- 太刀筋の色は、身支度からも替えられる
 			f.zeni = now
 			Fx:FireClient(p, "zeni", what, Save.shop(p, what, id, deep))
 			return

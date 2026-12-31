@@ -8,7 +8,7 @@ local make, px, at = Hud.make, Hud.px, Ink.at
 local me = Players.LocalPlayer
 local Act = RS:WaitForChild("Net"):WaitForChild("Act")
 local Irai = { news = nil :: (() -> ())? }
-local W, H, CW, CH = 690, 376, 214, 280
+local W, H, CW, CH = 690, 398, 214, 280
 local DARK, RED = Color3.fromRGB(34, 25, 20), Color3.fromRGB(150, 38, 28)
 local img = Assets.img :: any
 local function src(n: string): string return "rbxassetid://" .. tostring(img[n] or 0) end
@@ -22,8 +22,8 @@ local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim
 local fit = make("UIScale", { Scale = 1 }, box)
 Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(190, 0), z = 45 }, box):set("依頼板")
 local left = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 2), z = 45 }, box)
-Ink.text({ ruby = false, size = 12, align = 0, pos = at(2, 2), color = Ink.GOLD, z = 45 }, box):set("今日の刀　素材が二倍")
-local kyo = Ink.text({ ruby = false, size = 14, align = 0, pos = at(2, 19), z = 45 }, box)
+-- 左上は Roblox のボタンが重なる（140 くらいまで）。今日の刀は、板のいちばん下の真ん中に、一行で
+local kyo = Ink.text({ ruby = false, size = 14, anchor = Vector2.new(0.5, 0.5), pos = at(W / 2, 388), color = Ink.GOLD, z = 45 }, box)
 local bonus = Ink.text({ ruby = false, size = 13, align = 0, pos = at(290, 21), color = Ink.GOLD, z = 45 }, box)
 local function now(): number return workspace:GetServerTimeNow() end
 local wait_ = 0
@@ -88,7 +88,7 @@ local function draw()
 	left:set(r and (s >= 3600 and "あと" .. s // 3600 .. "時間で、貼り替え" or "あと" .. math.max(1, s // 60) .. "分で、貼り替え") or "……貼り替えている")
 	local kl = {}
 	for _, k in string.split(me:GetAttribute("Kyo") or "", ",") do if Forge.swords[k] then table.insert(kl, Forge.swords[k].name) end end
-	kyo:set(table.concat(kl, "・"))
+	kyo:set(#kl > 0 and "今日の刀　" .. table.concat(kl, "・") .. "　素材が二倍" or "")
 	for i, c in cards do
 		local o = r and r.list[i]
 		c.f.Visible = o ~= nil

@@ -344,6 +344,12 @@ function drawKit()
 end
 
 ---------------------------------------------------------------- 開け閉め
+if (C :: any).zeni then -- 買った太刀筋の色を、ここからも替えられる
+	button(570, -2, 118, 30, kitP, function()
+		if not Gear.town then Hud.tip("身支度を替えられるのは、灯ノ里だけ"); task.delay(3, function() Hud.tip("") end); return end
+		Gear.open(nil); (require(script.Parent:WaitForChild("Mise")) :: any).open("suji")
+	end).t:set("太刀筋の色")
+end
 local view = ""
 local close = button(560, 302, 128, 42, kitP, function() Gear.open(nil) end)
 close.t:set("閉じる")

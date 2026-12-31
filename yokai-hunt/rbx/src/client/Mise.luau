@@ -13,7 +13,7 @@ local W, H = 690, 344
 local shade = make("TextButton", { Name = "Mise", Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.fromRGB(12, 10, 9), BackgroundTransparency = 0.06, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 })
 local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), BackgroundTransparency = 1, ZIndex = 41 }, shade)
 local function lift(o: any) for _, d in o:GetDescendants() do if d:IsA("GuiObject") and d.ZIndex < 41 then d.ZIndex += 41 end end end
-Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(0, 0), z = 45 }, box):set("銭の店") -- 店の主は、銭丸
+Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(140, 0), z = 45 }, box):set("銭の店") -- 店の主は、銭丸。左上は Roblox のボタンが重なるので、空ける
 local purse = Ink.text({ ruby = false, size = 18, align = 1, anchor = Vector2.new(1, 0), pos = at(580, 9), color = Ink.GOLD, z = 45 }, box)
 local taba = Hud.purse("taba", 0, 0, px(38), box)
 local tell = Ink.text({ ruby = false, size = 12.5, align = 0, pos = at(2, 86), color = Ink.DIM, z = 45 }, box)
@@ -48,11 +48,11 @@ for i = 1, many do
 	q.sub = Ink.text({ ruby = false, size = 11.5, align = 0, pos = at(64, 29), color = Ink.DIM, z = 44 }, o)
 	q.cost = Ink.text({ ruby = false, size = 14, align = 0, pos = at(64, 48), color = Ink.GOLD, z = 44 }, o)
 	q.b = Ink.button("", 136, 41, 82, 30, o, function() if q.can then send(page, q.id, 1) end end, Ink.RED, 14)
-	q.b2 = Ink.button("十", 112, 41, 42, 30, o, function() if q.ten then send(page, q.id, 10) end end, nil, 14)
+	q.b2 = Ink.button("十", 112, 41, 42, 30, o, function() if page == "suji" then Mise.try(q.id) elseif q.ten then send(page, q.id, 10) end end, nil, 14)
 	lift(o)
 	cards[i] = q
 end
-local function show(i: number, id: string): any local q = cards[i]; q.o.Visible, q.id, q.b2.o.Visible = true, id, false; q.b.o.Position = at(136, 41); return q end
+local function show(i: number, id: string): any local q = cards[i]; q.o.Visible, q.id, q.b2.o.Visible = true, id, false; q.b2.t:set("十"); q.b2.o.Position = at(112, 41); q.b.o.Position = at(136, 41); return q end
 local function item(q: any, id: string)
 	local s, x, y = Forge.pic(id)
 	q.pic.Visible, q.dab.Visible = true, false
@@ -94,7 +94,7 @@ function draw()
 		end
 		if n == 0 then tell:set("売れる素材が、まだ無い。妖怪を祓うと、手に入る") end
 	else
-		tell:set("刀を振った跡の色が変わる。見た目だけで、強さは変わらない")
+		tell:set("刀を振った跡の色が変わる。見た目だけ。「試す」を押すと、買う前でも見られる")
 		local have, now = string.split(me:GetAttribute("Sujis") or "", ","), me:GetAttribute("Suji") or ""
 		local l: { any } = { { id = "moto", name = "元の色", cost = 0, c = Color3.fromRGB(232, 226, 212) } }
 		for _, c in Zeni.color do if not c.dan or C.dan or table.find(have, c.id) then table.insert(l, c) end end
@@ -106,6 +106,7 @@ function draw()
 			q.name:set(c.name); q.sub:set(on and "使っている" or own and "持っている" or c.dan and "手合わせの段位" or ""); q.cost:set(own and "" or c.dan and Dan.name(c.dan) .. "でもらえる" or c.cost .. "文")
 			q.can = not on and (own or not c.dan and zeni >= c.cost)
 			q.b.o.Visible = not on and (own or not c.dan); q.b.t:set(own and "使う" or "買う"); q.b.set(true, q.can and Ink.RED or Ink.INK)
+			q.b2.t:set("試す"); q.b2.o.Visible = true; q.b2.o.Position = at(170, 6)
 			q.edge.Transparency = on and 0 or 0.8
 		end
 	end
@@ -114,8 +115,14 @@ function draw()
 	for i = n + 1, many do cards[i].o.Visible = false end
 	list.CanvasSize = UDim2.fromOffset(0, px(math.ceil(n / 3) * (CH + 6)))
 end
+-- いまの刀で、その色を振って見せる。閉じると、ここへ戻る
+function Mise.try(id: string)
+	local T = require(script.Parent:WaitForChild("Trial")) :: any
+	local gear = read("Gear")
+	T.open(me:GetAttribute("Blade") or "mumei", function(b: string): boolean return gear[b] ~= nil end, function() if shade.Visible then draw() end end, nil, "slash", id)
+end
 function Mise.page(k: string) page = k; draw() end
-function Mise.open() draw(); list.CanvasPosition = Vector2.zero; shade.Visible = true; Hud.deal = true; Fx.sound("paper", nil, 0.6) end
+function Mise.open(k: string?) page = k or page; draw(); list.CanvasPosition = Vector2.zero; shade.Visible = true; Hud.deal = true; Fx.sound("paper", nil, 0.6) end
 function Mise.close() if shade.Visible then shade.Visible = false; Hud.deal = false; Fx.sound("paper", nil, 0.4, 0.9) end end
 function Mise.on(): boolean return shade.Visible end
 for _, k in { "Mat", "Shop", "Suji", "Sujis", "Cleared" } do me:GetAttributeChangedSignal(k):Connect(function() if shade.Visible then draw() end end) end
