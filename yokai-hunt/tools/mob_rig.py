@@ -50,6 +50,7 @@ def skel(n):
             for a, b, p in zip(('Thigh', 'Shin', 'Foot'), ('Hips', 'Thigh', 'Shin'), l[:3]): lr(B, a, b, p)
             for s, g in LR: LIMB['f'+s] = ('Thigh'+s, 'Shin'+s, 'Foot'+s, 'Knee'+s, (0, -1, 0), [(g*l[3][0], *l[3][1:]), (g*l[4][0], *l[4][1:])])
     if n == 'mio': B['Kami1'] = ('Head', (0, 66, 888)); B['Kami2'] = ('Kami1', (0, 98, 770))      # 結んで垂らした髪
+    if n == 'menya': B['Kami1'] = ('Head', (0, 70, 926)); B['Kami2'] = ('Kami1', (0, 93, 852))      # 束ねた髪
     if n == 'oboro_hito': B['Kami1'] = ('Head', (0, 66, 922)); B['Kami2'] = ('Kami1', (0, 90, 850)); __import__('npc8_oboro').hone(B, SOFT)      # 髪・鈴・房・裾・袖・鞘は、遅れて揺れる
     if n == 'karakasa':
         B.update(Hips=('Root', (0, 8, 500)), Core=('Hips', (0, 6, 520)), Thigh=('Hips', (0, 8, 500)), Shin=('Thigh', (-2, 10, 285)), Foot=('Shin', (0, 16, 92)), Lid=('Core', (0, -2, 958)), Eye=('Lid', (0, -92, 706)))
@@ -129,7 +130,7 @@ def weights(n, part, V, E=None):
         elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro', 'Katana', 'Kumi'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya', 'Mamori'): W['Chest'] = np.ones(len(V))
         elif part == 'Musubi': W['Spine'] = np.ones(len(V))      # 背中の蝶結び
-        elif part in ('Head', 'Kubi'): h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
+        elif part == 'Head' or part == 'Kubi' and n != 'menya': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
         else:
             lf = np.ones(len(V))
             for b, s in (('Neck', st((z-c+6)/40)*.6), ('Chest', st((z-600)/130)), ('Spine', st((z-500)/130))): W[b] = lf*s; lf = lf*(1-s)
