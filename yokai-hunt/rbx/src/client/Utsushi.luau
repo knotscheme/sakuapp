@@ -8,11 +8,12 @@ local make, px, pic = Hud.make, Hud.px, Hud.pic
 local rgb = Color3.fromRGB
 local MAT, WALL, FLOOR, DARK, CLOTH, FACE = rgb(214, 202, 176), rgb(168, 150, 118), rgb(118, 100, 74), rgb(44, 34, 26), rgb(62, 50, 40), rgb(206, 190, 158)
 local W, H = 640, 400
-local function at(x: number, y: number): UDim2 return UDim2.fromOffset(px(x), px(y)) end
+local K = 0.86 -- 横長の画面でも、上下がはみ出さない大きさ
+local function at(x: number, y: number): UDim2 return UDim2.fromOffset(px(x * K), px(y * K)) end
 local U = { on = false, send = nil :: ((string) -> ())? }
 local gui = make("ScreenGui", { Name = "Utsushi", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 4, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(12, 7, 6), BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
-local card = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(8)), Size = at(W, H), Rotation = -1, BackgroundColor3 = MAT, BorderSizePixel = 0, ZIndex = 2 }, root)
+local card = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), Rotation = -1, BackgroundColor3 = MAT, BorderSizePixel = 0, ZIndex = 2 }, root)
 local film = make("Frame", { Position = at(20, 18), Size = at(W - 40, H - 58), BackgroundColor3 = WALL, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, card)
 make("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 250, 238), rgb(196, 186, 170)) }, film)
 make("Frame", { Position = UDim2.fromScale(0, 0.86), Size = UDim2.fromScale(1, 0.14), BackgroundColor3 = FLOOR, BorderSizePixel = 0, ZIndex = 3 }, film)
