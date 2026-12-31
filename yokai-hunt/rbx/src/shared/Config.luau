@@ -391,6 +391,7 @@ C.kitsunebi = false -- 陽子の着せ替え「妖狐・狐火」を出すか。
 C.maga = true -- 勾玉（課金の装いと替えられる、めったに手に入らない石）を出すか
 C.zeni = true -- 銭（銭丸の店・祓った時の銭・依頼の銭）と番付を出すか
 C.duel = true -- 一騎打ち（門の外の試合場）を出すか
+C.dan = false -- 一騎打ちの段位（月ごと・番付・褒美の色）を出すか
 C.yo1 = false -- 陽子編一章「席のない教室」を出すか。八章の後
 C.foe = { tenko = { fall = 5.2 }, posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。

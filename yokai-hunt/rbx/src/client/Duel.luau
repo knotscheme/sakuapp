@@ -3,6 +3,7 @@
 -- 斬る・溜め・見切・避だけを使い、奥義と無双は無い。影との稽古は、この画面だけで進む
 local RS, Players, Http = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService")
 local Shared = RS:WaitForChild("Shared")
+local Dan = require(Shared.Dan) :: any
 local C, Rules, Forge, Outfit, Shiai = require(Shared.Config) :: any, require(Shared.Rules), require(Shared.Forge) :: any, require(Shared.Outfit) :: any, require(Shared.Shiai) :: any
 local M = C.M
 local S: { [string]: any } = C.slash
@@ -55,6 +56,10 @@ return function(o: any): any
 	local gui = make("Frame", { Name = "Duel", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 	local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(Hud.touch and 0.54 or 0.5, 0, 0, px(Hud.touch and 8 or 18)), Size = UDim2.fromOffset(px(W), px(60)), BackgroundTransparency = 1 }, gui)
 	local side: { any } = {}
+	local function call(p: Player?): string -- 名と、今月の段
+		local n = p and Dan.of(p:GetAttribute("Dan") or 0) or 0
+		return p and p.DisplayName .. (n > 0 and "　" .. Dan.name(n) or "") or ""
+	end
 	local BW = (W - 70) / 2
 	for i = 1, 2 do
 		local right = i == 2
@@ -794,12 +799,18 @@ return function(o: any): any
 			if D.on and not kage or Hud.choosing() or Hud.reading() or me:GetAttribute("Going") or not o.ready() then Act:FireServer("duel", "no") return end
 			Fx.sound("paper", nil, 0.7)
 			local p = Ink.who(a)
-			Hud.menu("手合わせの申し込み", "先に二本取る。力は、同じにそろう", { { "受ける", function() if kage then D.shade(false) end; Act:FireServer("duel", "yes") end }, { "断る", function() Act:FireServer("duel", "no") end } }, p and p.DisplayName)
+			Hud.menu("手合わせの申し込み", "先に二本取る。力は、同じにそろう", { { "受ける", function() if kage then D.shade(false) end; Act:FireServer("duel", "yes") end }, { "断る", function() Act:FireServer("duel", "no") end } }, call(p))
 		elseif k == "duel_kage" then D.shade(true)
 		elseif k == "duel_out" then if kage then D.shade(false); say("ほかの二人が、手合わせを始めた", 4) end
 		elseif k == "duel_won" then
 			if typeof(b) ~= "table" and typeof(b) == "number" and b > 0 then Hud.got({ zeni = b }) end
 			if kind == nil then say("同じ相手とは、今日はもう数えない", 5) elseif a == true then say("これまでに、" .. kind .. "回取った", 5) end
+		elseif k == "duel_dan" then -- a: いまの点, b: 上がった段, kind: 銭
+			if b > 0 then
+				task.delay(2.2, function() Hud.title(Dan.name(b), "段が上がった", 2.2); Fx.sound("sho", nil, 0.5, 1.2); if kind > 0 then Hud.got({ zeni = kind }) end end)
+			end
+			local left = Dan.next(a)
+			task.delay(b > 0 and 4.6 or 2.4, function() say("今月の段位　" .. Dan.name(Dan.of(a)) .. (left and "　次の段まで、あと" .. left .. "点" or ""), 5) end)
 		elseif k == "duel_ougi" then
 			local x, y = actors[a], actors[b]
 			if not x or not y or not x.root or not y.root then return end
@@ -848,7 +859,7 @@ return function(o: any): any
 		local p = near[pickN][1] :: Player
 		local list = { { "申し込む", function() pickN -= 1; Act:FireServer("duel", "ask", p.UserId) end }, shade, rule, stop }
 		if #near > 1 then table.insert(list, 2, { "ほかの人を見る", ask }) end
-		Hud.menu("手合わせ", "この人に、申し込む", list, p.DisplayName)
+		Hud.menu("手合わせ", "この人に、申し込む", list, call(p))
 	end
 	D.look = { Shiai.gate[1], Shiai.gate[2], "手合わせをする", function() pickN = 0; ask() end, 2.4, nil, "選ぶ", function() return not d end }
 
@@ -884,7 +895,7 @@ return function(o: any): any
 		elseif watch then
 			local i = mine() == 2 and 2 or 1 -- 自分は、いつも左
 			local a, b = Ink.who(d.who[i]), Ink.who(d.who[3 - i])
-			paint({ a and a.DisplayName or "", b and b.DisplayName or "" }, { d.hp[i], d.hp[3 - i] }, { d.w[i], d.w[3 - i] }, d.ph == "fight" and Shiai.sec - (now() - d.at) or d.ph == "ready" and Shiai.sec or nil, { d.ki[i], d.ki[3 - i] })
+			paint({ call(a), call(b) }, { d.hp[i], d.hp[3 - i] }, { d.w[i], d.w[3 - i] }, d.ph == "fight" and Shiai.sec - (now() - d.at) or d.ph == "ready" and Shiai.sec or nil, { d.ki[i], d.ki[3 - i] })
 		end
 		for _, q in side do if q.w > q.v then q.w = math.max(q.v, q.w - dt * 0.35) else q.w = q.v end; q.late.Size = UDim2.fromScale(q.w, 1) end
 	end

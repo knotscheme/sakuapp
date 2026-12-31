@@ -1,6 +1,7 @@
 --!strict
 -- ほかの人の頭の上の札：小さな丸いロブロックスのアイコンと名前。自分には出さない
 -- 絵の字には無い字もあるので、名前だけは標準の文字で出す
+local Dan = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Dan")) :: any
 local me = game:GetService("Players").LocalPlayer
 local Name = {}
 -- 毎コマ呼ぶ。生き返って体が替わったら、付け直す。far: 狩り場では、霧や木の向こうでも仲間が分かる
@@ -33,6 +34,8 @@ function Name.follow(a: any, p: Player, r: BasePart, far: boolean)
 		a.tag, a.kurai = g, w
 	end
 	local k = p:GetAttribute("Kurai") or ""
+	local n = k == "" and Dan.of(p:GetAttribute("Dan") or 0) or 0
+	if n > 0 then k = "手合わせ　" .. Dan.name(n) end -- 番付の称号が無ければ、今月の段
 	if a.kurai.Text ~= k then a.kurai.Text, a.kurai.Visible = k, k ~= "" end
 	if g.Adornee ~= r then g.Adornee, g.Parent = r, r end
 end

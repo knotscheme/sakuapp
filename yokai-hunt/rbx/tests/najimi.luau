@@ -112,6 +112,25 @@ do
 	for id, o in Outfit.of do ok(Maga.can(id) == (o.pass > 0 and not o.dev), "替えられる装い " .. id) end
 	ok(Save.shop(p, "sell", "maga", 1) == nil or not Save.shop(p, "sell", "maga", 1), "銭丸には売れない")
 end
+do -- 段位
+	local Dan, Z, C = req("shared/Dan"), req("shared/Zeni"), req("shared/Config")
+	C.dan = true
+	ok(Dan.of(9) == 0 and Dan.of(10) == 1 and Dan.of(59) == 2 and Dan.of(550) == 10 and Dan.next(550) == nil and Dan.next(12) == 18 and Dan.name(0) == "無段", "段の境")
+	ok(Dan.after(0, 0, true) == 10 and Dan.after(12, 0, false) == 10 and Dan.after(5, 0, false) == 1 and Dan.after(0, 0, false) == 0, "上がり下がり。段は下がらない")
+	ok(Dan.after(10, 360, true) == 30 and Dan.after(360, 10, true) == 364, "上の人から取るほど、多く上がる")
+	local t0 = 1798729200 -- 2027-01-01 00:00 日本
+	ok(Dan.month(t0 - 1) == "202612" and Dan.month(t0) == "202701" and Dan.read("202612:88", t0 - 1) == 88 and Dan.read("202612:88", t0) == 0 and Dan.read("x", t0) == 0, "月が替わると、始めから " .. Dan.month(t0))
+	Save.leave(p); p.UserId = 12; stored.u12 = {}; at = {}; Save.load(p)
+	ok(at.Dan == 0 and Save.shop(p, "suji", "tsuki", 1) == nil, "段の色は、買えない")
+	local v, up, coin = Save.rise(p, 0, 0, true); ok(v == 10 and up == 1 and coin == 20 and at.Dan == 10 and json("Mat").zeni == 20, "初段で20文")
+	v, up, coin = Save.rise(p, 10, 0, false); ok(v == 10 and up == 0 and coin == 0, "取られても、段は残る")
+	v, up, coin = Save.rise(p, 50, 100, true); ok(v == 64 and up == 3 and coin == 60 and Save.shop(p, "suji", "tsuki", 1) ~= nil and at.Suji == "tsuki", "三段で、月の色 " .. v .. " " .. up)
+	ok(Save.shop(p, "suji", "yoru", 1) == nil, "夜の色は、まだ")
+	Save.flush(p); Save.leave(p); at = {}; Save.load(p); ok(at.Dan == 64 and at.Suji == "tsuki" and Save.mine(p, "dan") == 64, "入り直しても残る")
+	Save.kurai(p, "dan", 2); ok(at.Kurai == "手合わせ　二位", "称号 " .. tostring(at.Kurai))
+	Bz.post(p, "dan", 64); Bz.post(p, "dan", 60); local r = Bz.list("dan"); ok(#r == 1 and r[1][3] == 60 and od["Ban1_dan_" .. Dan.month(os.time())] ~= nil, "段位の番付は、いまの点")
+	for _, q in Z.color do ok((q.dan ~= nil) == (q.cost == 0), "値 " .. q.id) end
+end
 do -- 手合わせ：どの刀・どちらの人でも、振り続けた時の強さがそろう
 	local Sh, C, O = req("shared/Shiai"), req("shared/Config"), req("shared/Outfit")
 	local lo, hi, l = 1e9, 0, {}

@@ -16,6 +16,7 @@ local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
 local Zeni, Ban, Yokai = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(game:GetService("ReplicatedStorage").Shared.Yokai) :: any
 local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
+local C, Dan = require(game:GetService("ReplicatedStorage").Shared.Config) :: any, require(game:GetService("ReplicatedStorage").Shared.Dan) :: any
 local Maga = require(game:GetService("ReplicatedStorage").Shared.Maga) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
@@ -107,6 +108,7 @@ local function show(p: Player)
 	p:SetAttribute("Kyo", table.concat(Najimi.pick(Ido.day(os.time()), p.UserId, own), ","))
 	p:SetAttribute("Shop", string.match(d.use.shop or "", "^" .. Ido.day(os.time()) .. ":(.*)$") or "") -- 今日、店で買った数
 	p:SetAttribute("Suji", d.use.suji and d.code["suji_" .. d.use.suji] and d.use.suji or "") -- 太刀筋の色
+	p:SetAttribute("Dan", C.dan and Dan.read(d.use.dan, os.time()) or 0) -- 今月の段位の点
 	p:SetAttribute("Kurai", Ban.word(d.use.kurai, Ido.day(os.time()), Yokai.list)) -- 番付の称号
 	local dl = {}
 	for _, q in Zeni.color do if d.code["suji_" .. q.id] then table.insert(dl, q.id) end end
@@ -425,6 +427,7 @@ function Save.shop(p: Player, what: string, id: string, n: number): { [string]: 
 		local q = Zeni.dye(id)
 		if id == "moto" then add(p, { use = { suji = "" } }) return {} end
 		if not q then return nil end
+		if q.dan and not d.code["suji_" .. id] then return nil end -- 段位の褒美は、買えない
 		if d.code["suji_" .. id] then add(p, { use = { suji = id } }) return {} end
 		if purse < q.cost then return nil end
 		add(p, { mat = { zeni = -q.cost }, code = { ["suji_" .. id] = true }, use = { suji = id } })
@@ -455,11 +458,25 @@ function Save.kurai(p: Player, id: string, rank: number?)
 	elseif live and k == id then new = "" end
 	if new and new ~= was then add(p, { use = { kurai = new } }) end
 end
-function Save.mine(p: Player, id: string): number? local b = books[p]; if not b then return nil end; if id == "kills" then return Save.total(p) end; return tonumber(b.d.use["best_" .. id]) end
+function Save.mine(p: Player, id: string): number? local b = books[p]; if not b then return nil end; if id == "kills" then return Save.total(p) elseif id == "dan" then return Save.dan(p) end; return tonumber(b.d.use["best_" .. id]) end
 function Save.total(p: Player): number
 	local b, n = books[p], 0
 	if b then for k, v in b.d.kills do local c = string.sub(k, 1, 1); if c ~= "#" and c ~= "@" then n += v end end end
 	return n
+end
+-- 今月の段位の点
+function Save.dan(p: Player): number local b = books[p]; return b and Dan.read(b.d.use.dan, os.time()) or 0 end
+-- 手合わせの後。段が上がれば、銭と、三段・七段の色も渡す。返り値：いまの点, 上がった段（無ければ 0）, 銭
+function Save.rise(p: Player, mine: number, his: number, won: boolean): (number, number, number)
+	local b = books[p]
+	if not b or not b.ok then return mine, 0, 0 end
+	local v = Dan.after(mine, his, won)
+	local a, n = Dan.of(mine), Dan.of(v)
+	local coin, code = 0, {}
+	for i = a + 1, n do coin += i * Dan.coin end
+	for _, q in Zeni.color do if q.dan and n >= q.dan and not b.d.code["suji_" .. q.id] then code["suji_" .. q.id] = true end end
+	add(p, { use = { dan = Dan.month(os.time()) .. ":" .. v }, mat = coin > 0 and { zeni = coin } or {}, code = code })
+	return v, n > a and n or 0, coin
 end
 -- 一騎打ちの結果。同じ相手とは、勝ちも負けも一日に三回まで数える。数えた時は、これまでの勝ちの数を返す
 function Save.duel(p: Player, who: number, won: boolean, now: number): number?

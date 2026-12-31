@@ -2,16 +2,17 @@
 -- 番付の書き込みと読み出し。並びは OrderedDataStore。速さは小さい方、祓った数は多い方を残す
 local Players = game:GetService("Players")
 local Ban = require(game:GetService("ReplicatedStorage").Shared.Ban) :: any
+local Dan = require(game:GetService("ReplicatedStorage").Shared.Dan) :: any
 local B = {}
 local names: { [number]: string } = {}
 local seen: { [string]: { at: number, rows: { any } } } = {}
-local function store(id: string): any return game:GetService("DataStoreService"):GetOrderedDataStore("Ban1_" .. id) end
+local function store(id: string): any return game:GetService("DataStoreService"):GetOrderedDataStore("Ban1_" .. (id == "dan" and "dan_" .. Dan.month(os.time()) or id)) end -- 段位は、月ごとに別の番付
 function B.post(p: Player, id: string, v: number)
 	local asc = Ban.read(id) == "t"
 	if not Ban.read(id) or v ~= v or v < 1 then return end
 	task.spawn(function()
 		for i = 1, 3 do
-			local ok = pcall(function() store(id):UpdateAsync(tostring(p.UserId), function(was) return was and (asc and math.min(was, v) or math.max(was, v)) or v end) end)
+			local ok = pcall(function() store(id):UpdateAsync(tostring(p.UserId), function(was) return was and (id ~= "dan" and (asc and math.min(was, v) or math.max(was, v)) or nil) or v end) end)
 			if ok then return end
 			task.wait(i * 3)
 		end

@@ -3,6 +3,7 @@
 local RS, Players = game:GetService("ReplicatedStorage"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local Ban, Stage, Yokai, C = require(Shared.Ban) :: any, require(Shared.Stage) :: any, require(Shared.Yokai) :: any, require(Shared.Config) :: any
+local Dan = require(Shared.Dan) :: any
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
 local make, px, at = Hud.make, Hud.px, Ink.at
 local me = Players.LocalPlayer
@@ -24,9 +25,10 @@ lift(box)
 local left = make("ScrollingFrame", { Position = at(0, 40), Size = at(L - 14, H - 40), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = Ink.GOLD, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ZIndex = 52 }, box)
 local tabs: { any } = {}
 local order = { 0 }
+if C.dan then table.insert(order, 1, -1) end -- -1: 今月の段位
 for n = 1, math.min(#Stage.ids, Stage.last) do table.insert(order, n) end
 for i, n in order do
-	local t = Ink.button(n == 0 and "祓った数" or Yokai.list[Stage.boss[n]].name, 0, (i - 1) * 42, L - 22, 38, left, function() chapter = n; Fx.sound("paper", nil, 0.35); pick() end, nil, 15)
+	local t = Ink.button(n == 0 and "祓った数" or n == -1 and "段位" or Yokai.list[Stage.boss[n]].name, 0, (i - 1) * 42, L - 22, 38, left, function() chapter = n; Fx.sound("paper", nil, 0.35); pick() end, nil, 15)
 	tabs[i] = { b = t, n = n }
 end
 lift(left)
@@ -45,8 +47,8 @@ for i = 1, Ban.top do
 	local v = Ink.text({ ruby = false, size = 16, align = 1, anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -px(12), 0.5, 0), z = 55 }, o)
 	rows[i] = { o = o, a = a, f = f, n = n, v = v }
 end
-local function id(): string return chapter == 0 and "kills" or Ban.id(chapter, level) end
-local function value(v: number): string return chapter == 0 and v .. "体" or Ban.time(v) end
+local function id(): string return chapter == 0 and "kills" or chapter == -1 and "dan" or Ban.id(chapter, level) end
+local function value(v: number): string return chapter == 0 and v .. "体" or chapter == -1 and Dan.name(Dan.of(v)) .. "　" .. v .. "点" or Ban.time(v) end
 local function fill(l: { any }?, mine: number?)
 	for i, r in rows do
 		local q = l and l[i]
@@ -63,9 +65,9 @@ local function fill(l: { any }?, mine: number?)
 end
 function pick()
 	for _, t in tabs do t.b.set(true, t.n == chapter and Ink.RED or Ink.INK) end
-	for i, b in lvs do b.o.Visible = chapter ~= 0; b.set(true, i == level and Ink.RED or Ink.INK) end
-	head:set(chapter == 0 and "祓った妖怪の数　上から五十人" or "一人で主を祓う速さ　上から五十人")
-	list.Position, list.Size = at(L, chapter == 0 and 38 or 74), at(W - L, H - (chapter == 0 and 38 or 74) - 44)
+	for i, b in lvs do b.o.Visible = chapter > 0; b.set(true, i == level and Ink.RED or Ink.INK) end
+	head:set(chapter == -1 and "今月の段位　月の初めに、始めへ戻る" or chapter == 0 and "祓った妖怪の数　上から五十人" or "一人で主を祓う速さ　上から五十人")
+	list.Position, list.Size = at(L, chapter < 1 and 38 or 74), at(W - L, H - (chapter < 1 and 38 or 74) - 44)
 	for _, r in rows do r.o.Visible = false end
 	waiting = true; none:set("……"); mineB:set(""); list.CanvasPosition = Vector2.zero
 	Act:FireServer("ban", id())

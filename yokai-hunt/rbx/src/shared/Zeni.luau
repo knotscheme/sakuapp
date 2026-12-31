@@ -42,6 +42,9 @@ Z.color = {
 	{ id = "sakura", name = "花", cost = 800, c = Color3.fromRGB(255, 190, 210), hot = Color3.fromRGB(255, 130, 170) },
 	{ id = "beni", name = "赤", cost = 800, c = Color3.fromRGB(255, 120, 96), hot = Color3.fromRGB(230, 50, 40) },
 	{ id = "kin", name = "金", cost = 1500, c = Color3.fromRGB(255, 218, 130), hot = Color3.fromRGB(255, 176, 60) },
+	-- 手合わせの段でもらえる色。買えない。一度もらえば、月が替わっても残る
+	{ id = "tsuki", name = "月", cost = 0, dan = 3, c = Color3.fromRGB(226, 230, 255), hot = Color3.fromRGB(150, 160, 255) },
+	{ id = "yoru", name = "夜", cost = 0, dan = 7, c = Color3.fromRGB(150, 120, 255), hot = Color3.fromRGB(70, 40, 190) },
 } :: { any }
 function Z.dye(id: any): any for _, q in Z.color do if q.id == id then return q end end return nil end
 return Z

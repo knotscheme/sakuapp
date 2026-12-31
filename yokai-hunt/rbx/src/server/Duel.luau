@@ -6,6 +6,7 @@ local Shared = RS.Shared
 local C, Rules, Forge, Outfit, Shiai = require(Shared.Config) :: any, require(Shared.Rules), require(Shared.Forge) :: any, require(Shared.Outfit) :: any, require(Shared.Shiai) :: any
 local M = C.M
 local Save = require(script.Parent.Save) :: any
+local Banzuke = require(script.Parent.Banzuke) :: any
 type One = { ki: number, p: Player, n: string, at: number, lv: number, live: boolean, next: number, parry: number, wide: number, dodge: number, slip: number, safe: number, charge: number, away: number, good: boolean }
 type Match = { lock: string?, id: number, ph: string, at: number, r: number, one: { One }, w: { number }, hp: { number }, win: number }
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, rootOf: (Player) -> BasePart?): ((Player) -> ())
@@ -50,6 +51,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 	local function over(d: Match, win: number)
 		d.win = win
 		phase(d, "over")
+		local had = { Save.dan(d.one[1].p), Save.dan(d.one[2].p) }
 		for i, q in d.one do
 			if not q.p.Parent then continue end
 			local n = Save.duel(q.p, d.one[3 - i].p.UserId, win == i, os.time())
@@ -57,6 +59,11 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 				local coin = C.zeni and win > 0 and Shiai.zeni[win == i and 1 or 2] or 0
 				if coin > 0 then Save.give(q.p, { zeni = coin }) end
 				Fx:FireClient(q.p, "duel_won", win == i, coin, n)
+				if C.dan and win > 0 then
+					local v, up, more = Save.rise(q.p, had[i], had[3 - i], win == i)
+					if v > 0 or had[i] > 0 then Banzuke.post(q.p, "dan", math.max(1, v)) end
+					Fx:FireClient(q.p, "duel_dan", v, up, more)
+				end
 			else Fx:FireClient(q.p, "duel_won", win == i, 0, nil) end -- 同じ相手とは、今日はもう数えない
 			task.spawn(Save.flush, q.p)
 		end

@@ -173,7 +173,7 @@ local function load(p: string, self: any): any
 	local e = table.clone(env); e.script = self
 	return luau.load(luau.compile(files[p], { optimizationLevel = 1 }), { debugName = p, environment = e, injectGlobals = true })
 end
-env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "ScreenGui" then rawset(o, "AbsoluteSize", rb.Vector2.new(751, 390)) elseif c == "Frame" then rawset(o, "AbsoluteSize", rb.Vector2.new(330, 9)) end; if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { time = function() return 1800000000 + math.floor(T) end, clock = function() return T end }, warn = print,
+env = { game = game, workspace = workspace, task = task_, Enum = Enum, Instance = { new = function(c, p) local o = c == "RemoteEvent" and event(c) or new(c); if c == "ScreenGui" then rawset(o, "AbsoluteSize", rb.Vector2.new(751, 390)) elseif c == "Frame" then rawset(o, "AbsoluteSize", rb.Vector2.new(330, 9)) end; if c == "TeleportOptions" then rawset(o, "SetTeleportData", function(q, d) q.data = d end) end; if p then o.Parent = p end; return o end }, Vector3 = V, CFrame = CF, Vector2 = rb.Vector2, Color3 = rb.Color3, UDim2 = rb.UDim2, UDim = rb.UDim, NumberRange = rb.NumberRange, NumberSequence = rb.NumberSequence, NumberSequenceKeypoint = rb.NumberSequenceKeypoint, ColorSequenceKeypoint = rb.ColorSequenceKeypoint, ColorSequence = rb.ColorSequence, PhysicalProperties = rb.PhysicalProperties, Font = fake, TweenInfo = fake, RaycastParams = fake, Random = Rand, os = { date = os.date, time = function() return 1800000000 + math.floor(T) end, clock = function() return T end }, warn = print,
 	require = function(m) assert(m and m._path, "require できない"); if mods[m._path] == nil then mods[m._path] = load(m._path, m)() end; return mods[m._path] end }
 local shared = dir("src/shared"); rawset(shared, "Parent", RS); rawset(RS, "Shared", shared)
 local wfc = M_.WaitForChild
@@ -198,6 +198,7 @@ local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", 
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
+if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
@@ -543,13 +544,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			elseif n == 1 then key("Q"); key("One"); tick(5.4); click(1); tick(0.9)
 			elseif n == 2 then key("Q"); key("Two"); tick(0.3)
 			elseif n == 3 then Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5)
-			else Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5); key("One"); tick(4.5); p2.Character.HumanoidRootPart.CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 5, root().Position); tick(0.1); click(1); tick(0.6); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"w":%[0,0%]', '"w":[1,0]'))); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"ki":%[[%d,]+%]', '"ki":[100,55]'))); tick(0.3) end
+			else Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5); key("One"); tick(4.5); if process.env.DAN then player:SetAttribute("Dan", 64); p2:SetAttribute("Dan", 160) end; p2.Character.HumanoidRootPart.CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 5, root().Position); tick(0.1); click(1); tick(0.6); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"w":%[0,0%]', '"w":[1,0]'))); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"ki":%[[%d,]+%]', '"ki":[100,55]'))); tick(0.3) end
 		end
 		shots.ban = function() -- 番付。N=0: 速さ 1: 祓った数 2: 誰もいない
 			local X, k = env.require(clientDir.Banzuke), tonumber(process.env.N) or 0
-			player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); X.open(k == 1 and 0 or 3, 1); tick(0.2)
-			local l = {}; for i = 1, k == 2 and 0 or 7 do l[i] = { i == 4 and player.UserId or 20 + i, i == 4 and "Tabibito" or "Player_" .. i, k == 1 and 4200 - i * 217 or 4310 + i * 377 } end
-			RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("ban", k == 1 and "kills" or "t_3_1", l, k == 2 and nil or l[4][3])
+			player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); X.open(k == 1 and 0 or k == 3 and -1 or 3, 1); tick(0.2)
+			local l = {}; for i = 1, k == 2 and 0 or 7 do l[i] = { i == 4 and player.UserId or 20 + i, i == 4 and "Tabibito" or "Player_" .. i, k == 3 and 430 - i * 52 or k == 1 and 4200 - i * 217 or 4310 + i * 377 } end
+			RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("ban", k == 3 and "dan" or k == 1 and "kills" or "t_3_1", l, k == 2 and nil or l[4][3])
 		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
@@ -716,7 +717,8 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			end
 			ok("二本取って終わる", st() and st().ph == "over" and st().win == i and st().w[i] == 2, string.format("%.0f秒", T - t0)); ok("輪の外へ出ない", far <= Sh.ring + 0.05, far)
 			tick(1); tick(4.5); ok("終われば、もとに戻る", st() == nil and player:GetAttribute("Duel") == nil and p2:GetAttribute("Duel") == nil)
-			local coin = tonumber(string.match(player:GetAttribute("Mat") or "", '"zeni":(%d+)')); ok("銭が入る", coin == 30, coin)
+			local coin = tonumber(string.match(player:GetAttribute("Mat") or "", '"zeni":(%d+)')); ok("銭が入る", coin == (process.env.DAN and 50 or 30), coin)
+			if process.env.DAN then ok("段位が付く", player:GetAttribute("Dan") == 10 and p2:GetAttribute("Dan") == 0, player:GetAttribute("Dan")) end
 			-- 三回までしか数えない
 			local Sv = env.require(serverDir.Save); local c = {}; for k = 1, 4 do c[k] = Sv.duel(player, 22, true, os.time()) or "×" end; ok("同じ相手は三回まで", c[1] == 2 and c[3] == 4 and c[4] == "×", table.concat(c, " ")); ok("次の日は、また数える", Sv.duel(player, 22, true, os.time() + 86400 * 2) == 5)
 			-- 途中で抜ける

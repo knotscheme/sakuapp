@@ -2,9 +2,9 @@
 -- 番付：①主を一人で祓う速さ（章ごと・難しさごと）②祓った数。上から五十人
 local Stage = require(script.Parent:WaitForChild("Stage")) :: any
 local B = { top = 50, wait = 60, title = 10, keep = 7 } -- title: 何位までに称号が付くか　keep: 何日で消えるか（番付を見直すと、また付く）
--- 番付の名：「t_章_難しさ」か「kills」。知らない名は nil
+-- 番付の名：「t_章_難しさ」か「kills」か「dan」（今月の段位）。知らない名は nil
 function B.read(id: any): (string?, number?, number?)
-	if id == "kills" then return "kills" end
+	if id == "kills" or id == "dan" then return id end
 	if typeof(id) ~= "string" then return nil end
 	local n, lv = string.match(id, "^t_(%d+)_(%d)$")
 	local a, b = tonumber(n), tonumber(lv)
@@ -23,6 +23,6 @@ function B.word(s: any, today: number, yokai: any): string
 	local k, n, lv = B.read(id)
 	local day, rank = tonumber(d), tonumber(r)
 	if not k or not day or not rank or rank < 1 or rank > B.title or today - day >= B.keep or day > today then return "" end
-	return (k == "kills" and "祓った数" or yokai[Stage.boss[n]].name .. "祓い" .. ({ "", "・鬼", "・地獄" })[lv]) .. "　" .. ({ "一", "二", "三", "四", "五", "六", "七", "八", "九", "十" })[rank] .. "位"
+	return (k == "kills" and "祓った数" or k == "dan" and "手合わせ" or yokai[Stage.boss[n]].name .. "祓い" .. ({ "", "・鬼", "・地獄" })[lv]) .. "　" .. ({ "一", "二", "三", "四", "五", "六", "七", "八", "九", "十" })[rank] .. "位"
 end
 return B

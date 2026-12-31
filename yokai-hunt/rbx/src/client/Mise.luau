@@ -2,6 +2,7 @@
 -- 銭丸の店：足りない素材を買う・余った素材を売る・太刀筋の色を選ぶ
 local RS, Players, Http = game:GetService("ReplicatedStorage"), game:GetService("Players"), game:GetService("HttpService")
 local Shared = RS:WaitForChild("Shared")
+local C, Dan = require(Shared.Config) :: any, require(Shared.Dan) :: any
 local Forge, Zeni, Well, Stage = require(Shared.Forge) :: any, require(Shared.Zeni) :: any, require(Shared.Ido) :: any, require(Shared.Stage) :: any
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
 local make, px, at = Hud.make, Hud.px, Ink.at
@@ -96,15 +97,15 @@ function draw()
 		tell:set("刀を振った跡の色が変わる。見た目だけで、強さは変わらない")
 		local have, now = string.split(me:GetAttribute("Sujis") or "", ","), me:GetAttribute("Suji") or ""
 		local l: { any } = { { id = "moto", name = "元の色", cost = 0, c = Color3.fromRGB(232, 226, 212) } }
-		for _, c in Zeni.color do table.insert(l, c) end
+		for _, c in Zeni.color do if not c.dan or C.dan or table.find(have, c.id) then table.insert(l, c) end end
 		for _, c in l do
 			n += 1
 			local q = show(n, c.id)
-			local own, on = c.cost == 0 or table.find(have, c.id) ~= nil, now == c.id or c.cost == 0 and now == ""
+			local own, on = c.id == "moto" or table.find(have, c.id) ~= nil, now == c.id or c.id == "moto" and now == ""
 			q.pic.Visible, q.dab.Visible, q.dab.BackgroundColor3 = false, true, c.c
-			q.name:set(c.name); q.sub:set(on and "使っている" or own and "持っている" or ""); q.cost:set(own and "" or c.cost .. "文")
-			q.can = not on and (own or zeni >= c.cost)
-			q.b.o.Visible = not on; q.b.t:set(own and "使う" or "買う"); q.b.set(true, q.can and Ink.RED or Ink.INK)
+			q.name:set(c.name); q.sub:set(on and "使っている" or own and "持っている" or c.dan and "手合わせの段位" or ""); q.cost:set(own and "" or c.dan and Dan.name(c.dan) .. "でもらえる" or c.cost .. "文")
+			q.can = not on and (own or not c.dan and zeni >= c.cost)
+			q.b.o.Visible = not on and (own or not c.dan); q.b.t:set(own and "使う" or "買う"); q.b.set(true, q.can and Ink.RED or Ink.INK)
 			q.edge.Transparency = on and 0 or 0.8
 		end
 	end
