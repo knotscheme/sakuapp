@@ -7,6 +7,7 @@ local Hud = require(script.Parent:WaitForChild("Hud"))
 game:GetService("ScriptContext").Error:Connect(function(m) Hud.fault(string.sub(m, 1, 220)) end)
 if not game:IsLoaded() then game.Loaded:Wait() end -- 共有の部品が全部届くまで待つ
 local C, Rules, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Forge), require(Shared.Buff)
+local Zeni = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Zeni")) :: any
 local M, S = C.M, C.slash
 local Stage = require(Shared.Stage)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Parent:WaitForChild("Puppet"))
@@ -1397,10 +1398,12 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Kaeri.follow(p, p:GetAttribute("Blade") == "kaeribi" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
 		Sanju.follow(p, p:GetAttribute("Blade") == "kumoi" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
 		Yugane.follow(p, p:GetAttribute("Blade") == "yugane" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
-		if hot ~= (a.hot or false) or a.look ~= y then
-			a.hot, a.look = hot, y
+		local suji = p:GetAttribute("Suji") or ""
+		if hot ~= (a.hot or false) or a.look ~= y or a.suji ~= suji then
+			a.hot, a.look, a.suji = hot, y, suji
+			local dye = Zeni.dye(suji) -- 銭丸の店で選んだ、太刀筋の色
 			a.glow.Enabled, a.glow.FillColor, a.glow.OutlineColor = hot, y.deep, y.hot
-			a.trail.trail.Color, a.trail.trail.Lifetime = ColorSequence.new(hot and y.hot or y.color, hot and y.deep or y.color), y.life * (hot and 1.6 or 1)
+			a.trail.trail.Color, a.trail.trail.Lifetime = dye and ColorSequence.new(dye.c, dye.hot) or ColorSequence.new(hot and y.hot or y.color, hot and y.deep or y.color), y.life * (hot and 1.6 or 1)
 			if a.aura then a.aura:Destroy(); a.aura = nil end
 			if hot then a.aura = Fx.aura(q, y.hot, y.deep) end
 		end

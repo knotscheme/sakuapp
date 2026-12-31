@@ -3,7 +3,7 @@
 local Forge, Ido = require(script.Parent.Forge) :: any, require(script.Parent.Ido) :: any
 local I = {}
 I.reach = 6 -- 板の前（m）
-I.bonus = { tama = 5 } -- 三つとも納めた礼
+I.bonus = { tama = 5, zeni = 80 } -- 三つとも納めた礼
 -- ch: その章を遊べる人にだけ出る ／ n: 一度の狩りで足りる数
 I.small = {
 	{ k = "katashiro", ch = 1, n = 6, who = "千代", text = "白い紙が、川を上って来るの。\n……薬草を、摘みに行けない。" },
@@ -54,10 +54,11 @@ end
 function I.title(q: any, names: any): string return q.title or names[q.k].name .. "を祓う" end
 -- 礼：祓った妖怪の素材と、玉鋼
 function I.gift(q: any): { [string]: number }
-	if string.sub(q.k, 1, 1) == "#" then return { tama = 4 } end
+	if string.sub(q.k, 1, 1) == "#" then return { tama = 4, zeni = 40 } end
 	local t, small = {}, table.find(I.small, q) ~= nil
 	for k, v in Forge.drops[q.k] do if k ~= "tama" then t[k] = small and v * 2 or v end end
 	t.tama = small and 2 or 3
+	t.zeni = 40 -- 銭
 	return t
 end
 -- 属性 Irai「日|章|1枚目の数,2枚目,3枚目|受け取った番号」を読む。今日の分でなければ nil

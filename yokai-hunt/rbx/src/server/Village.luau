@@ -5,6 +5,7 @@ local Shared = RS.Shared
 local C, V, Stage, Raid = require(Shared.Config), require(Shared.Village) :: any, require(Shared.Stage), require(Shared.Raid)
 local M = C.M
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
+local Banzuke, Ban = require(script.Parent.Banzuke), require(game:GetService("ReplicatedStorage").Shared.Ban) :: any
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local rng = Random.new()
 	local GROUP = C.group
@@ -95,6 +96,26 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not near(p, V.npc.rokurota, home and home.kaji, 8) then return end
 			local got, lv = Save.forge(p, what, id)
 			Fx:FireClient(p, "forged", got, lv)
+			return
+		end
+		if name == "ban" and typeof(what) == "string" then -- 番付を見る
+			local now = os.clock()
+			if now - (f.ban or -9) < 0.25 or not Ban.read(what) then return end
+			f.ban = now
+			local rows = Banzuke.list(what)
+			if rows then
+				local rank: number? = nil
+				for i, q in rows do if q[1] == p.UserId then rank = i end end
+				Save.kurai(p, what, rank)
+			end
+			if p.Parent then Fx:FireClient(p, "ban", what, rows, Save.mine(p, what)) end
+			return
+		end
+		if name == "zeni" and typeof(what) == "string" and typeof(id) == "string" and #id < 24 and typeof(deep) == "number" then -- 銭丸の店
+			local now = os.clock()
+			if now - (f.zeni or -9) < 0.12 or not near(p, V.npc.zenimaru, nil, 9) then return end
+			f.zeni = now
+			Fx:FireClient(p, "zeni", what, Save.shop(p, what, id, deep))
 			return
 		end
 		if name == "gift" then -- 開発者：コミュニティに入っている人へ、結灯を一本

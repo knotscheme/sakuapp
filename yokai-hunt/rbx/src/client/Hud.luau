@@ -715,22 +715,25 @@ function Hud.got(list: { [string]: number })
 			text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 25, 0.5, 0), z = 2 }, f):set("×" .. list[id])
 			n += 1
 		end
+		if list.zeni then text({ size = 12, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, n * 46 + 4, 0.5, 0), color = Color3.fromRGB(214, 172, 96), z = 2 }, f):set("銭 " .. list.zeni) end
 		if Hud.gotRow then Hud.gotRow:Destroy() end
 		Hud.gotRow = f
 		task.delay(3.2, function() if Hud.gotRow == f then f:Destroy(); Hud.gotRow = nil end end)
 		return
 	end
 	local left = touch and px(20) or px(26)
-	for _, id in Forge.itemOrder do
+	local order: { string } = table.clone(Forge.itemOrder)
+	table.insert(order, 1, "zeni") -- 銭は、いちばん上に
+	for _, id in order do
 		local c = list[id]
 		if not c then continue end
-		Hud.haul[id] = (Hud.haul[id] or 0) + c
+		if id ~= "zeni" then Hud.haul[id] = (Hud.haul[id] or 0) + c end
 		n += 1
 		task.delay(n * 0.28, function()
 			local f = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -px(210), touch and 0.62 or 0.7, 0), Size = UDim2.fromOffset(px(200), px(36)) })
 			local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.2, ZIndex = 1 }, f)
-			local im = icon(id, { Position = UDim2.fromOffset(px(16), px(1)), Size = UDim2.fromOffset(px(34), px(34)), ZIndex = 2 }, f)
-			local t = text({ size = 14, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(56), 0.5, 0), z = 2 }, f):set(Forge.items[id].name .. "　×" .. c)
+			local im = id == "zeni" and pic("disc", { Position = UDim2.fromOffset(px(21), px(6)), Size = UDim2.fromOffset(px(24), px(24)), ImageColor3 = Color3.fromRGB(150, 112, 58), ZIndex = 2 }, f) or icon(id, { Position = UDim2.fromOffset(px(16), px(1)), Size = UDim2.fromOffset(px(34), px(34)), ZIndex = 2 }, f)
+			local t = text({ size = 14, align = 0, anchor = Vector2.new(0, 0.5), pos = UDim2.new(0, px(56), 0.5, 0), z = 2 }, f):set(id == "zeni" and "銭　" .. c .. "文" or Forge.items[id].name .. "　×" .. c)
 			for _, q in got do q.y += px(38); Tween:Create(q.f, TweenInfo.new(0.2), { Position = UDim2.new(0, left, touch and 0.62 or 0.7, -q.y) }):Play() end
 			local e = { f = f, y = 0 }
 			table.insert(got, e)

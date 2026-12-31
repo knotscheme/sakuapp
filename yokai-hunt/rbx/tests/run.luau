@@ -202,7 +202,7 @@ do -- 依頼板：毎日三枚。遊べる章の物だけ・続けて同じ物�
 		if ch == 6 then for _, p in { L.small, L.big, L.skill } do for _, q in p do ok(met[q.k], "一度も出ない " .. q.k) end end end
 	end
 	for _, p in { L.small, L.big, L.skill } do for _, q in p do
-		local g = L.gift(q); ok(g.tama ~= nil, "礼"); for k in g do ok(Fo.items[k] ~= nil, "礼の品 " .. k) end
+		local g = L.gift(q); ok(g.tama ~= nil, "礼"); for k in g do ok(k == "zeni" or Fo.items[k] ~= nil, "礼の品 " .. k) end
 		for _, r in string.split(q.text, "\n") do ok(utf8.len(r) :: number <= 17, "行が長い " .. r) end
 	end end
 	local at = 20000 * 86400

@@ -528,6 +528,17 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local l = L.list(d, off and 6 or 1); local card = d .. "|" .. (off and 6 or 1) .. "|" .. (n == 0 and "0,0,0" or (n == 1 or n == 4) and l[1].n .. ",0," .. l[3].n - 1 or n == 3 and l[1].n .. ",1,0" or "9,9,9") .. "|" .. (n == 2 and "123" or n == 3 and "1" or ""); env.require(clientDir.Irai).open(); tick(0.5); player:SetAttribute("Irai", card); tick(0.3); if n == 4 then player:SetAttribute("Irai", string.gsub(card, "|$", "|1") .. ""); tick(tonumber(process.env.AT) or 0.1) end; if off == 3 then env.require(clientDir.Irai).close(); env.require(clientDir.Irai).toast(1, l[1].n); Hud.menu(nil); Hud.exit(true); Hud.comboSeat(false); for _ = 1, 12 do Hud.combo() end; tick(0.4) end
 		end
 		shots.utsu = function() local U_ = env.require(clientDir.Utsushi); U_.open(); tick(0.5); if process.env.N == "1" then U_.found(); tick(3) elseif process.env.N == "2" then U_.miss(3); tick(0.5) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Utsushi") end -- 陽子編一章の集合写真
+		shots.mise = function() -- 銭丸の店。N=0: 買う 1: 売る 2: 色
+			rich(); player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Mat", '{"kami":29,"tsume":3,"hone":6,"abura":12,"ke":4,"byo":3,"nuno":2,"tsuno":1,"tama":12,"zeni":640}')
+			player:SetAttribute("Sujis", "yuki,waka"); player:SetAttribute("Suji", "waka"); M_.GetServerTimeNow = function() return 1800000000 + T end
+			local X = env.require(clientDir.Mise); X.open(); X.page(({ "buy", "sell", "suji" })[(tonumber(process.env.N) or 0) + 1])
+		end
+		shots.ban = function() -- 番付。N=0: 速さ 1: 祓った数 2: 誰もいない
+			local X, k = env.require(clientDir.Banzuke), tonumber(process.env.N) or 0
+			player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); X.open(k == 1 and 0 or 3, 1); tick(0.2)
+			local l = {}; for i = 1, k == 2 and 0 or 12 do l[i] = { i == 4 and player.UserId or 20 + i, i == 4 and "Tabibito" or "Player_" .. i, k == 1 and 4200 - i * 217 or 4310 + i * 377 } end
+			RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("ban", k == 1 and "kills" or "t_3_1", l, k == 2 and nil or l[4][3])
+		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
 		shots.trade = function() guests(); rich(); RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("trade", { who = 21, mine = { kami = 3, abura = 1 }, theirs = { ke = 2, tsuno = 1, hone = 10 }, ok = false, yes = true, at = 0 }) end
 		shots.head = function() shots.pads(); Hud.tip("頭の上だ。いまのうちに斬れ") end

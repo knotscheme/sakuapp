@@ -45,7 +45,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 	Chapter.fightAt = 0
 	Mobs.beaten = function(m: any)
 		if m ~= boss then return end
-		Chapter.fightSec = math.floor(clock() - Chapter.fightAt)
+		Chapter.fightSec = math.floor(clock() - Chapter.fightAt); Chapter.fightCs = math.floor((clock() - Chapter.fightAt) * 100)
 		set("purge")
 	end
 	local function fight(kind: string, x: number, y: number)
@@ -682,7 +682,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		Chapter.mend = function(s: string) if s == "hoso" then put("Kane", 0) end end
 		Mobs.beaten = function(m: any) -- 祓いの一太刀は無い。頁がほどけて、静かになる
 			if m ~= Chapter.boss then return end
-			Chapter.fightSec = math.floor(clock() - Chapter.fightAt)
+			Chapter.fightSec = math.floor(clock() - Chapter.fightAt); Chapter.fightCs = math.floor((clock() - Chapter.fightAt) * 100)
 			put("Yobu", "")
 			set("shizu")
 			later(2.6, function() Mobs.finish(m); cast("y1_shizu") end)

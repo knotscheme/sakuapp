@@ -4,6 +4,7 @@
 local Players, RS, Http, Run = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("HttpService"), game:GetService("RunService")
 local Shared = RS.Shared
 local C, Rules, A, Forge, Buff = require(Shared.Config), require(Shared.Rules), require(Shared.Arena), require(Shared.Forge), require(Shared.Buff)
+local Zeni, Ban, Banzuke = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(script.Parent.Banzuke)
 local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local M = C.M
 local rng = Random.new()
@@ -719,10 +720,11 @@ local function count(kind: string) -- 祓った数と、素材
 		for k, v in got do local n = v * LV.gift; got[k] = math.floor(n) + (rng:NextNumber() < n % 1 and 1 or 0) end -- 難しいほど、実りが多い
 		local big = kind == "oni" or C.mobs[kind].big == true
 		if Save.lucky(p) then for k, v in got do got[k] = v * Najimi.gift end end -- 今日の刀：素材が二倍
+		got.zeni = Zeni.kill(kind, big, LV.gift)
 		local full = Save.tame(p, big)
-		if full then Fx:FireClient(p, "najimi", full) end
 		Save.give(p, got)
 		Fx:FireClient(p, "got", got)
+		if full then Fx:FireClient(p, "najimi", full) end
 		if Forge.of(p).blade == "uemura" and not h.down and kind ~= "oni" then h.hp = math.min(topOf(p), h.hp + (C.mobs[kind].big and 40 or 8)); show(p, h) end -- 飢村：祓うたびに満ちる
 		local eat = (Forge.of(p) :: any).eat
 		if eat and not h.down then h.hp = math.min(topOf(p), h.hp + eat[big and 2 or 1]); show(p, h) end -- 飢村を宿した刀
@@ -995,12 +997,14 @@ end)
 ---------------------------------------------------------------- 進行
 local purged: { [Player]: boolean } = {}
 local fightAt, fightSec, leaving = 0, 0, {} :: { [Player]: boolean }
+local fightCs, crowd = 0, #Players:GetPlayers() > 1 -- crowd: この狩りに、二人以上いた事があるか（番付の速さは、一人の時だけ）
+Players.PlayerAdded:Connect(function() if #Players:GetPlayers() > 1 then crowd = true end end)
 function setPhase(ph: string)
 	State:SetAttribute("Phase", ph)
 	State:SetAttribute("PhaseAt", clock())
 	local id = fightId
 	if Stage.n > 1 and ph == "path" then tally = {} end
-	if ph == "fight" then tally, fightAt = {}, clock() elseif ph == "purge" then fightSec = math.floor(clock() - fightAt) end
+	if ph == "fight" then tally, fightAt = {}, clock() elseif ph == "purge" then fightSec, fightCs = math.floor(clock() - fightAt), math.floor((clock() - fightAt) * 100) end
 	if ph == "wait" or ph == "path" then
 		if ph == "path" then Chapter.begin() else Chapter.stop() end
 		fightId += 1
@@ -1039,7 +1043,7 @@ function setPhase(ph: string)
 			count(Stage.boss[Stage.n])
 			if Stage.n > 1 then
 				Chapter.purged()
-				fightSec = Chapter.fightSec or 0
+				fightSec, fightCs = Chapter.fightSec or 0, (Chapter :: any).fightCs or 0
 				Fx:FireAllClients("purged", Chapter.at or Vector3.zero)
 			else
 				local x, z = where()
@@ -1056,6 +1060,16 @@ function setPhase(ph: string)
 				local t: any = tally[p] or { parry = 0, hurt = 0, fell = 0 }
 				if h.ready and t.fell == 0 then task_(p, "#clean") end
 				if h.ready then table.insert(list, { id = p.UserId, name = p.DisplayName, parry = t.parry, hurt = t.hurt, fell = t.fell, rank = Rules.rank(fightSec, t.parry, t.hurt, t.fell) }) end
+			end
+			for p, h in hunters do -- 番付
+				if not h.ready then continue end
+				Banzuke.post(p, "kills", Save.total(p))
+				local id = Ban.id(Stage.n, State:GetAttribute("Level") or 1)
+				if crowd or fightCs < 100 or Stage.n == Stage.raid then continue end
+				if Save.best(p, id, fightCs) then
+					Banzuke.post(p, id, fightCs)
+					for _, q in list do if q.id == p.UserId then (q :: any).best = true end end
+				end
 			end
 			Fx:FireAllClients("result", { sec = fightSec, list = list })
 			leaving = {}

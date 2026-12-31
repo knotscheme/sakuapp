@@ -9,7 +9,7 @@ function Name.follow(a: any, p: Player, r: BasePart, far: boolean)
 	local g = a.tag
 	if not g then
 		g = Instance.new("BillboardGui")
-		g.Name, g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.ResetOnSpawn = "Name", UDim2.fromOffset(240, 24), Vector3.new(0, 4, 0), 0, false
+		g.Name, g.Size, g.StudsOffsetWorldSpace, g.LightInfluence, g.ResetOnSpawn = "Name", UDim2.fromOffset(300, 24), Vector3.new(0, 4, 0), 0, false
 		g.AlwaysOnTop, g.MaxDistance = far, far and 400 or 90
 		local row = Instance.new("UIListLayout")
 		row.FillDirection, row.HorizontalAlignment, row.VerticalAlignment, row.Padding, row.SortOrder = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center, UDim.new(0, 5), Enum.SortOrder.LayoutOrder
@@ -26,9 +26,15 @@ function Name.follow(a: any, p: Player, r: BasePart, far: boolean)
 		t.BackgroundTransparency, t.AutomaticSize, t.Size, t.LayoutOrder = 1, Enum.AutomaticSize.X, UDim2.fromOffset(0, 22), 2
 		t.Text, t.TextSize, t.TextColor3, t.TextStrokeTransparency, t.Font = p.DisplayName, 15, Color3.fromRGB(232, 226, 212), 0.5, Enum.Font.SourceSansSemibold
 		t.Parent = g
-		a.tag = g
+		local w = Instance.new("TextLabel") -- 番付の称号。無い人は、場所も取らない
+		w.Name, w.BackgroundTransparency, w.AutomaticSize, w.Size, w.LayoutOrder = "Kurai", 1, Enum.AutomaticSize.X, UDim2.fromOffset(0, 22), 3
+		w.Text, w.TextSize, w.TextColor3, w.TextStrokeTransparency, w.Font, w.Visible = "", 13, Color3.fromRGB(214, 172, 96), 0.5, Enum.Font.SourceSansSemibold, false
+		w.Parent = g
+		a.tag, a.kurai = g, w
 	end
+	local k = p:GetAttribute("Kurai") or ""
+	if a.kurai.Text ~= k then a.kurai.Text, a.kurai.Visible = k, k ~= "" end
 	if g.Adornee ~= r then g.Adornee, g.Parent = r, r end
 end
-function Name.drop(a: any) if a.tag then a.tag:Destroy(); a.tag = nil end end
+function Name.drop(a: any) if a.tag then a.tag:Destroy(); a.tag, a.kurai = nil, nil end end
 return Name

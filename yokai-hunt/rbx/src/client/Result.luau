@@ -73,7 +73,7 @@ function Result.open(r: any, haul: { [string]: number })
 	local head = text({ size = 14, align = 0, pos = at(X, 2), color = DIM, alpha = 0 }, box):set(Yokai.list[Stage.boss[Stage.n]].name .. (Stage.n == 6 and "、祓い了。その名は、もう、誰も知らない" or Stage.soul[Stage.n] ~= "" and "、祓い了。その名は、" .. Stage.soul[Stage.n] or "、祓い了。初日が、昇る") .. (lv > 1 and "　難しさ　" .. C.level[lv].name or ""))
 	pic("thin", { Position = at(X, 24), Size = at(352, 4), ImageColor3 = GOLD, ImageTransparency = 0.5, ZIndex = 4 }, box)
 	local lines = {}
-	for i, d in { { "戦いの刻", r.sec, function(v: number): string return (v >= 60 and v // 60 .. "分" or "") .. v % 60 .. "秒" end }, { "見切り", mine.parry, function(v: number): string return v .. "回" end }, { "受けた傷", mine.hurt, function(v: number): string return v .. "回" end } } :: { any } do
+	for i, d in { { mine.best and "戦いの刻　自分の最も速い記録" or "戦いの刻", r.sec, function(v: number): string return (v >= 60 and v // 60 .. "分" or "") .. v % 60 .. "秒" end }, { "見切り", mine.parry, function(v: number): string return v .. "回" end }, { "受けた傷", mine.hurt, function(v: number): string return v .. "回" end } } :: { any } do
 		local y = 36 + (i - 1) * 31
 		local a = text({ size = 15, align = 0, pos = at(X, y + 3), color = DIM, alpha = 0 }, box):set(d[1])
 		local b = text({ size = 21, align = 1, anchor = Vector2.new(1, 0), pos = at(X + 222, y - 1), alpha = 0 }, box):set(d[3](0))

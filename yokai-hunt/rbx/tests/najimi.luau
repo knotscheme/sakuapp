@@ -45,4 +45,52 @@ ok(Save.yado(p, "uemura", "yatsuka") and not Save.yado(p, "uemura", "mumei"), "�
 ok(Save.yado(p, "uemura", "yakusoku") and json("Yados").uemura == "yatsuka", "外す")
 Save.flush(p); ok(stored.u7.use.yado_uemura == "yatsuka" and stored.u7.kills["@yakusoku"] == 50 and stored.u7.gear.yakusoku == 1, "書き残る")
 ok(#string.split(at.Kyo, ",") == 3 and Save.lucky(p) == (table.find(string.split(at.Kyo, ","), at.Blade) ~= nil), "今日の刀 " .. at.Kyo)
+-- 銭
+local Zeni, Ban = req("shared/Zeni"), req("shared/Ban")
+for id in Forge.items do
+	local b, v = Zeni.buy(id), Zeni.sell(id)
+	ok((v == nil) == (b == nil) and (b == nil or b >= v * 4), "売り値と買い値 " .. id)
+end
+ok(Zeni.buy("tsuno") == nil and Zeni.buy("kinba") == nil and Zeni.buy("hatsuhi") == nil, "主と催しの素材は、店に無い"); ok(Zeni.sell("tsuno") == nil and Zeni.sell("byo") == nil, "主の素材は、売れない")
+for done = 0, 8 do for d = 1, 40 do
+	local l, seen = Zeni.shelf(d, done), {}
+	ok(#l >= 2 and #l <= 6 and l[1] == "tama", "棚の数")
+	for _, id in l do ok(not seen[id] and Zeni.buy(id) ~= nil and (id == "tama" or Zeni.home[id] <= math.max(1, done)), "棚の品 " .. id); seen[id] = true end
+end end
+for _, id in Forge.itemOrder do if Zeni.buy(id) and id ~= "tama" then local hit = false; for d = 1, 120 do hit = hit or table.find(Zeni.shelf(d, 8), id) ~= nil end; ok(hit, "いつかは並ぶ " .. id) end end
+Save.leave(p); p.UserId = 8; stored.u8 = { mat = { kami = 5, zeni = 100 } }; at = {}; Save.load(p)
+local function mat(k: string): number return json("Mat")[k] or 0 end
+ok(Save.shop(p, "sell", "kami", 2) and mat("kami") == 3 and mat("zeni") == 100 + 2 * Zeni.sell("kami"), "売る")
+ok(not Save.shop(p, "sell", "kami", 4) and not Save.shop(p, "sell", "zeni", 1) and not Save.shop(p, "sell", "mumei", 1), "無い物・銭・刀は、売れない")
+for _, v in { 0, -1, 0.5, 0 / 0, 1e9, math.huge } do ok(not Save.shop(p, "sell", "kami", v) and not Save.shop(p, "buy", "tama", v), "おかしな数") end
+Save.give(p, { zeni = 20000 })
+local z = mat("zeni"); ok(Save.shop(p, "buy", "tama", 1) and mat("tama") == 1 and mat("zeni") == z - Zeni.buy("tama"), "買う")
+ok(not Save.shop(p, "buy", "tama", 5) and Save.shop(p, "buy", "tama", 4) and not Save.shop(p, "buy", "tama", 1), "一日に五つまで")
+ok(at.Shop == "tama=5", "買った数 " .. tostring(at.Shop))
+ok(not Save.shop(p, "buy", "tsuno", 1), "棚に無い物は、買えない")
+z = mat("zeni"); ok(Save.shop(p, "suji", "yuki", 1) and at.Suji == "yuki" and at.Sujis == "yuki" and mat("zeni") == z - 300, "色を買う")
+ok(Save.shop(p, "suji", "moto", 1) and at.Suji == "" and Save.shop(p, "suji", "yuki", 1) and at.Suji == "yuki" and mat("zeni") == z - 300, "色を替える")
+ok(not Save.shop(p, "suji", "nanika", 1), "無い色")
+Save.flush(p); ok(stored.u8.mat.zeni == z - 300 and stored.u8.use.suji == "yuki", "銭が書き残る")
+Save.give(p, { zeni = -(mat("zeni")) }); ok(not Save.shop(p, "suji", "kin", 1) and mat("zeni") == 0, "足りなければ、買えない")
+-- 番付
+ok(Save.best(p, "t_1_1", 6234) and not Save.best(p, "t_1_1", 7000) and Save.best(p, "t_1_1", 5999) and Save.mine(p, "t_1_1") == 5999, "速い記録だけ残る")
+ok(Ban.read("t_1_3") == "t" and Ban.read("kills") == "kills" and not Ban.read("t_1_4") and not Ban.read("t_99_1") and not Ban.read("x") and not Ban.read(3), "番付の名")
+ok(Ban.time(6234) == "1分02秒34" and Ban.time(959) == "9秒59", "時間の書き方 " .. Ban.time(6234))
+local day_ = req("shared/Ido").day(os.time())
+Save.kurai(p, "kills", 11); ok(at.Kurai == "", "十一位には付かない")
+Save.kurai(p, "t_1_2", 3); ok(at.Kurai == "赤鬼祓い・鬼　三位", "称号 " .. tostring(at.Kurai))
+Save.kurai(p, "kills", 5); ok(string.find(at.Kurai, "三位") ~= nil, "上の位を残す")
+Save.kurai(p, "kills", 1); ok(at.Kurai == "祓った数　一位", "一位に替わる")
+Save.kurai(p, "kills", nil); ok(at.Kurai == "", "外れたら消える")
+ok(Ban.word((day_ - 7) .. ":1:kills", day_, req("shared/Yokai").list) == "" and Ban.word("x", day_, {}) == "", "古い称号は消える")
+local od: any = {}
+services.DataStoreService.GetOrderedDataStore = function(_, k) od[k] = od[k] or {}; local t = od[k]; return { UpdateAsync = function(_, u, f) t[u] = f(t[u]) end,
+	GetSortedAsync = function(_, asc, c) local l = {}; for u, v in t do table.insert(l, { key = u, value = v }) end; table.sort(l, function(a, b) if asc then return a.value < b.value end return a.value > b.value end); return { GetCurrentPage = function() return l end } end } end
+services.Players.GetPlayers = function() return {} end; services.Players.GetNameFromUserIdAsync = function(_, u) return "n" .. u end
+local Bz = req("server/Banzuke")
+for i, v in { 500, 300, 900 } do p.UserId = i; Bz.post(p, "t_2_1", v); Bz.post(p, "t_2_1", v + 50); Bz.post(p, "kills", v); Bz.post(p, "kills", v - 50) end
+local l = Bz.list("t_2_1"); ok(#l == 3 and l[1][1] == 2 and l[1][3] == 300 and l[3][3] == 900 and l[1][2] == "n2", "速い順")
+l = Bz.list("kills"); ok(l[1][3] == 900 and l[3][3] == 300, "多い順")
+ok(Bz.list("nanika") == nil, "無い番付")
 print("検査", n, "不合格", bad); pr.exit(bad > 0 and 1 or 0)

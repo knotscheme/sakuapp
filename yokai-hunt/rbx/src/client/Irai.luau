@@ -51,13 +51,15 @@ for i, s in PAPER do
 	cards[i] = q
 end
 local bonusB = Ink.button("三つ納めた礼を受け取る", 225, 334, 240, 42, box, function() claim(4) end, RED, 17)
-Ink.button("寄合の知らせ", 462, 0, 134, 38, box, function() Irai.close(); if Irai.news then Irai.news() end end, nil, 15)
+Ink.button("番付", 462, 0, 60, 38, box, function() Irai.close(); (require(script.Parent:WaitForChild("Banzuke")) :: any).open() end, nil, 15)
+Ink.button("知らせ", 526, 0, 70, 38, box, function() Irai.close(); if Irai.news then Irai.news() end end, nil, 15)
 Ink.button("戻る", 602, 0, 88, 38, box, function() Irai.close() end, nil, 16)
 for _, o in box:GetDescendants() do if o:IsA("GuiObject") and o.ZIndex < 42 then o.ZIndex += 41 end end
 local function put(f: any, t: { [string]: number })
 	for _, o in f:GetChildren() do o:Destroy() end
 	local l = {}
 	for _, k in Forge.itemOrder do if t[k] then table.insert(l, k) end end
+	if t.zeni then Ink.text({ ruby = false, size = 15, align = 1, anchor = Vector2.new(1, 1), pos = UDim2.new(1, 0, 0, -px(4)), color = DARK, z = 45 }, f):set("銭 " .. t.zeni .. "文") end
 	for i, k in l do -- 絵の下に数。一つだけの時は、横に大きく
 		local x = (i - 1) * 46
 		Hud.icon(k, { Position = at(x, #l == 1 and 3 or 0), Size = at(#l == 1 and 40 or 35, #l == 1 and 40 or 35), ZIndex = 44 }, f)
@@ -107,7 +109,7 @@ local function draw()
 		put(c.gift, List.gift(o.q))
 	end
 	local last = r and r.all and not r.bonus
-	bonus:set(not r and "" or r.bonus and "今日の頼みは、片付いた" or "三つ納めると、玉鋼＋" .. List.bonus.tama)
+	bonus:set(not r and "" or r.bonus and "今日の頼みは、片付いた" or "三つ納めると、玉鋼" .. List.bonus.tama .. "と" .. List.bonus.zeni .. "文")
 	bonusB.o.Visible = last == true
 	local a = Hud.gui.AbsoluteSize -- 小さな画面では縮め、大きな画面では板いっぱいに
 	fit.Scale = math.clamp(math.min(a.X / px(W + 14), a.Y / px(H + 10)), 0.6, 1.3)

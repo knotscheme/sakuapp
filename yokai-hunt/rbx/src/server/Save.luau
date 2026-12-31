@@ -12,6 +12,7 @@ local Codes = require(script.Parent.Codes)
 local Girl = require(game:GetService("ReplicatedStorage").Shared.Girl)
 local Ido, Otomo = require(game:GetService("ReplicatedStorage").Shared.Ido), require(game:GetService("ReplicatedStorage").Shared.Otomo) :: any
 local Chart = require(game:GetService("ReplicatedStorage").Shared.Chart)
+local Zeni, Ban, Yokai = require(game:GetService("ReplicatedStorage").Shared.Zeni) :: any, require(game:GetService("ReplicatedStorage").Shared.Ban) :: any, require(game:GetService("ReplicatedStorage").Shared.Yokai) :: any
 local Najimi = require(game:GetService("ReplicatedStorage").Shared.Najimi) :: any
 local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
 local Save = {}
@@ -100,6 +101,12 @@ local function show(p: Player)
 	p:SetAttribute("Naji", Http:JSONEncode(na)); p:SetAttribute("Yados", Http:JSONEncode(ya))
 	p:SetAttribute("Yado", ya[blade] or "")
 	p:SetAttribute("Kyo", table.concat(Najimi.pick(Ido.day(os.time()), p.UserId, own), ","))
+	p:SetAttribute("Shop", string.match(d.use.shop or "", "^" .. Ido.day(os.time()) .. ":(.*)$") or "") -- 今日、店で買った数
+	p:SetAttribute("Suji", d.use.suji and d.code["suji_" .. d.use.suji] and d.use.suji or "") -- 太刀筋の色
+	p:SetAttribute("Kurai", Ban.word(d.use.kurai, Ido.day(os.time()), Yokai.list)) -- 番付の称号
+	local dl = {}
+	for _, q in Zeni.color do if d.code["suji_" .. q.id] then table.insert(dl, q.id) end end
+	p:SetAttribute("Sujis", table.concat(dl, ","))
 	p:SetAttribute("Blade", blade)
 	local o = {}
 	for _, k in Outfit.order do if Save.own(p, k) then table.insert(o, k) end end
@@ -141,6 +148,7 @@ local function unlock(b: any)
 	for _, k in Forge.swordOrder do b.d.gear[k] = b.d.gear[k] or 0 end
 	for _, k in Forge.charmOrder do b.d.charm[k] = true end
 	for _, k in Forge.itemOrder do b.d.mat[k] = 999 end
+	b.d.mat.zeni = 99999
 end
 function Save.load(p: Player)
 	if books[p] then return end
@@ -382,6 +390,67 @@ function Save.tomo(p: Player, what: string, id: string): boolean
 	add(p, n)
 	if what ~= "with" then task.spawn(Save.flush, p) end
 	return true
+end
+-- 銭丸の店：売る・買う・太刀筋の色。できた時だけ、動いた数を返す
+function Save.shop(p: Player, what: string, id: string, n: number): { [string]: number }?
+	local b = books[p]
+	if not b or not b.ok or n ~= n or n % 1 ~= 0 or n < 1 or n > 100 then return nil end
+	local d = b.d
+	local purse = d.mat.zeni or 0
+	if what == "sell" then
+		local v = Zeni.sell(id)
+		if not v or not Forge.items[id] or (d.mat[id] or 0) < n then return nil end
+		add(p, { mat = { [id] = -n, zeni = v * n } })
+		return { zeni = v * n }
+	elseif what == "buy" then
+		local day = Ido.day(os.time())
+		if not table.find(Zeni.shelf(day, Stage.done(p:GetAttribute("Cleared"))), id) then return nil end
+		local bought, l = 0, {}
+		for k, v in string.gmatch(string.match(d.use.shop or "", "^" .. day .. ":(.*)$") or "", "(%w+)=(%d+)") do if k == id then bought = tonumber(v) :: number else table.insert(l, k .. "=" .. v) end end
+		if bought + n > Zeni.daily or purse < Zeni.buy(id) * n then return nil end
+		table.insert(l, id .. "=" .. bought + n)
+		add(p, { mat = { [id] = n, zeni = -Zeni.buy(id) * n }, use = { shop = day .. ":" .. table.concat(l, ",") } })
+		task.spawn(Save.flush, p)
+		return { [id] = n }
+	elseif what == "suji" then -- 持っている色は、押すたびに替えるだけ。"moto" は元の色
+		local q = Zeni.dye(id)
+		if id == "moto" then add(p, { use = { suji = "" } }) return {} end
+		if not q then return nil end
+		if d.code["suji_" .. id] then add(p, { use = { suji = id } }) return {} end
+		if purse < q.cost then return nil end
+		add(p, { mat = { zeni = -q.cost }, code = { ["suji_" .. id] = true }, use = { suji = id } })
+		task.spawn(Save.flush, p)
+		return {}
+	end
+	return nil
+end
+-- 番付：自分のいちばん速い記録（百分の一秒）を控える。縮めた時だけ true
+function Save.best(p: Player, id: string, v: number): boolean
+	local b = books[p]
+	if not b or not b.ok then return false end
+	local was = tonumber(b.d.use["best_" .. id])
+	if was and was <= v then return false end
+	add(p, { use = { ["best_" .. id] = tostring(v) } })
+	return true
+end
+-- 番付で十位までにいるのを見た時、名札の称号になる。いまの称号より上の位の時だけ替える（同じ番付なら、下がっても書き直す）
+function Save.kurai(p: Player, id: string, rank: number?)
+	local b = books[p]
+	if not b or not b.ok then return end
+	local day, was = Ido.day(os.time()), b.d.use.kurai or ""
+	local d, r, k = string.match(was, "^(%d+):(%d+):([%w_]+)$")
+	local live = d and Ban.word(was, day, Yokai.list) ~= ""
+	local new: string? = nil
+	if rank and rank <= Ban.title then
+		if not live or k == id or rank < (tonumber(r) :: number) then new = day .. ":" .. rank .. ":" .. id end
+	elseif live and k == id then new = "" end
+	if new and new ~= was then add(p, { use = { kurai = new } }) end
+end
+function Save.mine(p: Player, id: string): number? local b = books[p]; if not b then return nil end; if id == "kills" then return Save.total(p) end; return tonumber(b.d.use["best_" .. id]) end
+function Save.total(p: Player): number
+	local b, n = books[p], 0
+	if b then for k, v in b.d.kills do local c = string.sub(k, 1, 1); if c ~= "#" and c ~= "@" then n += v end end end
+	return n
 end
 -- 取引
 function Save.has(p: Player, k: string): number local b = books[p]; return b and b.ok and b.d.mat[k] or 0 end

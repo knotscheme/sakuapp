@@ -272,6 +272,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Dev = (require(script.Parent:WaitForChild("Dev")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet, Act = Act })
 	local Girl = (require(script.Parent:WaitForChild("Girl")) :: any)({ Hud = Hud, Fx = Fx, Act = Act })
 	local Ido, Tomo, Irai = require(script.Parent:WaitForChild("Ido")) :: any, require(script.Parent:WaitForChild("Otomo")) :: any, require(script.Parent:WaitForChild("Irai")) :: any
+	local Mise, Banzuke = require(script.Parent:WaitForChild("Mise")) :: any, require(script.Parent:WaitForChild("Banzuke")) :: any
 	local NAME = { musume = "女の子", kaihatsu = "開発者", tanmonoya = "着物屋", itono = "糸乃", tomori = "燈", rokurota = "六郎太", hatsu = "ハツ", ibuki = "伊吹", tsuzuri = "綴", chiyo = "千代", kotaro = "小太郎", gensai = "玄斎", zenimaru = "銭丸", sumi = "澄", shiro = "シロ" }
 	local TALL: { [string]: number } = { rokurota = 2.05, ibuki = 2.05, kotaro = 1.5, musume = 1.4, shiro = 1.0, zenimaru = 2.0 }
 	local folk: { [string]: any } = {}
@@ -393,6 +394,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Dev.talk(f, function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end)
 			return
 		end
+		if n == "zenimaru" and not f.chat then
+			Fx.sound("kin", nil, 0.3)
+			Hud.menu("銭丸の店", "銭丸「見るだけなら、ただでさあ」", { { "店を見る", function() Mise.open() end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
+			return
+		end
 		if n == "tanmonoya" and not f.chat then
 			f.p:play("talk", { fade = 0.3, restart = true })
 			local function rest() f.p:play(f.rest, { fade = 0.4 }) end
@@ -426,7 +432,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
-			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close(); Irai.close()
+			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close(); Irai.close(); Mise.close(); Banzuke.close()
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
