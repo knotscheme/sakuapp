@@ -74,7 +74,7 @@ class Mob:
                 if s.n == 'shishi' and o.k[0] in 'KB':      # 前垂れも鈴も、地面に刺さらずに、地に寝る
                     g_ = 62 if o.k in ('BC', 'BL', 'BR') else 40; z_ = np.clip((g_-P[2])/o.l, -.98, .55)
                     if e[2] < z_: h_ = np.hypot(e[0], e[1])+1e-9; k_ = np.sqrt(1-z_*z_)/h_; e = nz(A([e[0]*k_, e[1]*k_, z_])); o.x = P+e*o.l
-                if (s.n == 'kamaitachi' or s.n == 'nue' and o.k[0] == 'T' or s.n == 'akaname' and o.k[0] == 'T' and o.k != 'Tag') and (P+e*o.l)[2] < 30: e = nz(e+[0, 0, (30-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
+                if (s.n == 'kamaitachi' or s.n in ('nue', 'yotsuashi') and o.k[0] == 'T' or s.n == 'akaname' and o.k[0] == 'T' and o.k != 'Tag') and (P+e*o.l)[2] < (g_ := 90 if s.n == 'yotsuashi' else 30): e = nz(e+[0, 0, (g_-(P+e*o.l)[2])/o.l]); o.x = P+e*o.l
                 if s.n == 'oboro_hito' and o.k in ('Suzu', 'Tama'):      # 鈴と房は、着物の中へ入らない
                     f_ = Dp.T @ e; y0 = o.r[1]/o.l-.02
                     if f_[1] > y0: h_ = np.hypot(f_[0], f_[2])+1e-9; k_ = np.sqrt(1-y0*y0)/h_; e = Dp @ A([f_[0]*k_, y0, f_[2]*k_]); o.x = P+e*o.l; o.v -= e*(o.v@e)
