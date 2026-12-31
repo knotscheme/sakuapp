@@ -70,6 +70,7 @@ if __name__ == '__main__':
         if f'{c}_glow' in im: p |= {'EmissiveMaskContent': im[f'{c}_glow'], 'EmissiveStrength': 2.2}      # 光る所
         if c in ('leaves', 'hito', 'earth', 'frond', 'shida', 'yanagi', 'ashi', 'kuwaba', 'yukieda', 'tsubaki', 'wadachi', 'kage', 'kaihatsu_hair', 'musume_hair', 'yoko_hair', 'nuno6', 'momiji21'): p['AlphaMode'] = 'Transparency'
         ch.append({'name': c, 'className': 'SurfaceAppearance', 'properties': p})
+    ch.append({'name': 'kz_ichimegasa_nuno', 'className': 'SurfaceAppearance', 'properties': {'ColorMap': im['kz_ichimegasa_nuno'], 'AlphaMode': 'Transparency'}})      # 市女笠の透ける布
     json.dump({'className': 'Sky', 'properties': {**{f'Skybox{f}': im[f'sky_{f}'] for f in ('Ft', 'Bk', 'Lf', 'Rt', 'Up', 'Dn')}, 'StarCount': 0, 'SunAngularSize': 0, 'MoonAngularSize': 0, 'CelestialBodiesShown': False}}, open(f'{ROOT}/rbx/src/sky.model.json', 'w'), indent=1)
     # 画面と効果の絵は、部品としても入れておく。番号だけだと、公開の時に「このゲームが使う絵」と数えられない
     json.dump({'className': 'Folder', 'children': [{'name': n(k), 'className': 'Decal', 'properties': {'Texture': f'rbxassetid://{v["id"]}'}} for k, v in sorted(ids.items()) if k.startswith('ui/')]}, open(f'{ROOT}/rbx/src/images.model.json', 'w'), indent=1)

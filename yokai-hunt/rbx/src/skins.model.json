@@ -2263,6 +2263,14 @@
     "NormalMap": "rbxassetid://92151292752916",
     "RoughnessMap": "rbxassetid://125511239648746"
    }
+  },
+  {
+   "name": "kz_ichimegasa_nuno",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92290887716556",
+    "AlphaMode": "Transparency"
+   }
   }
  ]
 }
