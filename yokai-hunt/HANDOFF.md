@@ -513,6 +513,7 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **狐の面・赤い提灯・狐火は、利用者の絵**（`art/raw/mukaebi_men・chochin・hi.jpg` → `tools/mukae_fx.py`）。計算で描いた面と渦は「ダサい」と言われてやめた。夕鐘の絵は `tools/yugane_fx.py`。
 - コード：`client/Mukaebi.luau`・`client/Yugane.luau`、衣装の火は `client/Kitsunebi.luau`（`clear` で、カメラと人の間の火と提灯を薄くする）、光の絵の共通は `Fx.pic`。
 - **陽子の新しい型は、必ず `tools/yoko_tasu.py 刀…` で書き出す**（先に `yoko_ugoki.py 刀`）。名無し用の書き出しのまま置くと、骨の並びがずれて体がくずれる（一度やった。夕鐘と迎え火を直した）。
+- **狐火の残り（2026-12-31、利用者「おようの狐火先にお願い」「狐火さきね」）**：姿絵 `ui/hero_mukaebi_kitsunebi.png` もできた（`FUKU=kitsune WORK=…/yoko/w python tools/yoko_kit.py mukaebi`。`Outfit.of.kitsunebi.pose` が指す）。写しで `kitsunebi=true` にして run・yoko・HOME_・`TRY=mukaebi OMEN=1`（飾りとの合わせ）は不合格 0。送っていない物は15個（絵13・模型2：`yoko_kitsune*`・`sw_mukaebi*`・`ui/{sword_mukaebi,fx_sl_mukaebi,fx_mukae,fx_mukaehi,hero_mukaebi_kitsunebi}.png`）。**残り：①形と演出の決まり ②もらい方 ③15個の送信の許し → 一つずつ審査 ④組み込み・`C.kitsunebi=true`・里の通し ⑤利用者の言葉で公開。**
 - 模擬：`TAG=_c|（無し）|_m N=2|4|5 python tools/ougi_dump.py mukaebi`。`TRY=mukaebi` は陽子の狐火の衣で動く。まだ送っていない絵は、sim が手元の名で渡す。
 - 夕鐘の店の絵 `ui/sword_yugane.png` もできた（未送信）。
 - 読み：八章と陽子編の読みの無い所 301 → 3（残りは、わざと読めない「陽」）。
