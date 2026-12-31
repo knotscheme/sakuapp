@@ -595,6 +595,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end
 	if process.env.TAIKO then -- 太鼓：TAIKO=1
+		if process.env.YOKO then player:SetAttribute("Skin", "yoko"); tick(1) end
 		local list = {}; for _, l in V_.list do if l[1] == "Taiko" then table.insert(list, l) end end
 		for n, l in list do
 			local a = math.rad(l[5]); local dx, dy = math.sin(a), -math.cos(a); if dx * (V_.raid.x - l[2]) + dy * (V_.raid.y - l[3]) < 0 then dx, dy = -dx, -dy end
