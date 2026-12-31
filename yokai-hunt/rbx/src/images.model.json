@@ -1647,6 +1647,13 @@
    }
   },
   {
+   "name": "items12",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121410306353160"
+   }
+  },
+  {
    "name": "items2",
    "className": "Decal",
    "properties": {
