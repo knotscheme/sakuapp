@@ -1520,6 +1520,18 @@
    }
   },
   {
+   "name": "sw_yugane",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112207115166914",
+    "NormalMap": "rbxassetid://103205478007324",
+    "RoughnessMap": "rbxassetid://112506030136176",
+    "MetalnessMap": "rbxassetid://79400377329604",
+    "EmissiveMaskContent": "rbxassetid://127804444690392",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
    "name": "sw_yuibi",
    "className": "SurfaceAppearance",
    "properties": {

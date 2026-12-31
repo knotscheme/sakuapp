@@ -31,12 +31,12 @@ if need('mado21'):      # 霧で何も見えない窓。うっすら木の影
     y_, x_ = np.mgrid[0:S, 0:S]/S; tr = np.clip(nz(26, 60)*.6+nz(9)*.3-.5, 0, 1)*np.clip((y_-.35)*2, 0, 1); save('mado21', np.array([196, 206, 208.])*(1-.16*y_)[..., None]*(1-.10*tr)[..., None]*(1+.008*nz(3)+.02*nz(80))[..., None], .3, .4)
 if need('suri21'): save('suri21', np.array([84, 96, 100.])*(1+.02*nz(2)+.05*nz(60))[..., None], .35, .6)      # 向こうが暗い、すりガラス
 if need('chichi21'): save('chichi21', np.array([186, 202, 206.])*(1+.03*nz(70))[..., None], .25, .4)      # 乳白の電灯
-if need('shin21'): save('shin21', np.array([58, 128, 150.])*(1+.10*nz(5)+.10*nz(40))[..., None], .35, 2)      # 真鍮
+if need('shin21'): save('shin21', np.array([50, 92, 112.])*(1+.10*nz(5)+.10*nz(40))[..., None], .35, 2)      # 真鍮
 if need('akab21'): save('akab21', np.array([38, 44, 118.])*(1+.10*nz(9)+.08*nz(50))[..., None], .6, 2)      # 防火用の赤いバケツの塗り
 if need('maku21'): save('maku21', np.array([30, 26, 74.])*(1+.10*nz(1.2, 30)+.08*nz(50))[..., None], .95, 3)      # 幕のえんじ
 if need('mel21'): save('mel21', np.array([92, 104, 98.])*(1+.05*nz(4)+.06*nz(50))[..., None], .5, 1.5)      # 機械の、灰緑の塗り
 if need('ana21'):      # 音を吸う、穴の並んだ板
-    y_, x_ = np.mgrid[0:S, 0:S]; d_ = np.hypot(x_ % 64-32, y_ % 64-32); save('ana21', cv2.imread(f'{OUT}/kabe21_color.jpg').astype(np.float32)*np.array([.92, .97, 1.])*(1-.72*np.clip((9-d_)/3, 0, 1))[..., None], .95, 5)
+    y_, x_ = np.mgrid[0:S, 0:S]; d_ = np.hypot(x_ % 32-16, y_ % 32-16); save('ana21', cv2.imread(f'{OUT}/kabe21_color.jpg').astype(np.float32)*np.array([.92, .97, 1.])*(1-.72*np.clip((5-d_)/2, 0, 1))[..., None], .95, 5)
 # ---------------- 道具：六章・八章の部品を写して使う
 _k = open(f'{ROOT}/tools/stage6.py').read(); g6 = np.random.default_rng(66); exec(_k[_k.index('# ---------------- 道具'):_k.index('def cushion(')])
 _e = open(f'{ROOT}/tools/stage8.py').read(); exec(_e[_e.index('def soft(g'):_e.index('def e8(g')])
@@ -174,7 +174,7 @@ def shaki():      # 三脚の写真機。蛇腹と真鍮の輪。この後「影
 bl('Shaki21', shaki())
 cx, cy = SH; W, D, HH = 7.2, 7.4, 3.0; g = GG(); random.seed(214); r = random.Random(214); heya(g, W, D, HH, [], 1.2)
 maku(g, 'yami', .3, 3.0, -W/2+.12, .75, 2.55, 9, .05, 0, 3, True); g['iron'].append(tube([(-W/2+.12, .1, 2.56), (-W/2+.12, 3.2, 2.56)], .014, 'iron', 6))      # 窓を塞ぐ黒い布
-maku(g, 'shoji', -1.5, 2.3, D/2-.42, .03, 2.45, 5, .045, 0, 4); g['iron'] += [tube([(x, D/2-.42, 0), (x, D/2-.42, 2.5)], .016, 'iron', 6) for x in (-1.6, 2.4)]+[tube([(-1.65, D/2-.42, 2.47), (2.45, D/2-.42, 2.47)], .013, 'iron', 6)]; flat(g, 'shoji', -1.45, 2.25, D/2-1.5, D/2-.42, .012, sc=2)
+maku(g, 'chichi21', -1.5, 2.3, D/2-.42, .03, 2.45, 5, .045, 0, 4); g['iron'] += [tube([(x, D/2-.42, 0), (x, D/2-.42, 2.5)], .016, 'iron', 6) for x in (-1.6, 2.4)]+[tube([(-1.65, D/2-.42, 2.47), (2.45, D/2-.42, 2.47)], .013, 'iron', 6)]; flat(g, 'chichi21', -1.45, 2.25, D/2-1.5, D/2-.42, .012, sc=2)
 dai(g, -W/2+.62, -.55, .95, 3.1); X = -W/2+.62      # 現像の机：引き伸ばし機、皿、瓶
 B(g, (X-.05, .10, .85), (.56, .60, .05), 'tsuku21', 0, b=.005); g['iron'].append(tube([(X-.27, .25, .85), (X-.27, .25, 1.92)], .028, 'iron', 8)); B(g, (X-.15, .24, 1.42), (.30, .10, .10), 'iron', 0); g['akab21'].append(lathe([(1.40, .075), (1.44, .13), (1.62, .125), (1.72, .075), (1.80, .035), (1.81, .001)], 18, 'akab21', .5, (X, .22))); g['iron'].append(lathe([(1.20, .001), (1.201, .045), (1.30, .05), (1.40, .09)], 14, 'iron', .4, (X, .22))); B(g, (X, .08, .88), (.30, .24, .006), 'shoji', 0, (0, 0, .1))
 for y, m in ((-1.62, 'chichi21'), (-1.02, 'mel21')): B(g, (X, y, .845), (.56, .42, .016), m, 0); [B(g, (X+q*.28, y, .875), (.02, .44, .07), m, 1) for q in (-1, 1)]; [B(g, (X, y+q*.21, .875), (.56, .02, .07), m, 0) for q in (-1, 1)]; B(g, (X, y, .862), (.52, .38, .004), 'yami', 0)
@@ -186,7 +186,7 @@ SHASIN = []      # 紐と洗濯ばさみで吊った写真。どれも灰色で�
 for (x0, y0, z0), (x1, y1, z1), n in (((-W/2, -1.6, 2.46), (W/2, -.4, 2.52), 6), ((-W/2, 1.5, 2.36), (W/2, 1.9, 2.42), 7)):
     P = lambda t: (x0+(x1-x0)*t, y0+(y1-y0)*t, z0+(z1-z0)*t-.18*math.sin(math.pi*t)); g['iron'].append(tube([P(t) for t in np.linspace(0, 1, 13)], .004, 'iron', 4))
     for i in range(n): x, y, z = P((i+.6+r.uniform(-.15, .15))/n); w = r.choice((.20, .24, .28)); a = r.gauss(.1, .25); t = r.gauss(0, .05); B(g, (x, y, z-.03-w*.65), (w, .004, w*1.3), 'chichi21', 2, (r.gauss(0, .08), t, a)); B(g, (x, y, z-.03-w*.62), (w-.03, .007, w*1.12), 'suri21', 2, (0, t, a)); B(g, (x, y, z-.015), (.014, .02, .07), 'tsuku21', 2, (0, t, a))
-bl('Shasin21', g); put('Shasin21', cx, cy, 0); put('Shaki21', cx+1.55, cy+.5, 0, 200); shell(cx, cy, W, D, HH); solid((cx, cy, 0, 0), (X, -.55, .5), (1., 3.1, 1.), 'Block'); solid((cx+1.55, cy+.5, 0, 0), (0, 0, .8), (.7, .7, 1.6), 'Block'); denki(cx+.5, cy+1.6, HH, True, 10, 1.2); denki(cx-1.2, cy-2.0, HH)
+bl('Shasin21', g); put('Shasin21', cx, cy, 0); put('Shaki21', cx+1.55, cy+.5, 0, 200); shell(cx, cy, W, D, HH); solid((cx, cy, 0, 0), (X, -.55, .5), (1., 3.1, 1.), 'Block'); solid((cx+1.55, cy+.5, 0, 0), (0, 0, .8), (.7, .7, 1.6), 'Block'); denki(cx+.5, cy+1.6, HH, True, 10, 1.2); LIGHT.append((round(cx-W/2+1.0, 2), round(cy+.1, 2), 1.75, 8, 1.5, 'aka'))      # 暗室の赤い灯り
 KAO = (cx+.4, cy+D/2-.62)      # 集合写真の仕掛けは、奥の白い幕に映す
 # ---------------- 放送室「下校の鐘」：左に窓と放送の机、奥に鐘と時間割
 cx, cy = HO; W, D, HH = 7.0, 6.8, 3.0; g = GG(); random.seed(215); r = random.Random(215); heya(g, W, D, HH, [(.9, 2.5)], 1.2, 'ana21')

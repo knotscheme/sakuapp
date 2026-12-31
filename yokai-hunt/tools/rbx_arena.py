@@ -112,7 +112,8 @@ G = 72; hgt = lambda x, y: (.02*math.sin(x*1.3+y*.7)*math.sin(y*.9)+(.5*math.sin
 for i in range(2):      # 紙の人形
     vv = [(-.09+.18*a/3, .012*math.cos(a*2), -.09+.22*b/3) for b in range(4) for a in range(4)]; ff = [(b*4+a, b*4+a+1, b*4+a+5, b*4+a+4) for b in range(3) for a in range(3)]; f2 = ff+[f[::-1] for f in ff]; o = mesh('p', vv, f2, [[((i+.10+.80*(q % 4)/3)/4, (1+.02+.96*(q//4)/3)/3) for q in f] for f in f2], M('hito')); K[f'Hito{i}'] = join([o], f'Hito{i}__hito')
 objs = list(K.values()); print([(o.name, len(o.data.polygons)) for o in objs]); assert tris(objs) and max(tris([o]) for o in objs) < 19900
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/arena.glb', use_selection=True, export_image_format='NONE', export_animations=False)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in objs]
+if not os.environ.get('KEEP'): bpy.ops.export_scene.gltf(filepath=f'{OUT}/arena.glb', use_selection=True, export_image_format='NONE', export_animations=False)
 
 BB = {o.name: (lambda c: ((c.max(0)+c.min(0))/2, c.max(0)-c.min(0)))(np.array([v.co for v in o.data.vertices])) for o in objs}      # 中心と大きさ
 # 置き場所：部品, x, y, z, 向き(度), 傾き(度), 大きさ
