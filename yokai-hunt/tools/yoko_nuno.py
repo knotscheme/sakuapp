@@ -1,6 +1,7 @@
 """陽子の布：スカート（ぐるり 16 列 × 3 節）とスカーフ（左右 × 2 節）の揺れ。
 スカートは輪の布として解く：①腰から吊られて垂れる ②脚に押されて開く（脚が布を突き抜けない）③となりの列と、休みの幅より広がらない・詰まり過ぎない
 休みの形は、もう重力で垂れた形なので、重力は「腰が傾いた分だけ、戻る先を真下へ回す」形で効かせる（髪と同じ考え）"""
+import os
 import numpy as np
 A = np.array; nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9); ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); M = 532.
 RETSU, TAKASA = 16, (518., 418., 312., 197.)      # 列の数、節の高さ
@@ -15,6 +16,9 @@ SHIAGE = True
 SUNE = .35      # すねは膝のすぐ下だけ当てる（裾は膝下まで）
 HINERI = (.95, .85, .72)      # 腰のひねりに、布が付いて回る割合（上の節→裾）。無いと、素早く振り向いた時に前の布が横へ残り、脚だけが前に出る
 SUKA = {'SukaL': ('tail_L', 'tailb_L'), 'SukaR': ('tail_R', 'tailb_R')}
+# 着せ替え：丈・すねに当てる割合・腕から下がる袂（親の骨、付け根・先。左だけ。右は裏返し）。同じ名の骨 Suka を使う
+SODE = None; FUKU = os.environ.get('FUKU', 'final'); TATE = .85; FURE = (np.cos(np.radians(50)), np.sin(np.radians(50))); MI = (82., 66., .10, .115, 505.)      # 袂が真下へ戻る割合、袂を入れない体の楕円（横・前後の半径、下への広がり、測る高さ）
+if FUKU == 'kitsune': TAKASA = (522., 410., 250., 80.); SUNE = 1.01; SODE = ('Forearm', (150., 27., 505.), (195., 38., 318.), (.51, -.077, -.857), (-.745, .45, -.48))
 
 
 def frame(d, t): d = nz(d); t = nz(t-d*(t*d).sum(-1, keepdims=True)); return np.stack([d, t, np.cross(d, t)], -1)
@@ -30,15 +34,21 @@ class Nuno:
             for j, z in enumerate(TAKASA): d = np.abs((a-t+np.pi) % (2*np.pi)-np.pi); w = np.exp(-(d/.16)**2-((v[:, 2]-z)/14)**2)+1e-9; q = (w*r).sum()/w.sum(); X[i, j] = [np.sin(t)*q, s.c[1]-np.cos(t)*q, z]
         s.X = X; s.names = [f'Suka{q}{j}' for q in 'LR' for j in (0, 1)]; s.names = [f'Suso{i}_{j}' for i in range(RETSU) for j in range(3)]+s.names; s.L = np.linalg.norm(np.diff(X, axis=1), axis=2)
         s.wd = np.linalg.norm(np.roll(X, -1, 0)-X, axis=2); s.R0 = frame(np.diff(X, axis=1), (np.roll(X, -1, 0)-np.roll(X, 1, 0))[:, 1:]); s.S = {}
-        for q, ps in SUKA.items(): u = V[np.isin(nm, ps)]; top, bot = u[u[:, 2] > u[:, 2].max()-6].mean(0), u[u[:, 2] < u[:, 2].min()+6].mean(0); s.S[q] = A([top, (top+bot)/2, bot])
+        s.par = {q: 'Chest' for q in SUKA}
+        if SODE:
+            for q, g in (('SukaL', 1), ('SukaR', -1)): t, b = A(SODE[1])*[g, 1, 1], A(SODE[2])*[g, 1, 1]; s.S[q] = A([t, (t+b)/2, b]); s.par[q] = SODE[0]+q[-1]
+        for q, ps in {} if SODE else SUKA.items(): u = V[np.isin(nm, ps)]; top, bot = u[u[:, 2] > u[:, 2].max()-6].mean(0), u[u[:, 2] < u[:, 2].min()+6].mean(0); s.S[q] = A([top, (top+bot)/2, bot])
         s.x = None; s.sx = {}; s.clock = 0.; s.root = None
 
-    def weights(s, V, nm, W, names):
-        ix = {n: i for i, n in enumerate(names)}; m = np.isin(nm, ('skirt', 'skirt_in')); P = V[m]; a = np.arctan2(P[:, 0], -(P[:, 1]-s.c[1])) % (2*np.pi)/(2*np.pi/RETSU); i0 = np.floor(a).astype(int) % RETSU; f = a-np.floor(a); z = P[:, 2]; W[m] = 0
-        h1 = 1-ss(z, TAKASA[1]-26, TAKASA[1]+26); h2 = 1-ss(z, TAKASA[2]-26, TAKASA[2]+26); h0 = 1-ss(z, 500, 519); J_ = [h0*(1-h1), h1*(1-h2), h2]; k = np.flatnonzero(m); W[k, ix['Hips']] = 1-h0
+    def weights(s, V, nm, W, names, kind=None):
+        ix = {n: i for i, n in enumerate(names)}; m = np.isin(nm, ('skirt', 'skirt_in')) | (kind == 'skirt' if kind is not None else False); P = V[m]; a = np.arctan2(P[:, 0], -(P[:, 1]-s.c[1])) % (2*np.pi)/(2*np.pi/RETSU); i0 = np.floor(a).astype(int) % RETSU; f = a-np.floor(a); z = P[:, 2]; W[m] = 0
+        h1 = 1-ss(z, TAKASA[1]-26, TAKASA[1]+26); h2 = 1-ss(z, TAKASA[2]-26, TAKASA[2]+26); h0 = 1-ss(z, TAKASA[0]-18, TAKASA[0]+1); J_ = [h0*(1-h1), h1*(1-h2), h2]; k = np.flatnonzero(m); W[k, ix['Hips']] = 1-h0
         for i, w in ((i0, 1-f), ((i0+1) % RETSU, f)):
             for j in range(3): np.add.at(W, (k, [ix[f'Suso{b}_{j}'] for b in i]), w*J_[j])
-        for q, ps in SUKA.items():
+        if SODE:      # 袂：腕の芯から袋の側へ離れるほど、揺れる骨へ渡す
+            for q, sg in (('SukaL', 1), ('SukaR', -1)):
+                m = np.flatnonzero((kind == 'sleeve') & (V[:, 0]*sg > 0)); P = V[m]*[sg, 1, 1]; e = np.interp(P[:, 2], [470, 620], [1, 0]); C = A([136.2, 13.1, 595.8]); u = P-C-((P-C) @ A(SODE[3]))[:, None]*A(SODE[3]); g = ss(u @ A(SODE[4]), 8, 66)*(((P-C) @ A(SODE[3])) > -30)*ss(-P[:, 2], -600, -560); t, _, b = s.S['SukaL']; h = ss((P-t) @ nz(b-t)/np.linalg.norm(b-t), .3, .72); W[m] *= (1-g)[:, None]; W[m, ix[q+'0']] = g*(1-h); W[m, ix[q+'1']] = g*h
+        for q, ps in {} .items() if SODE else SUKA.items():
             m = np.isin(nm, ps); z = V[m][:, 2]; t, md, _ = s.S[q][:, 2]; g = 1-ss(z, t-16, t-2); h = 1-ss(z, md-14, md+14); W[m] = W[m]*(1-g)[:, None]; W[m, ix[q+'0']] = g*(1-h); W[m, ix[q+'1']] = g*h
 
     def step(s, D, P, J, dt, vel=(0, 0, 0), sub=4):
@@ -87,15 +97,22 @@ class Nuno:
             for j in range(3): D[f'Suso{i}_{j}'], P[f'Suso{i}_{j}'] = R[i, j], N[i, j]
         # スカーフ：胸に下がる二節の振り子。胸の内へは入らない
         Rc = D['Chest']; out = Rc @ A([0, -1., 0]); yc = np.arctan2(Rc[1, 0], Rc[0, 0]); c, q = np.cos(yc), np.sin(yc); Ry = A([[c, -q, 0], [q, c, 0], [0, 0, 1]])
+        Rb, Pb, Yb = Rc, P['Chest'], Ry
         for q_, Q in s.S.items():
-            top = P['Chest']+Rc @ (Q[0]-J['Chest'])
+            pa = s.par[q_]; Rc = D[pa]; top = P[pa]+Rc @ (Q[0]-J[pa]); fr = pa == 'Chest'; w_ = .65 if fr else TATE
             for j in (0, 1):
-                n = f'{q_}{j}'; L = Q[j+1]-Q[j]; l = np.linalg.norm(L); a = nz(Rc @ L); o = (a @ out)-.03; r = nz(a*.35+(Ry @ nz(L))*.65)
+                n = f'{q_}{j}'; L = Q[j+1]-Q[j]; l = np.linalg.norm(L); a = nz(Rc @ L); o = (a @ out)-.03; r = nz(a*(1-w_)+(Ry @ nz(L))*w_)
                 if n not in s.sx: s.sx[n] = [top+r*l, np.zeros(3), top]
                 x, v, p0 = s.sx[n]
                 for it in range(sub):
                     p = p0+(top-p0)*(it+1)/sub; v = (v+((p+r*l-x)*(110., 70.)[j]-vel*1.3*fl[j])*h)*np.exp(-(7., 6.)[j]*h); d = nz(x+v*h-p); e = d @ out
-                    if e < o: d = nz(d+out*(o-e))
+                    if fr and e < o: d = nz(d+out*(o-e))
+                    if not fr:      # 袂は、垂れる向きから FURE 度までしか振れない
+                        o_ = d @ r
+                        if o_ < FURE[0]: d = r*FURE[0]+nz(d-r*o_)*FURE[1]
+                    if not fr:      # 袂は、腰と袴の中へ入れない
+                        b_ = (p+d*l-P['Hips']) @ Yb; k_ = max(MI[4]-485.-b_[2], 0); ra, rb = MI[0]+MI[2]*k_, MI[1]+MI[3]*k_; r_ = np.hypot(b_[0]/ra, (b_[1]-16)/rb)
+                        if r_ < 1 and b_[2] < 45: b_[:2] = (b_[0]/r_, 16+(b_[1]-16)/r_); d = nz(P['Hips']+Yb @ b_-p)
                     y = p+d*l; nv = (y-x)/h; v = nv*min(1, (np.linalg.norm(v)+1e-6)/(np.linalg.norm(nv)+1e-6)); x = y
                 s.sx[n] = [x, v, top]; D[n] = rotv(a, nz(x-top)) @ Rc; P[n] = top; top = x
         return D, P

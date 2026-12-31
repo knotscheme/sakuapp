@@ -19,6 +19,8 @@ CAP = [('Neck', (0, 30, 690), (0, 12, 775), 40.), ('Head', (0, -12, 815), (0, 18
 
 FU, SUKI = (1., .7, .4), 2.5; SUKI_U = 6.      # 節の先と真ん中で体に当てる。体から離す分（束の厚み。休みでそれより近い所は、休みの近さまで）
 OMOSA = 14000.      # 押されて横へ張った束を、重さで下ろす力
+SOTO = -99.      # 横の髪を、休みでも体からこれだけ離す（着せ替えの厚い襟の上に乗せる時だけ）
+if __import__('os').environ.get('FUKU') == 'kitsune': SOTO, SUKI = 4.5, 5.
 LOW, KIZAMI = -28., .1      # 体の距離の表の、いちばん深い所と刻み
 OYA = .18      # 親の節につられる割合。大きいと、肩で押された束が横へ伸びたまま浮く
 suki = lambda q: SUKI_U if q[:4] == 'Ushi' else SUKI
@@ -66,7 +68,7 @@ class Kami:
             m = np.isin(wn, ps); v = V[m]; top, bot = v[v[:, 2] > v[:, 2].max()-3].mean(0), v[v[:, 2] < v[:, 2].min()+3].mean(0); s.bone.append(q); s.up[q] = 'Head'; s.a[q], s.b[q] = top, bot; s.k[q], s.c[q], s.lim[q] = (70, 3.4, 55) if q != 'Suzu' else (150, 3., 35); g = np.where(m, ss(top[2]-z, 0, 6), 0); W[q] = g; W['Head'] = W['Head']-g
         s.hair = list(s.up); s.W = np.stack([W[q] for q in s.bone]).clip(0); s.W /= s.W.sum(0); s.x, s.v, s.p = {}, {}, {}; s.root0 = None; s.clock = 0.
         s.free = {q: [np.linalg.norm(s.b[q]-s.near(A(a, float), A(b, float), s.b[q])) for _, a, b, r in CAP] for q in s.hair}
-        s.kd = Karada(V, k['F'], np.isin(wn, ['torso', 'collar', 'sleeve']) | (part == 'neck') | (part == 'mune')); s.lim_ = {q: [min(s.kd.at(s.a[q]+(s.b[q]-s.a[q])*f)[0]-.3, suki(q)) for f in FU] for q in s.hair}
+        s.kd = Karada(V, k['F'], np.isin(wn, ['torso', 'collar', 'sleeve']) | (part == 'neck') | (part == 'mune')); s.lim_ = {q: [max(min(s.kd.at(s.a[q]+(s.b[q]-s.a[q])*f)[0]-.3, suki(q)), SOTO if q[:4] == 'Yoko' and q[-1] != '0' else -99.) for f in FU] for q in s.hair}
         s.J = {'Chest': A([0, 0, 0.]), 'Neck': KUBI, 'Head': ATAMA, **{q: s.a[q] for q in s.hair}}
 
     @staticmethod

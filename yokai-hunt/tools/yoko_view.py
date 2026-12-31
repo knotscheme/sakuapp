@@ -30,6 +30,9 @@ class Scene:
         k = np.load(npz); s.V, s.F, s.N, s.uv, s.fp = k['V'].astype(float), k['F'], k['N'].astype(float), k['uv'], k['fpart']; s.tex = [str(x) for x in k['tex']]; s.names = [str(x) for x in k['names']]; s.im = {}; s.nm = {}
         for t in set(s.tex): e = 'png' if t == 'hair' else 'jpg'; i = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_color.{e}', -1).astype(np.float32); s.im[t] = i if i.shape[2] == 4 else np.dstack([i, np.full(i.shape[:2], 255, np.float32)]); s.nm[t] = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_normal.png').astype(np.float32)[..., ::-1]/127.5-1
         s.ft = A(s.tex)[s.fp]; pt = k['part']; s.ushi = [i for i, n in enumerate(s.names) if n[:4] == 'fuda' and n[4:].isdigit() and k['hang'][pt == i][0, 0] == 0]      # 後ろの毛束
+    def kigae(s, n):
+        """服の絵を、着せ替えの物にする"""
+        i = cv2.imread(f'{ROOT}/art/tex/yoko_{n}_color.jpg').astype(np.float32); s.im['body'] = np.dstack([i, np.full(i.shape[:2], 255, np.float32)]); s.nm['body'] = cv2.imread(f'{ROOT}/art/tex/yoko_{n}_normal.png').astype(np.float32)[..., ::-1]/127.5-1; return s
     def mip(s):
         if not hasattr(s, '_mip'):
             i = s.im['hair']; o = [i]

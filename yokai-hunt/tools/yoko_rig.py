@@ -62,7 +62,10 @@ def build():
         m = nm == 'leg_'+q; W[m] = leg(V[m], q); s = 1 if q == 'L' else -1; m = (w == 'foot') & (V[:, 0]*s > 0); W[m] = np.eye(len(N))[I['Foot'+q]]
         m = nm == 'hand_'+q; X = BW[k['bi'][m]]; h = [I[f+'L'] for f in B.FING+['Hand']]; Z = np.zeros_like(X); Z[:, h] = X[:, h]; Z[Z.sum(1) < .05, I['HandL']] = 1; Z /= Z.sum(1, keepdims=True); P = V[m]*[s, 1, 1]; t = ss((P-J['HandL']) @ nz(J['HandL']-J['ForearmL']), -20, 8)
         a = arm(P, None); a = np.where((t < 1)[:, None], a, 0); a[:, I['HandL']] = 0; a[t >= 1] = 0; r = 1-a.sum(1); Z = Z*r[:, None]+a; W[m] = Z if q == 'L' else Z[:, MIR]
-    W = np.hstack([W, np.zeros((len(V), len(names)-len(N)))]); nu.weights(V, nm, W, names)
+    W = np.hstack([W, np.zeros((len(V), len(names)-len(N)))]); nu.weights(V, nm, W, names, w)
+    if FUKU == 'kitsune':      # 面は、右前の布と腰に固く付ける。足袋は足首で曲がる
+        m = A([a[:3] == 'men' or a[:4] == 'mimi' for a in nm]); W[m] = 0; W[m, I['Hips']] = .3; W[m, names.index('Suso14_0')] = .7
+        for q in 'LR': m = (w == 'foot') & A([x[-2:] == '_'+q for x in nm]); W[m] = 0; W[m, I['Foot'+q]] = 1; m = nm == 'tabi_'+q; W[m] = 0; W[m, :len(N)] = leg(V[m], q)
     m = np.isin(w, ('head', 'hair', 'himo', 'wa', 'sage_a', 'sage_b', 'suzu', 'neck')); hw = ka.W.T; W[m] = 0; W[np.ix_(m, [names.index(b) for b in ka.bone])] = hw[m]      # 首から上は、髪の仕掛けと同じ重み
     W = limit(W); return W, names
 

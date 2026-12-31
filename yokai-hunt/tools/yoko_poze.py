@@ -25,8 +25,8 @@ def katana_kata():
 
 class Ningyo:
     def __init__(s):
-        s.npz = WORK+'/yoko_final.npz'; s.sc = VW.Scene(s.npz); k = np.load(WORK+'/yoko_rig.npz'); s.W = k['W']; s.names = [str(n) for n in k['names']]; s.pt = np.load(s.npz)['part']; s.nm = A(s.sc.names)[s.pt]; s.rig = Rig('hero'); _, s.H = R.hand5(); s.sk = B.Skin(s.sc.V, None, s.H, None); s.G = json.load(open(GR if os.path.exists(GR) else ROOT+'/art/base/grips.json')); s.G['relax'] = B.RELAX
-        s.kt = katana_kata(); s.nz_ = [np.flatnonzero(s.W[:, i] > 0) for i in range(len(s.names))]; s.reset()
+        s.npz = f'{WORK}/yoko_{R.FUKU}.npz'; s.sc = VW.Scene(s.npz); k = np.load(WORK+('/yoko_rig.npz' if R.FUKU == 'final' else f'/yoko_{R.FUKU}_rig.npz')); s.W = k['W']; s.names = [str(n) for n in k['names']]; s.pt = np.load(s.npz)['part']; s.nm = A(s.sc.names)[s.pt]; s.rig = Rig('hero'); _, s.H = R.hand5(); s.sk = B.Skin(s.sc.V, None, s.H, None); s.G = json.load(open(GR if os.path.exists(GR) else ROOT+'/art/base/grips.json')); s.G['relax'] = B.RELAX
+        s.kt = katana_kata(); R.FUKU != 'final' and s.sc.kigae(R.FUKU); s.nz_ = [np.flatnonzero(s.W[:, i] > 0) for i in range(len(s.names))]; s.reset()
 
     def reset(s): s.nu = Nuno(s.sc.V, s.nm); s.ka = Kami(s.npz); s.Jr = {**B.J}; s.rest = [s.nu.rest(n) if n[:4] in ('Suso', 'Suka') else s.ka.a[n] if n in s.ka.a else s.sk.rest(n) for n in s.names]
 

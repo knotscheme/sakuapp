@@ -48,6 +48,8 @@ def build(f):
     eri('haneri_R', [*HI_[:7], (-8, -55, 698)], [*HO[:7], (2, -61, 666)], [.2, .2, -.8], 'haneri', -1, (30, 200)); eri('haneri_L', HI_, HO, [.6, .8, 1.9], 'haneri', 1, (30, 200))
     for sg, q in ((1, 'L'), (-1, 'R')):      # 半襟の内側：首と胸の肌まで布を続ける（すき間から奥が見えないように）
         e_ = [p for p in f.P if p['name'] == 'haneri_'+q][0]['V'].reshape(48, 10, 3)[:, 1]; c = np.stack([e_[:, 0]*.6, e_[:, 1]*.6+7, e_[:, 2]-15], 1); G = e_[:, None]+(c-e_)[:, None]*np.linspace(0, 1, 4)[None, :, None]; p = f.put('uchi_'+q, G, 'uchi', (20, 90), w='collar'); t = p['V'][p['F']]; nn = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); d = A([0, 8, 760])-t.mean(1); p['F'] = p['F'] if (nn*d).sum() > 0 else p['F'][:, ::-1]
+    # 胸元の奥の内布：前へかがんだ時に、肌の下の端と襟の間から中が見えないように（ふだんは襟の合わせ目の下）
+    xs, zs = np.linspace(-30, 30, 13), np.linspace(738, 668, 11); G = A([[[x, np.interp(z, [668, 700, 714, 722, 738], [-57, -36, -27, -17, 0])+(x/30)**2*9, z] for z in zs] for x in xs]); p = f.put('uchi_mae', G, 'uchi', (20, 90), w='collar'); t = p['V'][p['F']]; nn = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); p['F'] = p['F'] if nn[:, 1].sum() < 0 else p['F'][:, ::-1]
     # ── 袖：腕を通す筒の、後ろと下が袋になって垂れる。袖口が最後の行
     ph = np.linspace(-np.pi, np.pi, 37)+.6; f0 = -2.25; g = np.clip(np.cos(ph-f0), 0, 1)**1.7; ts = A([-.10, -.02, .08, .2, .32, .44, .56, .67, .77, .86, .93]); o1, o2 = A([-UD[2], 0, UD[0]]), A([-UW[2], 0, UW[0]])
     TB = lambda x, y: PC(x, A(y, float), axis=0)
@@ -66,7 +68,7 @@ def build(f):
     # ── 袴：深いひだ。裾は足首の上
     T = M.table([(548, 75, -52, 48), (520, 80, -60, 60), (490, 88, -69, 73), (440, 97, -78, 82), (380, 104, -84, 90), (300, 111, -89, 98), (200, 120, -95, 108), (78, 131, -102, 118)]); NH = 16; pa = A([0, .05, .35, .7, .95]); a = ((np.arange(NH)[:, None]+pa)/NH*2*np.pi).ravel(); a = np.r_[a, 2*np.pi]; sw = np.r_[np.tile(A([-1., 1., .5, 0, -.6]), NH), -1.]; sw = np.where(a > np.pi, np.r_[np.tile(A([-1., -.0, .25, .6, 1.]), NH), -1.], sw); a = a-np.pi
     zs = A([548, 532, 515, 496, 470, 435, 395, 350, 300, 250, 200, 150, 110, 78]); G = []
-    for z in zs: w, y0, y1 = T(z); am = np.interp(z, (78, 300, 480, 548), (8.5, 6, 2.8, .5)); x, y = M.ring(a, w+am*sw, y0-am*sw, y1+am*sw, 2.15); G.append(np.stack([x, y, z+(sw*2.4 if z == 78 else 0*x)], 1))
+    for z in zs: w, y0, y1 = T(z); am = np.interp(z, (78, 300, 480, 548), (8.5, 6, 2.8, .5)); x, y = M.ring(a, w+am*sw, y0-am*sw, y1+am*sw, 2.15); G.append(np.stack([x, y, z+(sw*.9 if z == 78 else 0*x)], 1))
     p = f.put('skirt', A(G), 'hakama', (900, 460), w='skirt'); p['ori'] = 38; G2 = A(G)[5:]*[.985, .985, 1]; f.put('skirt_in', G2[:, ::1], 'hakaura', (200, 110), face='in', w='skirt')
     # ── 帯：上の帯と、袴の腰紐
     def obi(nm, z0, z1, off, mat, wh, tilt=0.):
