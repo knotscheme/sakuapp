@@ -536,7 +536,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.ban = function() -- 番付。N=0: 速さ 1: 祓った数 2: 誰もいない
 			local X, k = env.require(clientDir.Banzuke), tonumber(process.env.N) or 0
 			player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); X.open(k == 1 and 0 or 3, 1); tick(0.2)
-			local l = {}; for i = 1, k == 2 and 0 or 12 do l[i] = { i == 4 and player.UserId or 20 + i, i == 4 and "Tabibito" or "Player_" .. i, k == 1 and 4200 - i * 217 or 4310 + i * 377 } end
+			local l = {}; for i = 1, k == 2 and 0 or 7 do l[i] = { i == 4 and player.UserId or 20 + i, i == 4 and "Tabibito" or "Player_" .. i, k == 1 and 4200 - i * 217 or 4310 + i * 377 } end
 			RS:FindFirstChild("Net"):FindFirstChild("Fx").OnClientEvent.fire("ban", k == 1 and "kills" or "t_3_1", l, k == 2 and nil or l[4][3])
 		end
 		shots.kokan = function() player:SetAttribute("Gear", '{"mumei":0,"yakusoku":5,"hyoka":' .. (process.env.N == "1" and 5 or 2) .. '}'); player:SetAttribute("Mat", process.env.N == "1" and '{"kinba":43,"karakusa":66,"hatsuhi":21}' or '{"kinba":4,"karakusa":18,"hatsuhi":2}'); player:SetAttribute("Skins", process.env.N == "2" and "shogatsu" or ""); env.require(clientDir.Kokan).open(); tick(0.5) end
@@ -1337,6 +1337,7 @@ print("九つ火", log.nine, "恵み", log.buff, log.gift); print("奥義", log.
 print("鬼の手", s(log.moves))
 print("依頼", player:GetAttribute("Irai"), env.require(clientDir.Irai).shown())
 print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("Seen"), player:GetAttribute("Kills"), vault.u11 and "保存あり" or "保存なし")
+do local v = vault.u11; if v then print("銭", v.mat and v.mat.zeni, "速さの記録", v.use and serde.encode("json", v.use)) end end
 if log.umi then print("海坊主 光の中", math.floor(log.umi.on / log.umi.all * 100) .. "%", "傷の回数", log.umi.cut, "光の外の傷", log.umi.dark) end
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
 if process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" and process.env.CH ~= "21" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
