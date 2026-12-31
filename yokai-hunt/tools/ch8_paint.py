@@ -10,6 +10,8 @@ OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye
 
 
 CAM8['tenko'] = (('front', 0, 380, 0, 1.), ('side', 40, 335, 0, .6), ('back', 180, 298, 0, 1.))
+CAM8['yotsuashi'] = (('front', 0, 372, 0, 1.), ('side', 72, 376, 0, 1.), ('back', 180, 275, 0, 1.))
+OWN8['yotsuashi'] = tuple(a+b for a in ('Wd', 'Br', 'Mt', 'Ik', 'En', 'Hi', 'Ya') for b in ('Head', 'Jaw', 'Lid', 'Neck', 'Core', 'Chest', 'Spine', 'Hips', 'Tail1', 'Tail2', 'Tail3', *(q+s for q in ('UpperArm', 'Forearm', 'Hand', 'Thigh', 'Shin', 'Meta', 'Paw') for s in 'LR')))
 OWN8['tenko'] = ('Globe', 'Kuda', 'Kubi', 'Kemu', 'Sumi', 'Page', 'Board', 'Waku', 'Hakuboku', 'WoodL', 'WoodR', 'ChalkL', 'ChalkR', 'InkL', 'InkR', 'Sashi', 'Bell', 'Zetsu', 'Rope')
 
 
@@ -167,6 +169,7 @@ def paint(n, nm, pos, nor, col, wt, S, c):
         rs = np.clip((n1-.50)/.28, 0, 1)*(.20+.80*np.exp(-((zk-224)/26)**2)+.55*np.clip((80-zk)/60, 0, 1)+.35*np.exp(-((zk-368)/14)**2)); rs = np.clip(rs, 0, 1)[:, None]*.62; c_ = c_*(1-rs)+c_*A([.60, .88, 1.38])*rs
         so = np.clip((150-Z[k])/110, 0, 1)[:, None]; c_ = c_*(1-.42*so); inn = (np.hypot(X[k], Y[k]) < 189) & (Z[k] > 368); c_[inn] = A([22, 24, 27]); lo = (nor[k, 2] < -.5) & (Z[k] > 200); c_[lo] *= .7; col[k] = c_
         k = is_('WaL', 'WaR'); col[k] = A([48, 56, 66])*(.75+.4*noise8(pos[k]*.09))[:, None]
+    if n == 'yotsuashi': import yotsuashi_paint; yotsuashi_paint.paint(nm, pos, nor, col, wt, S, tri, heal, noise8)
     if n == 'tenko': import tenko_paint; tenko_paint.paint(nm, pos, nor, col, wt, S, tri, heal, noise8)
     return col
 
