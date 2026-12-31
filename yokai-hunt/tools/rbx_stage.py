@@ -220,6 +220,12 @@ if LOOK:
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .30 if c[1] > -178 else .10
         if c[1] > -178: h_ = 4.2 if c[1] > 20 or c[1] < -104 and c[1] > -115 else 2.55; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 260 if h_ > 4 else 60, (.82, .86, .84), 6 if h_ > 4 else 2.4) for dy_ in ((3, 11, 20) if h_ > 4 else (1.5, 6, 10))]
+    if CH == 21:      # 校舎：本番の Ambient の代わりに、自分の色で、うっすら光らせる。窓の霧は明るい
+        for m in list(mats.values()):
+            if m.name.split('.')[0] == 'glow': continue
+            q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
+            if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = {'mado21': .62, 'chichi21': .35}.get(m.name.split('.')[0], .16)
+        for q_ in (-1, 1): light('AREA', (c[0]+q_*1.2, c[1]+(3 if t[1] > c[1] else -3), 2.6), (c[0]+q_*1.2, t[1], 0), 45, (.90, .93, .92), 2.4)
     if CH == 20 and os.environ.get('LION'):      # 大きさを見る：実寸の獅子
         o0 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{OUT}/shishi.glb'); nw = [o for o in bpy.data.objects if o not in o0]; e_ = bpy.data.objects.new('e', None); bpy.context.collection.objects.link(e_)
         for o in nw:

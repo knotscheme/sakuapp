@@ -51,6 +51,20 @@
    }
   },
   {
+   "name": "book_akaname",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128577746475918"
+   }
+  },
+  {
+   "name": "book_bakedanuki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76520270885181"
+   }
+  },
+  {
    "name": "book_bakegani",
    "className": "Decal",
    "properties": {
@@ -191,6 +205,13 @@
    }
   },
   {
+   "name": "book_nue",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111068365989495"
+   }
+  },
+  {
    "name": "book_nunobito",
    "className": "Decal",
    "properties": {
@@ -254,6 +275,13 @@
    }
   },
   {
+   "name": "book_ungaikyo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://79019426885382"
+   }
+  },
+  {
    "name": "book_ushioni",
    "className": "Decal",
    "properties": {
@@ -265,6 +293,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://84095477082633"
+   }
+  },
+  {
+   "name": "book_yotsuashi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127924702527241"
    }
   },
   {
@@ -415,6 +450,20 @@
    }
   },
   {
+   "name": "chart_8_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109309720121155"
+   }
+  },
+  {
+   "name": "chart_8_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102197934081251"
+   }
+  },
+  {
    "name": "chart_paper",
    "className": "Decal",
    "properties": {
@@ -562,6 +611,13 @@
    }
   },
   {
+   "name": "fx_nue",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107676524710574"
+   }
+  },
+  {
    "name": "fx_rut",
    "className": "Decal",
    "properties": {
@@ -608,6 +664,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://112262386886935"
+   }
+  },
+  {
+   "name": "fx_sl_kumoi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://118673857991314"
    }
   },
   {
@@ -926,6 +989,41 @@
    }
   },
   {
+   "name": "hero_kaeribi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103929865634455"
+   }
+  },
+  {
+   "name": "hero_kaeribi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86474355882675"
+   }
+  },
+  {
+   "name": "hero_kaeribi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88497590082984"
+   }
+  },
+  {
+   "name": "hero_kaeribi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114663592987462"
+   }
+  },
+  {
+   "name": "hero_kaeribi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123353545051961"
+   }
+  },
+  {
    "name": "hero_kyubi",
    "className": "Decal",
    "properties": {
@@ -1063,6 +1161,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://78850467902011"
+   }
+  },
+  {
+   "name": "hero_mumei_yoko",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123169479093491"
    }
   },
   {
@@ -1528,6 +1633,20 @@
    }
   },
   {
+   "name": "items10",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128593108747481"
+   }
+  },
+  {
+   "name": "items11",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138990967896611"
+   }
+  },
+  {
    "name": "items2",
    "className": "Decal",
    "properties": {
@@ -1675,6 +1794,13 @@
    }
   },
   {
+   "name": "load_text5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131234137571742"
+   }
+  },
+  {
    "name": "load_torii",
    "className": "Decal",
    "properties": {
@@ -1686,6 +1812,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://73571646999648"
+   }
+  },
+  {
+   "name": "load_yu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112826034951516"
    }
   },
   {
@@ -1703,6 +1836,13 @@
    }
   },
   {
+   "name": "mem_genji",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88641794685023"
+   }
+  },
+  {
    "name": "mem_hatsu",
    "className": "Decal",
    "properties": {
@@ -1717,10 +1857,24 @@
    }
   },
   {
+   "name": "mem_mio",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://80398576678633"
+   }
+  },
+  {
    "name": "mem_namie",
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://132652226987103"
+   }
+  },
+  {
+   "name": "mem_okami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109220298615748"
    }
   },
   {
@@ -1735,6 +1889,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://98957648479495"
+   }
+  },
+  {
+   "name": "mem_otama",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86398088990286"
    }
   },
   {
@@ -1903,6 +2064,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://110300364311407"
+   }
+  },
+  {
+   "name": "sword_kumoi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78822926306052"
    }
   },
   {
@@ -2211,6 +2379,34 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://106028350536074"
+   }
+  },
+  {
+   "name": "tale_h1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70571545451256"
+   }
+  },
+  {
+   "name": "tale_h2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112963852940586"
+   }
+  },
+  {
+   "name": "tale_h3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126565539146656"
+   }
+  },
+  {
+   "name": "tale_h4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116941440372442"
    }
   },
   {
