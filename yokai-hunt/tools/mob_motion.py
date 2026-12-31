@@ -273,6 +273,7 @@ def folk(n):
             q4 = p*4; i, u = int(q4), q4 % 1; up = st(u/.42)*(1-st((u-.42)/.13)) if i < 3 else .10*np.sin(np.pi*u); hit = np.exp(-((u-.57)/.05)**2)*(i < 3)
             return {'move': (0, 0, -7), 'Hips': (5, 0, -6+4*up), 'Spine': (13-7*up+3*hit, 0, -8*up), 'Chest': (9-7*up+2*hit, 0, -13*up), 'Neck': (7, 0, 5*up), 'Head': (7+3*up, 0, 9*up), 'hL': (*to(70, -205, 575+4*hit), 0), 'hLw': 1, 'hR': (*(A((-96-52*up, -190+118*up, 594+300*up))-A(J['HandR'])), 0), 'hRw': 1, 'HandR': (-30-34*up+10*hit, 0, 0), 'HandL': (-20, 0, 10), 'UpperArmL': (-4, -13, 0), 'UpperArmR': (-4, 13, 0)}
         C['work'] = (3.2, work, 0)
+    if n == 'haha': C = __import__('npc8_haha_ugoki').yawaraka(C)
     return b, C
 
 
