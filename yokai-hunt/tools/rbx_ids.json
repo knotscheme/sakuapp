@@ -47,6 +47,18 @@
 "h": "7c03f526f1d3fc93",
 "id": 96103882580439
 },
+"akari21_color.jpg": {
+"h": "6f5fc129e2e5f6b5",
+"id": 96100815134714
+},
+"akari21_normal.png": {
+"h": "50c0bc9f85b0b056",
+"id": 96095133931067
+},
+"akari21_rough.png": {
+"h": "8eb13788bca9071a",
+"id": 122359954507890
+},
 "akatsuchi_color.jpg": {
 "h": "9fa800cc42b0ead0",
 "id": 96312689910053
@@ -58,6 +70,18 @@
 "akatsuchi_rough.png": {
 "h": "51f9c80c8b818c79",
 "id": 91194378653282
+},
+"ana21_color.jpg": {
+"h": "ce598dae3dd4464f",
+"id": 72577175723509
+},
+"ana21_normal.png": {
+"h": "a37af10d9a610dec",
+"id": 96862884919722
+},
+"ana21_rough.png": {
+"h": "d8a6a60f1939f4dc",
+"id": 125596786424951
 },
 "arena.glb": {
 "h": "788bfbba7aa5e64f",
@@ -194,6 +218,18 @@
 "cedar_rough.png": {
 "h": "ea19a5b822e79e4a",
 "id": 105460045135332
+},
+"chichi21_color.jpg": {
+"h": "871e66929ecd30a9",
+"id": 118036170865891
+},
+"chichi21_normal.png": {
+"h": "9dfb5b9fe4a02c64",
+"id": 130006528626443
+},
+"chichi21_rough.png": {
+"h": "015b9e8575013443",
+"id": 112662157672171
 },
 "chiyo.glb": {
 "h": "cfc6a57ed907a4a2",
@@ -1326,6 +1362,18 @@
 "mayu_rough.png": {
 "h": "f82fe07e227f62f2",
 "id": 139863242327319
+},
+"mel21_color.jpg": {
+"h": "7c492f8f102ef4a4",
+"id": 130039010930302
+},
+"mel21_normal.png": {
+"h": "f4baaa3e23aed97d",
+"id": 115651160402155
+},
+"mel21_rough.png": {
+"h": "95bff650c73cf50b",
+"id": 104757458010185
 },
 "mio.glb": {
 "h": "90cc7c4ce1c68cdf",
@@ -3178,6 +3226,18 @@
 "sumi_rough.png": {
 "h": "cf802c101ee5512e",
 "id": 87848918078022
+},
+"suri21_color.jpg": {
+"h": "259e799ddd2f73e6",
+"id": 72153869560100
+},
+"suri21_normal.png": {
+"h": "7353f4e267190f03",
+"id": 121171529166616
+},
+"suri21_rough.png": {
+"h": "22e47451bd594c8a",
+"id": 84029546457467
 },
 "sutra_color.jpg": {
 "h": "f428e8f483902cff",
