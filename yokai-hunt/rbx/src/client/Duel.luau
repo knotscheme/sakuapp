@@ -872,6 +872,7 @@ return function(o: any): any
 		fire[i] = { g = g, v = l[5] }
 	end
 	local flag = Hud.flag(at(Shiai.gate[1], Shiai.gate[2], 2.2), "")
+	flag.mark("teawase")
 	local map = workspace:FindFirstChild("Map")
 	local place = map and map:FindFirstChild("Shiai")
 	-- hide: 映像や試し斬りの間は、場を写さない

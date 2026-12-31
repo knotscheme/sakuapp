@@ -1983,6 +1983,13 @@
    }
   },
   {
+   "name": "nafuda",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102472935853267"
+   }
+  },
+  {
    "name": "otomo",
    "className": "Decal",
    "properties": {

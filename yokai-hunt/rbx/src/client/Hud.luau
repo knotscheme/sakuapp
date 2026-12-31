@@ -661,6 +661,7 @@ function Hud.film(on: boolean)
 	for _, q in Hud.flags do q.g.Enabled = q.on and not on end
 	pcall(function() game:GetService("GuiService").TouchControlsEnabled = not on end)
 end
+local NAFUDA: { [string]: number } = { kaji = 0, kimono = 1, teawase = 2, omen = 3, mon = 4, otomo = 5, kutsu = 6, shishi = 7 } -- 名札の絵（tools/rbx_nafuda.py の並び）
 function Hud.flag(p: Vector3, s: string): any
 	local part = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, Position = p }, workspace)
 	local g = make("BillboardGui", { Size = UDim2.fromOffset(px(120), px(40)), LightInfluence = 0, AlwaysOnTop = true, Adornee = part, ResetOnSpawn = false }, part)
@@ -676,9 +677,11 @@ function Hud.flag(p: Vector3, s: string): any
 		t:show(v and 0 or 1)
 		dot.Position = v and UDim2.fromScale(0.5, 0.5) or UDim2.new(0.5, -t.w / 2 - px(5), 0.5, 0)
 	end
-	function q.mark(id: string) -- 点の代わりに、銭の絵
+	function q.mark(id: string) -- 点の代わりに、店や場所の絵
+		local i, im = NAFUDA[id], (Assets.img :: any).nafuda
+		if i and not im then return end -- 絵が無い間は、点のまま
 		dot.BackgroundTransparency = 1
-		local o = (Hud :: any).purse(id, 0, 0, px(26), dot)
+		local o = i and make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. im, ImageRectOffset = Vector2.new(i % 5 * 192, i // 5 * 192), ImageRectSize = Vector2.new(192, 192), Size = UDim2.fromOffset(px(28), px(28)) }, dot) or (Hud :: any).purse(id, 0, 0, px(26), dot)
 		o.AnchorPoint, o.Position, o.Rotation, o.ZIndex = Vector2.new(0.5, 0.5), UDim2.new(0.5, -px(3), 0.5, px(3)), -45, 3
 	end
 	table.insert(Hud.flags, q)

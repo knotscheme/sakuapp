@@ -139,6 +139,7 @@ return function(X: any): any
 	}
 	table.insert(Q.look, { R.show[1] - 3.1, R.show[2] - 2.5, "もらい方を見る", function() if Q.on then Hud.poster({ { "raid_need", 1024, 860 } }) end end, 1.7, nil, "見る" })
 	local mark = Hud.flag(at(R.gate[1], R.gate[2], 3.2), "")
+	mark.mark("shishi")
 	local wait = 0
 	function Q.step(dt: number, x: number, y: number, busy: boolean)
 		wait -= dt

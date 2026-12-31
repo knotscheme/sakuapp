@@ -68,6 +68,7 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 		g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = Color3.fromRGB(196, 210, 236), 26, 0.7, false, moon
 	end
 	local flag = Hud.flag(at(PT.to[1], PT.to[2], 2.2), "")
+	flag.mark("kutsu")
 	local moving = false
 	function Home.go(there: boolean)
 		if moving or there and not Home.may() then return end

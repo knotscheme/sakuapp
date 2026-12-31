@@ -419,12 +419,12 @@ function Otomo.trail(busy: boolean, hatsu: { number })
 	if Otomo.atoOn then
 		local p = q.at[n + 1]
 		Otomo.ato[1], Otomo.ato[2] = p[1], p[2]
-		if not mark then mark = Hud.flag(Vector3.zero, "") end
+		if not mark then mark = Hud.flag(Vector3.zero, ""); mark.mark("otomo") end
 		mark.part.Position = xy(p[1], p[2]) + Vector3.new(0, 0.7 * M, 0)
 	end
 	local meal = q ~= nil and n == #q.at -- 跡をたどり終えたら、旗は飯を頼むハツの上へ移る
 	if meal then
-		if not mark then mark = Hud.flag(Vector3.zero, "") end
+		if not mark then mark = Hud.flag(Vector3.zero, ""); mark.mark("otomo") end
 		mark.part.Position = xy(hatsu[1], hatsu[2]) + Vector3.new(0, 2.15 * M, 0)
 	end
 	if mark then mark.set(not busy and (Otomo.atoOn and "小さな足あと" or meal and q.food .. "を頼む") or nil, Color3.fromRGB(255, 206, 96)) end
@@ -475,7 +475,7 @@ function Otomo.wait(dt: number, r: BasePart?, busy: boolean)
 		s.v = 0
 		s:draw(dt, was)
 		-- 目印：まだ会っていない者は里のどこからでも、待たせている者は、誰も連れていなければどこからでも、連れていれば近くで
-		if not s.flag then s.flag = Hud.flag(s.pos, "") end
+		if not s.flag then s.flag = Hud.flag(s.pos, ""); s.flag.mark("otomo") end
 		s.flag.part.Position = s.pos + Vector3.new(0, (q.tall + 0.35) * M, 0)
 		s.flag.set(not (cur and cur.s == s) and not busy and now ~= id and (not met and (stepOf(id) >= O.steps and "お供が待っている" or far < 9 and "腹を空かせている") or (now == "" or far < 16) and "お供　" .. q.name) or nil, not met and Color3.fromRGB(255, 206, 96) or nil)
 		local bag = s.bag or cur and cur.s == s and cur.bag

@@ -321,7 +321,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		folk[n] = { p = p, pos = a, home = home, yaw = home, rest = rest, n = 0, flag = Hud.flag(a + Vector3.new(0, (TALL[n] or 1.9) * M, 0), "") }
 	end
 	for n in V.npc :: any do if n ~= "itono" then live(n) end end
-	if SHOP.zenimaru then folk.zenimaru.flag.mark("taba") end
+	for n, id in { zenimaru = SHOP.zenimaru and "taba" or nil, rokurota = "kaji", tanmonoya = "kimono" } :: any do folk[n].flag.mark(id) end
 	local talking: string? = nil
 	-- 里を歩く人。立ち止まる所、そこで見る方、休む秒、休みの動き
 	local BEATS: { [string]: { any } } = {
@@ -567,6 +567,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	tray()
 	me:GetAttributeChangedSignal("Cleared"):Connect(tray)
 	local gateFlag = Hud.flag(at(V.gate[1], V.gate[2], 2.2), "")
+	gateFlag.mark("mon")
 	local spotted: any = nil
 	Hud.press.look = function(d)
 		if not d or Hud.choosing() then return end
