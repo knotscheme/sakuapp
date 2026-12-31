@@ -51,6 +51,13 @@ def main(n):
     print(n, '服の面', sum(len(p['F']) for p in P), '全部', int(fm.sum())+sum(len(p['F']) for p in P), '絵の倍率', round(sc, 2))
 def scene(n):
     import yoko_view as VW; s = VW.Scene(f'{WORK}/yoko_{n}.npz'); s.im['body'] = np.dstack([cv2.imread(f'{ROOT}/art/tex/yoko_{n}_color.jpg').astype(np.float32), np.full((T, T), 255, np.float32)]); s.nm['body'] = cv2.imread(f'{ROOT}/art/tex/yoko_{n}_normal.png').astype(np.float32)[..., ::-1]/127.5-1; return s
+def orosu(s, do=13., hiji=3.):
+    """見比べ用に、腕を設計図と同じく下ろす（立体そのものは変えない）"""
+    import body_base as B, yoko_rig as R; N = B.NAMES; nm = A(s.names)[_ten(s)]; W = R.upper(s.V); m = A([a.split('_')[0] in ('sleeve', 'sodeura', 'juban', 'sodefusa0', 'sodefusa1', 'sodewa', 'torso', 'seura', 'hand') or a[:3] in ('eri', 'han', 'ura') and a[:4] != 'hana' for a in nm]); d = A([a in ('torso', 'seura') for a in nm]); W[d] = R.upper(s.V[d], True); e = A([a[:3] in ('eri', 'han', 'ura') and a[:4] != 'hana' for a in nm]); W[e] = R.upper(s.V[e], eri=True)
+    for q, sg in (('L', 1), ('R', -1)):
+        ue = [i for i, n in enumerate(N) if n[-1] == q and n[:-1] in ('UTwA', 'UTwB', 'UpperArm', 'Elbow', 'Forearm', 'FTwA', 'FTwB', 'FTwist', 'Wrist', 'Hand')]; w = W[:, ue].sum(1)+.5*W[:, N.index('Sh'+q)]; w[[a == 'hand_'+q for a in nm]] = 1; w = w*m*(s.V[:, 0]*sg > 0); a = np.radians(do)*w*sg; o = A([75.8*sg, 9, 706.6]); c, z = np.cos(a), np.sin(a); P = s.V-o; s.V = np.c_[P[:, 0]*c+P[:, 2]*z, P[:, 1], P[:, 2]*c-P[:, 0]*z]+o; M_ = s.N; s.N = np.c_[M_[:, 0]*c+M_[:, 2]*z, M_[:, 1], M_[:, 2]*c-M_[:, 0]*z]
+    return s
+def _ten(s): p = np.zeros(len(s.V), int); p[s.F.ravel()] = np.repeat(s.fp, 3); return p
 def miru(n, out, k=.95, w=400, h=880):
     """設計図と並べる：上が設計図、下が立体（前・横・後ろ）"""
     import yoko_view as VW; s = scene(n); C = (338, 676, 1022); o = [np.vstack([VW.ref(f'yoko_wear_{n}2.jpg', K, c, 719-450/K, k, w, h), s.shot(y, k, w, h, 450)]) for y, c in zip((0, 90, 180), C)]; o.append(np.vstack([s.shot(35, k, w, h, 450), s.shot(-40, k, w, h, 450)])); cv2.imwrite(out, np.hstack(o))

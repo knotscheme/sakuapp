@@ -28,15 +28,17 @@ def men():
 def build(f):
     global FUKU; FUKU = f
     M.PARTS.clear()
+    # 肩の山は、KATA で設計図の高さまで上げる
     # ── 胴：制服の上着の形を写し、少しふくらませる
     V, F = f.moto('torso'); n = np.zeros_like(V); fn = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); [np.add.at(n, F[:, j], fn) for j in range(3)]; _, iv = np.unique(V.round(2), axis=0, return_inverse=True); iv = iv.ravel(); s = np.zeros((iv.max()+1, 3)); np.add.at(s, iv, n); n = nz(s)[iv]
-    z = V[:, 2]; V = V+n*(1.6+3.4*np.exp(-((z-624)/14)**2))[:, None]*[1, 1, .3]; V = V[:]; F = F[V[F][:, :, 2].min(1) > 548]; W, G, b = wari(V, F); U = np.c_[(W[:, 0]*np.where(b, -1, 1)+92)/184*.5+b*.5, (764-W[:, 2])/220]; do = f.raw('torso', W, G, U, 'kosode', (430, 260)); so = M.Solid([do])
+    z = V[:, 2]; V = V+n*(1.6+3.4*np.exp(-((z-624)/14)**2))[:, None]*[1, 1, .3]; KATA = lambda P: np.c_[P[:, :2], P[:, 2]+7.5*np.exp(-((np.abs(P[:, 0])-62)/17)**2)*ss(P[:, 2], 690, 728)]; V = KATA(V); F = F[V[F][:, :, 2].min(1) > 548]; W, G, b = wari(V, F); U = np.c_[(W[:, 0]*np.where(b, -1, 1)+92)/184*.5+b*.5, (764-W[:, 2])/220]; do = f.raw('torso', W, G, U, 'kosode', (430, 260)); so = M.Solid([do])
     # ── 襟：緋の半襟、白い掛け襟。本人の左が上
-    torsoV, tF = do['V'], do['F']; q_ = torsoV[tF].mean(1); do['F'] = tF[~((q_[:, 1] < -10) & (q_[:, 2] > 698+np.abs(q_[:, 0])*1.0+6)) & ~((torsoV[tF][:, :, 2].mean(1) > 739) & (np.abs(torsoV[tF][:, :, 0]).mean(1) < 44))]
+    torsoV, tF = do['V'], do['F']; q_ = torsoV[tF].mean(1); do['F'] = tF[~((q_[:, 1] < -10) & (q_[:, 2] > 698+np.abs(q_[:, 0])*1.0+6)) & ~((torsoV[tF][:, :, 2].mean(1) > 739) & (torsoV[tF][:, :, 1].mean(1) < 12) & (np.abs(torsoV[tF][:, :, 0]).mean(1) < 44))]
+    m_ = (q_[:, 1] > -8) & (q_[:, 2] > 640); f.raw('seura', torsoV-n*[1.4, 1.4, 1.4] if len(n) == len(torsoV) else torsoV*[.98, .98, 1]+[0, 0, -1.2], tF[m_][:, ::-1], do['UV'], 'eriura', (60, 40))      # 背中の裏地：襟の奥から向こうが見えないように
     def eri(nm, I, O, off, mat, sg, wh=(40, 260), n=48):
-        I, O = [M.spline(A(q, float)*[sg, 1, 1], n) for q in (I, O)]; u = np.linspace(0, 1, 8); G = I[:, None]+(O-I)[:, None]*u[None, :, None]; of = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(off)), off)[:, None]+1.7*(1-np.abs(2*u-1)[None]**4)*np.interp(np.linspace(0, 1, n), (0, .8, 1), (1, 1, .3))[:, None]; 
-        for _ in range(3):      # 外の縁は、布に沿わせる（浮かせない）
-            d, j = so.t.query(G.reshape(-1, 3), k=10); n_ = nz(so.n[j].mean(1)); h = ((G.reshape(-1, 3)-so.c[j].mean(1))*n_).sum(1); G = G-(n_*(np.maximum(h-of.ravel(), 0)*np.tile(ss(u, .3, 1.), n))[:, None]).reshape(G.shape)
+        I, O = [M.spline(A(q, float)*[sg, 1, 1], n) for q in (I, O)]; u = np.linspace(0, 1, 8); G = I[:, None]+(O-I)[:, None]*u[None, :, None]; of = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(off)), off)[:, None]+1.7*(1-np.abs(2*u-1)[None]**4)*np.interp(np.linspace(0, 1, n), (0, .8, 1), (1, 1, .3))[:, None]; of = of*(1-.7*ss(u, .72, 1)); 
+        for _ in range(6):      # 外の縁は、布に沿わせる（浮かせない）
+            d, j = so.t.query(G.reshape(-1, 3), k=5); n_ = nz(so.n[j].mean(1)); h = ((G.reshape(-1, 3)-so.c[j].mean(1))*n_).sum(1); G = G-(n_*(np.maximum(h-of.ravel(), 0)*np.tile(ss(u, .3, 1.), n))[:, None]).reshape(G.shape)
         G = so.push(G, of, 3)
         q = f.put(nm, G, mat, wh, w='collar'); c = G.reshape(-1, 3)[q['F']]; nn = np.cross(c[:, 1]-c[:, 0], c[:, 2]-c[:, 0]); q['F'] = q['F'][:, ::-1] if (nn*(c.mean(1)-[0, 4, 690])).sum() < 0 else q['F']; g2 = G-nz(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)))*0; f.put('ura'+nm, g2[:26], 'eriura', (20, 60), w='collar'); q2 = f.P[-1]; q2['F'] = q['F'][(q['F'] < 26*8).all(1)][:, ::-1]; return q
     I = [(0, 51, 763), (20, 46, 764), (34, 27, 763), (39, 3, 752), (33, -26, 729), (18, -50, 706), (0, -60, 682), (-20, -64, 646), (-37, -62, 612), (-44, -58, 590)]; O = [(0, 65, 741), (27, 59, 742), (50, 34, 742), (59, 4, 734), (55, -30, 708), (40, -52, 678), (24, -62, 652), (4, -66, 624), (-9, -64, 604), (-17, -60, 588)]
@@ -49,10 +51,11 @@ def build(f):
     ro, ri, rf, rb = TB((-.1, .15, .5, .8, 1), (19, 25, 28, 34, 41)), TB((-.1, .15, .5, .8, 1), (21, 25, 27, 31, 36)), TB((-.1, .15, .5, .8, 1), (23, 27, 29, 32, 37)), TB((-.1, .15, .5, .8, 1), (25, 29, 33, 36, 38)); bg = TB((-.1, .28, .46, .62, .80, .92, 1), [(0, 0, 0), (0, 0, 0), (0, 14, -14), (-2, 42, -44), (-5, 72, -84), (-4, 58, -128), (-3, 34, -168)])
     def loop(t, off=0.):
         k = float(ss(A([t]), .35, .6)[0]); o = nz(o1*(1-k)+o2*k); c = ude(t); q = np.cos(ph), np.sin(ph); R = lambda a, b, v: np.where(v > 0, a, b)*np.sign(v)*np.abs(v)**.92; sib = 1.6*np.sin(ph*5+t*4)*ss(A([t]), .1, .5)[0]*(1-g); return c+(R(ro(t)+sib-off, ri(t)+sib-off, q[0]))[:, None]*o+(R(rf(t)+sib-off, rb(t)-off, q[1]))[:, None]*A([0, -1., 0])*(1-.45*g)[:, None]+g[:, None]*bg(t)
-    G = [loop(t) for t in ts]; E = loop(1.); Vm, Fm = f.moto('sleeve_L'); Vt, Ft = f.moto('torso'); sm = M.Solid([dict(V=Vm, F=Fm), dict(V=Vt, F=Ft)])
+    G = [loop(t) for t in ts]; E = loop(1.); Vm, Fm = f.moto('sleeve_L'); Vt, Ft = f.moto('torso'); sm = M.Solid([dict(V=KATA(Vm), F=Fm), dict(V=KATA(Vt), F=Ft)])
     for i, t in enumerate(ts[:5]):      # 肩：上着の肩の線にそろえる
         for _ in range(4): d, j = sm.t.query(G[i], k=10); n_ = nz(sm.n[j].mean(1)); h = ((G[i]-sm.c[j].mean(1))*n_).sum(1); G[i] = G[i]-n_*(np.maximum(h-(-2.5+2.3*i), 0)*(1-ss(A([t]), .1, .36)[0]))[:, None]
         G[i][:, 0] = np.maximum(G[i][:, 0], 44)
+    for i, t in enumerate(ts): G[i] = G[i]+(np.clip(np.cos(ph), 0, 1)*(4.6*np.exp(-((t-.27)/.12)**2)-2.6*np.exp(-((t-.03)/.06)**2)))[:, None]*o1      # 肩先を丸く
     for d in (15, 7.5, 0): v = G[len(ts)-1]-E; G.append(E+nz(v)*np.minimum(d, .8*np.linalg.norm(v, axis=1))[:, None]+[0, 0, 0])
     G = A(G); v_ = np.r_[np.linspace(0, .88, len(ts)), .92, .96, 1.]; arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))]; UV = np.stack([np.tile(np.linspace(0, 1, 37), (len(G), 1)), np.tile(v_[:, None], (1, 37))], 2)
     p = f.put('sleeve_L', G, 'sode', (330, 420), w='sleeve'); p['UV'] = UV.reshape(-1, 2); p['arc'] = arc; f.mirror(p); H_ = G[5:].copy(); ctr = H_.mean(1, keepdims=True); H_[:-1] += nz(ctr[:-1]-H_[:-1])*1.6; f.put('sodeura_L', H_, 'sodeura', (120, 150), face='in', w='sleeve', mir=True)

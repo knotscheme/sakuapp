@@ -7,7 +7,7 @@ import body_base as B
 from yoko_atama import TE
 from yoko_nuno import Nuno
 A = np.array; N = B.NAMES; I = {n: i for i, n in enumerate(N)}; J = B.J; nz = B.nz
-ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); WORK = os.environ['WORK']
+ss = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((x-a)/(b-a), 0, 1)); WORK = os.environ['WORK']; FUKU = os.environ.get('FUKU', 'final')      # FUKU=kitsune などで、着せ替えの姿に付ける
 MIR = A([I[n[:-1]+dict(L='R', R='L')[n[-1]]] if n[-1] in 'LR' and n[:-1]+dict(L='R', R='L')[n[-1]] in I else I[n] for n in N])      # 左右を入れ替えた番号
 
 
@@ -55,8 +55,8 @@ def hand5():
 
 
 def build():
-    k = np.load(WORK+'/yoko_final.npz'); V = k['V'].astype(float); F = k['F']; nm = k['names'].astype(str)[k['part']]; w = k['w'].astype(str)[k['part']]; BW, _ = hand5(); nu = Nuno(V, nm); import yoko_kami as K
-    ka = K.Kami(WORK+'/yoko_final.npz'); names = N+[b for b in nu.names]+[b for b in ka.hair]; W = np.zeros((len(V), len(N)))
+    k = np.load(f'{WORK}/yoko_{FUKU}.npz'); V = k['V'].astype(float); F = k['F']; nm = k['names'].astype(str)[k['part']]; w = k['w'].astype(str)[k['part']]; BW, _ = hand5(); nu = Nuno(V, nm); import yoko_kami as K
+    ka = K.Kami(f'{WORK}/yoko_{FUKU}.npz'); names = N+[b for b in nu.names]+[b for b in ka.hair]; W = np.zeros((len(V), len(N)))
     up = np.isin(w, ('torso', 'sleeve', 'collar', 'tie')); W[up] = upper(V[up]); m = np.isin(w, ('torso', 'tie')); assert m.any(); W[m] = upper(V[m], True); m = w == 'collar'; W[m] = upper(V[m], eri=True)      # 名札も、下の胴と同じ重み（別にすると胴へ埋まる）
     for q in 'LR':
         m = nm == 'leg_'+q; W[m] = leg(V[m], q); s = 1 if q == 'L' else -1; m = (w == 'foot') & (V[:, 0]*s > 0); W[m] = np.eye(len(N))[I['Foot'+q]]
@@ -68,4 +68,4 @@ def build():
 
 
 if __name__ == '__main__':
-    W, names = build(); np.savez_compressed(WORK+'/yoko_rig.npz', W=W.astype(np.float32), names=names); print('点', len(W), '骨', len(names), '一点の骨の数', (W > 0).sum(1).max(), '重みの無い点', int((W.sum(1) < .99).sum()))
+    W, names = build(); np.savez_compressed(WORK+('/yoko_rig.npz' if FUKU == 'final' else f'/yoko_{FUKU}_rig.npz'), W=W.astype(np.float32), names=names); print('点', len(W), '骨', len(names), '一点の骨の数', (W > 0).sum(1).max(), '重みの無い点', int((W.sum(1) < .99).sum()))
