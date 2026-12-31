@@ -208,7 +208,7 @@ local function begin(name: string, from: number?)
 		ouYaw, ouCam = math.atan2(v.X, v.Z), Vector3.new(v.X, 0, v.Z).Unit
 	elseif name == "dodge" and r then
 		Fx.dust(r.Position - Vector3.new(0, 2.7, 0), 0.35)
-		if actors[me] then Spirit.slip(actors[me].puppet.skin, r.Position - Vector3.new(0, 2.8, 0), -st.dir) end
+		if actors[me] then Spirit.slip(actors[me].puppet.skin, r.Position - Vector3.new(0, 2.8, 0), -st.dir, actors[me].puppet) end
 	end
 	-- 狙いへ体を向け、踏み込みを伸ばす
 	st.lunge = 0
@@ -1354,7 +1354,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 				a.stamp = s
 				local n, t = string.match(s, "([^|]+)|(.+)")
 				if n then
-					if n == "dodge" then a.dash = os.clock(); if (q.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 120 then Spirit.slip(a.puppet.skin, q.Position - Vector3.new(0, 2.8, 0), -q.AssemblyLinearVelocity) end end
+					if n == "dodge" then a.dash = os.clock(); if (q.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 120 then Spirit.slip(a.puppet.skin, q.Position - Vector3.new(0, 2.8, 0), -q.AssemblyLinearVelocity, a.puppet) end end
 					local sp = S[n] and S[n].speed or SPEED[n] or 1
 					if S[n] and S[n].step then Spirit.strike(p, S[n].step, S[n].last, n, sp * C.musou.of[Forge.of(p).blade].speed) end
 					local head = n == "heavy" and a.last == "charge" and C.charge.start or FROM[n] or 0

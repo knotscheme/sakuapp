@@ -5,14 +5,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yoko_poze as PZ      # 仕上げの骨（shiage）を先に掛ける
 from kit import *
 import cv2, body_base as B, yoko_sk as Y
-A = np.array; H = 1/532.; OUT = f'{ROOT}/art/rbx'; CAP = 19000
+A = np.array; H = 1/532.; OUT = f'{ROOT}/art/rbx'; CAP = 19000; FK = PZ.R.FUKU; MOTO = FK == 'final'; NA = 'yoko' if MOTO else 'yoko_'+FK      # FUKU=名 で着せ替え：$WORK/yoko_名.npz → yoko_名.glb と、服の絵だけ（顔・髪・小物の絵は制服と同じ物を使う）
 n = PZ.Ningyo(); k = np.load(n.npz); V, F, N, uv, fp, W = k['V'].astype(float), k['F'], k['N'].astype(float), k['uv'].astype(float), k['fpart'], n.W.copy(); pn, tex = [str(x) for x in k['names']], [str(x) for x in k['tex']]; names = n.names; rest = {a: A(b, float)*H for a, b in zip(names, n.rest)}
 use = [a for i, a in enumerate(names) if W[:, i].sum() > 1e-6]
 FING = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')
 def oya(a):
     if a[:4] in ('Ushi', 'Yoko', 'Hoho', 'Suso') and a[-1] != '0' or a[:4] == 'Suka' and a[-1] != '0': return a[:-1]+str(int(a[-1])-1)
     if a[:4] == 'Suso': return 'Hips'
-    if a[:4] == 'Suka': return 'Chest'
+    if a[:4] == 'Suka': return n.nu.par[a[:5]]
     if a[:4] in ('Ushi', 'Yoko', 'Hoho') or a[:3] == 'Mae' or a in ('SageA', 'SageB', 'Suzu'): return 'Head'
     q = a[-1]
     if a[:-2] in FING: return 'Hand'+q if a[-2] == '1' else f'{a[:-2]}{int(a[-2])-1}{q}'
@@ -59,11 +59,11 @@ for nm, q in (('M_HairB', order(ushi)), ('M_HairF', order(mae))):
     for f in [ura(i) for i in q]+[None]:
         if f is None or c+len(f) > CAP: obs.append(part(f'{nm}{j}', np.vstack(cur), 'hair')); cur, c, j = [], 0, j+1
         if f is not None: cur.append(f); c += len(f)
-bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+ws+[arm]]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/yoko.glb', use_selection=True, export_skins=True, export_animations=False)
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+ws+[arm]]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/{NA}.glb', use_selection=True, export_skins=True, export_animations=False)
 print([(o.name, len(o.data.polygons), len(o.vertex_groups)) for o in obs+ws], '計', sum(len(o.data.polygons) for o in obs), '骨', len(arm.data.bones))
 # 絵。余白は無地にし、首の下の肌は形も影も出ない一色にする（立体の影だけで見せる）
-for t in ('body', 'face', 'extra', 'hair'):
-    e = 'png' if t == 'hair' else 'jpg'; im = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_color.{e}', -1); h, w = im.shape[:2]; s = '' if t == 'body' else '_'+t
+for t in ('body', 'face', 'extra', 'hair') if MOTO else ('body',):
+    e = 'png' if t == 'hair' else 'jpg'; im = cv2.imread(f'{ROOT}/art/tex/yoko_{t if MOTO else FK}_color.{e}', -1); h, w = im.shape[:2]; s = '' if t == 'body' else '_'+t
     if t != 'hair':
         fill = lambda ids: [cv2.fillConvexPoly(g_, np.round(uv[f]*[w, h]).astype(np.int32), 255) for f in F[np.isin(fp, ids)]] and g_
         g_ = np.zeros((h, w), np.uint8)
@@ -75,11 +75,12 @@ for t in ('body', 'face', 'extra', 'hair'):
         if t == 'face':      # 目のまわりの、見えない所の赤茶を消す（目の絵だけが赤い中に浮いて見えないように）
             y0, y1, x0, x1 = [int(v_*h) for v_ in (.36, .535, .83, .985)]; q = im[y0:y1, x0:x1].astype(np.float32); u_ = q.mean(2, keepdims=True); k_ = np.clip((120-q.max(2, keepdims=True))/40, 0, 1)*.75; im[y0:y1, x0:x1] = q*(1-k_)+u_*k_
         m = cv2.dilate(fill(of(t)), np.ones((25, 25), np.uint8)); im[m == 0] = (70, 72, 74) if t != 'face' else c
-    cv2.imwrite(f'{OUT}/yoko{s}_color.{e}', im, [1, 95] if e == 'jpg' else [])
+    cv2.imwrite(f'{OUT}/{NA}{s}_color.{e}', im, [1, 95] if e == 'jpg' else [])
     for a in ('normal', 'rough'):
-        q = cv2.imread(f'{ROOT}/art/tex/yoko_{t}_{a}.png')
+        q = cv2.imread(f'{ROOT}/art/tex/yoko_{t if MOTO else FK}_{a}.png')
         if t == 'face' and a == 'normal': q[cv2.dilate(cv2.resize(MUNE.astype(np.uint8), q.shape[1::-1], interpolation=cv2.INTER_NEAREST), np.ones((9, 9), np.uint8)) > 0] = (255, 128, 128)
-        cv2.imwrite(f'{OUT}/yoko{s}_{a}.png', cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA))
+        cv2.imwrite(f'{OUT}/{NA}{s}_{a}.png', cv2.resize(q, (1024, 1024), interpolation=cv2.INTER_AREA))
+if not MOTO: sys.exit()
 # 指の曲がりの表（名無しと同じ並び）
 C = A([[-1., 0, 0], [0, 0, 1], [0, 1, 0]]); L = []; I3 = np.eye(3)
 for g in ('relax', 'sup', 'saya', 'main'):

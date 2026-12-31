@@ -4,11 +4,12 @@ local V, CF = roblox.Vector3, roblox.CFrame
 local function load(p: string, env: any): any return luau.load(luau.compile(fs.readFile(p), { optimizationLevel = 2 }), { debugName = p, environment = env, injectGlobals = true, codegenEnabled = true })() end
 local bad, n = 0, 0
 local function ok(v: boolean, msg: string) n += 1; if not v then bad += 1; if bad < 20 then print("  ✗", msg) end end end
-local D = load("src/shared/Nunos.luau", {})
-local shared = { Nunos = "data", WaitForChild = function(s) return s end }
+local SK = require("@lune/process").env.SKIN and "_" .. require("@lune/process").env.SKIN or "" -- 着せ替えの表を調べる時：SKIN=yoko_kitsune
+local D = load("src/shared/Nunos" .. SK .. ".luau", {})
+local shared = { Nunos = "data", WaitForChild = function(s) return s end, FindFirstChild = function() return nil end }
 local function wrap() local src = "local game, require, Vector3, CFrame = ...\n" .. fs.readFile("src/client/Nuno.luau"); return luau.load(luau.compile(src, { optimizationLevel = 2 }), { debugName = "nuno", codegenEnabled = true })({ GetService = function() return shared end }, function() return D end, V, CF) end
 local M = wrap()
-local ref = serde.decode("json", fs.readFile("tests/nuno_ref.json"))
+local ref = serde.decode("json", fs.readFile("tests/nuno_ref" .. SK .. ".json"))
 local m = 3.4
 local u = m / D.unit
 local S = CF.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0)

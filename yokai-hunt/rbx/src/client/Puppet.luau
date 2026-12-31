@@ -55,7 +55,7 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 	if wear and Outfit.of[skin].dev then self.role = skin end
 	if wear then self.skin = skin; self.dangle = Dangle.new(Outfit.of[skin].model, rest, self.m); self.aura = Aura.new(self, skin) end
 	self.hands = who == "yoko" and HandsYoko or Hands
-	if who == "yoko" then self.flow, self.late = { Nuno.new(rest, self.m), Nagare.new(rest, self.m) }, 0 end -- スカートとスカーフ、髪
+	if who == "yoko" then self.flow, self.late = { Nuno.new(rest, self.m, wear and def.model), Nagare.new(rest, self.m, wear and def.model) }, 0 end -- スカートとスカーフ、髪
 	model.Parent = workspace
 	local bones: { [string]: Bone } = {}
 	for _, b in model:GetDescendants() do if b:IsA("Bone") and not bones[b.Name] then bones[b.Name] = b end end

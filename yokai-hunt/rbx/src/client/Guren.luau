@@ -22,12 +22,13 @@ function Guren.flame(size: number): ParticleEmitter
 	return e
 end
 -- 立ちのぼる炎を一つ。sec で消える
-local function blaze(p: Vector3, size: number, sec: number, push: Vector3?, lean: Vector3?) -- lean: 舌の先が向く方（なければ真上）
+local function blaze(p: Vector3, size: number, sec: number, push: Vector3?, lean: Vector3?, tint: Color3?) -- lean: 舌の先が向く方（なければ真上）, tint: 絵に掛ける色
 	local o, g, m = Fx.spot(p, sec + 0.3), Instance.new("BillboardGui"), Instance.new("ImageLabel")
 	g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(size, size), 0, 1.5, 220
 	g.StudsOffsetWorldSpace = (lean or Vector3.yAxis) * size * 0.34
 	if lean then local c = workspace.CurrentCamera.CFrame; m.Rotation = math.deg(math.atan2(lean:Dot(c.RightVector), lean:Dot(c.UpVector))) end
 	m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize, m.ImageTransparency = 1, UDim2.fromScale(1, 1), id("fx_honoo"), Vector2.new(256, 256), 1
+	if tint then m.ImageColor3 = tint end
 	m.Parent, g.Parent = g, o
 	local t, seed = 0, math.random(0, 15)
 	task.spawn(function()

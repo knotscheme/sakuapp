@@ -4,10 +4,11 @@ local V, CF = roblox.Vector3, roblox.CFrame
 local function load(p: string, env: any): any return luau.load(luau.compile(fs.readFile(p), { optimizationLevel = 2 }), { debugName = p, environment = env, injectGlobals = true, codegenEnabled = true })() end
 local bad, n = 0, 0
 local function ok(v: boolean, msg: string) n += 1; if not v then bad += 1; print("  ✗", msg) end end
-local D = load("src/shared/Nagares.luau", {})
-local shared = { Nagares = "data", WaitForChild = function(s) return s end }
+local SK = require("@lune/process").env.SKIN and "_" .. require("@lune/process").env.SKIN or "" -- 着せ替えの表を調べる時：SKIN=yoko_kitsune
+local D = load("src/shared/Nagares" .. SK .. ".luau", {})
+local shared = { Nagares = "data", WaitForChild = function(s) return s end, FindFirstChild = function() return nil end }
 local N = load("src/client/Nagare.luau", { Vector3 = V, CFrame = CF, game = { GetService = function() return shared end }, require = function() return D end })
-local ref = serde.decode("json", fs.readFile("tests/nagare_ref.json"))
+local ref = serde.decode("json", fs.readFile("tests/nagare_ref" .. SK .. ".json"))
 local m = 3.4 -- 1m の stud。大きさによらず同じ形になるかも見るため、切りの悪い値
 local u = m / D.unit
 local function pos(p) return V.new(-p[1], p[3], p[2]) * u end

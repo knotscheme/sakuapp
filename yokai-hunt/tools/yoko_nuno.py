@@ -18,14 +18,28 @@ HINERI = (.95, .85, .72)      # 腰のひねりに、布が付いて回る割合
 SUKA = {'SukaL': ('tail_L', 'tailb_L'), 'SukaR': ('tail_R', 'tailb_R')}
 # 着せ替え：丈・すねに当てる割合・腕から下がる袂（親の骨、付け根・先。左だけ。右は裏返し）。同じ名の骨 Suka を使う
 MARU = (26, 26)      # 節の継ぎ目を丸くつなぐ幅（片側）
+KUTSU = None      # 長い裾を足先で押す：左足の、かかと側・つま先側の点と太さ
 SODE = None; FUKU = os.environ.get('FUKU', 'final'); TATE = .85; FURE = (np.cos(np.radians(50)), np.sin(np.radians(50))); MI = (82., 66., .10, .115, 505.)      # 袂が真下へ戻る割合、袂を入れない体の楕円（横・前後の半径、下への広がり、測る高さ）
-if FUKU == "kitsune": MARU = (66, 84); TAKASA = (522., 410., 250., 80.); SUNE = 1.01; SODE = ('Forearm', (150., 27., 505.), (195., 38., 318.), (.51, -.077, -.857), (-.745, .45, -.48))
+if FUKU == "kitsune": MARU = (66, 84); TAKASA = (522., 410., 250., 80.); SUNE = 1.01; KUTSU = ((32., 30., 40.), (28., -62., 24.), 46., 34.); SODE = ('Forearm', (150., 27., 505.), (195., 38., 318.), (.51, -.077, -.857), (-.745, .45, -.48))
 
 
 def frame(d, t): d = nz(d); t = nz(t-d*(t*d).sum(-1, keepdims=True)); return np.stack([d, t, np.cross(d, t)], -1)
 def rotv(a, b):
     """向き a を b へ回す（並び）"""
     c = np.cross(a, b); d = (a*b).sum(-1)[..., None, None]; K = np.zeros(c.shape+(3,)); K[..., 0, 1], K[..., 0, 2], K[..., 1, 0], K[..., 1, 2], K[..., 2, 0], K[..., 2, 1] = -c[..., 2], c[..., 1], c[..., 2], -c[..., 0], -c[..., 1], c[..., 0]; return np.eye(3)+K+K @ K/(1+np.maximum(d, -.98))
+
+
+def omote(b, cl, cr):
+    """袴の内に入った点を、その向きの表面へ出す。b: 腰から見た点、cl・cr: 列×節の、腰から見た位置と半径"""
+    a = np.arctan2(b[0], -(b[1]-16)) % (2*np.pi)/(2*np.pi/RETSU); i = int(a) % RETSU; f = a-int(a); R = 0.
+    for c, w in ((i, 1-f), ((i+1) % RETSU, f)):
+        z = cl[c, :, 2]; r = 0.
+        for j in range(3):
+            if z[j+1] <= b[2] <= z[j]: r = cr[c, j]+(cr[c, j+1]-cr[c, j])*(z[j]-b[2])/(z[j]-z[j+1]+1e-6); break
+        R += r*w
+    r = np.hypot(b[0], b[1]-16)
+    if r >= R: return b, False
+    return A([b[0]*R/(r+1e-6), 16+(b[1]-16)*R/(r+1e-6), b[2]]), True
 
 
 class Nuno:
@@ -65,6 +79,12 @@ class Nuno:
                     for f in FU:
                         y = s.X[:, :-1]+(s.X[:, 1:]-s.X[:, :-1])*f; y = (y+np.roll(y, -1, 0))/2 if g_ else y; u = np.clip((y-A0) @ e/(e @ e), 0, 1); w = y-A0-u[..., None]*e; lm.append((np.where(bk[:, None], o_ @ Q2.T, o_ @ Q.T), f, g_, np.linalg.norm(w, axis=2)-1.))      # 休みで近い所は、休みの近さまで
                 caps.append((P[n0+k], P[n1+k], r1, r2, lm, np.where(bk, .9, SUNE) if n0 == 'Shin' else 1.01))
+        for k, sg in (('L', 1), ('R', -1)) if KUTSU else ():      # 後ろへ蹴った足や、踏み出したつま先が、裾を突き抜けないように。押す向きは、腰から見た列の外向き
+            A0, B0 = A(KUTSU[0])*[sg, 1, 1], A(KUTSU[1])*[sg, 1, 1]; e = B0-A0; lm = []; to = lambda q: P['Foot'+k]+D['Foot'+k] @ (q-J['Foot'+k])
+            for g_ in (0, 1):
+                o_ = nz(o0+np.roll(o0, -1, 0)*g_)
+                for f in FU: y = s.X[:, :-1]+(s.X[:, 1:]-s.X[:, :-1])*f; y = (y+np.roll(y, -1, 0))/2 if g_ else y; u = np.clip((y-A0) @ e/(e @ e), 0, 1); lm.append((o_ @ Ry.T, f, g_, np.linalg.norm(y-A0-u[..., None]*e, axis=2)-1.))
+            caps.append((to(A0), to(B0), KUTSU[2], KUTSU[3], lm, 1.01))
         lim = np.repeat(np.radians(A(KAGIRI))[None], RETSU, 0)      # ももが上がった側の前の列は、ももに沿う所まで緩める（裾の節は緩めない）
         for k, sg in (('L', 1), ('R', -1)): d = nz(P['Shin'+k]-P['Thigh'+k]); a_ = np.arccos(np.clip(-d[2], -1, 1))+np.radians(8); g_ = (o0[:, 0]*sg > -.45) & ((o0 @ Rh.T) @ (d*[1, 1, 0]) > -.05); lim[g_, :2] = np.maximum(lim[g_, :2], min(a_, np.radians(112)))
         for k, sg in (('L', 1), ('R', -1)):      # 後ろへ蹴った足の側は、裾の限りも緩める
@@ -90,7 +110,9 @@ class Nuno:
                     e = np.roll(y[:, j], -1, 0)-y[:, j]; n = np.linalg.norm(e, axis=1); wd = s.wd[:, j+1]; t = n-np.clip(n, wd*.42, wd*HIROGARI[j]); e = e/(n[:, None]+1e-6)*t[:, None]*.5; y[:, j] += e; y[:, j] -= np.roll(e, 1, 0)
                     d = nz(y[:, j]-top); u = (d*oh).sum(1); d = nz(d+oh*np.maximum(-.3-u, 0)[:, None]); ca = np.cos(lim[:, j]); m = -d[:, 2] < ca; hv = nz(d*[1, 1, 0]); d = np.where(m[:, None], hv*np.sqrt(1-ca*ca)[:, None]-ca[:, None]*A([0, 0, 1.]), d); y[:, j] = top+d*s.L[:, j, None]
             if SHIAGE:      # 幅と角度の決まりで少し戻された分を、もう一度押し出す
-                for j in range(3): osu(y, p if j == 0 else y[:, j-1], j)
+                for j in range(3):
+                    top = p if j == 0 else y[:, j-1]; osu(y, top, j)
+                    if KUTSU: d = y[:, j]-top; y[:, j] = top+d*np.minimum(1, s.L[:, j]*1.1/(np.linalg.norm(d, axis=1)+1e-6))[:, None]      # 足に押されても、布は1割しか伸びない
             y[..., 2] = np.maximum(y[..., 2], JI)      # 地面の下へは行かない（裾は床に広がる）
             nv = (y-x)/h; m0, m1 = np.linalg.norm(nv, axis=2), np.linalg.norm(v, axis=2); v = nv*np.minimum(1, (m1+1e-6)/(m0+1e-6))[..., None]; x = y
         s.x, s.v, s.p = x, v, X[:, 0].copy(); N = np.concatenate([X[:, :1], x], 1); R = frame(np.diff(N, axis=1), (np.roll(N, -1, 0)-np.roll(N, 1, 0))[:, 1:]) @ np.swapaxes(s.R0, -1, -2)
@@ -99,6 +121,7 @@ class Nuno:
         # スカーフ：胸に下がる二節の振り子。胸の内へは入らない
         Rc = D['Chest']; out = Rc @ A([0, -1., 0]); yc = np.arctan2(Rc[1, 0], Rc[0, 0]); c, q = np.cos(yc), np.sin(yc); Ry = A([[c, -q, 0], [q, c, 0], [0, 0, 1]])
         Rb, Pb, Yb = Rc, P['Chest'], Ry
+        if SODE: cl = (N-P['Hips']) @ Yb; cr = np.hypot(cl[..., 0], cl[..., 1]-16)+22.      # 袂が当たる、いまの袴の表面：列ごとの高さと半径
         for q_, Q in s.S.items():
             pa = s.par[q_]; Rc = D[pa]; top = P[pa]+Rc @ (Q[0]-J[pa]); fr = pa == 'Chest'; w_ = .65 if fr else TATE
             for j in (0, 1):
@@ -112,7 +135,7 @@ class Nuno:
                         o_ = d @ r
                         if o_ < FURE[0]: d = r*FURE[0]+nz(d-r*o_)*FURE[1]
                     if not fr:      # 袂は、腰と袴の中へ入れない
-                        b_ = (p+d*l-P['Hips']) @ Yb; k_ = max(MI[4]-485.-b_[2], 0); ra, rb = MI[0]+MI[2]*k_, MI[1]+MI[3]*k_; r_ = np.hypot(b_[0]/ra, (b_[1]-16)/rb)
+                        b_ = (p+d*l-P['Hips']) @ Yb; b_, hit = omote(b_, cl, cr); d = nz(P['Hips']+Yb @ b_-p) if hit else d; b_ = (p+d*l-P['Hips']) @ Yb; k_ = max(MI[4]-485.-b_[2], 0); ra, rb = MI[0]+MI[2]*k_, MI[1]+MI[3]*k_; r_ = np.hypot(b_[0]/ra, (b_[1]-16)/rb)
                         if r_ < 1 and b_[2] < 45: b_[:2] = (b_[0]/r_, 16+(b_[1]-16)/r_); d = nz(P['Hips']+Yb @ b_-p)
                     y = p+d*l; nv = (y-x)/h; v = nv*min(1, (np.linalg.norm(v)+1e-6)/(np.linalg.norm(nv)+1e-6)); x = y
                 s.sx[n] = [x, v, top]; D[n] = rotv(a, nz(x-top)) @ Rc; P[n] = top; top = x

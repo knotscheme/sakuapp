@@ -18,6 +18,10 @@ Outfit.of = {
 if (require(script.Parent.Config) :: any).ch8 then
 	table.insert(Outfit.order, 1, "yoko")
 	Outfit.of.yoko = { char = "yoko", who = "yoko", name = "セーラー服", line = "百年あとの学び舎の服。名札は、墨で塗りつぶされている。", model = "yoko", pass = 0, robux = 0, clear = 8 }
+	if (require(script.Parent.Config) :: any).kitsunebi then -- もらい方（課金か、章か）は未決定。いまは誰も持っていない
+		table.insert(Outfit.order, 2, "kitsunebi")
+		Outfit.of.kitsunebi = { char = "yoko", who = "yoko", name = "妖狐・狐火", line = "借りた面は、返す相手がいない。袴の裾で、赤い火がまだ道を探している。", model = "yoko_kitsune", pass = 0, robux = 0 }
+	end
 end
 -- その衣の人の持ち味
 function Outfit.hito(skin: string?): any

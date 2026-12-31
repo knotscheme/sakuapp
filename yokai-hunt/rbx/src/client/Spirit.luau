@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local M, Rules = require(Shared.Config).M, require(Shared.Rules)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any
 local Guren = require(script.Parent:WaitForChild("Guren")) :: any
+local Kitsunebi = require(script.Parent:WaitForChild("Kitsunebi")) :: any
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
@@ -654,8 +655,8 @@ end
 -- 九尾の衣の避け：いた所から小さな白狐が抜け出し、逆へ駆けて、狐火になって消える
 local spare: any = nil
 -- 衣ごとの、避けた時の技
-function Spirit.slip(skin: string?, p: Vector3, dir: Vector3)
-	if skin == "kyubi" then Spirit.fox(p, dir) elseif skin == "guren" then Guren.ring(p, -dir) end
+function Spirit.slip(skin: string?, p: Vector3, dir: Vector3, puppet: any?)
+	if skin == "kyubi" then Spirit.fox(p, dir) elseif skin == "guren" then Guren.ring(p, -dir) elseif skin == "kitsunebi" then Kitsunebi.slip(p, -dir, puppet) end
 end
 function Spirit.fox(p: Vector3, dir: Vector3)
 	if not RS.Models:FindFirstChild("kitsune") then return end

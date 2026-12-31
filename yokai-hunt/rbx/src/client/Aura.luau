@@ -7,6 +7,7 @@ local M, img = require(Shared.Config).M, require(Shared.Assets).img :: any
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Shoji = require(script.Parent:WaitForChild("Shoji")) :: any
 local Guren = require(script.Parent:WaitForChild("Guren")) :: any
+local Kitsunebi = require(script.Parent:WaitForChild("Kitsunebi")) :: any -- 陽子の「妖狐・狐火」
 local Aura = {}
 Aura.__index = Aura
 local HOT, DEEP = Color3.fromRGB(150, 236, 240), Color3.fromRGB(70, 150, 214)
@@ -29,8 +30,8 @@ function Aura.flame(): ParticleEmitter
 	return e
 end
 function Aura.new(p: any, skin: string): any
-	if skin ~= "kyubi" and skin ~= "shogatsu" and skin ~= "uragoromo" and skin ~= "guren" then return nil end
-	local fox = skin == "kyubi"
+	if skin ~= "kyubi" and skin ~= "shogatsu" and skin ~= "uragoromo" and skin ~= "guren" and skin ~= "kitsunebi" then return nil end
+	local fox, red = skin == "kyubi", skin == "kitsunebi"
 	local self: any = setmetatable({ p = p, t = math.random() * 9, fox = fox, tails = {}, fires = {}, k = 1, fold = 0, vel = Vector3.zero, stride = 0, cut = 0 }, Aura)
 	local host = Fx.spot(Vector3.zero)
 	host.Name = "Aura"
@@ -51,27 +52,29 @@ function Aura.new(p: any, skin: string): any
 		q.fur.Brightness, q.glow.Brightness = 1.25, 1.4
 		self.tails[i] = q
 	end
-	for i = 1, fox and 5 or 0 do -- 狐火
+	for i = 1, (fox or red) and 5 or 0 do -- 狐火（陽子は赤）
 		local o = Fx.spot(Vector3.zero)
 		local g = Instance.new("BillboardGui")
 		g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(1, 1), 0, 1.7, 160
 		local m = Instance.new("ImageLabel")
-		m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize = 1, UDim2.fromScale(1, 1), id("fx_foxfire"), Vector2.new(256, 256)
+		m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize = 1, UDim2.fromScale(1, 1), id(red and "fx_honoo" or "fx_foxfire"), Vector2.new(256, 256)
+		if red then m.ImageColor3 = Kitsunebi.TINT end
 		m.Parent, g.Parent = g, o
 		self.fires[i] = { o = o, g = g, m = m, size = ({ 1.5, 1.15, 1.35, 0.95, 1.1 })[i] }
 	end
 	local l = Instance.new("PointLight")
-	local fire = skin == "guren"
-	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = fox and HOT or fire and Guren.HOT or GOLD, 11, fox and 0.7 or fire and 0.55 or 0.22, false, host
+	local fire = skin == "guren" or red
+	local warm = red and Kitsunebi or Guren
+	l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = fox and HOT or fire and warm.HOT or GOLD, 11, fox and 0.7 or fire and 0.55 or 0.22, false, host
 	self.lamp = l
-	self.motes = Fx.embers(host, fox and HOT or fire and Guren.HOT or GOLD, (fox or fire) and 5 or 2.5)
+	self.motes = Fx.embers(host, fox and HOT or fire and warm.HOT or GOLD, (fox or fire) and 5 or 2.5)
 	self.motes.Size, self.motes.Speed = NumberSequence.new(0.16, 0), NumberRange.new(1, 4)
 	host.Size = Vector3.new(4.5, 3, 2)
 	-- 刃を走る狐火
-	local e = fire and Guren.flame(1.05) or Aura.flame()
+	local e = fire and warm.flame(1.05) or Aura.flame()
 	self.edge = Fx.spot(Vector3.zero)
 	if skin == "uragoromo" then self.doors = Shoji.wear() end
-	if fire then self.fire = Guren.wear(p) end
+	if fire then self.fire = warm.wear(p) end
 	e.Parent = self.edge
 	self.lick = e
 	return self
