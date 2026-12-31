@@ -12,16 +12,16 @@ local TAU = math.pi * 2
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
 -- 火の舌：{ 芯の骨, 芯の骨からのずれ, 先の骨, 先のずれ（右, 上, 後ろ）, 見える太さ, 長さの倍 }。長さは狐の体の寸法（大きさ 1 の時の m）
 local TONGUE = {
-	{ "Chest", { 0, -0.03, -0.10 }, "Tail1", { 0, 0.0, -0.01 }, 0.23, 1.10 }, -- 胴：胸が深く、腰へ細る
-	{ "Hips", { 0, -0.05, -0.04 }, "Tail1", { 0, 0.02, 0.08 }, 0.19, 1.0 }, -- 腰
-	{ "Chest", { 0, -0.01, -0.05 }, "Head", { 0, 0.02, 0.02 }, 0.19, 1.15 }, -- 首
+	{ "Chest", { 0, -0.03, -0.10 }, "Tail1", { 0, 0.0, -0.01 }, 0.27, 1.25 }, -- 胴：胸が深く、腰へ細る
+	{ "Spine", { 0, -0.03, -0.12 }, "Tail1", { 0, 0.02, 0.10 }, 0.22, 1.15 }, -- 腰
+	{ "Chest", { 0, -0.03, 0.12 }, "Head", { 0, 0.02, 0.0 }, 0.24, 1.2 }, -- 首
 	{ "Head", { 0, 0.03, -0.02 }, "Spine", { 0, 0.12, 0.05 }, 0.20, 1.10 }, -- 面の後ろから背へ流れる、たてがみの火
-	{ "FUpperL", { 0, 0.0, 0 }, "FPawL", { 0, -0.03, 0 }, 0.10, 1.12 }, { "FUpperR", { 0, 0.0, 0 }, "FPawR", { 0, -0.03, 0 }, 0.10, 1.12 },
-	{ "HUpperL", { 0, 0.0, 0 }, "HLowerL", { 0, -0.02, 0 }, 0.16, 1.25 }, { "HUpperR", { 0, 0.0, 0 }, "HLowerR", { 0, -0.02, 0 }, 0.16, 1.25 },
-	{ "HLowerL", { 0, 0.02, 0 }, "HMetaL", { 0, -0.02, 0 }, 0.09, 1.25 }, { "HLowerR", { 0, 0.02, 0 }, "HMetaR", { 0, -0.02, 0 }, 0.09, 1.25 },
-	{ "HMetaL", { 0, 0.01, 0 }, "HPawL", { 0, -0.03, -0.01 }, 0.07, 1.2 }, { "HMetaR", { 0, 0.01, 0 }, "HPawR", { 0, -0.03, -0.01 }, 0.07, 1.2 },
+	{ "FUpperL", { 0, 0.06, 0.03 }, "FPawL", { 0, -0.03, 0 }, 0.10, 1.12 }, { "FUpperR", { 0, 0.06, 0.03 }, "FPawR", { 0, -0.03, 0 }, 0.10, 1.12 },
+	{ "HUpperL", { 0, 0.05, 0 }, "HMetaL", { 0, 0.02, 0 }, 0.17, 1.1 }, { "HUpperR", { 0, 0.05, 0 }, "HMetaR", { 0, 0.02, 0 }, 0.17, 1.1 },
+	{ "HLowerL", { 0, 0.09, 0 }, "HPawL", { 0, 0.0, 0 }, 0.10, 1.1 }, { "HLowerR", { 0, 0.09, 0 }, "HPawR", { 0, 0.0, 0 }, 0.10, 1.1 },
+	{ "HMetaL", { 0, 0.05, 0 }, "HPawL", { 0, -0.03, -0.01 }, 0.07, 1.2 }, { "HMetaR", { 0, 0.05, 0 }, "HPawR", { 0, -0.03, -0.01 }, 0.07, 1.2 },
 } :: { any }
-local BUSHY = { { 1, 3, 0.11 }, { 2, 5, 0.20 }, { 3, 6, 0.24 }, { 4, 7, 0.19 } } -- 尾：どの節から、どの節へ、太さ
+local BUSHY = { { 1, 5, 0.17 }, { 2, 6, 0.24 }, { 3, 7, 0.27 }, { 4, 7, 0.20 } } -- 尾：どの節から、どの節へ、太さ
 local TAIL = 7
 local VIEW, SPAN, DROP = 0.62, 0.82, 0.38 -- 絵の中の、火の見える幅・芯から先までの長さ・芯の下がり（コマの大きさに対する割合）
 local function mask(p: any, size: number): any
@@ -89,7 +89,7 @@ function H.wear(p: any, size: number): any
 		for i, w in BUSHY do lay(s.list[#TONGUE + i], s.tail[w[1]], s.tail[w[2]], w[3], see * 0.95, i + 20) end
 		if s.men then
 			s.men.CFrame = root * CFrame.new(0, 0.035 * U, -0.075 * U) * CFrame.Angles(math.rad(-6), 0, 0)
-			s.men.Transparency = 1 - math.clamp(see * 1.6 - 0.2, 0, 1)
+			s.men.Transparency = 1 - math.clamp(see * 1.15 - 0.15, 0, 1) -- 体の火より先に薄れる（面だけ残さない）
 			local c = workspace.CurrentCamera.CFrame.Position
 			local front = root.LookVector:Dot((c - root.Position).Unit)
 			s.eye.set(s.men.Position + root.LookVector * 0.09 * U, see * ease((front - 0.35) / 0.4) * (0.85 + 0.15 * math.sin(s.t * 17)), 0, 0.30 * U)

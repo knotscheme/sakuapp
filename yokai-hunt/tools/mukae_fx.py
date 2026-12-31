@@ -64,7 +64,7 @@ def naga(n=4, w=128, h=512, k=3):      # 火狐の体になる、渦の無い長
             pg, C = tongue(P, wd); m = np.zeros_like(A); cv2.fillPoly(m, [pg.astype(np.int32)], 1., cv2.LINE_AA)
             d = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5); yv = np.clip((.955-np.arange(H_)[:, None]/H_)/.90, 0, 1); inn = np.clip(d/(W_*(.17 if not z else .075)), 0, 1)
             val = .20+inn**.8*(.86-.52*yv**.8)-(.10 if z else 0)+.05*z/3; V = np.where(m > .5, np.maximum(val, V*.93 if z else 0), V); A = np.maximum(A, m)
-        V, A = cv2.GaussianBlur(V, (0, 0), 1.6), cv2.GaussianBlur(A, (0, 0), 1.6); c = np.dstack([np.interp(V, pal, col[:, j]) for j in range(3)]); y = np.arange(H_)[:, None]/H_; a = A*(1-.55*st(.55, 1., 1-y)); gl = cv2.GaussianBlur(A, (0, 0), 16)*.42
+        V, A = cv2.GaussianBlur(V, (0, 0), 1.6), cv2.GaussianBlur(A, (0, 0), 1.6); c = np.dstack([np.interp(V, pal, col[:, j]) for j in range(3)]); y = np.arange(H_)[:, None]/H_; a = A*(1-.55*st(.55, 1., 1-y))*(1-st(.72, .95, y))**1.2; gl = cv2.GaussianBlur(A, (0, 0), 16)*.42*(1-st(.74, .97, y))
         q = np.dstack([c*a[..., None]+np.array([30, 58, 255.])*(gl*(1-a))[..., None], a+gl*(1-a)]); x = np.linspace(0, 1, W_); q *= (st(0, .06, x)*(1-st(.94, 1, x)))[None, :, None]; q *= (st(0, .015, y)*(1-st(.985, 1, y)))[..., None]
         q = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA); o.append((np.where(q[..., 3:] > .004, q[..., :3]/np.maximum(q[..., 3:], .004), bgr('ff4424')), np.clip(q[..., 3], 0, 1)))
     return np.hstack([c for c, _ in o]), np.hstack([a for _, a in o])

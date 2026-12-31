@@ -514,7 +514,9 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - コード：`client/Mukaebi.luau`・`client/Yugane.luau`、衣装の火は `client/Kitsunebi.luau`（`clear` で、カメラと人の間の火と提灯を薄くする）、光の絵の共通は `Fx.pic`。
 - **陽子の新しい型は、必ず `tools/yoko_tasu.py 刀…` で書き出す**（先に `yoko_ugoki.py 刀`）。名無し用の書き出しのまま置くと、骨の並びがずれて体がくずれる（一度やった。夕鐘と迎え火を直した）。
 - **狐火の残り（2026-12-31、利用者「おようの狐火先にお願い」「狐火さきね」）**：姿絵 `ui/hero_mukaebi_kitsunebi.png` もできた（`FUKU=kitsune WORK=…/yoko/w python tools/yoko_kit.py mukaebi`。`Outfit.of.kitsunebi.pose` が指す）。写しで `kitsunebi=true` にして run・yoko・HOME_・`TRY=mukaebi OMEN=1`（飾りとの合わせ）は不合格 0。送っていない物は15個（絵13・模型2：`yoko_kitsune*`・`sw_mukaebi*`・`ui/{sword_mukaebi,fx_sl_mukaebi,fx_mukae,fx_mukaehi,hero_mukaebi_kitsunebi}.png`）。**残り：①形と演出の決まり ②もらい方 ③15個の送信の許し → 一つずつ審査 ④組み込み・`C.kitsunebi=true`・里の通し ⑤利用者の言葉で公開。**
-- **狐火の作り直し中（2026-12-31 利用者「ナナシの九尾と同じくらいの迫力がほしい」「もっと早く大きく動いて」「見た目九尾とは違うよね？」）**：審査へは送らない。型は `styles.py` で速く大きくした（四連 2.44秒→約1.8秒、四太刀目は跳んで回る）。**まだ書き出し（`yoko_tasu.py mukaebi`）・Config の判定・Styles の arc と ougi の時刻は古いまま**。次の値：from/to/cancel/free＝{.16,.31,.34,.54}{.17,.36,.41,.60}{.16,.32,.35,.54}{.36,.54,.72,.90}、傷 21,23,23,44（一秒あたりの強さは同じ）、arc の時刻 .25/.27/.235/.45。大きな獣は、**九尾の狐の色違いにしない**。案：顔は利用者の狐の面、体は狐火だけ、尾は一本（返事待ち）。
+- **狐火の作り直し（2026-12-31 利用者「ナナシの九尾と同じくらいの迫力がほしい」「もっと早く大きく動いて」「見た目九尾とは違うよね？」→「お願い」）。審査へは、動画を見て決めてもらうまで送らない**：
+  - できた：**火狐 `client/Hikitsune.luau`**（狐の面をかぶった、火だけの狐。尾は一本。狐の骨だけ借りて模型は見せず、`fx_mukae` 左上の長い火の舌を骨に沿って伸ばす。`mukae_fx.naga()`）。無双＝二匹が駆けて噛みつく（`Spirit` の KIND.mukaebi）。奥義＝斬るたびに小さな火狐が駆け抜け、最後に大きな面が割れて（`Mukaebi.open`）大きな火狐が跳び出す（`Spirit.giant` / `leap` の red）。四太刀目と溜め斬りでも駆け出す。型は四連 2.44秒→約1.8秒で書き出し済み、判定（Config）・弧と奥義の時刻（Styles）も合わせた。
+  - 次：動画の返事 → 「この形で決まりか」「絵13枚と模型2個を一つずつ送ってよいか」→ もらい方。
 - 模擬：`TAG=_c|（無し）|_m N=2|4|5 python tools/ougi_dump.py mukaebi`。`TRY=mukaebi` は陽子の狐火の衣で動く。まだ送っていない絵は、sim が手元の名で渡す。
 - 夕鐘の店の絵 `ui/sword_yugane.png` もできた（未送信）。
 - 読み：八章と陽子編の読みの無い所 301 → 3（残りは、わざと読めない「陽」）。
