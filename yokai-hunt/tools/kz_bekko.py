@@ -1,10 +1,10 @@
 """べっ甲の三日月のかんざし（およう）。三日月の板、二本の足、五本の銀の鎖と雫。単位は設計図の 1.6 倍 px。python tools/kz_bekko.py [--look 出力.jpg]"""
 from kz_dai import *
 Z = 1.6; im = zu('bekko', 20, 30, 300, 530, Z); h, w = im.shape[:2]; yy, xx = np.mgrid[:h, :w]; sat = im.max(2).astype(int)-im.min(2); m = cv2.morphologyEx((sat > 40).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-tsuki = m.copy(); tsuki[354:] = 0; q = np.hypot(xx-248, yy-218) > 135; tsuki[(yy > 300) & q] = 0; n, l, s, c = cv2.connectedComponentsWithStats(tsuki); tsuki = l == max(range(1, n), key=lambda i: s[i][4]); L = rinkaku(tsuki, 110); print(L.min(0), L.max(0))
+tsuki = m.copy(); tsuki[354:] = 0; q = np.hypot(xx-248, yy-218) > 135; tsuki[(yy > 300) & q] = 0; n, l, s, c = cv2.connectedComponentsWithStats(tsuki); tsuki = l == max(range(1, n), key=lambda i: s[i][4]); L = rinkaku(tsuki, 130, 21); print(L.min(0), L.max(0))
 T = np.zeros((1024, 1024, 3), np.uint8)+np.uint8([20, 50, 90]); T[:h, :w] = nobasu(im, cv2.erode(m, np.ones((5, 5), np.uint8)), 40); T[0:100, 460:560] = kinoji(100, 100, (176, 178, 180), .25); bk = zu('bekko', 530, 30, 720, 300, Z); mb = (bk.max(2).astype(int)-bk.min(2)) > 40; T[:432, 600:600+304] = nobasu(bk, cv2.erode(mb.astype(np.uint8), np.ones((5, 5), np.uint8)), 60)
 M = Kumi(); FT = lambda v: v; BT = lambda v: np.c_[600+296-(v[:, 0]-116), v[:, 1]]; bend = lambda v: 20-((v[:, 0]-250)/95)**2*7-((v[:, 1]-220)/140)**2*4      # 髪に沿う、ゆるい反り
-ita(M, L, 13, lambda v, e: bend(v)+9*np.sqrt(np.clip(e/14, 0, 1)*(2-np.clip(e/14, 0, 1))), lambda v, e: bend(v)-9*np.sqrt(np.clip(e/14, 0, 1)*(2-np.clip(e/14, 0, 1))), FT, BT)
+ita(M, L, 13, lambda v, e: bend(v)+9*np.sqrt(np.clip(e/14+.06, 0, 1)*(2-np.clip(e/14+.06, 0, 1))), lambda v, e: bend(v)-9*np.sqrt(np.clip(e/14+.06, 0, 1)*(2-np.clip(e/14+.06, 0, 1))), FT, BT)
 for x0, x1, y1 in ((216, 224, 764), (282, 273, 764)):      # 足：下へ細く、後ろへそらす
     n = 14; V, TT = [], []; ys = np.linspace(322, y1, n)
     for y in ys:

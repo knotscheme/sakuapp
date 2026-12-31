@@ -56,6 +56,24 @@ def nobasu(im, mask, n=40):      # 輪郭の外へ、色をのばす（縁に地
     im = im.astype(np.float32); m = mask.astype(np.float32); o = im*m[..., None]; w = m.copy()
     for _ in range(n): b = cv2.blur(o, (5, 5)); q = cv2.blur(w, (5, 5)); g = (w < .5) & (q > 1e-3); o[g] = b[g]/q[g][:, None]; w[g] = 1
     return np.clip(o, 0, 255).astype(np.uint8)
+def kara(M, P, hole, na, ts, box, rim, th, inner, kiri=None):
+    """殻：P(a, t)→(u, v, d)。a: 向き（0 が正面、-π〜π）、t: 上からの割合 0〜1。hole: (a, t) の輪（顔の出る口）。外・内・縁を作る。box: 焼いた絵の場所、rim・inner: 縁と内の色の場所"""
+    ka = na/(2*math.pi); H = ts*1.; A = lambda q: np.c_[q[:, 0]*ka, q[:, 1]*H]; b = [(-math.pi+2*math.pi*i/na, 0) for i in range(na)]+[(math.pi, i/ts) for i in range(ts)]+[(math.pi-2*math.pi*i/na, 1) for i in range(na)][:na//2-1 if kiri else na]+([(kiri[0], 1)]+[(kiri[0], 1-(1-kiri[1])*i/6) for i in range(1, 7)]+[(-kiri[0], kiri[1]+(1-kiri[1])*i/6) for i in range(7)]+[(math.pi-2*math.pi*i/na, 1) for i in range(na//2+2, na)] if kiri else [])+[(-math.pi, 1-i/ts) for i in range(ts)]; L = A(np.array(b)); ho = [A(np.array(h)) for h in hole]
+    inn = [(x-na/2+(y % 2)*.5, y) for y in range(1, ts) for x in range(1, na)]; inn = [q for q in inn if not (kiri and abs(q[0]) < kiri[0]*ka+.5 and q[1] > kiri[1]*H-.5) and all(cv2.pointPolygonTest(np.float32(h).reshape(-1, 1, 2), tuple(map(float, q)), True) < -.45 for h in ho)]; v, F = cdt([L]+ho, inn); a, t = v[:, 0]/ka, np.clip(v[:, 1]/H, 0, 1)
+    X = P(a, t); e = 1e-3; da, dt = P(a+e, t)-P(a-e, t), P(a, np.clip(t+e, 0, 1))-P(a, np.clip(t-e, 0, 1)); n = np.cross(da, dt); l = np.linalg.norm(n, axis=1); c = X-X.mean(0); n = np.where((l > 1e-9)[:, None], n/np.maximum(l, 1e-9)[:, None], c/np.linalg.norm(c, axis=1)[:, None]); n *= np.sign((n*c).sum(1).mean()); I = X-n*th
+    f0 = F[len(F)//2]; g = np.cross(X[f0[1]]-X[f0[0]], X[f0[2]]-X[f0[0]]); fl = False      # 面の向きは、最後にそろえる
+    Y = lambda p: np.c_[p[:, 0], -p[:, 2], -p[:, 1]]; s = np.mean([np.dot(np.cross(Y(X)[f[1]]-Y(X)[f[0]], Y(X)[f[2]]-Y(X)[f[0]]), Y(n)[f[0]]) for f in F[::7]]) > 0
+    T = np.c_[box[0]+(a/(2*math.pi)+.5)*(box[2]-box[0]), box[1]+t*(box[3]-box[1])]; M.add(X, F, T, not s); M.add(I, F, np.tile(np.array(inner, float), (len(X), 1))+np.c_[np.sin(a*3)*8, t*16-8], s); w = {}
+    for f in F:
+        for i in range(3): w[(f[i], f[(i+1) % 3])] = 1
+    B = [g for g in w if (g[1], g[0]) not in w and not (abs(abs(a[g[0]])-math.pi) < 1e-3 and abs(abs(a[g[1]])-math.pi) < 1e-3) and t[g[0]]+t[g[1]] > .01]; M.add([p for g in B for p in (X[g[0]], X[g[1]], I[g[1]], I[g[0]])], [((i*4, i*4+3, i*4+2, i*4+1) if s else (i*4, i*4+1, i*4+2, i*4+3)) for i in range(len(B))], [rim]*(4*len(B)))
+def yaku(P, W, H, views, p=5, muki=None):
+    """殻の絵を、前・横・後ろの設計図から焼く。views: (絵, 使える所, 場所を出す式, 向き)。向きの合う絵ほど強く"""
+    a, t = np.meshgrid(((np.arange(W)+.5)/W-.5)*2*math.pi, (np.arange(H)+.5)/H); a, t = a.ravel(), t.ravel(); X = P(a, t); e = 2e-3; n = np.cross(P(a+e, t)-P(a-e, t), P(a, np.clip(t+e, 0, 1))-P(a, np.clip(t-e, 0, 1))); n /= np.linalg.norm(n, axis=1)[:, None]+1e-9; n *= np.sign((n*(X-X.mean(0))).sum(1))[:, None]; O, Q = 0, 1e-6
+    for im, ok, xy, d in views:
+        q = np.float32(xy(X)).reshape(H, W, 2); c = cv2.remap(nobasu(im, ok, 30), q[..., 0], q[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(-1, 3).astype(float); k = cv2.remap(cv2.GaussianBlur(ok.astype(np.float32), (0, 0), 3), q[..., 0], q[..., 1], cv2.INTER_LINEAR).ravel(); w = (np.clip(d(n), 0, 1)**p+1e-5 if muki is None else muki(d(None), a)+1e-5)*(.0006+k**4); O = O+c*w[:, None]; Q = Q+w
+    return np.clip(O/Q[:, None], 0, 255).reshape(H, W, 3).astype(np.uint8)
+def chigau(im, k=14): return np.abs(im.astype(int)-218).max(2) > k
 def look(o, tex, out, views=((0, 0), (90, 0), (180, 0), (32, 4)), res=(400, 460), z=None, k=1.08):      # 設計図と同じ並びの確かめの絵
     m = bpy.data.materials.new('t'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .75; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(tex); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); o.data.materials.clear(); o.data.materials.append(m)
     s = bpy.context.scene; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.7, .7, .7, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75; l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'SUN')); l.data.energy = 1.3; l.data.angle = .3; s.collection.objects.link(l)

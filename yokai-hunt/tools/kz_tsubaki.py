@@ -22,7 +22,7 @@ M.tama((CX, CY, 76), 11, (X+28, 98), 20, 9, 6)
 # 葉：塗りの色ごとに切り、葉脈で折る
 le = op(mido, 5); n, lb, st, ct = cv2.connectedComponentsWithStats(le); LE = [i for i in range(1, n) if st[i][4] > 1500]; print('葉', [st[i].tolist() for i in LE])
 for i in LE:
-    m = lb == i; l = rinkaku(m, 40, 5); c = l.mean(0); dr = (c-C)/np.linalg.norm(c-C); l = np.array([p-(dr*26 if np.dot(p-c, dr) < -8 else 0) for p in l])
+    m = lb == i; l = rinkaku(m, 52, 11); c = l.mean(0); dr = (c-C)/np.linalg.norm(c-C); l = np.array([p-(dr*26 if np.dot(p-c, dr) < -8 else 0) for p in l])
     fz = lambda v, e, c=c, dr=dr: 14+np.minimum(e, 22)*.55-np.clip((v-C)@dr-120, 0, 90)*.18; LT = lambda v: v+(482, 575); ita(M, l, 12, fz, lambda v, e, f=fz: f(v, e)-5, LT, LT)
 # 白い小花
 SC = np.array((343., 379.)); l = rinkaku(siro, 50); ang_ = lambda v: np.arctan2(-(v-SC)[:, 1], (v-SC)[:, 0]); sf = lambda v, e: 30+20*np.sin(np.clip(np.hypot(*(v-SC).T)/56, 0, 1)*math.pi*.8)*(.8+.2*np.cos((ang_(v)-1.2)*5))-9*np.exp(-e/5); ita(M, l, 8, sf, lambda v, e: 22+0*e, FT, lambda v: np.tile((374., 352.), (len(v), 1)))

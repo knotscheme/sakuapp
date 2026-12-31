@@ -573,3 +573,6 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 利用者「飾りを先に作って、屋台に並べて」→ 白狐の面→椿→べっ甲→だるま→笠→頭巾の順に模型。
 - **版115を公開**：広げた路地（sato14 エラー0 だめ0）。次はアイコン（sato15）。飾りの模型は `tools/kz_dai.py`（共通）＋`kz_kitsunemen.py`（白狐の面、ほぼ完成）。
 - **版116を公開**：名札のアイコン（鍛冶場・着物屋・手合わせの場・狩りの門・お供・昇降口・正月の討伐）。sato15 エラー0 だめ0。飾りは `kz_tsubaki.py` もできた。※ `rbx_upload.py` を `| head` で切ると Assets.luau が書かれない（出力は最後まで読む）。
+- **およう用の飾り6つの模型ができた**（`tools/kz_{kitsunemen,tsubaki,bekko,daruma,ichimegasa,nekozukin}.py` → `art/rbx/kz_*`。笠の垂れ布は別部品 `kz_ichimegasa_nuno`、透ける png）。利用者に見せて返事待ち・未送信（wait）。各7千〜1万5千三角。
+- 屋台の並べ方：`tools/rbx_menmise.py` の `NARABE`・`FUDA`（飾り6つ＋名無し用の札11柄）。骨組みは `OmochaPlank`・`OmochaShima` を使い回す。格子・台は部品で作る。置き場所の案：西側 (-5.35, 12.2, 向き90)、店主 (-4.05, 13.75)。家の提灯 (-5.88,11.7) は北へ、鉢 (-6.1,13.4) も動かす。
+- 次：①飾りの承認→一つずつ送信 ②おように着けて大きさ・位置を合わせる ③札の薄い布の模型と柄 ④里に屋台と店主を置く ⑤店の画面・買う・着ける（一人1つだけ）
