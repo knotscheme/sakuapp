@@ -556,3 +556,5 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 装いの画面（`client/Wardrobe.luau`）：右上の札「ナナシ」「およう」で頁を分けた（`WHO`・`whoOf`・`page`・`Wardrobe.who`、Q キーでも替わる）。身支度の「装い」にも「ナナシ・旅の衣」のように人の名を出す。**手元だけ・未公開**。里の通しの検査に「装いは、ナナシとおようの頁に分かれる」を足した。
 - 店主 menya の骨と動き（待つ・頭を下げる・話す・遠くを見る・歩く。束ね髪は Kami1/Kami2 で揺れる）ができた。動画を見せて返事待ち。次＝`rbx_mob.py menya`→`rbx_bones.py`→許しをもらって一つずつ送信→里の屋台と店の画面。
 - 装いの頁分け：里の通しの検査（sato12）も合格。公開は利用者の返事待ち。
+- **版114 公開済み（12/31）**：装いの画面の頁分け。
+- 店主 menya の書き出しができた（`art/rbx/menya.glb` と質感3枚。**未送信・hold の wait・利用者の許し待ち**）。肌・口・赤い帯は絵に入れず、`tools/muji.py` で無地の網 M_Hada・M_Kuchi・M_Aka に分け、色は `server/World.luau` の `MUJI` で付ける。**これからの人物も、この作り方なら肌や赤の切れ端を送らずに済む**。確かめの絵は glb から（$S/glbv.py 相当）。

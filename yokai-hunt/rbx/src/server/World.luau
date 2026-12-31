@@ -13,13 +13,20 @@ local function at(x: number, y: number, z: number): Vector3
 end
 World.at = at
 
+-- 絵を使わない、無地の部品（肌・口・赤い布）。tools/muji.py が分ける
+local MUJI: { [string]: { any } } = {
+	M_Hada = { Color3.fromRGB(214, 166, 130), Enum.Material.SmoothPlastic },
+	M_Kuchi = { Color3.fromRGB(190, 134, 108), Enum.Material.SmoothPlastic },
+	M_Aka = { Color3.fromRGB(126, 40, 34), Enum.Material.Fabric },
+}
 local function skin(p: MeshPart, name: string)
 	local s = RS.Skins:FindFirstChild(name)
 	p.TextureID = ""
 	for _, o in p:GetChildren() do if o:IsA("SurfaceAppearance") then o:Destroy() end end
 	p.Material = Enum.Material.SmoothPlastic
 	p.Color = Color3.new(1, 1, 1)
-	if s then s:Clone().Parent = p end
+	local u = MUJI[p.Name]
+	if u then p.Color, p.Material = u[1], u[2] elseif s then s:Clone().Parent = p end
 end
 
 local function load(id: number, name: string): Instance?
