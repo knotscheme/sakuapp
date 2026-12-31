@@ -611,8 +611,8 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		local Sh = env.require(shared.Shiai)
 		if process.env.YOKO then player:SetAttribute("Skin", "yoko") end
 		if process.env.BLADE then player:SetAttribute("Blade", process.env.BLADE) end
-		tick(1); root().CFrame = CF.new(0, 2.9, -18 * 3.2); tick(0.2)
-		ok("門をくぐれる", go(0, -28, 0.8)); ok("左へ折れる", go(0, -34.4, 0.8)); ok("試合場の前まで", go(Sh.gate[1], Sh.gate[2], 1))
+		tick(1); root().CFrame = CF.new(0, 2.9, -8 * 3.2); tick(0.2)
+		ok("路地の入り口まで", go(-4.4, -2.8, 0.6)); ok("屋台の脇を抜ける", go(-7.4, -2.5, 0.7)); ok("家の裏へ出る", go(-13, -2, 0.8)); ok("試合場の前まで", go(Sh.gate[1], Sh.gate[2], 1))
 		tick(0.3); ok("手合わせをする、が出る", looked == "手合わせをする", looked)
 		local function dd(a) return ((a - V.new(-Sh.at[1] * 3.2, a.Y, Sh.at[2] * 3.2)) * V.new(1, 0, 1)).Magnitude / 3.2 end
 		if process.env.DUEL == "kage" then
@@ -630,7 +630,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			end
 			local l = {}; for k in seen do table.insert(l, k) end; table.sort(l)
 			ok("決着がつく", player:GetAttribute("Duel") == nil, string.format("%.0f秒", T - t0)); ok("輪の外へ出ない", far <= Sh.ring + 0.05, far); print("出した動き", table.concat(l, " ")); print("奥義　自分", me_, "影", him); if process.env.GIVE then ok("どちらも奥義を打った", me_ > 0 and him > 0) end
-			tick(1); ok("終われば、里の操作に戻る", go(0, -34.4, 1.2)); ok("位置がおかしくない", root().Position.Y < 6 and root().Position.Y > 0, root().Position.Y)
+			tick(1); ok("終われば、里の操作に戻る", go(-13, -2, 1.2)); ok("位置がおかしくない", root().Position.Y < 6 and root().Position.Y > 0, root().Position.Y)
 		else
 			local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
 			p2.Parent = Players; table.insert(crowd, p2); Players.PlayerAdded.fire(p2); tick(1); Act.OnServerEvent.fire(p2, "ready"); tick(0.5)
@@ -717,13 +717,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			end
 			ok("二本取って終わる", st() and st().ph == "over" and st().win == i and st().w[i] == 2, string.format("%.0f秒", T - t0)); ok("輪の外へ出ない", far <= Sh.ring + 0.05, far)
 			tick(1); tick(4.5); ok("終われば、もとに戻る", st() == nil and player:GetAttribute("Duel") == nil and p2:GetAttribute("Duel") == nil)
-			local coin = tonumber(string.match(player:GetAttribute("Mat") or "", '"zeni":(%d+)')); ok("銭が入る", coin == (process.env.DAN and 50 or 30), coin)
+			local coin = tonumber(string.match(player:GetAttribute("Mat") or "", '"zeni":(%d+)')); ok("銭が入る", coin == (env.require(shared.Config).dan and 50 or 30), coin)
 			if process.env.DAN then ok("段位が付く", player:GetAttribute("Dan") == 10 and p2:GetAttribute("Dan") == 0, player:GetAttribute("Dan")) end
 			-- 三回までしか数えない
 			local Sv = env.require(serverDir.Save); local c = {}; for k = 1, 4 do c[k] = Sv.duel(player, 22, true, os.time()) or "×" end; ok("同じ相手は三回まで", c[1] == 2 and c[3] == 4 and c[4] == "×", table.concat(c, " ")); ok("次の日は、また数える", Sv.duel(player, 22, true, os.time() + 86400 * 2) == 5)
 			-- 途中で抜ける
 			root().CFrame = CF.new(-(Sh.gate[1]) * 3.2, 2.9, Sh.gate[2] * 3.2); r2().CFrame = root().CFrame * CF.new(3, 0, 0); tick(4); key("Q"); key("One"); tick(0.4); Act.OnServerEvent.fire(p2, "duel", "yes"); tick(5); ok("もう一度始まる", st() ~= nil and st().ph == "fight", State:GetAttribute("Duel"))
-			table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); p2.Parent = nil; tick(0.5); ok("相手が抜けたら、終わる", st() ~= nil and st().ph == "over"); tick(5); ok("片付く", st() == nil and player:GetAttribute("Duel") == nil); ok("また歩ける", go(0, -34.4, 1.2))
+			table.remove(crowd, 2); Players.PlayerRemoving.fire(p2); p2.Parent = nil; tick(0.5); ok("相手が抜けたら、終わる", st() ~= nil and st().ph == "over"); tick(5); ok("片付く", st() == nil and player:GetAttribute("Duel") == nil); ok("また歩ける", go(-13, -2, 1.2))
 		end
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end

@@ -72,7 +72,7 @@ local vB: any, fB: any, pB: any, nB: any
 local turn: (number) -> ()
 local function hush()
 	reading = false
-	if voice then voice:Destroy(); voice = nil end
+	if voice then voice:Destroy(); voice = nil; if Fx.talk then Fx.talk(0) end end
 	if vB then vB.t:set("声で聴く") end
 end
 local function speak()
@@ -90,6 +90,7 @@ local function speak()
 		if Tale.list[cur].pages[leaf + 1] then task.wait(0.9); if voice == s then turn(leaf + 1); speak() end else hush() end
 	end)
 	if Fx.under then Fx.under() end
+	if Fx.talk then s.SoundGroup = Fx.speech; Fx.talk(90) end -- 読み終えるか、止めるまで
 	s:Play()
 	task.delay(6, function() if voice == s and s.TimeLength == 0 then hush(); vB.t:set("声は支度中") end end) -- 届かない時は、黙ったままにしない
 end

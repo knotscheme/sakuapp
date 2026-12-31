@@ -22,14 +22,43 @@ do
 	local c = Instance.new("CompressorSoundEffect")
 	c.Threshold, c.Ratio, c.Attack, c.Release, c.GainMakeup, c.Parent = -14, 4, 0.004, 0.12, 2, group
 end
-function Fx.volume(v: number) group.Volume = v end
+-- 背景の音（流れ続ける風・火・曲）と、台詞の声は、別のまとまりにする。声は、頭を抑える処理や響きに埋もれさせない
+local bed = Instance.new("SoundGroup")
+bed.Name, bed.Volume, bed.Parent = "Bed", 1, group
+local speech = Instance.new("SoundGroup")
+speech.Name, speech.Volume, speech.Parent = "Voice", 1.2, SoundService
+do
+	local e = Instance.new("EqualizerSoundEffect") -- 低い音を少し引き、言葉の聞き取れる高さを足す
+	e.LowGain, e.MidGain, e.HighGain, e.Priority, e.Parent = -3, 2, 2.5, 0, speech
+	local c = Instance.new("CompressorSoundEffect")
+	c.Threshold, c.Ratio, c.Attack, c.Release, c.GainMakeup, c.Priority, c.Parent = -16, 3, 0.005, 0.15, 4, 1, speech
+end
+Fx.speech = speech
+local full, till, low, going = 1, 0, 0, false
+local function level() group.Volume, bed.Volume = full * (1 - 0.45 * low), 1 - 0.7 * low end
+function Fx.volume(v: number) full = v; speech.Volume = 1.2 * v; level() end
+-- 声が続く間（秒）、ほかの音を下げる。0 なら、すぐ戻す
+function Fx.talk(sec: number)
+	till = sec > 0 and math.max(till, os.clock() + sec) or 0
+	if going then return end
+	going = true
+	task.spawn(function()
+		repeat
+			local dt = task.wait()
+			local want = os.clock() < till and 1 or 0
+			low += math.clamp(want - low, -dt / 0.8, dt / 0.2) -- すばやく下げて、ゆっくり戻す
+			level()
+		until want == 0 and low <= 0
+		going = false
+	end)
+end
 local FEATHER, CROW, FOXFIRE = img("p_feather"), img("fx_crow"), img("fx_foxfire")
 local rng = Random.new()
 
 local function one(id: any, host: Instance, vol: number, pitch: number, loop: boolean?): Sound
 	local s = Instance.new("Sound")
 	s.SoundId = "rbxassetid://" .. tostring(type(id) == "number" and id or (Assets.snd :: any)[id] or 0)
-	s.Volume, s.PlaybackSpeed, s.Looped, s.SoundGroup = vol, pitch, loop or false, group
+	s.Volume, s.PlaybackSpeed, s.Looped, s.SoundGroup = vol, pitch, loop or false, loop and bed or group
 	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 14, 190
 	s.Parent = host
 	s:Play()
@@ -79,7 +108,9 @@ function Fx.voice(n: string, at: any?)
 	if not (Assets.snd :: any)["vo_" .. n] then return end
 	if Fx.under then Fx.under() end
 	local s = one("vo_" .. n, typeof(at) == "Vector3" and Fx.spot(at, 12) or SoundService, (Voice[n] and Voice[n][3] or 1), 1)
-	s.RollOffMinDistance = 30
+	s.RollOffMinDistance = 45
+	s.SoundGroup = speech
+	Fx.talk((Voice[n] and Voice[n][2] or 5) + 0.3)
 	Debris:AddItem(s, 12)
 end
 -- 嘆きの声。大事な所だけで鳴らし、重ねない。far = 霧の奥から（at があればその方向）

@@ -5,7 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Rules, V, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Village), require(Shared.Stage)
 local M = C.M
 local Shiai = require(Shared.Shiai) :: any
-Shiai.lay(V) -- 門の外の試合場を、里の地図に足す
+Shiai.lay(V) -- 試合場を、里の地図に足す
 local me = Players.LocalPlayer
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
 

@@ -886,7 +886,12 @@ return function(o: any): any
 		end
 		if kage then shadow(dt) end
 		local far = r and ((r.Position - mid) * XZ).Magnitude / M or 99
-		flag.set(not busy and not D.on and far < 26 and far > 3 and (d and "手合わせをしている" or "手合わせの場") or nil)
+		-- 通りにいる間は路地の入り口に、抜けたら場の前に、札を立てる
+		local sx, sy = r and -(r :: BasePart).Position.X / M or 0, r and (r :: BasePart).Position.Z / M or 0
+		local out = sx > -8
+		flag.part.Position = out and at(Shiai.mouth[1], Shiai.mouth[2], 2.4) or at(Shiai.gate[1], Shiai.gate[2], 2.2)
+		local seen = out and math.sqrt((sx - Shiai.mouth[1]) ^ 2 + (sy - Shiai.mouth[2]) ^ 2) < 11 or not out and far < 26 and far > 3
+		flag.set(not busy and not D.on and seen and (d and "手合わせをしている" or out and "奥　手合わせの場" or "手合わせの場") or nil)
 		local watch = d ~= nil and (D.on or far < 16 and not busy)
 		gui.Visible = (watch or kage ~= nil) and not hide
 		corner.Visible = D.on and not (d and d.ph == "over")

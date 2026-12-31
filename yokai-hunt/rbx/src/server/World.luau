@@ -161,7 +161,7 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
-	if town then Shiai.lay(V) end -- 門の外の試合場を、里の地図に足す
+	if town then Shiai.lay(V) end -- 試合場を、里の地図に足す
 	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
@@ -219,7 +219,11 @@ function World.build(mode: string, chapter: number?)
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = { { "Dress", D.at[1], D.at[2], D.at[3], 0, 0, 1 } }, sets = D.set }, nil, function() end)
 			f.Parent = RS
 		end
-		if (C :: any).duel then -- 門の外の試合場
+		if (C :: any).duel then -- 家の裏の試合場
+			local g = block(map, CFrame.new(at(0, 0, -0.06)) - Vector3.new(0, 0.5, 0), Vector3.new(220 * M, 1, 220 * M), "Tsuchi") -- 里の地面の、はしの先
+			g.Transparency, g.Color, g.Material, g.CanCollide, g.CanQuery, g.CastShadow = 0, Color3.fromRGB(70, 58, 44), Enum.Material.Ground, false, false, false
+			local s = Instance.new("Texture")
+			s.Texture, s.Face, s.StudsPerTileU, s.StudsPerTileV, s.Parent = "rbxassetid://130147389743925", Enum.NormalId.Top, 4 * M, 4 * M, g
 			local f = Instance.new("Folder")
 			f.Name = "Shiai"
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = Shiai.list, sets = V.set }, nil, function() end)

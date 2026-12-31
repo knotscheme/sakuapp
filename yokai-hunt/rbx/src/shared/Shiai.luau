@@ -1,7 +1,7 @@
 --!strict
--- 一騎打ちの決まりと、試合場（門の外、左手の竹林）。置く物は里の部品だけ。lay() を呼んだ所で、里の地図に足される
+-- 一騎打ちの決まりと、試合場（里の中。鍛冶場と蒸し物の屋台の間を抜けた、家の裏）。置く物は里の部品だけ。lay() を呼んだ所で、里の地図に足される
 local C = require(script.Parent:WaitForChild("Config")) :: any
-local X, Y = -7.4, -37
+local X, Y = -22.5, 0.5
 local S: any = {
 	at = { X, Y },
 	ring = 6.0, -- 戦う二人が動ける半径（m）
@@ -72,19 +72,28 @@ for _, a in { 73, 95, 117, 159, 180, 201, 243, 265, 287 } do -- 竹の垣
 	local x, y = p(a, 8.5)
 	table.insert(S.list, { "Saku", x, y, 0, a + 90, 0, 1 }); table.insert(S.solid, { x, y, a + 90, 3.2, 0.3, 1.3 })
 end
-for i, a in { 24, 336 } do -- 入り口の幟
+for i, a in { 20, 328 } do -- 入り口の幟
 	local x, y = p(a, 8.4)
 	table.insert(S.list, { i == 1 and "NoboriA" or "NoboriB", x, y, 0, i == 1 and 0 or 180, 0, 1.12 })
 end
-for i = 0, 2 do table.insert(S.list, { "Street", X, Y, 0.002 + i * 0.004, i * 60 + 15, 0, 1.12 }) end -- 輪の中は、掃いた土
+for i = 0, 2 do table.insert(S.list, { "Street", X, Y, 0.016 + i * 0.004, i * 60 + 15, 0, 1.12 }) end -- 輪の中は、掃いた土
 for i = 0, 25 do -- まわりの竹。並びは決まっている
 	local a, k = 100 + i * 6.2, i * 7 % 5
 	local x, y = p(a + (k - 2) * 1.3, 10.1 + k * 0.75)
-	table.insert(S.list, { "Bamboo" .. i % 3, x, y, -0.05, i * 77 % 360, (k - 2) * 1.6, 0.92 + k * 0.06 })
+	if math.sqrt((x + 17.4) ^ 2 + (y - 13.5) ^ 2) > 5.4 and math.sqrt((x + 19.8) ^ 2 + (y + 11.4) ^ 2) > 5 then table.insert(S.list, { "Bamboo" .. i % 3, x, y, -0.05, i * 77 % 360, (k - 2) * 1.6, 0.92 + k * 0.06 }) end -- 隣の家には、かからないように
 end
+for i = 0, 33 do -- その奥の竹やぶ。里のはしを隠す
+	local k = i * 5 % 7
+	local x, y = p(103 + i * 4.6 + (k - 3) * 0.8, 14 + k * 1.05)
+	if math.sqrt((x + 17.4) ^ 2 + (y - 13.5) ^ 2) > 5.4 and math.sqrt((x + 19.8) ^ 2 + (y + 11.4) ^ 2) > 5 then table.insert(S.list, { "Bamboo" .. i % 3, x, y, -0.05, i * 53 % 360, (k - 3) * 1.3, 0.95 + k * 0.05 }) end
+end
+for i, q in { { -7.6, -2.5, 96 }, { -10.4, -2.2, 86 }, { -13.2, -1.9, 82 } } do table.insert(S.list, { "Street", q[1], q[2], 0.004 + i * 0.003, q[3], 0, 0.32 }) end -- 路地の、踏み固めた土
+table.insert(S.list, { "Toro", -13.2, -4.4, 0, 20, 0, 0.92 }); table.insert(S.solid, { -13.2, -4.4, 0, 0.6, 0.6, 1.9 }); table.insert(S.lights, { -13.2, -4.3, 1.35, 20, 1.3 })
+table.insert(S.lights, { -8.6, -2.2, 2.3, 18, 0.9 }) -- 路地の奥を、ほのかに照らす
 S.clear = { { X, Y, S.out } }
-S.corr = { { 0, -23, 0, -34.6, 1.7 }, { 0, -34.6, X, Y, 1.7 } } -- 門をくぐり、左へ折れる
-S.gate = { X + 7.2, Y + 0.6 } -- 「一騎打ち」を選ぶ所
+S.corr = { { -4, -2.8, -6.5, -2.8, 0.55 }, { -6.9, -2.3, -12.6, -2.1, 1.0 }, { -12.6, -2.1, X, Y, 1.7 } } -- 屋台の脇から路地へ入り、家の裏へ抜ける
+S.mouth = { -6.4, -2.7 } -- 路地の入り口
+S.gate = { X + 7.2, Y - 1.4 } -- 「一騎打ち」を選ぶ所
 local laid = false
 -- 里の地図へ足す。竹は、場の中と道の分だけ抜く
 function S.lay(V: any)
@@ -97,8 +106,13 @@ function S.lay(V: any)
 	end
 	for i = #V.list, 1, -1 do
 		local l = V.list[i]
-		if string.find(l[1], "^Bamboo") and (math.sqrt((l[2] - X) ^ 2 + (l[3] - Y) ^ 2) < 9.4 or seg(l[2], l[3], S.corr[1]) < 2.4 or seg(l[2], l[3], S.corr[2]) < 2.4) then table.remove(V.list, i) end
+		local d = math.sqrt((l[2] - X) ^ 2 + (l[3] - Y) ^ 2)
+		if string.find(l[1], "^Bamboo") and (d < 9.4 or seg(l[2], l[3], S.corr[2]) < 2.2 or seg(l[2], l[3], S.corr[3]) < 2.6) or l[1] == "Minka" and d < 9 or l[1] == "RockB" and seg(l[2], l[3], S.corr[1]) < 1 then table.remove(V.list, i) -- 場にかかる竹と、奥の空き家と、路地の石
+		elseif l[1] == "Minka" and l[4] > 0.1 then V.list[i] = { l[1], l[2], l[3], -0.02, l[5], l[6], l[7] } end
 	end
+	-- 家の裏の地面は、起伏が 1 m ほどある。平らにならす（真ん中の通りは、もとから平ら）
+	local g = V.mesh.SatoGGround
+	if g then g[4], g[7] = -0.0114 + 0.012, 0.024 end
 	for _, k in { "clear", "corr", "solid" } do for _, q in S[k] do table.insert(V[k], q) end end
 end
 -- 輪（俵）の一つ一つ：真ん中の x, y, 向き（度）
