@@ -304,7 +304,7 @@ function drawKit()
 	local skin = me:GetAttribute("Skin") or ""
 	local od = Outfit.of[skin] or Outfit.plain
 	slotS.t:set((od.char == "yoko" and "およう・" or od.char == "nanashi" and (C :: any).ch8 and "ナナシ・" or "") .. od.name) -- だれの装いかも出す
-	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_mumei" .. (skin ~= "" and "_" .. skin or "")] or img.hero_mumei) -- 絵の無い刀の時も、着ている衣は変えない
+	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_mumei" .. (skin ~= "" and "_" .. skin or "")] or od.pose and (img :: any)[od.pose] or img.hero_mumei) -- 絵の無い刀の時も、着ている衣は変えない
 	if figure.Image ~= pose then
 		if figure.Image ~= "" then figure.ImageTransparency = 0.7; game:GetService("TweenService"):Create(figure, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play() end
 		figure.Image = pose

@@ -219,7 +219,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; rig("menya").Parent = f; if process.env.OMEN then -- お面屋の模型の代役
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; rig("menya").Parent = f; if process.env.OMEN and process.env.TRY then rig("yoko").Parent = f end; if process.env.OMEN then -- お面屋の模型の代役
 		local kz = new("Folder"); kz.Name = "Kz"
 		for n, q in { men = "M_Men", men_kao = "M_MenKao" } do local m = rig("men"); m.Name = n; local p = new("MeshPart"); p.Name = q; p._cf = m:FindFirstChild("RootPart")._cf; p.Parent = m; m.Parent = kz end
 		for _, q in env.require(shared.Omen).page("nanashi") do local s = new("SurfaceAppearance"); s.Name = "men_" .. q.id; s.Parent = kz end
@@ -599,6 +599,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		check(W.now().p, "jibun"); W.close(); tick(0.3)
 		for _, s in { "guren", "kyubi", "shogatsu", "uragoromo", "" } do player:SetAttribute("Skin", s); tick(0.3); W.open(function() end); tick(0.4); check(W.now().p, "jibun " .. s); W.close(); tick(0.2) end
+		if process.env.TRY == "mukaebi" then -- 狐火の衣でも、飾りが頭に付く
+			player:SetAttribute("Skin", "kitsunebi"); tick(0.3); W.open(function() end); W.pick("tsubaki"); tick(0.4); local q = W.now().p
+			ok("狐火の衣でも、飾りが付く", q.skin == "kitsunebi" and #q.kzParts == 1); W.close(); player:SetAttribute("Skin", ""); tick(0.2)
+		end
 		W.open(function() end, true); tick(0.3)
 		ok("本人のキャラが映る", #W.now().p.kzParts == 2)
 		W.who("yoko"); tick(0.3); ok("頁を替えると、おようになる", W.now().p.who == "yoko" and #W.now().p.kzParts == 1)

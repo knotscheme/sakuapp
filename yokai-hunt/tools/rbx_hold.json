@@ -5,7 +5,8 @@
   "ui/y1_shugo_mie.jpg"
  ],
  "wait": [
-  "menmise.glb"
+  "menmise.glb",
+  "ui/hero_mukaebi_kitsunebi.png"
  ],
  "_menya": "menya.glb・menya_color.jpg・menya_normal.png・menya_rough.png は 2026-12-31 に絵を見せ、利用者が「絵送って」。送る許しあり",
  "_taiko": "snd/taiko.ogg は 2026-12-31 に利用者が見本を聞いて「太鼓お願い」。送る許しあり",
