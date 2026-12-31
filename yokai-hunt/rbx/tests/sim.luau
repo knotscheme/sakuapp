@@ -616,7 +616,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		do -- 屋台の品の並び。下見は tools/omen_look.py
 			local map = new("Folder"); env.require(serverDir.Omen).stall(map, RS.Models:FindFirstChild("Kz"), function(x, y, z) return V.new(-x, z, y) * 3.2 end)
 			local f, l = map:FindFirstChild("Omenya"), {}
-			for _, o in f:GetChildren() do local c = o:FindFirstChildOfClass("Decal"); table.insert(l, { n = o.Name, cf = { o.CFrame:GetComponents() }, s = { o.Size.X, o.Size.Y, o.Size.Z }, d = c and c.Texture or nil }) end
+			for _, o in f:GetChildren() do local c = o:FindFirstChildOfClass("SurfaceGui"); c = c and c:FindFirstChildOfClass("ImageLabel"); table.insert(l, { n = o.Name, cf = { o.CFrame:GetComponents() }, s = { o.Size.X, o.Size.Y, o.Size.Z }, d = c and c.Image or nil }) end
 			fs.writeFile("/tmp/omen.json", serde.encode("json", l)); ok("屋台に品が並ぶ", #l > 40, #l)
 		end
 		player:SetAttribute("Skin", "yoko"); tick(0.5); player:SetAttribute("Skin", "guren"); tick(0.5); player:SetAttribute("Skin", "kaihatsu"); tick(0.5); player:SetAttribute("Skin", ""); tick(0.5)

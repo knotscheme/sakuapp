@@ -67,7 +67,7 @@ for _, q in Omen.list do
 	local o = make("TextButton", { Name = "Card", Size = UDim2.fromOffset(px(CW), px(CH)), BackgroundColor3 = INK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true, ZIndex = 3 }, rack)
 	local edge = make("UIStroke", { Color = GOLD, Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 	local see
-	if q.who == "nanashi" then see = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, px(3)), Size = UDim2.new(0, px(48), 1, -px(25)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring(Assets.img["men_" .. q.id] or 0), ScaleType = Enum.ScaleType.Fit, ZIndex = 4 }, o)
+	if q.who == "nanashi" then see = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, px(3)), Size = UDim2.new(0, px(48), 1, -px(25)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring(Assets.img["men_" .. q.id] or 0), ImageRectOffset = Omen.crop[1], ImageRectSize = Omen.crop[2], ScaleType = Enum.ScaleType.Fit, ZIndex = 4 }, o)
 	else see = make("ViewportFrame", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Ambient = Color3.fromRGB(190, 184, 176), LightColor = Color3.fromRGB(255, 240, 220), LightDirection = Vector3.new(0.4, -0.6, 1), ZIndex = 4 }, o) end
 	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(20)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
 	local t = Type.new(band, { ruby = false, size = px(12), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 })

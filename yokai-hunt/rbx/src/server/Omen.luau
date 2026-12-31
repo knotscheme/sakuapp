@@ -82,8 +82,11 @@ function Omen.stall(map: Instance, box: Instance?, at: (number, number, number) 
 		p.Size, p.Color, p.Material = Vector3.new(0.19, 0.27, 0.006) * M, Color3.fromRGB(214, 204, 184), Enum.Material.Fabric
 		p.CFrame = base * CFrame.new(at(q[2], 0.40, q[3] - 0.135)) * CFrame.Angles(math.rad(-2), 0, 0)
 		calm(p); p.CastShadow = false
-		local d = Instance.new("Decal")
-		d.Texture, d.Face, d.Parent = "rbxassetid://" .. id, Enum.NormalId.Front, p
+		local g, d = Instance.new("SurfaceGui"), Instance.new("ImageLabel")
+		g.Face, g.CanvasSize, g.LightInfluence, g.MaxDistance = Enum.NormalId.Front, Vector2.new(190, 270), 1, 60
+		d.Size, d.BackgroundTransparency, d.Image, d.ImageRectOffset, d.ImageRectSize = UDim2.fromScale(1, 1), 1, "rbxassetid://" .. id, O.crop[1], O.crop[2]
+		d.Parent = g
+		g.Parent = p
 		p.Parent = f
 		wood(q[2], 0.40, q[3], 0.21, 0.012, 0.012)
 	end

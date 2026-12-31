@@ -21,7 +21,7 @@ for p in json.load(open('/tmp/omen.json')):
         bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; g = p.get('d'); o.data.materials.append(mat('w'))
         if g:      # 絵の面は手前（-y）。お客から見て、左が絵の左
             o.data.materials.append(mat(g, f'{R}/art/rbx/{g.split("@")[1]}_color.jpg')); f = [q for q in o.data.polygons if q.normal.y < -.9][0]; f.material_index = 1
-            for l in f.loop_indices: k = o.data.vertices[o.data.loops[l].vertex_index].co; o.data.uv_layers[0].data[l].uv = (k.x+.5, k.z+.5)
+            for l in f.loop_indices: k = o.data.vertices[o.data.loops[l].vertex_index].co; o.data.uv_layers[0].data[l].uv = (k.x+.5, (k.z+.5)*.867)
     o.matrix_world = w @ Matrix.Diagonal((*s, 1))
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.6, .62, .68, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .8
 for p in ((-3.6, 11.6, 2.0), (-3.4, 13.1, 1.9)): l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'POINT')); l.data.energy = 32; l.data.color = (1, .86, .7); l.data.shadow_soft_size = .3; l.location = p; sc.collection.objects.link(l)

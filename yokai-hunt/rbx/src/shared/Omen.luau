@@ -24,6 +24,8 @@ O.list = {
 	{ id = "nekozukin", who = "yoko", sort = "かぶり物", name = "黒猫のずきん", cost = 1000, line = "耳の付いたずきん。髪は、中にしまう。" },
 	{ id = "daruma", who = "yoko", sort = "かぶり物", name = "だるま", cost = 1200, line = "すっぽりかぶるだるま。前は、口の穴から見る。" },
 } :: { any }
+local img = (require(script.Parent.Assets) :: any).img or {}
+for i = #O.list, 1, -1 do local q = O.list[i]; if q.who == "nanashi" and not img["men_" .. q.id] then table.remove(O.list, i) end end -- 絵がまだ審査を通っていない札は、店に出さない
 O.of = {} :: { [string]: any }
 for _, q in O.list do O.of[q.id] = q end
 function O.page(who: string): { any } local l = {}; for _, q in O.list do if q.who == who then table.insert(l, q) end end; return l end
@@ -60,5 +62,9 @@ end
 -- 屋台の品（tools/rbx_menmise.py と同じ並べ方）。x 横、y 奥（客は手前）、z 高さ（m）
 O.goods = { { "kitsunemen", -0.19, 0.37, 1.80, 0, 1.12 }, { "kitsunemen", 0.19, 0.37, 1.80, 0, 1.12 }, { "tsubaki", 1.06, 0.395, 1.69, 0, 1.25 }, { "daruma", 0.92, -0.10, 1.03, 14, 0.98 }, { "ichimegasa", 0.33, -0.02, 1.345, 0, 0.92 }, { "nekozukin", -0.30, -0.06, 1.145, -10, 0.92 }, { "tsubaki", -0.80, -0.13, 1.055, 6, 1.2 }, { "bekko", -1.05, -0.13, 1.03, -6, 1.25 } }
 O.fuda = {} :: { { any } } -- 札の柄：上の真ん中の x, z
-for i, g in { "heno", "hyottoko", "kitsune", "ume", "oni", "nemui", "mike", "hitotsume", "tsuki", "ryu", "jibun" } do table.insert(O.fuda, { g, ({ -1.06, -0.84, -0.62, 0.62, 0.84, 1.06 })[(i - 1) % 6 + 1], i <= 6 and 2.08 or 1.775 }) end
+for _, g in { "heno", "hyottoko", "kitsune", "ume", "oni", "nemui", "mike", "hitotsume", "tsuki", "ryu", "jibun" } do
+	local n = #O.fuda + 1
+	if O.of[g] then table.insert(O.fuda, { g, ({ -1.06, -0.84, -0.62, 0.62, 0.84, 1.06 })[(n - 1) % 6 + 1], n <= 6 and 2.08 or 1.775 }) end
+end
+O.crop = { Vector2.new(0, 102), Vector2.new(512, 666) } -- 柄の見える所（上の端は、顔では紐に隠れる折り返し）
 return O
