@@ -331,6 +331,15 @@ function Mobs.update(State: Instance, now: number, dt: number)
 			m.puff = (m.puff or 0) - dt
 			if m.puff <= 0 then m.puff = 0.07; Fx.spray(j, dir, (m.plan.wall and 1.3 or 1) * (m.def.size and 1.4 or 1)) end
 		end
+		if a and a.flash and m.alive and e > a.flash[m.sprayed and 2 or 1] and m.sprayed ~= 2 then -- 影法師の閃光：皿の上で、火薬が一度ちりっと鳴り、狙ってから一度だけ光る
+			local p = m.puppet:at("Arm2").Position + Vector3.new(0, 0.28 * M, 0)
+			if not m.sprayed then m.sprayed = 1; Fx.card(p, "glint", 1.1, 20, Color3.fromRGB(255, 214, 150), 0.35, 1.2); Fx.sound("suzu", m.spot, 0.6, 1.3)
+			else
+				m.sprayed = 2
+				Fx.card(p, "glint", 7, 0, Color3.fromRGB(255, 246, 226), 0.34, 1.5, 4)
+				Fx.sound("stamp", m.spot, 0.8, 1.5)
+			end
+		end
 		if a and a.light and e > a.light and not m.sprayed and m.alive then -- 光の通る筋が、先に細く見える
 			m.sprayed = true
 			local h = a.hits[1]

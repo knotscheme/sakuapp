@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "tenko", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -194,7 +194,7 @@ end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
 local YOKO = (process.env.CH == "8" or process.env.CH == "21") and rig("yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
-local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "tenko", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
+local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
@@ -995,7 +995,7 @@ while T < start + LIMIT do
 				end
 				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
 				if CH == 8 then State:SetAttribute("Nise", 1); State:SetAttribute("Wave", 0); all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
-				if CH == 21 then State:SetAttribute("Wave", 0); all = F == "seki" and "geta" or "geta,seki"; if F == "hoso" or F == "last" or F == "ie" or F == "hokora" or F == "edo" then all ..= ",utsu" end; if F ~= "hoso" and string.find(all, "utsu") then all ..= ",kane" end end
+				if CH == 21 then State:SetAttribute("Wave", 0); all = F == "seki" and "geta" or "geta,seki"; if F == "kage" or F == "hoso" or F == "last" or F == "ie" or F == "hokora" or F == "edo" then all ..= ",utsu" end; if F ~= "hoso" and F ~= "kage" and string.find(all, "utsu") then all ..= ",kane" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)

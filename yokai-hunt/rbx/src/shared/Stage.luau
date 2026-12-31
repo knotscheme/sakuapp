@@ -75,9 +75,9 @@ if (C :: any).yo1 then
 	local n = Stage.yo1
 	Stage.name[n], Stage.going[n], Stage.scene[n] = { "陽子編　一章　席のない教室", "霧の校舎" }, "霧の校舎へ", "load_yu"
 	Stage.next[n] = { "第一章　約束", "霧竹の森" }
-	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "yotsuashi", "tenko" }, "tenko", ""
+	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "yotsuashi", "kageboshi", "tenko" }, "tenko", ""
 	Stage.steps[n] = {
-		start = { 1, -153.4 }, seki = { 3.6, -122.2 }, deru = { 3.6, -122.2 }, rouka = { 0, -94.6 }, shitsu = { 0, -70 }, shashin = { 1.2, -46.6 }, hoso = { 1.2, -28.4 }, kane = { 0, -94.6 }, last = { 0, -201 }, boss = { 0, -200 }, shizu = { 0, -198 }, ie = { 1.2, 44 }, hokora = { -0.6, 72 }, edo = { 0, 137.5 }, hiku = { 0, 138.5 },
+		start = { 1, -153.4 }, seki = { 3.6, -122.2 }, deru = { 3.6, -122.2 }, rouka = { 0, -94.6 }, shitsu = { 0, -70 }, shashin = { 1.2, -46.6 }, kage = { 0, -94.6 }, hoso = { 1.2, -28.4 }, kane = { 0, -94.6 }, last = { 0, -201 }, boss = { 0, -200 }, shizu = { 0, -198 }, ie = { 1.2, 44 }, hokora = { -0.6, 72 }, edo = { 0, 137.5 }, hiku = { 0, 138.5 },
 		gates = {},
 	}
 end

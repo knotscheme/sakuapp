@@ -40,7 +40,7 @@ F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 
 	nunobito = { kubinuno = 1, kurotsume = 1 }, teshoji = { tegata = 1, san = 2, tama = 1 }, yanushi = { hashira = 2, yarecho = 1, nawa = 2, tama = 3 }, gashadokuro = { kukuri = 3, okuba = 1, aotama = 1, tama = 10 },
 	funayurei = { hisyaku = 1, amigasa = 1, monawa = 1 }, bakegani = { tsugikora = 1, tsuchibasami = 1, tama = 1 }, isonade = { tsuribari = 2, sameba = 1, mori = 2, tama = 3 }, umibozu = { ukidama = 3, fujiishi = 2, kakuto = 1, tama = 11 },
 	akaname = { kakeoke = 1, yufuda = 1, tenugui = 1 }, bakedanuki = { konoha = 3, chagama = 1, tanukige = 2, tama = 3 }, ungaikyo = { kagamikake = 2, kagamifusa = 1, tama = 3 }, nue = { nuege = 3, nueuroko = 2, kaminarizume = 1, tama = 12 },
-	yotsuashi = { enpitsu = 1, hikite = 1, tama = 1 }, tenko = { yakepeji = 3, suminawa = 2, dento = 2, waregane = 1, tama = 13 },
+	yotsuashi = { enpitsu = 1, hikite = 1, tama = 1 }, kageboshi = { tama = 2 }, tenko = { yakepeji = 3, suminawa = 2, dento = 2, waregane = 1, tama = 13 },
 	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
 F.swords = {

@@ -731,7 +731,12 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				cast("y1_utsu", ok, missed)
 				if not ok then return end
 				Chapter.clue("utsu")
-				later(5.5, function() calm(0.6, function() if Chapter.step == "shashin" then set("hoso"); move("hoso") end end) end)
+				later(5.5, function() calm(0.6, function() if Chapter.step == "shashin" then
+					set("kage")
+					move("rouka")
+					put("Wave", -1)
+					waves("kage", { { "kageboshi" } }, 0, -82, 0, done("hoso", "hoso")) -- 廊下に、写真機が立っている
+				end end) end)
 			elseif s == "hoso" and (what == "koyomi" or what == "jikan") then got(what)
 			elseif s == "hoso" and what == "kane" and near("kane", x, y, 5) and get("Wave") == 0 and not has("kane") then
 				if clock() - last < 0.45 then return end

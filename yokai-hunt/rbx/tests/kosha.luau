@@ -37,6 +37,7 @@ local hit = { kind = "arc", from = 0.5, to = 0.7, r = 3, ang = 60, dmg = 1 }
 local function atk(q: any): any local a = { clip = "a", speed = 1, lock = 0.2, stop = 1.4, range = { 0, 99 }, w = 1, hits = { hit } }; for k, v in q do a[k] = v end; return a end
 local C: any = { M = M, level = { { hp = 1, pace = 1, speed = 1, crowd = 0, more = 0 } }, boss = { weak = 1.2 }, foe = { posture = 100, decay = 1.4, parry = 26, jorogumo = { fall = 5 } }, mobs = {
 	yotsuashi = { hp = 100, body = 0.5, move = "run", v = 2, near = 2, flinch = 40, attacks = { atk({}) } },
+	kageboshi = { hp = 100, body = 0.5, move = "run", v = 2, near = 2, flinch = 40, attacks = { atk({}) } },
 	tenko = { hp = 5000, body = 1, move = "run", v = 2, near = 2, flinch = 1e9, big = true, boss = true, yobu = true, area = { 0, -189, 8.2 }, attacks = { atk({}) } },
 } }
 do -- 本物の数字は、Config の行から読む
@@ -134,7 +135,7 @@ beside(Kosha.seats[2]); Ch.look("seki1", me[1], me[2] - 4); ok(at.Motsu == "1", 
 stand(pt.hami[1], pt.hami[2]); Ch.look("hami", me[1], me[2]); beside(Kosha.seats[1]); Ch.look("seki1", me[1], me[2]); step("deru", "机が合う"); ok(clues.seki, "手がかり")
 beside(pt.kyosi); Ch.look("to", me[1], me[2]); step("rouka", "四つ脚"); go(3); ok(Mobs.count == 1, "一体目"); kill(); go(4); ok(Mobs.count == 2, "二体"); kill(); go(5); step("shitsu", "写真室の前へ")
 stand(0, -80); Ch.look("shitsu", 0, -80); step("shitsu", "遠くから入れる"); stand(0, -63); Ch.look("shitsu", 0, -63); step("shashin", "写真室")
-stand(pt.kao[1], pt.kao[2] - 1); Ch.look("utsu:9-9", me[1], me[2]); ok(told("y1_utsu") == nil, "形でない答え"); go(1); Ch.look("utsu:2-2", me[1], me[2]); ok(told("y1_utsu")[2] == false, "違う人"); go(1); Ch.look("utsu:1-3", me[1], me[2]); ok(told("y1_utsu")[2] == true, "影だけの所"); go(8); step("hoso", "放送室")
+stand(pt.kao[1], pt.kao[2] - 1); Ch.look("utsu:9-9", me[1], me[2]); ok(told("y1_utsu") == nil, "形でない答え"); go(1); Ch.look("utsu:2-2", me[1], me[2]); ok(told("y1_utsu")[2] == false, "違う人"); go(1); Ch.look("utsu:1-3", me[1], me[2]); ok(told("y1_utsu")[2] == true, "影だけの所"); go(8); step("kage", "写真機"); ok(me[2] == pt.rouka[2], "廊下で"); go(2); ok(Mobs.count == 1 and first().kind == "kageboshi", "影法師が一体"); kill(); go(5); step("hoso", "放送室"); ok(me[2] == pt.hoso[2], "放送室の中")
 stand(pt.kane[1], pt.kane[2] - 1)
 local function ring(k: number) for _ = 1, k do Ch.look("kane", me[1], me[2]); go(0.6) end end
 ring(3); go(4); ok(at.Kane == 0, "三つで数え直す"); step("hoso", "三つ")

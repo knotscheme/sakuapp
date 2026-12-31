@@ -6,7 +6,7 @@ local Y = {}
 Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
 if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
-if (require(script.Parent.Config) :: any).yo1 then for _, k in { "yotsuashi", "tenko" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編一章
+if (require(script.Parent.Config) :: any).yo1 then for _, k in { "yotsuashi", "kageboshi", "tenko" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編一章
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -176,6 +176,11 @@ Y.list = {
 		shots = {
 			{ clip = "rise", sec = 2.6, from = { 0.8, 0.3, 2.6 }, to = { 0.6, 0.5, 2.2 }, sound = "rustle", vol = 0.6, fov = 46 },
 			{ clip = "yobu", sec = 3.6, from = { 0.5, 0.5, 2.6 }, to = { 0.34, 0.62, 1.9 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	kageboshi = { name = "影法師", yomi = "かげぼうし", line = "写っていない人を、探している", text = "学校の写真室に、忘れられていた、三本足の写真機。\n撮った人の影だけが、中に残って、出られなくなった。", hint = "皿を高く上げたら、閃光の合図。目の前から外れるか、光る時に見切る。\n蛇腹を縮めたら、まっすぐ突いてくる。",
+		shots = {
+			{ clip = "rise", sec = 2.3, from = { 0.9, 0.4, 2.5 }, to = { 0.6, 0.5, 2.1 }, sound = "creak", vol = 0.6, fov = 48 },
+			{ clip = "idle", sec = 3.4, from = { 0.42, 0.62, 2.2 }, to = { 0.30, 0.68, 1.7 }, voice = true, fov = 46, turn = 14, name = true },
 		} },
 	yotsuashi = { name = "四つ脚", yomi = "よつあし", line = "片づけられた、誰かの席", text = "使う子のいなくなった机と椅子が、寄り集まって獣の形になった。\n座ってほしくて、追いかけてくる。", hint = "低く縮んだら、跳んで噛む合図。横へかわすか、口が閉じる時に見切る。",
 		shots = {

@@ -331,6 +331,13 @@ for k, v in {
 			{ clip = "tsume", speed = 1, lock = 0.62, stop = 1.75, range = { 0, 2.4 }, w = 3, hits = { { kind = "arc", from = 0.76, to = 0.98, r = 2.2, ang = 75, dmg = 12, parry = true } } },
 			{ clip = "tobi", speed = 1, lock = 0.62, stop = 2.1, range = { 1.8, 4.6 }, w = 4, hits = { { kind = "body", from = 0.84, to = 1.20, r = 1.05, dmg = 14, parry = true } } },
 		} },
+	-- 影法師：三本足の古い写真機。皿を上げたら閃光（音が高くなって、一拍）。蛇腹を縮めたら突く
+	kageboshi = { name = "影法師", hp = 620, body = 0.45, move = "run", v = 2.2, near = 2.2, gain = 18, flinch = 170, low = "Hips", born = "rise", bornSec = 2.4,
+		attacks = {
+			{ clip = "harai", speed = 1, lock = 0.58, stop = 1.7, range = { 0, 2.3 }, w = 3, hits = { { kind = "arc", from = 0.76, to = 0.98, r = 2.2, ang = 85, dmg = 12, parry = true } } },
+			{ clip = "tsuki", speed = 1, lock = 0.68, stop = 1.9, range = { 1.4, 3.4 }, w = 4, hits = { { kind = "arc", from = 0.82, to = 1.02, r = 2.0, ang = 32, dmg = 15, parry = true } } },
+			{ clip = "senko", speed = 1, lock = 0.84, stop = 2.1, range = { 1.2, 6.0 }, w = 3, flash = { 0.40, 1.00 }, hits = { { kind = "arc", from = 1.00, to = 1.12, r = 4.6, ang = 42, dmg = 13, parry = true } } },
+		} },
 	-- 点呼：人の名を呼んだら返事をして静める。自分の名には、返事をしない（呼ぶ・引き寄せるは Quest と Kosha が決める）
 	tenko = { name = "点呼", hp = 9200, body = 0.55, move = "run", v = 2.3, near = 2.6, gain = 95, flinch = 1e9, big = true, boss = true, yobu = true, float = true, born = "rise", bornSec = 3.0, low = "Hips", area = { 0, -189, 8.2 }, react = { parry = { "hit", 0.8, 1 }, kneel = { "kneel", 3.8, 1 } },
 		attacks = {
