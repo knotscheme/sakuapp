@@ -4031,6 +4031,10 @@
 "h": "a577505b186bf440",
 "id": 84095477082633
 },
+"ui/book_yotsuashi.png": {
+"h": "f8052c42a20d1d0f",
+"id": 127924702527241
+},
 "ui/buffs.png": {
 "h": "976c403bf858187c",
 "id": 70726585637770
@@ -4794,6 +4798,10 @@
 "ui/items10.png": {
 "h": "00fa9d02fa26d1d3",
 "id": 128593108747481
+},
+"ui/items11.png": {
+"h": "8ebad936448f2a26",
+"id": 138990967896611
 },
 "ui/items2.png": {
 "h": "027a83afbfc2278b",
@@ -5646,6 +5654,18 @@
 "yoko_rough.png": {
 "h": "58246c754c29327d",
 "id": 98993926058469
+},
+"yotsuashi_color.jpg": {
+"h": "d70c1be55b4b41b4",
+"id": 108276759716752
+},
+"yotsuashi_normal.png": {
+"h": "cb4f0f8543b4687c",
+"id": 86896731878744
+},
+"yotsuashi_rough.png": {
+"h": "23a95f01e9f5afac",
+"id": 92634158701409
 },
 "yuka6_color.jpg": {
 "h": "4c166030dc8fefe9",
