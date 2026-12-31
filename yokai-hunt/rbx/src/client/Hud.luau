@@ -310,7 +310,7 @@ local line = text({ size = touch and 16 or 20, lead = 1.5, anchor = Vector2.new(
 local sayId, skip, saying = 0, false, false
 -- 「@名前」は、声のある台詞（shared/Voice）
 Hud.speak = nil :: ((string) -> ())?
-function Hud.say(list: { string }, done: (() -> ())?)
+function Hud.say(list: { string }, done: (() -> ())?, each: ((number) -> ())?) -- each：何行目かが出た時に呼ぶ（人の動きを、言葉に合わせる）
 	sayId += 1
 	local id = sayId
 	saying, skip = true, false
@@ -321,8 +321,9 @@ function Hud.say(list: { string }, done: (() -> ())?)
 		skip = false
 	end
 	task.spawn(function()
-		for _, s in list do
+		for i, s in list do
 			if sayId ~= id then return end
+			if each then each(i) end
 			local v = string.sub(s, 1, 1) == "@" and Voice[string.sub(s, 2)] or nil
 			if v and Hud.speak then Hud.speak(string.sub(s, 2)) end
 			line:show(0)

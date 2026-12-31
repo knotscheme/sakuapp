@@ -100,6 +100,46 @@ return function(X: any): any
 		if not lying and X.models:FindFirstChild("hero") then lying = X.Puppet.new("hero"); lying:play("fallen", { fade = 0 }) end
 		if lying then lying:update(dt, CFrame.new(Props.at(pt.taore[1], pt.taore[2], Stage.h(pt.taore[2]))) * CFrame.Angles(0, 0.6, 0)) end
 	end
+	-- 母：戸を開けて出て来て、わが子を、知らない子として見る。戸が閉まり、灯りが消える
+	local kaa: any, kaaOn, slide, want = nil, 0, 0, 0
+	local door = {} :: { any }
+	for _, o in X.map:GetChildren() do if string.sub(o.Name, 1, 6) == "IeTo21" and o:IsA("BasePart") then table.insert(door, { o, o.CFrame }) end end
+	local lamp: any = nil
+	local function kaasan(dt: number)
+		local s = get("Step")
+		if s ~= "ie" and s ~= "hokora" then
+			if kaa then kaa:destroy(); kaa = nil end
+			if lamp then lamp.Parent:Destroy(); lamp = nil end
+			kaaOn, want = 0, 0
+		end
+		if slide ~= want then -- 戸は、本人から見て右へ、滑る
+			slide = slide < want and math.min(want, slide + dt / 1.05) or math.max(want, slide - dt / 1.25)
+			local u = slide * slide * (3 - 2 * slide)
+			for _, q in door do q[1].CFrame = q[2] + Props.at(0, 1.27 * u, 0) - Props.at(0, 0, 0) end
+			if slide == 0 and kaa then kaa:destroy(); kaa = nil end
+		end
+		if lamp then lamp.Brightness += ((kaaOn < 7 and slide * 1.5 or 0) - lamp.Brightness) * math.min(1, dt * 5) end
+		if kaa then
+			if (kaa.name == "to" or kaa.name == "dochira" or kaa.name == "bow") and kaa.time * 30 >= kaa.clip.n - 1 then kaa:play("idle", { fade = 0.3 }) end
+			kaa:update(dt, CFrame.new(Props.at(pt.kaasan[1], pt.kaasan[2], 0.2)) * CFrame.Angles(0, math.pi / 2, 0))
+		end
+	end
+	local function kaaLine(i: number)
+		kaaOn = i
+		if i == 1 then
+			if not kaa and X.models:FindFirstChild("haha") then kaa = X.Puppet.new("haha"); kaa:play("idle", { fade = 0 }) end
+			if not lamp then
+				local p = Fx.spot(Props.at(pt.kaasan[1] + 0.3, pt.kaasan[2], 2.35)); lamp = Instance.new("PointLight")
+				lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = rgb(255, 196, 128), 7 * M, 0, false, p
+			end
+		elseif i == 2 then
+			if kaa then kaa:play("to", { fade = 0.2 }) end
+			task.delay(kaa and 0.85 or 0, function() if kaaOn == 2 or kaaOn == 3 then want = 1; Fx.sound("creak", nil, 0.5, 1.1) end end)
+		elseif i == 3 then want = 1; if kaa then kaa:play("dochira", { fade = 0.35 }) end
+		elseif i == 5 then if kaa then kaa:play("bow", { fade = 0.35, speed = 1.15 }) end
+		elseif i == 6 then want = 0; if kaa then kaa:play("yobikake", { fade = 0.35, from = 0.5, speed = 1.3 }) end; Fx.sound("creak", nil, 0.5, 0.95)
+		elseif i == 7 then want = 0; Fx.sound("slam", nil, 0.18, 1.5) end
+	end
 	flag("geta", { -5.0, -148.9 }, 2.0); flag("oku", { 0, -145 }, 2.1); flag("to", { pt.kyosi[1] + 1.0, pt.kyosi[2] }, 2.1); flag("modoru", { 1.8, -94.9 }, 2.1); flag("hami", pt.hami, 1.3); flag("shitsu", { 0, -61.4 }, 2.0)
 	flag("kao", pt.kao, 2.4); flag("koyomi", { -0.65, pt.kane[2] }, 2.2); flag("jikan", { 2.1, pt.kane[2] }, 2.3); flag("kane", pt.kane, 2.0); flag("haha", pt.haha, 2.2); flag("hokora", { pt.hokora[1] - 1.0, pt.hokora[2] }, 2.0); flag("taore", pt.taore, 1.0); flag("butai", pt.tenko, 2.4)
 
@@ -181,8 +221,7 @@ return function(X: any): any
 		elseif k == "y1_shizu" then Fx.sound("bell", nil, 0.7, 1.25)
 			local r = X.root(); if r then Fx.papers(r.Position + Vector3.new(0, 4, 0), 40) end
 		elseif k == "y1_haha" then
-			Fx.sound("creak", nil, 0.5, 1.1)
-			Hud.say({ "硝子の向こうに、影が立った。お母さんだ。", "「……はい。どちらさま、ですか」", "「お母さん、わたし。陽子」", "「……うちに、娘は、おりませんけれど」", "灯りが、消えた。" })
+			Hud.say({ "硝子の向こうに、影が立った。", "戸が、開いた。……お母さんだ。", "「……はい。どちらさま、ですか」", "「お母さん、わたし。陽子」", "「……うちに、娘は、おりませんけれど」", "閉まる戸の向こうで、その手が、少しだけ、伸びかけた。", "灯りが、消えた。" }, nil, kaaLine)
 		elseif k == "y1_henji" then
 			Hud.menu(nil); Fx.wail(0.7)
 			Hud.say({ "「……はい」。", "返事をしたら、霧が、いちどに、寄せてきた。" }); task.delay(3.2, function() Hud.veil(0, 1.2) end)
@@ -256,6 +295,7 @@ return function(X: any): any
 		kuuki(y)
 		tsukue(r)
 		taore(dt)
+		kaasan(dt)
 		Utsushi.step()
 		wind.Volume = (zone == "out" or zone == "edo") and 0.12 or 0.03
 		pass -= dt

@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "haha", "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -335,7 +335,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	local looked, said, menus, pap = nil, {}, {}, nil
 	local l0, s0, m0, p0 = Hud.look, Hud.say, Hud.menu, Hud.paper
 	Hud.look = function(s, w) looked = s; return l0(s, w) end
-	Hud.say = function(l, f) for _, x in l do table.insert(said, x) end; return s0(l, f) end
+	Hud.say = function(l, f, e) for _, x in l do table.insert(said, x) end; return s0(l, f, e) end
 	Hud.menu = function(a, b, l) if a then table.insert(menus, l) end; return m0(a, b, l) end
 	Hud.paper = function(a, b) pap = a or pap; return p0(a, b) end
 	local function key(k) uis.InputBegan.fire({ KeyCode = Enum.KeyCode[k], UserInputType = Enum.UserInputType.Keyboard }, false); tick(0.4) end

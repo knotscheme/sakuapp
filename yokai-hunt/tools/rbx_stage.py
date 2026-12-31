@@ -247,6 +247,7 @@ if LOOK:
         for q in SHOTS:
             for o_ in hold: bpy.data.objects.remove(o_)
             hold = []
+            for nm_, zx, zy in q.get('zurasu', ()): [setattr(o_, 'location', o_.location+Vector((zx, zy, 0))) for o_ in bpy.data.objects if o_.name.startswith(nm_) and o_.name not in K]      # 戸など、動く部品をずらす
             for n, clip, u, x, y, dx, dy in q.get('folk', ()):
                 if n == 'yoko':      # 陽子は、tools/yoko_shita.py が書いた形を読む
                     k_ = np.load(f'{os.environ["WORK"]}/after_yoko.npz'); me = bpy.data.meshes.new('f'); me.from_pydata(k_[f'{clip}_{u}'].tolist(), [], k_['F'].tolist()); ul = me.uv_layers.new(); ul.data.foreach_set('uv', k_['uv'][k_['F'].ravel()].ravel().astype('float32')); ts = list(dict.fromkeys(k_['ft'].tolist())); me.polygons.foreach_set('material_index', np.array([ts.index(t_) for t_ in k_['ft']], np.int32)); [setattr(z_, 'use_smooth', True) for z_ in me.polygons]
