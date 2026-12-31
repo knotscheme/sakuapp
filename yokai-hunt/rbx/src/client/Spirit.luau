@@ -100,7 +100,7 @@ local function near(s: any): number
 	return 0.12 + 0.88 * ease((d / s.p.m - 0.45) / 0.40)
 end
 local function shade(s: any, a: number)
-	if s.fire then s.fire.a = a; s.lamp.Brightness = 1.9 * a; for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end; return end -- 火狐は、模型を見せない
+	if s.hi then s.hi.a = a; s.lamp.Brightness = 1.9 * a; for _, e in s.smoke do e.Enabled = a > 0.25 and not s.gone end; return end -- 火狐は、模型を見せない
 	if a > 0 then a *= near(s) end
 	for _, p in s.parts do p.Transparency = 1 - a * (s.def.alpha or 1) end
 	s.glow.FillTransparency, s.glow.OutlineTransparency = 1 - (1 - s.def.fill[4]) * math.sqrt(a), 1 - 0.95 * a
@@ -178,7 +178,7 @@ local function make(d: any, i: number, y: any, blade: string, size: number?): an
 		s.fire.Enabled = false
 	end
 	if d.who == "airobo" then halo(s) end
-	if d.fire then g:Destroy(); s.fire = Hikitsune.wear(p, size or 1); l.Range = 7 + 3 * (size or 1) end
+	if d.fire then g:Destroy(); s.hi = Hikitsune.wear(p, size or 1); l.Range = 7 + 3 * (size or 1) end
 	p:play(d.wake[1], { from = d.wake[2], speed = d.wake[3] })
 	shade(s, 0)
 	return s
@@ -216,7 +216,7 @@ local function tips(s: any, dt: number, rate: number)
 end
 local function drop(a: any)
 	if a.thread then a.thread.host:Destroy() end
-	for _, s in a.list do if s.fire then s.fire.drop() end; s.p:destroy(); game:GetService("Debris"):AddItem(s.spot, 1.5); s.low:Destroy(); for _, e in s.eyes do e.part:Destroy() end; if s.rope then s.rope.host:Destroy() end; if s.trail then s.trail.part:Destroy() end; if s.club then s.club:Destroy() end; if s.fur then game:GetService("Debris"):AddItem(s.fur.host, 1) end end
+	for _, s in a.list do if s.hi then s.hi.drop() end; s.p:destroy(); game:GetService("Debris"):AddItem(s.spot, 1.5); s.low:Destroy(); for _, e in s.eyes do e.part:Destroy() end; if s.rope then s.rope.host:Destroy() end; if s.trail then s.trail.part:Destroy() end; if s.club then s.club:Destroy() end; if s.fur then game:GetService("Debris"):AddItem(s.fur.host, 1) end end
 end
 local function flat(v: Vector3): Vector3 return Vector3.new(v.X, 0, v.Z) end
 local function wrap(a: number): number return math.atan2(math.sin(a), math.cos(a)) end
@@ -496,7 +496,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 			if a.thread and grip then pull(a.thread, grip, s.p:at("HandL").Position, c ~= nil and c.t < c.hit + 0.12, see, dt, a.t) end
 		end
 		tips(s, dt, see > 0.4 and 9 or 0)
-		if s.fire then s.fire.step(dt) end
+		if s.hi then s.hi.step(dt) end
 		if s.back then s.back += dt; if s.back > 0.16 then s.back = nil end end
 		shade(s, s.back and see * (0.25 + 0.75 * s.back / 0.16) or see)
 	end
@@ -671,7 +671,7 @@ function Spirit.leap(o: any, low: Vector3, yaw: number, left: number, red: any?,
 			s.spot.CFrame, s.low.CFrame = CFrame.new(s.p:at("Hips").Position), CFrame.new(cf.Position + Vector3.new(0, 0.4, 0))
 			local gone = ease((o.t - left - 0.95) / 0.75)
 			shade(s, (red and (sprung and ease((o.t - wait) / 0.14) or 0) or ease(o.t / 0.35)) * (1 - gone)) -- 火狐は、面が割れるまで見えない
-			if s.fire then s.fire.step(dt, 2) end
+			if s.hi then s.hi.step(dt, 2) end
 			tips(s, dt, gone >= 1 and 0 or gone > 0 and 40 or 14)
 			if gone > 0 then
 				s.melt = (s.melt or 0) - dt
