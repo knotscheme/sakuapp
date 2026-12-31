@@ -395,7 +395,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			Dev.talk(f, function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end)
 			return
 		end
-		if n == "zenimaru" and not f.chat then
+		if n == "zenimaru" and C.zeni and not f.chat then
 			Fx.sound("kin", nil, 0.3)
 			Hud.menu("銭丸の店", "銭丸「見るだけなら、ただでさあ」", { { "店を見る", function() Mise.open() end }, { "話をする", function() f.chat = true; talk(n) end }, { "やめる", function() end } })
 			return

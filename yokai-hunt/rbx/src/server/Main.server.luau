@@ -720,7 +720,7 @@ local function count(kind: string) -- 祓った数と、素材
 		for k, v in got do local n = v * LV.gift; got[k] = math.floor(n) + (rng:NextNumber() < n % 1 and 1 or 0) end -- 難しいほど、実りが多い
 		local big = kind == "oni" or C.mobs[kind].big == true
 		if Save.lucky(p) then for k, v in got do got[k] = v * Najimi.gift end end -- 今日の刀：素材が二倍
-		got.zeni = Zeni.kill(kind, big, LV.gift)
+		if C.zeni then got.zeni = Zeni.kill(kind, big, LV.gift) end
 		local full = Save.tame(p, big)
 		Save.give(p, got)
 		Fx:FireClient(p, "got", got)
@@ -1062,7 +1062,7 @@ function setPhase(ph: string)
 				if h.ready then table.insert(list, { id = p.UserId, name = p.DisplayName, parry = t.parry, hurt = t.hurt, fell = t.fell, rank = Rules.rank(fightSec, t.parry, t.hurt, t.fell) }) end
 			end
 			for p, h in hunters do -- 番付
-				if not h.ready then continue end
+				if not h.ready or not C.zeni then continue end
 				Banzuke.post(p, "kills", Save.total(p))
 				local id = Ban.id(Stage.n, State:GetAttribute("Level") or 1)
 				if crowd or fightCs < 100 or Stage.n == Stage.raid then continue end

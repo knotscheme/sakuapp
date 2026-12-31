@@ -201,7 +201,7 @@ if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
-if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
+if process.env.ZENI or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）

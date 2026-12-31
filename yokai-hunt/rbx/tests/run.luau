@@ -188,7 +188,7 @@ do -- 依頼板：毎日三枚。遊べる章の物だけ・続けて同じ物�
 	local function mod(p: string, ps: { [string]: any }) local src = string.gsub(fs.readFile(p), "require%(script%.Parent%.(%w+)%)", "%1"); ps.string, ps.table, ps.math, ps.pairs, ps.tonumber, ps.tostring, ps.typeof = string, table, math, pairs, tonumber, tostring, typeof; return luau.load(luau.compile(src), { debugName = p, environment = ps })() end
 	local Fo = mod("src/shared/Forge.luau", { Buff = load("src/shared/Buff.luau"), Config = {} })
 	local Id = { day = function(now) return (now + 9 * 3600) // 86400 end }
-	local L = mod("src/shared/Irai.luau", { Forge = Fo, Ido = Id })
+	local L = mod("src/shared/Irai.luau", { Forge = Fo, Ido = Id, Config = C })
 	for ch = 0, 6 do
 		local last, met = nil :: any, {}
 		for day = 20000, 20120 do

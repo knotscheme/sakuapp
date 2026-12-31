@@ -107,6 +107,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			for _, q in Players:GetPlayers() do if q ~= p then Fx:FireClient(q, "taiko", p, what, id) end end
 			return
 		end
+		if (name == "ban" or name == "zeni") and not C.zeni then return end
 		if name == "ban" and typeof(what) == "string" then -- 番付を見る
 			local now = os.clock()
 			if now - (f.ban or -9) < 0.25 or not Ban.read(what) then return end
