@@ -268,7 +268,7 @@ def hair_paint(p, knot=(0, 60, 992.)):
 
 def fit(s, n, d, head=None):
     """横の絵の厚みに、前後の寸法を合わせる（はみ出しを切り落とすと平らな面ができるので、高さごとに伸び縮みさせる）"""
-    if n == 'oboro_hito': return s      # 刀・鞘・手が輪郭に重なるので、寸法は測って入れてある
+    if n in ('oboro_hito', 'haha'): return s      # 刀・鞘・手が輪郭に重なるので、寸法は測って入れてある
     from scipy.ndimage import gaussian_filter1d as G
     c = NPC5[n]; m = d['m_side']; g0 = int(d['ground']); Y = s.lo[1]+s.h*np.arange(s.n[1]); Z = s.lo[2]+s.h*np.arange(s.n[2]); T = np.full((len(Z), 4), np.nan)
     for k, z in enumerate(Z):
