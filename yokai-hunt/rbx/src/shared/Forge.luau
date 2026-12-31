@@ -24,6 +24,9 @@ F.items = {
 	-- 八章（items10）
 	kakeoke = { name = "欠けた湯桶", from = "垢嘗め", icon = 121 }, yufuda = { name = "湯札", from = "垢嘗め", icon = 122 }, tenugui = { name = "古い手拭い", from = "垢嘗め", icon = 123 }, kagamikake = { name = "曇った鏡の欠片", from = "雲外鏡", icon = 124 }, kagamifusa = { name = "鏡の房", from = "雲外鏡", icon = 125 },
 	konoha = { name = "木の葉の銭", from = "化け狸", icon = 126 }, chagama = { name = "茶釜の蓋", from = "化け狸", icon = 127 }, tanukige = { name = "狸の尾毛", from = "化け狸", icon = 128 }, nuege = { name = "縞の毛皮", from = "鵺", icon = 129 }, nueuroko = { name = "黒い鱗", from = "鵺", icon = 130 }, kaminarizume = { name = "雷の焦げ爪", from = "鵺", icon = 131 },
+	-- 陽子編一章（items11）
+	enpitsu = { name = "束ねた鉛筆", from = "四つ脚", icon = 136 }, hikite = { name = "引き出しの取っ手", from = "四つ脚", icon = 137 }, suminawa = { name = "墨の縄", from = "点呼", icon = 138 }, dento = { name = "電灯の欠片", from = "点呼", icon = 139 },
+	yakepeji = { name = "焼けた頁", from = "点呼", icon = 140 }, waregane = { name = "割れた鐘", from = "点呼", icon = 141 },
 	-- 催しの討伐だけの品（items6）
 	kinba = { name = "獅子の金歯", from = "大獅子", icon = 76 }, karakusa = { name = "唐草の布", from = "大獅子", icon = 77 }, hatsuhi = { name = "初日の欠片", from = "大獅子", icon = 78 },
 } :: { [string]: { name: string, from: string, icon: number } }
@@ -37,6 +40,7 @@ F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 
 	nunobito = { kubinuno = 1, kurotsume = 1 }, teshoji = { tegata = 1, san = 2, tama = 1 }, yanushi = { hashira = 2, yarecho = 1, nawa = 2, tama = 3 }, gashadokuro = { kukuri = 3, okuba = 1, aotama = 1, tama = 10 },
 	funayurei = { hisyaku = 1, amigasa = 1, monawa = 1 }, bakegani = { tsugikora = 1, tsuchibasami = 1, tama = 1 }, isonade = { tsuribari = 2, sameba = 1, mori = 2, tama = 3 }, umibozu = { ukidama = 3, fujiishi = 2, kakuto = 1, tama = 11 },
 	akaname = { kakeoke = 1, yufuda = 1, tenugui = 1 }, bakedanuki = { konoha = 3, chagama = 1, tanukige = 2, tama = 3 }, ungaikyo = { kagamikake = 2, kagamifusa = 1, tama = 3 }, nue = { nuege = 3, nueuroko = 2, kaminarizume = 1, tama = 12 },
+	yotsuashi = { enpitsu = 1, hikite = 1, tama = 1 }, tenko = { yakepeji = 3, suminawa = 2, dento = 2, waregane = 1, tama = 13 },
 	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
 F.swords = {
@@ -71,6 +75,7 @@ if require(script.Parent.Config).ch7 then table.insert(F.swordOrder, 17, "kaerib
 if (require(script.Parent.Config) :: any).ch8 then table.insert(F.swordOrder, 18, "kumoi") end
 if require(script.Parent.Config).ch7 then for _, k in { "hisyaku", "amigasa", "monawa", "tsugikora", "tsuchibasami", "tsuribari", "sameba", "mori", "ukidama", "fujiishi", "kakuto" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "kakeoke", "yufuda", "tenugui", "kagamikake", "kagamifusa", "konoha", "chagama", "tanukige", "nuege", "nueuroko", "kaminarizume" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
+if (require(script.Parent.Config) :: any).yo1 then for _, k in { "enpitsu", "hikite", "suminawa", "dento", "yakepeji", "waregane" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },
@@ -118,7 +123,7 @@ if (require(script.Parent.Config) :: any).ch8 then for _, k in { "migigushi", "h
 -- 絵の置き場：{ 画像の名, 左, 上 }
 function F.pic(id: string): (string, number, number)
 	local i = (F.items[id] or F.charms[id]).icon - 1
-	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
+	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10", "items11" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
 end
 -- 次に鍛えるのに要る素材
 function F.up(id: string, lv: number): { [string]: number }
