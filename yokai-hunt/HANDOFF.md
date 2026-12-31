@@ -587,3 +587,6 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 着けた姿の直し：市女笠は長い髪を出したまま。次：許しをもらって `yoko.glb` → 飾り7模型・7絵を一つずつ送る → Assets → 検査 → 公開は言葉をもらってから。
 - 2026-12-31、利用者「おようと飾りを一つずつ慎重に送って」→ **15個（yoko.glb・飾りの絵7・模型7）が全部 Approved**、番号も Assets・skins に入れた。頭巾の絵は、使っていない穴の中を無地で埋めてから送った（`tools/kz_ume.py`。`kz_nekozukin.py` を動かしたら必ずかける）。
 - 次：①髪の直しの公開（言葉をもらってから）②札の薄い布の模型と柄11（一つ目と鬼は必ず確かめる）③里に屋台と店主 ④店の画面・買う・着ける（一人1つ）
+- 利用者「検査が通ったら公開して、お面屋も進めて」→ sato16 が合格したら版117を公開。その後お面屋。
+- **札の布の模型**：`tools/men_nuno.py --e` → `art/rbx/men.glb`（骨 Head・Cloth・Cloth2。5着共通で合う）・`men_kao.glb`（本人のキャラを貼る丸い布。TextureID に rbxthumb）・`men_*_color.jpg` 11柄。全部 `wait`（未送信。一つ目と鬼は必ず確かめる）。大波は絵待ち。
+- 作る順（お面屋の仕組み）：`shared/Kazari.luau`（品の表・着け方）→ `client/Kazari.luau`（人形に付ける）→ `server/Save.luau`（use.men / use.kz、code.kz_*）→ 里の屋台・店主・名札 → `client/Omenya.luau`（店の画面。名無し用・およう用）→ 検査。`C.omen=false` で作り、絵が通ったら true。
