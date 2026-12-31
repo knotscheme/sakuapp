@@ -6,19 +6,8 @@
  ],
  "wait": [
   "menmise.glb",
-  "men.glb",
-  "men_kao.glb",
   "men_hitotsume_color.jpg",
-  "men_kitsune_color.jpg",
-  "men_ume_color.jpg",
-  "men_tsuki_color.jpg",
-  "men_oni_color.jpg",
-  "men_jibun_color.jpg",
-  "men_heno_color.jpg",
-  "men_hyottoko_color.jpg",
-  "men_nemui_color.jpg",
-  "men_mike_color.jpg",
-  "men_ryu_color.jpg"
+  "men_oni_color.jpg"
  ],
  "_menya": "menya.glb・menya_color.jpg・menya_normal.png・menya_rough.png は 2026-12-31 に絵を見せ、利用者が「絵送って」。送る許しあり",
  "_taiko": "snd/taiko.ogg は 2026-12-31 に利用者が見本を聞いて「太鼓お願い」。送る許しあり",
@@ -395,5 +384,6 @@
  },
  "_chui": "注意のある物。ここに名がある物は送れない。利用者へ注意の中身を必ず伝え、それでも送ると言われた時だけ外す（2026-12-31、利用者「再開していいけど、注意が出たら通さず必ず報告して」）",
  "_8r": "おようの模型 yoko.glb（髪の光を受ける向きの直し）と、飾り6つの模型7・絵7（kz_*）。2026-12-31、姿を見せて、利用者の「おようと飾りを一つずつ慎重に送って」",
- "_8q": "点呼の模型（指は灰色。2026-12-31、注意を伝えて姿を見せ、利用者の「それでいこ」）"
+ "_8q": "点呼の模型（指は灰色。2026-12-31、注意を伝えて姿を見せ、利用者の「それでいこ」）",
+ "_8s": "札の模型2（men.glb・men_kao.glb）と柄9（狐・梅・月・へのへの・ねむい・ひょっとこ・三毛・りゅう・あなたの顔）。2026-12-31、着けた姿を見せて、利用者の「お願い」。一つ目と鬼は外して送る（止めたまま）"
 }
