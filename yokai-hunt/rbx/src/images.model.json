@@ -9,6 +9,13 @@
    }
   },
   {
+   "name": "men_hitotsume_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99438068512693"
+   }
+  },
+  {
    "name": "men_hyottoko_color",
    "className": "Decal",
    "properties": {
@@ -41,6 +48,13 @@
    "className": "Decal",
    "properties": {
     "Texture": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_oni_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108370585978447"
    }
   },
   {

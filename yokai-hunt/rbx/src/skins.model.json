@@ -1042,6 +1042,13 @@
    }
   },
   {
+   "name": "men_hitotsume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99438068512693"
+   }
+  },
+  {
    "name": "men_hyottoko",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1074,6 +1081,13 @@
    "className": "SurfaceAppearance",
    "properties": {
     "ColorMap": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_oni",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108370585978447"
    }
   },
   {
