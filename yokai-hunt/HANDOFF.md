@@ -14,7 +14,7 @@
 - **人の持ち味（特性）を入れた（2026-12-31、利用者「この特性で入れて」）**：数字は `Config.hito` だけ（名無し 1・1、およう 速さ1.12・一太刀0.9）。`Outfit.hito(衣)` で人を決め、`Forge.of` が速さに掛け、サーバーの `edge` が一太刀に掛ける（奥義には掛けない）。身支度の数字・試し斬り・着替えの一言（八章から出る）にも反映。実機未確認。
 - **四つ脚は形と動きが決まり（2026-12-31）**：書き出し17518面（減らさない）、`Config.mobs.yotsuashi`・図鑑・声・図鑑の絵 `book_yotsuashi.png` まで。出すのは `Config.yo1`（陽子編一章。今は false）。**絵と模型は未送信（見せて許しを取る）**。
 - **陽子編一章の素材8つ（2026-12-31）**：`art/rbx/ui/items11.png`（`tools/rbx_items2.py`、未送信）。素材6つは `Forge`（四つ脚＝鉛筆・取っ手、点呼＝頁・墨の縄・電灯・割れた鐘）に登録。お守り2つ（紺の守り袋・鈴の鐘、icon 142・143）は効き目がまだ。戦いの下見は `STUB=1 HUMAN=1 TRY=gaki:yotsuashi,katashiro:yotsuashi lune run tests/sim.luau 0.9 110 1 x touch`（5体・エラー0）。次：校舎の舞台。
-- **刀「夕鐘」の模型ができた（2026-12-31、`tools/swords.py yugane`。刃16939面・鞘6806面・柄の写し10268面。未送信。利用者の決まり待ち）**：頁の翼は Blade だけ。納めた時は `Hilt`（刃と翼の無い写し）。光は `sw_yugane_glow.png`（玻璃と刃の縁）。見比べ `tools/sword_look.py yugane side|tsuba|naname`。残り：登録・数字・技、`swords.py table`、店の絵。
+- **刀「夕鐘」の模型ができた（2026-12-31、`tools/swords.py yugane`。刃16939面・鞘6806面・柄の写し10268面。未送信。形は決まり）**：頁の翼は Blade だけ。納めた時は `Hilt`（刃と翼の無い写し）。光は `sw_yugane_glow.png`（玻璃と刃の縁）。見比べ `tools/sword_look.py yugane side|tsuba|naname`。残り：登録・数字・技、`swords.py table`、店の絵。
 - **四つ脚**：形・色・骨・動き（`tools/yotsuashi_{shape,paint,rig}.py`）が出来て、`test_mob.py` 不合格0（2026-12-31）。動画を利用者へ見せた。決まったら、書き出し・つなぎ込み。三角形は約17500（書き出しで約9000へ減らす設定。減らした後の見た目は書き出しの時に確認）。
 - **五組目のプロンプトを渡した（2026-12-31、`art_prompts.md` の末尾。昇降口と廊下・写真室と放送室・講堂・刀「夕鐘」・陽子の母・小道具）。** 次の組は「夕鐘」の部品図・帰り道の祠と家・素材とお守り。
 - **四つ脚と陽子の教室の絵が届いた（2026-12-31）**：`art/raw/yotsuashi_sheet.jpg`（切り出し済み。`sheet_masks.py` に登録。次は `tools/yotsuashi_shape.py` を、点呼の部品作りと鵺の四つ足の骨を元に作る）、`art/raw/key_y1_kyoshitsu.jpg`（教室の目標の一枚）。
