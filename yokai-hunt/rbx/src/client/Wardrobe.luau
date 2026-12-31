@@ -111,7 +111,7 @@ local function face()
 			rack.CanvasPosition = Vector2.new(0, seen)
 		end
 	end
-	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
+	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and def.clear == 8 and "第八章を終えると、およう本人として遊べる" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string
