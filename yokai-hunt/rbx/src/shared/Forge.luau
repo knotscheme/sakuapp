@@ -120,7 +120,7 @@ F.charms = {
 	hashimori = { name = "橋大工の守り袋", icon = 133, trait = "受ける傷が、一割減り、糸や泥に捕まっても早くほどける", cost = { kakeoke = 5, chagama = 1, tama = 5 } },
 	amebukuro = { name = "飴の小袋", icon = 134, trait = "水で戻る体力が二割増え、駆ける息が三割長く続く", cost = { konoha = 5, yufuda = 4 } },
 	kumisuzu = { name = "組紐の鈴", icon = 135, trait = "見切れる間が少し延び、見切ったあとの五秒、攻めが一割上がる", cost = { kagamikake = 3, nuege = 2, tama = 8 } },
-	konbukuro = { name = "紺の守り袋", icon = 142, trait = "体力の上限が十増え、持てる水が一つ増える", cost = { enpitsu = 5, hikite = 3, tama = 5 } },
+	konbukuro = { name = "藍の守り袋", icon = 142, trait = "体力の上限が十増え、持てる水が一つ増える", cost = { enpitsu = 5, hikite = 3, tama = 5 } },
 	tekane = { name = "手振りの鐘", icon = 143, trait = "避けた時の気が五割増え、体勢を崩す力も六分上がる", cost = { waregane = 1, dento = 3, tama = 8 } },
 } :: { [string]: any }
 F.charmOrder = { "migawari", "kakewan", "aburabukuro", "kebusa", "byowa", "kodaiko", "hanekazari", "tsurigane", "juzu", "fumi", "mizusuzu", "yanagi", "hisago", "kamihimo", "kozuchi", "mayu", "tsuge", "hariyama", "hasami", "kumihimo", "kochochin", "tekagami", "yukibana", "tsubaki", "kushi", "kodoro", "mukifuda", "menpu", "akasuzu", "kojizo" }
