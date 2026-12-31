@@ -32,7 +32,7 @@ if need('mado21'):      # 霧で何も見えない窓。うっすら木の影
 if need('suri21'): save('suri21', np.array([84, 96, 100.])*(1+.02*nz(2)+.05*nz(60))[..., None], .35, .6)      # 向こうが暗い、すりガラス
 if need('chichi21'): save('chichi21', np.array([186, 202, 206.])*(1+.03*nz(70))[..., None], .25, .4)      # 乳白の電灯
 if need('shin21'): save('shin21', np.array([50, 92, 112.])*(1+.10*nz(5)+.10*nz(40))[..., None], .35, 2)      # 真鍮
-if need('akab21'): save('akab21', np.array([38, 44, 118.])*(1+.10*nz(9)+.08*nz(50))[..., None], .6, 2)      # 防火用の赤いバケツの塗り
+if need('akab21'): save('akab21', np.array([44, 62, 176.])*(1+.012*nz(4)+.02*nz(120))[..., None], .45, .6)      # 防火用の赤いバケツの塗り
 if need('maku21'): save('maku21', np.array([30, 26, 74.])*(1+.10*nz(1.2, 30)+.08*nz(50))[..., None], .95, 3)      # 幕のえんじ
 if need('mel21'): save('mel21', np.array([92, 104, 98.])*(1+.05*nz(4)+.06*nz(50))[..., None], .5, 1.5)      # 機械の、灰緑の塗り
 if need('ana21'):      # 音を吸う、穴の並んだ板
