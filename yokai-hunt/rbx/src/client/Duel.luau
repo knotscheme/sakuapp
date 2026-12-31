@@ -669,7 +669,7 @@ return function(o: any): any
 		end
 		table.sort(near, function(a, b) return a[2] < b[2] end)
 		local shade = { "影と手合わせ", function() Act:FireServer("duel", "kage") end }
-		local rule = { "決まりを読む", function() Hud.paper("手合わせの決まり", "先に二本取る。一本は一分。\n使うのは、斬・溜め・見切・避だけ。奥義は無い。\n力は、同じにそろう。鍛えや守りは、効かない。\n刀の振り方と速さは、そのまま残る。\n負けても、膝をつくだけ。何も失わない。\n同じ相手から取って数えるのは、一日に三回まで。") end }
+		local rule = { "決まりを読む", function() Hud.paper("手合わせの決まり", "先に二本取る。一本は一分。\n使うのは、斬・溜め・見切・避だけ。奥義は無い。\n力は、同じにそろう。鍛えや守りは、効かない。\n刀の技と速さは、そのまま残る。\n負けても、膝をつくだけ。何も失わない。\n同じ相手から取って数えるのは、一日に三回まで。") end }
 		local stop = { "やめる", function() end }
 		if #near == 0 then Hud.menu("手合わせ", "いまは、相手がいない。影となら、できる", { shade, rule, stop }) return end
 		pickN = pickN % #near + 1
