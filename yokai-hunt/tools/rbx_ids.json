@@ -3755,6 +3755,10 @@
 "h": "8b2946c9e8491e41",
 "id": 80804253132166
 },
+"sw_mukaebi_color.png": {
+"h": "2fc43281b21064ca",
+"id": 94310092178515
+},
 "sw_mukaebi_glow.png": {
 "h": "7943e6b950b9b2d0",
 "id": 116292236216212
@@ -5051,6 +5055,10 @@
 "h": "6fa85520f61d797a",
 "id": 120425810547039
 },
+"ui/hero_mukaebi_kitsunebi.png": {
+"h": "4a5b1bb6101b4757",
+"id": 76773837237611
+},
 "ui/hero_mumei.png": {
 "h": "84f650bef81f2f98",
 "id": 108933843726213
@@ -5614,6 +5622,10 @@
 "ui/sword_muen.png": {
 "h": "9d3657a2595cf5a0",
 "id": 136487949508926
+},
+"ui/sword_mukaebi.png": {
+"h": "b79d5f8d708d4bc4",
+"id": 131803176928285
 },
 "ui/sword_mumei.png": {
 "h": "0a25c80e96a351a7",
