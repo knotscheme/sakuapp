@@ -1,9 +1,9 @@
 # 陽子編一章　席のない教室。昇降口 → 教室 → 廊下 →（写真室 → 放送室 → 講堂 → 祠と家）。部屋どうしは離れていて、画面が暗転してつなぐ
 # 見本は art/raw の key_y1_shokoguchi（昇降口・廊下）・_kyoshitsu・_shashin（写真室・放送室）・_kodo・_hokora_ie。章の並びとは別の 21 番
 H = [(-260, 0), (300, 0)]
-SG, KS, RK, SH, HO, KD = (0, -150), (0, -118), (0, -78), (0, -44), (0, -26), (0, 6)
-CLEAR = [(0, -150, 4.6), (0, -118, 4.9), (0, -78, 2.0), (0, -44, 3.4), (0, -26, 3.2), (0, 6, 8.6)]
-CORR = [(0, -154, 0, -146, 5.2), (0, -122.6, 0, -113.6, 4.6), (0, -96, 0, -60, 2.0), (0, -2, 0, 14, 8.6)]
+SG, KS, RK, SH, HO, KD = (0, -150), (0, -118), (0, -78), (0, -44), (0, -26), (0, -190)
+CLEAR = [(0, -150, 4.6), (0, -118, 4.9), (0, -78, 2.0), (0, -44, 3.4), (0, -26, 3.2), (0, -190, 8.6), (0, 58, 3), (-3, 88, 3), (0, 142, 6)]
+CORR = [(0, -154, 0, -146, 5.2), (0, -122.6, 0, -113.6, 4.6), (0, -96, 0, -60, 2.0), (0, -198, 0, -182, 8.6), (0, 40, 0, 110, 2.6)]
 def land(x, y): return 0.
 # ---------------- 質感：木・漆喰・黒板・霧の窓（床・腰板・壁・天井は、利用者の絵が来たら貼り替える）
 def ita21(n, col, seed, nb=7, gap=.42, wear=0.):
@@ -259,10 +259,11 @@ if need('momiji21'):      # もみじの葉のひとかたまり（2×2、透け
         for t in range(64):
             d_ = S*.40*math.sqrt(r.random()); a = r.uniform(0, 6.28); cx_, cy_ = ox+S/2+d_*math.cos(a), oy+S/2+d_*math.sin(a); L_ = S*r.uniform(.055, .085); b_ = r.uniform(0, 6.28); P = []
             for i in range(14): k = b_+(i-6.5)*.40; P.append((cx_+L_*(1 if i % 2 else .42)*(1.15-.05*abs(i-6.5))*math.cos(k), cy_+L_*(1 if i % 2 else .42)*(1.15-.05*abs(i-6.5))*math.sin(k)))
-            c_ = [np.array([28, 46, 128.]), np.array([32, 78, 150.]), np.array([36, 104, 146.]), np.array([30, 62, 104.])][r.integers(4)]*r.uniform(.6, 1.05); P = np.array(P).astype(np.int32); cv2.fillPoly(im, [P], tuple(map(float, c_)), cv2.LINE_AA); cv2.fillPoly(al, [P], 1., cv2.LINE_AA)
+            c_ = [np.array([28, 46, 128.]), np.array([32, 78, 150.]), np.array([36, 104, 146.]), np.array([30, 62, 104.])][r.integers(4)]*r.uniform(.45, .85); P = np.array(P).astype(np.int32); cv2.fillPoly(im, [P], tuple(map(float, c_)), cv2.LINE_AA); cv2.fillPoly(al, [P], 1., cv2.LINE_AA)
     save('momiji21', cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA), .9, 2, cv2.resize(al, (S, S), interpolation=cv2.INTER_AREA)*255)
-if need('akari21'): save('akari21', np.array([88, 142, 176.])*(1+.02*nz(2)+.10*nz(120))[..., None], .35, .6)      # 灯りのついた、すりガラス
-KEYS6 = (*KEYS6, 'plank', 'koke', 'kawara', 'momiji21', 'akari21', 'bark', 'iwa', 'indigo'); _t = open(f'{ROOT}/tools/stage20.py').read(); exec(_t[_t.index('def twist('):_t.index("g = G_('shu', 'kurot'")])
+if need('suya21'): save('suya21', np.array([44, 66, 104.])*(1+.08*nz(6)+.08*nz(50))[..., None], .9, 2)      # 素焼き
+if need('akari21'): save('akari21', np.array([66, 104, 126.])*(1+.02*nz(2)+.10*nz(120))[..., None], .35, .6)      # 灯りのついた、すりガラス
+KEYS6 = (*KEYS6, 'plank', 'koke', 'kawara', 'momiji21', 'akari21', 'suya21', 'bark', 'iwa', 'indigo'); _t = open(f'{ROOT}/tools/stage20.py').read(); exec(_t[_t.index('def twist('):_t.index("g = G_('shu', 'kurot'")])
 TIPS = []; _w = open(f'{ROOT}/tools/stage8.py').read(); exec(_w[_w.index('def karaki('):_w.index("karaki('Karaki8'")].replace("o.append(tube(P", "TIPS.append(P[-1]) if k > 1 else 0; o.append(tube(P")); r = random.Random(5)
 for n_, sd_, h_, leaf in (('Momiji21', 5, 3.4, 1), ('Kare21', 9, 4.4, 0)):
     TIPS.clear(); karaki(n_, sd_, h_)
@@ -292,7 +293,7 @@ def land(x, y):
     d = max(0, abs(x)-(9 if y > 115 else 3.4)); return .05*wob(x*1.7, y*1.7)*min(1, d)+(.16*max(0, d-3)**1.25 if y < 115 and (x < 0 or y > 70) else .10*max(0, d-7 if y < 115 else d-4)**1.2)
 IE, HK, ED = (4.7, 57), (-4.9, 88), (0, 142)
 # 家。正面が y=0、奥へ 6
-g = GG(); random.seed(217); W, D, HH = 11.4, 6., 3.15; X0 = -W/2; r = random.Random(217)
+g = GG(); random.seed(217); W, D, HH = 11.4, 6., 3.75; X0 = -W/2; r = random.Random(217)
 B(g, (0, D/2, .10), (W+.1, D+.1, .22), 'iwa', 0); ita(g, -W/2, -4.9, 0, .2, HH); ita(g, .75, W/2, 0, .2, HH); [ita(g, 0, D, q*W/2, .2, HH, True) for q in (-1, 1)]; [B(g, (x, -.01, HH/2+.1), (.14, .14, HH), al=2, b=.006) for x in (-W/2, -4.9, .75, 3.2, W/2)]; keta(g, 0, -.02, W, False, (HH, .24)); [keta(g, q*W/2, D/2, D, True, (HH,)) for q in (-1, 1)]
 for q in (-1, 1): g['kabe21'].append(quad([(q*W/2, 0, HH), (q*W/2, D, HH), (q*W/2, D/2+.02, HH+1.75), (q*W/2, D/2-.02, HH+1.75)], [(0, 0), (2.5, 0), (1.25, .7), (1.25, .7)], 'kabe21', True)); B(g, (q*W/2, D/2, HH+.8), (.12, .14, 1.6), al=2)
 yane(g, W+1.3, [(-.95, HH-.10), (D/2, HH+1.95), (D+.95, HH-.10)], ribs=.30, r=.055)
@@ -302,13 +303,13 @@ for a, b in ((G0, gc-1.42), (gc+1.42, G1)): ita(g, a+.07, b-.07, YG, .2, .98); w
 wall(g, 'kabe21', (G0, YG), (G1, YG), 2.42, 2.72, ((0, 0), (2.4, .13)))
 for q in (-1, 1):      # 硝子戸：上が灯りのついた、すりガラス
     x, y = gc+q*.69, YG+q*.03; wall(g, 'akari21', (x-.68, y), (x+.68, y), 1.02, 2.30, ((0, 0), (.6, .5))); ita(g, x-.64, x+.64, y, .24, .98, w=.21); [B(g, (x+p*.65, y, 1.27), (.09, .06, 2.1), al=2) for p in (-1, 1)]; [B(g, (x, y, z), (1.38, .06, h_), al=0) for z, h_ in ((.26, .12), (1.0, .08), (2.28, .08))]; g['iron'].append(bx((x-q*.60, y-.035, 1.05), (.035, .012, .14), 'iron'))
-yane(g, gw+1.0, [(YG-.75, 2.62), (.02, 3.22)], x=gc, ribs=.30, mune=False); B(g, (gc-1.75, YG-.05, 1.62), (.16, .03, .60), 'tsuku21', 2)      # 表札（字は消えている）
+yane(g, gw+1.0, [(YG-.75, 2.62), (.02, 3.16)], x=gc, ribs=.30, mune=False); B(g, (gc-1.75, YG-.05, 1.62), (.16, .03, .60), 'kosi21', 2)      # 表札（字は消えている）
 g['iron'] += [tube([(gc, YG-.02, 2.55), (gc, YG-.28, 2.62), (gc, YG-.32, 2.52)], .012, 'iron', 6), lathe([(2.42, .16), (2.47, .12), (2.52, .04), (2.53, .001)], 16, 'iron', .4, (gc, YG-.32))]; g['glow'].append(lathe([(2.33, .001), (2.34, .035), (2.38, .05), (2.43, .03)], 12, 'glow', .4, (gc, YG-.32)))
 [g['iron'].append(tube(p, .045, 'iron', 8)) for p in ([(-W/2-.6, -1.0, HH-.18), (W/2+.6, -1.0, HH-.22)], [(-W/2-.15, -.95, HH-.2), (-W/2-.12, -.2, HH-.55), (-W/2-.1, -.08, HH-.8), (-W/2-.1, -.08, .15)])]      # 雨どい
 sash(g, 3.25+.85, -.03, 1.62, 1.12, 2.10, False, 4, 3, 'suri21'); B(g, (4.1, -.05, 1.08), (1.8, .16, .07), al=0); B(g, (4.1, -.35, 2.36), (2.3, .75, .03), 'iron', 0, (.28, 0, 0)); [B(g, (4.1+q*1.05, -.3, 2.24), (.05, .6, .05), al=1) for q in (-1, 1)]; ita(g, 5.02, 5.62, -.06, 1.05, 2.15)
 B(g, (-5.3, -.09, 1.95), (.26, .16, .40), 'mel21', 2, b=.03); g['mel21'].append(lathe([(0, .10), (.06, .09), (.061, .001)], 14, 'mel21', .4)); o = g['mel21'][-1]; o.rotation_euler = (math.pi/2, 0, 0); o.location = (-5.3, -.16, 1.98); bpy.context.view_layer.update(); g['iron'].append(tube([(-5.3, -.06, 2.1), (-5.3, -.05, HH)], .015, 'iron', 5))      # 電気の計量器
 def hati(x, y, s_, k):      # 鉢植えの菊
-    g['akab21' if k else 'chichi21'].append(lathe([(0, .001), (.001, .10*s_), (.22*s_, .145*s_), (.225*s_, .165*s_), (.26*s_, .165*s_), (.255*s_, .14*s_), (.23*s_, .001)], 14, 'akab21' if k else 'chichi21', .5, (x, y)))
+    g['suya21' if k else 'chichi21'].append(lathe([(0, .001), (.001, .10*s_), (.22*s_, .145*s_), (.225*s_, .165*s_), (.26*s_, .165*s_), (.255*s_, .14*s_), (.23*s_, .001)], 14, 'suya21' if k else 'chichi21', .5, (x, y)))
     for i in range(13): a = i*2.4; d_ = .035*s_*math.sqrt(i); p = (x+d_*1.5*math.cos(a), y+d_*1.5*math.sin(a), (.50-.02*i*.6)*s_+r.uniform(-.03, .03)); g['koke'].append(tube([(x, y, .24*s_), (p[0], p[1], p[2])], [.012, .006], 'koke', 4)); m = 'shoji' if k == 2 else 'akab21' if i % 3 else 'shin21'; g[m].append(lathe([(p[2]-.018, .012), (p[2], .042*s_), (p[2]+.022, .034*s_), (p[2]+.03, .001)], 7, m, .3, (p[0], p[1])))
     cs = [((x, y, .22*s_), Vector((math.cos(a), math.sin(a), 0))*.36*s_, Vector((0, 0, .24*s_)), i % 4) for i, a in enumerate((.2, 1.2, 2.2))]; g['frond'] = g.get('frond', []); g['frond'].append(cards(cs, 'frond'))
 for x, y, s_, k in ((-4.55, -1.95, 1.1, 1), (-4.05, -1.72, 1.45, 2), (-3.65, -2.02, 1.0, 1), (-5.15, -1.75, 1.2, 1), (1.25, -.55, 1.0, 0)): hati(x, y, s_, k)
