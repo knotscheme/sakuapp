@@ -27,7 +27,7 @@ def glb(who): # 部品：点・法線・UV・面・骨の番号と重み・絵
         for r in g['meshes'][nd['mesh']]['primitives']:
             a = r['attributes']; nm = nd['name']; V = acc(a['POSITION']).astype(float)*G_; N = acc(a['NORMAL']).astype(float)*G_ if 'NORMAL' in a else None; F = acc(r['indices']).reshape(-1, 3).astype(np.int32)
             if N is None: N = np.zeros_like(V); t = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); [np.add.at(N, F[:, j], t) for j in range(3)]; N = nz(N)
-            k = next((x for x in ((f'{nm.split("__")[-1]}',) if '__' in nm else ())+((base+'_weapon',) if 'Weapon' in nm or 'Saya' in nm else ())+((base+'_extra',) if 'Extra' in nm else ())+((base+'_hand',) if 'Hand' in nm else ())+(base,) if any(os.path.exists(A+x+'_color'+e) for e in ('.jpg', '.png'))), 'hero_weapon')
+            k = next((x for x in ((f'{nm.split("__")[-1]}',) if '__' in nm else ())+((base+'_weapon',) if 'Weapon' in nm or 'Saya' in nm else ())+((base+'_extra',) if 'Extra' in nm else ())+((base+'_hand',) if 'Hand' in nm else ())+((('yoko_hair',) if 'Hair' in nm else ('yoko_face',) if 'Face' in nm else ('yoko_extra',) if 'Extra' in nm else ()) if base[:4] == 'yoko' else ())+(base,) if any(os.path.exists(A+x+'_color'+e) for e in ('.jpg', '.png'))), 'hero_weapon')
             P.append(dict(n=nm, V=V, N=N, U=acc(a['TEXCOORD_0']).astype(float)%1.0001, F=F, J=acc(a['JOINTS_0']) if 'JOINTS_0' in a else None, W=acc(a['WEIGHTS_0']).astype(float) if 'WEIGHTS_0' in a else None, t=k))
     GL[who] = P, js, np.array(rest), up; return GL[who]
 TX = {}
