@@ -9,7 +9,7 @@ local Shio = require(script.Parent:WaitForChild("Shio")) :: any
 local Nue = require(script.Parent:WaitForChild("Nue")) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
-local TOP = { karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
+local TOP = { kageboshi = "Lens", karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
 local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
