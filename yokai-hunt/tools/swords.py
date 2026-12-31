@@ -1474,7 +1474,7 @@ def out(n):
     bpy.ops.export_scene.gltf(filepath=f'{A}/sw_{n}.glb', use_selection=True, export_materials='NONE', export_tangents=False)
     if 'Hilt' in O: bpy.data.objects.remove(O.pop('Hilt'))
     return O
-YAW = 24; FIT = dict(mukaebi=(1.72, .20, -.16), yugane=(1.72, .20, -.16), kumoi=(1.60, .19, -.15), kaeribi=(1.72, .20, -.16), guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
+YAW = 24; FIT = dict(mukaebi=(1.72, .20, -.16), yugane=(1.80, .125, -.24), kumoi=(1.60, .19, -.15), kaeribi=(1.72, .20, -.16), guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
 def draw(n, O, w=1000, h=400, scale=1.30, at=(0, 0), f=None, spp=40):
     m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
     for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), *((('normal', None),) if n != 'mumei' else ())):

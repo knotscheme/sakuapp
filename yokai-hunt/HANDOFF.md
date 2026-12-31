@@ -472,8 +472,9 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - コード：`client/Mukaebi.luau`・`client/Yugane.luau`、衣装の火は `client/Kitsunebi.luau`（`clear` で、カメラと人の間の火と提灯を薄くする）、光の絵の共通は `Fx.pic`。
 - **陽子の新しい型は、必ず `tools/yoko_tasu.py 刀…` で書き出す**（先に `yoko_ugoki.py 刀`）。名無し用の書き出しのまま置くと、骨の並びがずれて体がくずれる（一度やった。夕鐘と迎え火を直した）。
 - 模擬：`TAG=_c|（無し）|_m N=2|4|5 python tools/ougi_dump.py mukaebi`。`TRY=mukaebi` は陽子の狐火の衣で動く。まだ送っていない絵は、sim が手元の名で渡す。
+- 夕鐘の店の絵 `ui/sword_yugane.png` もできた（未送信）。
 - 読み：八章と陽子編の読みの無い所 301 → 3（残りは、わざと読めない「陽」）。
-- **途中・次にやること**：動画の返事待ち／絵の送信（迎え火の `ui/fx_mukae*`・`fx_sl_*`・`fx_yugane`、`sw_mukaebi.*`、`yoko_kitsune.*` は、見せて許しを取ってから）／狐火のもらい方（課金か）は未決定／店の絵 `sword_yugane.png`／校舎の読み込みの絵／Tome・Replay・図鑑・つながりの図へ21章／影法師と点呼の図鑑の絵。`Config.yo1`・`kitsunebi` は false のまま。実機は未確認。
+- **途中・次にやること**：動画の返事待ち／絵の送信（迎え火の `ui/fx_mukae*`・`fx_sl_*`・`fx_yugane`、`sw_mukaebi.*`、`yoko_kitsune.*` は、見せて許しを取ってから）／狐火のもらい方（課金か）は未決定／校舎の読み込みの絵／Tome・Replay・図鑑・つながりの図へ21章／影法師と点呼の図鑑の絵。`Config.yo1`・`kitsunebi` は false のまま。実機は未確認。
 
 ## まだ決まっていない事・次に頼む絵
 - 七章の一組目 6 枚（忘れ浜・海坊主・磯撫で・船幽霊・化け蟹・波江）は届いた（`art/raw/*_sheet.jpg`・`key_ch7.jpg`）。**妖怪4体は形・色・骨・動き・書き出しまで完成（検査 不合格 0。2026-12-28 に利用者が「これで決まり」。実機では未確認）**。骨 `tools/ch7_rig.py`、動き `tools/ch7_motion.py`、動画 `tools/ch7_movie.py 名`。海坊主は半分の大きさで作ってあるので、ゲームでは `Puppet.new(who, 2)`。**四体はゲームに組み込み済み**（Config の強さと技・図鑑の文と絵・声 `rbx_sound.py ch7`・津波 `Fx.surge`・潮渦 `Fx.whirl`）。ただし `Config.ch7 = false` の間は、図鑑にも読み込みにも出ない。七章の舞台まで揃ったら true にする。舞台が無い間の模擬戦は、別の章の相手と入れ替える：`CH=6 STUB=1 HUMAN=1 FROM=last TRY=gashadokuro:umibozu`（四体とも誤り 0）。まだの所：Stage.foes / Stage.boss / Irai（依頼）/ rbx_irai の墨絵 / 素材（Forge.items。絵待ち。いまは玉鋼だけ落とす）/ 海坊主が灯台の光の間だけ実体になる仕掛け。次は波江、舞台、謎、灯台の光。作り方：形 `tools/ch7_shape.py`、色 `tools/ch7_paint.py`、設計図と並べて見る `tools/cmp7.py 名前`。注意：化け蟹の背は横の絵に合わせて顔に見えない甲羅、大きいハサミは本人の左だけ／磯撫での尾の針は少し大きく／海坊主は見上げる大きさ、胸の灯籠は灯台の光で少し光る。二組目（灘吉・灯台の中・船の墓場・小道具・素材とお守り）は利用者が作成中で、プロンプトは出さない。龍神・月蝕の追加の図は、そのあと。
