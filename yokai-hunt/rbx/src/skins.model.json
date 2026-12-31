@@ -938,6 +938,48 @@
    }
   },
   {
+   "name": "kz_bekko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78699309312211"
+   }
+  },
+  {
+   "name": "kz_daruma",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87065028576015"
+   }
+  },
+  {
+   "name": "kz_ichimegasa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102591656888036"
+   }
+  },
+  {
+   "name": "kz_kitsunemen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106502885040641"
+   }
+  },
+  {
+   "name": "kz_nekozukin",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123854994993642"
+   }
+  },
+  {
+   "name": "kz_tsubaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116443235035769"
+   }
+  },
+  {
    "name": "leaves",
    "className": "SurfaceAppearance",
    "properties": {
