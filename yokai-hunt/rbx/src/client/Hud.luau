@@ -705,7 +705,7 @@ end
 Hud.icon = icon
 Hud.haul = {} :: { [string]: number }
 -- 素材でない物（銭・勾玉）の絵。絵がまだ無い間は、色の丸
-local PURSE: { [string]: any } = { zeni = { Color3.fromRGB(150, 112, 58), 0, "銭" }, maga = { Color3.fromRGB(74, 150, 118), 384, "まが玉" } }
+local PURSE: { [string]: any } = { zeni = { Color3.fromRGB(150, 112, 58), 0, "銭" }, taba = { Color3.fromRGB(150, 112, 58), 192, "銭" }, maga = { Color3.fromRGB(74, 150, 118), 384, "まが玉" } } -- taba: 銭の束（店）
 local function purse(id: string, x: number, y: number, s: number, parent: Instance): any
 	local q, im = PURSE[id], (Assets.img :: any).items12
 	if im then return make("ImageLabel", { BackgroundTransparency = 1, Image = "rbxassetid://" .. im, ImageRectOffset = Vector2.new(q[2], 0), ImageRectSize = Vector2.new(192, 192), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(s, s), ZIndex = 2 }, parent) end

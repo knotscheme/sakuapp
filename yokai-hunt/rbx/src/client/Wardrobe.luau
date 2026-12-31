@@ -63,6 +63,7 @@ button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, fu
 
 -- 勾玉で替える。押し間違えないように、二度押して替える
 local swap = button("", UDim2.new(0.5, px(62), 1, -px(62)), Vector2.new(0.5, 1), 250, 36, function() Wardrobe.swap() end)
+Hud.purse("maga", px(22), px(4), px(28), swap.o).ZIndex = 4
 local sure = 0
 local function maga(): number local ok, t = pcall(function() return game:GetService("HttpService"):JSONDecode(me:GetAttribute("Mat") or "{}") end); return ok and t.maga or 0 end
 

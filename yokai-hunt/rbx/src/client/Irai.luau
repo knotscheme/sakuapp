@@ -60,7 +60,7 @@ local function put(f: any, t: { [string]: number })
 	for _, o in f:GetChildren() do o:Destroy() end
 	local l = {}
 	for _, k in Forge.itemOrder do if t[k] then table.insert(l, k) end end
-	if t.zeni then Ink.text({ ruby = false, size = 15, align = 1, anchor = Vector2.new(1, 1), pos = UDim2.new(1, 0, 0, -px(4)), color = DARK, z = 45 }, f):set("銭 " .. t.zeni .. "文") end
+	if t.zeni then Ink.text({ ruby = false, size = 15, align = 1, anchor = Vector2.new(1, 1), pos = UDim2.new(1, 0, 0, -px(4)), color = DARK, z = 45 }, f):set(t.zeni .. "文"); local c = Hud.purse("zeni", 0, 0, px(24), f); c.AnchorPoint, c.Position, c.ZIndex = Vector2.new(1, 1), UDim2.new(1, -px(48), 0, -px(3)), 45 end
 	for i, k in l do -- 絵の下に数。一つだけの時は、横に大きく
 		local x = (i - 1) * 46
 		Hud.icon(k, { Position = at(x, #l == 1 and 3 or 0), Size = at(#l == 1 and 40 or 35, #l == 1 and 40 or 35), ZIndex = 44 }, f)

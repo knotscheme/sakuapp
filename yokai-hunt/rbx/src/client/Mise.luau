@@ -14,6 +14,7 @@ local box = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim
 local function lift(o: any) for _, d in o:GetDescendants() do if d:IsA("GuiObject") and d.ZIndex < 41 then d.ZIndex += 41 end end end
 Ink.text({ ruby = false, size = 28, font = "b", align = 0, pos = at(0, 0), z = 45 }, box):set("銭の店") -- 店の主は、銭丸
 local purse = Ink.text({ ruby = false, size = 18, align = 1, anchor = Vector2.new(1, 0), pos = at(580, 9), color = Ink.GOLD, z = 45 }, box)
+local taba = Hud.purse("taba", 0, 0, px(38), box)
 local tell = Ink.text({ ruby = false, size = 12.5, align = 0, pos = at(2, 86), color = Ink.DIM, z = 45 }, box)
 local page, tabs = "buy", {} :: { any }
 local draw: () -> ()
@@ -62,6 +63,7 @@ function draw()
 	local mat = read("Mat")
 	local zeni = mat.zeni or 0
 	purse:set(zeni .. "文")
+	taba.Position = UDim2.fromOffset(px(574) - purse.w - px(38), px(0))
 	for _, t in tabs do t.b.set(true, t.k == page and Ink.RED or Ink.INK) end
 	local n = 0
 	if page == "buy" then
