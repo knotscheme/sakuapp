@@ -254,7 +254,7 @@ def folk(n):
         else: q['hR'] = (-15*g, -26*g, 9*g+4*nod, 0); q['hRo'] = (-.10*g, -.42*g, .20*g, .30*g, -.12*g, .28*g)      # 話す手は、指を前へ、手のひらは内へ向けて少し開く
         return q
     C = dict(idle=(6., idle, 0), talk=(3.6, talk, 0))
-    if n in GAIT: C['walk'] = stroll(n) if n != 'oboro_hito' else __import__('npc8_oboro').aruki(J)
+    if n in GAIT: C['walk'] = __import__('npc8_haha_ugoki').aruki(step) if n == 'haha' else stroll(n) if n != 'oboro_hito' else __import__('npc8_oboro').aruki(J)
     if n == 'mio':      # 結んだ髪は、少し遅れて揺れる
         i0, t0, w0 = idle, talk, C['walk'][1]
         idle = lambda p: {**i0(p), 'Kami1': (.8*sin(2*p, .2), 0, 1.2*sin(p, .2)), 'Kami2': (1.*sin(2*p, .32), 0, 1.6*sin(p, .32))}; talk = lambda p: {**t0(p), 'Kami1': (-.5*t0(p)['Head'][0], 0, 1.2*sin(p, .15)), 'Kami2': (0, 0, 1.6*sin(p, .28))}

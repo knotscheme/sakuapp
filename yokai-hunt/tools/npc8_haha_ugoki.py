@@ -5,8 +5,8 @@ A = np.array; st = lambda u: (lambda v: v*v*(3-2*v))(np.clip(u, 0, 1)); L0, R0 =
 def te_(P, O, side, w): return tuple((A(P, float)-(R0 if side else L0))*w)+(0,), tuple((A(O, float)-(OR if side else OL))*w)
 def soe(w): h, o = te_((58, -140, 590), (-.95, -.10, -.28, .06, .98, -.10), 0, w); return dict(hL=h, hLo=o)      # 残った左手は、垂らさずお腹に添える
 def moves(idle):
-    def to(p):      # 引き戸を、右手で横へ引く。半歩出て、相手を見る（3.6秒）
-        t = p*3.6; u = st(t/.55)*(1-st((t-2.15)/.8)); s = st((t-.55)/.95); lean = st((t-.3)/.5)*(1-st((t-1.7)/.8)); h, o = te_((-48-128*s, -212+10*s, 692), (.20-.34*s, -.40, .89, -.10-.10*s, -.93, -.33), 1, u)      # 手のひらを戸へ向け、指は上、親指は内
+    def to(p):      # 引き戸を、右手で横へ引く。半歩出て、相手を見る（4秒）
+        t = p*4.; u = st(t/.9)*(1-st((t-2.3)/1.1)); s = st((t-.85)/.95); lean = st((t-.3)/.5)*(1-st((t-1.9)/.9)); h, o = te_((-48-128*s, -212+10*s, 692), (.20-.34*s, -.40, .89, -.10-.10*s, -.93, -.33), 1, u); o = tuple(A(o)+A([0, -.35, .25, 0, 0, -1.])*np.sin(np.pi*u))      # 手のひらを戸へ向け、指は上、親指は内
         return {**idle(p*0), 'hR': h, 'hRo': o, **soe(u), 'hRb': 24+32*u, 'Hips': (2*lean, 0, -5*s*lean), 'Spine': (4*lean, 0, 0), 'Chest': (4*lean, 0, 7*lean-15*s*lean), 'Neck': (2*lean, 0, 0), 'Head': (3*lean, 0, 6*s*lean), 'UpperArmR': (0, 5*u, 0)}
     def te(p):      # 前掛けで手をふく。うつむいて、右、左、と返す（くり返し 3.2秒）
         w = 2*np.pi*p; a, b = np.sin(2*w), np.sin(w); hr, orr = te_((-40+15*a, -172-4*b, 566+12*b), (.80, -.10, -.55, -.10, .96, -.10+.18*a), 1, 1); hl, ol = te_((60-9*a, -146, 566-6*b), (-.78, -.08, -.62, .10, .96, -.18-.14*a), 0, 1)
@@ -17,4 +17,16 @@ def moves(idle):
     def yobikake(p):      # 霧の方へ顔を向け、半ば手を伸ばしかけて、止める（5.0秒）
         t = p*5.; u = st((t-1.1)/.9)*(1-st((t-3.3)/1.1)); k = st((t-.3)/.7)*(1-st((t-3.7)/1.1)); h, o = te_((-86, -262, 668), (-.05, -.93, .30, .62, .30, -.66), 1, u)
         return {**idle(p*0), 'hR': h, 'hRo': o, **soe(u), 'Hips': (2.5*u, 0, 3*k), 'Spine': (3.5*u, 0, 2*k), 'Chest': (3.5*u, 0, 4*k), 'Neck': (-1*k, 0, 3*k), 'Head': (-3*k, -2*u, 8*k), 'UpperArmR': (-6*u, 4*u, 0)}
-    return dict(to=(3.6, to, 0), te=(3.2, te, 0), dochira=(5.4, dochira, 0), yobikake=(5., yobikake, 0))
+    return dict(to=(4., to, 0), te=(3.2, te, 0), dochira=(5.4, dochira, 0), yobikake=(5., yobikake, 0))
+
+
+def aruki(step):
+    """歩き（利用者：おばあさんみたい → 背すじを伸ばし、歩幅を広げ、手をほどいて体の横で軽く振る）。陽子の歩きと同じく、足は一本の線の近くへ"""
+    sec, S, duty = 1.04, 262, .61; s_ = lambda p, a=0.: np.sin(2*np.pi*(p-a)); c_ = lambda p, a=0.: np.cos(2*np.pi*(p-a))
+    def walk(p):
+        q = {'move': (8*s_(p, .04), -4, -7+6*s_(2*p, .14)), 'Hips': (0, 2.2*s_(p, .04), -6*c_(p, .03)), 'Spine': (-1.5, -1.2*s_(p, .04), 3*c_(p, .03)), 'Chest': (-1.5+.6*s_(2*p, .2), -1.*s_(p, .04), 7*c_(p, .03)), 'Neck': (.5, 0, -1.5*c_(p, .03)), 'Head': (1-.8*s_(2*p, .25), 0, -2.5*c_(p, .03))}
+        for k, o, g in (('L', 0, 1), ('R', .5, -1)):
+            y, z, a = step(p+o, S, duty, 25, (-13, 27, 18)); q['f'+k] = (-g*13, y, z, a); f = -c_(p+o, .05); d = max(f, 0)      # f: 前へ振れた度合い。腕は角度だけで動かし、ひじを体へ寄せる
+            q['h'+k+'w'] = -1; q['UpperArm'+k] = (1-12*f, g*15, 0); q['Forearm'+k] = (-10-6*f-4*d, g*4, 0); q['Hand'+k] = (-2+4*c_(p+o, .15), 0, 0)
+        return q
+    return sec, walk, S/duty/sec

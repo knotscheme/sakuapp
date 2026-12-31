@@ -12,7 +12,7 @@ DIVE = {('kageboshi', 'rise'), ('kageboshi', 'die'), ('tenko', 'rise'), ('tenko'
 def test(n):
     d_ = np.load(f'{WK}/{n}_rig.npz'); EX[n] = d_['X'] == 0 if 'X' in d_.files else slice(None)
     P, N, F, U, W, tex, nm, an, J = load(n); from mob_shape import CFG; cm = CFG[n]['H']*100; B, LIMB, _ = skel(n); big = max(1, CFG[n]['H']*1000/1.5); names = list(B); bad = []; note = []; ed_ = np.unique(np.sort(np.r_[F[:, :2], F[:, 1:], F[:, [0, 2]]], axis=1), axis=0); ed_ = ed_[np.random.default_rng(0).permutation(len(ed_))[:9000]]; L0 = np.linalg.norm(P[ed_[:, 0]]-P[ed_[:, 1]], axis=1)
-    for c in map(str, an['clips']):
+    for c in (c for c in map(str, an['clips']) if not os.environ.get('CLIPS') or c in os.environ['CLIPS'].split(',')):      # CLIPS=idle,walk で分けて回せる
         R, T = an[c+'_R'], an[c+'_T']; lp, v = an[c+'_info']; m = len(T); lo, st_ = [], []
         for i in range(m): V, _ = posed(n, c, i); lo.append(V[EX[n], 2].min()); L = np.linalg.norm(V[ed_[:, 0]]-V[ed_[:, 1]], axis=1); st_.append(np.percentile((L-L0), 99.9))
         lo = A(lo); dive = (n, c) in DIVE; e = lambda k, a, lim: bad.append(f'{c}: {k} {a:.1f} (上限 {lim})') if a > lim else None
