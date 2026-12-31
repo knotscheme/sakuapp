@@ -10,6 +10,7 @@ local GRIP: any = {
 }
 return function(o: any): any
 	local V = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Village")) :: any
+	local Assets = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Assets")) :: any
 	local me = game:GetService("Players").LocalPlayer
 	local at, Fx, Act, FxR, actors = o.at, o.Fx, o.Act, o.FxR, o.actors
 	local Q: any = { look = {}, drums = {} }
@@ -35,8 +36,12 @@ return function(o: any): any
 		d.t = 0
 	end
 	local function sound(d: any, big: boolean, hand: string)
-		Fx.sound("pon", d.skin, 1, (hand == "R" and 0.5 or 0.53))
-		Fx.sound("slam", d.skin, big and 0.34 or 0.2, 1.1)
+		if Assets.snd.taiko then -- 大太鼓の音。右と左、一打ごとに、わずかに高さを変える
+			Fx.sound("taiko", d.skin, big and 1.15 or 0.85, (hand == "R" and 1 or 1.05) * (big and 1 or 1.03) * (0.99 + 0.02 * math.random()))
+		else
+			Fx.sound("pon", d.skin, 1, (hand == "R" and 0.5 or 0.53))
+			Fx.sound("slam", d.skin, big and 0.34 or 0.2, 1.1)
+		end
 		shake(d)
 	end
 	local function strike(a: any, n: number, hand: string)

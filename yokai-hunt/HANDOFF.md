@@ -549,3 +549,4 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
   - おゆう用の飾りの設計図6つが届いた（`art/ref/kazari/`：tsubaki・bekko＝髪飾り、kitsunemen＝お面、ichimegasa・nekozukin・daruma＝被り物。どれも前・横・後ろ・斜めの順）。だるまは口の穴から顔が見える作り。模型はまだ。
   - 店主の形と色の一回目ができた（`tools/npc8_menya.py`）。直し中：眉・あご・襟・袖口・札の高さ。
   - 店主の形と色ができた（返事待ち）。次＝骨と動き（`bash $S/r5.sh menya` → `mv.sh`）→ 書き出し → 里に屋台と一緒に置く。残る小さな所：草履の横の色、下げた面の角が小さい。
+- 太鼓の音（12/31、利用者「太鼓の音が太鼓じゃなかった」）：専用の音が無く、狸の腹鼓＋地響きで代用していた。`tools/taiko_oto.py` で大太鼓の音 `snd/taiko.ogg` を作り、`client/Taiko.luau` は送信済みならそれを、まだなら今までの音を鳴らす。**未送信・返事待ち（hold の wait）**。許しが出たら wait から外して `rbx_slow.py taiko` → `rbx_upload.py` → 公開。
