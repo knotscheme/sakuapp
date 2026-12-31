@@ -17,8 +17,9 @@ SUNE = .35      # すねは膝のすぐ下だけ当てる（裾は膝下まで�
 HINERI = (.95, .85, .72)      # 腰のひねりに、布が付いて回る割合（上の節→裾）。無いと、素早く振り向いた時に前の布が横へ残り、脚だけが前に出る
 SUKA = {'SukaL': ('tail_L', 'tailb_L'), 'SukaR': ('tail_R', 'tailb_R')}
 # 着せ替え：丈・すねに当てる割合・腕から下がる袂（親の骨、付け根・先。左だけ。右は裏返し）。同じ名の骨 Suka を使う
+MARU = (26, 26)      # 節の継ぎ目を丸くつなぐ幅（片側）
 SODE = None; FUKU = os.environ.get('FUKU', 'final'); TATE = .85; FURE = (np.cos(np.radians(50)), np.sin(np.radians(50))); MI = (82., 66., .10, .115, 505.)      # 袂が真下へ戻る割合、袂を入れない体の楕円（横・前後の半径、下への広がり、測る高さ）
-if FUKU == 'kitsune': TAKASA = (522., 410., 250., 80.); SUNE = 1.01; SODE = ('Forearm', (150., 27., 505.), (195., 38., 318.), (.51, -.077, -.857), (-.745, .45, -.48))
+if FUKU == "kitsune": MARU = (66, 84); TAKASA = (522., 410., 250., 80.); SUNE = 1.01; SODE = ('Forearm', (150., 27., 505.), (195., 38., 318.), (.51, -.077, -.857), (-.745, .45, -.48))
 
 
 def frame(d, t): d = nz(d); t = nz(t-d*(t*d).sum(-1, keepdims=True)); return np.stack([d, t, np.cross(d, t)], -1)
@@ -42,7 +43,7 @@ class Nuno:
 
     def weights(s, V, nm, W, names, kind=None):
         ix = {n: i for i, n in enumerate(names)}; m = np.isin(nm, ('skirt', 'skirt_in')) | (kind == 'skirt' if kind is not None else False); P = V[m]; a = np.arctan2(P[:, 0], -(P[:, 1]-s.c[1])) % (2*np.pi)/(2*np.pi/RETSU); i0 = np.floor(a).astype(int) % RETSU; f = a-np.floor(a); z = P[:, 2]; W[m] = 0
-        h1 = 1-ss(z, TAKASA[1]-26, TAKASA[1]+26); h2 = 1-ss(z, TAKASA[2]-26, TAKASA[2]+26); h0 = 1-ss(z, TAKASA[0]-18, TAKASA[0]+1); J_ = [h0*(1-h1), h1*(1-h2), h2]; k = np.flatnonzero(m); W[k, ix['Hips']] = 1-h0
+        h1 = 1-ss(z, TAKASA[1]-MARU[0], TAKASA[1]+MARU[0]); h2 = 1-ss(z, TAKASA[2]-MARU[1], TAKASA[2]+MARU[1]); h0 = 1-ss(z, TAKASA[0]-18, TAKASA[0]+1); J_ = [h0*(1-h1), h1*(1-h2), h2]; k = np.flatnonzero(m); W[k, ix['Hips']] = 1-h0
         for i, w in ((i0, 1-f), ((i0+1) % RETSU, f)):
             for j in range(3): np.add.at(W, (k, [ix[f'Suso{b}_{j}'] for b in i]), w*J_[j])
         if SODE:      # 袂：腕の芯から袋の側へ離れるほど、揺れる骨へ渡す

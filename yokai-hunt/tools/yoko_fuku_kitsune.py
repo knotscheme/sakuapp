@@ -67,9 +67,9 @@ def build(f):
     V, F = f.moto('sleeve_L'); F = F[V[F][:, :, 2].mean(1) < 560]; l_ = (V-J['Forearm']) @ UW; c_ = J['Forearm']+UW*l_[:, None]; V = c_+(V-c_)*.86; f.raw('juban_L', V, F, np.c_[(np.arctan2(V[:, 1]-8, V[:, 0]-150)/6.284+.5), (640-V[:, 2])/160], 'juban', (60, 60), w='sleeve', mir=True)
     # ── 袴：深いひだ。裾は足首の上
     T = M.table([(548, 75, -52, 48), (520, 80, -60, 60), (490, 88, -69, 73), (440, 97, -78, 82), (380, 104, -84, 90), (300, 111, -89, 98), (200, 120, -95, 108), (78, 131, -102, 118)]); NH = 16; pa = A([0, .05, .35, .7, .95]); a = ((np.arange(NH)[:, None]+pa)/NH*2*np.pi).ravel(); a = np.r_[a, 2*np.pi]; sw = np.r_[np.tile(A([-1., 1., .5, 0, -.6]), NH), -1.]; sw = np.where(a > np.pi, np.r_[np.tile(A([-1., -.0, .25, .6, 1.]), NH), -1.], sw); a = a-np.pi
-    zs = A([548, 532, 515, 496, 470, 435, 395, 350, 300, 250, 200, 150, 110, 78]); G = []
+    zs = A([548, 532, 515, 496, 476, 455, 435, 415, 395, 374, 352, 330, 308, 286, 264, 242, 220, 198, 172, 142, 110, 78]); G = []
     for z in zs: w, y0, y1 = T(z); am = np.interp(z, (78, 300, 480, 548), (8.5, 6, 2.8, .5)); x, y = M.ring(a, w+am*sw, y0-am*sw, y1+am*sw, 2.15); G.append(np.stack([x, y, z+(sw*.9 if z == 78 else 0*x)], 1))
-    p = f.put('skirt', A(G), 'hakama', (900, 460), w='skirt'); p['ori'] = 38; G2 = A(G)[5:]*[.985, .985, 1]; f.put('skirt_in', G2[:, ::1], 'hakaura', (200, 110), face='in', w='skirt')
+    p = f.put('skirt', A(G), 'hakama', (900, 460), w='skirt'); p['ori'] = 38; G2 = A(G)[6:]*[.985, .985, 1]; f.put('skirt_in', G2[:, ::1], 'hakaura', (200, 110), face='in', w='skirt')
     # ── 帯：上の帯と、袴の腰紐
     def obi(nm, z0, z1, off, mat, wh, tilt=0.):
         a = np.linspace(-np.pi, np.pi, 41); g_ = []
