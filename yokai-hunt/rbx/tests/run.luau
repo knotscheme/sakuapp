@@ -231,5 +231,12 @@ do -- つながりの図：人がそろう・線の両端がいる・丸が重�
 	for i, a in at do for j = i + 1, #at do local b = at[j]; ok(math.abs(a[2] - b[2]) > (a[4] + b[4]) / 2 + 6 or math.abs(a[3] - b[3]) > (a[4] + b[4]) / 2 + 24, "丸が重なる " .. a[1] .. " " .. b[1]) end end
 	for _, t in Kz.tie do ok(known[t[1]] and known[t[2]], "線の先がいない " .. t[1] .. " " .. t[2]); word_(t[3]) end
 end
+do -- 人の持ち味：速さと重さを掛けて、どちらもほぼ同じ。名無しは今までと変わらない
+	local src = fs.readFile("src/shared/Config.luau"); local q: any = {}
+	for who, sp, hd in string.gmatch(src, "\t(%w+) = { speed = ([%d%.]+), hand = ([%d%.]+), line") do q[who] = { tonumber(sp), tonumber(hd) } end
+	ok(q.nanashi and q.nanashi[1] == 1 and q.nanashi[2] == 1, "名無しの持ち味は、1のまま")
+	ok(q.yoko and q.yoko[1] == 1.12 and q.yoko[2] == 0.9 and math.abs(q.yoko[1] * q.yoko[2] - 1) < 0.02, "陽子の持ち味")
+end
+
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

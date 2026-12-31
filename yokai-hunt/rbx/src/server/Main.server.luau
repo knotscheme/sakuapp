@@ -427,6 +427,7 @@ local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): nu
 	local base = h.hp < topOf(p) * 0.3 and Forge.of(p).edge or 1 -- 柳の木札：追い詰められるほど、深く
 	if name ~= "ougi" and rng:NextNumber() < Forge.of(p).crit then base *= 1.5 end -- 会心
 	if clock() < (h.bloom or 0) then base *= Forge.of(p).bloom end -- 椿の飾り：見切ったあとの、五秒
+	if name ~= "ougi" then base *= Forge.of(p).hand end -- 人の持ち味：一太刀の重さ
 	if name == "heavy" then base *= Forge.of(p).deep end
 	if who == "boss" and plan.clip == "kneel" or Mobs.live[who] and clock() < (Mobs.live[who].open or 0) then base *= Forge.of(p).split end
 	if Forge.of(p).blade == "nureba" and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く

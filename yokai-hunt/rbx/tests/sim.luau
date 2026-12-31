@@ -180,7 +180,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -194,7 +194,7 @@ end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
 local YOKO = process.env.CH == "8" and rig("yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
-local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
+local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
@@ -230,6 +230,14 @@ if process.env.IRAI then -- 依頼を決め打ちにして、狩りの途中の�
 end
 if process.args[4] == "wrong" or process.env.HURT then for _, m in C.mobs do for _, a in m.attacks do for _, h in a.hits do h.dmg *= 12 end end end end
 local State = RS:FindFirstChild("State")
+do -- 人の持ち味：着ている衣の人で決まる
+	local Fo, O = env.require(shared.Forge), env.require(shared.Outfit)
+	local function of(skin: string): any return Fo.of({ GetAttribute = function(_, k) return k == "Skin" and skin or nil end }) end
+	local a, b, c = of(""), of("kyubi"), O.of.yoko and of("yoko")
+	if a.speed ~= 1 or a.hand ~= 1 or b.speed ~= 1 or b.hand ~= 1 then error("名無しの強さが変わっている") end
+	if c and (math.abs(c.speed - 1.12) > 1e-6 or c.hand ~= 0.9 or c.atk ~= a.atk) then error("陽子の持ち味が効いていない") end
+	print("  ✓ 持ち味", c and "名無しと陽子" or "名無しだけ（八章の前）")
+end
 if process.env.YOKO then -- 陽子の姿で遊ぶ
 	local Sv = env.require(serverDir.Save); local own = Sv.own
 	Sv.own = function(p, id) return id == "yoko" or own(p, id) end

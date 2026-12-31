@@ -120,7 +120,7 @@ end
 
 ---------------------------------------------------------------- 型を順に見せる
 local function later(sec: number, fn: () -> ()) table.insert(cur.wait, { sec, fn }) end
-local function rate(n: string): number return S[n].speed * Forge.swords[cur.id].speed / 100 * (cur.hot and C.musou.of[cur.id].speed or 1) end
+local function rate(n: string): number return S[n].speed * Forge.swords[cur.id].speed / 100 * cur.quick * (cur.hot and C.musou.of[cur.id].speed or 1) end
 local function mid(): Vector3 return cur.base.Position + Vector3.new(0, 1.18 * M, 0) end
 local function caption(a: string, b: string) art:set(a); tell:set(b); art:show(0); tell:show(0); art:fade(1, 0.3); tell:fade(1, 0.5) end
 local function play(k: string) -- 一つの見せ場の手順
@@ -327,7 +327,7 @@ function Trial.open(id: string, owned: (string) -> boolean, done: (string) -> ()
 	local p = Puppet.new("hero", nil, skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin"))
 	local r = Fx.spot(base.Position)
 	cur = { id = id, base = base, p = p, r = r, folder = q.folder, dummy = q.dummy, doll = q.doll, lights = q.lights, owned = owned, done = done, wait = {}, drag = 0, spin = 0, dark = 1, n = 0, tab = "all",
-		trail = Fx.trail(1, PAPER, 0.16), idle = 0 }
+		trail = Fx.trail(1, PAPER, 0.16), idle = 0, quick = (require(Shared.Outfit) :: any).hito(skin or game:GetService("Players").LocalPlayer:GetAttribute("Skin")).speed }
 	local g = Instance.new("Highlight")
 	g.FillTransparency, g.OutlineTransparency, g.DepthMode, g.Enabled, g.Parent = 0.78, 0.1, Enum.HighlightDepthMode.Occluded, false, p.model
 	cur.glow = g

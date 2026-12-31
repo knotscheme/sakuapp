@@ -259,7 +259,7 @@ function drawKit()
 	cord.Visible, hung.Visible = w.charm ~= "", w.charm ~= ""
 	if w.charm ~= "" then local s, x, y = Forge.pic(w.charm); slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize = "rbxassetid://" .. ((img :: any)[s] or 0), Vector2.new(x, y), Vector2.new(192, 192); hung.Image, hung.ImageRectOffset, hung.ImageRectSize = slotC.im.Image, slotC.im.ImageRectOffset, slotC.im.ImageRectSize end
 	slotB.ink.ImageColor3, slotC.ink.ImageColor3 = room == "blade" and Color3.fromRGB(70, 22, 18) or INK, room == "charm" and Color3.fromRGB(70, 22, 18) or INK
-	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](def.atk + 5 * w.lv, nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](def.speed, nil, 60, 155)
+	power[1](C.player.hp + w.hp, nil, 40, 130); power[2](math.floor((def.atk + 5 * w.lv) * w.hand + 0.5), nil, 60, 155); power[3](def.post, nil, 60, 155); power[4](def.gain, nil, 60, 155); power[5](math.floor(def.speed * Outfit.hito(me:GetAttribute("Skin") :: string?).speed + 0.5), nil, 60, 155)
 	local tl = { def.trait, "奥義のバフ：" .. Buff.line(w.blade) }
 	if w.charm ~= "" then table.insert(tl, 2, Forge.charms[w.charm].trait) end
 	for i, t in traits do t:set(tl[i] or "") end

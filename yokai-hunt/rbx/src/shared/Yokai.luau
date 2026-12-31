@@ -6,6 +6,7 @@ local Y = {}
 Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "shishi" }
 if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
+if (require(script.Parent.Config) :: any).yo1 then table.insert(Y.order, #Y.order, "yotsuashi") end -- 陽子編一章
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -170,6 +171,11 @@ Y.list = {
 			{ clip = "idle", sec = 1.9, from = { -0.67, 0.5, 1.41 }, to = { -0.44, 0.6, 1.18 }, sound = "water", vol = 0.4, fov = 42 },
 			{ clip = "slide", sec = 1.7, from = { 1.26, 0.4, 2.07 }, to = { 0.96, 0.5, 1.85 }, sound = "splash", vol = 0.6, fov = 50 },
 			{ clip = "lick", sec = 3.6, stop = 0.5, from = { 0.33, 0.6, 2.15 }, to = { 0.26, 0.7, 1.92 }, voice = true, fov = 48, turn = 14, name = true },
+		} },
+	yotsuashi = { name = "四つ脚", yomi = "よつあし", line = "片づけられた、誰かの席", text = "使う子のいなくなった机と椅子が、寄り集まって獣の形になった。\n座ってほしくて、追いかけてくる。", hint = "低く縮んだら、跳んで噛む合図。横へかわすか、口が閉じる時に見切る。",
+		shots = {
+			{ clip = "rise", sec = 2.3, from = { 0.9, 0.4, 2.3 }, to = { 0.6, 0.5, 2.0 }, sound = "wood", vol = 0.6, fov = 48 },
+			{ clip = "tobi", sec = 3.4, stop = 0.62, from = { 0.42, 0.45, 2.4 }, to = { 0.34, 0.5, 2.1 }, voice = true, fov = 50, turn = 14, name = true },
 		} },
 	bakedanuki = { name = "化け狸", yomi = "ばけだぬき", line = "化けてでも、守りたかった宿", text = "湯治宿に住み着いた、古い狸。\n名を失くした客が、これ以上消えないように、表の戸を閉めていた。", hint = "茶釜が三つに増えたら、湯気の出ていない物が本物。腹を打つ音の輪は、離れてかわす。",
 		shots = {

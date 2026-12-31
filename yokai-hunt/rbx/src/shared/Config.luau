@@ -34,6 +34,11 @@ C.player = {
 }
 C.dash = { hold = 0.2, sec = 7, back = 4.5, wait = 0.5, again = 0.3, dodge = 0.2 } -- 「避」を押し続けて駆け出すまで、息の続く秒数、満ちるまでの秒数、休み始めるまで、切れた後にまた駆けられる量、一回避けるのに使う量
 -- 奥義の気：斬る・見切る・避ける・打たれると溜まり、満ちると奥義を放てる。奥義のあと、そのまま無双が続く
+-- 人の持ち味。speed: 太刀の速さ、hand: 一太刀の重さ（奥義には掛けない）。掛け合わせて、どちらも同じくらいの強さにする。数字はここだけ
+C.hito = {
+	nanashi = { speed = 1, hand = 1, line = "一撃が重い" },
+	yoko = { speed = 1.12, hand = 0.9, line = "太刀が速い。一撃は軽い" },
+} :: { [string]: { speed: number, hand: number, line: string } }
 C.musou = { need = 100, sec = 10, dmg = 1.35, speed = 1.3, guard = 0.4, parry = 14, dodge = 7, hurt = 0.35 }
 -- 奥義。at: 押してから各太刀が当たるまでの秒数。最後の一つが止めの一撃
 C.ougi = { reach = 9, of = {
@@ -320,6 +325,12 @@ for k, v in {
 			{ clip = "sweep", speed = 1, lock = 0.66, stop = 2.0, range = { 0, 2.4 }, w = 2, hits = { { kind = "arc", from = 0.84, to = 1.16, r = 2.2, ang = 95, dmg = 11, parry = true } } },
 			{ clip = "slide", speed = 1, lock = 0.56, stop = 2.2, range = { 2.0, 4.6 }, w = 4, wet = true, hits = { { kind = "body", from = 0.88, to = 1.42, r = 0.95, dmg = 13, parry = true } } }, -- 床が濡れている間だけ。脇を抜けて、背後へ回る
 		} },
+	-- 陽子編一章：机と椅子が組み合わさった獣。低く跳んで噛み、近いと前脚で薙ぐ
+	yotsuashi = { name = "四つ脚", hp = 380, body = 0.45, move = "run", v = 2.8, near = 2.0, gain = 12, flinch = 120, low = "Hips", born = "rise", bornSec = 2.4,
+		attacks = {
+			{ clip = "tsume", speed = 1, lock = 0.62, stop = 1.75, range = { 0, 2.4 }, w = 3, hits = { { kind = "arc", from = 0.76, to = 0.98, r = 2.2, ang = 75, dmg = 12, parry = true } } },
+			{ clip = "tobi", speed = 1, lock = 0.62, stop = 2.1, range = { 1.8, 4.6 }, w = 4, hits = { { kind = "body", from = 0.84, to = 1.20, r = 1.05, dmg = 14, parry = true } } },
+		} },
 	bakedanuki = { name = "化け狸", hp = 4300, body = 0.62, move = "run", v = 1.5, near = 2.4, gain = 56, flinch = 860, big = true, mid = true, low = "Hips", yield = true, boo = 3, area = { 0, -100, 5.6 }, react = { hit = { "hit", 0.8, 1 }, parry = { "kneel", 3.4, 1.5 }, kneel = { "kneel", 5.2, 1 } },
 		attacks = {
 			{ clip = "kasa", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 1.10, to = 1.36, r = 2.5, ang = 95, dmg = 17, parry = true } } }, -- 笠を外し、右から左へ薙ぐ
@@ -355,6 +366,7 @@ end
 -- 大物の仕掛け。tengu: 飛ぶまでの秒・宙にいる長さ・鐘が鳴らせる回数 / ushioni: 壁を回る半径・速さ・高さ
 C.ch7 = true -- 七章を出すか。2026-12-29 から公開
 C.ch8 = false -- 八章を出すか。舞台と妖怪がそろうまで、どこにも出さない
+C.yo1 = false -- 陽子編一章「席のない教室」を出すか。八章の後
 C.foe = { posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く

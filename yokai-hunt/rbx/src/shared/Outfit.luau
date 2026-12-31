@@ -1,5 +1,5 @@
 --!strict
--- 着せ替え。見た目だけが替わり、強さは同じ。char: 持ち主の人物（その人物を持っていない人には売らない）
+-- 着せ替え。見た目だけが替わり、強さは同じ（強さの違いは人 char ごと。Config.hito）。char: 持ち主の人物（その人物を持っていない人には売らない）
 -- raid: 催しの討伐の品と替える（売らない）
 -- clear: その章を終えた人のもの（売らない。前に終えた人も、もらえる）
 -- dev: 開発者だけが着られる（ほかの人の画面には出さない）。blade: この姿の時は、いつもこの得物
@@ -18,5 +18,10 @@ Outfit.of = {
 if (require(script.Parent.Config) :: any).ch8 then
 	table.insert(Outfit.order, 1, "yoko")
 	Outfit.of.yoko = { char = "yoko", who = "yoko", name = "セーラー服", line = "百年あとの学び舎の服。名札は、墨で塗りつぶされている。", model = "yoko", pass = 0, robux = 0, clear = 8 }
+end
+-- その衣の人の持ち味
+function Outfit.hito(skin: string?): any
+	local o, H = skin and Outfit.of[skin] or Outfit.plain, (require(script.Parent.Config) :: any).hito
+	return H[o.char] or H.nanashi
 end
 return Outfit
