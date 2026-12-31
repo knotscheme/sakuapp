@@ -175,7 +175,7 @@ return function(X: any): any
 	-------------------------------------------------- 語り
 	local STEP: { [string]: { string } } = {
 		seki = { "二年三組。わたしの、教室。", "みんなの机は、ある。……わたしの席だけが、無い。" },
-		rouka = { "引き出しの中に、集合写真が一枚。裏に「二年三組　全員」。", "……廊下で、机の脚が、床を引っかいた。" },
+		rouka = { "引き出しの中に、集合写真が一枚。裏に「二年三組　全員」。", "写っているのは、椅子だけだ。", "……廊下で、机の脚が、床を引っかいた。" },
 		shitsu = { "動かなくなった机が、ただの机に、戻っていく。", "廊下の先で、写真室の戸が、少しだけ、開いた。" },
 		shashin = { "赤い灯り。薬の匂い。", "幕の前なら、この写真も、よく見えそうだ。" },
 		kage = { "わたしの顔だけが、墨になった。", "廊下に、出た。……床の影が、一つ、多い。" },
@@ -262,7 +262,7 @@ return function(X: any): any
 		elseif s == "seki" then Hud.guide("ない席", get("Motsu") == "1" and (late > 100 and "床板の、色の濃い所に置く" or "机を、元あった所へ戻す") or late > 60 and "廊下に出された机を、抱えて戻る" or "自分の席を探す")
 		elseif s == "deru" then Hud.guide("ない席", "写真を持って、廊下へ出る")
 		elseif s == "shitsu" then Hud.guide("長い廊下", "先にある、写真室へ入る")
-		elseif s == "shashin" and not has("utsu") then Hud.guide("写っていない人", late > 90 and "後ろの列、左から三人目" or late > 40 and "壁に落ちた影を、一つずつ見る" or "幕の前で、集合写真を見る")
+		elseif s == "shashin" and not has("utsu") then Hud.guide("写っていない人", late > 90 and "後ろの列、左から三つ目" or late > 40 and "壁に落ちた影を、一つずつ見る" or "幕の前で、集合写真を見る")
 		elseif s == "hoso" and not has("kane") then local n = get("Kane") or 0; Hud.guide("下校の鐘" .. (n > 0 and "　" .. n or ""), late > 100 and "土曜は四時間目まで。鐘を、四つ鳴らす" or "暦と時間割を見て、鐘を鳴らす")
 		elseif s == "last" then Hud.guide("講堂", "舞台へ向かう")
 		elseif s == "ie" then Hud.guide("帰り道", "家の戸を、叩く")

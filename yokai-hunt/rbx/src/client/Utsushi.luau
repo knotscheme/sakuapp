@@ -1,5 +1,5 @@
 --!strict
--- 陽子編一章：古い集合写真。人の横には、必ず影が落ちている。影だけが残っている所を、指で押さえる
+-- 陽子編一章：椅子だけが並ぶ、古い集合写真（人は写さない。本物の写真に見える人の絵は、審査で断られる）。椅子の横には、必ず影が落ちている。影だけが残っている所を、指で押さえる
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local Kosha = require(Shared:WaitForChild("Kosha")) :: any
@@ -16,11 +16,11 @@ local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3
 local card = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = at(W, H), Rotation = -1, BackgroundColor3 = MAT, BorderSizePixel = 0, ZIndex = 2 }, root)
 local film = make("Frame", { Position = at(20, 18), Size = at(W - 40, H - 58), BackgroundColor3 = WALL, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, card)
 local img = (require(Shared:WaitForChild("Assets")) :: any).img
-local function photo(n: string, a: number, z: number): any -- 絵は tools/shugo21.py
+local function photo(n: string, a: number, z: number): any -- 絵は tools/isu21.py
 	return make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://" .. (img[n] or 0), ImageTransparency = a, ScaleType = Enum.ScaleType.Stretch, ZIndex = z }, film)
 end
-photo("y1_shugo", 0, 3)
-local mie = photo("y1_shugo_mie", 1, 4) -- 見つけた後
+photo("y1_isu", 0, 3)
+local mie = photo("y1_isu_mie", 1, 4) -- 見つけた後
 local FX, FY = { { 207, 331, 452, 585, 705, 826 }, { 253, 383, 518, 652, 793 }, { 184, 350, 514, 675, 846 } }, { 100, 202, 304 } -- 顔の所（絵の中。1024×592）
 local sent = 0
 local told
@@ -62,16 +62,16 @@ function U.open()
 		if i == 1 then curI = (curI - 2) % n + 1 elseif i == 2 then curI = curI % n + 1 elseif i == 3 then curR = curR % #Kosha.rows + 1; curI = math.min(curI, Kosha.rows[curR].n) elseif i == 4 then pick(curR, curI) return end
 		for _, h in hits do h.ring.Visible = h.r == curR and h.i == curI end
 	end
-	told:set("写っていない人は、どこ")
+	told:set("わたしの席は、どこ")
 	U.on, gui.Enabled, Hud.note = true, true, true
 	Fx.sound("paper", nil, 0.8, 0.9)
 end
 function U.miss(n: number)
-	told:set(n >= 3 and "人のいない所に、影がある" or n >= 2 and "壁の影を、よく見てみよう" or "この人は、ちゃんと写っている")
+	told:set(n >= 3 and "椅子の無い所に、影がある" or n >= 2 and "壁の影を、よく見てみよう" or "この席には、名札がある")
 	Fx.sound("rustle", nil, 0.4, 0.7)
 end
-function U.found() -- 影だけの所に、わたしが浮かぶ。顔は、墨になる
-	told:set("……わたしだ")
+function U.found() -- 影だけの所に、わたしの椅子が浮かぶ。名札は、墨で消えている
+	told:set("……わたしの席だ")
 	for _, h in hits do h.ring.Visible = false end
 	game:GetService("TweenService"):Create(mie, TweenInfo.new(1.8), { ImageTransparency = 0 }):Play()
 	Fx.sound("splash", nil, 0.4, 0.6)

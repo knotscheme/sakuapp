@@ -1,4 +1,4 @@
-"""陽子編一章の集合写真。利用者の絵（art/raw/y1_shugo.jpg）に、壁へ落ちる影と、影だけの一人（後ろの列の左から三人目）を足す → art/rbx/ui/y1_shugo.jpg。見つけた後（そこに墨の顔の陽子が浮かぶ）→ y1_shugo_mie.jpg"""
+"""【使わない。2026-12-31 に審査で断られた。今は tools/isu21.py】陽子編一章の集合写真。利用者の絵（art/raw/y1_shugo.jpg）に、壁へ落ちる影と、影だけの一人（後ろの列の左から三人目）を足す → art/rbx/ui/y1_shugo.jpg。見つけた後（そこに墨の顔の陽子が浮かぶ）→ y1_shugo_mie.jpg"""
 import os, numpy as np, cv2
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); a = cv2.imread(f'{R}/art/raw/y1_shugo.jpg'); H, W = a.shape[:2]; g = a.mean(2)
 FACE = [(207, 97), (331, 103), (585, 114), (705, 113), (826, 104), (253, 208), (383, 210), (518, 205), (652, 208), (793, 212), (184, 310), (350, 305), (514, 305), (675, 315), (846, 322)]; X3 = 446      # 顔の真ん中。X3＝居ない人の立つ所
