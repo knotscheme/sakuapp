@@ -20,7 +20,24 @@ def wakeru(n, obs, S=1024, pad=5):
         for q in im: out[q][sl][g] = im[q][b:d, a:c][g]
     _, l2 = cv2.distanceTransformWithLabels(1-ok, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(ok); lut = np.zeros((l2.max()+1, 2), int); lut[l2[ys, xs]] = np.c_[ys, xs]; f = lut[l2]      # すき間は、いちばん近い色で埋める（遠くで見た時ににじまない）
     for q in out: out[q] = out[q][f[..., 0], f[..., 1]]
+    far = cv2.distanceTransform(1-ok, cv2.DIST_L2, 5) > 7; out['color'][far] = (40, 38, 38); hira(out['normal'])      # 島から離れたすき間は、肌を伸ばさず無地に
+    c = out['color'].astype(np.float32); b_, g_, r_ = np.moveaxis(c, 2, 0); aka = cv2.GaussianBlur((((r_-g_) > 22) & (r_ < 150)).astype(np.float32), (0, 0), 1.2); i0 = max(od, key=lambda i: st[i, 2]*st[i, 3]*(st[i, 4] > .6*st[i, 2]*st[i, 3])*(im['color'][lab == i].mean() > 110)); X, Y = at[i0]; aka[Y:Y+st[i0, 3], X:X+st[i0, 2]] = 0      # 目の裏など、見えない所の暗い赤は、灰みの茶へ（顔の島は触らない）
+    gr = c.mean(2, keepdims=True)*[.90, .98, 1.12]; out['color'] = (c+(gr-c)*aka[..., None]*.85).clip(0, 255).astype(np.uint8)
     O = f'{R_}/art/rbx/{n}_face_'; cv2.imwrite(O+'color.jpg', out['color'], [1, 95]); cv2.imwrite(O+'normal.png', out['normal']); cv2.imwrite(O+'rough.png', cv2.resize(out['rough'], (S//2, S//2), interpolation=cv2.INTER_AREA))
     mv = np.zeros((k, 2)); [mv.__setitem__(i, (at[i][0]-st[i, 0], at[i][1]-st[i, 1])) for i in od]
     for o, q in zip(obs, Q):
         p = np.floor(q).astype(int).clip(0, T-1); L = lab[p[..., 1], p[..., 0]]; assert (L > 0).all() and (L == L[:, :1]).all(), ('島をまたぐ面', o.name); v = (q+mv[L])/S; o.data.uv_layers.active.data.foreach_set('uv', (v*[1, -1]+[0, 1]).ravel().astype(np.float32))
+
+
+def hira(N):      # 凹凸の絵の、黒く抜けた所（向きが無い）を平らにする
+    N[N.max(2) < 60] = (255, 128, 128)
+
+
+def nokosu(n, obs, S=1024):
+    """体の絵から、もう使わない顔・目・肌の切れ端を消す（使う面の所だけ残し、ほかは一番近い布の色）。書き出した後に呼ぶ"""
+    O = f'{R_}/art/rbx/{n}_'; m = np.zeros((S, S), np.uint8)
+    for o in obs:
+        u = o.data.uv_layers.active.data; q = np.empty(len(u)*2); u.foreach_get('uv', q); q = (q.reshape(-1, 3, 2)*[1, -1]+[0, 1])*S
+        for t in np.floor(q).astype(np.int32).clip(0, S-1): cv2.fillConvexPoly(m, t, 1)
+    ok = cv2.dilate(m, np.ones((3, 3), np.uint8)); _, l2 = cv2.distanceTransformWithLabels(1-ok, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(ok); lut = np.zeros((l2.max()+1, 2), int); lut[l2[ys, xs]] = np.c_[ys, xs]; f = lut[l2]; far = cv2.distanceTransform(1-ok, cv2.DIST_L2, 5) > 5
+    c = cv2.imread(O+'color.jpg')[f[..., 0], f[..., 1]]; c[far] = (150, 152, 152); cv2.imwrite(O+'color.jpg', c, [1, 94]); N = cv2.imread(O+'normal.png'); N[far] = (255, 128, 128); hira(N); cv2.imwrite(O+'normal.png', N)

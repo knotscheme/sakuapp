@@ -47,6 +47,7 @@ for n in sys.argv[1:] or ('katashiro', 'gaki', 'karakasa', 'kamaitachi'):
     o = bpy.context.view_layer.objects.active; o.name = o.data.name = 'M_Body'; arm.select_set(True); [x_.select_set(True) for _ in xs[:1]]; [h_.select_set(True) for h_ in hair]; [t_.select_set(True) for t_ in two]; print(n, len(o.data.polygons)); assert len(o.data.polygons) < 19900
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{n}.glb', use_selection=True, export_skins=True, export_animations=False, export_image_format='NONE')
     T_ = f'{ROOT}/art/tex/{n}_'; c = cv2.imread(T_+'color.jpg'); s = 1024; cv2.imwrite(f'{OUT}/{n}_color.jpg', cv2.resize(c, (s, s), interpolation=cv2.INTER_AREA), [1, 94]); cv2.imwrite(f'{OUT}/{n}_normal.png', cv2.resize(cv2.imread(T_+'normal.png'), (s, s), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/{n}_rough.png', cv2.resize(cv2.imread(T_+'rough.jpg'), (512, 512), interpolation=cv2.INTER_AREA))
+    if n in KAO: kao_e.nokosu(n, [o]+[t_ for t_ in two if not t_.name.startswith('M_Face')])
     if n == 'ungaikyo': import ungaikyo_himo; ungaikyo_himo.nuru()      # 紐は茶色
     if kz: [cv2.imwrite(f'{OUT}/kazari_{t_}', cv2.imread(f'{ROOT}/art/tex/kazari_{t_}'), [1, 94] if t_[-1] == 'g' and t_[0] == 'c' else []) for t_ in ('color.jpg', 'normal.png', 'rough.png')]
     if n == 'musume':
