@@ -125,11 +125,11 @@ def weights(n, part, V, E=None):
         c = NPC[n]['face'][0]
         if n == 'oboro_hito' and part in ('Katana', 'Kumi'): W.update(__import__('npc8_oboro').omomi(part, V))
         elif part == 'Fusa': add(chain(V, None, [('Kami1', None), ('Kami2', None)], B, (44,)))      # 垂らした髪
-        elif part in ('Hair', 'Cloth', 'Himo', 'Hachi', 'Men') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
+        elif part in ('Hair', 'Cloth', 'Himo', 'Hachi', 'Men', 'Me', 'Kami') or part == 'Kushi' and n != 'mio': W['Head'] = np.ones(len(V))
         elif part in ('Koshi', 'Kagi', 'Hasami', 'Fukuro', 'Katana', 'Kumi'): W['Hips'] = np.ones(len(V))
         elif part in ('Sao', 'Nawa', 'Toro', 'Hoya', 'Mamori'): W['Chest'] = np.ones(len(V))
         elif part == 'Musubi': W['Spine'] = np.ones(len(V))      # 背中の蝶結び
-        elif part == 'Head': h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
+        elif part in ('Head', 'Kubi'): h = st((z-c+22-np.clip(y+10, -60, 60)*.35)/34); h = np.maximum(h, st((-y-40)/14)); W['Head'] = h; W['Neck'] = 1-h
         else:
             lf = np.ones(len(V))
             for b, s in (('Neck', st((z-c+6)/40)*.6), ('Chest', st((z-600)/130)), ('Spine', st((z-500)/130))): W[b] = lf*s; lf = lf*(1-s)

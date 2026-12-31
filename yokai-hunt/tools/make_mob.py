@@ -24,17 +24,27 @@ for nm in d['names']:
 for o in objs: o.select_set(True)
 if n == 'umibozu': import uv7; uv7.layout(n, objs)
 else: bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(64), island_margin=.003, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
+if n == 'haha':      # 毛束は、一本ずつまっすぐな帯に開く（毛筋が斜めに割れて、粗く見えないように）
+    for nm, k_ in (('Head', 1.35), ('Me', 2.2)):      # 顔の正面は、切れ目のない一枚に開く（目や唇の所で割れない）
+        me = next(o for o in objs if o.name == nm).data; me.calc_loop_triangles(); C_ = np.array([p.center for p in me.polygons]); N_ = np.array([p.normal for p in me.polygons]); ul = me.uv_layers[0].data; u = np.empty(len(ul)*2, np.float32); ul.foreach_get('uv', u); u = u.reshape(-1, 2); a_ = np.array([p.area for p in me.polygons]); ua = sum(abs((u[t.loops[1]]-u[t.loops[0]])[0]*(u[t.loops[2]]-u[t.loops[0]])[1]-(u[t.loops[2]]-u[t.loops[0]])[0]*(u[t.loops[1]]-u[t.loops[0]])[1])/2 for t in me.loop_triangles); de = np.sqrt(ua/a_.sum())*k_
+        f_ = (N_[:, 1] < (-.22 if nm == 'Head' else -.05)) & (C_[:, 1] < (-22 if nm == 'Head' else 0)) & ~((nm == 'Head') & (np.abs(C_[:, 0]) < 16) & (np.abs(C_[:, 2]-900.5) < 6) & (C_[:, 1] > -56.5))
+        for p in np.flatnonzero(f_):
+            p = me.polygons[p]
+            for l in p.loop_indices: v = me.vertices[me.loops[l].vertex_index].co; ul[l].uv = (3+v.x*de, 3+(v.z-900)*de)
+    o = next(o for o in objs if o.name == 'Kami'); me = o.data; me.calc_loop_triangles(); b_ = next(q for q in objs if q.name == 'Hair').data; ar = lambda u: abs((u[1, 0]-u[0, 0])*(u[2, 1]-u[0, 1])-(u[2, 0]-u[0, 0])*(u[1, 1]-u[0, 1]))/2
+    b_.calc_loop_triangles(); ub = np.empty(len(b_.loops)*2, np.float32); b_.uv_layers[0].data.foreach_get('uv', ub); ub = ub.reshape(-1, 2); den = np.sqrt(sum(ar(ub[list(t.loops)]) for t in b_.loop_triangles)/sum(t.area for t in b_.loop_triangles))*1.5
+    q = np.load(f'{WORK}/haha_kami_uv.npy'); V_ = np.array([p.co for p in me.vertices]); G = V_.reshape(-1, 17, 5, 3); wd = np.linalg.norm(np.diff(G, axis=2), axis=3).sum(2).max(1); ln = np.linalg.norm(np.diff(G[:, :, 2], axis=1), axis=2).sum(1); i_ = np.repeat(np.arange(len(G)), 85); uv_ = np.c_[q[:, 1]*wd[i_]+i_*40., q[:, 0]*ln[i_]]*den; li = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li); me.uv_layers[0].data.foreach_set('uv', uv_[li].astype(np.float32).ravel())
 if n == 'nadakichi' or n in P8:      # 顔の絵を細かくする：頭の割り付けだけ 1.7 倍にして、詰め直す
     q = next(o for o in objs if o.name == ('Head' if n != 'oboro_hito' else 'Men')).data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*(1.7 if n != 'oboro_hito' else 2.6)); 
     if n == 'oboro_hito':
         for o in objs:
             if o.name in ('Hair', 'Fusa'): q = o.data.uv_layers[0].data; u = np.empty(len(q)*2, np.float32); q.foreach_get('uv', u); q.foreach_set('uv', u*1.45)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.003, **(dict(rotate_method='CARDINAL') if n == 'haha' else {})); bpy.ops.object.mode_set(mode='OBJECT')
 P, N, UV, F, I = [], [], [], [], []; b = 0
 for q, o in enumerate(objs):
     me = o.data; me.calc_loop_triangles(); L = len(me.loops); co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); li = np.empty(L, np.int32); me.loops.foreach_get('vertex_index', li); uv = np.empty(L*2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); tl = np.empty(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
     P.append(co[li]); N.append(normals(co.astype(float), li[tl])[li]); UV.append(uv.reshape(-1, 2)); F.append(tl+b); I.append(np.full(L, q, float)); b += L
-P, N, UV, F, I = [np.concatenate(a) for a in (P, N, UV, F, I)]; F = F.astype(np.int32); print(n, '三角形', len(F), {o.name: len(o.data.polygons) for o in objs})
+P, N, UV, F, I = [np.concatenate(a) for a in (P, N, UV, F, I)]; F = F.astype(np.int32); N = __import__('npc8_haha').awase(P, N, np.array([o.name for o in objs])[I.astype(int)]) if n == 'haha' else N; print(n, '三角形', len(F), {o.name: len(o.data.polygons) for o in objs})
 if n in P8:      # 割り付けが重なった小さな面は、よその色が出て黒い三角に見える。すぐ隣のきちんとした面の色を借りる
     uv_ = np.stack([UV[:, 0]*T-.5, (1-UV[:, 1])*T-.5], 1).astype(float); pc, uc = P[F].mean(1), uv_[F].mean(1); bad = np.zeros(len(F), bool)
     for _ in range(3):
@@ -361,6 +371,12 @@ for fn, slot in ((f'{n}_color.jpg', 'Base Color'), (f'{n}_rough.jpg', 'Roughness
     if slot == 'Normal': q = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(t.outputs[0], q.inputs['Color']); nt.links.new(q.outputs[0], bs.inputs[slot])
     else: nt.links.new(t.outputs[0], bs.inputs[slot])
 for o in objs: o.data.materials.clear(); o.data.materials.append(mat)
+if n == 'haha':      # そろえた面の向きを、模型そのものにも持たせる
+    b = 0
+    for o in objs:
+        L = len(o.data.loops)
+        if o.name in ('Head', 'Kubi'): o.data.normals_split_custom_set(N[b:b+L].tolist())
+        b += L
 bpy.ops.wm.save_as_mainfile(filepath=f'{WORK}/mob_{n}.blend')
 if n in CH7 or n in P8: np.savez(f'{WORK}/tex7_{n}.npz', P=P, F=F, U=UV, N=N, I=I, names=names)      # tools/cmp7.py が、三面図と並べて見る
 # 確認用の絵：絵を貼った形を4方向から
