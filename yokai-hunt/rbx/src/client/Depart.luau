@@ -32,6 +32,7 @@ local tabs: { any } = {}
 local count = math.min(#Stage.ids, Stage.last)
 local ALL = {}
 for n = 1, count do table.insert(ALL, n) end
+if Stage.name[Stage.yo1] then table.insert(ALL, Stage.yo1) end -- 陽子編一章
 table.insert(ALL, Stage.raid) -- 催しの討伐は、祭り場の門から開いた時だけ並ぶ
 for _, n in ALL do
 	local o = make("ImageButton", { Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. img[Stage.scene[n]], ZIndex = 5 }, list)
@@ -128,7 +129,7 @@ function draw()
 		local boss, know, on = kind == Stage.boss[n], raid or kind ~= Stage.boss[n] or seen(kind), Depart.foe == kind
 		local w = boss and unit * 1.55 or unit
 		k.o.Position, k.o.Size = at(x, TOP), at(w, HIGH); x += w + 6
-		k.f.Image = "rbxassetid://" .. img["book_" .. kind]
+		k.f.Image = "rbxassetid://" .. tostring(img["book_" .. kind] or 0)
 		k.f.ImageColor3, k.f.ImageTransparency = know and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), know and 0 or 0.12
 		k.haze.ImageColor3, k.haze.ImageTransparency = know and Color3.fromRGB(96, 104, 106) or Color3.fromRGB(150, 160, 162), know and 0.45 or 0.2
 		k.t:set(know and Yokai.list[kind].name or "？？？"); k.t:color(on and Ink.GOLD or Ink.PAPER)
@@ -157,12 +158,12 @@ function draw()
 		b.done:set(C.beaten(me:GetAttribute("Cleared"), Stage.key(n), i) and "済" or "")
 	end
 end
-function Depart.open(go: (string, string, number) -> (), raid: number?)
+function Depart.open(go: (string, string, number) -> (), first: number?) -- first: 初めに見せる章（催しの討伐、陽子編）
 	Depart.go = go
 	Depart.foe = nil
 	local n = 1
 	for i = 1, count do if open(i) then n = i end end -- いちばん新しい章から見せる
-	Depart.chapter = raid or n
+	Depart.chapter = first or n
 	draw()
 	gui.Enabled, Hud.depart = true, true
 	Fx.sound("paper", nil, 0.6)

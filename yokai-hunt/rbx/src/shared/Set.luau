@@ -64,6 +64,7 @@ Set.air = {
 } :: { any }
 Set.air[20] = { 0.30, Color3.fromRGB(92, 108, 140), Color3.fromRGB(34, 42, 66), 4.6, 1.5, Color3.fromRGB(52, 60, 82), Color3.fromRGB(88, 102, 138) } -- 夜明け前の、澄んだ雪の山。明けていく所は、各自の画面が動かす
 Set.air[21] = { 0.52, Color3.fromRGB(150, 146, 138), Color3.fromRGB(84, 82, 82), 17.5, 0.9, Color3.fromRGB(50, 50, 52), Color3.fromRGB(80, 82, 86) } -- 秋の夕方。町の見えない、薄く黄ばんだ霧
+Set.air[22] = { 0.46, Color3.fromRGB(70, 82, 92), Color3.fromRGB(34, 40, 48), 21.5, 0.55, Color3.fromRGB(46, 46, 50), Color3.fromRGB(52, 60, 70) } -- 宿直室のある、夜の校舎
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = q[1], 0, q[2], q[3], 0, 3.2

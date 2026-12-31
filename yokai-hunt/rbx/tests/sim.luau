@@ -198,7 +198,7 @@ local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", 
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
-if process.env.CH == "21" then env.require(shared.Config).yo1 = true end
+if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）
@@ -532,6 +532,50 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
+	if process.env.HOME_ then -- 陽子編のホーム：里の祠と校舎を行き来し、戸・作業台・姿見・掲示板・棚を使う
+		local Ho, Sv, St_, Gr, De, D22 = env.require(clientDir.Home), env.require(serverDir.Save), env.require(shared.Stage), env.require(clientDir.Gear), env.require(clientDir.Depart), env.require(shared.Stage22)
+		local L_, Lit, night = env.require(shared.Set).air, services.Lighting, nil
+		local function put(p, dx, dy) root().CFrame = CF.new(-(p[1] + (dx or 0)) * 3.2, 2.9, (p[2] + (dy or 0)) * 3.2); tick(0.5) end
+		local function y() return root().Position.Z / 3.2 end
+		put({ 0, 30.2 }); key("Q"); tick(0.5); ok("八章の前は、祠はただの祠", not Hud.choosing() and y() < 40); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.2) end
+		for i = 1, 8 do Sv.win(player, St_.ids[i]) end; tick(0.5); if Hud.choosing() then Hud.menu(nil) end
+		local day = Lit.ClockTime
+		put({ 0, 30.2 }); key("Q"); ok("祠で、行き先が出る", Hud.choosing()); key("Two"); tick(1.5); ok("やめると、里のまま", y() < 40 and not Ho.on)
+		key("Q"); key("One"); tick(3); ok("校舎の裏へ出る", Ho.on and y() > 430 and Lit.ClockTime == L_[22][4], string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
+		local function walk(p, near) -- 当たりの中へ入らずに、道のり（足元の光と同じ計算）で歩く
+			local W_ = env.require(clientDir.Way); local a, f, list = T, {}, {}
+			local gx, gy = math.round(p[1] / W_.cell), math.round(p[2] / W_.cell); local function id(i, j) return i * 10000 + j end
+			for i = -4, 4 do for j = -4, 4 do if W_.free(gx + i, gy + j) and (i * i + j * j) * W_.cell ^ 2 < near * near then f[id(gx + i, gy + j)] = 0; table.insert(list, { gx + i, gy + j }) end end end
+			local h = 1; while list[h] do local c = list[h]; h += 1; for _, o in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do local i, j = c[1] + o[1], c[2] + o[2]; if f[id(i, j)] == nil and W_.free(i, j) then f[id(i, j)] = f[id(c[1], c[2])] + 1; table.insert(list, { i, j }) end end end
+			local function nxt(x_, y_)
+				local i, j, b, q = math.round(x_ / W_.cell), math.round(y_ / W_.cell), 1e9, nil
+				for u = -1, 1 do for w = -1, 1 do local d = f[id(i + u, j + w)]; if d and d + 0.1 * (math.abs(u) + math.abs(w)) < b then b, q = d + 0.1 * (math.abs(u) + math.abs(w)), { (i + u) * W_.cell, (j + w) * W_.cell } end end end
+				return q
+			end
+			while T - a < 30 do
+				local r = root(); local px, py = -r.Position.X / 3.2, r.Position.Z / 3.2
+				if math.sqrt((px - p[1]) ^ 2 + (py - p[2]) ^ 2) < near then return true end
+				local q = nxt(px, py); if not q then tick(0.1); continue end
+				tick(1 / 30, function() return V.new(-(q[1] - px), 0, q[2] - py).Unit end)
+			end
+			return false
+		end
+		local P = D22.pt
+		tick(6); ok("放送が一度流れる", Hud.talking()); for _ = 1, 20 do if not Hud.talking() then break end key("Q"); tick(0.3) end
+		for _, q in { { "掲示板", P.kei, 1.0, "依頼板", function() return env.require(clientDir.Irai).on() end, function() env.require(clientDir.Irai).close() end }, { "作業台", P.kaji, 1.0, "作業台", function() return Hud.gear == true end, function() Gr.open(nil) end },
+			{ "棚", P.zukan, 1.0, "図鑑", function() return env.require(clientDir.Book).on() end, function() env.require(clientDir.Book).close() end }, { "書き物", P.fumi, 0.9, "書き物", function() return Hud.book == true end, function() env.require(clientDir.Tome).open(false) end },
+			{ "姿見", P.sugata, 0.9, "姿見", function() return env.require(clientDir.Wardrobe).now() ~= nil end, function() env.require(clientDir.Wardrobe).close() end } } do
+			local got = walk(q[2], q[3]); tick(0.3); local seen_ = looked; key("Q"); tick(0.6); local on = q[5](); q[6](); tick(1.5)
+			ok(q[1] .. "まで歩けて、使える", got and seen_ ~= nil and string.find(seen_, q[4]) ~= nil and on and not q[5](), tostring(seen_) .. string.format(" %s %s %.1f", tostring(got), tostring(on), y()))
+		end
+		ok("着せ替えの後も、夜のまま", Lit.ClockTime == L_[22][4])
+		do local got_; local old = Sv.forge; Sv.forge = function() got_ = true; return nil end; walk(P.kaji, 1); Act.OnServerEvent.fire(player, "forge", "make", "uemura"); tick(0.5); local a = got_; got_ = false; put({ 0, 430 }); Act.OnServerEvent.fire(player, "forge", "make", "uemura"); tick(0.5); ok("作業台のそばだけで、打てる", a == true and got_ == false); Sv.forge = old end
+		put({ 0, 420 }); ok("昇降口まで歩ける", walk(P.to, 1.2)); tick(0.4); key("Q"); tick(0.4); ok("昇降口から、陽子編が先に出る", Hud.choosing() and De.chapter == St_.yo1); key("Four"); tick(2.5)
+		ok("昇降口から発てる", #trips == 1 and player:GetAttribute("Going") == true, #trips); player:SetAttribute("Going", nil); tick(1)
+		put(P.hokora, 0, -1); key("Q"); key("One"); tick(3); ok("里へ戻ると、夕方に戻る", not Ho.on and y() < 32 and Lit.ClockTime == day, string.format("%.1f %s", y(), tostring(Lit.ClockTime)))
+		ok("里でも歩ける", go(0, 20, 1))
+		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+	end
 	if process.env.TOMO then -- お供：待っている → 近づくと場面 → 仲間 → ついて来る・待たせる・品を渡す
 		local To, Sv, St_, Ot = env.require(clientDir.Otomo), env.require(serverDir.Save), env.require(shared.Stage), env.require(shared.Otomo)
 		tick(2); ok("終えていない章のお供は、いない", next(To.home) == nil)

@@ -10,7 +10,9 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 	local GROUP = C.group
 	local folk: { [Player]: { ready: boolean, at: number, forged: number?, gift: number?, girl: number?, ido: number?, irai: number? } } = {}
 	local Girl, Ido, Irai = require(Shared.Girl), require(Shared.Ido), require(Shared.Irai) :: any
-	local function spot(): CFrame
+	local home: any = (C :: any).yo1 and (require(Shared.Stage22) :: any).pt or nil -- 陽子編のホーム（霧の校舎）
+	local function spot(school: boolean?): CFrame
+		if school and home then return CFrame.new(World.at(rng:NextNumber(-1, 1), rng:NextNumber(409, 411), 0) + Vector3.new(0, 2.9, 0)) end -- 廊下。昇降口の方を向く
 		return CFrame.new(World.at(V.spawn[1] + rng:NextNumber(-1.6, 1.6), V.spawn[2] + rng:NextNumber(-1.6, 1.6), 0) + Vector3.new(0, 2.9, 0)) * CFrame.Angles(0, 0, 0) -- 門の方を向く
 	end
 	local function rootOf(p: Player): BasePart?
@@ -18,7 +20,13 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
 	end
 	local RAID = Stage.key(Stage.raid) -- 催しの討伐も、章と同じ門出の仕組みを通る
-	local function known(ch: any): boolean return ch == RAID or table.find(Stage.ids, ch) ~= nil end
+	local function near(p: Player, a: { number }, b: { number }?, m: number): boolean -- 里の場所か、校舎の同じ役目の場所のそばにいるか
+		local r = rootOf(p)
+		if not r then return false end
+		local q = Vector3.new(r.Position.X, 0, r.Position.Z)
+		return (q - World.at(a[1], a[2], 0)).Magnitude <= m * M or b ~= nil and (q - World.at(b[1], b[2], 0)).Magnitude <= m * M
+	end
+	local function known(ch: any): boolean return ch == RAID or home ~= nil and ch == Stage.key(Stage.yo1) or table.find(Stage.ids, ch) ~= nil end
 	local function join(p: Player)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
@@ -31,13 +39,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		end) end
 		if typeof(w) == "string" and known(w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
-		Body(p, spot(), false)
+		Body(p, spot(w == Stage.key(Stage.yo1)), false) -- 陽子編から帰ると、校舎に立つ
 	end
 	local function toGate(p: Player, ch: string?): number -- 門までの遠さ。討伐へは、祭り場の大鳥居からも発てる
 		local r = rootOf(p)
 		if not r then return 1e9 end
 		local q = Vector3.new(r.Position.X, 0, r.Position.Z)
 		local d = (q - World.at(V.gate[1], V.gate[2], 0)).Magnitude / M
+		if home and ch ~= RAID then d = math.min(d, (q - World.at(home.to[1], home.to[2], 0)).Magnitude / M) end -- 校舎の昇降口
 		return ch == RAID and math.min(d, (q - World.at(V.raid.gate[1], V.raid.gate[2], 0)).Magnitude / M) or d
 	end
 	local function top(ch: string): number return ch == RAID and Raid.party or C.village.party end -- 一緒に行ける人数
@@ -82,8 +91,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if now - (f.forged or 0) < 0.3 then return end
 			f.forged = now
 			if name == "equip" then Save.equip(p, what, id) return end
-			local r = rootOf(p)
-			if not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.npc.rokurota[1], V.npc.rokurota[2], 0)).Magnitude > 8 * M then return end
+			if not near(p, V.npc.rokurota, home and home.kaji, 8) then return end
 			local got, lv = Save.forge(p, what, id)
 			Fx:FireClient(p, "forged", got, lv)
 			return
@@ -136,8 +144,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if now - (f.irai or -9) < 0.3 then return end
 			f.irai = now
 			if what == "look" then Save.board(p) return end
-			local r = rootOf(p)
-			if what ~= "take" or not r or (Vector3.new(r.Position.X, 0, r.Position.Z) - World.at(V.board[1], V.board[2], 0)).Magnitude > Irai.reach * M then return end
+			if what ~= "take" or not near(p, V.board, home and home.kei, Irai.reach) then return end
 			local got = Save.claim(p, id)
 			if got then Fx:FireClient(p, "irai", id, got) end
 			return

@@ -37,7 +37,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Way = require(script.Parent:WaitForChild("Way")) :: any
 	local walls = {}
 	for _, b in V.solid :: any do table.insert(walls, { b[1], b[2], b[6] / 2, b[3], 0, b[4], b[5], b[6], "" }) end
-	Way.use(V, walls, function() return 0 end)
+	local Home = require(script.Parent:WaitForChild("Home")) :: any -- 陽子編のホーム。開くまでは、何もしない
+	local function ways() if Home.on then Way.use(Home.path, Home.solid, function() return 0 end) else Way.use(V, walls, function() return 0 end) end end
+	ways()
 	Hud.zoom = Zoom.add
 	local function root(): (BasePart?, Humanoid?)
 		local c = me.Character
@@ -99,7 +101,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	---------------------------------------------------------------- 里の人
 	local won = me:GetAttribute("Won") -- 帰ってきたばかりなら、終えた章の名
 	local function cleared(): { string } return string.split(me:GetAttribute("Cleared") or "", ",") end
-	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and won ~= Stage.key(Stage.raid) and Stage.of(won) or 0) end
+	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and Stage.of(won) <= #Stage.ids and Stage.of(won) or 0) end
 	-- 章を終えるごとに、露店や灯りが増える。まだの物は、置かない
 	local more: { any } = {}
 	for k = 1, #V.grow do
@@ -412,7 +414,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 門
 	local function send(what: string, ch: string?, lv: number?) if what ~= "list" and me:GetAttribute("Start") ~= 2 then Act:FireServer("option", "start", "2") end; Act:FireServer("gate", what, ch, lv) end -- 手ほどきは、門から出たら終わり
-	local function choose() Depart.open(send) end
+	local function choose() Depart.open(send, Home.on and Home.may() and Stage.yo1 or nil) end -- 校舎からは、陽子編を先に見せる
 	local function again(more: { any })
 		local n = me:GetAttribute("Back") :: number
 		table.insert(more, 1, { "続きへ戻る", function() send("back") end })
@@ -444,7 +446,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		{ V.board[1], V.board[2], "依頼板を見る", function() Irai.news = function() local n = far(); Hud.paper("寄合の知らせ", n >= 5 and "夜半、里の灯りが、一度に消える件。\n見た者は、数を数えず、戸を閉めて、朝を待つ事。\n消えた灯りの中を、歩いた者は、寄合へ。" or n >= 4 and "西の谷に、橋が架かり直した。\n繕い物は、着物屋の店先、糸乃まで。\n花街の灯りについて、知る者は、寄合へ。" or n >= 3 and "東の沼の水が、引いた。\n沈んでいた村の名を、覚えている者は、寄合へ。\nいまのところ、名乗り出た者は、いない。" or n == 2 and "夜の門を、早く閉める件。\n賛成、二十九。　反対、一。\n反対の理由を、書き添える事とする。" or "鍛冶場を開いた。\n妖怪を祓って得た素材で、六郎太が刀を打つ。\n仲間と素材を集める狩りは、ただいま支度中。") end; Irai.open() end, 2, nil, "見る" },
 		{ -8.6, -5.0, "二つの膳を見る", function() Hud.say({ "一つは、湯気が立っている。", "もう一つは、子どもの使う、小さな椀だ。" }) end, 1.2, nil, "見る", function() return far() >= 3 end },
 		{ -3.9, -22.4, "提灯を数える", function() Hud.say({ "……二十九、三十。三十一。", "里の家は、三十軒と聞いた。" }) end, 1.6 },
-		{ 0, 31.2, "祠に手を合わせる", function() Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" }) end, 1.8 },
+		{ 0, 31.2, "祠に手を合わせる", function()
+			if Home.may() then Hud.menu("里の祠", "空の祠の奥に、灯りのついた窓が見える", { { "霧の校舎へ行く", function() Home.go(true) end }, { "やめる", function() end } }) return end
+			Fx.sound("bell", nil, 0.4, 0.9); Hud.say({ "祠の中は、空だ。", "四角い石が置かれていた跡だけが、残っている。" })
+		end, 1.8 },
 		{ -5.9, 4.8, "空き家の戸を見る", function() Hud.say({ "あなたが、借りている空き家だ。", "戸の上に、釘が一本。……何かを、掛けていた跡がある。" }) end, 1.5, nil, "見る" },
 		{ -4.4, 18.3, "着物を見る", function() Fx.sound("rustle", nil, 0.5); Gear.dress() end, 1.7, nil, "見る" }, -- 着物屋：着せ替えの間へ
 		{ -3.0, 7.6, "井戸をのぞく", function() Ido.open() end, 1.6 },
@@ -455,6 +460,10 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	for n in folk do meet(n) end
 	table.insert(LOOK, Dev.look)
+	if Home.live then
+		Home.start({ Hud = Hud, Fx = Fx, puff = puff, gate = gate, irai = LOOK[2][4], Gear = Gear, Tome = Tome, Book = Book })
+		for _, l in Home.look do table.insert(LOOK, l) end
+	end
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
 	function Fest.go() -- 祭り場の門：催しの討伐へ
@@ -561,7 +570,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 毎コマ
 	local actors: { [Player]: any } = {}
-	local function flat(): number return 0 end -- 里の地面
+	local flat = Home.floor -- 里の地面は平ら。校舎の畳だけ、一段高い
 	local function drop(p: Player)
 		local a = actors[p]
 		if a then a.p:destroy(); Name.drop(a); actors[p] = nil end
@@ -602,6 +611,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		dt = math.min(dt, 0.1)
 		local r, h = root()
+		if Home.sense(r) then camPos = nil; ways() end
 		-- 自分：里の道の内側だけを歩く
 		if r and h then
 			local dir = h.MoveDirection
@@ -616,7 +626,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			W:step(r, h, dt)
 			Hud.grip(not W.ride and #Climb.ladders > 0 and (W:near(r.Position)) ~= nil)
 			local x, y = -r.Position.X / M, r.Position.Z / M
-			local nx, ny = Rules.keep(V, x, y, 0.35)
+			local nx, ny
+			if Home.on then nx, ny = Home.keep(x, y, 0.35) else nx, ny = Rules.keep(V, x, y, 0.35) end
 			if not W.ride and (nx ~= x or ny ~= y) then r.CFrame += Vector3.new(x - nx, 0, ny - y) * M end
 		end
 		-- みんなの体
@@ -642,12 +653,12 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				f[1] = y
 				if v < -0.45 then f[2] = true elseif f[2] and v > -0.12 then
 					f[2] = false
-					if sp > 0.3 then Fx.sound("step_dirt", q, p == me and (sp > 2.4 and 0.42 or 0.25) or 0.2, n == "FootL" and 1 or 0.95) end
+					if sp > 0.3 then Fx.sound(Home.on and Home.wood(q.Position) and "step_wood" or "step_dirt", q, p == me and (sp > 2.4 and 0.42 or 0.25) or 0.2, n == "FootL" and 1 or 0.95) end
 				end
 			end
 		end
 		-- 里の人：近づくと顔を向け、話していない時は自分の仕事に戻る
-		for n, f in Wardrobe.now() and {} or folk do -- 着物屋の中では、外の人の動きを止めて軽くする
+		for n, f in (Wardrobe.now() or Home.on) and {} or folk do -- 着物屋の中では、外の人の動きを止めて軽くする
 			local d = r and (Vector3.new(r.Position.X, f.pos.Y, r.Position.Z) - f.pos) or Vector3.new(1e4, 0, 0)
 			local far = d.Magnitude / M
 			local way = f.beat and stroll(n, f, dt, far < 2.6)
@@ -673,9 +684,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 				end
 			end
 		end
-		if not Wardrobe.now() then Tomo.wait(dt, r, Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or me:GetAttribute("Going") ~= nil or not began or After.on or Replay.on or Movie.on or Trial.on or W.ride ~= nil) end
+		if not Wardrobe.now() and not Home.on then Tomo.wait(dt, r, Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or me:GetAttribute("Going") ~= nil or not began or After.on or Replay.on or Movie.on or Trial.on or W.ride ~= nil) end
 		petting()
-		Tomo.trail(Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on, V.npc.hatsu)
+		Tomo.trail(Home.on or Hud.choosing() or Hud.reading() or Hud.talking() or talking ~= nil or not began or After.on or Replay.on or Tomo.on or Dev.on, V.npc.hatsu)
 		-- 目の前に来た提灯は透かす。視界をふさがない
 		for _, l in lamps do
 			local d = cam and (l.Position - cam.CFrame.Position).Magnitude / M or 99
@@ -702,7 +713,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		local on = best and talking and best[6] == talking
 		Hud.look(best and not busy and (on and "続きを聞く" or best[6] == "rokurota" and "鍛冶場を使う" or best[3]) or nil, best and (on and "次へ" or best[6] == "rokurota" and "打つ" or best[6] and (best[6] == "shiro" and "なでる" or "話す") or best[7] or "調べる"))
 		local l, mine = Meet.rooms(), Meet.mine()
-		gateFlag.set(not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
+		if not Wardrobe.now() then Home.step(dt, Movie.on or Trial.on, busy, best ~= nil and best[3] == "狩りへ出る") end -- 着せ替えの間は、向こうが空を決める
+		gateFlag.set(not Home.on and not busy and bd > 0.9 and (#l > 0 and "狩りの門　部屋 " .. #l or "狩りの門") or nil, #l > 0 and Color3.fromRGB(255, 206, 96) or nil)
 		Meet.step(); Trade.step(r, busy)
 		Fest.step(dt, x, y, busy)
 		Talk.step(not busy and not Hud.reading())
@@ -710,10 +722,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if busy then Hud.guide(nil)
 		elseif mine then Hud.guide("出発の部屋　" .. #mine.list .. " / " .. (Stage.of(mine.ch) == Stage.raid and 8 or C.village.party), "支度ができたら、門へ戻る")
 		elseif #l > 0 then Hud.guide("狩りの門", "仲間が、部屋で待っている")
+		elseif Home.on then Hud.guide("霧の校舎", "昇降口から、狩りへ出る。裏の祠は、里へ")
 		elseif teach(r, dt) then
 		elseif quest then Hud.guide("お供探し", quest)
 		else Hud.guide("灯ノ里", won and "里の人に、帰りを知らせる" or "門から、狩りへ出る") end
-		local ask = mine == nil and (lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and (questAt or V.gate)) or nil -- 初めは燈へ、あとは門へ
+		local ask = mine == nil and (Home.on and Home.gate or lesson == 3 and V.npc.tomori or lesson == 4 and { -7.4, -5.4 } or lesson > 4 and (questAt or V.gate)) or nil -- 初めは燈へ、あとは門へ
 		Way.step(dt, x, y, ask, "v", not busy and not talking and not Hud.gear and not Hud.book and not Hud.opt and not Hud.meet and not Hud.depart and not Hud.reading() and (not won or quest ~= nil))
 		-- 視点
 		yaw -= stick.X * dt * 2.6 * Option.turn()
@@ -740,7 +753,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			local on = Hud.choosing() or Tomo.on or Dev.on
 			UIS.MouseBehavior, UIS.MouseIconEnabled = on and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter, on
 		end
-		if air and not Replay.on then air.Density += (0.36 - air.Density) * math.min(1, dt) end
+		if air and not Replay.on and not Home.on then air.Density += (0.36 - air.Density) * math.min(1, dt) end
 	end)
 	-- スタート画面 → 始める →（初めてなら、始まりの映像）→ 里
 	Dev.hide = function() -- 受け取る場面の間は、狩人とお供を写さない
@@ -764,7 +777,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	end
 	local function arrive()
 		began = true
-		task.delay(0.6, function() Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end)
+		task.delay(0.6, function() if Home.on then Hud.title("霧の校舎", "おかえり", 4) else Hud.title("灯ノ里", won and "おかえり" or "霧の中の、最後の里", 4) end end)
 		task.delay(9, function() -- 依頼板に、受け取れる礼がある時の一言
 			while Hud.choosing() or Hud.reading() or Hud.talking() or After.on do task.wait(0.5) end
 			if Irai.due() and not Irai.on() and not me:GetAttribute("Going") then Hud.tip("依頼板で、礼を受け取れる"); task.delay(6, function() Hud.tip("") end) end

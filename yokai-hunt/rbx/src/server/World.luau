@@ -136,6 +136,8 @@ function World.build(mode: string, chapter: number?)
 	table.insert(need, "tsume") -- 八握の、岩の爪
 	table.insert(need, "abara") -- 無縁の、肋骨
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)
+	local home: any = town and (require(Shared.Config) :: any).yo1 and require(Shared.Stage22) or nil -- 陽子編のホーム。里から離れた所に建てる
+	if home then table.insert(kits, "stage22") end
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
 	people(got, who, models)
@@ -158,7 +160,7 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
-	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress) }), list = V.list, sets = V.set } or Set.of(chapter or 1)
+	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
@@ -193,6 +195,13 @@ function World.build(mode: string, chapter: number?)
 		return
 	end
 	block(map, CFrame.new(0, -2, 0), Vector3.new(340, 4, 340), "Floor")
+	if home then
+		local f = Instance.new("Folder")
+		f.Name = "Home"
+		Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = home.list, sets = home.set }, nil, function() end)
+		for _, b in home.solid do block(f, CFrame.new(at(b[1], b[2], b[3])) * CFrame.Angles(0, math.rad(b[4]), 0) * CFrame.Angles(-math.rad(b[5]), 0, 0), Vector3.new(b[6], b[8], b[7]) * M, b[9]) end
+		f.Parent = map
+	end
 	if town then
 		for _, b in V.solid do block(map, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, b[6] > 2.5 and "House" or "Block") end
 		do -- 着物を見る座敷。選ぶ時だけ、その人の画面に置く

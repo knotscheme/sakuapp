@@ -88,6 +88,8 @@ local function nearest(x: number, y: number): (number?, number, number)
 	return best, bi, bj
 end
 
+Way.cell, Way.free = G, open -- 検査用
+
 ---------------------------------------------------------------- 毎コマ
 local low, still, asked, shown, t = 1e9, 0, -99, false, 0
 function Way.ask() asked = os.clock() end -- 上の目当ての帯を押すと、すぐ出る
