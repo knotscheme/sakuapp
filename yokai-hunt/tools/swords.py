@@ -1495,11 +1495,11 @@ def mumei():      # 無銘は主人公の模型の刀。絵だけを描く
 def lift(fn):      # 暗い画面の上でも刃と拵えが読めるように、暗部を持ち上げる
     import cv2; a = cv2.imread(fn, -1); c = a[..., :3].astype(np.float32)/255; a[..., :3] = np.clip(c**.72*1.12, 0, 1)*255; cv2.imwrite(fn, a)
 def table():      # 部品の中心と大きさを、ゲームへ渡す
-    import glob, json, struct; L = []
+    import glob, json, struct; L = []; YOSE = dict(muen=.026, wadachi=.011, yamaoroshi=.008)      # 鍔まで、鞘を寄せる量
     for f in sorted(glob.glob(f'{A}/sw_*.glb')):
         b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20+n]); q = []
         for o in g['nodes']:
-            if 'mesh' in o: a = g['accessors'][g['meshes'][o['mesh']]['primitives'][0]['attributes']['POSITION']]; lo, hi = a['min'], a['max']; c = [(p+r)/2 for p, r in zip(lo, hi)]; z = [r-p for p, r in zip(lo, hi)]; q.append('%s = { %s }' % (o['name'], ', '.join('%.4f' % v for v in (c[0], -c[2], c[1], z[0], z[2], z[1]))))
+            if 'mesh' in o: a = g['accessors'][g['meshes'][o['mesh']]['primitives'][0]['attributes']['POSITION']]; lo, hi = a['min'], a['max']; c = [(p+r)/2 for p, r in zip(lo, hi)]; z = [r-p for p, r in zip(lo, hi)]; c[1] -= YOSE.get(os.path.basename(f)[3:-4], 0) if o['name'] == 'Sheath' else 0; q.append('%s = { %s }' % (o['name'], ', '.join('%.4f' % v for v in (c[0], -c[2], c[1], z[0], z[2], z[1]))))
         L.append('\t%s = { %s },' % (os.path.basename(f)[3:-4], ', '.join(q)))
     open(f'{ROOT}/rbx/src/shared/Swords.luau', 'w').write('-- tools/swords.py table が書く。部品 = 中心 x y z, 大きさ x y z（制作時の座標、m）\nreturn {\n'+'\n'.join(L)+'\n} :: { [string]: { [string]: { number } } }\n')
 if __name__ == '__main__':

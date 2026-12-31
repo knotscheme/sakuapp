@@ -243,5 +243,22 @@ do -- どの章も、終わりに「つづく」の行き先がある。人は�
 	for i = 1, 8 do ok(string.find(st, "Stage.next[" .. i .. "] = ", 1, true) ~= nil or (string.match(st, "Stage%.next = (%b{})") or "") ~= "" and i <= 6, "つづくの行き先が無い章 " .. i) end
 	ok(not string.find(fs.readFile("src/client/Quest8.luau"), "atan2(v.X, v.Z)", 1, true), "人の向きが、前後逆")
 end
+do -- 鞘に納めた時、鍔と鞘の口の間が空かない（どの刀も、鍔は骨の 6.6cm 先に置く）
+	local pu, k = fs.readFile("src/client/Puppet.luau"), 0
+	ok(string.find(pu, "local GRIP = 0.066", 1, true) ~= nil and string.find(pu, 'b[3] + (bone == "Weapon" and id ~= "pc" and GRIP or 0)', 1, true) ~= nil, "刀を鍔の所へ置いていない")
+	local LIM = { kumoi = 0.06 } -- 雲居は、鍔と鰐口が 5cm の厚み
+	for id, row in string.gmatch(fs.readFile("src/shared/Swords.luau"), "\n\t(%w+) = ({[^\n]*)") do
+		local function ends(name: string): (number?, number?)
+			local z, h = string.match(row, name .. " = { [%-%d%.]+, [%-%d%.]+, ([%-%d%.]+), [%d%.]+, [%d%.]+, ([%d%.]+) }")
+			if z then return tonumber(z) :: number - tonumber(h) :: number / 2, tonumber(z) :: number + tonumber(h) :: number / 2 end
+			return nil, nil
+		end
+		local mouth = ends("Sheath"); local _, low = ends("Hilt")
+		if id == "pc" or not mouth then continue end
+		k += 1
+		ok((mouth :: number) < (LIM[id] or math.max(0.013, (low or 0) + 0.004)), `{id} の鍔と鞘の間が空いている {mouth}`)
+	end
+	ok(k >= 23, "測った刀の数 " .. k)
+end
 print("検査", n, "不合格", bad)
 process.exit(bad > 0 and 1 or 0)

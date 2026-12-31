@@ -110,6 +110,9 @@ function Puppet.new(who: string, size: number?, skin: string?): any
 	return self
 end
 
+-- 刀の骨は手の握る所。鍔はその 6.6cm 先（tools/anim.py の GRIP）。ここへ合わせないと、鞘の口との間が空く
+local GRIP = 0.066
+local TSUBA = CFrame.new(0, GRIP * M, 0)
 function Puppet.play(self: any, name: string, o: any?)
 	o = o or {}
 	if self.name == name and self.clip.loop and not o.restart then self.speed = o.speed or self.speed; return end
@@ -243,8 +246,8 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	local away = self.model.Parent == nil -- 映像の間、体が隠されていれば、尾も火も一緒に隠す
 	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end; if self.kami then self.kami:hide(away) end end
 	if self.aura and not away then self.aura:step(dt, root) end
-	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil) end
-	if self.kami and not away then self.kami:step(dt, self:at("Weapon"), self.index.Saya and self:at("Saya") or nil, root) end
+	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon") * TSUBA, self.index.Saya and self:at("Saya") or nil) end
+	if self.kami and not away then self.kami:step(dt, self:at("Weapon") * TSUBA, self.index.Saya and self:at("Saya") or nil, root) end
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end)
 	end
@@ -299,7 +302,7 @@ function Puppet.wield(self: any, id: string)
 		if not (Swords[id][n] and rack:FindFirstChild(id .. "_" .. n)) then continue end
 		local p, b = rack[id .. "_" .. n]:Clone(), Swords[id][n]
 		p.Parent = self.model
-		table.insert(self.arms, { p, self.index[bone], CFrame.new(Vector3.new(-b[1], b[3], b[2]) * M) })
+		table.insert(self.arms, { p, self.index[bone], CFrame.new(Vector3.new(-b[1], b[3] + (bone == "Weapon" and id ~= "pc" and GRIP or 0), b[2]) * M) })
 		if n == "Hilt" then self.hilt = p elseif n == "Blade" then self.edge = p end
 	end
 end
