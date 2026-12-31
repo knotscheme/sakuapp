@@ -2311,6 +2311,10 @@
 "h": "88afca62236c01ad",
 "id": 72081433620928
 },
+"snd/vo_genji1.ogg": {
+"h": "2941c5d6ee665b6d",
+"id": 106106486867578
+},
 "snd/vo_hatsu1.ogg": {
 "h": "0fa22b00bf871ac6",
 "id": 106768406430475
@@ -2350,6 +2354,14 @@
 "snd/vo_kata4.ogg": {
 "h": "4369fff221d40a8d",
 "id": 98465576373008
+},
+"snd/vo_mio1.ogg": {
+"h": "8a543430089e4073",
+"id": 119695428457048
+},
+"snd/vo_mio2.ogg": {
+"h": "336910771706c7c4",
+"id": 138750854007905
 },
 "snd/vo_nada1.ogg": {
 "h": "facc2783eebe56a9",
@@ -2471,9 +2483,33 @@
 "h": "11bbe9902091a917",
 "id": 117974220538630
 },
+"snd/vo_nanashi27.ogg": {
+"h": "6fbc4f624f2f3613",
+"id": 70559500962119
+},
+"snd/vo_nanashi28.ogg": {
+"h": "f212c922428920ae",
+"id": 105930648061718
+},
+"snd/vo_nanashi29.ogg": {
+"h": "fefb20f7b46bb751",
+"id": 103985996131443
+},
 "snd/vo_nanashi3.ogg": {
 "h": "76bd1898cc2266b3",
 "id": 139752025079512
+},
+"snd/vo_nanashi30.ogg": {
+"h": "c27ef1253c161870",
+"id": 73206182329375
+},
+"snd/vo_nanashi31.ogg": {
+"h": "0c49c6de94ab3552",
+"id": 101154153051971
+},
+"snd/vo_nanashi32.ogg": {
+"h": "d857ac65cbe25886",
+"id": 109686329283233
 },
 "snd/vo_nanashi4.ogg": {
 "h": "acc834a3200c9f24",
@@ -2550,6 +2586,10 @@
 "snd/vo_otaki2.ogg": {
 "h": "93f951957036f28a",
 "id": 135183212012227
+},
+"snd/vo_otama1.ogg": {
+"h": "b190b769cd5fb62f",
+"id": 100880205250364
 },
 "snd/vo_rokurota1.ogg": {
 "h": "c4b655f34717d40a",
@@ -2779,6 +2819,18 @@
 "h": "288176e6fbaa731d",
 "id": 124489625706502
 },
+"snd/vo_tale_h1.ogg": {
+"h": "1c1cb455c5a225f1",
+"id": 82524660439544
+},
+"snd/vo_tale_h2.ogg": {
+"h": "ef35685673faf13e",
+"id": 96795118307231
+},
+"snd/vo_tale_h3.ogg": {
+"h": "90ec5e84567e6362",
+"id": 130251698112260
+},
 "snd/vo_tale_op1.ogg": {
 "h": "afec751cefdfec3f",
 "id": 117110293708761
@@ -2890,6 +2942,14 @@
 "snd/vo_yasuke6.ogg": {
 "h": "a55d90b5423041b0",
 "id": 127965908933477
+},
+"snd/vo_yoko1.ogg": {
+"h": "1004adc3ba1d01ea",
+"id": 70784432828310
+},
+"snd/vo_yoko2.ogg": {
+"h": "9de68e824e405162",
+"id": 77810988843290
 },
 "snd/vo_zeni1.ogg": {
 "h": "241727357ca54332",
