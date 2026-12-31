@@ -6,7 +6,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = R+'/art/rbx
 HEAD = Vector((0, .026, 1.451))      # 頭の骨。glb では手前が -y
 KIRU = {'tsubaki': ((-.104, -.038, 1.600), (-58, 0, 8), 1.0), 'bekko': ((-.046, .110, 1.590), (203, 13, -16), 1.0), 'kitsunemen': ((0, -.040, 1.556), (0, 0, 0), 1.10),
         'ichimegasa': ((0, .008, 1.602), (0, -5, 0), 1.0), 'nekozukin': ((0, .0, 1.578), (0, 0, 0), .95), 'daruma': ((0, .004, 1.645), (0, 0, 0), 1.12)}
-KAKUSU = {k: ('HairB', 'HairF1') for k in ('nekozukin', 'daruma', 'ichimegasa')}      # 被り物は、長い髪を中へしまう（利用者の決まり）。前髪だけ残す
+KAKUSU = {k: ('HairB', 'HairF1') for k in ('nekozukin', 'daruma')}      # 被り物は、長い髪を中へしまう（利用者の決まり）。前髪だけ残す
 def mat(n, im, al=0., rough=.8):
     m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = rough; b.inputs['Specular IOR Level'].default_value = .2; x = t.nodes.new('ShaderNodeTexImage'); x.image = bpy.data.images.load(im); t.links.new(x.outputs[0], b.inputs['Base Color'])
     if al: q = t.nodes.new('ShaderNodeMath'); q.operation = 'MULTIPLY'; q.inputs[1].default_value = al; t.links.new(x.outputs[1], q.inputs[0]); t.links.new(q.outputs[0], b.inputs['Alpha'])

@@ -60,6 +60,7 @@ for nm, q in (('M_HairB', order(ushi)), ('M_HairF', order(mae))):
         if f is None or c+len(f) > CAP: obs.append(part(f'{nm}{j}', np.vstack(cur), 'hair')); cur, c, j = [], 0, j+1
         if f is not None: cur.append(f); c += len(f)
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs+ws+[arm]]; bpy.ops.export_scene.gltf(filepath=f'{OUT}/{NA}.glb', use_selection=True, export_skins=True, export_animations=False)
+import yoko_kami_muki; yoko_kami_muki.naosu(f'{OUT}/{NA}.glb')      # 髪の表と裏：光を受ける向きを面の表に合わせる
 print([(o.name, len(o.data.polygons), len(o.vertex_groups)) for o in obs+ws], '計', sum(len(o.data.polygons) for o in obs), '骨', len(arm.data.bones))
 # 絵。余白は無地にし、首の下の肌は形も影も出ない一色にする（立体の影だけで見せる）
 for t in ('body', 'face', 'extra', 'hair') if MOTO else ('body',):
