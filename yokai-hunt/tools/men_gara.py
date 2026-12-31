@@ -4,7 +4,8 @@ import os, sys
 import cv2, numpy as np
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W, H = 522, 766; UE = 100      # UE: 上の、紐に隠れる所。柄は、その下に収める
 # 名: 切り取る所（左右の端, 上, 下。絵の幅・高さを 1 とする）
-KIRI = {'hitotsume': (.03, .06, .95), 'kitsune': (.03, .04, .97), 'ume': (.03, .035, .965), 'tsuki': (.02, .03, .97), 'oni': (.02, .025, .965), 'jibun': (.02, .035, .965)}
+KIRI = {'hitotsume': (.03, .06, .95), 'kitsune': (.03, .04, .97), 'ume': (.03, .035, .965), 'tsuki': (.02, .03, .97), 'oni': (.02, .025, .965), 'jibun': (.02, .035, .965),
+        'heno': (.02, .05, .965), 'hyottoko': (.0, .0, .985), 'nemui': (.01, .08, .93), 'mike': (.0, .0, .84), 'ryu': (.02, .0, .985)}
 MARU = (342/683, 515/1024, 196/683)      # 枠の丸：真ん中の x, y（絵の幅・高さを 1）と半径（幅を 1）
 at = cv2.imread(f'{R}/art/rbx/hero_extra_color.jpg')[2:764, 1493:2012]
 g = cv2.resize(at, (W, H)).astype(np.float32).mean(2); m = cv2.dilate(((g < 150) & (abs(np.arange(W)[None]-W/2) < 80)).astype(np.uint8), np.ones((23, 23), np.uint8))
