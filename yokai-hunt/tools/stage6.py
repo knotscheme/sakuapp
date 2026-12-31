@@ -164,7 +164,7 @@ for q in re6.findall(r'\{ "(\w+)", (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+
     L.append((n, x, round(y+SATO, 2), z, yw, tl, s_))
 for q in re6.findall(r'\{ ([-\d., ]+) \}', [l for l in t_.split('\n') if l.startswith('solid')][0]):
     q = [float(a) for a in q.split(',')]
-    if q[0] > 13.5 or q[0] < -13.5 or (q[0], q[1]) in ((0., 33.5), (-5.35, -.4), (5.35, -6.75), (4.95, -16.4), (-5.35, 18.6), (-5.7, -13.0)): continue
+    if q[0] > 13.5 or q[0] < -13.5 or (q[0], q[1]) in ((0., 33.5), (-5.35, 2.0), (5.35, -6.75), (4.95, -16.4), (-5.35, 18.6), (-5.7, -13.0)): continue
     SOLID.append((q[0], round(q[1]+SATO, 2), q[5]/2, q[2], 0, q[3], q[4], q[5], 'House' if q[5] > 2.5 else 'Block'))
 solid((0, SATO+4, 0, 0), (0, 0, -1), (90, 96, 2), 'Floor')
 put('Hansho6', -3.55, SATO+4.2, 0, 60); solid((-3.55, SATO+4.2, 0, 60), (0, 0, 1.3), (1.7, .3, 2.6), 'Block')
