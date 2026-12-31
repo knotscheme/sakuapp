@@ -43,9 +43,10 @@ def upper(P, do=False, eri=False):
     m = sg < 0; o[m] = o[m][:, MIR]; return o
 
 
-def leg(P, q):
+def leg(P, q, tabi=False):
     """脚：腰→もも→膝→すね→足首。膝は 80 の間で曲げる"""
     sg = 1 if q == 'L' else -1; t_, k_, f_ = J['Thigh'+q], J['Shin'+q], J['Foot'+q]; o = np.zeros((len(P), len(N))); kn = ss((P-k_-[0, 4, 0]) @ nz(nz(k_-t_)+nz(f_-k_)), -40, 40); hp = ss(P[:, 2], 408, 470); an = ss(-P[:, 2]+(P[:, 1]-f_[1])*.35, -84, -44)
+    if tabi: an = ss(-P[:, 2]+np.clip(f_[1]-P[:, 1], 0, None)*.5, -104, -56)      # 足袋：かかと・甲・つま先は足に固く付け、足首の上だけで曲げる（つま先がすねに付くと、草履へ沈む）
     o[:, I['Thigh'+q]] = np.clip(1-2*kn, 0, 1); o[:, I['Knee'+q]] = 1-np.abs(1-2*kn); o[:, I['Shin'+q]] = np.clip(2*kn-1, 0, 1); o *= (1-an)[:, None]; o[:, I['Foot'+q]] = an; o *= (1-np.clip(hp*1.2, 0, 1))[:, None]; o[:, I['Hip'+q]] = np.clip(hp*1.2, 0, 1); return o
 
 
@@ -65,7 +66,7 @@ def build():
     W = np.hstack([W, np.zeros((len(V), len(names)-len(N)))]); nu.weights(V, nm, W, names, w)
     if FUKU == 'kitsune':      # 面は、右前の布と腰に固く付ける。足袋は足首で曲がる
         m = A([a[:3] == 'men' or a[:4] == 'mimi' for a in nm]); W[m] = 0; W[m, I['Hips']] = .3; W[m, names.index('Suso14_0')] = .7
-        for q in 'LR': m = (w == 'foot') & A([x[-2:] == '_'+q for x in nm]); W[m] = 0; W[m, I['Foot'+q]] = 1; m = nm == 'tabi_'+q; W[m] = 0; W[m, :len(N)] = leg(V[m], q)
+        for q in 'LR': m = (w == 'foot') & A([x[-2:] == '_'+q for x in nm]); W[m] = 0; W[m, I['Foot'+q]] = 1; m = nm == 'tabi_'+q; W[m] = 0; W[m, :len(N)] = leg(V[m], q, True)
     m = np.isin(w, ('head', 'hair', 'himo', 'wa', 'sage_a', 'sage_b', 'suzu', 'neck')); hw = ka.W.T; W[m] = 0; W[np.ix_(m, [names.index(b) for b in ka.bone])] = hw[m]      # 首から上は、髪の仕掛けと同じ重み
     W = limit(W); return W, names
 

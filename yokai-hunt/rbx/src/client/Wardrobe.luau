@@ -69,7 +69,7 @@ rack:GetPropertyChangedSignal("CanvasPosition"):Connect(function() seen = rack.C
 for i, id in LIST do
 	local o = make("TextButton", { Name = "Card", Position = UDim2.fromOffset(0, (i - 1) * px(CH + 8)), Size = UDim2.fromOffset(px(CW), px(CH)), BackgroundColor3 = INK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3 }, rack)
 	local edge = make("UIStroke", { Color = GOLD, Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
-	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Image = "rbxassetid://" .. (Assets.img :: any)["hero_" .. (id ~= "" and Outfit.of[id].blade or "mumei") .. (id ~= "" and "_" .. id or "")], ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
+	local see = make("ImageLabel", { Size = UDim2.new(1, 0, 1, -px(20)), BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring((Assets.img :: any)["hero_" .. (id ~= "" and Outfit.of[id].blade or "mumei") .. (id ~= "" and "_" .. id or "")] or 0), ScaleType = Enum.ScaleType.Crop, ZIndex = 4 }, o)
 	local band = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, px(20)), BackgroundColor3 = INK, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, o)
 	local t = Type.new(band, { ruby = false, size = px(12), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 5 }):set((Outfit.of[id] or Outfit.plain).name)
 	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(5), 0, px(5)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
