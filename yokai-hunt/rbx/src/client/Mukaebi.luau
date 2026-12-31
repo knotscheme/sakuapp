@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local M = require(Shared.Config).M
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
 local Kitsunebi = require(script.Parent:WaitForChild("Kitsunebi")) :: any
+local Hikitsune = require(script.Parent:WaitForChild("Hikitsune")) :: any
 local Mukaebi = {}
 local HOT, DEEP = Kitsunebi.HOT, Kitsunebi.DEEP
 local CORE = Color3.fromRGB(255, 226, 170)
@@ -67,6 +68,8 @@ end
 function Mukaebi.flare(from: Vector3, to: Vector3, list: { any }, mine: boolean)
 	local n, low = #list, to - Vector3.new(0, 1.0 * M, 0)
 	local k = 0.6 + n * 0.09
+	local v = (to - from) * Vector3.new(1, 0, 1)
+	if v.Magnitude > 1 then Hikitsune.dash(Vector3.new(from.X, low.Y, from.Z), low + v.Unit * 3.2 * M, 2.6, 0.42) end -- 火狐が一匹、相手を貫いて走る
 	Fx.sound("soul", from, 0.5, 0.8); Fx.sound("honoo_fuku", to, 0.6, 1.3)
 	for i, h in list do
 		local a = i / n * TAU
@@ -171,6 +174,8 @@ function Mukaebi.new(mid: Vector3): any
 		o.lit = math.min(RING, o.lit + 3); o.eyeTo = math.min(0.55, 0.12 * n)
 		local q = fire[(n * 5) % RING + 1]
 		Fx.streak(low + q.d * FAR * M + Vector3.new(0, 0.4 * M, 0), mid, 0.8, n % 2 == 0 and CORE or HOT, 0.22); blaze(mid - Vector3.new(0, 0.5 * M, 0), 1.3, 0.36, Vector3.new(0, 0.4 * M, 0))
+		local d = q.d * (FAR + 0.4) * M
+		Hikitsune.dash(low + d, low - d * 0.9, 2.6, 0.30) -- 輪の火から狐が跳び出し、相手を抜けて、向かいの火へ
 		Fx.sound("hi_tomoru", mid, 0.5, 0.8 + n * 0.06)
 	end
 	-- 止めの前：残らず灯り、面の目が燃え、輪が閉じはじめる
@@ -179,6 +184,14 @@ function Mukaebi.new(mid: Vector3): any
 		Fx.sound("suzu", nil, 0.8, 0.62); Fx.sound("roar_kitsune", nil, 0.55, 0.62)
 	end
 	function o.boom() o.done = o.t end
+	-- 面が割れて、火になって散る。中から大きな火狐が跳び出す
+	function o.open()
+		o.torn = o.t
+		local at = face.at
+		Fx.card(at, "burst", 30, math.random(0, 360), HOT, 0.34, 1.7, 3.2, true); Fx.card(at, "ring", 20, 0, CORE, 0.45, 2.4, 2.4)
+		for i = 1, 9 do local a = i / 9 * TAU; local c = workspace.CurrentCamera.CFrame; local d = c.RightVector * math.cos(a) + c.UpVector * math.sin(a); blaze(at + d * 1.2 * M, 2.4, 0.55, d * 1.9 * M, d) end
+		Fx.motes("ember", at, Vector3.yAxis, 5); Fx.sound("break", nil, 0.9, 0.7); Fx.sound("honoo_wareru", nil, 0.8, 0.85); Fx.shake = math.max(Fx.shake, 0.9)
+	end
 	task.spawn(function()
 		while o.alive and o.t < 9 do
 			local dt = math.min(0.05, task.wait())
@@ -190,16 +203,17 @@ function Mukaebi.new(mid: Vector3): any
 			o.eye += (o.eyeTo - o.eye) * (1 - math.exp(-dt * 9))
 			local u = o.shut and math.clamp((o.t - o.shut.at) / o.shut.sec, 0, 1) or 0
 			local gone = o.done and ease((o.t - o.done - 0.10) / 0.55) or 0
+			local torn = o.torn and ease((o.t - o.torn) / 0.16) or 0
 			-- 面は、いつも画面の奥。暗がりから少しずつ現れ、止めへ向かって、のしかかるように近づく
 			local at = low + flat * (19 - 7 * ease(u)) + Vector3.new(0, 10.6 - 1.8 * ease(u) + 0.3 * math.sin(o.t * 1.4), 0)
-			local see = ease((o.t - 0.25) / 1.0) * (0.50 + 0.42 * o.eye) * (1 - gone)
-			local k = 0.86 + 0.16 * out(o.t / 1.6) + 0.20 * ease(u) + 0.5 * gone
+			local see = ease((o.t - 0.25) / 1.0) * (0.50 + 0.42 * o.eye) * (1 - gone) * (1 - torn)
+			local k = 0.86 + 0.16 * out(o.t / 1.6) + 0.20 * ease(u) + 0.5 * gone + 0.45 * torn
 			local tilt = math.sin(o.t * 0.9) * 2.2 - 5 * (1 - ease(u))
 			face.set(at, see, tilt, k)
 			face.i.ImageColor3 = Color3.fromRGB(255, 168, 140):Lerp(Color3.fromRGB(255, 244, 236), o.eye) -- 下からの火で赤い
 			local near = at - cam.LookVector * 0.5
 			local flick = 0.90 + 0.10 * math.noise(o.t * 11, 3)
-			eye.set(near, o.eye * flick * (1 - gone), tilt, k); glare.set(near - cam.LookVector * 0.3, 0.55 * math.max(0, o.eye - 0.4) / 0.6 * flick * (1 - gone), tilt, k * (1.05 + 0.03 * math.sin(o.t * 17)))
+			eye.set(near, o.eye * flick * (1 - gone) * (1 - torn), tilt, k); glare.set(near - cam.LookVector * 0.3, 0.55 * math.max(0, o.eye - 0.4) / 0.6 * flick * (1 - gone) * (1 - torn), tilt, k * (1.05 + 0.03 * math.sin(o.t * 17)))
 			-- 炎の輪
 			local r = FAR * M * (1 - 0.93 * u ^ 2.6)
 			for i, q in fire do

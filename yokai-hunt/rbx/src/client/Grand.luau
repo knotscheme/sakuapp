@@ -61,7 +61,10 @@ function Grand.start(q: any)
 	end
 	if q.blade == "shirasawari" and q.mid then to(0.3, -0.30, 0.24, -0.20, Color3.fromRGB(236, 206, 172), 0.3); q.big = Shoji.room(q.mid); Shoji.hide(q.key, q.w.at[#q.w.at] + 1.2) return end -- 四方の障子が閉まり、手の影が増えていく
 	if q.blade == "guren" then to(0.3, -0.35, 0.28, -0.18, Color3.fromRGB(255, 196, 168), 0.35); q.big = Ude.new(q.mid) return end -- 火の色だけが残り、足元が割れていく
-	if q.blade == "mukaebi" then to(0.3, -0.25, 0.26, -0.20, Color3.fromRGB(255, 190, 172), 0.35); q.big = Mukaebi.new(q.mid) return end -- 狐火が輪に灯り、夜の奥に、大きな狐の面が浮かぶ
+	if q.blade == "mukaebi" and q.mid then to(0.3, -0.25, 0.26, -0.20, Color3.fromRGB(255, 190, 172), 0.35); local w, g = Mukaebi.new(q.mid), Spirit.giant(q.blade, y)
+		q.big = { stop = function() w.stop(); if g then g.stop() end end, hand = w.hand, boom = w.boom, rise = function(low: Vector3, yaw: number, left: number) w.rise(low, yaw, left); if g then g.rise(low, yaw, left, w.open) end end }
+		return
+	end -- 狐火が輪に灯り、夜の奥に、大きな狐の面が浮かぶ
 	if q.blade == "yugane" then to(0.3, -0.25, 0.24, -0.16, Color3.fromRGB(255, 200, 158), 0.35); q.big = Yugane.school(q.mid) return end -- 夕焼けの校舎の影が、地から立ち上がる
 	if q.blade == "muen" then q.ware = {}; to(0.3, -0.40, 0.26, -0.16, Color3.fromRGB(176, 224, 218), 0.3) end -- 青ざめた夜に、肋骨が一組ずつ立つ
 	if q.blade == "kaeribi" and q.mid then -- 夜の海。灯台の光が巡り、沖から海坊主が近づく

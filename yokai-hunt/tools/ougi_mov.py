@@ -57,6 +57,10 @@ def scene(o, cp, cR, f): # 部品を世界に置く → [(V, N, U, F, 絵, 透�
                 n = p['n'].split('.')[0]
                 if n not in SW or (n == 'Hilt') != bool(q.get('tucked')) and n != 'Sheath': continue
                 c = np.array([-SW[n][0], SW[n][2]+(.066 if n != 'Sheath' and q['blade'] != 'pc' else 0), SW[n][1]]); t, m = CF(L['Saya' if n == 'Sheath' else 'Weapon']); v = (p['V']-(p['V'].min(0)+p['V'].max(0))/2+c)*z; out.append((v@m.T+t, p['N']@m.T, p['U'], p['F'], 'sw_'+q['blade'], 1., None))
+    for p in o['parts']: # 火狐の面
+        if p['name'] == 'Hikitsune' and (p.get('t') or 0) < .9:
+            t, m = CF(p['cf'])
+            for q in glb('kz_kitsunemen')[0]: v = q['V']; lo, hi = v.min(0), v.max(0); out.append(((v-(lo+hi)/2)/(hi-lo)*np.array(p['size'])@m.T+t, q['N']@m.T, q['U'], q['F'], 'kz_kitsunemen', 1., None))
     B = next((np.array(p['cf'][:3])+[2.7*M, 0, 1.5*M] for p in o['parts'] if p['name'] == 'LampPlank'), None)
     if B is not None:
         B[1] = 0

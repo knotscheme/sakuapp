@@ -17,6 +17,7 @@ local Swing = {}
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
 local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", kumoi = "nue", yugane = "tenko", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
 local Homura = require(script.Parent:WaitForChild("Homura")) :: any
+local Hikitsune = require(script.Parent:WaitForChild("Hikitsune")) :: any
 local Mukaebi = require(script.Parent:WaitForChild("Mukaebi")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
@@ -49,6 +50,7 @@ function Swing.release(r: any, y: any, name: string, s: any, lv: number, on: boo
 		Homura.wave(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * k, arc[3] * (on and 1.2 or 1), y.life + 0.05, arc[4], (s.last or heavy) and 1.35 or 1, feet.Y)
 		if s.last then Homura.split(r.Position + look * 1.2, look, on and 4.6 or 3.4, on and 1.2 or 1); Fx.sound("honoo_wareru", r, 0.8); Fx.hit(0.6) end
 	end
+	if y == Style.mukaebi and s.last then Hikitsune.dash(feet + look * 0.6 * M, feet + look * 5.6 * M, on and 2.6 or 2.1, 0.36) end -- 迎え火：締めの太刀から、火の狐が駆け出す
 	if y.sanju and not heavy then Sanju.swing(r, s.step or 1, on) end
 	if y.crows and (s.last or lv > 1) then Fx.crows(r.Position + look * 2, on and 6 or 3, look) end
 	if y.gust then Fx.gust(r.Position + look * 1.5, look, (s.last and 7 or 4.5) * M, 60); if s.last then Fx.hoop(feet, 1.5, 11, 0.45, 0.5, y.color); Fx.dust(feet + look * 4, 1.2); Fx.rocks(feet + look * 4, 3, 0.5) end end

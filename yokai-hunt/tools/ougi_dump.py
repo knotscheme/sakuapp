@@ -2,12 +2,13 @@
 import sys, os, subprocess
 R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.0168', str(192 if b == 'hatsuhi' else int((FREE+.85)*30))][len(sys.argv)-2:])[:3]
 ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen kaeribi kumoi yugane yuibi kyubi guren mukaebi hatsuhi'.split()
-TRY_ = ['yugane', 'mukaebi']      # 章が開いている間だけ出る刀
+TRY_ = ['mukaebi']      # 開いている間だけ出る刀（夕鐘は、もう公開している）
 SKIN = dict(kyubi='kyubi', guren='guren', mukaebi='kitsunebi', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
 s = open(R+'../tools/dogu/gfs.sh').read(); s = s.split("s.replace(a,'''\n")[1].split("''' % (S,n)")[0]
 a = s.index('for p in pup do'); e = s.index('\n', a)
 s = s[:a]+'''for p in pup do if (p:at("Hips").Position - Tn.now().look).Magnitude > 60 then continue end
 		local l = {}; for i, k in p.names do l[k] = cf(p.root * p.X[i]) end; for k, c in p.extra or {} do if not l[k] and c.GetComponents then l[k] = cf(p.root * c) end end
+		for _, q in p.model:GetDescendants() do if q.Name == "Hikitsune" then table.insert(o.parts, { name = q.Name, cf = cf(q.CFrame), size = { q.Size.X, q.Size.Y, q.Size.Z }, t = q.Transparency }) end end
 		local see, hl = 1, nil; for _, q in p.model:GetDescendants() do if q.Name == "M_Upper" or q.Name == "M_Body" or q.Name == "M_Body1" then see = 1 - (q.Transparency or 0) elseif q.ClassName == "Highlight" and q.Enabled ~= false then hl = { q.FillColor.R, q.FillColor.G, q.FillColor.B, q.FillTransparency or 0, q.OutlineColor and q.OutlineColor.R or 1, q.OutlineColor and q.OutlineColor.G or 1, q.OutlineColor and q.OutlineColor.B or 1, q.OutlineTransparency or 0 } end end
 		table.insert(o.bones, { who = p.who, skin = p.skin, blade = p.blade, tucked = p.tucked, l = l, z = p.m, see = see, hl = hl }) end'''+s[e:]
 s = s.replace('k.FieldOfView = c.fov end end)', 'k.FieldOfView = c.fov end end)\nlocal SW = env.require(shared.Swords); local Sp = env.require(clientDir.Spirit); local hd = Sp.hide; Sp.hide = function(k, sec) hd(k, 99) end', 1).replace('table.insert(all, o)', '''for _, p in env.workspace:FindFirstChild("Trial") and env.workspace.Trial:GetDescendants() or {} do if p.CFrame and p.Size and p.ClassName ~= "Attachment" then table.insert(o.parts, { name = p.Name, cf = cf(p.CFrame), size = v3(p.Size), doll = true }) end end

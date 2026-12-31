@@ -151,9 +151,9 @@ St.guren = {
 -- 陽子の衣「妖狐・狐火」に付く刀。赤い狐火が、刃のあとへ流れる
 St.mukaebi = {
 	guard = "mukaebi_guard", color = rgb(255, 128, 92), ink = rgb(26, 8, 10), core = rgb(255, 234, 196), hot = rgb(255, 78, 44), deep = rgb(150, 16, 16), life = 0.32, motes = "ember", tex = "fx_sl_mukaebi",
-	arc = { mukaebi_1 = { -55, 7.2, 4.0, false, 0.31 }, mukaebi_2 = { 10, 7.6, 4.0, true, 0.38 }, mukaebi_3 = { 66, 7.3, 3.9, false, 0.33 }, mukaebi_4 = { 80, 9.0, 4.8, true, 0.56 } }, heavy = { 14, 10.0, 4.2, false, 0.99 },
+	arc = { mukaebi_1 = { -55, 8.2, 4.4, false, 0.24 }, mukaebi_2 = { 10, 8.8, 4.4, true, 0.27 }, mukaebi_3 = { 66, 8.4, 4.3, false, 0.235 }, mukaebi_4 = { 80, 10.6, 5.4, true, 0.45 } }, heavy = { 14, 10.0, 4.2, false, 0.99 },
 	swing = { "swing_mukaebi", 0.95, 1.0 }, cut = { 1.05, 0.98 }, stamp = 1.1,
-	ougi = { rise = 1.10, turn = 2.3, near = 2.6, clips = { { "mukaebi_1", 0.32 }, { "mukaebi_2", 0.40 }, { "mukaebi_3", 0.34 } }, speed = 2.5, last = { "mukaebi_4", 0.57, 0.86, 2.7 } },
+	ougi = { rise = 1.10, turn = 2.3, near = 2.6, clips = { { "mukaebi_1", 0.25 }, { "mukaebi_2", 0.28 }, { "mukaebi_3", 0.245 } }, speed = 2.3, last = { "mukaebi_4", 0.46, 0.86, 2.7 } },
 }
 -- 点呼の刀。夕焼けの色と、鐘
 St.yugane = {

@@ -49,9 +49,28 @@ def chochin():      # 赤い提灯（利用者の絵）。まわりの光は、�
         for q in ([(420, 142), (450, 134), (576, 134), (606, 142), (604, 190), (422, 190)], [(428, 748), (598, 748), (598, 786), (575, 794), (450, 794), (428, 786)]): cv2.fillPoly(m, [np.array(q)], 1)
         cv2.polylines(m, [np.array([(421, 166), (420, 130), (430, 100), (452, 82), (484, 74), (500, 58), (524, 58), (540, 74), (572, 82), (594, 100), (604, 130), (604, 166)])], False, 1, 10); cv2.rectangle(m, (503, 0), (521, 66), 1, -1); cv2.rectangle(m, (502, 792), (521, 812), 1, -1)
     P, M = kiri('mukaebi_chochin.jpg', (280, 0, 744, 1000), 62, 70, 500, kuro); g = cv2.GaussianBlur(M, (0, 0), 20)*(1-M)*.62; c = np.clip(P*1.22+4, 0, 255); return c*M[..., None]+bgr('ff4a24')*(1-M[..., None]), np.maximum(M, g*st(1.0, .90, np.maximum(np.abs(X), np.abs(Y))))
+def naga(n=4, w=128, h=512, k=3):      # 火狐の体になる、渦の無い長い火の舌。下が芯、上が先。n コマで、つながって流れる
+    o = []
+    pal = np.array([0, .18, .40, .62, .84, 1]); col = np.array([[8, 10, 70], [14, 24, 168], [22, 52, 238], [40, 126, 255], [112, 208, 255], [206, 244, 255]], np.float32)      # 縁の闇の赤 → 朱 → 橙 → 白
+    for f in range(n):
+        ph = 2*np.pi*f/n; H_, W_ = h*k, w*k; V, A = np.zeros((H_, W_), np.float32), np.zeros((H_, W_), np.float32); g = np.random.default_rng(5)
+        mid = lambda v: .5+.085*v**.9*np.sin(6.2*v-ph)+.03*v*np.sin(13*v-2*ph); half = lambda v: .30*np.clip(v/.10, 0, 1)**.55*(1-np.clip(v, 0, 1))**.62+.012
+        S_ = [(0., 1.0, 0., 1.0, 0)]      # 芯の一筋：（始まり, 終わり, 横のずれ, 太さ, 手前か）
+        for i in range(14): s_ = -1 if i % 2 else 1; b = ((i*.618+f/n) % 1)*.72; S_.append((b, b+.24+.26*g.random(), s_*(.72+.42*g.random()), .24+.24*g.random(), 1+i % 3))      # 縁から剥がれて、上へ流れる舌
+        for b, e, sd, th, z in sorted(S_, key=lambda q: q[4]):
+            q = np.linspace(0, 1, 9); v = b+(e-b)*q; fade = np.sin(np.pi*min(1, max(0, b/.72)*.86+.14)) if z else 1.
+            x = mid(v)+sd*half(v)*(.62+.75*q**1.3 if z else 0); P = np.c_[x*W_, (.955-.90*v)*H_]
+            wd = (lambda s: half(b+(e-b)*s)*W_*(1.0 if s > .02 else .7)) if not z else (lambda s, th=th, b=b, fade=fade: half(b)*W_*th*fade*(st(0, .25, s)*(1-st(.20, 1.0, s))**.8)+.4)
+            pg, C = tongue(P, wd); m = np.zeros_like(A); cv2.fillPoly(m, [pg.astype(np.int32)], 1., cv2.LINE_AA)
+            d = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5); yv = np.clip((.955-np.arange(H_)[:, None]/H_)/.90, 0, 1); inn = np.clip(d/(W_*(.17 if not z else .075)), 0, 1)
+            val = .20+inn**.8*(.86-.52*yv**.8)-(.10 if z else 0)+.05*z/3; V = np.where(m > .5, np.maximum(val, V*.93 if z else 0), V); A = np.maximum(A, m)
+        V, A = cv2.GaussianBlur(V, (0, 0), 1.6), cv2.GaussianBlur(A, (0, 0), 1.6); c = np.dstack([np.interp(V, pal, col[:, j]) for j in range(3)]); y = np.arange(H_)[:, None]/H_; a = A*(1-.55*st(.55, 1., 1-y)); gl = cv2.GaussianBlur(A, (0, 0), 16)*.42
+        q = np.dstack([c*a[..., None]+np.array([30, 58, 255.])*(gl*(1-a))[..., None], a+gl*(1-a)]); x = np.linspace(0, 1, W_); q *= (st(0, .06, x)*(1-st(.94, 1, x)))[None, :, None]; q *= (st(0, .015, y)*(1-st(.985, 1, y)))[..., None]
+        q = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA); o.append((np.where(q[..., 3:] > .004, q[..., :3]/np.maximum(q[..., 3:], .004), bgr('ff4424')), np.clip(q[..., 3], 0, 1)))
+    return np.hstack([c for c, _ in o]), np.hstack([a for _, a in o])
 if __name__ == '__main__':
     hono(); C, A = hi_(); s_ = np.dstack([C*A[..., None], A]); s_ = cv2.resize(s_, (512, 512), interpolation=cv2.INTER_AREA); big = (np.where(s_[..., 3:] > .004, s_[..., :3]/np.maximum(s_[..., 3:], .004), bgr('ff4424')), s_[..., 3]); cv2.imwrite(f'{O}/fx_mukaehi.png', np.clip(yure(C, A), 0, 255).astype(np.uint8)); face, eye = men(); o = np.zeros((1024, 1024, 4), np.float32)
-    for (c, a), (x0, y0) in ((big, (0, 0)), (face, (512, 0)), (chochin(), (0, 512)), (eye, (512, 512))): o[y0:y0+512, x0:x0+512] = np.dstack([c, a*255])
+    for (c, a), (x0, y0) in ((naga(), (0, 0)), (face, (512, 0)), (chochin(), (0, 512)), (eye, (512, 512))): o[y0:y0+512, x0:x0+512] = np.dstack([c, a*255])
     cv2.imwrite(f'{O}/fx_mukae.png', np.clip(o, 0, 255).astype(np.uint8))
     if A_:
         im = [cv2.imread(f'{O}/{n}.png', -1).astype(np.float32) for n in ('fx_mukaehi', 'fx_mukae')]; cv2.imwrite(A_[0], np.hstack([i[..., :3]*(i[..., 3:]/255)+np.array([46, 38, 34.])*(1-i[..., 3:]/255) for i in im]).astype(np.uint8))

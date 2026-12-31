@@ -219,7 +219,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 	for _, k in env.require(shared.Set).folk(ch) do rig(k).Parent = RS.Models end
 	f:SetAttribute("N", n); f.Parent = RS
 end
-rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; rig("menya").Parent = f; if process.env.OMEN and process.env.TRY then rig("yoko").Parent = f end; if process.env.OMEN then -- お面屋の模型の代役
+rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; rig("menya").Parent = f; if process.env.OMEN and process.env.TRY then rig("yoko").Parent = f end; if process.env.OMEN or process.env.TRY == "mukaebi" then -- お面屋の模型の代役
 		local kz = new("Folder"); kz.Name = "Kz"
 		for n, q in { men = "M_Men", men_kao = "M_MenKao" } do local m = rig("men"); m.Name = n; local p = new("MeshPart"); p.Name = q; p._cf = m:FindFirstChild("RootPart")._cf; p.Parent = m; m.Parent = kz end
 		for _, q in env.require(shared.Omen).page("nanashi") do local s = new("SurfaceAppearance"); s.Name = "men_" .. q.id; s.Parent = kz end
