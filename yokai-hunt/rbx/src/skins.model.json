@@ -993,6 +993,15 @@
    }
   },
   {
+   "name": "menya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77948517547299",
+    "NormalMap": "rbxassetid://116864702784341",
+    "RoughnessMap": "rbxassetid://93567211149432"
+   }
+  },
+  {
    "name": "mio",
    "className": "SurfaceAppearance",
    "properties": {
