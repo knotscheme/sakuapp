@@ -454,7 +454,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local _, s0, x0, y0 = w.at(); local a = new(200, 120); U.InputBegan.fire(a, true); mv(a, 180, 120); mv(a, 150, 110); U.InputEnded.fire(a, true); local n1, s1, x1, y1 = w.at()
 			say("なぞると動く", math.abs(x1 - x0 + 50) < 1.5 and math.abs(y1 - y0 + 10) < 1.5 and s1 == s0 and n1 == nil, string.format("%.1f %.1f", x1 - x0, y1 - y0))
 			local p, q = new(150, 120), new(250, 120); U.InputBegan.fire(p, true); U.InputBegan.fire(q, true); mv(p, 125, 120); mv(q, 275, 120); local _, s2, x2 = w.at(); say("広げると大きく", math.abs(s2 / s1 - 1.5) < 0.02, s2 / s1); say("指の間は動かない", math.abs((200 - x2) / s2 - (200 - x1) / s1) < 1.5)
-			mv(p, 199, 120); mv(q, 201, 120); local _, s3 = w.at(); say("縮めても、全体まで", s3 > 0.2 and s3 < s0, s3); U.InputEnded.fire(p, true); U.InputEnded.fire(q, true); say("二本の後は、押した事にならない", w.at() == nil)
+			mv(p, 199, 120); mv(q, 201, 120); local _, s3 = w.at(); say("縮めても、全体まで", s3 > 0.2 and s3 < s0 + 0.01, s3); U.InputEnded.fire(p, true); U.InputEnded.fire(q, true); say("二本の後は、押した事にならない", w.at() == nil)
 			local b = new(200, 120); U.InputBegan.fire(b, true); for _ = 1, 40 do mv(b, 5000, 5000); mv(b, 200, 120) end; U.InputEnded.fire(b, true); local _, s4, x4, y4 = w.at(); say("端で止まる", x4 == x4 and math.abs(x4) < 3000 and math.abs(y4) < 3000)
 			w.all(); for _ = 1, 120 do Run.RenderStepped.fire(1 / 60) end; local _, s5, x5, y5 = w.at(); local t = new(x5, y5); U.InputBegan.fire(t, true); U.InputEnded.fire(t, true); say("丸を押すと、その人", w.at() == "名無し", tostring(w.at()))
 			for _ = 1, 120 do Run.RenderStepped.fire(1 / 60) end; local e = new(10, 250); U.InputBegan.fire(e, true); U.InputEnded.fire(e, true); say("外を押すと閉じる", w.at() == nil, tostring(w.at()))

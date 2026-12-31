@@ -15,7 +15,7 @@ function Type.has(s: string, font: string): boolean
 	return true
 end
 -- ink = 明るい紙の上に書く濃い字（にじみ無し）
--- o: font size color align(0 0.5 1) wide(折り返す幅px) pos anchor z alpha ruby(false でふりがな無し)
+-- o: font size color align(0 0.5 1) wide(折り返す幅px) pos anchor z alpha ruby(false でふりがな無し、"all" でやさしい漢字にも)
 function Type.new(parent: Instance, o: any): any
 	local f = Instance.new("Frame")
 	f.BackgroundTransparency, f.Position, f.AnchorPoint, f.ZIndex = 1, o.pos or UDim2.new(), o.anchor or Vector2.zero, o.z or 2
@@ -65,8 +65,9 @@ function T.draw(self: any)
 	if font ~= "m" and not Type.has(s, font) then font = "m" end
 	local F = (Glyph :: any)[font]
 	-- 行に分ける
-	local spans, head = o.ruby == false and {} or Ruby.of(s), {} :: { [number]: any }
-	for _, q in spans do if q[3] then head[q[1]] = q end end
+	local spans, head = o.ruby == false and {} or Ruby.of(s, o.ruby == "all"), {} :: { [number]: any }
+	self.ruby = false
+	for _, q in spans do if q[3] then head[q[1]] = q; self.ruby = true end end
 	local lines: any, x, k = { { w = 0 } }, 0, 0
 	local ends = 0
 	for _, c in utf8.codes(s) do

@@ -16,7 +16,7 @@ local function text(o: any, parent: Instance): any o.size = px(o.size); if o.wid
 local function button(s: string, x: number, y: number, w: number, parent: Instance, color: Color3, go: () -> (), h: number?): any
 	local o = make("TextButton", { Position = UDim2.fromOffset(px(x), px(y)), Size = UDim2.fromOffset(px(w), px(h or 42)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 43 }, parent)
 	local ink = pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = color, ImageTransparency = 0.05, ZIndex = 43 }, o)
-	local t = text({ ruby = false, size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 44 }, o):set(s)
+	local t = text({ ruby = "all", size = 16, anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, 0, 0.5, px(3)), color = PAPER, z = 44 }, o):set(s)
 	o.Activated:Connect(go)
 	return { o = o, ink = ink, t = t }
 end
@@ -208,7 +208,7 @@ end)
 ---------------------------------------------------------------- つながりの図
 pages.web = sheet(L + 6, W - L - 6)
 text({ size = 26, font = "b", ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(22), px(10)) }, pages.web):set("つながり")
-text({ size = 11, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(140), px(23)), color = RED }, pages.web):set(Hud.touch and "指で動かす。二本の指で大きく。丸を押す" or "引いて動かす。輪で大きく。丸を押す")
+text({ size = 11, ruby = "all", align = 0, ink = true, pos = UDim2.fromOffset(px(140), px(23)), color = RED }, pages.web):set(Hud.touch and "指で動かす。二本の指で大きく。丸を押す" or "引いて動かす。輪で大きく。丸を押す")
 lists.web = require(script.Parent:WaitForChild("Web") :: any).new({ make = make, px = px, text = text, img = img, done = done, word = word, page = pages.web, w = W - L - 6, h = H, live = function() return shade.Visible and pages.web.Visible and not read.Visible end })
 do
 	local x = 16
@@ -219,7 +219,7 @@ do
 			local o = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(px(x + 5), px(H - 15)), Size = UDim2.fromOffset(px(13), px(13)), BackgroundTransparency = 1, ZIndex = 43 }, pages.web)
 			make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, o); make("UIStroke", { Color = RED, Thickness = px(2) }, o)
 		end
-		local t = text({ size = 11, ruby = false, align = 0, ink = true, pos = UDim2.fromOffset(px(x + 25), px(H - 22)) }, pages.web):set(q[1])
+		local t = text({ size = 11, ruby = "all", align = 0, ink = true, pos = UDim2.fromOffset(px(x + 25), px(H - 21)) }, pages.web):set(q[1])
 		x += 25 + t.w / px(1) + 14
 	end
 end
