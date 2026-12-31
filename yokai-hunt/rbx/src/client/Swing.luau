@@ -15,8 +15,9 @@ local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any -- 雲居の�
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", kumoi = "nue", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", kumoi = "nue", yugane = "tenko", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
 local Homura = require(script.Parent:WaitForChild("Homura")) :: any
+local Mukaebi = require(script.Parent:WaitForChild("Mukaebi")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 Swing.lit = Fires.step :: { [string]: string }
 function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and y.heavy or nil end
@@ -96,7 +97,7 @@ end
 function Swing.enter(p: Vector3, y: any, blade: string, flash: ((Color3, number) -> ())?)
 	Fx.sound("draw", p, 0.6); Fx.sound("kin", p, 0.7, 0.8)
 	Fx.motes(y.motes or "ember", p, Vector3.yAxis, 1.4)
-	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif blade == "kyubi" then Fx.sound("roar_kitsune", p, 0.8, 1.1) elseif blade == "guren" then Fx.sound("roar_oni", p, 0.8, 0.8) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
+	if blade == "yakusoku" then Fx.sound("roar", p, 1, 0.92) elseif blade == "kyubi" then Fx.sound("roar_kitsune", p, 0.8, 1.1) elseif blade == "mukaebi" then Fx.sound("roar_kitsune", p, 0.6, 0.85); Fx.sound("suzu", p, 0.6, 0.7) elseif blade == "guren" then Fx.sound("roar_oni", p, 0.8, 0.8) elseif VOICE[blade] then Fx.sound("v_" .. VOICE[blade], p, 1, 0.8) end
 	local g = p - Vector3.new(0, 2.6, 0)
 	Fx.sound("musou", p, 1); Fx.sound(y.swing[1], p, 1, 0.8)
 	Fx.card(p, "burst", 18, math.random(0, 360), y.hot, 0.4, 1.7, 4, true); Fx.card(p, "ring", 13, 0, y.hot, 0.5, 3, 2.4); Fx.card(p, "splat", 13, math.random(0, 360), Color3.fromRGB(6, 5, 7), 0.6, 1.8, 1)
@@ -221,10 +222,11 @@ function Swing.plant(key: string, d: Vector3, blade: string?)
 	if blade == "muen" then hana[key] = Abara.fire(d, C.arts.onibi[2]); Fx.sound("soul", d, 0.25, 1.5) return end -- 無縁：鬼火が残る
 	if blade == "shirasawari" then hana[key] = Shoji.mark(d, C.arts.kage[2]); Fx.sound("te_tataku", d, 0.5) return end -- 白障：障子が浮かび、手の影が映る
 	if blade == "guren" then hana[key] = Homura.scar(d, C.arts.yakedo[2]); Fx.sound("yakedo", d, 0.45) return end -- 紅蓮：溶けた傷が残る
+	if blade == "mukaebi" then hana[key] = Mukaebi.light(d, 5.0 + math.random() * 0.9, C.arts.kitsunebi[2]); Fx.sound("hi_tomoru", d, 0.4, 0.85) return end -- 迎え火：狐火が残る
 	hana[key] = Fx.hana(d, 1.9 + math.random() * 0.6, math.random(0, 360), C.arts.tsubaki[2] + 1.2)
 	Fx.sound("hana_saku", d, 0.55)
 end
-local REEL: { [string]: any } = { wadachi = Waza.roll, yatsuka = Waza.thrust, muen = Abara.bite, shirasawari = Shoji.grab, guren = Homura.erupt }
+local REEL: { [string]: any } = { wadachi = Waza.roll, yatsuka = Waza.thrust, muen = Abara.bite, shirasawari = Shoji.grab, guren = Homura.erupt, mukaebi = Mukaebi.flare }
 -- 咲いた椿が砕ける。all: 溜め斬りで、まとめて散らす
 function Swing.scatter(keys: { string }, all: boolean, mine: boolean, to: Vector3?, home: (() -> Vector3)?, blade: string?)
 	local bite = REEL[blade or ""]

@@ -193,11 +193,14 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
-local YOKO = (process.env.CH == "8" or process.env.CH == "21") and rig("yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
+local YOKO = (process.env.CH == "8" or process.env.CH == "21" or process.env.TRY == "mukaebi") and rig(process.env.TRY == "mukaebi" and "yoko_kitsune" or "yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
 local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
+if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
+if process.env.TRY == "yugane" then env.require(shared.Config).yo1 = true end
+if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
 if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
@@ -215,7 +218,7 @@ local function film(ch) -- 頼まれた章の部品を、名前だけの箱で�
 end
 rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) return V.new(-x, z, y) * 3.2 end, build = function() if VILLAGE then local d = new("Folder"); d.Name = "Dress"; d.Parent = RS end; local f = new("Folder"); f.Name = "Models"; heroRig.Parent = f; uraRig.Parent = f; gurenRig.Parent = f; oniRig.Parent = f; if YOKO then YOKO.Parent = f end; foxRig.Parent = f; lionRig.Parent = f; for _, n in MOBS do rig(n).Parent = f end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))

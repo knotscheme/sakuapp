@@ -503,8 +503,8 @@ local sweep: (Player, string, number, number, number) -> ()
 local function dawn(p: Player, h: any, name: string)
 	local s = (C.slash :: any)[name]
 	local blade = Forge.of(p).blade
-	if not s or blade ~= "hatsuhi" and blade ~= "kaeribi" then return end
-	local on, a = clock() < h.musou, blade == "kaeribi" and C.arts.meguri or C.arts.dawn
+	if not s or blade ~= "hatsuhi" and blade ~= "kaeribi" and blade ~= "yugane" then return end
+	local on, a = clock() < h.musou, blade == "kaeribi" and C.arts.meguri or blade == "yugane" and C.arts.geko or C.arts.dawn
 	if name == "heavy" or on and s.last then
 		local n = h.heat or 0
 		if n < 1 then return end
@@ -512,6 +512,11 @@ local function dawn(p: Player, h: any, name: string)
 		if blade == "kaeribi" then -- 返り灯：灯台の光が一周し、まわりの敵へ残らず当たる
 			Fx:FireAllClients("meguri", p, n)
 			task.delay(0.30, function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], -2) end end)
+			return
+		end
+		if blade == "yugane" then -- 夕鐘：下校の鐘が三度鳴り、輪がだんだん遠くまで届く
+			Fx:FireAllClients("geko", p, n)
+			for i = 1, 3 do task.delay(a[4] + (i - 1) * a[5], function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3] * (0.52 + 0.16 * i), -2) end end) end
 			return
 		end
 		Fx:FireAllClients("dawn", p, n)
@@ -539,7 +544,7 @@ local function sanju(p: Player, h: any, name: string, pos: Vector3)
 end
 -- 氷華：当てた太刀ごとに、その所へ氷の椿が咲き、少し遅れてひとりでに砕ける。溜め斬り（無双の間は締めの太刀も）で、残らず一度に砕ける
 local bud = 0
-local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware, muen = C.arts.onibi, shirasawari = C.arts.kage, guren = C.arts.yakedo } -- 斬った所に残る物。椿・灯籠・轍・地割れ
+local BUD: { [string]: any } = { hyoka = C.arts.tsubaki, yuibi = C.arts.tomoru, wadachi = C.arts.wadachi, yatsuka = C.arts.jiware, muen = C.arts.onibi, shirasawari = C.arts.kage, guren = C.arts.yakedo, mukaebi = C.arts.kitsunebi } -- 斬った所に残る物。椿・灯籠・轍・地割れ
 local function camellia(p: Player, h: any, name: string, pos: Vector3)
 	local blade = Forge.of(p).blade
 	local s, a = (C.slash :: any)[name], BUD[blade]

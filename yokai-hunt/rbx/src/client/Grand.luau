@@ -12,6 +12,7 @@ local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Ude = require(script.Parent:WaitForChild("Ude")) :: any
 local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
+local Mukaebi, Yugane = require(script.Parent:WaitForChild("Mukaebi")) :: any, require(script.Parent:WaitForChild("Yugane")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
@@ -60,6 +61,8 @@ function Grand.start(q: any)
 	end
 	if q.blade == "shirasawari" and q.mid then to(0.3, -0.30, 0.24, -0.20, Color3.fromRGB(236, 206, 172), 0.3); q.big = Shoji.room(q.mid); Shoji.hide(q.key, q.w.at[#q.w.at] + 1.2) return end -- 四方の障子が閉まり、手の影が増えていく
 	if q.blade == "guren" then to(0.3, -0.35, 0.28, -0.18, Color3.fromRGB(255, 196, 168), 0.35); q.big = Ude.new(q.mid) return end -- 火の色だけが残り、足元が割れていく
+	if q.blade == "mukaebi" then to(0.3, -0.25, 0.26, -0.20, Color3.fromRGB(255, 190, 172), 0.35); q.big = Mukaebi.new(q.mid) return end -- 狐火が輪に灯り、夜の奥に、大きな狐の面が浮かぶ
+	if q.blade == "yugane" then to(0.3, -0.25, 0.24, -0.16, Color3.fromRGB(255, 200, 158), 0.35); q.big = Yugane.school(q.mid) return end -- 夕焼けの校舎の影が、地から立ち上がる
 	if q.blade == "muen" then q.ware = {}; to(0.3, -0.40, 0.26, -0.16, Color3.fromRGB(176, 224, 218), 0.3) end -- 青ざめた夜に、肋骨が一組ずつ立つ
 	if q.blade == "kaeribi" and q.mid then -- 夜の海。灯台の光が巡り、沖から海坊主が近づく
 		to(0.3, -0.45, 0.26, -0.22, Color3.fromRGB(150, 184, 214), 0.35)
@@ -112,7 +115,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
+		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" or q.blade == "mukaebi" or q.blade == "yugane" then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -277,6 +280,22 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		Fx.geyser(low, 2.0, q.y.core, q.y.hot); Fx.rocks(low, 20, 1.6); Fx.dust(low, 3.2); Fx.motes("ember", q.mid, Vector3.yAxis, 7); Fx.scorch(low, 3)
 		Fx.sound("honoo_wareru", nil, 1, 0.62); Fx.sound("honoo_fuku", nil, 1, 0.7); Fx.sound("slam", nil, 1, 0.6)
 		Ude.boom(low, q.mid, f, function() return q.off == true end)
+	end,
+	mukaebi = function(q, low, f) -- 閉じた火の輪が、花のように開いて立ち上がる
+		if q.big and q.big.boom then q.big.boom() end
+		for i = 0, 2 do Fx.hoop(low + Vector3.new(0, 0.4 + i * 0.8, 0), 2, 35 - i * 8, 0.85, 1.5 - i * 0.3, i == 1 and q.y.core or q.y.hot) end
+		for i = -1, 1 do Fx.slash(CFrame.lookAt(q.mid, q.mid + f), 78 + i * 44, 15 - math.abs(i) * 2, 5.4, i == 0 and q.y.color or q.y.hot, 0.6, i == 1, q.y.ink, q.y.core, q.y.tex) end
+		Fx.geyser(low, 1.6, q.y.core, q.y.hot); Fx.motes("ember", q.mid, Vector3.yAxis, 7); Fx.scorch(low, 2.4); Fx.dust(low, 2)
+		Fx.sound("honoo_wareru", nil, 1, 0.72); Fx.sound("roar_kitsune", nil, 0.7, 0.7); Fx.sound("suzu", nil, 0.7, 0.55)
+		Mukaebi.boom(low, q.mid, function() return q.off == true end)
+	end,
+	yugane = function(q, low, f) -- 鐘が鳴り、夕焼けの輪が幾重にも広がる
+		if q.big and q.big.boom then q.big.boom() end
+		local side = f:Cross(Vector3.yAxis)
+		for i = -2, 2 do Fx.streak(q.mid - side * 44 + Vector3.new(0, i * 1.6, 0), q.mid + side * 44 + Vector3.new(0, i * 1.6, 0), 1.6 - math.abs(i) * 0.4, i % 2 == 0 and q.y.core or q.y.hot, 0.6) end
+		Fx.geyser(low, 1.7, q.y.core, q.y.hot); Fx.motes("ember", q.mid, Vector3.yAxis, 5); Fx.dust(low, 2.6); Fx.rocks(low, 10, 1.1)
+		Fx.sound("slam", nil, 0.8, 0.6); Fx.sound("ji_naru", nil, 0.6, 0.6)
+		Yugane.boom(low, q.mid, function() return q.off == true end)
 	end,
 	shirasawari = function(q, low, f) -- 灯りが戻った時には、間ごと斬れている
 		local side = f:Cross(Vector3.yAxis)

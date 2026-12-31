@@ -1,65 +1,38 @@
 --!strict
--- 刀「迎え火」：斬った所に残る渦の狐火（溜め斬りで一度に燃え上がる）/ 無双の提灯行列（太刀に合わせて、火が列を走る）/ 奥義の大きな狐の面（目に火が入り、炎の輪が閉じる）
+-- 刀「迎え火」：斬った所に残る狐火（溜め斬りで一度に燃え上がる）/ 無双の提灯行列（太刀に合わせて、火が列を走る）/ 奥義の大きな狐の面（目に火が入り、炎の輪が閉じる）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
-local C, img = require(Shared.Config), require(Shared.Assets).img :: any
-local M = C.M
+local M = require(Shared.Config).M
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
-local Guren = require(script.Parent:WaitForChild("Guren")) :: any
 local Kitsunebi = require(script.Parent:WaitForChild("Kitsunebi")) :: any
 local Mukaebi = {}
-local HOT, DEEP, TINT = Kitsunebi.HOT, Kitsunebi.DEEP, Kitsunebi.TINT
-local CORE, AMBER = Color3.fromRGB(255, 226, 170), Color3.fromRGB(255, 150, 70)
-local CELL = { uzu = Vector2.new(0, 0), men = Vector2.new(512, 0), cho = Vector2.new(0, 512), me = Vector2.new(512, 512) } -- 渦の狐火・狐の面・赤い提灯・面の目の火
+local HOT, DEEP = Kitsunebi.HOT, Kitsunebi.DEEP
+local CORE = Color3.fromRGB(255, 226, 170)
+local CELL = { men = Vector2.new(512, 0), cho = Vector2.new(0, 512), me = Vector2.new(512, 512) } -- 狐の面・赤い提灯・面の目の火（fx_mukae）。狐火のコマは fx_mukaehi
 local TAU = math.pi * 2
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
 local function out(u: number): number u = math.clamp(u, 0, 1); return 1 - (1 - u) ^ 3 end
--- 宙に浮く絵。set(所, 明るさ, 傾き, 大きさの倍)
-local function pic(cell: Vector2, size: number, bright: number, lamp: number?): any
-	local o = Fx.spot(Vector3.new(0, -500, 0))
-	local g, i = Instance.new("BillboardGui"), Instance.new("ImageLabel")
-	g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(size, size), 0, bright, 500
-	i.AnchorPoint, i.Position, i.BackgroundTransparency, i.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1, UDim2.fromScale(1, 1)
-	i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageTransparency = "rbxassetid://" .. tostring(img.fx_mukae or 0), cell, Vector2.new(512, 512), 1
-	i.Parent, g.Parent = g, o
-	local l: PointLight? = nil
-	if lamp then
-		local q = Instance.new("PointLight")
-		q.Color, q.Range, q.Brightness, q.Shadows, q.Parent = HOT, lamp, 0, false, o
-		l = q
-	end
-	local s: any = { o = o, g = g, i = i, l = l, at = Vector3.zero }
-	function s.set(p: Vector3, a: number, tilt: number?, k: number?)
-		s.at = p
-		o.Position, i.ImageTransparency, i.Rotation = p, 1 - math.clamp(a, 0, 1), tilt or 0
-		if k then g.Size = UDim2.fromScale(size * k, size * k) end
-		if l then l.Brightness = 1.6 * a end
-	end
-	function s.drop() o:Destroy() end
-	return s
-end
-local function blaze(p: Vector3, m: number, sec: number, push: Vector3?, lean: Vector3?) Guren.blaze(p, m * M, sec, push, lean, TINT) end
+local function pic(cell: Vector2, size: number, bright: number, lamp: number?): any return Fx.pic("fx_mukae", cell, Vector2.new(512, 512), Vector2.new(size, size), bright, lamp, HOT) end
+local clear, hi, blaze = Kitsunebi.clear, Kitsunebi.hi, Kitsunebi.blaze -- 狐火の絵は、衣装と同じ物
 
----------------------------------------------------------------- 斬った所に残る、渦の狐火
--- 二枚の渦が逆の速さで回り、息をするように大きさが揺れる。sec のあと、細く巻いて消える
+---------------------------------------------------------------- 斬った所に残る、狐火
+-- 着物の柄と同じ、芯に巻きのある火の玉。小さく灯って伸び、ゆらゆら漂う。sec のあと、細く縮んで消える
 function Mukaebi.light(p: Vector3, size: number, sec: number): any
-	local a, b = pic(CELL.uzu, size, 1.7, 10), pic(CELL.uzu, size * 0.62, 2.2)
+	local a = hi(size, 1.6, 10)
 	local o: any = { at = p, on = true }
 	local w, t, lick = math.random() * 9, 0, 0.3
-	Fx.card(p, "burst", size * 1.7, math.random(0, 360), HOT, 0.20, 1.6, 2.4, true)
-	blaze(p - Vector3.new(0, 0.3 * M, 0), 0.62, 0.34)
-	local function drop() a.drop(); b.drop() end
+	Fx.card(p, "burst", size * 1.1, math.random(0, 360), HOT, 0.18, 1.6, 2.2, true)
+	local function drop() a.drop() end
 	task.spawn(function()
 		while t < sec and o.on and a.o.Parent do
 			local dt = math.min(0.05, task.wait())
 			t += dt
 			if not o.on then return end
-			o.at = p + Vector3.new(math.sin(t * 1.3 + w) * 0.20, t * 0.12 + math.sin(t * 2.1 + w) * 0.14, math.cos(t * 1.1 + w) * 0.14)
-			local born, gone = out(t / 0.24), ease((t - sec + 0.7) / 0.7)
-			local see, k = born * (1 - gone), (0.35 + 0.65 * born) * (1 - 0.6 * gone) * (1 + 0.07 * math.sin(t * 5.2 + w))
-			local spin = -t * 230 - 420 * (1 - born) - 260 * gone -- 出る時と消える時は、速く巻く
-			a.set(o.at, see * 0.92, spin + w * 40, k); b.set(o.at, see, -spin * 0.6 + w * 70, k * (1 + 0.12 * math.sin(t * 7.3 + w)))
-			if t > lick then lick = t + 0.5 + math.random() * 0.4; Fx.motes("ember", o.at, Vector3.yAxis, 0.18) end
+			o.at = p + Vector3.new(math.sin(t * 1.3 + w) * 0.22, t * 0.12 + math.sin(t * 2.1 + w) * 0.16, math.cos(t * 1.1 + w) * 0.16)
+			local born, gone = out(t / 0.26), ease((t - sec + 0.7) / 0.7)
+			local k = (0.25 + 0.75 * born + 0.16 * math.sin(math.pi * math.min(1, t / 0.34))) * (1 - 0.65 * gone) * (1 + 0.04 * math.sin(t * 5.2 + w)) -- ぽっと灯って、ひと回り膨らむ
+			a.step(dt, 0.8); a.set(o.at, born * (1 - gone) * 0.96, math.sin(t * 1.9 + w) * 5, k)
+			if t > lick then lick = t + 0.5 + math.random() * 0.4; Fx.motes("ember", o.at, Vector3.yAxis, 0.16) end
 		end
 		if o.on then o.on = false; drop() end
 	end)
@@ -69,7 +42,7 @@ function Mukaebi.light(p: Vector3, size: number, sec: number): any
 		if crash then blaze(o.at, 0.6, 0.3) end
 		drop()
 	end
-	-- 燃え上がる前：その場で縮みながら、白くなるまで速く巻く → 火柱
+	-- 燃え上がる前：激しくゆらいで、ひと息に縮む → 火柱
 	function o.go(wait: number, to: Vector3, big: boolean)
 		if not o.on then return end
 		o.on = false
@@ -79,7 +52,7 @@ function Mukaebi.light(p: Vector3, size: number, sec: number): any
 			while u < 1 and a.o.Parent do
 				u = math.min(1, u + math.min(0.05, task.wait()) / 0.13)
 				local at = from:Lerp(to, 0.35 * u * u)
-				a.set(at, 1, -u * u * 640, 1 - 0.45 * u); b.set(at, 1, u * u * 520, 1 + 0.7 * u)
+				a.step(0.02, 3); a.set(at, 1, math.sin(u * 20) * 9 * u, 1 + 0.25 * math.sin(u * math.pi) - 0.55 * u * u)
 			end
 			local at = from:Lerp(to, 0.35)
 			drop()
@@ -90,7 +63,7 @@ function Mukaebi.light(p: Vector3, size: number, sec: number): any
 	end
 	return o
 end
--- 溜め斬り：残った渦が次々に巻き上がり、火の筋でつながって、一つの大きな炎になる（Swing の REEL から）
+-- 溜め斬り：残った狐火が次々に縮んで爆ぜ、火の筋でつながって、一つの大きな炎になる（Swing の REEL から）
 function Mukaebi.flare(from: Vector3, to: Vector3, list: { any }, mine: boolean)
 	local n, low = #list, to - Vector3.new(0, 1.0 * M, 0)
 	local k = 0.6 + n * 0.09
@@ -120,7 +93,7 @@ function Mukaebi.follow(key: any, on: boolean, cf: CFrame, dt: number)
 	if not a then
 		if not on then return end
 		a = { t = 0, a = 0, step = 0, list = {}, cf = cf }
-		for i = 1, ROW * 2 do a.list[i] = { s = pic(CELL.cho, 2.5, 1.35, i % 4 == 1 and 14 or nil), pop = 0, w = math.random() * 9 } end
+		for i = 1, ROW * 2 do a.list[i] = { s = pic(CELL.cho, 2.9, 1.25, i % 4 == 1 and 14 or nil), pop = 0, w = math.random() * 9 } end
 		live[key] = a
 	end
 	a.t += dt
@@ -138,7 +111,7 @@ function Mukaebi.follow(key: any, on: boolean, cf: CFrame, dt: number)
 		q.pop = math.max(0, q.pop - dt / 0.42)
 		local x, z = side * (1.75 + 0.16 * n) * M, (1.7 - n * 1.05) * -M -- 行列は、本人の前から後ろへ。道を空けて、敵を隠さない
 		local at = (a.cf * CFrame.new(x, (1.35 + 0.10 * walk + 0.05 * math.sin(a.t * 1.7 + q.w)) * M, z)).Position
-		q.s.set(at, see * (0.88 + 0.08 * math.noise(a.t * 5, q.w) + 0.12 * q.pop), math.sin(a.t * 2.2 + q.w) * 5 + side * q.pop * 16, 1 + 0.28 * ease(q.pop))
+		q.s.set(at, see * clear(at, 4, cf.Position + Vector3.new(0, 0.9 * M, 0)) * (0.88 + 0.08 * math.noise(a.t * 5, q.w) + 0.12 * q.pop), math.sin(a.t * 2.2 + q.w) * 5 + side * q.pop * 16, 1 + 0.28 * ease(q.pop))
 		if q.act then
 			q.act -= dt
 			if q.act <= 0 then
@@ -187,10 +160,10 @@ local RING, FAR = 16, 6.6
 function Mukaebi.new(mid: Vector3): any
 	local o: any = { alive = true, t = 0, lit = 0, eye = 0, eyeTo = 0, shut = nil }
 	local low = mid - Vector3.new(0, 2.8, 0)
-	local face, eye, glare = pic(CELL.men, 23, 1.05, 60), pic(CELL.me, 23, 2.6), pic(CELL.me, 23, 1.6)
+	local face, eye, glare = pic(CELL.men, 23, 0.9, 60), pic(CELL.me, 23, 2.6), pic(CELL.me, 23, 1.6)
 	face.g.AlwaysOnTop, eye.g.AlwaysOnTop = false, false
 	local fire: { any } = {}
-	for i = 1, RING do local a = i / RING * TAU; fire[i] = { d = Vector3.new(math.cos(a), 0, math.sin(a)), s = pic(CELL.uzu, 1.9, 1.8, i % 4 == 0 and 12 or nil), w = i * 1.7, a = 0, tick = 0.1 * (i % 5) } end
+	for i = 1, RING do local a = i / RING * TAU; fire[i] = { d = Vector3.new(math.cos(a), 0, math.sin(a)), s = hi(5.6, 1.6, i % 4 == 0 and 12 or nil), w = i * 1.7, a = 0, tick = 0.1 * (i % 5) } end
 	Fx.hoop(low + Vector3.new(0, 0.3, 0), 1, FAR * M, 0.7, 1.2, HOT)
 	function o.stop() if o.alive then o.alive = false; face.drop(); eye.drop(); glare.drop(); for _, q in fire do q.s.drop() end end end
 	-- 一太刀ごと：輪の火が、向かい合って灯る
@@ -218,12 +191,12 @@ function Mukaebi.new(mid: Vector3): any
 			local u = o.shut and math.clamp((o.t - o.shut.at) / o.shut.sec, 0, 1) or 0
 			local gone = o.done and ease((o.t - o.done - 0.10) / 0.55) or 0
 			-- 面は、いつも画面の奥。暗がりから少しずつ現れ、止めへ向かって、のしかかるように近づく
-			local at = low + flat * (15 - 6.5 * ease(u)) + Vector3.new(0, 12.6 - 1.6 * ease(u) + 0.3 * math.sin(o.t * 1.4), 0)
+			local at = low + flat * (19 - 7 * ease(u)) + Vector3.new(0, 10.6 - 1.8 * ease(u) + 0.3 * math.sin(o.t * 1.4), 0)
 			local see = ease((o.t - 0.25) / 1.0) * (0.50 + 0.42 * o.eye) * (1 - gone)
-			local k = 0.86 + 0.16 * out(o.t / 1.6) + 0.34 * ease(u) + 0.5 * gone
+			local k = 0.86 + 0.16 * out(o.t / 1.6) + 0.20 * ease(u) + 0.5 * gone
 			local tilt = math.sin(o.t * 0.9) * 2.2 - 5 * (1 - ease(u))
 			face.set(at, see, tilt, k)
-			face.i.ImageColor3 = Color3.fromRGB(255, 176, 150):Lerp(Color3.fromRGB(255, 236, 224), o.eye) -- 下からの火で赤い
+			face.i.ImageColor3 = Color3.fromRGB(255, 168, 140):Lerp(Color3.fromRGB(255, 244, 236), o.eye) -- 下からの火で赤い
 			local near = at - cam.LookVector * 0.5
 			local flick = 0.90 + 0.10 * math.noise(o.t * 11, 3)
 			eye.set(near, o.eye * flick * (1 - gone), tilt, k); glare.set(near - cam.LookVector * 0.3, 0.55 * math.max(0, o.eye - 0.4) / 0.6 * flick * (1 - gone), tilt, k * (1.05 + 0.03 * math.sin(o.t * 17)))
@@ -236,7 +209,7 @@ function Mukaebi.new(mid: Vector3): any
 				local b = o.t * (0.35 + 2.6 * u * u)
 				local d = Vector3.new(q.d.X * math.cos(b) - q.d.Z * math.sin(b), 0, q.d.X * math.sin(b) + q.d.Z * math.cos(b))
 				local p = low + d * r + Vector3.new(0, (0.42 + 0.12 * math.sin(o.t * 3 + q.w)) * M, 0)
-				q.s.set(p, q.a * (1 - (o.done and 1 or 0)), -o.t * 260 + q.w * 40, 1 + 0.3 * u)
+				q.s.step(dt, 1 + u); q.s.set(p, q.a * clear(p, 5) * (1 - (o.done and 1 or 0)), math.sin(o.t * 1.8 + q.w) * 5, (0.4 + 0.6 * out(q.a)) * (1 + 0.35 * u))
 				q.tick -= dt
 				if q.a > 0.5 and not o.done and q.tick <= 0 then q.tick = u > 0 and 0.11 or 0.30; blaze(p - Vector3.new(0, 0.34 * M, 0), 0.95 + 0.35 * u, 0.36, nil, u > 0 and (Vector3.yAxis - d * 0.5).Unit or nil) end -- 閉じる時は、舌が内へなびく
 			end
@@ -268,6 +241,5 @@ function Mukaebi.boom(low: Vector3, mid: Vector3, off: () -> boolean)
 		s.drop()
 	end) end
 end
-Mukaebi.AMBER = AMBER
 Mukaebi.DEEP = DEEP
 return Mukaebi

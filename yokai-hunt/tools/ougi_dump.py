@@ -1,9 +1,9 @@
 """奥義を、ゲームの本物の処理（Trial・Grand・Spirit…）で動かし、一コマずつの骨・光・部品を書き出す。S=作業の置き場 python tools/ougi_dump.py 刀 [はじめ 間隔 枚数]"""
 import sys, os, subprocess
 R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.0168', str(192 if b == 'hatsuhi' else int((FREE+.85)*30))][len(sys.argv)-2:])[:3]
-ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen kaeribi kumoi yuibi kyubi guren hatsuhi'.split()
-TRY_ = ['kaeribi', 'kumoi']      # 章が開いている間だけ出る刀
-SKIN = dict(kyubi='kyubi', guren='guren', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
+ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen kaeribi kumoi yugane yuibi kyubi guren mukaebi hatsuhi'.split()
+TRY_ = ['yugane', 'mukaebi']      # 章が開いている間だけ出る刀
+SKIN = dict(kyubi='kyubi', guren='guren', mukaebi='kitsunebi', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
 s = open(R+'../tools/dogu/gfs.sh').read(); s = s.split("s.replace(a,'''\n")[1].split("''' % (S,n)")[0]
 a = s.index('for p in pup do'); e = s.index('\n', a)
 s = s[:a]+'''for p in pup do if (p:at("Hips").Position - Tn.now().look).Magnitude > 60 then continue end
@@ -20,6 +20,6 @@ m = open(R+'tests/sim.luau').read(); a = 'tick(tonumber(process.env.SEC) or 2.4)
 m = m.replace('G.pick(tonumber(process.env.BLADE) or 6); G.try();', 'G.pick(tonumber(process.env.BLADE) or 6); if process.env.SKIN ~= "" then player:SetAttribute("Skin", process.env.SKIN) end; G.try();'); u = 'for k, v in p do o[k] = v end'; assert m.count(u) == 1      # 時間とともに変わる物（光の筋の太さ・薄れ）は、飛ばさずに追う
 m = m.replace('rawset(game:GetService("TweenService"), "Create", function(_, o, _, p)', 'rawset(game:GetService("TweenService"), "Create", function(_, o, inf, p)').replace(u, 'local sec = type(inf) == "number" and inf or type(inf) == "table" and (rawget(inf, "Time") or inf[1]) or 0.3; for k, v in p do local a = o[k]; if type(v) == "number" and type(a) == "number" and type(sec) == "number" and sec > 0 then task_.spawn(function() local t = 0; while t < sec do t += task_.wait() or 1 / 60; o[k] = a + (v - a) * math.min(1, t / sec) ^ 2 end end) else o[k] = v end end')
 f = R+f'tests/simo_{b}{os.environ.get("TAG", "")}.luau'; open(f, 'w').write(m.replace(a, s))
-try: r = subprocess.run([S+'/lune/bin/lune', 'run', f'tests/simo_{b}{os.environ.get("TAG", "")}.luau', '1', '30', '1', 'village', 'touch', 'new'], cwd=R, env={**os.environ, 'UI': 'trial', 'N': os.environ.get('N', '4'), **({'TRY': b} if b in TRY_ else {}), 'BLADE': str([x for x in ORDER if x not in TRY_[TRY_.index(b)+1 if b in TRY_ else 0:]].index(b)+1), 'SKIN': SKIN, 'F0': F0, 'FD': FD, 'FC': FC, 'STUB': '1'}, capture_output=True, text=True, timeout=110)
+try: r = subprocess.run([S+'/lune/bin/lune', 'run', f'tests/simo_{b}{os.environ.get("TAG", "")}.luau', '1', '30', '1', 'village', 'touch', 'new'], cwd=R, env={**os.environ, 'UI': 'trial', 'N': os.environ.get('N', '4'), **({'TRY': b} if b in TRY_ else {}), 'BLADE': str([x for x in ORDER if x not in TRY_ or x == b].index(b)+1), 'SKIN': SKIN, 'F0': F0, 'FD': FD, 'FC': FC, 'STUB': '1'}, capture_output=True, text=True, timeout=110)
 finally: os.remove(f)
 print(b, (r.stdout+r.stderr).strip().split('\n')[-1][:300])

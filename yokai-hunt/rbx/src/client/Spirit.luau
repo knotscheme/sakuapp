@@ -6,6 +6,7 @@ local M, Rules = require(Shared.Config).M, require(Shared.Rules)
 local Fx, Puppet = require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Puppet")) :: any
 local Guren = require(script.Parent:WaitForChild("Guren")) :: any
 local Kitsunebi = require(script.Parent:WaitForChild("Kitsunebi")) :: any
+local Mukaebi = require(script.Parent:WaitForChild("Mukaebi")) :: any -- 迎え火は、妖怪ではなく提灯の行列が並ぶ
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Fires = require(script.Parent:WaitForChild("Fires")) :: any
 local Toro = require(script.Parent:WaitForChild("Toro")) :: any -- 結灯は、妖怪ではなく灯籠が巡る
@@ -58,6 +59,8 @@ local KIND: { [string]: any } = {
 		home = function(_, _) return Vector3.new(-2.35, 0, 0.45) end, rise = Vector3.new(0, -1.6, 0.4), at = { { "sweep", 1.24, 1.9, 0.9, 0.5 }, { "bite", 1.02, 1.8, 0.8, 0.4 }, { "slam", 1.25, 1.9, 1.1, 0.6 } } },
 	kaeribi = { who = "umibozu", n = 1, size = 0.78, idle = "idle", wake = { "rise", 1.6, 1.6 }, fill = { 14, 52, 74, 0.55 }, smoke = 4, hit = 0.38, -- 足元の海から半身を起こし、薙ぎ、叩きつける
 		home = function(_, t) return Vector3.new(-2.3, 0.04 * math.sin(t * 1.4), 0.45) end, rise = Vector3.new(0, -2.0, 0), at = { { "sweep", 1.44, 2.1, 0.8, 0 }, { "slam", 1.42, 2.1, 0.8, 0 }, { "slam", 1.42, 2.0, 1.0, 0 } } },
+	yugane = { who = "tenko", n = 1, size = 0.86, idle = "idle", wake = { "rise", 1.6, 1.6 }, fill = { 70, 34, 20, 0.62 }, smoke = 4, hit = 0.38, -- 斜め後ろに浮かび、指し棒で薙ぎ、突き、出席簿を叩きつける
+		home = function(_, t) return Vector3.new(-1.95, 0.10 + 0.08 * math.sin(t * 1.5), 0.45) end, rise = Vector3.new(0, -1.2, 0.5), at = { { "nagi", 1.02, 1.8, 0.9, 0 }, { "tsuki", 1.03, 1.8, 0.8, 0 }, { "tataki", 1.38, 2.0, 1.0, 0 } } },
 	kumoi = { who = "nue", n = 1, size = 0.74, idle = "idle", wake = { "roar", 0.5, 1.4 }, fill = { 26, 34, 58, 0.55 }, smoke = 5, hit = 0.38, foot = { "run", "run", 0, 7, 5.5, 1.8 }, -- 黒雲を引いて横に並び、左の腕で薙ぎ、伏せて尾で払い、両の拳を落とす
 		home = function(_, _) return Vector3.new(-2.25, 0, 0.4) end, rise = Vector3.new(0, 0, 1.8), at = { { "ude", 1.15, 1.9, 0.9, 0.5 }, { "haku", 1.35, 2.0, 0.8, 0.4 }, { "naki", 1.70, 2.2, 1.0, 0.5 } } },
 	pc = { who = "airobo", n = 1, size = 1.25, idle = "idle", wake = { "idle", 0, 1 }, fill = { 0, 220, 255, 0.90 }, smoke = 1.2, alpha = 1, hit = 0.38, one = true, -- 肩ごしに浮き、大太刀で薙ぐ
@@ -263,7 +266,7 @@ local function stride(s: any, c: any, goal: Vector3)
 end
 -- 太刀を出した。step: 何太刀目（奥義では何度目か）, last: 締めの太刀, clip/speed: 本人の動き
 function Spirit.strike(key: any, step: number, last: boolean, clip: string?, speed: number?)
-	Toro.strike(key, step, last); Shoji.strike(key, step, last); Ude.strike(key, step, last)
+	Toro.strike(key, step, last); Shoji.strike(key, step, last); Ude.strike(key, step, last); Mukaebi.strike(key, step, last)
 	local a = live[key]
 	if not a or a.off then return end
 	local d = a.def
@@ -360,8 +363,8 @@ end
 function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame, dt: number, mine: boolean, grip: Vector3?)
 	local a = live[key]
 	if a and a.blade ~= blade then drop(a); live[key] = nil; a = nil end
-	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt); Ude.follow(key, on and blade == "guren", cf, dt)
-	if blade == "yuibi" or blade == "shirasawari" or blade == "guren" then return end
+	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt); Ude.follow(key, on and blade == "guren", cf, dt); Mukaebi.follow(key, on and blade == "mukaebi", cf, dt)
+	if blade == "yuibi" or blade == "shirasawari" or blade == "guren" or blade == "mukaebi" then return end
 	if not a then
 		if not on then return end
 		local d = KIND[blade] or KIND.mumei
@@ -716,7 +719,7 @@ function Spirit.echo(p: Vector3, q: Vector3, y: any, blade: string, clip: string
 	end)
 end
 -- 巨きな姿の間、控えの妖怪は溶けている
-function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); Shoji.hide(key, sec or 1.5); Ude.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
+function Spirit.hide(key: any, sec: number?) Toro.hide(key, sec or 1.5); Shoji.hide(key, sec or 1.5); Ude.hide(key, sec or 1.5); Mukaebi.hide(key, sec or 1.5); local a = live[key]; if a then a.hid = sec or 1.5; a.hide = a.hid end end
 function Spirit.list(key: any): any return live[key] and live[key].list end -- 検査用
-function Spirit.drop(key: any) Toro.drop(key); Shoji.drop(key); Ude.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
+function Spirit.drop(key: any) Toro.drop(key); Shoji.drop(key); Ude.drop(key); Mukaebi.drop(key); local a = live[key]; if a then drop(a); live[key] = nil end end
 return Spirit

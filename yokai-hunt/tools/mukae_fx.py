@@ -1,4 +1,4 @@
-"""刀「迎え火」の筆跡 → art/rbx/ui/fx_sl_mukaebi.png（鞘の絵と同じ、流れて巻く炎）と、fx_mukae.png（渦の狐火・狐の面・赤い提灯・面の目の光。面と提灯は art/raw/mukaebi_men.jpg, mukaebi_chochin.jpg から切り抜く）。python tools/mukae_fx.py [見本.jpg]"""
+"""刀「迎え火」の筆跡 → art/rbx/ui/fx_sl_mukaebi.png（鞘の絵と同じ、流れて巻く炎）と、fx_mukae.png（狐火・狐の面・赤い提灯・面の目の光）と、fx_mukaehi.png（ゆらめく狐火16コマ。狐火と面と提灯は art/raw/mukaebi_hi.jpg, mukaebi_men.jpg, mukaebi_chochin.jpg から切り抜く）。python tools/mukae_fx.py [見本.jpg]"""
 import sys, numpy as np, cv2
 sys.argv, A_ = sys.argv[:1], sys.argv[1:]
 import rbx_fx as R_
@@ -24,15 +24,21 @@ def hono():
 yy, xx = np.mgrid[0:512, 0:512].astype(np.float32); X, Y = (xx-256)/256, (yy-256)/256
 bgr = lambda h: np.array([int(h[i:i+2], 16) for i in (4, 2, 0)], np.float32)
 def heat(v): return np.dstack([np.interp(v, (0, .30, .55, .80, 1), c) for c in ((14, 20, 30, 110, 226), (6, 24, 84, 196, 248), (90, 214, 255, 255, 255))])      # 闇の赤 → 朱 → 橙 → 白
-def uzu():      # 渦の狐火：三本の腕が巻き、先が炎になって離れる
-    r, a = np.hypot(X, Y)+1e-5, np.arctan2(Y, X); n = noise(512, 512, 8, 8, 4, 4)-.5; v = np.zeros_like(X)
-    for k, (w, amp) in enumerate(((1.45, 1.), (1.20, .90), (1.05, .82))):
-        ph = a-1.75*np.log(r+.05)-k*2.094-.75*n; d = np.abs((ph+np.pi) % (2*np.pi)-np.pi); lim = (.94, .84, .76)[k]; v = np.maximum(v, amp*st(1., .15, d/(w*(1.15-r/lim*.75)+1e-3)*1.0)*st(lim, lim-.30, r+.20*n))
-    core = np.exp(-(r/.20)**2); body = np.exp(-(r/.52)**2)*.40; v = np.clip(np.maximum(v*(.40+.52*np.exp(-r*1.7)+.50*n), core), 0, 1); al = np.clip(np.maximum.reduce([st(.10, .42, v), body, core]), 0, 1)*st(.98, .82, r); return heat(np.maximum(v, body*.9)), al
 RAW = O+'/../../raw/'
 def kiri(n, box, lo, hi, z=490, tasu=None):      # 黒い背景から切り抜く。外とつながった黒だけを抜き、目の穴や口の中は残す
     i = cv2.imread(RAW+n); v = cv2.GaussianBlur(i.max(-1), (0, 0), 1.2); m = (v > lo).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); f = np.pad(m, 1); q = np.zeros((f.shape[0]+2, f.shape[1]+2), np.uint8); cv2.floodFill(f, q, (0, 0), 2); m = (f[1:-1, 1:-1] != 2).astype(np.uint8); c, l, k, _ = cv2.connectedComponentsWithStats(m); m = np.isin(l, [j for j in range(1, c) if k[j, 4] > 400]).astype(np.uint8); tasu and tasu(m)
     m = cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32); x0, y0, x1, y1 = box; i, m = i[y0:y1, x0:x1].astype(np.float32), m[y0:y1, x0:x1]; s = z/max(i.shape[:2]); t = (round(i.shape[1]*s), round(i.shape[0]*s)); i, m = (cv2.resize(q, t, interpolation=cv2.INTER_AREA) for q in (i, m)); P, M = np.zeros((512, 512, 3), np.float32), np.zeros((512, 512), np.float32); oy, ox = (512-t[1])//2, (512-t[0])//2; P[oy:oy+t[1], ox:ox+t[0]] = i; M[oy:oy+t[1], ox:ox+t[0]] = m; return P, M
+def hi_():      # 狐火（利用者の絵）。黒を透かして、色を元の濃さへ戻す
+    i = cv2.imread(RAW+'mukaebi_hi.jpg').astype(np.float32); v = cv2.GaussianBlur(i.max(-1), (0, 0), .8); a = st(16, 92, v); c = i/np.maximum(st(0, 120, i.max(-1)), .42)[..., None]; return np.clip(c, 0, 255), a
+def yure(C, A, z=256, n=16):      # 一枚の絵を、上へ流れる波でゆらして、つながる16コマにする。芯の巻きはほとんど動かさず、先ほど大きくしなる
+    h = 1024; y, x = np.mgrid[0:h, 0:h].astype(np.float32); u = np.clip((900-y)/840, 0, 1.1); o = []; P = np.dstack([C*A[..., None], A])
+    n0 = [noise(h, h, 5, 5, 3, s_)-.5 for s_ in (3, 4)]; r_ = np.concatenate([n0[0], n0[0][::-1]]), np.concatenate([n0[1], n0[1][::-1]])      # 縦につながる乱れ
+    for k in range(n):
+        t = 2*np.pi*k/n; f = [q[(np.arange(h)+int(2*h*k/n)) % (2*h)] for q in r_]
+        dx = 46*u**1.5*np.sin(5.2*u-t)+20*u**1.2*np.sin(11*u-2*t+.7)+70*np.clip(u, .08, 1)*f[0]; dy = 34*u**1.3*np.sin(t*1+2.2*u)+60*np.clip(u, .05, 1)*f[1]
+        q = cv2.remap(P, x+dx, y+dy, cv2.INTER_LINEAR); g = cv2.GaussianBlur(q, (0, 0), 26)*.55; q = q+g*(1-q[..., 3:]); q *= 1+.06*np.sin(2*t)
+        q = q[20:980, 32:992]; q = cv2.resize(q, (z-8, z-8), interpolation=cv2.INTER_AREA); o.append(cv2.copyMakeBorder(q, 4, 4, 4, 4, cv2.BORDER_CONSTANT))
+    s_ = np.vstack([np.hstack(o[j*4:j*4+4]) for j in range(4)]); al = np.clip(s_[..., 3], 0, 1); return np.dstack([np.where(al[..., None] > .004, s_[..., :3]/np.maximum(al, .004)[..., None], bgr('ff4424')), al*255])
 def men():      # 狐の面（利用者の絵）と、その目の穴にともる火
     P, M = kiri('mukaebi_men.jpg', (176, 50, 848, 972), 22, 40); ys, xs = np.mgrid[0:512, 0:512]; k = (cv2.GaussianBlur(P.max(-1), (0, 0), .8) < 26)*(M > .9); n, l, a, c = cv2.connectedComponentsWithStats(k.astype(np.uint8)); eye = np.isin(l, [j for j in range(1, n) if a[j, 4] > 250 and 200 < c[j, 1] < 330]).astype(np.float32); print('目', [(a[j].tolist()) for j in range(1, n) if a[j, 4] > 250])
     c = np.clip(P*1.28+6, 0, 255); g = cv2.GaussianBlur(M, (0, 0), 8)*(1-M)*.8; c = c*M[..., None]+bgr('ff4424')*(1-M[..., None])
@@ -44,8 +50,8 @@ def chochin():      # 赤い提灯（利用者の絵）。まわりの光は、�
         cv2.polylines(m, [np.array([(421, 166), (420, 130), (430, 100), (452, 82), (484, 74), (500, 58), (524, 58), (540, 74), (572, 82), (594, 100), (604, 130), (604, 166)])], False, 1, 10); cv2.rectangle(m, (503, 0), (521, 66), 1, -1); cv2.rectangle(m, (502, 792), (521, 812), 1, -1)
     P, M = kiri('mukaebi_chochin.jpg', (280, 0, 744, 1000), 62, 70, 500, kuro); g = cv2.GaussianBlur(M, (0, 0), 20)*(1-M)*.62; c = np.clip(P*1.22+4, 0, 255); return c*M[..., None]+bgr('ff4a24')*(1-M[..., None]), np.maximum(M, g*st(1.0, .90, np.maximum(np.abs(X), np.abs(Y))))
 if __name__ == '__main__':
-    hono(); face, eye = men(); o = np.zeros((1024, 1024, 4), np.float32)
-    for (c, a), (x0, y0) in ((uzu(), (0, 0)), (face, (512, 0)), (chochin(), (0, 512)), (eye, (512, 512))): o[y0:y0+512, x0:x0+512] = np.dstack([c, a*255])
+    hono(); C, A = hi_(); s_ = np.dstack([C*A[..., None], A]); s_ = cv2.resize(s_, (512, 512), interpolation=cv2.INTER_AREA); big = (np.where(s_[..., 3:] > .004, s_[..., :3]/np.maximum(s_[..., 3:], .004), bgr('ff4424')), s_[..., 3]); cv2.imwrite(f'{O}/fx_mukaehi.png', np.clip(yure(C, A), 0, 255).astype(np.uint8)); face, eye = men(); o = np.zeros((1024, 1024, 4), np.float32)
+    for (c, a), (x0, y0) in ((big, (0, 0)), (face, (512, 0)), (chochin(), (0, 512)), (eye, (512, 512))): o[y0:y0+512, x0:x0+512] = np.dstack([c, a*255])
     cv2.imwrite(f'{O}/fx_mukae.png', np.clip(o, 0, 255).astype(np.uint8))
     if A_:
-        im = [cv2.imread(f'{O}/{n}.png', -1).astype(np.float32) for n in ('fx_sl_mukaebi', 'fx_mukae')]; cv2.imwrite(A_[0], np.hstack([i[..., :3]*(i[..., 3:]/255)+np.array([46, 38, 34.])*(1-i[..., 3:]/255) for i in im]).astype(np.uint8))
+        im = [cv2.imread(f'{O}/{n}.png', -1).astype(np.float32) for n in ('fx_mukaehi', 'fx_mukae')]; cv2.imwrite(A_[0], np.hstack([i[..., :3]*(i[..., 3:]/255)+np.array([46, 38, 34.])*(1-i[..., 3:]/255) for i in im]).astype(np.uint8))

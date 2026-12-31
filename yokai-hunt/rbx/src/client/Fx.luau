@@ -131,6 +131,32 @@ function Fx.spot(p: Vector3, life: number?): Part
 	if life then Debris:AddItem(o, life) end
 	return o
 end
+-- 宙に浮く絵を一枚。at, cell: 絵の中の切り出し, size: 大きさ(stud。横縦), lamp: 灯りの届く先（無ければ灯らない）。set(所, 明るさ, 傾き, 大きさの倍)
+function Fx.pic(name: string, at: Vector2, cell: Vector2, size: Vector2, bright: number, lamp: number?, color: Color3?): any
+	local o = Fx.spot(Vector3.new(0, -500, 0))
+	local g, i = Instance.new("BillboardGui"), Instance.new("ImageLabel")
+	g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(size.X, size.Y), 0, bright, 500
+	i.AnchorPoint, i.Position, i.BackgroundTransparency, i.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1, UDim2.fromScale(1, 1)
+	i.Image, i.ImageRectOffset, i.ImageRectSize, i.ImageTransparency = "rbxassetid://" .. tostring((Assets.img :: any)[name] or 0), at, cell, 1
+	i.Parent, g.Adornee, g.Parent = g, o, o
+	local l: PointLight? = nil
+	if lamp then
+		local q = Instance.new("PointLight")
+		q.Color, q.Range, q.Brightness, q.Shadows, q.Parent = color or Color3.fromRGB(255, 160, 80), lamp, 0, false, o
+		l = q
+	end
+	local s: any = { o = o, g = g, i = i, l = l, at = Vector3.zero, up = 0, cell = cell }
+	function s.set(p: Vector3, a: number, tilt: number?, k: number?)
+		s.at = p
+		o.Position, i.ImageTransparency, i.Rotation = p, 1 - math.clamp(a, 0, 1), tilt or 0
+		if k then g.Size = UDim2.fromScale(size.X * k, size.Y * k) end
+		if s.up ~= 0 then g.StudsOffsetWorldSpace = Vector3.new(0, s.up * size.Y * (k or 1), 0) end -- 絵の芯を p に合わせる
+		if l then l.Brightness = 1.6 * a end
+	end
+	function s.frame(n: number) n = math.floor(n) % 16; i.ImageRectOffset = Vector2.new(n % 4 * cell.X, n // 4 * cell.Y) end -- 4×4 のコマ
+	function s.drop() o:Destroy() end
+	return s
+end
 local seq = function(...): NumberSequence
 	local a, k = { ... }, {}
 	for i = 1, #a, 2 do table.insert(k, NumberSequenceKeypoint.new(a[i], a[i + 1])) end

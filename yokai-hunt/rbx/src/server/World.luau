@@ -133,7 +133,7 @@ function World.build(mode: string, chapter: number?)
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
-	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) then table.insert(need, "sw_" .. id) end end
+	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "mukaebi" or X.kitsunebi) then table.insert(need, "sw_" .. id) end end
 	table.insert(need, "tsume") -- 八握の、岩の爪
 	table.insert(need, "abara") -- 無縁の、肋骨
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)

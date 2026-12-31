@@ -21,12 +21,14 @@ local WITH = {
 	mumei = "二つの影が、同じ太刀をなぞる", shiranagashi = "三体の形代が、代わる代わる斬り込む", uemura = "四匹の餓鬼が、一斉に喰らいつく",
 	honeshigure = "唐傘が舞い、骨が遅れて降る", tsujikaze = "三匹の鎌鼬が、斬りながら駆け抜ける", yakusoku = "赤鬼が背後に立ち、金棒を振るう",
 	nureba = "二羽の烏天狗が、空から交互に襲いかかる", yamaoroshi = "大天狗が宙に立ち、扇で嵐を起こす",
+	mukaebi = "赤い提灯の行列が左右に並び、太刀に合わせて火が走る", yugane = "点呼が後ろに立ち、太刀に合わせて名を呼ぶ",
 	mizukagami = "二匹の河童と水の影が、太刀に続く", yonaki = "牛鬼が背後を這い、毒が倍の速さで回る", kumoi = "黒雲から鵺が降り、三太刀ごとに猿・虎・蛇と雷が走る", kaeribi = "足元から海坊主が現れ、灯りが倍の速さで強くなる", muen = "がしゃどくろが横に立ち、肋骨が太刀を追って閉じる", shirasawari = "左右に障子が立ち並び、影の手が太刀に合わせて伸びる", yatsuka = "土蜘蛛が横に這い、岩の爪が太刀を追って突き上がる", wadachi = "朧車が横に並び、火の車輪が太刀を追って走る", hataori = "二体の糸繰り人形が舞い、糸が倍の速さで掛かる", pc = "機神が肩ごしに立ち、バグが倍の速さで溜まる", kyubi = "九尾の狐が駆けつけ、狐火が倍の速さでともる", yuibi = "灯籠が六つまわりを巡り、太刀に合わせて飛ぶ", hyoka = "骨女が打掛をひるがえして舞い、椿が二つずつ咲く", guren = "鬼の腕が地を割って生え、太刀に合わせて叩き、裂く", hatsuhi = "大獅子がたてがみを振り、熱が倍の速さでこもる",
 } :: { [string]: string }
 local Glitch = require(script.Parent:WaitForChild("Glitch")) :: any
 local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
-local BUD: { [string]: boolean } = { hyoka = true, yuibi = true, wadachi = true, yatsuka = true, muen = true, shirasawari = true, guren = true } -- 斬った所に、何かが残る刀
+local Yugane = require(script.Parent:WaitForChild("Yugane")) :: any
+local BUD: { [string]: boolean } = { hyoka = true, yuibi = true, wadachi = true, yatsuka = true, muen = true, shirasawari = true, guren = true, mukaebi = true } -- 斬った所に、何かが残る刀
 local COUNT = { "一", "二", "三", "四", "五" }
 
 ---------------------------------------------------------------- 画面
@@ -130,8 +132,8 @@ local function play(k: string) -- 一つの見せ場の手順
 		repeat c += 1; table.insert(L, { "slash", n }); n = S[n].next until n == C.first[id]
 		return c
 	end
-	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or id == "kumoi" or BUD[id] or id == "pc" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
-	elseif k == "heavy" then if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or id == "kumoi" or BUD[id] or id == "pc" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
+	if k == "slash" then local c = chain(); if id == "yonaki" or id == "kyubi" then chain() end; if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or id == "kumoi" or id == "yugane" or BUD[id] or id == "pc" then table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }) end; if id == "kyubi" then chain() end; caption(LABEL.slash .. "　" .. COUNT[c] .. "連", HOW.slash)
+	elseif k == "heavy" then if id == "hataori" or id == "hatsuhi" or id == "kaeribi" or id == "kumoi" or id == "yugane" or BUD[id] or id == "pc" then chain() end; table.insert(L, { "charge" }); table.insert(L, { "heavy", "heavy" }); caption(LABEL.heavy, HOW.heavy)
 	elseif k == "musou" then L = { { "wake" } }; chain(); chain(); caption("", "")
 		later(0.5, function() caption(LABEL.musou .. "　" .. C.musou.of[id].name, WITH[id] .. "　／　" .. HOW.musou) end)
 	else L = { { "ougi" } }; caption(LABEL.ougi .. "　" .. C.ougi.of[id].name, HOW.ougi) end
@@ -143,7 +145,7 @@ local function reset() -- 立ち位置と藁人形を、元に戻す
 	d.cut, d.down, d.slid, d.sway, d.turn, d.vs, d.vt = nil, nil, nil, 0, 0, 0, 0
 	if cur.fx then cur.fx.stop(); cur.fx = nil end
 	if cur.ou then cur.ou.off = true; Grand.clear(cur.ou); cur.ou = nil end
-	Spirit.drop(KEY); Kaeri.drop(KEY); Sanju.drop(KEY)
+	Spirit.drop(KEY); Kaeri.drop(KEY); Sanju.drop(KEY); Yugane.drop(KEY)
 	cur.hot, cur.step, cur.list, cur.wait, cur.drag, cur.view, cur.pile, cur.fire, cur.weave, cur.heat, cur.hana = false, nil, nil, {}, 0, nil, nil, 0, 0, 0, {}
 	cur.p.freeze = 0
 	cur.r.CFrame = CFrame.lookAt(cur.base * Vector3.new(0, UP, 2.5 * M), cur.base * Vector3.new(0, UP, 0))
@@ -230,7 +232,7 @@ local function tick(dt: number)
 					cur.fire = (cur.fire or 0) + (cur.hot and 2 or 1)
 					if cur.fire >= 9 then cur.fire = 0; local c = p:at("Chest").Position; Swing.nine(CFrame.new(c) * r.CFrame.Rotation, c, at, true); later(0.5, function() knock(110, w); chaff(mid(), 2) end) end
 				end
-				if cur.id == "hatsuhi" or cur.id == "kaeribi" then cur.heat = math.min(C.arts.dawn[1], (cur.heat or 0) + (cur.hot and 2 or 1)) end
+				if cur.id == "hatsuhi" or cur.id == "kaeribi" or cur.id == "yugane" then cur.heat = math.min(C.arts.dawn[1], (cur.heat or 0) + (cur.hot and 2 or 1)) end
 				if cur.id == "kumoi" then cur.heat = bit32.bor(cur.heat or 0, 2 ^ (s.step - 1)) end -- 猿・虎・蛇
 				if BUD[cur.id] and n ~= "heavy" then for i = 1, cur.hot and 2 or 1 do
 					cur.bud = (cur.bud or 0) + 1
@@ -247,7 +249,7 @@ local function tick(dt: number)
 				if cur.id == "pc" then cur.bug = math.min(C.arts.bug[1], (cur.bug or 0) + (cur.hot and 2 or 1)) end
 				if cur.id == "yonaki" and (cur.pile + 1) % (cur.hot and 4 or 8) == 0 then Swing.burst(at, true); later(0.12, function() knock(110, w); chaff(mid(), 2) end) end
 			end
-			if (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 and cur.id ~= "kumoi" then local k = cur.heat; cur.heat = 0; (cur.id == "kaeribi" and Kaeri.meguri or Swing.dawn)(r.Position, r.CFrame.LookVector, k, true); later(cur.id == "kaeribi" and 0.30 or 0.14, function() knock(40 + k * 8, w); chaff(mid(), 2) end) end
+			if (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 and cur.id ~= "kumoi" then local k = cur.heat; cur.heat = 0; (cur.id == "kaeribi" and Kaeri.meguri or cur.id == "yugane" and Yugane.geko or Swing.dawn)(r.Position, r.CFrame.LookVector, k, true); if cur.id == "yugane" then for i = 1, 2 do later(C.arts.geko[4] + i * C.arts.geko[5], function() knock(20 + k * 4, w) end) end end; later(cur.id == "kaeribi" and 0.30 or cur.id == "yugane" and C.arts.geko[4] or 0.14, function() knock(40 + k * 8, w); chaff(mid(), 2) end) end
 			if cur.id == "kumoi" and (n == "heavy" or cur.hot and s.last) and (cur.heat or 0) > 0 then local k = cur.heat; cur.heat = 0; Sanju.go(r.Position, r.CFrame.LookVector, k, mid(), true); later(0.20, function() knock(70, w) end); if k == 7 then later(C.arts.sanju[4], function() knock(110, w); chaff(mid(), 3) end) end end
 			if (n == "heavy" or cur.hot and s.last) and cur.hana and #cur.hana > 0 then local l = cur.hana; cur.hana = {}; Swing.scatter(l, true, true, cur.id ~= "hyoka" and mid() or nil, function() return p:at("Chest").Position end, cur.id); later(0.12, function() knock(40 + #l * 8, w); chaff(mid(), 2) end) end
 			if (n == "heavy" or cur.hot and s.last) and (cur.weave or 0) > 0 then local k = cur.weave; cur.weave = 0; Swing.reel(at, k, true); later(0.16, function() knock(40 + k * 7, w); chaff(mid(), 2) end) end
@@ -382,6 +384,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	Swing.lit(KEY, feet, p:at("Chest").Position, cur.id == "kyubi" and cur.fire or 0, dt)
 	Sanju.follow(KEY, cur.id == "kumoi" and cur.heat or 0, p:at("Chest").Position, dt)
 	Kaeri.follow(KEY, cur.id == "kaeribi" and cur.heat or 0, p:at("Chest").Position, dt)
+	Yugane.follow(KEY, cur.id == "yugane" and cur.heat or 0, p:at("Chest").Position, dt)
 	if cur.glow.Enabled ~= cur.hot then cur.glow.Enabled = cur.hot; if cur.aura then cur.aura:Destroy(); cur.aura = nil end; if cur.hot then cur.aura = Fx.aura(r, y.hot, y.deep) end end
 	cur.glow.FillColor, cur.glow.OutlineColor = y.deep, y.hot
 	cur.trail.trail.Color, cur.trail.trail.Lifetime = ColorSequence.new(cur.hot and y.hot or y.color, cur.hot and y.deep or y.color), y.life * (cur.hot and 1.6 or 1)

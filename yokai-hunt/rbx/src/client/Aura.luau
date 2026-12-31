@@ -57,10 +57,9 @@ function Aura.new(p: any, skin: string): any
 		local g = Instance.new("BillboardGui")
 		g.Size, g.LightInfluence, g.Brightness, g.MaxDistance = UDim2.fromScale(1, 1), 0, 1.7, 160
 		local m = Instance.new("ImageLabel")
-		m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize = 1, UDim2.fromScale(1, 1), id(red and "fx_honoo" or "fx_foxfire"), Vector2.new(256, 256)
-		if red then m.ImageColor3 = Kitsunebi.TINT end
+		m.BackgroundTransparency, m.Size, m.Image, m.ImageRectSize = 1, UDim2.fromScale(1, 1), id(red and "fx_mukaehi" or "fx_foxfire"), Vector2.new(256, 256)
 		m.Parent, g.Parent = g, o
-		self.fires[i] = { o = o, g = g, m = m, size = ({ 1.5, 1.15, 1.35, 0.95, 1.1 })[i] }
+		self.fires[i] = { o = o, g = g, m = m, size = ({ 1.5, 1.15, 1.35, 0.95, 1.1 })[i] * (red and 1.7 or 1) }
 	end
 	local l = Instance.new("PointLight")
 	local fire = skin == "guren" or red

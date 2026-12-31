@@ -148,6 +148,20 @@ St.guren = {
 	swing = { "swing_guren", 0.95, 1.0 }, cut = { 1.05, 0.92 }, stamp = 1.2,
 	ougi = { rise = 1.30, turn = 2.2, near = 2.5, clips = { { "guren_1", 0.30 }, { "guren_2", 0.33 }, { "guren_3", 0.38 } }, speed = 2.4, last = { "guren_4", 0.56, 0.85, 2.7 } },
 }
+-- 陽子の衣「妖狐・狐火」に付く刀。赤い狐火が、刃のあとへ流れる
+St.mukaebi = {
+	guard = "mukaebi_guard", color = rgb(255, 128, 92), ink = rgb(26, 8, 10), core = rgb(255, 234, 196), hot = rgb(255, 78, 44), deep = rgb(150, 16, 16), life = 0.32, motes = "ember", tex = "fx_sl_mukaebi",
+	arc = { mukaebi_1 = { -55, 7.2, 4.0, false, 0.31 }, mukaebi_2 = { 10, 7.6, 4.0, true, 0.38 }, mukaebi_3 = { 66, 7.3, 3.9, false, 0.33 }, mukaebi_4 = { 80, 9.0, 4.8, true, 0.56 } }, heavy = { 14, 10.0, 4.2, false, 0.99 },
+	swing = { "swing_mukaebi", 0.95, 1.0 }, cut = { 1.05, 0.98 }, stamp = 1.1,
+	ougi = { rise = 1.10, turn = 2.3, near = 2.6, clips = { { "mukaebi_1", 0.32 }, { "mukaebi_2", 0.40 }, { "mukaebi_3", 0.34 } }, speed = 2.5, last = { "mukaebi_4", 0.57, 0.86, 2.7 } },
+}
+-- 点呼の刀。夕焼けの色と、鐘
+St.yugane = {
+	guard = "yugane_guard", color = rgb(255, 176, 104), ink = rgb(22, 14, 20), core = rgb(255, 236, 184), hot = rgb(255, 138, 58), deep = rgb(110, 30, 30), life = 0.32, motes = "ember", tex = "fx_sl_yugane",
+	arc = { yugane_1 = { -16, 7.4, 3.8, false, 0.33 }, yugane_2 = { 55, 7.4, 3.8, true, 0.35 }, yugane_3 = { 50, 7.8, 3.9, false, 0.42 }, yugane_4 = { 6, 8.8, 1.5, false, 0.55, thrust = 3.4 } }, heavy = { 14, 10.2, 4.2, false, 0.99 },
+	swing = { "swing_yugane", 0.95, 0.95 }, cut = { 1.06, 0.88 }, stamp = 1.1,
+	ougi = { rise = 1.20, turn = 2.3, near = 2.6, clips = { { "yugane_1", 0.34 }, { "yugane_2", 0.36 }, { "yugane_3", 0.43 } }, speed = 2.5, last = { "yugane_4", 0.55, 0.84, 2.7 } },
+}
 St.hatsuhi = {
 	guard = "hatsuhi_guard", color = rgb(255, 238, 222), ink = rgb(26, 8, 8), core = rgb(255, 250, 236), hot = rgb(255, 104, 48), deep = rgb(150, 24, 12), life = 0.28, motes = "ember", tex = "fx_sl_hatsuhi",
 	arc = { hatsuhi_1 = { 55, 6.8, 3.2, true, 0.28 }, hatsuhi_2 = { 50, 6.6, 3.0, false, 0.30 }, hatsuhi_3 = { 14, 7.6, 3.4, true, 0.44 }, hatsuhi_4 = { 80, 8.6, 4.2, true, 0.51 } }, heavy = { 0, 10.5, 2.6, false, 0.99 },
@@ -162,6 +176,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, kumoi = 36, shirasawari = -16, hatsuhi = 12, guren = -44, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, kumoi = 36, shirasawari = -16, hatsuhi = 12, guren = -44, mukaebi = -28, yugane = 48, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St
