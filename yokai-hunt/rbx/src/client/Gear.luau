@@ -263,7 +263,8 @@ local function slot(y: number, h: string, r: string): any
 	o.Activated:Connect(function() if r == "skin" then Gear.dress() return end room = room == r and "bag" or r; Fx.sound("paper", nil, 0.4); drawKit() end)
 	return { o = o, ink = ink, t = t, im = im }
 end
-local slotB, slotC, slotS = slot(44, "刀", "blade"), slot(85, "守り", "charm"), slot(126, "装い", "skin")
+local slotB, slotC, slotS: any = slot(44, "刀", "blade"), slot(85, "守り", "charm"), slot(126, "装い", "skin")
+slotS.t.o.fit = px(150)
 local power = { meter(206, 170, 112, "体力", kitP), meter(206, 191, 112, "攻め", kitP), meter(206, 212, 112, "崩し", kitP), meter(206, 233, 112, "気", kitP), meter(206, 254, 112, "速さ", kitP) }
 -- 刀・守りの力と、奥義のバフ。一つずつ一行。閉じるの札の手前（350）までで、長い行だけ字を詰める
 local traits: { any } = {}
@@ -301,7 +302,8 @@ function drawKit()
 	slotC.t:set(w.charm ~= "" and Forge.charms[w.charm].name or "なし")
 	slotC.im.Visible = w.charm ~= ""
 	local skin = me:GetAttribute("Skin") or ""
-	slotS.t:set((Outfit.of[skin] or Outfit.plain).name)
+	local od = Outfit.of[skin] or Outfit.plain
+	slotS.t:set((od.char == "yoko" and "およう・" or od.char == "nanashi" and (C :: any).ch8 and "ナナシ・" or "") .. od.name) -- だれの装いかも出す
 	local pose = "rbxassetid://" .. ((img :: any)["hero_" .. w.blade .. (skin ~= "" and "_" .. skin or "")] or (img :: any)["hero_mumei" .. (skin ~= "" and "_" .. skin or "")] or img.hero_mumei) -- 絵の無い刀の時も、着ている衣は変えない
 	if figure.Image ~= pose then
 		if figure.Image ~= "" then figure.ImageTransparency = 0.7; game:GetService("TweenService"):Create(figure, TweenInfo.new(0.35), { ImageTransparency = 0 }):Play() end

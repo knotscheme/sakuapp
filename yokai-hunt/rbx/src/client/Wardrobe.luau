@@ -55,11 +55,26 @@ local cur: any = nil
 local LIST = table.clone(Outfit.order)
 local function shown(id: string): boolean local o = Outfit.of[id]; return not (o and o.dev) or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end -- 開発者の姿は、開発者にだけ見える
 table.insert(LIST, 1, "")
+-- だれの衣か。頁を人ごとに分ける（開発者の姿は、ナナシの頁の終わりに）
+local WHO = { { "nanashi", "ナナシ" }, { "yoko", "およう" } }
+local function whoOf(id: string): string return id ~= "" and Outfit.of[id] and Outfit.of[id].char == "yoko" and "yoko" or "nanashi" end
+local function page(who: string): { string } local l = {}; for _, id in LIST do if whoOf(id) == who and shown(id) then table.insert(l, id) end end; return l end
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
 local wear = button("", UDim2.new(0.5, px(62), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
 local sword = button("刀を抜く", UDim2.new(0.5, px(214), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
 button("奥義を見る", UDim2.new(0.5, -px(97), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
 button("戻る", UDim2.new(1, -px(12), 0, px(14)), Vector2.new(1, 0), 92, 36, function() Wardrobe.close() end)
+
+-- 人の頁。右上、「戻る」の左に並べる。おようの衣が無い間は出さない
+local tabs: { any } = {}
+if #page("yoko") > 0 then
+	for i, w in WHO do
+		local q = button(w[2], UDim2.new(1, -px(112 + (#WHO - i) * 104), 0, px(14)), Vector2.new(1, 0), 98, 36, function() Wardrobe.who(w[1]) end)
+		q.who = w[1]
+		q.line = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -px(3)), Size = UDim2.new(0.62, 0, 0, 2), BackgroundColor3 = GOLD, BorderSizePixel = 0, ZIndex = 4 }, q.o)
+		table.insert(tabs, q)
+	end
+end
 
 -- 勾玉で替える。押し間違えないように、二度押して替える
 local swap = button("", UDim2.new(0.5, px(62), 1, -px(62)), Vector2.new(0.5, 1), 250, 36, function() Wardrobe.swap() end)
@@ -90,6 +105,9 @@ local function face()
 	local id = cur.id
 	local def = Outfit.of[id] or Outfit.plain
 	local on = (me:GetAttribute("Skin") or "") == id
+	local who = whoOf(id)
+	for _, q in tabs do local at = q.who == who; q.t:color(at and GOLD or DIM); q.ink.ImageColor3 = at and WINE or INK; q.line.Visible = at end
+	cur.last[who] = id
 	name:set(def.name); line:set(def.line)
 	local b = bladeOf(id)
 	set.Position = UDim2.fromOffset(px(30), px(120) + line.h + px(9))
@@ -115,9 +133,13 @@ local function face()
 		swap.t:color(on2 and PAPER or DIM)
 		swap.ink.ImageColor3 = on2 and Color3.fromRGB(22, 62, 50) or INK
 	end
-	for i, c in cards do
+	local list = page(who)
+	rack.CanvasSize = UDim2.fromOffset(0, #list * px(CH + 8))
+	for _, c in cards do
 		local here = c.id == id
-		c.o.Visible = shown(c.id)
+		local i = table.find(list, c.id) or 0
+		c.o.Visible = i > 0
+		c.o.Position = UDim2.fromOffset(0, (math.max(i, 1) - 1) * px(CH + 8))
 		c.edge.Thickness, c.edge.Transparency = here and 2 or 1, here and 0 or 0.65
 		c.t:color(here and GOLD or PAPER)
 		c.see.ImageColor3 = here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
@@ -155,9 +177,17 @@ function Wardrobe.pick(id: string)
 end
 function Wardrobe.step(n: number)
 	if not cur then return end
-	local i = table.find(LIST, cur.id) or 1
-	repeat i = (i - 1 + n) % #LIST + 1 until shown(LIST[i])
-	Wardrobe.pick(LIST[i])
+	local l = page(whoOf(cur.id))
+	Wardrobe.pick(l[((table.find(l, cur.id) or 1) - 1 + n) % #l + 1])
+end
+-- 人の頁を替える。前に見ていた衣、無ければ、持っている衣を選ぶ
+function Wardrobe.who(who: string)
+	if not cur or whoOf(cur.id) == who then return end
+	local l = page(who)
+	if #l == 0 then return end
+	local go = cur.last[who]
+	if not go then for _, id in l do if owned(id) then go = id; break end end end
+	Wardrobe.pick(go or l[1])
 end
 function Wardrobe.draw()
 	if not cur then return end
@@ -212,7 +242,7 @@ function Wardrobe.open(done: () -> (), id: string?)
 	local base = room and CFrame.new(-Dress.at[1] * M, Dress.at[3] * M, Dress.at[2] * M) or Trial.stage()
 	if room then room.Parent = workspace end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere") :: Atmosphere?
-	cur = { id = id or me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.3, v = 0, lights = {}, out = false, idle = 0, room = room, air = air, thick = air and air.Density or 0, sky = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient } }
+	cur = { last = {}, id = id or me:GetAttribute("Skin") or "", base = base, done = done, yaw = 0.3, v = 0, lights = {}, out = false, idle = 0, room = room, air = air, thick = air and air.Density or 0, sky = { Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient } }
 	if room then
 		Lighting.Ambient, Lighting.OutdoorAmbient = Color3.fromRGB(84, 74, 66), Color3.fromRGB(84, 74, 66)
 		if air then air.Density = 0 end
@@ -244,6 +274,7 @@ function Wardrobe.key(k: any): boolean
 	if k == Enum.KeyCode.C or k == Enum.KeyCode.X or k == Enum.KeyCode.Backspace or k == Enum.KeyCode.ButtonB then Wardrobe.close()
 	elseif k == Enum.KeyCode.A or k == Enum.KeyCode.Left or k == Enum.KeyCode.ButtonL1 then Wardrobe.step(-1)
 	elseif k == Enum.KeyCode.D or k == Enum.KeyCode.Right or k == Enum.KeyCode.ButtonR1 then Wardrobe.step(1)
+	elseif k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonL2 or k == Enum.KeyCode.ButtonR2 then Wardrobe.who(whoOf(cur.id) == "yoko" and "nanashi" or "yoko")
 	elseif k == Enum.KeyCode.F or k == Enum.KeyCode.ButtonY then Wardrobe.draw()
 	elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonX then Wardrobe.ougi()
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.ButtonA then Wardrobe.go() end
