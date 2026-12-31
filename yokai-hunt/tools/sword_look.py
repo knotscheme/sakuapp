@@ -19,9 +19,9 @@ O = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
 B = Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
 def put(o, x, z, R=Matrix()): o.data.materials.clear(); o.data.materials.append(m); o.matrix_world = Matrix.Translation((x, 0, z)) @ R @ B
 def dup(o): c = o.copy(); bpy.context.collection.objects.link(c); return c
-cx, cz = 512*u, -288*u; AY = dict(yugane=217).get(n, 183); place = lambda o, dy, R=Matrix(): put(o, 335*u-cx, -(AY+dy)*u-cz, R)
+cx, cz = 512*u, -288*u; AY = dict(yugane=217, mukaebi=224).get(n, 183); X0 = dict(mukaebi=325).get(n, 335); place = lambda o, dy, R=Matrix(): put(o, X0*u-cx, -(AY+dy)*u-cz, R)
 if V == 'side':
-    b2 = dup(O['Blade']); DY = 221 if n == 'yugane' else 242; place(O['Blade'], 0)
+    b2 = dup(O['Blade']); DY = dict(yugane=221, mukaebi=154).get(n, 242); place(O['Blade'], 0)
     if 'Hilt' in O and n == 'yugane': b2.hide_render = True; b2 = O['Hilt']      # 納めた姿は、刃を隠した写しで見る
     place(b2, DY); place(O['Sheath'], DY); sc, at, W, H = 1024*u, (0, 0), 1024, 576
 elif V == 'tsuba': O['Sheath'].hide_render = True; put(O['Blade'], 0, 0, Matrix.Rotation(math.radians(-90), 4, 'Z')); sc, at, W, H = .32, (0, 0), 640, 640
