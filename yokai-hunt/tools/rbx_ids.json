@@ -4523,6 +4523,10 @@
 "h": "7993efa64af24845",
 "id": 78850467902011
 },
+"ui/hero_mumei_yoko.png": {
+"h": "ecf89d7d7048441f",
+"id": 123169479093491
+},
 "ui/hero_nureba.png": {
 "h": "3ab67ed8f9b10c29",
 "id": 109392008916412
@@ -5590,6 +5594,58 @@
 "yanushi_rough.png": {
 "h": "2aafe78b2f010062",
 "id": 110121883460534
+},
+"yoko.glb": {
+"h": "93bb70dec94ccca1",
+"id": 137983819118118
+},
+"yoko_color.jpg": {
+"h": "02114baba798ba0e",
+"id": 129232325754163
+},
+"yoko_extra_color.jpg": {
+"h": "0b38d57d35550e23",
+"id": 88721239827924
+},
+"yoko_extra_normal.png": {
+"h": "75bec60bbee1f4ad",
+"id": 110372888125159
+},
+"yoko_extra_rough.png": {
+"h": "afd635f03344bd71",
+"id": 116989355904493
+},
+"yoko_face_color.jpg": {
+"h": "228e77232b7a9ec0",
+"id": 119407693972414
+},
+"yoko_face_normal.png": {
+"h": "4c81b69b6ae3fe16",
+"id": 136434844917202
+},
+"yoko_face_rough.png": {
+"h": "b8d5bcc3f1f2a43e",
+"id": 84304982351399
+},
+"yoko_hair_color.png": {
+"h": "e9d927a7ae0e7372",
+"id": 116028311313920
+},
+"yoko_hair_normal.png": {
+"h": "dfe9491bbd2e1fc5",
+"id": 78635398831961
+},
+"yoko_hair_rough.png": {
+"h": "ae14ab0c120205a1",
+"id": 80777294432194
+},
+"yoko_normal.png": {
+"h": "a4e8bea83ba2c85e",
+"id": 117556061369157
+},
+"yoko_rough.png": {
+"h": "58246c754c29327d",
+"id": 98993926058469
 },
 "yuka6_color.jpg": {
 "h": "4c166030dc8fefe9",
