@@ -18,6 +18,8 @@ return function(o: any): any
 	local Hud, Fx, Act, FxR, State, actors, root, Puppet = o.Hud, o.Fx, o.Act, o.FxR, o.State, o.actors, o.root, o.Puppet
 	local function part(n: string): any return require(script.Parent:WaitForChild(n)) end
 	local Swing, Style, Dash, Ink, Spirit = part("Swing"), part("Styles"), part("Dash"), part("Ink"), part("Spirit")
+	local Grand = part("Grand")
+	local O = Shiai.ougi
 	local make, px, pic = Hud.make, Hud.px, Hud.pic
 	local now = function(): number return workspace:GetServerTimeNow() end
 	local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
@@ -28,6 +30,8 @@ return function(o: any): any
 	local BLADE0 = 0.207
 	local d: any = nil -- いまの試合（サーバーから）
 	local kage: any = nil -- 影
+	local T: any = nil -- 奥義の構え { a, v, t }。a: 打つ人（影は "kage"）, v: 受ける人
+	local G: any = nil -- 奥義の最中 { a, v, q, r, t }
 	local st: any = { mode = "free", name = "", t = 0, parryT = -9, dodgeT = -9, safe = 0, kick = Vector3.zero, rx = 0, rz = 0, dir = Vector3.zero, lv = 0, ct = 0 }
 	local function clipOf(p: Player, n: string): string return n == "dodge" and Style.of(p).guard or n == "charge" and "heavy" or n end
 	local function first(): string return C.first[Forge.stats(me:GetAttribute("Blade"), 0, "").blade] end
@@ -44,7 +48,7 @@ return function(o: any): any
 		if a and a.root and a.root.Parent then return a.p, a.root.CFrame end
 		return nil, nil
 	end
-	local function live(): boolean if kage then return kage.ph == "fight" end; return d ~= nil and d.ph == "fight" end
+	local function live(): boolean if G or T and T.a == me then return false end; if kage then return kage.ph == "fight" end; return d ~= nil and d.ph == "fight" end
 
 	---------------------------------------------------------------- 画面
 	local W = Hud.touch and 400 or 560
@@ -65,9 +69,12 @@ return function(o: any): any
 		local name = Ink.plain("", 15, { AnchorPoint = Vector2.new(right and 1 or 0, 0), Position = UDim2.new(right and 1 or 0, 0, 0, 0), Size = UDim2.fromOffset(px(BW), px(20)), TextXAlignment = right and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4 }, box)
 		local pips = {}
 		for k = 1, Shiai.need do -- 取った本数
-			pips[k] = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(right and 1 or 0, (right and -1 or 1) * px(8 + (k - 1) * 18), 0, px(46)), Size = UDim2.fromOffset(px(12), px(12)), ImageColor3 = Ink.INK, ZIndex = 4 }, box)
+			pips[k] = pic("disc", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(right and 1 or 0, (right and -1 or 1) * px(8 + (k - 1) * 18), 0, px(52)), Size = UDim2.fromOffset(px(12), px(12)), ImageColor3 = Ink.INK, ZIndex = 4 }, box)
 		end
-		side[i] = { hp = hp, late = late, name = name, pips = pips, v = 1, w = 1 }
+		local kb = make("Frame", { AnchorPoint = Vector2.new(right and 1 or 0, 0), Position = UDim2.new(right and 1 or 0, 0, 0, px(37)), Size = UDim2.fromOffset(px(BW), px(4)), BackgroundTransparency = 1 }, box) -- 奥義の気
+		pic("thin", { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.fromRGB(12, 11, 13), ImageTransparency = 0.35, ZIndex = 1 }, kb)
+		local ki = pic("thin", { AnchorPoint = Vector2.new(right and 1 or 0, 0), Position = UDim2.fromScale(right and 1 or 0, 0), Size = UDim2.fromScale(0, 1), ImageColor3 = Ink.GOLD, ZIndex = 2 }, kb)
+		side[i] = { ki = ki, hp = hp, late = late, name = name, pips = pips, v = 1, w = 1 }
 	end
 	local clock = Ink.text({ ruby = false, size = 26, anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, px(12)), z = 4 }, box)
 	local quit: any
@@ -82,21 +89,27 @@ return function(o: any): any
 		if kage then D.shade(false) end
 		Act:FireServer("duel", "leave")
 	end
-	local function paint(names: { string }, hp: { number }, w: { number }, left: number?)
+	local full = false
+	local function paint(names: { string }, hp: { number }, w: { number }, left: number?, ki: { number })
 		for i, q in side do
 			q.name.Text = names[i]
 			q.v = hp[i] / Shiai.hp
 			q.hp.Size = UDim2.fromScale(q.v, 1)
+			q.ki.Size = UDim2.fromScale(math.clamp(ki[i] / 100, 0, 1), 1)
+			q.ki.ImageColor3 = ki[i] >= 100 and Ink.GOLD:Lerp(Color3.new(1, 1, 1), 0.4 + 0.4 * math.sin(os.clock() * 7)) or Ink.GOLD
 			for k, e in q.pips do e.ImageColor3, e.ImageTransparency = k <= w[i] and Ink.GOLD or Color3.fromRGB(96, 90, 82), k <= w[i] and 0 or 0.35 end
 		end
-		clock:set(left and tostring(math.max(0, math.ceil(left))) or "")
+		clock:set(left and tostring(math.clamp(math.ceil(left), 0, Shiai.sec)) or "")
+		if not D.on then return end
+		Hud.gauge(ki[1] / 100, ki[1] >= 100 and "ready" or "fill")
+		if (ki[1] >= 100) ~= full then full = not full; if full then say(Hud.touch and "奥義を放てる" or "E　奥義を放てる", 3) end end
 	end
 
 	---------------------------------------------------------------- 自分の動き
 	local function begin(name: string, from: number?)
 		local a = actors[me]
 		local r = root()
-		if not a or not r then return end
+		if not a or not r or G or T and T.a == me then return end
 		if st.fx and name ~= "charge" then st.fx.stop(); st.fx = nil; Hud.charge(nil) end
 		local s = S[name]
 		st.n = (st.n or 0) + 1
@@ -159,15 +172,17 @@ return function(o: any): any
 		end
 		st.buffer, st.bufferT = name, os.clock()
 	end
+	local lunge: (() -> ()) = nil :: any -- 奥義を打つ（下で決める）
 	local function hold(key: string, on: boolean) if on then st.hold, st.hk, st.rel = os.clock(), key, false else st.hold, st.rel = nil, true end end
 	local PRESS: { [string]: (boolean) -> () } = {
 		attack = function(on) hold("attack", on); if on then try("attack") end end,
 		heavy = function(on) hold("heavy", on); if on then try("charge") end end,
 		parry = function(on) if on then try("parry") end end,
 		dodge = function(on) if on then try("dodge") end end,
+		musou = function(on) if on then lunge() end end,
 		jump = function(_) end, look = function(_) end,
 	}
-	local KEYS: { [any]: string } = { [Enum.KeyCode.F] = "parry", [Enum.KeyCode.Space] = "dodge", [Enum.KeyCode.ButtonX] = "attack", [Enum.KeyCode.ButtonY] = "heavy", [Enum.KeyCode.ButtonL1] = "parry", [Enum.KeyCode.ButtonA] = "dodge" }
+	local KEYS: { [any]: string } = { [Enum.KeyCode.E] = "musou", [Enum.KeyCode.ButtonB] = "musou", [Enum.KeyCode.F] = "parry", [Enum.KeyCode.Space] = "dodge", [Enum.KeyCode.ButtonX] = "attack", [Enum.KeyCode.ButtonY] = "heavy", [Enum.KeyCode.ButtonL1] = "parry", [Enum.KeyCode.ButtonA] = "dodge" }
 	local was: { [string]: any } = {}
 	function D.key(i: any, on: boolean)
 		if Hud.touch and i.UserInputType == Enum.UserInputType.Touch then return end
@@ -196,6 +211,7 @@ return function(o: any): any
 		st.mode, st.name, st.buffer = "free", "", nil
 		local a = actors[me]
 		if a then a.p.freeze, a.p.speed = 0, 1 end
+		Hud.gauge(0, "fill")
 	end
 	-- 位置に着く。k: 1 は里の方、2 は奥
 	local function stand(k: number)
@@ -310,6 +326,13 @@ return function(o: any): any
 		local run = Dash.step(dt, st.mode == "free" and dir.Magnitude > 0.1 and live())
 		Hud.breath(Dash.v, Dash.out)
 		h.WalkSpeed = 0
+		if G and (G.a == me or G.v == me) or T and T.a == me then -- 奥義の間は、動けない
+			st.kick, st.buffer = Vector3.zero, nil
+			if st.fx then st.fx.stop(); st.fx = nil; Hud.charge(nil) end
+			st.mode, st.name = "free", ""
+			if T and aim then local _, cy = r.CFrame:ToOrientation(); r.CFrame = CFrame.new(r.Position) * CFrame.Angles(0, cy + Rules.wrap(aim - cy) * math.min(1, dt * 16), 0) end
+			return
+		end
 		if st.mode == "down" then face = nil
 		elseif st.mode == "act" then
 			if st.name == "charge" then
@@ -379,10 +402,116 @@ return function(o: any): any
 		local q = (r.Position - mid) * XZ
 		if q.Magnitude > (Shiai.ring - 0.35) * M then r.CFrame -= q.Unit * (q.Magnitude - (Shiai.ring - 0.35) * M) end
 	end
+	---------------------------------------------------------------- 奥義。構え（合図）→ 打つ。見た目は狩りの奥義を、二秒ほどに縮めて使う
+	local function who(k: any): (any, CFrame?) -- 人形と、体の所
+		if k == "kage" then if kage then return kage.p, kage.cf end return nil, nil end
+		local a = actors[k]
+		if a and a.root and a.root.Parent then return a.p, a.root.CFrame end
+		return nil, nil
+	end
+	local function poseOf(k: any): boolean -- 奥義が体を動かしている間は true
+		return G ~= nil and (G.a == k or G.v == k) or T ~= nil and T.a == k
+	end
+	local function pose(k: any, p: any, cf: CFrame, dt: number)
+		if G and G.a == k then cf = G.r.CFrame
+		elseif T and T.a == k then
+			if p.name ~= "heavy" then p:play("heavy", { fade = 0.12, speed = 0, from = 0.62, restart = true }) end
+			p.freeze = 0
+		elseif p.name ~= "hurt" and p.name ~= Style.of(me).guard then p:play("hurt", { fade = 0.06, speed = 0.5, restart = true }) end
+		p:update(dt, cf * CFrame.new(0, -2.8, 0), nil)
+	end
+	local function halt(landed: boolean?)
+		T = nil
+		local g = G
+		if not g then return end
+		G = nil
+		g.q.off = true
+		Grand.clear(g.q)
+		local cf = g.r.CFrame
+		g.r:Destroy()
+		local r = root()
+		if g.a == me and r and landed then r.CFrame = CFrame.new(cf.X, r.Position.Y, cf.Z) * cf.Rotation elseif g.a == "kage" and kage then kage.cf = CFrame.new(cf.X, mid.Y + 2.9, cf.Z) * cf.Rotation end
+		for _, k in { g.a, g.v } do
+			local p = who(k)
+			if p then p.freeze = 0; p:play(Style.of(k == "kage" and me or k).guard, { fade = 0.2 }) end
+			if k ~= "kage" and actors[k] then actors[k].free, actors[k].arcAt, actors[k].dash = 0, nil, -9 end
+		end
+		if kage then kage.n, kage.more, kage.think = nil, nil, 0.8 end
+	end
+	local function ready_(a: any, v: any) -- 構え：刀が光る。ここで避ければ外れる
+		halt()
+		local p, cf = who(a)
+		if not p or not cf then return end
+		T = { a = a, v = v, t = 0 }
+		local y = Style.of(a == "kage" and me or a)
+		p:play("heavy", { fade = 0.12, speed = 0, from = 0.62, restart = true })
+		local tip = (p:at("Weapon") * CFrame.new(0, 0.45 * M, 0)).Position
+		Fx.sound("kin", cf.Position, 1, 0.8); Fx.sound("sho", cf.Position, 0.5, 1.4)
+		Fx.card(tip, "glint", 16, -18, y.core, 0.5, 1.5, 3, true); Fx.card(cf.Position, "ring", 9, 0, y.hot, O.tame, 0.35, 2, true)
+		Fx.ring(cf.Position - Vector3.new(0, 2.7, 0), 9, 0.5); Fx.motes(y.motes, cf.Position, Vector3.yAxis, 1.6)
+		if v == me then say("奥義が来る。避けろ", 1.6); Hud.flash(y.hot, 0.8) end
+	end
+	local function strike(a: any, v: any) -- 届いた
+		halt()
+		local p, from = who(a)
+		local _, to = who(v)
+		if not p or not from or not to then return end
+		local owner = a == "kage" and me or a
+		local blade = Forge.of(owner).blade
+		local w = C.ougi.of[blade]
+		local k, l = O.sec / w.at[#w.at], {}
+		for i, t in w.at do l[i] = t * k end
+		local gap = (from.Position - to.Position) * XZ + Vector3.new(0.01, 0, 0)
+		local c = Vector3.new(to.X, from.Y, to.Z)
+		local lim = (Shiai.ring - 0.35) * M
+		local q: any = { y = Style.of(owner), w = { name = w.name, at = l }, p = p, key = a, yaw = math.atan2(gap.X, gap.Z), t = 0, i = 0, c = c, mid = c + Vector3.new(0, -2.8 + 1.1 * M, 0), blade = blade }
+		function q.keep(x: Vector3, _: Vector3): Vector3 -- 輪の中に立つ
+			local u = (x - mid) * XZ
+			if u.Magnitude <= lim then return x end
+			x = c - (x - c); u = (x - mid) * XZ
+			return u.Magnitude <= lim and x or Vector3.new(mid.X, x.Y, mid.Z) + u.Unit * lim
+		end
+		function q.hurt(n: number)
+			local e = who(v)
+			if e and n % 2 == 1 then e:play("hurt", { fade = 0.04, speed = 0.9, restart = true }) end
+			if a == me then Hud.combo() elseif v == me then Fx.hit(0.4) end
+		end
+		function q.final()
+			Hud.title(w.name, "", 1.2)
+			local e = who(v)
+			if e then e:play("hurt", { fade = 0.04, speed = 0.6, restart = true }) end
+			if a == me then Hud.flash(Color3.new(1, 1, 1), 0.15); Hud.combo(true) elseif v == me then Hud.flash(nil, 0.4); Fx.hit(1.4) end
+		end
+		local s = Fx.spot(from.Position)
+		s.CFrame = from
+		G = { a = a, v = v, q = q, r = s, t = 0 }
+		p.freeze = 0
+		Swing.enter(from.Position, q.y, blade)
+	end
+	local function missed(a: any, v: any)
+		halt()
+		local p, cf = who(a)
+		if not p or not cf then return end
+		Fx.sound("swing_heavy", cf.Position, 1, 0.8); Fx.dust(cf.Position - Vector3.new(0, 2.7, 0), 1)
+		if a == me then begin("hurt"); st.broke = true; say("かわされた", 1.6)
+		elseif a ~= "kage" then local x = actors[a]; x.arcAt, x.last, x.free = nil, "hurt", os.clock() + 0.55; p:play("hurt", { fade = 0.05, speed = 1, restart = true }) end
+		if v == me then say("かわした", 1.6) end
+	end
+	lunge = function()
+		if not live() or T or st.mode == "act" and (st.name == "hurt" or S[st.name] ~= nil and not can("attack") and st.t < S[st.name].cancel) or st.name == "dodge" and st.mode == "act" then return end
+		local _, cf = foe()
+		local r = root()
+		if not cf or not r then return end
+		local ki = kage and kage.ki[1] or d and d.ki and d.ki[mine()] or 0
+		if ki < 100 then return end
+		if ((cf.Position - r.Position) * XZ).Magnitude > O.reach * 0.9 * M then say("もう少し近づいて、奥義", 1.6) return end
+		if kage then kage.ki[1] = 0; ready_(me, "kage") else Act:FireServer("duel", "act", "ougi") end
+	end
 	-- 体の動き。試合をしている人だけ、ここで動かす（返り値 true）
 	function D.body(p: Player, a: any, q: BasePart, dt: number): boolean
 		local v = p:GetAttribute("Duel")
 		if v == nil and not (p == me and D.on) then a.legW = 0; a.stamp = p:GetAttribute("Clip"); a.kneel = nil return false end
+		if poseOf(p) then a.stamp = p:GetAttribute("Clip"); a.prevP = q.Position; pose(p, a.p, q.CFrame, dt) return true end
 		local legs, tilt = nil, nil
 		local g = q.CFrame * CFrame.new(0, -2.8, 0)
 		local flow = q.AssemblyLinearVelocity * XZ
@@ -444,10 +573,11 @@ return function(o: any): any
 			local g = Instance.new("Highlight")
 			g.DepthMode, g.FillColor, g.FillTransparency, g.OutlineColor, g.OutlineTransparency = Enum.HighlightDepthMode.Occluded, Color3.fromRGB(10, 12, 20), 0.12, Color3.fromRGB(150, 176, 206), 0.25
 			g.Parent = p.model
-			kage = { p = p, cf = CFrame.new(mid), spot = Fx.spot(mid), kick = Vector3.zero, w = { 0, 0 }, skill = skill, slow = ({ 0.8, 0.9, 1 })[skill], ph = "ready", at = 0, v = Vector3.zero }
+			kage = { p = p, cf = CFrame.new(mid), spot = Fx.spot(mid), kick = Vector3.zero, w = { 0, 0 }, ki = { 0, 0 }, skill = skill, slow = ({ 0.8, 0.9, 1 })[skill], ph = "ready", at = 0, v = Vector3.zero }
 			enter()
 			mark(1)
 		elseif not on and kage then
+			halt()
 			local k = kage
 			kage = nil
 			Fx.motes("ash", k.cf.Position, Vector3.yAxis, 1.6)
@@ -455,7 +585,9 @@ return function(o: any): any
 			exit()
 		end
 	end
+	local function gain(v: number) for i = 1, 2 do kage.ki[i] = math.min(100, kage.ki[i] + v * O.give) end end
 	local function lose(i: number) -- i の側が、一本取られた
+		halt()
 		kage.w[3 - i] += 1
 		kage.win = 3 - i
 		round("end")
@@ -469,11 +601,11 @@ return function(o: any): any
 		art(i == 2 and r or k.spot, i == 2 and k.p:at("Chest").Position or actors[me].p:at("Chest").Position, me:GetAttribute("Blade") or "mumei", i == 2)
 		task.delay(Shiai.late2, function()
 			local q = root()
-			if kage ~= k or k.r ~= n or k.ph ~= "fight" or not q then return end
+			if kage ~= k or k.r ~= n or k.ph ~= "fight" or not q or G then return end
 			local t = os.clock()
 			if i == 2 and t - k.dodgeT < Shiai.dodge or i == 1 and t - st.dodgeT < (st.slip or 0) then return end
 			local pos = i == 2 and k.p:at("Chest").Position or actors[me].p:at("Chest").Position
-			k.hp[i] = math.max(0, k.hp[i] - more)
+			k.hp[i] = math.max(0, k.hp[i] - more); gain(more)
 			Fx.impact(pos, Vector3.yAxis, 0.8, Style.of(me).hot); Fx.sound("cut", pos, 0.6)
 			if i == 1 then Fx.sound("hurt", q, 0.6); Hud.flash(nil, 0.35); Fx.hit(0.7) end
 			if k.hp[i] <= 0 then lose(i) end
@@ -486,9 +618,9 @@ return function(o: any): any
 		if not r then return end
 		local t = os.clock()
 		if t - k.dodgeT < Shiai.dodge or t < k.safe then return end
-		if t - k.parryT < Shiai.pc then clash("parry", pos); knocked(k.cf.Position, "parry", 0); k.think = 0.05 return end
+		if t - k.parryT < Shiai.pc then k.ki[2] = math.min(100, k.ki[2] + O.parry); clash("parry", pos); knocked(k.cf.Position, "parry", 0); k.think = 0.05 return end
 		local dmg, more = Shiai.split(me:GetAttribute("Blade") or "mumei", st.name, shadeDmg(st.name, st.lv))
-		k.hp[2] = math.max(0, k.hp[2] - dmg)
+		k.hp[2] = math.max(0, k.hp[2] - dmg); gain(dmg)
 		k.safe = t + Shiai.safe
 		bitten(me, r, a.p, st.name, st.lv, pos); Hud.combo(st.name == "heavy" or S[st.name].last)
 		k.kick = r.CFrame.LookVector * (dmg > 28 and 34 or 18)
@@ -499,13 +631,13 @@ return function(o: any): any
 		if not r then return end
 		local t = os.clock()
 		if t - st.dodgeT < (st.slip or 0) or t < st.safe then return end
-		if t - st.parryT < (st.wide or 0) then clash("parry", pos); Hud.flash(Color3.fromRGB(255, 240, 210), 0.75); Fx.hit(0.8); st.good = true; st.t = math.max(st.t, 0.42); k.kick = (k.cf.Position - r.Position) * XZ * 0.6; shadePlay("hurt"); k.think = 0.75 return end
+		if t - st.parryT < (st.wide or 0) then k.ki[1] = math.min(100, k.ki[1] + O.parry); clash("parry", pos); Hud.flash(Color3.fromRGB(255, 240, 210), 0.75); Fx.hit(0.8); st.good = true; st.t = math.max(st.t, 0.42); k.kick = (k.cf.Position - r.Position) * XZ * 0.6; shadePlay("hurt"); k.think = 0.75 return end
 		local dmg = shadeDmg(k.n, k.lv or 1)
 		local block = t - st.parryT < Shiai.late and not (k.n == "heavy" and k.lv == 3)
 		if block then dmg = math.max(1, math.floor(dmg * Shiai.block + 0.5)) end
 		local more = 0
 		if not block then dmg, more = Shiai.split(me:GetAttribute("Blade") or "mumei", k.n, dmg) end
-		k.hp[1] = math.max(0, k.hp[1] - dmg)
+		k.hp[1] = math.max(0, k.hp[1] - dmg); gain(dmg)
 		st.safe = t + Shiai.safe
 		if block then clash("block", pos); knocked(k.cf.Position, "block", dmg) else bitten(me, k.spot, k.p, k.n, k.lv or 0, pos) end
 		if k.hp[1] <= 0 then lose(1) elseif not block then knocked(k.cf.Position, "hit", dmg); follow(1, more) end
@@ -513,6 +645,38 @@ return function(o: any): any
 	local function shadow(dt: number)
 		local k, r = kage, root()
 		if not r then return end
+		if G then -- 奥義の間は、時も止まる
+			k.at += dt
+			k.v, k.kick = Vector3.zero, Vector3.zero
+			if G.t >= O.sec and not G.paid then G.paid = true; k.hp[G.a == me and 2 or 1] = math.max(0, k.hp[G.a == me and 2 or 1] - O.dmg) end
+			pose("kage", k.p, k.cf, dt)
+			if G.t >= O.sec + O.tail then
+				local i = G.a == me and 2 or 1
+				halt(true); st.safe, k.safe = os.clock() + Shiai.safe, os.clock() + Shiai.safe
+				if k.hp[i] <= 0 then lose(i) end
+			end
+			return
+		end
+		if T then
+			if T.a == me and not T.saw and T.t > O.tame - 0.25 then -- 影も、合図を見て避ける事がある
+				T.saw = true
+				if (not k.n or k.n == "charge") and math.random() < 0.12 + 0.13 * k.skill then k.dodgeT = os.clock(); k.dir = (k.cf.RightVector * (math.random() < 0.5 and 1 or -1) - k.cf.LookVector * 0.7).Unit; shadePlay("dodge") end
+			end
+			if T.t >= O.tame then
+				local a, v = T.a, T.v
+				local t, far_ = os.clock(), ((r.Position - k.cf.Position) * XZ).Magnitude / M
+				if k.ph ~= "fight" then halt()
+				elseif far_ > O.reach or v == me and t - st.dodgeT < (st.slip or 0) or v == "kage" and t - k.dodgeT < Shiai.dodge then missed(a, v); if a == "kage" then shadePlay("hurt"); k.think = O.miss end
+				else strike(a, v); k.n, k.more = nil, nil return end
+			elseif T.a == "kage" then
+				local _, cy = k.cf:ToOrientation()
+				local to = (r.Position - k.cf.Position) * XZ
+				k.cf = CFrame.new(k.cf.Position) * CFrame.Angles(0, cy + Rules.wrap(Rules.yawTo(to.X, to.Z) - cy) * math.min(1, dt * 9), 0)
+				k.spot.CFrame = k.cf
+				pose("kage", k.p, k.cf, dt)
+				return
+			end
+		end
 		local u = os.clock() - k.at
 		if k.ph == "ready" and u > Shiai.ready then round("fight"); Hud.title("いざ", "", 0.8)
 		elseif k.ph == "fight" and u > Shiai.sec then
@@ -565,7 +729,8 @@ return function(o: any): any
 			k.think -= dt
 			if not k.n and k.think <= 0 then
 				k.think = 0.5 + (1.5 - 0.35 * k.skill) * math.random()
-				if dist < 3.2 then k.more = math.random(0, k.skill); if k.more == 0 then k.more = nil end; shadePlay(first()); k.lunge = math.clamp(dist - 1.25, 0, 2.4)
+				if k.ki[2] >= 100 and dist < 4.2 and not T then k.ki[2] = 0; k.n, k.v = nil, Vector3.zero; ready_("kage", me) return
+				elseif dist < 3.2 then k.more = math.random(0, k.skill); if k.more == 0 then k.more = nil end; shadePlay(first()); k.lunge = math.clamp(dist - 1.25, 0, 2.4)
 				elseif math.random() < 0.3 then shadePlay("charge"); k.ct, k.full = 0, ({ 0.5, 0.95, 1.45 })[math.random(1, k.skill)] end
 				k.side = math.random() < 0.5 and 1 or -1
 			end
@@ -600,6 +765,7 @@ return function(o: any): any
 		local key = d and d.id .. ":" .. d.r .. ":" .. d.ph or ""
 		if key == lastId then return end
 		lastId = key
+		if not kage then halt(true) end
 		if not d then for _, a in actors do a.kneel = nil end return end
 		local down = d.ph == "end" and d.win > 0 and 3 - d.win or 0 -- 取られた方が、膝をつく
 		for k = 1, 2 do
@@ -634,6 +800,12 @@ return function(o: any): any
 		elseif k == "duel_won" then
 			if typeof(b) ~= "table" and typeof(b) == "number" and b > 0 then Hud.got({ zeni = b }) end
 			if kind == nil then say("同じ相手とは、今日はもう数えない", 5) elseif a == true then say("これまでに、" .. kind .. "回取った", 5) end
+		elseif k == "duel_ougi" then
+			local x, y = actors[a], actors[b]
+			if not x or not y or not x.root or not y.root then return end
+			local r = root()
+			if a ~= me and b ~= me and (kage or not r or (r.Position - mid).Magnitude > 16 * M) then return end -- 遠い人には、写さない
+			if kind == "aim" then ready_(a, b) elseif kind == "go" then strike(a, b) else missed(a, b) end
 		elseif k == "duel_art" then
 			local x, y = actors[a], actors[b]
 			if x and y and x.root and y.root then art(x.root, y.p:at("Chest").Position, kind, a == me) end
@@ -669,7 +841,7 @@ return function(o: any): any
 		end
 		table.sort(near, function(a, b) return a[2] < b[2] end)
 		local shade = { "影と手合わせ", function() Act:FireServer("duel", "kage") end }
-		local rule = { "決まりを読む", function() Hud.paper("手合わせの決まり", "先に二本取る。一本は一分。\n使うのは、斬・溜め・見切・避だけ。奥義は無い。\n力は、同じにそろう。鍛えや守りは、効かない。\n刀の技と速さは、そのまま残る。\n負けても、膝をつくだけ。何も失わない。\n同じ相手から取って数えるのは、一日に三回まで。") end }
+		local rule = { "決まりを読む", function() Hud.paper("手合わせの決まり", "先に二本取る。一本は一分。\n使うのは、斬・溜め・見切・避。無双は無い。\n気が満ちれば、奥義。避ければ外れる。\n力は、同じにそろう。鍛えや守りは、効かない。\n刀の技と速さは、そのまま残る。\n負けても、膝をつくだけ。何も失わない。\n同じ相手から取って数えるのは、一日に三回まで。") end }
 		local stop = { "やめる", function() end }
 		if #near == 0 then Hud.menu("手合わせ", "いまは、相手がいない。影となら、できる", { shade, rule, stop }) return end
 		pickN = pickN % #near + 1
@@ -695,6 +867,12 @@ return function(o: any): any
 	function D.step(dt: number, r: BasePart?, busy: boolean, hide: boolean)
 		if place then local to = not hide and map or nil; if place.Parent ~= to then place.Parent = to end end
 		for i, f in fire do f.g.Enabled = not hide; f.g.Brightness = f.v * (0.8 + 0.35 * math.noise(os.clock() * 4.5, i * 7)) end
+		if T then T.t += dt; if not kage and T.t > O.tame + 1.5 then halt() end end
+		if G then
+			G.t += dt
+			Swing.ougi(G.q, G.r, dt)
+			if not kage and G.t >= O.sec + O.tail then halt(true) end
+		end
 		if kage then shadow(dt) end
 		local far = r and ((r.Position - mid) * XZ).Magnitude / M or 99
 		flag.set(not busy and not D.on and far < 26 and far > 3 and (d and "手合わせをしている" or "手合わせの場") or nil)
@@ -702,11 +880,11 @@ return function(o: any): any
 		gui.Visible = (watch or kage ~= nil) and not hide
 		corner.Visible = D.on and not (d and d.ph == "over")
 		if kage then
-			paint({ me.DisplayName, "影" }, kage.hp, kage.w, kage.ph == "fight" and Shiai.sec - (os.clock() - kage.at) or kage.ph == "ready" and Shiai.sec or nil)
+			paint({ me.DisplayName, "影" }, kage.hp, kage.w, kage.ph == "fight" and Shiai.sec - (os.clock() - kage.at) or kage.ph == "ready" and Shiai.sec or nil, kage.ki)
 		elseif watch then
 			local i = mine() == 2 and 2 or 1 -- 自分は、いつも左
 			local a, b = Ink.who(d.who[i]), Ink.who(d.who[3 - i])
-			paint({ a and a.DisplayName or "", b and b.DisplayName or "" }, { d.hp[i], d.hp[3 - i] }, { d.w[i], d.w[3 - i] }, d.ph == "fight" and Shiai.sec - (now() - d.at) or d.ph == "ready" and Shiai.sec or nil)
+			paint({ a and a.DisplayName or "", b and b.DisplayName or "" }, { d.hp[i], d.hp[3 - i] }, { d.w[i], d.w[3 - i] }, d.ph == "fight" and Shiai.sec - (now() - d.at) or d.ph == "ready" and Shiai.sec or nil, { d.ki[i], d.ki[3 - i] })
 		end
 		for _, q in side do if q.w > q.v then q.w = math.max(q.v, q.w - dt * 0.35) else q.w = q.v end; q.late.Size = UDim2.fromScale(q.w, 1) end
 	end

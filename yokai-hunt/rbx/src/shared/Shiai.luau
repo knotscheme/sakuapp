@@ -52,6 +52,9 @@ function S.split(blade: string, name: string, dmg: number): (number, number)
 	local k = math.floor(dmg * 0.3 + 0.5)
 	return dmg - k, k
 end
+-- 奥義。気は溜まりにくく、次の一本へ持ち越す（だいたい一試合に一度）。どの刀でも傷は同じ
+-- give: 与えた・受けた傷から溜まる割, parry: 見切り一度, tame: 構えてから届くまで（この間に避ければ外れる）, reach: 届く間合い(m), sec: 止めの一撃まで, tail: その後の余韻, miss: 外した時の隙
+S.ougi = { give = 0.45, parry = 5, tame = 0.65, reach = 5.5, sec = 2.0, tail = 0.5, miss = 1.0, dmg = 30 }
 -- いまの刀で出せる太刀か
 function S.may(blade: string, name: string): boolean
 	local s = C.slash[name]

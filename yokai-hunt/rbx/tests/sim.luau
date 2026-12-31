@@ -543,7 +543,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			elseif n == 1 then key("Q"); key("One"); tick(5.4); click(1); tick(0.9)
 			elseif n == 2 then key("Q"); key("Two"); tick(0.3)
 			elseif n == 3 then Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5)
-			else Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5); key("One"); tick(4.5); p2.Character.HumanoidRootPart.CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 5, root().Position); tick(0.1); click(1); tick(0.6); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"w":%[0,0%]', '"w":[1,0]'))); tick(0.3) end
+			else Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.5); key("One"); tick(4.5); p2.Character.HumanoidRootPart.CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 5, root().Position); tick(0.1); click(1); tick(0.6); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"w":%[0,0%]', '"w":[1,0]'))); State:SetAttribute("Duel", (string.gsub(State:GetAttribute("Duel"), '"ki":%[[%d,]+%]', '"ki":[100,55]'))); tick(0.3) end
 		end
 		shots.ban = function() -- 番付。N=0: 速さ 1: 祓った数 2: 誰もいない
 			local X, k = env.require(clientDir.Banzuke), tonumber(process.env.N) or 0
@@ -615,17 +615,20 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		tick(0.3); ok("手合わせをする、が出る", looked == "手合わせをする", looked)
 		local function dd(a) return ((a - V.new(-Sh.at[1] * 3.2, a.Y, Sh.at[2] * 3.2)) * V.new(1, 0, 1)).Magnitude / 3.2 end
 		if process.env.DUEL == "kage" then
+			if process.env.GIVE then Sh.ougi.give = tonumber(process.env.GIVE) end
+			local Sw = env.require(clientDir.Swing); local o0, me_, him = Sw.ougi, 0, 0; Sw.ougi = function(q, r, dt) if q.t == 0 then if q.key == "kage" then him += 1 else me_ += 1 end end; return o0(q, r, dt) end
 			key("Q"); ok("選ぶ画面", Hud.choosing()); key("One"); tick(0.6)
 			ok("影と始まる", player:GetAttribute("Duel") == 0)
 			local far, t0, hits, seen = 0, T, 0, {}
 			while T - t0 < 200 and player:GetAttribute("Duel") == 0 do
 				tick(1 / 30, function() return math.random() < 0.3 and V.new(math.random() - 0.5, 0, math.random() - 0.5).Unit or V.zero end)
 				far = math.max(far, dd(root().Position)); hits += 1
+				if hits % 40 == 0 then if process.args[5] == "touch" then Hud.press.musou(true) else key("E") end end
 				if hits % 14 == 0 then local c = math.random(); if c < 0.55 then click(1) elseif c < 0.7 then hold(0.6) elseif c < 0.85 then uis.InputBegan.fire({ KeyCode = Enum.KeyCode.F, UserInputType = Enum.UserInputType.Keyboard }, false) else uis.InputBegan.fire({ KeyCode = Enum.KeyCode.Space, UserInputType = Enum.UserInputType.Keyboard }, false) end end
 				local s = player:GetAttribute("Clip"); if s then seen[string.match(s, "^[^|]+")] = true end
 			end
 			local l = {}; for k in seen do table.insert(l, k) end; table.sort(l)
-			ok("決着がつく", player:GetAttribute("Duel") == nil, string.format("%.0f秒", T - t0)); ok("輪の外へ出ない", far <= Sh.ring + 0.05, far); print("出した動き", table.concat(l, " "))
+			ok("決着がつく", player:GetAttribute("Duel") == nil, string.format("%.0f秒", T - t0)); ok("輪の外へ出ない", far <= Sh.ring + 0.05, far); print("出した動き", table.concat(l, " ")); print("奥義　自分", me_, "影", him); if process.env.GIVE then ok("どちらも奥義を打った", me_ > 0 and him > 0) end
 			tick(1); ok("終われば、里の操作に戻る", go(0, -34.4, 1.2)); ok("位置がおかしくない", root().Position.Y < 6 and root().Position.Y > 0, root().Position.Y)
 		else
 			local p2 = new("Player"); p2.Name, p2.UserId, p2.DisplayName = "友", 22, "友"; rawset(p2, "GetJoinData", function() return {} end)
@@ -633,6 +636,50 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			local function r2() return p2.Character.HumanoidRootPart end
 			r2().CFrame = root().CFrame * CF.new(3, 0, 0); tick(0.4)
 			local function st() local s = State:GetAttribute("Duel"); return s ~= "" and serde.decode("json", s) or nil end
+			if process.env.DUEL == "ougi" then -- 奥義：BLADES の刀で、当たる・避ければ外れる・溜まるまで打てない
+				Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.4); key("One"); tick(4)
+				local i = st().who[1] == player.UserId and 1 or 2; local n0 = st().ki[i]
+				Act.OnServerEvent.fire(player, "duel", "act", "ougi"); tick(1); ok("溜まる前は、打てない", st().hp[3 - i] == 100 and n0 == 0)
+				local function fill() -- 斬り合って、溜める
+					local z, n = T, 0
+					while st() and st().ki[i] < 100 and T - z < 200 do n += 1; if n % 10 == 0 then r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 1.6 * 3.2, root().Position) end; if n % 12 == 0 then click(1) end; if n % 70 == 0 and st() and st().ph == "fight" then local b2 = env.require(shared.Config).first[p2:GetAttribute("Blade") or "mumei"]; Act.OnServerEvent.fire(p2, "duel", "act", b2); tick(0.2); Act.OnServerEvent.fire(p2, "duel", "hit", b2) end; tick(1 / 30) end
+					return T - z
+				end
+				local s = fill(); ok("斬り合って溜まる", st() and st().ki[i] == 100, string.format("%.0f秒 %d本目 %d-%d", s, st().r, st().w[1], st().w[2])); tick(0.3)
+				Sh.ougi.give = 30; Sh.hp = 5000; Sh.sec = 1e5; Act.OnServerEvent.fire(player, "duel", "leave"); tick(6) -- ここからは、一太刀で満ちる事にして、刀を一本ずつ見る
+				local all = {}; for b in env.require(shared.Forge).swords do table.insert(all, b) end; table.sort(all)
+				local part_, of_ = tonumber(process.env.PART) or 1, tonumber(process.env.OF) or 1
+				for j, b in all do
+					if j % of_ ~= part_ % of_ then continue end
+					local out, e0 = {}, errors
+					for k = 1, 2 do
+						local z = T; while T - z < 14 and st() and st().ph ~= "fight" do tick(0.2) end
+						if not st() then Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.4); key("One"); tick(4) end
+						player:SetAttribute("Blade", b); r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 1.6 * 3.2, root().Position); tick(1.3)
+						if st().ki[i] < 100 then local f = env.require(shared.Config).first[b]; local s = env.require(shared.Config).slash[f]; Act.OnServerEvent.fire(player, "duel", "act", f); tick(s.from / s.speed + 0.05); Act.OnServerEvent.fire(player, "duel", "hit", f); tick(0.9) end
+						i = st().who[1] == player.UserId and 1 or 2
+						local h, at, w = st().hp[3 - i], st().at, st().w[i]; local full = st().ki[i]; r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 1.6 * 3.2, root().Position)
+						if process.args[5] == "touch" then Hud.press.musou(true) else key("E") end; tick(0.45); local none = st().ki[i]
+						if k == 2 then Act.OnServerEvent.fire(p2, "duel", "act", "dodge") end; tick(0.3 + Sh.ougi.sec + 0.3)
+						out[k] = { full = full, none = none, d = math.min(h, h - st().hp[3 - i]), h = h, add = st().at - at }; tick(0.9)
+					end
+					ok("奥義 " .. b, errors == e0 and out[1].full == 100 and out[1].none == 0 and out[1].d == math.min(out[1].h, 30) and out[1].add > 2 and out[2].d == 0 and out[2].none == 0, string.format("傷%d 時%.1f 避%d", out[1].d, out[1].add, out[2].d))
+				end
+				do -- 自分が受ける側
+					local z = T; while T - z < 14 and st() and st().ph ~= "fight" do tick(0.2) end
+					local b2 = env.require(shared.Config).first[p2:GetAttribute("Blade") or "mumei"]
+					local function aim_() r2().CFrame = CF.lookAt(root().Position + root().CFrame.LookVector * 1.6 * 3.2, root().Position) end
+					for k = 1, 2 do
+						aim_(); tick(1.2); Act.OnServerEvent.fire(p2, "duel", "act", b2); tick(0.2); Act.OnServerEvent.fire(p2, "duel", "hit", b2); tick(0.9)
+						local h, was = st().hp[i], root().Position; aim_(); Act.OnServerEvent.fire(p2, "duel", "act", "ougi"); tick(0.4)
+						if k == 2 then Hud.press.dodge(true); Hud.press.dodge(false) end; tick(0.6); click(1); tick(2.2)
+						local got = h - st().hp[i]; ok(k == 1 and "受けると、三十減って、動けない" or "合図を見て避ければ、外れる", got == (k == 1 and 30 or 0) and (k == 2 or (root().Position - was).Magnitude < 2), got)
+						tick(1)
+					end
+				end
+				tick(1); ok("終われば動ける", player:GetAttribute("Duel") ~= nil); local rs = root().Position; ok("高さが変わらない", math.abs(rs.Y - 2.9) < 0.4, rs.Y)
+				print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
+			end
 			if process.env.DUEL == "waza" then -- 刀の技：全部の刀で、受けて減る・避ければ減らない
 				Act.OnServerEvent.fire(p2, "duel", "ask", player.UserId); tick(0.4); key("One"); tick(4); local i = st().who[1] == player.UserId and 1 or 2
 				for b in env.require(shared.Forge).swords do

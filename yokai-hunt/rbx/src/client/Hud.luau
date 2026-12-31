@@ -566,7 +566,7 @@ function Hud.duel(on: boolean)
 	Hud.inTown = false
 	me.Visible = true
 	hpB.b.Visible, kiB.b.Visible = false, false
-	for n, q in Hud.pad or {} do q.o.Visible = n == "attack" or n == "parry" or n == "dodge"; if n == "dodge" then q.word:set("避") end end
+	for n, q in Hud.pad or {} do q.o.Visible = n == "attack" or n == "parry" or n == "dodge" or n == "musou"; if n == "dodge" then q.word:set("避") end end
 	Hud.peace(false)
 	Hud.calm = false
 end

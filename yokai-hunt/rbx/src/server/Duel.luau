@@ -6,8 +6,8 @@ local Shared = RS.Shared
 local C, Rules, Forge, Outfit, Shiai = require(Shared.Config) :: any, require(Shared.Rules), require(Shared.Forge) :: any, require(Shared.Outfit) :: any, require(Shared.Shiai) :: any
 local M = C.M
 local Save = require(script.Parent.Save) :: any
-type One = { p: Player, n: string, at: number, lv: number, live: boolean, next: number, parry: number, wide: number, dodge: number, slip: number, safe: number, charge: number, away: number, good: boolean }
-type Match = { id: number, ph: string, at: number, r: number, one: { One }, w: { number }, hp: { number }, win: number }
+type One = { ki: number, p: Player, n: string, at: number, lv: number, live: boolean, next: number, parry: number, wide: number, dodge: number, slip: number, safe: number, charge: number, away: number, good: boolean }
+type Match = { lock: string?, id: number, ph: string, at: number, r: number, one: { One }, w: { number }, hp: { number }, win: number }
 return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, rootOf: (Player) -> BasePart?): ((Player) -> ())
 	local now_: Match? = nil
 	local serial = 0
@@ -22,7 +22,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 	local function free(p: Player): boolean return p.Parent ~= nil and p:GetAttribute("Loaded") == true and not p:GetAttribute("Going") and p:GetAttribute("Duel") == nil end
 	local function show()
 		local d = now_
-		State:SetAttribute("Duel", d and Http:JSONEncode({ id = d.id, ph = d.ph, at = d.at, r = d.r, who = { d.one[1].p.UserId, d.one[2].p.UserId }, w = d.w, hp = d.hp, win = d.win }) or "")
+		State:SetAttribute("Duel", d and Http:JSONEncode({ id = d.id, ph = d.ph, at = d.at, r = d.r, who = { d.one[1].p.UserId, d.one[2].p.UserId }, w = d.w, hp = d.hp, win = d.win, ki = { math.floor(d.one[1].ki), math.floor(d.one[2].ki) } }) or "")
 	end
 	local function phase(d: Match, s: string) d.ph, d.at = s, clock(); show() end
 	local function finish(d: Match)
@@ -32,14 +32,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 		show()
 	end
 	local function ready(d: Match)
-		d.hp = { Shiai.hp, Shiai.hp }
+		d.hp, d.lock = { Shiai.hp, Shiai.hp }, nil
 		d.win = 0
 		for _, q in d.one do q.n, q.live, q.next, q.parry, q.dodge, q.safe, q.charge = "", false, 0, -9, -9, 0, -9 end
 		phase(d, "ready")
 	end
 	local function begin(a: Player, b: Player)
 		serial += 1
-		local function one(p: Player): One return { p = p, n = "", at = 0, lv = 0, live = false, next = 0, parry = -9, wide = 0, dodge = -9, slip = 0, safe = 0, charge = -9, away = 0, good = false } end
+		local function one(p: Player): One return { p = p, n = "", at = 0, lv = 0, live = false, next = 0, parry = -9, wide = 0, dodge = -9, slip = 0, safe = 0, charge = -9, away = 0, good = false, ki = 0 } end
 		local d: Match = { id = serial, ph = "ready", at = 0, r = 1, one = { one(a), one(b) }, w = { 0, 0 }, hp = { 0, 0 }, win = 0 }
 		now_ = d
 		for _, p in Players:GetPlayers() do if p:GetAttribute("Duel") == 0 then p:SetAttribute("Duel", nil); Fx:FireClient(p, "duel_out") end end -- 影と稽古している人は、場を空ける
@@ -89,28 +89,64 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 		local t = Outfit.hito(p:GetAttribute("Skin"))
 		return s.blade, s.speed * t.speed, t.hand
 	end
+	local O = Shiai.ougi
+	local function gain(q: One, v: number) q.ki = math.min(100, q.ki + v) end
+	local function ougi(d: Match, i: number)
+		local a, b = d.one[i], d.one[3 - i]
+		local id, r = d.id, d.r
+		local function same(): boolean return now_ == d and d.id == id and d.r == r and d.ph == "fight" end
+		a.ki, a.live, a.next, d.lock = 0, false, clock() + O.tame + O.miss, "aim"
+		show()
+		Fx:FireAllClients("duel_ougi", a.p, b.p, "aim")
+		task.delay(O.tame, function()
+			local t = clock()
+			task.wait(Shiai.grace) -- 際どい避けを、間に合わせる
+			if not same() then d.lock = nil return end
+			local x, y = rootOf(a.p), rootOf(b.p)
+			local v = x and y and (((y :: BasePart).Position - (x :: BasePart).Position) * Vector3.new(1, 0, 1)).Magnitude / M or 99
+			if v > O.reach or t - b.dodge < b.slip and t - b.dodge > -Shiai.grace then
+				d.lock = nil; a.next = clock() + O.miss
+				Fx:FireAllClients("duel_ougi", a.p, b.p, "miss")
+				return
+			end
+			d.lock = "go"
+			local all = O.sec + O.tail
+			d.at += all -- 演出の間、残りの時間は減らない
+			a.next, b.next, b.live, b.charge = clock() + all, clock() + all, false, 1e12
+			show()
+			Fx:FireAllClients("duel_ougi", a.p, b.p, "go")
+			task.delay(O.sec, function() if same() then d.hp[3 - i] = math.max(0, d.hp[3 - i] - O.dmg); show() end end)
+			task.delay(all, function()
+				d.lock = nil
+				b.safe = clock() + Shiai.safe
+				if same() and d.hp[3 - i] <= 0 then point(d, i) end
+			end)
+		end)
+	end
 	local function land(d: Match, i: number, name: string, lv: number, at: number, id: number, r: number)
-		if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" then return end
+		if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" or d.lock == "go" then return end
 		local a, b = d.one[i], d.one[3 - i]
 		local kind, dmg, more = "hit", 0, 0
 		local blade, _, hand = stats(a.p)
 		if at - b.dodge < b.slip and at - b.dodge > -Shiai.grace then kind = "dodge"
 		elseif at < b.safe then return
-		elseif at - b.parry < b.wide and at - b.parry > -Shiai.grace then kind = "parry"; a.next = clock() + 0.6; a.live = false; b.good = true -- 決まった見切りは、すぐ次も効く
+		elseif at - b.parry < b.wide and at - b.parry > -Shiai.grace then kind = "parry"; a.next = clock() + 0.6; a.live = false; b.good = true; gain(b, O.parry) -- 決まった見切りは、すぐ次も効く
 		else
 			dmg = Shiai.dmg(blade, name, lv, hand, Forge.stats(blade, 0, "").speed)
 			if at - b.parry < Shiai.late and at - b.parry > 0 and not (name == "heavy" and lv == 3) then kind = "block"; dmg = math.max(1, math.floor(dmg * Shiai.block + 0.5)) end
 			if kind == "hit" then dmg, more = Shiai.split(blade, name, dmg) end
 			d.hp[3 - i] = math.max(0, d.hp[3 - i] - dmg)
 			b.safe = clock() + Shiai.safe
+			gain(a, dmg * O.give); gain(b, dmg * O.give)
 			if kind == "hit" then b.live = false end -- 打たれた太刀は、続かない
 		end
 		Fx:FireAllClients("duel_hit", a.p, b.p, kind, dmg, name, lv)
-		if d.hp[3 - i] <= 0 then point(d, i) elseif dmg > 0 then show() end
+		if d.hp[3 - i] <= 0 then point(d, i) elseif dmg > 0 or kind == "parry" then show() end
 		if more < 1 or d.ph ~= "fight" then return end
 		Fx:FireAllClients("duel_art", a.p, b.p, blade) -- 刀の技が、少し遅れて追う
 		task.delay(Shiai.late2, function()
-			if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" or clock() - b.dodge < b.slip then return end
+			if now_ ~= d or d.id ~= id or d.r ~= r or d.ph ~= "fight" or d.lock == "go" or clock() - b.dodge < b.slip then return end
+			gain(a, more * O.give); gain(b, more * O.give)
 			d.hp[3 - i] = math.max(0, d.hp[3 - i] - more)
 			Fx:FireAllClients("duel_hit", a.p, b.p, "art", more, name, lv)
 			if d.hp[3 - i] <= 0 then point(d, i) else show() end
@@ -123,12 +159,17 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 			local d, i = of(p)
 			if not d and p:GetAttribute("Duel") ~= 0 then return end
 			local blade, quick = stats(p)
+			if id == "ougi" then
+				local q = d and d.one[i]
+				if d and q and d.ph == "fight" and not d.lock and q.ki >= 100 and t >= q.next - 0.15 then ougi(d, i) end
+				return
+			end
 			local cut = Shiai.may(blade, id)
 			if not cut and not Shiai.move[id] then return end
 			local q: any = d and d.one[i] or nil
 			if q then
 				if d and d.ph ~= "fight" and d.ph ~= "ready" then return end
-				if t < q.next then return end
+				if t < q.next or d and d.lock == "go" then return end
 				if cut and d and d.ph ~= "fight" then return end
 				q.n, q.at, q.live, q.lv = id, t, cut, 0
 				if cut then
@@ -149,7 +190,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any, 
 			p:SetAttribute("Clip", id .. "|" .. t)
 		elseif what == "hit" and typeof(id) == "string" then
 			local d, i = of(p)
-			if not d or d.ph ~= "fight" then return end
+			if not d or d.ph ~= "fight" or d.lock == "go" then return end
 			local q = d.one[i]
 			local s = C.slash[id]
 			if not q.live or q.n ~= id or not s then return end
