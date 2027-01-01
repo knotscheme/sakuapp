@@ -287,6 +287,22 @@
 "h": "8ffae0d137ab952c",
 "id": 132388578438539
 },
+"dankazoe.glb": {
+"h": "1716288ff232f401",
+"id": 97712149273137
+},
+"dankazoe_color.jpg": {
+"h": "33bb2ad17d4e20ac",
+"id": 132530148866050
+},
+"dankazoe_normal.png": {
+"h": "7d0e577aef2cf18c",
+"id": 71641971599576
+},
+"dankazoe_rough.png": {
+"h": "b2c58d58ca4b92c0",
+"id": 122984919128712
+},
 "datara.glb": {
 "h": "fd948c9b95a34798",
 "id": 96715060391214
@@ -4371,6 +4387,18 @@
 "h": "7bc6de52b042ee0c",
 "id": 89789896521299
 },
+"tobibako.glb": {
+"h": "476005aea579e650",
+"id": 119440358858125
+},
+"tobibako_color.jpg": {
+"h": "ef35eeee4cc19cda",
+"id": 140571726505919
+},
+"tobibako_normal.png": {
+"h": "f1972fa4d1748e34",
+"id": 91435232140457
+},
 "tomori.glb": {
 "h": "b7761993a363de42",
 "id": 128417205707505
@@ -4539,6 +4567,10 @@
 "h": "ae792f50394df37f",
 "id": 135960422124506
 },
+"ui/book_dankazoe.png": {
+"h": "932619c7d7b4a81a",
+"id": 120353444335529
+},
 "ui/book_datara.png": {
 "h": "d937cece5aaf06cb",
 "id": 83892767813374
@@ -4651,6 +4683,10 @@
 "h": "78f7126e96f6b2b2",
 "id": 92355573147037
 },
+"ui/book_tobibako.png": {
+"h": "fd92891406c3fe41",
+"id": 134471985112569
+},
 "ui/book_tsuchigumo.png": {
 "h": "1186b0d615be8fc5",
 "id": 136350600812412
@@ -4666,6 +4702,10 @@
 "ui/book_ushioni.png": {
 "h": "479fad6eddfd84a9",
 "id": 100411364677835
+},
+"ui/book_uwabaki.png": {
+"h": "3fd62c93a98307da",
+"id": 70834136979771
 },
 "ui/book_yanushi.png": {
 "h": "a577505b186bf440",
@@ -4826,6 +4866,10 @@
 "ui/fx_honoo.png": {
 "h": "8cc2d1b5b6ad4e9c",
 "id": 107256831550379
+},
+"ui/fx_jusanya.png": {
+"h": "675fb36607af8b44",
+"id": 135487319403846
 },
 "ui/fx_kami.png": {
 "h": "d719b02d3981f043",
@@ -5946,6 +5990,22 @@
 "ui/tale_i4.png": {
 "h": "8560d1e195f93817",
 "id": 92305767986091
+},
+"ui/tale_j1.png": {
+"h": "688e48234a3427bf",
+"id": 89538033949098
+},
+"ui/tale_j2.png": {
+"h": "41108a8f05dd7952",
+"id": 83224351053477
+},
+"ui/tale_j3.png": {
+"h": "7d97c9bcf0effd08",
+"id": 81250690626871
+},
+"ui/tale_j4.png": {
+"h": "3b4c98daf2a5569e",
+"id": 105779950001300
 },
 "ui/tale_op1.png": {
 "h": "87eba760f867dd69",
