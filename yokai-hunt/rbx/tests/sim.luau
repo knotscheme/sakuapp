@@ -703,7 +703,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		do -- 二章の後：下駄箱に、片方の上履きが戻る
 			local function kutsu() return env.workspace:FindFirstChild("Uwabaki1") end
-			local a = walk({ -3.5, 395.74 }, 0.8); tick(0.4); local b = looked; if process.env.YO2 then ok("下駄箱まで歩ける", a) else ok("二章の前は、下駄箱は見られない", a and not kutsu() and not (b and string.find(b, "下駄箱")), tostring(b)) end
+			local a = walk({ -3.5, 395.74 }, 0.8); tick(0.4); local b = looked; if env.require(shared.Config).yo2 then ok("下駄箱まで歩ける", a) else ok("二章の前は、下駄箱は見られない", a and not kutsu() and not (b and string.find(b, "下駄箱")), tostring(b)) end
 			player:SetAttribute("Cleared", player:GetAttribute("Cleared") .. ",yo1,yo2"); tick(0.5); local c = looked; local n = #said; key("Q"); tick(0.3)
 			ok("二章の後、下駄箱に上履きが戻る", kutsu() ~= nil and #kutsu():GetChildren() == 5 and c and string.find(c, "下駄箱") ~= nil and #said > n, tostring(c)); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end
 			local h = walk({ P.hoso[1] + 0.5, P.hoso[2] + 1.4 }, 1); tick(0.3); key("Q"); tick(0.3); local t = ""; for i = n + 1, #said do t ..= tostring(said[i]) end; ok("放送が、一つ増える", h and string.find(t, "放送室") ~= nil, t); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end

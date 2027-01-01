@@ -183,6 +183,24 @@
    }
   },
   {
+   "name": "conk23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133065881232310",
+    "NormalMap": "rbxassetid://109102492753538",
+    "RoughnessMap": "rbxassetid://132388578438539"
+   }
+  },
+  {
+   "name": "dankazoe",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132530148866050",
+    "NormalMap": "rbxassetid://71641971599576",
+    "RoughnessMap": "rbxassetid://122984919128712"
+   }
+  },
+  {
    "name": "datara",
    "className": "SurfaceAppearance",
    "properties": {
@@ -494,6 +512,15 @@
    }
   },
   {
+   "name": "hoko23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132094270721164",
+    "NormalMap": "rbxassetid://126256450071976",
+    "RoughnessMap": "rbxassetid://137885126127324"
+   }
+  },
+  {
    "name": "hon21",
    "className": "SurfaceAppearance",
    "properties": {
@@ -656,6 +683,15 @@
    }
   },
   {
+   "name": "kaga23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77653974335470",
+    "NormalMap": "rbxassetid://97853358513677",
+    "RoughnessMap": "rbxassetid://103592895168427"
+   }
+  },
+  {
    "name": "kagami",
    "className": "SurfaceAppearance",
    "properties": {
@@ -672,6 +708,15 @@
     "NormalMap": "rbxassetid://78818512838428",
     "RoughnessMap": "rbxassetid://125916221551791",
     "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kage23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://85792826913021",
+    "NormalMap": "rbxassetid://75550517452189",
+    "RoughnessMap": "rbxassetid://104219679096387"
    }
   },
   {
@@ -817,6 +862,15 @@
     "ColorMap": "rbxassetid://100284557551166",
     "NormalMap": "rbxassetid://103307109812704",
     "RoughnessMap": "rbxassetid://78724309131286"
+   }
+  },
+  {
+   "name": "kiri23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://120147165506383",
+    "NormalMap": "rbxassetid://134472129474482",
+    "RoughnessMap": "rbxassetid://133281623676837"
    }
   },
   {
@@ -1014,6 +1068,15 @@
     "ColorMap": "rbxassetid://103419691736364",
     "NormalMap": "rbxassetid://128688778297859",
     "RoughnessMap": "rbxassetid://103617234654799"
+   }
+  },
+  {
+   "name": "mat23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103644432425555",
+    "NormalMap": "rbxassetid://86378121443239",
+    "RoughnessMap": "rbxassetid://126106842656750"
    }
   },
   {
@@ -1692,6 +1755,18 @@
    }
   },
   {
+   "name": "sw_jusanya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113689981635144",
+    "NormalMap": "rbxassetid://71153267820806",
+    "RoughnessMap": "rbxassetid://119056699789253",
+    "MetalnessMap": "rbxassetid://96993907309160",
+    "EmissiveMaskContent": "rbxassetid://130911816793888",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
    "name": "sw_kaeribi",
    "className": "SurfaceAppearance",
    "properties": {
@@ -2052,6 +2127,15 @@
    }
   },
   {
+   "name": "tobibako",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://140571726505919",
+    "NormalMap": "rbxassetid://91435232140457",
+    "RoughnessMap": "rbxassetid://94223823530453"
+   }
+  },
+  {
    "name": "tomori",
    "className": "SurfaceAppearance",
    "properties": {
@@ -2086,6 +2170,15 @@
     "ColorMap": "rbxassetid://78806460928124",
     "NormalMap": "rbxassetid://78142933948671",
     "RoughnessMap": "rbxassetid://89682674861997"
+   }
+  },
+  {
+   "name": "tsuki23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109432584644644",
+    "NormalMap": "rbxassetid://82796554488731",
+    "RoughnessMap": "rbxassetid://101528880375352"
    }
   },
   {
@@ -2167,6 +2260,15 @@
     "ColorMap": "rbxassetid://75281092008512",
     "NormalMap": "rbxassetid://119643209907898",
     "RoughnessMap": "rbxassetid://79350454891429"
+   }
+  },
+  {
+   "name": "uwabaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://111600639394104",
+    "NormalMap": "rbxassetid://110638726212852",
+    "RoughnessMap": "rbxassetid://110592156854023"
    }
   },
   {
