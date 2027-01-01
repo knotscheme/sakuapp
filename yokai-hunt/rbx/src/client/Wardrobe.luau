@@ -61,6 +61,7 @@ local function whoOf(id: string): string return id ~= "" and Outfit.of[id] and O
 local function page(who: string): { string } local l = {}; for _, id in LIST do if whoOf(id) == who and shown(id) then table.insert(l, id) end end; return l end
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
 local function ready(id: string): boolean local o = Outfit.of[id]; return o == nil or o.after == nil or owned(o.after) end -- 先の衣（八章）がまだなら、求められない
+local function far(id: string): boolean return not owned(id) and (not ready(id) or Outfit.of[id] ~= nil and Outfit.of[id].clear == 8) end -- およう本人が、まだ使えない
 local wear = button("", UDim2.new(0.5, px(62), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
 local sword = button("刀を抜く", UDim2.new(0.5, px(214), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
 button("奥義を見る", UDim2.new(0.5, -px(97), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
@@ -101,8 +102,10 @@ for i, id in LIST do
 	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(5), 0, px(5)), Size = UDim2.fromOffset(px(28), px(28)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
 	Type.new(mark, { ruby = false, size = px(14), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("着")
+	local lock = make("Frame", { Name = "Lock", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(10)), Size = UDim2.new(1, 0, 0, px(24)), BackgroundColor3 = WINE, BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 5 }, o) -- およう本人がまだの時の札
+	Type.new(lock, { ruby = false, size = px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("第八章の後")
 	o.Activated:Connect(function() Wardrobe.pick(id) end)
-	cards[i] = { id = id, o = o, edge = edge, see = see, t = t, mark = mark }
+	cards[i] = { id = id, o = o, edge = edge, see = see, t = t, mark = mark, lock = lock }
 end
 local bladeOf: (string) -> string
 local function face()
@@ -123,7 +126,7 @@ local function face()
 		if g then local x, y = Buff.pic(g); q.icon.ImageRectOffset = Vector2.new(x, y) end
 	end
 	local sell = not owned(id)
-	wear.t:set(on and "着ている" or not sell and "着る" or not ready(id) and "第八章の後に" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
+	wear.t:set(on and "着ている" or not sell and "着る" or far(id) and "第八章の後に" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
 	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0 and ready(id)) and WINE or INK
 	local gem = sell and Maga.can(id) and ready(id)
@@ -146,7 +149,8 @@ local function face()
 		c.o.Position = UDim2.fromOffset(0, (math.max(i, 1) - 1) * px(CH + 8))
 		c.edge.Thickness, c.edge.Transparency = here and 2 or 1, here and 0 or 0.65
 		c.t:color(here and GOLD or PAPER)
-		c.see.ImageColor3 = here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
+		c.lock.Visible = far(c.id)
+		c.see.ImageColor3 = far(c.id) and Color3.fromRGB(70, 66, 64) or here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
 		c.mark.Visible = c.id == (me:GetAttribute("Skin") or "")
 		local high = workspace.CurrentCamera.ViewportSize.Y - px(72)
 		if here and high > 0 then -- 選んだ札が、いつも見える所に
@@ -155,7 +159,7 @@ local function face()
 			rack.CanvasPosition = Vector2.new(0, seen)
 		end
 	end
-	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and (def.clear == 8 or not ready(id)) and "第八章を終えると、およう本人として遊べる" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
+	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or far(id) and "第八章を終えると、およう本人として遊べる" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string

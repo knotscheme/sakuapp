@@ -54,6 +54,7 @@ for i, w in { "nanashi", "yoko" } do
 end
 local function purse(k: string): number local ok, t = pcall(function() return game:GetService("HttpService"):JSONDecode(me:GetAttribute("Mat") or "{}") end); return ok and t[k] or 0 end
 local function owned(id: string): boolean return table.find(string.split(me:GetAttribute("Kzs") or "", ","), id) ~= nil end
+local function far(who: string): boolean return who == "yoko" and table.find(string.split(me:GetAttribute("Skins") or "", ","), "yoko") == nil end -- およう本人が、まだ使えない（八章の前）
 local SLOT = { nanashi = "KzN", yoko = "KzY" }
 local function on(q: any): boolean return me:GetAttribute(SLOT[q.who]) == q.id end
 -- 品の札
@@ -76,8 +77,10 @@ for _, q in Omen.list do
 	local mark = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(4), 0, px(4)), Size = UDim2.fromOffset(px(26), px(26)), BackgroundColor3 = WINE, BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 5 }, o)
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, mark)
 	Type.new(mark, { ruby = false, size = px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("着")
+	local lock = make("Frame", { Name = "Lock", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -px(10)), Size = UDim2.new(1, 0, 0, px(24)), BackgroundColor3 = WINE, BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 5 }, o) -- およう本人がまだの時の札
+	Type.new(lock, { ruby = false, size = px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), color = PAPER, z = 6 }):set("第八章の後")
 	o.Activated:Connect(function() Omenya.pick(q.id) end)
-	table.insert(cards, { q = q, o = o, edge = edge, see = see, t = t, mark = mark })
+	table.insert(cards, { q = q, o = o, edge = edge, see = see, t = t, mark = mark, lock = lock })
 end
 -- 飾りの札には、模型をそのまま小さく映す。はじめて開いた時に一度だけ
 local shot = false
@@ -120,12 +123,13 @@ local function face()
 	local own, now = owned(q.id), on(q)
 	local have, cost = purse(q.maga and "maga" or "zeni"), q.maga or q.cost
 	local price = q.maga and "まが玉　" .. cost or cost .. "文"
-	local can = not own and cur.shop and have >= cost
+	local shut = far(q.who) and not own
+	local can = not own and cur.shop and have >= cost and not shut
 	if not can then sure = 0 end
-	wear.t:set(now and "外す" or own and "着ける" or not cur.shop and "お面屋で買える" or sure > 0 and "もう一度押すと買う" or price .. "で買う")
+	wear.t:set(now and "外す" or own and "着ける" or shut and "第八章の後に" or not cur.shop and "お面屋で買える" or sure > 0 and "もう一度押すと買う" or price .. "で買う")
 	wear.t:color((own or can) and PAPER or DIM)
 	wear.ink.ImageColor3 = (own and not now or can) and WINE or INK
-	state:set(now and "着けている" or own and "持っている" or not cur.shop and price or have < cost and "あと " .. (cost - have) .. (q.maga and "" or "文") .. " 足りない" or "試着中")
+	state:set(now and "着けている" or own and "持っている" or shut and "第八章を終えると、およう本人として遊べる" or not cur.shop and price or have < cost and "あと " .. (cost - have) .. (q.maga and "" or "文") .. " 足りない" or "試着中")
 	local list = Omen.page(q.who)
 	rack.CanvasSize = UDim2.fromOffset(0, #list * px(CH + 8))
 	for _, c in cards do
@@ -134,7 +138,9 @@ local function face()
 		c.o.Position = UDim2.fromOffset(0, (math.max(i, 1) - 1) * px(CH + 8))
 		c.edge.Thickness, c.edge.Transparency = here and 2 or 1, here and 0 or 0.65
 		c.t:color(here and GOLD or PAPER)
-		c.see.ImageColor3 = here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
+		local dim = far(c.q.who) and not owned(c.q.id)
+		c.lock.Visible = dim
+		c.see.ImageColor3 = dim and Color3.fromRGB(70, 66, 64) or here and Color3.new(1, 1, 1) or Color3.fromRGB(150, 146, 140)
 		c.mark.Visible = on(c.q)
 		local high = workspace.CurrentCamera.ViewportSize.Y - px(72)
 		if here and high > 0 then -- 選んだ札が、いつも見える所に
@@ -183,7 +189,7 @@ function Omenya.go()
 	local q = Omen.of[cur.id]
 	if on(q) then Act:FireServer("omen", "off", q.who)
 	elseif owned(q.id) then Act:FireServer("omen", "wear", q.id)
-	elseif cur.shop and purse(q.maga and "maga" or "zeni") >= (q.maga or q.cost) then
+	elseif cur.shop and not far(q.who) and purse(q.maga and "maga" or "zeni") >= (q.maga or q.cost) then
 		if sure == 0 then -- 押し間違えないように、二度押して買う
 			sure = os.clock(); face()
 			local at = sure
@@ -262,7 +268,7 @@ UIS.InputChanged:Connect(function(i)
 end)
 UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then hold = nil end end)
 FxR.OnClientEvent:Connect(function(k, what, got) if k == "omen" and cur then if got then Fx.sound(what == "buy" and "kin" or "rustle", nil, 0.5) else Fx.sound("paper", nil, 0.3, 0.8) end end end)
-for _, k in { "Kzs", "KzN", "KzY", "Mat" } do me:GetAttributeChangedSignal(k):Connect(function() if cur then face() end end) end
+for _, k in { "Skins", "Kzs", "KzN", "KzY", "Mat" } do me:GetAttributeChangedSignal(k):Connect(function() if cur then face() end end) end
 Run:BindToRenderStep("Omenya", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if not cur then return end
 	dt = math.min(dt, 0.1)

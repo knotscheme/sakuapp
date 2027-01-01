@@ -408,8 +408,8 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.trial = function() -- 試し斬り。N=1〜5 の見せ場、BLADE=刀の番号
 			rich(); if process.env.BLADE == "18" then table.insert(env.require(shared.Forge).swordOrder, "pc"); player:SetAttribute("Gear", '{"mumei":0,"pc":0}') end; G.open("forge"); G.pick(tonumber(process.env.BLADE) or 6); G.try(); tick(0.5); local Tr = env.require(clientDir.Trial); Tr.show(({ "all", "slash", "heavy", "ougi", "musou" })[tonumber(process.env.N) or 4]); tick(tonumber(process.env.SEC) or 2.4); Hud.gui = Hud.gui.Parent:FindFirstChild("Trial")
 		end
-		shots.omen = function() rich(); player:SetAttribute("Mat", '{"zeni":640,"maga":12}'); player:SetAttribute("Kzs", "heno,tsubaki"); player:SetAttribute("KzN", "heno"); local W = env.require(clientDir.Omenya); W.open(function() end, true); local i = tonumber(process.env.N) or 0; if i > 0 then W.pick(({ "ryu", "ichimegasa", "tsubaki", "jibun" })[i]) end; tick(0.6); Hud.gui = Hud.gui.Parent:FindFirstChild("Omenya") end
-		shots.dress = function() rich(); player:SetAttribute("Skins", process.env.MAGA and "" or "kyubi"); if process.env.MAGA then player:SetAttribute("Mat", '{"maga":' .. process.env.MAGA .. "}") end; G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); if (tonumber(process.env.N) or 0) >= 10 then Wd.who("yoko") end; for _ = 1, (tonumber(process.env.N) or 0) % 10 do Wd.step(1) end; tick(0.5); if (process.env.OSU or "") ~= "" then Wd.swap(); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
+		shots.omen = function() rich(); player:SetAttribute("Mat", '{"zeni":640,"maga":12}'); player:SetAttribute("Kzs", "heno,tsubaki"); player:SetAttribute("KzN", "heno"); if (process.env.SK or "") ~= "" then player:SetAttribute("Skins", process.env.SK) end; local W = env.require(clientDir.Omenya); W.open(function() end, true); local i = tonumber(process.env.N) or 0; if i > 0 then W.pick(({ "ryu", "ichimegasa", "tsubaki", "jibun" })[i]) end; tick(0.6); Hud.gui = Hud.gui.Parent:FindFirstChild("Omenya") end
+		shots.dress = function() rich(); player:SetAttribute("Skins", process.env.MAGA and "" or (process.env.SK or "") ~= "" and process.env.SK or "kyubi"); if process.env.MAGA then player:SetAttribute("Mat", '{"maga":' .. process.env.MAGA .. "}") end; G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); if (tonumber(process.env.N) or 0) >= 10 then Wd.who("yoko") end; for _ = 1, (tonumber(process.env.N) or 0) % 10 do Wd.step(1) end; tick(0.5); if (process.env.OSU or "") ~= "" then Wd.swap(); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
 		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.fuda = function() -- 八章：独り言の帳面。N=1: 分け終えた所
 			local Fu = env.require(clientDir.Fuda); Fu.open(); tick(0.5)
@@ -611,6 +611,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		W.open(function() end, true); tick(0.3)
 		ok("本人のキャラが映る", #W.now().p.kzParts == 2)
 		W.who("yoko"); tick(0.3); ok("頁を替えると、おようになる", W.now().p.who == "yoko" and #W.now().p.kzParts == 1)
+		do -- およう本人がまだの人：札に印が出て、買えない（画面からも、じかに頼んでも）。八章を終えると買える
+			local function locks() local a, b = 0, 0; for _, v in player:GetDescendants() do if v.Name == "Lock" and v.Parent.Parent and v.Parent.Parent.Parent.Name == "Omenya" and v.Visible then if v.Parent.Visible then a += 1 else b += 1 end end end; return a, b end
+			local z = mat("zeni"); local net = RS:FindFirstChild("Net"):FindFirstChild("Act")
+			ok("八章の前は、およう用に印が出る", locks() == #O.page("yoko"), (locks())); buy("nekozukin"); net:FireServer("omen", "buy", "nekozukin"); tick(0.5)
+			ok("八章の前は、およう用を買えない", att("KzY") == "" and mat("zeni") == z)
+			Sv.win(player, env.require(shared.Stage).ids[8]); tick(0.5); ok("八章を終えると、印が消える", locks() == 0, (locks())) end
 		buy("nekozukin"); ok("おようの分は別に覚える", att("KzY") == "nekozukin" and att("KzN") == "jibun", att("KzY") .. att("KzN"))
 		local p = W.now().p
 		local function hair(n) for _, o in p.model:GetDescendants() do if o.Name == n then return o.Transparency end end end

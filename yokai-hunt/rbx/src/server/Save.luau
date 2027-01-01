@@ -460,7 +460,7 @@ function Save.omen(p: Player, what: string, id: string): boolean
 	if not q then return false end
 	local own = d.code["kz_" .. id] == true
 	if what == "wear" and own then add(p, { use = { [slot[q.who]] = id } }) return true end
-	if what ~= "buy" or own then return false end
+	if what ~= "buy" or own or q.who == "yoko" and not Save.own(p, "yoko") then return false end -- およう用は、本人が使えるようになってから
 	local pay = {}
 	if q.maga then
 		if not Maga.on or Maga.have(d) < q.maga then return false end
