@@ -19,15 +19,16 @@ O = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
 B = Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
 def put(o, x, z, R=Matrix()): o.data.materials.clear(); o.data.materials.append(m); o.matrix_world = Matrix.Translation((x, 0, z)) @ R @ B
 def dup(o): c = o.copy(); bpy.context.collection.objects.link(c); return c
-cx, cz = 512*u, -288*u; AY = dict(yugane=217, mukaebi=224).get(n, 183); X0 = dict(mukaebi=325).get(n, 335); place = lambda o, dy, R=Matrix(): put(o, X0*u-cx, -(AY+dy)*u-cz, R)
+cx, cz = 512*u, -288*u; AY = dict(jusanya=217, yugane=217, mukaebi=224).get(n, 183); X0 = dict(jusanya=342, mukaebi=325).get(n, 335); place = lambda o, dy, R=Matrix(): put(o, X0*u-cx, -(AY+dy)*u-cz, R)
 if V == 'side':
-    b2 = dup(O['Blade']); DY = dict(yugane=221, mukaebi=154).get(n, 242); place(O['Blade'], 0)
+    b2 = dup(O['Blade']); DY = dict(jusanya=209, yugane=221, mukaebi=154).get(n, 242); place(O['Blade'], 0)
     if 'Hilt' in O and n == 'yugane': b2.hide_render = True; b2 = O['Hilt']      # 納めた姿は、刃を隠した写しで見る
     place(b2, DY); place(O['Sheath'], DY); sc, at, W, H = 1024*u, (0, 0), 1024, 576
 elif V == 'tsuba': O['Sheath'].hide_render = True; put(O['Blade'], 0, 0, Matrix.Rotation(math.radians(-90), 4, 'Z')); sc, at, W, H = .32, (0, 0), 640, 640
 elif V == 'naname':
     R = Matrix.Rotation(math.radians(-48), 4, 'Z'); b2 = dup(O['Blade']); put(O['Blade'], -.18, .19, R); put(b2, -.18, -.19, R); put(O['Sheath'], -.18, -.19, R); sc, at, W, H = 1.02, (0, 0), 1024, 740
 elif V == 'tome': b2 = O['Blade']; place(b2, 242); place(O['Sheath'], 242); sc, at, W, H = 330*u, ((655-512)*u, -(425-288)*u), 1200, 560      # 鞘の寄り
+elif V == 'yori': place(O['Blade'], 0); O['Sheath'].hide_render = True; sc, at, W, H = 420*u, ((780-512)*u, -(205-288)*u), 1500, 560      # 刃の先の半分の寄り
 elif V == 'uchi': R = Matrix.Rotation(math.radians(62), 4, 'X'); b2 = dup(O['Blade']); s2 = dup(O['Sheath']); put(O['Blade'], -.33, .22, R); put(b2, -.33, 0, R); put(O['Sheath'], -.33, 0, R); put(s2, -.33, -.22, R); sc, at, W, H = 1.33, (0, 0), 1024, 576
 light('AREA', (-.3, -1.4, 1.5), (0, 0, 0), 42, (1, .97, .93), 1.6); light('AREA', (.5, -2.4, -.3), (0, 0, 0), 30, (.9, .95, 1), 2.4); light('AREA', (.5, 1.0, 1.0), (0, 0, 0), 26, (.75, .86, 1), .8)
 for o in bpy.data.objects:      # 使わない写しは、映さない
