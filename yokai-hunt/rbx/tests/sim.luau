@@ -640,6 +640,25 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		print("エラー", errors, "だめ", bad); process.exit((errors + bad) > 0 and 1 or 0)
 	end
 	if process.env.HOME_ then -- 陽子編のホーム：里の祠と校舎を行き来し、戸・作業台・姿見・掲示板・棚を使う
+		do local St, D = env.require(shared.Stage), env.require(clientDir.Depart); local was0 = player:GetAttribute("Cleared")
+			do -- 予告の札：その編の、前の章を終えた人にだけ出る
+				local function see(k) for _, o in player:GetDescendants() do if o.Name == "Chap" .. k then return o.Visible end end end
+				local was = player:GetAttribute("Cleared"); local a = {}
+				for i = 1, 7 do a[i] = St.ids[i] end
+				player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章の前は、九章の予告が無い", see(109) == false); D.close()
+				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and see(202) == false); D.close()
+				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
+				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()
+				player:SetAttribute("Cleared", was); tick(0.2)
+			end
+			do local n = St.last; player:SetAttribute("Cleared", table.concat(St.ids, ",")) -- 予告の章：札は見えるが、発てない
+				local went = 0; D.open(function() went += 1 end); tick(0.2)
+				local function soonCard() for _, o in player:GetDescendants() do if o.Name == "Soon" then return o end end end
+				ok("初めは、遊べる章を見せる", D.chapter == St.last and not soonCard().Visible)
+				D.chapter = St.after(n).n; D.pick(3); ok("予告では、難しさを選べない", D.level == 1); Hud.departPick(4); D.pick(5); tick(0.2)
+				ok("予告の章へは、発てない", went == 0 and Hud.depart == true); D.pick(6); tick(0.3); ok("予告から閉じられる", Hud.depart == false)
+			end
+		player:SetAttribute("Cleared", was0); tick(0.3) end
 		local Ho, Sv, St_, Gr, De, D22 = env.require(clientDir.Home), env.require(serverDir.Save), env.require(shared.Stage), env.require(clientDir.Gear), env.require(clientDir.Depart), env.require(shared.Stage22)
 		local L_, Lit, night = env.require(shared.Set).air, services.Lighting, nil
 		local function put(p, dx, dy) root().CFrame = CF.new(-(p[1] + (dx or 0)) * 3.2, 2.9, (p[2] + (dy or 0)) * 3.2); tick(0.5) end
@@ -1245,23 +1264,6 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("行き先 " .. n, Hud.depart == true and D.chapter == math.min(n + 1, St.last), D.chapter)
 			key("Two"); ok("難しさを選ぶ " .. n, D.level == 2); key("One")
 			D.close(); tick(0.4)
-			if n == St.last then -- 予告の札：その編の、前の章を終えた人にだけ出る
-				local function see(k) for _, o in player:GetDescendants() do if o.Name == "Chap" .. k then return o.Visible end end end
-				local was = player:GetAttribute("Cleared"); local a = {}
-				for i = 1, 7 do a[i] = St.ids[i] end
-				player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章の前は、九章の予告が無い", see(109) == false); D.close()
-				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and see(202) == false); D.close()
-				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
-				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()
-				player:SetAttribute("Cleared", was); tick(0.2)
-			end
-			if St.after(n) then -- 予告の章：札は見えるが、発てない
-				local went = 0; D.open(function() went += 1 end); tick(0.2)
-				local function soonCard() for _, o in player:GetDescendants() do if o.Name == "Soon" then return o end end end
-				ok("初めは、遊べる章を見せる", D.chapter == St.last and not soonCard().Visible)
-				D.chapter = St.after(n).n; D.pick(3); ok("予告では、難しさを選べない", D.level == 1); Hud.departPick(4); D.pick(5); tick(0.2)
-				ok("予告の章へは、発てない", went == 0 and Hud.depart == true); D.pick(6); tick(0.3); ok("予告から閉じられる", Hud.depart == false)
-			end
 		end
 		go(0, -6, 1); go(-5, -4.8, 0.3); go(V_.npc.rokurota[1] + 1.4, V_.npc.rokurota[2] + 0.6, 0.6); tick(0.3)
 		local k = #said; key("Q"); key("Two"); tick(0.5)
