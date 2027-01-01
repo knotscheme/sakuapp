@@ -274,7 +274,8 @@ do -- 効く刀・馴染みと宿す・今日の刀
 		ok(#l <= 4 and free >= 2, k .. " は、買う刀だけになっている")
 	end
 	ok(bosses == 11, "主の数 " .. bosses)
-	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id] or id == "jusanya" and not C.yo2, id .. " の効く相手がいない") end
+	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id] or id == "jusanya",  -- 二章を開けた時に足す（Najimi の頭。ここでは script が無いので足されない。YO2 の里の検査で見る）
+		 id .. " の効く相手がいない") end
 	local base = {}
 	for k in string.gmatch(string.match(fo, "export type Stats = (%b{})") :: string, "(%w+): number") do base[k] = 1 end
 	for id, q in N.soul do for _, m in { q.mul or {}, q.add or {} } do for k in m do ok(base[k], `{id} の力 {k} は、刀の力に無い`) end end end

@@ -204,7 +204,7 @@ if process.env.OMEN or process.env.UI == "omen" then local c = env.require(share
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" or process.env.TRY == "jusanya" then for _, n in { "fx_jusanya", "fx_sl_jusanya", "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.TRY == "jusanya" then local c = env.require(shared.Config); c.ch8, c.yo1, c.yo2 = true, true, true end
-if process.env.YO1 or process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
+if process.env.YO1 or process.env.TRY == "yugane" or process.env.UI == "film" and (process.env.N == "21" or process.env.N == "23") then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
 if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.CH == "23" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.CH == "23" or process.env.YO2 then env.require(shared.Config).yo2 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
@@ -458,9 +458,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.film = function() -- 書き物から、章の映像を見直す（UI=film N=1〜4）
 		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
 		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
-		player:SetAttribute("Cleared", table.concat(St_.ids, ",") .. ",yo1"); tick(0.2)
+		player:SetAttribute("Cleared", table.concat(St_.ids, ",") .. ",yo1,yo2"); tick(0.2)
 		for n, q in env.require(shared.Tale).list do
-			if n ~= tonumber(process.env.N) and not (q.key and process.env.N == "21") then continue end
+			if n ~= tonumber(process.env.N) and not (q.key == "yo1" and process.env.N == "21" or q.key == "yo2" and process.env.N == "23") then continue end
 			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
 			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
 			Tome.watch(); local t0 = T
@@ -651,7 +651,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 				if St.name[23] then -- 二章が開いている時：一章の後に二章、二章の後に三章の予告
 					D.open(function() end, 21); ok("一章の前は、二章へ発てない", see(21) == true and not St.open(23, player:GetAttribute("Cleared"), false) and see(203) == false); D.close()
 					a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("一章を終えると、二章へ発てる", see(23) == true and St.open(23, player:GetAttribute("Cleared"), false) and D.chapter == 23 and D.yoko == true and see(203) == false); D.close()
-					a[10] = "yo2"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("二章を終えると、三章の予告が出る", see(203) == true); D.close()
+					a[10] = "yo2"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("二章を終えると、三章の予告が出る", see(203) == true); D.close(); ok("十三夜の力は、獅子に効く", env.require(shared.Najimi).works.shishi[3] == "jusanya")
 				else
 				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
 				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()
