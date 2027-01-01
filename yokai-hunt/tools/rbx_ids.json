@@ -1571,6 +1571,18 @@
 "h": "4356f505d2221489",
 "id": 103617234654799
 },
+"mat23_color.jpg": {
+"h": "d40a22b835945635",
+"id": 103644432425555
+},
+"mat23_normal.png": {
+"h": "61112d03a520132e",
+"id": 86378121443239
+},
+"mat23_rough.png": {
+"h": "c0a09f818193a8f2",
+"id": 126106842656750
+},
 "mayu_color.jpg": {
 "h": "4705eb218193e449",
 "id": 80796118240727
@@ -3487,6 +3499,10 @@
 "h": "27780a358a341665",
 "id": 88068395039849
 },
+"stage23.glb": {
+"h": "c9d4c76fcfaa2792",
+"id": 103110047082307
+},
 "stage3.glb": {
 "h": "49ab82a37843b142",
 "id": 106625893742249
@@ -3702,6 +3718,30 @@
 "sw_hyoka_rough.png": {
 "h": "55b6422c2f8e5754",
 "id": 98458512711728
+},
+"sw_jusanya.glb": {
+"h": "92e15207d6bd46fd",
+"id": 72708733906295
+},
+"sw_jusanya_color.png": {
+"h": "918890b7c3ad4e21",
+"id": 113689981635144
+},
+"sw_jusanya_glow.png": {
+"h": "5c70304e9e1cb74e",
+"id": 130911816793888
+},
+"sw_jusanya_metal.png": {
+"h": "85a95ed62d48d6cc",
+"id": 96993907309160
+},
+"sw_jusanya_normal.png": {
+"h": "185a0e73c2da90bc",
+"id": 71153267820806
+},
+"sw_jusanya_rough.png": {
+"h": "3c94c255796a19cf",
+"id": 119056699789253
 },
 "sw_kaeribi.glb": {
 "h": "0049c9f3bf553c67",
@@ -4387,6 +4427,18 @@
 "h": "6265815ed95eea3b",
 "id": 89682674861997
 },
+"tsuki23_color.jpg": {
+"h": "61a11092b9ccac20",
+"id": 109432584644644
+},
+"tsuki23_normal.png": {
+"h": "f2e3f3bf4fef53bb",
+"id": 82796554488731
+},
+"tsuki23_rough.png": {
+"h": "ceec7410db8742b8",
+"id": 101528880375352
+},
 "tsuku21_color.jpg": {
 "h": "12aa0fbca5205875",
 "id": 87990881372044
@@ -4834,6 +4886,10 @@
 "ui/fx_sl_hyoka.png": {
 "h": "59637c89c06c6d89",
 "id": 125671094041352
+},
+"ui/fx_sl_jusanya.png": {
+"h": "1d4bbfa140352c49",
+"id": 87845092378987
 },
 "ui/fx_sl_kaeribi.png": {
 "h": "25cd232793e6acf8",
@@ -5662,6 +5718,10 @@
 "ui/sword_hyoka.png": {
 "h": "e917e4cf117433cc",
 "id": 102876180753601
+},
+"ui/sword_jusanya.png": {
+"h": "01d3317f2f13260a",
+"id": 123276942289460
 },
 "ui/sword_kaeribi.png": {
 "h": "a23df3d86c31f66d",
