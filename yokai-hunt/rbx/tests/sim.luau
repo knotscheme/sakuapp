@@ -730,20 +730,24 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	end
 	if process.env.HANASHI then -- 里の人と話せるか。章を進めるごとに、一人ずつ
 		local Np, src = V_.npc, require("@lune/fs").readFile("src/client/Village.luau")
-		local a = string.find(src, "local LINES", 1, true); local lines = require("@lune/luau").load("return " .. string.match(string.sub(src, a, (string.find(src, "-- 着物屋の女主人。", a, true)) - 1), "= (.+)$"))()
+		local a = string.find(src, "local LINES", 1, true); local lines = require("@lune/luau").load("return " .. string.match(string.sub(src, a, (string.find(src, "\n\t}\n", a, true)) + 2), "= (.+)$"))()
 		local ids = env.require(shared.Stage).ids
 		ok("話が、最後の章まである", #lines == #ids, #lines)
 		for ch = 0, #ids do for n in Np do if n ~= "musume" and n ~= "kaihatsu" and n ~= "tanmonoya" and (n ~= "itono" or ch >= 4) then
 			local q = lines[ch] and lines[ch][n]; if not (q and #q > 0 and #q[1] > 0) then ok("話がある " .. ch .. " " .. n, false) end
 		end end end
-		for _, ch in (process.env.HANASHI == "2" and { 0, 6 } or { 7, 8 }) do
-			player:SetAttribute("Cleared", table.concat(ids, ",", 1, ch) .. ",sayo_told,kinu_told"); tick(0.6)
-			for _, n in { "tomori", "tsuzuri", "chiyo", "hatsu", "zenimaru", "rokurota", "itono", "tanmonoya" } do
-				if n == "itono" and ch < 4 then continue end
+		local san = process.env.HANASHI == "3" and string.match(src, "local Y3.-\n\t}\n") or nil -- およう三章の後だけの話
+		for _, ch in (san and { 8 } or process.env.HANASHI == "2" and { 0, 6 } or { 7, 8 }) do
+			player:SetAttribute("Cleared", table.concat(ids, ",", 1, ch) .. ",sayo_told,kinu_told" .. (san and ",yo1,yo2,yo3" or "")); tick(0.6)
+			for _, n in san and (process.env.HITO and { process.env.HITO } or m_keys(Np)) or { "tomori", "tsuzuri", "chiyo", "hatsu", "zenimaru", "rokurota", "itono", "tanmonoya" } do
+				if n == "itono" and ch < 4 or san and not string.find(san, "%f[%w]" .. n .. " = {") then continue end
 				local q = Np[n]; local d = math.sqrt((q[3] - q[1]) ^ 2 + (q[4] - q[2]) ^ 2)
 				root().CFrame = CF.new(-(q[1] + (q[3] - q[1]) / d * 0.9) * 3.2, 2.9, (q[2] + (q[4] - q[2]) / d * 0.9) * 3.2); tick(0.5)
+				local aruku = ({ gensai = { 1.9 - 1.1, 22.4 }, kotaro = { 3.5 - 0.9, 12.4 } } :: any)[n] -- 歩き回る人は、立ち止まる所で待つ
+				if san and aruku then root().CFrame = CF.new(-aruku[1] * 3.2, 2.9, aruku[2] * 3.2); local t0 = T; while T - t0 < 90 and not (looked and string.find(looked, n == "gensai" and "玄斎" or "小太郎")) do tick(0.1) end; if process.env.DBG then print("待った", n, math.floor(T - t0), tostring(looked), string.format("%.1f %.1f", -root().Position.X / 3.2, root().Position.Z / 3.2)) end end
 				local k, see = #said, looked; key("Q"); if Hud.choosing() then key("Two") end; tick(0.3)
 				ok(ch .. "章の後 " .. n .. " と話せる", #said > k and Hud.talking(), tostring(see) .. " " .. tostring(said[k + 1]))
+				if san then local w = string.match(san, "%f[%w]" .. n .. " = { { \"([^\"]+)\""); ok("三章の後の話 " .. n, w ~= nil and said[k + 1] ~= nil and string.find(tostring(said[k + 1]), string.sub(w, 1, 12), 1, true) ~= nil, tostring(said[k + 1]) .. " ／ " .. tostring(w)) end
 				for _ = 1, 12 do if not Hud.talking() then break end; key("Q"); tick(0.2) end
 				root().CFrame = CF.new(0, 2.9, -11 * 3.2); tick(0.6); Hud.menu(nil)
 			end
