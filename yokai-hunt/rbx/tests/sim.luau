@@ -651,9 +651,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 				player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章の前は、九章の予告が無い", see(109) == false); D.close()
 				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and not see(202)); D.close()
 				if St.name[23] then -- 二章が開いている時：一章の後に二章、二章の後に三章の予告
-					D.open(function() end, 21); ok("一章の前は、二章へ発てない", see(21) == true and not St.open(23, player:GetAttribute("Cleared"), false) and see(203) == false); D.close()
-					a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("一章を終えると、二章へ発てる", see(23) == true and St.open(23, player:GetAttribute("Cleared"), false) and D.chapter == 23 and D.yoko == true and see(203) == false); D.close()
-					a[10] = "yo2"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("二章を終えると、三章の予告が出る", see(203) == true); D.close(); ok("十三夜の力は、獅子に効く", env.require(shared.Najimi).works.shishi[3] == "jusanya")
+					D.open(function() end, 21); ok("一章の前は、二章へ発てない", see(21) == true and not St.open(23, player:GetAttribute("Cleared"), false) and not see(203)); D.close()
+					a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("一章を終えると、二章へ発てる", see(23) == true and St.open(23, player:GetAttribute("Cleared"), false) and D.chapter == 23 and D.yoko == true and not see(203)); D.close()
+					a[10] = "yo2"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); local san = env.require(shared.Config).yo3; if not san then ok("二章を終えると、三章の予告が出る", see(203) == true) end; D.close()
+					if san then
+						D.open(function() end, 24); ok("二章を終えると、三章へ発てる", see(24) == true and St.open(24, player:GetAttribute("Cleared"), false) and D.chapter == 24 and D.yoko == true and not see(204)); D.close()
+						a[11] = "yo3"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 24); ok("三章を終えると、四章の予告が出る", see(204) == true and not see(203)); D.close()
+					end; ok("十三夜の力は、獅子に効く", env.require(shared.Najimi).works.shishi[3] == "jusanya")
 				else
 				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
 				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()

@@ -37,7 +37,7 @@ Ongaku24 = { "Ongaku24Ki21", "Ongaku24Yuka21", "Ongaku24Kosi21", "Ongaku24Ten21"
 Piano24 = { "Piano24Ki21", "Piano24Tsuku21", "Piano24Shin21", "Piano24Yami", "Piano24Iron", "Piano24Shoji", "Piano24Kuro24", "Piano24Zoge24" },
 IsuP24 = { "IsuP24Yami", "IsuP24Kuro24" },
 Dai_fu24 = { "Dai_fu24Tsuku21", "Dai_fu24Shoji" },
-Kagi24 = { "Kagi24Tsuku21", "Kagi24Zoge24" },
+Kagi24 = { "Kagi24Conk23", "Kagi24Zoge24" },
 },
 mesh = {
 Den21Chichi21 = { "chichi21", 0, 0, 0.115, 0.344, 0.344, 0.23 },
@@ -161,7 +161,7 @@ IsuP24Yami = { "yami", 0, 0, 0.49, 0.56, 0.38, 0.09 },
 IsuP24Kuro24 = { "kuro24", 0, 0, 0.225, 0.52, 0.34, 0.45 },
 Dai_fu24Tsuku21 = { "tsuku21", 0.003, -0.076, 0.681, 0.592, 0.521, 1.347 },
 Dai_fu24Shoji = { "shoji", -0, -0.022, 1.165, 0.43, 0.134, 0.294 },
-Kagi24Tsuku21 = { "tsuku21", -0.003, -0.42, 0.182, 0.489, 0.6, 0 },
+Kagi24Conk23 = { "conk23", -0.003, -0.42, 0.182, 0.489, 0.6, 0 },
 Kagi24Zoge24 = { "zoge24", 0, 0, 0.09, 0.7, 1.7, 0.18 },
 },
 solid = {

@@ -127,7 +127,7 @@ for q in (-1, 1):
     for i in range(4): y = -5.6+i*1.5; x = q*(W/2-.95); put('Isu21', cx+x, cy+y, 0, (90 if q < 0 else -90)+180*0+_r.gauss(0, 6)); solid((cx+x, cy+y, 0, 0), (0, 0, .4), (.5, .5, .8), 'Block')
 [put('Kami24', cx+x, cy+y, z, _r.uniform(0, 360)) for x, y, z in ((2.1, 5.4, PZ), (-4.9, 2.6, 0), (4.2, -3.4, 0), (-2.4, -6.2, 0))]
 [denki(cx+x, cy+y, HH, (x, y) in ((-4, -3.6), (4, -3.6), (0, 3.2)), 15, 1.3) for x, y in ((-4, -3.6), (4, -3.6), (0, 3.2))]
-g = GG(); B(g, (0, 0, .09), (.70, 1.70, .18), 'zoge24', 1, b=.02); k = [(.24*math.cos(a), -.42+.30*math.sin(a)) for a in np.linspace(0, 6.283, 17)[:-1]]; o = mesh('mk', [(x*(1+.12*math.sin(i*2.3)), y, .1815) for i, (x, y) in enumerate(k)], [tuple(range(16))], mat=M('tsuku21')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, q: (c.x, c.y)); g['tsuku21'].append(o); bl('Kagi24', g)      # 床に残る大きな鍵。指の当たる所が、すり減っている。深さは画面側で変える
+g = GG(); B(g, (0, 0, .09), (.70, 1.70, .18), 'zoge24', 1, b=.02); k = [(.24*math.cos(a), -.42+.30*math.sin(a)) for a in np.linspace(0, 6.283, 17)[:-1]]; o = mesh('mk', [(x*(1+.12*math.sin(i*2.3)), y, .1815) for i, (x, y) in enumerate(k)], [tuple(range(16))], mat=M('conk23')); o.data.uv_layers.new(); uvs(o, lambda u, v, c, q: (c.x, c.y)); g['conk23'].append(o); bl('Kagi24', g)      # 床に残る大きな鍵。指の当たる所が、すり減っている。深さは画面側で変える
 KG = [(-6.3, -.6), (-4.6, -5.2), (0., -6.7), (4.6, -5.2), (6.3, -.6)]
 for x, y in KG: put('Kagi24', cx+x, cy+y, 0, round(math.degrees(math.atan2(-x, y+1.5)))+180)
 used = {k for n, *_ in L for k in (SETS.get(n) or [n])}      # 置いていない部品は、持って行かない
