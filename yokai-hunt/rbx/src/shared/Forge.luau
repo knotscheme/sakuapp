@@ -68,6 +68,7 @@ F.swords = {
 	kaeribi = { name = "返り灯", from = "海坊主", atk = 127, post = 124, gain = 108, speed = 98, len = 0.84, main = "ukidama", line = "帰る船が来る、その夜まで。", trait = "斬るたび灯りが強くなり、溜め斬りで灯台の光がひと巡りする", cost = { ukidama = 6, fujiishi = 3, kakuto = 2, tama = 22 } }, -- 七章
 	kumoi = { name = "雲居", from = "鵺", atk = 130, post = 128, gain = 109, speed = 98, len = 0.84, main = "nuege", line = "呼ばれた名は、もう雲の下にある。", trait = "三太刀で猿・虎・蛇が一つずつ憑き、溜め斬りで一度に走る。三つ揃うと雷が落ちる", cost = { nuege = 6, nueuroko = 3, kaminarizume = 2, tama = 24 } }, -- 八章
 	yugane = { name = "夕鐘", from = "点呼", atk = 131, post = 130, gain = 110, speed = 97, len = 0.84, main = "yakepeji", line = "返事のない名を、まだ呼んでいる。", trait = "斬るたび焼けた頁が身を巡り、溜め斬りで下校の鐘が鳴って、輪が三重に広がる", cost = { yakepeji = 6, suminawa = 4, waregane = 2, tama = 26 } }, -- 陽子編一章
+	jusanya = { name = "十三夜", from = "段数え", atk = 132, post = 126, gain = 110, speed = 100, len = 0.83, main = "danita", line = "満ちる二日前の月が、いちばん長く数える。", trait = "斬るたび刃の段が一つずつ光り、十三太刀目で月の輪が走る。溜め斬りは、数を三つ進める", cost = { danita = 6, furukugi = 4, sumiki = 2, tama = 28 } }, -- およう編二章
 	-- gift: 打つのではなく、もらう刀
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
@@ -81,6 +82,7 @@ F.swordOrder = { "mumei", "shiranagashi", "uemura", "honeshigure", "tsujikaze", 
 if require(script.Parent.Config).ch7 then table.insert(F.swordOrder, 17, "kaeribi") end
 if (require(script.Parent.Config) :: any).ch8 then table.insert(F.swordOrder, 18, "kumoi") end
 if (require(script.Parent.Config) :: any).yo1 then table.insert(F.swordOrder, 19, "yugane") end
+if (require(script.Parent.Config) :: any).yo2 then table.insert(F.swordOrder, 20, "jusanya") end
 if (require(script.Parent.Config) :: any).kitsunebi then table.insert(F.swordOrder, (table.find(F.swordOrder, "guren") :: number) + 1, "mukaebi") end
 if require(script.Parent.Config).ch7 then for _, k in { "hisyaku", "amigasa", "monawa", "tsugikora", "tsuchibasami", "tsuribari", "sameba", "mori", "ukidama", "fujiishi", "kakuto" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "kakeoke", "yufuda", "tenugui", "kagamikake", "kagamifusa", "konoha", "chagama", "tanukige", "nuege", "nueuroko", "kaminarizume" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end

@@ -35,6 +35,11 @@ def nue():      # 八章の四枚目：湯に沈んだ座敷の奥に立つ、�
     c = cv2.imread(RAW+'nue_sheet.jpg').astype(np.float32)/255; h, w = c.shape[:2]; c = c[int(h*.18):int(h*.94), int(w*.30):int(w*.703)]; d = np.abs(c-c[:6, :6].mean((0, 1))).max(2); m = cv2.morphologyEx((d > .14).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5)))
     n, l, z, _ = cv2.connectedComponentsWithStats(m); k = 1+z[1:, 4].argmax(); x, y, w_, h_ = z[k][:4]; m = (l == k).astype(np.float32)[y:y+h_, x:x+w_]; c = c[y:y+h_, x:x+w_]; k = min(H*.50/h_, W*.60/w_); m = cv2.GaussianBlur(cv2.resize(m, None, fx=k, fy=k), (0, 0), 1.6); c = cv2.resize(c, (m.shape[1], m.shape[0]))
     im = np.array(bg('key_ch8_oku', .5, .5, 1.0)); x0, y0 = int(W*.5-c.shape[1]/2), int(H*.80-c.shape[0]); a = np.zeros((H, W), np.float32); q = np.zeros((H, W, 3), np.float32); a[y0:y0+len(c), x0:x0+c.shape[1]] = m*.94; q[y0:y0+len(c), x0:x0+c.shape[1]] = c; q = q*.42+np.float32((.095, .085, .075)); im = im*(1-a[..., None])+q*a[..., None]; return mist(im, .62, 1.05, .55, 13)
+def kare(im, k): g = im.mean(2, keepdims=True); return g+(im-g)*k      # 色を枯らす。ほこりの足跡を、汚れの赤みに見せない
+def dan():      # 二章の四枚目：屋上の月の下に立つ、段数え
+    im = np.array(bg('y2_okujo', .52, .62, 1.18)); im = np.clip(im*np.float32((1.25, 1.2, 1.18)), 0, 1); q = cv2.imread(R+'/art/rbx/ui/book_dankazoe.png', -1).astype(np.float32)/255; y, x = np.nonzero(q[..., 3] > .05); q = q[y.min():y.max()+1, x.min():x.max()+1]; k = H*.52/q.shape[0]
+    c, m = cv2.resize(q[..., :3]*q[..., 3:], None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.resize(q[..., 3], None, fx=k, fy=k, interpolation=cv2.INTER_AREA); h, w = m.shape; x0, y0 = int(W*.30-w/2), int(H*.90-h); yy, xx = np.mgrid[0:H, 0:W]
+    sh = np.exp(-(((xx-x0-w*.5)/(w*.52))**2+((yy-y0-h*.97)/(h*.075))**2))*.62; im = im*(1-sh[..., None]); im[y0:y0+h, x0:x0+w] = im[y0:y0+h, x0:x0+w]*(1-m[..., None])+c*np.float32((.62, .52, .46)); return mist(im, .78, 1.1, .22, 15)
 P = dict(
  op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: (lambda q: q and mist(sky(q, bg('key_thumb', .08, .3, 1.7), .80, (1.10, 1.0, .92)), .72, 1.1, .14))(new('op3')) or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),
@@ -43,7 +48,8 @@ P = dict(
  f1=lambda: mist(sky(new('f1'), bg('temple_summit', .5, .3, 1.4), .22, (1.12, 1.0, .92), .46), .5, .75, .10, 4), f4=lambda: mist(sky(new('f4'), bg('key_thumb', .08, .3, 1.7), 1.0, (1.02, 1.0, .98)), .42, .75, .34, 6), c4=lambda: new('c4') or tray(tray(bg('ui_room', .34, .5, 1.0), .34, .93, .20), .60, .95, .20),
  g1=lambda: bg('key_ch7', .98, .62, 1.35), g2=lambda: bg('key_ch7', .36, 1.0, 1.5), g3=lambda: mist(bg('key_ch7', .24, .30, 1.9), .7, 1.1, .35, 7), g4=umi,
  h1=lambda: mist(bg('key_ch8', .5, .5, 1.0), .72, 1.1, .3, 9), h2=lambda: bg('key_ch8_yu', .22, .5, 1.25), h3=lambda: bg('key_ch8_kyaku', .5, .5, 1.0), h4=nue,
-    i1=lambda: bg('key_y1_kyoshitsu', .52, .52, 1.12), i2=lambda: bg('key_y1_shashin', .27, .5, 1.42), i3=lambda: bg('key_y1_kodo', .5, .5, 1.0), i4=lambda: mist(bg('key_y1_hokora_ie', .25, .55, 1.42), .72, 1.1, .3, 12))
+    i1=lambda: bg('key_y1_kyoshitsu', .52, .52, 1.12), i2=lambda: bg('key_y1_shashin', .27, .5, 1.42), i3=lambda: bg('key_y1_kodo', .5, .5, 1.0), i4=lambda: mist(bg('key_y1_hokora_ie', .25, .55, 1.42), .72, 1.1, .3, 12),
+    j1=lambda: mist(kare(bg('y2_dan', .5, .5, 1.0), .55), .80, 1.15, .22, 14), j2=lambda: kare(bg('y2_kagami', .48, .50, 1.22), .8), j3=lambda: kare(bg('y2_fuda', .46, .46, 1.38), .9), j4=dan)
 NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3', 'f4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)

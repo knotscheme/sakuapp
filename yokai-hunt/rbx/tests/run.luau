@@ -132,7 +132,7 @@ do
 	local swords = fs.readFile("src/shared/Forge.luau")
 	for id in string.gmatch(string.match(swords, "F%.swordOrder = (%b{})") :: string, "\"(%w+)\"") do
 		local l = B.blade[id]
-		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi" or id == "guren" or id == "hyoka" or id == "wadachi" or id == "muen" or id == "shirasawari" or id == "yugane" or id == "mukaebi") and 3 or 2), id .. " のバフの数")
+		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi" or id == "guren" or id == "hyoka" or id == "wadachi" or id == "muen" or id == "shirasawari" or id == "yugane" or id == "jusanya" or id == "mukaebi") and 3 or 2), id .. " のバフの数")
 		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi" or id == "guren"), id .. " のバフ " .. k) end
 	end
 	for _, k in { "atk", "speed", "foot", "regen" } do
@@ -274,7 +274,7 @@ do -- 効く刀・馴染みと宿す・今日の刀
 		ok(#l <= 4 and free >= 2, k .. " は、買う刀だけになっている")
 	end
 	ok(bosses == 11, "主の数 " .. bosses)
-	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id], id .. " の効く相手がいない") end
+	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id] or id == "jusanya" and not C.yo2, id .. " の効く相手がいない") end
 	local base = {}
 	for k in string.gmatch(string.match(fo, "export type Stats = (%b{})") :: string, "(%w+): number") do base[k] = 1 end
 	for id, q in N.soul do for _, m in { q.mul or {}, q.add or {} } do for k in m do ok(base[k], `{id} の力 {k} は、刀の力に無い`) end end end

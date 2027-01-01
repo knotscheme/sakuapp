@@ -61,6 +61,13 @@ def scene(o, cp, cR, f): # 部品を世界に置く → [(V, N, U, F, 絵, 透�
         if p['name'] == 'Hikitsune' and (p.get('t') or 0) < .9:
             t, m = CF(p['cf'])
             for q in glb('kz_kitsunemen')[0]: v = q['V']; lo, hi = v.min(0), v.max(0); out.append(((v-(lo+hi)/2)/(hi-lo)*np.array(p['size'])@m.T+t, q['N']@m.T, q['U'], q['F'], 'kz_kitsunemen', 1., None))
+    for p in o['parts']: # 光る板と、浮かぶ段
+        if p['name'] in ('Hikari', 'DanIta'):
+            t, m = CF(p['cf']); k = 'box_%s_%d_%d_%d' % (p['name'], *(int(c*255) for c in p['col'])); c = np.array(p['col'][::-1], np.float32)[None, None]**2.2*np.ones((1024, 1024, 1), np.float32); TX.setdefault(k, (c, c*1.1 if p['name'] == 'Hikari' else None, None))
+            I = np.eye(3); V, N, F = [], [], []
+            for ax in range(3):
+                for sg in (1., -1.): u, w = I[(ax+1) % 3], I[(ax+2) % 3]; j = len(V); V += [(I[ax]*sg+u*a+w*e_)/2 for a, e_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; N += [I[ax]*sg]*4; F += [(j, j+1, j+2), (j, j+2, j+3)]
+            out.append((np.array(V)*np.array(p['size'])@m.T+t, np.array(N)@m.T, np.zeros((len(V), 2))+.1, np.array(F), k, 1-(p.get('t') or 0), None))
     B = next((np.array(p['cf'][:3])+[2.7*M, 0, 1.5*M] for p in o['parts'] if p['name'] == 'LampPlank'), None)
     if B is not None:
         B[1] = 0

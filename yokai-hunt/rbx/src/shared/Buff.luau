@@ -38,6 +38,7 @@ B.blade = {
 	kaeribi = { "guard", "gain", "steady" },
 	kumoi = { "atk", "crit", "speed" },
 	yugane = { "post", "parry", "gain" },
+	jusanya = { "crit", "post", "speed" },
 	mukaebi = { "speed", "crit", "gain" },
 	pc = { "gain", "speed", "crit" },
 	yuibi = { "heal", "guard" },

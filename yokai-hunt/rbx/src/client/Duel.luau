@@ -270,6 +270,7 @@ return function(o: any): any
 		elseif blade == "hatsuhi" then late(0.14, function() Swing.dawn(p, f, 6, mine) end)
 		elseif blade == "kaeribi" then late(0.2, function() part("Kaeri").meguri(p, f, 6, mine) end)
 		elseif blade == "yugane" then late(0.2, function() part("Yugane").geko(p, f, 6, mine) end)
+		elseif blade == "jusanya" then late(0.1, function() part("Jusanya").wa(p, f, mine) end)
 		elseif blade == "kumoi" then late(0.3, function() part("Sanju").go(p, f, 1 + artN % 2 * 2, d, mine) end)
 		elseif blade == "pc" then late(0.05, function() part("Glitch").crash(d, 6, mine) end)
 		elseif BUD[blade] then -- 残した跡が、相手へ牙をむく

@@ -447,6 +447,10 @@ local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): nu
 		h.prey, h.preyAt = who, clock()
 		base *= 1 + g_.pile[1] * h.pile
 	end
+	if g_.jusan and C.slash[name] then -- 十三夜を宿した刀：十三太刀目だけ、重い（一振りで幾人斬っても、数は一つ）
+		if clock() - (h.tallyAt or 0) > 0.08 then h.tallyAt = clock(); h.tally = (h.tally or 0) % 13 + 1 end
+		if h.tally == 13 then base *= g_.jusan end
+	end
 	if g_.blade ~= "shiranagashi" and (g_.after or 1) <= 1 or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return base end
 	h.spent = h.lastDodge
 	return (g_.blade == "shiranagashi" and 1.5 or 1) * (g_.after or 1) * base
@@ -513,6 +517,18 @@ local sweep: (Player, string, number, number, number) -> ()
 local function dawn(p: Player, h: any, name: string)
 	local s = (C.slash :: any)[name]
 	local blade = Forge.of(p).blade
+	if s and blade == "jusanya" then -- 十三夜：斬った数を刀が数え、十三に届いた太刀で、月の輪が前へ走る。溜め斬りは三つ進める
+		if clock() - (h.heatAt or 0) <= 0.08 then return end -- 一振りで幾人斬っても、数は一つ
+		h.heatAt = clock()
+		local a = C.arts.jusan
+		local n = (h.heat or 0) + (name == "heavy" and a[4] or clock() < h.musou and way(p).dawn or 1)
+		h.heat = n >= a[1] and 0 or n; p:SetAttribute("Heat", h.heat)
+		if n >= a[1] then
+			Fx:FireAllClients("jusan", p)
+			task.delay(0.10, function() if hunters[p] == h then sweep(p, "dawn", a[2], a[3], 0.35) end end)
+		end
+		return
+	end
 	if not s or blade ~= "hatsuhi" and blade ~= "kaeribi" and blade ~= "yugane" then return end
 	local on, a = clock() < h.musou, blade == "kaeribi" and C.arts.meguri or blade == "yugane" and C.arts.geko or C.arts.dawn
 	if name == "heavy" or on and s.last then

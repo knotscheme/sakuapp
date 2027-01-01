@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(mukaebi_1=.35, mukaebi_2=.42, mukaebi_3=.36, yugane_1=.50, yugane_2=.50, yugane_3=.60, kumoi_1=.62, kumoi_2=.56, kaeribi_1=.52, kaeribi_2=.50, kaeribi_3=.60, guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(jusanya_1=.46, jusanya_2=.48, jusanya_3=.52, mukaebi_1=.35, mukaebi_2=.42, mukaebi_3=.36, yugane_1=.50, yugane_2=.50, yugane_3=.60, kumoi_1=.62, kumoi_2=.56, kaeribi_1=.52, kaeribi_2=.50, kaeribi_3=.60, guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -159,6 +159,9 @@ def styles(B, g0):
     # 夕鐘：鐘を突く撞木を引くように、刃を左の脇へ深く引いて隠す。払い、返し、鐘が揺れるように体ごと回って、最後は真っすぐ突き込む
     g = guard('yugane', stance(B, g0, (34, -78, -96), (.62, .66, -.42), 1, 22, 1.24, 3, 0, 24), 4.0, 1.6, 1.1)
     chain('yugane', g, [(cast(True, .20, .72, SIDE2, -28, 1, 5, 1.26, 22, 40, (-2, 8)), .17), (cast(False, .20, .72, KESA, 24, 1, 6, 1.28, 20, 38, (-8, 16)), .17), (cast(True, .30, .98, [(t*1.35, g_, d) for t, g_, d in RAKE], -18, 1, 6, 1.28, 38, 46, (10, -6), turn=(.02, .54)), .18), (cast(False, .42, 1.26, STAB, 30, 1, 12, 1.52, 48, 74, (-8, 18)), .22)], 1.25)
+    # 十三夜：切先を月へ向け、階段を上るように、低い所・中ほど・高い所と斬り上がる。四つ目は体ごと回って、刃で大きな月を描く
+    g = guard('jusanya', stance(B, g0, (-44, -104, 22), (.12, -.74, .66), 1, 16, 1.22, 2, 0, -16), 3.8, 1.5, 1.0)
+    chain('jusanya', g, [(cast(False, .15, .58, RAKE2, -22, 1, 5, 1.26, 30, 40, (10, -4)), .15), (cast(True, .16, .60, SIDE2, -28, 1, 5, 1.28, 18, 44, (0, 10)), .15), (cast(False, .18, .66, KESA, 24, 1, 6, 1.30, 8, 48, (-10, 18)), .16), (cast(False, .36, 1.16, LIFT, -22, 1, 10, 1.40, 46, 62, (24, -14), turn=(.04, .48)), .20)], 1.2)
     # 迎え火：面の高さに刃を寝かせ、切先を相手へ向ける霞の構え。火を払い、狐のように身を翻し、跳ねるように掬い上げて、最後は回りながら跳んで落とす
     g = guard('mukaebi', stance(B, g0, (-46, -88, 74), (.30, -.94, -.14), 1, 30, 1.34, 5, 0, -20), 3.4, 1.8, 1.3)
     # 名無しより速く、大きく（2026-12-31 利用者「ナナシの九尾と同じくらいの迫力」「もっと早く大きく動いて」）：低く長く踏み込み、二太刀目と四太刀目で体ごと回る

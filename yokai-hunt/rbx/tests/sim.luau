@@ -202,7 +202,8 @@ if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.OMEN or process.env.UI == "omen" then local c = env.require(shared.Config); c.omen = true; c.ch8 = true; c.maga = true; c.zeni = true end
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
-if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
+if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" or process.env.TRY == "jusanya" then for _, n in { "fx_jusanya", "fx_sl_jusanya", "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
+if process.env.TRY == "jusanya" then local c = env.require(shared.Config); c.ch8, c.yo1, c.yo2 = true, true, true end
 if process.env.YO1 or process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
 if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.CH == "23" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.CH == "23" or process.env.YO2 then env.require(shared.Config).yo2 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
@@ -229,7 +230,7 @@ rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) retu
 		local Y_ = f:FindFirstChild("yoko") or YOKO; if Y_ then for _, n in { "M_HairB1", "M_HairF1", "M_HairF2" } do local p = new("MeshPart"); p.Name = n; p.Transparency = 0; p.Parent = Y_ end end
 	end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "jusanya", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -646,9 +647,15 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 				local was = player:GetAttribute("Cleared"); local a = {}
 				for i = 1, 7 do a[i] = St.ids[i] end
 				player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章の前は、九章の予告が無い", see(109) == false); D.close()
-				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and see(202) == false); D.close()
+				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and not see(202)); D.close()
+				if St.name[23] then -- 二章が開いている時：一章の後に二章、二章の後に三章の予告
+					D.open(function() end, 21); ok("一章の前は、二章へ発てない", see(21) == true and not St.open(23, player:GetAttribute("Cleared"), false) and see(203) == false); D.close()
+					a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("一章を終えると、二章へ発てる", see(23) == true and St.open(23, player:GetAttribute("Cleared"), false) and D.chapter == 23 and D.yoko == true and see(203) == false); D.close()
+					a[10] = "yo2"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 23); ok("二章を終えると、三章の予告が出る", see(203) == true); D.close()
+				else
 				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
 				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()
+				end
 				player:SetAttribute("Cleared", was); tick(0.2)
 			end
 			do local n = St.last; player:SetAttribute("Cleared", table.concat(St.ids, ",")) -- 予告の章：札は見えるが、発てない
@@ -1354,6 +1361,7 @@ while T < start + LIMIT do
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
 			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
 			elseif CH == "yukemuri" and step == "purge" and env.require(clientDir.Hud).choosing() then if T > nextAct then key("Two"); nextAct = T + 0.6 end
+			elseif CH == "yo2" and step == "kotae" then goal = bot.go(x, y)
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 4.5 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then
@@ -1631,7 +1639,7 @@ print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("
 do local v = vault.u11; if v then print("銭", v.mat and v.mat.zeni, "速さの記録", v.use and serde.encode("json", v.use)) end end
 if log.umi then print("海坊主 光の中", math.floor(log.umi.on / log.umi.all * 100) .. "%", "傷の回数", log.umi.cut, "光の外の傷", log.umi.dark) end
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
-if process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" and process.env.CH ~= "21" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
+if process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" and process.env.CH ~= "21" and process.env.CH ~= "23" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
 	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
 	local s, c, k, all = player:GetAttribute("Chart") or "", D_.list[St_.n], 0, 0
 	for i = 0, c.rows * c.cols - 1 do if string.sub(c.mask[i // c.cols + 1], i % c.cols + 1, i % c.cols + 1) ~= "0" then all += 1; if D_.has(s, i) then k += 1 end end end

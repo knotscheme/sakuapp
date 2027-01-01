@@ -143,7 +143,7 @@ function World.build(mode: string, chapter: number?)
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
-	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "mukaebi" or X.kitsunebi) then table.insert(need, "sw_" .. id) end end
+	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "jusanya" or X.yo2) and (id ~= "mukaebi" or X.kitsunebi) then table.insert(need, "sw_" .. id) end end
 	for _, n in Men.need() do table.insert(need, n) end -- 札と飾りは、狩りの間も着けたまま
 	table.insert(need, "tsume") -- 八握の、岩の爪
 	table.insert(need, "abara") -- 無縁の、肋骨

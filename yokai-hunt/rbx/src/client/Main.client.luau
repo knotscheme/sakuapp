@@ -52,7 +52,7 @@ local Result = require(script.Parent:WaitForChild("Result")) :: any
 local Tomo = require(script.Parent:WaitForChild("Otomo")) :: any -- お供
 local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
-local Yugane = require(script.Parent:WaitForChild("Yugane")) :: any
+local Yugane, Jusanya = require(script.Parent:WaitForChild("Yugane")) :: any, require(script.Parent:WaitForChild("Jusanya")) :: any
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
 Hud.lost = Way.ask
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
@@ -155,7 +155,7 @@ local function newActor(p: Player): Actor
 end
 local function dropActor(p: Player)
 	local a = actors[p]
-	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); Spirit.drop(p); Kaeri.drop(p); Sanju.drop(p); Yugane.drop(p); actors[p] = nil end
+	if a then a.puppet:destroy(); a.trail.part:Destroy(); Name.drop(a); Spirit.drop(p); Kaeri.drop(p); Sanju.drop(p); Yugane.drop(p); Jusanya.drop(p); actors[p] = nil end
 	Tomo.gone(p)
 end
 Players.PlayerRemoving:Connect(dropActor)
@@ -632,6 +632,7 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 	elseif k == "dawn" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.dawn(r.Position, r.CFrame.LookVector, b, a == me) end
 	elseif k == "meguri" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Kaeri.meguri(r.Position, r.CFrame.LookVector, b, a == me) end
 	elseif k == "geko" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Yugane.geko(r.Position, r.CFrame.LookVector, b, a == me) end
+	elseif k == "jusan" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Jusanya.wa(r.Position, r.CFrame.LookVector, a == me) end
 	elseif k == "sanju" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Sanju.go(r.Position, r.CFrame.LookVector, b, d, a == me) end
 	elseif k == "burst" then Swing.burst(d, a == me)
 	elseif k == "gale" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Swing.gale(r.Position, a == me) end
@@ -1400,6 +1401,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Kaeri.follow(p, p:GetAttribute("Blade") == "kaeribi" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
 		Sanju.follow(p, p:GetAttribute("Blade") == "kumoi" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
 		Yugane.follow(p, p:GetAttribute("Blade") == "yugane" and p:GetAttribute("Heat") or 0, a.puppet:at("Chest").Position, dt)
+		Jusanya.follow(p, p:GetAttribute("Blade") == "jusanya" and p:GetAttribute("Heat") or 0, a.puppet, dt)
 		local suji = p:GetAttribute("Suji") or ""
 		if hot ~= (a.hot or false) or a.look ~= y or a.suji ~= suji then
 			a.hot, a.look, a.suji = hot, y, suji

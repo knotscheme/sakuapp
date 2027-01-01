@@ -10,6 +10,7 @@ N.works = {
 	umibozu = { "muen", "shirasawari", "mizukagami", "hatsuhi" }, nue = { "kaeribi", "yamaoroshi", "hataori", "yuibi" },
 	tenko = { "kumoi", "shirasawari", "nureba", "yuibi" }, dankazoe = { "yugane", "tsujikaze", "hyoka", "mukaebi" }, shishi = { "wadachi", "muen", "uemura", "yugane" },
 } :: { [string]: { string } }
+if script and (require(script.Parent.Config) :: any).yo2 then N.works.shishi[3] = "jusanya" end -- 次の章ができたら、その主へも
 function N.fits(blade: string, kind: string?): boolean local l = kind and N.works[kind]; return l ~= nil and table.find(l, blade) ~= nil end
 
 -- 馴染み：小さい妖怪で一、大物で十。満ちると、その刀の力を、ほかの刀へ宿せる
@@ -35,6 +36,7 @@ N.soul = {
 	kaeribi = { say = "水で戻る体力が、一割五分増える", mul = { heal = 1.15 } },
 	kumoi = { say = "斬ってたまる気が、八分増える", mul = { gain = 1.08 } },
 	yugane = { say = "奥義のあと、気が八分のこる", add = { keep = 0.08 } },
+	jusanya = { say = "十三太刀目だけ、傷が七割増える", jusan = 1.7 },
 	yuibi = { say = "戦いの間、体力がわずかに戻る", add = { regen = 0.4 } },
 	kyubi = { say = "無双が、一秒半伸びる", add = { musou = 1.5 } },
 	guren = { say = "会心が、四分出やすくなる", add = { crit = 0.04 } },
@@ -51,7 +53,7 @@ function N.apply(s: any, list: any): any -- 刀の力（Forge.stats）へ、宿�
 		local q = N.soul[k]
 		for i, v in q.mul or {} do s[i] *= v end
 		for i, v in q.add or {} do s[i] += v end
-		s.after = math.max(s.after or 1, q.dodge or 1); s.eat = q.eat or s.eat; s.pile = q.pile or s.pile
+		s.after = math.max(s.after or 1, q.dodge or 1); s.eat = q.eat or s.eat; s.pile = q.pile or s.pile; s.jusan = q.jusan or s.jusan
 	end
 	return s
 end

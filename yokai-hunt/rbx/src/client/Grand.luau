@@ -12,7 +12,7 @@ local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Ude = require(script.Parent:WaitForChild("Ude")) :: any
 local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
-local Mukaebi, Yugane = require(script.Parent:WaitForChild("Mukaebi")) :: any, require(script.Parent:WaitForChild("Yugane")) :: any
+local Mukaebi, Yugane, Jusanya = require(script.Parent:WaitForChild("Mukaebi")) :: any, require(script.Parent:WaitForChild("Yugane")) :: any, require(script.Parent:WaitForChild("Jusanya")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
@@ -65,6 +65,10 @@ function Grand.start(q: any)
 		q.big = { stop = function() w.stop(); if g then g.stop() end end, hand = w.hand, boom = w.boom, rise = function(low: Vector3, yaw: number, left: number) w.rise(low, yaw, left); if g then g.rise(low, yaw, left, w.open) end end }
 		return
 	end -- 狐火が輪に灯り、夜の奥に、大きな狐の面が浮かぶ
+	if q.blade == "jusanya" and q.mid then to(0.3, -0.35, 0.24, -0.20, Color3.fromRGB(196, 204, 244), 0.35); local w, g = Jusanya.dan(q.mid), Spirit.giant(q.blade, y)
+		q.big = { stop = function() w.stop(); if g then g.stop() end end, hand = w.hand, boom = w.boom, rise = function(low: Vector3, yaw: number, left: number) w.rise(low, yaw, left); if g then g.rise(low, yaw, left) end end }
+		return
+	end -- 月の夜に、十三の段が浮かぶ
 	if q.blade == "yugane" then to(0.3, -0.25, 0.24, -0.16, Color3.fromRGB(255, 200, 158), 0.35); q.big = Yugane.school(q.mid) return end -- 夕焼けの校舎の影が、地から立ち上がる
 	if q.blade == "muen" then q.ware = {}; to(0.3, -0.40, 0.26, -0.16, Color3.fromRGB(176, 224, 218), 0.3) end -- 青ざめた夜に、肋骨が一組ずつ立つ
 	if q.blade == "kaeribi" and q.mid then -- 夜の海。灯台の光が巡り、沖から海坊主が近づく
@@ -118,7 +122,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" or q.blade == "mukaebi" or q.blade == "yugane" then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
+		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" or q.blade == "mukaebi" or q.blade == "yugane" or q.blade == "jusanya" then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -291,6 +295,13 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		Fx.geyser(low, 1.6, q.y.core, q.y.hot); Fx.motes("ember", q.mid, Vector3.yAxis, 7); Fx.scorch(low, 2.4); Fx.dust(low, 2)
 		Fx.sound("honoo_wareru", nil, 1, 0.72); Fx.sound("roar_kitsune", nil, 0.7, 0.7); Fx.sound("suzu", nil, 0.7, 0.55)
 		Mukaebi.boom(low, q.mid, function() return q.off == true end)
+	end,
+	jusanya = function(q, low, f) -- 月が弾け、段に欠けた大きな弧が、十字に抜ける
+		if q.big and q.big.boom then q.big.boom() end
+		for i = -1, 1 do Fx.slash(CFrame.lookAt(q.mid, q.mid + f), 84 + i * 42, 16 - math.abs(i) * 2, 5.8, i == 0 and q.y.core or q.y.hot, 0.6, i == 1, q.y.ink, q.y.core, q.y.tex) end
+		Fx.geyser(low, 1.7, q.y.core, q.y.hot); Fx.dust(low, 2.4); Fx.rocks(low, 10, 1.1)
+		Fx.sound("slam", nil, 0.9, 0.7); Fx.sound("ji_wareru", nil, 0.6, 0.8); Fx.sound("sho", nil, 0.5, 1.3)
+		Jusanya.boom(low, q.mid, function() return q.off == true end)
 	end,
 	yugane = function(q, low, f) -- 鐘が鳴り、夕焼けの輪が幾重にも広がる
 		if q.big and q.big.boom then q.big.boom() end
