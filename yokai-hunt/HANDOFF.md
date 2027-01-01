@@ -603,6 +603,8 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - 一つ目は描き直しの絵に替えた（とぼけた丸い目）。鬼の描き直しは「鬼ダサい」で使わない。元の鬼を送るかは返事待ち（獅子頭が通っているので見込みは高めと伝えた）。
 - **版118を公開**（お面屋：札11・飾り6。sato18 エラー0 だめ0、利用者「2枚とも一つずつ送って、通ったら公開して」）。実機未確認：本人のキャラの札（rbxthumb）、店の飾りの小さな模型、屋台の札（SurfaceGui）、動いた時の突き抜け。次：およう二章の筋（SHOWA.md の末尾）を見せて返事待ち。
 
+- **狐火のもらい方は決まり（2027-01-01、利用者「おけ」）：999 ロバックス、またはまが玉150**。Outfit の robux は 999、`pass` はまだ 0。売り物の絵 `art/pass_kitsunebi.png`（`tools/pass_kitsunebi.py`）。次：ゲームパスを作る許し → `isForSale=false` で作る（紅蓮と同じ手順。apis.roblox.com/game-passes/v1/universes/10790665378/game-passes、name・description・isForSale・price・isRegionalPricingEnabled・imageFile）→ 番号を `pass` に入れ `C.kitsunebi=true` → 公開 → 売り出す（PATCH isForSale=true）。
+
 ## お面屋の直し（2026-12-31、利用者「右のがぞが出ない、狐のお面の色がない」）
 - **右の札が空だった**：画面側から `SurfaceAppearance.ColorMap` は読めない（読むと止まる）。絵の番号は `Assets.img["kz_名"]` から渡すように直した。模擬も同じ所で止まるようにし、「右の札に、飾りが映る 7/7」の検査を足した。
 - **狐の面の模様が無かった**：模型の面が裏返しで、裏側の絵が見えていた。椿・べっ甲も大半、笠と黒猫のずきんは紐・鈴・耳が裏返し。`python tools/omote.py 名…` で返した（形・UV は同じ）。直した5つの glb は送り直して全部通過。**版119で公開済み（2027-01-01 UTC。里の通し ○205・エラー0）**。実機の確認待ち：右の札、狐の面・椿・べっ甲の模様。
