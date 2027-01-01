@@ -624,4 +624,4 @@ cd yokai-hunt && S=$S nohup bash tools/dogu/setup.sh > $S/setup.log 2>&1 &     #
 - **刀「十三夜」（2027-01-01）**：型（`tools/styles.py` の jusanya。低い所から月へ、四つ目で体ごと回る）、筆跡と月の絵（`tools/jusanya_fx.py` → `ui/fx_sl_jusanya`・`fx_jusanya`）、演出 `client/Jusanya.luau`（follow＝刃の十三の段の光、wa＝月の輪、dan＝奥義の月と段、boom＝止め）。数は属性 `Heat`（0〜12）、`C.arts.jusan`＝{13, 傷, 届き, 溜め斬りで進む数}。奥義「月の十三段」・無双「段数え」・宿すと「十三太刀目だけ七割増し」（`Najimi` の jusan）。奥義の書き出し `tools/ougi_dump.py jusanya` は、光る板（部品名 Hikari・DanIta）も描く。**奥義・無双の見た目は利用者の決まり待ち**。
 - **図鑑の姿絵3枚**（`ui/book_uwabaki・tobibako・dankazoe`）。絵はすべて `rbx_hold.json` の wait（未送信）。
 - **物語の挿絵4枚**（`tools/rbx_tale.py j1〜j4`。元は `art/raw/y2_*.jpg` ＝舞台の見本 `VIEW=tj1〜tj4`）。
-- **次にやること**：十三夜の動画を見せて決めてもらう → 素材6とお守り1の小物の絵（プロンプトは渡した。`art_prompts.md` の末尾。返事待ち）→ 章の後の変化 → 里の通しと全検査 → 送信の許し → `yo2=true`。
+- **次にやること**：十三夜の動画を見せて決めてもらう → 素材6とお守り1の小物の絵（**届いた**：`art/raw/ui_items_y2.jpg`。切り抜いて items11 に足す。予備の小物 `ui_items_yobi1〜4.jpg` は後の章用。三章の絵のプロンプト6つも渡した＝`art_prompts.md` の末尾）→ 章の後の変化 → 里の通しと全検査 → 送信の許し → `yo2=true`。
