@@ -11,8 +11,8 @@ CLEAR = [(0, -211, 1.5), (0, -199.2, 1.5), (0, KG[1], 3.6), (0, YG[1], 5.6), (0,
 CORR = [(0, -212.4, 0, -198, 1.5), (0, -181, 0, -155, 1.7), (-2.4, KG[1]+1.6, 2.4, KG[1]+1.6, 2.0), (0, YG[1]-3, 0, YG[1]+3, 5.2), (0, TO[1]-1.2, 0, TO[1]+1.2, 1.9), (0, RF[1]-4, 0, RF[1]+4, 10.2)]
 KEYS6 = (*KEYS6, 'yoru21', 'hoko23', 'kaga23', 'conk23', 'mat23', 'kiri23', 'tsuki23', 'kage23'); V23 = 'yoru21'
 if need('yoru21'): a = cv2.imread(f'{OUT}/mado21_color.jpg').astype(np.float32); save('yoru21', a*np.array([.60, .44, .33]), .3, .4)
-if need('hoko23'):      # ほこりの積もった段。上履きの足あと（横に四段ぶん。絵は縦に縮めて貼る）
-    a = cv2.resize(cv2.imread(f'{OUT}/yuka21_color.jpg'), (S, S)).astype(np.float32); a = a*.6+a.mean((0, 1))*.4; d = np.clip(.80+.10*nz(3, 9)+.10*nz(40, 90), .45, .97); r = np.random.default_rng(23); f = np.zeros((S, S), np.float32)
+if need('hoko23'):      # ほこりの積もった段。上履きの足あと（赤茶にしない＝汚れの赤みに見せない）（横に四段ぶん。絵は縦に縮めて貼る）
+    a = cv2.resize(cv2.imread(f'{OUT}/yuka21_color.jpg'), (S, S)).astype(np.float32); a = a*.6+a.mean((0, 1))*.4; a = a*.12+a.mean(2, keepdims=True)*.88*np.float32((.97, 1, 1.03)); d = np.clip(.80+.10*nz(3, 9)+.10*nz(40, 90), .45, .97); r = np.random.default_rng(23); f = np.zeros((S, S), np.float32)
     for k in range(4):
         for _ in range(7):
             x, y = r.uniform(60, S-60), k*S/4+S/8+r.uniform(-14, 14); m = np.zeros((S, S), np.uint8); sx = S/3.5/1000; sy = S/4/.40/1000; n_ = lambda u, v: (int(x+u*sx), int(y+v*sy)); cv2.ellipse(m, n_(0, -40), (int(42*sx), int(78*sy)), 0, 0, 360, 255, -1, cv2.LINE_AA); cv2.ellipse(m, n_(0, 78), (int(32*sx), int(42*sy)), 0, 0, 360, 255, -1, cv2.LINE_AA); f = np.maximum(f, cv2.GaussianBlur(m, (0, 0), 1.6)/255.*r.uniform(.5, .95))
