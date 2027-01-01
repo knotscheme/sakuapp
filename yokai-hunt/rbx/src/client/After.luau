@@ -600,8 +600,8 @@ local function finish(c: any)
 	Type.new(card, { size = px(13), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.36), color = Color3.fromRGB(158, 152, 140), z = 10, alpha = 0 }):set("つづく"):fade(1, 1.0)
 	Type.new(card, { size = px(40), font = "b", ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.48), color = PAPER, z = 10, alpha = 0 }):set(nx[1]):fade(1, 1.2, 0.09)
 	Type.new(card, { size = px(16), anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.60), color = Color3.fromRGB(214, 172, 96), z = 10, alpha = 0 }):set(nx[2]):fade(1, 1.6)
-	local so = Stage.soon -- まだ遊べない、次の章の予告
-	if so and Stage.n == so.before then Type.new(card, { size = px(15), ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.74), color = Color3.fromRGB(190, 182, 166), z = 10, alpha = 0 }):set(so.name[1] .. "　" .. so.mark):fade(1, 2.0) end
+	local so = Stage.after(Stage.n) -- まだ遊べない、次の章の予告
+	if so then Type.new(card, { size = px(15), ruby = false, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.74), color = Color3.fromRGB(190, 182, 166), z = 10, alpha = 0 }):set(so.name[1] .. "　" .. so.mark):fade(1, 2.0) end
 	Fx.sound("bell", nil, 0.7, 0.6)
 	Fx.wail(0.8)
 	local my = run

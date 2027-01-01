@@ -35,21 +35,22 @@ local count = math.min(#Stage.ids, Stage.last)
 local ALL = {}
 for n = 1, count do table.insert(ALL, n) end
 if Stage.name[Stage.yo1] then table.insert(ALL, Stage.yo1) end -- 陽子編一章
-local soon = Stage.soon -- 予告だけの章。選べるが、発てない
-if soon then table.insert(ALL, soon.n) end
-local function called(n: number): any return soon and n == soon.n and soon.name or Stage.name[n] end
-local function view(n: number): string return soon and n == soon.n and soon.scene or Stage.scene[n] end
+for _, s in Stage.soon do table.insert(ALL, s.n) end -- 予告だけの章。選べるが、発てない
+local function isYoko(n: number): boolean local s = Stage.ahead(n); return n == Stage.yo1 or s ~= nil and s.yoko == true end
+local function called(n: number): any local s = Stage.ahead(n); return s and s.name or Stage.name[n] end
+local function view(n: number): string local s = Stage.ahead(n); return s and s.scene or Stage.scene[n] end
 table.insert(ALL, Stage.raid) -- 催しの討伐は、祭り場の門から開いた時だけ並ぶ
 for _, n in ALL do
-	local o = make("ImageButton", { Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. (img[view(n)] or img.load_yu), ZIndex = 5 }, list)
+	local soon = Stage.ahead(n)
+	local o = make("ImageButton", { Name = "Chap" .. n, Size = at(L - 20, 62), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AutoButtonColor = false, ScaleType = Enum.ScaleType.Crop, Image = "rbxassetid://" .. (img[view(n)] or img.load_yu), ZIndex = 5 }, list)
 	local edge = make("UIStroke", { Color = Ink.GOLD, Thickness = 1.5, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, o)
 	local s = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 6 }, o)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.72) }) }, s)
 	local a, b = string.match(called(n)[1], "^(.-)　(.+)$")
-	if n ~= Stage.raid then a = (n == Stage.yo1 and "およう編　" or "ナナシ編　") .. (a or "") end
+	if n ~= Stage.raid then a = (isYoko(n) and "およう編　" or "ナナシ編　") .. (a or "") end
 	Ink.text({ ruby = false, size = 11, align = 0, pos = at(9, 10), color = Ink.GOLD, z = 7 }, o):set(a or "")
-	local t = Ink.text({ ruby = false, size = 17, align = 0, pos = at(9, soon and n == soon.n and 23 or 28), z = 7 }, o):set(b or called(n)[1])
-	if soon and n == soon.n then
+	local t = Ink.text({ ruby = false, size = 17, align = 0, pos = at(9, soon and 23 or 28), z = 7 }, o):set(b or called(n)[1])
+	if soon then
 		local m = make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -px(4), 1, -px(2)), Size = at(58, 15), BackgroundColor3 = Ink.RED, BorderSizePixel = 0, ZIndex = 7 }, o)
 		Ink.text({ ruby = false, size = 11, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 8 }, m):set(soon.mark)
 	end
@@ -60,6 +61,7 @@ end
 ---------------------------------------------------------------- 右：章の名、妖怪、素材
 local before = box:GetChildren()
 local title = Ink.text({ ruby = false, size = 27, font = "b", align = 0, pos = at(L, 0), z = 6 }, box)
+local titleM = Ink.text({ ruby = false, size = 27, align = 0, pos = at(L, 0), z = 6 }, box) -- 予告の題。太い字に無い字があるので、ふつうの字
 local place = Ink.text({ ruby = false, size = 13, align = 0, pos = at(L, 13), color = Ink.DIM, z = 6 }, box)
 pic("thin", { Position = at(L, 35), Size = at(W - L, 4), ImageColor3 = Ink.GOLD, ImageTransparency = 0.45, ZIndex = 5 }, box)
 label("出る妖怪", 44)
@@ -121,7 +123,7 @@ for i, l in C.level do
 	b.done = Ink.text({ ruby = false, size = 11, anchor = Vector2.new(1, 0), pos = UDim2.new(1, -px(8), 0, px(5)), color = Ink.GOLD, z = 6 }, b.o)
 	levels[i] = b
 end
-local function far(): boolean return soon ~= nil and Depart.chapter == soon.n end
+local function far(): boolean return Stage.ahead(Depart.chapter) ~= nil end
 local function leave(what: string) if Depart.go and not far() then local g = Depart.go; Depart.close(); g(what, Stage.key(Depart.chapter), Depart.level) end end
 Ink.button("部屋を作る", W - 262, 292, 116, 50, box, function() leave("make") end, nil, 16)
 Ink.button("一人で行く", W - 142, 290, 142, 54, box, function() leave("solo") end, Ink.RED, 20)
@@ -129,13 +131,12 @@ local shutB = Ink.button("閉じる", W - 74, -4, 74, 34, box, function() Depart
 
 -- 予告の章を選んだ時：題と所だけ残し、ほかを隠して、短い言葉を置く
 local hide: { any } = {}
-for _, o in box:GetChildren() do if not table.find(before, o) and o ~= title.f and o ~= place.f and o ~= shutB.o then table.insert(hide, o) end end
+for _, o in box:GetChildren() do if not table.find(before, o) and o ~= title.f and o ~= titleM.f and o ~= place.f and o ~= shutB.o then table.insert(hide, o) end end
 local tell = make("Frame", { Name = "Soon", Position = at(L, 62), Size = at(W - L, H - 62), BackgroundTransparency = 1, Visible = false, ZIndex = 5 }, box)
-if soon then
-	for i, s in soon.say do Ink.text({ ruby = false, size = 18, align = 0, pos = at(0, 34 + (i - 1) * 40), z = 6 }, tell):set(s) end
-	local m = make("Frame", { Position = at(0, 172), Size = at(132, 40), BackgroundColor3 = Ink.RED, BorderSizePixel = 0, ZIndex = 6 }, tell)
-	Ink.text({ ruby = false, size = 20, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 7 }, m):set(soon.mark)
-end
+local says = {}
+for i = 1, 3 do says[i] = Ink.text({ ruby = false, size = 18, align = 0, pos = at(0, 34 + (i - 1) * 40), z = 6 }, tell) end
+local stamp = make("Frame", { Position = at(0, 172), Size = at(132, 40), BackgroundColor3 = Ink.RED, BorderSizePixel = 0, ZIndex = 6 }, tell)
+local stampT = Ink.text({ ruby = false, size = 20, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 7 }, stamp)
 
 local function many(n: number): string -- 難しさで増える数。端数は、多い方が出ることもある
 	local a, b = math.floor(n), math.ceil(n)
@@ -148,8 +149,8 @@ function draw()
 	local raid = n == Stage.raid
 	for j = #ALL, 1, -1 do -- 新しい章を、上に
 		local i = ALL[j]
-		local yoko = i == Stage.yo1 -- 陽子編は校舎の昇降口から、名無しの章は里の門から
-		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and yoko == Depart.yoko and (soon and i == soon.n and open(soon.before) and (me:GetAttribute("Admin") == true or C.beaten(me:GetAttribute("Cleared"), Stage.ids[soon.before], 1)) or open(i)), i == n
+		local yoko, so = isYoko(i), Stage.ahead(i) -- 陽子編は校舎の昇降口から、名無しの章は里の門から
+		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and yoko == Depart.yoko and (so ~= nil and (me:GetAttribute("Admin") == true or C.beaten(me:GetAttribute("Cleared"), Stage.key(so.before), 1)) or so == nil and open(i)), i == n
 		k.o.Visible = can
 		if not can then continue end
 		k.o.Position = at(2, 2 + y * 68); y += 1
@@ -159,11 +160,16 @@ function draw()
 	end
 	list.CanvasSize = at(0, y * 68)
 	bg.Image = "rbxassetid://" .. (img[view(n)] or img.load_yu)
-	title:set(called(n)[1]); place:set((n ~= Stage.raid and n ~= Stage.yo1 and "ナナシ編　" or "") .. called(n)[2])
-	place.f.Position = UDim2.fromOffset(px(L) + title.w + px(12), px(13)) -- 題の、本当の幅の右
+	title:set(far() and "" or called(n)[1]); titleM:set(far() and called(n)[1] or ""); place:set((n == Stage.yo1 and "" or n ~= Stage.raid and (isYoko(n) and "およう編　" or "ナナシ編　") or "") .. called(n)[2])
+	place.f.Position = UDim2.fromOffset(px(L) + (far() and titleM or title).w + px(12), px(13)) -- 題の、本当の幅の右
 	for _, o in hide do o.Visible = not far() end
 	tell.Visible = far()
-	if far() then return end
+	if far() then
+		local s = Stage.ahead(n)
+		for i, q in says do q:set(s.say[i] or "") end
+		stampT:set(s.mark)
+		return
+	end
 	-- 妖怪。大物は、幅を広く取り、会うまでは影だけ
 	local foes = Stage.foes[n]
 	local unit = (W - L - (#foes - 1) * 6) / (#foes + 0.55)

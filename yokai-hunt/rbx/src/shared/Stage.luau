@@ -71,7 +71,11 @@ if (C :: any).ch8 then
 	}
 end
 -- 予告だけの章。before の章を終えた人の、狩りの画面と章の終わりに出す。遊べるようになったら、章の並びに入れて、ここから消す
-Stage.soon = (C :: any).ch8 and { n = 9, before = 8, name = { "第九章　三十一軒目", "灯ノ里" }, scene = "bg_sato", mark = "近日開幕", say = { "灯ノ里の家は、三十軒。", "門の提灯は、三十一。", "一つ多い灯りは、どこへ帰るのか。" } } or nil :: any
+Stage.soon = {} :: { any }
+if (C :: any).ch8 then table.insert(Stage.soon, { n = 109, before = 8, name = { "第九章　三十一軒目", "灯ノ里" }, scene = "bg_sato", mark = "近日開幕", say = { "灯ノ里の家は、三十軒。", "門の提灯は、三十一。", "一つ多い灯りは、どこへ帰るのか。" } }) end
+if (C :: any).yo1 then table.insert(Stage.soon, { n = 202, before = 21, yoko = true, name = { "二章　十三段目", "霧の校舎" }, scene = "load_y1", mark = "近日開幕", say = { "昼に数えると、十二段。", "夜の階段は、十三段ある。", "一段多いのは、だれの分か。" } }) end
+function Stage.ahead(n: number): any for _, s in Stage.soon do if s.n == n then return s end end; return nil end -- その番号の予告
+function Stage.after(n: number): any for _, s in Stage.soon do if s.before == n then return s end end; return nil end -- その章の次の予告
 -- 陽子編一章。章の並び（ids）には入れない。Config.yo1 を立てるまでは、どこにも出さない
 Stage.yo1 = 21
 if (C :: any).yo1 then

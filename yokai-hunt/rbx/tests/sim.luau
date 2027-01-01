@@ -522,7 +522,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); if process.env.BLADE then player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Seen", process.env.BLADE) end; key("Q"); tick(0.4); local D = env.require(clientDir.Depart); local n = process.env.N or "1"; if n == "2" then D.level = 2; D.foe = "oni"; D.chapter = 1; D.pick(2) elseif n == "3" then D.close(); player:SetAttribute("Back", 3); key("Q"); tick(0.3) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Depart") or Hud.gui end
 		shots.tsuzuku = function() -- 章の終わりの「つづく」。N=章
 			local A, St = env.require(clientDir.After), env.require(shared.Stage); St.use(tonumber(process.env.N) or 8); A.play(function() end, tonumber(process.env.N) or 8); tick(1); A.skip(); tick(2.6); Hud.gui = A.card.Parent end
-		shots.pick = function() rich(); player:SetAttribute("Cleared", table.concat(env.require(shared.Stage).ids, ",")); tick(0.3); local D = env.require(clientDir.Depart); D.open(function() end, tonumber(process.env.N) == 21 and 21 or nil); D.chapter = tonumber(process.env.N) or 1; if D.chapter == 9 then D.chapter = 8; D.pick(1); for _, o in player:GetDescendants() do if o.ClassName == "ImageButton" and o.Parent and o.Parent.ClassName == "ScrollingFrame" and string.find(o.Image, tostring(env.require(shared.Assets).img.bg_sato), 1, true) then o.Activated.fire() end end else D.pick(1) end; tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Depart") end -- 狩りへ出る章を選ぶ
+		shots.pick = function() rich(); player:SetAttribute("Cleared", table.concat(env.require(shared.Stage).ids, ",")); tick(0.3); local D = env.require(clientDir.Depart); D.open(function() end, tonumber(process.env.N) == 21 and 21 or nil); D.chapter = tonumber(process.env.N) or 1; if D.chapter == 109 or D.chapter == 202 then player:SetAttribute("Cleared", player:GetAttribute("Cleared") .. ",yo1"); D.close(); D.open(function() end, D.chapter == 202 and 21 or nil); D.pick(1); for _, o in player:GetDescendants() do if o.Name == "Chap" .. process.env.N then o.Activated.fire() end end else D.pick(1) end; tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Depart") end -- 狩りへ出る章を選ぶ
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); player:SetAttribute("Admin", true); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
@@ -1245,11 +1245,21 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("行き先 " .. n, Hud.depart == true and D.chapter == math.min(n + 1, St.last), D.chapter)
 			key("Two"); ok("難しさを選ぶ " .. n, D.level == 2); key("One")
 			D.close(); tick(0.4)
-			if St.soon and n == St.last then -- 予告の章：札は見えるが、発てない
+			if n == St.last then -- 予告の札：その編の、前の章を終えた人にだけ出る
+				local function see(k) for _, o in player:GetDescendants() do if o.Name == "Chap" .. k then return o.Visible end end end
+				local was = player:GetAttribute("Cleared"); local a = {}
+				for i = 1, 7 do a[i] = St.ids[i] end
+				player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章の前は、九章の予告が無い", see(109) == false); D.close()
+				a[8] = St.ids[8]; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end); ok("八章を終えると、九章の予告が出る", see(109) == true and see(202) == false); D.close()
+				D.open(function() end, 21); ok("およう一章の前は、二章の予告が無い", see(202) == false and see(21) == true and see(109) == false); D.close()
+				a[9] = "yo1"; player:SetAttribute("Cleared", table.concat(a, ",")); D.open(function() end, 21); ok("およう一章を終えると、二章の予告が出る", see(202) == true and see(109) == false and D.chapter == 21); D.close()
+				player:SetAttribute("Cleared", was); tick(0.2)
+			end
+			if St.after(n) then -- 予告の章：札は見えるが、発てない
 				local went = 0; D.open(function() went += 1 end); tick(0.2)
 				local function soonCard() for _, o in player:GetDescendants() do if o.Name == "Soon" then return o end end end
 				ok("初めは、遊べる章を見せる", D.chapter == St.last and not soonCard().Visible)
-				D.chapter = St.soon.n; D.pick(3); ok("予告では、難しさを選べない", D.level == 1); Hud.departPick(4); D.pick(5); tick(0.2)
+				D.chapter = St.after(n).n; D.pick(3); ok("予告では、難しさを選べない", D.level == 1); Hud.departPick(4); D.pick(5); tick(0.2)
 				ok("予告の章へは、発てない", went == 0 and Hud.depart == true); D.pick(6); tick(0.3); ok("予告から閉じられる", Hud.depart == false)
 			end
 		end
