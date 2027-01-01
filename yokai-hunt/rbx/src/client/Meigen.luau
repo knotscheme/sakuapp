@@ -121,7 +121,7 @@ end
 function Meigen.sen(mid: Vector3): any
 	local o: any = { alive = true, t = 0, lit = 0, hot = 0 }
 	local low = mid - Vector3.new(0, 2.8, 0)
-	local N, SEG = 5, 22
+	local N, SEG = 5, 38
 	local line, tama = {}, {}
 	for i = 1, N do line[i] = {}; for j = 1, SEG do line[i][j] = plate() end end
 	for i = 1, 12 do tama[i] = { q = note(4.6, i), a = 0, new = 0 } end
@@ -131,7 +131,7 @@ function Meigen.sen(mid: Vector3): any
 	function o.rise(_: Vector3, _yaw: number, left: number) o.ring = { at = o.t, sec = math.max(0.2, left) }; o.lit = 12; Fx.sound("bell", nil, 0.5, 1.5) end
 	function o.boom() o.done = o.t end
 	local function at(i: number, a: number, r: number, shake: number): Vector3 -- i 本目の線の、向き a の所。波打ちながら巡る
-		return low + Vector3.new(math.cos(a) * r, 3.2 + (i - 3) * 1.25 + 1.9 * math.sin(a * 2 + o.t * 1.1) + shake * math.sin(a * 11 + i) * math.sin(o.t * 46 + i * 2), math.sin(a) * r)
+		return low + Vector3.new(math.cos(a) * r, 3.2 + (i - 3) * 1.25 + 1.9 * math.sin(a * 2 + o.t * 1.1) + shake * math.sin(a * 5 + i) * math.sin(o.t * 46 + i * 2), math.sin(a) * r)
 	end
 	task.spawn(function()
 		while o.alive and o.t < 9 do
@@ -142,12 +142,14 @@ function Meigen.sen(mid: Vector3): any
 			local gone = o.done and ease((o.t - o.done) / 0.5) or 0
 			local r = 15.5 - 7 * ease(u) + 26 * gone
 			local shake = 0.10 + 0.55 * o.hot + 0.9 * u
+			local eye = workspace.CurrentCamera.CFrame.Position
 			for i, l in line do for j, p in l do
 				local grow = math.clamp(o.t * 2.4 * SEG / 2 - j - i * 1.5, 0, 1) -- 線が、端から引かれていく
 				local a = (j - 1) / SEG * TAU + o.t * 0.35 + 2.2 * ease(u)
 				local b = a + TAU / SEG
 				local x, y = at(i, a, r, shake), at(i, b, r, shake)
-				p.Size = Vector3.new(0.13 + 0.10 * o.hot + 0.10 * u, 0.13 + 0.10 * o.hot + 0.10 * u, (y - x).Magnitude * 1.03)
+				local wide = math.clamp((x - eye).Magnitude * 0.0036, 0.02, 0.13) * (1 + 0.7 * o.hot + 0.6 * u) -- 目の前の線が、太く見えすぎないように
+				p.Size = Vector3.new(wide, wide, (y - x).Magnitude * 1.03)
 				p.CFrame = CFrame.lookAt((x + y) / 2, y)
 				p.Color, p.Transparency = HOT:Lerp(CORE, math.max(o.hot, u) * 0.85), 1 - grow * (1 - gone) * (0.78 + 0.22 * o.hot)
 			end end

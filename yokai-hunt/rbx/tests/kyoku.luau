@@ -157,4 +157,5 @@ do -- 倒れて戻る場所が、壁や小屋の中になっていないか
 	end
 	ok(seen >= 11 and walls > 100, "戻る場所の数 " .. seen .. " " .. walls)
 end
+Ch.mend("last"); Ch.step = "last"; go(5.5); ok(Ch.step == "boss", "倒れて戻っても、また立ち上がる")
 print("検査", n, "不合格", bad)

@@ -814,11 +814,14 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		local function r01(): number return rng:NextNumber() * 0.9999 end
 		Chapter.keys = { "Clues", "Fu", "Hyo", "Tome", "Kai" }
 		Chapter.safe = { hikae = true, piano = true, last = true, kami = true, kaeri = true }
+		local futa = math.huge -- 蓋が閉まって、立ち上がる時
 		local on, sing, heard = {} :: { [any]: number }, 0, false -- 乗っている鍵・唄の終わる時・曲が途切れたか
 		local function fresh() put("Fu", Kyoku.kaku(r01)); put("Hyo", math.floor(r01() * 3) + 1); put("Tome", "000"); put("Do", false); put("Uta", 0); put("Kai", 0); put("Togire", false); put("UtaTo", 0); put("Kotae", 0); on, sing, heard = {}, 0, false end
 		fresh()
 		Chapter.mend = function(s: string)
 			if s == "hikae" then put("Tome", "000"); put("Do", false) end
+			if s == "kami" then put("Clues", (string.gsub(get("Clues"), ",?uta", ""))) end -- 読んだ直後に離れた人も、もう一度拾える
+			futa = s == "last" and clock() + 4 or math.huge
 			put("Uta", 0); put("Kai", 0); put("Togire", false); put("UtaTo", 0); put("Kotae", 0)
 			on, sing, heard = {}, 0, false
 		end
@@ -872,7 +875,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				Chapter.clue("kagi")
 				set("last")
 				cast("y3_futa")
-				later(7.5, function() calm(0.2, function() if Chapter.step == "last" then heal(); fight("yopiano", pt.dan[1], pt.dan[2]) end end) end)
+				futa = clock() + 7.5
 			elseif s == "kotae" and (what == "utau" or what == "tojiru") then
 				if get("Kotae") ~= 0 then return end
 				put("Kotae", what == "utau" and 1 or 2)
@@ -902,6 +905,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		end
 		local was = nil :: any
 		function Chapter.tick(spots: { { number } }, _: number): boolean
+			if Chapter.step == "last" and clock() > futa and Chapter.quiet() then futa = math.huge; heal(); fight("yopiano", pt.dan[1], pt.dan[2]) end
 			if Chapter.step ~= "boss" then return false end
 			local m = Chapter.boss
 			if m ~= was then was = m; on, sing, heard = {}, 0, false end

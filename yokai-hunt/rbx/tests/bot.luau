@@ -51,6 +51,7 @@ return function(X: any): any
 	-- 目的地からの道のりを広げ、足元から近い方へ下る
 	function B.way(x: number, y: number, gx: number, gy: number): (number, number)
 		local step = State:GetAttribute("Step")
+		if Stage.n == 24 and step == "start" and y > 200.5 then local dx, dy = gx - x, gy - y; local l = math.sqrt(dx * dx + dy * dy); return l > 0.05 and dx / l or 0, l > 0.05 and dy / l or 0 end -- 床板の上は、まっすぐ狙って歩く
 		local k = string.format("%.0f,%.0f,%s", gx / G, gy / G, step)
 		local ti, tj, td = 0, 0, 1e9
 		if k ~= fkey then
@@ -235,6 +236,7 @@ return function(X: any): any
 			if s ~= "start" and get("Wave") ~= 0 then return nil end
 			local K = X.Kyoku
 			if s == "start" then
+				if DBG and now() % 2 < 0.02 then print("渡り", string.format("%.2f %.2f", x, y), get("Fu"), tries.fumen, tries.ochi, Hud.reading(), B.stuck) end
 				if not tries.fumen then local was = at; local q = use("b_fumen"); if at ~= was then tries.fumen = true end; return q end
 				if Hud.reading() then if now() > at then at = now() + 0.7; key("Q") end return nil end
 				if not tries.ochi and y > K.RET[2] - 0.2 then tries.ochi = true end

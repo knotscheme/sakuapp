@@ -52,7 +52,7 @@ def kagi():      # 三章の三枚目：深さをちがえて、すり減った�
 def yonaki():      # 三章の四枚目：月明かりの音楽室で、唄を聞く夜鳴き
     im = np.array(mist(bg('key_y3_ongaku', .25, .62, 1.45), .9, 1.3, .2, 17)); x0 = None; im = cv2.GaussianBlur(im, (0, 0), 1.6)*.72; q = cv2.imread(R+'/art/rbx/ui/book_yopiano.png', -1).astype(np.float32)/255; y, x = np.nonzero(q[..., 3] > .05); q = q[y.min():y.max()+1, x.min():x.max()+1]; k = H*.74/q.shape[0]
     c, m = cv2.resize(q[..., :3]*q[..., 3:], None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.resize(q[..., 3], None, fx=k, fy=k, interpolation=cv2.INTER_AREA); h, w = m.shape; x0, y0 = int(np.clip(W*.655-w/2, 0, W-w)), int(H*.94-h); yy, xx = np.mgrid[0:H, 0:W]
-    sh = np.exp(-(((xx-x0-w*.5)/(w*.50))**2+((yy-y0-h*.97)/(h*.08))**2))*.66; im = im*(1-sh[..., None]); im[y0:y0+h, x0:x0+w] = im[y0:y0+h, x0:x0+w]*(1-m[..., None])+c*np.float32((1.0, .94, .88)); return np.clip(im, 0, 1)
+    sh = np.exp(-(((xx-x0-w*.5)/(w*.50))**2+((yy-y0-h*.97)/(h*.08))**2))*.66; im = im*(1-sh[..., None]); im[y0:y0+h, x0:x0+w] = im[y0:y0+h, x0:x0+w]*(1-m[..., None])+kare(c, .45*st(.14, .40, c.mean(2, keepdims=True)))*np.float32((.96, .96, .94)); return np.clip(im, 0, 1)
 P = dict(
  op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: (lambda q: q and mist(sky(q, bg('key_thumb', .08, .3, 1.7), .80, (1.10, 1.0, .92)), .72, 1.1, .14))(new('op3')) or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),

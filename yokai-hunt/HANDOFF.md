@@ -3,6 +3,10 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと **`LEARNED.md`（好み・失敗・コツの全部）**、`GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
+- **およう編三章「弾く人のいない曲」（2027-01-01、利用者「三章できたら公開までお願い」。旗 `Config.yo3`＝まだ false）**
+  - できた：舞台 `tools/stage24.py`、決まり `shared/Kyoku.luau`、進み方 `server/Quest.luau`（`Stage.yo3`）、虫の列と夜鳴き `server/Mobs.luau`（`retsu`・`kusari`・`kireru`）、画面 `client/Quest24.luau`・`client/Yo3.luau`、終わりの映像 `After.luau` S[24]、里の話 Y3、物語 k1〜k4、ラジオの子守唄、ピアノの一音 `tools/piano_oto.py`→`snd/pf.ogg`（無い間は鈴で代わる）、字の焼き足し（譜・虫など）、刀「鳴弦」。
+  - 検査：`tests/kyoku.luau`（本物の Quest・Mobs で通し）、`CH=24 STUB=1 HUMAN=1 YOKO=1 [FROM=hikae|piano|kami] … sim.luau 0.95 400 1 x touch`。
+  - 次：送る物を並べて利用者に見せる（`rbx_hold.json` の wait）→ 許しが出たら一つずつ送る → 全部通ったら `yo3` を true、検査、公開。
 - **刀の付け根の抜け（2026-12-31、版103で公開・実機未確認）**：刀の骨は手の握る所で、鍔はその 6.6cm 先。無銘以外の刀は、鍔を骨の所に置いていたので、鞘の口との間が空いていた。`Puppet.luau` の `GRIP`・`TSUBA`。無縁・轍・山颪は鞘も寄せた（`swords.py` の `YOSE`）。検査は `tests/run.luau`。模型の送り直しは要らない。
 - **刀が使われる仕組み（2026-12-31、利用者「この仕組みで進めて」。できた・未公開・実機未確認）**：数字と言葉は `shared/Najimi.luau`。
   - 効く刀：主10体に4本ずつ、傷1.5倍（`Main.server` の `edge`）。狩りへ出る画面 `Depart.luau` の下の段で見て、押すと腰に差す。
