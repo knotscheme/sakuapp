@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import cv2
 from mathutils import Matrix, Vector
-A = f'{ROOT}/art/rbx'; n, V = sys.argv[1:3]; u = .0013; WK = os.environ['WORK']
+A = f'{ROOT}/art/rbx'; n, V = sys.argv[1:3]; u = .001 if n == 'meigen' else .0013; WK = os.environ['WORK']
 reset(); bpy.ops.import_scene.gltf(filepath=f'{A}/sw_{n}.glb'); m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
 for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), ('normal', None), ('glow', 'Emission Strength')):
     f = f'{A}/sw_{n}_{k}.png'
@@ -19,11 +19,11 @@ O = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
 B = Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1)))
 def put(o, x, z, R=Matrix()): o.data.materials.clear(); o.data.materials.append(m); o.matrix_world = Matrix.Translation((x, 0, z)) @ R @ B
 def dup(o): c = o.copy(); bpy.context.collection.objects.link(c); return c
-cx, cz = 512*u, -288*u; AY = dict(jusanya=217, yugane=217, mukaebi=224).get(n, 183); X0 = dict(jusanya=342, mukaebi=325).get(n, 335); place = lambda o, dy, R=Matrix(): put(o, X0*u-cx, -(AY+dy)*u-cz, R)
+cx, cz = (672*u, -378*u) if n == 'meigen' else (512*u, -288*u); AY = dict(meigen=251, jusanya=217, yugane=217, mukaebi=224).get(n, 183); X0 = dict(meigen=430, jusanya=342, mukaebi=325).get(n, 335); place = lambda o, dy, R=Matrix(): put(o, X0*u-cx, -(AY+dy)*u-cz, R)
 if V == 'side':
-    b2 = dup(O['Blade']); DY = dict(jusanya=209, yugane=221, mukaebi=154).get(n, 242); place(O['Blade'], 0)
+    b2 = dup(O['Blade']); DY = dict(meigen=323.5, jusanya=209, yugane=221, mukaebi=154).get(n, 242); place(O['Blade'], 0)
     if 'Hilt' in O and n == 'yugane': b2.hide_render = True; b2 = O['Hilt']      # 納めた姿は、刃を隠した写しで見る
-    place(b2, DY); place(O['Sheath'], DY); sc, at, W, H = 1024*u, (0, 0), 1024, 576
+    place(b2, DY); place(O['Sheath'], DY); sc, at, W, H = (1344*u, (0, 0), 1344, 756) if n == 'meigen' else (1024*u, (0, 0), 1024, 576)
 elif V == 'tsuba': O['Sheath'].hide_render = True; put(O['Blade'], 0, 0, Matrix.Rotation(math.radians(-90), 4, 'Z')); sc, at, W, H = .32, (0, 0), 640, 640
 elif V == 'naname':
     R = Matrix.Rotation(math.radians(-48), 4, 'Z'); b2 = dup(O['Blade']); put(O['Blade'], -.18, .19, R); put(b2, -.18, -.19, R); put(O['Sheath'], -.18, -.19, R); sc, at, W, H = 1.02, (0, 0), 1024, 740
