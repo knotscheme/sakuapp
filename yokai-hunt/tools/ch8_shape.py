@@ -490,3 +490,4 @@ BUILD8.update(akaname=akaname, bakedanuki=bakedanuki, kama=kama, ungaikyo=ungaik
 from tenko_shape import tenko, CXY; CH8['tenko'] = CXY; BUILD8['tenko'] = tenko      # 陽子編一章の「点呼」
 import kageboshi_shape; CH8['kageboshi'] = kageboshi_shape.CXY; BUILD8['kageboshi'] = kageboshi_shape.kageboshi      # 陽子編一章の雑魚「影法師」
 import yotsuashi_shape; CH8['yotsuashi'] = yotsuashi_shape.CXY; BUILD8['yotsuashi'] = yotsuashi_shape.yotsuashi      # 陽子編一章の雑魚「四つ脚」
+import yo2_shape; CH8.update(yo2_shape.CXY); BUILD8.update(yo2_shape.BUILD)      # 陽子編二章の三体（上履き・跳び箱・段数え）
