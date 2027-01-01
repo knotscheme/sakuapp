@@ -43,7 +43,7 @@ return function(X: any): any
 	end
 
 	-------------------------------------------------- 音：ピアノの一音を、高さを変えて鳴らす
-	local PF = Assets.sounds and Assets.sounds.pf and "pf" or "suzu"
+	local PF = Assets.snd.pf and "pf" or "suzu"
 	local function hiku(k: number, vol: number?, at: any?) if k > 0 then Fx.sound(PF, at, (vol or 0.5) * (PF == "pf" and 1 or 0.4), Kyoku.TAKASA[k]) end end
 	local uta = 0
 	local function nagasu(list: { any }, haku: number, vol: number, at: any?, n: number?) -- 曲を流す。次の曲が始まると、止まる

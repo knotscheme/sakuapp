@@ -716,7 +716,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		if env.require(shared.Config).yo3 then -- 三章の後：ラジオの砂嵐の奥から、子守唄
 			player:SetAttribute("Cleared", player:GetAttribute("Cleared") .. ",yo3"); local Fx_ = env.require(clientDir.Fx); local old, oto = Fx_.sound, 0
-			Fx_.sound = function(n_, a_, v_, r_) if n_ == "pf" or n_ == "suzu" then oto += 1 end; return old(n_, a_, v_, r_) end
+			Fx_.sound = function(n_, a_, v_, r_) if n_ == (env.require(shared.Assets).snd.pf and "pf" or "suzu") then oto += 1 end; return old(n_, a_, v_, r_) end
 			local e0 = errors; local a = walk({ P.radio[1] - 0.9, P.radio[2] }, 0.9); tick(0.4); key("Q"); tick(6); Fx_.sound = old
 			ok("三章の後、ラジオから子守唄", a and oto >= 6 and errors == e0, "音 " .. oto); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end
 		end

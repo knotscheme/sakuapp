@@ -18,7 +18,7 @@ if not (C :: any).yo1 then return Home end
 local function komori(Fx: any) -- ラジオの子守唄（三章の後）
 	local K = require(game:GetService("ReplicatedStorage").Shared.Kyoku) :: any
 	local A = require(game:GetService("ReplicatedStorage").Shared.Assets) :: any
-	local pf = A.sounds and A.sounds.pf and "pf" or "suzu"
+	local pf = A.snd.pf and "pf" or "suzu"
 	task.spawn(function() for _, q in K.UTA do if q[1] > 0 then Fx.sound(pf, nil, pf == "pf" and 0.3 or 0.12, K.TAKASA[q[1]] * 0.75) end; task.wait(q[2] * 0.5) end end)
 end
 
