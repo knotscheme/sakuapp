@@ -40,6 +40,19 @@ def dan():      # 二章の四枚目：屋上の月の下に立つ、段数え
     im = np.array(bg('y2_okujo', .52, .62, 1.18)); im = np.clip(im*np.float32((1.25, 1.2, 1.18)), 0, 1); q = cv2.imread(R+'/art/rbx/ui/book_dankazoe.png', -1).astype(np.float32)/255; y, x = np.nonzero(q[..., 3] > .05); q = q[y.min():y.max()+1, x.min():x.max()+1]; k = H*.52/q.shape[0]
     c, m = cv2.resize(q[..., :3]*q[..., 3:], None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.resize(q[..., 3], None, fx=k, fy=k, interpolation=cv2.INTER_AREA); h, w = m.shape; x0, y0 = int(W*.30-w/2), int(H*.90-h); yy, xx = np.mgrid[0:H, 0:W]
     sh = np.exp(-(((xx-x0-w*.5)/(w*.52))**2+((yy-y0-h*.97)/(h*.075))**2))*.62; im = im*(1-sh[..., None]); im[y0:y0+h, x0:x0+w] = im[y0:y0+h, x0:x0+w]*(1-m[..., None])+c*np.float32((.62, .52, .46)); return mist(im, .78, 1.1, .22, 15)
+def kagi():      # 三章の三枚目：深さをちがえて、すり減った五つの鍵。真上から少し斜めに見る
+    K, L = 1400, 900; im = np.full((L, K, 3), (.10, .11, .13), np.float32); n = noise(L, K, 40, 3, 4, 31)[..., None]; w = K/11; dep = {1: .24, 3: .43, 5: 1., 7: .62, 9: .81}
+    for i in range(11):
+        d = dep.get(i, 0.); x0, x1 = int(i*w)+5, int((i+1)*w)-5; y0, y1 = 150, int(800+d*26); base = np.float32((.70, .82, .88))*(1-.20*d); im[y0:y1, x0:x1] = base*(.86+.22*n[y0:y1, x0:x1]); im[y0:y1, x0:x0+5] *= .72; im[y1-16:y1, x0:x1] *= .62
+        if d: yy, xx = np.mgrid[0:L, 0:K].astype(np.float32); e = ((xx-(x0+x1)/2)/(w*.40))**2+((yy-(y1-70-d*95))/(50+d*120))**2; m = np.exp(-e**2)*(.30+.55*d); im = np.where((xx[..., None] > x0) & (xx[..., None] < x1) & (yy[..., None] < y1), im*(1-m[..., None])+np.float32((.20, .27, .33))*m[..., None], im)
+    for i in (1, 2, 4, 5, 6, 8, 9): x0, x1 = int(i*w-w*.30), int(i*w+w*.30); im[150:520, x0:x1] = np.float32((.055, .05, .05)); im[150:505, x0+8:x1-8] = np.float32((.13, .12, .12)); im[520:534, x0:x1] *= .55
+    im[:150] = np.float32((.10, .11, .14))*(.7+.6*n[:150]); im[138:152] = np.float32((.17, .14, .42))*.8
+    yy, xx = np.mgrid[0:L, 0:K].astype(np.float32); im *= (.52+.62*np.exp(-(((xx-K*.46)/(K*.40))**2+((yy-L*.62)/(L*.46))**2)))[..., None]
+    return np.clip(cv2.warpPerspective(im, cv2.getPerspectiveTransform(np.float32([[0, 0], [K, 0], [K, L], [0, L]]), np.float32([[W*.13, H*.05], [W*.93, -H*.02], [W*1.10, H*.95], [-W*.08, H*1.04]])), (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), 0, 1)
+def yonaki():      # 三章の四枚目：月明かりの音楽室で、唄を聞く夜鳴き
+    im = np.array(mist(bg('key_y3_ongaku', .25, .62, 1.45), .9, 1.3, .2, 17)); x0 = None; im = cv2.GaussianBlur(im, (0, 0), 1.6)*.72; q = cv2.imread(R+'/art/rbx/ui/book_yopiano.png', -1).astype(np.float32)/255; y, x = np.nonzero(q[..., 3] > .05); q = q[y.min():y.max()+1, x.min():x.max()+1]; k = H*.74/q.shape[0]
+    c, m = cv2.resize(q[..., :3]*q[..., 3:], None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.resize(q[..., 3], None, fx=k, fy=k, interpolation=cv2.INTER_AREA); h, w = m.shape; x0, y0 = int(np.clip(W*.655-w/2, 0, W-w)), int(H*.94-h); yy, xx = np.mgrid[0:H, 0:W]
+    sh = np.exp(-(((xx-x0-w*.5)/(w*.50))**2+((yy-y0-h*.97)/(h*.08))**2))*.66; im = im*(1-sh[..., None]); im[y0:y0+h, x0:x0+w] = im[y0:y0+h, x0:x0+w]*(1-m[..., None])+c*np.float32((1.0, .94, .88)); return np.clip(im, 0, 1)
 P = dict(
  op1=lambda: mist(bg('temple_summit', .32, .5, 1.0), .5, 1., .5), op2=lambda: mist(bg('forest_key', .5, .5, 1.12), .35, .9, .45, 3), op3=lambda: (lambda q: q and mist(sky(q, bg('key_thumb', .08, .3, 1.7), .80, (1.10, 1.0, .92)), .72, 1.1, .14))(new('op3')) or mist(bg('ui_shrine', .28, .52, 1.05), .5, 1., .4),
  a1=lambda: mist(bg('forest_key', .0, .75, 1.5), .55, 1., .3, 5), a2=lambda: bg('house_inside', .52, .52, 1.12), a3=lambda: bg('key_thumb', .60, .5, 1.0), a4=lambda: new('a4') or bg('ui_room', .36, .5, 1.0),
@@ -49,7 +62,8 @@ P = dict(
  g1=lambda: bg('key_ch7', .98, .62, 1.35), g2=lambda: bg('key_ch7', .36, 1.0, 1.5), g3=lambda: mist(bg('key_ch7', .24, .30, 1.9), .7, 1.1, .35, 7), g4=umi,
  h1=lambda: mist(bg('key_ch8', .5, .5, 1.0), .72, 1.1, .3, 9), h2=lambda: bg('key_ch8_yu', .22, .5, 1.25), h3=lambda: bg('key_ch8_kyaku', .5, .5, 1.0), h4=nue,
     i1=lambda: bg('key_y1_kyoshitsu', .52, .52, 1.12), i2=lambda: bg('key_y1_shashin', .27, .5, 1.42), i3=lambda: bg('key_y1_kodo', .5, .5, 1.0), i4=lambda: mist(bg('key_y1_hokora_ie', .25, .55, 1.42), .72, 1.1, .3, 12),
-    j1=lambda: mist(kare(bg('y2_dan', .5, .5, 1.0), .55), .80, 1.15, .22, 14), j2=lambda: kare(bg('y2_kagami', .48, .50, 1.22), .8), j3=lambda: kare(bg('y2_fuda', .46, .46, 1.38), .9), j4=dan)
+    j1=lambda: mist(kare(bg('y2_dan', .5, .5, 1.0), .55), .80, 1.15, .22, 14), j2=lambda: kare(bg('y2_kagami', .48, .50, 1.22), .8), j3=lambda: kare(bg('y2_fuda', .46, .46, 1.38), .9), j4=dan,
+    k1=lambda: mist(bg('key_y3_ongaku', .75, .62, 1.42), .55, 1.0, .18, 16), k2=lambda: bg('key_y3_ongaku', .22, .50, 1.44), k3=kagi, k4=yonaki)
 NEW = ('op3', 'a4', 'b2', 'b4', 'c3', 'c4', 'd1', 'd2', 'd3', 'd4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3', 'f4')
 if __name__ == '__main__':
     os.makedirs(R+'/art/rbx/ui', exist_ok=True)

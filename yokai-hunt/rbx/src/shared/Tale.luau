@@ -117,4 +117,16 @@ if (require(script.Parent.Config) :: any).yo2 then -- 陽子編二章
 	end end
 	for _, q in T.folk do if q.name == "およう" then table.insert(q.of :: any, { 8, "屋上の、数える声が、一人足りないと言った。\n町には、灯りが一つも無い。校庭の隅に、知らない鳥居が立っていた。", "yo2" }) end end
 end
+if (require(script.Parent.Config) :: any).yo3 then -- 陽子編三章
+	for i, q in T.list do if (q :: any).key == "yo2" then
+		table.insert(T.list, i + 1, { no = "三", head = "およう編　三章", key = "yo3", name = "弾く人のいない曲", need = 99, film = { 24, 24 }, left = "百年前に書かれた子守唄。名を呼ぶ所だけ、音が無い。\nつながっていない電話の向こうで、女の子が歌っていた。", pages = {
+			{ v = "k1", t = "鳴る板", s = "渡り廊下の床板は、横に、五枚。\n踏むたびに、一つずつ、ちがう音がした。\n床の譜面の丸だけが、正しい道を、知っていた。" },
+			{ v = "k2", t = "弾く人のいない曲", s = "夜の音楽室で、古いピアノが、ひとりでに鳴る。\n校歌のはずなのに、いつも、同じ所で止まり、\n少し待って、知らない曲に変わった。" },
+			{ v = "k3", t = "すり減った鍵", s = "五つの鍵だけが、深さをちがえて、へこんでいる。\n深いほうから弾くと、子守唄になった。\n習った事も無いのに、指が、続きを知っていた。" },
+			{ v = "k4", t = "夜鳴き", s = "唄が流れると、獣は、足を止めて、聞いた。\n最後の一節の、名を呼ぶ所だけ、音が無い。\nだれの名を、呼んでいたのだろう。" },
+		} } :: any)
+		break
+	end end
+	for _, q in T.folk do if q.name == "およう" then table.insert(q.of :: any, { 8, "知らない子守唄の続きを、歌えた。どこで覚えたのかは、分からない。\nつながっていない電話の向こうで、女の子が、同じ唄を歌っていた。", "yo3" }) end end
+end
 return T

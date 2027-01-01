@@ -8,10 +8,11 @@ local Lion = require(script.Parent:WaitForChild("Lion")) :: any
 local Shio = require(script.Parent:WaitForChild("Shio")) :: any
 local Nue = require(script.Parent:WaitForChild("Nue")) :: any
 local Yo2 = require(script.Parent:WaitForChild("Yo2")) :: any
+local Yo3 = require(script.Parent:WaitForChild("Yo3")) :: any
 local Dan13 = require(Shared.Dan13) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
-local TOP = { kageboshi = "Lens", karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL", uwabaki = "Tab", tobibako = "Za", danhen = "Hips" }
+local TOP = { kageboshi = "Lens", karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL", uwabaki = "Tab", tobibako = "Za", danhen = "Hips", onpumushi = "Kuki", onpuren = "Kuki", yopiano = "Futa" }
 local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
@@ -109,6 +110,7 @@ local function add(o: Instance): any
 	if kind == "umibozu" then m.shio = Shio.new(m) end
 	if m.def.souls then m.nue = Nue.new(m) end
 	if m.def.ashi or kind == "tobibako" or m.def.hen then Yo2.new(m) end
+	if m.def.retsu then Yo3.new(m, Mobs.list) end
 	return m
 end
 -- 雲外鏡のひび：鏡の面に貼り付いた、青白い細い筋。割れると広がる（骨 Head から見た位置、m）
@@ -167,6 +169,7 @@ local function drop(m: any)
 	if m.shio then Shio.drop(m.shio) end
 	if m.nue then Nue.drop(m.nue) end
 	if m.yo2 then Yo2.drop(m) end
+	if m.yo3 then Yo3.drop(m) end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -231,6 +234,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		m.up, m.over = o:GetAttribute("Air") == true, o:GetAttribute("Over") == true
 		m.e, m.face = e, y
 		if m.yo2 then m.cf = Yo2.step(m, dt) end
+		if m.yo3 then Yo3.step(m) end
 		if m.freeze > 0 then
 			m.freeze -= dt
 			m.p:update(0, m.cf * CFrame.new(math.noise(os.clock() * 60, m.id) * 0.3, 0, 0))

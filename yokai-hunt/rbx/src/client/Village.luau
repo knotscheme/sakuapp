@@ -312,6 +312,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		kotaro = { { "小太郎「夜だけ、段が増えるの？　おれも数えたい！」", "小太郎「……いや、やっぱり、昼に数える」" }, { "小太郎「片方だけの履き物、見つけたら、揃えておくよ」" } },
 		itono = { { "糸乃「片方だけの履き物は、捨てられないんです。もう片方が、帰るかもしれないから」" }, { "糸乃「おようさん、名札の糸が、ほつれていました。留め直しましたよ」" } },
 	}
+	-- およう編三章の後：百年前に書かれた子守唄が、里に届く
+	local Y3: { [string]: { { string } } } = {
+		rokurota = { { "六郎太「……その唄を、どこで聞いた」", "六郎太「沼のほとりで、昔、歌っていた子がいる。おれが、書き取った」", "六郎太「名を呼ぶ所だけは、聞き取れなかった」" }, { "六郎太「紙は、霧の向こうへ流れても、残るのだな」" } },
+		tsuzuri = { { "綴「この書き付け、字は六郎太さんの物です。紙だけが、百年、古い」", "綴「抜けた所は、書き忘れではありません。だれかが、空けておいたのです」" }, { "綴「音の無い所を、そのままに写しておきました」" } },
+		itono = { { "糸乃「二股の刀、いい音がしますね。……機の糸も、張りが揃うと、鳴るんですよ」" }, { "糸乃「急いで織ると、糸は切れます。同じ拍で、ゆっくりと」" } },
+		sumi = { { "澄「唄で、鬼が足を止めたか」", "澄「覚えておけ。鎮めるとは、斬る事だけではない」" }, { "澄「名の抜けた唄は、名が戻るまで、終わらぬ」" } },
+		kotaro = { { "小太郎「およう姉ちゃん、その唄、もう一回！」", "小太郎「……なんでだろ。知らないのに、続きが分かる」" }, { "小太郎「ふん、ふふん。……あれ、ここだけ、音が無いんだ」" } },
+		gensai = { { "玄斎「電話、とな。遠くの声が聞こえる箱か」", "玄斎「……向こうの声に、名だけは、教えるでないぞ」" }, { "玄斎「あの唄を聞くと、眠れぬ夜がある」" } },
+		menya = { { "店主「うちの面が、夜中に、鼻歌を歌うんだ。あんたが帰って来てからね」" }, { "店主「弾く人のいない曲か。……かぶる人のいない面も、似たようなもんさ」" } },
+	}
 	-- 着物屋の女主人。着せ替えの店は、はじめから開いている
 	local CLOTH = {
 		[0] = { { "女主人「いらっしゃい。ここは、着物の店だよ」", "女主人「着るだけなら、お代はいらない。ゆっくり見ておいき」" }, { "女主人「霧の間は、布が湿ってね」", "女主人「乾いた物だけ、奥に並べてある」" } },
@@ -473,8 +483,9 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if n == "hatsu" and Tomo.feed(function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end) then talking = n; f.p:play("talk", { fade = 0.3, restart = true }) return end
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
+		local yo3 = Y3[n] and table.find(cleared(), "yo3") ~= nil and far() >= 8 -- およう三章の後だけの話
 		local yo2 = Y2[n] and table.find(cleared(), "yo2") ~= nil and far() >= 8 -- およう二章の後だけの話
-		local lines = yo2 and Y2[n] or n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or (LINES[math.min(far(), #LINES)] :: any)[n]
+		local lines = yo3 and Y3[n] or yo2 and Y2[n] or n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or (LINES[math.min(far(), #LINES)] :: any)[n]
 		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n

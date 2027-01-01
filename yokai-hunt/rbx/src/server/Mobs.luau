@@ -562,7 +562,7 @@ end
 local function tsuzuku(m: any): boolean -- 返り値：付いて行く間は true
 	local h = m.lead
 	if not h then return false end
-	if h.dead or h.over then m.lead = nil return false end
+	if h.dead or h.over then m.lead = nil; m.o:SetAttribute("Lead", nil) return false end
 	local x, z = where(m)
 	local hx, hz, hy = where(h)
 	local dx, dz = Rules.dir(hy)
@@ -577,7 +577,7 @@ end
 local function narabu(m: any) -- 続けて現れた虫は、一列につながる
 	local p = (Mobs :: any).saki
 	m.at = clock()
-	if p and not p.dead and p.kind == m.kind and m.at - p.at < 3 then m.lead = p end
+	if p and not p.dead and p.kind == m.kind and m.at - p.at < 3 then m.lead = p; m.o:SetAttribute("Lead", p.uid) end
 	;(Mobs :: any).saki = m
 end
 local function kireru(m: any) -- 一匹祓われた：すぐ後ろの虫から先が、つまずく。つながった曲の真ん中なら、二つに分かれて怒る
@@ -585,6 +585,7 @@ local function kireru(m: any) -- 一匹祓われた：すぐ後ろの虫から�
 	for _, q in Mobs.live do if q ~= m and q.lead == m then back = q end end
 	if not back then return end
 	back.lead = nil
+	back.o:SetAttribute("Lead", nil)
 	local x, z = where(m)
 	local p = Vector3.new(x, Stage.y(z), z)
 	if m.def.kusari and m.lead and not m.lead.dead then

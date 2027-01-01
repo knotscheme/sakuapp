@@ -529,6 +529,31 @@ end, open = function(c: any)
 	c.at(36.6, function() c.text("だれかが、ピアノを、弾いている。", 3.4) end)
 	c.at(41.0, function() Fx.sound("bell", nil, 0.3, 0.5); c.text("弾く人のいない、音楽室の、ほうから。", 3.8) end)
 end }
+-- 陽子編三章の終わり：校舎の奥の廊下。灯りのついた職員室の戸と、鳴りつづける電話。だれもいない
+S[24] = { sec = 44, base = 0, cam = function(t: number)
+	local p, l
+	if t < 12 then p, l = view(0, { -0.9, -129.0, 1.5 }, { 0.4, -142, 1.35 }, { -0.7, -131.4, 1.48 }, t / 12); return p, l, 44 end
+	if t < 24 then p, l = view(0, { -1.1, -138.2, 1.45 }, { 2.1, -141.4, 1.5 }, { -0.7, -138.8, 1.45 }, (t - 12) / 12); return p, l, 42 end
+	p, l = view(0, { 0.3, -134.6, 1.55 }, { 0.6, -152, 1.25 }, { 0.1, -131.0, 1.6 }, (t - 24) / 20)
+	return p, l, 40 + (t - 24) * 0.3
+end, open = function(c: any)
+	black.BackgroundTransparency = 0
+	c.cast("yoko", 0.9, -140.6, 0.3, 90); c.pose("yoko", "idle")
+	for _, o in workspace:GetDescendants() do if string.sub(o.Name, 1, 7) == "Akari24" and o:IsA("BasePart") then o.Transparency = 0 end end
+	local function rin(v: number) for j = 0, 9 do c.at(v + j * 0.085, function() Fx.sound("suzu", nil, 0.24, 1.7 + (j % 2) * 0.1) end) end end
+	c.at(0.4, function() ease(black, 1.6, { BackgroundTransparency = 1 }); Fx.sound("wind_low", nil, 0.2, 0.8) end)
+	rin(1.4); rin(4.2); rin(7.0)
+	c.at(2.6, function() c.text("だれもいない職員室で、電話が、鳴っている。", 3.8) end)
+	c.at(7.6, function() c.text("線は、どこにも、つながっていない。", 3.4) end)
+	c.at(12.6, function() c.text("「……もしもし？」", 2.6) end)
+	c.at(16.0, function() c.text("遠くで、だれかが、あの唄を、歌っている。", 3.8) end)
+	c.at(20.4, function() c.text("女の子の、声だった。", 3.0) end)
+	for j, v in { 1.26, 1.68, 1.5, 1.12, 1.0 } do c.at(23.6 + j * 0.8, function() Fx.sound("suzu", nil, 0.14, v) end) end
+	c.at(25.0, function() c.text("「……どこに、いるの」", 3.0) end)
+	c.at(29.4, function() c.text("町の名を、一つだけ言って、電話は、切れた。", 3.8) end)
+	c.at(34.6, function() c.text("外へ、出なくちゃ。……霧の、向こうの町へ。", 3.8) end)
+	c.at(39.4, function() Fx.sound("bell", nil, 0.3, 0.5) end)
+end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

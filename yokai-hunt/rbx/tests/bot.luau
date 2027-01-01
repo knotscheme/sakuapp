@@ -106,6 +106,17 @@ return function(X: any): any
 	if Stage.n == 21 then
 		for k, q in { b_geta = { -3.9, -148.9 }, b_to = { 4.1, -122.2 }, b_modoru = { 1.1, -94.9 }, b_hami = { 0.95, -87.4 }, b_seki1 = { -1.70, -118.85 }, b_seki2 = { -3.6, -122.1 }, b_shitsu = { 0, -62.6 }, b_kao = { pt.kao[1], pt.kao[2] - 1 }, b_kane = { pt.kane[1], pt.kane[2] - 0.9 }, b_hokora = { pt.hokora[1] + 0.4, pt.hokora[2] }, b_taore = { pt.taore[1], pt.taore[2] - 1 } } do pt[k] = q end
 	end
+	if Stage.n == 24 then
+		for k, q in { b_fumen = { 0, pt.fumen1[2] - 1.3 }, b_ban = { pt.ban[1] + 1.3, pt.ban[2] }, b_hako1 = { pt.hako1[1], pt.hako1[2] - 1.2 }, b_hako2 = { pt.hako2[1], pt.hako2[2] - 1.2 }, b_hako3 = { pt.hako3[1], pt.hako3[2] - 1.2 }, b_gaku = { pt.piano[1] - 1.0, pt.piano[2] - 1.1 }, b_piano = { pt.piano[1], pt.piano[2] - 1.1 }, b_kami = { pt.dan[1], pt.dan[2] - 1 }, b_sho = { pt.sho[1] - 0.3, pt.sho[2] - 0.4 } } do pt[k] = q end
+	end
+	function B.kagi(x: number, y: number): any -- 夜鳴き：唄の止まっている間は、床の鍵を順に踏みに行く。一度は、間違える
+		local K = X.Kyoku
+		if (State:GetAttribute("UtaTo") or 0) > workspace_() then return nil end
+		local k = K.JUN[(State:GetAttribute("Uta") or 0) + 1]
+		if not k then return nil end
+		if not tries.kagi and State:GetAttribute("Uta") == 1 then k = 2; local p = pt.kagi2; if (x - p[1]) ^ 2 + (y - p[2]) ^ 2 < 0.5 then tries.kagi = true end end
+		return pt["kagi" .. k]
+	end
 	if Stage.n == 23 then
 		for k, q in { b_toban = { 1.1, pt.toban[2] }, b_hari = { pt.hari[1], pt.hari[2] + 1.2 }, b_kaga1 = { pt.kaga1[1], pt.kaga1[2] - 1.1 }, b_kaga2 = { pt.kaga2[1], pt.kaga2[2] - 1.1 }, b_kaga3 = { pt.kaga3[1], pt.kaga3[2] - 1.1 }, b_ban = { pt.ban[1] + 0.4, pt.ban[2] - 0.3 }, b_to = { pt.to[1], pt.to[2] - 1.1 }, b_ita = { pt.dan[1], pt.dan[2] - 1 }, b_saku = { 0, pt.nagame[2] - 0.7 } } do pt[k] = q end
 	end
@@ -218,6 +229,37 @@ return function(X: any): any
 				return use(good)
 			elseif s == "rouka" then return { 0, 22 }
 			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
+			return nil
+		end
+		if Stage.n == 24 then
+			if s ~= "start" and get("Wave") ~= 0 then return nil end
+			local K = X.Kyoku
+			if s == "start" then
+				if not tries.fumen then local was = at; local q = use("b_fumen"); if at ~= was then tries.fumen = true end; return q end
+				if Hud.reading() then if now() > at then at = now() + 0.7; key("Q") end return nil end
+				if not tries.ochi and y > K.RET[2] - 0.2 then tries.ochi = true end
+				for r, q in K.RET do
+					local w = K.x(K.maru(get("Fu"), r)); if r == 2 and not tries.ochi then w = w > 0 and w - 0.8 or w + 0.8 end -- 一度は、ちがう板
+					if y < q - 0.95 then return { w, q - 0.8 } elseif y < q + 0.72 then return { math.abs(x - w) < 0.12 and x or w, q + 0.95 } end
+				end
+				return { 0, pt.oku[2] - 1.2 }
+			elseif s == "hikae" then
+				if get("Do") then return { 0, -97 } end
+				if not tries.ban then local was = at; local q = use("b_ban"); if at ~= was then tries.ban = true end; return q end
+				local keep = tries.hazu and get("Hyo") or get("Hyo") % 3 + 1 -- 一度は、ちがう箱を残す
+				for i = 1, 3 do if i ~= keep and string.sub(get("Tome"), i, i) ~= "1" then return use("b_hako" .. i) end end
+				tries.hazu = true
+				return nil
+			elseif s == "piano" then
+				if Hud.kagi then
+					if now() > at then at = now() + 0.6; tries.osu = (tries.osu or 0) + 1; local l = { 3, 1, 3, 5, 4, 2, 1, 1 }; key(({ "One", "Two", "Three", "Four", "Five" })[l[tries.osu] or 1]) end
+					return nil
+				end
+				if not has("gakufu") then return use("b_gaku") end
+				return use("b_piano")
+			elseif s == "kotae" then if Hud.choosing() and now() > at then at = now() + 1; key("One") end return nil
+			elseif s == "kami" then return not has("uta") and use("b_kami") or nil
+			elseif s == "kaeri" then return use("b_sho") end
 			return nil
 		end
 		if Stage.n == 23 then
