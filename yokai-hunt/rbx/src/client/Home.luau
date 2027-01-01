@@ -97,6 +97,31 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 		{ "……放送室から、お知らせします。", "落とし物を、預かっています。", "名前が、書いてありません。心当たりのある人は、思い出してください。" },
 		{ "……放送室から、お知らせします。", "廊下を、走らないでください。", "名前を呼ばれても、返事を、しないでください。" },
 	}
+	-- 二章を終えると：名前の無い下駄箱に、片方の上履きが戻り、札の跡が浮く。放送も一つ増える
+	local GETA = { -3.5, 395.74, "下駄箱を見る", function() Hud.say({ "名前の無い所に、片方の上履きが、戻っている。", "札の跡が、うっすらと、浮いている。まだ、読めない。", "だれかが、ここを、使っていた。……わたしの、場所？" }) end, 0, nil, "見る" }
+	local function after()
+		if GETA[5] ~= 0 or not table.find(string.split(me:GetAttribute("Cleared") or "", ","), "yo2") then return end
+		GETA[5] = 1.2
+		table.insert(SAY, 1, { "……放送室から、お知らせします。", "上履きが、片方、戻りました。", "下駄箱を、見てください。……これで、十三人です。" })
+		local m = Instance.new("Model")
+		m.Name = "Uwabaki1"
+		local function piece(x: number, z: number, w: number, y: number, h: number, col: Color3, round: boolean?) -- x: 棚から手前へ。中は暗い板なので、かかとだけが見える
+			local o = Instance.new("Part")
+			o.Anchored, o.CanCollide, o.CanQuery, o.CanTouch, o.CastShadow = true, false, false, false, false
+			o.Size, o.Color, o.Material, o.Position = Vector3.new(x, h, y) * M, col, Enum.Material.Fabric, at(-4.2 + w, 395.7375, z)
+			if round then
+				local b = Instance.new("SpecialMesh")
+				b.MeshType, b.Parent = Enum.MeshType.Sphere, o
+			end
+			o.Parent = m
+		end
+		piece(0.13, 0.917, 0.215, 0.082, 0.022, Color3.fromRGB(176, 162, 134)) -- ゴム底
+		piece(0.17, 0.957, 0.195, 0.078, 0.105, Color3.fromRGB(214, 206, 188), true) -- かかと
+		piece(0.05, 1.006, 0.215, 0.044, 0.012, Color3.fromRGB(40, 34, 30), true) -- 履き口
+		piece(0.006, 1.245, 0.212, 0.10, 0.045, Color3.fromRGB(150, 122, 88)) -- 札の跡
+		piece(0.007, 1.247, 0.2125, 0.008, 0.028, Color3.fromRGB(96, 78, 58)) -- 読めない墨
+		m.Parent = workspace
+	end
 	local n = 0
 	local function call()
 		n = n % #SAY + 1
@@ -114,8 +139,11 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 		{ PT.zukan[1], PT.zukan[2], "図鑑を見る", function() x.Book.back = nil; x.Book.open(true) end, 1.7, nil, "見る" },
 		{ PT.radio[1] - 0.9, PT.radio[2], "ラジオに耳をすます", function() Hud.say({ "ざあ、という音の奥で、誰かが、天気の話をしている。", "……明日も、霧。" }) end, 1.3, nil, "聞く" },
 		{ PT.hoso[1] + 0.5, PT.hoso[2] + 1.4, "放送を聞く", call, 1.3, nil, "聞く" },
+		GETA,
 		{ PT.hokora[1], PT.hokora[2], "祠に手を合わせる", function() Hud.menu("校舎の裏の祠", "石の奥から、里の灯りの匂いがする", { { "灯ノ里へ行く", function() Home.go(false) end }, { "やめる", function() end } }) end, 2.2 },
 	}
+	after()
+	me:GetAttributeChangedSignal("Cleared"):Connect(after)
 	function Home.sense(r: BasePart?): boolean
 		if not r then return false end
 		local on = r.Position.Z / M > Home.far
