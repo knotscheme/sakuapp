@@ -955,6 +955,15 @@
    }
   },
   {
+   "name": "kuro24",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92881336008563",
+    "NormalMap": "rbxassetid://101664958736655",
+    "RoughnessMap": "rbxassetid://73730863093547"
+   }
+  },
+  {
    "name": "kurot",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1432,6 +1441,15 @@
    }
   },
   {
+   "name": "onpumushi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118798728672177",
+    "NormalMap": "rbxassetid://127229411157732",
+    "RoughnessMap": "rbxassetid://84948640651084"
+   }
+  },
+  {
    "name": "otaki",
    "className": "SurfaceAppearance",
    "properties": {
@@ -1798,6 +1816,18 @@
     "NormalMap": "rbxassetid://138298778435041",
     "RoughnessMap": "rbxassetid://136533628305278",
     "MetalnessMap": "rbxassetid://123912452627354"
+   }
+  },
+  {
+   "name": "sw_meigen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117173889703448",
+    "NormalMap": "rbxassetid://76465347301168",
+    "RoughnessMap": "rbxassetid://135865049816234",
+    "MetalnessMap": "rbxassetid://121072732318016",
+    "EmissiveMaskContent": "rbxassetid://135629408291898",
+    "EmissiveStrength": 2.2
    }
   },
   {
@@ -2383,6 +2413,15 @@
    }
   },
   {
+   "name": "yopiano",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94856690970974",
+    "NormalMap": "rbxassetid://75275918074957",
+    "RoughnessMap": "rbxassetid://125730776291993"
+   }
+  },
+  {
    "name": "yoru21",
    "className": "SurfaceAppearance",
    "properties": {
@@ -2462,6 +2501,15 @@
     "ColorMap": "rbxassetid://104424848970559",
     "NormalMap": "rbxassetid://92151292752916",
     "RoughnessMap": "rbxassetid://125511239648746"
+   }
+  },
+  {
+   "name": "zoge24",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117041528262502",
+    "NormalMap": "rbxassetid://123541583303097",
+    "RoughnessMap": "rbxassetid://119845970307911"
    }
   },
   {
