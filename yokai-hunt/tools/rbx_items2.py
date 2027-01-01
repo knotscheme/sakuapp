@@ -17,20 +17,29 @@ def cut(a, light, full=0, kage=0):
     if kage: k = binary_fill_holes(cv2.morphologyEx(((v > bg.mean()+(.20 if kage == 2 else .035)) | (sat > (9 if kage == 2 else .055)) & (v > bg.mean()-.05)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)))      # 床に落ちた影を拾わない（2：床を照らす明かりも）
     k = cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0
     k = cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0; n, m = label(k); size = np.bincount(n.ravel()); size[0] = 0; k = np.isin(n, np.where(size > max(80, size.max()*.02))[0]); m = cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.6); return np.clip(m*1.7-.45, 0, 1), k, a
-def sheet(src, dst, light, tidy=0, g=(5, 3)):      # tidy: 暗い物の中に開いた小さな穴を埋める広さ。g: 元の絵の横と縦の数（並べる先は、いつも横5）
+def sheet(src, dst, light, tidy=0, g=(5, 3), kara=(), kg=None, te=None):      # tidy: 暗い物の中に開いた小さな穴を埋める広さ。g: 元の絵の横と縦の数（並べる先は、いつも横5）
     src = (src,) if isinstance(src, str) else src; out = np.zeros((C*3+192, 1024, 4), np.float32); n0 = g[0]*g[1]
     for j in range(min(n0*len(src), 15)):      # j: 並べる先の順、i: その絵の中の順
         i = j % n0
         if i == 0: im = cv2.imread(f'{R}/art/raw/{src[j//n0]}.jpg').astype(np.float32)/255; H, W = im.shape[:2]
         c, r = i % g[0], i//g[0]; e = 0 if light else 7; a = im[round(r*H/g[1])+e:round((r+1)*H/g[1])-e, round(c*W/g[0])+e:round((c+1)*W/g[0])-e]; c, r = j % 5, j//5
-        a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); al, k, a = cut(a, light, {6: 1, 7: -1}.get(i, 0), 0 if g[0] == 5 else {0: 1, 3: 2, 4: 1}.get(j, 0)); y, x = np.where(k); y0, y1, x0, x1 = y.min(), y.max(), x.min(), x.max(); s = 172/max(y1-y0, x1-x0)
+        if j in kara: continue      # 空の枡
+        a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); al, k, a = cut(a, light, {6: 1, 7: -1}.get(i, 0), 0 if g[0] == 5 else (kg if kg is not None else {0: 1, 3: 2, 4: 1}).get(j, 0)); y, x = np.where(k); y0, y1, x0, x1 = y.min(), y.max(), x.min(), x.max(); s = 172/max(y1-y0, x1-x0)
         if tidy: n, m = label(~k); z = np.bincount(n.ravel()); z[0] = 0; h = np.isin(n, np.where((z > 0) & (z < tidy))[0]); al[cv2.dilate(h.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0] = 1; k = k | h
+        if te and j in te:      # 暗い地の暗い物は、手で決めた形で抜く
+            k = te[j](a); al = np.clip(cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.3)*1.6-.35, 0, 1); y, x = np.where(k); y0, y1, x0, x1 = y.min(), y.max(), x.min(), x.max(); s = 172/max(y1-y0, x1-x0)
         if light and i == 11:      # 札の、字に見える彫りは、木目に戻す
             hsv = a.mean(2); q = np.zeros(k.shape, np.uint8); yy, xx = np.mgrid[0:k.shape[0], 0:k.shape[1]]; cy, cx = y0+(y1-y0)*.66, x0+(x1-x0)*.33; q[((yy-cy)**2/(.22*(y1-y0))**2+(xx-cx)**2/(.17*(x1-x0))**2 < 1)] = 1
             line = cv2.morphologyEx(hsv, cv2.MORPH_BLACKHAT, np.ones((13, 13), np.uint8)); q = cv2.dilate(((line > .09) & (q > 0)).astype(np.uint8), np.ones((5, 5), np.uint8)); a = cv2.inpaint((np.clip(a, 0, 1)*255).astype(np.uint8), q, 5, cv2.INPAINT_TELEA).astype(np.float32)/255
         M = np.float32([[s, 0, 96-s*(x0+x1)/2], [0, s, 96-s*(y0+y1)/2]]); o = cv2.warpAffine(np.dstack([a*al[..., None], al]), M, (C, C), flags=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC); A = np.clip(o[..., 3:], 0, 1)
         out[r*C:(r+1)*C, c*C:(c+1)*C] = np.dstack([np.clip(o[..., :3]/np.maximum(A, .02)*(.92 if light else 1.25), 0, 1), A])
     cv2.imwrite(f'{O}/{dst}.png', (out*255+.5).astype(np.uint8)); return out
+def y3_kara(a):      # 音符の殻：楕円と茎（2倍の枡の座標）
+    k = np.zeros(a.shape[:2], np.uint8); q = lambda *p: np.int32([((x-7)*2, (y-7)*2) for x, y in p]); cv2.ellipse(k, ((363, 317), (284, 388), 42), 1, -1); cv2.fillPoly(k, [q((106, 212), (134, 240), (122, 254), (90, 290), (78, 314), (57, 296), (57, 286), (100, 232))], 1); return k > 0
+def y3_sen(a):      # 細い線：明るい所だけを残し、輪の中と影は抜く
+    bg = cv2.medianBlur((np.clip(a, 0, 1)*255).astype(np.uint8), 121).astype(np.float32)/255; v = a.mean(2); d = v-bg.mean(2); k = (d > .045) | (a.max(2)-a.min(2) > .07) | (cv2.morphologyEx(v, cv2.MORPH_BLACKHAT, np.ones((9, 9), np.uint8)) > .05) & (cv2.dilate((d > .06).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+    k = cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); n, m = label(k); z = np.bincount(n.ravel()); z[0] = 0; k = n == z.argmax(); k = cv2.dilate(k.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; h, m = label(~k); z = np.bincount(h.ravel()); z[0] = 0; return k | np.isin(h, np.where((z > 0) & (z < 260))[0])
+Y3 = ('ui_items_y3', 'items13', False, 300, (4, 2), (7,), {i: 1 for i in range(1, 7)}, {0: y3_kara, 1: y3_sen, 4: y3_sen})
 def raid(src, dst):
     """催しの品：一枚に六つ（横3縦2、灰の地）。左上から詰めて並べる"""
     im = cv2.imread(f'{R}/art/raw/{src}.jpg').astype(np.float32)/255; H, W = im.shape[:2]; out = np.zeros((C*3+192, 1024, 4), np.float32)
@@ -65,4 +74,5 @@ if __name__ == '__main__':
     v.append(sheet('ui_items8', 'items9', False, 1400))      # 七章
     v.append(sheet('ui_items9', 'items10', False, 1400))     # 八章
     v.append(sheet(('ui_items_y1', 'ui_items_y2'), 'items11', False, 1400, (4, 2)))     # 陽子編一章・二章
+    v.append(sheet(*Y3))     # 陽子編三章
     if len(sys.argv) > 1: g = np.concatenate([o[:576, :960, :3]*o[:576, :960, 3:]+.09*(1-o[:576, :960, 3:]) for o in v], 1); cv2.imwrite(sys.argv[1], (g*255).astype(np.uint8))
