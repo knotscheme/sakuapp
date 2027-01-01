@@ -520,7 +520,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = ME, ok = { false, tonumber(process.env.N) == 3, true } } })); tick(1); env.require(clientDir.Meet).open(); tick(0.5)
 			if process.env.N == "3" then for _, f in env.require(clientDir.Talk).heard do f(21, "#4") end end; tick(0.6); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.level = function() root().CFrame = CF.new(0, 2.9, -23 * 3.2); tick(0.5); player:SetAttribute("Cleared", "yakusoku"); if process.env.BLADE then player:SetAttribute("Cleared", "yakusoku,iginashi,futarizen"); player:SetAttribute("Seen", process.env.BLADE) end; key("Q"); tick(0.4); local D = env.require(clientDir.Depart); local n = process.env.N or "1"; if n == "2" then D.level = 2; D.foe = "oni"; D.chapter = 1; D.pick(2) elseif n == "3" then D.close(); player:SetAttribute("Back", 3); key("Q"); tick(0.3) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Depart") or Hud.gui end
-		shots.pick = function() rich(); player:SetAttribute("Cleared", table.concat(env.require(shared.Stage).ids, ",")); tick(0.3); local D = env.require(clientDir.Depart); D.open(function() end, tonumber(process.env.N) == 21 and 21 or nil); D.chapter = tonumber(process.env.N) or 1; D.pick(1); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Depart") end -- 狩りへ出る章を選ぶ
+		shots.tsuzuku = function() -- 章の終わりの「つづく」。N=章
+			local A, St = env.require(clientDir.After), env.require(shared.Stage); St.use(tonumber(process.env.N) or 8); A.play(function() end, tonumber(process.env.N) or 8); tick(1); A.skip(); tick(2.6); Hud.gui = A.card.Parent end
+		shots.pick = function() rich(); player:SetAttribute("Cleared", table.concat(env.require(shared.Stage).ids, ",")); tick(0.3); local D = env.require(clientDir.Depart); D.open(function() end, tonumber(process.env.N) == 21 and 21 or nil); D.chapter = tonumber(process.env.N) or 1; if D.chapter == 9 then D.chapter = 8; D.pick(1); for _, o in player:GetDescendants() do if o.ClassName == "ImageButton" and o.Parent and o.Parent.ClassName == "ScrollingFrame" and string.find(o.Image, tostring(env.require(shared.Assets).img.bg_sato), 1, true) then o.Activated.fire() end end else D.pick(1) end; tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Depart") end -- 狩りへ出る章を選ぶ
 		shots.rooms = function() guests(); State:SetAttribute("Rooms", serde.encode("json", { { id = 1, ch = "iginashi", list = { 21, 22 }, ok = { false, false } }, { id = 2, ch = "yakusoku", list = { 23 }, ok = { false } } })); tick(1); env.require(clientDir.Meet).list(function() end); tick(0.5); Run.RenderStepped.fire(1 / 60); other = player:FindFirstChild("PlayerGui"):FindFirstChild("Meet") end
 		shots.koe = function() table.insert(crowd, { UserId = 22, Name = "mate", FindFirstChild = function() return nil end, GetAttribute = function() return nil end }); tick(0.2); env.require(clientDir.Talk).tab.Activated.fire(); tick(0.1) end
 		shots.option = function() player:SetAttribute("Say", '["#5","みんな集まれ","#7","#8"]'); player:SetAttribute("Admin", true); local O = env.require(clientDir.Option); O.open(true); O.page(tonumber(process.env.N) or 1) end
@@ -1243,6 +1245,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("行き先 " .. n, Hud.depart == true and D.chapter == math.min(n + 1, St.last), D.chapter)
 			key("Two"); ok("難しさを選ぶ " .. n, D.level == 2); key("One")
 			D.close(); tick(0.4)
+			if St.soon and n == St.last then -- 予告の章：札は見えるが、発てない
+				local went = 0; D.open(function() went += 1 end); tick(0.2)
+				local function soonCard() for _, o in player:GetDescendants() do if o.Name == "Soon" then return o end end end
+				ok("初めは、遊べる章を見せる", D.chapter == St.last and not soonCard().Visible)
+				D.chapter = St.soon.n; D.pick(3); ok("予告では、難しさを選べない", D.level == 1); Hud.departPick(4); D.pick(5); tick(0.2)
+				ok("予告の章へは、発てない", went == 0 and Hud.depart == true); D.pick(6); tick(0.3); ok("予告から閉じられる", Hud.depart == false)
+			end
 		end
 		go(0, -6, 1); go(-5, -4.8, 0.3); go(V_.npc.rokurota[1] + 1.4, V_.npc.rokurota[2] + 0.6, 0.6); tick(0.3)
 		local k = #said; key("Q"); key("Two"); tick(0.5)

@@ -70,6 +70,8 @@ if (C :: any).ch8 then
 		gates = {},
 	}
 end
+-- 予告だけの章。before の章を終えた人の、狩りの画面と章の終わりに出す。遊べるようになったら、章の並びに入れて、ここから消す
+Stage.soon = (C :: any).ch8 and { n = 9, before = 8, name = { "第九章　三十一軒目", "灯ノ里" }, scene = "bg_sato", mark = "近日開幕", say = { "灯ノ里の家は、三十軒。", "門の提灯は、三十一。", "一つ多い灯りは、どこへ帰るのか。" } } or nil :: any
 -- 陽子編一章。章の並び（ids）には入れない。Config.yo1 を立てるまでは、どこにも出さない
 Stage.yo1 = 21
 if (C :: any).yo1 then
