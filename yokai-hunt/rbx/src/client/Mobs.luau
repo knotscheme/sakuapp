@@ -7,9 +7,11 @@ local Fx, Puppet = require(script.Parent:WaitForChild("Fx")), require(script.Par
 local Lion = require(script.Parent:WaitForChild("Lion")) :: any
 local Shio = require(script.Parent:WaitForChild("Shio")) :: any
 local Nue = require(script.Parent:WaitForChild("Nue")) :: any
+local Yo2 = require(script.Parent:WaitForChild("Yo2")) :: any
+local Dan13 = require(Shared.Dan13) :: any
 local M = C.M
 local Mobs = { list = {} :: { [any]: any } }
-local TOP = { kageboshi = "Lens", karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL" }
+local TOP = { kageboshi = "Lens", karakasa = "Eye", mokugyo = "Crown", bakegani = "StalkL", uwabaki = "Tab", tobibako = "Za", danhen = "Hips" }
 local SILK = Color3.fromRGB(226, 228, 222)
 local p_walk = { walk = true, run = true, hop = true }
 local WALL = 16.1 -- 見えている井戸の壁までの半径(m)。判定に使う円より外側
@@ -106,6 +108,7 @@ local function add(o: Instance): any
 	m.bar, m.fill, m.spot = b, fill, spot
 	if kind == "umibozu" then m.shio = Shio.new(m) end
 	if m.def.souls then m.nue = Nue.new(m) end
+	if m.def.ashi or kind == "tobibako" or m.def.hen then Yo2.new(m) end
 	return m
 end
 -- 雲外鏡のひび：鏡の面に貼り付いた、青白い細い筋。割れると広がる（骨 Head から見た位置、m）
@@ -163,6 +166,7 @@ local function drop(m: any)
 	if m.def.giant then Lion.drop(m) end
 	if m.shio then Shio.drop(m.shio) end
 	if m.nue then Nue.drop(m.nue) end
+	if m.yo2 then Yo2.drop(m) end
 	m.p:destroy()
 	m.spot:Destroy()
 	Mobs.list[m.o] = nil
@@ -226,6 +230,7 @@ function Mobs.update(State: Instance, now: number, dt: number)
 		else m.hang = nil end
 		m.up, m.over = o:GetAttribute("Air") == true, o:GetAttribute("Over") == true
 		m.e, m.face = e, y
+		if m.yo2 then m.cf = Yo2.step(m, dt) end
 		if m.freeze > 0 then
 			m.freeze -= dt
 			m.p:update(0, m.cf * CFrame.new(math.noise(os.clock() * 60, m.id) * 0.3, 0, 0))
@@ -371,9 +376,21 @@ function Mobs.touch(a: Vector3, b: Vector3): { any }
 		if m.alive and m.top and not m.over and m.def.limbs then
 			local at, tag = Lion.touch(m, a, b)
 			if at then table.insert(o, { m, at, tag }) end
+		elseif m.alive and m.top and not m.over and m.kind == "dankazoe" then -- 長い体：十三枚の段の、どこでも斬れる。いま光った段なら、数えが止まる
+			local lit = m.plan.clip == "kazoe" and Dan13.lit(m.e) or 0
+			local best, bd, tag = nil, 1e9, nil :: string?
+			for i = 1, 13 do
+				local p = m.p:at("Dan" .. i).Position
+				local foot = Vector3.new(p.X, math.min(p.Y, (a.Y + b.Y) / 2), p.Z)
+				local d, at = Rules.segDist(a, b, p, foot)
+				local now_ = lit > 0 and (i == lit or i == lit - 1)
+				if d < ((now_ and 0.62 or 0.46) + 0.28) * M and (now_ and not tag or d < bd and (tag == nil) == not now_) then best, bd, tag = at, d, now_ and "dan" or nil end
+			end
+			if best then table.insert(o, { m, best, tag }) end
 		elseif m.alive and m.top and not m.over and not m.up then
 			local low = m.p:at(m.def.low or "Hips").Position
 			local top, foot = m.top, m.kind == "kamaitachi" and low or low - Vector3.new(0, 0.35 * M, 0)
+			if m.def.squat then top += Vector3.new(0, m.def.squat * M, 0) end -- 床の上の小さな相手：振り下ろした刃が、上を抜けないように
 			if m.def.size then -- 見上げる大物は、足元から背まで、どの高さでも斬れる
 				local y = (a.Y + b.Y) / 2
 				top, foot = Vector3.new(top.X, math.min(top.Y, y), top.Z), Vector3.new(foot.X, math.min(foot.Y, y), foot.Z)

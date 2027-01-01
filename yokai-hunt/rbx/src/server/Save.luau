@@ -84,7 +84,7 @@ local function show(p: Player)
 	for _, k in Forge.swordOrder do if Forge.swords[k].outfit and may(p, k) then gear[k] = gear[k] or 0 end end
 	local blade = d.use.blade and gear[d.use.blade] and d.use.blade or "mumei"
 	local skin = d.use.skin and Outfit.of[d.use.skin] and Save.own(p, d.use.skin) and d.use.skin or ""
-	if Stage.n == Stage.yo1 and (not Outfit.of[skin] or Outfit.of[skin].char ~= "yoko") then skin = "yoko" end -- 陽子編は、陽子で遊ぶ（控えは変えない）
+	if Stage.isYoko(Stage.n) and (not Outfit.of[skin] or Outfit.of[skin].char ~= "yoko") then skin = "yoko" end -- 陽子編は、陽子で遊ぶ（控えは変えない）
 	if skin ~= "" and Outfit.of[skin].blade then blade = Outfit.of[skin].blade end -- 開発者は、いつもパソコン
 	p:SetAttribute("Seen", table.concat(l, ","))
 	local kl = {}

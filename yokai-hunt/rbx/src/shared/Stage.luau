@@ -98,7 +98,7 @@ if (C :: any).yo2 then
 	Stage.next[n] = { "三章　弾く人のいない曲", "およう編　霧の校舎" }
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "uwabaki", "tobibako", "dankazoe" }, "dankazoe", ""
 	Stage.steps[n] = {
-		start = { 0, -211 }, rouka = { 0, -180.5 }, kagami = { 0, -139.2 }, tobi = { 0, -113 }, ban = { 0, -86.2 }, kaidan = { 0, -86.2 }, last = { 0, 249.6 }, boss = { 0, 251 }, kotae = { 0, 252 }, ita = { 0, 256 }, nagame = { 0, 258 }, hiku = { 0, 268 },
+		start = { 0, -211 }, rouka = { 0, -180.5 }, kagami = { 0, -139.2 }, tobi = { 0, -113 }, ban = { 0, -86.2 }, kaidan = { 0, -86.2 }, last = { 0, 251.6 }, boss = { 0, 252.4 }, kotae = { 0, 252.4 }, ita = { 0, 256 }, nagame = { 0, 258 }, hiku = { 0, 268 },
 		gates = {},
 	}
 end

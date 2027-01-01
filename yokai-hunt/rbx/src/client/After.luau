@@ -173,6 +173,7 @@ local function view(b: number, p: { number }, l: { number }, q: { number }?, u: 
 	if q then a = a:Lerp(at(b, q[1], q[2], q[3]), u or 0) end
 	return a, t
 end
+local ROOF = 0 -- 屋上の床の高さ
 local HALL, WELL = 16.21, -2.6 -- 本堂の畳と、井戸のまわりの地面の高さ
 S[12] = { sec = 33.4, stay = true, base = HALL, cam = function(t: number)
 	local p, l
@@ -504,6 +505,30 @@ end, open = function(c: any)
 	c.at(53.95, function() if c.folk.yoko then c.folk.yoko.drop(); c.folk.yoko = nil end; if c.hi then c.hi[1].Transparency, c.hi[2].Brightness = 1, 0 end end)
 	c.at(54.8, function() Fx.sound("bell", nil, 0.35, 0.45); c.text("霧竹の森で、白い着物の人が、目を覚ます。……一日目の、朝。", 5.6) end)
 end, shut = function(c: any) if c.hi then c.hi[1]:Destroy(); c.hi = nil end end }
+-- 陽子編二章の終わり：屋上。古い板の裏の名を見て、灯りの無い町と、校庭の隅の鳥居を、柵の内側から見る。見下ろす絵・落ちる絵は作らない
+S[23] = { sec = 46, base = ROOF, cam = function(t: number)
+	local p, l
+	if t < 11 then p, l = view(ROOF, { 1.9, 266.2, 1.5 }, { 0, 262.0, 1.15 }, { 1.4, 265.6, 1.45 }, t / 11); return p, l, 38 end
+	if t < 20 then p, l = view(ROOF, { 0.62, 262.95, 1.55 }, { 0.02, 262.1, 1.32 }, { 0.5, 262.9, 1.5 }, (t - 11) / 9); return p, l, 32 end
+	if t < 31 then p, l = view(ROOF, { -2.2, 260.4, 1.9 }, { 1.2, 272, 2.3 }, { -1.5, 261.4, 1.95 }, (t - 20) / 11); return p, l, 46 end
+	p, l = view(ROOF, { 1.2, 262.0, 1.8 }, { 7.6, 286, 0.6 }, { 3.0, 265.4, 1.9 }, (t - 31) / 15)
+	return p, l, 40 - (t - 31) * 0.5
+end, open = function(c: any)
+	black.BackgroundTransparency = 0
+	c.cast("yoko", 0, 262, 0.3, 270); c.pose("yoko", "idle")
+	for _, o in workspace:GetDescendants() do if string.sub(o.Name, 1, 7) == "Torii23" and o:IsA("BasePart") then o.Transparency = 0 end end
+	c.at(0.4, function() ease(black, 1.6, { BackgroundTransparency = 1 }); Fx.sound("wind_low", nil, 0.3, 0.8) end)
+	c.at(2.4, function() c.text("数える声は、もう、しない。", 3.2) end)
+	c.at(6.4, function() c.text("板の裏の字を、もう一度、なぞってみる。", 3.6) end)
+	c.at(11.6, function() c.text("「陽」。……わたしの、書き方だ。", 3.4) end)
+	c.at(15.6, function() c.text("となりの名は、墨の下。……二人で、彫ったのだろうか。", 3.8) end)
+	c.at(20.8, function() Fx.sound("wind_low", nil, 0.4, 0.7); c.text("家のほうに、灯りは、無い。", 3.2) end)
+	c.at(25.4, function() c.text("「お母さん。……わたし、ここに、いるよ」", 3.8) end)
+	c.at(31.6, function() c.text("校庭の隅に、鳥居が、立っている。昼には、無かった。", 4.0) end)
+	for j, v in { 1.5, 1.68, 1.89, 1.5, 1.26, 1.12 } do c.at(35.4 + j * 0.66, function() Fx.sound("suzu", nil, 0.16, v) end) end
+	c.at(36.6, function() c.text("だれかが、ピアノを、弾いている。", 3.4) end)
+	c.at(41.0, function() Fx.sound("bell", nil, 0.3, 0.5); c.text("弾く人のいない、音楽室の、ほうから。", 3.8) end)
+end }
 -- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
 After.START = 20
 S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)

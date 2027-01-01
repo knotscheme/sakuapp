@@ -103,7 +103,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1", ["23"] = "yo2" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -181,7 +181,7 @@ local wfc = M_.WaitForChild
 M_.WaitForChild = function(s, n) if s == RS and n == "Shared" then return shared end; return wfc(s, n) end
 -- 模型の代役：glb の骨の木。読み込みで向きや大きさが変わっても合うかを、わざと変えて確かめる
 local BONES = {}
-for _, n in { "men", "menya", "haha", "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "yoko_kitsune", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
+for _, n in { "men", "menya", "haha", "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "uwabaki", "tobibako", "dankazoe", "namie", "nadakichi", "oniude", "musume", "airobo", "kaihatsu", "shishi", "hero", "yoko", "yoko_kitsune", "kyubi", "shogatsu", "uragoromo", "guren", "kitsune", "oni", "katashiro", "gaki", "karakasa", "kamaitachi", "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "mamedanuki", "nekomata", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "okinu", "itono", "tanmonoya", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shino", "banto" } do BONES[n] = fs.readFile("tests/bones_" .. n .. ".json") end -- 途中で読むと処理が置き去りになる
 local function rig(n: string): any
 	local m = new("Model"); m.Name = n
 	local part = new("MeshPart"); part.Name = "RootPart"; part.Parent = m
@@ -194,10 +194,10 @@ local function rig(n: string): any
 end
 local heroRig, oniRig, foxRig = rig("hero"), rig("oni"), rig("kyubi")
 local lionRig, uraRig, gurenRig = rig("shogatsu"), rig("uragoromo"), rig("guren")
-local YOKO = (process.env.CH == "8" or process.env.CH == "21" or process.env.OMEN or process.env.TRY == "mukaebi") and rig(process.env.TRY == "mukaebi" and "yoko_kitsune" or "yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
-local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
+local YOKO = (process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" or process.env.OMEN or process.env.TRY == "mukaebi") and rig(process.env.TRY == "mukaebi" and "yoko_kitsune" or "yoko") -- 陽子。YOKO=1 で、陽子の姿で遊ぶ
+local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", "kageboshi", "tenko", "uwabaki", "tobibako", "dankazoe", "kitsune", "katashiro", "gaki", "karakasa", "kamaitachi", "datara", "mokugyo", "karasu", "tengu", "kappa", "gama", "dorotabo", "ushioni", "momen", "ningyo", "tsuchigumo", "jorogumo", "chochin", "shamisen", "oboro", "honeonna", "nunobito", "teshoji", "yanushi", "gashadokuro", "funayurei", "bakegani", "isonade", "umibozu", "shishi", "airobo", "oniude", "mamedanuki", "nekomata" }
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
-if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.TRY then env.require(shared.Config).ch7 = true end
+if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.OMEN or process.env.UI == "omen" then local c = env.require(shared.Config); c.omen = true; c.ch8 = true; c.maga = true; c.zeni = true end
@@ -205,8 +205,8 @@ if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.requ
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" then for _, n in { "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
 if process.env.YO1 or process.env.TRY == "yugane" or process.env.UI == "film" and process.env.N == "21" then env.require(shared.Config).yo1 = true end
 if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true end
-if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
-if process.env.CH == "8" or process.env.CH == "21" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
+if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.CH == "23" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.CH == "23" or process.env.YO2 then env.require(shared.Config).yo2 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
+if process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）
 	local C_, sv = env.require(shared.Config), env.require(serverDir.Mobs); local sp, to = sv.spawn, {}
@@ -1317,7 +1317,7 @@ while T < start + LIMIT do
 				u.hp, u.last = h, l
 			end
 			local goal
-			if CH and not bot then bot = require("./bot")({ Story = env.require(shared.Story), Yu = env.require(shared.Yu), Umi = env.require(shared.Umi), Kosha = env.require(shared.Kosha), Act = function(w) RS.Net.Act:FireServer("look", w) end, server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and not bot then bot = require("./bot")({ Story = env.require(shared.Story), Yu = env.require(shared.Yu), Umi = env.require(shared.Umi), Kosha = env.require(shared.Kosha), Dan13 = env.require(shared.Dan13), Act = function(w) RS.Net.Act:FireServer("look", w) end, server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
 				local CH = tonumber(process.env.CH)
@@ -1348,6 +1348,7 @@ while T < start + LIMIT do
 				if CH == 7 then all = "namie"; if F ~= "mura" and F ~= "shio" then all ..= ",kui"; State:SetAttribute("Water", "low") end; if F == "name" or F == "last" then all ..= ",hi" end end
 				if CH == "yukemuri" then State:SetAttribute("Nise", 1); State:SetAttribute("Wave", 0); all = "okami,yado"; if F ~= "rouka" then all ..= ",rouka" end; if F ~= "rouka" and F ~= "yudono" then all ..= ",kagami" end; if F == "futari" then all ..= ",wake" elseif F == "name" or F == "last" then all ..= ",wake,you" end end
 				if CH == 21 then State:SetAttribute("Wave", 0); all = F == "seki" and "geta" or "geta,seki"; if F == "kage" or F == "hoso" or F == "last" or F == "ie" or F == "hokora" or F == "edo" then all ..= ",utsu" end; if F ~= "hoso" and F ~= "kage" and string.find(all, "utsu") then all ..= ",kane" end end
+				if CH == "yo2" or CH == 23 then State:SetAttribute("Wave", 0); all = F == "start" and "" or "dan"; if F ~= "start" and F ~= "rouka" and F ~= "kagami" then all ..= ",kaga" end end
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)

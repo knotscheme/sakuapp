@@ -139,4 +139,20 @@ do -- 段ごとに、戻る所がある
 	local a_ = string.find(q, "if n == Stage.yo2 then", 1, true) :: number; local part, seen = string.sub(q, a_, string.find(q, "\n\t%-%-%-%-%-", a_) :: number), 0
 	for _, f in { 'set%("(%w+)"%)', 'done%("(%w+)"' } do for k in string.gmatch(part, "[^%w]" .. f) do seen += 1; ok(string.find(row, "[ {]" .. k .. " = {") ~= nil, "戻る場所が無い " .. k) end end; ok(seen > 8, "段を読めていない")
 end
+do -- 倒れて戻る場所が、壁や小屋の中になっていないか
+	local fs = require("@lune/fs")
+	local St, S23 = fs.readFile("src/shared/Stage.luau"), fs.readFile("src/shared/Stage23.luau")
+	local i = string.find(St, "start = { 0, -211 }", 1, true) :: number; local row = string.sub(St, i, string.find(St, "gates", i, true) :: number)
+	local seen, walls = 0, 0
+	for k, x, y in string.gmatch(row, "(%w+) = { ([%-%d%.]+), ([%-%d%.]+) }") do
+		seen += 1
+		for a, b, c, yaw, _, w, d, h in string.gmatch(S23, "{ ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+), \"House\" }") do
+			walls += 1
+			if tonumber(yaw) ~= 0 then continue end
+			local low = (tonumber(c) :: number) - (tonumber(h) :: number) / 2 < 1.5
+			ok(not (low and math.abs(tonumber(x) :: number - tonumber(a) :: number) < tonumber(w) :: number / 2 + 0.3 and math.abs(tonumber(y) :: number - tonumber(b) :: number) < tonumber(d) :: number / 2 + 0.3), "壁の中へ戻る " .. k)
+		end
+	end
+	ok(seen >= 12 and walls > 100, "戻る場所の数 " .. seen .. " " .. walls)
+end
 print("検査", n, "不合格", bad)

@@ -106,6 +106,9 @@ return function(X: any): any
 	if Stage.n == 21 then
 		for k, q in { b_geta = { -3.9, -148.9 }, b_to = { 4.1, -122.2 }, b_modoru = { 1.1, -94.9 }, b_hami = { 0.95, -87.4 }, b_seki1 = { -1.70, -118.85 }, b_seki2 = { -3.6, -122.1 }, b_shitsu = { 0, -62.6 }, b_kao = { pt.kao[1], pt.kao[2] - 1 }, b_kane = { pt.kane[1], pt.kane[2] - 0.9 }, b_hokora = { pt.hokora[1] + 0.4, pt.hokora[2] }, b_taore = { pt.taore[1], pt.taore[2] - 1 } } do pt[k] = q end
 	end
+	if Stage.n == 23 then
+		for k, q in { b_toban = { 1.1, pt.toban[2] }, b_hari = { pt.hari[1], pt.hari[2] + 1.2 }, b_kaga1 = { pt.kaga1[1], pt.kaga1[2] - 1.1 }, b_kaga2 = { pt.kaga2[1], pt.kaga2[2] - 1.1 }, b_kaga3 = { pt.kaga3[1], pt.kaga3[2] - 1.1 }, b_ban = { pt.ban[1] + 0.4, pt.ban[2] - 0.3 }, b_to = { pt.to[1], pt.to[2] - 1.1 }, b_ita = { pt.dan[1], pt.dan[2] - 1 }, b_saku = { 0, pt.nagame[2] - 0.7 } } do pt[k] = q end
+	end
 	function B.hai() -- 点呼：呼び終えたら、人の名にだけ返事をする。一度だけ、自分の名にも
 		local n = State:GetAttribute("Yobu") or ""
 		if n == "" or workspace_() < State:GetAttribute("YobuAt") + X.Kosha.CHAR * 3 + 0.4 then return end
@@ -215,6 +218,30 @@ return function(X: any): any
 				return use(good)
 			elseif s == "rouka" then return { 0, 22 }
 			elseif s == "last" then if (x) ^ 2 + (y - 98.6) ^ 2 < 1 then use("dochou") end; return { 0, 98.6 } end
+			return nil
+		end
+		if Stage.n == 23 then
+			if s ~= "start" and get("Wave") ~= 0 then return nil end
+			if s == "start" then
+				local D = X.Dan13
+				if not has("toban") and get("Kai") == 0 and y < -211 then return use("b_toban") end
+				if y > -202 + 1.2 then return { 0, -199.4 } end
+				if y > -208.5 and tries.fumu and D.at(y) + 1 == D.atari[get("Kai") + 1] and now() > at then at = now() + 0.8; key("Q"); return nil end -- 一度目は、踏む
+				if y > D.y0 - 1 then tries.up = true elseif tries.up then tries.fumu = true end
+				return now() > at and { 0, -199.4 } or nil
+			elseif s == "kagami" then
+				if has("kaga") then return nil end
+				if not tries.hari then local was = at; local q = use("b_hari"); if at ~= was then tries.hari = true end; return q end
+				local k = get("Kaga"); if not tries.kaga then k = k % 3 + 1 end -- 一度は、違う鏡
+				local was = at; local q = use("b_kaga" .. k); if at ~= was then tries.kaga = true; at += 1.5 end
+				return q
+			elseif s == "tobi" then return { 0, -106 }
+			elseif s == "ban" then return use("b_ban")
+			elseif s == "kaidan" then return use("b_to")
+			elseif s == "last" then return { 0, 256 }
+			elseif s == "kotae" then if Hud.choosing() and now() > at then at = now() + 1; key("One") end return nil
+			elseif s == "ita" then return not has("ita") and use("b_ita") or nil
+			elseif s == "nagame" then return use("b_saku") end
 			return nil
 		end
 		if Stage.n == 21 then

@@ -302,6 +302,16 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			shiro = { { "シロが、おようの足もとで、丸くなって寝ている。", "初めて会うはずなのに、もう、慣れている。" }, { "シロは、閉まりかけた門の前で、低くうなった。", "向こうには、誰もいない。" } },
 		},
 	}
+	-- およう編二章の後：墨で消えた名の板が、里に届く
+	local Y2: { [string]: { { string } } } = {
+		menya = { { "店主「十三枚目の札かい。……うちの棚も、一つだけ、いつも空くんだよ」" }, { "店主「おようさん、今日は、鏡を見ても目を閉じなかったね」" } },
+		rokurota = { { "六郎太「この板の木目は、知っている。……古い社の、柱だ」", "六郎太「どこの社か、だと。……里の者に、聞いてみろ」" }, { "六郎太「墨で、名を消すのは、木に悪い。中まで、しみる」" } },
+		tsuzuri = { { "綴「十二人と書いて、十三人分の跡がある。よくある事です」", "綴「よくあっては、いけない事ですが」" }, { "綴「「陽」の字。お上手ですね。……どこかで、見たような」" } },
+		gensai = { { "玄斎「……その板を、どこで拾うた」", "玄斎「いや、よい。しまっておけ。人に見せるな」" }, { "玄斎「十二人で、決めた。……わしは、そう聞いておる」" } },
+		sumi = { { "澄「十二と言われて、十三を数えたか」", "澄「なら、おまえは、数え間違えていない」" }, { "澄「足りない、と言い続けるのも、番の仕事だ」" } },
+		kotaro = { { "小太郎「夜だけ、段が増えるの？　おれも数えたい！」", "小太郎「……いや、やっぱり、昼に数える」" }, { "小太郎「片方だけの履き物、見つけたら、揃えておくよ」" } },
+		itono = { { "糸乃「片方だけの履き物は、捨てられないんです。もう片方が、帰るかもしれないから」" }, { "糸乃「おようさん、名札の糸が、ほつれていました。留め直しましたよ」" } },
+	}
 	-- 着物屋の女主人。着せ替えの店は、はじめから開いている
 	local CLOTH = {
 		[0] = { { "女主人「いらっしゃい。ここは、着物の店だよ」", "女主人「着るだけなら、お代はいらない。ゆっくり見ておいき」" }, { "女主人「霧の間は、布が湿ってね」", "女主人「乾いた物だけ、奥に並べてある」" } },
@@ -463,7 +473,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		if n == "hatsu" and Tomo.feed(function() if talking == n then talking = nil; f.p:play(f.rest, { fade = 0.4 }) end end) then talking = n; f.p:play("talk", { fade = 0.3, restart = true }) return end
 		if n == "rokurota" and Stage.done(me:GetAttribute("Cleared")) >= 3 and not (table.find(cleared(), "sayo_told") or table.find(cleared(), "sayo_kept")) then horn(f) return end
 		if n == "itono" and not (table.find(cleared(), "kinu_told") or table.find(cleared(), "kinu_kept")) then sleeve(f) return end
-		local lines = n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or (LINES[math.min(far(), #LINES)] :: any)[n]
+		local yo2 = Y2[n] and table.find(cleared(), "yo2") ~= nil and far() >= 8 -- およう二章の後だけの話
+		local lines = yo2 and Y2[n] or n == "tanmonoya" and CLOTH[far() < 2 and 0 or math.min(far(), 6)] or (LINES[math.min(far(), #LINES)] :: any)[n]
 		if f.far ~= far() then f.far = far(); f.n = 0 end -- 章が進んだら、はじめの話から
 		f.n = f.n % #lines + 1
 		talking = n
@@ -474,7 +485,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 門
 	local function send(what: string, ch: string?, lv: number?) if what ~= "list" and me:GetAttribute("Start") ~= 2 then Act:FireServer("option", "start", "2") end; Act:FireServer("gate", what, ch, lv) end -- 手ほどきは、門から出たら終わり
-	local function choose() Depart.open(send, Home.on and Home.may() and Stage.yo1 or nil) end -- 校舎からは、陽子編を先に見せる
+	local function choose() Depart.open(send, Home.on and Home.may() and Home.newest() or nil) end -- 校舎からは、陽子編を先に見せる
 	local function again(more: { any })
 		local n = me:GetAttribute("Back") :: number
 		table.insert(more, 1, { "続きへ戻る", function() send("back") end })

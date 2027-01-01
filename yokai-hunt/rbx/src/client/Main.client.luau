@@ -586,7 +586,7 @@ end
 
 ---------------------------------------------------------------- 章ごとの道のり
 if Stage.n > 1 then oni.model.Parent = nil end
-local Quest: any = require(script.Parent:WaitForChild("Quest" .. Stage.n) :: ModuleScript)({ Act = Act, Hud = Hud, Fx = Fx, Puppet = Puppet, Note = Note, Mobs = Mobs, State = State, map = map, models = models, st = st, root = root, phase = phase, now = now, foe = function() return foe end }) :: any
+local Quest: any = require(script.Parent:WaitForChild("Quest" .. Stage.n) :: ModuleScript)({ Act = Act, Hud = Hud, Fx = Fx, Puppet = Puppet, Note = Note, Mobs = Mobs, State = State, map = map, models = models, st = st, root = root, phase = phase, now = now, foe = function() return foe end, mine = function() return actors[me] end }) :: any
 ---------------------------------------------------------------- サーバーからの知らせ
 local battle = Fx.sound("battle", nil, 0, 1, true)
 local forest = Fx.sound("forest", nil, 0.35, 1, true)
@@ -1053,7 +1053,7 @@ local function control(r: BasePart, h: Humanoid, dt: number)
 						if os.clock() - (st.vain or -9) > 5 then st.vain = os.clock(); Hud.tip("まだ刃が通らない。脚を斬って、体勢を崩せ"); task.delay(3, function() Hud.tip("") end) end
 						continue
 					end
-					Hit:FireServer(st.name, "body", pos, m.id)
+					Hit:FireServer(st.name, t[3] == "dan" and "dan" or "body", pos, m.id)
 					local big, stop = bite(r, pos, m.kind == "katashiro")
 					m.freeze = m.def.giant and stop * 0.5 or stop + 0.015
 					if t[3] then Fx.motes(t[3] == "face" and "ember" or "ash", pos, r.CFrame.LookVector, big and 1.6 or 0.9) else m.slip += r.CFrame.LookVector * (m.def.big and (big and 0.7 or 0.35) or big and 2.4 or 1.1) end
@@ -1390,6 +1390,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		local g = ground(q)
 		if (p == me and st.name == "charge" or p ~= me and a.last == "charge") and a.puppet.name == "heavy" and a.puppet.time > 0.6 then a.puppet.time, a.puppet.speed = 0.66 + 0.07 * math.sin(os.clock() * 2.4), 0 end -- 静かに息を整える
 		if a.puppet.kami then a.puppet.kami.heat = p:GetAttribute("Heat") or 0 end
+		a.at, a.legs = g, legs -- 二章の鏡が、少し前の自分を映す
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
 		if p:GetAttribute("Tomo") then Tomo.follow(p, g, (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M, dt, floorAt, foe ~= nil or phase() == "fight") end
 		local hot = now() < math.max(p:GetAttribute("Musou") or 0, p:GetAttribute("Ougi") or 0)

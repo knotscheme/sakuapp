@@ -7,6 +7,7 @@ Y.order = { "katashiro", "gaki", "karakasa", "kamaitachi", "oni", "datara", "mok
 if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani", "isonade", "umibozu" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).yo1 then for _, k in { "yotsuashi", "kageboshi", "tenko" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編一章
+if (require(script.Parent.Config) :: any).yo2 then for _, k in { "uwabaki", "tobibako", "dankazoe" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編二章
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -181,6 +182,21 @@ Y.list = {
 		shots = {
 			{ clip = "rise", sec = 2.3, from = { 0.9, 0.4, 2.5 }, to = { 0.6, 0.5, 2.1 }, sound = "creak", vol = 0.6, fov = 48 },
 			{ clip = "idle", sec = 3.4, from = { 0.42, 0.62, 2.2 }, to = { 0.30, 0.68, 1.7 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	uwabaki = { name = "上履き", yomi = "うわばき", line = "片方を、探して走る", text = "片方だけ、残された上履き。\nもう片方を探して、夜の廊下を、ぱたぱたと走っている。", hint = "左と右を、続けて祓うと、揃って静かになる。\n跳ね上がったら、真上から踏みつける合図。",
+		shots = {
+			{ clip = "idle", sec = 1.9, from = { 1.5, 0.9, 2.6 }, to = { 1.0, 0.8, 2.1 }, sound = "step_wood", vol = 0.6, fov = 44 },
+			{ clip = "run", sec = 3.4, from = { 0.7, 0.9, 3.4 }, to = { 0.5, 0.9, 2.8 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	tobibako = { name = "跳び箱", yomi = "とびばこ", line = "一段足りないまま、跳ばれ続けた", text = "用具置き場で、段の足りない、古い跳び箱。\nだれも見ていない夜にだけ、一段ずつ、自分を積み上げる。", hint = "飛ばした段が床に残ったら、二つとも斬る。積み直せずに、崩れる。\n七段まで積み直すと、上から落ちてくる。",
+		shots = {
+			{ clip = "idle", sec = 2.0, from = { 1.0, 0.4, 2.6 }, to = { 0.7, 0.5, 2.3 }, sound = "creak", vol = 0.7, fov = 48 },
+			{ clip = "tsubushi", sec = 3.8, from = { 0.6, 0.35, 3.0 }, to = { 0.45, 0.45, 2.7 }, voice = true, fov = 52, turn = 14, name = true },
+		} },
+	dankazoe = { name = "段数え", yomi = "だんかぞえ", line = "一人足りない、数を数える", text = "屋上へ続く、十三枚の段板が、つながって出来た、長い体。\n大勢の子の声で、数え続けている。いつも、十二で、足りなくなる。", hint = "数え始めたら、光っている段を斬ると、数え直しになって止まる。\n弱ると、声は数を飛ばす。光った段の数だけが、本当の数。",
+		shots = {
+			{ clip = "rise", sec = 2.6, from = { 1.3, 0.4, 3.0 }, to = { 1.0, 0.5, 2.6 }, sound = "creak", vol = 0.9, fov = 50 },
+			{ clip = "kazoe", sec = 4.2, from = { 0.8, 0.5, 3.2 }, to = { 0.6, 0.6, 2.8 }, voice = true, fov = 52, turn = 14, name = true },
 		} },
 	yotsuashi = { name = "四つ脚", yomi = "よつあし", line = "片づけられた、誰かの席", text = "使う子のいなくなった机と椅子が、寄り集まって獣の形になった。\n座ってほしくて、追いかけてくる。", hint = "低く縮んだら、跳んで噛む合図。横へかわすか、口が閉じる時に見切る。",
 		shots = {

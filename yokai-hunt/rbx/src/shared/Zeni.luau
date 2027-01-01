@@ -3,7 +3,7 @@
 local Forge, Stage = require(script.Parent:WaitForChild("Forge")) :: any, require(script.Parent:WaitForChild("Stage")) :: any
 local Z = { small = 4, big = 30, boss = 80, irai = 40, bonus = 80, daily = 5 }
 -- 素材の出どころ。主だけが落とす物は、売り買いできない
-local BOSS: { [string]: boolean } = { shishi = true, tenko = true }
+local BOSS: { [string]: boolean } = { shishi = true, tenko = true, dankazoe = true }
 for _, k in Stage.boss do BOSS[k] = true end
 local rank: { [string]: number } = {} -- 1: 小さい妖怪 2: 大物
 local home: { [string]: number } = {} -- 初めて手に入る章

@@ -7,6 +7,7 @@ local C, Rules, Set, Stage = require(Shared.Config), require(Shared.Rules), requ
 local M = C.M
 local me = Players.LocalPlayer
 local Home = { on = false, live = false, look = {} :: { any }, far = 300 }
+function Home.newest(): number local n = Stage.yo1; for _, k in Stage.yoko do if Stage.open(k, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then n = k end end; return n end -- 開いている、いちばん新しい陽子編の章
 function Home.may(): boolean return Home.live and Stage.open(Stage.yo1, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) end
 function Home.sense(_r: BasePart?): boolean return false end -- 里と校舎を行き来した時だけ true
 function Home.step(_dt: number, _away: boolean, _busy: boolean, _near: boolean) end

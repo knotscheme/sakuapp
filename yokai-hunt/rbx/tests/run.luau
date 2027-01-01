@@ -273,7 +273,7 @@ do -- 効く刀・馴染みと宿す・今日の刀
 		for _, id in l do ok(ids[id] and N.soul[id], `{k} の効く刀 {id}`); used[id] = true; if ids[id] and not string.find(ids[id], "outfit", 1, true) then free += 1 end end
 		ok(#l <= 4 and free >= 2, k .. " は、買う刀だけになっている")
 	end
-	ok(bosses == 10, "主の数 " .. bosses)
+	ok(bosses == 11, "主の数 " .. bosses)
 	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id], id .. " の効く相手がいない") end
 	local base = {}
 	for k in string.gmatch(string.match(fo, "export type Stats = (%b{})") :: string, "(%w+): number") do base[k] = 1 end

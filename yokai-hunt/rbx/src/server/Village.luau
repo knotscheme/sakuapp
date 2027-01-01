@@ -33,7 +33,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		local q = Vector3.new(r.Position.X, 0, r.Position.Z)
 		return (q - World.at(a[1], a[2], 0)).Magnitude <= m * M or b ~= nil and (q - World.at(b[1], b[2], 0)).Magnitude <= m * M
 	end
-	local function known(ch: any): boolean return ch == RAID or home ~= nil and ch == Stage.key(Stage.yo1) or table.find(Stage.ids, ch) ~= nil end
+	local function known(ch: any): boolean return ch == RAID or home ~= nil and table.find(Stage.yoko, Stage.of(ch)) ~= nil and Stage.key(Stage.of(ch)) == ch or table.find(Stage.ids, ch) ~= nil end
 	local function join(p: Player)
 		if folk[p] then return end
 		folk[p] = { ready = false, at = 0 }
@@ -46,7 +46,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		end) end
 		if typeof(w) == "string" and known(w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
-		Body(p, spot(w == Stage.key(Stage.yo1)), false) -- 陽子編から帰ると、校舎に立つ
+		Body(p, spot(w ~= nil and Stage.isYoko(Stage.of(w))), false) -- 陽子編から帰ると、校舎に立つ
 	end
 	local function toGate(p: Player, ch: string?): number -- 門までの遠さ。討伐へは、祭り場の大鳥居からも発てる
 		local r = rootOf(p)
@@ -210,7 +210,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if table.find(l, Stage.ids[4]) and not table.find(l, "kinu_told") and not table.find(l, "kinu_kept") then Save.win(p, what) end
 			return
 		end
-		if name == "film" then if typeof(what) == "number" and what % 1 == 0 and (what >= 1 and what <= Stage.last or what == Stage.yo1 and Stage.name[what]) then task.spawn(World.film, what) end return end
+		if name == "film" then if typeof(what) == "number" and what % 1 == 0 and (what >= 1 and what <= Stage.last or Stage.isYoko(what) and Stage.name[what]) then task.spawn(World.film, what) end return end
 		if name == "ready" then
 			if f.ready then return end
 			f.ready = true

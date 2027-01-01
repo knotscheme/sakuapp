@@ -352,7 +352,7 @@ end
 -- 書き物で、終えた章の場面を見直す：その章の部品と人を、頼まれた時に一度だけ読み込む。組み立てるのは各自の画面
 local asked: { [number]: boolean } = {}
 function World.film(ch: number)
-	if asked[ch] or not Stage.ids[ch] then return end
+	if asked[ch] or not Stage.name[ch] then return end
 	asked[ch] = true
 	local kits, who = Set.kits(ch), {}
 	for _, n in Set.folk(ch) do if not RS.Models:FindFirstChild(n) then table.insert(who, n) end end

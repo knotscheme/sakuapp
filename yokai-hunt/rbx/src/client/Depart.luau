@@ -34,9 +34,9 @@ local tabs: { any } = {}
 local count = math.min(#Stage.ids, Stage.last)
 local ALL = {}
 for n = 1, count do table.insert(ALL, n) end
-if Stage.name[Stage.yo1] then table.insert(ALL, Stage.yo1) end -- 陽子編一章
+for _, n in Stage.yoko do if Stage.name[n] then table.insert(ALL, n) end end -- 陽子編
 for _, s in Stage.soon do table.insert(ALL, s.n) end -- 予告だけの章。選べるが、発てない
-local function isYoko(n: number): boolean local s = Stage.ahead(n); return n == Stage.yo1 or s ~= nil and s.yoko == true end
+local function isYoko(n: number): boolean local s = Stage.ahead(n); return Stage.isYoko(n) or s ~= nil and s.yoko == true end
 local function called(n: number): any local s = Stage.ahead(n); return s and s.name or Stage.name[n] end
 local function view(n: number): string local s = Stage.ahead(n); return s and s.scene or Stage.scene[n] end
 table.insert(ALL, Stage.raid) -- 催しの討伐は、祭り場の門から開いた時だけ並ぶ
@@ -160,7 +160,7 @@ function draw()
 	end
 	list.CanvasSize = at(0, y * 68)
 	bg.Image = "rbxassetid://" .. (img[view(n)] or img.load_yu)
-	title:set(far() and "" or called(n)[1]); titleM:set(far() and called(n)[1] or ""); place:set((n == Stage.yo1 and "" or n ~= Stage.raid and (isYoko(n) and "およう編　" or "ナナシ編　") or "") .. called(n)[2])
+	title:set(far() and "" or called(n)[1]); titleM:set(far() and called(n)[1] or ""); place:set((Stage.isYoko(n) and "" or n ~= Stage.raid and (isYoko(n) and "およう編　" or "ナナシ編　") or "") .. called(n)[2])
 	place.f.Position = UDim2.fromOffset(px(L) + (far() and titleM or title).w + px(12), px(13)) -- 題の、本当の幅の右
 	for _, o in hide do o.Visible = not far() end
 	tell.Visible = far()
@@ -232,7 +232,7 @@ function Depart.open(go: (string, string, number) -> (), first: number?) -- firs
 	Depart.foe, Depart.view = nil, "fit"
 	local n = 1
 	for i = 1, count do if open(i) then n = i end end -- いちばん新しい章から見せる
-	Depart.chapter, Depart.yoko = first or n, first ~= nil and first == Stage.yo1
+	Depart.chapter, Depart.yoko = first or n, first ~= nil and Stage.isYoko(first)
 	draw()
 	gui.Enabled, Hud.depart = true, true
 	Fx.sound("paper", nil, 0.6)

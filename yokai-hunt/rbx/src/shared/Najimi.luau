@@ -8,7 +8,7 @@ N.works = {
 	ushioni = { "yamaoroshi", "nureba", "honeshigure", "kyubi" }, jorogumo = { "yonaki", "mizukagami", "guren", "mukaebi" },
 	honeonna = { "hataori", "yatsuka", "shiranagashi", "kyubi" }, gashadokuro = { "hyoka", "wadachi", "yakusoku", "yatsuka" },
 	umibozu = { "muen", "shirasawari", "mizukagami", "hatsuhi" }, nue = { "kaeribi", "yamaoroshi", "hataori", "yuibi" },
-	tenko = { "kumoi", "shirasawari", "nureba", "yuibi" }, shishi = { "wadachi", "muen", "uemura", "yugane" },
+	tenko = { "kumoi", "shirasawari", "nureba", "yuibi" }, dankazoe = { "yugane", "tsujikaze", "hyoka", "mukaebi" }, shishi = { "wadachi", "muen", "uemura", "yugane" },
 } :: { [string]: { string } }
 function N.fits(blade: string, kind: string?): boolean local l = kind and N.works[kind]; return l ~= nil and table.find(l, blade) ~= nil end
 
