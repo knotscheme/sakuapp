@@ -70,7 +70,7 @@ for i = 1, 2 do
 	local b = button(112, 112 + (i - 1) * 104, 236, 84, box, function() (Note.pick :: any)(i) end)
 	make("UIStroke", { Color = SOFT, Transparency = 0.45, Thickness = math.max(1, px(1)), ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	make("UICorner", { CornerRadius = UDim.new(0, px(4)) }, b)
-	duo[i] = { b = b, t = text({ fit = 212, size = 20, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.56) }, b) }
+	duo[i] = { b = b, t = text({ wide = 214, lead = 1.5, align = 0.5, size = 19, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.56) }, b) }
 end
 local back = button(108, 346, 130, 26, box, function() if open then choose(open) end end)
 text({ size = 12, align = 0, pos = at(6, 6), color = SOFT }, back):set("手がかりを読み返す")
@@ -112,6 +112,7 @@ function draw()
 end
 local function nextRow() open = nil; for k = 1, 3 do if answer[k] == 0 then open = k break end end end
 Note.pick = function(i: number)
+	if Room.blank and i == 4 then (Note :: any).send() return end
 	if not open then if i >= 1 and i <= 3 then choose(i) elseif i == 4 then (Note :: any).send() end return end
 	local row = open
 	local k = Yose.duo(STAGE, page, row)[i]
@@ -170,7 +171,7 @@ function Note.open()
 	local na = State:GetAttribute("Na")
 	if pages and na and na ~= page then Note.turn(na) end
 	nextRow()
-	told:set(open and "二つのうち、合う方を選ぶ" or "")
+	told:set(open and "二つのうち、\n合う方を選ぶ" or "")
 	draw()
 	gui.Enabled, Hud.note = true, true
 	box.Size = at(W * 0.96, H * 0.96)

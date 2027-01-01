@@ -95,7 +95,7 @@ BY[8] = function(s, get, has)
 		local w = "wake:"
 		for _, q in Yu.words do w ..= tostring(q.of) end
 		return to("fuda", w)
-	elseif s == "futari" and (get("Nise") or 0) > 0 then return to("nise" .. get("Nise"))
+	elseif s == "futari" and (get("Nise") or 0) > 0 then local i = get("Nise"); return { x = i == 1 and -2.2 or 2.2, y = -34.6, what = "nise" .. i }
 	elseif s == "you" and not has("you") then return to("you") end
 	return nil
 end

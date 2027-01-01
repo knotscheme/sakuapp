@@ -77,6 +77,7 @@ return function(X: any): any
 		local i, j = math.round(x / G), math.round(y / G)
 		local best, bi, bj = 1e9, i, j
 		for a = -2, 2 do for b = -2, 2 do local d = field[id(i + a, j + b)]; if d and (math.abs(a) < 2 and math.abs(b) < 2 or free(i + math.round(a / 2 + 0.01), j + math.round(b / 2 + 0.01)) and free(i + math.round(a / 2 - 0.01), j + math.round(b / 2 - 0.01))) then local s = d + 0.7 * math.sqrt((((i + a) * G - x) ^ 2 + ((j + b) * G - y) ^ 2)) / G; if s < best and (a ~= 0 or b ~= 0 or d == 0) then best, bi, bj = s, i + a, j + b end end end end
+		if best > 1e8 and (step == "boss" or (State:GetAttribute("Wave") or 0) ~= 0) then local dx, dy = gx - x, gy - y; local l = math.sqrt(dx * dx + dy * dy); return l > 0.05 and dx / l or 0, l > 0.05 and dy / l or 0 end -- 壁ぎわへ押された時は、まっすぐ戻る
 		if now() - (B.asked or -9) > 0.5 then B.lost = nil end -- しばらく道を聞いていなければ、前に迷った時刻は忘れる
 		B.asked = now()
 		if best <= 1e8 then B.lost = nil else B.lost = B.lost or now() end

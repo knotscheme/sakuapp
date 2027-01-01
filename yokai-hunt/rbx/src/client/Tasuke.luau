@@ -31,6 +31,7 @@ function U.hide() glow.Transparency, lamp.Enabled, gui.Enabled, U.on = 1, false,
 -- calm: 敵がいない。返り値: 矢印の行き先
 function U.step(x: number, y: number, step: string, calm: boolean): { number }?
 	local v = State:GetAttribute("Tasuke") or 0
+	if v == 4 and Hud.choosing() then Hud.menu(nil) end -- 綴が解いた問いの選択の札を、残さない
 	local q = calm and v > 0 and T.next(step, function(k: string): any return State:GetAttribute(k) end, y) or nil
 	if not q then U.hide() return nil end
 	local lx, ly = q.lx or q.x, q.ly or q.y

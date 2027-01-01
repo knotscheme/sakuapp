@@ -769,6 +769,7 @@ State:GetAttributeChangedSignal("Step"):Connect(function()
 	if s == "purge" then st.purged = false end
 	Hud.guide(nil)
 	st.stepped = s
+	if Hud.choosing() then Hud.menu(nil) end -- 前の段の、選択の札を残さない（綴か、仲間が先に解いた時）
 	Quest.step(s)
 end)
 local lastPhase = ""

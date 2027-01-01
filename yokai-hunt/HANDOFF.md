@@ -3,6 +3,12 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと **`LEARNED.md`（好み・失敗・コツの全部）**、`GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
+- **謎解きをサクサクに（2027-01-01、利用者「このゲーム謎解きが難しくサクサク進まな…」→案の1と2に「お願い」。できた・未公開・実機未確認。公開は「公開して」を待つ）**
+  - 名寄せ：二択の決まり `shared/Yose.luau`、画面 `client/Note.luau`（朱印・大きな札・二度外すと綴が書く・自動で名を呼ぶ）、銭は `Main.server` の `name`。
+  - 助け舟：次に調べる所 `shared/Tasuke.luau`（全章）、時計と代わりに進める `server/Tasuke.luau`（State の `Tasuke` 0〜4）、光と「綴に頼む」`client/Tasuke.luau`（パソコンは T）。上の帯の助言は `HAYA = 2`（各 Quest*.luau）で倍の速さ。
+  - 検査：`tests/tasuke.luau`、通し `MAKASE=1 STUB=1 HUMAN=1 CH=n [YOKO=1] … sim.luau 0.95 900 1 x touch`（「綴に頼む」だけで進む）、絵 `UI=tasuke N=0〜2`・`UI=note N=0〜4`。
+  - 通し：全章で「綴に頼む」だけで親玉まで行ける事、二択の名寄せが全章で通る事を確かめた。途中で直した物：段が進んだら開いたままの選択の札を閉じる（仲間が先に解いた時も）、八章の二人の綴の所、六章の数字キー4。
+  - 残りの案（了承待ち）：3 二度目は謎を飛ばす、4 サクサク／じっくりの選択、5 離脱の場所を測る。
 - **およう編三章「弾く人のいない曲」（2027-01-01、利用者「三章できたら公開までお願い」。**版124で公開済み**。旗 `Config.yo3`＝true。実機未確認）**
   - できた：舞台 `tools/stage24.py`、決まり `shared/Kyoku.luau`、進み方 `server/Quest.luau`（`Stage.yo3`）、虫の列と夜鳴き `server/Mobs.luau`（`retsu`・`kusari`・`kireru`）、画面 `client/Quest24.luau`・`client/Yo3.luau`、終わりの映像 `After.luau` S[24]、里の話 Y3、物語 k1〜k4、ラジオの子守唄、ピアノの一音 `tools/piano_oto.py`→`snd/pf.ogg`（無い間は鈴で代わる）、字の焼き足し（譜・虫など）、刀「鳴弦」。
   - 検査：`tests/kyoku.luau`（本物の Quest・Mobs で通し）、`CH=24 STUB=1 HUMAN=1 YOKO=1 [FROM=hikae|piano|kami] … sim.luau 0.95 400 1 x touch`。

@@ -414,7 +414,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.omen = function() rich(); player:SetAttribute("Mat", '{"zeni":640,"maga":12}'); player:SetAttribute("Kzs", "heno,tsubaki"); player:SetAttribute("KzN", "heno"); if (process.env.SK or "") ~= "" then player:SetAttribute("Skins", process.env.SK) end; local W = env.require(clientDir.Omenya); W.open(function() end, true); local i = tonumber(process.env.N) or 0; if i > 0 then W.pick(({ "ryu", "ichimegasa", "tsubaki", "jibun" })[i]) end; tick(0.6); Hud.gui = Hud.gui.Parent:FindFirstChild("Omenya") end
 		shots.dress = function() rich(); player:SetAttribute("Skins", process.env.MAGA and "" or (process.env.SK or "") ~= "" and process.env.SK or "kyubi"); if process.env.MAGA then player:SetAttribute("Mat", '{"maga":' .. process.env.MAGA .. "}") end; G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); if (tonumber(process.env.N) or 0) >= 10 then Wd.who("yoko") end; for _ = 1, (tonumber(process.env.N) or 0) % 10 do Wd.step(1) end; tick(0.5); if (process.env.OSU or "") ~= "" then Wd.swap(); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
-		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 1, 1, 2, 2 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; if process.env.LONG then St[1].note[1].list[3], St[1].note[1].list[1] = "もう一度、右から髪を梳いてもらうこと", "連れ合い（名の所だけ、欠けている）" end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 1, 1, 2, 2 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.fuda = function() -- 八章：独り言の帳面。N=1: 分け終えた所
 			local Fu = env.require(clientDir.Fuda); Fu.open(); tick(0.5)
 			if process.env.N == "1" then for i, w in env.require(shared.Yu).words do Hud.notePick(i == 3 and 1 or w.of) end; Fu.count(8) else for _, v in { 2, 1, 3 } do Hud.notePick(v) end end
@@ -1341,7 +1341,7 @@ while T < start + LIMIT do
 		local dir_ = V.zero
 		if ph == "path" then
 			local Path, step, x, y = env.require(shared.Stage).path, State:GetAttribute("Step"), -r.Position.X / C.M, r.Position.Z / C.M
-			if step ~= lastStep then lastStep = step; table.insert(stepLog, step .. string.format("%.0f", T - start)) end
+			if step ~= lastStep then lastStep = step; table.insert(stepLog, step .. string.format("%.0f", T - start)); if process.env.MAKASE and step == "boss" then LIMIT = 0 end end
 			if CH then log.path = 0; if Rules.edge(Path, x, y) >= 0.6 then errors += 1; print("道の外", step, x, y); process.exit(1) end else assert(Rules.edge(Path, x, y) < 0.6, "道の外 " .. x .. " " .. y) end
 			if process.args[4] == "skip" and not skipped and T > start + 18 then skipped = true; RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("look", "skip") end
 			local m, md, plan_ = nil, 1e9, nil
@@ -1671,7 +1671,7 @@ end
 local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. v) end; table.sort(o); return table.concat(o, " ") end
 if log.out then print("敵が道の外", s(log.out)) end
 if log.tano then print("綴に頼んだ段", table.concat(log.tano, " ")) end
-print("道のり", table.concat(stepLog, " "), "倒れた", downs)
+print("道のり", table.concat(stepLog, " "), "終わり" .. math.floor(T - start), "倒れた", downs)
 print("流れ", table.concat(seen, " → "))
 print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))
 print("当てた太刀", s(log.hits), " 角", log.horn, " 見切り", log.parry, " 受けた傷", log.hurt, "[", s(log.kind), "] 崩し", log["break"], "激突", log.crash, "角断ち", type(log.horn))
