@@ -74,7 +74,8 @@ end
 Stage.soon = {} :: { any }
 if (C :: any).ch8 then table.insert(Stage.soon, { n = 109, before = 8, name = { "第九章　三十一軒目", "灯ノ里" }, scene = "bg_sato", mark = "近日開幕", say = { "灯ノ里の家は、三十軒。", "門の提灯は、三十一。", "一つ多い灯りは、どこへ帰るのか。" } }) end
 if (C :: any).yo1 and not (C :: any).yo2 then table.insert(Stage.soon, { n = 202, before = 21, yoko = true, name = { "二章　十三段目", "霧の校舎" }, scene = "load_y1", mark = "近日開幕", say = { "昼に数えると、十二段。", "夜の階段は、十三段ある。", "一段多いのは、だれの分か。" } }) end
-if (C :: any).yo2 then table.insert(Stage.soon, { n = 203, before = 23, yoko = true, name = { "三章　弾く人のいない曲", "霧の校舎" }, scene = "load_y1", mark = "近日開幕", say = { "夜の音楽室で、ピアノが鳴る。", "同じ所で、いつも、止まる。", "その続きを、だれが知っているのか。" } }) end
+if (C :: any).yo3 then table.insert(Stage.soon, { n = 204, before = 24, yoko = true, name = { "四章　赤い電話", "霧の商店街" }, scene = "load_y1", mark = "近日開幕", say = { "夕焼けのまま、時の止まった商店街。", "歩く先々で、赤い電話が鳴る。", "出てもよいのは、どの電話か。" } }) end
+if (C :: any).yo2 and not (C :: any).yo3 then table.insert(Stage.soon, { n = 203, before = 23, yoko = true, name = { "三章　弾く人のいない曲", "霧の校舎" }, scene = "load_y1", mark = "近日開幕", say = { "夜の音楽室で、ピアノが鳴る。", "同じ所で、いつも、止まる。", "その続きを、だれが知っているのか。" } }) end
 function Stage.ahead(n: number): any for _, s in Stage.soon do if s.n == n then return s end end; return nil end -- その番号の予告
 function Stage.after(n: number): any for _, s in Stage.soon do if s.before == n then return s end end; return nil end -- その章の次の予告
 -- 陽子編一章。章の並び（ids）には入れない。Config.yo1 を立てるまでは、どこにも出さない
@@ -102,11 +103,25 @@ if (C :: any).yo2 then
 		gates = {},
 	}
 end
+-- 陽子編三章。Config.yo3 を立てるまでは、どこにも出さない
+Stage.yo3 = 24
+if (C :: any).yo3 then
+	local n = Stage.yo3
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "三章　弾く人のいない曲", "およう編　霧の校舎" }, "霧の校舎へ", "load_y1"
+	Stage.next[Stage.yo2] = Stage.name[n]
+	Stage.next[n] = { "四章　赤い電話", "およう編　霧の商店街" }
+	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "onpumushi", "yopiano" }, "yopiano", ""
+	Stage.steps[n] = {
+		start = { 0, 191.4 }, rouka = { 0, -152.2 }, hikae = { 0, -105.2 }, oomushi = { 0, -105.2 }, piano = { 0, -66.9 }, last = { 0, -65.4 }, boss = { 0, -66 }, kotae = { 0, -65 }, kami = { 0, -64 }, kaeri = { 0, -127.2 }, hiku = { 0, -139 },
+		gates = {},
+	}
+end
 -- 陽子編の章（番号の並び）。key: 終えた印の名
 Stage.yoko = {} :: { number }
 if (C :: any).yo1 then table.insert(Stage.yoko, Stage.yo1) end
 if (C :: any).yo2 then table.insert(Stage.yoko, Stage.yo2) end
-function Stage.isYoko(n: any): boolean return n == Stage.yo1 or n == Stage.yo2 end
+if (C :: any).yo3 then table.insert(Stage.yoko, Stage.yo3) end
+function Stage.isYoko(n: any): boolean return n == Stage.yo1 or n == Stage.yo2 or n == Stage.yo3 end
 -- 催しの討伐の舞台。章とは別の番号に置き、章の並び（ids）には入れない
 Stage.raid = 20
 do
@@ -116,7 +131,7 @@ do
 	Stage.steps[n] = { start = { 0, -149 }, boss = { 0, -36 }, purge = { 0, -14 }, gates = {} }
 end
 -- 終えた印の名。章は章の名、討伐は催しの名
-function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or Stage.ids[n] end
+function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or n == Stage.yo3 and "yo3" or Stage.ids[n] end
 -- 章を選ぶ。二度呼んでもよい
 function Stage.use(n: number)
 	n = Stage.steps[n] and n or 1
@@ -130,6 +145,7 @@ end
 function Stage.open(n: number, cleared: any, admin: any): boolean
 	if n == Stage.yo1 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), Stage.ids[8] or "-") ~= nil) end
 	if n == Stage.yo2 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), "yo1") ~= nil) end
+	if n == Stage.yo3 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), "yo2") ~= nil) end
 	if n == 1 or admin == true then return n <= Stage.last end
 	return n <= Stage.last and table.find(string.split(tostring(cleared or ""), ","), Stage.ids[n - 1]) ~= nil
 end
@@ -139,7 +155,7 @@ function Stage.done(cleared: any): number
 	for i, id in Stage.ids do if table.find(l, id) then k = i end end
 	return k
 end
-function Stage.of(id: any): number return id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or table.find(Stage.ids, id) or 1 end
+function Stage.of(id: any): number return id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or id == "yo3" and Stage.steps[Stage.yo3] and Stage.yo3 or table.find(Stage.ids, id) or 1 end
 -- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
 function Stage.h(y: number): number
 	local d = Stage.data

@@ -46,7 +46,7 @@ F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 
 	funayurei = { hisyaku = 1, amigasa = 1, monawa = 1 }, bakegani = { tsugikora = 1, tsuchibasami = 1, tama = 1 }, isonade = { tsuribari = 2, sameba = 1, mori = 2, tama = 3 }, umibozu = { ukidama = 3, fujiishi = 2, kakuto = 1, tama = 11 },
 	akaname = { kakeoke = 1, yufuda = 1, tenugui = 1 }, bakedanuki = { konoha = 3, chagama = 1, tanukige = 2, tama = 3 }, ungaikyo = { kagamikake = 2, kagamifusa = 1, tama = 3 }, nue = { nuege = 3, nueuroko = 2, kaminarizume = 1, tama = 12 },
 	yotsuashi = { enpitsu = 1, hikite = 1, tama = 1 }, kageboshi = { tama = 2 }, tenko = { yakepeji = 3, suminawa = 2, dento = 2, waregane = 1, tama = 13 },
-	onpumushi = { otokara = 1, gosen = 1 }, onpuren = { gakufu = 2, gosen = 2, tama = 3 }, yopiano = { pgen = 3, gentsuchi = 2, kakekagi = 1, tama = 15 },
+	onpumushi = { otokara = 1, gosen = 1 }, onpuren = { gakufu = 1 }, yopiano = { pgen = 3, gentsuchi = 2, kakekagi = 1, tama = 15 },
 	uwabaki = { gomuzoko = 1 }, tobibako = { hokirenuno = 1, kidan = 2, tama = 3 }, danhen = {}, dankazoe = { danita = 3, furukugi = 2, sumiki = 1, tama = 14 },
 	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
@@ -134,7 +134,7 @@ F.charms = {
 	amebukuro = { name = "飴の小袋", icon = 134, trait = "水で戻る体力が二割増え、駆ける息が三割長く続く", cost = { konoha = 5, yufuda = 4 } },
 	kumisuzu = { name = "組紐の鈴", icon = 135, trait = "見切れる間が少し延び、見切ったあとの五秒、攻めが一割上がる", cost = { kagamikake = 3, nuege = 2, tama = 8 } },
 	konbukuro = { name = "藍の守り袋", icon = 142, trait = "体力の上限が十増え、持てる水が一つ増える", cost = { enpitsu = 5, hikite = 3, tama = 5 } },
-	onsa = { name = "古い音叉", icon = 157, trait = "斬ってたまる気が一割増え、体勢を崩す力が六分上がる", cost = { otokara = 5, gosen = 4, tama = 7 } }, -- およう編三章
+	onsa = { name = "古い音叉", icon = 157, trait = "斬ってたまる気が一割増え、体勢を崩す力が六分上がる", cost = { otokara = 5, gosen = 4, gakufu = 3, tama = 7 } }, -- およう編三章
 	hikimo = { name = "揃いの履き紐", icon = 150, trait = "足が六分速くなり、避けた時の気が三割増える", cost = { gomuzoko = 6, hokirenuno = 2, tama = 6 } },
 	tekane = { name = "手振りの鐘", icon = 143, trait = "避けた時の気が五割増え、体勢を崩す力も六分上がる", cost = { waregane = 1, dento = 3, tama = 8 } },
 } :: { [string]: any }

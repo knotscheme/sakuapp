@@ -558,6 +558,52 @@ local function soroi(m: any)
 	cast("y2_soroi", Vector3.new(x, Stage.y(z), z))
 	for _, q in Mobs.live do if q ~= m and not q.def.boss and not q.def.still then Mobs.kneel(q) end end
 end
+-- 陽子編三章。音符の虫の列：先頭だけが考え、後ろは前の虫に付いて走る
+local function tsuzuku(m: any): boolean -- 返り値：付いて行く間は true
+	local h = m.lead
+	if not h then return false end
+	if h.dead or h.over then m.lead = nil return false end
+	local x, z = where(m)
+	local hx, hz, hy = where(h)
+	local dx, dz = Rules.dir(hy)
+	local gx, gz = hx - dx * m.def.retsu * M, hz - dz * m.def.retsu * M
+	local d = math.sqrt((gx - x) ^ 2 + (gz - z) ^ 2) / M
+	if d < 0.30 then start(m, "idle", { yaw1 = Rules.yawTo(hx - x, hz - z), lock = 0.15 }); wait(m, 0.22) return true end
+	local v = math.min(d / 0.34, m.def.v * 1.9)
+	start(m, m.def.move, { yaw1 = Rules.yawTo(gx - x, gz - z), lock = 0.12, v = v, dur = 0.34, s = math.clamp(v / 1.7, 0.8, 2.4) })
+	wait(m, 0.30)
+	return true
+end
+local function narabu(m: any) -- 続けて現れた虫は、一列につながる
+	local p = (Mobs :: any).saki
+	m.at = clock()
+	if p and not p.dead and p.kind == m.kind and m.at - p.at < 3 then m.lead = p end
+	;(Mobs :: any).saki = m
+end
+local function kireru(m: any) -- 一匹祓われた：すぐ後ろの虫から先が、つまずく。つながった曲の真ん中なら、二つに分かれて怒る
+	local back: any = nil
+	for _, q in Mobs.live do if q ~= m and q.lead == m then back = q end end
+	if not back then return end
+	back.lead = nil
+	local x, z = where(m)
+	local p = Vector3.new(x, Stage.y(z), z)
+	if m.def.kusari and m.lead and not m.lead.dead then
+		local top = m.lead
+		while top.lead do top = top.lead end
+		for _, q in { top, back } do q.rage = true; q.o:SetAttribute("Rage", true); q.nextA = math.min(q.nextA, clock() + 0.6) end
+		cast("y3_futatsu", p)
+		return
+	end
+	cast("y3_tsumazuku", p)
+	if m.def.kusari then Mobs.kneel(back) return end
+	local q: any = back
+	while q do -- 列の終わりまで、将棋倒しになる
+		Mobs.kneel(q)
+		local nx: any = nil
+		for _, w in Mobs.live do if w.lead == q then nx = w end end
+		q = nx
+	end
+end
 -- 骨女の打掛：翻すと、姿が消える。雪に残る足あとと、爪弾く音だけが、居場所を告げる
 local function veil(m: any)
 	start(m, "veil")
@@ -697,6 +743,7 @@ local function brain(m: any)
 			wait(m, 0.4)
 			continue
 		end
+		if m.lead and tsuzuku(m) then continue end
 		if shed(m) then continue end
 		if d.giant and giant(m, dist, yaw) then continue end
 		if m.kind == "tengu" and (m.bells or 0) < F.tengu.bells and m.hp < m.max * 0.9 and clock() - m.landed > F.tengu.land then sky(m) continue end
@@ -821,6 +868,7 @@ function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	Mobs.live[uid] = m
 	Mobs.count += 1
 	o.Parent = holder
+	if def.retsu then narabu(m) end
 	task.spawn(brain, m)
 	return m
 end
@@ -917,6 +965,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		Mobs.count -= 1
 		m.o:SetAttribute("Dead", true)
 		if m.def.ashi then soroi(m) end
+		if m.def.retsu then kireru(m) end
 		start(m, "die", { yaw1 = m.plan.yaw1, s = m.def.big and 1 or 1.25 })
 		task.delay(m.def.yield and 6.5 or m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
 		return dmg, false, true
@@ -1044,6 +1093,6 @@ end
 function Mobs.clear()
 	for _, m in Mobs.live do m.dead = true; m.cut += 1; m.o:Destroy() end
 	Mobs.live, Mobs.count, Mobs.perch = {}, 0, {}
-	;(Mobs :: any).ashi, (Mobs :: any).step = nil, 0
+	;(Mobs :: any).ashi, (Mobs :: any).step, (Mobs :: any).saki = nil, 0, nil
 end
 return Mobs

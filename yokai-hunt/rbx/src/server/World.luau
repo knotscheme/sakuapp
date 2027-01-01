@@ -72,6 +72,7 @@ if require(Shared.Config).ch7 then for _, n in { "funayurei", "bakegani", "isona
 if (require(Shared.Config) :: any).ch8 then for _, n in { "akaname", "bakedanuki", "kama", "ungaikyo", "nue" } do table.insert(YOKAI, n) end end
 if (require(Shared.Config) :: any).yo1 then for _, n in { "yotsuashi", "kageboshi", "tenko" } do table.insert(YOKAI, n) end end -- 陽子編一章
 if (require(Shared.Config) :: any).yo2 then for _, n in { "uwabaki", "tobibako", "dankazoe" } do table.insert(YOKAI, n) end end -- 陽子編二章
+if (require(Shared.Config) :: any).yo3 then for _, n in { "onpumushi", "yopiano" } do table.insert(YOKAI, n) end end -- 陽子編三章
 local Wear: { [string]: boolean } = {}
 for _, o in require(Shared.Outfit).of do Wear[o.model] = true end
 local PART = { karasu = "wing", tengu = "wing", datara = "hammer", hero = "hero_extra", kyubi = "kyubi_extra", shogatsu = "shogatsu_extra", uragoromo = "uragoromo_extra", guren = "guren_extra", kaihatsu = "kaihatsu_extra", airobo = "airobo_extra", oniude = "oniude_extra", musume = "musume_extra", kitsune = "tailfox", yoko = "yoko_extra", yoko_kitsune = "yoko_extra", shishi = "shishihead" } :: { [string]: string } -- 体とは別の質感の部品

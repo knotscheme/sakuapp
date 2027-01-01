@@ -8,7 +8,7 @@ local Haze, Img = require(First:WaitForChild("Haze")) :: any, require(First:Wait
 -- どこへ行く所か：はじめ＝竹林の鬼と題字、狩りへ＝鳥居と章の名、狩りから里へ＝社
 local ok, data = pcall(function() return Teleport:GetLocalPlayerTeleportData() end)
 data = ok and typeof(data) == "table" and data or {}
-local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", yukemuri = "yu", yo1 = "y1", yo2 = "y1", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
+local scene = data.chapter and (({ iginashi = "stair", futarizen = "marsh", itonoie = "silk", shiranuga = "hana", uranosato = "ura", wasurehama = "hama", yukemuri = "yu", yo1 = "y1", yo2 = "y1", yo3 = "y1", raid_shishi = "sando" } :: any)[data.chapter] or "torii") or data.won ~= nil and "shrine" or data.home and "shrine" or "oni"
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.ScreenInsets, gui.DisplayOrder, gui.ZIndexBehavior = "Loading", false, Enum.ScreenInsets.None, 100, Enum.ZIndexBehavior.Sibling
 local function make(class: string, props: { [string]: any }, parent: Instance): any

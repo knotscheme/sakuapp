@@ -807,6 +807,134 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 陽子編三章
+	if n == Stage.yo3 then
+		local Kyoku = require(Shared.Kyoku) :: any
+		local rng = Random.new()
+		local function r01(): number return rng:NextNumber() * 0.9999 end
+		Chapter.keys = { "Clues", "Fu", "Hyo", "Tome", "Kai" }
+		Chapter.safe = { hikae = true, piano = true, last = true, kami = true, kaeri = true }
+		local on, sing, heard = {} :: { [any]: number }, 0, false -- 乗っている鍵・唄の終わる時・曲が途切れたか
+		local function fresh() put("Fu", Kyoku.kaku(r01)); put("Hyo", math.floor(r01() * 3) + 1); put("Tome", "000"); put("Do", false); put("Uta", 0); put("Kai", 0); put("Togire", false); put("UtaTo", 0); put("Kotae", 0); on, sing, heard = {}, 0, false end
+		fresh()
+		Chapter.mend = function(s: string)
+			if s == "hikae" then put("Tome", "000"); put("Do", false) end
+			put("Uta", 0); put("Kai", 0); put("Togire", false); put("UtaTo", 0); put("Kotae", 0)
+			on, sing, heard = {}, 0, false
+		end
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Mobs.beaten = function(m: any) -- 最後の一節の手前で、止まる
+			if m ~= Chapter.boss then return end
+			Chapter.fightSec = math.floor(clock() - Chapter.fightAt); Chapter.fightCs = math.floor((clock() - Chapter.fightAt) * 100)
+			put("UtaTo", 0)
+			set("kotae")
+			cast("y3_tomaru")
+		end
+		function Chapter.purged() end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "start" and what == "watatta" and y > Kyoku.SPAN[4] then -- 譜面の丸と同じ板だけを踏んで、渡りきった
+				if clock() - last < 1.5 then return end
+				last = clock()
+				Chapter.clue("fu")
+				set("rouka")
+				move("rouka")
+				put("Wave", -1)
+				waves("rouka", { { "onpumushi", "onpumushi", "onpumushi" }, { "onpumushi", "onpumushi", "onpumushi", "onpumushi" }, { "yotsuashi", "onpumushi", "onpumushi", "onpumushi" } }, 0, -138, 1.6, done("hikae", "hikae"))
+			elseif s == "hikae" and (what == "ban" or what == "tokei") and near(what, x, y, 5) then got(what)
+			elseif s == "hikae" and string.match(what, "^hako[123]$") and near(what, x, y, 4) and not get("Do") then
+				if clock() - last < 0.5 then return end
+				last = clock()
+				local i = tonumber(string.sub(what, 5)) :: number
+				local t = get("Tome")
+				t = string.sub(t, 1, i - 1) .. (string.sub(t, i, i) == "1" and "0" or "1") .. string.sub(t, i + 1)
+				put("Tome", t)
+				cast("y3_hako", i, string.sub(t, i, i) == "1")
+				local k = Kyoku.nokori(t, get("Hyo"))
+				if k < 0 then -- 盤と合わない箱だけが、残った
+					missed += 1
+					later(1.6, function() if Chapter.step == "hikae" and get("Tome") == t then put("Tome", "000"); cast("y3_chigau", missed) end end)
+				elseif k > 0 then
+					Chapter.clue("hyo")
+					put("Do", true)
+					cast("y3_hiraku")
+					later(3.2, function() calm(0.4, function()
+						if Chapter.step ~= "hikae" then return end
+						heal()
+						set("oomushi")
+						put("Wave", -1)
+						waves("oomushi", { { "onpuren", "onpuren", "onpuren", "onpuren", "onpuren", "onpuren", "onpuren" } }, 0, -99.6, 2.4, done("piano", "ongaku"))
+					end) end)
+				end
+			elseif s == "piano" and what == "gakufu" and near("piano", x, y, 5) then got("gakufu")
+			elseif s == "piano" and what == "hiita" and near("piano", x, y, 5) then -- へこみの深い順に、五つ弾いた
+				Chapter.clue("kagi")
+				set("last")
+				cast("y3_futa")
+				later(7.5, function() calm(0.2, function() if Chapter.step == "last" then heal(); fight("yopiano", pt.dan[1], pt.dan[2]) end end) end)
+			elseif s == "kotae" and (what == "utau" or what == "tojiru") then
+				if get("Kotae") ~= 0 then return end
+				put("Kotae", what == "utau" and 1 or 2)
+				cast("y3_kotae", what == "utau")
+				local m = Chapter.boss
+				later(what == "utau" and 7.5 or 2.4, function()
+					if m then local bx, bz = Mobs.where(m); Chapter.at = Vector3.new(bx, Stage.y(bz), bz); Mobs.finish(m) end
+				end)
+				later(what == "utau" and 12.5 or 7.5, function() heal(); set("kami") end)
+			elseif s == "kami" and what == "kami" and near("dan", x, y, 4) then
+				Chapter.clue("uta")
+				cast("y3_kami")
+				later(1.0, function() calm(0.8, function() if Chapter.step == "kami" then set("kaeri"); move("rend") end end) end)
+			elseif s == "kaeri" and what == "sho" and near("sho", x, y, 4) then
+				set("hiku")
+				cast("y3_denwa")
+				later(1.0, function() calm(3.0, function() if Chapter.owari then Chapter.owari() end end) end)
+			end
+		end
+		local function utau(m: any) -- 唄が流れた：夜鳴きの足が止まる
+			local k = get("Kai")
+			local sec = Kyoku.neru(k)
+			if not Mobs.yobu("uta", sec, true) then return end
+			sing = clock() + sec
+			put("Kai", k + 1); put("Uta", 0); put("UtaTo", sing); put("Togire", false)
+			cast("y3_uta", m.uid, sec)
+		end
+		local was = nil :: any
+		function Chapter.tick(spots: { { number } }, _: number): boolean
+			if Chapter.step ~= "boss" then return false end
+			local m = Chapter.boss
+			if m ~= was then was = m; on, sing, heard = {}, 0, false end
+			if not m or m.dead or m.over then return false end
+			if not heard and m.hp < m.max * 0.5 then -- 半分で、曲を途中で止める
+				heard = true
+				m.rage = true
+				m.o:SetAttribute("Rage", true)
+				if clock() < sing then m.cut += 1; m.react = nil; m.open = 0; m.nextA = clock() + 0.9 end
+				sing = 0
+				put("UtaTo", 0); put("Togire", true); put("Kai", math.max(get("Kai"), 2)); put("Uta", Kyoku.TOGIRE)
+				cast("y3_togire", m.uid)
+			end
+			if clock() < sing or clock() - Chapter.fightAt < 4 then return false end
+			for i, q in spots do
+				local k = 0
+				for j = 1, 5 do local p = pt["kagi" .. j]; if (p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2 < Kyoku.R ^ 2 then k = j end end
+				if k == (on[i] or 0) then continue end
+				on[i] = k
+				if k == 0 then continue end
+				local now = get("Uta")
+				if now > 0 and Kyoku.JUN[now] == k then continue end -- いま踏んだばかりの鍵
+				local to, ok = Kyoku.susumu(now, k)
+				if not ok and get("Togire") then to = Kyoku.TOGIRE end -- 途切れた所より前へは、戻らない
+				put("Uta", to)
+				cast("y3_kagi", k, ok)
+				if ok and to >= Kyoku.nagasa(get("Kai")) then utau(m); break end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 陽子編二章
 	if n == Stage.yo2 then
 		local Dan13 = require(Shared.Dan13) :: any

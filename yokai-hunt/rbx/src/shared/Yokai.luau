@@ -8,6 +8,7 @@ if require(script.Parent.Config).ch7 then for i, k in { "funayurei", "bakegani",
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "akaname", "bakedanuki", "ungaikyo", "nue" } do table.insert(Y.order, #Y.order, k) end end
 if (require(script.Parent.Config) :: any).yo1 then for _, k in { "yotsuashi", "kageboshi", "tenko" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編一章
 if (require(script.Parent.Config) :: any).yo2 then for _, k in { "uwabaki", "tobibako", "dankazoe" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編二章
+if (require(script.Parent.Config) :: any).yo3 then for _, k in { "onpumushi", "yopiano" } do table.insert(Y.order, #Y.order, k) end end -- 陽子編三章
 Y.list = {
 	katashiro = { name = "形代", yomi = "かたしろ", line = "身代わりに流された紙", text = "人の災いを移され、川へ流された紙の人形。\n返る家が無く、似た姿の者に群がる。", hint = "一枚ずつは弱い。囲まれる前に斬る。",
 		shots = {
@@ -192,6 +193,16 @@ Y.list = {
 		shots = {
 			{ clip = "idle", sec = 2.0, from = { 1.0, 0.4, 2.6 }, to = { 0.7, 0.5, 2.3 }, sound = "creak", vol = 0.7, fov = 48 },
 			{ clip = "tsubushi", sec = 3.8, from = { 0.6, 0.35, 3.0 }, to = { 0.45, 0.45, 2.7 }, voice = true, fov = 52, turn = 14, name = true },
+		} },
+	onpumushi = { name = "音符の虫", yomi = "おんぷのむし", line = "弾かれない音が、並んで走る", text = "弾かれないまま、譜面に残った音。\n丸まって、音符のふりをしている。人が通ると起きて、一列に並んで走り出す。", hint = "先頭を祓うと、後ろの虫が、つまずいて止まる。\n七匹つながった、大きな曲は、端から祓う。真ん中を斬ると、二つに分かれて怒る。",
+		shots = {
+			{ clip = "idle", sec = 1.9, from = { 1.5, 0.9, 2.6 }, to = { 1.0, 0.8, 2.1 }, sound = "suzu", vol = 0.35, fov = 44 },
+			{ clip = "run", sec = 3.4, from = { 0.7, 0.9, 3.4 }, to = { 0.5, 0.9, 2.8 }, voice = true, fov = 46, turn = 14, name = true },
+		} },
+	yopiano = { name = "夜鳴き", yomi = "よなき", line = "最後の一節を、思い出せない", text = "弾く人のいない、古いピアノ。\n同じ曲を、夜ごとに弾き、いつも同じ所で止まる。続きを知る人を、待っている。", hint = "床に残った五つの鍵を、覚えた順に踏むと、唄が流れて、足が止まる。\n半分まで弱ると、曲は途切れる。止まった所から、続きを踏む。",
+		shots = {
+			{ clip = "rise", sec = 2.8, from = { 1.2, 0.4, 3.0 }, to = { 0.9, 0.5, 2.6 }, sound = "creak", vol = 0.9, fov = 50 },
+			{ clip = "futa", sec = 3.8, from = { 0.7, 0.45, 3.1 }, to = { 0.5, 0.55, 2.7 }, voice = true, fov = 52, turn = 14, name = true },
 		} },
 	dankazoe = { name = "段数え", yomi = "だんかぞえ", line = "一人足りない、数を数える", text = "屋上へ続く、十三枚の段板が、つながって出来た、長い体。\n大勢の子の声で、数え続けている。いつも、十二で、足りなくなる。", hint = "数え始めたら、光っている段を斬ると、数え直しになって止まる。\n弱ると、声は数を飛ばす。光った段の数だけが、本当の数。",
 		shots = {

@@ -382,6 +382,26 @@ for k, v in {
 			{ clip = "uchi", speed = 1, lock = 0.96, stop = 2.5, range = { 0, 4.6 }, w = 3, hits = { { kind = "circle", from = 1.14, to = 1.26, r = 1.8, at = 2.1, dmg = 20 }, { kind = "ring", from = 1.18, to = 1.66, r = 4.0, speed = 10, dmg = 10, slam = 1.6 } } },
 			{ clip = "uchi", speed = 0.9, lock = 0.96, stop = 2.7, range = { 0, 99 }, w = 0, hits = { { kind = "circle", from = 1.14, to = 1.26, r = 2.4, at = 2.1, dmg = 30 }, { kind = "ring", from = 1.18, to = 2.00, r = 8.0, speed = 10.5, dmg = 18, slam = 2.4 } } }, -- 十三：体ごと
 		} },
+	-- 音符の虫：一列に並んで走る。先頭を祓うと、後ろがつまずく（retsu）。列のつながりは Mobs が決める
+	onpumushi = { name = "音符の虫", hp = 170, body = 0.48, move = "run", v = 2.6, near = 1.5, gain = 7, flinch = 60, low = "Hips", retsu = 1.05, squat = 0.7, born = "rise", bornSec = 2.0, react = { hit = { "hit", 0.55, 1 }, parry = { "kneel", 2.2, 1 }, kneel = { "kneel", 3.0, 1 } },
+		attacks = {
+			{ clip = "kami", speed = 1, lock = 0.54, stop = 1.6, range = { 0, 2.0 }, w = 4, hits = { { kind = "arc", from = 0.68, to = 0.84, r = 1.7, ang = 50, dmg = 9, parry = true } } }, -- 頭を引いて、かみつく
+			{ clip = "koro", speed = 1, lock = 0.60, stop = 2.1, range = { 1.4, 5.6 }, w = 3, v = 4.6, delay = 0.70, dur = 0.66, hits = { { kind = "body", from = 0.72, to = 1.36, r = 0.80, dmg = 11, parry = true } } }, -- 丸まって、転がって来る
+		} },
+	-- 大きな音符の虫：七匹が、一本の曲のようにつながる。端から祓うと短くなり、真ん中を祓うと二つに分かれて怒る（kusari）
+	onpuren = { name = "大きな音符の虫", like = "onpumushi", hp = 520, body = 0.48, move = "run", v = 3.0, near = 1.8, gain = 11, flinch = 1e9, big = true, low = "Hips", retsu = 1.0, kusari = true, squat = 0.3, born = "rise", bornSec = 2.0, area = { 0, -101, 5.4 }, react = { hit = { "hit", 0.6, 1 }, parry = { "kneel", 2.4, 1 }, kneel = { "kneel", 3.0, 1 } },
+		attacks = {
+			{ clip = "kami", speed = 1, lock = 0.54, stop = 1.6, range = { 0, 2.2 }, w = 4, hits = { { kind = "arc", from = 0.68, to = 0.84, r = 1.7, ang = 55, dmg = 13, parry = true } } },
+			{ clip = "koro", speed = 1, lock = 0.60, stop = 2.1, range = { 1.6, 7.0 }, w = 4, v = 6.0, delay = 0.70, dur = 0.66, hits = { { kind = "body", from = 0.72, to = 1.36, r = 0.85, dmg = 15, parry = true } } },
+		} },
+	-- 夜鳴き：ピアノの獣。子守唄が流れている間だけ、足が止まる（uta）。唄は、床に残った五つの鍵を順に踏むと流れる。数えは Quest と Kyoku が決める
+	yopiano = { name = "夜鳴き", hp = 10400, body = 0.78, reach = 1.5, move = "run", v = 2.9, near = 2.8, gain = 98, flinch = 1e9, big = true, boss = true, yobu = true, naki = true, born = "rise", bornSec = 3.2, low = "Hips", area = { 0, -61.9, 5.6 }, react = { parry = { "hit", 0.8, 1 }, kneel = { "kneel", 3.6, 0.85 } },
+		attacks = {
+			{ clip = "kami", speed = 1, lock = 0.80, stop = 2.2, range = { 1.4, 5.0 }, w = 4, hits = { { kind = "arc", from = 0.98, to = 1.14, r = 2.9, ang = 42, dmg = 18, parry = true } } }, -- 鍵の牙で、かみつく
+			{ clip = "nagi", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.8 }, w = 4, hits = { { kind = "arc", from = 1.03, to = 1.28, r = 3.7, ang = 115, dmg = 16, parry = true } } }, -- 弦の尾で、横になぐ
+			{ clip = "futa", speed = 1, lock = 0.90, stop = 3.0, range = { 0, 5.6 }, w = 3, hits = { { kind = "ring", from = 1.00, to = 1.40, r = 4.4, speed = 11, dmg = 11, slam = 1.2 }, { kind = "ring", from = 1.50, to = 1.94, r = 4.8, speed = 11, dmg = 11, slam = 1.2 }, { kind = "ring", from = 2.00, to = 2.56, r = 6.2, speed = 11, dmg = 13, slam = 1.8 } } }, -- 蓋を三度打ち合わせて、音の輪を広げる
+			{ clip = "fumi", speed = 1, lock = 0.46, stop = 2.2, range = { 2.4, 99 }, w = 3, kami = true, hits = { { kind = "circle", from = 0.50, to = 0.60, r = 1.5, at = 0.9, dmg = 9 }, { kind = "circle", from = 0.88, to = 0.98, r = 1.5, at = 0.9, dmg = 9 }, { kind = "lines", from = 1.50, to = 2.30, n = 5, spread = 20, len = 10, speed = 12.5, width = 0.55, dmg = 12 } } }, -- 脚を踏み鳴らし、譜面の紙を飛ばす
+		} },
 	bakedanuki = { name = "化け狸", hp = 4300, body = 0.62, move = "run", v = 1.5, near = 2.4, gain = 56, flinch = 860, big = true, mid = true, low = "Hips", yield = true, boo = 3, area = { 0, -100, 5.6 }, react = { hit = { "hit", 0.8, 1 }, parry = { "kneel", 3.4, 1.5 }, kneel = { "kneel", 5.2, 1 } },
 		attacks = {
 			{ clip = "kasa", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 1.10, to = 1.36, r = 2.5, ang = 95, dmg = 17, parry = true } } }, -- 笠を外し、右から左へ薙ぐ
