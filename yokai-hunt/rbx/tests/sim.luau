@@ -980,7 +980,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		Act.OnServerEvent.fire(player, "code", "WRONG-CODE-1"); tick(1.5); ok("違うコードでは開かない", player:GetAttribute("Skins") == "")
 		local h; for k, v in Codes.of do if v.id == "outfits" then h = k end end; local real = Codes.find; Codes.find = function(q) return q == "TEST" and Codes.of[h] or real(q) end
 		Act.OnServerEvent.fire(player, "code", "TEST"); tick(1.5); Codes.find = real
-		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == (env.require(shared.Config).ch8 and "yoko," or "") .. "uragoromo,kyubi,guren,shogatsu", player:GetAttribute("Skins"))
+		ok("コードで着せ替えが開く", player:GetAttribute("Skins") == (env.require(shared.Config).ch8 and "yoko," .. (env.require(shared.Config).kitsunebi and "kitsunebi," or "") or "") .. "uragoromo,kyubi,guren,shogatsu", player:GetAttribute("Skins"))
 		Act.OnServerEvent.fire(player, "equip", "skin", "kyubi"); tick(1); ok("九尾に着替えられる", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "skin", "kaihatsu"); tick(0.5); ok("開発者の姿は、コードでも着られない", player:GetAttribute("Skin") == "kyubi")
 		Act.OnServerEvent.fire(player, "equip", "blade", "pc"); tick(0.5); ok("パソコンは、ほかの人には持てない", player:GetAttribute("Blade") ~= "pc")
