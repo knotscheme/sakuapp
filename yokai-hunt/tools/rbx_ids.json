@@ -1423,6 +1423,18 @@
 "h": "9c5b4ffee23fcf0d",
 "id": 91023073066663
 },
+"kuro24_color.jpg": {
+"h": "9ef45d16a45deae9",
+"id": 92881336008563
+},
+"kuro24_normal.png": {
+"h": "1ce91c0c40dfa40e",
+"id": 101664958736655
+},
+"kuro24_rough.png": {
+"h": "66fed210530f40ed",
+"id": 73730863093547
+},
 "kurot_color.jpg": {
 "h": "c6b5cb3f766cd012",
 "id": 111254922662459
@@ -2079,9 +2091,17 @@
 "h": "dfae922944fcab45",
 "id": 116401592929212
 },
+"onpumushi_color.jpg": {
+"h": "d8676e7c59f121b9",
+"id": 118798728672177
+},
 "onpumushi_normal.png": {
 "h": "e7b07f507522048b",
 "id": 127229411157732
+},
+"onpumushi_rough.png": {
+"h": "c8ebba2c4545c7ad",
+"id": 84948640651084
 },
 "otaki.glb": {
 "h": "feef034d464ab493",
@@ -3831,6 +3851,10 @@
 "h": "30ff96d2c96bb055",
 "id": 136533628305278
 },
+"sw_meigen_color.png": {
+"h": "624418e8765e82ee",
+"id": 117173889703448
+},
 "sw_meigen_glow.png": {
 "h": "5c263713a8b3e6dd",
 "id": 135629408291898
@@ -4687,6 +4711,10 @@
 "h": "584b041ccfdc5f8d",
 "id": 115832220474761
 },
+"ui/book_onpumushi.png": {
+"h": "58a0cacaeb906fd8",
+"id": 120622256186233
+},
 "ui/book_shamisen.png": {
 "h": "d7ee03b04aec14d9",
 "id": 115151208546142
@@ -4734,6 +4762,10 @@
 "ui/book_yanushi.png": {
 "h": "a577505b186bf440",
 "id": 84095477082633
+},
+"ui/book_yopiano.png": {
+"h": "629835cd556d2cca",
+"id": 74771108980173
 },
 "ui/book_yotsuashi.png": {
 "h": "f8052c42a20d1d0f",
@@ -5815,6 +5847,10 @@
 "h": "76bd31f491707f6e",
 "id": 106068823603528
 },
+"ui/sword_meigen.png": {
+"h": "60320a1cb9430b67",
+"id": 87868992660007
+},
 "ui/sword_mizukagami.png": {
 "h": "7857e7176c11e77d",
 "id": 97995049167041
@@ -6535,6 +6571,18 @@
 "h": "58246c754c29327d",
 "id": 98993926058469
 },
+"yopiano_color.jpg": {
+"h": "e127157914e486e7",
+"id": 94856690970974
+},
+"yopiano_normal.png": {
+"h": "713c78ce0326e587",
+"id": 75275918074957
+},
+"yopiano_rough.png": {
+"h": "2988e6ccc8c737fb",
+"id": 125730776291993
+},
 "yoru21_color.jpg": {
 "h": "839a15e0ed0dd265",
 "id": 104974254667030
@@ -6650,5 +6698,17 @@
 "zenimaru_rough.png": {
 "h": "7249713c3d655f37",
 "id": 125511239648746
+},
+"zoge24_color.jpg": {
+"h": "dd150c8cf7e38231",
+"id": 117041528262502
+},
+"zoge24_normal.png": {
+"h": "dc93c281133ded5f",
+"id": 123541583303097
+},
+"zoge24_rough.png": {
+"h": "33d6c56b1c4be3aa",
+"id": 119845970307911
 }
 }
