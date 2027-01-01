@@ -1374,6 +1374,15 @@ while T < start + LIMIT do
 			elseif CH == "yukemuri" and step == "purge" and env.require(clientDir.Hud).choosing() then if T > nextAct then key("Two"); nextAct = T + 0.6 end
 			elseif (CH == "yo2" or CH == "yo3") and step == "kotae" then goal = bot.go(x, y)
 			elseif CH == "yo3" and step == "boss" and m and bot.kagi(x, y) then goal = bot.kagi(x, y)
+				local bx, by = -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M; local gx, gy = goal[1] - x, goal[2] - y; local l = math.sqrt(gx * gx + gy * gy) -- 体の向こうの鍵へは、回り込む
+				if l > 0.3 then
+					local ux, uy = gx / l, gy / l; local s_, o_ = (bx - x) * ux + (by - y) * uy, (bx - x) * uy - (by - y) * ux
+					if s_ > -0.3 and s_ < l + 0.5 and math.abs(o_) < 2.6 then
+						if T > (log.mawT or 0) then log.maw = o_ >= 0 and -1 or 1 end; log.mawT = T + 1 -- 回る向きは、しばらく変えない
+						local cx, cy = x - bx, y - by; local cl = math.max(0.1, math.sqrt(cx * cx + cy * cy)); cx, cy = cx / cl, cy / cl; local out = (3.2 - cl) * 0.9
+						goal = { x + 2 * (-cy * log.maw + cx * out), y + 2 * (cx * log.maw + cy * out) }
+					end
+				end
 			elseif CH and step == "purge" then if m then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M }; if md / C.M < 4.5 and T > nextAct then click(1); nextAct = T + 0.6 end end
 			elseif m and process.env.RIDE then -- 登る試し：下で決める
 			elseif m then

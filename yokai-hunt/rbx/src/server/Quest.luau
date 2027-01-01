@@ -815,6 +815,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		Chapter.keys = { "Clues", "Fu", "Hyo", "Tome", "Kai" }
 		Chapter.safe = { hikae = true, piano = true, last = true, kami = true, kaeri = true }
 		local futa = math.huge -- 蓋が閉まって、立ち上がる時
+		local since = {} :: { [any]: number? } -- その鍵に乗った時。数え終えたら nil
 		local on, sing, heard = {} :: { [any]: number }, 0, false -- 乗っている鍵・唄の終わる時・曲が途切れたか
 		local function fresh() put("Fu", Kyoku.kaku(r01)); put("Hyo", math.floor(r01() * 3) + 1); put("Tome", "000"); put("Do", false); put("Uta", 0); put("Kai", 0); put("Togire", false); put("UtaTo", 0); put("Kotae", 0); on, sing, heard = {}, 0, false end
 		fresh()
@@ -923,12 +924,13 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			for i, q in spots do
 				local k = 0
 				for j = 1, 5 do local p = pt["kagi" .. j]; if (p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2 < Kyoku.R ^ 2 then k = j end end
-				if k == (on[i] or 0) then continue end
-				on[i] = k
-				if k == 0 then continue end
+				if k ~= (on[i] or 0) then on[i] = k; since[i] = clock() end
+				if k == 0 or since[i] == nil then continue end
 				local now = get("Uta")
-				if now > 0 and Kyoku.JUN[now] == k then continue end -- いま踏んだばかりの鍵
+				if now > 0 and Kyoku.JUN[now] == k then since[i] = nil continue end -- いま踏んだばかりの鍵
 				local to, ok = Kyoku.susumu(now, k)
+				if not ok and clock() - since[i] < Kyoku.TOMARU then continue end -- 走りぬけただけの鍵は、数えない
+				since[i] = nil
 				if not ok and get("Togire") then to = Kyoku.TOGIRE end -- 途切れた所より前へは、戻らない
 				put("Uta", to)
 				cast("y3_kagi", k, ok)

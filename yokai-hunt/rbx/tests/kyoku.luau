@@ -127,7 +127,7 @@ step("piano", "音楽室"); ok(me[2] == pt.ongaku[2], "音楽室へ"); stand(0, 
 do
 	local m = pick("yopiano"); ok(m ~= nil, "夜鳴き"); go(4.2)
 	local function fumu(i: number) local q = pt["kagi" .. i]; stand(0, -61); go(0.1); stand(q[1], q[2]); go(0.1) end
-	fumu(3); ok(at.Uta == 1, "一つ目 " .. tostring(at.Uta)); go(1); ok(at.Uta == 1, "乗ったままでは、増えない"); fumu(3); ok(at.Uta == 1, "同じ鍵は、数えない"); fumu(1); ok(at.Uta == 0 and told("y3_kagi")[3] == false, "ちがう鍵で、初めから")
+	fumu(3); ok(at.Uta == 1, "一つ目 " .. tostring(at.Uta)); go(1); ok(at.Uta == 1, "乗ったままでは、増えない"); fumu(3); ok(at.Uta == 1, "同じ鍵は、数えない"); fumu(1); ok(at.Uta == 1, "ちがう鍵を走りぬけても、戻らない"); fumu(1); go(0.6); ok(at.Uta == 0 and told("y3_kagi")[3] == false, "ちがう鍵で、初めから")
 	fumu(3); fumu(5); fumu(4); ok(at.Kai == 1 and told("y3_uta") and m.open > T + 5 and m.plan.clip == "uta", "三つで、唄が流れる " .. tostring(m.plan.clip)); fumu(3); ok(at.Uta == 0, "唄の間は、数えない")
 	go(8); m.hp = m.max * 0.45; go(0.1); ok(at.Togire and at.Uta == 2 and m.rage and told("y3_togire"), "半分で、途切れる"); fumu(1); ok(at.Uta == 2, "途切れた所より前へは、戻らない")
 	fumu(4); fumu(2); fumu(1); ok(at.Kai == 3 and at.Togire == false and m.open > T + 5, "続きを踏む"); go(9)

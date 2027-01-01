@@ -15,7 +15,7 @@ function Home.go(_there: boolean) end
 function Home.floor(_v: Vector3): number return 0 end
 function Home.keep(x: number, y: number, _m: number): (number, number) return x, y end
 if not (C :: any).yo1 then return Home end
-local function komori() -- ラジオの子守唄（三章の後）
+local function komori(Fx: any) -- ラジオの子守唄（三章の後）
 	local K = require(game:GetService("ReplicatedStorage").Shared.Kyoku) :: any
 	local A = require(game:GetService("ReplicatedStorage").Shared.Assets) :: any
 	local pf = A.sounds and A.sounds.pf and "pf" or "suzu"
@@ -143,7 +143,7 @@ function Home.start(x: any) -- { Hud, Fx, puff, gate, irai, Gear, Tome, Book }
 		{ PT.kei[1], PT.kei[2], "依頼板を見る", x.irai, 1.5, nil, "見る" },
 		{ PT.fumi[1], PT.fumi[2], "書き物を読む", function() x.Tome.open(true) end, 1.4, nil, "読む" },
 		{ PT.zukan[1], PT.zukan[2], "図鑑を見る", function() x.Book.back = nil; x.Book.open(true) end, 1.7, nil, "見る" },
-		{ PT.radio[1] - 0.9, PT.radio[2], "ラジオに耳をすます", function() if table.find(string.split(me:GetAttribute("Cleared") or "", ","), "yo3") then komori(); Hud.say({ "ざあ、という音の奥で、だれかが、子守唄を歌っている。", "……名を呼ぶ所だけ、今日も、音が無い。" }) return end; Hud.say({ "ざあ、という音の奥で、誰かが、天気の話をしている。", "……明日も、霧。" }) end, 1.3, nil, "聞く" },
+		{ PT.radio[1] - 0.9, PT.radio[2], "ラジオに耳をすます", function() if table.find(string.split(me:GetAttribute("Cleared") or "", ","), "yo3") then komori(Fx); Hud.say({ "ざあ、という音の奥で、だれかが、子守唄を歌っている。", "……名を呼ぶ所だけ、今日も、音が無い。" }) return end; Hud.say({ "ざあ、という音の奥で、誰かが、天気の話をしている。", "……明日も、霧。" }) end, 1.3, nil, "聞く" },
 		{ PT.hoso[1] + 0.5, PT.hoso[2] + 1.4, "放送を聞く", call, 1.3, nil, "聞く" },
 		GETA,
 		{ PT.hokora[1], PT.hokora[2], "祠に手を合わせる", function() Hud.menu("校舎の裏の祠", "石の奥から、里の灯りの匂いがする", { { "灯ノ里へ行く", function() Home.go(false) end }, { "やめる", function() end } }) end, 2.2 },
