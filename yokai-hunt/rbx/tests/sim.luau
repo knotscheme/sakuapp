@@ -743,8 +743,11 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 				if n == "itono" and ch < 4 or san and not string.find(san, "%f[%w]" .. n .. " = {") then continue end
 				local q = Np[n]; local d = math.sqrt((q[3] - q[1]) ^ 2 + (q[4] - q[2]) ^ 2)
 				root().CFrame = CF.new(-(q[1] + (q[3] - q[1]) / d * 0.9) * 3.2, 2.9, (q[2] + (q[4] - q[2]) / d * 0.9) * 3.2); tick(0.5)
-				local aruku = ({ gensai = { 1.9 - 1.1, 22.4 }, kotaro = { 3.5 - 0.9, 12.4 } } :: any)[n] -- 歩き回る人は、立ち止まる所で待つ
-				if san and aruku then root().CFrame = CF.new(-aruku[1] * 3.2, 2.9, aruku[2] * 3.2); local t0 = T; while T - t0 < 90 and not (looked and string.find(looked, n == "gensai" and "玄斎" or "小太郎")) do tick(0.1) end; if process.env.DBG then print("待った", n, math.floor(T - t0), tostring(looked), string.format("%.1f %.1f", -root().Position.X / 3.2, root().Position.Z / 3.2)) end end
+				local aruku = ({ gensai = { 1.9 - 1.1, 22.4 }, kotaro = { 2.6, 12.4 } } :: any)[n] -- 歩き回る人は、立ち止まる所で待つ
+				if san and aruku then root().CFrame = CF.new(-aruku[1] * 3.2, 2.9, aruku[2] * 3.2); local t0 = T; while T - t0 < 90 and not (looked and string.find(looked, n == "gensai" and "玄斎" or "小太郎")) do
+					if n == "kotaro" then local L = { { 2.6, 12.4 }, { 2.4, 14.9 }, { 0.3, 17.2 }, { -0.6, 15.6 }, { -1.6, 13.2 }, { -1.6, 11.4 }, { -0.6, 9.0 }, { 1.6, 8.8 }, { 2.4, 10.5 } }; local q_ = L[math.floor(T - t0) % #L + 1]; root().CFrame = CF.new(-q_[1] * 3.2, 2.9, q_[2] * 3.2) end -- 駆け回る子は、道すじを探して回る
+					tick(0.1)
+				end; if process.env.DBG then print("待った", n, math.floor(T - t0), tostring(looked), string.format("%.1f %.1f", -root().Position.X / 3.2, root().Position.Z / 3.2)) end end
 				local k, see = #said, looked; key("Q"); if Hud.choosing() then key("Two") end; tick(0.3)
 				ok(ch .. "章の後 " .. n .. " と話せる", #said > k and Hud.talking(), tostring(see) .. " " .. tostring(said[k + 1]))
 				if san then local w = string.match(san, "%f[%w]" .. n .. " = { { \"([^\"]+)\""); ok("三章の後の話 " .. n, w ~= nil and said[k + 1] ~= nil and string.find(tostring(said[k + 1]), string.sub(w, 1, 12), 1, true) ~= nil, tostring(said[k + 1]) .. " ／ " .. tostring(w)) end

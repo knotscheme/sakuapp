@@ -6,6 +6,8 @@
 - **およう編三章「弾く人のいない曲」（2027-01-01、利用者「三章できたら公開までお願い」。旗 `Config.yo3`＝まだ false）**
   - できた：舞台 `tools/stage24.py`、決まり `shared/Kyoku.luau`、進み方 `server/Quest.luau`（`Stage.yo3`）、虫の列と夜鳴き `server/Mobs.luau`（`retsu`・`kusari`・`kireru`）、画面 `client/Quest24.luau`・`client/Yo3.luau`、終わりの映像 `After.luau` S[24]、里の話 Y3、物語 k1〜k4、ラジオの子守唄、ピアノの一音 `tools/piano_oto.py`→`snd/pf.ogg`（無い間は鈴で代わる）、字の焼き足し（譜・虫など）、刀「鳴弦」。
   - 検査：`tests/kyoku.luau`（本物の Quest・Mobs で通し）、`CH=24 STUB=1 HUMAN=1 YOKO=1 [FROM=hikae|piano|kami] … sim.luau 0.95 400 1 x touch`。
+  - 2027-01-01 に直した：夜鳴き・挿絵・床の鍵の跡の赤みを灰色に（血に見せない）、走りぬけた鍵は数えない（`Kyoku.TOMARU`）、宿直室のラジオが止まる不具合、鍵盤の画面の重なり。検査：`YO3=1 HOME_=1`（宿直室）・`YO3=1 HANASHI=1|2|3`（里の話）・`YO3=1 UI=film N=24`（映像）・`CH=24 FROM=piano`（夜鳴き戦、約3分で祓える）。
+  - 送る物は 2027-01-01 に利用者へ見せた（絵34・模型4・音1）。許しを待っている。
   - 次：送る物を並べて利用者に見せる（`rbx_hold.json` の wait）→ 許しが出たら一つずつ送る → 全部通ったら `yo3` を true、検査、公開。
 - **刀の付け根の抜け（2026-12-31、版103で公開・実機未確認）**：刀の骨は手の握る所で、鍔はその 6.6cm 先。無銘以外の刀は、鍔を骨の所に置いていたので、鞘の口との間が空いていた。`Puppet.luau` の `GRIP`・`TSUBA`。無縁・轍・山颪は鞘も寄せた（`swords.py` の `YOSE`）。検査は `tests/run.luau`。模型の送り直しは要らない。
 - **刀が使われる仕組み（2026-12-31、利用者「この仕組みで進めて」。できた・未公開・実機未確認）**：数字と言葉は `shared/Najimi.luau`。
