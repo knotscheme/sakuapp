@@ -710,6 +710,12 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			ok("二章の後、下駄箱に上履きが戻る", kutsu() ~= nil and #kutsu():GetChildren() == 5 and c and string.find(c, "下駄箱") ~= nil and #said > n, tostring(c)); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end
 			local h = walk({ P.hoso[1] + 0.5, P.hoso[2] + 1.4 }, 1); tick(0.3); key("Q"); tick(0.3); local t = ""; for i = n + 1, #said do t ..= tostring(said[i]) end; ok("放送が、一つ増える", h and string.find(t, "放送室") ~= nil, t); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end
 		end
+		if env.require(shared.Config).yo3 then -- 三章の後：ラジオの砂嵐の奥から、子守唄
+			player:SetAttribute("Cleared", player:GetAttribute("Cleared") .. ",yo3"); local Fx_ = env.require(clientDir.Fx); local old, oto = Fx_.sound, 0
+			Fx_.sound = function(n_, a_, v_, r_) if n_ == "pf" or n_ == "suzu" then oto += 1 end; return old(n_, a_, v_, r_) end
+			local e0 = errors; local a = walk({ P.radio[1] - 0.9, P.radio[2] }, 0.9); tick(0.4); key("Q"); tick(6); Fx_.sound = old
+			ok("三章の後、ラジオから子守唄", a and oto >= 6 and errors == e0, "音 " .. oto); for _ = 1, 9 do if not Hud.talking() then break end key("Q"); tick(0.3) end
+		end
 		ok("着せ替えの後も、夜のまま", Lit.ClockTime == L_[22][4])
 		do local got_; local old = Sv.forge; Sv.forge = function() got_ = true; return nil end; walk(P.kaji, 1); Act.OnServerEvent.fire(player, "forge", "make", "uemura"); tick(0.5); local a = got_; got_ = false; put({ 0, 430 }); Act.OnServerEvent.fire(player, "forge", "make", "uemura"); tick(0.5); ok("作業台のそばだけで、打てる", a == true and got_ == false); Sv.forge = old end
 		put({ 0, 420 }); ok("昇降口まで歩ける", walk(P.to, 1.2)); tick(0.4); key("Q"); tick(0.4); ok("昇降口からは、およう編だけが出る", Hud.choosing() and De.chapter == Ho.newest() and De.yoko == true); key("Four"); tick(2.5)

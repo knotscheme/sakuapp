@@ -248,7 +248,7 @@ return function(X: any): any
 	local piano, yuka = parts("Piano24"), kumi("Kagi24")
 	for _, o in parts("IsuP24") do table.insert(piano, o) end
 	table.sort(yuka, function(a: any, b: any) return a[3][2] < b[3][2] end) -- 左から一〜五
-	local rows = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, px(112)), Size = UDim2.fromOffset(px(150), px(20)), BackgroundTransparency = 1, Visible = false }, Hud.gui)
+	local rows = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, px(50)), Size = UDim2.fromOffset(px(150), px(20)), BackgroundTransparency = 1, Visible = false }, Hud.gui)
 	local dots = {} :: { any }
 	for i = 1, 5 do
 		local o = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(px(13), px(13)), BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 4 }, rows)
