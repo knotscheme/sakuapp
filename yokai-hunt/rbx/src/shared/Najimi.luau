@@ -8,9 +8,10 @@ N.works = {
 	ushioni = { "yamaoroshi", "nureba", "honeshigure", "kyubi" }, jorogumo = { "yonaki", "mizukagami", "guren", "mukaebi" },
 	honeonna = { "hataori", "yatsuka", "shiranagashi", "kyubi" }, gashadokuro = { "hyoka", "wadachi", "yakusoku", "yatsuka" },
 	umibozu = { "muen", "shirasawari", "mizukagami", "hatsuhi" }, nue = { "kaeribi", "yamaoroshi", "hataori", "yuibi" },
-	tenko = { "kumoi", "shirasawari", "nureba", "yuibi" }, dankazoe = { "yugane", "tsujikaze", "hyoka", "mukaebi" }, shishi = { "wadachi", "muen", "uemura", "yugane" },
+	tenko = { "kumoi", "shirasawari", "nureba", "yuibi" }, yopiano = { "jusanya", "yatsuka", "kumoi", "guren" }, dankazoe = { "yugane", "tsujikaze", "hyoka", "mukaebi" }, shishi = { "wadachi", "muen", "uemura", "yugane" },
 } :: { [string]: { string } }
 if script and (require(script.Parent.Config) :: any).yo2 then N.works.shishi[3] = "jusanya" end -- 次の章ができたら、その主へも
+if script and (require(script.Parent.Config) :: any).yo3 then N.works.nue[4] = "meigen" end
 function N.fits(blade: string, kind: string?): boolean local l = kind and N.works[kind]; return l ~= nil and table.find(l, blade) ~= nil end
 
 -- 馴染み：小さい妖怪で一、大物で十。満ちると、その刀の力を、ほかの刀へ宿せる
@@ -37,6 +38,7 @@ N.soul = {
 	kumoi = { say = "斬ってたまる気が、八分増える", mul = { gain = 1.08 } },
 	yugane = { say = "奥義のあと、気が八分のこる", add = { keep = 0.08 } },
 	jusanya = { say = "十三太刀目だけ、傷が七割増える", jusan = 1.7 },
+	meigen = { say = "攻めが二分、崩す力が四分上がる", mul = { atk = 1.02, post = 1.04 } },
 	yuibi = { say = "戦いの間、体力がわずかに戻る", add = { regen = 0.4 } },
 	kyubi = { say = "無双が、一秒半伸びる", add = { musou = 1.5 } },
 	guren = { say = "会心が、四分出やすくなる", add = { crit = 0.04 } },

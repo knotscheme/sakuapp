@@ -15,7 +15,7 @@ local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any -- 雲居の�
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
-local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", jusanya = "dankazoe", kumoi = "nue", yugane = "tenko", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
+local VOICE = { shiranagashi = "katashiro", uemura = "gaki", honeshigure = "karakasa", tsujikaze = "kamaitachi", nureba = "karasu", yamaoroshi = "tengu", mizukagami = "gama", yonaki = "ushioni", hataori = "ningyo", yatsuka = "tsuchigumo", wadachi = "oboro", muen = "gashadokuro", kaeribi = "umibozu", jusanya = "dankazoe", meigen = "yopiano", kumoi = "nue", yugane = "tenko", shirasawari = "teshoji", hatsuhi = "shishi", hyoka = "honeonna" }
 local Homura = require(script.Parent:WaitForChild("Homura")) :: any
 local Hikitsune = require(script.Parent:WaitForChild("Hikitsune")) :: any
 local Mukaebi = require(script.Parent:WaitForChild("Mukaebi")) :: any

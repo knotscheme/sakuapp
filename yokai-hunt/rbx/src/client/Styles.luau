@@ -156,6 +156,12 @@ St.mukaebi = {
 	ougi = { rise = 1.10, turn = 2.3, near = 2.6, clips = { { "mukaebi_1", 0.25 }, { "mukaebi_2", 0.28 }, { "mukaebi_3", 0.245 } }, speed = 2.3, last = { "mukaebi_4", 0.46, 0.86, 2.7 } },
 }
 -- 段数えの刀。月の色と、段ごとに上る音
+St.meigen = { -- 夜鳴きの刀。弦の光の色
+	guard = "meigen_guard", color = rgb(196, 234, 255), ink = rgb(12, 18, 32), core = rgb(240, 251, 255), hot = rgb(104, 196, 255), deep = rgb(30, 62, 104), life = 0.30, tex = "fx_sl_meigen",
+	arc = { meigen_1 = { -10, 7.4, 3.8, true, 0.29 }, meigen_2 = { -48, 7.4, 3.8, false, 0.29 }, meigen_3 = { 55, 7.6, 3.8, true, 0.33 }, meigen_4 = { 74, 9.0, 4.0, true, 0.52 } }, heavy = { 14, 10.2, 4.2, false, 0.99 },
+	swing = { "swing_meigen", 0.95, 1.0 }, cut = { 1.0, 1.06 }, stamp = 1.1,
+	ougi = { rise = 1.15, turn = 2.3, near = 2.7, clips = { { "meigen_1", 0.29 }, { "meigen_2", 0.29 }, { "meigen_3", 0.33 } }, speed = 2.4, last = { "meigen_4", 0.52, 0.86, 2.7 } },
+}
 St.jusanya = {
 	guard = "jusanya_guard", color = rgb(255, 232, 176), ink = rgb(16, 16, 30), core = rgb(255, 250, 230), hot = rgb(240, 196, 104), deep = rgb(52, 50, 96), life = 0.30, tex = "fx_sl_jusanya",
 	arc = { jusanya_1 = { -50, 7.4, 3.8, true, 0.28 }, jusanya_2 = { -14, 7.4, 3.8, false, 0.30 }, jusanya_3 = { 55, 7.6, 3.8, true, 0.33 }, jusanya_4 = { -82, 9.0, 4.0, false, 0.50 } }, heavy = { 14, 10.2, 4.2, false, 0.99 },
@@ -183,6 +189,6 @@ St.pc = {
 	ougi = { type = true, rise = 1.74, turn = 0, near = 4.2, clips = { { "pc_guard", 0 } }, speed = 1, last = { "pc_3", 0.52, 0.8, 4.6 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
-for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, kumoi = 36, shirasawari = -16, hatsuhi = 12, guren = -44, mukaebi = -28, yugane = 48, jusanya = -40, pc = 0 } do (St :: any)[k].brush = v end
+for k, v in { mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, kumoi = 36, shirasawari = -16, hatsuhi = 12, guren = -44, mukaebi = -28, yugane = 48, jusanya = -40, meigen = 20, pc = 0 } do (St :: any)[k].brush = v end
 function St.of(p: Player): any return St[(p:GetAttribute("Blade") or "mumei") :: string] or St.mumei end
 return St

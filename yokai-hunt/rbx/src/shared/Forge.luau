@@ -30,6 +30,7 @@ F.items = {
 	yakepeji = { name = "焼けた頁", from = "点呼", icon = 140 }, waregane = { name = "割れた鐘", from = "点呼", icon = 141 },
 	-- 陽子編二章（items11 の続き）
 	gomuzoko = { name = "すり減ったゴム底", from = "上履き", icon = 144 }, hokirenuno = { name = "跳び箱の布", from = "跳び箱", icon = 145 }, kidan = { name = "木の段", from = "跳び箱", icon = 146 },
+	otokara = { name = "音符の殻", from = "音符の虫", icon = 151 }, gosen = { name = "五線の糸", from = "音符の虫", icon = 152 }, gakufu = { name = "譜面の切れ端", from = "大きな音符の虫", icon = 153 }, kakekagi = { name = "欠けた鍵", from = "夜鳴き", icon = 154 }, pgen = { name = "ピアノの弦", from = "夜鳴き", icon = 155 }, gentsuchi = { name = "弦の槌", from = "夜鳴き", icon = 156 },
 	danita = { name = "古い段板", from = "段数え", icon = 147 }, furukugi = { name = "曲がった釘", from = "段数え", icon = 148 }, sumiki = { name = "墨の付いた木片", from = "段数え", icon = 149 },
 	-- 催しの討伐だけの品（items6）
 	kinba = { name = "獅子の金歯", from = "大獅子", icon = 76 }, karakusa = { name = "唐草の布", from = "大獅子", icon = 77 }, hatsuhi = { name = "初日の欠片", from = "大獅子", icon = 78 },
@@ -45,6 +46,7 @@ F.drops = { katashiro = { kami = 1 }, gaki = { tsume = 1 }, karakasa = { hone = 
 	funayurei = { hisyaku = 1, amigasa = 1, monawa = 1 }, bakegani = { tsugikora = 1, tsuchibasami = 1, tama = 1 }, isonade = { tsuribari = 2, sameba = 1, mori = 2, tama = 3 }, umibozu = { ukidama = 3, fujiishi = 2, kakuto = 1, tama = 11 },
 	akaname = { kakeoke = 1, yufuda = 1, tenugui = 1 }, bakedanuki = { konoha = 3, chagama = 1, tanukige = 2, tama = 3 }, ungaikyo = { kagamikake = 2, kagamifusa = 1, tama = 3 }, nue = { nuege = 3, nueuroko = 2, kaminarizume = 1, tama = 12 },
 	yotsuashi = { enpitsu = 1, hikite = 1, tama = 1 }, kageboshi = { tama = 2 }, tenko = { yakepeji = 3, suminawa = 2, dento = 2, waregane = 1, tama = 13 },
+	onpumushi = { otokara = 1, gosen = 1 }, onpuren = { gakufu = 2, gosen = 2, tama = 3 }, yopiano = { pgen = 3, gentsuchi = 2, kakekagi = 1, tama = 15 },
 	uwabaki = { gomuzoko = 1 }, tobibako = { hokirenuno = 1, kidan = 2, tama = 3 }, danhen = {}, dankazoe = { danita = 3, furukugi = 2, sumiki = 1, tama = 14 },
 	shishi = { kinba = 2, karakusa = 3, hatsuhi = 1, tama = 8 } } :: { [string]: { [string]: number } }
 -- 無銘を 100 とした、攻め・崩し・気・速さ。len: 刃の長さ(m)、main: 鍛える時に使う素材
@@ -69,6 +71,7 @@ F.swords = {
 	kumoi = { name = "雲居", from = "鵺", atk = 130, post = 128, gain = 109, speed = 98, len = 0.84, main = "nuege", line = "呼ばれた名は、もう雲の下にある。", trait = "三太刀で猿・虎・蛇が一つずつ憑き、溜め斬りで一度に走る。三つ揃うと雷が落ちる", cost = { nuege = 6, nueuroko = 3, kaminarizume = 2, tama = 24 } }, -- 八章
 	yugane = { name = "夕鐘", from = "点呼", atk = 131, post = 130, gain = 110, speed = 97, len = 0.84, main = "yakepeji", line = "返事のない名を、まだ呼んでいる。", trait = "斬るたび焼けた頁が身を巡り、溜め斬りで下校の鐘が鳴って、輪が三重に広がる", cost = { yakepeji = 6, suminawa = 4, waregane = 2, tama = 26 } }, -- 陽子編一章
 	jusanya = { name = "十三夜", from = "段数え", atk = 132, post = 126, gain = 110, speed = 100, len = 0.83, main = "danita", line = "満ちる二日前の月が、いちばん長く数える。", trait = "十三太刀目で、月の輪が走る。溜め斬りは、数を三つ進める", cost = { danita = 6, furukugi = 4, sumiki = 2, tama = 28 } }, -- およう編二章
+	meigen = { name = "鳴弦", from = "夜鳴き", atk = 122, post = 118, gain = 118, speed = 100, len = 0.86, main = "pgen", line = "弾く人のいない夜にも、弦は鳴りたがっている。", trait = "光が刃の先に着く時に斬ると、音が重なる。溜め斬りで放つ", cost = { pgen = 6, gentsuchi = 4, kakekagi = 2, tama = 30 } }, -- およう編三章
 	-- gift: 打つのではなく、もらう刀
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
@@ -83,11 +86,13 @@ if require(script.Parent.Config).ch7 then table.insert(F.swordOrder, 17, "kaerib
 if (require(script.Parent.Config) :: any).ch8 then table.insert(F.swordOrder, 18, "kumoi") end
 if (require(script.Parent.Config) :: any).yo1 then table.insert(F.swordOrder, 19, "yugane") end
 if (require(script.Parent.Config) :: any).yo2 then table.insert(F.swordOrder, 20, "jusanya") end
+if (require(script.Parent.Config) :: any).yo3 then table.insert(F.swordOrder, 21, "meigen") end
 if (require(script.Parent.Config) :: any).kitsunebi then table.insert(F.swordOrder, (table.find(F.swordOrder, "guren") :: number) + 1, "mukaebi") end
 if require(script.Parent.Config).ch7 then for _, k in { "hisyaku", "amigasa", "monawa", "tsugikora", "tsuchibasami", "tsuribari", "sameba", "mori", "ukidama", "fujiishi", "kakuto" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "kakeoke", "yufuda", "tenugui", "kagamikake", "kagamifusa", "konoha", "chagama", "tanukige", "nuege", "nueuroko", "kaminarizume" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).yo1 then for _, k in { "enpitsu", "hikite", "suminawa", "dento", "yakepeji", "waregane" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).yo2 then for _, k in { "gomuzoko", "hokirenuno", "kidan", "danita", "furukugi", "sumiki" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
+if (require(script.Parent.Config) :: any).yo3 then for _, k in { "otokara", "gosen", "gakufu", "kakekagi", "pgen", "gentsuchi" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 F.top = 5 -- 鍛えられる回数
 F.charms = {
 	migawari = { name = "身代わり札", icon = 11, trait = "受ける傷が、一割二分減る", cost = { kami = 5, nuno = 1 } },
@@ -129,6 +134,7 @@ F.charms = {
 	amebukuro = { name = "飴の小袋", icon = 134, trait = "水で戻る体力が二割増え、駆ける息が三割長く続く", cost = { konoha = 5, yufuda = 4 } },
 	kumisuzu = { name = "組紐の鈴", icon = 135, trait = "見切れる間が少し延び、見切ったあとの五秒、攻めが一割上がる", cost = { kagamikake = 3, nuege = 2, tama = 8 } },
 	konbukuro = { name = "藍の守り袋", icon = 142, trait = "体力の上限が十増え、持てる水が一つ増える", cost = { enpitsu = 5, hikite = 3, tama = 5 } },
+	onsa = { name = "古い音叉", icon = 157, trait = "斬ってたまる気が一割増え、体勢を崩す力が六分上がる", cost = { otokara = 5, gosen = 4, tama = 7 } }, -- およう編三章
 	hikimo = { name = "揃いの履き紐", icon = 150, trait = "足が六分速くなり、避けた時の気が三割増える", cost = { gomuzoko = 6, hokirenuno = 2, tama = 6 } },
 	tekane = { name = "手振りの鐘", icon = 143, trait = "避けた時の気が五割増え、体勢を崩す力も六分上がる", cost = { waregane = 1, dento = 3, tama = 8 } },
 } :: { [string]: any }
@@ -137,10 +143,11 @@ if require(script.Parent.Config).ch7 then for _, k in { "kaerifuda", "kobune", "
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "migigushi", "hashimori", "amebukuro", "kumisuzu" } do table.insert(F.charmOrder, k) end end
 if (require(script.Parent.Config) :: any).yo1 then for _, k in { "konbukuro", "tekane" } do table.insert(F.charmOrder, k) end end
 if (require(script.Parent.Config) :: any).yo2 then table.insert(F.charmOrder, "hikimo") end
+if (require(script.Parent.Config) :: any).yo3 then table.insert(F.charmOrder, "onsa") end
 -- 絵の置き場：{ 画像の名, 左, 上 }
 function F.pic(id: string): (string, number, number)
 	local i = (F.items[id] or F.charms[id]).icon - 1
-	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10", "items11" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
+	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10", "items11", "items13" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
 end
 -- 次に鍛えるのに要る素材
 function F.up(id: string, lv: number): { [string]: number }
@@ -154,7 +161,7 @@ export type Stats = { hand: number, blade: string, lv: number, charm: string, at
 function F.stats(id: string?, lv: number?, charm: string?): Stats
 	local b = id and F.swords[id] and id or "mumei"
 	local s, l, c = F.swords[b], lv or 0, charm or ""
-	return { hand = 1, blade = b, lv = l, charm = c, atk = (s.atk + 5 * l) / 100 * (c == "kozuchi" and 1.08 or c == "mukifuda" and 1.06 or 1), post = s.post / 100 * (c == "tsurigane" and 1.12 or (c == "mukifuda" or c == "tekane") and 1.06 or 1), gain = s.gain / 100 * (c == "juzu" and 1.15 or 1), speed = s.speed / 100 * (c == "tsuge" and 1.06 or c == "kobune" and 1.04 or c == "migigushi" and 1.05 or 1), len = s.len,
+	return { hand = 1, blade = b, lv = l, charm = c, atk = (s.atk + 5 * l) / 100 * (c == "kozuchi" and 1.08 or c == "mukifuda" and 1.06 or 1), post = s.post / 100 * (c == "tsurigane" and 1.12 or (c == "mukifuda" or c == "tekane" or c == "onsa") and 1.06 or 1), gain = s.gain / 100 * (c == "juzu" and 1.15 or c == "onsa" and 1.1 or 1), speed = s.speed / 100 * (c == "tsuge" and 1.06 or c == "kobune" and 1.04 or c == "migigushi" and 1.05 or 1), len = s.len,
 		hp = c == "byowa" and 25 or c == "kojizo" and 15 or c == "konbukuro" and 10 or 0, guard = c == "migawari" and 0.88 or c == "kojizo" and 0.92 or c == "hashimori" and 0.9 or 1, heal = c == "kakewan" and 1.3 or c == "amebukuro" and 1.2 or c == "kodoro" and 1.15 or 1, start = c == "aburabukuro" and 30 or (c == "kumihimo" or c == "kohaku") and 20 or 0, musou = c == "kebusa" and 3 or c == "kumihimo" and 2 or 0,
 		parry = c == "kodaiko" and 1.5 or c == "akasuzu" and 1.3 or 1, dodge = c == "hanekazari" and 2 or c == "menpu" and 1.8 or (c == "kaisuzu" or c == "tekane") and 1.5 or c == "hikimo" and 1.3 or 1, water = (c == "hisago" or c == "kodoro" or c == "konbukuro") and 1 or 0, last = c == "fumi", regen = c == "kamihimo" and 1.2 or c == "kaerifuda" and 0.5 or 0, wide = c == "mizusuzu" and 0.06 or (c == "akasuzu" or c == "kaisuzu" or c == "kumisuzu") and 0.04 or 0, edge = c == "yanagi" and 1.2 or c == "kaerifuda" and 1.15 or 1, free = (c == "mayu" or c == "hashimori") and 0.5 or 1, deep = c == "hariyama" and 1.2 or 1, split = c == "hasami" and 1.15 or c == "migigushi" and 1.1 or 1, breath = c == "kochochin" and 1.5 or c == "amebukuro" and 1.3 or 1, keep = c == "tekagami" and 0.15 or c == "kohaku" and 0.1 or 0, bloom = c == "tsubaki" and 1.2 or c == "kumisuzu" and 1.1 or 1, hold = c == "kushi" and 0.6 or 1, foot = c == "yukibana" and 1.08 or c == "menpu" and 1.05 or (c == "kobune" or c == "hikimo") and 1.06 or 1, crit = 0, steady = false }
 end

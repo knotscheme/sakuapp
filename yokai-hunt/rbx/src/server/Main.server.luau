@@ -451,6 +451,7 @@ local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): nu
 		if clock() - (h.tallyAt or 0) > 0.08 then h.tallyAt = clock(); h.tally = (h.tally or 0) % 13 + 1 end
 		if h.tally == 13 then base *= g_.jusan end
 	end
+	if g_.blade == "meigen" and C.slash[name] and name ~= "heavy" then base *= 1 + C.arts.mei[4] * (h.heat or 0) end -- 鳴弦：重なった音の数だけ、深い
 	if g_.blade ~= "shiranagashi" and (g_.after or 1) <= 1 or not C.slash[name] or h.act ~= name or h.lastDodge <= (h.spent or 0) or h.actAt - h.lastDodge > 1.1 then return base end
 	h.spent = h.lastDodge
 	return (g_.blade == "shiranagashi" and 1.5 or 1) * (g_.after or 1) * base
@@ -526,6 +527,20 @@ local function dawn(p: Player, h: any, name: string)
 		if n >= a[1] then
 			Fx:FireAllClients("jusan", p)
 			task.delay(0.10, function() if hunters[p] == h then sweep(p, "dawn", a[2], a[3], 0.35) end end)
+		end
+		return
+	end
+	if s and blade == "meigen" then -- 鳴弦：拍に合った太刀が当たると、音が一つ重なる。溜め斬り（無双の間は締めの太刀も）で、残らず放つ
+		local a, on = C.arts.mei, clock() < h.musou
+		if name == "heavy" or on and s.last then
+			local n = h.heat or 0
+			if n < 1 then return end
+			h.heat = 0; p:SetAttribute("Heat", 0)
+			Fx:FireAllClients("hibiki", p, n)
+			task.delay(0.16, function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], -2) end end)
+		elseif (h.mei and h.mei.on or on) and clock() - (h.heatAt or 0) > 0.08 then
+			h.heatAt = clock()
+			h.heat = math.min(a[1], (h.heat or 0) + (on and way(p).dawn or 1)); p:SetAttribute("Heat", h.heat)
 		end
 		return
 	end
@@ -903,6 +918,15 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	h.used = {}
 	local blade = Forge.of(p).blade
 	local hot = now < h.musou and way(p) or {}
+	if blade == "meigen" then -- 前の太刀から数えて、早すぎても遅すぎても、音は止む。受けや避けをはさんだ時は、止まず、重ならない
+		local k, a = h.mei, C.arts.mei
+		if move and name ~= "heavy" then
+			local late = k and now - k.at - k.cancel or 99
+			local on = k ~= nil and not k.free and late >= a[5] and late <= a[6]
+			if (h.heat or 0) > 0 and not on and now >= h.musou and (not (k and k.free) or late > 4) then h.heat = 0; p:SetAttribute("Heat", 0) end
+			h.mei = { at = now, cancel = move.cancel, on = on }
+		elseif k then k.free = true end
+	end
 	if hot.hand and move then -- 背後の妖怪が、続けて打つ。避けや見切りに移っても、もう振り下ろしている
 		task.delay(hot.hand[3], function() if hunters[p] == h and not h.down then sweep(p, "hand", hot.hand[1], hot.hand[2], 0.35) end end)
 	end

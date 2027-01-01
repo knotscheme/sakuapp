@@ -64,6 +64,8 @@ local KIND: { [string]: any } = {
 		home = function(_, t) return Vector3.new(-2.3, 0.04 * math.sin(t * 1.4), 0.45) end, rise = Vector3.new(0, -2.0, 0), at = { { "sweep", 1.44, 2.1, 0.8, 0 }, { "slam", 1.42, 2.1, 0.8, 0 }, { "slam", 1.42, 2.0, 1.0, 0 } } },
 	yugane = { who = "tenko", n = 1, size = 0.86, idle = "idle", wake = { "rise", 1.6, 1.6 }, fill = { 70, 34, 20, 0.62 }, smoke = 4, hit = 0.38, -- 斜め後ろに浮かび、指し棒で薙ぎ、突き、出席簿を叩きつける
 		home = function(_, t) return Vector3.new(-1.95, 0.10 + 0.08 * math.sin(t * 1.5), 0.45) end, rise = Vector3.new(0, -1.2, 0.5), at = { { "nagi", 1.02, 1.8, 0.9, 0 }, { "tsuki", 1.03, 1.8, 0.8, 0 }, { "tataki", 1.38, 2.0, 1.0, 0 } } },
+	meigen = { who = "yopiano", n = 1, size = 0.40, idle = "idle", wake = { "rise", 1.6, 1.6 }, fill = { 20, 56, 92, 0.58 }, smoke = 4, hit = 0.38, foot = { "run", "run", 0, 7, 5.5, 1.8 }, -- 横に並び、かみつき、弦の尾で払い、蓋を打ち鳴らす
+		home = function(_, _) return Vector3.new(-2.35, 0, 0.5) end, rise = Vector3.new(0, -1.2, 0.5), at = { { "kami", 1.06, 1.9, 0.9, 0.5 }, { "nagi", 1.15, 1.9, 0.9, 0.4 }, { "futa", 1.0, 1.9, 1.0, 0.5 } } },
 	jusanya = { who = "dankazoe", n = 1, size = 0.60, idle = "idle", wake = { "rise", 1.4, 1.6 }, fill = { 46, 42, 84, 0.58 }, smoke = 4, hit = 0.38, foot = { "run", "run", 0, 7, 5.5, 1.8 }, -- 横に並び、噛み、首で薙ぎ、体で打つ
 		home = function(_, _) return Vector3.new(-2.3, 0, 0.5) end, rise = Vector3.new(0, -1.2, 0.5), at = { { "kami", 0.87, 1.7, 0.9, 0.5 }, { "nagi", 1.0, 1.8, 0.9, 0.4 }, { "uchi", 1.18, 1.9, 1.0, 0.5 } } },
 	kumoi = { who = "nue", n = 1, size = 0.74, idle = "idle", wake = { "roar", 0.5, 1.4 }, fill = { 26, 34, 58, 0.55 }, smoke = 5, hit = 0.38, foot = { "run", "run", 0, 7, 5.5, 1.8 }, -- 黒雲を引いて横に並び、左の腕で薙ぎ、伏せて尾で払い、両の拳を落とす
@@ -531,6 +533,7 @@ local GIANT = {
 	muen = { "slam", 1.25, 3.1, "HandR", 0, 180 }, -- 見上げるがしゃどくろが、両の手で叩き潰す
 	kaeribi = { "slam", 1.42, 2.6, "HandR", 0, 180 }, -- 夜の海から海坊主が立ち、両の腕で叩き伏せる
 	kumoi = { "naki", 1.70, 2.5, "HandR", 0, 180 }, -- 黒い雲の下に鵺がそびえ、両の拳と雷を落とす
+	meigen = { "kami", 1.06, 1.15, "Head", 0, 180 }, -- 五本の線の向こうに夜鳴きがそびえ、大きな口でかみつく
 	jusanya = { "uchi", 1.18, 1.7, "Head", 0, 180 }, -- 月の下に段数えが立ち、十三の段ごと叩きつける
 	pc = { "slash", 1.81, 3.7, "Sword", 1.25, 180 }, -- 相手の向こうにそびえ、頭上から一刀
 } :: { [string]: any }

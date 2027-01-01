@@ -132,7 +132,7 @@ do
 	local swords = fs.readFile("src/shared/Forge.luau")
 	for id in string.gmatch(string.match(swords, "F%.swordOrder = (%b{})") :: string, "\"(%w+)\"") do
 		local l = B.blade[id]
-		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi" or id == "guren" or id == "hyoka" or id == "wadachi" or id == "muen" or id == "shirasawari" or id == "yugane" or id == "jusanya" or id == "mukaebi") and 3 or 2), id .. " のバフの数")
+		ok(l ~= nil and #l >= 1 and #l <= ((id == "kyubi" or id == "hatsuhi" or id == "guren" or id == "hyoka" or id == "wadachi" or id == "muen" or id == "shirasawari" or id == "yugane" or id == "jusanya" or id == "meigen" or id == "mukaebi") and 3 or 2), id .. " のバフの数")
 		for _, k in l or {} do ok(B.of[k] ~= nil and (B.of[k].icon > 15) == (id == "kyubi" or id == "guren"), id .. " のバフ " .. k) end
 	end
 	for _, k in { "atk", "speed", "foot", "regen" } do
@@ -268,13 +268,13 @@ do -- 効く刀・馴染みと宿す・今日の刀
 	for id, r in string.gmatch(fo, "\n\t(%w+) = {( name = [^\n]*trait = [^\n]*)") do if string.find(r, " len = ", 1, true) then ids[id] = r end end
 	for k, l in N.works do
 		bosses += 1
-		ok(string.find(cf, "\t" .. k .. " = { name", 1, true) or k == "oni" or k == "shishi", "知らない主 " .. k)
+		ok(string.find(cf, "\t" .. k .. " = { name", 1, true) or k == "oni" or k == "shishi" or k == "yopiano", "知らない主 " .. k)
 		local free = 0
 		for _, id in l do ok(ids[id] and N.soul[id], `{k} の効く刀 {id}`); used[id] = true; if ids[id] and not string.find(ids[id], "outfit", 1, true) then free += 1 end end
 		ok(#l <= 4 and free >= 2, k .. " は、買う刀だけになっている")
 	end
-	ok(bosses == 11, "主の数 " .. bosses)
-	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id] or id == "jusanya",  -- 二章を開けた時に足す（Najimi の頭。ここでは script が無いので足されない。YO2 の里の検査で見る）
+	ok(bosses == 12, "主の数 " .. bosses)
+	for id in ids do ok(id == "pc" or N.soul[id], id .. " に、宿す力が無い"); ok(id == "pc" or id == "mumei" or used[id] or id == "jusanya" or id == "meigen",  -- 二章を開けた時に足す（Najimi の頭。ここでは script が無いので足されない。YO2 の里の検査で見る）
 		 id .. " の効く相手がいない") end
 	local base = {}
 	for k in string.gmatch(string.match(fo, "export type Stats = (%b{})") :: string, "(%w+): number") do base[k] = 1 end
