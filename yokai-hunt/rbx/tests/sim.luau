@@ -460,9 +460,9 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.film = function() -- 書き物から、章の映像を見直す（UI=film N=1〜4）
 		local Tome, Replay, Af = env.require(clientDir.Tome), env.require(clientDir.Replay), env.require(clientDir.After)
 		local St_, was = env.require(shared.Stage), player:GetAttribute("Cleared")
-		player:SetAttribute("Cleared", table.concat(St_.ids, ",") .. ",yo1,yo2"); tick(0.2)
+		player:SetAttribute("Cleared", table.concat(St_.ids, ",") .. ",yo1,yo2,yo3"); tick(0.2)
 		for n, q in env.require(shared.Tale).list do
-			if n ~= tonumber(process.env.N) and not (q.key == "yo1" and process.env.N == "21" or q.key == "yo2" and process.env.N == "23") then continue end
+			if n ~= tonumber(process.env.N) and not (q.key == "yo1" and process.env.N == "21" or q.key == "yo2" and process.env.N == "23" or q.key == "yo3" and process.env.N == "24") then continue end
 			key("B"); Tome.read(n, 1); ok("読む " .. q.name, Tome.at() == n)
 			local L0, map = lit.ClockTime, workspace:FindFirstChild("Map")
 			Tome.watch(); local t0 = T

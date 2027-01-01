@@ -11,7 +11,7 @@ CORR = [(0, 196, 0, 235, 1.9), (0, -153, 0, -127, 1.7), (-2, HK[1]-2, 2, HK[1]-2
 KEYS6 = (*KEYS6, 'yoru21', 'mat23', 'conk23', 'kawara', 'kiri23', 'kuro24', 'zoge24'); V24 = 'yoru21'
 if need('kuro24'):      # 黒い漆のピアノ。古い擦れ
     a = np.array([22, 22, 24.])*(1+.10*nz(3)+.16*nz(60))[..., None]; k = np.clip(nz(2, 60)*.5+nz(14)*.6-1.35, 0, 1)[..., None]; save('kuro24', a*(1-k*.6)+np.array([52, 62, 74.])*k*.6, .34, .7)
-if need('zoge24'): a = np.array([172, 198, 208.])*(1+.02*nz(4)+.05*nz(60))[..., None]; k = np.clip(nz(24, 60)-.9, 0, 1)[..., None]; save('zoge24', a*(1-.22*k), .42, .5)      # 黄ばんだ白い鍵
+if need('zoge24'): a = np.array([172, 198, 208.])*(1+.02*nz(4)+.05*nz(60))[..., None]; k = np.clip(nz(24, 60)-.9, 0, 1)[..., None]; save('zoge24', a*(1-.10*k), .42, .5)      # 黄ばんだ白い鍵
 def prism(g, m, P, z0, z1, sc=1.1):      # 上から見た形を、まっすぐ立ち上げる
     n = len(P); o = mesh('mk', [(x, y, z) for z in (z0, z1) for x, y in P], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], mat=M(m)); o.data.uv_layers.new(); uvs(o, lambda u, v, c, q: (c.x/sc, c.y/sc) if abs(q.z) > .5 else ((c.x+c.y)/sc, c.z/sc)); g[m].append(fix(o)); return o
 # ---------------- 校庭の隅と渡り廊下。両側は、霧に沈む校舎
