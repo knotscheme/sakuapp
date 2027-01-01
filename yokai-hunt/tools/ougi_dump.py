@@ -2,7 +2,7 @@
 import sys, os, subprocess
 R = os.path.dirname(os.path.abspath(__file__))+'/../rbx/'; S = os.environ['S']; b = sys.argv[1]; FREE = float(__import__('re').search(r'\t'+b+r' = \{ name = "[^"]+", at = .*?free = ([\d.]+)', open(R+'src/shared/Config.luau').read())[1]); F0, FD, FC = (sys.argv[2:5]+['0.45', '0.0168', str(192 if b == 'hatsuhi' else int((FREE+.85)*30))][len(sys.argv)-2:])[:3]
 ORDER = 'mumei shiranagashi uemura honeshigure tsujikaze yakusoku nureba yamaoroshi mizukagami yonaki hataori yatsuka hyoka wadachi shirasawari muen kaeribi kumoi yugane jusanya meigen yuibi kyubi guren mukaebi hatsuhi'.split()
-TRY_ = ['mukaebi', 'jusanya', 'meigen']      # 開いている間だけ出る刀（夕鐘は、もう公開している）
+TRY_ = ['meigen']      # 開いている間だけ出る刀（ほかは、もう公開している）
 SKIN = dict(kyubi='kyubi', guren='guren', mukaebi='kitsunebi', hatsuhi='shogatsu', shirasawari='uragoromo').get(b, '')
 s = open(R+'../tools/dogu/gfs.sh').read(); s = s.split("s.replace(a,'''\n")[1].split("''' % (S,n)")[0]
 a = s.index('for p in pup do'); e = s.index('\n', a)
@@ -25,4 +25,5 @@ m = m.replace('rawset(game:GetService("TweenService"), "Create", function(_, o, 
 f = R+f'tests/simo_{b}{os.environ.get("TAG", "")}.luau'; open(f, 'w').write(m.replace(a, s))
 try: r = subprocess.run([S+'/lune/bin/lune', 'run', f'tests/simo_{b}{os.environ.get("TAG", "")}.luau', '1', '30', '1', 'village', 'touch', 'new'], cwd=R, env={**os.environ, 'UI': 'trial', 'N': os.environ.get('N', '4'), **({'TRY': b} if b in TRY_ else {}), 'BLADE': str([x for x in ORDER if x not in TRY_ or x == b].index(b)+1), 'SKIN': SKIN, 'F0': F0, 'FD': FD, 'FC': FC, 'STUB': '1'}, capture_output=True, text=True, timeout=110)
 finally: os.remove(f)
+if os.environ.get('MIRU'): print(r.returncode, r.stdout[-3000:], r.stderr[-3000:])
 print(b, (r.stdout+r.stderr).strip().split('\n')[-1][:300])
