@@ -4,7 +4,7 @@ from preview_mob import *
 import subprocess
 from PIL import Image, ImageDraw, ImageFont
 import glob
-JP = dict(uwabaki='上履き', tobibako='跳び箱', dankazoe='段数え', menya='お面屋', kageboshi='影法師', yotsuashi='四つ脚', tenko='点呼', umibozu='海坊主', isonade='磯撫で', funayurei='船幽霊', bakegani='化け蟹', akaname='垢嘗め', bakedanuki='化け狸', ungaikyo='雲外鏡', nue='鵺', okami='宿の女将', mio='澪', genji='源次', otama='おたま', oboro_hito='朧', haha='陽子の母')
+JP = dict(onpumushi='音符の虫', yopiano='夜鳴き', uwabaki='上履き', tobibako='跳び箱', dankazoe='段数え', menya='お面屋', kageboshi='影法師', yotsuashi='四つ脚', tenko='点呼', umibozu='海坊主', isonade='磯撫で', funayurei='船幽霊', bakegani='化け蟹', akaname='垢嘗め', bakedanuki='化け狸', ungaikyo='雲外鏡', nue='鵺', okami='宿の女将', mio='澪', genji='源次', otama='おたま', oboro_hito='朧', haha='陽子の母')
 CL = dict(nagi='指し棒で薙ぐ', tsuki='指し棒で突く', kane='鐘を二度鳴らす', yobu='名を呼ぶ（返事を待つ）', hiku='引き寄せる', talk='話す', bow='頭を下げる', look='遠くを見る', himo='組紐に触れる', musubu='髪の紐を結び直す', ude='左の腕で薙ぐ（澪）', haku='蛇の尾で足元を払う（おたま）', naki='両の拳を落とす（最後の声）', naguri='袖で二度打つ', tobi='滑って突く', tataki='鏡で叩き伏せる', hikari='目の光', hara='腹鼓', kasa='笠で薙ぐ', shiri='尻から落ちる', bake='化ける', kama='茶釜の中（丸くなる）', idle='待つ', walk='進む', run='追う', slam='叩き落とす', sweep='薙ぐ', wave='津波を送る', uzu='渦を呼ぶ', roar='声の無い叫び', rise='現れる', hit='ひるむ', kneel='崩れる（隙）', die='還る', bite='噛みつく', swipe='針の尾で薙ぐ', leap='飛びかかる', scoop='水を撒く', swing='柄杓で打つ', snip='挟む', guard='殻に籠もる', broken='殻を割られる', lick='舌で打つ', slide='濡れた床を滑る')
 if 'tenko' in __import__('sys').argv: CL.update(tataki='覆いかぶさって叩く')
 if 'uwabaki' in __import__('sys').argv: CL.update(rise='ひとりでに起きる', kami='飛びついて噛む', fumi='高く跳んで踏みつける', die='ただの上履きに戻る', run='見えない足が歩く')
