@@ -181,4 +181,5 @@ def kageboshi(): import kageboshi_rig; return kageboshi_rig.motion(globals())
 SPEC8['kageboshi'] = kageboshi
 def yotsuashi(): import yotsuashi_rig; return yotsuashi_rig.motion(globals())
 SPEC8['yotsuashi'] = yotsuashi
+import yo3_rig; SPEC8.update({k: (lambda f=f: f(globals())) for k, f in yo3_rig.MOVE.items()})      # 陽子編三章の二体
 import yo2_rig; SPEC8.update({k: (lambda f=f: f(globals())) for k, f in yo2_rig.MOVE.items()})      # 陽子編二章の三体

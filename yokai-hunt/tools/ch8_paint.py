@@ -11,6 +11,10 @@ OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye
 
 CAM8['tenko'] = (('front', 0, 380, 0, 1.), ('side', 40, 335, 0, .6), ('back', 180, 298, 0, 1.))
 for _n, _a, _c in (('uwabaki', (368, 400, 250), 45), ('tobibako', (378, 374, 278), 40), ('dankazoe', (284, 300, 250), 55)): CAM8[_n] = (('front', 0, _a[0], 0, 1.), ('side', _c, _a[1], 0, 1.), ('back', 180, _a[2], 0, 1.))
+for _n, _a, _c in (('onpumushi', (351, 340, 300), 62), ('yopiano', (333, 430, 300), 58)): CAM8[_n] = (('front', 0, _a[0], 0, 1.), ('side', _c, _a[1], 0, 1.), ('back', 180, _a[2], 0, 1.))
+_g = [q+str(i)+s for q in ('Thigh', 'Shin', 'Paw') for i in (1, 2, 3) for s in 'LR']; _k = [q+s for q in ('UpperArm', 'Forearm', 'Hand', 'Thigh', 'Shin', 'Meta', 'Paw') for s in 'LR']
+OWN8['onpumushi'] = tuple(a+b for a in ('Ku', 'Ue', 'As', 'Ki', 'Hz', 'Ha', 'Ya') for b in ('Hips', 'Mune', 'KibaL', 'KibaR', 'Kuki', 'Hata1', 'Hata2', *_g))
+OWN8['yopiano'] = tuple(a+b for a in ('Ur', 'Wo', 'Ga', 'In', 'Sh', 'Kk', 'Le', 'Br', 'Fe', 'Ao', 'Ya') for b in ('Hips', 'Head', 'Jaw', 'Futa', 'Bou', 'Tail', 'Tail1', 'Tail4', *_k))
 OWN8['uwabaki'] = tuple(a+b for a in ('Gs', 'Go', 'Nu', 'Ya', 'Me', 'Ha', 'It') for b in ('Sole', 'Upper', 'Toe', 'Maku')); _l = [q+b+s for q in ('Thigh', 'Shin', 'Paw') for b in 'FB' for s in 'LR']
 OWN8['tobibako'] = tuple(a+b for a in ('Bo', 'Mt', 'Ya', 'Hi', 'Ka') for b in (*(f'Dan{i+1}' for i in range(6)), 'Za', *_l)); OWN8['dankazoe'] = tuple(a+b for a in ('Wd', 'Mt', 'Ik', 'Ya') for b in ('Head', 'Jaw', 'Tail', *(f'Dan{i+1}' for i in range(13)), *(f'{q}{i+1}{s}' for q in ('Thigh', 'Shin') for i in range(13) for s in 'LR')))      # 陽子編二章
 CAM8['yotsuashi'] = (('front', 0, 372, 0, 1.), ('side', 72, 376, 0, 1.), ('back', 180, 275, 0, 1.))
@@ -174,6 +178,7 @@ def paint(n, nm, pos, nor, col, wt, S, c):
         rs = np.clip((n1-.50)/.28, 0, 1)*(.20+.80*np.exp(-((zk-224)/26)**2)+.55*np.clip((80-zk)/60, 0, 1)+.35*np.exp(-((zk-368)/14)**2)); rs = np.clip(rs, 0, 1)[:, None]*.62; c_ = c_*(1-rs)+c_*A([.60, .88, 1.38])*rs
         so = np.clip((150-Z[k])/110, 0, 1)[:, None]; c_ = c_*(1-.42*so); inn = (np.hypot(X[k], Y[k]) < 189) & (Z[k] > 368); c_[inn] = A([22, 24, 27]); lo = (nor[k, 2] < -.5) & (Z[k] > 200); c_[lo] *= .7; col[k] = c_
         k = is_('WaL', 'WaR'); col[k] = A([48, 56, 66])*(.75+.4*noise8(pos[k]*.09))[:, None]
+    if n in ('onpumushi', 'yopiano'): import yo3_paint; yo3_paint.paint(n, nm, pos, nor, col, wt, S, tri, heal, noise8)
     if n in ('uwabaki', 'tobibako', 'dankazoe'): import yo2_paint; yo2_paint.paint(n, nm, pos, nor, col, wt, S, tri, heal, noise8)
     if n == 'yotsuashi': import yotsuashi_paint; yotsuashi_paint.paint(nm, pos, nor, col, wt, S, tri, heal, noise8)
     if n == 'kageboshi': import kageboshi_paint; kageboshi_paint.paint(nm, pos, nor, col, wt, S, tri, heal, noise8)
