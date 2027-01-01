@@ -171,7 +171,8 @@ return function(X: any): any
 
 	-------------------------------------------------- 音楽室：へこみの深い順に、鍵を弾く（画面いっぱいの鍵盤）
 	local px = Hud.px
-	local shade = Hud.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Visible = false, ZIndex = 40, Active = true }, Hud.gui)
+	local shade = Hud.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 40, Active = true }, Hud.gui)
+	Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = rgb(10, 10, 12), BackgroundTransparency = 0.05, BorderSizePixel = 0, ZIndex = 40 }, shade) -- 切り欠きの横まで覆い、目あてや字幕と重ねない
 	local box = Hud.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), Size = UDim2.fromOffset(px(560), px(210)), BackgroundColor3 = rgb(30, 20, 18), BorderSizePixel = 0, ZIndex = 41 }, shade)
 	Hud.make("Frame", { Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, px(12)), BackgroundColor3 = rgb(112, 30, 34), BorderSizePixel = 0, ZIndex = 46 }, box) -- 赤い布
 	local head = Type.new(shade, { ruby = false, size = px(22), anchor = Vector2.new(0.5, 0.5), pos = UDim2.new(0.5, 0, 0.56, -px(168)), color = PAPER, z = 44 })
