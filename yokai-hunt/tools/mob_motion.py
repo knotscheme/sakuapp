@@ -299,7 +299,8 @@ def build(n):
     if n not in SPEC: from ch2_motion import SPEC2, wingq, hold; SPEC.update(SPEC2)
     if n == 'airobo': import airobo_rig; SPEC[n] = airobo_rig.spec
     if n == 'musume': import musume_rig; SPEC[n] = musume_rig.spec
-    M = (airobo_rig.solver(Mob) if n == 'airobo' else Mob)(n); base, C = SPEC[n](); out = {}
+    if n == 'dankazoe': import yo2_rig
+    M = (airobo_rig.solver(Mob) if n == 'airobo' else yo2_rig.solver(Mob) if n == 'dankazoe' else Mob)(n); base, C = SPEC[n](); out = {}
     for c, v in C.items():
         lp = callable(v[1]); Q = loop(base, v[0], v[1]) if lp else tracks(base, v[0], v[1])
         if n == 'karakasa': Q = [ribs(q) for q in Q]

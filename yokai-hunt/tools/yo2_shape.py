@@ -138,7 +138,8 @@ def uwabaki(d, trim, h=2.6):
     add('NuUpper', pipe([(0, 300, 196), (0, 306, 232), (0, 304, 262), (0, 294, 268), (0, 288, 256), (0, 288, 226)], (15, 15, 15, 15, 15, 15), 4, 14) if False else plank((0, 302, 236), X, (0, .06, 1), 17, 34, 5, 7), plank((0, 318, 140), X, (0, -.05, 1), 15, 76, 4, 4))
     # 中の闇と、奥の目
     def ball(c, r, n=14, m=9): a = np.arange(n)*2*np.pi/n; return solid([A(c)+np.stack([np.cos(a)*np.cos(f)*r[0], np.sin(a)*np.cos(f)*r[1], np.sin(f)*r[2]*np.ones(n)], -1) for f in np.linspace(-1.45, 1.45, m)])
-    add('YaUpper', ball((0, 138, 118), (78, 148, 70), 20, 9)); add('YaSole', ball((0, -120, 66), (96, 150, 14), 20, 5))
+    add('YaUpper', ball((0, 104, 122), (86, 184, 72), 20, 9)); add('YaSole', ball((0, -120, 66), (96, 150, 14), 20, 5))
+    add('YaMaku', solid([np.stack([np.cos(u)*w_, y_+10*np.sin(u), 0*u+z_], -1) for u in (np.arange(16)*2*np.pi/16,) for z_, w_, y_ in ((58, 104, 6), (100, 106, 4), (140, 104, 0), (176, 92, -6), (206, 74, -8), (226, 52, -6))]))      # 口から履き口が抜けて見えないよう、奥に張る黒い幕
     for s in (1, -1): add('MeUpper', ball((s*26, 206, 190), (7, 7, 7), 9, 6))
     # 歯：口のふちに、上下から
     def fang(k, p, dr, l, r): dr = nz(dr); p = A(p, float); HA.append((p, dr, l)); sd = nz(np.cross(dr, [0, .3, 1.]) if abs(dr[2]) < .9 else X); add(k, pipe([p-dr*2, p+dr*l*.45+A([0, 4, 0]), p+dr*l*.8+A([0, 3, 0]), p+dr*l], (r, r*.80, r*.42, r*.08), 7, 7))

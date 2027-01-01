@@ -11,7 +11,7 @@ OWN8 = dict(akaname=('Eye', 'Rope', 'Brush', 'Wood', 'Barrel'), bakedanuki=('Eye
 
 CAM8['tenko'] = (('front', 0, 380, 0, 1.), ('side', 40, 335, 0, .6), ('back', 180, 298, 0, 1.))
 for _n, _a, _c in (('uwabaki', (368, 400, 250), 45), ('tobibako', (378, 374, 278), 40), ('dankazoe', (284, 300, 250), 55)): CAM8[_n] = (('front', 0, _a[0], 0, 1.), ('side', _c, _a[1], 0, 1.), ('back', 180, _a[2], 0, 1.))
-OWN8['uwabaki'] = tuple(a+b for a in ('Gs', 'Go', 'Nu', 'Ya', 'Me', 'Ha', 'It') for b in ('Sole', 'Upper', 'Toe')); _l = [q+b+s for q in ('Thigh', 'Shin', 'Paw') for b in 'FB' for s in 'LR']
+OWN8['uwabaki'] = tuple(a+b for a in ('Gs', 'Go', 'Nu', 'Ya', 'Me', 'Ha', 'It') for b in ('Sole', 'Upper', 'Toe', 'Maku')); _l = [q+b+s for q in ('Thigh', 'Shin', 'Paw') for b in 'FB' for s in 'LR']
 OWN8['tobibako'] = tuple(a+b for a in ('Bo', 'Mt', 'Ya', 'Hi', 'Ka') for b in (*(f'Dan{i+1}' for i in range(6)), 'Za', *_l)); OWN8['dankazoe'] = tuple(a+b for a in ('Wd', 'Mt', 'Ik', 'Ya') for b in ('Head', 'Jaw', 'Tail', *(f'Dan{i+1}' for i in range(13)), *(f'{q}{i+1}{s}' for q in ('Thigh', 'Shin') for i in range(13) for s in 'LR')))      # 陽子編二章
 CAM8['yotsuashi'] = (('front', 0, 372, 0, 1.), ('side', 72, 376, 0, 1.), ('back', 180, 275, 0, 1.))
 OWN8['yotsuashi'] = tuple(a+b for a in ('Wd', 'Br', 'Mt', 'Ik', 'En', 'Hi', 'Ya') for b in ('Head', 'Jaw', 'Lid', 'Neck', 'Core', 'Chest', 'Spine', 'Hips', 'Tail1', 'Tail2', 'Tail3', *(q+s for q in ('UpperArm', 'Forearm', 'Hand', 'Thigh', 'Shin', 'Meta', 'Paw') for s in 'LR')))
