@@ -20,5 +20,5 @@ for j, c in enumerate(cs):
     if PT and j % 3 != int(PT[0]): continue      # 三つに分けて並行で描く
     N = info(n, c)[0]; T = an[c+'_T'][:, hi, :2]; T = T-an['idle_T'][0, hi, :2]; rep = max(1, round(60/N)) if c in ('walk', 'run') else 1; fr = [i % N for i in range(0, N*rep, 2)]; az = -32 if j % 2 == 0 else 28; v = float(an[c+'_info'][1])
     for t, i in enumerate(fr):
-        im = draw((n, c, i, az, W_, H_, (t*2/30*v) if v else 0, (float(T[i, 0])*.8, float(T[i, 1])*.8, *((560, 1500) if n == 'nue' else ())))); im = np.clip(im.astype(float)*1.22, 0, 255).astype(np.uint8); p = Image.fromarray(im[..., ::-1]); ImageDraw.Draw(p).text((16, 12), f'{JP[n]}　{(dict(tobi="跳んで落ちる（源次）", roar="誰かを呼ぶ") if n == "nue" else {}).get(c, CL[c])}', font=ft, fill=(235, 232, 222)); ff.stdin.write(np.array(p)[..., ::-1].tobytes())
+        im = draw((n, c, i, az, W_, H_, (t*2/30*v) if v else 0, (float(T[i, 0])*.8, float(T[i, 1])*.8, *dict(nue=(560, 1500), dankazoe=(330, 1350), uwabaki=(250, 860), tobibako=(520, 1500)).get(n, ())))); im = np.clip(im.astype(float)*1.22, 0, 255).astype(np.uint8); p = Image.fromarray(im[..., ::-1]); ImageDraw.Draw(p).text((16, 12), f'{JP[n]}　{(dict(tobi="跳んで落ちる（源次）", roar="誰かを呼ぶ") if n == "nue" else {}).get(c, CL[c])}', font=ft, fill=(235, 232, 222)); ff.stdin.write(np.array(p)[..., ::-1].tobytes())
 ff.stdin.close(); ff.wait(); print('end')
