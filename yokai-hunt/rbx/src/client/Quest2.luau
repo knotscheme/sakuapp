@@ -1,5 +1,6 @@
 --!strict
 -- 二章「異議なし」鐘なし山。調べる物・語り・動く鐘と池・道しるべ
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage = require(Shared.Config), require(Shared.Stage)
@@ -168,7 +169,7 @@ return function(X: any): any
 	local function mark(on: { [string]: string }) for k, f in flags do f.set(on[k]) end end
 	function Q.frame()
 		if phase() ~= "path" then mark({}) return end
-		local s, late, on = get("Step"), os.clock() - (st.stepAt or 0), {} :: { [string]: string }
+		local s, late, on = get("Step"), (os.clock() - (st.stepAt or 0)) * HAYA, {} :: { [string]: string }
 		if s == "boss" then
 			for _, m in X.Mobs.list do if m.up then on.bangi1, on.bangi2 = "板木", "板木" end end
 		elseif not X.foe() then
@@ -184,7 +185,7 @@ return function(X: any): any
 		mark(on)
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("鐘なし山", "石段を、上る")
 		elseif s == "yard" then Hud.guide("大きな足跡　" .. #(get("Traces") or "") .. " / 3", "修行場に残された跡を調べる")
 		elseif s == "hall" then

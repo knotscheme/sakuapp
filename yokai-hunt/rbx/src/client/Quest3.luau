@@ -1,5 +1,6 @@
 --!strict
 -- 三章「二人分の膳」沈み沼。水位・水門の輪・子守唄の鈴・井戸の底
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage = require(Shared.Config), require(Shared.Stage)
@@ -177,7 +178,7 @@ return function(X: any): any
 	function Q.frame()
 		local on = {} :: { [string]: string }
 		if phase() == "path" then
-			local s, late = get("Step"), os.clock() - (st.stepAt or 0)
+			local s, late = get("Step"), (os.clock() - (st.stepAt or 0)) * HAYA
 			if s == "boss" then
 				for _, m in X.Mobs.list do if m.up then for _, k in SONG do on["pit_" .. k] = WORD[k] end end end
 			elseif not X.foe() then
@@ -197,7 +198,7 @@ return function(X: any): any
 		for k, f in flags do f.set(on[k]) end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("沈み沼", "板の道を、奥へ進む")
 		elseif s == "loft" then Hud.guide("沈んだ村", late > 40 and "東の桟橋の小舟で、蔵の二階へ渡る" or "水門と、桟橋を調べる")
 		elseif s == "inside" then Hud.guide("庄屋の蔵", not has("form") and "机の上の書き付けを読む" or get("Crank") == 0 and "棚の上の、鉄の取っ手を取る" or "窓から、舟へ戻る")

@@ -1,5 +1,6 @@
 --!strict
 -- 四章「糸の家」蚕の谷。桑畑の札・巣の縦糸・途切れた反物・重ね書きの願い書・天井の影
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage = require(Shared.Config), require(Shared.Stage)
@@ -252,7 +253,7 @@ return function(X: any): any
 		for k, f in flags do f.set(on[k]) end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("蚕の谷", "桑畑を、奥へ進む")
 		elseif s == "field" then
 			local n = 0

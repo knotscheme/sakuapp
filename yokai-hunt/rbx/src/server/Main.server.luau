@@ -42,6 +42,7 @@ Travel.watch()
 require(script.Parent.Talk)(Act, Fx)
 if not hunting then require(script.Parent.Village)(Act, Fx, State, World) return end
 local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter)
+local Yose, Tasuke = require(Shared.Yose) :: any, require(script.Parent.Tasuke) :: any
 local LV = C.level[State:GetAttribute("Level")]
 Mobs.level, Chapter.level = LV, LV
 local motion = {}
@@ -1196,12 +1197,20 @@ end)
 
 -- 名寄せの答え合わせ。何か所合っているかだけを、答えた本人へ返す
 local asked: { [Player]: number } = {}
-Act.OnServerEvent:Connect(function(p, name, list)
+Act.OnServerEvent:Connect(function(p, name, list, miss)
 	if name ~= "name" or not hunters[p] or State:GetAttribute("Phase") ~= "path" or clock() - (asked[p] or 0) < 0.8 then return end
 	asked[p] = clock()
 	local n = Chapter.name(list)
-	if n >= 3 then Fx:FireAllClients("named", p) elseif n >= 0 then Fx:FireClient(p, "count", n) end
+	if n >= 3 then
+		if miss == 0 and C.zeni then -- 一度も外さずに寄せた人へ
+			local got = { zeni = Stage.n == 8 and Yose.page or Yose.zeni }
+			Save.give(p, got)
+			Fx:FireClient(p, "got", got)
+		end
+		Fx:FireAllClients("named", p)
+	elseif n >= 0 then Fx:FireClient(p, "count", n) end
 end)
+Act.OnServerEvent:Connect(function(p, name) if name == "tasuke" and hunters[p] and State:GetAttribute("Phase") == "path" then Tasuke.call(State) end end) -- 綴に頼む
 Players.PlayerRemoving:Connect(function(p) asked[p] = nil end)
 
 -- 道端の物：地蔵で休む、道しるべで広場へ（試し遊び用の近道）
@@ -1286,7 +1295,8 @@ Run.Heartbeat:Connect(function(dt)
 		if Chapter.step ~= "purge" then Chapter.over = nil elseif not Chapter.over then Chapter.over = clock() end
 		local l = {}
 		for _, r in spots() do table.insert(l, { -r.Position.X / M, r.Position.Z / M }) end
-		if #l > 0 and Chapter.tick(l, clock()) then setPhase("wait") end
+		if #l > 0 and Chapter.tick(l, clock()) then setPhase("wait")
+		elseif #l > 0 then Tasuke.tick(Chapter, State, cast, Mobs.count > 0, l, clock(), dt) end
 	elseif ph == "wait" then
 		for p in hunters do local r = rootOf(p); if r and r.Position.Z > C.gate * M then setPhase("intro") break end end
 	elseif ph == "fight" then

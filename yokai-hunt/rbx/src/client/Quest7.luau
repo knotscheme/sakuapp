@@ -1,5 +1,6 @@
 --!strict
 -- 七章「覚えていた村」忘れ浜。潮の満ち引き・目を合わせない波江・灯台の合図・光の当たる海坊主
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Players = game:GetService("ReplicatedStorage"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Umi = require(Shared.Config), require(Shared.Stage), require(Shared.Umi) :: any
@@ -238,7 +239,7 @@ return function(X: any): any
 		for k, f in flags do f.set(on[k]) end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("忘れ浜", "村へ入る")
 		elseif s == "mura" then Hud.guide("無言の漁村", "浜の長に、声をかける")
 		elseif s == "shio" then Hud.guide("潮の道", late > 50 and "水面が、フジツボの下端まで下がった時に渡る" or "浜の杭を調べる")

@@ -1,5 +1,6 @@
 --!strict
 -- 陽子編一章「席のない教室」。名の無い下駄箱・床の濃い所・写っていない人・下校の鐘・点呼・帰り道・江戸の霧
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Lighting, UIS = game:GetService("ReplicatedStorage"), game:GetService("Lighting"), game:GetService("UserInputService")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Kosha, Set = require(Shared.Config), require(Shared.Stage), require(Shared.Kosha) :: any, require(Shared.Set) :: any
@@ -257,7 +258,7 @@ return function(X: any): any
 		yobu()
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("昇降口", has("geta") and "奥の廊下から、教室へ" or "自分の下駄箱を探す")
 		elseif s == "seki" then Hud.guide("ない席", get("Motsu") == "1" and (late > 100 and "床板の、色の濃い所に置く" or "机を、元あった所へ戻す") or late > 60 and "廊下に出された机を、抱えて戻る" or "自分の席を探す")
 		elseif s == "deru" then Hud.guide("ない席", "写真を持って、廊下へ出る")

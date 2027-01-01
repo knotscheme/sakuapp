@@ -1,5 +1,6 @@
 --!strict
 -- 六章「裏ノ里」。半鐘で裏返る里・六人の膳・違いのある座敷・手の廊下・底の穴。画面の端に、誰のものでもない手が、灯りを持っている
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Lighting, Tween = game:GetService("ReplicatedStorage"), game:GetService("Lighting"), game:GetService("TweenService")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Set = require(Shared.Config), require(Shared.Stage), require(Shared.Set) :: any
@@ -347,7 +348,7 @@ return function(X: any): any
 		for k, f in flags do f.set(on[k]) end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("見慣れた門", "門をくぐり、通りを奥へ")
 		elseif s == "sato" then Hud.guide("誰もいない里", has("ro") and has("dango") and "通りの半鐘を鳴らす" or "鍛冶屋と、茶屋を調べる")
 		elseif s == "door" then Hud.guide("裏ノ里", "通りの奥の、名の無い家へ入る")

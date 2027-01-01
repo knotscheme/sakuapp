@@ -154,9 +154,7 @@ return function(X: any): any
 				at = now() + 1.6
 				if DBG then print('帳', x, y, Hud.note, named, get('Clues'), Hud.reading(), Hud.choosing()) end
 				if not Hud.note then named = 0; if (B.nameAt or 0) == 0 then B.nameAt = now() end; key("Q")
-				elseif named == 0 then named = 1; X.name({ 1, 1, 1 })
-				elseif Stage.n == 6 then key("Q") -- 三つとも白いまま、閉じる
-				else X.name(Stage.n == 8 and B.answer() or Stage.n == 7 and { 2, 3, 1 } or Stage.n == 5 and { 4, 1, 3 } or Stage.n == 4 and { 3, 4, 2 } or Stage.n == 2 and { 2, 3, 4 } or { 2, 3, 1 }) end
+				else named += 1; key(Stage.n == 6 and named > 1 and "Four" or named % 2 == 1 and "One" or "Two") end -- 二つの候補を、かわるがわる押す。一度は外す
 			end
 			return nil
 		end

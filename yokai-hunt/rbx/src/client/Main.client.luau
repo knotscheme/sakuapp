@@ -56,6 +56,7 @@ local Yugane, Jusanya = require(script.Parent:WaitForChild("Yugane")) :: any, re
 local Meigen = require(script.Parent:WaitForChild("Meigen")) :: any
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
 Hud.lost = Way.ask
+local Tasuke = require(script.Parent:WaitForChild("Tasuke")) :: any
 if State:GetAttribute("Mode") == "village" then require(script.Parent:WaitForChild("Village"))(Hud, Fx, Puppet, Act, FxR, State) return end
 Way.use(Stage.path, Stage.data and Stage.data.solid or {}, Stage.h)
 local cam = workspace.CurrentCamera
@@ -1459,8 +1460,11 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			explore(r)
 			Quest.tick(r, dt)
 			Hud.tidy(tags)
-			Way.track(dt, Stage, r, Hud.flags, step or "", not foe and not big and not busy and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going"), Quest.goal and Quest.goal(-r.Position.X / M, r.Position.Z / M) or nil)
-		else Way.step(dt, 0, 0, nil, "", false); Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
+			local mx, my = -r.Position.X / M, r.Position.Z / M
+			local calm = not foe and not big and not Movie.on and not Hud.hush and st.mode ~= "down" and not me:GetAttribute("Going")
+			local tasu = Tasuke.step(mx, my, step or "", calm) -- 助け舟が出ている間は、矢印もそこへ
+			Way.track(dt, Stage, r, Hud.flags, step or "", calm and not busy, tasu or Quest.goal and Quest.goal(-r.Position.X / M, r.Position.Z / M) or nil)
+		else Way.step(dt, 0, 0, nil, "", false); Tasuke.hide(); Hud.guide(nil); Hud.look(nil); if Quest.frame then Quest.frame() end end
 		Hud.peace(not (fighting() or phase() == "purge"))
 		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90) -- 身支度は里だけ。狩りの間は、出さない

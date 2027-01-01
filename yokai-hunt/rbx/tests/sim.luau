@@ -233,6 +233,7 @@ rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) retu
 	end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
 	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "jusanya", "meigen", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+if process.env.MAKASE then env.require(shared.Tasuke).AT = { 2, 4, 6 } end
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first
 task_.spawn(load("src/first/Loading.client.luau", first))
@@ -413,7 +414,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		end
 		shots.omen = function() rich(); player:SetAttribute("Mat", '{"zeni":640,"maga":12}'); player:SetAttribute("Kzs", "heno,tsubaki"); player:SetAttribute("KzN", "heno"); if (process.env.SK or "") ~= "" then player:SetAttribute("Skins", process.env.SK) end; local W = env.require(clientDir.Omenya); W.open(function() end, true); local i = tonumber(process.env.N) or 0; if i > 0 then W.pick(({ "ryu", "ichimegasa", "tsubaki", "jibun" })[i]) end; tick(0.6); Hud.gui = Hud.gui.Parent:FindFirstChild("Omenya") end
 		shots.dress = function() rich(); player:SetAttribute("Skins", process.env.MAGA and "" or (process.env.SK or "") ~= "" and process.env.SK or "kyubi"); if process.env.MAGA then player:SetAttribute("Mat", '{"maga":' .. process.env.MAGA .. "}") end; G.open("kit"); G.dress(); local Wd = env.require(clientDir.Wardrobe); if (tonumber(process.env.N) or 0) >= 10 then Wd.who("yoko") end; for _ = 1, (tonumber(process.env.N) or 0) % 10 do Wd.step(1) end; tick(0.5); if (process.env.OSU or "") ~= "" then Wd.swap(); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Wardrobe") end
-		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 3, 2, 4 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
+		shots.note = function() local St = env.require(shared.Story); if process.env.CH then local a, b = St[env.require(shared.Stage).n], St[tonumber(process.env.CH)]; local l = {}; for i, c in b.clues do table.insert(l, c[1]) end; a.clues, a.note = b.clues, b.notes and b.notes[1].note or b.note; State:SetAttribute("Clues", table.concat(l, ",")) end; local Nt = env.require(clientDir.Note); Nt.open(); tick(1); for i = 1, tonumber(process.env.N) or 0 do Nt.pick(({ 1, 1, 2, 2 })[i]); tick(0.4) end; Hud.gui = Hud.gui.Parent:FindFirstChild("Note") end
 		shots.fuda = function() -- 八章：独り言の帳面。N=1: 分け終えた所
 			local Fu = env.require(clientDir.Fuda); Fu.open(); tick(0.5)
 			if process.env.N == "1" then for i, w in env.require(shared.Yu).words do Hud.notePick(i == 3 and 1 or w.of) end; Fu.count(8) else for _, v in { 2, 1, 3 } do Hud.notePick(v) end end
@@ -517,6 +518,14 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			for i, q in crowd do if q ~= player then local ch = new("Model"); local r = new("Part"); r.Name = "HumanoidRootPart"; r.CFrame = rb.CFrame.new(i * 6 - 12, 3, (P0[2] + i * 5) * 3.2); r.Parent = ch; q.Character = ch end end
 			workspace.CurrentCamera.ViewportSize = rb.Vector2.new(844, 390)
 			if process.env.TAG then C_.tab(true) else C_.open(true) end
+		end
+		shots.tasuke = function() -- 綴に頼む札。N=0: 狩りの画面 1: 集合写真の上 2: 独り言の帳面の上
+			local k = process.env.N
+			if k == "1" then shots.utsu() elseif k == "2" then shots.fuda() else shots.pads(); Hud.guide("折れた斧", "左手の形に減った斧を、抜く") end
+			local U_, Tk = env.require(clientDir.Tasuke), env.require(shared.Tasuke); Tk.next = function() return { x = 0, y = 0, what = "a" } end
+			State:SetAttribute("Tasuke", 3); local ch, nt = Hud.choosing, Hud.note; if k ~= "1" and k ~= "2" then Hud.choosing = function() return false end else Hud.note = true end
+			U_.step(0, 20, "axe", true); Hud.choosing, Hud.note = ch, nt
+			local b = player:FindFirstChild("PlayerGui"):FindFirstChild("Tasuke"); print("札", b and b.Enabled); b:FindFirstChild("Tanomu").Parent = Hud.gui
 		end
 		shots.room = function() guests(); rich(); tick(1)
 			local ME = tonumber(process.env.N) == 2 and { 21, 11, 22 } or { 11, 21, 22 }
@@ -1420,6 +1429,9 @@ while T < start + LIMIT do
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				local kb = lim and { size = 1, body = 1.2 } or C.mobs[m:GetAttribute("Kind")]; if d > (kb.size and kb.body + 1.0 or CH and kb.big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
 				if d < (kb.size and kb.body + 1.8 or 3.2) and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
+			elseif process.env.MAKASE and State:GetAttribute("Wave") ~= nil and env.require(shared.Tasuke).next(step, function(k) return State:GetAttribute(k) end, y) then -- 綴に頼むだけで進める：謎の間は、立ったまま
+				local H = env.require(clientDir.Hud); if H.reading() and T > nextAct then key("Q"); nextAct = T + 1 elseif H.choosing() and T > nextAct then key("Four"); nextAct = T + 1 end
+				if State:GetAttribute("Tasuke") == 3 and T > nextAct then key("T"); nextAct = T + 1.5; log.tano = log.tano or {}; table.insert(log.tano, step) end
 			elseif CH then goal = bot.go(x, y)
 			elseif step == "start" then goal = { 0, -130 }
 			elseif step == "trace" then
@@ -1454,9 +1466,7 @@ while T < start + LIMIT do
 				elseif step == "name" then goal = { 12, -41 }
 					local N = env.require(clientDir.Note)
 					if T > nextAct then nextAct = T + 1.2
-						if not log.name then log.name = 0; key("Q"); log.nopen = env.require(clientDir.Hud).note
-						elseif log.name == 0 then for _, v in { 1, 3, 1, 4 } do key(({ "One", "Two", "Three", "Four" })[v]) end; log.name = 1 -- 欄 1 → 正 → 欄 2 が自動で開く
-						else for i, q in env.require(shared.Room).note do local _ = i; _ = q end; Act:FireServer("name", log.name == 1 and { 3, 1, 4 } or { 3, 2, 4 }); log.name += 1 end end
+						if not env.require(clientDir.Hud).note then key("Q"); log.nopen = true else log.name = (log.name or 0) + 1; key(log.name % 2 == 1 and "One" or "Two") end end
 				elseif step == "last" then goal = y < -34 and x > 2 and { 1, -33.4 } or { 0, -20 } end end
 			if CH and goal then
 				local ux, uy = bot.way(x, y, goal[1], goal[2]); dir_ = V.new(-ux, 0, uy)
@@ -1660,6 +1670,7 @@ do
 end
 local s = function(t) local o = {}; for k, v in t or {} do table.insert(o, k .. v) end; table.sort(o); return table.concat(o, " ") end
 if log.out then print("敵が道の外", s(log.out)) end
+if log.tano then print("綴に頼んだ段", table.concat(log.tano, " ")) end
 print("道のり", table.concat(stepLog, " "), "倒れた", downs)
 print("流れ", table.concat(seen, " → "))
 print("戦いの長さ", fight and finish and string.format("%.0f秒", finish - fight) or "決着せず", "残り", State:GetAttribute("HP"), "/", State:GetAttribute("MaxHP"), "命", State:GetAttribute("Lives"))

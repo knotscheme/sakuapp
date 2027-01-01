@@ -1,5 +1,6 @@
 --!strict
 -- 八章「湯けむりの客」霧の湯治宿。湯気に倒れる灯・栓と曇る鏡・九つの独り言・二人の綴・名札の無い部屋・名を呼ぶ札と雷
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Lighting, UIS, Players = game:GetService("ReplicatedStorage"), game:GetService("Lighting"), game:GetService("UserInputService"), game:GetService("Players")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Yu, Set = require(Shared.Config), require(Shared.Stage), require(Shared.Yu) :: any, require(Shared.Set) :: any
@@ -431,7 +432,7 @@ return function(X: any): any
 		end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("霧の湯治宿", "橋を渡り、宿へ入る")
 		elseif s == "choba" then Hud.guide("帳場", has("okami") and "宿帳を読む" or "女将に、声をかける")
 		elseif s == "rouka" then Hud.guide("同じ廊下　" .. (get("Fork") or 0) .. " / " .. Yu.TURNS, late > 80 and "灯の火が倒れている方の、反対へ曲がる" or late > 30 and "湯気は、湯のある方から流れてくる" or "四つ角の灯を見て、曲がる")

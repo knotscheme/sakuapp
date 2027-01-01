@@ -1,5 +1,6 @@
 --!strict
 -- 陽子編三章「弾く人のいない曲」。床の譜面・拍子を刻む箱・すり減った鍵・夜鳴き・最後の一節・鳴る電話
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Lighting = game:GetService("ReplicatedStorage"), game:GetService("Lighting")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Kyoku, Set = require(Shared.Config), require(Shared.Stage), require(Shared.Kyoku) :: any, require(Shared.Set) :: any
@@ -413,7 +414,7 @@ return function(X: any): any
 		kotae()
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("渡り廊下", (st.ochi or 0) >= 2 and "譜面の丸と同じ列の板を、手前から順に踏む" or (st.fumen or late > 40) and "丸と同じ列の板だけを踏んで、渡る" or "床に落ちた譜面を見る")
 		elseif s == "hikae" and get("Do") ~= true then Hud.guide("止まらない拍子", (st.ban or late > 60) and "盤と同じ速さの箱だけを残し、ほかの二つを止める" or "一つだけ、変わらない速さの物を探す")
 		elseif s == "piano" then Hud.guide("すり減った鍵", st.gakufu and "へこみの深い鍵から順に、五つ弾く" or "譜面を見る")

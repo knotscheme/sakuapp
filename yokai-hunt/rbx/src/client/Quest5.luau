@@ -1,5 +1,6 @@
 --!strict
 -- 五章「知らぬが花」灯籠の花街。落ちた提灯・五つの座布団と四つの影・雪の映る鏡・告げるか、黙るか
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage = require(Shared.Config), require(Shared.Stage)
@@ -220,7 +221,7 @@ return function(X: any): any
 		for k, f in flags do f.set(on[k]) end
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("灯籠の花街", "大門から、通りを奥へ進む")
 		elseif s == "lamp" and get("Wave") == 0 then Hud.guide("消えた提灯", get("Light") == 0 and "落ちた提灯を調べる" or late > 60 and "縄が伸びていたのは、奥の揚屋。その軒へ、灯を掛ける" or "切れた縄をたどり、元の軒へ、灯を戻す")
 		elseif s == "door" then Hud.guide("揚屋", "開いた戸から、中へ入る")

@@ -1,5 +1,6 @@
 --!strict
 -- 陽子編二章「十三段目」。ほこりの無い一段・裏返らない鏡・跳び箱・空いた釘・段数え・屋上の鳥居
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS, Lighting = game:GetService("ReplicatedStorage"), game:GetService("Lighting")
 local Shared = RS:WaitForChild("Shared")
 local C, Stage, Dan13, Set = require(Shared.Config), require(Shared.Stage), require(Shared.Dan13) :: any, require(Shared.Set) :: any
@@ -318,7 +319,7 @@ return function(X: any): any
 		kotae()
 	end
 	function Q.head(s: string)
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		if s == "start" then Hud.guide("十三段目", (st.fumi or 0) >= 3 and "ほこりの無い段の、手前でまたぐ" or has("toban") and "一段多いのは、どの段か" or late > 40 and "壁の、当番の板を見る" or "階段を上る")
 		elseif s == "kagami" and not has("kaga") then Hud.guide("三枚の鏡", late > 70 and "字が裏返っていない鏡へ、手をのばす" or st.hari and "鏡に映った、貼り紙の字を見る" or "貼り紙と、三枚の鏡を見る")
 		elseif s == "ban" then Hud.guide("空いた釘", st.kugi and "空いた釘に、胸の名札を掛ける" or "名札の板を見る")

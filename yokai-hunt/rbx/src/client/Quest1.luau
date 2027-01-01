@@ -1,5 +1,6 @@
 --!strict
 -- 一章「約束」の道のり：迷い竹・木こりの家・三本の斧。調べる物と、段階ごとの道しるべ
+local HAYA = 2 -- 上の帯の助言を、早めに詳しくする（助け舟の「考え方」が出る60秒までに、答えに近い言葉へ）
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local C = require(Shared.Config)
@@ -156,12 +157,12 @@ return function(X: any): any
 	-- 段階ごとの道しるべ。手が止まっている時は、少しずつ詳しくする
 	local function roomGuide(on: boolean)
 		local s = State:GetAttribute("Step")
-		local late = os.clock() - (st.stepAt or 0)
+		local late = (os.clock() - (st.stepAt or 0)) * HAYA
 		local bowl = State:GetAttribute("Bowl") or 0
 		hutFlag.set(on and s == "hut" and spottedFar(hut(0, 0, 0)) > 9 and "木こりの家" or nil)
 		local inHut = on and s == "hut" and spottedFar(hut(0, 0, 0)) <= 9
 		if bowl ~= st.bowlWas then st.bowlWas = bowl; if bowl == 1 then st.bowlAt = st.bowlAt or os.clock() end end
-		local held = os.clock() - (st.bowlAt or os.clock()) + 30 * (st.missed or 0) -- 椀を拾ってから。置き間違えるほど、早く詳しくする
+		local held = (os.clock() - (st.bowlAt or os.clock())) * HAYA + 30 * (st.missed or 0) -- 椀を拾ってから。置き間違えるほど、早く詳しくする
 		seatFlag.set(inHut and bowl == 1 and held > 60 and "椀を置く" or nil)
 		bowlFlag.set(inHut and bowl == 0 and (late > 45 or (st.missed or 0) > 0) and "欠けた椀" or nil)
 		deedFlag.set(inHut and bowl == 2 and "浮いた床板" or nil)
