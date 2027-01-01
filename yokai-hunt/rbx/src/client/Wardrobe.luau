@@ -60,6 +60,7 @@ local WHO = { { "nanashi", "ナナシ" }, { "yoko", "およう" } }
 local function whoOf(id: string): string return id ~= "" and Outfit.of[id] and Outfit.of[id].char == "yoko" and "yoko" or "nanashi" end
 local function page(who: string): { string } local l = {}; for _, id in LIST do if whoOf(id) == who and shown(id) then table.insert(l, id) end end; return l end
 local function owned(id: string): boolean return id == "" or table.find(string.split(me:GetAttribute("Skins") or "", ","), id) ~= nil end
+local function ready(id: string): boolean local o = Outfit.of[id]; return o == nil or o.after == nil or owned(o.after) end -- 先の衣（八章）がまだなら、求められない
 local wear = button("", UDim2.new(0.5, px(62), 1, -px(14)), Vector2.new(0.5, 1), 190, 42, function() Wardrobe.go() end)
 local sword = button("刀を抜く", UDim2.new(0.5, px(214), 1, -px(14)), Vector2.new(0.5, 1), 104, 42, function() Wardrobe.draw() end)
 button("奥義を見る", UDim2.new(0.5, -px(97), 1, -px(14)), Vector2.new(0.5, 1), 118, 42, function() Wardrobe.ougi() end)
@@ -122,10 +123,10 @@ local function face()
 		if g then local x, y = Buff.pic(g); q.icon.ImageRectOffset = Vector2.new(x, y) end
 	end
 	local sell = not owned(id)
-	wear.t:set(on and "着ている" or not sell and "着る" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
+	wear.t:set(on and "着ている" or not sell and "着る" or not ready(id) and "第八章の後に" or def.pass > 0 and "求める　" .. def.robux .. " Robux" or def.raid and "討伐でもらえる" or def.clear and "章を終えるともらえる" or "支度中")
 	wear.t:color(on and GOLD or PAPER)
-	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0) and WINE or INK
-	local gem = sell and Maga.can(id)
+	wear.ink.ImageColor3 = not on and (not sell or def.pass > 0 and ready(id)) and WINE or INK
+	local gem = sell and Maga.can(id) and ready(id)
 	swap.o.Visible = gem
 	state.f.Position = UDim2.new(0.5, px(62), 1, -px(gem and 104 or 62))
 	if gem then
@@ -154,7 +155,7 @@ local function face()
 			rack.CanvasPosition = Vector2.new(0, seen)
 		end
 	end
-	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and def.clear == 8 and "第八章を終えると、およう本人として遊べる" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
+	state:set(sell and def.raid and "正月の討伐の品と、祭り場の交換所で替える" or sell and (def.clear == 8 or not ready(id)) and "第八章を終えると、およう本人として遊べる" or sell and def.clear and "第六章を終えると、刀といっしょにもらえる" or sell and "一度求めれば、ずっと着られる。強さは変わらない" or (C :: any).ch8 and "持ち味　" .. Outfit.hito(id).line or "")
 end
 -- その衣に付いてくる刀。無ければ、いま差している刀
 function bladeOf(id: string): string
@@ -204,10 +205,10 @@ function Wardrobe.go()
 	if not cur then return end
 	local id = cur.id
 	if owned(id) then if (me:GetAttribute("Skin") or "") ~= id then Fx.sound("rustle", nil, 0.9); Act:FireServer("equip", "skin", id) end
-	elseif Outfit.of[id].pass > 0 then Act:FireServer("equip", "buy", id) end
+	elseif Outfit.of[id].pass > 0 and ready(id) then Act:FireServer("equip", "buy", id) end
 end
 function Wardrobe.swap()
-	if not cur or owned(cur.id) or not Maga.can(cur.id) or maga() < Maga.cost then return end
+	if not cur or owned(cur.id) or not Maga.can(cur.id) or not ready(cur.id) or maga() < Maga.cost then return end
 	if sure == 0 then
 		sure = os.clock(); face()
 		local at = sure

@@ -109,6 +109,18 @@ do
 	Save.equip(p, "maga", "guren"); ok(Save.own(p, "guren") and Save.maga(p) == 0 and at.Skin == "guren", "150で紅蓮と替わり、すぐ着る")
 	Save.give(p, { maga = 150 }); Save.equip(p, "maga", "guren"); ok(Save.maga(p) == 150, "持っている物には、使わない")
 	Save.flush(p); Save.leave(p); at = {}; Save.load(p); ok(Save.own(p, "guren") and Save.maga(p) == 150 and stored.u9.mat.maga == 140, "入り直しても同じ")
+	if Outfit.of.kitsunebi then -- およう本人がまだの人は、狐火を求められず、買っていても着られない
+		local M = services.MarketplaceService; local asked = 0; local old, oldp = M.UserOwnsGamePassAsync, M.PromptGamePassPurchase
+		M.PromptGamePassPurchase = function() asked += 1 end
+		Save.equip(p, "maga", "kitsunebi"); Save.equip(p, "buy", "kitsunebi"); ok(Save.maga(p) == 150 and asked == 0 and not Save.own(p, "kitsunebi"), "八章の前は、狐火を求められない")
+		M.UserOwnsGamePassAsync = function(_, _, id) return id == Outfit.of.kitsunebi.pass end
+		Save.leave(p); at = {}; Save.load(p); Save.equip(p, "skin", "kitsunebi"); ok(not Save.own(p, "kitsunebi") and at.Skin ~= "kitsunebi", "買っていても、八章の前は着られない")
+		local n = Save.maga(p); Save.win(p, Stage.ids[8]); local n2 = Save.maga(p); ok(Save.own(p, "kitsunebi") and string.find(at.Skins, "kitsunebi") ~= nil and n2 > n, "八章を終えると、着られる")
+		Save.equip(p, "skin", "kitsunebi"); ok(at.Skin == "kitsunebi", "着られた"); Save.equip(p, "maga", "kitsunebi"); ok(Save.maga(p) == n2, "買った人から、まが玉は取らない")
+		M.UserOwnsGamePassAsync = old; Save.leave(p); at = {}; Save.load(p); ok(not Save.own(p, "kitsunebi"), "買っていない人")
+		Save.equip(p, "buy", "kitsunebi"); ok(asked == 1, "八章の後は、求められる"); Save.equip(p, "maga", "kitsunebi"); ok(Save.own(p, "kitsunebi") and Save.maga(p) == n2 - 150 and at.Skin == "kitsunebi", "まが玉150と替わる")
+		M.PromptGamePassPurchase = oldp
+	end
 	for id, o in Outfit.of do ok(Maga.can(id) == (o.pass > 0 and not o.dev), "替えられる装い " .. id) end
 	ok(Save.shop(p, "sell", "maga", 1) == nil or not Save.shop(p, "sell", "maga", 1), "銭丸には売れない")
 end

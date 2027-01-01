@@ -39,9 +39,11 @@ local store: any = nil
 pcall(function() store = game:GetService("DataStoreService"):GetDataStore("Magagari1") end)
 -- 着せ替え：ゲームパスで持つ。その人物を持っていない人には売らず、着せもしない
 function Save.char(_p: Player, char: string): boolean return char == "nanashi" or char == "yoko" end -- 名無しは初めから。陽子は、衣の方の「章を終えたか」で決まる
+local function ready(p: Player, id: string): boolean local o = Outfit.of[id]; return o ~= nil and (o.after == nil or Save.own(p, o.after)) end -- いま求められるか
 function Save.own(p: Player, id: string): boolean
 	local b, o = books[p], Outfit.of[id]
 	if b and o and o.dev then return b.admin == true or b.d.code.dev == true end -- 管理者と、開発者のコードを使った人だけ
+	if o and o.after and not Save.own(p, o.after) then return false end -- 先の衣がまだの人は、買っていても着られない（終えた時に着られる）
 	return b ~= nil and o ~= nil and Save.char(p, o.char) and (b.admin == true or b.d.code.outfits == true or b.d.code["raid_" .. id] == true or b.d.code["maga_" .. id] == true or o.clear ~= nil and b.d.won[Stage.ids[o.clear]] == true or b.pass ~= nil and b.pass[id] == true)
 end
 -- 着せ替えに付いてくる刀は、その衣を持つ人だけが差せる
@@ -353,11 +355,11 @@ function Save.equip(p: Player, slot: string, id: string)
 		for k, v in Raid.cost do n[k] = -v end
 		add(p, { mat = n, code = { ["raid_" .. id] = true } })
 		task.spawn(Save.flush, p)
-	elseif slot == "maga" and Maga.can(id) and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then -- 勾玉と、課金の装いを替える
+	elseif slot == "maga" and Maga.can(id) and ready(p, id) and not (b.pass or {})[id] and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then -- 勾玉と、課金の装いを替える
 		if b.pass == nil or Maga.have(b.d) < Maga.cost then return end -- 持っているかを確かめ終える前は、替えない（二重に払わせない）
 		add(p, { mat = { maga = -Maga.cost }, code = { ["maga_" .. id] = true }, use = { skin = id } })
 		task.spawn(Save.flush, p)
-	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
+	elseif slot == "buy" and Outfit.of[id] and Outfit.of[id].pass > 0 and ready(p, id) and Save.char(p, Outfit.of[id].char) and not Save.own(p, id) then Market:PromptGamePassPurchase(p, Outfit.of[id].pass) end
 end
 -- 開発者から渡る刀。一人に一本。返す物：渡せたか
 function Save.gift(p: Player, id: string): boolean
