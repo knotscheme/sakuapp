@@ -807,6 +807,86 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 陽子編二章
+	if n == Stage.yo2 then
+		local Dan13 = require(Shared.Dan13) :: any
+		local rng = Random.new()
+		Chapter.keys = { "Clues", "Kai", "Kaga" }
+		Chapter.safe = { rouka = false, kagami = true, ban = true, last = true, ita = true, nagame = true }
+		local function fresh() put("Kai", 0); put("Kaga", Dan13.kaga(rng:NextNumber())); put("Kotae", 0) end
+		fresh()
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		Mobs.beaten = function(m: any) -- 「十二」で、止まる。一人、足りない
+			if m ~= Chapter.boss then return end
+			Chapter.fightSec = math.floor(clock() - Chapter.fightAt); Chapter.fightCs = math.floor((clock() - Chapter.fightAt) * 100)
+			set("kotae")
+			cast("y2_juni")
+		end
+		function Chapter.purged() end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "start" and (what == "toban" or what == "zokin" or what == "kagami0") and near(what == "zokin" and "toban" or what, x, y, 5) then got(what)
+			elseif s == "start" and what == "koeru" and y > Dan13.top - 0.4 and y < -190 then -- 一段を、またいで上りきった
+				if clock() - last < 1.5 then return end
+				last = clock()
+				local k = get("Kai") + 1
+				put("Kai", k)
+				cast("y2_kai", k)
+				if k < Dan13.kai then move("shita") return end
+				Chapter.clue("dan")
+				set("rouka")
+				cast("warp", pt.rouka[1], pt.rouka[2] - 12.5, "rouka")
+				put("Wave", -1)
+				waves("rouka", { { "uwabaki", "uwabaki" }, { "uwabaki", "uwabaki", "yotsuashi" }, { "kageboshi", "uwabaki", "uwabaki" } }, 0, -166, 1.6, done("kagami", "kagami"))
+			elseif s == "kagami" and what == "hari" and near("hari", x, y, 5) then got("hari")
+			elseif s == "kagami" and string.match(what, "^kaga[123]$") and near(what, x, y, 4) then
+				if clock() - last < 1.2 then return end
+				last = clock()
+				if tonumber(string.sub(what, 5)) ~= get("Kaga") then missed += 1; cast("y2_kaga", false, missed) return end
+				Chapter.clue("kaga")
+				cast("y2_kaga", true)
+				later(2.4, function()
+					heal()
+					set("tobi")
+					move("yoguto")
+					put("Wave", -1)
+					waves("tobi", { { "tobibako" } }, 0, -106, 0, done("ban", "banto"))
+				end)
+			elseif s == "ban" and what == "kugi" and near("ban", x, y, 5) then got("kugi") -- 空いた釘の下だけ、日に焼けていない
+			elseif s == "ban" and what == "fuda" and near("ban", x, y, 5) then
+				Chapter.clue("fuda")
+				set("kaidan")
+				cast("y2_fuda")
+			elseif s == "kaidan" and what == "to" and near("to", x, y, 4) then heal(); set("last"); move("okujo")
+			elseif s == "kotae" and (what == "jusan" or what == "kiru") then
+				if get("Kotae") ~= 0 then return end
+				put("Kotae", what == "jusan" and 1 or 2)
+				cast("y2_kotae", what == "jusan")
+				local m = Chapter.boss
+				later(what == "jusan" and 3.4 or 1.2, function()
+					if m then local bx, bz = Mobs.where(m); Chapter.at = Vector3.new(bx, Stage.y(bz), bz); Mobs.finish(m) end
+				end)
+				later(what == "jusan" and 8.5 or 6.3, function() heal(); set("ita") end)
+			elseif s == "ita" and what == "ita" and near("dan", x, y, 4) then
+				Chapter.clue("ita")
+				cast("y2_ita")
+				later(1.0, function() calm(0.6, function() if Chapter.step == "ita" then set("nagame") end end) end)
+			elseif s == "nagame" and what == "nagame" and y > 269 then
+				set("hiku")
+				cast("y2_torii")
+				later(1.0, function() calm(3.0, function() if Chapter.owari then Chapter.owari() end end) end)
+			end
+		end
+		function Chapter.tick(spots: { { number } }, _: number): boolean
+			if Chapter.step == "last" then
+				for _, q in spots do if q[2] > 253.5 and q[2] < 290 then fight("dankazoe", pt.dan[1], pt.dan[2]); break end end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 三章
 	Chapter.safe = { loft = true, inside = true, wheel = true, boat = true, mud = true, smithy = true, low = true, bells = true, name = true, last = true }
 	Chapter.mend = function(s: string)

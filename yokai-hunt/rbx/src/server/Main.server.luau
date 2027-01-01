@@ -934,6 +934,7 @@ Hit.OnServerEvent:Connect(function(p, name, part, pos, mob)
 		local mx, mz = Mobs.where(m)
 		if Vector3.new(r.Position.X - mx, 0, r.Position.Z - mz).Magnitude > (5 + (m.def.reach or m.def.body)) * M or (pos - r.Position).Magnitude > (5 + m.def.body) * M then return end
 		h.used[key] = true
+		if part == "dan" then Mobs.tomeru(m) end -- 段数え：光った段を斬った
 		strike(p, name, mob, name == "heavy" and C.charge.dmg[math.max(1, h.lv)] or C.slash[name].dmg, pos)
 		return
 	end

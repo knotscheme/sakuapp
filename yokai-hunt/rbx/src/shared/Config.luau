@@ -352,6 +352,30 @@ for k, v in {
 			{ clip = "kane", speed = 1, lock = 1.10, stop = 2.7, range = { 0, 6 }, w = 3, hits = { { kind = "ring", from = 1.26, to = 1.72, r = 4.4, speed = 10, dmg = 10 }, { kind = "ring", from = 1.80, to = 2.30, r = 4.8, speed = 10, dmg = 10 } } }, -- 胸の鐘を二度振る。音の輪が二つ
 			{ clip = "tataki", speed = 1, lock = 1.10, stop = 3.0, range = { 0, 4.4 }, w = 3, v = 4, delay = 1.14, dur = 0.20, hits = { { kind = "circle", from = 1.32, to = 1.44, r = 1.7, at = 2.0, dmg = 22 }, { kind = "ring", from = 1.36, to = 1.86, r = 4.2, speed = 11, dmg = 11, slam = 1.6 } } },
 		} },
+	-- 陽子編二章。上履き：左だけ・右だけで来る。左右を続けて祓うと揃い、仲間も一瞬止まる（ashi）
+	uwabaki = { name = "上履き", hp = 190, body = 0.50, move = "run", v = 2.3, near = 1.5, gain = 8, flinch = 70, low = "Hips", ashi = true, squat = 0.7, born = "rise", bornSec = 2.0, react = { hit = { "hit", 0.55, 1 }, parry = { "kneel", 2.4, 1 }, kneel = { "kneel", 2.9, 1 } },
+		attacks = {
+			{ clip = "kami", speed = 1, lock = 0.56, stop = 1.7, range = { 0, 2.6 }, w = 4, v = 3.4, delay = 0.60, dur = 0.38, hits = { { kind = "body", from = 0.72, to = 1.00, r = 0.85, dmg = 9, parry = true } } }, -- つま先の口を開けて、突っこむ
+			{ clip = "fumi", speed = 1, lock = 0.52, stop = 2.0, range = { 1.2, 4.2 }, w = 3, v = 4, leap = 0.3, delay = 0.56, dur = 0.56, high = { 0.74, 1.06 }, hits = { { kind = "body", from = 1.12, to = 1.24, r = 0.95, dmg = 12, parry = true } } }, -- 跳んで、踏みつける
+		} },
+	-- 跳び箱：段を二つ飛ばして、九つ数えるほどで積み直し、上から落ちる（boo）。先に二つとも斬ると、崩れる
+	tobibako = { name = "跳び箱", hp = 4400, body = 0.72, move = "run", v = 2.3, near = 2.3, gain = 56, flinch = 900, big = true, mid = true, low = "Hips", nage = 3, boo = { 5, 4 }, born = "rise", bornSec = 2.4, area = { 0, -108, 5.4 }, react = { hit = { "hit", 0.65, 1 }, parry = { "hit", 1.9, 0.4 }, kneel = { "kneel", 3.0, 1 } },
+		attacks = {
+			{ clip = "mawashi", speed = 1, lock = 0.56, stop = 1.9, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 0.72, to = 1.00, r = 2.5, ang = 105, dmg = 15, parry = true } } }, -- 真ん中の段が、ぐるりと回って打つ
+			{ clip = "tsubushi", speed = 1, lock = 0.60, stop = 2.4, range = { 2.0, 8.0 }, w = 3, v = 5, leap = 0.6, delay = 0.64, dur = 0.66, high = { 0.84, 1.24 }, hits = { { kind = "body", from = 1.32, to = 1.46, r = 1.5, dmg = 18 }, { kind = "ring", from = 1.36, to = 1.80, r = 3.4, speed = 9, dmg = 10, slam = 1.5 } } },
+			{ clip = "mawashi", speed = 1, lock = 0.56, stop = 1.9, range = { 0, 99 }, w = 0, hits = { { kind = "arc", from = 0.72, to = 1.00, r = 2.5, ang = 105, dmg = 13, parry = true } } }, -- 段を、二つ飛ばす
+			{ clip = "tsubushi", speed = 0.9, lock = 0.60, stop = 2.4, range = { 0, 99 }, w = 0, v = 5, leap = 0.2, delay = 0.64, dur = 0.66, high = { 0.84, 1.24 }, hits = { { kind = "body", from = 1.32, to = 1.46, r = 1.5, dmg = 18 }, { kind = "ring", from = 1.36, to = 1.90, r = 4.2, speed = 9, dmg = 11, slam = 1.6 } } }, -- 一段足りない
+			{ clip = "tsubushi", speed = 0.85, lock = 0.60, stop = 2.6, range = { 0, 99 }, w = 0, v = 5, leap = 0.2, delay = 0.64, dur = 0.66, high = { 0.84, 1.24 }, hits = { { kind = "body", from = 1.32, to = 1.46, r = 1.8, dmg = 26 }, { kind = "ring", from = 1.36, to = 2.00, r = 6.0, speed = 9.5, dmg = 16, slam = 2.2 } } }, -- 七段まで、積み直した
+		} },
+	danhen = { name = "跳び箱の段", like = "tobibako", hp = 1, body = 0.70, move = "idle", v = 0, near = 1, gain = 0, flinch = 1e9, big = true, still = "idle", hen = true, low = "Hips", attacks = {} },
+	-- 段数え：一から十三まで数え、十三で体ごと打ちつける（jusan）。いま光った段を斬ると、数え直しになる。数えは Mobs と Dan13 が決める
+	dankazoe = { name = "段数え", hp = 9600, body = 0.60, reach = 3.2, move = "run", v = 2.2, near = 2.6, gain = 95, flinch = 1e9, big = true, boss = true, jusan = 4, born = "rise", bornSec = 3.0, low = "Hips", area = { 0, 260, 9.4 }, react = { parry = { "hit", 0.8, 1 }, kneel = { "kneel", 3.8, 1 } },
+		attacks = {
+			{ clip = "kami", speed = 1, lock = 0.66, stop = 1.9, range = { 0, 5.0 }, w = 4, v = 5.5, delay = 0.68, dur = 0.20, hits = { { kind = "arc", from = 0.78, to = 0.96, r = 3.4, ang = 30, dmg = 17, parry = true } } }, -- 首を縮めて、低く突き出す
+			{ clip = "nagi", speed = 1, lock = 0.70, stop = 2.0, range = { 0, 3.8 }, w = 4, hits = { { kind = "arc", from = 0.84, to = 1.14, r = 3.5, ang = 100, dmg = 16, parry = true } } }, -- 首を横へ、大きく振る
+			{ clip = "uchi", speed = 1, lock = 0.96, stop = 2.5, range = { 0, 4.6 }, w = 3, hits = { { kind = "circle", from = 1.14, to = 1.26, r = 1.8, at = 2.1, dmg = 20 }, { kind = "ring", from = 1.18, to = 1.66, r = 4.0, speed = 10, dmg = 10, slam = 1.6 } } },
+			{ clip = "uchi", speed = 0.9, lock = 0.96, stop = 2.7, range = { 0, 99 }, w = 0, hits = { { kind = "circle", from = 1.14, to = 1.26, r = 2.4, at = 2.1, dmg = 30 }, { kind = "ring", from = 1.18, to = 2.00, r = 8.0, speed = 10.5, dmg = 18, slam = 2.4 } } }, -- 十三：体ごと
+		} },
 	bakedanuki = { name = "化け狸", hp = 4300, body = 0.62, move = "run", v = 1.5, near = 2.4, gain = 56, flinch = 860, big = true, mid = true, low = "Hips", yield = true, boo = 3, area = { 0, -100, 5.6 }, react = { hit = { "hit", 0.8, 1 }, parry = { "kneel", 3.4, 1.5 }, kneel = { "kneel", 5.2, 1 } },
 		attacks = {
 			{ clip = "kasa", speed = 1, lock = 0.84, stop = 2.4, range = { 0, 3.0 }, w = 4, hits = { { kind = "arc", from = 1.10, to = 1.36, r = 2.5, ang = 95, dmg = 17, parry = true } } }, -- 笠を外し、右から左へ薙ぐ
@@ -394,7 +418,8 @@ C.omen = true -- お面屋（名無しの札・おようの飾り）。絵が審
 C.duel = true -- 一騎打ち（里の中の試合場）を出すか
 C.dan = true -- 一騎打ちの段位（月ごと・番付・褒美の色）を出すか
 C.yo1 = true -- 陽子編一章「席のない教室」を出すか。八章の後
-C.foe = { tenko = { fall = 5.2 }, posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
+C.yo2 = false -- 陽子編二章「十三段目」を出すか。作りかけ。できて、絵が審査を通ってから true
+C.foe = { tenko = { fall = 5.2 }, tobibako = { every = 15, sec = 9, fall = 5.4 }, dankazoe = { every = 15, pace = 0.62, fast = 0.78, fall = 4.7 }, posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
 -- 触れて当たる物は体と同じだけ、地を伝う物は控えめに。歩みは大股になるが、足の運びは重く
 C.size = { oni = 2.2, tengu = 2.5, ushioni = 2.6, gama = 2.3, datara = 2.3, kamaitachi = 2.1, tsuchigumo = 2.45, jorogumo = 2.6, kage = 2.6, oboro = 2.5, honeonna = 3.2, yanushi = 2.5, gashadokuro = 3.4, isonade = 1.6, umibozu = 2, bakedanuki = 1.5, kama = 1.5, ungaikyo = 1.3, nue = 1.5, tenko = 1.35 } :: { [string]: number }

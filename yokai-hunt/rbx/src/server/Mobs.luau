@@ -4,6 +4,7 @@
 local RS, Http = game:GetService("ReplicatedStorage"), game:GetService("HttpService")
 local Shared = RS.Shared
 local C, Rules, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Stage)
+local Dan13 = require(Shared.Dan13) :: any
 local M, F = C.M, C.foe
 local Mobs = { live = {} :: { [number]: any }, perch = {} :: { [string]: any }, recent = {} :: { [number]: any }, count = 0, beaten = nil :: ((any) -> ())?, light = nil :: ((any) -> boolean)?, level = C.level[1] }
 local rng = Random.new()
@@ -476,6 +477,87 @@ local function kama(m: any)
 	if m.trick then m.trick = nil; fakes(m, false); attack(m, m.def.boo) end -- 見つけられなかった：腹を打って、おどかす
 	m.landed = clock()
 end
+---------------------------------------------------------------- 陽子編二章
+-- 跳び箱：段を二つ、両脇へ飛ばす。残った段が二つとも斬られる前に、積み直して落ちてくる
+local function nage(m: any)
+	attack(m, m.def.nage)
+	if m.dead then return end
+	local x, z, yaw = where(m)
+	m.kage = {}
+	for i = -1, 1, 2 do
+		local dx, dz = Rules.dir(yaw + i * rng:NextNumber(1.0, 1.6))
+		local cx, cy = keep(m, -(x + dx * 3.2 * M) / M, (z + dz * 3.2 * M) / M)
+		local q = Mobs.spawn("danhen", cx, cy, yaw + i)
+		q.owner = m
+		q.o:SetAttribute("Dan", i < 0 and 3 or 4)
+		table.insert(m.kage, q)
+	end
+	m.o:SetAttribute("Dan", 2)
+	m.tsumi = clock() + F.tobibako.sec / Mobs.level.speed
+	m.o:SetAttribute("Tsumi", m.tsumi)
+	cast("y2_dan", m.uid)
+end
+local function tsumu(m: any) -- 積み直す。残っていた段の数だけ、高くなる
+	local left = #(m.kage or {})
+	m.tsumi = nil
+	fakes(m, false)
+	m.o:SetAttribute("Dan", 0)
+	m.o:SetAttribute("Tsumi", 0)
+	m.landed = clock()
+	if left > 0 then cast("y2_tsumu", m.uid, left); attack(m, m.def.boo[3 - left]) end
+	m.landed = clock()
+end
+local function kuzure(m: any) -- 二つとも斬られた：崩れて、長く隙ができる
+	m.tsumi = nil
+	m.cut += 1
+	m.attacking = false
+	m.react = { "kneel", F.tobibako.fall, 3.0 / F.tobibako.fall }
+	m.open = clock() + F.tobibako.fall
+	m.landed = clock() + F.tobibako.fall
+	m.nextA = clock() + F.tobibako.fall + 0.4
+	m.o:SetAttribute("Tsumi", 0)
+	task.delay(F.tobibako.fall - 0.4, function() if not m.dead then m.o:SetAttribute("Dan", 0) end end)
+	cast("y2_kuzure", m.uid)
+end
+-- 段数え：頭から尾へ、一段ずつ光らせて数える。途中で光った段を斬られなければ、十三で体ごと打つ
+local function kazoe(m: any)
+	local r, _, yaw = nearest(m)
+	local s = (m.rage and F.dankazoe.fast or F.dankazoe.pace) * Mobs.level.speed ^ 0.5
+	m.o:SetAttribute("Uso", m.rage == true)
+	start(m, "kazoe", { yaw1 = r and yaw or nil, lock = 0.4, s = s })
+	local id = m.plan.id
+	local ok = wait(m, Dan13.OVER / s)
+	if m.dead or m.over or m.plan.id ~= id or not ok then m.landed = math.max(m.landed, clock()) return end
+	attack(m, m.def.jusan)
+	m.landed = clock()
+end
+-- いま光っている段を斬った。返り値：効いたか
+function Mobs.tomeru(m: any): boolean
+	if m.kind ~= "dankazoe" or m.over or m.dead or m.react or m.plan.clip ~= "kazoe" then return false end
+	local _, _, _, e = where(m)
+	local n = Dan13.lit(e - 0.10) -- 一太刀が届くまでの、遅れの分
+	if n == 0 then return false end
+	m.cut += 1
+	m.attacking = false
+	local fall = F.dankazoe.fall
+	m.react = { "kneel", fall, 3.8 / fall }
+	m.open = clock() + fall
+	m.landed = clock() + fall
+	m.nextA = clock() + fall + 0.4
+	post(m, -F.posture)
+	cast("y2_tomaru", m.uid, n)
+	return true
+end
+-- 上履き：左右が続けて祓われると揃う。残りの仲間が、一瞬止まる
+local function soroi(m: any)
+	local was = (Mobs :: any).ashi
+	local mine = m.o:GetAttribute("Ashi")
+	if not was or was[1] == mine or clock() - was[2] > 6 then (Mobs :: any).ashi = { mine, clock() } return end
+	(Mobs :: any).ashi = nil
+	local x, z = where(m)
+	cast("y2_soroi", Vector3.new(x, Stage.y(z), z))
+	for _, q in Mobs.live do if q ~= m and not q.def.boss and not q.def.still then Mobs.kneel(q) end end
+end
 -- 骨女の打掛：翻すと、姿が消える。雪に残る足あとと、爪弾く音だけが、居場所を告げる
 local function veil(m: any)
 	start(m, "veil")
@@ -625,6 +707,14 @@ local function brain(m: any)
 			if not m.trick and m.hp < m.max * 0.8 and clock() - m.landed > F.jorogumo.every * (m.kaged and 1 or 0.3) then m.kaged = true; trick(m) continue end
 			if not m.trick and m.hp < m.max * 0.5 and Mobs.count == 1 and clock() - (m.called or -99) > 30 then puppet(m) continue end
 		end
+		if d.nage then
+			if m.tsumi and clock() > m.tsumi then tsumu(m) continue end
+			if not m.tsumi and m.hp < m.max * 0.92 and clock() - m.landed > F.tobibako.every * (m.hid and 1 or 0.2) then m.hid = true; nage(m) continue end
+		end
+		if d.jusan then
+			if not m.rage and m.hp < m.max * 0.5 then m.rage = true; m.o:SetAttribute("Rage", true); cast("y2_uso", m.uid) end -- 半分で、数を飛ばし始める
+			if m.hp < m.max * 0.95 and clock() - m.landed > F.dankazoe.every * (m.hid and (m.rage and 0.75 or 1) or 0.25) then m.hid = true; kazoe(m) continue end
+		end
 		if m.kind == "honeonna" and m.hp < m.max * 0.85 and clock() - m.landed > F.honeonna.every * (m.hid and 1 or 0.3) then m.hid = true; veil(m) continue end
 		if m.kind == "gashadokuro" and m.hp < m.max * 0.85 and clock() - m.landed > F.gashadokuro.every * (m.hid and 1 or 0.3) then m.hid = true; m.quiet = m.cut; hush(m) continue end
 		if m.kind == "bakedanuki" then
@@ -723,6 +813,7 @@ function Mobs.spawn(kind: string, x: number, y: number, yaw: number?): any
 	m.crowd = math.max(1, #targets())
 	if def.fell then m.need = def.fell.need * (1 + 0.55 * (m.crowd - 1)) * Mobs.level.hp end
 	m.plan.yaw1 = m.plan.yaw0
+	if def.ashi then (Mobs :: any).step = ((Mobs :: any).step or 0) + 1; o:SetAttribute("Ashi", (Mobs :: any).step % 2 == 0 and "R" or "L") end -- 左・右・左・右
 	if def.crack and (Mobs :: any).soft then m.hp = math.floor(hp * (Mobs :: any).soft); (Mobs :: any).soft = nil; o:SetAttribute("Ware", true) end -- 八章：見抜かれた鏡は、割れて始まる
 	o:SetAttribute("HP", m.hp)
 	o:SetAttribute("Max", hp)
@@ -753,6 +844,10 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		local o = m.owner
 		if o and o.kage then local i = table.find(o.kage, m); if i then table.remove(o.kage, i) end end
 		fakes({ kage = { m } }, true)
+		if m.def.hen and o and not o.dead then -- 飛ばした段を、斬った
+			cast("y2_kiru", m.uid, #(o.kage or {}))
+			if #(o.kage or {}) == 0 and o.tsumi then o.kage = nil; kuzure(o) end
+		end
 		return 0, false, false
 	end
 	if m.def.fake then -- 影だった。糸が弾ける
@@ -821,6 +916,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		Mobs.live[id] = nil
 		Mobs.count -= 1
 		m.o:SetAttribute("Dead", true)
+		if m.def.ashi then soroi(m) end
 		start(m, "die", { yaw1 = m.plan.yaw1, s = m.def.big and 1 or 1.25 })
 		task.delay(m.def.yield and 6.5 or m.def.big and 3.6 or 2.5, function() m.o:Destroy() end)
 		return dmg, false, true
@@ -948,5 +1044,6 @@ end
 function Mobs.clear()
 	for _, m in Mobs.live do m.dead = true; m.cut += 1; m.o:Destroy() end
 	Mobs.live, Mobs.count, Mobs.perch = {}, 0, {}
+	;(Mobs :: any).ashi, (Mobs :: any).step = nil, 0
 end
 return Mobs
