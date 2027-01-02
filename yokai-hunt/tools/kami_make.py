@@ -94,6 +94,25 @@ def herasu(V, F, n):      # 面を減らす
     import bpy
     me = bpy.data.meshes.new('t'); me.from_pydata(V.tolist(), [], F.tolist()); o = bpy.data.objects.new('t', me); bpy.context.collection.objects.link(o); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = n/len(F); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles()
     v = np.array([q.co[:] for q in e.vertices]); f = np.array([t.vertices[:] for t in e.loop_triangles], np.int32); bpy.data.objects.remove(o); return v, f
+def rinkaku(s, name, z0, z1, kuchi=None, w=9.):      # 顔の真ん中の出っぱりを、横の図の輪郭に合わせる。kuchi: 開いた口の高さ（上下の唇からつなぐ）
+    V, F, k = s.P[name][-1]; V = V.copy(); zs = np.arange(z0, z1+.1, 1.); d = []
+    for z in zs:
+        r = s.m[int(round(G-z)), s.cs-60:s.cs]; t = np.nonzero(r)[0]; q = V[(np.abs(V[:, 0]) < 3) & (np.abs(V[:, 2]-z) < 1.3) & (V[:, 1] < -5)]; d.append(np.clip(t[0]-60+.5-q[:, 1].min(), -9, 9) if len(t) and len(q) else np.nan)
+    d = np.array(d); bad = np.isnan(d)
+    if kuchi: bad |= (zs > kuchi[0]) & (zs < kuchi[1])
+    d = np.interp(zs, zs[~bad], d[~bad]); d = np.convolve(np.pad(d, 1, 'edge'), [.25, .5, .25], 'valid'); g = np.interp(V[:, 2], np.r_[z0-5, zs, z1+5], np.r_[0, d, 0])
+    V[:, 1] += g*np.exp(-(V[:, 0]/np.interp(V[:, 2], [390, 402], [w, w*1.9]))**2)*np.clip((-V[:, 1]-4)/12, 0, 1); s.P[name][-1] = (V, F, k)
+def kao(s, v, f, vn):      # 顔だけの絵：真ん中から見回した向き×高さ。正面と横の図を、目印をそろえて溶け合わせる。返す: 使う面, その UV
+    x0, y0, W, H, z0, z1, yc, L = s.kao; an = lambda p: np.degrees(np.arctan2(p[:, 0], -(p[:, 1]-yc))); a = an(v); uv = np.stack([x0+(v[:, 2]-z0)/(z1-z0)*W, y0+(a+100)/200*H], 1)
+    T = v[f]; ok = (np.abs(a[f]).max(1) < 86) & (T[..., 2].min(1) > z0+.5) & (T[..., 2].max(1) < z1-.5); R_ = np.hypot(v[:, 0], v[:, 1]-yc); Z, at, fid = sc.raster((uv-[x0, y0]).astype(np.float64), -R_.astype(np.float64), f[ok], np.hstack([v, vn]), W, H); m = fid >= 0
+    lab = cv2.distanceTransformWithLabels((~m).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]; ys, xs = np.nonzero(m); t = np.zeros(lab.max()+1, int); t[lab[ys, xs]] = np.arange(len(ys)); at = at[ys[t[lab]], xs[t[lab]]]; p, n = at[..., :3], nz(cv2.GaussianBlur(at[..., 3:].astype(np.float32), (0, 0), 1.6))
+    th = np.abs(np.degrees(np.arctan2(p[..., 0], -(p[..., 1]-yc)))); d = np.zeros((H, W)); w_ = np.full((H, W), 1e-3)      # 目印（x, z, 横の図の奥行き）へ、横の図をずらす
+    fr = v[(v[:, 1] < yc)]
+    for x, z, y in L:
+        q = np.abs(np.abs(fr[:, 0])-x)+np.abs(fr[:, 2]-z); e = y-np.median(fr[np.argsort(q)[:5], 1]); g = np.exp(-((np.abs(p[..., 0])-x)**2+(p[..., 2]-z)**2)/2/5.**2); d += g*e; w_ += g
+    d = d/np.maximum(w_, .6)*np.clip((84-th)/24, 0, 1); im = e_(s).astype(np.float32); K = 1024/576; sm = lambda a, b: cv2.remap(im, a.astype(np.float32), (b*K).astype(np.float32), cv2.INTER_CUBIC)
+    A_ = sm(s.cf+p[..., 0], G-p[..., 2]); B_ = sm(s.cs+np.maximum(p[..., 1]+d, s.hashi(p[..., 2])), G-p[..., 2]); az = np.degrees(np.arctan2(np.abs(n[..., 0]), np.maximum(-n[..., 1], 1e-3))); w = np.clip((az-38)/26, 0, 1); w = np.maximum(w, np.clip((th-44)/18, 0, 1)); w = w*w*(3-2*w); w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 1.)[..., None]
+    s.kaoT = (x0, y0, np.clip(A_*(1-w)+B_*w, 0, 255).astype(np.uint8)); return ok, uv
 def nuru(s, budget, jiji):      # 色を写す。budget: 部品ごとの面の数。jiji(name, c): 描かれていない所の、地の絵の範囲（図の点 x0, y0, x1, y1）
     Q = {}
     for n, L in s.P.items():
@@ -107,7 +126,7 @@ def nuru(s, budget, jiji):      # 色を写す。budget: 部品ごとの面の�
     d2 = cv2.erode(s.m, np.ones((5, 5), np.uint8)); out = {}
     for n, L in Q.items():
         VV, UU, FF, NN, o = [], [], [], [], 0
-        for v, f, k in L:
+        for ip, (v, f, k) in enumerate(L):
             fn = nz(np.cross(v[f[:, 1]]-v[f[:, 0]], v[f[:, 2]]-v[f[:, 0]])); vn = sc.normals(v, f); c = v[f].mean(1); best = np.full(len(f), -1.); ch = np.full(len(f), '-', object)
             sn = nz(vn[f].mean(1))
             for w, (uv, dp, d) in VW.items():
@@ -126,6 +145,9 @@ def nuru(s, budget, jiji):      # 色を写す。budget: 部品ごとの面の�
             if k is None and n in getattr(s, 'ura', ()):      # 正面から見えない輪の面は、背の絵を裏から写す
                 i = np.clip(VW['b'][0](c).round().astype(int), 0, [1023, 575]); q = bad & (np.abs(sn[:, 1]) > .5) & (d2[i[:, 1], i[:, 0]] > 0); ch[q] = 'b'; bad &= ~q
             bz = np.floor(c[:, 2]/24).astype(int)
+            if n == 'Head' and ip == 0 and hasattr(s, 'kao'):
+                kk, ku = kao(s, v, f, vn); ch = ch.copy(); ch[kk] = 'K'; bad = bad & ~kk
+                q, inv = np.unique(f[kk], return_inverse=True); VV.append(v[q]); NN.append(vn[q]); UU.append(ku[q]/1024); FF.append(inv.reshape(-1, 3)+o); o += len(q)
             for w in ['f', 'b', 's', 't']+[('-', z_) for z_ in np.unique(bz[bad])]:
                 zz = None
                 if isinstance(w, tuple): w, zz = w
@@ -143,7 +165,9 @@ KIRE = {k: (6+i*72+5, 5, 6+i*72+61, 21) for i, k in enumerate(IRO)}
 def e_(s, k=1.):      # 図の背景を、縁の色でうめて、少し締める
     im = s.im.copy(); m = cv2.erode(s.m, np.ones((3, 3), np.uint8)); _, l = cv2.distanceTransformWithLabels(1-m, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(m); t = np.zeros(l.max()+1, int); t[l[ys, xs]] = np.arange(len(ys)); q = t[l]; im = im[ys[q], xs[q]]; rg = np.random.default_rng(1)
     for i, (a, b) in enumerate(IRO.values()): n = cv2.GaussianBlur(rg.random((26, 72)), (0, 0), 1.1, sigmaY=5); n = (n-n.min())/(n.max()-n.min()); im[0:26, 6+i*72:min(1024, 78+i*72)] = (np.array(a)+(np.array(b)-np.array(a))*n[..., None])[:, :1024-6-i*72]
-    im = cv2.resize(im, (1024, 1024), interpolation=cv2.INTER_LANCZOS4); return np.clip(im.astype(float)+.6*(im.astype(float)-cv2.GaussianBlur(im, (0, 0), 1.6)), 0, 255).astype(np.uint8)
+    im = cv2.resize(im, (1024, 1024), interpolation=cv2.INTER_LANCZOS4); im = np.clip(im.astype(float)+.6*(im.astype(float)-cv2.GaussianBlur(im, (0, 0), 1.6)), 0, 255).astype(np.uint8)
+    if hasattr(s, 'kaoT'): x, y, t = s.kaoT; im[y:y+t.shape[0], x:x+t.shape[1]] = t
+    return im
 def dasu(s, out):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True); T = {}
