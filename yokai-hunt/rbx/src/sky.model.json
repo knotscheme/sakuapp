@@ -1,0 +1,15 @@
+{
+ "className": "Sky",
+ "properties": {
+  "SkyboxFt": "rbxassetid://86497663300068",
+  "SkyboxBk": "rbxassetid://136160300239415",
+  "SkyboxLf": "rbxassetid://96296637232191",
+  "SkyboxRt": "rbxassetid://109209341333873",
+  "SkyboxUp": "rbxassetid://128956170359936",
+  "SkyboxDn": "rbxassetid://80326089484546",
+  "StarCount": 0,
+  "SunAngularSize": 0,
+  "MoonAngularSize": 0,
+  "CelestialBodiesShown": false
+ }
+}

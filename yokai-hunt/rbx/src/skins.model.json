@@ -1,0 +1,2524 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "abara",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92556079561503",
+    "NormalMap": "rbxassetid://82113191068527",
+    "RoughnessMap": "rbxassetid://128138743277650"
+   }
+  },
+  {
+   "name": "airobo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131779890875037",
+    "NormalMap": "rbxassetid://83914108023630",
+    "RoughnessMap": "rbxassetid://127549316974552"
+   }
+  },
+  {
+   "name": "akab21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://115383943141611",
+    "NormalMap": "rbxassetid://93271450494140",
+    "RoughnessMap": "rbxassetid://97143482247576"
+   }
+  },
+  {
+   "name": "akaname",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118819686491042",
+    "NormalMap": "rbxassetid://117193991255158",
+    "RoughnessMap": "rbxassetid://96103882580439"
+   }
+  },
+  {
+   "name": "akari21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://96100815134714",
+    "NormalMap": "rbxassetid://96095133931067",
+    "RoughnessMap": "rbxassetid://122359954507890"
+   }
+  },
+  {
+   "name": "akatsuchi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://96312689910053",
+    "NormalMap": "rbxassetid://125609289401027",
+    "RoughnessMap": "rbxassetid://91194378653282"
+   }
+  },
+  {
+   "name": "ana21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72577175723509",
+    "NormalMap": "rbxassetid://96862884919722",
+    "RoughnessMap": "rbxassetid://125596786424951"
+   }
+  },
+  {
+   "name": "ashi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70965580582304",
+    "NormalMap": "rbxassetid://108163823416440",
+    "RoughnessMap": "rbxassetid://105186380198411",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "bakedanuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94216426276272",
+    "NormalMap": "rbxassetid://83923425650159",
+    "RoughnessMap": "rbxassetid://115508871626689"
+   }
+  },
+  {
+   "name": "bakegani",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108908254538483",
+    "NormalMap": "rbxassetid://133960369348613",
+    "RoughnessMap": "rbxassetid://78021413905495"
+   }
+  },
+  {
+   "name": "bamboo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123427225761950",
+    "NormalMap": "rbxassetid://86185308883751",
+    "RoughnessMap": "rbxassetid://118018311085957"
+   }
+  },
+  {
+   "name": "banto",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126106096690798",
+    "NormalMap": "rbxassetid://108688413733420",
+    "RoughnessMap": "rbxassetid://133519732828911"
+   }
+  },
+  {
+   "name": "bark",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109997039737335",
+    "NormalMap": "rbxassetid://75030490475140",
+    "RoughnessMap": "rbxassetid://86208067280584"
+   }
+  },
+  {
+   "name": "bronze",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104715562443493",
+    "NormalMap": "rbxassetid://133488656194213",
+    "RoughnessMap": "rbxassetid://134031252042441"
+   }
+  },
+  {
+   "name": "butsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92080453181029",
+    "NormalMap": "rbxassetid://112669745497890",
+    "RoughnessMap": "rbxassetid://101461487284619"
+   }
+  },
+  {
+   "name": "byobu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119993667181066",
+    "NormalMap": "rbxassetid://105590090139174",
+    "RoughnessMap": "rbxassetid://86987899600364"
+   }
+  },
+  {
+   "name": "cedar",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102636624771048",
+    "NormalMap": "rbxassetid://125603277535599",
+    "RoughnessMap": "rbxassetid://105460045135332"
+   }
+  },
+  {
+   "name": "chichi21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118036170865891",
+    "NormalMap": "rbxassetid://130006528626443",
+    "RoughnessMap": "rbxassetid://112662157672171"
+   }
+  },
+  {
+   "name": "chiyo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119719396535319",
+    "NormalMap": "rbxassetid://109247284391368",
+    "RoughnessMap": "rbxassetid://137349358343530"
+   }
+  },
+  {
+   "name": "chochin",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108528514147065",
+    "NormalMap": "rbxassetid://135880825743006",
+    "RoughnessMap": "rbxassetid://114204594914997"
+   }
+  },
+  {
+   "name": "conk23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133065881232310",
+    "NormalMap": "rbxassetid://109102492753538",
+    "RoughnessMap": "rbxassetid://132388578438539"
+   }
+  },
+  {
+   "name": "dankazoe",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132530148866050",
+    "NormalMap": "rbxassetid://71641971599576",
+    "RoughnessMap": "rbxassetid://122984919128712"
+   }
+  },
+  {
+   "name": "datara",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123907594285052",
+    "NormalMap": "rbxassetid://88883792716942",
+    "RoughnessMap": "rbxassetid://81526168219122"
+   }
+  },
+  {
+   "name": "doma",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://74583801755526",
+    "NormalMap": "rbxassetid://105346758364889",
+    "RoughnessMap": "rbxassetid://117661092895629"
+   }
+  },
+  {
+   "name": "doro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://96153979999519",
+    "NormalMap": "rbxassetid://95331846702571",
+    "RoughnessMap": "rbxassetid://84395430804055"
+   }
+  },
+  {
+   "name": "dorotabo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139381708326321",
+    "NormalMap": "rbxassetid://134435431097320",
+    "RoughnessMap": "rbxassetid://106728375209433"
+   }
+  },
+  {
+   "name": "e8",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137942101339594",
+    "NormalMap": "rbxassetid://128644151169944",
+    "RoughnessMap": "rbxassetid://107403994984819"
+   }
+  },
+  {
+   "name": "earth",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108181817267828",
+    "NormalMap": "rbxassetid://120327360532690",
+    "RoughnessMap": "rbxassetid://90894341711695",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "enkei",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109396066724147",
+    "NormalMap": "rbxassetid://92129965609113",
+    "RoughnessMap": "rbxassetid://107793507984734"
+   }
+  },
+  {
+   "name": "frond",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://82644526554730",
+    "NormalMap": "rbxassetid://120668975191776",
+    "RoughnessMap": "rbxassetid://78752006121463",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "fuji",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88097995762516",
+    "NormalMap": "rbxassetid://76511498906653",
+    "RoughnessMap": "rbxassetid://115165310557372"
+   }
+  },
+  {
+   "name": "funayurei",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://115083081409817",
+    "NormalMap": "rbxassetid://114830325832619",
+    "RoughnessMap": "rbxassetid://91251698588986"
+   }
+  },
+  {
+   "name": "fusu6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113194937046298",
+    "NormalMap": "rbxassetid://123598527776112",
+    "RoughnessMap": "rbxassetid://130727465665214"
+   }
+  },
+  {
+   "name": "gaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77657628290478",
+    "NormalMap": "rbxassetid://74307436953642",
+    "RoughnessMap": "rbxassetid://132528397138107"
+   }
+  },
+  {
+   "name": "gama",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88386551487333",
+    "NormalMap": "rbxassetid://97633137141763",
+    "RoughnessMap": "rbxassetid://77450796518977"
+   }
+  },
+  {
+   "name": "gashadokuro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133624786930666",
+    "NormalMap": "rbxassetid://102321942915224",
+    "RoughnessMap": "rbxassetid://110352134851463"
+   }
+  },
+  {
+   "name": "genji",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126171272720973",
+    "NormalMap": "rbxassetid://71370709307273",
+    "RoughnessMap": "rbxassetid://129632076699718"
+   }
+  },
+  {
+   "name": "gensai",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98019463585937",
+    "NormalMap": "rbxassetid://88288077280244",
+    "RoughnessMap": "rbxassetid://74704660457939"
+   }
+  },
+  {
+   "name": "goten",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99421987433754",
+    "NormalMap": "rbxassetid://96446904081991",
+    "RoughnessMap": "rbxassetid://75061241392587"
+   }
+  },
+  {
+   "name": "ground",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130147389743925",
+    "NormalMap": "rbxassetid://80741899747927",
+    "RoughnessMap": "rbxassetid://128410377923521"
+   }
+  },
+  {
+   "name": "guren",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://91521663075831",
+    "NormalMap": "rbxassetid://79029647870663",
+    "RoughnessMap": "rbxassetid://113350339575603",
+    "EmissiveMaskContent": "rbxassetid://113860693304992",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "guren_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88179344134665",
+    "NormalMap": "rbxassetid://96890212898438",
+    "RoughnessMap": "rbxassetid://130432175932746",
+    "EmissiveMaskContent": "rbxassetid://110385770939186",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "hada6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131164451916486",
+    "NormalMap": "rbxassetid://86006874353855",
+    "RoughnessMap": "rbxassetid://95785597125668"
+   }
+  },
+  {
+   "name": "haha",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123445088887125",
+    "NormalMap": "rbxassetid://83034787305424",
+    "RoughnessMap": "rbxassetid://135286962316815"
+   }
+  },
+  {
+   "name": "haha_face",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://107630695033764",
+    "NormalMap": "rbxassetid://138495302655798",
+    "RoughnessMap": "rbxassetid://72702800437486"
+   }
+  },
+  {
+   "name": "hammer",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99651240855607",
+    "NormalMap": "rbxassetid://70849786327525",
+    "RoughnessMap": "rbxassetid://132778710765462"
+   }
+  },
+  {
+   "name": "hana",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://93152839485670",
+    "NormalMap": "rbxassetid://80999554795175",
+    "RoughnessMap": "rbxassetid://139764877801439"
+   }
+  },
+  {
+   "name": "hata",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://89764177431929",
+    "NormalMap": "rbxassetid://73183465490962",
+    "RoughnessMap": "rbxassetid://92079500604834"
+   }
+  },
+  {
+   "name": "hatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99048503498572",
+    "NormalMap": "rbxassetid://74434002665570",
+    "RoughnessMap": "rbxassetid://77168483312150"
+   }
+  },
+  {
+   "name": "hero",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://73612780913465",
+    "NormalMap": "rbxassetid://97318941644303",
+    "RoughnessMap": "rbxassetid://98444428522229"
+   }
+  },
+  {
+   "name": "hero_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70817921665653",
+    "NormalMap": "rbxassetid://138787653082201",
+    "RoughnessMap": "rbxassetid://129637036715447"
+   }
+  },
+  {
+   "name": "hero_hand",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126495548966834"
+   }
+  },
+  {
+   "name": "hero_weapon",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87583610809025",
+    "RoughnessMap": "rbxassetid://137661491510762",
+    "MetalnessMap": "rbxassetid://120381054540518"
+   }
+  },
+  {
+   "name": "hi21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://128700481008597",
+    "NormalMap": "rbxassetid://93597649833214",
+    "RoughnessMap": "rbxassetid://71174555991513"
+   }
+  },
+  {
+   "name": "higata",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125445783838796",
+    "NormalMap": "rbxassetid://89331340872274",
+    "RoughnessMap": "rbxassetid://117773842343358"
+   }
+  },
+  {
+   "name": "hito",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://120865473864623",
+    "NormalMap": "rbxassetid://89930022257192",
+    "RoughnessMap": "rbxassetid://127148878413228",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "hoko23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132094270721164",
+    "NormalMap": "rbxassetid://126256450071976",
+    "RoughnessMap": "rbxassetid://137885126127324"
+   }
+  },
+  {
+   "name": "hon21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72721210306555",
+    "NormalMap": "rbxassetid://72373420881757",
+    "RoughnessMap": "rbxassetid://88031596203562"
+   }
+  },
+  {
+   "name": "honeonna",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118469585485439",
+    "NormalMap": "rbxassetid://77740871126964",
+    "RoughnessMap": "rbxassetid://94907191143780"
+   }
+  },
+  {
+   "name": "ibuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106257484936896",
+    "NormalMap": "rbxassetid://119071607508467",
+    "RoughnessMap": "rbxassetid://112551032985182"
+   }
+  },
+  {
+   "name": "ido",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112711419571079",
+    "NormalMap": "rbxassetid://117848193583115",
+    "RoughnessMap": "rbxassetid://98637819359926"
+   }
+  },
+  {
+   "name": "indigo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://90580550140338",
+    "NormalMap": "rbxassetid://111562363746281",
+    "RoughnessMap": "rbxassetid://120123647629265"
+   }
+  },
+  {
+   "name": "iron",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78477273459564",
+    "NormalMap": "rbxassetid://72034671031099",
+    "RoughnessMap": "rbxassetid://81012031867000"
+   }
+  },
+  {
+   "name": "ishi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://110289809809194",
+    "NormalMap": "rbxassetid://95126597529694",
+    "RoughnessMap": "rbxassetid://133025512278950"
+   }
+  },
+  {
+   "name": "ishi8",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132174250128531",
+    "NormalMap": "rbxassetid://135750149723971",
+    "RoughnessMap": "rbxassetid://121216343227795"
+   }
+  },
+  {
+   "name": "iso",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88356718459160",
+    "NormalMap": "rbxassetid://84904017292391",
+    "RoughnessMap": "rbxassetid://136793619648612"
+   }
+  },
+  {
+   "name": "isonade",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87303501988691",
+    "NormalMap": "rbxassetid://117884853870777",
+    "RoughnessMap": "rbxassetid://80512015499859"
+   }
+  },
+  {
+   "name": "ita",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://135642901012210",
+    "NormalMap": "rbxassetid://122095330277625",
+    "RoughnessMap": "rbxassetid://122988204741409"
+   }
+  },
+  {
+   "name": "ita6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://90546350863234",
+    "NormalMap": "rbxassetid://122637182714749",
+    "RoughnessMap": "rbxassetid://83627955443367"
+   }
+  },
+  {
+   "name": "ito",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://96065828692765",
+    "NormalMap": "rbxassetid://100199627838286",
+    "RoughnessMap": "rbxassetid://136290412879108"
+   }
+  },
+  {
+   "name": "itono",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112250472501152",
+    "NormalMap": "rbxassetid://124322779501011",
+    "RoughnessMap": "rbxassetid://97288148494261"
+   }
+  },
+  {
+   "name": "iwa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://134565405573512",
+    "NormalMap": "rbxassetid://94255151256842",
+    "RoughnessMap": "rbxassetid://118233014187445"
+   }
+  },
+  {
+   "name": "jorogumo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://134147241015699",
+    "NormalMap": "rbxassetid://96200296337849",
+    "RoughnessMap": "rbxassetid://99592660519539"
+   }
+  },
+  {
+   "name": "kabe21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116617941292910",
+    "NormalMap": "rbxassetid://76610799152442",
+    "RoughnessMap": "rbxassetid://138275753146125"
+   }
+  },
+  {
+   "name": "kabe6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83371083851324",
+    "NormalMap": "rbxassetid://98842602557756",
+    "RoughnessMap": "rbxassetid://97025307707389"
+   }
+  },
+  {
+   "name": "kaga23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77653974335470",
+    "NormalMap": "rbxassetid://97853358513677",
+    "RoughnessMap": "rbxassetid://103592895168427"
+   }
+  },
+  {
+   "name": "kagami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137600849985245",
+    "NormalMap": "rbxassetid://119024489784446",
+    "RoughnessMap": "rbxassetid://99749778072972"
+   }
+  },
+  {
+   "name": "kage",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126376649098996",
+    "NormalMap": "rbxassetid://78818512838428",
+    "RoughnessMap": "rbxassetid://125916221551791",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kage23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://85792826913021",
+    "NormalMap": "rbxassetid://75550517452189",
+    "RoughnessMap": "rbxassetid://104219679096387"
+   }
+  },
+  {
+   "name": "kageboshi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83053433334446",
+    "NormalMap": "rbxassetid://139302850833639",
+    "RoughnessMap": "rbxassetid://129101932974497"
+   }
+  },
+  {
+   "name": "kaihatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139883226257485",
+    "NormalMap": "rbxassetid://126192188652617",
+    "RoughnessMap": "rbxassetid://112024561864506"
+   }
+  },
+  {
+   "name": "kaihatsu_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131765694686322",
+    "NormalMap": "rbxassetid://109885683428113",
+    "RoughnessMap": "rbxassetid://138862031060974"
+   }
+  },
+  {
+   "name": "kaihatsu_hair",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137178914569417",
+    "NormalMap": "rbxassetid://75820592658822",
+    "RoughnessMap": "rbxassetid://99115914196643",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kama",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138348151724757",
+    "NormalMap": "rbxassetid://118159030012395",
+    "RoughnessMap": "rbxassetid://87137772805189"
+   }
+  },
+  {
+   "name": "kamaitachi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83209395231769",
+    "NormalMap": "rbxassetid://110211910133895",
+    "RoughnessMap": "rbxassetid://88887922786142"
+   }
+  },
+  {
+   "name": "kappa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://71891811571909",
+    "NormalMap": "rbxassetid://127312911709795",
+    "RoughnessMap": "rbxassetid://101671721487363"
+   }
+  },
+  {
+   "name": "karakasa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112515462543714",
+    "NormalMap": "rbxassetid://71653757028580",
+    "RoughnessMap": "rbxassetid://96810133101074"
+   }
+  },
+  {
+   "name": "karasu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127921695301849",
+    "NormalMap": "rbxassetid://108305691348619",
+    "RoughnessMap": "rbxassetid://81508239403158"
+   }
+  },
+  {
+   "name": "katashiro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70556607724529",
+    "NormalMap": "rbxassetid://131106276880577",
+    "RoughnessMap": "rbxassetid://96958774254489"
+   }
+  },
+  {
+   "name": "kawara",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://114725720465477",
+    "NormalMap": "rbxassetid://111122099916148",
+    "RoughnessMap": "rbxassetid://99636419842317"
+   }
+  },
+  {
+   "name": "kaya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119931710303974",
+    "NormalMap": "rbxassetid://82106423435726",
+    "RoughnessMap": "rbxassetid://109841228971232"
+   }
+  },
+  {
+   "name": "kazari",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://124377165742219",
+    "NormalMap": "rbxassetid://140606275921365",
+    "RoughnessMap": "rbxassetid://110340639385218"
+   }
+  },
+  {
+   "name": "ki21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92181218832443",
+    "NormalMap": "rbxassetid://117663313868249",
+    "RoughnessMap": "rbxassetid://96649413833439"
+   }
+  },
+  {
+   "name": "kin",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://140652961871948",
+    "NormalMap": "rbxassetid://87446884888185",
+    "RoughnessMap": "rbxassetid://86450098443670"
+   }
+  },
+  {
+   "name": "kinp",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://100284557551166",
+    "NormalMap": "rbxassetid://103307109812704",
+    "RoughnessMap": "rbxassetid://78724309131286"
+   }
+  },
+  {
+   "name": "kiri23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://120147165506383",
+    "NormalMap": "rbxassetid://134472129474482",
+    "RoughnessMap": "rbxassetid://133281623676837"
+   }
+  },
+  {
+   "name": "kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72161738189501",
+    "NormalMap": "rbxassetid://107201398419527",
+    "RoughnessMap": "rbxassetid://128229257601917"
+   }
+  },
+  {
+   "name": "ko21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://81103424719718",
+    "NormalMap": "rbxassetid://121550803663155",
+    "RoughnessMap": "rbxassetid://140393899573545"
+   }
+  },
+  {
+   "name": "ko8",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://107878707958414",
+    "NormalMap": "rbxassetid://93828911299107",
+    "RoughnessMap": "rbxassetid://139761447977271"
+   }
+  },
+  {
+   "name": "koi21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94324971338737",
+    "NormalMap": "rbxassetid://113373310503578",
+    "RoughnessMap": "rbxassetid://140168131024497"
+   }
+  },
+  {
+   "name": "koke",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139793623816829",
+    "NormalMap": "rbxassetid://112144559329989",
+    "RoughnessMap": "rbxassetid://80262660435103"
+   }
+  },
+  {
+   "name": "koku21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103939042045588",
+    "NormalMap": "rbxassetid://78030441833728",
+    "RoughnessMap": "rbxassetid://104936833283452"
+   }
+  },
+  {
+   "name": "kosi21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119081405846149",
+    "NormalMap": "rbxassetid://105421440168092",
+    "RoughnessMap": "rbxassetid://116323943138900"
+   }
+  },
+  {
+   "name": "kotaro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130605462631906",
+    "NormalMap": "rbxassetid://108076772833583",
+    "RoughnessMap": "rbxassetid://125924392531236"
+   }
+  },
+  {
+   "name": "kumo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132410478664830",
+    "NormalMap": "rbxassetid://115988164970990",
+    "RoughnessMap": "rbxassetid://91023073066663"
+   }
+  },
+  {
+   "name": "kuro24",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92881336008563",
+    "NormalMap": "rbxassetid://101664958736655",
+    "RoughnessMap": "rbxassetid://73730863093547"
+   }
+  },
+  {
+   "name": "kurot",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://111254922662459",
+    "NormalMap": "rbxassetid://93551980609220",
+    "RoughnessMap": "rbxassetid://85547761814210"
+   }
+  },
+  {
+   "name": "kuwaba",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119008138577261",
+    "NormalMap": "rbxassetid://73289529251444",
+    "RoughnessMap": "rbxassetid://72401689315674",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "kyubi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109571190898016",
+    "NormalMap": "rbxassetid://102207087749450",
+    "RoughnessMap": "rbxassetid://127249482303576"
+   }
+  },
+  {
+   "name": "kyubi_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://90969733495548",
+    "NormalMap": "rbxassetid://119225515875040",
+    "RoughnessMap": "rbxassetid://134451278981859"
+   }
+  },
+  {
+   "name": "kz_bekko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78699309312211"
+   }
+  },
+  {
+   "name": "kz_daruma",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87065028576015"
+   }
+  },
+  {
+   "name": "kz_ichimegasa",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102591656888036"
+   }
+  },
+  {
+   "name": "kz_kitsunemen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106502885040641"
+   }
+  },
+  {
+   "name": "kz_nekozukin",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123854994993642"
+   }
+  },
+  {
+   "name": "kz_tsubaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116443235035769"
+   }
+  },
+  {
+   "name": "leaves",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://124536345106471",
+    "NormalMap": "rbxassetid://71925693148939",
+    "RoughnessMap": "rbxassetid://122548666502168",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "mado21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99265608135420",
+    "NormalMap": "rbxassetid://89745829345293",
+    "RoughnessMap": "rbxassetid://111532600882736"
+   }
+  },
+  {
+   "name": "maku21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://140150366100693",
+    "NormalMap": "rbxassetid://115368608556325",
+    "RoughnessMap": "rbxassetid://130690612599471"
+   }
+  },
+  {
+   "name": "mamedanuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103419691736364",
+    "NormalMap": "rbxassetid://128688778297859",
+    "RoughnessMap": "rbxassetid://103617234654799"
+   }
+  },
+  {
+   "name": "mat23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103644432425555",
+    "NormalMap": "rbxassetid://86378121443239",
+    "RoughnessMap": "rbxassetid://126106842656750"
+   }
+  },
+  {
+   "name": "mayu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://80796118240727",
+    "NormalMap": "rbxassetid://99788332365367",
+    "RoughnessMap": "rbxassetid://139863242327319"
+   }
+  },
+  {
+   "name": "mel21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130039010930302",
+    "NormalMap": "rbxassetid://115651160402155",
+    "RoughnessMap": "rbxassetid://104757458010185"
+   }
+  },
+  {
+   "name": "men_heno",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109216018102053"
+   }
+  },
+  {
+   "name": "men_hitotsume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://99438068512693"
+   }
+  },
+  {
+   "name": "men_hyottoko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://75005618430877"
+   }
+  },
+  {
+   "name": "men_jibun",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127375048039332"
+   }
+  },
+  {
+   "name": "men_kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138831921099422"
+   }
+  },
+  {
+   "name": "men_mike",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://82758068521523"
+   }
+  },
+  {
+   "name": "men_nemui",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_oni",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108370585978447"
+   }
+  },
+  {
+   "name": "men_ryu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://81461435591197"
+   }
+  },
+  {
+   "name": "men_tsuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112138846418735"
+   }
+  },
+  {
+   "name": "men_ume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133503922888862"
+   }
+  },
+  {
+   "name": "menya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77948517547299",
+    "NormalMap": "rbxassetid://116864702784341",
+    "RoughnessMap": "rbxassetid://93567211149432"
+   }
+  },
+  {
+   "name": "mio",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126159489456529",
+    "NormalMap": "rbxassetid://102486715555245",
+    "RoughnessMap": "rbxassetid://105871888648404"
+   }
+  },
+  {
+   "name": "mizu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94425123206197",
+    "NormalMap": "rbxassetid://104387799844532",
+    "RoughnessMap": "rbxassetid://101467530676823"
+   }
+  },
+  {
+   "name": "mokugyo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://115560722486076",
+    "NormalMap": "rbxassetid://89776842039574",
+    "RoughnessMap": "rbxassetid://82648655697862"
+   }
+  },
+  {
+   "name": "momen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78027558097939",
+    "NormalMap": "rbxassetid://88229303174153",
+    "RoughnessMap": "rbxassetid://140002106332807"
+   }
+  },
+  {
+   "name": "momiji21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125194290224736",
+    "NormalMap": "rbxassetid://83692100386942",
+    "RoughnessMap": "rbxassetid://108811498237254",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "mono",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132395549707824",
+    "NormalMap": "rbxassetid://120495595731780",
+    "RoughnessMap": "rbxassetid://105511066893645"
+   }
+  },
+  {
+   "name": "musume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://101944923206291",
+    "NormalMap": "rbxassetid://136217514998259",
+    "RoughnessMap": "rbxassetid://120170310035851"
+   }
+  },
+  {
+   "name": "musume_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://84863347572626",
+    "NormalMap": "rbxassetid://85134972823615",
+    "RoughnessMap": "rbxassetid://71585114759782"
+   }
+  },
+  {
+   "name": "musume_hair",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://137535571892933",
+    "NormalMap": "rbxassetid://104989227060879",
+    "RoughnessMap": "rbxassetid://116295460671072",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "musume_suso",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72415632503379",
+    "NormalMap": "rbxassetid://78562914852526",
+    "RoughnessMap": "rbxassetid://80404866834149"
+   }
+  },
+  {
+   "name": "nadakichi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117385878311653",
+    "NormalMap": "rbxassetid://94885759999940",
+    "RoughnessMap": "rbxassetid://110794835549397"
+   }
+  },
+  {
+   "name": "namie",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76618007222941",
+    "NormalMap": "rbxassetid://87801139931873",
+    "RoughnessMap": "rbxassetid://84732498568373"
+   }
+  },
+  {
+   "name": "nekomata",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://107861805053174",
+    "NormalMap": "rbxassetid://126761915323868",
+    "RoughnessMap": "rbxassetid://100576440149650"
+   }
+  },
+  {
+   "name": "ningyo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98229770521474",
+    "NormalMap": "rbxassetid://73941129927141",
+    "RoughnessMap": "rbxassetid://107584147546335"
+   }
+  },
+  {
+   "name": "nue",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://96836120575725",
+    "NormalMap": "rbxassetid://126439513190815",
+    "RoughnessMap": "rbxassetid://137761180925752"
+   }
+  },
+  {
+   "name": "nuno6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104498102023575",
+    "NormalMap": "rbxassetid://112699469138541",
+    "RoughnessMap": "rbxassetid://115419624286139",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "nunobito",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://95853154249696",
+    "NormalMap": "rbxassetid://137725767406437",
+    "RoughnessMap": "rbxassetid://139818622237721"
+   }
+  },
+  {
+   "name": "oboro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102403830799526",
+    "NormalMap": "rbxassetid://92025738675721",
+    "RoughnessMap": "rbxassetid://118852494743537"
+   }
+  },
+  {
+   "name": "oboro_hito",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88836356182483",
+    "NormalMap": "rbxassetid://130256571749722",
+    "RoughnessMap": "rbxassetid://102777982458475"
+   }
+  },
+  {
+   "name": "oka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://79843282405585",
+    "NormalMap": "rbxassetid://122938123775284",
+    "RoughnessMap": "rbxassetid://99941567800393"
+   }
+  },
+  {
+   "name": "okami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://105840482621401",
+    "NormalMap": "rbxassetid://87264083437808",
+    "RoughnessMap": "rbxassetid://120321735075678"
+   }
+  },
+  {
+   "name": "okinu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117544813111019",
+    "NormalMap": "rbxassetid://116513697706025",
+    "RoughnessMap": "rbxassetid://96149051712550"
+   }
+  },
+  {
+   "name": "oni",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138875633403063",
+    "NormalMap": "rbxassetid://81307894730551",
+    "RoughnessMap": "rbxassetid://127808265228859"
+   }
+  },
+  {
+   "name": "oni_hand",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130328407670256"
+   }
+  },
+  {
+   "name": "oni_weapon",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://71792202142898",
+    "RoughnessMap": "rbxassetid://76445309742255",
+    "MetalnessMap": "rbxassetid://136129865110246"
+   }
+  },
+  {
+   "name": "oniude",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104715641612186",
+    "NormalMap": "rbxassetid://81422283106534",
+    "RoughnessMap": "rbxassetid://116401592929212",
+    "EmissiveMaskContent": "rbxassetid://77439806561780",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "oniude_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132269440046703",
+    "NormalMap": "rbxassetid://73073966750967",
+    "RoughnessMap": "rbxassetid://109445928002624",
+    "EmissiveMaskContent": "rbxassetid://96518250713998",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "onpumushi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118798728672177",
+    "NormalMap": "rbxassetid://127229411157732",
+    "RoughnessMap": "rbxassetid://84948640651084"
+   }
+  },
+  {
+   "name": "otaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://79974918440114",
+    "NormalMap": "rbxassetid://127763066999937",
+    "RoughnessMap": "rbxassetid://111083096931003"
+   }
+  },
+  {
+   "name": "otama",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://91481270640402",
+    "NormalMap": "rbxassetid://80574018865997",
+    "RoughnessMap": "rbxassetid://130376342770019"
+   }
+  },
+  {
+   "name": "plank",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://133707308018293",
+    "NormalMap": "rbxassetid://82146531342608",
+    "RoughnessMap": "rbxassetid://126125021789608"
+   }
+  },
+  {
+   "name": "plaster",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125220676708742",
+    "NormalMap": "rbxassetid://74940303764149",
+    "RoughnessMap": "rbxassetid://105650124985873"
+   }
+  },
+  {
+   "name": "raidflag",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://126849670841179",
+    "NormalMap": "rbxassetid://138505870337960",
+    "RoughnessMap": "rbxassetid://94608747056689"
+   }
+  },
+  {
+   "name": "renga21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://101361727353345",
+    "NormalMap": "rbxassetid://75662532374352",
+    "RoughnessMap": "rbxassetid://84867571422568"
+   }
+  },
+  {
+   "name": "rings",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://128813807823579",
+    "NormalMap": "rbxassetid://128586007304232",
+    "RoughnessMap": "rbxassetid://111677751421377"
+   }
+  },
+  {
+   "name": "rokurota",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://136499637167053",
+    "NormalMap": "rbxassetid://133798028506607",
+    "RoughnessMap": "rbxassetid://83600938236104"
+   }
+  },
+  {
+   "name": "ryonen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113628222952570",
+    "NormalMap": "rbxassetid://115499269546631",
+    "RoughnessMap": "rbxassetid://101607311000791"
+   }
+  },
+  {
+   "name": "sayo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103703662135940",
+    "NormalMap": "rbxassetid://110446872279169",
+    "RoughnessMap": "rbxassetid://110146197416881"
+   }
+  },
+  {
+   "name": "shamisen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92459910035707",
+    "NormalMap": "rbxassetid://95465991786761",
+    "RoughnessMap": "rbxassetid://133576510066333"
+   }
+  },
+  {
+   "name": "shida",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://136032574780971",
+    "NormalMap": "rbxassetid://129995087432586",
+    "RoughnessMap": "rbxassetid://102865078900290",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "shima",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125690328536236",
+    "NormalMap": "rbxassetid://102187543205690",
+    "RoughnessMap": "rbxassetid://86259667549860"
+   }
+  },
+  {
+   "name": "shin21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://110080142028397",
+    "NormalMap": "rbxassetid://84041369021914",
+    "RoughnessMap": "rbxassetid://117338611341314"
+   }
+  },
+  {
+   "name": "shino",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://131707234964717",
+    "NormalMap": "rbxassetid://74807662188632",
+    "RoughnessMap": "rbxassetid://130335730494165"
+   }
+  },
+  {
+   "name": "shiro",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://115931079727586",
+    "NormalMap": "rbxassetid://130182824772798",
+    "RoughnessMap": "rbxassetid://100572547936778"
+   }
+  },
+  {
+   "name": "shishi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://97752778490649",
+    "NormalMap": "rbxassetid://111108385601087",
+    "RoughnessMap": "rbxassetid://96727788979396"
+   }
+  },
+  {
+   "name": "shishihead",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://124136553360403",
+    "NormalMap": "rbxassetid://107176647463916",
+    "RoughnessMap": "rbxassetid://88690988818652"
+   }
+  },
+  {
+   "name": "shogatsu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://114720744080100",
+    "NormalMap": "rbxassetid://132814621517326",
+    "RoughnessMap": "rbxassetid://95078454324424"
+   }
+  },
+  {
+   "name": "shogatsu_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119810617666050",
+    "NormalMap": "rbxassetid://107687037487793",
+    "RoughnessMap": "rbxassetid://96596642888090"
+   }
+  },
+  {
+   "name": "shoji",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://75099990131243",
+    "NormalMap": "rbxassetid://81435080416200",
+    "RoughnessMap": "rbxassetid://76018442310232"
+   }
+  },
+  {
+   "name": "shu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://140719030112996",
+    "NormalMap": "rbxassetid://128975235000483",
+    "RoughnessMap": "rbxassetid://106363731549430"
+   }
+  },
+  {
+   "name": "sode6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116491783473202",
+    "NormalMap": "rbxassetid://73461203130329",
+    "RoughnessMap": "rbxassetid://103056397247776"
+   }
+  },
+  {
+   "name": "stone",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138695984413177",
+    "NormalMap": "rbxassetid://124527532979930",
+    "RoughnessMap": "rbxassetid://82186307136164"
+   }
+  },
+  {
+   "name": "straw",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139821270812339",
+    "NormalMap": "rbxassetid://79950192564097",
+    "RoughnessMap": "rbxassetid://96773906640316"
+   }
+  },
+  {
+   "name": "sugi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87566268268521",
+    "NormalMap": "rbxassetid://87370245649997",
+    "RoughnessMap": "rbxassetid://94775529201238"
+   }
+  },
+  {
+   "name": "sumi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://114695190952555",
+    "NormalMap": "rbxassetid://115751785028771",
+    "RoughnessMap": "rbxassetid://87848918078022"
+   }
+  },
+  {
+   "name": "suri21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://72153869560100",
+    "NormalMap": "rbxassetid://121171529166616",
+    "RoughnessMap": "rbxassetid://84029546457467"
+   }
+  },
+  {
+   "name": "sutra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://100635825746118",
+    "NormalMap": "rbxassetid://98890632585056",
+    "RoughnessMap": "rbxassetid://128836504168666"
+   }
+  },
+  {
+   "name": "suya21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://84015708016316",
+    "NormalMap": "rbxassetid://110302919862498",
+    "RoughnessMap": "rbxassetid://107879763910471"
+   }
+  },
+  {
+   "name": "sw_guren",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117185429726001",
+    "NormalMap": "rbxassetid://116396933726136",
+    "RoughnessMap": "rbxassetid://104087998497785",
+    "MetalnessMap": "rbxassetid://86266472540265",
+    "EmissiveMaskContent": "rbxassetid://74771997200334",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_hataori",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98493974866738",
+    "NormalMap": "rbxassetid://121684853880212",
+    "RoughnessMap": "rbxassetid://78437423726549",
+    "MetalnessMap": "rbxassetid://113589501903717"
+   }
+  },
+  {
+   "name": "sw_hatsuhi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132141725127816",
+    "NormalMap": "rbxassetid://95265730447601",
+    "RoughnessMap": "rbxassetid://108632684559893",
+    "MetalnessMap": "rbxassetid://135123805363986"
+   }
+  },
+  {
+   "name": "sw_honeshigure",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113511590680167",
+    "NormalMap": "rbxassetid://92500801017333",
+    "RoughnessMap": "rbxassetid://99396172650548",
+    "MetalnessMap": "rbxassetid://112647615090014"
+   }
+  },
+  {
+   "name": "sw_hyoka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://71279795283832",
+    "NormalMap": "rbxassetid://106388440974870",
+    "RoughnessMap": "rbxassetid://98458512711728",
+    "MetalnessMap": "rbxassetid://116500929864709"
+   }
+  },
+  {
+   "name": "sw_jusanya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113689981635144",
+    "NormalMap": "rbxassetid://71153267820806",
+    "RoughnessMap": "rbxassetid://119056699789253",
+    "MetalnessMap": "rbxassetid://96993907309160",
+    "EmissiveMaskContent": "rbxassetid://130911816793888",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_kaeribi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://83173945510805",
+    "NormalMap": "rbxassetid://118266995499523",
+    "RoughnessMap": "rbxassetid://131376154206556",
+    "MetalnessMap": "rbxassetid://97173074630315",
+    "EmissiveMaskContent": "rbxassetid://124975965239344",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_kumoi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://89780965472251",
+    "NormalMap": "rbxassetid://115395024045345",
+    "RoughnessMap": "rbxassetid://71911050896784",
+    "MetalnessMap": "rbxassetid://103198824919301",
+    "EmissiveMaskContent": "rbxassetid://108343759304274",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_kyubi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://129082852423448",
+    "NormalMap": "rbxassetid://138298778435041",
+    "RoughnessMap": "rbxassetid://136533628305278",
+    "MetalnessMap": "rbxassetid://123912452627354"
+   }
+  },
+  {
+   "name": "sw_meigen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117173889703448",
+    "NormalMap": "rbxassetid://76465347301168",
+    "RoughnessMap": "rbxassetid://135865049816234",
+    "MetalnessMap": "rbxassetid://121072732318016",
+    "EmissiveMaskContent": "rbxassetid://135629408291898",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_mizukagami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102402643841153",
+    "NormalMap": "rbxassetid://110282451772396",
+    "RoughnessMap": "rbxassetid://120433340180214",
+    "MetalnessMap": "rbxassetid://130463050529178"
+   }
+  },
+  {
+   "name": "sw_muen",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94616357243919",
+    "NormalMap": "rbxassetid://119421799877121",
+    "RoughnessMap": "rbxassetid://87594884307407",
+    "MetalnessMap": "rbxassetid://85178421287589"
+   }
+  },
+  {
+   "name": "sw_mukaebi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94310092178515",
+    "NormalMap": "rbxassetid://81427262381432",
+    "RoughnessMap": "rbxassetid://116129883482735",
+    "MetalnessMap": "rbxassetid://77333850544319",
+    "EmissiveMaskContent": "rbxassetid://116292236216212",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_nureba",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104540001889694",
+    "NormalMap": "rbxassetid://102583651242214",
+    "RoughnessMap": "rbxassetid://107022862459990",
+    "MetalnessMap": "rbxassetid://105757357150021"
+   }
+  },
+  {
+   "name": "sw_pc",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132464059912659",
+    "NormalMap": "rbxassetid://107577368182008",
+    "RoughnessMap": "rbxassetid://111117768873765",
+    "MetalnessMap": "rbxassetid://114103568292665"
+   }
+  },
+  {
+   "name": "sw_shiranagashi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130077478754172",
+    "NormalMap": "rbxassetid://86843577375614",
+    "RoughnessMap": "rbxassetid://124837442340376",
+    "MetalnessMap": "rbxassetid://79229928348541"
+   }
+  },
+  {
+   "name": "sw_shirasawari",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://130492115699544",
+    "NormalMap": "rbxassetid://109188468331942",
+    "RoughnessMap": "rbxassetid://127591588386106",
+    "MetalnessMap": "rbxassetid://124521633262511"
+   }
+  },
+  {
+   "name": "sw_tsujikaze",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://127096977532005",
+    "NormalMap": "rbxassetid://80370813722643",
+    "RoughnessMap": "rbxassetid://135508985454402",
+    "MetalnessMap": "rbxassetid://85757479347124"
+   }
+  },
+  {
+   "name": "sw_uemura",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://139320374833434",
+    "NormalMap": "rbxassetid://98971738299966",
+    "RoughnessMap": "rbxassetid://134722770825569",
+    "MetalnessMap": "rbxassetid://138923267847196"
+   }
+  },
+  {
+   "name": "sw_wadachi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132054033612540",
+    "NormalMap": "rbxassetid://90481995667593",
+    "RoughnessMap": "rbxassetid://106601341787888",
+    "MetalnessMap": "rbxassetid://83712417389908"
+   }
+  },
+  {
+   "name": "sw_yakusoku",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://122913941357072",
+    "NormalMap": "rbxassetid://78653345559609",
+    "RoughnessMap": "rbxassetid://80724825339741",
+    "MetalnessMap": "rbxassetid://136924901239290"
+   }
+  },
+  {
+   "name": "sw_yamaoroshi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132496393048397",
+    "NormalMap": "rbxassetid://125898763459806",
+    "RoughnessMap": "rbxassetid://132013019664961",
+    "MetalnessMap": "rbxassetid://126465073694981"
+   }
+  },
+  {
+   "name": "sw_yatsuka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106160116921885",
+    "NormalMap": "rbxassetid://134789787264680",
+    "RoughnessMap": "rbxassetid://73377321146060",
+    "MetalnessMap": "rbxassetid://121576862183983"
+   }
+  },
+  {
+   "name": "sw_yonaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://77774913710019",
+    "NormalMap": "rbxassetid://138433551563461",
+    "RoughnessMap": "rbxassetid://125627046590639",
+    "MetalnessMap": "rbxassetid://104033579444079"
+   }
+  },
+  {
+   "name": "sw_yugane",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://112207115166914",
+    "NormalMap": "rbxassetid://103205478007324",
+    "RoughnessMap": "rbxassetid://112506030136176",
+    "MetalnessMap": "rbxassetid://79400377329604",
+    "EmissiveMaskContent": "rbxassetid://127804444690392",
+    "EmissiveStrength": 2.2
+   }
+  },
+  {
+   "name": "sw_yuibi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102382233446307",
+    "NormalMap": "rbxassetid://91984680714520",
+    "RoughnessMap": "rbxassetid://82756081129358",
+    "MetalnessMap": "rbxassetid://130190440697574"
+   }
+  },
+  {
+   "name": "taikoe",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://132516433536567",
+    "NormalMap": "rbxassetid://137055215265215",
+    "RoughnessMap": "rbxassetid://91650566917839"
+   }
+  },
+  {
+   "name": "tailfox",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76255788037593",
+    "NormalMap": "rbxassetid://125542506868019",
+    "RoughnessMap": "rbxassetid://136003716556824"
+   }
+  },
+  {
+   "name": "taku6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://95550276214183",
+    "NormalMap": "rbxassetid://137524454244178",
+    "RoughnessMap": "rbxassetid://121724823657370"
+   }
+  },
+  {
+   "name": "tan",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://80040446236496",
+    "NormalMap": "rbxassetid://108839839501727",
+    "RoughnessMap": "rbxassetid://89196455450782"
+   }
+  },
+  {
+   "name": "tanmonoya",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76295548497027",
+    "NormalMap": "rbxassetid://109431357310446",
+    "RoughnessMap": "rbxassetid://115311521197792"
+   }
+  },
+  {
+   "name": "tata6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://70913188085583",
+    "NormalMap": "rbxassetid://106825681323480",
+    "RoughnessMap": "rbxassetid://86022838039807"
+   }
+  },
+  {
+   "name": "tata8",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://76871111064181",
+    "NormalMap": "rbxassetid://88202638281813",
+    "RoughnessMap": "rbxassetid://70497729787641"
+   }
+  },
+  {
+   "name": "tatami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://129257050313356",
+    "NormalMap": "rbxassetid://135942945073787",
+    "RoughnessMap": "rbxassetid://130043156893203"
+   }
+  },
+  {
+   "name": "tatami21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://107311901702615",
+    "NormalMap": "rbxassetid://81302036694314",
+    "RoughnessMap": "rbxassetid://116072104141886"
+   }
+  },
+  {
+   "name": "tatami5",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://114715041017786",
+    "NormalMap": "rbxassetid://114340644717950",
+    "RoughnessMap": "rbxassetid://107895432086560"
+   }
+  },
+  {
+   "name": "tatamiw",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://80622062350880",
+    "NormalMap": "rbxassetid://136049059828885",
+    "RoughnessMap": "rbxassetid://136286625918421"
+   }
+  },
+  {
+   "name": "te6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://74001624264455",
+    "NormalMap": "rbxassetid://137518422710510",
+    "RoughnessMap": "rbxassetid://107733858237942"
+   }
+  },
+  {
+   "name": "ten21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://113179690551731",
+    "NormalMap": "rbxassetid://119173343354405",
+    "RoughnessMap": "rbxassetid://92016527816647"
+   }
+  },
+  {
+   "name": "tengu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109284102281239",
+    "NormalMap": "rbxassetid://118129970963197",
+    "RoughnessMap": "rbxassetid://132378973770666"
+   }
+  },
+  {
+   "name": "tenko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://103757156954096",
+    "NormalMap": "rbxassetid://98917678349761",
+    "RoughnessMap": "rbxassetid://79538664989021"
+   }
+  },
+  {
+   "name": "teshoji",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78954717886162",
+    "NormalMap": "rbxassetid://95015620488535",
+    "RoughnessMap": "rbxassetid://138939249293588"
+   }
+  },
+  {
+   "name": "tetsu6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://135302786100095",
+    "NormalMap": "rbxassetid://101816432017103",
+    "RoughnessMap": "rbxassetid://123745114744165"
+   }
+  },
+  {
+   "name": "thatch",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121521433504744",
+    "NormalMap": "rbxassetid://71584991377643",
+    "RoughnessMap": "rbxassetid://89789896521299"
+   }
+  },
+  {
+   "name": "tobibako",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://140571726505919",
+    "NormalMap": "rbxassetid://91435232140457",
+    "RoughnessMap": "rbxassetid://94223823530453"
+   }
+  },
+  {
+   "name": "tomori",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116490834942731",
+    "NormalMap": "rbxassetid://93413843933353",
+    "RoughnessMap": "rbxassetid://117502220822596"
+   }
+  },
+  {
+   "name": "torii",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://121332509554252",
+    "NormalMap": "rbxassetid://117086679087077",
+    "RoughnessMap": "rbxassetid://104704210768178"
+   }
+  },
+  {
+   "name": "tsubaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://123757184910415",
+    "NormalMap": "rbxassetid://85459119925348",
+    "RoughnessMap": "rbxassetid://77870508093121",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "tsuchigumo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78806460928124",
+    "NormalMap": "rbxassetid://78142933948671",
+    "RoughnessMap": "rbxassetid://89682674861997"
+   }
+  },
+  {
+   "name": "tsuki23",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://109432584644644",
+    "NormalMap": "rbxassetid://82796554488731",
+    "RoughnessMap": "rbxassetid://101528880375352"
+   }
+  },
+  {
+   "name": "tsuku21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87990881372044",
+    "NormalMap": "rbxassetid://100387150987182",
+    "RoughnessMap": "rbxassetid://127822714704626"
+   }
+  },
+  {
+   "name": "tsume",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88654513697755",
+    "NormalMap": "rbxassetid://75455746354812",
+    "RoughnessMap": "rbxassetid://128405944156217"
+   }
+  },
+  {
+   "name": "tsuzuri",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98901674684161",
+    "NormalMap": "rbxassetid://123674845811789",
+    "RoughnessMap": "rbxassetid://139306859941368"
+   }
+  },
+  {
+   "name": "uchi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://73390974064138",
+    "NormalMap": "rbxassetid://96195043543412",
+    "RoughnessMap": "rbxassetid://98264715407073"
+   }
+  },
+  {
+   "name": "umibozu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117242873463696",
+    "NormalMap": "rbxassetid://98619572309008",
+    "RoughnessMap": "rbxassetid://127213312008819"
+   }
+  },
+  {
+   "name": "ungaikyo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://98139495089604",
+    "NormalMap": "rbxassetid://102599777083277",
+    "RoughnessMap": "rbxassetid://128919991574589"
+   }
+  },
+  {
+   "name": "uragoromo",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87073254234954",
+    "NormalMap": "rbxassetid://73966873186708",
+    "RoughnessMap": "rbxassetid://123799115596453"
+   }
+  },
+  {
+   "name": "uragoromo_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://118073356300343",
+    "NormalMap": "rbxassetid://88586140976168",
+    "RoughnessMap": "rbxassetid://82781019904435"
+   }
+  },
+  {
+   "name": "ushioni",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://75281092008512",
+    "NormalMap": "rbxassetid://119643209907898",
+    "RoughnessMap": "rbxassetid://79350454891429"
+   }
+  },
+  {
+   "name": "uwabaki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://111600639394104",
+    "NormalMap": "rbxassetid://110638726212852",
+    "RoughnessMap": "rbxassetid://110592156854023"
+   }
+  },
+  {
+   "name": "wadachi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://138433231412444",
+    "NormalMap": "rbxassetid://85478320108258",
+    "RoughnessMap": "rbxassetid://98930333669122",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "web",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://87249109081776",
+    "NormalMap": "rbxassetid://134044761240785",
+    "RoughnessMap": "rbxassetid://115328456554002"
+   }
+  },
+  {
+   "name": "wing",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://95422978975774",
+    "NormalMap": "rbxassetid://71841224894677",
+    "RoughnessMap": "rbxassetid://100212328056639"
+   }
+  },
+  {
+   "name": "yake21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://106104734145478",
+    "NormalMap": "rbxassetid://130765267261623",
+    "RoughnessMap": "rbxassetid://77293333074182"
+   }
+  },
+  {
+   "name": "yami",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://82636514199118",
+    "NormalMap": "rbxassetid://118637941462751",
+    "RoughnessMap": "rbxassetid://124239514192305"
+   }
+  },
+  {
+   "name": "yanagi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://78087680070765",
+    "NormalMap": "rbxassetid://87882862447785",
+    "RoughnessMap": "rbxassetid://75506027078161",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "yanushi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://71543089950490",
+    "NormalMap": "rbxassetid://109918863478037",
+    "RoughnessMap": "rbxassetid://110121883460534"
+   }
+  },
+  {
+   "name": "yoko",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://129232325754163",
+    "NormalMap": "rbxassetid://117556061369157",
+    "RoughnessMap": "rbxassetid://98993926058469"
+   }
+  },
+  {
+   "name": "yoko_extra",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://88721239827924",
+    "NormalMap": "rbxassetid://110372888125159",
+    "RoughnessMap": "rbxassetid://116989355904493"
+   }
+  },
+  {
+   "name": "yoko_face",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://119407693972414",
+    "NormalMap": "rbxassetid://136434844917202",
+    "RoughnessMap": "rbxassetid://84304982351399"
+   }
+  },
+  {
+   "name": "yoko_hair",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://116028311313920",
+    "NormalMap": "rbxassetid://78635398831961",
+    "RoughnessMap": "rbxassetid://80777294432194",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "yoko_kitsune",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://128168818006187",
+    "NormalMap": "rbxassetid://128255036378335",
+    "RoughnessMap": "rbxassetid://114841468302287"
+   }
+  },
+  {
+   "name": "yopiano",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://94856690970974",
+    "NormalMap": "rbxassetid://75275918074957",
+    "RoughnessMap": "rbxassetid://125730776291993"
+   }
+  },
+  {
+   "name": "yoru21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104974254667030",
+    "NormalMap": "rbxassetid://132588343881852",
+    "RoughnessMap": "rbxassetid://118977287032754"
+   }
+  },
+  {
+   "name": "yotsuashi",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://108276759716752",
+    "NormalMap": "rbxassetid://86896731878744",
+    "RoughnessMap": "rbxassetid://92634158701409"
+   }
+  },
+  {
+   "name": "yuka",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117405552364319",
+    "NormalMap": "rbxassetid://102985261995951",
+    "RoughnessMap": "rbxassetid://78979172319714"
+   }
+  },
+  {
+   "name": "yuka21",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://125193964232460",
+    "NormalMap": "rbxassetid://100895562814137",
+    "RoughnessMap": "rbxassetid://103745379488273"
+   }
+  },
+  {
+   "name": "yuka6",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://111181116654993",
+    "NormalMap": "rbxassetid://131457399862560",
+    "RoughnessMap": "rbxassetid://100171124454172"
+   }
+  },
+  {
+   "name": "yuki",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://102397840115119",
+    "NormalMap": "rbxassetid://138295264223289",
+    "RoughnessMap": "rbxassetid://115770681040348"
+   }
+  },
+  {
+   "name": "yukieda",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://91660416813685",
+    "NormalMap": "rbxassetid://110231317991704",
+    "RoughnessMap": "rbxassetid://86658060553777",
+    "AlphaMode": "Transparency"
+   }
+  },
+  {
+   "name": "zabu",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://79861055991899",
+    "NormalMap": "rbxassetid://127097177209879",
+    "RoughnessMap": "rbxassetid://131084281519625"
+   }
+  },
+  {
+   "name": "zenimaru",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://104424848970559",
+    "NormalMap": "rbxassetid://92151292752916",
+    "RoughnessMap": "rbxassetid://125511239648746"
+   }
+  },
+  {
+   "name": "zoge24",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://117041528262502",
+    "NormalMap": "rbxassetid://123541583303097",
+    "RoughnessMap": "rbxassetid://119845970307911"
+   }
+  },
+  {
+   "name": "kz_ichimegasa_nuno",
+   "className": "SurfaceAppearance",
+   "properties": {
+    "ColorMap": "rbxassetid://92290887716556",
+    "AlphaMode": "Transparency"
+   }
+  }
+ ]
+}

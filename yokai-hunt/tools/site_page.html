@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>禍狩 -MAGAGARI- 公式攻略サイト</title>
+<meta name="description" content="Robloxの和風ホラーアクション「禍狩 -MAGAGARI-」の公式攻略サイト。章ごとの進み方、謎解きの答え、ボスの倒し方、刀や素材の一覧。">
+<meta property="og:title" content="禍狩 -MAGAGARI- 公式攻略サイト"><meta property="og:type" content="website"><meta property="og:url" content="https://knotscheme.github.io/sakuapp/magagari/"><meta property="og:image" content="https://knotscheme.github.io/sakuapp/magagari/img/hero.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--sumi:#141817;--sumi2:#222927;--kami:#ece5d6;--kami2:#dfd5c1;--ink:#211e1a;--usu:#5f574b;--shu:#b3261a;--shiro:#f4efe4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sumi);color:var(--shiro);font:400 16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,h3,.m,summary{font-family:"Shippori Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-weight:700;line-height:1.35;text-wrap:balance}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #e2543f;outline-offset:2px}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;height:56px;padding:0 max(16px,4vw);background:var(--sumi)}
+header a:first-child{font:800 20px/1 "Shippori Mincho",serif;text-decoration:none;margin-inline-end:auto;padding:14px 0;white-space:nowrap}
+header .go{display:flex;align-items:center;text-decoration:none;height:44px;padding:0 16px;border:1px solid #58625e;border-radius:4px;background:none;cursor:pointer;white-space:nowrap}
+header.sky{background:linear-gradient(#0b0f10b3,#0b0f1000)}header{transition:background .3s}header.sky .go{background:#0b0f1080}
+#hero{position:relative;overflow:hidden;min-height:100svh;margin-top:-56px;display:flex;align-items:flex-end;background:#0b0f10}
+#hero img,#hero canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 50%}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0f10b0,#0b0f1000 46%),linear-gradient(#0b0f1000 62%,var(--sumi))}
+#hero>div{position:relative;z-index:1;padding:72px max(20px,6vw) max(36px,6svh)}
+#hero h1{writing-mode:vertical-rl;font-size:min(29svh,24vw);font-weight:800;line-height:1;letter-spacing:.02em;margin:0 0 4svh -.04em;animation:arawa 2.4s .5s cubic-bezier(.2,.6,.2,1) both}
+#hero h1{position:relative;width:max-content}#hero h1 span{position:absolute;left:calc(100% + .13em);top:.07em;bottom:.09em;display:flex;justify-content:space-between;font-size:1em}#hero h1 i{font:500 max(.135em,14px)/1 "Shippori Mincho",serif;text-shadow:0 0 10px #0b0f10}
+@keyframes arawa{from{opacity:0;transform:translateY(-18px)}}
+#hero .go{gap:14px 28px}#hero .sub{padding:10px 0;background:none;color:var(--shiro);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go a{padding:11px 20px;border-radius:4px;background:var(--shu);color:#fff;font-weight:700;text-decoration:none}
+.go a+a{background:var(--shiro);color:var(--ink)}
+.go .play{font-size:21px;padding:14px 44px}.ln{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}.ln a{padding:10px 0;font-weight:700;text-underline-offset:5px;text-decoration-thickness:1px}header.sky .play{display:none}
+header .play{background:var(--shu);border-color:var(--shu);font-weight:700}
+#nx .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:20px 12px;margin-bottom:20px}#nx .tiles img{aspect-ratio:4/3;object-position:50% 30%}#nx .tiles a:last-child img{object-position:62% 50%}#nx .tiles .ct{object-fit:contain;object-position:50% 50%;background:#4a5751}
+.beni.ai{background:var(--sumi2)}#share{border:0;background:none;padding:10px 0;margin:0 0 6px;font-weight:700;color:var(--shiro);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.w{max-width:1240px;margin:auto;padding:36px max(16px,4vw)}
+.w>h2{font-size:28px;margin:0 0 16px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+#cards a{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:4px;text-decoration:none;background:var(--sumi2)}
+#cards a:first-child{grid-column:span 2}#cards a:first-child{aspect-ratio:auto;min-height:160px}
+#cards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+#cards a:hover img{transform:scale(1.05)}
+#cards span{position:absolute;inset:auto 0 0;padding:44px 14px 10px;background:linear-gradient(#0000,#000c);font:700 21px/1.3 "Shippori Mincho",serif}
+small{display:block;font:500 14px/1.5 "Zen Kaku Gothic New",sans-serif}
+mark{background:var(--shiro);color:var(--ink);font:700 13px/1 "Zen Kaku Gothic New",sans-serif;padding:6px 9px;border-radius:3px}
+#cards mark{position:absolute;top:10px;right:10px}
+#later{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px}#later li{flex:1 1 150px}
+#later a{display:block;padding:12px 14px;background:var(--sumi2);border-radius:4px;text-decoration:none;font:700 17px/1.35 "Shippori Mincho",serif;height:100%}
+.beni{background:#8f1d14}.beni .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:center}
+.beni h2{font-size:clamp(28px,5vw,40px);margin:0 0 8px}.beni p{margin:0 0 16px}.beni img{border-radius:4px;width:100%}
+.beni .go a{background:var(--shiro);color:var(--ink)}
+#hitobito{list-style:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 16px;padding:0 0 10px}
+#hitobito li{flex:0 0 132px;scroll-snap-align:start;text-align:center;font:700 16px/2 "Shippori Mincho",serif}#hitobito img{border-radius:4px}
+.kami{background:var(--kami);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
+.tiles a{text-decoration:none}.tiles img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 9%;border-radius:4px;background:var(--sumi)}
+.tiles b{display:block;font:700 21px/1.4 "Shippori Mincho",serif;margin-top:8px}
+#ichi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:0 24px;margin-top:28px;border-top:2px solid var(--ink)}
+#ichi a{padding:12px 0;font-weight:700;text-decoration:none;border-bottom:1px solid #c4b9a3}
+#ichi a:hover,#later a:hover{text-decoration:underline}
+main{background:var(--kami);color:var(--ink);min-height:80vh}
+article{max-width:860px;margin:auto;padding:28px 16px 64px}
+article h1{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.15;margin:0 0 20px}
+article h1 small{font-size:16px;color:var(--usu)}article h1 em{display:block;font:500 17px/1.6 "Zen Kaku Gothic New",sans-serif;color:var(--usu)}
+article h1 mark{display:inline-block;background:var(--ink);color:var(--kami);vertical-align:middle;margin-inline-start:10px}
+article h2{font-size:25px;margin:48px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+article h3{font-size:19px;margin:30px 0 8px}
+article p,article ul,article ol{margin:0 0 14px;max-width:44em}article li{margin-bottom:4px}article ul,article ol{padding-inline-start:1.5em}
+article a{color:#8f1d14;text-underline-offset:3px}
+figure{margin:0 0 18px}figure img,figure video{border-radius:4px;background:#2c3432}figure video{display:block;width:100%;height:auto}
+.toc{display:flex;flex-wrap:wrap;gap:0 20px;margin:0 0 20px;padding:6px 0;border-block:1px solid #c4b9a3}.toc a{padding:7px 0;font-size:15px}
+.scroll{overflow-x:auto;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}
+th,td{text-align:start;vertical-align:top;padding:9px 10px;border-bottom:1px solid #c4b9a3;overflow-wrap:anywhere}
+th{white-space:nowrap;font-weight:700}thead th{background:var(--ink);color:var(--kami);border:0}
+.num td:not(:last-child){white-space:nowrap}.num td:last-child{min-width:11em}
+.kv td:first-child{white-space:nowrap;font-weight:700;width:8em}
+.ans{border:0;padding:6px 14px;margin:2px 0;min-height:38px;border-radius:4px;background:var(--shu);color:#fff;font-weight:700;cursor:pointer;text-align:start}
+.ans i{font-style:normal}.ans[aria-expanded=true]{background:none;color:var(--shu);padding:0;min-height:0}
+summary{cursor:pointer;background:var(--ink);color:var(--kami);padding:13px 18px;border-radius:4px;font-size:17px}details[open] summary{margin-bottom:18px}
+.who{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 20px;align-items:start}.who h2{grid-column:1/-1}.who figure:has([width="604"]){grid-column:1/-1;max-width:320px}.who:has([width="604"]) .scroll{grid-column:1/-1}
+.nx{display:flex;justify-content:space-between;gap:12px;margin-top:48px;border-top:2px solid var(--ink);padding-top:16px;font-weight:700}
+#menu{min-height:90vh}
+#menu>div{max-width:1000px;margin:auto;padding:16px max(16px,4vw) 60px}
+#menu .bar{display:flex;gap:10px;position:sticky;top:56px;background:var(--sumi);padding:8px 0;z-index:1}
+#q{flex:1;height:48px;font-size:16px;border:0;border-radius:4px;padding:0 14px;background:var(--shiro);color:var(--ink)}
+#x{height:48px;padding:0 16px;border:1px solid #58625e;border-radius:4px;background:none;cursor:pointer;white-space:nowrap}
+#list{columns:260px;column-gap:28px}#list h2{font-size:18px;margin:20px 0 4px;break-after:avoid;color:#e9a79a}#list ul,#hit{list-style:none;margin:0;padding:0}
+#list a,#hit a{display:block;padding:9px 0;text-decoration:none;border-bottom:1px solid #333c39}#hit b{display:block}#hit span{font-size:14px;color:#c9c3b6}
+footer{padding:28px max(16px,4vw) 48px;font-size:14px;color:#c9c3b6;max-width:1240px;margin:auto}
+@media(max-width:360px){header{gap:6px}header .go{padding:0 10px}}
+@media(max-height:500px) and (orientation:landscape){#hero>div{padding-bottom:20px}#hero h1{font-size:23svh;margin-bottom:3svh}#hero .play{padding:10px 40px}}
+@media(max-aspect-ratio:21/20){#hero img,#hero canvas{height:84%;object-position:54% 50%}#hero::after{background:linear-gradient(90deg,#0b0f1080,#0b0f1000 45%),linear-gradient(#14181700 50%,#141817 84%)}#hero h1{font-size:min(27vw,19svh);margin-bottom:9svh}#hero .play,#hero .sub{flex:1 1 100%;text-align:center}}
+@media(max-width:600px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#cards span{font-size:17px;padding:34px 10px 8px}.who{grid-template-columns:110px minmax(0,1fr);gap:0 14px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid #c4b9a3}.stack td{display:block;border:0;padding:2px 0 2px 7.5em}.stack td::before{content:attr(data-l);float:left;margin-left:-7.5em;width:7em;color:var(--usu)}.stack td:first-child{padding:0 0 4px;font:700 18px/1.5 "Shippori Mincho",serif}.stack td:first-child::before{content:none}.who .kv td{display:block;width:auto;padding:2px 0}.who .kv td:first-child{border:0;color:var(--usu);padding-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+{{SOUCSS}}
+</style></head><body>
+<header class="sky"><a href="#top">禍狩 攻略帳</a><a class="go play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener" aria-label="Robloxで今すぐ遊ぶ">遊ぶ</a><a class="go" href="#menu">探す・目次</a></header>
+<div id="top">
+<div id="hero"><img src="img/hero.webp" alt="霧の竹林で、赤い鬼と向き合う剣士" fetchpriority="high"><canvas hidden aria-hidden="true"></canvas><div><h1 aria-label="禍狩 MAGAGARI">禍狩<span aria-hidden="true"><i>M</i><i>A</i><i>G</i><i>A</i><i>G</i><i>A</i><i>R</i><i>I</i></span></h1><div class="go"><a class="play" href="https://www.roblox.com/games/119962593460690" target="_blank" rel="noopener">今すぐ遊ぶ</a><a class="sub" href="#start">はじめての方へ</a></div></div></div>
+<div class="w"><h2>章の攻略</h2><div id="cards">{{CARDS}}</div><ul id="later">{{LATER}}</ul></div>
+<div class="beni"><div class="w"><div><h2>正月の討伐　大獅子</h2><p id="raidday">2027年1月11日まで</p><p>脚を斬り続けて倒し、下りてきた顔を斬る。八人まで一緒に戦えます。</p><div class="go"><a href="#raid">倒し方と報酬</a></div></div><img src="img/mv_shishi.webp" alt="大獅子の動く様子" loading="lazy"></div></div>
+<div class="w" id="nx"><h2>新しく遊べるもの</h2><div class="tiles"><a href="#ch7"><img src="img/key7.jpg" alt="" loading="lazy"><b>第七章　覚えていた村</b>潮の引く間だけ、道が現れる浜</a><a href="#swords"><img class="ct" src="img/sw_kaeribi.jpg" alt="" loading="lazy"><b>新しい刀　返り灯</b>灯台の光が、ひと巡りする</a><a href="#outfits"><img src="img/mv_look_uragoromo.webp" alt="" loading="lazy"><b>着せ替え　裏衣</b>第六章を終えるともらえる</a><a href="#pets"><img src="img/mv_mamedanuki.webp" alt="" loading="lazy"><b>お供</b>豆狸と猫又が、狩りについてくる</a></div><p class="ln"><a href="#next">更新の内容をくわしく見る</a></p></div>
+<div class="beni ai"><div class="w"><div><h2>刀「結灯」をもらう</h2><p>公式コミュニティに参加してから、里にいる開発者に話しかけると、限定の刀「結灯」がもらえます。</p><div class="go"><a href="https://www.roblox.com/share/g/341221787" target="_blank" rel="noopener">コミュニティに参加</a></div></div><img src="img/sw_yuibi.jpg" alt="刀「結灯」と鞘" loading="lazy"></div></div>
+<div class="w"><h2>灯ノ里の人々</h2><ul id="hitobito" tabindex="0" aria-label="里の人々">{{PEOPLE}}</ul><p class="ln"><a href="#people">里の人の紹介</a><a href="#soukan">相関図（ネタバレ）</a><a href="#cast">登場人物（ネタバレ）</a></p></div>
+<div class="kami"><div class="w"><h2>里と仲間</h2><div class="tiles"><a href="#pets"><img src="img/mv_nekomata.webp" alt="" loading="lazy"><b>お供</b>豆狸と猫又が、狩りについてくる</a><a href="#village"><img src="img/play_irai.jpg" alt="" loading="lazy"><b>里でできること</b>鍛冶屋、井戸、毎日の依頼板</a><a href="#outfits"><img src="img/isho.jpg" alt="" loading="lazy"><b>着せ替え</b>九尾、紅蓮、初春の獅子、裏衣</a></div>
+<div id="ichi"><a href="#swords">刀一覧</a><a href="#ougi">奥義一覧</a><a href="#charms">お守り一覧</a><a href="#materials">素材一覧</a><a href="#yokai">妖怪一覧</a><a href="#letters">手紙一覧</a><a href="#truth">世界と真相</a><a href="#next">次の更新</a></div></div></div>
+</div>
+<div id="menu" role="region" aria-label="目次と検索" hidden><div><div class="bar"><input id="q" type="search" placeholder="妖怪、刀、素材の名前" aria-label="サイトの中を探す"><button id="x">閉じる</button></div><ul id="hit"></ul><div id="list">{{MENU}}</div></div></div>
+<main hidden>{{ARTS}}</main>
+<footer><button id="share">友だちにこのサイトを教える</button><br>内容は<a href="https://wikiwiki.jp/magagari/">攻略wiki</a>と同じです。情報の追加や直しは、wikiで受け付けています。数字や内容は、ゲームの更新で変わることがあります。</footer>
+<script>{
+const $=q=>document.querySelector(q),A=[...document.querySelectorAll('article')],home=$('#top'),main=$('main'),menu=$('#menu'),q=$('#q'),hit=$('#hit'),list=$('#list');
+for(const t of document.querySelectorAll('.stack'))for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=t.tHead.rows[0].cells[i]?.textContent||'');
+A.forEach((a,i)=>{const n=document.createElement('div');n.className='nx';for(const [k,s] of [[i-1,'前：'],[i+1,'次：']]){const l=document.createElement('a');if(A[k]){l.href='#'+A[k].id;l.textContent=s+A[k].dataset.t}n.append(l)}a.append(n)});
+const go=()=>{const id=location.hash.slice(1),e=id?document.getElementById(id):null,a=e?e.closest('article'):null;menu.hidden=id!=='menu';home.hidden=!!a||!menu.hidden;main.hidden=!a;A.forEach(x=>x.hidden=x!==a);if(e&&a&&e!==a)e.scrollIntoView();else scrollTo(0,0)};
+addEventListener('hashchange',go);
+document.addEventListener('click',e=>{const b=e.target.closest('.ans');if(b&&b.ariaExpanded!=='true'){b.ariaExpanded='true';b.firstElementChild.hidden=true;b.lastElementChild.hidden=false}});
+let from='#top';addEventListener('hashchange',e=>{const h=new URL(e.oldURL).hash;if(h!=='#menu')from=h||'#top'});
+$('#x').onclick=()=>{location.hash=from};
+q.oninput=()=>{const s=q.value.trim();list.hidden=!!s;hit.replaceChildren();if(!s)return;
+for(const a of A)for(const b of a.querySelectorAll('h1,h2,h3,p,li,tr')){if(b.closest('details')||b.querySelector('.ans')||b.closest('thead'))continue;const t=[...(b.cells||[b])].map(c=>c.textContent).join('　');if(!t.includes(s))continue;const l=document.createElement('a'),h=document.createElement('b'),p=document.createElement('span'),li=document.createElement('li');l.href='#'+(b.closest('section')?.id||a.id);h.textContent=a.dataset.t;p.textContent=t.slice(0,70);l.append(h,p);li.append(l);hit.append(li);if(hit.children.length>39)return}
+if(!hit.children.length){const li=document.createElement('li');li.textContent='見つかりませんでした。短い言葉で試してください。';hit.append(li)}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,see=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:o})=>{if(!o)v.pause();else if(!calm)v.play().catch(e=>{if(e.name!=='AbortError')v.controls=true})}),{threshold:.35});
+for(const v of document.querySelectorAll('video')){v.muted=true;if(calm)v.controls=true;see.observe(v)}
+$('#share').onclick=async()=>{const u='https://knotscheme.github.io/sakuapp/magagari/';try{if(navigator.share)await navigator.share({title:'禍狩 -MAGAGARI-',text:'Robloxの和風ホラーアクション「禍狩」',url:u});else{await navigator.clipboard.writeText(u);$('#share').textContent='アドレスをコピーしました'}}catch(e){if(e.name!=='AbortError')$('#share').textContent=u}};
+const d=Math.ceil((Date.UTC(2027,0,11,15)-Date.now())/864e5);$('#raidday').textContent=d>0?`2027年1月11日まで（あと${d}日）`:'この催しは終わりました';
+go();
+}</script><script>{{HERO}}</script></body></html>

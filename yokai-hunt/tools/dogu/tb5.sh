@@ -1,0 +1,2 @@
+export S=/tmp/claude-0/s/610201669388/scratchpad; export WORK=$S KITS=$S/tj OMP_NUM_THREADS=1 CPU=2; cd /home/user/sakuapp/yokai-hunt
+for n in b4 c4; do ( $S/venv/bin/python tools/tale_shot.py $n > $S/r/tf_$n.txt 2>&1; $S/venv/bin/python -c "import cv2;cv2.imwrite('art/raw/tale_$n.jpg',cv2.imread('$S/tale_$n.png'),[1,94])"; $S/venv/bin/python tools/rbx_tale.py $n ) & done; wait; echo OK5 >> $S/r/tfin.txt

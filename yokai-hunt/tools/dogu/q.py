@@ -1,0 +1,1 @@
+a=np.radians(0); xy=np.c_[400+V[:,0]*5,300-(V[:,2]-790)*5]; _,at,fid=raster(xy.astype(float),V[:,1].astype(float),F,N.astype(float),800,600); on=fid>=0; b=on&(at[...,1]>.05); from collections import Counter; print(Counter(P[i]['name'] for i in own[fid[b]]).most_common(8))

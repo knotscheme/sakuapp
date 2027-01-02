@@ -1,0 +1,1 @@
+cd /home/user/sakuapp/yokai-hunt/rbx; CH=4 FROM=$1 HUMAN=1 timeout ${3:-100} $S/lune/bin/lune run tests/sim_w.luau 0 ${2:-70} 1 x touch > $S/w_$1.txt 2>&1; grep "足\|エラー\|rror\|道の\|道のり\|✗" $S/w_$1.txt | cut -c1-220

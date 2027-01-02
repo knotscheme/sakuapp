@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>場面の切り出し</title>
+<meta name="claude:search" content="ゲームのプレイ動画を選ぶと、端末の中で場面を写真に切り出して保存するページ。動画そのものは送らない。並んだ写真から要らない物を外し、まとめて送る。スクリーンショットの写真もそのまま送れる。黒い地に朱色のボタンの、動画コマ切り出し・キャプチャ送付の道具。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12100f;--pan:#211d1b;--ink:#f3ece2;--sub:#b9aea1;--red:#c8361f;--line:#4a403a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:24px 16px 120px}
+h1{font:700 34px/1.2 "Shippori Mincho","Hiragino Mincho ProN",serif;margin:0 0 8px}
+h2{font:700 21px/1.3 "Shippori Mincho","Hiragino Mincho ProN",serif;margin:32px 0 8px}
+p{margin:0 0 14px}.sub{color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+button,.pick{font:inherit;font-weight:700;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:10px 16px;cursor:pointer}
+.pick{display:grid;place-items:center;text-align:center;min-height:150px;border:2px dashed var(--red);font-size:19px}
+.pick small{font-weight:400;font-size:14px;color:var(--sub)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,input:focus-visible+.pick{outline:3px solid #f0b48a;outline-offset:3px}
+button:disabled{opacity:.45}
+video{width:100%;max-height:46vh;background:#000;border-radius:8px;display:block}
+progress{width:100%;height:12px;accent-color:var(--red)}
+#grid,#past{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#grid button{padding:0;position:relative;overflow:hidden;border:3px solid var(--red);background:#000;display:block}
+#grid button[aria-pressed=false]{border-color:var(--line)}
+#grid button[aria-pressed=false] img{opacity:.3}
+#grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+#grid span{position:absolute;left:0;bottom:0;background:#000b;font-size:13px;padding:1px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#bar{position:fixed;inset:auto 0 0;background:var(--pan);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#bar div{max-width:868px;margin:auto}#send{width:100%;background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+#past img{width:100%;border-radius:6px;display:block}
+</style></head><body><main>
+<h1>場面の切り出し</h1>
+<p>動画を選ぶと、このスマホの中で場面を写真に切り出します。<strong>送るのは写真だけ</strong>で、動画は送りません。</p>
+<input type="file" id="file" accept="video/*,image/*" multiple>
+<label class="pick" for="file" id="pick"><span>動画・スクショを選ぶ<br><small>何本でも、長くても大丈夫です</small></span></label>
+<p id="msg" role="status" style="margin-top:14px"></p>
+<progress id="prog" max="1" value="0" hidden aria-label="進み具合"></progress>
+<section id="work" hidden>
+<h2>送る写真</h2>
+<p class="sub">このまま送っても大丈夫です。要らない写真だけ、押して外してください。</p>
+<div id="grid"></div>
+<div class="row"><button id="none">全部外す</button><button id="all">全部選ぶ</button></div>
+<div id="more" hidden><h2>足りない場面を足す</h2>
+<p class="sub">動画を見たい所で止めて、下のボタンを押します。</p>
+<video id="v" controls muted playsinline preload="auto"></video>
+<div class="row"><button id="add">この場面を足す</button></div></div>
+</section>
+<section id="hist" hidden><h2>送った物</h2><div id="past"></div></section>
+</main>
+<div id="bar" hidden><div><button id="send">送る</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),MAX=40,W=1600;
+let shots=[],busy=false,assets=null,db=null,url='',ready;
+const say=t=>$('msg').textContent=t;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const until=(o,ev,ms)=>new Promise((ok,ng)=>{const t=setTimeout(()=>{off();ng(new Error('time'))},ms),a=()=>{off();ok()},b=()=>{off();ng(new Error('error'))},off=()=>{clearTimeout(t);o.removeEventListener(ev,a);o.removeEventListener('error',b)};o.addEventListener(ev,a);o.addEventListener('error',b)});
+const small=document.createElement('canvas');small.width=32;small.height=18;const sx=small.getContext('2d',{willReadFrequently:true});
+function look(src){sx.drawImage(src,0,0,32,18);const d=sx.getImageData(0,0,32,18).data,o=[];for(let i=0;i<d.length;i+=4)o.push((d[i]+d[i+1]+d[i+2])/3);return o}
+const diff=(a,b)=>a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0)/a.length;
+async function shot(src,w,h,label){
+  const k=Math.min(1,W/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));c.width=c.height=0;
+  if(!blob)throw new Error('画像にできませんでした');
+  return {blob,label,url:URL.createObjectURL(blob),on:true}}
+function draw(){
+  $('grid').replaceChildren(...shots.map(s=>{const b=document.createElement('button'),i=new Image(),t=document.createElement('span');i.src=s.url;i.alt='';t.textContent=s.label;b.append(i,t);b.setAttribute('aria-label',s.label+' の写真');b.setAttribute('aria-pressed',s.on);b.onclick=()=>{if(busy)return;s.on=!s.on;b.setAttribute('aria-pressed',s.on);bar()};return b}));
+  $('work').hidden=!shots.length;bar()}
+function bar(){const n=shots.filter(s=>s.on).length;$('bar').hidden=!shots.length;$('send').textContent=busy?'お待ちください…':n?`${n}枚を送る`:'写真を選んでください';$('send').disabled=busy||!n;$('add').disabled=$('all').disabled=$('none').disabled=busy;$('file').disabled=busy}
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+async function seek(t){const p=until(v,'seeked',8000);v.currentTime=t;await p;
+  if(v.requestVideoFrameCallback)await Promise.race([new Promise(r=>v.requestVideoFrameCallback(r)),wait(180)]);else await wait(60)}
+async function video(f,tag){
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('work').hidden=false;$('more').hidden=false;
+  const p=until(v,'loadeddata',90000);v.src=url;v.load();await p;
+  try{await v.play();v.pause()}catch(e){}
+  let D=v.duration;if(!isFinite(D)){const q=until(v,'durationchange',8000);v.currentTime=1e7;await q.catch(()=>{});D=isFinite(v.duration)?v.duration:v.currentTime}
+  const n=Math.max(1,Math.min(MAX,Math.floor(D/1.5)||1));let last=null,miss=0,got=0;
+  for(let i=0;i<n;i++){
+    $('prog').value=(i+1)/n;say(`${tag}場面を切り出しています… ${i+1} / ${n}`);
+    const t=D*(i+.5)/n;
+    try{await seek(t)}catch(e){if(++miss>4)throw e;continue}
+    const l=look(v),m=l.reduce((a,b)=>a+b)/l.length;
+    if(m<4||m>251||(last&&diff(l,last)<3))continue; // 真っ暗・真っ白・ほぼ同じ場面は飛ばす
+    last=l;shots.push(await shot(v,v.videoWidth,v.videoHeight,tag+mmss(t)));got++}
+  return got}
+$('file').onchange=async e=>{
+  const fs=[...e.target.files];if(!fs.length||busy)return;busy=true;bar();$('prog').hidden=false;let bad=0,before=shots.length;
+  const vs=fs.filter(f=>f.type.startsWith('video')||/\.(mov|mp4|m4v|webm)$/i.test(f.name));
+  for(const f of fs){try{
+    if(vs.includes(f)){await video(f,vs.length>1?`動画${vs.indexOf(f)+1}　`:'')}
+    else{const i=new Image(),u=URL.createObjectURL(f);i.src=u;await i.decode();shots.push(await shot(i,i.naturalWidth,i.naturalHeight,'写真'));URL.revokeObjectURL(u)}
+  }catch(x){bad++}}
+  busy=false;$('prog').hidden=true;e.target.value='';draw();
+  const n=shots.length-before;say((n?`${n}枚切り出しました。`:'使える場面が見つかりませんでした。')+(bad?`読めなかった物が${bad}つあります。この画面の写真をClaudeに送ってください。`:''))};
+$('all').onclick=()=>{shots.forEach(s=>s.on=true);draw()};$('none').onclick=()=>{shots.forEach(s=>s.on=false);draw()};
+$('add').onclick=async()=>{if(busy||!v.videoWidth)return;v.pause();try{shots.push(await shot(v,v.videoWidth,v.videoHeight,mmss(v.currentTime)));draw();say('1枚足しました。')}catch(x){say('この場面は切り出せませんでした。')}};
+async function sheet(list){ // 一覧の一枚絵。番号つき
+  const C=5,w=300,h=190,c=document.createElement('canvas');c.width=C*w;c.height=Math.ceil(list.length/C)*h;const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height);x.font='bold 18px sans-serif';
+  for(let i=0;i<list.length;i++){const m=new Image();m.src=list[i].url;await m.decode();const k=Math.min(w/m.naturalWidth,(h-22)/m.naturalHeight),X=i%C*w,Y=Math.floor(i/C)*h;x.drawImage(m,X+(w-m.naturalWidth*k)/2,Y+22,m.naturalWidth*k,m.naturalHeight*k);x.fillStyle='#fff';x.fillText(`${i+1}  ${list[i].label}`,X+6,Y+17)}
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function up(b){for(let i=0;;i++){try{return await assets.upload(b)}catch(e){if(i>1)throw e;await wait(1500*(i+1))}}}
+$('send').onclick=async()=>{
+  const list=shots.filter(s=>s.on);if(busy||!list.length)return;busy=true;bar();$('prog').hidden=false;$('prog').value=0;say('送る準備をしています…');
+  try{await ready;if(!assets||!db)throw new Error('保存先につながりません。Claudeにログインした画面で開いてください');
+    for(let i=0;i<list.length;i++){say(`送っています… ${i+1} / ${list.length}`);if(!list[i].id)list[i].id=(await up(list[i].blob)).id;$('prog').value=(i+1)/(list.length+1)}
+    const s=await up(await sheet(list)),id='b'+Date.now();
+    await db.doc('batches/'+id).set({at:Date.now(),sheet:s.id,shots:list.map(q=>({id:q.id,label:q.label}))});
+    shots.forEach(q=>URL.revokeObjectURL(q.url));shots=[];v.removeAttribute('src');v.load();$('more').hidden=true;busy=false;draw();
+    say(`${list.length}枚を送りました。Claudeの会話に「送った」と伝えてください。`);scrollTo(0,0)
+  }catch(e){busy=false;bar();say('送れませんでした：'+(e&&e.message||e)+'。もう一度押すと、続きから送ります。');scrollTo(0,0)}
+  $('prog').hidden=true};
+ready=(async()=>{if(!window.claude?.use)return;[assets,db]=await Promise.all([claude.use('assets'),claude.use('db')]);
+  if(db)db.collection('batches').onSnapshot(s=>{const r=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at).slice(0,12);$('hist').hidden=!r.length;$('past').replaceChildren(...r.map(b=>{const f=document.createElement('div'),i=new Image(),p=document.createElement('p');if(/^[\w-]+$/.test(b.sheet))i.src='/_blob/'+b.sheet;i.alt='送った写真の一覧';p.className='sub';const d=new Date(b.at);p.textContent=`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}　${(b.shots||[]).length}枚`;f.append(i,p);return f}))},()=>{})})().catch(()=>{});
+}
+</script></body></html>

@@ -1,0 +1,1 @@
+cd /home/user/sakuapp/yokai-hunt; $S/venv/bin/python tools/musume_make.py dbg 2>&1 | grep -v "Warn\|use_nodes\|Info" | tail -8; $S/venv/bin/python $S/mv2.py $S/look.jpg 0,36,90,180 head & $S/venv/bin/python $S/mv2.py $S/look2.jpg 0,90,180 & wait

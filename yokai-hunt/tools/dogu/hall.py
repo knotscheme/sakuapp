@@ -1,0 +1,1 @@
+import os,sys,pickle; S=os.environ['S']; sys.path[:0]=['tools']; import motion; r=motion.ALL['hero'](); pickle.dump({k:(v[0],) if isinstance(v,tuple) else (v,) for k,v in r.items()},open(S+'/hero_all_new.pkl','wb')); print(len(r))

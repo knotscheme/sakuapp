@@ -1,0 +1,3169 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "men_heno_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109216018102053"
+   }
+  },
+  {
+   "name": "men_hitotsume_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99438068512693"
+   }
+  },
+  {
+   "name": "men_hyottoko_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75005618430877"
+   }
+  },
+  {
+   "name": "men_jibun_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127375048039332"
+   }
+  },
+  {
+   "name": "men_kitsune_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138831921099422"
+   }
+  },
+  {
+   "name": "men_mike_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82758068521523"
+   }
+  },
+  {
+   "name": "men_nemui_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127118262234075"
+   }
+  },
+  {
+   "name": "men_oni_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108370585978447"
+   }
+  },
+  {
+   "name": "men_ryu_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81461435591197"
+   }
+  },
+  {
+   "name": "men_tsuki_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112138846418735"
+   }
+  },
+  {
+   "name": "men_ume_color",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133503922888862"
+   }
+  },
+  {
+   "name": "bg_forge",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123857926584724"
+   }
+  },
+  {
+   "name": "bg_irai",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83998497491195"
+   }
+  },
+  {
+   "name": "bg_note",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://93275692099375"
+   }
+  },
+  {
+   "name": "bg_room",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111427302398279"
+   }
+  },
+  {
+   "name": "bg_sato",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://80442129180224"
+   }
+  },
+  {
+   "name": "bg_shrine",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120436683745348"
+   }
+  },
+  {
+   "name": "bg_tan",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110651717087082"
+   }
+  },
+  {
+   "name": "book_akaname",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128577746475918"
+   }
+  },
+  {
+   "name": "book_bakedanuki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76520270885181"
+   }
+  },
+  {
+   "name": "book_bakegani",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134495157837340"
+   }
+  },
+  {
+   "name": "book_chochin",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135960422124506"
+   }
+  },
+  {
+   "name": "book_dankazoe",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120353444335529"
+   }
+  },
+  {
+   "name": "book_datara",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83892767813374"
+   }
+  },
+  {
+   "name": "book_dorotabo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75964850823656"
+   }
+  },
+  {
+   "name": "book_funayurei",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104396859065047"
+   }
+  },
+  {
+   "name": "book_gaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112365645997960"
+   }
+  },
+  {
+   "name": "book_gama",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125173287535414"
+   }
+  },
+  {
+   "name": "book_gashadokuro",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84019233775338"
+   }
+  },
+  {
+   "name": "book_hero",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133760355872139"
+   }
+  },
+  {
+   "name": "book_honeonna",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114873103516147"
+   }
+  },
+  {
+   "name": "book_isonade",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78437105708808"
+   }
+  },
+  {
+   "name": "book_jorogumo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114578055482759"
+   }
+  },
+  {
+   "name": "book_kageboshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108180825439635"
+   }
+  },
+  {
+   "name": "book_kamaitachi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87897621435458"
+   }
+  },
+  {
+   "name": "book_kappa",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86428512081181"
+   }
+  },
+  {
+   "name": "book_karakasa",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135497811972575"
+   }
+  },
+  {
+   "name": "book_karasu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86195338124484"
+   }
+  },
+  {
+   "name": "book_katashiro",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://101053746711559"
+   }
+  },
+  {
+   "name": "book_mokugyo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73012372693661"
+   }
+  },
+  {
+   "name": "book_momen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99708832704785"
+   }
+  },
+  {
+   "name": "book_ningyo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85776568312630"
+   }
+  },
+  {
+   "name": "book_nue",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111068365989495"
+   }
+  },
+  {
+   "name": "book_nunobito",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125344111930123"
+   }
+  },
+  {
+   "name": "book_oboro",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71318903308818"
+   }
+  },
+  {
+   "name": "book_oni",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115832220474761"
+   }
+  },
+  {
+   "name": "book_onpumushi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120622256186233"
+   }
+  },
+  {
+   "name": "book_shamisen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115151208546142"
+   }
+  },
+  {
+   "name": "book_shishi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125077759149080"
+   }
+  },
+  {
+   "name": "book_tengu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://118717681020301"
+   }
+  },
+  {
+   "name": "book_tenko",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://93059121942664"
+   }
+  },
+  {
+   "name": "book_teshoji",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92355573147037"
+   }
+  },
+  {
+   "name": "book_tobibako",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134471985112569"
+   }
+  },
+  {
+   "name": "book_tsuchigumo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136350600812412"
+   }
+  },
+  {
+   "name": "book_umibozu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94725381016180"
+   }
+  },
+  {
+   "name": "book_ungaikyo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://79019426885382"
+   }
+  },
+  {
+   "name": "book_ushioni",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://100411364677835"
+   }
+  },
+  {
+   "name": "book_uwabaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70834136979771"
+   }
+  },
+  {
+   "name": "book_yanushi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84095477082633"
+   }
+  },
+  {
+   "name": "book_yopiano",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://74771108980173"
+   }
+  },
+  {
+   "name": "book_yotsuashi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127924702527241"
+   }
+  },
+  {
+   "name": "buffs",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70726585637770"
+   }
+  },
+  {
+   "name": "chart_1_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115206704647930"
+   }
+  },
+  {
+   "name": "chart_1_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78364491908020"
+   }
+  },
+  {
+   "name": "chart_2_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83956785050887"
+   }
+  },
+  {
+   "name": "chart_2_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133379269415569"
+   }
+  },
+  {
+   "name": "chart_2_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132012582719701"
+   }
+  },
+  {
+   "name": "chart_3_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83180660232623"
+   }
+  },
+  {
+   "name": "chart_3_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120476996319068"
+   }
+  },
+  {
+   "name": "chart_3_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82440711863911"
+   }
+  },
+  {
+   "name": "chart_4_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113089282783109"
+   }
+  },
+  {
+   "name": "chart_4_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81872894427833"
+   }
+  },
+  {
+   "name": "chart_4_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85540438776988"
+   }
+  },
+  {
+   "name": "chart_5_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://129536919065524"
+   }
+  },
+  {
+   "name": "chart_5_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82388219513366"
+   }
+  },
+  {
+   "name": "chart_5_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82604999528048"
+   }
+  },
+  {
+   "name": "chart_6_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112397294811701"
+   }
+  },
+  {
+   "name": "chart_6_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119155951942086"
+   }
+  },
+  {
+   "name": "chart_6_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70710297866168"
+   }
+  },
+  {
+   "name": "chart_7_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121205951821266"
+   }
+  },
+  {
+   "name": "chart_7_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127337156280005"
+   }
+  },
+  {
+   "name": "chart_7_3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90428405622434"
+   }
+  },
+  {
+   "name": "chart_8_1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109309720121155"
+   }
+  },
+  {
+   "name": "chart_8_2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102197934081251"
+   }
+  },
+  {
+   "name": "chart_paper",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120983472127755"
+   }
+  },
+  {
+   "name": "chart_set",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75015960538334"
+   }
+  },
+  {
+   "name": "fuda",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83820202297760"
+   }
+  },
+  {
+   "name": "fx_asayake",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72258923491966"
+   }
+  },
+  {
+   "name": "fx_ato",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://96413692155264"
+   }
+  },
+  {
+   "name": "fx_beam",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121292293287642"
+   }
+  },
+  {
+   "name": "fx_crow",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103801697831003"
+   }
+  },
+  {
+   "name": "fx_foxfire",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104392521577802"
+   }
+  },
+  {
+   "name": "fx_halo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90573972443769"
+   }
+  },
+  {
+   "name": "fx_hana",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109187566161708"
+   }
+  },
+  {
+   "name": "fx_hibi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73151171777803"
+   }
+  },
+  {
+   "name": "fx_hinode",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94473553388882"
+   }
+  },
+  {
+   "name": "fx_hinode_halo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72422225730242"
+   }
+  },
+  {
+   "name": "fx_hit",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88673782127753"
+   }
+  },
+  {
+   "name": "fx_honoo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107256831550379"
+   }
+  },
+  {
+   "name": "fx_jusanya",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135487319403846"
+   }
+  },
+  {
+   "name": "fx_kami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90752571969477"
+   }
+  },
+  {
+   "name": "fx_kami2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://91148549278484"
+   }
+  },
+  {
+   "name": "fx_kizu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132149124532688"
+   }
+  },
+  {
+   "name": "fx_line",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97849337813253"
+   }
+  },
+  {
+   "name": "fx_meigen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134328268540973"
+   }
+  },
+  {
+   "name": "fx_mukae",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71894005915287"
+   }
+  },
+  {
+   "name": "fx_mukaehi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104057937268608"
+   }
+  },
+  {
+   "name": "fx_musou",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107509268133734"
+   }
+  },
+  {
+   "name": "fx_nagare",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94233929308743"
+   }
+  },
+  {
+   "name": "fx_nue",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107676524710574"
+   }
+  },
+  {
+   "name": "fx_rut",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128215084246222"
+   }
+  },
+  {
+   "name": "fx_shoji",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88431588898936"
+   }
+  },
+  {
+   "name": "fx_sl_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123742404496733"
+   }
+  },
+  {
+   "name": "fx_sl_hataori",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://130915424385457"
+   }
+  },
+  {
+   "name": "fx_sl_hatsuhi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133647557222842"
+   }
+  },
+  {
+   "name": "fx_sl_hyoka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125671094041352"
+   }
+  },
+  {
+   "name": "fx_sl_jusanya",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87845092378987"
+   }
+  },
+  {
+   "name": "fx_sl_kaeribi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112262386886935"
+   }
+  },
+  {
+   "name": "fx_sl_kumoi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://118673857991314"
+   }
+  },
+  {
+   "name": "fx_sl_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110587594642098"
+   }
+  },
+  {
+   "name": "fx_sl_meigen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124822329067412"
+   }
+  },
+  {
+   "name": "fx_sl_mizukagami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116081007487430"
+   }
+  },
+  {
+   "name": "fx_sl_muen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111733238941872"
+   }
+  },
+  {
+   "name": "fx_sl_mukaebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73785683642695"
+   }
+  },
+  {
+   "name": "fx_sl_nureba",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://130706865180035"
+   }
+  },
+  {
+   "name": "fx_sl_shirasawari",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128586458951104"
+   }
+  },
+  {
+   "name": "fx_sl_wadachi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127054470222811"
+   }
+  },
+  {
+   "name": "fx_sl_yamaoroshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://91908665135100"
+   }
+  },
+  {
+   "name": "fx_sl_yatsuka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://101242802514620"
+   }
+  },
+  {
+   "name": "fx_sl_yonaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120801514089053"
+   }
+  },
+  {
+   "name": "fx_sl_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124352177190125"
+   }
+  },
+  {
+   "name": "fx_sl_yuibi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72572618244842"
+   }
+  },
+  {
+   "name": "fx_slash",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112220555868775"
+   }
+  },
+  {
+   "name": "fx_tail",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126714940741862"
+   }
+  },
+  {
+   "name": "fx_tailglow",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131451561099660"
+   }
+  },
+  {
+   "name": "fx_te",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139154354783860"
+   }
+  },
+  {
+   "name": "fx_toro",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140594800983495"
+   }
+  },
+  {
+   "name": "fx_tsuki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103266565533129"
+   }
+  },
+  {
+   "name": "fx_tsume",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://77127365993754"
+   }
+  },
+  {
+   "name": "fx_wa",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70454267837447"
+   }
+  },
+  {
+   "name": "fx_ware",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://91148420728829"
+   }
+  },
+  {
+   "name": "fx_way",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105688348450809"
+   }
+  },
+  {
+   "name": "fx_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99192991980566"
+   }
+  },
+  {
+   "name": "hero_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://101538579389960"
+   }
+  },
+  {
+   "name": "hero_guren_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132209040315144"
+   }
+  },
+  {
+   "name": "hero_guren_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122202490787153"
+   }
+  },
+  {
+   "name": "hero_guren_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82278858680667"
+   }
+  },
+  {
+   "name": "hero_guren_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://117531231100497"
+   }
+  },
+  {
+   "name": "hero_hataori",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87703604262659"
+   }
+  },
+  {
+   "name": "hero_hataori_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134482314511225"
+   }
+  },
+  {
+   "name": "hero_hataori_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82870094512204"
+   }
+  },
+  {
+   "name": "hero_hataori_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107471224318507"
+   }
+  },
+  {
+   "name": "hero_hataori_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124828882248532"
+   }
+  },
+  {
+   "name": "hero_hatsuhi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138687596470902"
+   }
+  },
+  {
+   "name": "hero_hatsuhi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136312910343906"
+   }
+  },
+  {
+   "name": "hero_hatsuhi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125270100677240"
+   }
+  },
+  {
+   "name": "hero_hatsuhi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83609650714451"
+   }
+  },
+  {
+   "name": "hero_hatsuhi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108353310877942"
+   }
+  },
+  {
+   "name": "hero_honeshigure",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139498489822638"
+   }
+  },
+  {
+   "name": "hero_honeshigure_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95997944944843"
+   }
+  },
+  {
+   "name": "hero_honeshigure_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138143110768711"
+   }
+  },
+  {
+   "name": "hero_honeshigure_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133595570559189"
+   }
+  },
+  {
+   "name": "hero_honeshigure_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81723385710389"
+   }
+  },
+  {
+   "name": "hero_hyoka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92785448575602"
+   }
+  },
+  {
+   "name": "hero_hyoka_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70506649900147"
+   }
+  },
+  {
+   "name": "hero_hyoka_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105781234738932"
+   }
+  },
+  {
+   "name": "hero_hyoka_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111389425853939"
+   }
+  },
+  {
+   "name": "hero_hyoka_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://77378038998345"
+   }
+  },
+  {
+   "name": "hero_kaeribi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103929865634455"
+   }
+  },
+  {
+   "name": "hero_kaeribi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86474355882675"
+   }
+  },
+  {
+   "name": "hero_kaeribi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88497590082984"
+   }
+  },
+  {
+   "name": "hero_kaeribi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114663592987462"
+   }
+  },
+  {
+   "name": "hero_kaeribi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123353545051961"
+   }
+  },
+  {
+   "name": "hero_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116935136489083"
+   }
+  },
+  {
+   "name": "hero_kyubi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104611441622431"
+   }
+  },
+  {
+   "name": "hero_kyubi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94764053216830"
+   }
+  },
+  {
+   "name": "hero_kyubi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119098137627346"
+   }
+  },
+  {
+   "name": "hero_kyubi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108250213577234"
+   }
+  },
+  {
+   "name": "hero_mizukagami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86502700819024"
+   }
+  },
+  {
+   "name": "hero_mizukagami_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106771252350287"
+   }
+  },
+  {
+   "name": "hero_mizukagami_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127503542213097"
+   }
+  },
+  {
+   "name": "hero_mizukagami_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107055361510722"
+   }
+  },
+  {
+   "name": "hero_mizukagami_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103264096506980"
+   }
+  },
+  {
+   "name": "hero_muen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://100462958966707"
+   }
+  },
+  {
+   "name": "hero_muen_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132364458661363"
+   }
+  },
+  {
+   "name": "hero_muen_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://117182151706783"
+   }
+  },
+  {
+   "name": "hero_muen_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124764228073796"
+   }
+  },
+  {
+   "name": "hero_muen_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120425810547039"
+   }
+  },
+  {
+   "name": "hero_mukaebi_kitsunebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76773837237611"
+   }
+  },
+  {
+   "name": "hero_mumei",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108933843726213"
+   }
+  },
+  {
+   "name": "hero_mumei_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://98111720116883"
+   }
+  },
+  {
+   "name": "hero_mumei_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106099246953588"
+   }
+  },
+  {
+   "name": "hero_mumei_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75470031242141"
+   }
+  },
+  {
+   "name": "hero_mumei_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78850467902011"
+   }
+  },
+  {
+   "name": "hero_mumei_yoko",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123169479093491"
+   }
+  },
+  {
+   "name": "hero_nureba",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109392008916412"
+   }
+  },
+  {
+   "name": "hero_nureba_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116618411488614"
+   }
+  },
+  {
+   "name": "hero_nureba_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113457881970201"
+   }
+  },
+  {
+   "name": "hero_nureba_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120018665694857"
+   }
+  },
+  {
+   "name": "hero_nureba_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://91725279741146"
+   }
+  },
+  {
+   "name": "hero_pc_kaihatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125436849486912"
+   }
+  },
+  {
+   "name": "hero_shiranagashi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84856823462347"
+   }
+  },
+  {
+   "name": "hero_shiranagashi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112441743006899"
+   }
+  },
+  {
+   "name": "hero_shiranagashi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99816573187226"
+   }
+  },
+  {
+   "name": "hero_shiranagashi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107486325995663"
+   }
+  },
+  {
+   "name": "hero_shiranagashi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89862509699815"
+   }
+  },
+  {
+   "name": "hero_shirasawari",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84438541331099"
+   }
+  },
+  {
+   "name": "hero_shirasawari_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138851199368992"
+   }
+  },
+  {
+   "name": "hero_shirasawari_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://93163605602677"
+   }
+  },
+  {
+   "name": "hero_shirasawari_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114190711942277"
+   }
+  },
+  {
+   "name": "hero_shirasawari_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104126171836106"
+   }
+  },
+  {
+   "name": "hero_tsujikaze",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97034044764931"
+   }
+  },
+  {
+   "name": "hero_tsujikaze_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75263246900726"
+   }
+  },
+  {
+   "name": "hero_tsujikaze_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82494260815214"
+   }
+  },
+  {
+   "name": "hero_tsujikaze_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107283154811175"
+   }
+  },
+  {
+   "name": "hero_tsujikaze_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://96655093519086"
+   }
+  },
+  {
+   "name": "hero_uemura",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115528563300130"
+   }
+  },
+  {
+   "name": "hero_uemura_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92252852713914"
+   }
+  },
+  {
+   "name": "hero_uemura_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122302099658107"
+   }
+  },
+  {
+   "name": "hero_uemura_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122960192827179"
+   }
+  },
+  {
+   "name": "hero_uemura_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126143372726018"
+   }
+  },
+  {
+   "name": "hero_wadachi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87768713507604"
+   }
+  },
+  {
+   "name": "hero_wadachi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112865447298689"
+   }
+  },
+  {
+   "name": "hero_wadachi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115070089229649"
+   }
+  },
+  {
+   "name": "hero_wadachi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99314612330504"
+   }
+  },
+  {
+   "name": "hero_wadachi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85162226905806"
+   }
+  },
+  {
+   "name": "hero_yakusoku",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87364388130593"
+   }
+  },
+  {
+   "name": "hero_yakusoku_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112666838842821"
+   }
+  },
+  {
+   "name": "hero_yakusoku_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111479538521043"
+   }
+  },
+  {
+   "name": "hero_yakusoku_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://79710392786608"
+   }
+  },
+  {
+   "name": "hero_yakusoku_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107311006862941"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110499879084729"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72602966785406"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89877536431753"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92601538666096"
+   }
+  },
+  {
+   "name": "hero_yamaoroshi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73765465358947"
+   }
+  },
+  {
+   "name": "hero_yatsuka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://137281611421528"
+   }
+  },
+  {
+   "name": "hero_yatsuka_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84615074444748"
+   }
+  },
+  {
+   "name": "hero_yatsuka_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132628562546354"
+   }
+  },
+  {
+   "name": "hero_yatsuka_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115530635902632"
+   }
+  },
+  {
+   "name": "hero_yatsuka_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112766386225896"
+   }
+  },
+  {
+   "name": "hero_yonaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://101179898937962"
+   }
+  },
+  {
+   "name": "hero_yonaki_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113925216050673"
+   }
+  },
+  {
+   "name": "hero_yonaki_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71281582375658"
+   }
+  },
+  {
+   "name": "hero_yonaki_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133021192410374"
+   }
+  },
+  {
+   "name": "hero_yonaki_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://75287481717109"
+   }
+  },
+  {
+   "name": "hero_yuibi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72450517648398"
+   }
+  },
+  {
+   "name": "hero_yuibi_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134395053745434"
+   }
+  },
+  {
+   "name": "hero_yuibi_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86972590699757"
+   }
+  },
+  {
+   "name": "hero_yuibi_shogatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://129258164369288"
+   }
+  },
+  {
+   "name": "hero_yuibi_uragoromo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://118842838870675"
+   }
+  },
+  {
+   "name": "irai_in",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85688677906372"
+   }
+  },
+  {
+   "name": "irai_kami1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133765546557465"
+   }
+  },
+  {
+   "name": "irai_kami2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124867906594722"
+   }
+  },
+  {
+   "name": "irai_kami3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107659309260685"
+   }
+  },
+  {
+   "name": "irai_sumi1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140711528847953"
+   }
+  },
+  {
+   "name": "irai_sumi2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121310218271024"
+   }
+  },
+  {
+   "name": "irai_sumi3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84439262379673"
+   }
+  },
+  {
+   "name": "irai_sumi4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95204902786601"
+   }
+  },
+  {
+   "name": "irai_sumi5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135425692472923"
+   }
+  },
+  {
+   "name": "items",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://98108298471479"
+   }
+  },
+  {
+   "name": "items10",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://128593108747481"
+   }
+  },
+  {
+   "name": "items11",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116588966933357"
+   }
+  },
+  {
+   "name": "items12",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121410306353160"
+   }
+  },
+  {
+   "name": "items13",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108170098872755"
+   }
+  },
+  {
+   "name": "items2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90252389240045"
+   }
+  },
+  {
+   "name": "items3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114579534644912"
+   }
+  },
+  {
+   "name": "items4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82095270336035"
+   }
+  },
+  {
+   "name": "items5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109053605710838"
+   }
+  },
+  {
+   "name": "items6",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://117171495918525"
+   }
+  },
+  {
+   "name": "items7",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119621693669140"
+   }
+  },
+  {
+   "name": "items8",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99699912336638"
+   }
+  },
+  {
+   "name": "items9",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97832825193926"
+   }
+  },
+  {
+   "name": "load_fog",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110589475129744"
+   }
+  },
+  {
+   "name": "load_hama",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83798670891558"
+   }
+  },
+  {
+   "name": "load_hana",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140516435705329"
+   }
+  },
+  {
+   "name": "load_marsh",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88361248024054"
+   }
+  },
+  {
+   "name": "load_oni",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102018861918914"
+   }
+  },
+  {
+   "name": "load_sando",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115977211714935"
+   }
+  },
+  {
+   "name": "load_shrine",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82581874264252"
+   }
+  },
+  {
+   "name": "load_silk",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125460098770363"
+   }
+  },
+  {
+   "name": "load_stair",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94417876715868"
+   }
+  },
+  {
+   "name": "load_text",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72006841765386"
+   }
+  },
+  {
+   "name": "load_text2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119501194831161"
+   }
+  },
+  {
+   "name": "load_text3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105082830369283"
+   }
+  },
+  {
+   "name": "load_text4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76544710541226"
+   }
+  },
+  {
+   "name": "load_text5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131234137571742"
+   }
+  },
+  {
+   "name": "load_torii",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133350136321450"
+   }
+  },
+  {
+   "name": "load_ura",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73571646999648"
+   }
+  },
+  {
+   "name": "load_y1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108238509130632"
+   }
+  },
+  {
+   "name": "load_yu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112826034951516"
+   }
+  },
+  {
+   "name": "mem_banto",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72463513112811"
+   }
+  },
+  {
+   "name": "mem_enkei",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127259726906346"
+   }
+  },
+  {
+   "name": "mem_genji",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88641794685023"
+   }
+  },
+  {
+   "name": "mem_hatsu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://96302366883919"
+   }
+  },
+  {
+   "name": "mem_itono",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120956415750367"
+   }
+  },
+  {
+   "name": "mem_mio",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://80398576678633"
+   }
+  },
+  {
+   "name": "mem_namie",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132652226987103"
+   }
+  },
+  {
+   "name": "mem_okami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109220298615748"
+   }
+  },
+  {
+   "name": "mem_okinu",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://137426479086446"
+   }
+  },
+  {
+   "name": "mem_otaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://98957648479495"
+   }
+  },
+  {
+   "name": "mem_otama",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86398088990286"
+   }
+  },
+  {
+   "name": "mem_rokurota",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105012760251933"
+   }
+  },
+  {
+   "name": "mem_ryonen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99163801896478"
+   }
+  },
+  {
+   "name": "mem_sayo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73332205036589"
+   }
+  },
+  {
+   "name": "mem_shino",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139254920482851"
+   }
+  },
+  {
+   "name": "mem_tomori",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138434412344675"
+   }
+  },
+  {
+   "name": "mem_tsuzuri",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94014359557634"
+   }
+  },
+  {
+   "name": "nafuda",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102472935853267"
+   }
+  },
+  {
+   "name": "otomo",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89840907410043"
+   }
+  },
+  {
+   "name": "p_feather",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140178079633554"
+   }
+  },
+  {
+   "name": "p_hanabira",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111290481025553"
+   }
+  },
+  {
+   "name": "p_leaf",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115105981858492"
+   }
+  },
+  {
+   "name": "p_paper",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://90967287979554"
+   }
+  },
+  {
+   "name": "p_smoke",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://137745171177310"
+   }
+  },
+  {
+   "name": "p_spark",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119689186298713"
+   }
+  },
+  {
+   "name": "raid_ema",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105460273653351"
+   }
+  },
+  {
+   "name": "raid_need",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136238526015530"
+   }
+  },
+  {
+   "name": "raid_set",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120520510237501"
+   }
+  },
+  {
+   "name": "raid_sword",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99972776234229"
+   }
+  },
+  {
+   "name": "res",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://140606356830285"
+   }
+  },
+  {
+   "name": "sword_guren",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133188593740405"
+   }
+  },
+  {
+   "name": "sword_hataori",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://76157903508672"
+   }
+  },
+  {
+   "name": "sword_hatsuhi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://77255664450136"
+   }
+  },
+  {
+   "name": "sword_honeshigure",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87613871424353"
+   }
+  },
+  {
+   "name": "sword_hyoka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://102876180753601"
+   }
+  },
+  {
+   "name": "sword_jusanya",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123276942289460"
+   }
+  },
+  {
+   "name": "sword_kaeribi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110300364311407"
+   }
+  },
+  {
+   "name": "sword_kumoi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78822926306052"
+   }
+  },
+  {
+   "name": "sword_kyubi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106068823603528"
+   }
+  },
+  {
+   "name": "sword_meigen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87868992660007"
+   }
+  },
+  {
+   "name": "sword_mizukagami",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97995049167041"
+   }
+  },
+  {
+   "name": "sword_muen",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136487949508926"
+   }
+  },
+  {
+   "name": "sword_mukaebi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131803176928285"
+   }
+  },
+  {
+   "name": "sword_mumei",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133846442026585"
+   }
+  },
+  {
+   "name": "sword_nureba",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://138031687074927"
+   }
+  },
+  {
+   "name": "sword_pc",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121587465845578"
+   }
+  },
+  {
+   "name": "sword_shiranagashi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://120661612245837"
+   }
+  },
+  {
+   "name": "sword_shirasawari",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121238712758966"
+   }
+  },
+  {
+   "name": "sword_tsujikaze",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72792873449544"
+   }
+  },
+  {
+   "name": "sword_uemura",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89580414983303"
+   }
+  },
+  {
+   "name": "sword_wadachi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://121093540272028"
+   }
+  },
+  {
+   "name": "sword_yakusoku",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89641589431195"
+   }
+  },
+  {
+   "name": "sword_yamaoroshi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://133949595366662"
+   }
+  },
+  {
+   "name": "sword_yatsuka",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://86396110362036"
+   }
+  },
+  {
+   "name": "sword_yonaki",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132086321278340"
+   }
+  },
+  {
+   "name": "sword_yugane",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://104971310316184"
+   }
+  },
+  {
+   "name": "sword_yuibi",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113998949559044"
+   }
+  },
+  {
+   "name": "tale_a1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123240320449350"
+   }
+  },
+  {
+   "name": "tale_a2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85044620264425"
+   }
+  },
+  {
+   "name": "tale_a3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136509972157529"
+   }
+  },
+  {
+   "name": "tale_a4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110629303809230"
+   }
+  },
+  {
+   "name": "tale_b1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78346629175439"
+   }
+  },
+  {
+   "name": "tale_b2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78957996519138"
+   }
+  },
+  {
+   "name": "tale_b3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://97250380365865"
+   }
+  },
+  {
+   "name": "tale_b4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88822998264820"
+   }
+  },
+  {
+   "name": "tale_c1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://103167487956900"
+   }
+  },
+  {
+   "name": "tale_c2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112415996332841"
+   }
+  },
+  {
+   "name": "tale_c3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95995134638962"
+   }
+  },
+  {
+   "name": "tale_c4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://123456177094827"
+   }
+  },
+  {
+   "name": "tale_d1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://74411016212931"
+   }
+  },
+  {
+   "name": "tale_d2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105213484090155"
+   }
+  },
+  {
+   "name": "tale_d3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132212176896658"
+   }
+  },
+  {
+   "name": "tale_d4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://136237978784798"
+   }
+  },
+  {
+   "name": "tale_e1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139693407831180"
+   }
+  },
+  {
+   "name": "tale_e2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://137862949173794"
+   }
+  },
+  {
+   "name": "tale_e3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://115436489261423"
+   }
+  },
+  {
+   "name": "tale_e4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://114805483703146"
+   }
+  },
+  {
+   "name": "tale_f1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116486077065104"
+   }
+  },
+  {
+   "name": "tale_f2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89555338045608"
+   }
+  },
+  {
+   "name": "tale_f3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94658115871974"
+   }
+  },
+  {
+   "name": "tale_f4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111019564781220"
+   }
+  },
+  {
+   "name": "tale_g1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://110168944437088"
+   }
+  },
+  {
+   "name": "tale_g2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94638327122021"
+   }
+  },
+  {
+   "name": "tale_g3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://111083595546247"
+   }
+  },
+  {
+   "name": "tale_g4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://106028350536074"
+   }
+  },
+  {
+   "name": "tale_h1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://70571545451256"
+   }
+  },
+  {
+   "name": "tale_h2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112963852940586"
+   }
+  },
+  {
+   "name": "tale_h3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126565539146656"
+   }
+  },
+  {
+   "name": "tale_h4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://116941440372442"
+   }
+  },
+  {
+   "name": "tale_i1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82157694175630"
+   }
+  },
+  {
+   "name": "tale_i2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73626397171770"
+   }
+  },
+  {
+   "name": "tale_i3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://77579735308139"
+   }
+  },
+  {
+   "name": "tale_i4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92305767986091"
+   }
+  },
+  {
+   "name": "tale_j1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89538033949098"
+   }
+  },
+  {
+   "name": "tale_j2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://83224351053477"
+   }
+  },
+  {
+   "name": "tale_j3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81250690626871"
+   }
+  },
+  {
+   "name": "tale_j4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105779950001300"
+   }
+  },
+  {
+   "name": "tale_k1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://80977300768862"
+   }
+  },
+  {
+   "name": "tale_k2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://130949981486772"
+   }
+  },
+  {
+   "name": "tale_k3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://112645834159878"
+   }
+  },
+  {
+   "name": "tale_k4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://88217339498029"
+   }
+  },
+  {
+   "name": "tale_op1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://73367869571945"
+   }
+  },
+  {
+   "name": "tale_op2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78698360951336"
+   }
+  },
+  {
+   "name": "tale_op3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72268630556004"
+   }
+  },
+  {
+   "name": "type_b0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122621667728934"
+   }
+  },
+  {
+   "name": "type_b1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127499400280227"
+   }
+  },
+  {
+   "name": "type_b2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126725606380680"
+   }
+  },
+  {
+   "name": "type_b3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109388505198111"
+   }
+  },
+  {
+   "name": "type_b4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://122981536769758"
+   }
+  },
+  {
+   "name": "type_b5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72049087828662"
+   }
+  },
+  {
+   "name": "type_b6",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://93583939056261"
+   }
+  },
+  {
+   "name": "type_b7",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109376934866599"
+   }
+  },
+  {
+   "name": "type_b8",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125613567719472"
+   }
+  },
+  {
+   "name": "type_b9",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://131400516107888"
+   }
+  },
+  {
+   "name": "type_k0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://105856568910950"
+   }
+  },
+  {
+   "name": "type_k1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82083594762345"
+   }
+  },
+  {
+   "name": "type_k10",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://113646159212721"
+   }
+  },
+  {
+   "name": "type_k11",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://100528674794826"
+   }
+  },
+  {
+   "name": "type_k2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://96010687506591"
+   }
+  },
+  {
+   "name": "type_k3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://87186146639351"
+   }
+  },
+  {
+   "name": "type_k4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92446150929768"
+   }
+  },
+  {
+   "name": "type_k5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139782863666279"
+   }
+  },
+  {
+   "name": "type_k6",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94852044045220"
+   }
+  },
+  {
+   "name": "type_k7",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://96067709587017"
+   }
+  },
+  {
+   "name": "type_k8",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94894155921362"
+   }
+  },
+  {
+   "name": "type_k9",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82406160967865"
+   }
+  },
+  {
+   "name": "type_m0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://99287531237381"
+   }
+  },
+  {
+   "name": "type_m1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81417008250280"
+   }
+  },
+  {
+   "name": "type_m2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://129373384800995"
+   }
+  },
+  {
+   "name": "type_m3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107990494022502"
+   }
+  },
+  {
+   "name": "type_m4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://109446977884428"
+   }
+  },
+  {
+   "name": "type_m5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://132639224963308"
+   }
+  },
+  {
+   "name": "type_p0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119817474543787"
+   }
+  },
+  {
+   "name": "type_p1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82590274746293"
+   }
+  },
+  {
+   "name": "type_p2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://89326154056726"
+   }
+  },
+  {
+   "name": "type_p3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://107959398316818"
+   }
+  },
+  {
+   "name": "type_p4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://108234263513348"
+   }
+  },
+  {
+   "name": "type_p5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82956512347366"
+   }
+  },
+  {
+   "name": "type_q0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://72115719688958"
+   }
+  },
+  {
+   "name": "type_q1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://81816704406914"
+   }
+  },
+  {
+   "name": "type_q10",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://134067631785349"
+   }
+  },
+  {
+   "name": "type_q11",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95458946231598"
+   }
+  },
+  {
+   "name": "type_q2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84343895026808"
+   }
+  },
+  {
+   "name": "type_q3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://94621982797348"
+   }
+  },
+  {
+   "name": "type_q4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://71346289177947"
+   }
+  },
+  {
+   "name": "type_q5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://78234721484849"
+   }
+  },
+  {
+   "name": "type_q6",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92167861477097"
+   }
+  },
+  {
+   "name": "type_q7",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92194892137103"
+   }
+  },
+  {
+   "name": "type_q8",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95814087568443"
+   }
+  },
+  {
+   "name": "type_q9",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://92766692045476"
+   }
+  },
+  {
+   "name": "type_r0",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://119941624016125"
+   }
+  },
+  {
+   "name": "type_r1",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://95670402200089"
+   }
+  },
+  {
+   "name": "type_r2",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://84631929834502"
+   }
+  },
+  {
+   "name": "type_r3",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://125906037276166"
+   }
+  },
+  {
+   "name": "type_r4",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://85801138591035"
+   }
+  },
+  {
+   "name": "type_r5",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://124491953485402"
+   }
+  },
+  {
+   "name": "type_r6",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://135271904306269"
+   }
+  },
+  {
+   "name": "type_r7",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://127097004583061"
+   }
+  },
+  {
+   "name": "type_r8",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://139556120831363"
+   }
+  },
+  {
+   "name": "type_r9",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://126801812316927"
+   }
+  },
+  {
+   "name": "ui",
+   "className": "Decal",
+   "properties": {
+    "Texture": "rbxassetid://82960657477158"
+   }
+  }
+ ]
+}

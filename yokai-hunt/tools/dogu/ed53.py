@@ -1,0 +1,4 @@
+import os; exec(open(os.environ['S']+'/e70.py').read())
+ed('rbx/src/first/Loading.client.luau',('tips(scene == "marsh" and 4','tips((scene == "marsh" or scene == "hana") and 4'))
+ed('tools/rbx_load.py',("    for nm, a in (('sando', grade(load('raid_sando')**.96, .74, .5, 1.10, .98)), ('hana', grade(load('key_ch5')**1.04, .80, .5, 1.12, .92))):\n","    a = grade(load('raid_sando')**.96, .74, .5, 1.10, .98); st = rg.bit_generator.state\n    for nm, a in (('sando', a), ('hana', grade(load('key_ch5')**1.04, .80, .5, 1.12, .92))):\n"),
+("    B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0","    rg.bit_generator.state = st; B = lambda s: ImageFont.truetype(f'{F}/yuji-syuku-japanese-400-normal.woff', s); M = lambda s: ImageFont.truetype(f'{F}/shippori-mincho-japanese-700-normal.woff', s); D0"))

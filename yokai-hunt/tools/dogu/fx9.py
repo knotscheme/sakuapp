@@ -1,0 +1,23 @@
+f='tools/fox.py'; s=open(f).read()
+def R(a,b):
+    global s; assert s.count(a)==1,(s.count(a),a[:60]); s=s.replace(a,b)
+R("LIP = ((315, 353), (318.2, 353.2), (323.9, 355.7), (330, 356.9)","LIP = ((315, 355), (318.2, 355.6), (323.9, 356.4), (330, 357.1)")
+R("(322.4-ys)*K","(325.2-ys)*K")
+R("CHIN = [(356, 284), (364, 292), (374, 299), (386, 302),","CHIN = [(364, 288), (371, 290), (377, 296), (387, 301),")
+i=s.index("        up_.append(sweep([U3(332, 354"); j=s.index("\n",i)
+s=s[:i]+"""        bu, bd = g*(ip(338, *LW)-3.0), g*(ip(329.5, *LW)-2.6)      # 長い牙は、閉じている間は後ろへ寝ている。開くと起き上がる（motion の fang）
+        fu_.append(sweep([U3(338, 354.6, bu), U3(341.4, 355.0, bu*1.02), U3(345, 355.7, bu*1.02), U3(348.6, 357.0, bu*.98)], [5.2, 4.4, 2.8, .6], 9)); fd_.append(sweep([U3(329.5, 358.6, bd), U3(332, 358.3, bd*1.04), U3(334.6, 357.7, bd*1.06), U3(337, 356.6, bd*1.02)], [4.4, 3.7, 2.4, .6], 9))"""+s[j:]
+R("('Jaw', j, .06)]; up_, lo_ = [], []","('Jaw', j, .06)]; up_, lo_, fu_, fd_ = [], [], [], []")
+R("('TeethLow', join(lo_), None),","('TeethLow', join(lo_), None), ('Fang', join(fu_), None), ('FangLow', join(fd_), None),")
+R("for i in range(5): x = 336.5+i*4.2;","for i in range(4): x = 343.5+i*3.7;"); R("h = (2.2, 2.0, 2.5, 2.7, 2.2)[i];","h = (2.6, 3.0, 3.2, 2.4)[i];")
+R("lo_.append(sweep([U3(x+1.8, py+2.0, g*(w-.6)), U3(x+2.1, py-h*.8-.8, g*(w-.5))], [4.8, .8], 6))","[lo_.append(sweep([U3(x_, ip(x_, *LIP)+1.6, g*(ip(x_, *LW)-2.6)), U3(x_+.3, ip(x_, *LIP)-h_, g*(ip(x_, *LW)-2.4))], [4.4, .7], 6)) for x_, h_ in ((x-6.6, h*.75), (x-4.7, h*.6)) if x_ > 334]")
+R("U3(327, 355.8, g*(.8+i*1.0)), U3(327.1, 357.7, g*(.8+i*1.0))], [2.6, 1.2], 5)","U3(326.5+i*1.5, 356.2, g*(1.0+i*1.5)), U3(326.7+i*1.5, 359.0, g*(1.0+i*1.5))], [2.9, 1.0], 6)")
+R("tg = [(330.5, 1.2), (333, 1.5)","tg = [(332.5, 1.4), (334.5, 1.5)")
+R("ln = (body | jaw)*sm(1.0, .35, np.abs(py-lip-.2))*(px > 319)*sm(362, 359, px)*(np.abs(nor[:, 2]) < .8); col = mix(col, A([[30, 28, 30.]]), ln*.55)","ln = (body*sm(1.0, .45, np.abs(py-lip+.1))+jaw*sm(1.9, 1.2, py-lip))*(px > 321)*sm(364, 361, px)*(np.abs(nor[:, 2]) < .9); col = mix(col, A([[36, 28, 38.]]), ln*.90)")
+R("(k = (nm == 'Teeth') | (nm == 'TeethLow');" if 0 else "k = (nm == 'Teeth') | (nm == 'TeethLow');","k = np.isin(nm, ('Teeth', 'TeethLow', 'Fang', 'FangLow'));")
+R("if part == 'Teeth': return {'FangU': one}","if part == 'Teeth': return {'Head': one}\n    if part == 'Fang': return {'FangU': one}\n    if part == 'FangLow': return {'FangD': one}")
+R("if part == 'TeethLow': return {'FangD': one}","if part == 'TeethLow': return {'Jaw': one}")
+R("('Head', U3(330, 354)); B['FangD'] = ('Jaw', U3(332, 358))","('Head', U3(338, 354.6)); B['FangD'] = ('Jaw', U3(329.5, 358.6))")
+R("36*op+3*sink","45*op+3*sink")
+R("    n = int(round(T*30)); return {'move'","    def fang(g):      # 口が開くと、寝ていた牙が立つ\n        def h(p): q = g(p); o = st((q['Jaw'][0]-4)/12); q['FangU'] = (-84*o, 0, 0); q['FangD'] = (62*o, 0, 0); return q\n        return h\n    idle, run, bite = fang(idle), fang(run), fang(bite); n = int(round(T*30)); return {'move'")
+open(f,'w').write(s)

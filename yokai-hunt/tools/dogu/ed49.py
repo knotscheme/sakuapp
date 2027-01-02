@@ -1,0 +1,3 @@
+import os; exec(open(os.environ['S']+'/e70.py').read())
+ed('tools/npc5_shape.py',("face=(855, 1008, -72, 58, 58)","face=(855, 1008, -72, 50, 58)"))
+ed('tools/make_mob.py',("if n == 'tanmonoya': k = (nmz == 'Body') & (pos[:, 2] < 12)","if n == 'banto':      # 羽織の襟：横の絵の首と、下の襟の縞を写さない\n    k = (nmz == 'Body') & (pos[:, 2] > 826) & (pos[:, 1] > -34) & (np.abs(pos[:, 0]) > 24) | (nmz == 'Body') & (pos[:, 2] > 856) & (pos[:, 1] > 20); b_ = (nmz == 'Body') & (pos[:, 1] > 60) & (pos[:, 2] > 560) & (pos[:, 2] < 780); lu = col[k].mean(1, keepdims=True); col[k] = np.median(col[b_], 0)*(.86+.28*np.clip((lu-lu.min())/160, 0, 1))\nif n == 'tanmonoya': k = (nmz == 'Body') & (pos[:, 2] < 12)"))

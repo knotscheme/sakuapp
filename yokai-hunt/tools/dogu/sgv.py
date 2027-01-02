@@ -1,0 +1,15 @@
+# 形だけの見比べ：sgv.py → sg.jpg
+import os,sys,time; S=os.environ['S']; sys.path[:0]=[S,'tools']; import numpy as np,cv2; from sculpt import raster,normals
+import shogatsu_shape as M; t=time.time(); P=M.everything(); print(len(P),'部品',time.time()-t)
+C=dict(nishiki=(44,46,46),kuro=(40,42,42),darkhem=(30,32,33),dark=(52,54,56),shiro=(190,200,206),inner=(110,122,130),gold=(70,130,170),obi=(44,40,130),obi_h=(30,28,90),cape=(70,104,62),cape_h=(50,80,48),midori=(66,98,58),shime=(60,60,170),fusa=(170,185,192),kami=(225,232,236),himo=(60,90,120),himof=(60,100,140),rope=(80,125,155),bell=(70,140,180),gold2=(80,130,160),shu=(40,46,170),shu_h=(30,30,110),kawa=(40,52,70),hachi=(48,50,54),kuroh=(40,46,56),shiroh=(200,208,212),copy=(130,150,180),hair=(34,34,36),tabi=(50,52,56),zori=(60,84,104),cord=(50,68,84),m_aka=(40,46,185),m_kin=(80,150,200),m_mimi=(40,40,42),m_ha=(130,190,215),m_me=(90,170,205),m_kuro=(12,12,12),m_kuchi=(20,16,50),m_shita=(50,40,110),m_nawa=(80,140,175),m_himo=(90,120,145),m_fusa=(100,130,150))
+V=np.concatenate([p['V'] for p in P]); o=np.cumsum([0]+[len(p['V']) for p in P]); F=np.concatenate([p['F']+a for p,a in zip(P,o)]).astype(np.int32); own=np.concatenate([np.full(len(p['F']),i) for i,p in enumerate(P)]); N=np.concatenate([normals(p['V'],p['F'].astype(np.int32)) for p in P]); col=np.array([C.get(p['mat'],(255,0,255)) for p in P],float)
+print(len(F)); np.savez(S+'/sg_shape.npz',V=V,F=F,own=own,names=[p['name'] for p in P])
+def view(az,cz,sc,W,H,cx=0,el=0):
+    a,e=np.radians(az),np.radians(el); r=np.array([np.cos(a),np.sin(a),0]); f=np.array([-np.sin(a),np.cos(a),0]); q=V@r-cx; d=V@f; z=V[:,2]-cz; y=z*np.cos(e)+d*np.sin(e); d2=d*np.cos(e)-z*np.sin(e)
+    gn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); vd=f*np.cos(e)-np.array([0,0,1])*np.sin(e); FC=F[gn@vd<0]; OC=own[gn@vd<0]; k=2; xy=np.c_[W*k/2+q*sc*k,H*k/2-y*sc*k]; _,at,fid=raster(xy.astype(float),d2.astype(float),FC,N.astype(float),W*k,H*k); on=fid>=0; im=np.full((H*k,W*k,3),(135,130,128),float); n=at[on]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; L=r*-.45-f*.65+np.array([0,0,.62]); L/=np.linalg.norm(L); g=np.clip(n@L,0,1); fc=(n@-f)>-.05; c=col[OC[fid[on]]]*(.42+.85*g)[:,None]; im[on]=c; return cv2.resize(np.clip(im,0,255).astype(np.uint8),(W,H),interpolation=cv2.INTER_AREA)
+if __name__=='__main__' and len(sys.argv)>1:
+    exec(open(sys.argv[1]).read())
+elif __name__=='__main__':
+    sh=cv2.imread('art/raw/shogatsu_sheet.jpg'); K=1.2966
+    def cr(cx,cz,sc,W,H): q=K*sc; m=np.float32([[q,0,W/2-cx*q],[0,q,H/2-(733-cz/K)*q]]); return cv2.warpAffine(sh,m,(W,H),flags=cv2.INTER_CUBIC)
+    A_=[cr(259,455,1.,700,960),view(0,455,1.,700,960),cr(1070,455,1.,700,960),view(180,455,1.,700,960,-20)]; cv2.imwrite(S+'/sg.jpg',np.hstack(A_)); cv2.imwrite(S+'/sg2.jpg',np.hstack([cr(690,455,1.,620,960)]+[view(z,455,1.,560,960) for z in (60,-60,-90)])); cv2.imwrite(S+'/sg3.jpg',np.hstack([cr(200,690,3.4,640,640),view(0,690,3.4,640,640,-90),view(-70,690,3.4,640,640,0),view(-100,690,3.4,640,640,0)]))
