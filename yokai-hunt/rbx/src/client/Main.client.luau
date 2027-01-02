@@ -974,7 +974,7 @@ local function ride(r: BasePart, h: Humanoid, dt: number, at: Vector3?)
 end
 local function control(r: BasePart, h: Humanoid, dt: number)
 	local a = actors[me]
-	local dir = h.MoveDirection
+	local dir = st.go or h.MoveDirection
 	local dist = W.ride and 3 or (r.Position - foeCF.Position).Magnitude / M
 	local face: number? = nil
 	local z0 = r.Position.Z
@@ -1243,8 +1243,8 @@ Hud.press.home = function(d)
 		Hud.menu("灯ノ里へ", "序章を飛ばす。もらえる物は、同じ。書き物から、いつでも遊べる", { { "このまま進む", function() end }, { "飛ばして、灯ノ里へ", function() Act:FireServer("look", "skip") end } })
 		return
 	end
-	if not d or fighting() or phase() == "intro" or phase() == "win" or Hud.choosing() then return end
-	Hud.menu("里へ帰る", "ここまでの道のりは、はじめからになる", { { "このまま進む", function() end }, { "灯ノ里へ帰る", function() Act:FireServer("home") end } })
+	if not d or fighting() and Stage.n ~= Stage.tou or phase() == "intro" or phase() == "win" or Hud.choosing() then return end
+	Hud.menu("里へ帰る", Stage.n == Stage.tou and "越えた階は、残る" or "ここまでの道のりは、はじめからになる", { { "このまま進む", function() end }, { "灯ノ里へ帰る", function() Act:FireServer("home") end } })
 end
 me:GetAttributeChangedSignal("Going"):Connect(function() if me:GetAttribute("Going") then Hud.tip(""); Hud.veil(0, 1.2) else Hud.veil(1, 0.8) end end)
 KEYS[Enum.KeyCode.DPadDown] = "look"
@@ -1356,6 +1356,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		if p == me and h then
 			if h.Health > 0 then
 				local at = st.mode == "act" and q.Position or nil
+				if Quest.drive then Quest.drive(q, h, dt, { foe = foe, at = foeCF, near = near, cue = mobCue, try = try, press = Hud.press.attack, st = st, me = me }) end -- 塔の自動対戦
 				control(q, h, dt)
 				ride(q, h, dt, at)
 				settle(); judge(q); judgeMobs(q)
@@ -1477,7 +1478,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90) -- 身支度は里だけ。狩りの間は、出さない
 		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)
-		do local on = not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge"; if Stage.n == Stage.jo then Hud.exit(phase() == "path" and not After.on and not me:GetAttribute("Going")) elseif Stage.n == Stage.raid then Hud.exit(on) else Chart.tab(on) end end -- 里へ帰るは、地図の中。一本道の討伐だけは、札のまま
+		do local on = not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge"; if Stage.n == Stage.jo then Hud.exit(phase() == "path" and not After.on and not me:GetAttribute("Going")) elseif Stage.n == Stage.raid or Stage.n == Stage.tou then Hud.exit(on or Stage.n == Stage.tou) else Chart.tab(on) end end -- 里へ帰るは、地図の中。一本道の討伐だけは、札のまま
 		cull(r, dt)
 	end
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける

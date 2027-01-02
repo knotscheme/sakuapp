@@ -144,10 +144,14 @@ if (require(script.Parent.Config) :: any).ch8 then for _, k in { "migigushi", "h
 if (require(script.Parent.Config) :: any).yo1 then for _, k in { "konbukuro", "tekane" } do table.insert(F.charmOrder, k) end end
 if (require(script.Parent.Config) :: any).yo2 then table.insert(F.charmOrder, "hikimo") end
 if (require(script.Parent.Config) :: any).yo3 then table.insert(F.charmOrder, "onsa") end
+local Tou = require(script.Parent.Tou) :: any
+if Tou.on then -- 百灯の塔の、伝説の素材。絵は items14（利用者の一枚が届いてから）
+	for i, k in Tou.itemOrder do (F.items :: any)[k] = { name = Tou.items[k], from = "百灯の塔", icon = 165 + i }; table.insert(F.itemOrder, #F.itemOrder - 2, k) end
+end
 -- 絵の置き場：{ 画像の名, 左, 上 }
 function F.pic(id: string): (string, number, number)
 	local i = (F.items[id] or F.charms[id]).icon - 1
-	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10", "items11", "items13" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
+	return ({ "items", "items2", "items3", "items4", "items5", "items6", "items7", "items9", "items10", "items11", "items13", "items14" })[i // 15 + 1], i % 5 * 192, i % 15 // 5 * 192
 end
 -- 次に鍛えるのに要る素材
 function F.up(id: string, lv: number): { [string]: number }
@@ -168,6 +172,7 @@ end
 function F.of(p: Player): Stats
 	local s: any = F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?)
 	Najimi.apply(s, p:GetAttribute("Yado")) -- 刀に宿した力
+	if Tou.on and Tou.shin[s.blade] and table.find(string.split(p:GetAttribute("Shins") or "", ","), s.blade) then s.atk *= Tou.need.atk; s.shin = true end -- 巫女が打ち直した刀
 	local t = Outfit.hito(p:GetAttribute("Skin") :: string?) -- 人の持ち味
 	s.speed *= t.speed; s.hand = t.hand
 	local b = Buff.sum(p) -- 奥義の恵み

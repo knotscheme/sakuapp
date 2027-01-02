@@ -9,6 +9,7 @@ local M = C.M
 local clock = function() return workspace:GetServerTimeNow() end
 return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), heal: () -> ())
 	local n = Stage.n
+	if n == Stage.tou then require(script.Parent.Tou)(Chapter, State, cast, heal) return end
 	local Story = require(Shared.Story)[n]
 	local pt: any = Stage.path.pt
 	local set, waves = Chapter.set, Chapter.waves

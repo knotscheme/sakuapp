@@ -204,6 +204,13 @@ function World.build(mode: string, chapter: number?)
 		local air = Instance.new("Atmosphere")
 		Set.sky(air, Lighting, chapter :: number)
 		air.Parent = Lighting
+		if chapter == Stage.tou then -- 越えた階で灯す提灯。各自の画面が、消えている物と差し替える
+			local lit, l = Instance.new("Folder"), {}
+			lit.Name = "Tomoshi"
+			for _, v in q.list do if v[1] == "ChoX40" then local w = table.clone(v); w[1] = "ChoA40"; table.insert(l, w) end end
+			Set.lay(lit, function(n) return kit[n] end, { mesh = mesh, list = l, sets = q.sets })
+			lit.Parent = RS
+		end
 		World.fog(map, Stage.P.gates)
 		map:SetAttribute("N", #map:GetDescendants())
 		map.Parent = workspace

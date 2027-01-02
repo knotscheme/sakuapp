@@ -144,8 +144,16 @@ if (C :: any).jo then
 		},
 	}
 end
+-- 百灯の塔。階は State の Floor。章の並び（ids）には入れない
+Stage.tou = 40
+if (C :: any).tou then
+	local n = Stage.tou
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "百灯の塔", "灯ノ里" }, "百灯の塔へ", "load_torii"
+	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "kamaitachi", "tengu", "ushioni", "jorogumo", "honeonna" }, "honeonna", ""
+	Stage.steps[n] = { start = { 0, -9 }, kai = { 0, -9 }, shu = { 0, 111 }, aki = { 0, -9 }, yabure = { 0, -9 }, gates = {} }
+end
 -- 終えた印の名。章は章の名、討伐は催しの名
-function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or n == Stage.yo3 and "yo3" or n == Stage.jo and "jo" or Stage.ids[n] end
+function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or n == Stage.yo3 and "yo3" or n == Stage.jo and "jo" or n == Stage.tou and "tou" or Stage.ids[n] end
 -- 章を選ぶ。二度呼んでもよい
 function Stage.use(n: number)
 	n = Stage.steps[n] and n or 1
@@ -154,9 +162,11 @@ function Stage.use(n: number)
 	Stage.data = n > 1 and require(Shared["Stage" .. n]) or nil
 	Stage.path = Stage.data or require(Shared.Path)
 	Stage.P = n > 1 and Stage.steps[n] or C.path
+	if n == Stage.tou then (require(Shared.Tou) :: any).move() end -- 主の戦う所を、塔の中へ
 end
 -- その章へ行けるか。cleared: 終えた章（, 区切り）
 function Stage.open(n: number, cleared: any, admin: any): boolean
+	if n == Stage.tou then return Stage.steps[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), Stage.ids[1]) ~= nil) end
 	if n == Stage.yo1 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), Stage.ids[8] or "-") ~= nil) end
 	if n == Stage.yo2 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), "yo1") ~= nil) end
 	if n == Stage.yo3 then return Stage.name[n] ~= nil and (admin == true or table.find(string.split(tostring(cleared or ""), ","), "yo2") ~= nil) end
@@ -169,7 +179,7 @@ function Stage.done(cleared: any): number
 	for i, id in Stage.ids do if table.find(l, id) then k = i end end
 	return k
 end
-function Stage.of(id: any): number return id == "jo" and Stage.steps[Stage.jo] and Stage.jo or id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or id == "yo3" and Stage.steps[Stage.yo3] and Stage.yo3 or table.find(Stage.ids, id) or 1 end
+function Stage.of(id: any): number return id == "tou" and Stage.steps[Stage.tou] and Stage.tou or id == "jo" and Stage.steps[Stage.jo] and Stage.jo or id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or id == "yo3" and Stage.steps[Stage.yo3] and Stage.yo3 or table.find(Stage.ids, id) or 1 end
 -- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
 function Stage.h(y: number): number
 	local d = Stage.data

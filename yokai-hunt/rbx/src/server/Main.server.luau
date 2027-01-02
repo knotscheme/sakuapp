@@ -45,6 +45,9 @@ local Mobs, Chapter = require(script.Parent.Mobs), require(script.Parent.Chapter
 local Yose, Tasuke = require(Shared.Yose) :: any, require(script.Parent.Tasuke) :: any
 local LV = C.level[State:GetAttribute("Level")]
 Mobs.level, Chapter.level = LV, LV
+if Stage.n == Stage.tou then -- 百灯の塔：階ごとに強さを替え、倒れたら全員で立ち直る
+	(Chapter :: any).tou = { level = function(l: any) LV = l; Mobs.level, Chapter.level = l, l end }
+end
 local motion = {}
 for _, n in { "idle", "walk", "sweep", "backhand", "slam", "stomp", "charge", "roar", "stagger", "kneel", "release" } do motion[n] = require(Shared.Motion.oni[n]) end
 local blades = { sweep = require(Shared.Motion.oni.sweep_blade), backhand = require(Shared.Motion.oni.backhand_blade), slam = require(Shared.Motion.oni.slam_blade) }
@@ -190,10 +193,11 @@ local function hurt(p: Player, dmg: number, kind: string)
 		if ph ~= "path" then lives -= 1 end
 		syncBoss()
 		p:SetAttribute("Clip", "down|" .. clock())
+		if Stage.n == Stage.tou then p:SetAttribute("Down", true); (Chapter :: any).fell() end
 		local id = fightId
 		local sugu = Stage.n == Stage.jo -- 序章：その場で、すぐ起き上がる
 		task.delay(sugu and 1.7 or 4.2, function()
-			if hunters[p] ~= h or fightId ~= id then return end
+			if hunters[p] ~= h or fightId ~= id or Stage.n == Stage.tou then return end -- 塔では、全員で立ち直る
 			if State:GetAttribute("Phase") == "path" or lives > 0 and (State:GetAttribute("Phase") == "fight" or State:GetAttribute("Phase") == "intro") then
 				local drinks = h.drinks
 				refresh(p)
@@ -700,6 +704,11 @@ Chapter.init(State, cast, function() -- 切り抜けたら、水を満たして�
 end, World)
 local function mend() for p, h in hunters do if not h.down then h.poison = 0; h.hp, h.drinks = math.min(topOf(p), h.hp + 60), C.player.drinks + Forge.of(p).water; show(p, h) end end end
 if Stage.n > 1 then require(script.Parent.Quest)(Chapter, State, cast, mend) end
+if (Chapter :: any).tou then
+	(Chapter :: any).tou.list = function(): { Player } local l = {}; for p, h in hunters do if h.ready then table.insert(l, p) end end; return l end
+	;(Chapter :: any).tou.rise = function() for p in hunters do refresh(p); spawnAt(p) end end
+	Act.OnServerEvent:Connect(function(p, name, what, v) if name == "tou" and hunters[p] then (Chapter :: any).act(p, what, v) end end)
+end
 -- 初めて出会う妖怪：まだ見ていない人にだけ短い映像を流し、見終えるか飛ばすまで敵を出さない
 local watching: { [Player]: boolean } = {}
 local function meet(kind: string, x: number, y: number): boolean
@@ -765,6 +774,11 @@ local function task_(p: Player, k: string) local i, v = Save.kill(p, k); if i th
 local function count(kind: string) -- 祓った数と、素材
 	for p, h in hunters do
 		if not h.ready then continue end
+		if Stage.n == Stage.tou then -- 塔の褒美は、階ごとに渡す。刀の癒やしだけは、いつもどおり
+			local eat = (Forge.of(p).blade == "uemura" and { 8, 40 } or (Forge.of(p) :: any).eat) :: any
+			if eat and not h.down then h.hp = math.min(topOf(p), h.hp + eat[C.mobs[kind].big and 2 or 1]); show(p, h) end
+			continue
+		end
 		task_(p, kind)
 		local got = table.clone(Forge.drops[kind])
 		if kind == "oni" and State:GetAttribute("HornBroken") then got.tsuno += 1 end
@@ -1283,7 +1297,7 @@ if hunting then task.spawn(function() -- 進み具合を控える
 		elseif ph ~= "win" and ph ~= "lose" then Back.keep({ step = "wait" }) end
 	end
 end) end
-if hunting and Stage.n ~= Stage.raid and Stage.n ~= Stage.jo then task.spawn(function() -- 地図：歩いた所を、人ごとに控える
+if hunting and Stage.n ~= Stage.raid and Stage.n ~= Stage.jo and Stage.n ~= Stage.tou then task.spawn(function() -- 地図：歩いた所を、人ごとに控える
 	while task.wait(0.4) do
 		for p, h in hunters do
 			local r = h.ready and rootOf(p)

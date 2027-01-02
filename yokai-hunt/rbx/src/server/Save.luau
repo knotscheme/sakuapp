@@ -19,18 +19,20 @@ local Irai = require(game:GetService("ReplicatedStorage").Shared.Irai) :: any
 local C, Dan = require(game:GetService("ReplicatedStorage").Shared.Config) :: any, require(game:GetService("ReplicatedStorage").Shared.Dan) :: any
 local Maga = require(game:GetService("ReplicatedStorage").Shared.Maga) :: any
 local Omen = require(game:GetService("ReplicatedStorage").Shared.Omen) :: any
+local Tou = require(game:GetService("ReplicatedStorage").Shared.Tou) :: any
 local Save = {}
 -- d: いまの記録、n: まだ書いていない分。ok: 前の記録を読み終えたか（読めない間は、打たせない）
-type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean } }
+type Data = { seen: { [string]: boolean }, kills: { [string]: number }, mat: { [string]: number }, gear: { [string]: number }, charm: { [string]: boolean }, use: { [string]: string }, code: { [string]: boolean }, won: { [string]: boolean }, map: { [string]: string }, read: { [string]: boolean }, tou: { [string]: number } }
 local fresh: (any) -> ()
 local board: (any) -> string
-local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {}, map = {} } end
+local function blank(): Data return { seen = {}, kills = {}, mat = {}, gear = {}, charm = {}, use = {}, won = {}, read = {}, code = {}, map = {}, tou = {} } end
 local books: { [Player]: { d: Data, n: Data, busy: boolean, ok: boolean, admin: boolean?, pass: { [string]: boolean }?, met: { [string]: boolean }? } } = {}
 -- b を a に足し合わせる。数は足し、鍛えた段は高い方、身に付けた物は新しい方
 local function merge(a: any, b: any)
 	for _, k in { "seen", "charm", "won", "read", "code" } do a[k] = a[k] or {}; for i in b[k] or {} do a[k][i] = true end end
 	for _, k in { "kills", "mat" } do a[k] = a[k] or {}; for i, v in b[k] or {} do a[k][i] = (a[k][i] or 0) + v end end
 	a.gear = a.gear or {}; for i, v in b.gear or {} do a.gear[i] = math.max(a.gear[i] or 0, v) end
+	a.tou = a.tou or {}; for i, v in b.tou or {} do a.tou[i] = math.max(a.tou[i] or 0, v) end -- 塔：いちばん上の階と、自分の手の記録
 	a.use = a.use or {}; for i, v in b.use or {} do a.use[i] = v end
 	a.map = a.map or {}; for i, v in b.map or {} do a.map[i] = Chart.join(a.map[i] or "", v) end
 end
@@ -126,6 +128,13 @@ local function show(p: Player)
 		for _, q in Omen.list do if d.code["kz_" .. q.id] then table.insert(kl, q.id) end end
 		p:SetAttribute("Kzs", table.concat(kl, ","))
 		for k, a in { kzn = "KzN", kzy = "KzY" } do p:SetAttribute(a, d.use[k] and d.code["kz_" .. d.use[k]] and d.use[k] or "") end
+	end
+	if Tou.on then -- 百灯の塔：越えた階、自分の手で越えた階、設定、打ち直した刀
+		p:SetAttribute("TouTop", d.tou.top or 0); p:SetAttribute("TouTe", d.tou.te or 0)
+		p:SetAttribute("TouSet", d.use.tou or "")
+		local sl = {}
+		for _, k in Tou.shinOrder do if d.code["shin_" .. k] then table.insert(sl, k) end end
+		p:SetAttribute("Shins", table.concat(sl, ","))
 	end
 	local w = {}
 	for k in d.won do table.insert(w, k) end
@@ -473,6 +482,51 @@ function Save.omen(p: Player, what: string, id: string): boolean
 	task.spawn(Save.flush, p)
 	return true
 end
+-- 百灯の塔：いちばん上まで越えた階（管理者は、どこからでも登れる）
+function Save.touTop(p: Player): number local b = books[p]; return b and (b.admin and Tou.top or b.d.tou.top or 0) or 0 end
+-- 階を越えた。初めてなら素材と勾玉、二度目からは銭。返す物：渡した物、初めてか、番付の記録を更新したか
+function Save.tou(p: Player, f: number, hand: boolean, sec: number, roll: number): ({ [string]: number }, boolean, boolean)
+	local b = books[p]
+	if not b or not b.ok then return {}, false, false end
+	local d = b.d
+	local first, n = f == (d.tou.top or 0) + 1, { tou = {} } :: any
+	local got: { [string]: number }
+	if first then got = Tou.prize(f, Forge.drops); n.tou.top = f
+	else
+		local v, s = Tou.daily(d.use.touz, Ido.day(os.time()), Tou.coin(f))
+		got = v > 0 and { zeni = v } or {}
+		n.use = { touz = s }
+	end
+	for k, v in Tou.drop(f, hand, roll) do got[k] = (got[k] or 0) + v end
+	local best = false
+	if hand and f <= (d.tou.te or 0) + 1 then -- 番付は、自分の手で下から順に越えた分だけ
+		n.tou.te = f
+		local v = Tou.score(f, sec)
+		if v > (d.tou.score or 0) then n.tou.score = v; best = true end
+	end
+	n.mat = got
+	add(p, n)
+	if first or best then task.spawn(Save.flush, p) end
+	return got, first, best
+end
+function Save.touSet(p: Player, s: string)
+	local b = books[p]
+	if not Tou.on or not b or not b.ok then return end
+	local v = Tou.write(Tou.read(s))
+	if v ~= b.d.use.tou then add(p, { use = { tou = v } }) end
+end
+-- 塔の巫女：物語の刀を打ち直す。鍛えた段も馴染みも、そのまま残る
+function Save.shin(p: Player, id: string): boolean
+	local b = books[p]
+	if not Tou.on or not b or not b.ok or not Tou.shin[id] then return false end
+	local d = b.d
+	if Tou.lack(id, d.gear[id], b.admin and Najimi.full or d.kills["@" .. id] or 0, Najimi.full, d.mat, d.code["shin_" .. id]) then return false end
+	local n: any = { code = { ["shin_" .. id] = true }, use = { blade = id } }
+	if not b.admin then n.mat = {}; for k, v in Tou.cost(id) do n.mat[k] = -v end end
+	add(p, n)
+	task.spawn(Save.flush, p)
+	return true
+end
 -- 番付：自分のいちばん速い記録（百分の一秒）を控える。縮めた時だけ true
 function Save.best(p: Player, id: string, v: number): boolean
 	local b = books[p]
@@ -495,7 +549,7 @@ function Save.kurai(p: Player, id: string, rank: number?)
 	elseif live and k == id then new = "" end
 	if new and new ~= was then add(p, { use = { kurai = new } }) end
 end
-function Save.mine(p: Player, id: string): number? local b = books[p]; if not b then return nil end; if id == "kills" then return Save.total(p) elseif id == "dan" then return Save.dan(p) end; return tonumber(b.d.use["best_" .. id]) end
+function Save.mine(p: Player, id: string): number? local b = books[p]; if not b then return nil end; if id == "kills" then return Save.total(p) elseif id == "dan" then return Save.dan(p) elseif id == "tou" then return b.d.tou.score end; return tonumber(b.d.use["best_" .. id]) end
 function Save.total(p: Player): number
 	local b, n = books[p], 0
 	if b then for k, v in b.d.kills do local c = string.sub(k, 1, 1); if c ~= "#" and c ~= "@" then n += v end end end

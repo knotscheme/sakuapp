@@ -186,7 +186,7 @@ do -- 地図：升目の大きさ、部屋ごとの晴れ方、記録の足し�
 end
 do -- 依頼板：毎日三枚。遊べる章の物だけ・続けて同じ物が来ない・一度の狩りで足りる
 	local function mod(p: string, ps: { [string]: any }) local src = string.gsub(fs.readFile(p), "require%(script%.Parent%.(%w+)%)", "%1"); ps.string, ps.table, ps.math, ps.pairs, ps.tonumber, ps.tostring, ps.typeof = string, table, math, pairs, tonumber, tostring, typeof; return luau.load(luau.compile(src), { debugName = p, environment = ps })() end
-	local Fo = mod("src/shared/Forge.luau", { Buff = load("src/shared/Buff.luau"), Config = {} })
+	local Fo = mod("src/shared/Forge.luau", { Buff = load("src/shared/Buff.luau"), Config = {}, Tou = { on = false } })
 	local Id = { day = function(now) return (now + 9 * 3600) // 86400 end }
 	local L = mod("src/shared/Irai.luau", { Forge = Fo, Ido = Id, Config = C })
 	for ch = 0, 6 do

@@ -748,7 +748,7 @@ local function brain(m: any)
 		if shed(m) then continue end
 		if d.giant and giant(m, dist, yaw) then continue end
 		if m.kind == "tengu" and (m.bells or 0) < F.tengu.bells and m.hp < m.max * 0.9 and clock() - m.landed > F.tengu.land then sky(m) continue end
-		if m.kind == "ushioni" and m.hp < m.max * 0.9 and clock() - m.landed > F.ushioni.floor then wall(m) continue end
+		if m.kind == "ushioni" and not (Mobs :: any).flat and m.hp < m.max * 0.9 and clock() - m.landed > F.ushioni.floor then wall(m) continue end
 		if m.kind == "tsuchigumo" and m.hp < m.max * 0.86 and clock() - m.landed > F.tsuchigumo.every then dig(m) continue end
 		if m.kind == "jorogumo" then
 			if m.trick and clock() > m.trick then m.trick = nil; fakes(m, false); m.landed = clock() end

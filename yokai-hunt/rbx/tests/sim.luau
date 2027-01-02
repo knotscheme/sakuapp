@@ -33,7 +33,7 @@ local counts = {}
 local function new(class: string): any
 	counts[class] = (counts[class] or 0) + 1
 	local o = { ClassName = class, Name = class, _kids = {}, _attr = {}, _sig = {}, _asig = {}, _v = V.zero }
-	if class == "Humanoid" then o.Health, o.MoveDirection, o.WalkSpeed = 100, V.zero, 16 end
+	if class == "Humanoid" then o.Health, o.MoveDirection, o.WalkSpeed = 100, V.zero, 16; rawset(o, "Move", function(q, d) rawset(q, "_mv", d) end) end
 	if class == "Trail" or class == "ParticleEmitter" then o.Enabled = true end
 	if class == "Sound" then o.Volume = 0.5 end
 	if class == "ColorCorrectionEffect" then o.Saturation, o.Contrast, o.TintColor = -0.2, 0.05, rb.Color3.new(1, 1, 1) end
@@ -103,7 +103,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1", ["23"] = "yo2", ["24"] = "yo3", ["30"] = "jo" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1", ["23"] = "yo2", ["24"] = "yo3", ["30"] = "jo", ["40"] = "tou" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -214,6 +214,11 @@ if process.env.TRY == "mukaebi" then env.require(shared.Config).kitsunebi = true
 if process.env.MAGA then env.require(shared.Config).maga = true end; if (process.env.ZENI or "") ~= "" or process.env.UI == "mise" or process.env.UI == "ban" then env.require(shared.Config).zeni = true end; if process.env.CH == "21" or process.env.CH == "23" or process.env.CH == "24" or process.env.HOME_ then env.require(shared.Config).yo1 = true end; if process.env.CH == "23" or process.env.CH == "24" or process.env.YO2 then env.require(shared.Config).yo2 = true end; if process.env.HOME_ then env.require(shared.Config).ch8 = true end
 if process.env.CH == "24" or process.env.YO3 then env.require(shared.Config).yo3 = true end
 if process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" or process.env.CH == "24" then env.require(shared.Config).ch8 = true; require("./mobs8")(env.require(shared.Config), shared.Motion) end
+if process.env.CH == "40" then -- 百灯の塔。FLOOR: 始める階　AUTO=1: 自動対戦に任せる　WON・LOST: 放置の設定
+	local c = env.require(shared.Config); c.tou, c.maga, c.zeni, c.ch7 = true, true, true, true
+	local t = env.require(shared.Tou); t.on = true; t.fit = function() return tonumber(process.env.FLOOR) or 1 end
+	t.std.auto, t.std.won, t.std.lost = process.env.AUTO and 1 or 0, tonumber(process.env.WON) or 1, tonumber(process.env.LOST) or 1
+end
 local serverDir = dir("src/server"); local clientDir = dir("src/client")
 if process.env.TRY then -- 舞台ができる前の妖怪を、別の章の相手と入れ替えて戦わせる（TRY=yanushi:isonade,nunobito:funayurei）
 	local C_, sv = env.require(shared.Config), env.require(serverDir.Mobs); local sp, to = sv.spawn, {}
@@ -1418,7 +1423,8 @@ while T < start + LIMIT do
 				State:SetAttribute("Clues", all); Ch.set(F); local px_, py_ = Ch.spot(); r.CFrame = CF.new(-px_ * C.M, env.require(shared.Stage).h(py_) * C.M + 3, py_ * C.M); x, y, step = px_, py_, F; _ = W
 			end
 			local high = CH and m and m:GetAttribute("Air") and bot.high(x, y)
-			if high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
+			if CH == "tou" and process.env.AUTO then goal = nil
+			elseif high then goal = high; local at_ = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]; if at_ and not planned[plan_.id] and e > at_.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space") end end; if T > (log.highAt or 0) then log.highAt = T + 5 end
 			elseif CH == "yukemuri" and step == "purge" and env.require(clientDir.Hud).choosing() then if T > nextAct then key("Two"); nextAct = T + 0.6 end
 			elseif (CH == "yo2" or CH == "yo3") and step == "kotae" then goal = bot.go(x, y)
 			elseif CH == "yo3" and step == "boss" and m and bot.kagi(x, y) then goal = bot.kagi(x, y)
@@ -1457,6 +1463,7 @@ while T < start + LIMIT do
 			elseif process.env.MAKASE and State:GetAttribute("Wave") ~= nil and env.require(shared.Tasuke).next(step, function(k) return State:GetAttribute(k) end, y) then -- 綴に頼むだけで進める：謎の間は、立ったまま
 				local H = env.require(clientDir.Hud); if H.reading() and T > nextAct then key("Q"); nextAct = T + 1 elseif H.choosing() and T > nextAct then key("Four"); nextAct = T + 1 end
 				if State:GetAttribute("Tasuke") == 3 and T > nextAct then key("T"); nextAct = T + 1.5; log.tano = log.tano or {}; table.insert(log.tano, step) end
+			elseif CH == "tou" then goal = { 0, env.require(shared.Tou).cy(math.max(1, State:GetAttribute("Floor") or 1)) }
 			elseif CH then goal = bot.go(x, y)
 			elseif step == "start" then goal = { 0, -130 }
 			elseif step == "trace" then
@@ -1540,6 +1547,11 @@ while T < start + LIMIT do
 			if dk > 0 and T - dk < 4.0 then log.darks = log.darks or {}; log.darks[dk] = true; dir_ = V.zero end
 			if hs > T then nextAct = math.max(nextAct, T + 0.2); log.hush = log.hush or {}; log.hush[hs] = true; dir_ = V.zero end
 		end
+		if CH == "tou" and process.env.AUTO then dir_ = rawget(h, "_mv") or V.zero; rawset(h, "_mv", nil) end
+		if CH == "tou" then
+			local f, s_ = State:GetAttribute("Floor") or 0, State:GetAttribute("Step"); local k_ = f .. s_
+			if k_ ~= log.touK then log.touK = k_; print(string.format("塔 %5.1f秒 %d階 %s 体力%d 水%d 神器%d", T - start, f, s_, player:GetAttribute("HP") or 0, player:GetAttribute("Drinks") or 0, player:GetAttribute("Jinki") or 0)) end
+		end
 		h.MoveDirection = dir_
 		if process.env.DASH then -- 「避」を押したまま歩く：避けずに、そのまま駆け出すか。短く押せば避けて、息が減るか
 			local q = DASH_ or { at = T + 3, fast = 0 }; DASH_ = q
@@ -1601,6 +1613,11 @@ while T < start + LIMIT do
 		if (State:GetAttribute("Leave") or 0) > 0 and not log.left then log.left = T - finish end
 	end
 	if finish and T > finish + (process.env.AGAIN and 110 or CH == "yukemuri" and 100 or CH and 85 or 76) then break end
+end
+if process.env.QUICK then -- 戦いだけを見る。骨や指の検査は、QUICK 無しの回で
+	print("終わり", math.floor(T - start), "秒 倒れた", downs, "エラー", errors, "今の階", State:GetAttribute("Floor"), State:GetAttribute("Step"))
+	for _, m in State:GetChildren() do if m.Name == "Mob" and not m:GetAttribute("Dead") then print("残り", m:GetAttribute("Kind"), m:GetAttribute("HP"), m:GetAttribute("Plan")) end end
+	process.exit(errors > 0 and 1 or 0)
 end
 if process.args[5] == "touch" then
 	local Hud = env.require(clientDir.Hud)
