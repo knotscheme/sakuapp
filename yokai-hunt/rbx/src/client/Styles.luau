@@ -193,25 +193,25 @@ St.kaminari = {
 	shin = "kaminari", guard = "kaminari_guard", color = rgb(196, 186, 255), ink = rgb(16, 12, 34), core = rgb(250, 248, 255), hot = rgb(150, 126, 255), deep = rgb(52, 34, 128), life = 0.30, tex = "fx_ken_kaminari",
 	arc = { kaminari_1 = { -50, 6.6, 3.6, true, 0.14 }, kaminari_2 = { -20, 6.8, 3.6, false, 0.19 }, kaminari_3 = { 40, 7.0, 3.6, true, 0.23 }, kaminari_4 = { 66, 8.4, 4.0, true, 0.51 } }, heavy = { 14, 6.6, 4.0, false, 0.99 },
 	swing = { "swing_kaminari", 0.95, 1.05 }, cut = { 1.05, 1.08 }, stamp = 1.3,
-	ougi = { rise = 1.15, turn = 2.3, near = 2.7, clips = { { "kaminari_1", 0.16 }, { "kaminari_2", 0.21 }, { "kaminari_3", 0.25 } }, speed = 2.3, last = { "kaminari_4", 0.53, 0.86, 2.7 } },
+	ougi = { rise = 2.7, turn = 2.3, near = 2.7, clips = { { "kaminari_1", 0.16 }, { "kaminari_2", 0.21 }, { "kaminari_3", 0.25 } }, speed = 2.3, last = { "kaminari_4", 0.53, 0.86, 2.7 } },
 }
 St.naraku = {
 	shin = "naraku", guard = "naraku_guard", color = rgb(96, 190, 255), ink = rgb(8, 12, 22), core = rgb(224, 248, 255), hot = rgb(46, 150, 255), deep = rgb(10, 44, 120), life = 0.34, tex = "fx_ken_naraku", quake = true,
 	arc = { naraku_1 = { -48, 7.4, 4.0, false, 0.45 }, naraku_2 = { 4, 7.8, 4.0, true, 0.46 }, naraku_3 = { 64, 8.8, 4.6, true, 0.65 } }, heavy = { 14, 6.8, 4.2, false, 0.99 },
 	swing = { "swing_naraku", 1.0, 0.86 }, cut = { 1.15, 0.84 }, stamp = 1.9,
-	ougi = { slow = true, rise = 1.15, turn = 1.9, near = 2.8, clips = { { "naraku_1", 0.50 }, { "naraku_2", 0.52 } }, speed = 1.7, last = { "naraku_3", 0.70, 0.82, 2.8 } },
+	ougi = { slow = true, rise = 2.7, turn = 1.9, near = 2.8, clips = { { "naraku_1", 0.50 }, { "naraku_2", 0.52 } }, speed = 1.7, last = { "naraku_3", 0.70, 0.82, 2.8 } },
 }
 St.namidaame = {
 	shin = "namidaame", guard = "namidaame_guard", color = rgb(255, 176, 180), ink = rgb(28, 6, 12), core = rgb(255, 240, 240), hot = rgb(232, 46, 66), deep = rgb(110, 8, 24), life = 0.32, tex = "fx_ken_namidaame",
 	arc = { namidaame_1 = { -20, 6.4, 3.2, true, 0.24 }, namidaame_2 = { 24, 6.4, 3.2, false, 0.09 }, namidaame_3 = { -46, 6.6, 3.2, true, 0.28 }, namidaame_4 = { 10, 6.8, 3.2, false, 0.25 }, namidaame_5 = { 4, 8.4, 3.8, true, 0.31 } }, heavy = { 14, 6.2, 3.6, false, 0.99 },
 	swing = { "swing_namidaame", 0.85, 1.1 }, cut = { 0.95, 1.12 },
-	ougi = { rise = 1.0, turn = 2.2, near = 2.5, clips = { { "namidaame_1", 0.27 }, { "namidaame_2", 0.13 }, { "namidaame_3", 0.32 }, { "namidaame_4", 0.30 } }, speed = 2.5, last = { "namidaame_5", 0.36, 0.84, 2.6 } },
+	ougi = { rise = 2.7, turn = 2.2, near = 2.5, clips = { { "namidaame_1", 0.27 }, { "namidaame_2", 0.13 }, { "namidaame_3", 0.32 }, { "namidaame_4", 0.30 } }, speed = 2.5, last = { "namidaame_5", 0.36, 0.84, 2.6 } },
 }
 St.ieji = {
 	shin = "ieji", guard = "ieji_guard", color = rgb(255, 190, 104), ink = rgb(28, 12, 4), core = rgb(255, 244, 214), hot = rgb(255, 128, 38), deep = rgb(120, 36, 6), life = 0.34, tex = "fx_ken_ieji",
 	arc = { ieji_1 = { -40, 7.0, 3.8, true, 0.28 }, ieji_2 = { 30, 7.0, 3.8, false, 0.23 }, ieji_3 = { 60, 7.4, 3.9, true, 0.26 }, ieji_4 = { 62, 8.6, 4.2, true, 0.54 } }, heavy = { 14, 6.6, 4.0, false, 0.99 },
 	swing = { "swing_ieji", 0.95, 0.96 }, cut = { 1.05, 0.96 }, stamp = 1.4,
-	ougi = { rise = 1.15, turn = 2.3, near = 2.7, clips = { { "ieji_1", 0.31 }, { "ieji_2", 0.26 }, { "ieji_3", 0.30 } }, speed = 2.3, last = { "ieji_4", 0.56, 0.86, 2.7 } },
+	ougi = { rise = 2.7, turn = 2.3, near = 2.7, clips = { { "ieji_1", 0.31 }, { "ieji_2", 0.26 }, { "ieji_3", 0.30 } }, speed = 2.3, last = { "ieji_4", 0.56, 0.86, 2.7 } },
 }
 -- 奥義と無双の切り込みの、筆の傾き
 for k, v in { kaminari = -58, naraku = 70, namidaame = -18, ieji = 30, mumei = -24, shiranagashi = 8, uemura = 42, honeshigure = -76, tsujikaze = -4, yakusoku = 74, nureba = -50, yamaoroshi = 26, mizukagami = -12, yonaki = 58, hataori = 4, kyubi = -34, hyoka = -8, yuibi = 18, wadachi = 34, yatsuka = -62, muen = 66, kaeribi = -70, kumoi = 36, shirasawari = -16, hatsuhi = 12, guren = -44, mukaebi = -28, yugane = 48, jusanya = -40, meigen = 20, pc = 0 } do (St :: any)[k].brush = v end

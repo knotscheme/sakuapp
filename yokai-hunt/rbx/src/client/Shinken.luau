@@ -662,7 +662,8 @@ local SEN: { [string]: (any, Vector3, Vector3) -> any } = {
 		function o.rise(_: Vector3, _: number, left: number)
 			for _, q in L do q.on = true end
 			Fx.sound("wa_hashiru", nil, 1, 0.85)
-			Shinken.wheel(low + way * 20 - side * 2, low, 15, left)
+			local go = math.min(left, 0.8) -- 寄っていた視点が引いてから、転がって来る
+			task.delay(left - go, function() if o.alive then Shinken.wheel(low + way * 15 - side * 2, low, 15, go) end end)
 		end
 		function o.boom()
 			o.out = o.time or 0
@@ -697,6 +698,20 @@ function Shinken.sen(blade: string, mid: Vector3, low: Vector3): any
 		god = Kamigami.new(blade, low, unit((c.Position - mid) * Vector3.new(1, 0, 1), Vector3.zAxis))
 		if not god then return end
 		god.rise(left)
+		if left > 1.6 then -- 現れる時の気配と、目の光
+			local b = god.base
+			local function near(i: number, r: number): Vector3 local x = i * 2.4; return b + Vector3.new(math.cos(x), 0, math.sin(x)) * r end
+			if blade == "kaminari" then for i = 0, 5 do task.delay(i * 0.13, function() if o.alive then Shinken.bolt(near(i, 5 + i % 2 * 3), 34, i % 2 == 0) end end) end; Fx.sound("taiko", nil, 1, 0.5)
+			elseif blade == "naraku" then for i = 0, 6 do task.delay(i * 0.12, function() if o.alive then Shinken.pillar("naraku", near(i, 6 + i % 2 * 3), 15, 1.2); Fx.rocks(near(i, 5), 4, 1.1) end end) end; Fx.sound("ji_naru", nil, 1, 0.55)
+			elseif blade == "namidaame" then local e = petals(puff(b + Vector3.new(0, 10, 0), Vector3.new(16, 18, 6), 4), 0.9, 0); e.Speed, e.Lifetime, e.Drag = NumberRange.new(1, 5), NumberRange.new(1.8, 3.0), 1; e:Emit(70); Fx.sound("hana_saku", nil, 1, 0.6)
+			else for i = 0, 6 do task.delay(i * 0.12, function() if o.alive then Shinken.pillar("ieji", near(i, 6 + i % 2 * 3), 12, 1.0) end end) end; Fx.sound("honoo_wareru", nil, 0.7, 0.6) end
+			task.delay(1.2, function()
+				if not o.alive or not god.alive then return end
+				local e = god.point("Head", 0, -40, 398)
+				Fx.card(e, "glint", 16, 0, LAMP[blade], 0.55, 1.5, 3, true); Fx.card(e, "ring", 6, 0, LAMP[blade], 0.6, 4.5, 1.4)
+				Fx.sound("kin", nil, 0.7, 0.5); Fx.shake = math.max(Fx.shake, blade == "namidaame" and 0.1 or 0.6)
+			end)
+		end
 		if blade == "namidaame" then -- 閉じた目から、涙が一粒。触れた時に、花が開く
 			task.delay(left * 0.45, function()
 				if not o.alive or not god.alive then return end

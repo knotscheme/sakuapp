@@ -52,8 +52,8 @@ local POSE: { [string]: (string, number, number, number, number) -> CFrame } = {
 		if wing then -- 六枚の翼。ゆっくり広がり、涙が触れた時に大きく開く
 			local s = side == "L" and 1 or -1
 			local i = wing == "A" and 0 or wing == "B" and 1 or 2
-			local close = (1 - ease(t / 0.7)) * 0.9 + 0.10 * math.sin(t * 2.4 - i * 0.5)
-			return turn(V(22 * s, 20, 352 - i * 18), A(0, s * (close - 0.28 * h), s * ((0.35 - i * 0.16) * (1 - ease(t / 0.7)) - 0.14 * h)))
+			local close = (1 - ease(t / 1.5)) * 0.9 + 0.10 * math.sin(t * 2.4 - i * 0.5)
+			return turn(V(22 * s, 20, 352 - i * 18), A(0, s * (close - 0.28 * h), s * ((0.35 - i * 0.16) * (1 - ease(t / 1.5)) - 0.14 * h)))
 		end
 		if n == "Head" or n == "Kami" then return turn(V(0, 0, 385), A(-0.20 * w, 0, 0.03 * b)) end
 		if n == "SodeL" or n == "SodeR" then local s = n == "SodeL" and 1 or -1; return turn(V(40 * s, 6, 346), A(0, 0, s * (0.05 * b - 0.30 * h))) end
@@ -109,23 +109,25 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 		if Kamigami.now == o.cam then Kamigami.now = nil end
 		for _, q in o.parts do q.p:Destroy() end
 	end
-	-- left: 一撃が当たるまでの秒
+	o.base = base.Position
+	-- left: 一撃が当たるまでの秒。長ければ、現れる → 顔を見せて立つ → 構える → 下ろす、と間を取る
 	function o.rise(left: number)
-		Kamigami.now = { stop = o.stop, at = base.Position, see = 0 }
+		local long = left > 1.6
+		Kamigami.now = { stop = o.stop, at = base.Position, see = 0, face = 0, head = 3.72 * k, high = blade == "naraku" and 9 or 1.5 }
 		o.cam = Kamigami.now
-		local rise = math.min(0.45, left * 0.5)
+		local rise = math.min(long and 1.05 or 0.45, left * 0.5)
 		local hit = math.min(0.16, left * 0.25)
 		task.spawn(function()
-			while o.alive and o.t < left + 1.25 do
+			while o.alive and o.t < left + 1.7 do
 				local t = o.t
 				local u = out(t / rise)
-				local w = ease(t / math.max(0.2, left - hit))
+				local w = long and ease((t - left + hit + 0.95) / 0.85) or ease(t / math.max(0.2, left - hit))
 				local h = ease((t - left + hit) / hit)
 				local a = math.max(0, t - left)
 				local from = blade == "naraku" and -22 or blade == "namidaame" and 6 or -5
 				local shake = a > 0 and a < 0.25 and blade ~= "namidaame" and Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.5 * (1 - a / 0.25) or Vector3.zero
 				local cf = base * CFrame.new(shake + Vector3.new(0, from * (1 - u) + math.sin(t * 1.5) * 0.2, 0))
-				local see = ease(t / (rise * 0.8)) * (1 - ease((a - 0.55) / 0.6))
+				local see = ease(t / (rise * 0.8)) * (1 - ease((a - 1.0) / 0.65))
 				for n, q in o.parts do
 					local m = POSE[blade](n, t, w, h, a)
 					local s = CFrame.new(m.Position * k) * m.Rotation
@@ -133,7 +135,7 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 					q.p.CFrame = cf * s * CFrame.new(q.at)
 					q.p.Transparency = 1 - see * (1 - q.thin)
 				end
-				if Kamigami.now == o.cam then o.cam.see = ease(t / math.min(0.32, left * 0.45)) * (1 - ease((a - 0.7) / 0.55)) end
+				if Kamigami.now == o.cam then o.cam.see = ease(t / math.min(long and 0.6 or 0.32, left * 0.45)) * (1 - ease((a - 1.05) / 0.55)); o.cam.face = long and ease((t - 0.35) / 1.0) * (1 - ease((t - left + 1.0) / 0.65)) or 0 end
 				g.Brightness = see * (1.6 + 3.4 * h * (1 - ease(a / 0.5)))
 				o.t += math.min(0.05, task.wait())
 			end
@@ -147,6 +149,11 @@ function Kamigami.view(from: Vector3, at: Vector3, floor: number): (Vector3, Vec
 	local n = Kamigami.now
 	if not n or n.see <= 0 then return from, at end
 	local low = Vector3.new(from.X, math.max(floor, n.at.Y + 2.6), from.Z)
-	return from:Lerp(low, n.see), at:Lerp(Vector3.new((at.X + n.at.X) / 2, n.at.Y + 12.5, (at.Z + n.at.Z) / 2), n.see)
+	local look = Vector3.new((at.X + n.at.X) / 2, n.at.Y + 12.5, (at.Z + n.at.Z) / 2)
+	if n.face > 0 then -- 足元から顔まで、見上げながら寄る
+		low = low:Lerp(Vector3.new(n.at.X, low.Y, n.at.Z), 0.34 * n.face) + Vector3.new(0, n.high * n.face, 0) -- 底守は、あばらが前へ張り出すので、高めから
+		look = look:Lerp(n.at + Vector3.new(0, n.head, 0), 0.85 * n.face)
+	end
+	return from:Lerp(low, n.see), at:Lerp(look, n.see)
 end
 return Kamigami

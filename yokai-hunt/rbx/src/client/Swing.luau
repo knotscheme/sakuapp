@@ -312,6 +312,7 @@ function Swing.hand(d: Vector3, y: any, chest: (() -> Vector3)?): boolean
 end
 
 function Swing.turn(o: any, t: number, a: number, k: number): (number, number) -- 回り込む角と、見上げる分（m）
+	if o.god then local g = o.at[#o.at] - 2.7; if t > g then t = g + (t - g) * 0.22 end end -- 神が立っている間は、ほとんど回らない（正面から見上げる）
 	if not o.turn then return a + t * k, 0 end
 	local last = o.at[#o.at]
 	local u = math.clamp((t - 0.6) / (last - 0.9), 0, 1)
@@ -350,7 +351,7 @@ function Swing.ougi(q: any, r: any, dt: number)
 	local n = q.i + 1
 	if n == #at then
 		local left = at[n] - q.t
-		if left < (o.rise or 0.78) and q.big and not q.rose then q.rose = true; Spirit.hide(q.key, left + 1.2); q.big.rise(low, q.yaw, math.max(0.3, left)) end
+		if left < (o.rise or 0.78) and q.big and not q.rose then q.rose = true; Spirit.hide(q.key, left + (q.w.god and 1.7 or 1.2)); if y.shin and left > 1.6 then stand(q.yaw, o.last[4]); p:play(y.guard, { fade = 0.25 }) end; q.big.rise(low, q.yaw, math.max(0.3, left)) end
 		if left > 0 then Grand.hush(q, left, tip()) end
 	end
 	local lead = o.slow and 0.34 or 0.07

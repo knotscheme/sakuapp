@@ -467,8 +467,8 @@ return function(o: any): any
 		local owner = a == "kage" and me or a
 		local blade = Forge.of(owner).blade
 		local w = C.ougi.of[blade]
-		local k, l = O.sec / w.at[#w.at], {}
-		for i, t in w.at do l[i] = t * k end
+		local k, l = O.sec / (w.at[#w.at] - (w.god or 0)), {}
+		for i, t in w.at do l[i] = (i == #w.at and t - (w.god or 0) or t) * k end
 		local gap = (from.Position - to.Position) * XZ + Vector3.new(0.01, 0, 0)
 		local c = Vector3.new(to.X, from.Y, to.Z)
 		local lim = (Shiai.ring - 0.35) * M
