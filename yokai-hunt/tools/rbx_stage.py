@@ -220,6 +220,12 @@ if LOOK:
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .30 if c[1] > -178 else .10
         if c[1] > -178: h_ = 4.2 if c[1] > 20 or c[1] < -104 and c[1] > -115 else 2.55; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 260 if h_ > 4 else 60, (.82, .86, .84), 6 if h_ > 4 else 2.4) for dy_ in ((3, 11, 20) if h_ > 4 else (1.5, 6, 10))]
+    if CH == 40:      # 塔：本番の Ambient の代わり。中は青い薄明かり
+        for m in list(mats.values()):
+            if m.name.split('.')[0] == 'glow': continue
+            q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
+            if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .20 if c[1] < 300 else .07
+        if c[1] < 300: y_ = 0 if c[1] < 60 else 120; light('AREA', (0, y_, 7.0), (0, y_+.1, 0), 900, (.70, .82, .95), 16)
     if CH in (21, 22, 23, 24):      # 校舎：本番の Ambient の代わりに、自分の色で、うっすら光らせる。窓の霧は明るい
         for m in list(mats.values()):
             if m.name.split('.')[0] == 'glow': continue
@@ -261,4 +267,4 @@ if LOOK:
                     l_ = bpy.data.lights.new('l', 'POINT'); l_.energy = e_; l_.color = c_; l_.shadow_soft_size = .3; ol = bpy.data.objects.new('l', l_); bpy.context.collection.objects.link(ol); ol.location = (x+dx*1.4*(1 if a_ > 0 else -.9)-dy*a_, y+dy*1.4*(1 if a_ > 0 else -.9)+dx*a_, B_+h_); hold.append(ol)
             cull(); render(f"{os.environ['WORK']}/shot_{q['name']}.jpg", (*q['cam'][:2], q['cam'][2]+B_), (*q['at'][:2], q['at'][2]+B_), 36*9/16/2/math.tan(math.radians(q['fov'])/2), (900, 510), 8, (.20, .24, .24))
         sys.exit()
-    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, tuple(map(int, os.environ.get('SIZE', '900,510').split(','))), int(os.environ.get('SPP', 8)), (.36, .40, .41) if CH == 21 and c[1] > 30 else (.022, .034, .052) if CH in (23, 24) and c[1] > -30 else (.10, .13, .16) if CH == 22 else (.20, .24, .24))
+    cull(); render(f'{os.environ["WORK"]}/stage{CH}_{os.environ.get("VIEW", "a")}.jpg', c, t, lens, tuple(map(int, os.environ.get('SIZE', '900,510').split(','))), int(os.environ.get('SPP', 8)), (.36, .40, .41) if CH == 21 and c[1] > 30 else (.022, .034, .052) if CH in (23, 24) and c[1] > -30 else (.10, .13, .16) if CH == 22 else (.09, .125, .15) if CH == 40 and c[1] < 300 else (.20, .24, .24))

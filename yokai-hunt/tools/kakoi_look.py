@@ -17,6 +17,7 @@ def tex(n):
     if f: t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f[0]); m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color']); m.node_tree.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
     else: print('絵が無い', n)
     if n in ('akari21',): m.node_tree.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .5
+    if n == 'glow': b.inputs['Base Color'].default_value = (1, .5, .2, 1); b.inputs['Emission Color'].default_value = (1, .45, .14, 1); b.inputs['Emission Strength'].default_value = 2.4
     mats[n] = m; return m
 C = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))      # ゲームの向き → 作る時の向き
 base = {}
@@ -62,6 +63,10 @@ for p in D['parts']:
     else:
         g = bpy.data.materials.new('c'); g.use_nodes = True; g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*[q**2.2 for q in p['color']], 1); g.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .9; me.materials.append(g)
 for q in D.get('lights', []): l = bpy.data.lights.new('p', 'POINT'); l.energy = 260*q[4]; l.color = (1, .55, .25); l.shadow_soft_size = .3; o = bpy.data.objects.new('p', l); o.location = (q[0], q[1], q[2]+.3); sc.collection.objects.link(o)
+if os.environ.get('KIRI'):      # 霧。遠いほど、空の色に溶ける（数字は 1 m あたりの濃さ）
+    for m in list(mats.values()):
+        nt = m.node_tree; ou = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); s0 = ou.inputs[0].links[0].from_socket; cd = nt.nodes.new('ShaderNodeCameraData'); mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = -float(os.environ['KIRI']); ex = nt.nodes.new('ShaderNodeMath'); ex.operation = 'EXPONENT'; em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (.36, .36, .36, 1); mx = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(cd.outputs['View Distance'], mu.inputs[0]); nt.links.new(mu.outputs[0], ex.inputs[0]); nt.links.new(ex.outputs[0], mx.inputs[0]); nt.links.new(em.outputs[0], mx.inputs[1]); nt.links.new(s0, mx.inputs[2]); nt.links.new(mx.outputs[0], ou.inputs[0])
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.12, .17, .25, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 3
 l = bpy.data.lights.new('l', 'SUN'); l.energy = 3; l.color = (.8, .88, 1); lo = bpy.data.objects.new('l', l); lo.rotation_euler = (.9, .3, .5); sc.collection.objects.link(lo)
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 12; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; sc.cycles.transparent_max_bounces = 12; sc.view_settings.view_transform = 'Standard'
