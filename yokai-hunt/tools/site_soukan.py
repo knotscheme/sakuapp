@@ -5,18 +5,22 @@ from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__))+'/../'
 # 顔：（元の絵, 切り出す枠）。枠が無い物は、人の絵の全部（604 幅は左半分）
 P = {k: (f'wiki/img/p_{k}.jpg', None) for k in 'tomori rokurota hatsu tsuzuri chiyo ibuki sumi kotaro gensai zenimaru itono ryonen otaki banto namie enkei sayo okinu shino nadakichi'.split()}
-P |= {'nanashi': ('wiki/img/p_nanashi.jpg', (95, 8, 215, 128)), 'oboro': ('wiki/img/p_kage.jpg', (85, 0, 225, 140)), 'yasuke': ('wiki/img/p_yasuke.jpg', (10, 0, 160, 150)), 'yoko': ('art/raw/yoko_key.jpg', (800, 20, 1200, 420)), 'nue': ('art/raw/nue_sheet.jpg', (50, 75, 250, 275)),
+P |= {'nanashi': ('art/rbx/ui/hero_mumei.png', (0, 0, 156, 156)), 'oboro': ('wiki/img/p_kage.jpg', (85, 0, 225, 140)), 'yasuke': ('art/rbx/ui/book_oni.png', (0, 0, 156, 156)), 'yoko': ('art/raw/yoko_key.jpg', (800, 20, 1200, 420)), 'nue': ('art/raw/nue_sheet.jpg', (50, 75, 250, 275)),
       **{k: (f'art/raw/{k}_sheet.jpg', None) for k in ('mio', 'genji', 'otama', 'okami', 'haha')},
       'mamedanuki': ('art/raw/mamedanuki_sheet.jpg', None), 'nekomata': ('art/raw/nekomata_sheet.jpg', None), 'shiro': ('art/raw/shiro_sheet.jpg', None), 'tanmonoya': ('art/raw/tanmonoya_sheet.jpg', None), 'musume': ('art/raw/musume_sheet.jpg', None), 'kaihatsu': ('art/raw/kaihatsu_sheet.jpg', None)}
 PET = dict(mamedanuki=(.02, .04, .27), nekomata=(.09, .30, .18), shiro=(.0, .06, .27))
-Y = dict(enkei='大天狗', sayo='牛鬼', okinu='絡新婦', shino='骨女', nadakichi='海坊主') # 妖怪の姿を、右下に小さく重ねる人
+Y = dict(enkei='大天狗', sayo='牛鬼', okinu='絡新婦', shino='骨女', nadakichi='海坊主') # 妖怪の姿を、横に小さく並べる人
+# 顔の位置：（真ん中の横, 頭の上, あご, 余白の倍率）。切り出した枠を 156 とした時の数。全員の頭を、同じ大きさ・同じ高さ・真ん中にそろえる
+H = dict(banto=(82, 17, 60), chiyo=(78, 18, 65), enkei=(80, 25, 65), genji=(82, 20, 68), gensai=(78, 22, 68), haha=(78, 17, 60), hatsu=(78, 19, 65), ibuki=(78, 18, 66), itono=(82, 18, 60), kaihatsu=(82, 17, 63), kotaro=(78, 18, 68), mio=(82, 18, 60), musume=(82, 17, 68), nadakichi=(82, 20, 62), namie=(82, 19, 62), okami=(82, 18, 60), okinu=(82, 18, 60), otaki=(82, 19, 60), otama=(82, 18, 64), rokurota=(78, 18, 65), ryonen=(93, 19, 58), sayo=(82, 28, 80), shino=(82, 15, 62), sumi=(78, 17, 65), tanmonoya=(82, 18, 62), tomori=(78, 21, 65), tsuzuri=(78, 18, 65), zenimaru=(78, 20, 68),
+         yasuke=(124, 85, 193, 1.6), nanashi=(298, 115, 235, 1.5), oboro=(78, 10, 65), yoko=(67, 5, 140, 1.25), nekomata=(77, 18, 115, 1.35), mamedanuki=(97, 15, 80, 1.5), nue=(103, 40, 130, 1.4), shiro=(103, 45, 120, 1.4))
 def pics(out):
     for k, (f, b) in P.items():
-        im = Image.open(R+f).convert('RGB'); w, h = im.size
+        im = Image.open(R+f).convert('RGBA'); w, h = im.size; im = Image.alpha_composite(Image.new('RGBA', im.size, '#3e4a45'), im).convert('RGB')
         if f.startswith('wiki') and not b: b = (0, 0, 300, 300)
         elif k in PET: x, y, s = PET[k]; b = (x*w, y*h, x*w+s*w, y*h+s*w)
         elif not b: s = h*.5; c = w*(.25 if k == 'haha' else .185); b = (c-s/2, 0, c+s/2, s)
-        im.crop(tuple(map(round, b))).resize((176, 176), 3).save(f'{out}/s_{k}.jpg', quality=84)
+        u = (b[2]-b[0])/156; cx, t, c, *m = H[k]; m = m[0] if m else 1.8; n = (c-t)*m*u; x = b[0]+cx*u-n/2; y = max(0, b[1]+(t-(c-t)*(m-1)*.42)*u); assert x >= 0 and x+n <= w+1, k
+        im.crop((round(x), round(y), round(x)+round(n), round(y)+round(n))).resize((176, 176), 3).save(f'{out}/s_{k}.jpg', quality=84)
         if k in Y: im.crop((304, 0, 604, 300)).resize((88, 88), 3).save(f'{out}/s_{k}_y.jpg', quality=84)
 # 線：k=血縁・夫婦 r=差し出した t=助け・つながり h=隠し事。人：（鍵, 名, 一言, x, y[, 絵]）。絵の無い人は、名の札だけ
 A, B, C, D = (70, 48), (288, 48), (70, 226), (288, 226)
@@ -77,8 +81,9 @@ def block(b, link):
         z = size(k); g = ''
         if k in P:
             g = f'<image href="img/s_{k}.jpg" x="{x-z}" y="{y-z}" width="{2*z}" height="{2*z}"/><rect class="fr{" me" if k in ("nanashi", "yoko") else ""}" x="{x-z}" y="{y-z}" width="{2*z}" height="{2*z}"/>'
-            if k in Y: g += f'<image href="img/s_{k}_y.jpg" x="{x+z-12}" y="{y+z-26}" width="30" height="30"/><rect class="fr" x="{x+z-12}" y="{y+z-26}" width="30" height="30"/>'
-            if k in SATO: g += f'<rect class="st" x="{x-z-4}" y="{y-z-4}" width="20" height="20"/>'+rich(x-z+6, y-z+11, '里', 'stt', 0)
+            yx = x-z-32 if x < 180 else x+z+2
+            if k in Y: g += f'<image href="img/s_{k}_y.jpg" x="{yx}" y="{y+z-30}" width="30" height="30"/><rect class="fr" x="{yx}" y="{y+z-30}" width="30" height="30"/>'
+            if k in SATO: g += f'<rect class="st" x="{x-z}" y="{y-z}" width="18" height="18"/>'+rich(x-z+9, y-z+13.5, '里', 'stt', 0)
             y2 = y+z+17
         else: w = len(n)*16+16; g = f'<rect class="no" x="{x-w/2}" y="{y-16}" width="{w}" height="32"/>'; y2 = y+6
         g += rich(x, y2, n, 'nm', 0)+(rich(x, y2+(17 if k in P else 26), s, 'sb', 15) if s else '')
