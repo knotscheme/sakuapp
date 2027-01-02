@@ -16,7 +16,10 @@ class Zu:       # 一柱ぶん。cx: 正面・横・背の中心の点, yo: 横�
         if n == 'kaminari':      # 羽衣は別に作るので、鎧の上からは消す。煙のすき間の地の色も、体に写さない
             h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); y, x = np.mgrid[0:576, 0:1024]; w = (h[..., 2] > 132) & (h[..., 1] < 58) & (s.m > 0) & (y > 168) & (y < 440); ok = np.zeros_like(w)
             for c in (cf, cb): ok |= (abs(x-c) > 30) & (abs(x-c) < 108) & ~((c == cb) & (y < 245) & (abs(x-c) < 92)) & ~((y < 165) & (abs(x-c) > 70))
-            ok |= (x > cs-18) & (x < cs+52); w = cv2.morphologyEx((w & ok).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); _, l, st, _ = cv2.connectedComponentsWithStats(w); w = cv2.dilate((w > 0).astype(np.uint8)*(st[l, 4] > 90).astype(np.uint8), np.ones((5, 5), np.uint8)); s.im = cv2.inpaint(im, w, 5, cv2.INPAINT_TELEA); s.m[(y > 372) & (h[..., 2] > 150)] = 0
+            ok |= (x > cs-18) & (x < cs+52); w = cv2.morphologyEx((w & ok).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); _, l, st, _ = cv2.connectedComponentsWithStats(w); w = cv2.dilate((w > 0).astype(np.uint8)*(st[l, 4] > 90).astype(np.uint8), np.ones((5, 5), np.uint8)); t = im.copy()
+            for c, a, b in ((cf, 0, 330), (cb, 620, 1024), (cs, 410, 620)):
+                xx = np.arange(a, b); d = np.full(len(xx), 17) if c == cs else np.where(xx > c, 17, -17); t[:, a:b] = im[:, np.clip(xx+d, 0, 1023)]
+            k_ = cv2.GaussianBlur(w.astype(float), (0, 0), .9)[..., None]; v = cv2.dilate(w, np.ones((3, 3), np.uint8)); q = (cv2.cvtColor(t, cv2.COLOR_BGR2HSV)[..., 2] > 132) & (v > 0); t = cv2.inpaint(t, q.astype(np.uint8), 4, cv2.INPAINT_TELEA); s.im = (im*(1-k_)+t*k_).astype(np.uint8); s.m[(y > 372) & (h[..., 2] > 150)] = 0
     def X(s, x, y): return float(x)-s.cf, G-float(y)      # 正面図の点 → x, z
     def add(s, name, V, F, k=None, ita=False):
         V, F = np.array(V, float), np.array(F, np.int32)
@@ -113,8 +116,20 @@ def nuru(s, budget, jiji):      # 色を写す。budget: 部品ごとの面の�
                 elif k and k != '*': sco = np.full(len(f), 1. if w == k.lower() else -1.)
                 m = sco > best; best[m] = sco[m]; ch[m] = w
             mu = bool(k) and k[0] == '-'; bad = np.ones(len(f), bool) if mu else (best < .1) & (not (k and k != '*'))
-            for w in 'fbst-':
-                m = (ch == w) & ~bad if w != '-' else bad
+            if k is None and n in getattr(s, 'kaku', {}):      # 顔：向きの角度で、正面・横・背の絵を一度だけ切り替える（継ぎはぎにしない）
+                K = s.kaku[n]; K = K if isinstance(K, tuple) else (K, None, 128, 0)      # (中心の奥行き, 正面の絵を使う角度, 背の絵を使う角度, 背の絵を使う高さの下限)
+                th = np.degrees(np.arctan2(np.abs(c[:, 0]), -(c[:, 1]-K[0]))); ch = np.where(th < (K[1] if K[1] else np.interp(c[:, 2], [376, 384, 404, 412], [62, 70, 70, 50])), 'f', np.where(th > K[2], 'b', np.where(c[:, 0] > 0, 's', 't'))).astype(object); bad = np.zeros(len(f), bool)
+                for w in 'fbst': u = VW[w][0](c); i = np.clip(u.round().astype(int), 0, [1023, 575]); bad |= (ch == w) & ((d2[i[:, 1], i[:, 0]] == 0) | ((w == 'b') & (c[:, 2] > 398 if s.n == 'kaminari' else c[:, 2] < K[3])))
+            if k is None and n in getattr(s, 'kura', {}):      # 暗いはずの部品に写った、明るい物（顔・袖・地の色）は使わない
+                hs = cv2.cvtColor(s.im, cv2.COLOR_BGR2HSV); lo, sa, *ws = s.kura[n]
+                for w, (uv, _, _) in VW.items(): i = np.clip(uv(c).round().astype(int), 0, [1023, 575]); q = hs[i[:, 1], i[:, 0]]; bad |= (ch == w) & (q[:, 2] > lo) & (q[:, 1] < sa) & (not ws or w in ws[0])
+            if k is None and n in getattr(s, 'ura', ()):      # 正面から見えない輪の面は、背の絵を裏から写す
+                i = np.clip(VW['b'][0](c).round().astype(int), 0, [1023, 575]); q = bad & (np.abs(sn[:, 1]) > .5) & (d2[i[:, 1], i[:, 0]] > 0); ch[q] = 'b'; bad &= ~q
+            bz = np.floor(c[:, 2]/24).astype(int)
+            for w in ['f', 'b', 's', 't']+[('-', z_) for z_ in np.unique(bz[bad])]:
+                zz = None
+                if isinstance(w, tuple): w, zz = w
+                m = (ch == w) & ~bad if w != '-' else bad & (bz == zz)
                 if not m.any(): continue
                 q, inv = np.unique(f[m], return_inverse=True); p = v[q]
                 if w == '-': x0, y0, x1, y1 = KIRE[k[1:]] if mu and k[1:] else KIRE[jiji(n, c[m].mean(0))] if isinstance(jiji(n, c[m].mean(0)), str) else jiji(n, c[m].mean(0)); ab = p/46.; a = np.abs(((ab[:, 0]*.9+ab[:, 1]) % 2)-1); b = np.abs((ab[:, 2] % 2)-1); u = np.stack([x0+a*(x1-x0), y0+b*(y1-y0)], 1)

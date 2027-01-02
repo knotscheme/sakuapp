@@ -11,7 +11,7 @@ def kaminari():
     s = Zu('kaminari', 220, 497, 813)
     with s.f('Body', 1.6) as q:      # 黒鉄の胴鎧
         q.loft([(0, 2, 374, 20, 18), (0, 2, 366, 27, 21), (0, 2, 356, 42, 25), (0, 0, 340, 50, 30), (0, -4, 320, 52, 34), (0, -6, 300, 49, 34), (0, -7, 280, 46, 31), (0, -8, 262, 45, 30), (0, -8, 250, 48, 32), (0, -8, 243, 46, 31)], 4, mir=False)
-        q.path(smo([(0, 22, 376), (20, 16, 377), (30, 0, 373), (22, -20, 364), (0, -28, 356)], 5), 2.6, 2, mir=True); q.cap((36, 8, 362), (40, 10, 376), 6, 2, 2, sq=1.3)      # 襟と、首を守る立ち板
+        q.cap((36, 8, 362), (40, 10, 376), 6, 2, 2, sq=1.3)      # 襟と、首を守る立ち板
         # 胸の鬼面：額・眉・頬・鼻・口・牙
         q.ell((0, -30, 326), (33, 13, 30), 5, mir=False); q.path(smo([(3, -45, 326), (13, -44, 331), (25, -38, 338)], 4), np.linspace(5, 3.4, 9), 2, mir=True); q.ell((22, -37, 313), (11, 8, 10), 4); q.cap((0, -42, 328), (0, -48, 314), 4, 6.5, 3, mir=False); q.ell((6, -46, 312), (5, 5, 4), 2)
         q.ell((0, -40, 300), (20, 9, 10), 4, mir=False); q.ell((0, -50, 300), (13, 8, 5), 2, mir=False, sub=True); q.cap((14, -47, 298), (17, -50, 308), 2.4, .7, 1); q.ell((0, -40, 288), (15, 8, 6), 3, mir=False)
@@ -26,14 +26,24 @@ def kaminari():
         q.loft([(0, 4, 60, 22, 20), (0, 4, 100, 48, 42), (0, 2, 160, 66, 52)], 8, mir=False)
         q.path(smo([(-4, 4, 80), (-10, 6, 58), (2, 4, 44), (14, 2, 34), (4, 0, 22), (-6, 0, 18)]), np.linspace(20, 3, 31), 5)
         for x, y, z, a in ((84, 0, 112, 1), (-86, 4, 118, -1), (60, 50, 104, 1), (-56, 56, 100, -1), (34, -40, 78, 1), (-40, -34, 74, -1)): q.path(smo([(x*.7, y*.7, z+8), (x, y, z-4), (x+10*a, y, z-20), (x+2*a, y, z-30)]), np.linspace(13, 2, 19), 4)
-    with s.f('Head', 1.2, k=None) as q:
-        q.ell((0, -12, 402), (21, 24, 27), 6, mir=False); q.ell((0, -20, 388), (17, 17, 17), 6, mir=False); q.cap((0, 2, 368), (0, -4, 390), 15, 15, mir=False)
-        q.ell((9, -34, 406), (10, 5, 4), 3); q.ell((0, -38, 398), (5, 6, 7), 3, mir=False); q.ell((12, -30, 394), (7, 6, 6), 3); q.ell((0, -35, 377), (10, 6, 5), 3, mir=False); q.ell((21, -8, 398), (4, 7, 8), 2)
-        for x in (5, ): q.cap((x, -37, 384), (x, -40, 391), 1.6, .5, 1)
-    rg = np.random.default_rng(2)
-    for i in range(46):      # 逆立つ白い髪
-        a = rg.uniform(0, 6.28); h = rg.uniform(0, 1); b = A(np.cos(a)*17*(1-h*.4), -6+np.sin(a)*20*(1-h*.3), 412+h*12-6*(np.sin(a) < -.3)); u = nz(A(np.cos(a)*(.8-.45*h), .45+np.sin(a)*.35, 1.)); L = rg.uniform(22, 42)*(.72+.5*h); P = smo([b-u*4, b+u*L*.4+A(0, 3, 0), b+u*L*.8+A(np.cos(a)*2, 8, 5), b+u*L+A(np.cos(a)*-2, 13, 10)], 3)
-        s.tube('Head', P, np.array([5, 6, 6.5, 6.2, 5.8, 5, 4, 2.8, 1.4, .3])*rg.uniform(.75, 1.05), 6, .55, u+A(.3, 0, 0), k='-')
+    s.kaku = {'Head': -4}
+    with s.f('Head', .8, .4) as q:      # 顔。高さと奥行きは、正面図と横の図の目・鼻・口に合わせる
+        q.ell((0, -6, 404), (20.5, 27, 24), 4, mir=False); q.ell((0, -14, 384), (19, 20, 20), 5, mir=False); q.cap((0, 2, 362), (0, 0, 388), 15, 16, 5, mir=False); q.cap((0, 4, 355), (0, 3, 368), 22, 15, 5, mir=False)
+        q.ell((0, -32, 404), (9, 4, 7), 4, mir=False); q.path([(3, -35.5, 401.5), (10, -33, 404.5), (18, -23.5, 409)], [3.0, 3.0, 2.2], 2, mir=True)      # 額のしわと、怒った眉
+        q.ell((11.2, -30, 396.8), (6.2, 4.6, 3.6), 1.5); q.ell((15, -22, 387), (6, 8, 6), 4)      # 目と頬
+        q.cap((0, -33, 399), (0, -39, 390), 2.8, 3.8, 2, mir=False); q.ell((4.6, -35, 388.5), (3.4, 4, 2.9), 1.5)      # 鼻
+        q.ell((0, -28, 381), (12.5, 8, 4), 2.5, mir=False); q.ell((0, -24, 367.5), (11, 9, 5), 3, mir=False); q.ell((0, -31, 374), (10, 9, 5.2), 1.5, mir=False, sub=True)      # 上あご・下あご・開いた口
+        q.ell((8.3, -31.5, 377), (1.5, 1.6, 3.4), .6); q.ell((8, -30, 370.5), (1.4, 1.5, 3), .6); q.ell((0, -30.5, 378.6), (8, 1.8, 1.6), .6, mir=False); q.ell((0, -29, 369.4), (7.5, 1.8, 1.6), .6, mir=False)      # 牙と歯
+        q.ell((22.5, 0, 392), (3, 6, 10), 2); q.cap((23.5, 3, 398), (25.5, 7, 408), 2.6, .8, 2)      # 耳
+    with s.f('Head', 1.2, .5) as q:      # 髪の土台
+        q.ell((0, 2, 417), (22.5, 27, 17), 4, mir=False); q.ell((0, 12, 402), (20, 17, 24), 5, mir=False); q.ell((0, -30, 403), (17, 12, 12.5), 3, mir=False, sub=True)
+    rg = np.random.default_rng(5)
+    for h, n, L0, L1 in ((0, 20, 17, 25), (1, 17, 26, 35), (2, 12, 32, 42), (3, 7, 34, 44)):      # 炎のように、後ろへ流れて逆巻く白い髪
+        for i in range(n):
+            a = (i+.5*(h % 2))/n*6.283+rg.uniform(-.1, .1); cx, fr = np.cos(a), -np.sin(a); R = (21, 17, 11, 4)[h]; b = A(cx*R, 2-fr*R*1.2, (408, 419, 427, 431)[h]+(5 if fr > .3 and h == 0 else 0)-(8 if fr < -.5 and h == 0 else 0))
+            if h == 0 and fr > .62: continue      # 額は出す
+            L = rg.uniform(L0, L1); o = A(cx*(.75-.12*h), .30-fr*.42, .9); o = nz(o); sw = rg.uniform(-.28, .28); sd = A(-np.sin(a), np.cos(a)*.5, 0)*sw
+            P = smo([b-o*5, b+o*L*.28+A(cx*3, -fr*3, 0), b+o*L*.62+A(cx*3, 3, 1)+sd*L*.5, b+o*L*.9+A(cx*-1, 8, 3)+sd*L*.2, b+o*L*1.12+A(cx*-3, 15, 5)-sd*L*.3], 4); s.tube('Head', P, np.interp(np.linspace(0, 1, len(P)), [0, .25, .5, .8, 1], [6, 8.2, 7, 3.4, .25])*rg.uniform(.85, 1.1), 8, .5, A(cx, -fr, .15))
     def ude(n, sh, el, fi, ra, st, rb=None):
         for sg in (1, -1):
             m = A(sg, 1, 1); nm = f'{n}{"LR"[sg < 0]}'; S, E, F_ = A(*sh)*m, A(*el)*m, A(*fi)*m; a, b, c = ra; d1, d2 = E-S, F_-E
@@ -54,10 +64,10 @@ def kaminari():
     # 羽衣
     for sg in (1, -1):
         P = smo([(0, 34, 432), (sg*36, 20, 424), (sg*58, 2, 400), (sg*50, -26, 372), (sg*50, -42, 334), (sg*60, -42, 280), (sg*72, -44, 232), (sg*96, -20, 196), (sg*118, -8, 168), (sg*132, 0, 130)], 5); s.tube('Nuno', P, np.interp(np.linspace(0, 1, len(P)), [0, .3, .7, .88, 1], [7, 8, 9, 13, 1.5]), 6, .16, (sg*.5, -1, .2), k='-')
-    def jiji(n, c): return 'shiro' if n == 'Head' and c[2] > 408 else 'kinu' if n == 'Nuno' else 'ki' if n == 'Wa' else (150, 405, 290, 440) if n == 'Kumo' else 'tetsu'
-    return s, dict(Body=14000, Kumo=12000, Head=6000, Nuno=3000, Wa=9000, **{f'Ude{a}{b}': 5500 if a == 'A' else 3400 for a in 'ABC' for b in 'LR'}), jiji
+    def jiji(n, c): return 'shiro' if n == 'Head' and c[2] > 398 else 'kinu' if n == 'Nuno' else 'ki' if n == 'Wa' else (150, 405, 290, 440) if n == 'Kumo' else 'tetsu'
+    return s, dict(Body=14000, Kumo=12000, Head=20000, Nuno=3000, Wa=9000, **{f'Ude{a}{b}': 5500 if a == 'A' else 3400 for a in 'ABC' for b in 'LR'}), jiji
 def naraku():
-    s = Zu('naraku', 205, 520, 825); rg = np.random.default_rng(3)
+    s = Zu('naraku', 205, 520, 825); rg = np.random.default_rng(3); s.kaku = {'Head': (-16, 46, 112, 426)}; s.kura = {'Head': (135, 150, 'st')}
     def iwa(q, c, r, n=5, k=3, sp=.55):      # 割れた岩：角ばった塊の集まり
         for i in range(n): d = rg.normal(size=3); d = nz(d)*np.array(r)*sp*rg.uniform(.2, 1); q.ell(tuple(A(*c)+d), tuple(np.array(r)*rg.uniform(.55, .85, 3)), k, R=sc.rot('z', rg.uniform(0, 90))@sc.rot('x', rg.uniform(-40, 40)), mir=False)
     with s.f('Dodai', 2.6) as q:      # 腰から下の、岩の裳
@@ -94,10 +104,10 @@ def naraku():
     nawa([(-62, 10, 384), (-52, -24, 366), (-22, -42, 346), (0, -47, 341), (22, -42, 346), (52, -24, 366), (62, 10, 384)]); nawa([(62, 10, 384), (30, 34, 384), (0, 40, 380), (-30, 34, 384), (-62, 10, 384)])
     for x, z, y in ((-20, 178, -62), (24, 176, -62), (-42, 352, -42), (46, 352, -42)):      # 紙垂
         for j in range(4): w = 7; c = A(x+(j % 2)*5*(1 if x > 0 else -1), y-j*.8, z-j*11.5); V = [c+A(a*w*.8, b, e*7) for b in (-.5, .5) for a, e in ((-1, 1), (1, .6), (1, -1), (-1, -.6))]; s.add('Shide', V, [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]], '-')
-    def jiji(n, c): return 'hone' if n == 'Hone' else 'shiro' if n == 'Shide' else 'wara' if n == 'Nawa' else (186, 268, 216, 318) if n == 'Hono' else (790, 400, 870, 500) if c[2] < 200 else 'iwa'
+    def jiji(n, c): return 'hone' if n == 'Hone' else (813, 92, 837, 116) if n == 'Head' else 'shiro' if n == 'Shide' else 'wara' if n == 'Nawa' else (186, 268, 216, 318) if n == 'Hono' else (790, 400, 870, 500) if c[2] < 200 else 'iwa'
     return s, dict(Dodai=11000, Body=14000, Hono=1500, Head=3500, UdeL=7000, UdeR=7000, Gasho=7000, Hone=9000, Nawa=14000), jiji
 def namidaame():
-    s = Zu('namidaame', 205, 487, 830); im = s.im
+    s = Zu('namidaame', 205, 487, 830); im = s.im; s.kaku = {'Head': (-8, 100, 181, 0)}; s.kura = {'Kami': (118, 90), 'Body': (185, 40), 'SodeL': (150, 60, 'st'), 'SodeR': (150, 60, 'st')}
     with s.f('Head', 1.1) as q:
         q.ell((0, -12, 417), (17, 19, 23), 5, mir=False); q.ell((0, -17, 405), (12, 13, 15), 5, mir=False); q.cap((0, -28, 398), (0, -27, 395), 4, 3, 4, mir=False); q.ell((0, -31, 411), (2.6, 4, 6), 3, mir=False); q.cap((0, -4, 398), (0, -2, 366), 8.5, 10, mir=False); q.ell((0, -31.5, 403), (4, 2, 2), 2, mir=False)
     with s.f('Kami', 1.6) as q:      # 髪：頭を包み、背へ流れる
@@ -132,7 +142,7 @@ def namidaame():
     def jiji(n, c): return 'kuro' if n == 'Kami' or n.startswith('Hane') else 'shiro' if n in ('Head', 'Gasho') else 'gin' if n == 'Tsuki' else 'kinu' if n == 'Nuno' else 'ito' if n == 'Ito' else 'kuro' if c[2] > 200 else 'beni'
     return s, dict(Head=3500, Kami=12000, Body=14000, Ito=6000, Gasho=6000, SodeL=5000, SodeR=5000, Nuno=3000), jiji
 def ieji():
-    s = Zu('ieji', 197, 502, 830); rg = np.random.default_rng(6)
+    s = Zu('ieji', 197, 502, 830); rg = np.random.default_rng(6); s.kura = {'Head': (165, 45), 'Body': (205, 40), 'Wa': (190, 45)}; s.ura = ('Wa',)
     def rokkaku(name, c, r, z0, z1, n=6, prof=None, rot=np.pi/6, k=None):      # 六角の灯籠：胴・笠・台
         V, F = [], []
         for z, q in prof: V += [A(c[0]+np.cos(rot+j/n*6.283)*r*q, c[1]+np.sin(rot+j/n*6.283)*r*q, z) for j in range(n)]
