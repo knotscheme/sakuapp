@@ -556,7 +556,7 @@ local SEN: { [string]: (any, Vector3, Vector3) -> any } = {
 			local q = low + Vector3.new(math.cos(a), 0, math.sin(a)) * (4 + n % 2 * 2.5)
 			Shinken.pillar("naraku", q, 9 + n % 3 * 2, 0.9); Fx.rocks(q, 5, 0.9); Fx.fissure(low, Vector3.new(math.cos(a), 0, math.sin(a)), 14, 70); Fx.sound("ji_naru", mid, 0.8, 0.8 + n * 0.03)
 		end
-		local H = 25
+		local H = 15 -- 後ろに立つ底守の胸から上が、檻の上に見える高さ
 		local s = Fx.pic("fx_og_naraku", Vector2.zero, Vector2.new(0, 0), Vector2.new(H * 0.75, H), 1.6, 40, LAMP.naraku)
 		function o.rise(_: Vector3, _: number, left: number)
 			Fx.sound("hone_haeru", nil, 1, 0.7); Fx.dust(low, 2.4)

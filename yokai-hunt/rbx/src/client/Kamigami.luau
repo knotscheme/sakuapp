@@ -5,14 +5,14 @@ local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local Table = require(Shared:WaitForChild("Kamisama")) :: any
 local Fx = require(script.Parent:WaitForChild("Fx")) :: any
-local Kamigami = {}
+local Kamigami: any = {} -- now: いま立っている神
 local function ease(u: number): number u = math.clamp(u, 0, 1); return u * u * (3 - 2 * u) end
 local function out(u: number): number u = math.clamp(u, 0, 1); return 1 - (1 - u) ^ 3 end
 local A = CFrame.Angles
 -- k: 一単位（三面図の百点）の大きさ, up: 足元の高さ, far: 相手からの距離
 local LOOK = {
-	kaminari = { k = 5.0, up = 0.5, far = 9, lamp = Color3.fromRGB(190, 170, 255) }, naraku = { k = 5.4, up = -1.2, far = 11, lamp = Color3.fromRGB(70, 170, 255) },
-	namidaame = { k = 5.0, up = 2.2, far = 9, lamp = Color3.fromRGB(255, 150, 160) }, ieji = { k = 5.0, up = 0.6, far = 9, lamp = Color3.fromRGB(255, 176, 90) },
+	kaminari = { k = 6.2, up = 0.5, far = 9, lamp = Color3.fromRGB(190, 170, 255) }, naraku = { k = 6.6, up = -1.2, far = 11, lamp = Color3.fromRGB(70, 170, 255) },
+	namidaame = { k = 6.0, up = 1.4, far = 9, lamp = Color3.fromRGB(255, 150, 160) }, ieji = { k = 6.2, up = 0.6, far = 9, lamp = Color3.fromRGB(255, 176, 90) },
 } :: { [string]: any }
 local function V(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) / 100 end -- 三面図の点（x, 奥, 高さ）→ こちらの向き
 local function turn(p: Vector3, r: CFrame): CFrame return CFrame.new(p) * r * CFrame.new(-p) end
@@ -63,7 +63,7 @@ local POSE: { [string]: (string, number, number, number, number) -> CFrame } = {
 	end,
 	ieji = function(n, t, w, h, _)
 		local b = math.sin(t * 1.8)
-		if n == "Mochi" or n == "Akari" then return turn(V(0, 0, 340), A(0.55 * w - 0.10 * h + 0.02 * b, 0, 0)) * CFrame.new(0, 0.25 * w, 0) end -- 灯籠を、高く掲げる
+		if n == "Mochi" or n == "Akari" then return turn(V(0, 0, 340), A(0.20 * w + 0.12 * h + 0.02 * b, 0, 0)) * CFrame.new(0, 0.12 * w, 0) end -- 灯籠を、高く掲げる
 		if n == "Wa" then return turn(V(-1, 76, 390), A(0, 0, -t * 1.1 - 5 * h)) end
 		if n == "Cho" then return turn(V(0, 76, 390), A(0.05 * b, 0, 0.05 * math.sin(t * 2.6))) end
 		if n == "Head" then return turn(V(0, 0, 385), A(0.10 * w - 0.25 * h, 0, 0.03 * b)) end
@@ -90,17 +90,29 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 	local spot = Fx.spot(low + Vector3.new(0, 14, 0))
 	local g = Instance.new("PointLight")
 	g.Color, g.Range, g.Brightness, g.Shadows, g.Parent = L.lamp, 44, 0, false, spot
-	local base = CFrame.lookAt(low - face * L.far, low - face * L.far + face) * CFrame.new(0, L.up, 0)
+	-- 壁が近ければ、その手前に立つ
+	local far = L.far
+	local map = workspace:FindFirstChild("Map")
+	if map then
+		local rp = RaycastParams.new()
+		rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { map }
+		local hit = workspace:Raycast(low + Vector3.new(0, 7, 0), -face * (far + 4), rp)
+		if hit then far = math.max(2, (hit.Position - low - Vector3.new(0, 7, 0)).Magnitude - 4) end
+	end
+	local base = CFrame.lookAt(low - face * far, low - face * far + face) * CFrame.new(0, L.up, 0)
 	spot.CFrame = CFrame.new((base * CFrame.new(0, 4 * k, -9)).Position)
 	-- ある点（三面図）が、いまどこにあるか
 	function o.point(n: string, x: number, y: number, z: number): Vector3 return (o.at[n] or base) * (V(x, y, z) * k) end
 	function o.stop()
 		if not o.alive then return end
 		o.alive = false; spot:Destroy()
+		if Kamigami.now == o.cam then Kamigami.now = nil end
 		for _, q in o.parts do q.p:Destroy() end
 	end
 	-- left: 一撃が当たるまでの秒
 	function o.rise(left: number)
+		Kamigami.now = { stop = o.stop, at = base.Position, see = 0 }
+		o.cam = Kamigami.now
 		local rise = math.min(0.45, left * 0.5)
 		local hit = math.min(0.16, left * 0.25)
 		task.spawn(function()
@@ -110,7 +122,7 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 				local w = ease(t / math.max(0.2, left - hit))
 				local h = ease((t - left + hit) / hit)
 				local a = math.max(0, t - left)
-				local from = blade == "naraku" and -22 or blade == "namidaame" and 9 or -5
+				local from = blade == "naraku" and -22 or blade == "namidaame" and 6 or -5
 				local shake = a > 0 and a < 0.25 and blade ~= "namidaame" and Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.5 * (1 - a / 0.25) or Vector3.zero
 				local cf = base * CFrame.new(shake + Vector3.new(0, from * (1 - u) + math.sin(t * 1.5) * 0.2, 0))
 				local see = ease(t / (rise * 0.8)) * (1 - ease((a - 0.55) / 0.6))
@@ -121,6 +133,7 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 					q.p.CFrame = cf * s * CFrame.new(q.at)
 					q.p.Transparency = 1 - see * (1 - q.thin)
 				end
+				if Kamigami.now == o.cam then o.cam.see = ease(t / math.min(0.32, left * 0.45)) * (1 - ease((a - 0.7) / 0.55)) end
 				g.Brightness = see * (1.6 + 3.4 * h * (1 - ease(a / 0.5)))
 				o.t += math.min(0.05, task.wait())
 			end
@@ -128,5 +141,12 @@ function Kamigami.new(blade: string, low: Vector3, face: Vector3): any
 		end)
 	end
 	return o
+end
+-- 自分の奥義の間だけ、視点を低く下げて、神の顔まで見上げる。from, at: いまの視点と、見ている所
+function Kamigami.view(from: Vector3, at: Vector3, floor: number): (Vector3, Vector3)
+	local n = Kamigami.now
+	if not n or n.see <= 0 then return from, at end
+	local low = Vector3.new(from.X, math.max(floor, n.at.Y + 2.6), from.Z)
+	return from:Lerp(low, n.see), at:Lerp(Vector3.new((at.X + n.at.X) / 2, n.at.Y + 12.5, (at.Z + n.at.Z) / 2), n.see)
 end
 return Kamigami

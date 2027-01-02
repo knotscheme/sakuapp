@@ -32,6 +32,7 @@ local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
 local Yugane = require(script.Parent:WaitForChild("Yugane")) :: any
 local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any
+local Kamigami = require(script.Parent:WaitForChild("Kamigami")) :: any
 local Meigen = require(script.Parent:WaitForChild("Meigen")) :: any
 local Jusanya = require(script.Parent:WaitForChild("Jusanya")) :: any
 local BUD: { [string]: boolean } = { hyoka = true, yuibi = true, wadachi = true, yatsuka = true, muen = true, shirasawari = true, guren = true, mukaebi = true } -- 斬った所に、何かが残る刀
@@ -429,6 +430,7 @@ Run:BindToRenderStep("Trial", Enum.RenderPriority.Camera.Value + 6, function(dt)
 		from, at, fov = b * (Vector3.new(math.sin(s) * back, 1.75, 1.35 + math.cos(s) * back) * M), b * (Vector3.new(-0.1, 1.02, 1.0) * M), cur.hot and 60 or 54
 		if a and a.k == "charge" then fov -= 9 * math.min(1, a.t / C.charge.at[3]) end
 	end
+	if ou then from, at = Kamigami.view(from, at, b.Position.Y - 2) end
 	cur.pos = cur.pos and (cur.pos :: Vector3):Lerp(from, 1 - math.exp(-dt * 7)) or from
 	cur.look = cur.look and (cur.look :: Vector3):Lerp(at, 1 - math.exp(-dt * 7)) or at
 	cur.fov = cur.fov and cur.fov + (fov - cur.fov) * math.min(1, dt * 5) or fov

@@ -55,6 +55,7 @@ local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
 local Yugane, Jusanya = require(script.Parent:WaitForChild("Yugane")) :: any, require(script.Parent:WaitForChild("Jusanya")) :: any
 local Meigen = require(script.Parent:WaitForChild("Meigen")) :: any
 local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any
+local Kamigami = require(script.Parent:WaitForChild("Kamigami")) :: any
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
 Hud.lost = Way.ask
 local Tasuke = require(script.Parent:WaitForChild("Tasuke")) :: any
@@ -1194,6 +1195,8 @@ local function camera(r: BasePart, dt: number)
 		head = st.ouC + Vector3.new(0, lift_ * M * grown() + (foe and not foe.def.big and 1.4 or 2.2 * grown()) * M, 0)
 		want = head + CFrame.Angles(0, turn_, 0) * ouCam * (ouT < art().at[#art().at] - 0.5 and 15 or 18) * (art().wide or 1) * grown() + Vector3.new(0, 1.5 - lift_ * M * grown() * 1.1, 0)
 	end
+	local godLook: Vector3? = nil
+	if show then want, godLook = Kamigami.view(want, head - Vector3.new(0, 1.5, 0), Stage.y(want.Z) + 1.2) end -- 刀の神を見上げる
 	rayP.FilterDescendantsInstances = { workspace:FindFirstChild("Map") :: Instance }
 	local ray = workspace:Raycast(head, want - head, rayP)
 	if ray and ray.Instance.Name ~= "Block" and ray.Instance.Name ~= "Stump" then want = head + (ray.Position - head) * 0.92 end
@@ -1208,7 +1211,7 @@ local function camera(r: BasePart, dt: number)
 	camPos = camPos and not Zoom.first and (camPos :: Vector3):Lerp(want, 1 - math.exp(-dt * 14)) or want
 	local look = aim and (Zoom.first and chest or head:Lerp(chest, 0.45) + rot.RightVector * 1.0) or want + rot.LookVector * 20
 	if huge then look = head + rot * Vector3.new(1.5, 0, -14) + Vector3.new(0, 5.6, 0) end
-	if show then look = head - Vector3.new(0, 1.5, 0) end
+	if show then look = godLook or head - Vector3.new(0, 1.5, 0) end
 	camLook = camLook and (aim and not Zoom.first or show) and (camLook :: Vector3):Lerp(look, 1 - math.exp(-dt * 10)) or look
 	Zoom.body(actors[me] and actors[me].puppet.model)
 	Fx.shake = math.max(0, Fx.shake - dt * 3.2)
