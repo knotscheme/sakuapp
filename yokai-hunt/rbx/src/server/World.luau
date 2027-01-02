@@ -153,7 +153,8 @@ function World.build(mode: string, chapter: number?)
 	local home: any = town and (require(Shared.Config) :: any).yo1 and require(Shared.Stage22) or nil -- 陽子編のホーム。里から離れた所に建てる
 	if home then table.insert(kits, "stage22") end
 	local tower: any = town and (C :: any).tou and require(Shared.Stage40) or nil -- 里にそびえる、百灯の塔
-	if tower then table.insert(kits, "stage40") end
+	local miya: any = tower and require(Shared.Stage41) or nil -- 塔の前の、打ち直しの社
+	if tower then table.insert(kits, "stage40"); table.insert(kits, "stage41") end
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
 	people(got, who, models)
@@ -193,7 +194,7 @@ function World.build(mode: string, chapter: number?)
 	local kit: { [string]: MeshPart }
 	if tower then (require(Shared.TouSato) :: any).lay(V) end
 	if town then Shiai.lay(V); Omen.lay(V) end -- 試合場とお面屋を、里の地図に足す
-	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home or tower, tower }), list = V.list, sets = V.set } or Set.of(chapter or 1)
+	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home or tower, tower, miya }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
@@ -285,6 +286,7 @@ function World.build(mode: string, chapter: number?)
 			f.Name = "Tou"
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = S.list, sets = V.set }, nil, function() end)
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = S.tower, sets = tower.set }, nil, function() end)
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = S.miya, sets = miya.set }, nil, function() end)
 			local off, on = Instance.new("Folder"), Instance.new("Folder") -- 百の灯。消えている物は塔に、ともった物は控えに。越えた階の数だけ、各自の画面が差し替える
 			off.Name, on.Name = "Hi", "TouAkari"
 			for i, h in S.hi do

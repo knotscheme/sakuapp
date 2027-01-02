@@ -220,12 +220,12 @@ if LOOK:
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
             if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .30 if c[1] > -178 else .10
         if c[1] > -178: h_ = 4.2 if c[1] > 20 or c[1] < -104 and c[1] > -115 else 2.55; [light('AREA', (0, c[1]+dy_, h_), (0, c[1]+dy_+.1, 0), 260 if h_ > 4 else 60, (.82, .86, .84), 6 if h_ > 4 else 2.4) for dy_ in ((3, 11, 20) if h_ > 4 else (1.5, 6, 10))]
-    if CH == 40:      # 塔：本番の Ambient の代わり。中は青い薄明かり
+    if CH in (40, 41):      # 塔：本番の Ambient の代わり。中は青い薄明かり
         for m in list(mats.values()):
             if m.name.split('.')[0] == 'glow': continue
             q = m.node_tree.nodes['Principled BSDF']; f_ = [l_.from_socket for l_ in m.node_tree.links if l_.to_socket == q.inputs['Base Color']]
-            if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .20 if c[1] < 300 else .07
-        if c[1] < 300: y_ = 0 if c[1] < 60 else 120; light('AREA', (0, y_, 7.0), (0, y_+.1, 0), 900, (.70, .82, .95), 16)
+            if f_: m.node_tree.links.new(f_[0], q.inputs['Emission Color']); q.inputs['Emission Strength'].default_value = .34 if CH == 41 else .20 if c[1] < 300 else .07
+        if c[1] < 300 and CH == 40: y_ = 0 if c[1] < 60 else 120; light('AREA', (0, y_, 7.0), (0, y_+.1, 0), 900, (.70, .82, .95), 16)
     if CH in (21, 22, 23, 24):      # 校舎：本番の Ambient の代わりに、自分の色で、うっすら光らせる。窓の霧は明るい
         for m in list(mats.values()):
             if m.name.split('.')[0] == 'glow': continue
