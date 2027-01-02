@@ -586,6 +586,13 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 			player:SetAttribute("Sujis", "yuki,waka"); player:SetAttribute("Suji", "waka"); M_.GetServerTimeNow = function() return 1800000000 + T end
 			local X = env.require(clientDir.Mise); X.open(); X.page(({ "buy", "sell", "suji" })[(tonumber(process.env.N) or 0) + 1])
 		end
+		shots.miko = function() -- 打ち直しの社。N=0〜3: どの刀か（0 は打てる形、ほかは足りない）　4: 二度押しの前　AT=秒: 打つ場面
+			local To, n = env.require(shared.Tou), tonumber(process.env.N) or 0
+			rich(); player:SetAttribute("Gear", '{"mumei":0,"tsujikaze":5,"hataori":5,"kumoi":5,"yamaoroshi":5,"yatsuka":2,"nureba":5,"yakusoku":5,"wadachi":5,"kaeribi":5' .. (n == 3 and ',"ieji":0}' or '}'))
+			player:SetAttribute("Mat", '{"kusuritsubo":3,"tengubane":1,"hyakutou":34,"hidane":1,"tama":71,"zeni":3640}'); player:SetAttribute("Loaded", true)
+			local X = env.require(clientDir.Miko); X.open(); X.pick(To.shinOrder[n % 4 + 1]); other = nil
+			if process.env.AT then X.forged(To.shinOrder[n % 4 + 1]); tick(tonumber(process.env.AT)); dump("/tmp/ui.json", Hud.gui); print("エラー", errors); process.exit(0) end
+		end
 		shots.duel = function() -- 手合わせ。N=0: 選ぶ 1: 影と 2: 決まり 3: 申し込まれた 4: 人と
 			local Sh, n = env.require(shared.Shiai), tonumber(process.env.N) or 0
 			root().CFrame = CF.new(-Sh.gate[1] * 3.2, 2.9, Sh.gate[2] * 3.2); tick(0.6)

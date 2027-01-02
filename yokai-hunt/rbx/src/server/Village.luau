@@ -116,6 +116,11 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 		end
 		if name == "tou" and Sato and typeof(what) == "string" then -- 百灯の塔：設定と、登る
 			if what == "set" and typeof(id) == "string" then Save.touSet(p, id)
+			elseif what == "shin" and typeof(id) == "string" and #id < 24 then -- 巫女が、伝説の刀を打つ
+				local now = os.clock()
+				if now - (f.forged or 0) < 0.3 or not near(p, Sato.ask, nil, 8) then return end
+				f.forged = now
+				Fx:FireClient(p, "shin", Save.shin(p, id) and id or nil)
 			elseif what == "go" and f.ready and not p:GetAttribute("Going") and near(p, Sato.door, nil, 8) and Stage.open(Stage.tou, p:GetAttribute("Cleared"), p:GetAttribute("Admin")) then
 				drop(p)
 				leave({ p }, "tou", 1)

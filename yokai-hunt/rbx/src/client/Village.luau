@@ -516,13 +516,14 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
 			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close(); Irai.close(); Mise.close(); Banzuke.close(); Omenya.close(true)
-			if Sato then (require(script.Parent:WaitForChild("Tou")) :: any).close() end
+			if Sato then (require(script.Parent:WaitForChild("Tou")) :: any).close(); (require(script.Parent:WaitForChild("Miko")) :: any).close() end
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
 	end)
 	FxR.OnClientEvent:Connect(function(k: string, s: any, lv: any)
 		if k == "forged" then if s == "yuibi" and lv == 0 then Dev.got() else Gear.forged(s, lv) end
+		elseif k == "shin" and Sato then (require(script.Parent:WaitForChild("Miko")) :: any).forged(s)
 		elseif k == "gift" and typeof(s) == "string" then Dev.reply(s)
 		elseif k == "girl" and typeof(s) == "string" and typeof(lv) == "number" then Girl.reply(s, lv)
 		elseif k == "irai" and typeof(s) == "number" and typeof(lv) == "table" then Irai.reply(s, lv)
@@ -554,6 +555,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		Home.start({ Hud = Hud, Fx = Fx, puff = puff, gate = gate, irai = LOOK[2][4], Gear = Gear, Tome = Tome, Book = Book })
 		for _, l in Home.look do table.insert(LOOK, l) end
 	end
+	local function shrine() -- 百灯の塔の前、打ち直しの社
+		local Miko = require(script.Parent:WaitForChild("Miko")) :: any
+		if not Stage.open(Stage.tou, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then Hud.say({ "火の前の人は、こちらを見ずに、首を振った。", "まだ、塔に灯をともせる者では、ないらしい。" }) return end
+		Miko.open()
+	end
 	local actors: { [Player]: any } = {}
 	local Taiko = (require(script.Parent:WaitForChild("Taiko")) :: any)({ at = at, Fx = Fx, Act = Act, FxR = FxR, actors = actors }) -- 祭り場の太鼓
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
@@ -564,6 +570,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			if not Stage.open(Stage.tou, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then Hud.say({ "扉は、閉じている。", "第一章を終えた者だけが、灯を運べるという。" }) return end
 			Tower.open(function() Act:FireServer("tou", "go") end)
 		end, 3.2, nil, "登る" })
+		table.insert(LOOK, { Sato.ask[1], Sato.ask[2], "打ち直しの社をのぞく", function() shrine() end, 2.6, nil, "打つ" })
 		task.spawn(function()
 			local box, hi = RS:WaitForChild("TouAkari", 60), workspace:WaitForChild("Map"):WaitForChild("Tou", 60)
 			hi = hi and hi:WaitForChild("Hi", 20)
