@@ -514,7 +514,7 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.arms = function() rich(); G.open("kit"); G.slot("blade") end
 		shots.party = function() Hud.party({ { id = 1, name = "さくら", hp = 100, top = 100 }, { id = 2, name = "Taro_2010", hp = 45, top = 125 }, { id = 3, name = "けんじ", hp = 0, top = 100, down = true } }); Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots.load = function()
-			services.TeleportService.GetLocalPlayerTeleportData = function() return ({ { }, { chapter = "yakusoku" }, { home = true } })[tonumber(process.env.N) or 1] end
+			services.TeleportService.GetLocalPlayerTeleportData = function() return ({ { }, { chapter = "yakusoku" }, { home = true }, { chapter = "jo" }, { chapter = "yo2" }, { chapter = "yo3" }, { chapter = "yo1" } })[tonumber(process.env.N) or 1] end
 			M_.PreloadAsync = function() task_.wait(0.3) end
 			task_.spawn(load("src/first/Loading.client.luau", first)); local pg = player:FindFirstChild("PlayerGui")
 			for _, g in pg:GetChildren() do if g.Name == "Loading" then other = g end end

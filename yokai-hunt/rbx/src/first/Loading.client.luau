@@ -58,8 +58,10 @@ local side = scene == "shrine" and 0.80 or scene == "oni" and 0.235 or 0.14
 local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 482, 6, 180, 464 }, stair = { 40, 4, 180, 470 }, marsh = { 280, 4, 160, 470 }, silk = { 40, 4, 180, 470 }, hana = { 250, 4, 160, 470 }, sando = { 450, 4, 160, 470 }, ura = { 40, 4, 180, 470 }, hama = { 250, 4, 160, 470 }, yu = { 250, 4, 160, 470 }, y1 = { 40, 4, 180, 470 } } :: any)[scene]
 local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
 title.Image = sheet
-table.insert(inks, title)
-if scene == "torii" or more or scene == "silk" or scene == "hana" or ura then table.insert(inks, cut((scene == "hama" or scene == "yu") and 706 or (scene == "stair" or ura) and 576 or scene == "marsh" and 706 or scene == "silk" and 666 or scene == "hana" and 796 or 696, 24, 68, 140, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
+-- 題字の絵が無い章は、画面の字を一つずつ縦に並べる（章を足したら、ここにも足す。足さないと、同じ景色の章の題が出る）
+local jo: any = ({ jo = { "白い着物", "序章" }, yo2 = { "十三段目", "二章" }, yo3 = { "弾く人のいない曲", "三章" } } :: any)[data.chapter or ""]
+if not jo then table.insert(inks, title) end
+if not jo and (scene == "torii" or more or scene == "silk" or scene == "hana" or ura) then table.insert(inks, cut((scene == "hama" or scene == "yu") and 706 or (scene == "stair" or ura) and 576 or scene == "marsh" and 706 or scene == "silk" and 666 or scene == "hana" and 796 or 696, 24, 68, 140, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
 local tip = cut(120, 468, 784, 48, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
 local credit = cut(40, 850, 944, 81, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.fromScale(0.9, 0.078) }) -- 声の表記。三行とも出す
 local barF = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.89), Size = UDim2.new(0.44, 0, 0, 9), BackgroundTransparency = 1, ZIndex = 6 }, gui)
@@ -99,6 +101,24 @@ arrive({ title }, function()
 	while os.clock() - start < 6 do task.wait(0.1) end -- 起動した時は、景色と題字だけ。長く掛かる時に限って、帯を出す
 	if turn == 1 and not gui:GetAttribute("Done") then tips(0, 8) end
 end)
+if jo then task.spawn(function()
+	local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared", 30)
+	local g, a = Shared and Shared:WaitForChild("Glyph", 30), Shared and Shared:WaitForChild("Assets", 30)
+	if not g or not a then return end
+	local G, A, list = require(g) :: any, (require(a) :: any).img, {}
+	local big = math.min(0.118, 0.5 / (utf8.len(jo[1]) or 4))
+	for _, l in { { "b", jo[1], side, 0.29, big }, { "m", jo[2], side + 0.062, 0.25, 0.056 } } do
+		local i = 0
+		for _, c in utf8.codes(l[2]) do
+			i += 1
+			local ch = utf8.char(c)
+			local q, cell = G[l[1]].map[ch], G[l[1]].cell
+			if not q then continue end
+			table.insert(list, make("ImageLabel", { Name = "Jo", BackgroundTransparency = 1, Image = "rbxassetid://" .. tostring(A["type_" .. l[1] .. q[1]]), ImageRectOffset = Vector2.new(q[2], q[3]), ImageRectSize = Vector2.new(cell, cell), ImageColor3 = PAPER, ImageTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(l[3], l[4] + (i - 1) * l[5] * 0.94), Size = UDim2.fromScale(0.12, l[5]), ScaleType = Enum.ScaleType.Fit, ZIndex = 6 }, gui))
+		end
+	end
+	arrive(list, function() for i, o in list do table.insert(inks, o); task.delay((i - 1) * 0.16, function() if not fading then show(o, 0, 1.0) end end) end end)
+end) end
 local shown = 0
 local function step()
 	local dt = Run.RenderStepped:Wait()
