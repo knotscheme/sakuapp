@@ -171,7 +171,7 @@ local GOAL: { any } = {
 	{ start = { 0, -190 }, mura = "namie", shio = "shell", watari = { 0, -112 }, funa = { 0, -99 }, iso = { 0, -94 }, haka = { 0, -66 }, kani = { 0, -61 }, fune = "fune", todai = "door", toma = "hi", last = { 0, 32 } },
 }
 GOAL[20] = { start = { 0, -40 } }
-GOAL[30] = { start = "katana", hokora = "owari" }
+GOAL[30] = { start = "katana", hi = "mon", hokora = "owari" }
 function Way.track(dt: number, Stage: any, r: BasePart, flags: { any }, step: string, on: boolean, own: { number }?)
 	local x, y = -r.Position.X / M, r.Position.Z / M
 	local goal, best, key = own :: any, own and 0 or 1e9, step

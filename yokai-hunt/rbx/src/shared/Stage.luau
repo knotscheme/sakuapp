@@ -137,9 +137,9 @@ if (C :: any).jo then
 	Stage.name[n], Stage.going[n], Stage.scene[n] = { "白い着物", "序章　霧の竹林" }, "霧の中へ", "load_torii"
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "gaki" }, "gaki", ""
 	Stage.steps[n] = {
-		start = { 0, -70 }, kiru = { 0, -44 }, tame = { 0, -40 }, yoke = { 0, -40 }, mikiri = { 0, -40 }, mure = { 0, -36 }, hi = { 0, -24 }, hokora = { 0, -15 }, taoreru = { 0, -2 },
+		start = { 0, -70 }, kakeru = { 0, -49 }, kiru = { 0, -44 }, tame = { 0, -40 }, yoke = { 0, -40 }, mikiri = { 0, -40 }, mizu = { 0, -40 }, mure = { 0, -36 }, hi = { 0, -24 }, hokora = { 0, -15 }, taoreru = { 0, -2 },
 		gates = {
-			{ x = 0, y = -25.6, yaw = 0, on = { start = true, kiru = true, tame = true, yoke = true, mikiri = true, mure = true }, ax = "y+", lim = -26.4, side = 5 },
+			{ x = 0, y = -25.6, yaw = 0, on = { start = true, kakeru = true, kiru = true, tame = true, yoke = true, mikiri = true, mizu = true, mure = true }, ax = "y+", lim = -26.4, side = 5 },
 			{ x = 0, y = -13.2, yaw = 0, on = { hi = true }, ax = "y+", lim = -15.0, side = 9 },
 		},
 	}

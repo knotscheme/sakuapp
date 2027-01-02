@@ -68,7 +68,7 @@ Set.air[21] = { 0.52, Color3.fromRGB(150, 146, 138), Color3.fromRGB(84, 82, 82),
 Set.air[22] = { 0.34, Color3.fromRGB(104, 122, 146), Color3.fromRGB(58, 68, 86), 21.5, 1.7, Color3.fromRGB(92, 96, 108), Color3.fromRGB(122, 134, 162) } -- 宿直室のある、夜の校舎。月明かり。ホームなので、里と同じくらいよく見えるように
 Set.air[23] = { 0.30, Color3.fromRGB(96, 112, 138), Color3.fromRGB(50, 60, 80), 22.5, 1.4, Color3.fromRGB(78, 84, 98), Color3.fromRGB(108, 120, 148) } -- 夜の校舎と、霧の上の屋上。月明かり
 Set.air[24] = { 0.34, Color3.fromRGB(92, 110, 134), Color3.fromRGB(48, 58, 76), 22.5, 1.3, Color3.fromRGB(74, 82, 96), Color3.fromRGB(100, 114, 140) } -- 霧に沈む渡り廊下と、夜の音楽室
-Set.air[30] = { 0.50, Color3.fromRGB(132, 146, 152), Color3.fromRGB(62, 74, 80), 18.1, 0.9, Color3.fromRGB(44, 52, 58), Color3.fromRGB(74, 86, 96) } -- 夕闇の、深い霧
+Set.air[30] = { 0.42, Color3.fromRGB(162, 176, 180), Color3.fromRGB(98, 110, 116), 17.2, 1.75, Color3.fromRGB(96, 102, 108), Color3.fromRGB(138, 148, 156) } -- 夕方の霧。初めての人が迷わないよう、里と同じくらい明るく
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = q[1], 0, q[2], q[3], 0, 3.2

@@ -217,6 +217,9 @@ end
 Chapter.michiru = function() -- 奥義の気を、一気に満たす
 	for p, h in hunters do if clock() >= h.musou and h.jinki < C.musou.need then h.jinki = C.musou.need; show(p, h) end end
 end
+Chapter.kizu = function() -- 序章：水の飲み方を教えるために、傷を負った所から始める
+	for p, h in hunters do if not h.down then h.hp = math.min(h.hp, math.floor(topOf(p) * 0.45)); h.drinks = math.max(h.drinks, 1); show(p, h) end end
+end
 Chapter.jo = function(only: Player?) -- 序章の終わり。銭は、初めての一度だけ。飛ばした人にも渡す
 	for p, h in hunters do
 		if only and p ~= only or not h.ready or p:GetAttribute("Going") then continue end
@@ -970,6 +973,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 				h.poison = 0
 				h.hp = math.min(topOf(p), h.hp + C.player.heal * Forge.of(p).heal)
 				show(p, h)
+				if Chapter.did then Chapter.did("drink") end
 			end
 		end)
 	end

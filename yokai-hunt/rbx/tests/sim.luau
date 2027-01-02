@@ -1380,7 +1380,7 @@ while T < start + LIMIT do
 				u.hp, u.last = h, l
 			end
 			local goal
-			if CH and not bot then bot = require("./bot")({ Story = env.require(shared.Story), Yu = env.require(shared.Yu), Umi = env.require(shared.Umi), Kosha = env.require(shared.Kosha), Dan13 = env.require(shared.Dan13), Kyoku = env.require(shared.Kyoku), Act = function(w) RS.Net.Act:FireServer("look", w) end, server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
+			if CH and not bot then bot = require("./bot")({ Dash = env.require(clientDir.Dash), Story = env.require(shared.Story), Yu = env.require(shared.Yu), Umi = env.require(shared.Umi), Kosha = env.require(shared.Kosha), Dan13 = env.require(shared.Dan13), Kyoku = env.require(shared.Kyoku), Act = function(w) RS.Net.Act:FireServer("look", w) end, server = function() return workspace:GetServerTimeNow() end, debug = process.env.DBG, Stage = env.require(shared.Stage), Rules = Rules, C = C, State = State, player = player, Hud = env.require(clientDir.Hud), Note = env.require(clientDir.Note), key = key, now = function() return T end, name = function(a) RS:FindFirstChild("Net"):FindFirstChild("Act"):FireServer("name", a) end }) end
 			if CH and process.env.FROM and (step == "start" or step == "field") and T > start + 16.5 and not log.from then -- 途中の段から
 				log.from = true
 				local CH = tonumber(process.env.CH)

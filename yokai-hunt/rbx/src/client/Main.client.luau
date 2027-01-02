@@ -1449,7 +1449,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		-- 読んでいる・選んでいる間だと知らせる（閉じるまで、敵は現れない）
 		local busy = Hud.reading() or Hud.choosing() or Hud.talking() or After.on
 		if busy ~= readOn then readOn = busy; Act:FireServer("read", busy) end
-		if phase() == "path" then Hud.cue(mobCue(r)) else Hud.cue(nextCue(r)) end
+		if phase() == "path" then local k, u = mobCue(r); if k == "parry" and Stage.n == Stage.jo and State:GetAttribute("Step") == "yoke" then k = "dodge" end; Hud.cue(k, u) else Hud.cue(nextCue(r)) end
 		local left = (me:GetAttribute("Musou") or 0) - now()
 		local ki = (me:GetAttribute("Jinki") or 0) / C.musou.need
 		Hud.gauge(left > 0 and left / way().sec or ki, left > 0 and "on" or ki >= 1 and "ready" or "fill")

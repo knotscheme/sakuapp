@@ -5,6 +5,7 @@ local Shared = RS:WaitForChild("Shared")
 local C, Stage = require(Shared.Config), require(Shared.Stage)
 local Props, Type = require(script.Parent:WaitForChild("Props")), require(script.Parent:WaitForChild("Type")) :: any
 local After = require(script.Parent:WaitForChild("After")) :: any
+local Dash = require(script.Parent:WaitForChild("Dash"))
 local M = C.M
 local rgb = Color3.fromRGB
 return function(X: any): any
@@ -14,7 +15,7 @@ return function(X: any): any
 	local T = Hud.touch
 	local get = function(k: string): any return State:GetAttribute(k) end
 	local look = function(id: string) Act:FireServer("look", id) end
-	local Q: any = { LOOK = {}, air = 0.44, tint = Color3.new(0.94, 0.99, 1) }
+	local Q: any = { LOOK = {}, air = 0.38, tint = Color3.new(0.94, 0.99, 1) }
 	local function add(name: string, word: string, p: { number }, go: () -> (), when: () -> boolean) table.insert(Q.LOOK, { p[1], p[2], name, go, when, word }) end
 	local function tip(s: string, sec: number) Hud.tip(s); task.delay(sec, function() Hud.tip("") end) end
 	Hud.exitWord("飛ばす")
@@ -89,7 +90,8 @@ return function(X: any): any
 
 	-------------------------------------------------- 語り
 	local STEP: { [string]: { string } } = {
-		kiru = { "手に、なじむ。……なぜ、知っている。" },
+		kakeru = { "手に、なじむ。……なぜ、知っている。" },
+		mizu = { "傷が、痛む。……腰に、水がある。" },
 		mure = { "霧が、濃くなる。……囲まれた。" },
 		hi = { "霧が、静かになった。", "門に、提灯が、六つ。" },
 		hokora = { "提灯の火が、門の奥を、照らした。" },
@@ -109,7 +111,7 @@ return function(X: any): any
 			if a == "heavy" then tip(T and "もう一体。今度は「斬」を長く押し、光ったら離す" or "もう一体。今度は左クリックを長く押し、光ったら離す", 4)
 			else tip(T and "まだ来る。光っている「奥義」を押す" or "まだ来る。E で、奥義を放つ", 4) end
 		elseif k == "jo_dekita" then
-			if b then Hud.title(a == "dodge" and "避けた" or "見切った", a == "dodge" and "" or "いまだ、斬り込め", 1.3); Fx.sound("parry", nil, 0.35, 1.3) end
+			if b then local w = ({ kake = { "風になる", "" }, dodge = { "避けた", "" }, parry = { "見切った", "いまだ、斬り込め" }, drink = { "傷が消えた", "" } } :: any)[a]; Hud.title(w[1], w[2], 1.3); Fx.sound("parry", nil, 0.35, 1.3) end
 		elseif k == "jo_hi" then
 			if b then Fx.sound("bell", nil, 0.8, 0.8); Fx.sound("creak", nil, 0.5, 0.7); open = 1; Hud.say({ "何も、書かれていない。……わたしと、同じだ。" })
 			else Fx.sound("rustle", nil, 0.5, 0.8); Hud.say({ "「" .. D.hi[a][2] .. "」。……この名では、ない。" }) end
@@ -124,6 +126,8 @@ return function(X: any): any
 
 	-------------------------------------------------- 覚える事を、いつも一つだけ
 	local GUIDE: { [string]: { string } } = {
+		kakeru = { "駆ける", T and "歩きながら、「避」を長く押す" or "歩きながら、Space を長く押す" },
+		mizu = { "水を飲む", T and "「水」を押して、傷を癒やす" or "R を押して、水を飲み、傷を癒やす" },
 		kiru = { "斬る", T and "「斬」を続けて押す。三太刀目が、いちばん重い" or "左クリックを続けて押す。三太刀目が、いちばん重い" },
 		tame = { "溜め斬り", T and "「斬」を長く押して溜め、光ったら離す" or "左クリックを長く押して溜め、光ったら離す" },
 		yoke = { "避ける", T and "敵が跳びかかる時に、「避」を押す" or "敵が跳びかかる時に、Space を押す" },
@@ -143,10 +147,25 @@ return function(X: any): any
 		elseif s == "hokora" then Hud.guide("祠", "門をくぐり、奥へ")
 		else Hud.guide(nil) end
 	end
+	local kakeAt: number? = nil
+	local PAD: { [string]: string } = { kakeru = "dodge", mizu = "drink" } -- 教えている間、押すボタンを金に光らせる（ほかの段は、合図が光らせる）
+	local lit: any = nil
+	local function terasu(s: string?)
+		local b = Hud.pad and PAD[s or ""] and Hud.pad[PAD[s or ""]] or nil
+		if lit and lit ~= b then lit.ring.ImageColor3, lit.glow.ImageTransparency = lit.was, 1 end
+		if b and lit ~= b then b.was = b.ring.ImageColor3 end
+		lit = b
+		if b then local u = 0.5 + 0.5 * math.sin(os.clock() * 5); b.ring.ImageColor3, b.glow.ImageColor3, b.glow.ImageTransparency = rgb(255, 206, 96), rgb(255, 206, 96), 0.25 + 0.4 * u end
+	end
 	function Q.frame()
 		local s = get("Step")
 		flag.set(s == "start" and phase() == "path" and not After.on and "刀" or nil)
 		suude(s == "start")
+		terasu(s)
+		if s == "kakeru" and Dash.on and not After.on then -- 半秒、駆け続けたら覚えた事にする
+			kakeAt = kakeAt or os.clock()
+			if os.clock() - kakeAt > 0.5 then kakeAt = os.clock() + 1; look("kake") end
+		else kakeAt = nil end
 		if open > 0 then -- 白紙の火が、明るくなる
 			open = math.min(3, open + 0.05)
 			local l = hi[D.shiro][2]

@@ -677,7 +677,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		local did: { [string]: number }, again = {}, 0
 		Chapter.safe, Chapter.keys = {}, {}
 		local function yuru(on: boolean) Mobs.level = on and yukkuri or Chapter.level; put("Yuru", on) end
-		local function fresh() did, again = {}, 0; yuru(false); put("Wave", 0) end
+		local function fresh() did, again = {}, 0; yuru(false); put("Wave", 0); (Mobs :: any).nagi = true end -- nagi: 避け方を教えるまで、敵は打ってこない
 		fresh()
 		local begin = Chapter.begin
 		function Chapter.begin() fresh(); begin() end
@@ -688,6 +688,12 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			did[what] = (did[what] or 0) + 1
 		end
 		local mure, tame, keiko
+		local function matsu(what: string, sec: number): boolean -- 一度できるか、時が過ぎるまで待つ。章が変わったら false
+			local id, t = Chapter.run, clock() + sec
+			repeat task.wait(0.1) if Chapter.run ~= id then return false end until did[what] or clock() > t
+			cast("jo_dekita", what, did[what] ~= nil)
+			return true
+		end
 		function tame(list: { string })
 			waves("tame", { list }, hx, hy, 4, function()
 				if not did.heavy and again < 2 then again += 1; cast("jo_mou", "heavy"); tame({ "gaki" }) return end -- まだなら、もう一体だけ
@@ -703,16 +709,20 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			cast("mob", Stage.at(hx, hy), "gaki")
 			teki = Mobs.spawn("gaki", hx, hy)
 			teki.keiko = true
-			for _, q in { { "yoke", "dodge", "mikiri" }, { "mikiri", "parry", "mikiri" } } do
-				local t = clock() + 40
+			;(Mobs :: any).nagi = false
+			for _, q in { { "yoke", "dodge" }, { "mikiri", "parry" } } do
 				if Chapter.step ~= q[1] then set(q[1]) end
 				did[q[2]] = nil
-				repeat task.wait(0.1) if Chapter.run ~= id then return end until did[q[2]] or clock() > t
-				cast("jo_dekita", q[2], did[q[2]] ~= nil)
+				if not matsu(q[2], 40) then return end
 			end
 			teki.keiko = false
 			yuru(false)
 			repeat task.wait(0.1) if Chapter.run ~= id then return end until Mobs.count == 0
+			heal()
+			Chapter.kizu() -- 傷を負わせて、水を飲ませる
+			did.drink = nil
+			set("mizu")
+			if not matsu("drink", 25) then return end
 			heal()
 			set("mure")
 			calm(1.6, mure)
@@ -729,9 +739,13 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		function Chapter.look(what: string, x: number, y: number)
 			local s = Chapter.step
 			if s == "start" and what == "katana" and near("katana", x, y) then
-				set("kiru")
-				put("Wave", -1)
-				waves("kiru", { { "gaki" } }, hx, hy - 3, 0, function() heal(); set("tame"); calm(1.0, function() tame({ "gaki", "gaki" }) end) end)
+				set("kakeru")
+				task.spawn(function()
+					if not matsu("kake", 25) then return end
+					set("kiru")
+					waves("kiru", { { "gaki" } }, hx, hy - 3, 0, function() heal(); set("tame"); calm(1.0, function() tame({ "gaki", "gaki" }) end) end)
+				end)
+			elseif s == "kakeru" and what == "kake" then did.kake = 1
 			elseif s == "hi" and string.match(what, "^hi%d$") and near(what, x, y) then
 				local i = tonumber(string.sub(what, 3)) :: number
 				if clock() - last < 0.6 then return end

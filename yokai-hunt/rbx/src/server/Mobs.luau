@@ -777,7 +777,7 @@ local function brain(m: any)
 			if m.hp < m.max * 0.85 and clock() - m.landed > F.bakedanuki.every * (m.hid and 1 or 0.3) then m.hid = true; kama(m) continue end
 		end
 		local can, sum = {}, 0
-		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
+		if clock() > m.nextA and not (Mobs :: any).nagi and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
 			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= (m.keiko and 0 or a.range[1]) and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) and Mobs.may(m, a) then sum += a.w; table.insert(can, { i, sum }) end end
 		end
 		if #can > 0 then
