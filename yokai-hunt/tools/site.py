@@ -1,13 +1,13 @@
 """自前の攻略サイト。wiki/*.txt（攻略wikiと同じ原稿）から一枚のページを組み立てる。  python tools/site.py 出力先
 答えと物語（ネタバレ）は、押すまで隠す。原稿を直したら、もう一度流し、tools/site_check.js で全部のボタンを試す。"""
-import subprocess, sys, os, re, html, shutil, glob, json
+import subprocess, sys, os, re, html, shutil, glob, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import site_soukan
 from PIL import Image
 R = os.path.dirname(os.path.abspath(__file__))+'/../'; OUT = sys.argv[1]; os.makedirs(OUT+'/img', exist_ok=True)
 CH = [os.path.basename(f)[:-4] for f in glob.glob(R+'wiki/第*章*.txt')]; KAN = '一二三四五六七八九十'
 num = lambda t: (lambda k: KAN.index(k)+1 if len(k) == 1 else 10+KAN.index(k[1])+1)(re.match('第(.+?)章', t)[1])
 CH.sort(key=num)
 ID = {'はじめに': 'start', '一日にやること': 'daily', '次の更新': 'next', '里の人々': 'people', '里でできること': 'village', 'お供一覧': 'pets', '着せ替え': 'outfits', '正月の討伐　大獅子': 'raid', '刀一覧': 'swords', '奥義一覧': 'ougi', 'お守り一覧': 'charms',
-      '素材一覧': 'materials', '妖怪一覧': 'yokai', '登場人物': 'cast', '手紙一覧': 'letters', '世界と真相': 'truth', 'FrontPage': 'top', **{c: f'ch{num(c)}' for c in CH}}
+      '素材一覧': 'materials', '妖怪一覧': 'yokai', '登場人物': 'cast', '相関図': 'soukan', '手紙一覧': 'letters', '世界と真相': 'truth', 'FrontPage': 'top', **{c: f'ch{num(c)}' for c in CH}}
 FIRST = {'刀一覧': 'katana.jpg', '妖怪一覧': 'yokai.jpg', '正月の討伐　大獅子': 'raid.jpg', **{c: f'ch{num(c)}.jpg' for c in CH}} # 原稿で「画像を入れる」ボタンになっている所の絵
 STATE = lambda n: '' if n <= 7 else '構想'
 ALT = dict(mv='動く様子', map='絵図', play='ゲームの画面', ch='章の絵', p='人物の絵', sw='刀と鞘')
@@ -47,6 +47,7 @@ def page(name):
         m = re.match(r'&attachref\(([^,)]*)[^;]*;$', l)
         if m:
             f = m[1] or FIRST.get(name)
+            if f == 'soukan.jpg': o.append(SOU); continue # サイトでは、絵でなく、押せる図にする
             if f: o.append('<figure>'+pic(f)+'</figure>')
             continue
         if l[0] in '-+':
@@ -66,7 +67,7 @@ def page(name):
     nav = '<nav class="toc" aria-label="このページの見出し">'+''.join(f'<a href="#{k}">{html.escape(re.sub("（.*", "", t))}</a>' for k, t in toc)+'</nav>' if len(toc) > 2 else ''
     b = b.replace('<!--toc-->', nav, 1).replace('<!--toc-->', ''); t = re.sub('【.+?】', '', title); st = re.search('【(.+?)】', title); m = re.match('(第.+?章)　(.+?)(（.+)?$', t)
     return f'<article id="{ID[name]}" data-t="{html.escape(name)}" hidden><h1>'+(f'<small>{m[1]}</small>{m[2]}<em>{(m[3] or "").strip("（）")}</em>' if m else html.escape(t))+(f'<mark>{st[1]}</mark>' if st else '')+f'</h1>{b}</article>'
-GROUP = [('まず読む', ['はじめに', '一日にやること', '次の更新']), ('章の攻略', CH), ('里と仲間', ['里の人々', '里でできること', 'お供一覧', '着せ替え']), ('催し', ['正月の討伐　大獅子']), ('一覧', ['刀一覧', '奥義一覧', 'お守り一覧', '素材一覧', '妖怪一覧']), ('物語（ネタバレ）', ['登場人物', '手紙一覧', '世界と真相'])]
+GROUP = [('まず読む', ['はじめに', '一日にやること', '次の更新']), ('章の攻略', CH), ('里と仲間', ['里の人々', '里でできること', 'お供一覧', '着せ替え']), ('催し', ['正月の討伐　大獅子']), ('一覧', ['刀一覧', '奥義一覧', 'お守り一覧', '素材一覧', '妖怪一覧']), ('物語（ネタバレ）', ['相関図', '登場人物', '手紙一覧', '世界と真相'])]
 KEY = ['forest_key']+[f'key_ch{i}' for i in range(2, 8)]
 def raw(src, n, w): im = Image.open(R+src).convert('RGB'); im = im.resize((w, round(w*im.height/im.width)), 3) if im.width > w else im; im.save(f'{OUT}/img/{n}', quality=84, optimize=True, progressive=True)
 raw('art/raw/key_thumb.jpg', 'hero.jpg', 1920)
@@ -77,9 +78,12 @@ cards = ''.join(f'<a href="#ch{i}"><img src="img/key{i}.jpg" alt="" loading="laz
 later = ''.join(f'<li><a href="#ch{i}"><small>第{n[1:n.index("章")]}章</small>{n.split("　")[1]}</a></li>' for i, n in enumerate(CH, 1) if i > 7)
 PEO = 'tomori rokurota hatsu tsuzuri chiyo ibuki sumi kotaro gensai zenimaru itono'.split(); PN = '燈 六郎太 ハツ 綴 千代 伊吹 澄 小太郎 玄斎 銭丸 糸乃'.split()
 people = ''.join(f'<li>{pic(f"p_{p}.jpg")}<span>{n}</span></li>' for p, n in zip(PEO, PN))
+CAST = {re.sub('（.*', '', l[2:].strip()): f'cast-{i}' for i, l in enumerate([l for l in open(R+'wiki/登場人物.txt') if l.startswith('**')], 1)} # 相関図の人から、紹介へ飛ぶ先
+link_ = {n[0]: CAST[k] for b in site_soukan.BLOCK for n in b[3] for k in (n[1].replace('朧（面の剣士）', '面の剣士'),) if k in CAST}
+SOU = site_soukan.soukan(OUT, link_)
 arts = ''.join(page(n) for _, l in GROUP for n in l)
 T = open(R+'tools/site_page.html').read()
-for k, v in dict(MENU=menu, CARDS=cards, LATER=later, HERO=open(R+'tools/site_hero.js').read(), PEOPLE=people, ARTS=arts).items(): T = T.replace('{{'+k+'}}', v)
+for k, v in dict(MENU=menu, CARDS=cards, LATER=later, HERO=open(R+'tools/site_hero.js').read(), PEOPLE=people, ARTS=arts, SOUCSS=site_soukan.CSS).items(): T = T.replace('{{'+k+'}}', v)
 used |= {'mv_shishi.webp', 'mv_nekomata.webp', 'play_irai.jpg', 'isho.jpg', 'sw_muen.jpg', 'sw_kaeribi.jpg', 'sw_yuibi.jpg', 'mv_look_uragoromo.webp', 'mv_mamedanuki.webp'}
 for n in used: shutil.copy(R+'wiki/img/'+n, OUT+'/img/'+n)
 for n in ('hero.webp', 'hero_k.png'): shutil.copy(R+'art/site/'+n, OUT+'/img/'+n)
