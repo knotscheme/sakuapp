@@ -151,6 +151,8 @@ function World.build(mode: string, chapter: number?)
 	local kits = town and { "arena", "path", "village", "dummy", "dress" } or Set.kits(chapter or 1)
 	local home: any = town and (require(Shared.Config) :: any).yo1 and require(Shared.Stage22) or nil -- 陽子編のホーム。里から離れた所に建てる
 	if home then table.insert(kits, "stage22") end
+	local tower: any = town and (C :: any).tou and require(Shared.Stage40) or nil -- 里にそびえる、百灯の塔
+	if tower then table.insert(kits, "stage40") end
 	for _, n in kits do table.insert(need, n) end
 	local got = fetch(need)
 	people(got, who, models)
@@ -174,8 +176,9 @@ function World.build(mode: string, chapter: number?)
 	end
 	rack.Parent = models
 	local kit: { [string]: MeshPart }
+	if tower then (require(Shared.TouSato) :: any).lay(V) end
 	if town then Shiai.lay(V); Omen.lay(V) end -- 試合場とお面屋を、里の地図に足す
-	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home }), list = V.list, sets = V.set } or Set.of(chapter or 1)
+	local q: any = town and { mesh = Set.mesh({ V, require(Shared.Dummy), require(Shared.Dress), home or tower, tower }), list = V.list, sets = V.set } or Set.of(chapter or 1)
 	local mesh = q.mesh
 	kit = dress(got, kits, mesh, town)
 	local debris = Instance.new("Folder")
@@ -259,6 +262,26 @@ function World.build(mode: string, chapter: number?)
 			f.Name = "Grow" .. k
 			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = g.list, sets = V.set }, nil, function() end)
 			for _, b in g.solid do block(f, CFrame.new(at(b[1], b[2], b[6] / 2)) * CFrame.Angles(0, math.rad(b[3]), 0), Vector3.new(b[4], b[6], b[5]) * M, "Block") end
+			f.Parent = map
+		end
+		if tower then
+			local S = require(Shared.TouSato) :: any
+			local f = Instance.new("Folder")
+			f.Name = "Tou"
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = S.list, sets = V.set }, nil, function() end)
+			Set.lay(f, function(n) return kit[n] end, { mesh = mesh, list = S.tower, sets = tower.set }, nil, function() end)
+			local off, on = Instance.new("Folder"), Instance.new("Folder") -- 百の灯。消えている物は塔に、ともった物は控えに。越えた階の数だけ、各自の画面が差し替える
+			off.Name, on.Name = "Hi", "TouAkari"
+			for i, h in S.hi do
+				for k, to in { HiX40 = off, HiA40 = on } :: any do
+					local g = Instance.new("Folder")
+					g.Name = tostring(i)
+					Set.lay(g, function(n) return kit[n] end, { mesh = mesh, list = { { k, h[1], h[2], h[3], h[4], 0, h[5] } }, sets = tower.set }, nil, function() end)
+					for _, p in g:GetChildren() do (p :: any).CastShadow = false end
+					g.Parent = to
+				end
+			end
+			off.Parent, on.Parent = f, RS
 			f.Parent = map
 		end
 		do -- 祭り場：催しの間だけの旗や飾り。出すかどうかは、画面が決める

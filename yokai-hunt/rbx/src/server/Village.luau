@@ -6,6 +6,8 @@ local C, V, Stage, Raid = require(Shared.Config), require(Shared.Village) :: any
 local M = C.M
 local Shiai = require(Shared.Shiai) :: any
 Shiai.lay(V)
+local Sato: any = (C :: any).tou and require(Shared.TouSato) or nil -- 百灯の塔。ほかの物より先に、場所を空ける
+if Sato then Sato.lay(V) end
 local Omen = require(game:GetService("ReplicatedStorage").Shared.Omen) :: any
 Omen.lay(V)
 local Body, Travel, Save, Back = require(script.Parent.Body), require(script.Parent.Travel), require(script.Parent.Save), require(script.Parent.Back)
@@ -110,6 +112,14 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not d or now - (f.taiko or -9) < 0.15 or not near(p, d, nil, 3.2) then return end
 			f.taiko = now
 			for _, q in Players:GetPlayers() do if q ~= p then Fx:FireClient(q, "taiko", p, what, id) end end
+			return
+		end
+		if name == "tou" and Sato and typeof(what) == "string" then -- 百灯の塔：設定と、登る
+			if what == "set" and typeof(id) == "string" then Save.touSet(p, id)
+			elseif what == "go" and f.ready and not p:GetAttribute("Going") and near(p, Sato.door, nil, 8) and Stage.open(Stage.tou, p:GetAttribute("Cleared"), p:GetAttribute("Admin")) then
+				drop(p)
+				leave({ p }, "tou", 1)
+			end
 			return
 		end
 		if name == "jo" then -- 序章へ。初めての人は、始まりの映像の後に。ほかの人は、書き物から

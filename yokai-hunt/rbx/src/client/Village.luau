@@ -4,6 +4,8 @@ local Players, RS, UIS, Run, Lighting = game:GetService("Players"), game:GetServ
 local Shared = RS:WaitForChild("Shared")
 local C, Rules, V, Stage = require(Shared.Config), require(Shared.Rules), require(Shared.Village), require(Shared.Stage)
 local M = C.M
+local Sato: any = (C :: any).tou and require(Shared:WaitForChild("TouSato")) or nil
+if Sato then Sato.lay(V) end -- 百灯の塔
 local Shiai = require(Shared.Shiai) :: any
 Shiai.lay(V) -- 試合場を、里の地図に足す
 local Omen = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Omen) :: any
@@ -514,6 +516,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	me:GetAttributeChangedSignal("Going"):Connect(function()
 		if me:GetAttribute("Going") then
 			Hud.menu(nil); Hud.guide(nil); Meet.close(); Depart.close(); Option.open(false); Trade.close(); Ido.close(); Tomo.close(); Irai.close(); Mise.close(); Banzuke.close(); Omenya.close(true)
+			if Sato then (require(script.Parent:WaitForChild("Tou")) :: any).close() end
 			if not won then Hud.say({ far() == 1 and "@tomori4" or "@tomori3" }) end -- 鐘なし山へ向かう夜は、燈の様子が違う
 			Hud.veil(0, 1.5)
 		else Hud.veil(1, 0.8) end
@@ -555,6 +558,28 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local Taiko = (require(script.Parent:WaitForChild("Taiko")) :: any)({ at = at, Fx = Fx, Act = Act, FxR = FxR, actors = actors }) -- 祭り場の太鼓
 	local Fest = (require(script.Parent:WaitForChild("Fest")) :: any)({ at = at, Hud = Hud, Fx = Fx, Puppet = Puppet }) -- 祭り場
 	for _, l in Fest.look do table.insert(LOOK, l) end
+	if Sato then -- 百灯の塔：入口と、越えた階の数だけともる灯
+		local Tower = require(script.Parent:WaitForChild("Tou")) :: any
+		table.insert(LOOK, { Sato.door[1], Sato.door[2], "塔に登る", function()
+			if not Stage.open(Stage.tou, me:GetAttribute("Cleared"), me:GetAttribute("Admin")) then Hud.say({ "扉は、閉じている。", "第一章を終えた者だけが、灯を運べるという。" }) return end
+			Tower.open(function() Act:FireServer("tou", "go") end)
+		end, 3.2, nil, "登る" })
+		task.spawn(function()
+			local box, hi = RS:WaitForChild("TouAkari", 60), workspace:WaitForChild("Map"):WaitForChild("Tou", 60)
+			hi = hi and hi:WaitForChild("Hi", 20)
+			if not box or not hi then return end
+			local done = 0
+			local function light()
+				local n = Sato.lit(me:GetAttribute("TouTop") or 0)
+				for i = done + 1, n do
+					local a, b = box:FindFirstChild(tostring(i)), hi:FindFirstChild(tostring(i))
+					if a and b then a:Clone().Parent = workspace; b:Destroy() end
+				end
+				done = math.max(done, n)
+			end
+			light(); me:GetAttributeChangedSignal("TouTop"):Connect(light)
+		end)
+	end
 	for _, l in Taiko.look do table.insert(LOOK, l) end
 	local Duel = (require(script.Parent:WaitForChild("Duel")) :: any)({ Hud = Hud, Fx = Fx, Act = Act, FxR = FxR, State = State, Puppet = Puppet, actors = actors, root = root, tabs = function(on: boolean) Tome.tab(on, 10); Gear.tab(on, 50); Option.tab(on, 90); if on then Tomo.tab(true, 130) else Tomo.tab(false, 130) end end, ready = function() return began and not (After.on or Replay.on or Movie.on or Trial.on or Tomo.on or Dev.on) end }) -- 門の外の試合場
 	if Duel.look then table.insert(LOOK, Duel.look) end

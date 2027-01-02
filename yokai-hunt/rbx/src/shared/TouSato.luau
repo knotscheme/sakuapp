@@ -93,6 +93,6 @@ function S.lay(V: any)
 		elseif l[1] == "Logs" and x < 0 and y < -19 or l[1] == "Kagari" and x < -4 and y < -21 or l[1] == "RockB" and x < 0 and y < -19 then table.remove(V.list, i) end
 	end
 	for i = #V.solid, 1, -1 do local q = V.solid[i]; if q[1] < -4 and q[1] > -8 and q[2] < -19.4 and q[2] > -23.5 then table.remove(V.solid, i) end end
-	for _, k in { "clear", "corr", "solid" } do for _, q in S[k] do table.insert(V[k], q) end end
+	for _, k in { "clear", "corr", "solid", "lights" } do for _, q in S[k] do table.insert(V[k], q) end end
 end
 return S

@@ -202,7 +202,8 @@ if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
 if process.env.CH == "30" or process.env.JO then env.require(shared.Config).jo = true end
 if process.env.CH == "30" and process.env.JDUMP then env.require(shared.Stage).go = nil; local q = env.require(shared.Set).of(30); local d = env.require(shared.Stage30); require("@lune/fs").writeFile("/tmp/jo30.json", require("@lune/serde").encode("json", { mesh = q.mesh, list = q.list, set = q.sets, parts = {}, wood = {}, lights = d.light })); print("並び", #q.list); process.exit(0) end
 if process.env.TOUJ then local c = env.require(shared.Config); c.tou = true; c.duel = true; local V, S, d = env.require(shared.Village), env.require(shared.TouSato), env.require(shared.Stage40); env.require(shared.Shiai).lay(V); S.lay(V); local lit = tonumber(process.env.TOUJ) or 0; local list, sets = table.clone(V.list), table.clone(V.set); for k, v in d.set do sets[k] = v end; for _, t in { env.require(shared.Shiai).list, S.list, S.tower } do for _, l in t do table.insert(list, l) end end; for i, h in S.hi do table.insert(list, { i <= lit and "HiA40" or "HiX40", h[1], h[2], h[3], h[4], 0, h[5] }) end
-	local mesh = env.require(shared.Set).mesh({ V, d }); local L = table.clone(V.lights); for _, q in S.lights do table.insert(L, q) end; require("@lune/fs").writeFile("/tmp/tou.json", require("@lune/serde").encode("json", { mesh = mesh, list = list, set = sets, parts = {}, wood = {}, lights = L })); print("並び", #list, "灯", #S.hi, "高さ", S.top); process.exit(0) end
+	local mesh = env.require(shared.Set).mesh({ V, d }); local L = table.clone(V.lights); require("@lune/fs").writeFile("/tmp/tou.json", require("@lune/serde").encode("json", { mesh = mesh, list = list, set = sets, parts = {}, wood = {}, lights = L })); print("並び", #list, "灯", #S.hi, "高さ", S.top); process.exit(0) end
+if process.env.TOU then env.require(shared.Config).tou = true end -- 里に、百灯の塔を建てる
 if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.OMEN or process.env.UI == "omen" then local c = env.require(shared.Config); c.omen = true; c.ch8 = true; c.maga = true; c.zeni = true end
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
@@ -615,6 +616,18 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
 	ok("里に着いて動ける", not root().Anchored and State:GetAttribute("Mode") == "village" and State:GetAttribute("Phase") == "village")
+	if process.env.TOU then -- 百灯の塔：入口に立つ → 設定 → 登る。一章を終えていない人は入れない
+		local S, U, HH = env.require(shared.TouSato), env.require(clientDir.Tou), env.require(clientDir.Hud)
+		tick(3); player:SetAttribute("Start", 2); player:SetAttribute("Admin", nil)
+		root().CFrame = CF.new(-S.door[1] * 3.2, 2.9, S.door[2] * 3.2); tick(1)
+		player:SetAttribute("Cleared", ""); key("Q"); tick(0.5); ok("一章の前は、扉が開かない", not U.isOpen() and #trips == 0); tick(6)
+		player:SetAttribute("Cleared", "yakusoku"); HH.say({}); tick(0.5); key("Q"); tick(0.5); ok("入口で、設定が開く", U.isOpen())
+		dump("/tmp/ui.json", HH.gui)
+		local click = {}; for _, o in HH.gui:GetDescendants() do if o.Name == "Tou" then for _, b in o:GetDescendants() do if b.ClassName == "TextButton" then table.insert(click, b) end end end end
+		for _, i in { 3, 4, 5, 6, 7, 8 } do if click[i] then click[i].Activated.fire(); tick(0.2) end end; tick(1)
+		local q = env.require(shared.Tou).read(player:GetAttribute("TouSet")); ok("設定が残る", q.won == 2 and q.lost == 2 and q.auto == 1 and q.ougi == 0 and q.drink == 0 and q.boss == 1, tostring(player:GetAttribute("TouSet")))
+		player:SetAttribute("Cleared", "yakusoku"); U.climb(); tick(4); ok("塔へ発つ", #trips == 1 and trips[1].data.chapter == "tou" and not U.isOpen(), serde.encode("json", trips)); print("エラー", errors); process.exit(errors > 0 and 1 or 0)
+	end
 	if process.env.OMEN then -- お面屋：買う・着ける・外す、札の骨が頭と面布に重なるか、髪をしまうか
 		local O, W, KZ = env.require(shared.Omen), env.require(clientDir.Omenya), env.require(shared.Kz)
 		tick(3); player:SetAttribute("Start", 2)

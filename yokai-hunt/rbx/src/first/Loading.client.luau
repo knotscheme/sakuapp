@@ -59,7 +59,7 @@ local T = ({ oni = { 6, 6, 250, 470 }, torii = { 252, 6, 220, 470 }, shrine = { 
 local title = cut(T[1], T[2], T[3], T[4], { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(side, 0.46), Size = UDim2.fromScale(0.3, scene == "oni" and 0.5 or 0.42) })
 title.Image = sheet
 -- 題字の絵が無い章は、画面の字を一つずつ縦に並べる（章を足したら、ここにも足す。足さないと、同じ景色の章の題が出る）
-local jo: any = ({ jo = { "白い着物", "序章" }, yo2 = { "十三段目", "二章" }, yo3 = { "弾く人のいない曲", "三章" } } :: any)[data.chapter or ""]
+local jo: any = ({ jo = { "白い着物", "序章" }, tou = { "百灯の塔", "試練" }, yo2 = { "十三段目", "二章" }, yo3 = { "弾く人のいない曲", "三章" } } :: any)[data.chapter or ""]
 if not jo then table.insert(inks, title) end
 if not jo and (scene == "torii" or more or scene == "silk" or scene == "hana" or ura) then table.insert(inks, cut((scene == "hama" or scene == "yu") and 706 or (scene == "stair" or ura) and 576 or scene == "marsh" and 706 or scene == "silk" and 666 or scene == "hana" and 796 or 696, 24, 68, 140, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(side, 0, 0.27, 0), Size = UDim2.fromScale(0.1, 0.13) })); (inks[2] :: any).Position = UDim2.fromScale(side + 0.075, 0.26) end
 local tip = cut(120, 468, 784, 48, { Image = sheet, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.82), Size = UDim2.fromScale(0.9, 0.062) })
