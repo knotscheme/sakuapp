@@ -27,9 +27,15 @@ def yuragi(p, n=16, base=.10, amp=.11, kie=.5, z=256):      # 一枚の炎を、
     for i in range(n):
         u = i/n; s = lambda N, v: np.roll(N, -int(u*v*h), 0); up = 1-y/h; k = (.25+up)*amp*w; g = st(-.02, .22, u)*(1-st(.72, 1.02, u)); r = .72+.34*st(0, .35, u); mx, my = x+(s(N1, 1)-.5)*2*k, (h-(h-y)/r)+(s(N2, 1)-.5)*2*k*.8; f = cv2.remap(q.astype(np.float32), mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderValue=(0,)*4); e = st(0, .25, s(N3, 2)+1.05-kie*up*1.2-1.5*(1-g)); f *= e[..., None]; f[..., :3] /= np.maximum(f[..., 3:], 1e-3); o[i//4*z:(i//4+1)*z, i % 4*z:(i % 4+1)*z] = rs(fuchi(np.clip(f, 0, 1), .04), z, z)
     return o
+def ama(p):      # 涙雨：赤いもやと細い赤い筋を無くし、刃筋は雨の銀にする。花びらだけを赤く残す（血に見せない）
+    c, a = p[..., :3].copy(), p[..., 3].copy(); mx, mn = c.max(2), c.min(2); aka = st(.25, .5, (mx-mn)/np.maximum(mx, 1e-3))*(c[..., 2] >= mx-1e-3); L = c@np.array([.114, .587, .299], np.float32); v = (c*a[..., None]).astype(np.float32); l = v[..., 1]
+    k = np.maximum.reduce([cv2.morphologyEx(l, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))) for n in (9, 17)]); k = np.maximum(st(.17, .33, k), st(.42, .6, l)); k = cv2.GaussianBlur(k.astype(np.float32), (0, 0), .8)
+    g = np.array([1., .965, .93], np.float32)*np.clip(.62+.5*mx, 0, 1)[..., None]; c = c*(1-k[..., None])+g*k[..., None]
+    m = (a > .5).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); n, lb, s, _ = cv2.connectedComponentsWithStats(m); m = np.isin(lb, 1+np.flatnonzero(s[1:, 4] > 60)).astype(np.uint8); hana = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3))).astype(np.float32), (0, 0), 1.)
+    a = a*(1-aka*(1-np.maximum(hana, k))); return np.dstack([c, a]).astype(np.float32)
 def main():
     for b in ('kaminari', 'naraku', 'namidaame', 'ieji'):
-        k = KAGE.get(b, 0.); save('fx_ken_'+b, rs(fuchi(nuku(rd(f'fx_{b}_ken'), k), .04), 1024, 576))
+        k = KAGE.get(b, 0.); q = nuku(rd(f'fx_{b}_ken'), k); save('fx_ken_'+b, rs(fuchi(ama(q) if b == 'namidaame' else q, .04), 1024, 576))
         if b == 'namidaame': continue
         i = rd(f'fx_{b}_buhin'); c = [nuku(i[y:y+384, x:x+512], 0 if (y, x) == (384, 512) else k, .035 if b != 'kaminari' else .34 if (y, x) == (0, 0) else .10) for y in (0, 384) for x in (0, 512)]; 
         if b == 'kaminari': c[0][:4, :, 3] = 0
@@ -46,9 +52,9 @@ def main():
             h, w = i.shape[:2]; y, x = np.mgrid[0:h, 0:w]; t = np.zeros((h, w))
             for j in range(8): t = np.maximum(t, st(84*h/1024, 79*h/1024, np.hypot(x-w*.5-np.sin(j*np.pi/4)*w*.326, y-h*.5-np.cos(j*np.pi/4)*h*.326)))
             p[..., 3] = np.maximum(np.maximum(p[..., 3], .75*st(1.02, .55, np.hypot(x/w-.5, y/h-.5)*2)), t); p[..., :3] = np.clip(i/np.maximum(p[..., 3:], .3)**.6, 0, 1)
-        save('fx_og_'+b, fuchi(p, .05))
+        save('fx_og_'+b, fuchi(ama(p) if b == 'namidaame' else p, .05))
 def chochin():      # 奥義の絵の、いちばん大きな提灯を一つだけ。まっすぐに立てる
-    i = rd('og_ieji'); z = 2.9; X = cv2.getRotationMatrix2D((261, 423), -25, z); X[:, 2] += np.array([128*1.0, 192])-(261, 423); c = cv2.warpAffine(i, X, (256, 384), flags=cv2.INTER_CUBIC); y, x = np.mgrid[0:384, 0:256]; a = np.maximum.reduce([st(1.03, .96, ((np.abs(x-cx)/w_)**k+(np.abs(y-cy)/h_)**k)**(1/k)) for cx, cy, w_, h_, k in ((126, 182, 107, 134, 2.9), (131, 54, 50, 24, 6), (118, 330, 50, 28, 6))]); save('fx_chochin', np.dstack([np.clip(c, 0, 1), a]))
+    i = rd('og_ieji'); z = 2.9; X = cv2.getRotationMatrix2D((261, 423), -25, z); X[:, 2] += np.array([128*1.0, 192])-(261, 423); c = cv2.warpAffine(i, X, (256, 384), flags=cv2.INTER_CUBIC); y, x = np.mgrid[0:384, 0:256]; P = np.array([(23,330),(26,240),(45,168),(80,128),(135,102),(137,62),(152,44),(284,44),(303,66),(308,102),(350,130),(380,180),(388,270),(384,400),(366,455),(328,505),(286,540),(270,572),(215,596),(178,598),(128,582),(112,562),(112,538),(72,497),(38,448),(25,400)])*(384/640); M = np.zeros((1536, 1024), np.uint8); cv2.fillPoly(M, [np.array(P*4, np.int32)], 255); a = st(.35, .65, cv2.GaussianBlur(cv2.resize(cv2.GaussianBlur(M, (0, 0), 14), (256, 384), interpolation=cv2.INTER_AREA).astype(np.float32)/255, (0, 0), .6)); save('fx_chochin', np.dstack([np.clip(c, 0, 1), a]))
 if __name__ == '__main__':
     main(); chochin()
     if len(sys.argv) > 1:
