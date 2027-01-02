@@ -26,7 +26,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		local sec = clock() - at
 		rule()
 		for _, p in Chapter.tou.list() do
-			local got, first, best = Save.tou(p, F, hand[p] == true, sec, rng:NextNumber())
+			local got, first, best = Save.tou(p, F, hand[p] == true, sec, rng:NextNumber(), rng:NextNumber())
 			cast("tou", p.UserId, F, got, { first = first, best = best, hand = hand[p] == true })
 			if best then Banzuke.post(p, "tou", T.score(F, sec)) end
 		end

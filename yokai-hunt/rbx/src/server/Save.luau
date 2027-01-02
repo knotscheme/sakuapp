@@ -129,12 +129,9 @@ local function show(p: Player)
 		p:SetAttribute("Kzs", table.concat(kl, ","))
 		for k, a in { kzn = "KzN", kzy = "KzY" } do p:SetAttribute(a, d.use[k] and d.code["kz_" .. d.use[k]] and d.use[k] or "") end
 	end
-	if Tou.on then -- 百灯の塔：越えた階、自分の手で越えた階、設定、打ち直した刀
+	if Tou.on then -- 百灯の塔：越えた階、自分の手で越えた階、設定
 		p:SetAttribute("TouTop", d.tou.top or 0); p:SetAttribute("TouTe", d.tou.te or 0)
 		p:SetAttribute("TouSet", d.use.tou or "")
-		local sl = {}
-		for _, k in Tou.shinOrder do if d.code["shin_" .. k] then table.insert(sl, k) end end
-		p:SetAttribute("Shins", table.concat(sl, ","))
 	end
 	local w = {}
 	for k in d.won do table.insert(w, k) end
@@ -485,7 +482,7 @@ end
 -- 百灯の塔：いちばん上まで越えた階（管理者は、どこからでも登れる）
 function Save.touTop(p: Player): number local b = books[p]; return b and (b.admin and Tou.top or b.d.tou.top or 0) or 0 end
 -- 階を越えた。初めてなら素材と勾玉、二度目からは銭。返す物：渡した物、初めてか、番付の記録を更新したか
-function Save.tou(p: Player, f: number, hand: boolean, sec: number, roll: number): ({ [string]: number }, boolean, boolean)
+function Save.tou(p: Player, f: number, hand: boolean, sec: number, roll: number, roll2: number): ({ [string]: number }, boolean, boolean)
 	local b = books[p]
 	if not b or not b.ok then return {}, false, false end
 	local d = b.d
@@ -497,7 +494,15 @@ function Save.tou(p: Player, f: number, hand: boolean, sec: number, roll: number
 		got = v > 0 and { zeni = v } or {}
 		n.use = { touz = s }
 	end
-	for k, v in Tou.drop(f, hand, roll) do got[k] = (got[k] or 0) + v end
+	local list = {} -- 階ごとの、続けて外れた数「10:2,50:4」
+	for k, v in string.gmatch(d.use.toum or "", "(%d+):(%d+)") do list[k] = tonumber(v) end
+	local more, miss = Tou.drop(f, hand, roll, roll2, list[tostring(f)] or 0, f > (d.tou.te or 0))
+	for k, v in more do got[k] = (got[k] or 0) + v end
+	if miss then
+		list[tostring(f)] = miss
+		local l = {}; for k, v in list do table.insert(l, k .. ":" .. v) end; table.sort(l)
+		n.use = n.use or {}; n.use.toum = table.concat(l, ",")
+	end
 	local best = false
 	if hand and f <= (d.tou.te or 0) + 1 then -- 番付は、自分の手で下から順に越えた分だけ
 		n.tou.te = f
@@ -518,11 +523,10 @@ end
 -- 塔の巫女：物語の刀を打ち直す。鍛えた段も馴染みも、そのまま残る
 function Save.shin(p: Player, id: string): boolean
 	local b = books[p]
-	if not Tou.on or not b or not b.ok or not Tou.shin[id] then return false end
-	local d = b.d
-	if Tou.lack(id, d.gear[id], b.admin and Najimi.full or d.kills["@" .. id] or 0, Najimi.full, d.mat, d.code["shin_" .. id]) then return false end
-	local n: any = { code = { ["shin_" .. id] = true }, use = { blade = id } }
-	if not b.admin then n.mat = {}; for k, v in Tou.cost(id) do n.mat[k] = -v end end
+	if not Tou.on or not b or not b.ok or not Tou.shin[id] or not Forge.swords[id] then return false end -- 刀の形ができるまでは、打てない
+	if Tou.lack(id, b.d.gear, b.d.mat) then return false end
+	local n: any = { gear = { [id] = 0 }, use = { blade = id }, mat = {} }
+	for k, v in Tou.cost(id) do n.mat[k] = -v end
 	add(p, n)
 	task.spawn(Save.flush, p)
 	return true

@@ -22,8 +22,16 @@ s.boss = 1; ok(T.next(s, 9, true) == 0 and T.next(s, 8, true) == 9, "主の前")
 s.lost = 2; ok(T.next(s, 17, false) == 11, "灯の階から"); s.lost = 3; ok(T.next(s, 17, false) == 1, "一階から"); s.lost = 4; ok(T.next(s, 17, false) == -1, "里へ")
 ok(T.score(12, 30) > T.score(12, 31) and T.score(13, 900) > T.score(12, 1), "番付の並び"); local f, t = T.unscore(T.score(12, 34.5)); ok(f == 12 and math.abs(t - 34.5) < 0.01, "番付の読み")
 local v, z = T.daily("", 7, 20); ok(v == 20 and z == "7:20", "銭"); v, z = T.daily("7:590", 7, 20); ok(v == 10 and z == "7:600", "銭の上限"); v = T.daily("7:600", 7, 20); ok(v == 0, "銭切れ"); v = T.daily("6:600", 7, 20); ok(v == 20, "日替わり")
-ok(next(T.drop(10, false, 0.9)) == nil and T.drop(10, true, 0.9).kusuritsubo == 1 and T.drop(50, true, 0).hidane == 1 and T.drop(21, false, 0).hyakutou == 1 and not T.drop(20, false, 0).hyakutou, "伝説の素材")
-local mat = { kusuritsubo = 10, hyakutou = 30, hidane = 1, tama = 60, zeni = 3000 }
-ok(T.lack("tsujikaze", 5, 100, 100, mat) == nil and T.lack("tsujikaze", 4, 100, 100, mat) == "lv" and T.lack("tsujikaze", 5, 99, 100, mat) == "naji" and T.lack("hataori", 5, 100, 100, mat) == "mat" and T.lack("tsujikaze", 5, 100, 100, mat, true) == "none", "打ち直し")
+local function dr(...) local o, m = T.drop(...); return o, m end
+local o, m = dr(10, false, 0, 0, 9, true); ok(next(o) == nil and m == nil, "自動では、刀の素材は出ない")
+o, m = dr(10, true, 0.1, 1, 0, false); ok(o.kusuritsubo == 1 and m == 0, "当たり"); o, m = dr(10, true, 0.9, 1, 2, true); ok(not o.kusuritsubo and m == 3, "外れを数える")
+o, m = dr(10, true, 0.9, 1, 5, false); ok(o.kusuritsubo == 1 and m == 0, "五回外れたら、次は必ず")
+o, m = dr(50, true, 0.9, 1, 0, true); ok(o.hidane == 1, "火種：初めては必ず"); o, m = dr(50, true, 0.9, 1, 9, false); ok(not o.hidane and m == 10, "火種：外れ"); o, m = dr(50, true, 0.9, 1, 10, false); ok(o.hidane == 1, "火種：十回の次")
+o, m = dr(21, false, 1, 0, 0, false); ok(o.hyakutou == 1 and m == nil, "芯は自動でも"); ok(next((dr(20, false, 1, 0, 0, false))) == nil, "芯は21階から")
+local mat = { kusuritsubo = 3, hyakutou = 30, hidane = 1, tama = 60, zeni = 3000 }
+local g = { tsujikaze = 5, hataori = 5, kumoi = 5 }
+ok(T.lack("kaminari", g, mat) == nil, "打てる"); ok(T.lack("naraku", g, mat) == "sword", "刀が足りない"); g.kumoi = 4; ok(T.lack("kaminari", g, mat) == "lv", "鍛え足りない"); g.kumoi = 5
+mat.kusuritsubo = 2; ok(T.lack("kaminari", g, mat) == "mat", "素材が足りない"); g.kaminari = 0; ok(T.lack("kaminari", g, mat) == "none", "もう持っている")
+local used = {}; for _, id in T.shinOrder do ok(#T.shin[id].from == 3, "三本 " .. id); for _, k in T.shin[id].from do ok(not used[k] and string.find(fs.readFile("src/shared/Forge.luau"), "\n%s*" .. k .. " = { name"), "元の刀 " .. k); used[k] = true end end
 ok(#T.shinOrder == 4 and #T.itemOrder == 6, "伝説の刀は四本")
 print("調べた", n, "だめ", bad); if bad > 0 then require("@lune/process").exit(1) end

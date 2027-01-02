@@ -172,7 +172,6 @@ end
 function F.of(p: Player): Stats
 	local s: any = F.stats(p:GetAttribute("Blade") :: string?, p:GetAttribute("BladeLv") :: number?, p:GetAttribute("Charm") :: string?)
 	Najimi.apply(s, p:GetAttribute("Yado")) -- 刀に宿した力
-	if Tou.on and Tou.shin[s.blade] and table.find(string.split(p:GetAttribute("Shins") or "", ","), s.blade) then s.atk *= Tou.need.atk; s.shin = true end -- 巫女が打ち直した刀
 	local t = Outfit.hito(p:GetAttribute("Skin") :: string?) -- 人の持ち味
 	s.speed *= t.speed; s.hand = t.hand
 	local b = Buff.sum(p) -- 奥義の恵み

@@ -70,35 +70,42 @@ function T.daily(s: any, day: number, want: number): (number, string)
 	local n = math.clamp(T.cap - had, 0, want)
 	return n, day .. ":" .. had + n
 end
----------------------------------------------------------------- 伝説の刀は四本（利用者の指定）。塔のそばの巫女が、物語の刀を打ち直す
+---------------------------------------------------------------- 伝説の刀は四本（利用者の指定）。通常の刀を三本とも育て、塔だけの素材を添えて、巫女が新しい一本を打つ。三本は手元に残る
 T.shin = {
-	tsujikaze = { f = 10, item = "kusuritsubo" }, yamaoroshi = { f = 20, item = "tengubane" }, yonaki = { f = 30, item = "uminoishi" },
-	hataori = { f = 40, item = "tsukishiro" },
+	kaminari = { name = "神鳴", f = 10, item = "kusuritsubo", from = { "tsujikaze", "hataori", "kumoi" } },
+	naraku = { name = "奈落", f = 20, item = "tengubane", from = { "yamaoroshi", "yatsuka", "muen" } },
+	namidaame = { name = "涙雨", f = 30, item = "uminoishi", from = { "nureba", "yonaki", "hyoka" } },
+	ieji = { name = "家路", f = 40, item = "tsukishiro", from = { "yakusoku", "wadachi", "kaeribi" } },
 } :: { [string]: any }
-T.shinOrder = { "tsujikaze", "yamaoroshi", "yonaki", "hataori" }
+T.shinOrder = { "kaminari", "naraku", "namidaame", "ieji" }
 T.items = { -- 絵は、利用者の一枚が届いてから付ける
 	kusuritsubo = "三番目の薬壺", tengubane = "大天狗の風切羽", uminoishi = "海の涙石", tsukishiro = "月白の糸巻", hyakutou = "百灯の芯", hidane = "火種の鉢",
 } :: { [string]: string }
 T.itemOrder = { "hyakutou", "kusuritsubo", "tengubane", "uminoishi", "tsukishiro", "hidane" }
-T.need = { lv = 5, own = 10, wick = 30, seed = 1, tama = 60, zeni = 3000, atk = 1.15 }
+T.need = { lv = 5, own = 3, wick = 30, seed = 1, tama = 60, zeni = 3000 }
+T.luck = { own = 0.2, ownMiss = 5, seed = 0.1, seedMiss = 10, wick = 0.25 } -- Miss: これだけ続けて外れたら、次は必ず出る
 function T.cost(id: string): { [string]: number }? local q = T.shin[id]; return q and { [q.item] = T.need.own, hyakutou = T.need.wick, hidane = T.need.seed, tama = T.need.tama, zeni = T.need.zeni } or nil end
--- 打ち直せるか。足りない所の名を返す（nil: 打てる）。lv: 鍛えた段、naji: 馴染み
-function T.lack(id: string, lv: number?, naji: number, full: number, mat: any, done: boolean?): string?
-	local cost = T.cost(id)
-	if not cost or done or lv == nil then return "none" end
-	if lv < T.need.lv then return "lv" elseif naji < full then return "naji" end
+-- 打てるか。足りない所の名を返す（nil: 打てる）。gear: 持っている刀と、鍛えた段
+function T.lack(id: string, gear: any, mat: any): string?
+	local q, cost = T.shin[id], T.cost(id)
+	if not q or not cost or gear[id] ~= nil then return "none" end -- もう持っている
+	for _, k in q.from do if gear[k] == nil then return "sword" end end
+	for _, k in q.from do if gear[k] < T.need.lv then return "lv" end end
 	for k, v in cost do if (mat[k] or 0) < v then return "mat" end end
 	return nil
 end
--- 階を越えた時に拾う、伝説の素材。hand: その階を、自分の手だけで越えたか。roll: 0〜1
-function T.drop(f: number, hand: boolean, roll: number): { [string]: number }
+-- 階を越えた時に拾う、伝説の素材。hand: その階を、自分の手だけで越えたか。roll, roll2: 0〜1。miss: 続けて外れた数。maiden: 自分の手では初めて越えた
+-- 二つ目の返り値は、次の外れの数（nil: くじを引いていない）
+function T.drop(f: number, hand: boolean, roll: number, roll2: number, miss: number, maiden: boolean): ({ [string]: number }, number?)
 	local o: { [string]: number } = {}
-	if f > 20 and roll < 0.25 then o.hyakutou = 1 end -- 共通の品だけは、自動でも出る
-	if hand then
-		for _, q in T.shin do if q.f == f then o[q.item] = 1 end end
-		if f == 50 then o.hidane = 1 end
-	end
-	return o
+	if f > 20 and roll2 < T.luck.wick then o.hyakutou = 1 end -- 共通の品だけは、自動でも出る
+	if not hand then return o, nil end
+	local item, hit = nil, false
+	for _, q in T.shin do if q.f == f then item, hit = q.item, roll < T.luck.own or miss >= T.luck.ownMiss end end
+	if f == 50 then item, hit = "hidane", maiden or roll < T.luck.seed or miss >= T.luck.seedMiss end
+	if not item then return o, nil end
+	if hit then o[item] = 1 end
+	return o, hit and 0 or miss + 1
 end
 ---------------------------------------------------------------- 放置の設定
 -- won: 1 登りつづける 2 同じ階をくり返す 3 止まる　lost: 1 同じ階から 2 灯の階から 3 一階から 4 里へ帰る

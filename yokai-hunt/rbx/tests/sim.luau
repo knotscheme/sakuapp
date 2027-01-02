@@ -1616,6 +1616,7 @@ while T < start + LIMIT do
 end
 if process.env.QUICK then -- 戦いだけを見る。骨や指の検査は、QUICK 無しの回で
 	print("終わり", math.floor(T - start), "秒 倒れた", downs, "エラー", errors, "今の階", State:GetAttribute("Floor"), State:GetAttribute("Step"))
+	if CH == "tou" then print("記録", player:GetAttribute("TouTop"), player:GetAttribute("TouTe"), player:GetAttribute("Mat")) end
 	for _, m in State:GetChildren() do if m.Name == "Mob" and not m:GetAttribute("Dead") then print("残り", m:GetAttribute("Kind"), m:GetAttribute("HP"), m:GetAttribute("Plan")) end end
 	process.exit(errors > 0 and 1 or 0)
 end
