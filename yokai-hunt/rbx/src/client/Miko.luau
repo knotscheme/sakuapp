@@ -35,7 +35,7 @@ for i, k in T.shinOrder do
 end
 ---------------------------------------------------------------- 右：刀の姿と、元になる三本、素材
 picture("fx_asayake", { AnchorPoint = MID, Position = at(470, 66), Size = at(560, 190), ScaleType = Enum.ScaleType.Stretch, ImageTransparency = 0.72, ZIndex = 2 }, box) -- 火の明かり
-local blade = picture("sword_kaminari", { AnchorPoint = MID, Position = at(470, 62), Size = at(345, 138) }, box)
+local blade = picture("sword_kaminari", { AnchorPoint = MID, Position = at(482, 66), Size = at(400, 160) }, box)
 local name = Ink.text({ ruby = false, size = 40, font = "b", align = 0, pos = at(172, 2), z = 5 }, box)
 local line = Ink.text({ ruby = false, size = 13, align = 0, pos = at(174, 138), z = 5 }, box)
 local trait = Ink.text({ ruby = false, size = 12, align = 0, wide = 552, lead = 1.35, pos = at(174, 158), color = Ink.DIM, z = 5 }, box)
@@ -121,7 +121,7 @@ local three: { any } = {}
 for i = 1, 3 do three[i] = picture("", { AnchorPoint = MID, ImageRectSize = Vector2.new(1000, 196), ImageTransparency = 1, ZIndex = 24 }, stage) end
 local core = picture("fx_hinode_halo", { AnchorPoint = MID, Position = C0, Size = at(10, 10), ScaleType = Enum.ScaleType.Stretch, ImageTransparency = 1, ZIndex = 25 }, stage)
 local ring = picture("fx_bu_ieji", { AnchorPoint = MID, Position = C0, ImageRectSize = Vector2.new(512, 512), ImageRectOffset = Vector2.new(0, 512), ImageTransparency = 1, ZIndex = 25 }, stage)
-local work = picture("", { AnchorPoint = MID, Position = C0, Size = at(640, 128), ImageRectSize = Vector2.new(1000, 196), ImageTransparency = 1, ZIndex = 26 }, stage)
+local work = picture("", { AnchorPoint = MID, Position = C0, Size = at(640, 138), ImageRectSize = Vector2.new(1000, 216), ImageTransparency = 1, ZIndex = 26 }, stage)
 local burst = make("ImageLabel", { AnchorPoint = MID, Position = C0, Size = at(10, 10), BackgroundTransparency = 1, Image = id("fx_hit"), ImageRectSize = Vector2.new(512, 512), ImageTransparency = 1, ZIndex = 27 }, stage)
 local white = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 28 }, stage)
 local done = Ink.text({ ruby = false, size = 64, font = "b", anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0.5, px(72)), z = 30, alpha = 0 }, stage)
@@ -148,7 +148,7 @@ function U.forged(k: string?)
 	stage.Visible = true
 	done:show(0); said:show(0); done:set(q.name); said:set(Forge.swords[k].line)
 	art.Image, art.ImageTransparency, art.Size, art.ImageColor3 = id("fx_og_" .. k), 1, at(420, 320), Color3.new(1, 1, 1)
-	work.Image, work.ImageTransparency, work.Size = id("sword_" .. k), 1, at(800, 157)
+	work.Image, work.ImageTransparency, work.Size = id("sword_" .. k), 1, at(900, 194)
 	heat.ImageTransparency, core.ImageTransparency, core.Size = 1, 1, at(10, 10)
 	for i, im in three do
 		im.Image, im.Position, im.Size, im.Rotation, im.ImageTransparency, im.ImageColor3 = id("sword_" .. q.from[i]), off(SEAT[i][1], SEAT[i][2]), at(360, 72), ({ 12, -12, 0 })[i], 1, Color3.new(1, 1, 1)
@@ -186,7 +186,7 @@ function U.forged(k: string?)
 		white.BackgroundColor3, white.BackgroundTransparency = st.core, 0
 		Fx.sound("kin", nil, 1, 0.8); Fx.sound("slam", nil, 0.7, 0.8); Fx.haptic(true)
 		core.ImageTransparency = 1
-		work.ImageTransparency, work.ImageColor3 = 0, Color3.new(1, 1, 1); tw(work, 1.4, { Size = at(600, 118) })
+		work.ImageTransparency, work.ImageColor3 = 0, Color3.new(1, 1, 1); tw(work, 1.4, { Size = at(760, 164) })
 		art.ImageTransparency = 0.05; tw(art, 1.6, { Size = at(700, 540) }); tw(white, 0.8, { BackgroundTransparency = 1 })
 		ember(34, st.hot, 1)
 		task.wait(0.5)
