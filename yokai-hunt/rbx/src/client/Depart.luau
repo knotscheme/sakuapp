@@ -8,7 +8,7 @@ local Act = RS:WaitForChild("Net"):WaitForChild("Act")
 local Hud, Fx, Ink = require(script.Parent:WaitForChild("Hud")) :: any, require(script.Parent:WaitForChild("Fx")) :: any, require(script.Parent:WaitForChild("Ink")) :: any
 local make, px, pic, at = Hud.make, Hud.px, Hud.pic, Ink.at
 local me, img = Players.LocalPlayer, Assets.img :: any
-local Depart = { go = nil :: ((string, string, number) -> ())?, chapter = 1, level = 1, view = "fit", foe = nil :: string? }
+local Depart = { jo = nil :: (() -> ())?, go = nil :: ((string, string, number) -> ())?, chapter = 1, level = 1, view = "fit", foe = nil :: string? }
 local W, H, L = 690, 344, 164 -- L: 右の面の左端
 local gui = make("ScreenGui", { Name = "Depart", ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 3, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, Hud.gui.Parent)
 local root = make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Text = "", AutoButtonColor = false, ClipsDescendants = true }, gui)
@@ -33,6 +33,7 @@ local list = make("ScrollingFrame", { Position = at(0, 40), Size = at(L - 12, H 
 local tabs: { any } = {}
 local count = math.min(#Stage.ids, Stage.last)
 local ALL = {}
+if Stage.name[Stage.jo] then table.insert(ALL, Stage.jo) end -- 序章。第一章の下に並ぶ
 for n = 1, count do table.insert(ALL, n) end
 for _, n in Stage.yoko do if Stage.name[n] then table.insert(ALL, n) end end -- 陽子編
 for _, s in Stage.soon do table.insert(ALL, s.n) end -- 予告だけの章。選べるが、発てない
@@ -47,6 +48,7 @@ for _, n in ALL do
 	local s = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 6 }, o)
 	make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.72) }) }, s)
 	local a, b = string.match(called(n)[1], "^(.-)　(.+)$")
+	if n == Stage.jo then a = "序章" end
 	if n ~= Stage.raid then a = (isYoko(n) and "およう編　" or "ナナシ編　") .. (a or "") end
 	Ink.text({ ruby = false, size = 11, align = 0, pos = at(9, 10), color = Ink.GOLD, z = 7 }, o):set(a or "")
 	local t = Ink.text({ ruby = false, size = 17, align = 0, pos = at(9, soon and 23 or 28), z = 7 }, o):set(b or called(n)[1])
@@ -124,8 +126,9 @@ for i, l in C.level do
 	levels[i] = b
 end
 local function far(): boolean return Stage.ahead(Depart.chapter) ~= nil end
-local function leave(what: string) if Depart.go and not far() then local g = Depart.go; Depart.close(); g(what, Stage.key(Depart.chapter), Depart.level) end end
-Ink.button("部屋を作る", W - 262, 292, 116, 50, box, function() leave("make") end, nil, 16)
+local function jo(): boolean return Depart.chapter == Stage.jo end
+local function leave(what: string) if jo() then if Depart.jo and what == "solo" then Depart.close(); Depart.jo() end return end; if Depart.go and not far() then local g = Depart.go; Depart.close(); g(what, Stage.key(Depart.chapter), Depart.level) end end
+local roomB = Ink.button("部屋を作る", W - 262, 292, 116, 50, box, function() leave("make") end, nil, 16)
 Ink.button("一人で行く", W - 142, 290, 142, 54, box, function() leave("solo") end, Ink.RED, 20)
 local shutB = Ink.button("閉じる", W - 74, -4, 74, 34, box, function() Depart.close() end, nil, 14)
 
@@ -137,6 +140,10 @@ local says = {}
 for i = 1, 3 do says[i] = Ink.text({ ruby = false, size = 18, align = 0, pos = at(0, 34 + (i - 1) * 40), z = 6 }, tell) end
 local stamp = make("Frame", { Position = at(0, 172), Size = at(132, 40), BackgroundColor3 = Ink.RED, BorderSizePixel = 0, ZIndex = 6 }, tell)
 local stampT = Ink.text({ ruby = false, size = 20, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5), z = 7 }, stamp)
+
+-- 序章を選んだ時：刀と素材と難しさの代わりに、何の章かを一言
+local joF = make("Frame", { Name = "Jo", Position = at(L, 196), Size = at(W - L, 90), BackgroundTransparency = 1, Visible = false, ZIndex = 5 }, box)
+for i, q in { "三分ほどの、始まりの話。", "斬る・避ける・見切る・奥義を、一つずつ試せる。" } do Ink.text({ ruby = false, size = 16, align = 0, pos = at(0, 8 + (i - 1) * 32), z = 6 }, joF):set(q) end
 
 local function many(n: number): string -- 難しさで増える数。端数は、多い方が出ることもある
 	local a, b = math.floor(n), math.ceil(n)
@@ -150,7 +157,7 @@ function draw()
 	for j = #ALL, 1, -1 do -- 新しい章を、上に
 		local i = ALL[j]
 		local yoko, so = isYoko(i), Stage.ahead(i) -- 陽子編は校舎の昇降口から、名無しの章は里の門から
-		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and yoko == Depart.yoko and (so ~= nil and (me:GetAttribute("Admin") == true or C.beaten(me:GetAttribute("Cleared"), Stage.key(so.before), 1)) or so == nil and open(i)), i == n
+		local k, can, on = tabs[i], raid and i == n or not raid and i ~= Stage.raid and yoko == Depart.yoko and (i == Stage.jo or so ~= nil and (me:GetAttribute("Admin") == true or C.beaten(me:GetAttribute("Cleared"), Stage.key(so.before), 1)) or so == nil and open(i)), i == n
 		k.o.Visible = can
 		if not can then continue end
 		k.o.Position = at(2, 2 + y * 68); y += 1
@@ -164,6 +171,8 @@ function draw()
 	place.f.Position = UDim2.fromOffset(px(L) + (far() and titleM or title).w + px(12), px(13)) -- 題の、本当の幅の右
 	for _, o in hide do o.Visible = not far() end
 	tell.Visible = far()
+	joF.Visible = jo()
+	if jo() then roomB.o.Visible, hint.f.Visible = false, false; for _, h in heads do h.o.Visible = false end; for _, b in levels do b.o.Visible = false end end
 	if far() then
 		local s = Stage.ahead(n)
 		for i, q in says do q:set(s.say[i] or "") end
@@ -172,14 +181,14 @@ function draw()
 	end
 	-- 妖怪。大物は、幅を広く取り、会うまでは影だけ
 	local foes = Stage.foes[n]
-	local unit = (W - L - (#foes - 1) * 6) / (#foes + 0.55)
+	local unit = math.min(150, (W - L - (#foes - 1) * 6) / (#foes + 0.55))
 	local x, order, from = L, {}, {}
 	for i, k in cards do
 		local kind = foes[i]
 		k.kind = kind
 		k.o.Visible = kind ~= nil
 		if not kind then continue end
-		local boss, know, on = kind == Stage.boss[n], raid or kind ~= Stage.boss[n] or seen(kind), Depart.foe == kind
+		local boss, know, on = kind == Stage.boss[n] and not jo(), raid or jo() or kind ~= Stage.boss[n] or seen(kind), Depart.foe == kind
 		local w = boss and unit * 1.55 or unit
 		k.o.Position, k.o.Size = at(x, TOP), at(w, HIGH); x += w + 6
 		k.f.Image = "rbxassetid://" .. tostring(img["book_" .. kind] or 0)
@@ -193,7 +202,7 @@ function draw()
 	table.sort(order, function(a, b) return (table.find(Forge.itemOrder, a) or 0) + (a == "tama" and 99 or 0) < (table.find(Forge.itemOrder, b) or 0) + (b == "tama" and 99 or 0) end) -- どの妖怪も落とす玉鋼は、終わりに
 	for i, k in mats do
 		local id = order[i]
-		k.o.Visible = id ~= nil and Depart.view == "mat"
+		k.o.Visible = id ~= nil and Depart.view == "mat" and not jo()
 		if not id then continue end
 		local s, u, v = Forge.pic(id)
 		local got = Depart.foe and Forge.drops[Depart.foe][id]
@@ -209,7 +218,7 @@ function draw()
 	for _, h in heads do local on = Depart.view == h.k; h.t:color(on and Ink.GOLD or Ink.DIM); h.u.Visible = on end
 	local gear = game:GetService("HttpService"):JSONDecode(me:GetAttribute("Gear") or "{}")
 	local j = 0
-	if Depart.view == "fit" then
+	if Depart.view == "fit" and not jo() then
 		for _, id in Najimi.works[Stage.boss[n]] or {} do
 			if not table.find(Forge.swordOrder, id) then continue end -- まだ開いていない章の刀
 			j += 1
@@ -239,7 +248,7 @@ function Depart.open(go: (string, string, number) -> (), first: number?) -- firs
 end
 function Depart.close() gui.Enabled, Hud.depart = false, false end
 -- 数字の鍵：1〜3 難しさ、4 一人で行く、5 部屋を作る、6 閉じる
-function Depart.pick(i: number) if far() and i ~= 6 then return elseif levels[i] then Depart.level = i; draw() elseif i == 4 then leave("solo") elseif i == 5 then leave("make") elseif i == 6 then Depart.close() end end
+function Depart.pick(i: number) if far() and i ~= 6 or jo() and i ~= 4 and i ~= 6 then return elseif levels[i] then Depart.level = i; draw() elseif i == 4 then leave("solo") elseif i == 5 then leave("make") elseif i == 6 then Depart.close() end end
 me:GetAttributeChangedSignal("Blade"):Connect(function() if gui.Enabled then draw() end end)
 Hud.departPick = Depart.pick
 return Depart

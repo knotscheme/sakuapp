@@ -22,7 +22,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
 	local Tome, Replay = require(script.Parent:WaitForChild("Tome")) :: any, require(script.Parent:WaitForChild("Replay")) :: any
 	Tome.tab(true, 10)
-	Tome.jo = function() if me:GetAttribute("Going") then return end; Hud.veil(0, 0.8); Act:FireServer("jo"); task.spawn(function() task.wait(3); while me:GetAttribute("Going") do task.wait(0.3) end; Hud.veil(1, 1) end) end
+	local function joHe() if me:GetAttribute("Going") then return end; Hud.veil(0, 0.8); Act:FireServer("jo"); task.spawn(function() task.wait(3); while me:GetAttribute("Going") do task.wait(0.3) end; Hud.veil(1, 1) end) end
+	Tome.jo = joHe
 	Tome.film, Replay.ask = Replay.play, function(ch: number) Act:FireServer("film", ch) end
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
@@ -36,6 +37,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	local teach: any, smith = nil, false
 	local began = false -- スタート画面と始まりの映像を終えて、里を歩けるようになったか
 	local Depart = require(script.Parent:WaitForChild("Depart")) :: any
+	Depart.jo = joHe -- 狩りの門の「序章」
 	local Meet, Trade = require(script.Parent:WaitForChild("Meet")) :: any, require(script.Parent:WaitForChild("Trade")) :: any
 	Option.tab(true, 90)
 	local Zoom = require(script.Parent:WaitForChild("Zoom"))

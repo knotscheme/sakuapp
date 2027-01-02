@@ -7,6 +7,7 @@
   - 舞台 `shared/Stage30.luau`（`Stage.jo`＝30、章の名 `jo`）、進み方 `server/Quest.luau`（`n == Stage.jo`）、画面 `client/Quest30.luau`、映像 `client/After.luau` の 120（石が砕ける）・121（目覚め）・122（見つけられる）。倒れない稽古の相手は `m.keiko`、ゆっくりは State の `Yuru`。終わりは `Chapter.jo`（`Main.server`）。里の入口は `Act "jo"`（`server/Village.luau`）、書き物のボタンは `Tome.asobu`。
   - 検査：通し `CH=30 STUB=1 HUMAN=1 … sim.luau 0.95 260 1 x touch`、ひとりで進むか `MAKASE=1`、初めての人 `JO=1 … 1 30 1 village touch`、進んでいる人 `JO=2 … village touch won`、画面 `JSHOT=段 AT=秒`、舞台の絵 `CH=30 JDUMP=1` → `KJ=/tmp/jo30.json GLB=arena,path,village tools/kakoi_look.py`。
   - 里の通し○211・エラー0、一章の通しエラー0。次：実機で見てもらう。
+  - 利用者「出てこないけど」→ 狩りの門の画面（`client/Depart.luau`）で、第一章の下に「序章　白い着物」を足した（絵 `UI=jodep N=0|1`、発つ `N=2`）。**まだ公開していない**。
 - **謎解きをサクサクに（2027-01-01、利用者「このゲーム謎解きが難しくサクサク進まな…」→案の1と2に「お願い」。**2027-01-02、版125で公開済み**。実機未確認）**
   - 名寄せ：二択の決まり `shared/Yose.luau`、画面 `client/Note.luau`（朱印・大きな札・二度外すと綴が書く・自動で名を呼ぶ）、銭は `Main.server` の `name`。
   - 助け舟：次に調べる所 `shared/Tasuke.luau`（全章）、時計と代わりに進める `server/Tasuke.luau`（State の `Tasuke` 0〜4）、光と「綴に頼む」`client/Tasuke.luau`（パソコンは T）。上の帯の助言は `HAYA = 2`（各 Quest*.luau）で倍の速さ。

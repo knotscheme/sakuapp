@@ -600,6 +600,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 		shots.poster = function() env.require(clientDir.Hud).poster(({ { { "raid_ema", 1024, 580, "右の大鳥居から、討伐へ出られる" }, { "raid_need", 1024, 860 } }, { { "raid_need", 1024, 860 } }, { { "raid_set", 640, 1024 }, { "x", 1, 1 } } })[tonumber(process.env.N) or 1]) end
 		shots.shake = function() shots.pads(); Hud.tip("気づかれた！　振り落とされる前に「跳」で降りろ"); Hud.cue("jump", 0.5) end
 		shots.fan = function() guests(); rich(); tick(0.5); local b = Hud.gui:FindFirstChild("Koe"); b.Visible = true; b.Activated.fire() end
+		shots.jodep = function() rich(); player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(0.2); local De = env.require(clientDir.Depart); De.open(function() end); other = Hud.gui.Parent:FindFirstChild("Depart")
+			if process.env.N ~= "0" then for _, o in other:GetDescendants() do if o.Name == "Chap30" then o.Activated.fire() end end; De.pick(3); De.pick(5); ok("序章では、難しさも部屋も選べない", De.level == 1 and #trips == 0 and De.chapter == 30) end
+			if process.env.N == "2" then De.pick(4); tick(3); ok("門の画面から、序章へ発つ", #trips == 1 and trips[1].data.chapter == "jo", serde.encode("json", trips)) end
+		end
 		shots.got = function() Hud.got({ ke = 2, kama = 1, tama = 2 }) end
 		shots[process.env.UI](); if not other then tick(3) end; dump("/tmp/ui.json", other or Hud.gui); print("エラー", errors); process.exit(0)
 	end
