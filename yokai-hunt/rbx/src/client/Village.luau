@@ -22,6 +22,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 	Book.stage = function() return CFrame.new(at(0, -40, 0)) * CFrame.Angles(0, math.pi, 0) end
 	local Tome, Replay = require(script.Parent:WaitForChild("Tome")) :: any, require(script.Parent:WaitForChild("Replay")) :: any
 	Tome.tab(true, 10)
+	Tome.jo = function() if me:GetAttribute("Going") then return end; Hud.veil(0, 0.8); Act:FireServer("jo"); task.spawn(function() task.wait(3); while me:GetAttribute("Going") do task.wait(0.3) end; Hud.veil(1, 1) end) end
 	Tome.film, Replay.ask = Replay.play, function(ch: number) Act:FireServer("film", ch) end
 	local Gear = require(script.Parent:WaitForChild("Gear"))
 	local Name = require(script.Parent:WaitForChild("Name"))
@@ -105,6 +106,8 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 
 	---------------------------------------------------------------- 里の人
 	local won = me:GetAttribute("Won") -- 帰ってきたばかりなら、終えた章の名
+	local karaJo = won == "jo" -- 序章から着いた
+	if karaJo then won = nil end
 	local function cleared(): { string } return string.split(me:GetAttribute("Cleared") or "", ",") end
 	local function far(): number return math.max(Stage.done(me:GetAttribute("Cleared")), won and Stage.of(won) <= #Stage.ids and Stage.of(won) or 0) end
 	-- 章を終えるごとに、露店や灯りが増える。まだの物は、置かない
@@ -693,6 +696,7 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 		yaw0 = yaw
 		if lesson < 4 and folk.tomori.n > 0 then lesson = 4 end
 		if lesson < 5 and (folk.rokurota.n > 0 or smith) then lesson = 5 end
+		if (C :: any).jo then lesson = 5; Hud.guide("はじめての狩り", "門から、霧竹の森へ出る") return true end -- 動き方は序章で覚えた。案内は一つだけ
 		Hud.guide(TEACH[lesson][1], TEACH[lesson][2])
 		return true
 	end
@@ -898,14 +902,31 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			if me:GetAttribute("Back") and not me:GetAttribute("Going") then again({ { "里で過ごす", function() Hud.tip("門からも、続きへ戻れる"); task.delay(5, function() Hud.tip("") end) end } }) end
 		end)
 	end
+	local function mitsukaru() -- 祠の前で、燈に見つけられる。ここから里
+		Hud.veil(1, 0.1)
+		After.play(function() Act:FireServer("option", "start", "1"); arrive() end, After.MITSUKE)
+	end
 	if Title.want then
 		Hud.veil(1, 0)
 		Title.show(function()
 			local t = 0
 			while not me:GetAttribute("Loaded") and t < 4 do t += task.wait(0.1) end
 			if (me:GetAttribute("Start") or 0) > 0 then arrive() return end
-			After.play(function() Act:FireServer("option", "start", "1"); arrive() end, After.START)
+			if not (C :: any).jo then After.play(function() Act:FireServer("option", "start", "1"); arrive() end, After.START) return end
+			if table.find(cleared(), "jo") then mitsukaru() return end -- 序章は終えたが、里に着く前に落ちた
+			After.play(function() -- 石が砕ける所を見せたら、序章へ。移る間は、幕を下ろしておく
+				Hud.veil(0, 0)
+				Act:FireServer("jo")
+				local w, gone = 0, false
+				while w < 60 do w += task.wait(0.2); if me:GetAttribute("Going") then gone = true elseif gone or w > 6 then break end end
+				mitsukaru() -- 行けなかった。里から始める
+			end, After.KUDAKU)
 		end)
+	elseif karaJo and (me:GetAttribute("Start") or 0) == 0 then
+		Hud.veil(0, 0)
+		local t = 0
+		while not me:GetAttribute("Loaded") and t < 4 do t += task.wait(0.1) end
+		if (me:GetAttribute("Start") or 0) == 0 then mitsukaru() else Hud.veil(1, 1.8); arrive() end
 	else
 		Hud.veil(1, 1.8)
 		if not won then Fx.wail(0.75) end

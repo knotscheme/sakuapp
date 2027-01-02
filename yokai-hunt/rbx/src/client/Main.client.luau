@@ -244,6 +244,7 @@ end
 local aim: () -> () -- いま合図の出ている攻撃を、見切った事にする
 local Dash = require(script.Parent:WaitForChild("Dash"))
 local function try(name: string)
+	if st.suude and name ~= "dodge" then return end -- 序章：刀を拾うまでは、素手
 	local fin = closing()
 	if fin and (name == "attack" or name == "heavy") then
 		local r = root()
@@ -389,7 +390,7 @@ local function knocked(dmg: number, from: Vector3, kind: string)
 	end
 end
 local PARRY = 0
-do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide; Dash.long = Forge.of(me).breath end; fit(); for _, k in { "Charm", "Buffs" } do me:GetAttributeChangedSignal(k):Connect(fit) end; task.spawn(function() while task.wait(0.5) do fit() end end) end -- 井戸の鈴を付けると、少し長い
+do local function fit() PARRY = (Hud.touch and C.player.parryTouch or C.player.parry) + Forge.of(me).wide + (State:GetAttribute("Yuru") and 0.25 or 0); Dash.long = Forge.of(me).breath end; fit(); for _, k in { "Charm", "Buffs" } do me:GetAttributeChangedSignal(k):Connect(fit) end; task.spawn(function() while task.wait(0.5) do fit() end end) end -- 井戸の鈴を付けると、少し長い
 local function parried(pos: Vector3)
 	Fx.sound("parry", nil, 1)
 	Fx.sparks(pos, 1.6); Fx.card(pos, "burst", 9, math.random(0, 360), Color3.fromRGB(255, 226, 170), 0.2, 1.5, 4, true); Fx.card(pos, "ring", 6, 0, Color3.fromRGB(255, 214, 140), 0.32, 2.6, 2, true); Fx.card(pos, "glint", 22, -8, Color3.new(1, 1, 1), 0.22, 1.2, 3, true)
@@ -744,6 +745,7 @@ local LESSON = {
 	{ "dodge", 2, Hud.touch and "歩きながら「避」を短く2回" or "歩きながら Space を短く押して避ける（2回）" },
 	{ "parry", 1, "敵が金色に光ったら「見切」" .. (Hud.touch and "" or "（F）") .. "。まず一度、押してみる" },
 }
+if (C :: any).jo then LESSON = {} end -- 稽古は、序章で済ませている
 local lesson, lessonN, walked = 1, 0, 0
 local function learn(what: string)
 	local l = LESSON[lesson]
@@ -1236,6 +1238,11 @@ Hud.notePick = Note.pick
 KEYS[Enum.KeyCode.Q] = "look"
 KEYS[Enum.KeyCode.H] = "home"
 Hud.press.home = function(d)
+	if d and Stage.n == Stage.jo then -- 序章：戦っている間でも、飛ばせる
+		if phase() ~= "path" or Hud.choosing() or me:GetAttribute("Going") then return end
+		Hud.menu("灯ノ里へ", "序章を飛ばす。もらえる物は、同じ。書き物から、いつでも遊べる", { { "このまま進む", function() end }, { "飛ばして、灯ノ里へ", function() Act:FireServer("look", "skip") end } })
+		return
+	end
 	if not d or fighting() or phase() == "intro" or phase() == "win" or Hud.choosing() then return end
 	Hud.menu("里へ帰る", "ここまでの道のりは、はじめからになる", { { "このまま進む", function() end }, { "灯ノ里へ帰る", function() Act:FireServer("home") end } })
 end
@@ -1452,7 +1459,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 			local l, step = LESSON[lesson], State:GetAttribute("Step")
 			if Stage.n > 1 then if foe then if Quest.foe then Quest.foe(foe) else Hud.guide(nil) end else Quest.head(step) end
 			elseif step == "start" and l then Hud.guide("稽古 " .. lesson .. " / " .. #LESSON .. "（飛ばして進んでもよい）", l[3] :: string)
-			elseif step == "start" then Hud.guide("稽古おわり", "鳥居をくぐり、奥へ進む")
+			elseif step == "start" then Hud.guide((C :: any).jo and "霧竹の森" or "稽古おわり", "鳥居をくぐり、奥へ進む")
 			else Quest.head(step) end
 			local big = nil
 			for _, m in Mobs.list do if m.def.big and m.alive and not m.def.still then big = m end end
@@ -1470,7 +1477,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		Tome.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 50)
 		Option.tab(not fighting() and (phase() == "path" or phase() == "wait") and st.mode ~= "down", 90) -- 身支度は里だけ。狩りの間は、出さない
 		Talk.step(not Hud.choosing() and not Hud.reading() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge" and not Hud.hush)
-		do local on = not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge"; if Stage.n == Stage.raid then Hud.exit(on) else Chart.tab(on) end end -- 里へ帰るは、地図の中。一本道の討伐だけは、札のまま
+		do local on = not fighting() and phase() ~= "win" and phase() ~= "intro" and phase() ~= "purge"; if Stage.n == Stage.jo then Hud.exit(phase() == "path" and not After.on and not me:GetAttribute("Going")) elseif Stage.n == Stage.raid then Hud.exit(on) else Chart.tab(on) end end -- 里へ帰るは、地図の中。一本道の討伐だけは、札のまま
 		cull(r, dt)
 	end
 	-- 曲と色：戦いの間だけ太鼓、怒ると赤みが差し、瀕死で色が抜ける

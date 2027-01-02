@@ -103,7 +103,7 @@ local services = {}
 local game = { CreatorId = 0, CreatorType = "User", IsLoaded = function() return T > 1002 end, Loaded = { Wait = function() task_.wait(2.1) end }, GetService = function(_, n) services[n] = services[n] or new(n); return services[n] end }
 local workspace = game:GetService("Workspace")
 local VILLAGE = process.args[4] == "village"
-local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1", ["23"] = "yo2", ["24"] = "yo3" })[process.env.CH] -- 二章・三章を通す
+local CH = process.env.CH and ({ ["2"] = "iginashi", ["3"] = "futarizen", ["4"] = "itonoie", ["5"] = "shiranuga", ["6"] = "uranosato", ["7"] = "wasurehama", ["8"] = "yukemuri", ["20"] = "raid_shishi", ["21"] = "yo1", ["23"] = "yo2", ["24"] = "yo3", ["30"] = "jo" })[process.env.CH] -- 二章・三章を通す
 game.PlaceId, game.PrivateServerOwnerId, game.PrivateServerId = 7, 0, VILLAGE and "" or "x"
 local vault = {} -- 記録の代役
 rawset(game, "BindToClose", function() end)
@@ -113,7 +113,7 @@ if process.env.RESUME then memo_.sx = { code = "k", ch = CH or "yakusoku", snap 
 rawset(game:GetService("MemoryStoreService"), "GetHashMap", function() return { GetAsync = function(_, k) return memo_[k] end, SetAsync = function(_, k, v) memo_[k] = v end, RemoveAsync = function(_, k) memo_[k] = nil end } end)
 local trips, block = {}, 0 -- サーバー移動の記録。block 回だけ失敗させる
 rawset(game:GetService("TeleportService"), "TeleportAsync", function(_, place, list, o) assert(place == 7 and #list > 0); if block > 0 then block -= 1; error("混雑") end; table.insert(trips, { n = #list, new = o.ShouldReserveServer, data = o.data, code = o.ReservedServerAccessCode, t = T }); return { PrivateServerId = "sid" .. #trips, ReservedServerAccessCode = "code" .. #trips } end)
-if not VILLAGE then block = 1e9 end
+if not VILLAGE then block = CH == "jo" and 0 or 1e9 end
 do local mk = game:GetService("MarketplaceService"); rawset(mk, "UserOwnsGamePassAsync", function() return false end); rawset(mk, "PromptGamePassPurchase", function() end); rawset(mk, "PromptGamePassPurchaseFinished", signal and signal() or { Connect = function() end }) end
 rawset(game:GetService("TextService"), "FilterStringAsync", function(_, t) return { GetNonChatStringForBroadcastAsync = function() return t end } end)
 workspace.CurrentCamera = new("Camera")
@@ -199,6 +199,8 @@ local MOBS = { "akaname", "bakedanuki", "kama", "ungaikyo", "nue", "yotsuashi", 
 if process.env.STUB then local A_ = env.require(shared.Assets); for _, k in { "img", "snd", "models" } do setmetatable(A_[k], { __index = function(_, n) return k == "img" and "@" .. tostring(n) or 1 end }) end end -- 絵と音を、まだ上げていない時の試し
 if process.env.CH == "7" or process.env.CH == "8" or process.env.CH == "21" or process.env.CH == "23" or process.env.CH == "24" or process.env.TRY then env.require(shared.Config).ch7 = true end
 if process.env.TRY == "kumoi" then env.require(shared.Config).ch8 = true end
+if process.env.CH == "30" or process.env.JO then env.require(shared.Config).jo = true end
+if process.env.CH == "30" and process.env.JDUMP then env.require(shared.Stage).go = nil; local q = env.require(shared.Set).of(30); local d = env.require(shared.Stage30); require("@lune/fs").writeFile("/tmp/jo30.json", require("@lune/serde").encode("json", { mesh = q.mesh, list = q.list, set = q.sets, parts = {}, wood = {}, lights = d.light })); print("並び", #q.list); process.exit(0) end
 if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.OMEN or process.env.UI == "omen" then local c = env.require(shared.Config); c.omen = true; c.ch8 = true; c.maga = true; c.zeni = true end
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
@@ -379,9 +381,20 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 				if process.env.N == "2" then env.require(clientDir.Option).open(true); tick(0.5) end
 				dump("/tmp/ui.json", cv); print("エラー", errors); process.exit(0) end
 			Ti.go(); tick(3); ok("始めると、まずロード画面が出る", not Af.on and player:FindFirstChild("PlayerGui"):FindFirstChild("Loading"):GetAttribute("Go") == true); tick(13); ok("その後、始まりの映像が流れる", Af.on and not Hud.choosing())
+			if process.env.JO == "1" then -- 序章へ発つ。行けなかった時は、里の映像から始める
+				tick(14); ok("石が砕けた後、序章へ発つ", not Af.on and #trips == 1 and trips[1].data.chapter == "jo" and player:GetAttribute("Going") == true, serde.encode("json", trips))
+				tick(4); player:SetAttribute("Going", nil); tick(2); ok("行けなければ、見つけられる所から", Af.on); tick(28); ok("里で始まる", not Af.on and player:GetAttribute("Start") == 1)
+				print("エラー", errors, "だめ", bad); process.exit(0)
+			end
 			if process.env.UI then Af.skip() else tick(20); ok("二人が立つ", RS.Models ~= nil and Af.on); tick(26) end
 			tick(1); ok("映像の後、里を歩ける", not Af.on and player:GetAttribute("Start") == 1, player:GetAttribute("Start"))
 		end
+	end
+	if process.env.JO == "2" then -- 進んでいる人が、書き物から序章へ
+		player:SetAttribute("Start", 2); player:SetAttribute("Cleared", "yakusoku,iginashi"); tick(2)
+		local Tm = env.require(clientDir.Tome); key("B"); Tm.read(1, 1); tick(0.5); ok("序章の頁が開く", Tm.at() == 1); dump("/tmp/ui_jo_2.json", Hud.gui)
+		local n = #trips; Tm.asobu(); tick(3); ok("序章へ発つ", #trips == n + 1 and trips[#trips].data.chapter == "jo", serde.encode("json", trips)); ok("進み具合は、そのまま", player:GetAttribute("Cleared") == "yakusoku,iginashi" and player:GetAttribute("Start") == 2)
+		print("エラー", errors, "だめ", bad); process.exit(0)
 	end
 	if process.env.UI then -- 画面を絵にする（UI=book など）
 		local shots = { book = function() player:SetAttribute("Seen", "katashiro,gaki,oni,kamaitachi"); player:SetAttribute("Kills", '{"gaki":4,"oni":1}'); tick(0.2); key("B"); player:SetAttribute("Seen", "katashiro,gaki,karakasa,oni,kamaitachi"); Hud.bookPick(tonumber(process.env.N) or 2); tick(0.2) end }
@@ -1424,6 +1437,8 @@ while T < start + LIMIT do
 				end
 				local a = plan_.attack and C.mobs[m:GetAttribute("Kind")].attacks[plan_.attack]
 				if a and not planned[plan_.id] and e > a.hits[1].from - 0.14 and d < 3 + C.mobs[m:GetAttribute("Kind")].body then planned[plan_.id] = true; if math.random() < skill then key(a.hits[1].parry and "F" or "Space"); nextAct = T + 0.4 end end
+				if step == "yoke" and a and e > a.hits[1].from - 0.3 and T > nextAct then key("Space"); nextAct = T + 0.6 end
+				if step == "tame" and T > nextAct and T > holding and d < 3.5 then hold(1.2); nextAct = T + 1.6 end
 				if CH and a and a.hits[1].kind == "spot" and not planned[plan_.id] and e > a.hits[1].from - 0.35 then planned[plan_.id] = true; if math.random() < skill then key("Space"); nextAct = T + 0.5 end end
 				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
@@ -1555,6 +1570,9 @@ while T < start + LIMIT do
 		for _, m in env.require(clientDir.Mobs).list do local g = m.o:GetAttribute("Sign"); if g and (g - workspace:GetServerTimeNow() > 1.2) == (process.env.YOBU == "1") and (log.yobu or 0) > 40 then dump("/tmp/ui" .. process.env.YOBU .. ".json", env.require(clientDir.Hud).gui); print("絵"); process.exit(0) end end
 		log.yobu = (log.yobu or 0) + 1
 	end
+	if process.env.JOD and State:GetAttribute("Step") == "mikiri" and frame % 6 == 0 then for _, o in State:GetChildren() do if o.Name == "Mob" then local q = o:GetAttribute("Plan"); if q ~= log.jq then log.jq = q; print("手", string.format("%.1f", T - start), string.sub(q, 1, 90)) end end end end
+	if process.env.JSHOT and CH == "jo" and State:GetAttribute("Step") == process.env.JSHOT then log.js = (log.js or 0) + 1; if log.js == math.floor((tonumber(process.env.AT) or 2) * 60) then dump("/tmp/ui_js_" .. process.env.JSHOT .. ".json", env.require(clientDir.Hud).gui); process.exit(0) end end -- 序章の画面を、段ごとに絵にする
+	if CH == "jo" and #trips > 0 and not log.jo then log.jo = T; print("序章", string.format("%.0f秒", T - start), serde.encode("json", trips), "終えた印", player:GetAttribute("Cleared")); break end
 	if finish and T > finish + 5 then -- 結果の画面を見終えて「帰る」を押す
 		local X = env.require(clientDir.Result)
 		local g = player:FindFirstChild("PlayerGui"):FindFirstChild("Result")
@@ -1687,7 +1705,7 @@ print("映像", table.concat(react.movies, " "), "記録", player:GetAttribute("
 do local v = vault.u11; if v then print("銭", v.mat and v.mat.zeni, "速さの記録", v.use and serde.encode("json", v.use)) end end
 if log.umi then print("海坊主 光の中", math.floor(log.umi.on / log.umi.all * 100) .. "%", "傷の回数", log.umi.cut, "光の外の傷", log.umi.dark) end
 if HUMAN then print("鬼の合図", react.boss, "成功", react.bossWon, "合図", react.seen, "見切り", log.parry, "鬼・敵に打たれた", log.hurt) end
-if process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" and process.env.CH ~= "21" and process.env.CH ~= "23" and process.env.CH ~= "24" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
+if process.env.CH ~= "30" and process.env.CH ~= "20" and process.env.CH ~= "7" and process.env.CH ~= "8" and process.env.CH ~= "21" and process.env.CH ~= "23" and process.env.CH ~= "24" then -- 地図：歩いた分だけ晴れている。戦いの外で開いて、閉じる
 	local Hud = env.require(clientDir.Hud); local C_, D_, St_ = env.require(clientDir.Chart), env.require(shared.Chart), env.require(shared.Stage)
 	local s, c, k, all = player:GetAttribute("Chart") or "", D_.list[St_.n], 0, 0
 	for i = 0, c.rows * c.cols - 1 do if string.sub(c.mask[i // c.cols + 1], i % c.cols + 1, i % c.cols + 1) ~= "0" then all += 1; if D_.has(s, i) then k += 1 end end end

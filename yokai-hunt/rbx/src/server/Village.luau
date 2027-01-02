@@ -44,7 +44,7 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			local rec = Back.of(p.UserId)
 			if rec and folk[p] and known(rec.ch) then p:SetAttribute("Back", Stage.of(rec.ch)) end
 		end) end
-		if typeof(w) == "string" and known(w) then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
+		if typeof(w) == "string" and (known(w) or w == "jo") then p:SetAttribute("Won", w) end -- 章を終えて帰ってきた
 		Save.load(p)
 		Body(p, spot(w ~= nil and Stage.isYoko(Stage.of(w))), false) -- 陽子編から帰ると、校舎に立つ
 	end
@@ -110,6 +110,12 @@ return function(Act: RemoteEvent, Fx: RemoteEvent, State: Instance, World: any)
 			if not d or now - (f.taiko or -9) < 0.15 or not near(p, d, nil, 3.2) then return end
 			f.taiko = now
 			for _, q in Players:GetPlayers() do if q ~= p then Fx:FireClient(q, "taiko", p, what, id) end end
+			return
+		end
+		if name == "jo" then -- 序章へ。初めての人は、始まりの映像の後に。ほかの人は、書き物から
+			if not (C :: any).jo or p:GetAttribute("Going") or roomOf(p) then return end
+			p:SetAttribute("Going", true)
+			task.spawn(Travel.hunt, { p }, "jo", 1)
 			return
 		end
 		if (name == "ban" or name == "zeni") and not C.zeni then return end

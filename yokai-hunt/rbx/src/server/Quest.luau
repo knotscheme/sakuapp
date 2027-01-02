@@ -668,6 +668,92 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		return
 	end
 
+	---------------------------------------------------------------- 序章「白い着物」：刀を拾う → 斬る → 溜め → 避ける → 見切る → 奥義 → 白紙の提灯 → 祠
+	if n == Stage.jo then
+		local HI = Stage.data
+		local hx, hy = pt.hiro[1], pt.hiro[2]
+		local yukkuri = table.clone(Chapter.level) -- 合図を待つ間だけ、敵の動きをゆっくりにする
+		yukkuri.speed, yukkuri.pace = 0.5, 0.45
+		local did: { [string]: number }, again = {}, 0
+		Chapter.safe, Chapter.keys = {}, {}
+		local function yuru(on: boolean) Mobs.level = on and yukkuri or Chapter.level; put("Yuru", on) end
+		local function fresh() did, again = {}, 0; yuru(false); put("Wave", 0) end
+		fresh()
+		local begin = Chapter.begin
+		function Chapter.begin() fresh(); begin() end
+		function Chapter.purged() end
+		local teki: any = nil
+		function Chapter.did(what: string)
+			if what == "dodge" and Chapter.step == "yoke" and not (teki and teki.attacking) then return end -- 敵の動きに合わせた時だけ
+			did[what] = (did[what] or 0) + 1
+		end
+		local mure, tame, keiko
+		function tame(list: { string })
+			waves("tame", { list }, hx, hy, 4, function()
+				if not did.heavy and again < 2 then again += 1; cast("jo_mou", "heavy"); tame({ "gaki" }) return end -- まだなら、もう一体だけ
+				again = 0
+				heal()
+				set("yoke")
+				calm(1.4, keiko)
+			end)
+		end
+		function keiko() -- 倒れない一体を相手に、避ける → 見切る。できなくても、四十秒で先へ
+			local id = Chapter.run
+			yuru(true)
+			cast("mob", Stage.at(hx, hy), "gaki")
+			teki = Mobs.spawn("gaki", hx, hy)
+			teki.keiko = true
+			for _, q in { { "yoke", "dodge", "mikiri" }, { "mikiri", "parry", "mikiri" } } do
+				local t = clock() + 40
+				if Chapter.step ~= q[1] then set(q[1]) end
+				did[q[2]] = nil
+				repeat task.wait(0.1) if Chapter.run ~= id then return end until did[q[2]] or clock() > t
+				cast("jo_dekita", q[2], did[q[2]] ~= nil)
+			end
+			teki.keiko = false
+			yuru(false)
+			repeat task.wait(0.1) if Chapter.run ~= id then return end until Mobs.count == 0
+			heal()
+			set("mure")
+			calm(1.6, mure)
+		end
+		function mure() -- 五体に囲まれる。気は、放つまで何度でも満ちる
+			local l = { "gaki", "gaki", "gaki", "gaki", "gaki" }
+			waves("mure", { l }, hx, hy, 7, function()
+				if not did.ougi and again < 1 then again += 1; cast("jo_mou", "ougi"); mure() return end
+				heal()
+				put("Wave", 0)
+				set("hi")
+			end)
+		end
+		function Chapter.look(what: string, x: number, y: number)
+			local s = Chapter.step
+			if s == "start" and what == "katana" and near("katana", x, y) then
+				set("kiru")
+				put("Wave", -1)
+				waves("kiru", { { "gaki" } }, hx, hy - 3, 0, function() heal(); set("tame"); calm(1.0, function() tame({ "gaki", "gaki" }) end) end)
+			elseif s == "hi" and string.match(what, "^hi%d$") and near(what, x, y) then
+				local i = tonumber(string.sub(what, 3)) :: number
+				if clock() - last < 0.6 then return end
+				last = clock()
+				cast("jo_hi", i, i == HI.shiro)
+				if i == HI.shiro then Chapter.clue("hi"); set("hokora") end
+			end
+		end
+		function Chapter.tick(spots: { { number } }, _now: number): boolean
+			local s = Chapter.step
+			if s == "mure" and not did.ougi and Mobs.count > 0 then Chapter.michiru()
+			elseif s == "hokora" then
+				for _, q in spots do if q[2] > pt.owari[2] then set("taoreru"); later(5.2, function() -- 移れなかった時は、移れるまで繰り返す
+					local id = Chapter.run
+					repeat Chapter.jo(); task.wait(6) until Chapter.run ~= id
+				end); break end end
+			end
+			return false
+		end
+		return
+	end
+
 	---------------------------------------------------------------- 陽子編一章「席のない教室」：無い席 → 四つ脚 → 写っていない人 → 下校の鐘 → 点呼 → 帰り道 → 江戸の霧
 	if n == Stage.yo1 then
 		local Kosha = require(Shared.Kosha) :: any

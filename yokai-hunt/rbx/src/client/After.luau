@@ -554,20 +554,8 @@ end, open = function(c: any)
 	c.at(34.6, function() c.text("外へ、出なくちゃ。……霧の、向こうの町へ。", 3.8) end)
 	c.at(39.4, function() Fx.sound("bell", nil, 0.3, 0.5) end)
 end }
--- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
-After.START = 20
-S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
-	local p, l
-	if t < 6.8 then p, l = view(0, { 1.3, 27.9, 1.15 }, { 0, 32.0, 0.85 }, { 0.6, 29.6, 1.0 }, t / 6.8); return p, l, 42 end
-	if t < 12.2 then local u = (t - 6.8) / 5.4; p, l = view(0, { 0.9, -11, 4.3 }, { 0.1, 14, 1.4 }, { 0.6, -6, 3.3 }, u); return p, l, 50 end
-	if t < 19.0 then local u = (t - 12.2) / 6.8; p, l = view(0, { 0.9, -17.6, 1.5 }, { 0, -31, 1.9 }, { 0.5, -19.4, 1.55 }, u); return p, l, 40 end
-	if t < 25.2 then local u = (t - 19.0) / 6.2; p, l = view(0, { 1.1, 23.6, 0.55 }, { 0.0, 28.4, 0.85 }, { 0.7, 24.9, 0.7 }, u); return p, l, 40 end
-	if t < 31.9 then p, l = view(0, { 0.95, 29.35, 1.35 }, { -0.65, 26.25, 1.42 }, { 0.75, 29.1, 1.36 }, (t - 25.2) / 6.7); return p, l, 36 end
-	if t < 37.4 then p, l = view(0, { -1.75, 26.9, 1.3 }, { -0.75, 26.3, 1.40 }, { -1.65, 27.0, 1.32 }, (t - 31.9) / 5.5); return p, l, 40 end
-	local u = (t - 37.4) / 7.6
-	p, l = view(0, { -0.9, 30.6, 1.6 }, { 0, 10, 1.5 }, { -0.9, 31.4, 1.95 }, u)
-	return p, l, 44
-end, open = function(c: any)
+-- 始まりの前半：石が砕け、霧が寄せる
+local function kudaku(c: any)
 	local o = at(0, 0, 31.75, 0.66)
 	-- 祠の要石：注連縄を掛けた、四角い石
 	c.stone = {}
@@ -603,23 +591,60 @@ end, open = function(c: any)
 		end
 		Fx.wail(0.5, true)
 	end)
+end
+-- 始まりの後半：祠の前で、燈に見つけられる。o: 何秒早めるか
+local function mitsukaru(c: any, o: number)
+	c.at(18.6 - o, function() c.cast("hero", 0.1, 28.5, 0, 20); local a = c.folk.hero; if a then a.p:play("fallen", { fade = 0 }) end end)
+	for i = 0, 4 do c.at(19.6 - o + i * 0.62, function() Fx.sound("step", nil, 0.14 + i * 0.05, 0.9) end) end -- 近づく足音
+	c.at(22.0 - o, function() c.cast("tomori", -0.65, 26.2, 0.1, 28.5) end)
+	c.at(22.6 - o, function() c.say("tomori5") end)
+	c.at(25.4 - o, function() c.pose("tomori", "talk"); c.say("tomori6") end)
+	c.at(28.6 - o, function() c.say("nanashi11") end)
+	c.at(32.0 - o, function() c.turn("tomori", -3.4, 25.4, "idle"); c.say("tomori7") end) -- 目をそらす
+	c.at(33.9 - o, function() c.turn("tomori", 0.1, 28.5, "talk"); c.say("tomori8") end)
+	c.at(37.3 - o, function() c.pose("hero", "idle"); local t_ = c.folk.tomori; if t_ then t_.cf = CFrame.lookAt(at(0, -1.7, 24.2, 0), at(0, -1.2, 10, 0)); t_.p:play("idle") end end)
+	c.at(38.4 - o, function() c.say("kata4") end)
+end
+-- 始まり：石が砕け、霧が里へ寄せ、祠の前で名無しが見つかる。初めての人に一度流れ、書き物からも見返せる
+After.START = 20
+S[20] = { sec = 45, stay = true, base = 0, start = true, cam = function(t: number)
+	local p, l
+	if t < 6.8 then p, l = view(0, { 1.3, 27.9, 1.15 }, { 0, 32.0, 0.85 }, { 0.6, 29.6, 1.0 }, t / 6.8); return p, l, 42 end
+	if t < 12.2 then local u = (t - 6.8) / 5.4; p, l = view(0, { 0.9, -11, 4.3 }, { 0.1, 14, 1.4 }, { 0.6, -6, 3.3 }, u); return p, l, 50 end
+	if t < 19.0 then local u = (t - 12.2) / 6.8; p, l = view(0, { 0.9, -17.6, 1.5 }, { 0, -31, 1.9 }, { 0.5, -19.4, 1.55 }, u); return p, l, 40 end
+	if t < 25.2 then local u = (t - 19.0) / 6.2; p, l = view(0, { 1.1, 23.6, 0.55 }, { 0.0, 28.4, 0.85 }, { 0.7, 24.9, 0.7 }, u); return p, l, 40 end
+	if t < 31.9 then p, l = view(0, { 0.95, 29.35, 1.35 }, { -0.65, 26.25, 1.42 }, { 0.75, 29.1, 1.36 }, (t - 25.2) / 6.7); return p, l, 36 end
+	if t < 37.4 then p, l = view(0, { -1.75, 26.9, 1.3 }, { -0.75, 26.3, 1.40 }, { -1.65, 27.0, 1.32 }, (t - 31.9) / 5.5); return p, l, 40 end
+	local u = (t - 37.4) / 7.6
+	p, l = view(0, { -0.9, 30.6, 1.6 }, { 0, 10, 1.5 }, { -0.9, 31.4, 1.95 }, u)
+	return p, l, 44
+end, open = function(c: any) kudaku(c)
 	c.man = shade(CFrame.lookAt(at(0, 0.3, -31.5, 0), at(0, 0, -20, 0)))
 	c.at(12.8, function() c.say("kata3") end)
 	c.at(18.2, function() c.gone = true; Fx.papers(c.man.cf.Position + Vector3.new(0, 3, 0), 4) end)
-	c.at(18.6, function() c.cast("hero", 0.1, 28.5, 0, 20); local a = c.folk.hero; if a then a.p:play("fallen", { fade = 0 }) end end)
-	for i = 0, 4 do c.at(19.6 + i * 0.62, function() Fx.sound("step", nil, 0.14 + i * 0.05, 0.9) end) end -- 近づく足音
-	c.at(22.0, function() c.cast("tomori", -0.65, 26.2, 0.1, 28.5) end)
-	c.at(22.6, function() c.say("tomori5") end)
-	c.at(25.4, function() c.pose("tomori", "talk"); c.say("tomori6") end)
-	c.at(28.6, function() c.say("nanashi11") end)
-	c.at(32.0, function() c.turn("tomori", -3.4, 25.4, "idle"); c.say("tomori7") end) -- 目をそらす
-	c.at(33.9, function() c.turn("tomori", 0.1, 28.5, "talk"); c.say("tomori8") end)
-	c.at(37.3, function() c.pose("hero", "idle"); local t_ = c.folk.tomori; if t_ then t_.cf = CFrame.lookAt(at(0, -1.7, 24.2, 0), at(0, -1.2, 10, 0)); t_.p:play("idle") end end)
-	c.at(38.4, function() c.say("kata4") end)
+	mitsukaru(c, 0)
 end, frame = function(c: any, dt: number)
 	c.man.fade(c.gone and 1 or 1 - 0.95 * math.clamp((c.t - 13.4) / 3.0, 0, 1))
 	c.man.step(dt)
 end, shut = function(c: any) for _, p in c.stone do p:Destroy() end end }
+
+-- 序章のある時は、始まりの映像を三つに分ける：石が砕ける（里）→ 霧の中で目を覚ます（序章の頭）→ 燈に見つけられる（序章の終わり。里）
+After.KUDAKU, After.MEZAME, After.MITSUKE = 120, 121, 122
+S[120] = { sec = 12.4, stay = true, base = 0, start = true, cam = function(t: number) return S[20].cam(math.min(t, 12.1)) end, open = kudaku, shut = S[20].shut }
+S[122] = { sec = 26, stay = true, base = 0, start = true, cam = function(t: number) return S[20].cam(t + 19.0) end, open = function(c: any) mitsukaru(c, 19) end }
+S[121] = { sec = 9.4, stay = true, base = 0, start = true, cam = function(t: number)
+	local y0 = Stage.P.start[2]
+	if t < 6.4 then local p, l = view(0, { 1.5, y0 - 1.7, 0.5 }, { 0, y0, 0.35 }, { 1.0, y0 - 1.9, 0.75 }, t / 6.4); return p, l, 42 end
+	local u = (t - 6.4) / 3.0 -- 顔を上げた先に、灯りが一つ
+	local p, l = view(0, { 0.9, y0 - 2.6, 1.75 }, { 0.5, y0 + 16, 1.2 }, { 0.5, y0 - 2.2, 1.8 }, u); return p, l, 46
+end, open = function(c: any)
+	local y0 = Stage.P.start[2]
+	c.at(0.05, function() c.cast("hero", 0, y0, 0, y0 + 9); local a = c.folk.hero; if a then a.p:play("fallen", { fade = 0 }) end end)
+	c.at(0.3, function() Fx.wail(0.5, true) end)
+	c.at(0.7, function() c.say("kata3") end)
+	c.at(6.3, function() c.blink(); c.pose("hero", "idle") end)
+	c.at(6.9, function() c.text("……灯りが、見える。", 2.0) end)
+end }
 
 local function finish(c: any)
 	if cur ~= c then return end

@@ -7,9 +7,9 @@ local Set = {}
 local PAIR = { Torii = "ToriiDark", Bamboo0 = "Leaves0", Bamboo1 = "Leaves1", Bamboo2 = "Leaves2", StumpBig = "StumpBigTop", StumpA = "StumpATop", StumpB = "StumpBTop", StumpC = "StumpCTop", Jizo = "JizoBib", Logs = "LogsTop", Axe = "AxeHead" }
 local function at(x: number, y: number, z: number): Vector3 return Vector3.new(-x, z, y) * M end
 -- 読み込む模型の組
-function Set.kits(ch: number): { string } if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
+function Set.kits(ch: number): { string } if ch == 30 then return { "arena", "path", "village" } end; if ch == 6 then return { "arena", "path", "village", "stage6" } end return ch > 1 and { "arena", "path", "stage" .. ch } or { "arena", "path", "house" } end
 -- その章だけに出る人
-function Set.folk(ch: number): { string } if ch == 21 then return { "yoko", "oboro_hito", "haha" } elseif ch == 23 then return { "yoko" } end return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
+function Set.folk(ch: number): { string } if ch == 30 then return {} elseif ch == 21 then return { "yoko", "oboro_hito", "haha" } elseif ch == 23 then return { "yoko" } end return ({ {}, { "enkei", "ryonen" }, { "otaki", "sayo" }, { "okinu", "itono" }, { "shino", "banto" }, { "hatsu", "tsuzuri" }, { "namie", "nadakichi" }, { "tsuzuri", "zenimaru", "okami", "mio", "genji", "otama", "oboro_hito", "yoko" } } :: any)[ch] or {} end
 function Set.mesh(more: { any }): any
 	local mesh = table.clone(A.mesh) :: any
 	for k, v in Path.mesh do mesh[k] = v end
@@ -24,6 +24,7 @@ function Set.of(ch: number): any
 		for k, v in d.set do sets[k] = v end
 		return { mesh = Set.mesh({ V, d }), list = d.list, sets = sets }
 	end
+	if ch == 30 then local V, d = require(Shared.Village) :: any, require(Shared.Stage30) :: any; return { mesh = Set.mesh({ V }), list = d.list, sets = V.set } end -- 序章：新しい形は無い。里と一章の部品だけで組む
 	if ch > 1 then local d = require(Shared["Stage" .. ch]) :: any; return { mesh = Set.mesh({ d }), list = d.list, sets = d.set } end
 	local list = table.clone(A.list) :: any
 	for i = #list, 1, -1 do local l = list[i]; if string.find(l[1], "^Bamboo") and l[3] < -17 and Rules.edge(Path, l[2], l[3]) < 0.4 then table.remove(list, i) end end -- 広場の竹が、手前の空き地にかからないように
@@ -67,6 +68,7 @@ Set.air[21] = { 0.52, Color3.fromRGB(150, 146, 138), Color3.fromRGB(84, 82, 82),
 Set.air[22] = { 0.34, Color3.fromRGB(104, 122, 146), Color3.fromRGB(58, 68, 86), 21.5, 1.7, Color3.fromRGB(92, 96, 108), Color3.fromRGB(122, 134, 162) } -- 宿直室のある、夜の校舎。月明かり。ホームなので、里と同じくらいよく見えるように
 Set.air[23] = { 0.30, Color3.fromRGB(96, 112, 138), Color3.fromRGB(50, 60, 80), 22.5, 1.4, Color3.fromRGB(78, 84, 98), Color3.fromRGB(108, 120, 148) } -- 夜の校舎と、霧の上の屋上。月明かり
 Set.air[24] = { 0.34, Color3.fromRGB(92, 110, 134), Color3.fromRGB(48, 58, 76), 22.5, 1.3, Color3.fromRGB(74, 82, 96), Color3.fromRGB(100, 114, 140) } -- 霧に沈む渡り廊下と、夜の音楽室
+Set.air[30] = { 0.50, Color3.fromRGB(132, 146, 152), Color3.fromRGB(62, 74, 80), 18.1, 0.9, Color3.fromRGB(44, 52, 58), Color3.fromRGB(74, 86, 96) } -- 夕闇の、深い霧
 function Set.sky(air: any, sky: any, n: number)
 	local q = Set.air[n]
 	air.Density, air.Offset, air.Color, air.Decay, air.Glare, air.Haze = q[1], 0, q[2], q[3], 0, 3.2

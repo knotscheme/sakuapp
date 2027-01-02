@@ -137,6 +137,10 @@ BY[24] = function(s, get, has)
 	elseif s == "kaeri" then return to("sho") end
 	return nil
 end
+BY[30] = function(s) -- 序章：白紙の提灯
+	if s == "start" then return to("katana") elseif s == "hi" then return to("hi" .. Stage.data.shiro) end
+	return nil
+end
 -- y: 立っている奥行き（m）。部屋が離れている章で、どちらの部屋にいるかを見る
 function T.next(s: string, get: (string) -> any, y: number): Q?
 	local f = BY[Stage.n]

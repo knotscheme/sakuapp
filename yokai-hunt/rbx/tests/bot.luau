@@ -147,6 +147,10 @@ return function(X: any): any
 		B.x, B.y, B.near = x, y, true
 		local s = get("Step")
 		if Hud.reading() then if memo == 0 then memo = now() + 1.5 elseif now() > memo then memo = 0; key("Q") end return nil end
+		if Stage.n == 30 then -- 序章
+			if s == "start" then return use("katana") elseif s == "hi" then return use("hi" .. Stage.data.shiro) elseif s == "hokora" then return { 0, -0.5 } end
+			return { 0, -38 }
+		end
 		if s == "name" and Stage.n == 6 and not has("dochou") then return use("dochou") end
 		if s == "name" then
 			local c = Stage.P.name -- 調べる物の無い所まで離れてから、帳面を開く

@@ -191,14 +191,15 @@ local function hurt(p: Player, dmg: number, kind: string)
 		syncBoss()
 		p:SetAttribute("Clip", "down|" .. clock())
 		local id = fightId
-		task.delay(4.2, function()
+		local sugu = Stage.n == Stage.jo -- 序章：その場で、すぐ起き上がる
+		task.delay(sugu and 1.7 or 4.2, function()
 			if hunters[p] ~= h or fightId ~= id then return end
 			if State:GetAttribute("Phase") == "path" or lives > 0 and (State:GetAttribute("Phase") == "fight" or State:GetAttribute("Phase") == "intro") then
 				local drinks = h.drinks
 				refresh(p)
 				h.drinks = math.max(1, drinks)
 				show(p, h)
-				spawnAt(p)
+				if sugu then h.safe = clock() + 2.5 else spawnAt(p) end
 			end
 		end)
 	end
@@ -213,6 +214,19 @@ Chapter.hurt = function(x: number, y: number, dmg: number) -- 仕掛けの傷：
 	end
 end
 
+Chapter.michiru = function() -- 奥義の気を、一気に満たす
+	for p, h in hunters do if clock() >= h.musou and h.jinki < C.musou.need then h.jinki = C.musou.need; show(p, h) end end
+end
+Chapter.jo = function(only: Player?) -- 序章の終わり。銭は、初めての一度だけ。飛ばした人にも渡す
+	for p, h in hunters do
+		if only and p ~= only or not h.ready or p:GetAttribute("Going") then continue end
+		if not Save.won(p, "jo") then
+			Save.win(p, "jo")
+			if C.zeni then Save.give(p, { zeni = (C :: any).joZeni }); Fx:FireClient(p, "got", { zeni = (C :: any).joZeni }) end
+		end
+		task.spawn(Travel.home, { p }, "jo")
+	end
+end
 -- 中断（見切られた・体勢が崩れた・怒り）を待ちながら進む
 local interrupt: string? = nil
 local function waitClip(untilE: number): boolean
@@ -772,6 +786,7 @@ function strike(p: Player, name: string, id: number, dmg: number, pos: Vector3)
 	local g = Forge.of(p)
 	local n, blocked, dead, where_ = Mobs.damage(id, Rules.damage(C, dmg * g.atk * edge(p, h, name, id, pos) * (s and Mobs.crown(m, p.Name) or 1), might(p, h, name), false), s and r.Position or nil, name == "heavy" or g.blade == "honeshigure" and s ~= nil, (name == "heavy" and C.charge.posture[math.max(1, h.lv)] or s and s.posture or name == "ougi" and 0 or 4) * g.post * 0.55, m.def.fell and (s and Mobs.face(m, pos, nil, p.Name) or not s and Mobs.face(m, r.Position, 5)) or false, name == "ougi")
 	if s and not blocked then gain(h, s.jinki * 1.4, p) end
+	if name == "heavy" and Chapter.did then Chapter.did("heavy") end
 	if not blocked then echo(p, h, name, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "rain", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then venom(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "venom", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
 	if not blocked and not dead then weave(p, h, name, id, pos, function(d) if Mobs.live[id] then local x, z = Mobs.where(m); strike(p, "reel", id, d, Vector3.new(x, Stage.y(z) + 1.0 * M, z)) end end) end
@@ -883,6 +898,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 			show(p, h)
 			p:SetAttribute("Ougi", now + O.free)
 			Fx:FireAllClients("ougi", p)
+			if Chapter.did then Chapter.did("ougi") end
 			task_(p, "#ougi")
 			if path then for _, m in Mobs.around(Vector3.new(x, 0, z), 7) do Mobs.parried(m, true) end elseif plan.clip ~= "kneel" then interrupt = "break" end
 			local id = fightId
@@ -944,7 +960,7 @@ Act.OnServerEvent:Connect(function(p, name, t)
 	elseif blade == "yakusoku" and name == "heavy" and h.lv >= 3 then
 		task.delay(0.30, function() if hunters[p] == h and h.actAt == now then Fx:FireAllClients("crack", p); sweep(p, "crack", 90, 8, 0.8) end end)
 	end
-	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t; local r = rootOf(p); h.dodgeFrom = r and r.Position end
+	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t; local r = rootOf(p); h.dodgeFrom = r and r.Position; if Chapter.did then Chapter.did("dodge") end end
 	if name == "drink" then
 		if h.drinks <= 0 then return end
 		h.drinks -= 1
@@ -1009,6 +1025,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 			show(p, h)
 			Fx:FireAllClients("parry", p)
 			Mobs.parried(rec.mob)
+			if Chapter.did then Chapter.did("parry") end
 			if Forge.of(p).blade == "yamaoroshi" then gale(p, rec.mob) end
 			do local x, z = Mobs.where(rec.mob); kindle(p, h, C.arts.fires[3], Vector3.new(x, Stage.y(z) + 1.0 * M, z), function(d) local q = Mobs.live[rec.mob.uid]; if q then local u, v = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(u, Stage.y(v) + 1.0 * M, v)) end end) end
 			return
@@ -1222,6 +1239,7 @@ Act.OnServerEvent:Connect(function(p, name, what)
 		show(p, h)
 	elseif typeof(what) == "string" and what ~= "skip" and what ~= "jizo" then
 		Chapter.look(what, -r.Position.X / M, r.Position.Z / M)
+	elseif what == "skip" and Stage.n == Stage.jo then Chapter.jo(p) -- 序章は、いつでも飛ばせる
 	elseif what == "skip" and Chapter.step == "start" and Stage.n == 1 then -- 名寄せは済んだ事にする
 		setPhase("wait")
 	end
@@ -1260,7 +1278,7 @@ if hunting then task.spawn(function() -- 進み具合を控える
 		elseif ph ~= "win" and ph ~= "lose" then Back.keep({ step = "wait" }) end
 	end
 end) end
-if hunting and Stage.n ~= Stage.raid then task.spawn(function() -- 地図：歩いた所を、人ごとに控える
+if hunting and Stage.n ~= Stage.raid and Stage.n ~= Stage.jo then task.spawn(function() -- 地図：歩いた所を、人ごとに控える
 	while task.wait(0.4) do
 		for p, h in hunters do
 			local r = h.ready and rootOf(p)

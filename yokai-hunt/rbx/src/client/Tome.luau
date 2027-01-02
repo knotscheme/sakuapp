@@ -7,7 +7,7 @@ local Hud, Type, Fx, Book = require(script.Parent:WaitForChild("Hud")) :: any, r
 local make, px, pic = Hud.make, Hud.px, Hud.pic
 local me = Players.LocalPlayer
 -- film: 里にいる時だけ入る。{ 章, 場面… } を流して、終わると呼び返す
-local Tome = { film = nil :: (({ number }, () -> ()) -> ())? }
+local Tome = { film = nil :: (({ number }, () -> ()) -> ())?, jo = nil :: (() -> ())? } -- jo: 序章へ発つ（里にいる時だけ）
 local PAPER, INK, DARK, GOLD, RED, FADE = Color3.fromRGB(232, 226, 212), Color3.fromRGB(12, 11, 13), Color3.fromRGB(34, 26, 20), Color3.fromRGB(214, 172, 96), Color3.fromRGB(150, 38, 28), Color3.fromRGB(120, 104, 84)
 local W, H, L = 640, 330, 170
 local shade = make("TextButton", { Size = UDim2.new(1, 400, 1, 200), Position = UDim2.fromOffset(-200, -100), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.18, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 40 })
@@ -68,7 +68,7 @@ local rName = text({ size = 22, font = "b", ruby = false, align = 0, ink = true,
 local rBody = text({ size = 15, align = 0, lead = 1.55, ink = true, wide = 214, pos = UDim2.fromOffset(px(412), px(66)), z = 46 }, read)
 local rLeft = text({ size = 13, align = 0, lead = 1.5, ink = true, wide = 214, pos = UDim2.fromOffset(px(412), px(196)), color = RED, z = 46 }, read)
 local cur, leaf, voice, reading = 1, 1, nil :: Sound?, false
-local vB: any, fB: any, pB: any, nB: any
+local jB: any, vB: any, fB: any, pB: any, nB: any
 local turn: (number) -> ()
 local function hush()
 	reading = false
@@ -111,9 +111,11 @@ function turn(n: number)
 		if y + (n == #c.pages and c.left and rLeft.h or 0) < px(H - 96) then break end
 	end
 	pB.o.Visible, nB.o.Visible = n > 1, n < #c.pages
+	jB.o.Visible = cur == 1 and (require(game:GetService("ReplicatedStorage").Shared.Config) :: any).jo == true and Tome.jo ~= nil
 	vB.o.Visible = Assets.snd["vo_tale_" .. q.v] ~= nil -- 声の無い章は、字だけ
 	Fx.sound("paper", nil, 0.4)
 end
+jB = button("序章を遊ぶ", 28, H - 46, 110, read, RED, function() Tome.asobu() end, 40) -- 序章だけ：手ほどきを、もう一度
 vB = button("声で聴く", 412, H - 90, 106, read, Color3.fromRGB(58, 40, 26), function() if reading then hush() else speak() end end, 40)
 function Tome.watch()
 	hush()
@@ -123,6 +125,7 @@ function Tome.watch()
 	shade.Visible = false; Hud.book = false
 	Tome.film(f, function() Tome.open(true); open(i, n) end)
 end
+function Tome.asobu() hush(); if not Tome.jo then return end; shade.Visible = false; Hud.book = false; Tome.jo() end
 fB = button("映像を見る", 522, H - 90, 110, read, RED, function() Tome.watch() end, 40)
 pB = button("前へ", 412, H - 46, 70, read, INK, function() local r = reading; hush(); turn(leaf - 1); if r then speak() end end, 40)
 nB = button("次へ", 486, H - 46, 70, read, INK, function() local r = reading; hush(); turn(leaf + 1); if r then speak() end end, 40)

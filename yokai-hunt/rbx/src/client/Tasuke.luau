@@ -41,7 +41,7 @@ function U.step(x: number, y: number, step: string, calm: boolean): { number }?
 	glow.Transparency = near and 0.9 or 0.62 + 0.12 * math.sin(os.clock() * 3)
 	lamp.Enabled = true
 	b.Position = (Hud.note or Hud.kagi) and LOW or TOP
-	gui.Enabled = v == 3 and (not Hud.choosing() or Hud.note == true or Hud.kagi == true) and not Hud.reading() and not Hud.talking()
+	gui.Enabled = v == 3 and Stage.n ~= Stage.jo and (not Hud.choosing() or Hud.note == true or Hud.kagi == true) and not Hud.reading() and not Hud.talking()
 	if not near then Way.ask() end
 	return { lx, ly }
 end

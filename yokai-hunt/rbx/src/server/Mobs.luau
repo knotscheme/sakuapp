@@ -778,7 +778,7 @@ local function brain(m: any)
 		end
 		local can, sum = {}, 0
 		if clock() > m.nextA and busy(m) < math.max(1, math.min(2, #targets() - 1)) + Mobs.level.crowd then
-			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= a.range[1] and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) and Mobs.may(m, a) then sum += a.w; table.insert(can, { i, sum }) end end
+			for i, a in d.attacks do if a.w > 0 and i ~= m.lastI and dist >= (m.keiko and 0 or a.range[1]) and dist <= a.range[2] and (not a.room or room(m, a.room, yaw)) and Mobs.may(m, a) then sum += a.w; table.insert(can, { i, sum }) end end
 		end
 		if #can > 0 then
 			local roll = rng:NextNumber(0, sum)
@@ -929,6 +929,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		m.seen = ougi and "ougi" or heavy and "tame" or "karui"
 		if weak and not open then m.hp -= dmg; if m.hp > 0 then m.o:SetAttribute("HP", m.hp); m.o:SetAttribute("Ware", true); cast("k8_hibi", m.uid); Mobs.kneel(m) return dmg, false, false end; m.hp += dmg end
 	end
+	if m.keiko then dmg = math.min(dmg, m.hp - 1) end -- 序章：稽古の相手は、教え終えるまで倒れない
 	m.hp -= dmg
 	if m.def.souls then -- 鵺：三人とも離れるまでは、倒れない
 		local n = 0
@@ -978,7 +979,7 @@ function Mobs.damage(id: number, dmg: number, from: Vector3?, heavy: boolean?, p
 		end
 	elseif not blocked and not m.react then
 		m.hurt += dmg
-		if m.hurt >= m.def.flinch and not (m.attacking and (m.def.big or dmg < 55)) then -- 攻撃に入ったら、軽い太刀では止まらない（三太刀目・溜め斬り・見切りで止める）
+		if m.hurt >= m.def.flinch and not m.keiko and not (m.attacking and (m.def.big or dmg < 55)) then -- 攻撃に入ったら、軽い太刀では止まらない（三太刀目・溜め斬り・見切りで止める）
 			m.hurt = 0
 			m.cut += 1
 			m.attacking = false

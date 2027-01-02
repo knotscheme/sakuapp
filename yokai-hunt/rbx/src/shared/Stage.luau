@@ -130,8 +130,22 @@ do
 	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "shishi" }, "shishi", ""
 	Stage.steps[n] = { start = { 0, -149 }, boss = { 0, -36 }, purge = { 0, -14 }, gates = {} }
 end
+-- 序章「白い着物」。初めての人だけが、里へ着く前に通る。書き物からも遊べる。章の並び（ids）には入れない
+Stage.jo = 30
+if (C :: any).jo then
+	local n = Stage.jo
+	Stage.name[n], Stage.going[n], Stage.scene[n] = { "白い着物", "序章　霧の竹林" }, "霧の中へ", "load_torii"
+	Stage.foes[n], Stage.boss[n], Stage.soul[n] = { "gaki" }, "gaki", ""
+	Stage.steps[n] = {
+		start = { 0, -70 }, kiru = { 0, -44 }, tame = { 0, -40 }, yoke = { 0, -40 }, mikiri = { 0, -40 }, mure = { 0, -36 }, hi = { 0, -24 }, hokora = { 0, -15 }, taoreru = { 0, -2 },
+		gates = {
+			{ x = 0, y = -25.6, yaw = 0, on = { start = true, kiru = true, tame = true, yoke = true, mikiri = true, mure = true }, ax = "y+", lim = -26.4, side = 5 },
+			{ x = 0, y = -13.2, yaw = 0, on = { hi = true }, ax = "y+", lim = -15.0, side = 9 },
+		},
+	}
+end
 -- 終えた印の名。章は章の名、討伐は催しの名
-function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or n == Stage.yo3 and "yo3" or Stage.ids[n] end
+function Stage.key(n: number): string return n == Stage.raid and "raid_shishi" or n == Stage.yo1 and "yo1" or n == Stage.yo2 and "yo2" or n == Stage.yo3 and "yo3" or n == Stage.jo and "jo" or Stage.ids[n] end
 -- 章を選ぶ。二度呼んでもよい
 function Stage.use(n: number)
 	n = Stage.steps[n] and n or 1
@@ -155,7 +169,7 @@ function Stage.done(cleared: any): number
 	for i, id in Stage.ids do if table.find(l, id) then k = i end end
 	return k
 end
-function Stage.of(id: any): number return id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or id == "yo3" and Stage.steps[Stage.yo3] and Stage.yo3 or table.find(Stage.ids, id) or 1 end
+function Stage.of(id: any): number return id == "jo" and Stage.steps[Stage.jo] and Stage.jo or id == "raid_shishi" and Stage.raid or id == "yo1" and Stage.steps[Stage.yo1] and Stage.yo1 or id == "yo2" and Stage.steps[Stage.yo2] and Stage.yo2 or id == "yo3" and Stage.steps[Stage.yo3] and Stage.yo3 or table.find(Stage.ids, id) or 1 end
 -- 地面の高さ（m）。どの舞台も、奥行きだけで決まる
 function Stage.h(y: number): number
 	local d = Stage.data

@@ -456,7 +456,9 @@ function Hud.pick(i: number): boolean if Hud.kagi then Hud.kagiPick(i); return t
 -- 右上の小さな札（里へ帰る）
 local exit = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -px(10), 0, px(10)), Size = UDim2.fromOffset(px(112), px(34)), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false })
 pic("band", { Size = UDim2.fromScale(1, 1), ImageColor3 = INK, ImageTransparency = 0.25, ZIndex = 1 }, exit)
-text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit):set(touch and "里へ帰る" or "H　里へ帰る")
+local exitT = text({ ruby = false, size = 13, anchor = Vector2.new(0.5, 0.5), pos = UDim2.fromScale(0.5, 0.5) }, exit)
+function Hud.exitWord(s: string) exitT:set((touch and "" or "H　") .. s) end -- 序章では「飛ばす」
+Hud.exitWord("里へ帰る")
 exit.Activated:Connect(function() if Hud.press.home then Hud.press.home(true) end end)
 function Hud.exit(on: boolean)
 	on = on and not Hud.hush

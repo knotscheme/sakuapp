@@ -7,7 +7,7 @@ local House, Stage = require(Shared.House), require(Shared.Stage)
 local M, P = C.M, C.path
 local Mobs = require(script.Parent.Mobs)
 local rng = Random.new()
-local Chapter = { level = C.level[1], step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)?, quiet = nil :: (() -> boolean)? }
+local Chapter = { level = C.level[1], step = "start", run = 0, meet = nil :: ((string, number, number) -> boolean)?, quiet = nil :: (() -> boolean)?, did = nil :: ((string) -> ())? }
 local State: Instance
 local cast: (string, ...any) -> ()
 local heal: () -> ()

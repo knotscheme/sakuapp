@@ -2,8 +2,8 @@
 $S/lune/bin/lune run $S/kdump.luau（rbx の中で）の /tmp/kakoi.json と art/rbx/stage22.glb を使う。python tools/kakoi_look.py 出力 'x,y,z>x,y,z' …（m。校舎は y 392〜424）"""
 import bpy, json, sys, os, math
 from mathutils import Matrix, Vector
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = json.load(open('/tmp/kakoi.json')); M = 3.2; T = f'{R}/art/rbx/stage'
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{R}/art/rbx/{os.environ.get("GLB", "stage22")}.glb'); sc = bpy.context.scene; import re, glob
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = json.load(open(os.environ.get('KJ', '/tmp/kakoi.json'))); M = 3.2; T = f'{R}/art/rbx/stage'
+bpy.ops.wm.read_factory_settings(use_empty=True); [bpy.ops.import_scene.gltf(filepath=f'{R}/art/rbx/{g}.glb') for g in os.environ.get('GLB', 'stage22').split(',')]; sc = bpy.context.scene; import re, glob
 ob = {}
 for o in bpy.data.objects:
     if o.type == 'MESH':
