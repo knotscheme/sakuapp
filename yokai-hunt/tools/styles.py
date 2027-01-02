@@ -17,7 +17,7 @@ STAB = [(.0, (-74, -66, -34), (-.06, -.99, .10)), (.07, (-52, -118, -26), (-.03,
 STAB2 = [(.0, (50, -76, -6), (-.22, -.96, .16)), (.07, (32, -122, -4), (-.12, -.99, .08)), (.12, (6, -176, 2), (.0, -1., .02)), (.18, (-2, -194, 4), (.02, -1., -.02)), (.30, (-12, -170, -20), (.0, -.99, .14))]
 # 鉤で掛けて、手前へ裂く
 HOOK = [(.0, (-40, -62, 150), (-.10, .20, .97)), (.07, (-34, -118, 128), (-.08, -.52, .85)), (.12, (-22, -168, 44), (-.04, -.97, .24)), (.17, (-14, -166, -46), (.02, -.94, -.34)), (.23, (-20, -120, -120), (.10, -.86, -.50)), (.31, (-40, -92, -150), (.24, -.80, -.55))]
-SEAT = dict(wadachi=((-94, -88, -130), (-.86, -.04, -.50)), yamaoroshi=((-92, -104, -128), (-.88, -.42, -.22)), yonaki=((-72, -138, 30), (.02, -.80, .60)))      # 構えへ出入りする時に通る所
+SEAT = dict(ieji=((-88, -92, -128), (-.84, -.02, -.54)), naraku=((-6, -142, -62), (.02, -.96, -.28)), namidaame=((-52, -116, 46), (.44, -.80, .41)), wadachi=((-94, -88, -130), (-.86, -.04, -.50)), yamaoroshi=((-92, -104, -128), (-.88, -.42, -.22)), yonaki=((-72, -138, 30), (.02, -.80, .60)))      # 構えへ出入りする時に通る所
 UP = ((-16, -130, -40), (-.04, -.62, .78))      # 上段へ振りかぶる時に通る所
 
 
@@ -68,7 +68,7 @@ def stance(B, g0, grip, d, two, low=0, wide=1., lean=0, side=0, tw=0):
 
 
 # 次の太刀へつなげる秒
-CUT = dict(meigen_1=.48, meigen_2=.50, meigen_3=.54, jusanya_1=.46, jusanya_2=.48, jusanya_3=.52, mukaebi_1=.35, mukaebi_2=.42, mukaebi_3=.36, yugane_1=.50, yugane_2=.50, yugane_3=.60, kumoi_1=.62, kumoi_2=.56, kaeribi_1=.52, kaeribi_2=.50, kaeribi_3=.60, guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
+CUT = dict(kaminari_1=.38, kaminari_2=.38, kaminari_3=.48, naraku_1=.64, naraku_2=.72, namidaame_1=.42, namidaame_2=.46, namidaame_3=.40, namidaame_4=.50, ieji_1=.48, ieji_2=.46, ieji_3=.60, meigen_1=.48, meigen_2=.50, meigen_3=.54, jusanya_1=.46, jusanya_2=.48, jusanya_3=.52, mukaebi_1=.35, mukaebi_2=.42, mukaebi_3=.36, yugane_1=.50, yugane_2=.50, yugane_3=.60, kumoi_1=.62, kumoi_2=.56, kaeribi_1=.52, kaeribi_2=.50, kaeribi_3=.60, guren_1=.50, guren_2=.47, guren_3=.52, muen_1=.60, muen_2=.66, shirasawari_1=.46, shirasawari_2=.46, shirasawari_3=.50, wadachi_1=.54, wadachi_2=.54, wadachi_3=.60, yatsuka_1=.62, yatsuka_2=.62, shiranagashi_1=.46, shiranagashi_2=.48, shiranagashi_3=.48, uemura_1=.58, uemura_2=.60, honeshigure_1=.60, honeshigure_2=.64, tsujikaze_1=.56, tsujikaze_2=.56, yakusoku_1=.86, nureba_1=.40, nureba_2=.40, nureba_3=.42, nureba_4=.44, yamaoroshi_1=.80, yamaoroshi_2=.84, mizukagami_1=.42, mizukagami_2=.48, mizukagami_3=.46, yonaki_1=.52, yonaki_2=.52, yonaki_3=.50, hataori_1=.44, hataori_2=.44, hataori_3=.50, hatsuhi_1=.50, hatsuhi_2=.46, hatsuhi_3=.50, yuibi_1=.50, yuibi_2=.46, yuibi_3=.50, hyoka_1=.46, hyoka_2=.46, hyoka_3=.57, kyubi_1=.48, kyubi_2=.44, kyubi_3=.45)
 
 
 def loose(S, sig=2.6):
@@ -178,4 +178,17 @@ def styles(B, g0):
             return S
         return f
     chain('mukaebi', g, [(cast(True, .12, .54, fast(KESA2, .86), -34, 1, 8, 1.44, 34, 74, (-8, 20)), .12), (cast(False, .13, .62, fast(SIDE, 1.05), 28, 1, 8, 1.46, 40, 78, (2, 12), turn=(.0, .36)), .13), (hane(cast(False, .12, .56, fast(LIFT, .88), -28, 1, 10, 1.46, 58, 72, (28, -16)), .16, .44, 48), .12), (hane(cast(False, .34, 1.12, fast(FALL, .9), 10, 1, 16, 1.56, 50, 108, (-30, 50), kind=1, by=UP, turn=(.02, .36)), .08, .50, 170), .18)], 1.1)
+    # ---- 伝説の四振り
+    # 神鳴：示現流の蜻蛉。刃を右の肩の上へまっすぐ立て、溜めて、一瞬で落とす。太刀ごとに、稲妻のように折れて踏み込む
+    g = guard('kaminari', stance(B, g0, (-62, -96, 104), (-.12, .22, .97), 1, 12, 1.30, 3, 0, -14), 2.6, 1.3, 1.5)
+    chain('kaminari', g, [(cast(False, .10, .50, fast(KESA, .76), 30, 1, 10, 1.46, 34, 80, (-10, 24)), .10), (cast(True, .10, .50, fast(RAKE, .78), -30, 1, 8, 1.46, 44, 78, (18, -4)), .10), (cast(False, .14, .60, fast(SIDE, .95), 30, 1, 8, 1.48, 40, 82, (2, 12), turn=(.0, .34)), .12), (hane(cast(False, .44, 1.20, fast(FALL, .74), 8, 1, 18, 1.48, 52, 78, (-34, 50), kind=1, by=UP), .10, .50, 96), .18)], 1.15)
+    # 奈落：墓標のように、刃を真っすぐ地へ向けて両手で提げる。地の底から引き上げ、岩ごと一回りし、跳んで、地を割る
+    g = guard('naraku', stance(B, g0, (-8, -132, 4), (.06, -.34, -.94), 1, 30, 1.40, 7, 0, 0), 4.4, 2.4, 1.2)
+    chain('naraku', g, [(cast(False, .32, .98, fast(LIFT, 1.16), -22, 1, 16, 1.48, 84, 50, (32, -16)), .22), (cast(False, .36, 1.10, [(t*1.45, g_, d) for t, g_, d in SIDE], 30, 1, 10, 1.50, 56, 58, (8, 12), turn=(.06, .66)), .20), (hane(cast(False, .58, 1.54, FALL, 10, 1, 20, 1.54, 78, 76, (-38, 56), kind=1, by=UP), .24, .68, 72), .26)], 1.35)
+    # 涙雨：傘を差しかけるように、片手で刃を頭の上へ寝かせ、切先を左へ垂らす。花びらが舞う輪の中で、止まらずに五つ
+    g = guard('namidaame', stance(B, g0, (-64, -92, 128), (.78, -.46, .42), 0, 8, 1.06, -3, 0, -10), 4.2, 1.8, 1.0)
+    chain('namidaame', g, [(cast(False, .14, .56, KESA, 24, 0, 3, 1.16, 10, 42, (-6, 10)), .15), (cast(True, .14, .62, fast(SIDE2, 1.05), -26, 0, 3, 1.18, 16, 46, (0, 6), turn=(.0, .38)), .14), (cast(False, .13, .54, RAKE2, -24, 0, 4, 1.18, 24, 42, (10, -6)), .14), (cast(False, .18, .66, fast(SIDE, 1.05), 26, 0, 3, 1.20, 14, 48, (0, 6), turn=(.02, .42)), .15), (hane(cast(False, .34, 1.14, fast(LIFT, .94), -24, 0, 8, 1.34, 52, 62, (26, -18), turn=(.04, .46)), .20, .62, 54), .18)], 1.25)
+    # 家路：脇構え。柄頭の灯籠を前へ向けて、足もとの道を照らす。刃は車輪のように、下から上、上から下と、縦に回り続ける
+    g = guard('ieji', stance(B, g0, (-82, -78, -104), (-.34, .80, -.50), 1, 24, 1.30, 5, 0, -20), 3.8, 1.7, 1.1)
+    chain('ieji', g, [(cast(False, .17, .64, RAKE2, -26, 1, 8, 1.34, 34, 48, (14, -6)), .16), (cast(False, .16, .62, KESA, 26, 1, 8, 1.36, 22, 46, (-10, 18)), .15), (cast(True, .24, .84, fast(RAKE, 1.2), -24, 1, 8, 1.36, 42, 54, (14, -8), turn=(.0, .48)), .17), (hane(cast(False, .46, 1.28, FALL, 12, 1, 14, 1.46, 50, 72, (-30, 46), kind=1, by=UP, turn=(.02, .44)), .14, .54, 64), .20)], 1.25)
     return C
