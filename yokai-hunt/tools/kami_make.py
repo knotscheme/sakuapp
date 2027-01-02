@@ -13,6 +13,10 @@ class Zu:       # 一柱ぶん。cx: 正面・横・背の中心の点, yo: 横�
     def __init__(s, n, cf, cs, cb):
         s.n, s.cf, s.cs, s.cb, s.P = n, cf, cs, cb, {}
         im = cv2.imread(f'{R}/art/raw/kami_{n}.jpg'); s.im = im; lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(float); bg = lab[8:40, 8:1016].reshape(-1, 3).mean(0); d = np.linalg.norm(lab-bg, axis=2); m = (d > 11).astype(np.uint8); m[G-22:] = 0; m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)); n_, l, st, _ = cv2.connectedComponentsWithStats(1-m, connectivity=4); m[np.isin(l, [i for i in range(1, n_) if st[i, 4] < 1500 and np.median(d[l == i]) > 5.5])] = 1; s.m = m      # 白い顔や太鼓の皮は、線で囲まれた小さな穴として塗りつぶす
+        if n == 'kaminari':      # 羽衣は別に作るので、鎧の上からは消す。煙のすき間の地の色も、体に写さない
+            h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); y, x = np.mgrid[0:576, 0:1024]; w = (h[..., 2] > 132) & (h[..., 1] < 58) & (s.m > 0) & (y > 168) & (y < 440); ok = np.zeros_like(w)
+            for c in (cf, cb): ok |= (abs(x-c) > 30) & (abs(x-c) < 108) & ~((c == cb) & (y < 245) & (abs(x-c) < 92)) & ~((y < 165) & (abs(x-c) > 70))
+            ok |= (x > cs-18) & (x < cs+52); w = cv2.morphologyEx((w & ok).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); _, l, st, _ = cv2.connectedComponentsWithStats(w); w = cv2.dilate((w > 0).astype(np.uint8)*(st[l, 4] > 90).astype(np.uint8), np.ones((5, 5), np.uint8)); s.im = cv2.inpaint(im, w, 5, cv2.INPAINT_TELEA); s.m[(y > 372) & (h[..., 2] > 150)] = 0
     def X(s, x, y): return float(x)-s.cf, G-float(y)      # 正面図の点 → x, z
     def add(s, name, V, F, k=None, ita=False):
         V, F = np.array(V, float), np.array(F, np.int32)
@@ -105,15 +109,15 @@ def nuru(s, budget, jiji):      # 色を写す。budget: 部品ごとの面の�
             sn = nz(vn[f].mean(1))
             for w, (uv, dp, d) in VW.items():
                 u = uv(c); i = np.clip(u.round().astype(int), 0, [1023, 575]); see = dp(c) < ZB[w][i[:, 1], i[:, 0]]+5; ins = d2[i[:, 1], i[:, 0]] > 0; sco = (sn@d)*(1. if w in 'fb' else .62); sco = np.where(see & ins, sco, sco*.02-.04)
-                if k == '-': sco = np.full(len(f), -1.)
+                if k and k[0] == '-': sco = np.full(len(f), -1.)
                 elif k and k != '*': sco = np.full(len(f), 1. if w == k.lower() else -1.)
                 m = sco > best; best[m] = sco[m]; ch[m] = w
-            bad = (best < .1) & (not (k and k not in '*-')) if k != '-' else np.ones(len(f), bool)
+            mu = bool(k) and k[0] == '-'; bad = np.ones(len(f), bool) if mu else (best < .1) & (not (k and k != '*'))
             for w in 'fbst-':
                 m = (ch == w) & ~bad if w != '-' else bad
                 if not m.any(): continue
                 q, inv = np.unique(f[m], return_inverse=True); p = v[q]
-                if w == '-': x0, y0, x1, y1 = KIRE[jiji(n, c[m].mean(0))] if isinstance(jiji(n, c[m].mean(0)), str) else jiji(n, c[m].mean(0)); ab = p/46.; a = np.abs(((ab[:, 0]*.9+ab[:, 1]) % 2)-1); b = np.abs((ab[:, 2] % 2)-1); u = np.stack([x0+a*(x1-x0), y0+b*(y1-y0)], 1)
+                if w == '-': x0, y0, x1, y1 = KIRE[k[1:]] if mu and k[1:] else KIRE[jiji(n, c[m].mean(0))] if isinstance(jiji(n, c[m].mean(0)), str) else jiji(n, c[m].mean(0)); ab = p/46.; a = np.abs(((ab[:, 0]*.9+ab[:, 1]) % 2)-1); b = np.abs((ab[:, 2] % 2)-1); u = np.stack([x0+a*(x1-x0), y0+b*(y1-y0)], 1)
                 else: u = VW[w][0](p*[-1, 1, 1] if k == 'B' else p)
                 VV.append(p); NN.append(vn[q]); UU.append(u/[1024, 576]); FF.append(inv.reshape(-1, 3)+o); o += len(q)
         out[n] = np.vstack(VV), np.vstack(FF).astype(np.int32), np.vstack(UU), np.vstack(NN)
@@ -132,7 +136,7 @@ def dasu(s, out):
         me = bpy.data.meshes.new(n); me.from_pydata((V/100).tolist(), [], F.tolist()); uv = me.uv_layers.new(); uv.data.foreach_set('uv', np.stack([U[F.ravel(), 0], 1-U[F.ravel(), 1]], 1).ravel()); me.polygons.foreach_set('use_smooth', [True]*len(F)); me.normals_split_custom_set_from_vertices(N.tolist()); o = bpy.data.objects.new(f'{s.n}_{n}', me); bpy.context.collection.objects.link(o); o.select_set(True)
         lo, hi = V.min(0)/100, V.max(0)/100; T[n] = [round(float(x), 4) for x in np.r_[(lo+hi)/2, hi-lo]]
     bpy.ops.export_scene.gltf(filepath=f'{R}/art/rbx/kami_{s.n}.glb', use_selection=True, export_materials='NONE', export_tangents=False)
-    t = e_(s); h = cv2.cvtColor(t, cv2.COLOR_BGR2HSV).astype(float); k = dict(kaminari=(h[..., 0] > 12) & (h[..., 0] < 32) & (h[..., 1] > 90) & (h[..., 2] > 190), naraku=(h[..., 0] > 90) & (h[..., 0] < 115) & (h[..., 1] > 95) & (h[..., 2] > 170), ieji=(h[..., 0] > 8) & (h[..., 0] < 32) & (h[..., 2] > 225), namidaame=h[..., 0] < 0)[s.n]
+    t = e_(s); h = cv2.cvtColor(t, cv2.COLOR_BGR2HSV).astype(float); k = dict(kaminari=(h[..., 0] > 12) & (h[..., 0] < 32) & (h[..., 1] > 80) & (h[..., 2] > 172) | (h[..., 0] > 112) & (h[..., 0] < 142) & (h[..., 1] > 95) & (h[..., 2] > 120), naraku=(h[..., 0] > 90) & (h[..., 0] < 115) & (h[..., 1] > 95) & (h[..., 2] > 170), ieji=(h[..., 0] > 8) & (h[..., 0] < 32) & (h[..., 2] > 225), namidaame=h[..., 0] < 0)[s.n]
     if s.n == 'kaminari': k[:, :] &= ~((np.mgrid[0:1024, 0:1024][0] < 420) & (cv2.blur(t.max(2), (25, 25)) > 128))
     if s.n != 'namidaame': cv2.imwrite(f'{R}/art/rbx/kami_{s.n}_glow.png', (t*cv2.GaussianBlur(k.astype(float), (0, 0), 1.2)[..., None]).astype(np.uint8))
     cv2.imwrite(f'{R}/art/rbx/kami_{s.n}_color.png', t)
