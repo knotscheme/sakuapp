@@ -54,6 +54,7 @@ local Kaeri = require(script.Parent:WaitForChild("Kaeri")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
 local Yugane, Jusanya = require(script.Parent:WaitForChild("Yugane")) :: any, require(script.Parent:WaitForChild("Jusanya")) :: any
 local Meigen = require(script.Parent:WaitForChild("Meigen")) :: any
+local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any
 local Note, Spirit, Swing = require(script.Parent:WaitForChild("Note")) :: any, require(script.Parent:WaitForChild("Spirit")) :: any, require(script.Parent:WaitForChild("Swing")) :: any
 Hud.lost = Way.ask
 local Tasuke = require(script.Parent:WaitForChild("Tasuke")) :: any
@@ -203,7 +204,7 @@ local function begin(name: string, from: number?)
 	local r = root()
 	if r then
 		if s and name ~= "heavy" then Fx.sound("rustle", r, 0.5)
-		elseif name == "charge" then Fx.sound("sheathe", r, 0.6); Fx.sound("rustle", r, 0.6); st.ct, st.clv, st.fx = 0, 0, Fx.charge()
+		elseif name == "charge" then Fx.sound("sheathe", r, 0.6); Fx.sound("rustle", r, 0.6); st.ct, st.clv, st.fx = 0, 0, Shinken.tame(Forge.of(me).blade)
 		elseif name == "heavy" and not from then Fx.sound("sheathe", r, 0.4) elseif Shared.Assets and ({ draw = 1, dodge = 1, drink = 1, sheathe = 1 })[name] then Fx.sound(name, r, 0.5) end
 	end
 	if name == "ougi" and r then
@@ -624,7 +625,9 @@ FxR.OnClientEvent:Connect(function(k, a, b, c, d, n)
 		if not r then return end
 		local p, f = r.Position, r.CFrame.LookVector
 		if k == "wind" then Swing.wind(p, f, b or 3, a == me) else Swing.crack(p, f, a == me) end
-	elseif k == "pile" then Swing.pile(d, b, Style.nureba)
+	elseif k == "pile" then if Forge.of(a).blade == "namidaame" then if b >= 4 then Shinken.hit("namidaame", d, Vector3.yAxis, b >= 8) end else Swing.pile(d, b, Style.nureba) end
+	elseif k == "shin" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then Shinken.big(Forge.of(a).blade, r.Position, r.CFrame.LookVector, b, a == me) end -- 伝説の刀：こもった力を、溜め斬りで放つ
+	elseif k == "raku" then local r = a.Character and a.Character:FindFirstChild("HumanoidRootPart"); if r then local q = r.Position + r.CFrame.LookVector * 7 - Vector3.new(0, 2.6, 0); for i = -1, 1 do task.delay(0.02 + (i + 1) * 0.04, function() Shinken.bolt(q + r.CFrame.RightVector * i * 3.4, 18, i == 0) end) end end
 	elseif k == "bug" or k == "bugout" then Buzz(k, a, b, d)
 	elseif k == "weave" then Swing.thread(d, b, C.arts.weave[1])
 	elseif k == "tsubaki" then Swing.plant(a.Name .. b, d, Forge.of(a).blade)
@@ -1402,7 +1405,7 @@ Run:BindToRenderStep("Magagari", Enum.RenderPriority.Camera.Value + 1, function(
 		end
 		local g = ground(q)
 		if (p == me and st.name == "charge" or p ~= me and a.last == "charge") and a.puppet.name == "heavy" and a.puppet.time > 0.6 then a.puppet.time, a.puppet.speed = 0.66 + 0.07 * math.sin(os.clock() * 2.4), 0 end -- 静かに息を整える
-		if a.puppet.kami then a.puppet.kami.heat = p:GetAttribute("Heat") or 0 end
+		if a.puppet.kami then a.puppet.kami.heat = p:GetAttribute("Heat") or 0 end; if a.puppet.shin then a.puppet.shin.heat = p:GetAttribute("Heat") or 0 end
 		a.at, a.legs = g, legs -- 二章の鏡が、少し前の自分を映す
 		a.puppet:update(dt, a.tilt and CFrame.new(g.Position) * a.tilt * g.Rotation or g, legs)
 		if p:GetAttribute("Tomo") then Tomo.follow(p, g, (q.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude / M, dt, floorAt, foe ~= nil or phase() == "fight") end

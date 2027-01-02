@@ -15,6 +15,7 @@ local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any
 local Mukaebi, Yugane, Jusanya = require(script.Parent:WaitForChild("Mukaebi")) :: any, require(script.Parent:WaitForChild("Yugane")) :: any, require(script.Parent:WaitForChild("Jusanya")) :: any
 local Meigen = require(script.Parent:WaitForChild("Meigen")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
+local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any
 local Grand = {}
 local HUSH = 0.36 -- 止めの前の、静けさの長さ
 local tone, bloom
@@ -46,6 +47,8 @@ function Grand.clear(q: any?)
 		if q.scars then for _, s in q.scars do s.host:Destroy() end; q.scars = {} end
 	end
 end
+-- 場の色：彩り, 締まり, 明るさ, 色, 滲み
+local SHIN = { kaminari = { -0.35, 0.26, -0.20, Color3.fromRGB(190, 184, 240), 0.35 }, naraku = { -0.40, 0.28, -0.20, Color3.fromRGB(164, 196, 236), 0.35 }, namidaame = { -0.72, 0.22, -0.10, Color3.fromRGB(226, 226, 236), 0.2 }, ieji = { -0.20, 0.24, -0.20, Color3.fromRGB(255, 212, 168), 0.35 } }
 function Grand.start(q: any)
 	local y = q.y
 	q.scars = {}
@@ -66,6 +69,11 @@ function Grand.start(q: any)
 		q.big = { stop = function() w.stop(); if g then g.stop() end end, hand = w.hand, boom = w.boom, rise = function(low: Vector3, yaw: number, left: number) w.rise(low, yaw, left); if g then g.rise(low, yaw, left, w.open) end end }
 		return
 	end -- 狐火が輪に灯り、夜の奥に、大きな狐の面が浮かぶ
+	if y.shin and q.mid then -- 伝説の四振り：雷雲 / 地の底 / 止まった雨 / 百の灯
+		local T = (SHIN :: any)[q.blade]
+		to(0.3, T[1], T[2], T[3], T[4], T[5]); q.big = Shinken.sen(q.blade, q.mid, q.c - Vector3.new(0, 2.6, 0))
+		return
+	end
 	if q.blade == "meigen" and q.mid then to(0.3, -0.35, 0.24, -0.20, Color3.fromRGB(184, 212, 244), 0.35); local w, g = Meigen.sen(q.mid), Spirit.giant(q.blade, y)
 		q.big = { stop = function() w.stop(); if g then g.stop() end end, hand = w.hand, boom = w.boom, rise = function(low: Vector3, yaw: number, left: number) w.rise(low, yaw, left); if g then g.rise(low, yaw, left) end end }
 		return
@@ -127,7 +135,7 @@ end
 function Grand.hush(q: any, left: number, tip: Vector3)
 	if not q.hush and left < HUSH then
 		q.hush = true
-		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" or q.blade == "mukaebi" or q.blade == "yugane" or q.blade == "jusanya" or q.blade == "meigen" then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
+		if q.blade == "yuibi" then to(0.16, -0.05, 0.30, -0.14, WHITE:Lerp(q.y.hot, 0.14), 0.6) elseif q.blade == "guren" or q.blade == "mukaebi" or q.blade == "yugane" or q.blade == "jusanya" or q.blade == "meigen" or q.y.shin then to(0.16, -0.20, 0.36, -0.16, WHITE:Lerp(q.y.hot, 0.20), 0.5) elseif q.blade == "shirasawari" then to(0.16, -0.75, 0.42, -0.30, WHITE:Lerp(q.y.hot, 0.10), 0.1) elseif q.blade == "hatsuhi" then to(0.16, -0.10, 0.34, -0.06, WHITE:Lerp(q.y.hot, 0.18), 0.5) else to(0.1, -1, 0.5, -0.12, WHITE, 0) end -- 初日は、陽の色だけを残す
 		Fx.sound("kin", nil, 0.8, 0.62)
 		Fx.card(tip, "glint", 15, -18, q.y.core, 0.34, 1.4, 3, true)
 	end
@@ -301,6 +309,11 @@ local BOOM: { [string]: (any, Vector3, Vector3) -> () } = {
 		Fx.sound("honoo_wareru", nil, 1, 0.72); Fx.sound("roar_kitsune", nil, 0.7, 0.7); Fx.sound("suzu", nil, 0.7, 0.55)
 		Mukaebi.boom(low, q.mid, function() return q.off == true end)
 	end,
+	shin = function(q, low, f) -- 伝説の四振り：場ごと弾ける
+		if q.big and q.big.boom then q.big.boom() end
+		for i = 0, 1 do Fx.paint(CFrame.lookAt(q.mid, q.mid + f), q.blade, 84 - i * 130, 15, 0.6, i == 1, 2.2) end
+		Fx.dust(low, 2.4); Fx.sound("slam", nil, 0.9, 0.75)
+	end,
 	meigen = function(q, low, f) -- 張りつめた弦が、一度に弾ける
 		if q.big and q.big.boom then q.big.boom() end
 		for i = -1, 1 do Fx.slash(CFrame.lookAt(q.mid, q.mid + f), 84 + i * 42, 16 - math.abs(i) * 2, 5.8, i == 0 and q.y.core or q.y.hot, 0.6, i == 1, q.y.ink, q.y.core, q.y.tex) end
@@ -387,7 +400,7 @@ function Grand.boom(q: any, low: Vector3, f: Vector3)
 	Fx.sound("slam", q.mid, 1, 0.72); Fx.sound("musou", nil, 0.8, 0.8)
 	Fx.shake, Fx.zoom = 2.1, -15 -- 弾けるように、画角が開く
 	Fx.haptic(true)
-	;(BOOM[q.blade] or BOOM.mumei)(q, low, f)
+	;(BOOM[y.shin and "shin" or q.blade] or BOOM.mumei)(q, low, f)
 	-- 残っていた斬り跡が、遅れて一斉に爆ぜる
 	task.delay(0.30, function()
 		if q.off then return end

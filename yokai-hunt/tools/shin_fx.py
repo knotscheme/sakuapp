@@ -47,8 +47,10 @@ def main():
             for j in range(8): t = np.maximum(t, st(84*h/1024, 79*h/1024, np.hypot(x-w*.5-np.sin(j*np.pi/4)*w*.326, y-h*.5-np.cos(j*np.pi/4)*h*.326)))
             p[..., 3] = np.maximum(np.maximum(p[..., 3], .75*st(1.02, .55, np.hypot(x/w-.5, y/h-.5)*2)), t); p[..., :3] = np.clip(i/np.maximum(p[..., 3:], .3)**.6, 0, 1)
         save('fx_og_'+b, fuchi(p, .05))
+def chochin():      # 奥義の絵の、いちばん大きな提灯を一つだけ。まっすぐに立てる
+    i = rd('og_ieji'); z = 2.9; X = cv2.getRotationMatrix2D((261, 423), -25, z); X[:, 2] += np.array([128*1.0, 192])-(261, 423); c = cv2.warpAffine(i, X, (256, 384), flags=cv2.INTER_CUBIC); y, x = np.mgrid[0:384, 0:256]; a = np.maximum.reduce([st(1.03, .96, ((np.abs(x-cx)/w_)**k+(np.abs(y-cy)/h_)**k)**(1/k)) for cx, cy, w_, h_, k in ((126, 182, 107, 134, 2.9), (131, 54, 50, 24, 6), (118, 330, 50, 28, 6))]); save('fx_chochin', np.dstack([np.clip(c, 0, 1), a]))
 if __name__ == '__main__':
-    main()
+    main(); chochin()
     if len(sys.argv) > 1:
         T = []
         for n in MADE: p = cv2.imread(f'{O}{n}.png', -1).astype(np.float32); p = cv2.resize(p, (int(p.shape[1]*380/p.shape[0]) if p.shape[0] > 300 else 1140, 380 if p.shape[0] > 300 else 285)); T.append(p[..., :3]*(p[..., 3:]/255)+np.array([96, 88, 80.])*(1-p[..., 3:]/255))

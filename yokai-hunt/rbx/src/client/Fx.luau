@@ -373,6 +373,7 @@ end
 -- 斬撃：墨の筆跡の上を、刃の光が走り抜ける
 -- cf: 中心と向き, tilt: 傾き(度) 0=横 90=縦, r: 大きさ, w: 厚み, back: 右から左へ走る
 function Fx.slash(cf: CFrame, tilt: number, r: number, w: number, color: Color3, sec: number, back: boolean?, ink: Color3?, core: Color3?, tex: string?)
+	if tex and Fx.paint and string.sub(tex, 1, 7) == "fx_ken_" then Fx.paint(cf, string.sub(tex, 8), tilt, r, sec, back) return end -- 伝説の刀は、色つきの絵のまま
 	local pic = tex and img(tex) or SLASH
 	local g = board(cf.Position + cf.LookVector * 0.9, r * 2.1, sec + 0.5, 2.6)
 	local hold = Instance.new("Frame")
@@ -703,7 +704,7 @@ function Fx.charge(): any
 	local l = Instance.new("PointLight")
 	l.Range, l.Brightness, l.Parent = 15, 0, at
 	local s = Fx.sound("charge", p, 0, 0.8, true)
-	local o = { part = p, alive = true }
+	local o: any = { part = p, alive = true, e = e, f = f, l = l }
 	function o.set(pos: Vector3, tip: Vector3, v: number, lv: number)
 		p.Position = pos
 		at.Position = tip - pos

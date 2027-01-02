@@ -12,6 +12,7 @@ local Toro = require(script.Parent:WaitForChild("Toro")) :: any
 local Waza = require(script.Parent:WaitForChild("Waza")) :: any
 local Abara, Shoji = require(script.Parent:WaitForChild("Abara")) :: any, require(script.Parent:WaitForChild("Shoji")) :: any
 local Sanju = require(script.Parent:WaitForChild("Sanju")) :: any -- 雲居の、猿・虎・蛇
+local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any -- 伝説の四振り
 local Swing = {}
 -- 当たりを測る元。パソコンは刃ではなく、体の前へ真っすぐ届く
 function Swing.hilt(p: any): CFrame return p.blade == "pc" and p.role and p.root * CFrame.new(0, 0.95 * M, 0.2 * M) * CFrame.Angles(-math.pi / 2, 0, 0) or p:at("Weapon") end
@@ -25,7 +26,8 @@ function Swing.arcOf(y: any, n: string): any return y.arc[n] or n == "heavy" and
 function Swing.wayOf(y: any, n: string): number local a = Swing.arcOf(y, n); return a and a[4] and -1 or 1 end -- 刃の走る向き（右へなら +1）
 
 -- 太刀の光。突きは一直線、ほかは弧
-function Swing.stroke(r: any, arc: any, k: number, w: number, color: Color3, sec: number, y: any)
+function Swing.stroke(r: any, arc: any, k: number, w: number, color: Color3, sec: number, y: any, last: boolean?)
+	if y.shin then Shinken.slash(r, y.shin, arc, k, sec + 0.06, last == true) return end
 	if arc.thrust then Fx.thrust(r.Position + r.CFrame.LookVector * 1.6 + Vector3.new(0, 1.1, 0), r.CFrame.LookVector, arc.thrust * M * k, arc[3] * w, color, y.core, y.ink) return end
 	Fx.slash(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * k, arc[3] * w, color, sec, arc[4], y.ink, y.core, y.tex)
 end
@@ -44,7 +46,7 @@ function Swing.release(r: any, y: any, name: string, s: any, lv: number, on: boo
 		if heavy then Glitch.grid(r.Position - Vector3.new(0, 2.7, 0), 5 + 2 * lv, 0.4); Fx.hit(0.25 + 0.2 * lv) end
 		return
 	end
-	Swing.stroke(r, arc, k, on and 1.2 or 1, on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color, heavy and 0.30 + lv * 0.05 or y.life + 0.05, y)
+	Swing.stroke(r, arc, k, on and 1.2 or 1, on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color, heavy and 0.30 + lv * 0.05 or y.life + 0.05, y, s.last or heavy)
 	local feet, look = r.Position - Vector3.new(0, 2.6, 0), r.CFrame.LookVector
 	if y.homura then -- 紅蓮：弧から炎が剥がれて走る。締めは、地が割れて火の柱が前へ
 		Homura.wave(r.CFrame * CFrame.new(0, 0.5, 0.4), arc[1], arc[2] * k, arc[3] * (on and 1.2 or 1), y.life + 0.05, arc[4], (s.last or heavy) and 1.35 or 1, feet.Y)
@@ -70,7 +72,8 @@ function Swing.bite(r: any, y: any, name: string, s: any, lv: number, on: boolea
 	local k = big and 1.25 + lv * 0.22 or 0.85
 	local hot = on and y.hot or lv > 1 and y == Style.mumei and Fx.heat[lv] or y.color
 	local side = r.CFrame.RightVector * w
-	if y.glitch then Glitch.hit(pos, big) else Fx.impact(pos, side, k, hot) end
+	if y.glitch then Glitch.hit(pos, big) else Fx.impact(pos, side, y.shin and k * 0.7 or k, hot) end
+	if y.shin then Shinken.hit(y.shin, pos, side, big) end
 	Fx.sound(paper and "cut_paper" or big and "cut_heavy" or "cut", pos, (big and 1 or 0.85) * math.min(1.1, y.cut[1]), (1 - lv * 0.06) * y.cut[2])
 	Fx.motes(y.motes, pos, side, big and 1.6 or 0.9)
 	if y.drain then Fx.drain(pos, tip, big and 7 or 4) end

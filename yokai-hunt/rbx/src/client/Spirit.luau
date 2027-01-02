@@ -382,7 +382,7 @@ function Spirit.update(key: any, on: boolean, blade: string, y: any, cf: CFrame,
 	local a = live[key]
 	if a and a.blade ~= blade then drop(a); live[key] = nil; a = nil end
 	Toro.follow(key, on and blade == "yuibi", cf, dt); Shoji.follow(key, on and blade == "shirasawari", cf, dt); Ude.follow(key, on and blade == "guren", cf, dt); Mukaebi.follow(key, on and blade == "mukaebi", cf, dt)
-	if blade == "yuibi" or blade == "shirasawari" or blade == "guren" then return end
+	if blade == "yuibi" or blade == "shirasawari" or blade == "guren" or y.shin then return end
 	if not a then
 		if not on then return end
 		local d = KIND[blade] or KIND.mumei

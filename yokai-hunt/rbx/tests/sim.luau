@@ -70,7 +70,7 @@ function M_.PivotTo(s, cf) parts(s, function(p) p._cf = cf * (s._pivot:Inverse()
 function M_.GetPivot(s) return s._pivot end
 function M_.GetScale(s) return s._scale end
 function M_.ScaleTo(s, k) local r = k / s._scale; s._scale = k; for _, o in M_.GetDescendants(s) do if o.ClassName == "Bone" then o.CFrame = o.CFrame.Rotation + o.CFrame.Position * r elseif PARTS[o.ClassName] then local q = s._pivot:Inverse() * o._cf; o._cf = s._pivot * (q.Rotation + q.Position * r) end end end
-for _, n in { "Play", "Stop", "Emit", "SetNetworkOwner", "SetCoreGuiEnabled", "ChangeState" } do M_[n] = function() end end
+for _, n in { "Play", "Stop", "Emit", "SetTextureOffset", "SetNetworkOwner", "SetCoreGuiEnabled", "ChangeState" } do M_[n] = function() end end
 function M_.PreloadAsync() task_.wait(500) end -- 絵の読み込みが終わらない回線
 function M_.WorldToViewportPoint() return V.new(600, 300, 10), true end
 function M_.Raycast() return nil end
@@ -208,6 +208,7 @@ if process.env.DAN then env.require(shared.Config).dan = true end
 if process.env.OMEN or process.env.UI == "omen" then local c = env.require(shared.Config); c.omen = true; c.ch8 = true; c.maga = true; c.zeni = true end
 if process.env.DUEL or process.env.DON or process.env.UI == "duel" then env.require(shared.Config).duel = true end
 if process.env.TRY == "yugane" or process.env.TRY == "mukaebi" or process.env.TRY == "jusanya" or process.env.TRY == "meigen" then for _, n in { "fx_meigen", "fx_sl_meigen", "fx_jusanya", "fx_sl_jusanya", "fx_mukae", "fx_mukaehi", "fx_sl_mukaebi", "fx_yugane", "fx_sl_yugane" } do local I = env.require(shared.Assets).img; I[n] = I[n] or n end end -- まだ送っていない絵は、手元の名で
+if ({ kaminari = 1, naraku = 1, namidaame = 1, ieji = 1 })[process.env.TRY or ""] then env.require(shared.Config).tou = true; local I = env.require(shared.Assets).img; for _, f in require("@lune/fs").readDir("../art/rbx/ui") do local n = string.match(f, "^(fx_[%w_]+)%.png$"); if n then I[n] = I[n] or n end end end
 if process.env.TRY == "meigen" then local c = env.require(shared.Config); c.ch8, c.yo1, c.yo2, c.yo3 = true, true, true, true end
 if process.env.TRY == "jusanya" then local c = env.require(shared.Config); c.ch8, c.yo1, c.yo2 = true, true, true end
 if process.env.YO1 or process.env.TRY == "yugane" or process.env.UI == "film" and (process.env.N == "21" or process.env.N == "23") then env.require(shared.Config).yo1 = true end
@@ -242,7 +243,8 @@ rawset(mods, "src/server/World.luau", { film = film, at = function(x, y, z) retu
 		local Y_ = f:FindFirstChild("yoko") or YOKO; if Y_ then for _, n in { "M_HairB1", "M_HairF1", "M_HairF2" } do local p = new("MeshPart"); p.Name = n; p.Transparency = 0; p.Parent = Y_ end end
 	end; for _, n in { "tomori", "rokurota", "hatsu", "ibuki", "tsuzuri", "chiyo", "kotaro", "gensai", "zenimaru", "sumi", "shiro", "itono", "tanmonoya", "musume", "kaihatsu" } do rig(n).Parent = f end; local bits = new("Folder"); bits.Name = "Bits"; bits.Parent = f; for _, n in { "HammerPlank", "HammerIron", "Bowl", "LampPlank", "LampGlow", "BellBronze", "WheelPlank", "CrankIron", "BoatIta", "WellWeb", "SuzuBronze", "SuzuShoji", "OchiPlank", "OchiShoji" } do local b = new("MeshPart"); b.Name = n; b.Parent = bits end; f:SetAttribute("N", #f:GetDescendants())
 	local late = oniRig:FindFirstChild("RootPart"); late.Parent = nil; task_.delay(3, function() late.Parent = oniRig end) -- 模型の中身が遅れて届く
-	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "jusanya", "meigen", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc" } do for _, b in { "Blade", "Sheath", "Hilt" } do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
+	do local kk = new("Folder"); kk.Name = "Kami"; for id, l in env.require(shared.Kamisama) do for n in l do local p = new("MeshPart"); p.Name = id .. "_" .. n; p.Size = rb.Vector3.new(1, 1, 1); p.Parent = kk end end; kk.Parent = RS.Models end
+	local rk = new("Folder"); rk.Name = "Swords"; for _, k in { "shiranagashi", "uemura", "honeshigure", "tsujikaze", "yakusoku", "nureba", "yamaoroshi", "mizukagami", "yonaki", "hataori", "yatsuka", "hyoka", "wadachi", "shirasawari", "muen", "kaeribi", "kumoi", "yugane", "jusanya", "meigen", "mukaebi", "yuibi", "kyubi", "guren", "hatsuhi", "pc", "kaminari", "naraku", "namidaame", "ieji" } do for b in table.clone(env.require(shared.Swords)[k] or {}) do local q = new("MeshPart"); q.Name = k .. "_" .. b; q.Parent = rk end end; rk.Parent = f; f.Parent = RS; local mp = new("Folder"); mp.Name = "Map"; mp:SetAttribute("N", 0); mp.Parent = workspace end })
 if process.env.MAKASE then env.require(shared.Tasuke).AT = { 2, 4, 6 } end
 task_.spawn(load("src/server/Main.server.luau", { Parent = serverDir }))
 local first = dir("src/first"); first.RemoveDefaultLoadingScreen = function() end; services.ReplicatedFirst = first

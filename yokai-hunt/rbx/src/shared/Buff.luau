@@ -39,6 +39,7 @@ B.blade = {
 	kumoi = { "atk", "crit", "speed" },
 	yugane = { "post", "parry", "gain" },
 	jusanya = { "crit", "post", "speed" },
+	kaminari = { "crit", "speed", "atk" }, naraku = { "post", "guard", "steady" }, namidaame = { "gain", "crit", "speed" }, ieji = { "atk", "heal", "guard" },
 	meigen = { "crit", "gain", "speed" },
 	mukaebi = { "speed", "crit", "gain" },
 	pc = { "gain", "speed", "crit" },

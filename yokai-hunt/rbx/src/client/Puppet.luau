@@ -11,6 +11,7 @@ local Outfit, Dangle = require(Shared.Outfit), require(script.Parent:WaitForChil
 local Aura = require(script.Parent:WaitForChild("Aura")) :: any
 local Blaze = require(script.Parent:WaitForChild("Blaze")) :: any
 local Kami = require(script.Parent:WaitForChild("Kami")) :: any
+local Shinken = require(script.Parent:WaitForChild("Shinken")) :: any
 local Kzari = require(script.Parent:WaitForChild("Kzari")) :: any
 local M = C.M
 local HERE = Shared.Motion:WaitForChild("hero")
@@ -247,9 +248,10 @@ function Puppet.update(self: any, dt: number, root: CFrame, legs: any?)
 	end
 	if self.extra then between(self) end
 	local away = self.model.Parent == nil -- 映像の間、体が隠されていれば、尾も火も一緒に隠す
-	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end; if self.kami then self.kami:hide(away) end end
+	if away ~= (self.away or false) then self.away = away; if self.aura then self.aura:hide(away) end; if self.blaze then self.blaze:hide(away) end; if self.kami then self.kami:hide(away) end; if self.shin then self.shin:hide(away) end end
 	if self.aura and not away then self.aura:step(dt, root) end
 	if self.blaze and not away then self.blaze:step(dt, self:at("Weapon") * TSUBA, self.index.Saya and self:at("Saya") or nil) end
+	if self.shin and not away then self.shin:step(dt, self:at("Weapon") * TSUBA, self.index.Saya and self:at("Saya") or nil, root, (self.freeze or 0) > 0) end
 	if self.kami and not away then self.kami:step(dt, self:at("Weapon") * TSUBA, self.index.Saya and self:at("Saya") or nil, root) end
 	if self.dangle then
 		self.dangle:step(dt, root, function(n: string): CFrame local i = self.index[n]; return i and X[i] or self.extra[n] end, function(n: string, w: CFrame) self.extra[n] = w end)
@@ -296,7 +298,8 @@ function Puppet.wield(self: any, id: string)
 	self.up[self.index.Saya or 0] = self.index[id == "pc" and "HandL" or "Hips"] -- パソコンは、左の手に付いて動く
 	if self.blaze then self.blaze:destroy(); self.blaze = nil end
 	if self.kami then self.kami:destroy(); self.kami = nil end
-	if id == "kyubi" or id == "guren" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) end
+	if self.shin then self.shin:destroy(); self.shin = nil end
+	if id == "kyubi" or id == "guren" then self.blaze = Blaze.new(id, self.m) elseif id == "hatsuhi" then self.kami = Kami.new(id, self.m) elseif Shinken.list[id] then self.shin = Shinken.new(id, self.m, rack, self.model) end -- 伝説の刀：動く部品と光
 	for _, p in self.model:GetDescendants() do if p:IsA("BasePart") and (string.find(p.Name, "^M_Weapon") or string.find(p.Name, "^M_Saya")) then p.Transparency = id == "mumei" and 0 or 1 end end
 	if id == "mumei" then return end
 	self.arms = {}
@@ -325,5 +328,5 @@ end
 -- その速さ（m/s）で足が滑らない、動きの早さ
 function Puppet.pace(self: any, name: string, v: number): number return v / clipOf(self.who, own(self, name)).speed end
 function Puppet.done(self: any): boolean return not self.clip.loop and self.time >= self.clip.len end
-function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; if self.kami then self.kami:destroy() end; self.model:Destroy() end
+function Puppet.destroy(self: any) if self.aura then self.aura:destroy() end; if self.blaze then self.blaze:destroy() end; if self.kami then self.kami:destroy() end; if self.shin then self.shin:destroy() end; self.model:Destroy() end
 return Puppet

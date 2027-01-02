@@ -6,7 +6,7 @@ import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from sculpt import raster
 R = os.path.dirname(os.path.abspath(__file__))+'/../'; A = R+'art/rbx/'; S = os.environ['S']; b, ja, oj = sys.argv[1:4]; W, H = 960, 540; SS = 1.25; w_, h_ = int(W*SS), int(H*SS); M = 3.2; G_ = np.array([-1., 1, -1])
-D = json.load(open(f'{S}/h/fx_og_{b}.json')); FR, SW = D['f'], D.get('sw'); nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9); f32 = lambda a: np.ascontiguousarray(a, float)
+D = json.load(open(f'{S}/h/fx_og_{b}{os.environ.get("TAG", "")}.json')); FR, SW = D['f'], D.get('sw'); nz = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-9); f32 = lambda a: np.ascontiguousarray(a, float)
 def rd(n, big=1024):
     for e in ('.jpg', '.png'):
         if os.path.exists(A+n+e): t = cv2.imread(A+n+e); return (cv2.resize(t, (big, big), interpolation=cv2.INTER_AREA)/255.).astype(np.float32)
@@ -55,8 +55,13 @@ def scene(o, cp, cR, f): # 部品を世界に置く → [(V, N, U, F, 絵, 透�
         if sword:
             for p in glb('sw_'+q['blade'])[0]:
                 n = p['n'].split('.')[0]
+                if o.get('mp') and n not in ('Blade', 'Hilt', 'Sheath'): continue
                 if n not in SW or (n == 'Hilt') != bool(q.get('tucked')) and n != 'Sheath': continue
                 c = np.array([-SW[n][0], SW[n][2]+(.066 if n != 'Sheath' and q['blade'] != 'pc' else 0), SW[n][1]]); t, m = CF(L['Saya' if n == 'Sheath' else 'Weapon']); v = (p['V']-(p['V'].min(0)+p['V'].max(0))/2+c)*z; out.append((v@m.T+t, p['N']@m.T, p['U'], p['F'], 'sw_'+q['blade'], 1., None))
+    for p in o.get('mp', []): # 伝説の刀の浮く部品と、刀の神
+        a, b_ = p['name'].split('_', 1); w = 'kami_'+b_.split('_')[0] if a == 'kami' else 'sw_'+a; t, m = CF(p['cf'])
+        for q in glb(w)[0]:
+            if q['n'].split('.')[0] == b_: v = q['V']; lo, hi = v.min(0), v.max(0); out.append(((v-(lo+hi)/2)/(hi-lo)*np.array(p['size'])@m.T+t, q['N']@m.T, q['U'], q['F'], w, 1-p['t'], None)); break
     for p in o['parts']: # 火狐の面
         if p['name'] == 'Hikitsune' and (p.get('t') or 0) < .9:
             t, m = CF(p['cf'])
@@ -106,6 +111,47 @@ def pic(i, z=256): # 光の絵一枚（切り抜き・反転・グラデーシ�
     c = cv2.resize(c, (z, max(2, int(z*abs(h/w)))), interpolation=cv2.INTER_AREA); c = c[:, ::-1] if w < 0 else c; c = c[::-1] if h < 0 else c; c = c.copy(); m = np.full(c.shape[:2], 1-(i['t'] or 0), np.float32); g = i.get('gr')
     if g: r = np.radians(g['r']); y, x = np.mgrid[0:c.shape[0], 0:c.shape[1]]; u = ((x/(c.shape[1]-1)-.5)*np.cos(r)+(y/(c.shape[0]-1)-.5)*np.sin(r))+.5; K = np.array(g['k']); m = m*(1-np.interp(u, K[:, 0], K[:, 1]))
     c[..., 3] *= m; c[..., :3] *= np.array(i['col'])[::-1]; return c
+PT, TRL, RNG = {}, {}, np.random.default_rng(3)      # 粒・尾。コマを順に追って動かす
+def ip(K, u, j=1): K = np.array(K, float); return np.interp(u, K[:, 0], K[:, j])
+def turn(d, sa): # 広がりの角だけ、向きを振る
+    a, b = np.radians(RNG.uniform(-sa[0], sa[0])), np.radians(RNG.uniform(-sa[1], sa[1])); u = np.cross(d, [0, 0, 1.] if abs(d[2]) < .9 else [1., 0, 0]); u /= np.linalg.norm(u); v = np.cross(d, u); return (d*np.cos(a)+u*np.sin(a))*np.cos(b)+v*np.sin(b)
+DIR = dict(Top=(0, 1, 0), Bottom=(0, -1, 0), Front=(0, 0, -1), Back=(0, 0, 1), Left=(-1, 0, 0), Right=(1, 0, 0))
+def ugoku(o, dt=1/30): # 一コマぶん、粒を湧かせて動かす
+    seen = set()
+    for e in o.get('em', []):
+        if e.get('trail'):
+            L = TRL.setdefault(e['id'], dict(l=[])); L['e'] = e; L['l'] = [(a, b, t+dt, k) for a, b, t, k in L['l'] if t+dt < e['life']]; L['l'].append((np.array(e['a']), np.array(e['b']), 0., e['on'])); seen.add(e['id']); continue
+        q = PT.setdefault(e['id'], dict(l=[], c=0.)); was = q.get('e'); q['e'] = e; q['c'] += e['rate']*dt; n = int(q['c']); q['c'] -= n; t, m = CF(e['cf']); t0 = CF(was['cf'])[0] if was else t
+        for i in range(min(400, n+int(e['emit']))):
+            if e.get('ball'): d = nz(RNG.normal(size=3)); q['l'].append(dict(p=t+d*np.array(e['box'])/2, v=-d*RNG.uniform(*e['sp']), t=0., L=RNG.uniform(*e['life']), r=0., w=0., k=0, s=0., e=e)); continue
+            p = t+(t0-t)*RNG.random()*(i < n)+m@(RNG.uniform(-.5, .5, 3)*np.array(e['box'])); d = turn(m@np.array(DIR.get(e['dir'].split('.')[-1], (0, 1, 0)), float), e['sa']); q['l'].append(dict(p=p, v=d*RNG.uniform(*e['sp']), t=RNG.random()*dt, L=RNG.uniform(*e['life']), r=RNG.uniform(*e['rot']), w=RNG.uniform(*e['rs']), k=RNG.integers(16), s=RNG.uniform(-1, 1), e=e))
+    for q in PT.values():
+        for x in q['l']: x['t'] += dt; x['v'] = (x['v']+np.array(x['e']['acc'])*dt)*np.exp(-x['e']['drag']*dt); x['p'] = x['p']+x['v']*dt; x['r'] += x['w']*dt
+        q['l'] = [x for x in q['l'] if x['t'] < x['L']]
+    for k in [k for k in TRL if k not in seen]: del TRL[k]
+RS_ = {}
+def sprite(n, c): # 絵の一コマを、小さくして
+    if (n, c) not in RS_:
+        t = ui(n)
+        if t is None: RS_[n, c] = None
+        else:
+            if c is not None: w = t.shape[1]//4; t = t[c//4*w:(c//4+1)*w, c % 4*w:(c % 4+1)*w]
+            t = t.copy(); z = max(t.shape[:2]); RS_[n, c] = cv2.resize(t, (int(t.shape[1]*128/z), int(t.shape[0]*128/z)), interpolation=cv2.INTER_AREA) if z > 128 else t
+    return RS_[n, c]
+def obis(o): # 帯と尾を、四角の並びに [(四隅の世界の点, 絵, u0, u1, 濃さ0, 濃さ1, 色, 明るさ, 光の足し方)]
+    out = []; cp = np.array(o['cam'][:3])
+    for q in o.get('rb', []):
+        (a, A_), (b, B_) = CF(q['a']), CF(q['b']); p = [a, a+A_[:, 0]*q['c'][0], b-B_[:, 0]*q['c'][1], b]; U = np.linspace(0, 1, 15); P = np.stack([(1-u)**3*p[0]+3*(1-u)**2*u*p[1]+3*(1-u)*u*u*p[2]+u**3*p[3] for u in U]); d = nz(np.gradient(P, axis=0)); s = nz(np.cross(d, P-cp)); w = (q['w'][0]+(q['w'][1]-q['w'][0])*U)/2; L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); k = q['tl'] if 'Stretch' in q['tm'] else L/max(q['tl'], 1e-3); sh = -o['time']*q['ts']/max(q['tl'], 1e-3)+q['to'] if 'Stretch' not in q['tm'] else -o['time']*q['ts']
+        T = 1-ip(q.get('tr'), U) if q.get('tr') else np.ones(15)
+        if T.max() < .01: continue
+        C = np.stack([ip(q.get('col'), U, j) for j in (3, 2, 1)], 1) if q.get('col') else np.ones((15, 3))
+        for i in range(14): out.append((np.array([P[i]+s[i]*w[i], P[i+1]+s[i+1]*w[i+1], P[i+1]-s[i+1]*w[i+1], P[i]-s[i]*w[i]]), q['n'], U[i]*k+sh, U[i+1]*k+sh, T[i], T[i+1], C[i], q['br'], q['le']))
+    for L in TRL.values():
+        e = L['e']; l = L['l']
+        for x, y in zip(l, l[1:]):
+            if not (x[3] and y[3]): continue
+            u0, u1 = x[2]/e['life'], y[2]/e['life']; C = np.array([ip(e.get('col'), u0, j) for j in (3, 2, 1)]) if e.get('col') else np.ones(3); out.append((np.array([x[0], y[0], y[1], x[1]]), e.get('n'), u0, u1, 1-ip(e.get('tr'), u0) if e.get('tr') else 1, 1-ip(e.get('tr'), u1) if e.get('tr') else 1, C, 1., e['le']))
+    return out
 def frame(o):
     cp, cR = CF(o['cam']); f = h_/2/np.tan(np.radians(o['fov'])/2); ls, B = scene(o, cp, cR, f); im, zb = draw(ls, B, cp, cR, f); im = im.astype(np.float32); glow = np.zeros_like(im)
     def pj(P): q = (np.atleast_2d(P)-cp)@cR; z = -q[:, 2]; return np.c_[w_/2+q[:, 0]*f/np.maximum(z, .1), h_/2-q[:, 1]*f/np.maximum(z, .1)], z
@@ -131,16 +177,39 @@ def frame(o):
             else:
                 w, h = q['size'][0]/2, q['size'][1]/2; P, z = pj(np.array([[-w, 0, -h], [w, 0, -h], [w, 0, h], [-w, 0, h]])@m.T+t)
                 if (z > .5).all(): L.append((z.mean()+.5, 's', P, z, q))
-    def put(G, C, z):
+    for V, n, u0, u1, t0, t1, C, br, le in obis(o):
+        P, z = pj(V)
+        if (z > .5).all(): L.append((z.mean(), 'o', P, z, (n, u0, u1, t0, t1, C, br, le)))
+    for q in PT.values():
+        for x in q['l']:
+            e = x['e']; u = x['t']/x['L']; P, z = pj(x['p'][None])
+            if z[0] < .8: continue
+            al = 1-ip(e.get('tr'), u) if e.get('tr') else 1.; sz = ip(e['size'], u)+x['s']*ip(e['size'], u, 2)
+            if al > .01 and sz > .005: L.append((z[0], 'p', P[0], z, (x, u, al, sz*f/z[0])))
+    def put(G, C, z, le=0., br=1.):
         h, w = G.shape[:2]; X = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(C)); x0, y0 = np.floor(np.clip(C.min(0), 0, (w_, h_))).astype(int); x1, y1 = np.ceil(np.clip(C.max(0), 0, (w_, h_))).astype(int)
         if x1-x0 < 1 or y1-y0 < 1: return
         X = np.array([[1, 0, -x0], [0, 1, -y0], [0, 0, 1.]])@X; G = cv2.warpPerspective(G, X, (int(x1-x0), int(y1-y0)))
         zz = z if np.ndim(z) == 0 else None
         if zz is None: # 板の傾きに沿った奥行き
             q = np.c_[C, np.ones(4)]; e = np.linalg.lstsq(q, 1/z, rcond=None)[0]; yy, xx = np.mgrid[y0:y1, x0:x1]; zz = 1/np.maximum(e[0]*xx+e[1]*yy+e[2], 1e-4)
-        see = np.clip((zb[y0:y1, x0:x1]-zz+.6)/.8, 0, 1)[..., None]; a = np.clip(G[..., 3:], 0, 1)*see; s = im[y0:y1, x0:x1]; s[:] = s*(1-a)+G[..., :3]*a; glow[y0:y1, x0:x1] += G[..., :3]**2*a
+        see = np.clip((zb[y0:y1, x0:x1]-zz+.6)/.8, 0, 1)[..., None]; a = np.clip(G[..., 3:], 0, 1)*see; s = im[y0:y1, x0:x1]; s[:] = s*(1-a*(1-le))+np.minimum(G[..., :3]*br, 1.4)*a; glow[y0:y1, x0:x1] += G[..., :3]**2*a
     for z0, k, P, z, q in sorted(L, key=lambda x: -x[0]):
-        if k == 'b':
+        if k == 'o':
+            n, u0, u1, t0, t1, C, br, le = q; T = ui(n) if n else None; l = np.linalg.norm(P[1]-P[0]); h = int(np.clip(np.linalg.norm(P[3]-P[0]), 2, 200)); wd = int(np.clip(l, 2, 200))
+            if T is None: G = np.ones((8, 8, 4), np.float32); G[..., 3] = np.array([.2, .6, 1, 1, 1, 1, .6, .2])[:, None]
+            else: x = ((np.linspace(u0, u1, wd) % 1)*(T.shape[1]-1)).astype(np.float32); y = np.linspace(0, T.shape[0]-1, h).astype(np.float32); G = cv2.remap(T if h > 60 else cv2.blur(T, (max(1, T.shape[0]//h//2), max(1, T.shape[0]//h//2))), np.tile(x, (h, 1)), np.tile(y[:, None], (1, wd)), cv2.INTER_LINEAR)
+            G = G.copy(); G[..., :3] *= C; G[..., 3] *= np.linspace(t0, t1, G.shape[1]); put(G, P, z0, le, br)
+        elif k == 'p':
+            x, u, al, s = q; e = x['e']; c = None
+            if '4x4' in e['fl']: c = int(x['k']) if e['fs'] else min(15, int(u*16))
+            G = sprite(e['n'], c)
+            if G is None or s < .6: continue
+            G = G.copy(); G[..., 3] *= al; C = np.array([ip(e.get('col'), u, j) for j in (3, 2, 1)]) if e.get('col') else np.ones(3); G[..., :3] *= C*(1-.45*e['li']); sq = ip(e.get('sq'), u) if e.get('sq') else 0; w2, h2 = s/2*2.**(-sq/1.0 if sq else 0), s/2*2.**(sq*.0); r_ = np.radians(x['r'])
+            if 'VelocityParallel' in e['orient']:
+                p1 = pj((x['p']+x['v']*.02)[None])[0][0]-P; r_ = np.arctan2(p1[0], -p1[1]); h2 = max(h2, np.linalg.norm(p1)*.6)
+            put(G, np.array([[-w2, -h2], [w2, -h2], [w2, h2], [-w2, h2]])@rot(r_)+P, z0, e['le'], e['br'])
+        elif k == 'b':
             d = P[1]-P[0]; l = np.linalg.norm(d)
             if l < 1e-3 or q['t'] >= .99: continue
             s = np.array([-d[1], d[0]])/l; wd = [min(200 if not q.get('tk') else 900, (q['w'][j] or .05)*f/z[j]/2) for j in (0, 1)]; G = np.ones((8, 64, 4), np.float32); G[..., :3] = np.clip(np.array(q['c'])[::-1], 0, 1); G[..., 3] = (1-q['t'])*np.array([.15, .5, .9, 1, 1, .9, .5, .15])[:, None]
@@ -162,12 +231,14 @@ def frame(o):
 if __name__ == '__main__':
     import subprocess, wiki_mov
     f1, f2 = [ImageFont.truetype(os.environ['FONT'], s) for s in (48, 33)]; n = len(FR)
+    now = [-1]
     def tag(i):
-        im = Image.fromarray(frame(FR[i])[..., ::-1]); d = ImageDraw.Draw(im); d.text((30, 21), ja, 'white', f1, stroke_width=3, stroke_fill=(20, 20, 20)); d.text((30, H-60), '奥義　'+oj, (240, 215, 160), f2, stroke_width=3, stroke_fill=(20, 20, 20)); return im
+        while now[0] < i: now[0] += 1; ugoku(FR[now[0]])
+        im = Image.fromarray(frame(FR[i])[..., ::-1]); d = ImageDraw.Draw(im); d.text((30, 21), ja, 'white', f1, stroke_width=3, stroke_fill=(20, 20, 20)); d.text((30, H-60), os.environ.get('MIDASHI', '奥義　'+oj), (240, 215, 160), f2, stroke_width=3, stroke_fill=(20, 20, 20)); return im
     if os.environ.get('TRY'):
-        o = Image.new('RGB', (1280, 540)); [o.paste(tag(i).resize((320, 180)), (k % 4*320, k//4*180)) for k, i in enumerate(np.linspace(3, n-3, 12).astype(int))]; o.save(f'{S}/ogt_{b}.jpg', quality=90)
+        o = Image.new('RGB', (1920, 1080)); [o.paste(tag(i).resize((480, 270), 1), (k % 4*480, k//4*270)) for k, i in enumerate(np.linspace(3, n-3, 16).astype(int))]; o.save(f'{S}/ogt_{b}{os.environ.get("TAG", "")}.jpg', quality=90)
     elif os.environ.get('PART'):
-        k, m = map(int, os.environ['PART'].split('/')); os.makedirs(f'{S}/og2/{b}', exist_ok=True); [tag(i).save(f'{S}/og2/{b}/{i:03d}.png', compress_level=1) for i in range(k, n, m)]
+        k, m = map(int, os.environ['PART'].split('/')); T_ = os.environ.get('TAG', ''); os.makedirs(f'{S}/og2/{b}{T_}', exist_ok=True); [tag(i).save(f'{S}/og2/{b}{T_}/{i:03d}.png', compress_level=1) for i in range(k, n, m)]
     else: # 六割の速さで見せる。サイトは mp4（18コマ/秒）、wiki は 512KB までの webp（一コマおき、9コマ/秒）
         os.makedirs(R+'wiki/mov', exist_ok=True); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '18', '-i', f'{S}/og2/{b}/%03d.png', '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', f'{R}wiki/mov/og_{b}.mp4'], check=True)
         wiki_mov.FPS = 9; wiki_mov.small([Image.open(f'{S}/og2/{b}/{i:03d}.png').convert('RGB').resize((480, 270), 3) for i in range(0, n, 2)], f'{R}wiki/img/mv_ogs_{b}.webp')

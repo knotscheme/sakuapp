@@ -459,7 +459,7 @@ local function edge(p: Player, h: any, name: string, who: any, pos: Vector3): nu
 	if name ~= "ougi" then base *= Forge.of(p).hand end -- 人の持ち味：一太刀の重さ
 	if name == "heavy" then base *= Forge.of(p).deep end
 	if who == "boss" and plan.clip == "kneel" or Mobs.live[who] and clock() < (Mobs.live[who].open or 0) then base *= Forge.of(p).split end
-	if Forge.of(p).blade == "nureba" and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く
+	if (Forge.of(p).blade == "nureba" or Forge.of(p).blade == "namidaame") and C.slash[name] then -- 濡羽：同じ相手を斬り続けるほど、深く
 		h.pile = h.prey == who and clock() - h.preyAt < 5 and math.min(C.arts.pile[2], h.pile + 1) or 0
 		h.prey, h.preyAt = who, clock()
 		if h.pile >= 2 then Fx:FireAllClients("pile", p, h.pile, nil, pos) end
@@ -541,6 +541,20 @@ local sweep: (Player, string, number, number, number) -> ()
 local function dawn(p: Player, h: any, name: string)
 	local s = (C.slash :: any)[name]
 	local blade = Forge.of(p).blade
+	if s and C.shin[blade] then -- 伝説の四振り：斬るたびに力がこもり、溜め斬り（無双の間は締めの太刀も）で、残らず放つ
+		local a, on = C.arts.shin, clock() < h.musou
+		if name == "heavy" or on and s.last then
+			local n = h.heat or 0
+			if n < 1 then return end
+			h.heat = 0; p:SetAttribute("Heat", 0)
+			Fx:FireAllClients("shin", p, n)
+			task.delay(a[4], function() if hunters[p] == h then sweep(p, "dawn", a[2] * n, a[3], C.shin[blade]) end end)
+		elseif clock() - (h.heatAt or 0) > 0.08 then
+			h.heatAt = clock()
+			h.heat = math.min(a[1], (h.heat or 0) + (on and way(p).dawn or 1)); p:SetAttribute("Heat", h.heat)
+		end
+		return
+	end
 	if s and blade == "jusanya" then -- 十三夜：斬った数を刀が数え、十三に届いた太刀で、月の輪が前へ走る。溜め斬りは三つ進める
 		if clock() - (h.heatAt or 0) <= 0.08 then return end -- 一振りで幾人斬っても、数は一つ
 		h.heatAt = clock()
@@ -975,7 +989,9 @@ Act.OnServerEvent:Connect(function(p, name, t)
 		local r = rootOf(p)
 		if r then local f = r.CFrame.LookVector; Fx:FireAllClients("shadow", p, r.Position + r.CFrame.RightVector * 6 - Vector3.new(0, 2.8, 0), r.Position + f * 7 - Vector3.new(0, 2.8, 0)) end
 		task.delay(C.arts.shadow[2], function() if hunters[p] == h then sweep(p, "shadow", hot.shadow, 5, 0.3) end end)
-	elseif blade == "yakusoku" and name == "heavy" and h.lv >= 3 then
+	elseif blade == "kaminari" and move and move.last then -- 神鳴：締めの太刀のあと、遅れて雷が落ちる（辻風の気）
+		task.delay(0.5, function() if hunters[p] == h and h.act == name and h.actAt == now then Fx:FireAllClients("raku", p); sweep(p, "wind", 46, 5.5, 0.55) end end)
+	elseif (blade == "yakusoku" or blade == "ieji") and name == "heavy" and h.lv >= 3 then
 		task.delay(0.30, function() if hunters[p] == h and h.actAt == now then Fx:FireAllClients("crack", p); sweep(p, "crack", 90, 8, 0.8) end end)
 	end
 	if name == "parry" then h.lastParry = t elseif name == "dodge" then h.lastDodge = t; local r = rootOf(p); h.dodgeFrom = r and r.Position; if Chapter.did then Chapter.did("dodge") end end
@@ -1045,7 +1061,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 			Fx:FireAllClients("parry", p)
 			Mobs.parried(rec.mob)
 			if Chapter.did then Chapter.did("parry") end
-			if Forge.of(p).blade == "yamaoroshi" then gale(p, rec.mob) end
+			if Forge.of(p).blade == "yamaoroshi" or Forge.of(p).blade == "naraku" then gale(p, rec.mob) end
 			do local x, z = Mobs.where(rec.mob); kindle(p, h, C.arts.fires[3], Vector3.new(x, Stage.y(z) + 1.0 * M, z), function(d) local q = Mobs.live[rec.mob.uid]; if q then local u, v = Mobs.where(q); strike(p, "nine", q.uid, d, Vector3.new(u, Stage.y(v) + 1.0 * M, v)) end end) end
 			return
 		end
@@ -1055,7 +1071,7 @@ Struck.OnServerEvent:Connect(function(p, id, hi, result)
 		syncBoss()
 		Fx:FireAllClients("parry", p)
 		if plan.id == id and State:GetAttribute("Phase") == "fight" then interrupt = boss.posture >= C.boss.posture and "break" or "parry" end
-		if Forge.of(p).blade == "yamaoroshi" then gale(p) end
+		if Forge.of(p).blade == "yamaoroshi" or Forge.of(p).blade == "naraku" then gale(p) end
 		do local x, z = where(); kindle(p, h, C.arts.fires[3], Vector3.new(x, 1.6 * M, z), function(d) if State:GetAttribute("Phase") == "fight" then local u, v = where(); bossDamage(p, "nine", "body", Vector3.new(u, 1.6 * M, v), d) end end) end
 	elseif result == "block" and hit.parry and now - h.lastParry < 1.2 then
 		hurt(p, math.floor(hit.dmg * 0.35), "block")

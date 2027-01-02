@@ -270,6 +270,7 @@ return function(o: any): any
 		elseif blade == "hatsuhi" then late(0.14, function() Swing.dawn(p, f, 6, mine) end)
 		elseif blade == "kaeribi" then late(0.2, function() part("Kaeri").meguri(p, f, 6, mine) end)
 		elseif blade == "yugane" then late(0.2, function() part("Yugane").geko(p, f, 6, mine) end)
+		elseif part("Shinken").list[blade] then late(0.2, function() part("Shinken").big(blade, p, f, 6, mine) end)
 		elseif blade == "meigen" then late(0.16, function() part("Meigen").hibiki(p, f, 6, mine) end)
 		elseif blade == "jusanya" then late(0.1, function() part("Jusanya").wa(p, f, mine) end)
 		elseif blade == "kumoi" then late(0.3, function() part("Sanju").go(p, f, 1 + artN % 2 * 2, d, mine) end)

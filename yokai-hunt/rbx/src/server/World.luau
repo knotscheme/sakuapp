@@ -144,7 +144,8 @@ function World.build(mode: string, chapter: number?)
 	for _, n in not town and Set.folk(chapter or 1) or {} do table.insert(who, n) end
 	for _, n in YOKAI do table.insert(who, n) end
 	local need = table.clone(who)
-	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "jusanya" or X.yo2) and (id ~= "meigen" or X.yo3) and (id ~= "mukaebi" or X.kitsunebi) then table.insert(need, "sw_" .. id) end end
+	for id in Swords do local X = require(Shared.Config) :: any; if (id ~= "kaeribi" or X.ch7) and (id ~= "kumoi" or X.ch8) and (id ~= "yugane" or X.yo1) and (id ~= "jusanya" or X.yo2) and (id ~= "meigen" or X.yo3) and (id ~= "mukaebi" or X.kitsunebi) and (not X.shin[id] or X.tou) then table.insert(need, "sw_" .. id) end end
+	if (C :: any).tou then for id in require(Shared.Kamisama) :: any do table.insert(need, "kami_" .. id) end end -- 刀に宿る神
 	for _, n in Men.need() do table.insert(need, n) end -- 札と飾りは、狩りの間も着けたまま
 	table.insert(need, "tsume") -- 八握の、岩の爪
 	table.insert(need, "abara") -- 無縁の、肋骨
@@ -175,6 +176,20 @@ function World.build(mode: string, chapter: number?)
 		end
 	end
 	rack.Parent = models
+	local kami = Instance.new("Folder")
+	kami.Name = "Kami"
+	for id, b in (C :: any).tou and require(Shared.Kamisama) or {} do
+		local m = got["kami_" .. id]
+		for _, p in m and m:GetDescendants() or {} do
+			local n = p:IsA("MeshPart") and string.match(p.Name, "^" .. id .. "_(%a+)")
+			if not n or not b[n] then continue end
+			skin(p, "kami_" .. id)
+			p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = id .. "_" .. n, true, false, false, false, false
+			for _, w in p:GetChildren() do if w:IsA("JointInstance") or w:IsA("WeldConstraint") then w:Destroy() end end
+			p.Parent = kami
+		end
+	end
+	kami.Parent = models
 	local kit: { [string]: MeshPart }
 	if tower then (require(Shared.TouSato) :: any).lay(V) end
 	if town then Shiai.lay(V); Omen.lay(V) end -- 試合場とお面屋を、里の地図に足す

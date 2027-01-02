@@ -73,6 +73,11 @@ F.swords = {
 	jusanya = { name = "十三夜", from = "段数え", atk = 132, post = 126, gain = 110, speed = 100, len = 0.83, main = "danita", line = "満ちる二日前の月が、いちばん長く数える。", trait = "十三太刀目で、月の輪が走る。溜め斬りは、数を三つ進める", cost = { danita = 6, furukugi = 4, sumiki = 2, tama = 28 } }, -- およう編二章
 	meigen = { name = "鳴弦", from = "夜鳴き", atk = 122, post = 118, gain = 118, speed = 100, len = 0.86, main = "pgen", line = "弾く人のいない夜にも、弦は鳴りたがっている。", trait = "光が刃の先に着く時に斬ると、音が重なる。溜め斬りで放つ", cost = { pgen = 6, gentsuchi = 4, kakekagi = 2, tama = 30 } }, -- およう編三章
 	-- gift: 打つのではなく、もらう刀
+	-- 伝説の四振り（百灯の塔）。素にした三本の気を一つずつ継ぐ
+	kaminari = { name = "神鳴", from = "百灯の塔", gift = true, atk = 138, post = 116, gain = 118, speed = 108, len = 0.86, main = "ke", line = "八つの太鼓が鳴り終わるまで、空は閉じない。", trait = "締めの太刀のあと、雷が落ちる。斬るたび太鼓が鳴り、溜め斬りで八つの雷が一度に落ちる", cost = {}, how = "百灯の塔の巫女が打つ" },
+	naraku = { name = "奈落", from = "百灯の塔", gift = true, atk = 148, post = 160, gain = 98, speed = 90, len = 0.88, main = "goke", line = "底の底にも、まだ燃えているものがある。", trait = "見切ると突風が吹き荒れる。斬るたび地の底の力が溜まり、溜め斬りで青い火の柱が走る", cost = {}, how = "百灯の塔の巫女が打つ" },
+	namidaame = { name = "涙雨", from = "百灯の塔", gift = true, atk = 132, post = 102, gain = 124, speed = 116, len = 0.84, main = "hanagara", line = "泣いていたのは、空ではなかった。", trait = "同じ相手を斬り続けるほど深くなる。斬るたび花が散り、溜め斬りで花吹雪が渦を巻く", cost = {}, how = "百灯の塔の巫女が打つ" },
+	ieji = { name = "家路", from = "百灯の塔", gift = true, atk = 142, post = 134, gain = 110, speed = 98, len = 0.86, main = "nagae", line = "灯りが一つあれば、道はまだ続いている。", trait = "溜め切ると地割れが走る。斬るたび灯りが強くなり、溜め斬りで炎の車輪が駆け抜ける", cost = {}, how = "百灯の塔の巫女が打つ" },
 	yuibi = { name = "結灯", from = "開発者", gift = true, atk = 116, post = 102, gain = 114, speed = 106, len = 0.75, main = "abura", line = "消えた灯りを、もう一度、結ぶ。", trait = "斬った所に灯籠がともり、溜め斬りで一度に飛んで、体力が戻る", cost = {}, how = "里の開発者からもらう" },
 	-- 着せ替えに付いてくる刀。outfit: その衣を持つ人だけの刀。ほかの刀と同じに鍛えられる
 	kyubi = { name = "九つ火", from = "九尾", outfit = "kyubi", atk = 114, post = 100, gain = 115, speed = 108, len = 0.72, main = "ke", line = "九つともれば、千年が来る。", trait = "斬るたび狐火がともり、九つで飛ぶ", cost = {}, how = "九尾の衣に付いてくる" },
@@ -87,6 +92,7 @@ if (require(script.Parent.Config) :: any).ch8 then table.insert(F.swordOrder, 18
 if (require(script.Parent.Config) :: any).yo1 then table.insert(F.swordOrder, 19, "yugane") end
 if (require(script.Parent.Config) :: any).yo2 then table.insert(F.swordOrder, 20, "jusanya") end
 if (require(script.Parent.Config) :: any).yo3 then table.insert(F.swordOrder, 21, "meigen") end
+if (require(script.Parent.Config) :: any).tou then for _, k in { "kaminari", "naraku", "namidaame", "ieji" } do table.insert(F.swordOrder, (table.find(F.swordOrder, "yuibi") :: number), k) end end
 if (require(script.Parent.Config) :: any).kitsunebi then table.insert(F.swordOrder, (table.find(F.swordOrder, "guren") :: number) + 1, "mukaebi") end
 if require(script.Parent.Config).ch7 then for _, k in { "hisyaku", "amigasa", "monawa", "tsugikora", "tsuchibasami", "tsuribari", "sameba", "mori", "ukidama", "fujiishi", "kakuto" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
 if (require(script.Parent.Config) :: any).ch8 then for _, k in { "kakeoke", "yufuda", "tenugui", "kagamikake", "kagamifusa", "konoha", "chagama", "tanukige", "nuege", "nueuroko", "kaminarizume" } do table.insert(F.itemOrder, #F.itemOrder - 2, k) end end
