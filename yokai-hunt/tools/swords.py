@@ -1656,7 +1656,8 @@ def meigen():      # 鳴弦。夜鳴きの刀。設計図 art/raw/meigen_sword.j
 def Q3(L, n=12): return [tuple(p) for p in np.array([[math.comb(len(L)-1, i)*(1-t)**(len(L)-1-i)*t**i for i in range(len(L))] for t in np.linspace(0, 1, n)]) @ np.array(L, float)]
 #MEIGEN>
 # ---- 書き出しと絵
-CLEAN = dict(meigen=.05, jusanya=.06, mukaebi=.05, yugane=.06, kumoi=.10, kaeribi=.14, guren=.10, muen=.25, shirasawari=.12, yatsuka=.20, wadachi=.30, yuibi=.14, hyoka=.08, kyubi=.12, hatsuhi=.16, hataori=.18, shiranagashi=.55, nureba=.1, mizukagami=.35)      # 汚しを控える刀
+SHIN = ('kaminari', 'naraku', 'namidaame', 'ieji')      # 百灯の塔の、伝説の刀。形は shin_swords.py
+CLEAN = dict(kaminari=.05, naraku=.15, namidaame=.05, ieji=.08, meigen=.05, jusanya=.06, mukaebi=.05, yugane=.06, kumoi=.10, kaeribi=.14, guren=.10, muen=.25, shirasawari=.12, yatsuka=.20, wadachi=.30, yuibi=.14, hyoka=.08, kyubi=.12, hatsuhi=.16, hataori=.18, shiranagashi=.55, nureba=.1, mizukagami=.35)      # 汚しを控える刀
 def out(n):
     reset(); s = globals()[n](); M = {k: np.zeros((T, T, 3) if k in 'cn' else (T, T), np.float32) for k in 'cnrm'}; M['n'][:] = (.5, .5, 1)
     for k, (c, h, r, m) in s.atlas.items():
@@ -1669,7 +1670,7 @@ def out(n):
         x, y, w, hh = s.cells['blade']; q = M['c'][y:y+hh, x:x+w]; k_ = np.clip((q[..., 0]-q[..., 1]-.05)*4.5, 0, 1); k_ = np.maximum(cv2.GaussianBlur(k_, (0, 0), 1.2), np.clip(s.hot, 0, 1)*.9); l = q @ np.array([.3, .59, .11]); v = np.clip(.30+.75*np.clip(s.hot, 0, 1)*np.clip(l*1.6, .35, 1)+.25*l, 0, 1)
         o = np.dstack([np.interp(v, (0, .35, .65, 1), z) for z in ((.90, 1., 1., 1.), (.36, .47, .62, .86), (.10, .10, .16, .46))]); M['c'][y:y+hh, x:x+w] = q*(1-k_[..., None])+o*k_[..., None]
     for k, f in (('c', 'color'), ('n', 'normal'), ('r', 'rough'), ('m', 'metal')): a = (np.clip(M[k], 0, 1)*255+.5).astype(np.uint8); cv2.imwrite(f'{A}/sw_{n}_{f}.png', a[..., ::-1] if a.ndim == 3 else a)
-    if n in FIT and n not in ('hatsuhi', 'kumoi', 'jusanya', 'meigen'):      # 鞘より幅の広い刃は、納めると隠す。柄と鍔だけの写しを作っておく
+    if n in FIT and 'Hilt' not in s.parts and n not in ('hatsuhi', 'kumoi', 'jusanya', 'meigen'):      # 鞘より幅の広い刃は、納めると隠す。柄と鍔だけの写しを作っておく
         s.parts['Hilt'] = []
         for i_, o in enumerate(s.parts['Blade']):
             z = [v.co.z for v in o.data.vertices]
@@ -1686,17 +1687,25 @@ def out(n):
         h = np.zeros((T, T), np.float32); x, y, w, hh = s.cells['blade']; h[y:y+hh, x:x+w] = s.hot; cv2.imwrite(f'{A}/sw_{n}_glow.png', (cv2.GaussianBlur(h, (0, 0), .8)*255).astype(np.uint8))
     if n == 'meigen':      # 光るのは、刃のあいだの弦だけ
         h = np.zeros((T, T), np.float32); x, y, w, hh = s.cells['oto']; h[y:y+hh, x:x+w] = 1; cv2.imwrite(f'{A}/sw_{n}_glow.png', (h*255).astype(np.uint8))
+    if n in SHIN:      # 光る所：刃の芯（hot）と、光る升（glow = { 升: 強さ }）
+        h = np.zeros((T, T), np.float32); x, y, w, hh = s.cells['blade']; h[y:y+hh, x:x+w] = s.hot
+        for k, v in getattr(s, 'glow', {'aka': 1., 'hana': .7}).items(): x, y, w, hh = s.cells[k]; h[y:y+hh, x:x+w] = v
+        if hasattr(s, 'sayahot'): x, y, w, hh = s.cells['saya']; h[y:y+hh, x:x+w] = s.sayahot
+        cv2.imwrite(f'{A}/sw_{n}_glow.png', (cv2.GaussianBlur(h, (0, 0), .8)*255).astype(np.uint8))
     if n == 'mukaebi':      # 刃文と切先の狐火が光る。はばきの炎は、ほのかに
         h = np.zeros((T, T), np.float32); x, y, w, hh = s.cells['blade']; h[y:y+hh, x:x+w] = s.hot; x, y, w, hh = s.cells['haba']; h[y:y+hh, x:x+w] = s.men*.45; cv2.imwrite(f'{A}/sw_{n}_glow.png', (cv2.GaussianBlur(h, (0, 0), .8)*255).astype(np.uint8))
     O = {}
     for k, ps in s.parts.items():
+        if n in SHIN:      # 一つの部品は 1万7千面まで。細かい飾りから間引き、刃と鞘（先頭）は残す
+            z_ = [sum(len(f.vertices)-2 for f in p.data.polygons) for p in ps]; q_ = (16800-z_[0])/max(1, sum(z_)-z_[0])
+            for p in [p for p, z in zip(ps[1:], z_[1:]) if z > 48] if q_ < 1 else (): d_ = p.modifiers.new('d', 'DECIMATE'); d_.ratio = q_; bpy.context.view_layer.objects.active = p; bpy.ops.object.modifier_apply(modifier='d')
         bpy.ops.object.select_all(action='DESELECT'); [p.select_set(True) for p in ps]; bpy.context.view_layer.objects.active = ps[0]; bpy.ops.object.join(); o = ps[0]; o.name = o.data.name = k; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); o.data.calc_loop_triangles(); V = np.array([v.co for v in o.data.vertices]); print(n, k, 'tris', len(o.data.loop_triangles), V.min(0).round(3), V.max(0).round(3), flush=True); O[k] = o
     bpy.ops.object.select_all(action='SELECT')
     if 'Hair' in O: O['Hair'].select_set(False)      # 髪は、絵だけ
     bpy.ops.export_scene.gltf(filepath=f'{A}/sw_{n}.glb', use_selection=True, export_materials='NONE', export_tangents=False)
     if 'Hilt' in O: bpy.data.objects.remove(O.pop('Hilt'))
     return O
-YAW = 24; FIT = dict(meigen=(1.66, .17, -.16), jusanya=(1.60, .17, -.16), mukaebi=(1.72, .20, -.16), yugane=(1.80, .125, -.24), kumoi=(1.60, .19, -.15), kaeribi=(1.72, .20, -.16), guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
+YAW = 24; FIT = dict(kaminari=(1.72, .20, -.18), naraku=(1.72, .20, -.18), namidaame=(1.72, .20, -.18), ieji=(1.72, .20, -.18), meigen=(1.66, .17, -.16), jusanya=(1.60, .17, -.16), mukaebi=(1.72, .20, -.16), yugane=(1.80, .125, -.24), kumoi=(1.60, .19, -.15), kaeribi=(1.72, .20, -.16), guren=(1.56, .15, -.15), muen=(1.60, .19, -.13), shirasawari=(1.52, .13, -.17), yatsuka=(1.56, .17, -.13), wadachi=(1.50, .13, -.17), yuibi=(1.46, .13, -.17), hyoka=(1.52, .13, -.17), hatsuhi=(1.46, .20, .04), nureba=(1.42, .13, -.16), yamaoroshi=(1.50, .13, -.17), mizukagami=(1.34, .10, -.13), yonaki=(1.44, .06, -.20), hataori=(1.42, .12, -.17))      # 絵の幅、刀と鞘の高さ
 def draw(n, O, w=1000, h=400, scale=1.30, at=(0, 0), f=None, spp=40):
     m = bpy.data.materials.new('w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
     for k, i in (('color', 'Base Color'), ('rough', 'Roughness'), ('metal', 'Metallic'), *((('normal', None),) if n != 'mumei' else ())):
@@ -1726,4 +1735,5 @@ def table():      # 部品の中心と大きさを、ゲームへ渡す
     open(f'{ROOT}/rbx/src/shared/Swords.luau', 'w').write('-- tools/swords.py table が書く。部品 = 中心 x y z, 大きさ x y z（制作時の座標、m）\nreturn {\n'+'\n'.join(L)+'\n} :: { [string]: { [string]: { number } } }\n')
 if __name__ == '__main__':
     if sys.argv[1:] == ['table']: table(); sys.exit()
+    if set(sys.argv[1:]) & set(SHIN): import shin_swords as q; globals().update({k: getattr(q, k) for k in SHIN if hasattr(q, k)})
     for n in sys.argv[1:]: draw(n, mumei() if n == 'mumei' else out(n))
