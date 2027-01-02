@@ -3,7 +3,7 @@
 別のアカウントの Claude がこの続きを作るための文書。ここと **`LEARNED.md`（好み・失敗・コツの全部）**、`GDD.md` `STORY.md` `STAGES.md` `CAST.md` `art_prompts.md` を読めば再開できる。
 作業の枝は `claude/relaxed-einstein-siyabu`。一区切りごとに保存（commit と push）する。
 
-- **謎解きをサクサクに（2027-01-01、利用者「このゲーム謎解きが難しくサクサク進まな…」→案の1と2に「お願い」。できた・未公開・実機未確認。公開は「公開して」を待つ）**
+- **謎解きをサクサクに（2027-01-01、利用者「このゲーム謎解きが難しくサクサク進まな…」→案の1と2に「お願い」。**2027-01-02、版125で公開済み**。実機未確認）**
   - 名寄せ：二択の決まり `shared/Yose.luau`、画面 `client/Note.luau`（朱印・大きな札・二度外すと綴が書く・自動で名を呼ぶ）、銭は `Main.server` の `name`。
   - 助け舟：次に調べる所 `shared/Tasuke.luau`（全章）、時計と代わりに進める `server/Tasuke.luau`（State の `Tasuke` 0〜4）、光と「綴に頼む」`client/Tasuke.luau`（パソコンは T）。上の帯の助言は `HAYA = 2`（各 Quest*.luau）で倍の速さ。
   - 検査：`tests/tasuke.luau`、通し `MAKASE=1 STUB=1 HUMAN=1 CH=n [YOKO=1] … sim.luau 0.95 900 1 x touch`（「綴に頼む」だけで進む）、絵 `UI=tasuke N=0〜2`・`UI=note N=0〜4`。
