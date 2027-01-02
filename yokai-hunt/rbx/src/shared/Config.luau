@@ -447,6 +447,7 @@ C.yo1 = true -- 陽子編一章「席のない教室」を出すか。八章の�
 C.yo2 = true -- 陽子編二章「十三段目」を出すか。絵は 2027-01-01 に全部審査を通った
 C.yo3 = true -- 陽子編三章「弾く人のいない曲」を出すか。絵と模型の審査が全部通ってから
 C.jo = true -- 序章「白い着物」（三分の手ほどき）を出すか。見せて、許しをもらってから
+C.tou = false -- 無限の塔「百灯の塔」を出すか。作りかけ
 C.joZeni = 100 -- 序章を初めて終えた人（飛ばした人も）への銭
 C.foe = { tenko = { fall = 5.2 }, tobibako = { every = 15, sec = 9, fall = 5.4 }, dankazoe = { every = 15, pace = 0.62, fast = 0.78, fall = 4.7 }, posture = 100, decay = 1.4, parry = 26, tengu = { land = 21, air = 30, bells = 3, fall = 6.2 }, ushioni = { floor = 20, wall = 34, r = 12.4, v = 4.8, h = 4.8, fall = 6.4 }, tsuchigumo = { every = 16, under = 3.2, v = 6.4 }, jorogumo = { every = 26, sec = 14, fall = 5.6 }, honeonna = { every = 20, sec = 8.5, v = 3.4, fall = 5.4 }, gashadokuro = { every = 24, warn = 1.5, sec = 3.6, move = 0.55, fall = 5.6 }, bakedanuki = { every = 18, sec = 11, fall = 5.2 }, nue = { fall = 5.0, cut = 0.14, low = 0.08, rest = 0.25, cry = 9 }, poison = 2 }
 -- 大物の大きさ（模型の何倍か）。上の表は等倍の数字なので、間合いと当たりを、ここで一度に広げる。
