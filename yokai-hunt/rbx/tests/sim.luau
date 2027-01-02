@@ -135,8 +135,8 @@ local at = new("Atmosphere"); at.Parent = lit
 local player = new("Player"); player.Name = "bot"
 new("PlayerGui").Parent = player
 local crowd = { player }; player.Parent = Players
-if process.args[6] == "won" then rawset(game:GetService("TeleportService"), "GetLocalPlayerTeleportData", function() return { won = "yakusoku", home = true } end) end
-rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH, level = tonumber(process.env.LV) } or { won = "yakusoku" } } end)
+if process.args[6] == "won" then rawset(game:GetService("TeleportService"), "GetLocalPlayerTeleportData", function() return { won = process.env.JO == "3" and "jo" or "yakusoku", home = true } end) end
+rawset(player, "UserId", 11); rawset(player, "DisplayName", "bot"); rawset(player, "GetJoinData", function() return { SourcePlaceId = (CH or process.args[6] == "won") and 7 or 0, TeleportData = CH and { chapter = CH, level = tonumber(process.env.LV) } or { won = process.env.JO == "3" and "jo" or "yakusoku" } } end)
 rawset(Players, "GetPlayers", function() return table.clone(crowd) end)
 Players.LocalPlayer = player
 do -- チャットの代役
@@ -373,6 +373,10 @@ if VILLAGE then -- 里：歩く・話す・調べる・待ち合わせ・出発�
 	tick(22)
 	do -- スタート画面 → 始める → 始まりの映像 → 里（帰ってきた人には、出ない）
 		local Ti, Af = env.require(clientDir.Title), env.require(clientDir.After)
+		if process.env.JO == "3" then -- 序章から、里へ着く
+			ok("スタート画面は出ず、見つけられる所が流れる", not Ti.on and Af.on); tick(26); ok("里で始まる", not Af.on and player:GetAttribute("Start") == 1 and not Hud.choosing(), player:GetAttribute("Start"))
+			print("エラー", errors, "だめ", bad); process.exit(0)
+		end
 		if won then ok("帰った時は、スタート画面が出ない", not Ti.on) else
 			ok("スタート画面が出て、歩けない", Ti.on and Hud.choosing() and not Af.on)
 			if process.env.UI == "title" then local cv = player:FindFirstChild("PlayerGui"):FindFirstChild("Loading")
@@ -1571,6 +1575,7 @@ while T < start + LIMIT do
 		log.yobu = (log.yobu or 0) + 1
 	end
 	if process.env.JOD and State:GetAttribute("Step") == "mikiri" and frame % 6 == 0 then for _, o in State:GetChildren() do if o.Name == "Mob" then local q = o:GetAttribute("Plan"); if q ~= log.jq then log.jq = q; print("手", string.format("%.1f", T - start), string.sub(q, 1, 90)) end end end end
+	if process.env.TOBASU and CH == "jo" and State:GetAttribute("Step") == "tame" and not log.tobi and T > start + 40 then log.tobi = true; env.require(clientDir.Hud).press.home(true); key("Two") end -- 途中で飛ばす
 	if process.env.JSHOT and CH == "jo" and State:GetAttribute("Step") == process.env.JSHOT then log.js = (log.js or 0) + 1; if log.js == math.floor((tonumber(process.env.AT) or 2) * 60) then dump("/tmp/ui_js_" .. process.env.JSHOT .. ".json", env.require(clientDir.Hud).gui); process.exit(0) end end -- 序章の画面を、段ごとに絵にする
 	if CH == "jo" and #trips > 0 and not log.jo then log.jo = T; print("序章", string.format("%.0f秒", T - start), serde.encode("json", trips), "終えた印", player:GetAttribute("Cleared")); break end
 	if finish and T > finish + 5 then -- 結果の画面を見終えて「帰る」を押す

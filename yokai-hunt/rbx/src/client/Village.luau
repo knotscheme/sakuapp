@@ -917,9 +917,11 @@ return function(Hud: any, Fx: any, Puppet: any, Act: any, FxR: any, State: any)
 			After.play(function() -- 石が砕ける所を見せたら、序章へ。移る間は、幕を下ろしておく
 				Hud.veil(0, 0)
 				Act:FireServer("jo")
-				local w, gone = 0, false
-				while w < 60 do w += task.wait(0.2); if me:GetAttribute("Going") then gone = true elseif gone or w > 6 then break end end
-				mitsukaru() -- 行けなかった。里から始める
+				task.spawn(function() -- 描画の途中で呼ばれるので、待つのは別に
+					local w, gone = 0, false
+					while w < 60 do w += task.wait(0.2); if me:GetAttribute("Going") then gone = true elseif gone or w > 6 then break end end
+					mitsukaru() -- 行けなかった。里から始める
+				end)
 			end, After.KUDAKU)
 		end)
 	elseif karaJo and (me:GetAttribute("Start") or 0) == 0 then
