@@ -1451,7 +1451,7 @@ while T < start + LIMIT do
 				if (player:GetAttribute("Jinki") or 0) >= 100 then if math.random() < 0.05 then key("E"); nextAct = T + 0.1 end end
 				if player:GetAttribute("HP") < 40 and player:GetAttribute("Drinks") > 0 and math.random() < 0.02 then key("R"); nextAct = T + 1.5 end
 				local kb = lim and { size = 1, body = 1.2 } or C.mobs[m:GetAttribute("Kind")]; if d > (kb.size and kb.body + 1.0 or CH and kb.big and 2.5 or 1.9) then if CH then goal = { -(v.X + r.Position.X) / C.M, (v.Z + r.Position.Z) / C.M } else dir_ = v.Unit end end
-				if d < (kb.size and kb.body + 1.8 or 3.2) and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
+				if d < (kb.size and kb.body + 1.8 or 3.2) and not (CH == "jo" and (step == "yoke" or step == "mikiri")) and T > nextAct and T > holding then if math.random() < 0.1 then hold(math.random() * 1.7) else click(math.random() < 0.06 and 2 or 1) end; nextAct = T + 0.12 end
 			elseif process.env.MAKASE and State:GetAttribute("Wave") ~= nil and env.require(shared.Tasuke).next(step, function(k) return State:GetAttribute(k) end, y) then -- 綴に頼むだけで進める：謎の間は、立ったまま
 				local H = env.require(clientDir.Hud); if H.reading() and T > nextAct then key("Q"); nextAct = T + 1 elseif H.choosing() and T > nextAct then key("Four"); nextAct = T + 1 end
 				if State:GetAttribute("Tasuke") == 3 and T > nextAct then key("T"); nextAct = T + 1.5; log.tano = log.tano or {}; table.insert(log.tano, step) end

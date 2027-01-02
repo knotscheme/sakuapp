@@ -111,7 +111,7 @@ return function(X: any): any
 			if a == "heavy" then tip(T and "もう一体。今度は「斬」を長く押し、光ったら離す" or "もう一体。今度は左クリックを長く押し、光ったら離す", 4)
 			else tip(T and "まだ来る。光っている「奥義」を押す" or "まだ来る。E で、奥義を放つ", 4) end
 		elseif k == "jo_dekita" then
-			if b then local w = ({ kake = { "風になる", "" }, dodge = { "避けた", "" }, parry = { "見切った", "いまだ、斬り込め" }, drink = { "傷が消えた", "" } } :: any)[a]; Hud.title(w[1], w[2], 1.3); Fx.sound("parry", nil, 0.35, 1.3) end
+			if b then local w = ({ kake = { "風になる", "" }, dodge = { "避けた", "" }, parry = { "見切った", "" }, drink = { "傷が消えた", "" } } :: any)[a]; Hud.title(w[1], w[2], 1.3); Fx.sound("parry", nil, 0.35, 1.3) end
 		elseif k == "jo_hi" then
 			if b then Fx.sound("bell", nil, 0.8, 0.8); Fx.sound("creak", nil, 0.5, 0.7); open = 1; Hud.say({ "何も、書かれていない。……わたしと、同じだ。" })
 			else Fx.sound("rustle", nil, 0.5, 0.8); Hud.say({ "「" .. D.hi[a][2] .. "」。……この名では、ない。" }) end

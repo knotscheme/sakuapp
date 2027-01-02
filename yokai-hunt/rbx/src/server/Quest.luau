@@ -677,7 +677,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		local did: { [string]: number }, again = {}, 0
 		Chapter.safe, Chapter.keys = {}, {}
 		local function yuru(on: boolean) Mobs.level = on and yukkuri or Chapter.level; put("Yuru", on) end
-		local function fresh() did, again = {}, 0; yuru(false); put("Wave", 0); (Mobs :: any).nagi = true end -- nagi: 避け方を教えるまで、敵は打ってこない
+		local function fresh() did, again = {}, 0; yuru(false); put("Wave", 0); put("Ki", false); (Mobs :: any).nagi = true end -- nagi: 避け方を教えるまで、敵は打ってこない
 		fresh()
 		local begin = Chapter.begin
 		function Chapter.begin() fresh(); begin() end
@@ -685,6 +685,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		local teki: any = nil
 		function Chapter.did(what: string)
 			if what == "dodge" and Chapter.step == "yoke" and not (teki and teki.attacking) then return end -- 敵の動きに合わせた時だけ
+			if what == "ougi" and Mobs.count == 0 then return end -- 敵の出る前に放ったら、もう一度満たす
 			did[what] = (did[what] or 0) + 1
 		end
 		local mure, tame, keiko
@@ -703,7 +704,7 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 				calm(1.4, keiko)
 			end)
 		end
-		function keiko() -- 倒れない一体を相手に、避ける → 見切る。できなくても、四十秒で先へ
+		function keiko() -- 倒れない一体を相手に、避ける → 見切る。できなくても、二十五秒で先へ
 			local id = Chapter.run
 			yuru(true)
 			cast("mob", Stage.at(hx, hy), "gaki")
@@ -713,10 +714,13 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			for _, q in { { "yoke", "dodge" }, { "mikiri", "parry" } } do
 				if Chapter.step ~= q[1] then set(q[1]) end
 				did[q[2]] = nil
-				if not matsu(q[2], 40) then return end
+				if not matsu(q[2], 25) then return end
 			end
 			teki.keiko = false
 			yuru(false)
+			task.wait(0.6) -- 見切れば、それで決着。斬り倒さなくても、次へ進む
+			if Chapter.run ~= id then return end
+			Mobs.damage(teki.uid, 99999)
 			repeat task.wait(0.1) if Chapter.run ~= id then return end until Mobs.count == 0
 			heal()
 			Chapter.kizu() -- 傷を負わせて、水を飲ませる
@@ -724,8 +728,10 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 			set("mizu")
 			if not matsu("drink", 25) then return end
 			heal()
+			put("Ki", true)
+			Chapter.michiru(true) -- 案内が出る時には、もう満ちている
 			set("mure")
-			calm(1.6, mure)
+			calm(0.8, mure)
 		end
 		function mure() -- 五体に囲まれる。気は、放つまで何度でも満ちる
 			local l = { "gaki", "gaki", "gaki", "gaki", "gaki" }
@@ -756,7 +762,8 @@ return function(Chapter: any, State: Instance, cast: (string, ...any) -> (), hea
 		end
 		function Chapter.tick(spots: { { number } }, _now: number): boolean
 			local s = Chapter.step
-			if s == "mure" and not did.ougi and Mobs.count > 0 then Chapter.michiru()
+			if s == "mure" and not did.ougi then Chapter.michiru()
+			elseif not get("Ki") then Chapter.karani() -- 奥義を教えるまでは、気を溜めない
 			elseif s == "hokora" then
 				for _, q in spots do if q[2] > pt.owari[2] then set("taoreru"); later(5.2, function() -- 移れなかった時は、移れるまで繰り返す
 					local id = Chapter.run

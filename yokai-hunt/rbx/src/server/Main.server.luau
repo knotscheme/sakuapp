@@ -214,8 +214,9 @@ Chapter.hurt = function(x: number, y: number, dmg: number) -- 仕掛けの傷：
 	end
 end
 
-Chapter.michiru = function() -- 奥義の気を、一気に満たす
-	for p, h in hunters do if clock() >= h.musou and h.jinki < C.musou.need then h.jinki = C.musou.need; show(p, h) end end
+Chapter.karani = function() for p, h in hunters do if h.jinki > 0 then h.jinki = 0; show(p, h) end end end
+Chapter.michiru = function(now: boolean?) -- 奥義の気を、一気に満たす。now: 無双の途中でも、切り上げて満たす
+	for p, h in hunters do if now then h.musou = 0 end; if clock() >= h.musou and h.jinki < C.musou.need then h.jinki = C.musou.need; show(p, h) end end
 end
 Chapter.kizu = function() -- 序章：水の飲み方を教えるために、傷を負った所から始める
 	for p, h in hunters do if not h.down then h.hp = math.min(h.hp, math.floor(topOf(p) * 0.45)); h.drinks = math.max(h.drinks, 1); show(p, h) end end
